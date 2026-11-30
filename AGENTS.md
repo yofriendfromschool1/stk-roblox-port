@@ -95,3 +95,4 @@ LICENSING RESOLUTION (do not re-block covered files)
   original file and reason, or omit with a logged gap if non-drivable.
 - Add a "coverage scope" column to CREDITS.md so per-file vs package-level
   grants are distinguishable.
+  - **Auto-commit & push:** Once a task is complete and all checks + runtime verification pass, stage only the task's files, commit with a concise message, and `git push` automatically (never force-push, never commit binary `.rbxl` or temp telemetry files unless asked).
