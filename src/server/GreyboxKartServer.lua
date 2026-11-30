@@ -1286,6 +1286,17 @@ function GreyboxKartServer.start()
 		end
 	end
 
+	-- Solver input each kart received on its last tick, replicated so clients can predict nearby karts.
+	local appliedInputs: { [KartSolver.KartState]: KartSolver.KartInput } = setmetatable({}, { __mode = "k" }) :: any
+	local function heldAccelOf(state: KartSolver.KartState): number
+		local applied = appliedInputs[state]
+		return if applied ~= nil then applied.accel else 0.0
+	end
+	local function heldBrakeOf(state: KartSolver.KartState): boolean
+		local applied = appliedInputs[state]
+		return applied ~= nil and applied.brake
+	end
+
 	local stepper: FixedStep.Accumulator
 	stepper = FixedStep.new({
 		onDebtDropped = function(dropped: number)
@@ -1660,6 +1671,7 @@ function GreyboxKartServer.start()
 						activeTrack.drivelineBranches
 					)
 				local dummyInput = KartSolver.stepRaceInput(dummyState, rawDummyInput, raceTick, racePhase)
+				appliedInputs[dummyState] = dummyInput
 				KartSolver.stepWithItems(dummyState, dummyInput, worldQuery, fixedDt, itemWorld, {
 					isServer = true,
 					advanceItemWorld = false,
@@ -1757,6 +1769,7 @@ function GreyboxKartServer.start()
 						activeTrack.drivelineBranches
 					)
 				local extraInput = KartSolver.stepRaceInput(extra.state, rawExtraInput, raceTick, racePhase)
+				appliedInputs[extra.state] = extraInput
 				KartSolver.stepWithItems(extra.state, extraInput, worldQuery, fixedDt, itemWorld, {
 					isServer = true,
 					advanceItemWorld = false,
@@ -1829,6 +1842,7 @@ function GreyboxKartServer.start()
 					)
 					else localP2Input
 				local p2Filtered = KartSolver.stepRaceInput(localP2State, p2Raw, raceTick, racePhase)
+				appliedInputs[localP2State] = p2Filtered
 				KartSolver.stepWithItems(localP2State, p2Filtered, worldQuery, fixedDt, itemWorld, {
 					isServer = true,
 					advanceItemWorld = false,
@@ -1934,6 +1948,7 @@ function GreyboxKartServer.start()
 					)
 					else entry.input
 				local filteredInput = KartSolver.stepRaceInput(entry.state, rawPlayerInput, raceTick, racePhase)
+				appliedInputs[entry.state] = filteredInput
 				local events = KartSolver.stepWithItems(entry.state, filteredInput, worldQuery, fixedDt, itemWorld, {
 					isServer = true,
 					advanceItemWorld = false,
@@ -2138,6 +2153,8 @@ function GreyboxKartServer.start()
 			swatterTargetYawRad = dummyTel.swatterTargetYawRad,
 			plungerFaceTicks = dummyTel.plungerFaceTicks,
 			timedImpulseTicks = dummyState.timedImpulseTicks,
+			heldAccel = heldAccelOf(dummyState),
+			heldBrake = heldBrakeOf(dummyState),
 			isSquashed = dummyTel.isSquashed,
 			isExploding = (dummyTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 			skidState = dummyTel.skidState,
@@ -2220,6 +2237,8 @@ function GreyboxKartServer.start()
 						swatterTargetYawRad = eTel.swatterTargetYawRad,
 						plungerFaceTicks = eTel.plungerFaceTicks,
 						timedImpulseTicks = extra.state.timedImpulseTicks,
+						heldAccel = heldAccelOf(extra.state),
+						heldBrake = heldBrakeOf(extra.state),
 						isSquashed = eTel.isSquashed,
 						isExploding = (eTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 						skidState = eTel.skidState,
@@ -2260,6 +2279,8 @@ function GreyboxKartServer.start()
 						swatterTargetYawRad = p2Tel.swatterTargetYawRad,
 						plungerFaceTicks = p2Tel.plungerFaceTicks,
 						timedImpulseTicks = localP2State.timedImpulseTicks,
+						heldAccel = heldAccelOf(localP2State),
+						heldBrake = heldBrakeOf(localP2State),
 						isSquashed = p2Tel.isSquashed,
 						isExploding = (p2Tel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 						skidState = p2Tel.skidState,
@@ -2302,6 +2323,8 @@ function GreyboxKartServer.start()
 							swatterTargetYawRad = oTel.swatterTargetYawRad,
 							plungerFaceTicks = oTel.plungerFaceTicks,
 							timedImpulseTicks = other.state.timedImpulseTicks,
+							heldAccel = heldAccelOf(other.state),
+							heldBrake = heldBrakeOf(other.state),
 							isSquashed = oTel.isSquashed,
 							isExploding = (oTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 							skidState = oTel.skidState,

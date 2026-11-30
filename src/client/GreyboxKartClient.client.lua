@@ -39,6 +39,7 @@ local Math3D = require(Shared.sim.Math3D)
 local RaceState = require(Shared.sim.RaceState)
 local ReconciliationSmoother = require(Shared.net.ReconciliationSmoother)
 local RemoteInterp = require(Shared.net.RemoteInterp)
+local RemoteKartPrediction = require(Shared.net.RemoteKartPrediction)
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
 local SettingsApplier = require("./SettingsApplier")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
@@ -273,17 +274,8 @@ local localFlyableWorld = Flyable.createWorld()
 local itemVisuals = ItemPresentation.create()
 local flyableVisuals = FlyablePresentation.create()
 local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
-local remoteKartStates: { [string]: KartSolver.KartState } = {}
-local remoteSnapshotBase: {
-	[string]: {
-		pos: Math3D.Vec3,
-		linVel: Math3D.Vec3,
-		rot: Math3D.Quat,
-		speed: number,
-		timedImpulseTicks: number,
-	},
-} =
-	{}
+local remotePrediction = RemoteKartPrediction.new("best")
+local remoteKartStates = remotePrediction.states
 local remoteKartVisuals: { [string]: KartPresentation.VisualKart } = {}
 local remoteInterpBuffers: { [string]: RemoteInterp.Buffer } = {}
 local sfxPlayer = SfxPlayer.create()
@@ -524,8 +516,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	end
 	table.clear(remoteKartVisuals)
 	table.clear(remoteInterpBuffers)
-	table.clear(remoteKartStates)
-	table.clear(remoteSnapshotBase)
+	RemoteKartPrediction.clear(remotePrediction)
 	table.clear(latestRemoteKarts)
 	local kartsFolder = Workspace:FindFirstChild(GreyboxProtocol.LOCAL_KARTS_FOLDER)
 	if kartsFolder then
@@ -605,6 +596,7 @@ if sessionStateRemote then
 				end)
 			end
 			profile = KartTuning.buildProfileForKart(selectedKartId, selectedDiff)
+			remotePrediction.difficulty = selectedDiff
 			SfxPlayer.applyAudioSettings(sfxPlayer, ClientSettingsState.get().audio)
 			visuals = KartPresentation.create(
 				localPlayer,
@@ -664,105 +656,6 @@ telemetryRemote.OnClientEvent:Connect(function(rawPayload: any, rawNotice: any)
 	lastReceivedServerTick = snapshot.tick
 	pendingSnapshot = snapshot
 end)
-
-local function syncRemoteKartStates(remotes: { GreyboxProtocol.RemoteKartState })
-	local seen: { [string]: boolean } = {}
-	for _, rk in remotes do
-		seen[rk.id] = true
-		local rKartId = rk.kartId or "tux"
-		local rs = remoteKartStates[rk.id]
-		if rs == nil or rs.profile.kartId ~= rKartId then
-			local rProf = KartTuning.buildProfileForKart(rKartId, "best")
-			rs = KartSolver.createState(rProf, { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }, 0)
-			remoteKartStates[rk.id] = rs
-		end
-		rs.pos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
-		rs.prevPos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
-		rs.lastSafePos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
-		rs.rot = { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] }
-		rs.lastSafeRot = { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] }
-		local rv = rk.linVel
-		if rv ~= nil then
-			rs.linVel = { x = rv[1] or 0, y = rv[2] or 0, z = rv[3] or 0 }
-		else
-			local _, _, rFwd = Math3D.quatBasis(rs.rot)
-			rs.linVel = Math3D.scale(rFwd, rk.speed)
-		end
-		rs.speed = rk.speed
-		rs.steer = rk.steer
-		rs.attachmentType = rk.attachmentType
-		rs.attachmentTicksLeft = rk.attachmentTicksLeft or 0
-		rs.itemEffect.plungerFaceTicks = rk.plungerFaceTicks
-		rs.timedImpulseTicks = rk.timedImpulseTicks or 0
-		if rk.isExploding then
-			rs.itemEffect.effectType = ItemEffectState.EFFECT_EXPLOSION
-			rs.itemEffect.ticksRemaining = math.max(1, rs.itemEffect.ticksRemaining)
-		elseif (rk.rescueTicks or 0) > 0 then
-			rs.itemEffect.effectType = ItemEffectState.EFFECT_RESCUE
-			rs.itemEffect.ticksRemaining = rk.rescueTicks :: number
-		elseif rk.isSquashed then
-			rs.itemEffect.effectType = ItemEffectState.EFFECT_SQUASH
-			rs.itemEffect.ticksRemaining = math.max(1, rs.itemEffect.ticksRemaining)
-		else
-			rs.itemEffect.effectType = ItemEffectState.EFFECT_NONE
-			rs.itemEffect.ticksRemaining = 0
-		end
-		remoteSnapshotBase[rk.id] = {
-			pos = { x = rs.pos.x, y = rs.pos.y, z = rs.pos.z },
-			linVel = { x = rs.linVel.x, y = rs.linVel.y, z = rs.linVel.z },
-			rot = { w = rs.rot.w, x = rs.rot.x, y = rs.rot.y, z = rs.rot.z },
-			speed = rs.speed,
-			timedImpulseTicks = rs.timedImpulseTicks,
-		}
-	end
-	for id, _ in remoteKartStates do
-		if not seen[id] then
-			remoteKartStates[id] = nil
-			remoteSnapshotBase[id] = nil
-		end
-	end
-end
-
-local function resetRemotesToSnapshotBase()
-	for id, base in remoteSnapshotBase do
-		local rs = remoteKartStates[id]
-		if rs ~= nil then
-			rs.pos = { x = base.pos.x, y = base.pos.y, z = base.pos.z }
-			rs.prevPos = { x = base.pos.x, y = base.pos.y, z = base.pos.z }
-			rs.lastSafePos = { x = base.pos.x, y = base.pos.y, z = base.pos.z }
-			rs.linVel = { x = base.linVel.x, y = base.linVel.y, z = base.linVel.z }
-			rs.rot = { w = base.rot.w, x = base.rot.x, y = base.rot.y, z = base.rot.z }
-			-- Collision prediction mutates these, so replay must start from the snapshot values too
-			rs.speed = base.speed
-			rs.timedImpulseTicks = base.timedImpulseTicks
-		end
-	end
-end
-
-local function advanceRemotesKinematic(stepDt: number)
-	for _, rs in remoteKartStates do
-		rs.prevPos = { x = rs.pos.x, y = rs.pos.y, z = rs.pos.z }
-		if not ItemEffectState.isDriverInputSuppressed(rs.itemEffect) then
-			rs.pos.x += rs.linVel.x * stepDt
-			rs.pos.y += rs.linVel.y * stepDt
-			rs.pos.z += rs.linVel.z * stepDt
-		end
-	end
-end
-
-local function buildClientCollisionParticipants(): { KartSolver.CollisionParticipant }
-	local list: { KartSolver.CollisionParticipant } = {
-		{ id = localKartId, state = localState },
-	}
-	for idx, rk in latestRemoteKarts do
-		local rs = remoteKartStates[rk.id]
-		if rs ~= nil then
-			local numericId = GreyboxProtocol.resolveNumericKartId(rk.id, idx)
-			table.insert(list, { id = numericId, state = rs })
-		end
-	end
-	return list
-end
 
 local function formatKartDisplayName(kartId: string?): string
 	local k = kartId or "tux"
@@ -941,7 +834,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		if snapshot.tick > lastAppliedServerTick then
 			lastAppliedServerTick = snapshot.tick
 			latestRemoteKarts = snapshot.remoteKarts or {}
-			syncRemoteKartStates(latestRemoteKarts)
+			local remoteAlpha = localStepper:getAlpha()
+			local remotesBefore = RemoteKartPrediction.captureRendered(remotePrediction, remoteAlpha)
+			RemoteKartPrediction.sync(remotePrediction, latestRemoteKarts)
 			local snapServerTime = snapshot.serverTime or Workspace:GetServerTimeNow()
 			for _, rk in latestRemoteKarts do
 				local ibuf = remoteInterpBuffers[rk.id]
@@ -983,6 +878,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				prevPose = capturePose(localState)
 				currPose = capturePose(localState)
 				ReconciliationSmoother.reset(reconciler)
+				table.clear(remotePrediction.smoothers)
 				lastCorrectionErrMeters = 0.0
 				lastReplayedTicks = 0
 				if snapshot.resetNotice ~= "" then
@@ -1015,7 +911,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				end
 				local replayCount = #inputHistory
 				if replayCount > 0 then
-					resetRemotesToSnapshotBase()
+					RemoteKartPrediction.resetToSnapshotBase(remotePrediction)
 					for idx, entry in inputHistory do
 						if idx == replayCount then
 							prevPose = capturePose(localState)
@@ -1068,8 +964,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 								activeTrack.drivelineBranches
 							)
 						end
-						advanceRemotesKinematic(FixedStep.FIXED_DT)
-						local rParticipants = buildClientCollisionParticipants()
+						RemoteKartPrediction.advance(remotePrediction, FixedStep.FIXED_DT, localState.pos, worldQuery)
+						local rParticipants =
+							RemoteKartPrediction.buildParticipants(remotePrediction, localKartId, localState)
 						KartSolver.resolveKartKartCollisions(
 							rParticipants,
 							{ numKarts = #rParticipants, applyAttachments = false }
@@ -1110,6 +1007,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					prevPose.rot = Math3D.quatNormalize(Math3D.quatMul(rotShift, prevPose.rot))
 				end
 
+				RemoteKartPrediction.recordCorrections(remotePrediction, remotesBefore, remoteAlpha)
 				local postInterpPos = Math3D.vecLerp(prevPose.pos, currPose.pos, preAlpha)
 				local postInterpRot = Math3D.quatSlerp(prevPose.rot, currPose.rot, preAlpha)
 				ReconciliationSmoother.recordCorrection(
@@ -1260,8 +1158,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					activeTrack.drivelineBranches
 				)
 			end
-			advanceRemotesKinematic(fixedDt)
-			local lParticipants = buildClientCollisionParticipants()
+			RemoteKartPrediction.advance(remotePrediction, fixedDt, localState.pos, worldQuery)
+			local lParticipants = RemoteKartPrediction.buildParticipants(remotePrediction, localKartId, localState)
 			-- Predict geometry, velocity and impulse only; attachment transfers arrive from the server.
 			KartSolver.resolveKartKartCollisions(lParticipants, { numKarts = #lParticipants, applyAttachments = false })
 			if IS_STUDIO then
@@ -1342,6 +1240,11 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		end
 		return remoteId
 	end
+	-- Nearby remotes are drawn on the local kart's predicted time base so separated karts never look overlapped
+	RemoteKartPrediction.decaySmoothers(remotePrediction, dt)
+	local remoteRenderAlpha = localStepper:getAlpha()
+	local localPredictedPos = Math3D.vecLerp(prevPose.pos, currPose.pos, remoteRenderAlpha)
+	local drawnRemotes: { [string]: RemoteKartPrediction.Pose } = {}
 	for idx, rk in latestRemoteKarts do
 		seenRemotes[rk.id] = true
 		local rv = remoteKartVisuals[rk.id]
@@ -1362,8 +1265,18 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		end
 		local ibuf = remoteInterpBuffers[rk.id]
 		local sampled = if ibuf then RemoteInterp.sample(ibuf, remoteRenderTime) else nil
-		local rPos = if sampled then sampled.pos else { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
-		local rRot = if sampled then sampled.rot else { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] }
+		local drawn: RemoteKartPrediction.Pose = {
+			pos = if sampled then sampled.pos else { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
+			rot = if sampled then sampled.rot else { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] },
+		}
+		local predicted = if localOnlyMode
+			then nil
+			else RemoteKartPrediction.predictedPose(remotePrediction, rk.id, remoteRenderAlpha)
+		if predicted ~= nil then
+			drawn = RemoteKartPrediction.blendRenderPose(drawn, predicted, localPredictedPos)
+		end
+		drawnRemotes[rk.id] = drawn
+		local rPos, rRot = drawn.pos, drawn.rot
 		local rSpeed = if sampled then sampled.speed else rk.speed
 		local rSteer = if sampled then sampled.steer else rk.steer
 		local rCf = RobloxWorldQuery.stkPoseToRobloxCFrame(rPos, rRot, 0, 0)
@@ -1482,6 +1395,28 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local interpHop = prevPose.hopHeight + (currPose.hopHeight - prevPose.hopHeight) * alpha
 	local interpSpeedMps = prevPose.speedMps + (currPose.speedMps - prevPose.speedMps) * alpha
 	local interpNitroEnergy = prevPose.nitroEnergy + (currPose.nitroEnergy - prevPose.nitroEnergy) * alpha
+
+	if IS_STUDIO then
+		-- Overlap of the poses actually drawn, which can differ from the simulated ones
+		local drawnLocal = table.clone(localState)
+		drawnLocal.pos = finalPos
+		drawnLocal.rot = finalRot
+		local worstDrawn = 0.0
+		for id, pose in drawnRemotes do
+			local rs = remoteKartStates[id]
+			if rs ~= nil then
+				local drawnRemote = table.clone(rs)
+				drawnRemote.pos = pose.pos
+				drawnRemote.rot = pose.rot
+				local pen = KartSolver.measureMaxKartPenetration({
+					{ id = 1, state = drawnLocal },
+					{ id = 2, state = drawnRemote },
+				})
+				worstDrawn = math.max(worstDrawn, pen)
+			end
+		end
+		Workspace:SetAttribute("OpenKartRenderMaxPen", worstDrawn)
+	end
 
 	local renderPose = RobloxWorldQuery.stkPoseToRobloxCFrame(finalPos, finalRot, 0, 0)
 	local hopOffset = Vector3.new(0, Units.metersToStuds(interpHop), 0)

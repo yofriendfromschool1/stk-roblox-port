@@ -37,6 +37,8 @@ local suites = {
 	{ name = "MatchLifecycleAndBomb", tests = require("./MatchLifecycleAndBomb.spec") },
 	{ name = "CollisionAndBowling", tests = require("./CollisionAndBowling.spec") },
 	{ name = "CameraHighFps", tests = require("./CameraHighFps.spec") },
+	{ name = "KartContactHighSpeed", tests = require("./KartContactHighSpeed.spec") },
+	{ name = "KartContactLatency", tests = require("./KartContactLatency.spec") },
 }
 
 local passed = 0

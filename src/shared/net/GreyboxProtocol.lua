@@ -48,6 +48,10 @@ export type RemoteKartState = {
 	slipstreamTime: number?,
 	slipstreamBonusTime: number?,
 	skinVariantIdx: number?,
+	-- Throttle the server applied on this tick, so nearby remotes can be predicted (RemoteKartPrediction).
+	-- Quantized to coast / half / full throttle or brake in the two spare bits of the rank byte.
+	heldAccel: number?,
+	heldBrake: boolean?,
 }
 
 export type ClientInputPacket = {
@@ -251,6 +255,26 @@ end
 
 local function clampI32(n: number): number
 	return math.clamp(math.round(n), -2147483648, 2147483647)
+end
+
+-- Rank uses the low 6 bits of its byte; the top 2 bits carry the held throttle code.
+local RANK_MASK = 63
+local HELD_SHIFT = 6
+local HELD_COAST = 0
+local HELD_BRAKE = 1
+local HELD_HALF_THROTTLE = 2
+local HELD_FULL_THROTTLE = 3
+local FULL_THROTTLE_MIN = 0.75
+
+local function encodeHeldThrottle(accel: number, brake: boolean): number
+	if accel >= FULL_THROTTLE_MIN then
+		return HELD_FULL_THROTTLE
+	elseif accel > 0.0 then
+		return HELD_HALF_THROTTLE
+	elseif brake then
+		return HELD_BRAKE
+	end
+	return HELD_COAST
 end
 
 local function isItemEffectActive(eff: ItemEffectState.NetEffectState?): boolean
@@ -720,7 +744,9 @@ function GreyboxProtocol.packSnapshot(
 				+ skidTierBits
 				+ bit32.lshift(skidStateId, 5)
 			buffer.writeu8(buf, rOff + 53, rkFlags)
-			buffer.writeu8(buf, rOff + 54, clampU8(rk.rank))
+			local heldCode = encodeHeldThrottle(rk.heldAccel or 0.0, rk.heldBrake == true)
+			local rankBits = math.clamp(math.round(rk.rank), 0, RANK_MASK)
+			buffer.writeu8(buf, rOff + 54, rankBits + bit32.lshift(heldCode, HELD_SHIFT))
 			buffer.writei8(buf, rOff + 55, clampI8(rk.lap or -1))
 			buffer.writeu16(buf, rOff + 56, clampU16(rk.trackNodeIdx or 1))
 			buffer.writeu8(buf, rOff + 58, clampU8(math.max(0, rk.slipstreamTime or 0) * (255 / 8.0)))
@@ -1326,6 +1352,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			local rkFlags = buffer.readu8(buf, rOff + 53)
 			local rAttachType = buffer.readu8(buf, rOff + 48)
 			local rNextOff = rOff + REMOTE_KART_FIXED_BYTES
+			local rRankByte = buffer.readu8(buf, rOff + 54)
+			local heldCode = bit32.rshift(rRankByte, HELD_SHIFT)
 			local rSwPhase: number? = nil
 			local rSwAnimTicks: number? = nil
 			local rSwBombMode: boolean? = nil
@@ -1369,7 +1397,12 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				nitroActive = bit32.btest(rkFlags, 4),
 				skidTier = bit32.band(bit32.rshift(rkFlags, 3), 3),
 				skidState = SKID_STATES[bit32.band(bit32.rshift(rkFlags, 5), 7)] or "SKID_NONE",
-				rank = buffer.readu8(buf, rOff + 54),
+				rank = bit32.band(rRankByte, RANK_MASK),
+				heldAccel = if heldCode == HELD_FULL_THROTTLE
+					then 1.0
+					elseif heldCode == HELD_HALF_THROTTLE then 0.5
+					else 0.0,
+				heldBrake = heldCode == HELD_BRAKE,
 				lap = buffer.readi8(buf, rOff + 55),
 				trackNodeIdx = buffer.readu16(buf, rOff + 56),
 				slipstreamTime = buffer.readu8(buf, rOff + 58) * (8.0 / 255),
