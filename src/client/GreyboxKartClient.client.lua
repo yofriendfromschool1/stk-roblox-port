@@ -2,7 +2,8 @@
 -- src/client/GreyboxKartClient.client.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Client-side 120 Hz KartSolver prediction, exact server state-reset + input-replay reconciliation,
--- unordered snapshot guard, STK camera curve + 80 deg vertical FOV, Studio F8 bisect, & Nitro VFX.
+-- unordered snapshot guard, STK camera curve (shared/camera/ChaseCamera) + 80 deg vertical FOV,
+-- Studio F8 bisect, Studio frame trace, & Nitro VFX.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +15,7 @@ local localPlayer = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AIController = require(Shared.ai.AIController)
 local CameraComfort = require(Shared.camera.CameraComfort)
+local ChaseCamera = require(Shared.camera.ChaseCamera)
 local CheckManager = require(Shared.race.CheckManager)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
 local ClientSessionState = require("./ClientSessionState")
@@ -21,6 +23,7 @@ local ClientSettingsState = require("./ClientSettingsState")
 local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
 local FlyablePresentation = require("./items/FlyablePresentation")
+local FrameTraceProbe = require("./diagnostics/FrameTraceProbe")
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local HudState = require("./HudState")
 local InputMapper = require("./InputMapper")
@@ -240,15 +243,13 @@ local hydrateKartRemote = if remotesFolder then remotesFolder:FindFirstChild("Hy
 local profile = KartTuning.buildProfileForKart("tux", "best")
 local visuals = KartPresentation.create(localPlayer, profile, "tux")
 local startReferee = RefereePresentation.createStartReferee()
-local smoothedCamYaw: number? = nil
-local camComfortState = CameraComfort.createState()
+local camState = ChaseCamera.createState(KartTuning.camera)
 local camComfortCfg: CameraComfort.CameraComfortConfig = {
 	deadzone = KartTuning.camera.verticalDeadzoneStuds,
 	tau = KartTuning.camera.verticalTauSec,
 	maxVel = KartTuning.camera.verticalMaxVelStudsPerSec,
 	lookSmoothSec = KartTuning.camera.lookTargetSmoothSec,
 }
-local lastCamVelY = 0.0
 for _, ref in hud.camTuneBtnRefs do
 	ref.btn.Activated:Connect(function()
 		if ref.field == "deadzone" then
@@ -409,8 +410,7 @@ local function reloadOrientedTrack()
 	localProgress = AIController.createState(activeTrack.drivelineQuadCenters, localState.pos)
 	table.clear(inputHistory)
 	ReconciliationSmoother.reset(reconciler)
-	smoothedCamYaw = nil
-	camComfortState = CameraComfort.createState()
+	ChaseCamera.resetFollow(camState)
 	SettingsApplier.applyTrackDetail(ClientSettingsState.get().graphics.trackDetail)
 	prevPose = capturePose(localState)
 	currPose = capturePose(localState)
@@ -544,8 +544,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	pendingSnapshot = nil
 	lastAppliedServerTick = 0
 	lastReceivedServerTick = 0
-	smoothedCamYaw = nil
-	camComfortState = CameraComfort.createState()
+	ChaseCamera.resetFollow(camState)
 	ReconciliationSmoother.reset(reconciler)
 	HudState.setPaused(false)
 	HudState.setFastestLap(nil)
@@ -847,10 +846,10 @@ end
 
 -- STK normal/reverse follow-camera state (src/graphics/camera/camera_normal.cpp:L102-L144, L224-L241, user_config.hpp:L1046-L1066)
 local camCfg = KartTuning.camera
-local camOffsetX = 0.0
-local camOffsetY = camCfg.heightBase
-local camOffsetZ = -camCfg.distanceBase * math.sqrt(camCfg.smoothPosition)
-local wasLookingBack = false
+
+local function toVec3(v: Vector3): Math3D.Vec3
+	return { x = v.X, y = v.Y, z = v.Z }
+end
 
 local function signedYawAngleDeg(fromDir: Vector3, toDir: Vector3): number
 	local crossY = fromDir.X * toDir.Z - fromDir.Z * toDir.X
@@ -865,6 +864,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		return
 	end
 	local now = os.clock()
+	local tracing = FrameTraceProbe.beginFrame()
+	local frameReplayed = -1
 	local solverInput, wantsReset, wantsGrantNitro, lookBack = sampleInput()
 	if
 		sessionState.config.playMode == "LOCAL_2P"
@@ -1102,15 +1103,17 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					postInterpRot
 				)
 				lastReplayedTicks = replayCount
+				frameReplayed = replayCount
 				lastCorrectionErrMeters = Math3D.len(Math3D.sub(localState.pos, prePos))
 			end
 		end
 	end
 
 	local steppedThisFrame = false
+	local frameSteps = 0
 	if worldQuery ~= nil then
 		debug.profilebegin("OpenKart_ClientSim")
-		localStepper:advance(dt, function(fixedDt: number)
+		frameSteps = localStepper:advance(dt, function(fixedDt: number)
 			steppedThisFrame = true
 			inputSeq += 1
 			prevPose = capturePose(localState)
@@ -1268,6 +1271,16 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				localItemWorld.elapsedTicks
 			)
 			currPose = capturePose(localState)
+			if tracing then
+				local fwd = Math3D.quatRotateVec(currPose.rot, { x = 0, y = 0, z = 1 })
+				FrameTraceProbe.pushTick({
+					tick = inputSeq,
+					x = currPose.pos.x,
+					y = currPose.pos.y,
+					z = currPose.pos.z,
+					yaw = math.atan2(fwd.x, fwd.z),
+				})
+			end
 		end)
 		debug.profileend()
 	end
@@ -1588,115 +1601,63 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.FieldOfView = camCfg.fovDeg
 
+		local dzOv = localPlayer:GetAttribute("CamTuneDeadzone")
+		if type(dzOv) == "number" then
+			camComfortCfg.deadzone = math.max(0.0, dzOv)
+		end
+		local tauOv = localPlayer:GetAttribute("CamTuneTau")
+		if type(tauOv) == "number" then
+			camComfortCfg.tau = math.clamp(tauOv, 0.05, 2.0)
+		end
+		local vOv = localPlayer:GetAttribute("CamTuneMaxVel")
+		if type(vOv) == "number" then
+			camComfortCfg.maxVel = math.max(0.5, vOv)
+		end
+
 		local camPresetScale = SettingsSchema.getCameraPresetScale(activeCameraPreset)
-		local ratio = math.max(tel.speedMps / profile.maxSpeed, camCfg.minRatio)
-		local wantedBack = math.max(
-			(camCfg.distanceBase + camCfg.distanceSpeedFactor * ratio) * math.sqrt(camCfg.smoothPosition),
-			camCfg.minDistance
-		) * camPresetScale.distanceScale
-		local wantedUp = (camCfg.heightBase + ratio / camCfg.heightSpeedDivisor) + camPresetScale.heightOffset
-
-		local skidFactor = math.clamp(interpYaw, -1.0, 1.0)
-		local skidAngle = math.asin(skidFactor)
-		local camDist = -wantedBack
-		local wantedOffsetX = camDist * math.sin(skidAngle * 0.5)
-		local wantedOffsetY = wantedUp
-		local wantedOffsetZ = camDist * math.cos(skidAngle * 0.5)
-
-		local posLerp = 1.0 - math.exp(-dt / math.max(1e-4, camCfg.smoothPosition))
-		local rotLerp = 1.0 - math.exp(-dt / math.max(1e-4, camCfg.smoothRotation))
-		camOffsetX += (wantedOffsetX - camOffsetX) * posLerp
-		camOffsetY += (wantedOffsetY - camOffsetY) * posLerp
-		camOffsetZ += (wantedOffsetZ - camOffsetZ) * posLerp
-
-		local flatLook = Vector3.new(renderPose.LookVector.X, 0, renderPose.LookVector.Z)
-		local targetYaw: number
-		if flatLook.Magnitude > 1e-4 then
-			targetYaw = math.atan2(-flatLook.X, -flatLook.Z)
-		else
-			targetYaw = smoothedCamYaw or 0.0
-		end
-		if smoothedCamYaw == nil then
-			smoothedCamYaw = targetYaw
-		else
-			local dYaw = ((targetYaw - (smoothedCamYaw :: number) + math.pi) % (2.0 * math.pi)) - math.pi
-			smoothedCamYaw = (smoothedCamYaw :: number) + dYaw * rotLerp
-		end
-
-		local targetYawCf = CFrame.fromOrientation(0, targetYaw, 0)
-		local yawOnly = CFrame.fromOrientation(0, smoothedCamYaw :: number, 0)
-
-		if lookBack then
-			-- CM_REVERSE snaps immediately (smoothing = false, camera_normal.cpp:L226-L230)
-			-- while background normal state keeps advancing above (L344-L349).
-			local backDistStuds = Units.metersToStuds(camCfg.backwardDistance)
-			local aboveStuds = Units.metersToStuds(camCfg.backwardAboveKart)
-			local upTanStuds = backDistStuds * math.tan(math.rad(camCfg.backwardUpAngleDeg))
-			local reversePos = renderPose.Position
-				+ targetYawCf.LookVector * backDistStuds
-				+ Vector3.new(0, aboveStuds + upTanStuds, 0)
-			local reverseTarget = renderPose.Position + Vector3.new(0, aboveStuds, 0)
-			camera.CFrame = CFrame.lookAt(reversePos, reverseTarget)
-			lastCamVelY = 0.0
-		else
-			local lookLeadY = renderPose.LookVector.Y * Units.metersToStuds(2.0)
-			local rawLookY = renderPose.Position.Y + Units.metersToStuds(camCfg.lookTargetY) + lookLeadY
-			if wasLookingBack then
-				-- CM_REVERSE -> CM_NORMAL snaps behind kart cleanly instead of sweeping through chassis (camera.cpp:L200-L204)
-				smoothedCamYaw = targetYaw
-				CameraComfort.reset(camComfortState, renderPose.Position.Y, rawLookY)
-				yawOnly = targetYawCf
-				camOffsetX = 0.0
-				camOffsetY = camCfg.reverseReturnUp
-				camOffsetZ = -camCfg.reverseReturnBack
-			end
-			local dzOv = localPlayer:GetAttribute("CamTuneDeadzone")
-			if type(dzOv) == "number" then
-				camComfortCfg.deadzone = math.max(0.0, dzOv)
-			end
-			local tauOv = localPlayer:GetAttribute("CamTuneTau")
-			if type(tauOv) == "number" then
-				camComfortCfg.tau = math.clamp(tauOv, 0.05, 2.0)
-			end
-			local vOv = localPlayer:GetAttribute("CamTuneMaxVel")
-			if type(vOv) == "number" then
-				camComfortCfg.maxVel = math.max(0.5, vOv)
-			end
-			local smoothCamY, smoothLookY, camVelY =
-				CameraComfort.step(camComfortState, renderPose.Position.Y, rawLookY, dt, camComfortCfg)
-			lastCamVelY = camVelY
-			local p2Visual = if sessionState.config.playMode == "LOCAL_2P" then remoteKartVisuals["local_p2"] else nil
-			if p2Visual ~= nil and p2Visual.model.PrimaryPart ~= nil then
-				local p1Pos = renderPose.Position
-				local p2Pos = p2Visual.model.PrimaryPart.Position
-				local midpoint = (p1Pos + p2Pos) * 0.5
-				local sep = (p1Pos - p2Pos).Magnitude
-				local extraPull = math.clamp(sep * 0.75, 0, 32)
-				local camPos = Vector3.new(midpoint.X, smoothCamY, midpoint.Z)
-					+ yawOnly.RightVector * Units.metersToStuds(camOffsetX)
-					+ Vector3.new(0, Units.metersToStuds(camOffsetY) + extraPull * 0.35, 0)
-					+ yawOnly.LookVector * (Units.metersToStuds(camOffsetZ) - extraPull)
-				local lookTarget = Vector3.new(midpoint.X, smoothLookY, midpoint.Z)
-				camera.CFrame = CFrame.lookAt(camPos, lookTarget)
-			else
-				local camPos = Vector3.new(renderPose.Position.X, smoothCamY, renderPose.Position.Z)
-					+ yawOnly.RightVector * Units.metersToStuds(camOffsetX)
-					+ Vector3.new(0, Units.metersToStuds(camOffsetY), 0)
-					+ yawOnly.LookVector * Units.metersToStuds(camOffsetZ)
-				if camPos.Y < renderPose.Position.Y + 0.5 then
-					camPos = Vector3.new(camPos.X, renderPose.Position.Y + 0.5, camPos.Z)
-				end
-				local lookTarget = Vector3.new(renderPose.Position.X, smoothLookY, renderPose.Position.Z)
-				camera.CFrame = CFrame.lookAt(camPos, lookTarget)
-			end
-			localPlayer:SetAttribute("DebugCamLookY", smoothLookY)
+		local p2Visual = if sessionState.config.playMode == "LOCAL_2P" then remoteKartVisuals["local_p2"] else nil
+		local p2Part = if p2Visual ~= nil then p2Visual.model.PrimaryPart else nil
+		local camOut = ChaseCamera.step(camState, {
+			kartPos = toVec3(renderPose.Position),
+			kartLook = toVec3(renderPose.LookVector),
+			speedMps = interpSpeedMps,
+			maxSpeedMps = profile.maxSpeed,
+			skidYaw = interpYaw,
+			lookBack = lookBack,
+			distanceScale = camPresetScale.distanceScale,
+			heightOffset = camPresetScale.heightOffset,
+			partnerPos = if p2Part ~= nil then toVec3(p2Part.Position) else nil,
+		}, dt, camCfg, camComfortCfg)
+		camera.CFrame = CFrame.lookAt(
+			Vector3.new(camOut.camPos.x, camOut.camPos.y, camOut.camPos.z),
+			Vector3.new(camOut.lookTarget.x, camOut.lookTarget.y, camOut.lookTarget.z)
+		)
+		if camOut.lookY ~= nil then
+			localPlayer:SetAttribute("DebugCamLookY", camOut.lookY)
 		end
 		cameraDirFlat = Vector3.new(camera.CFrame.LookVector.X, 0, camera.CFrame.LookVector.Z)
 		localPlayer:SetAttribute("DebugCamPitchDeg", math.deg(math.asin(math.clamp(camera.CFrame.LookVector.Y, -1, 1))))
 		localPlayer:SetAttribute("DebugCamPosY", camera.CFrame.Position.Y)
-		localPlayer:SetAttribute("DebugCamVelY", lastCamVelY)
+		localPlayer:SetAttribute("DebugCamVelY", camState.velY)
 		localPlayer:SetAttribute("DebugKartPosY", renderPose.Position.Y)
-		wasLookingBack = lookBack
+		if tracing then
+			local errPos = reconciler.errPos
+			FrameTraceProbe.pushFrame({
+				dt = dt,
+				steps = frameSteps,
+				alpha = alpha,
+				tick = inputSeq,
+				kartX = renderPose.Position.X,
+				kartY = renderPose.Position.Y,
+				kartZ = renderPose.Position.Z,
+				camX = camOut.camPos.x,
+				camY = camOut.camPos.y,
+				camZ = camOut.camPos.z,
+				speed = Units.mpsToStudsPerSec(math.sqrt(localState.linVel.x ^ 2 + localState.linVel.z ^ 2)),
+				correction = Math3D.len(errPos),
+				replayed = frameReplayed,
+			})
+		end
 		debug.profileend()
 	end
 
@@ -1821,7 +1782,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		angCamVel,
 		skidHdgVel,
 		math.deg(interpYaw),
-		lastCamVelY
+		camState.velY
 	)
 	hud.camTuneLbl.Text = string.format(
 		"CAM TUNE: dz=%.2f tau=%.2f vMax=%.1f",

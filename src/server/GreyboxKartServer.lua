@@ -18,6 +18,7 @@ local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
 local GreyboxArenaData = require(Shared.track.GreyboxArenaData)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
+local InputAckClock = require(Shared.net.InputAckClock)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
@@ -45,6 +46,7 @@ type PlayerKartEntry = {
 	progress: AIController.AIState,
 	input: KartSolver.KartInput,
 	lastInputSeq: number,
+	ackClock: InputAckClock.State,
 	resetSeq: number,
 	resetRequested: boolean,
 	forceSnapshot: boolean,
@@ -297,7 +299,7 @@ local function fireSnapshotPacket(
 	local notice = if now < entry.resetNoticeExpirySec then entry.resetNoticeText else ""
 	local payload, noticeArg = GreyboxProtocol.packSnapshot(
 		currentTick,
-		entry.lastInputSeq,
+		InputAckClock.ackSeq(entry.ackClock, currentTick),
 		entry.resetSeq,
 		KartSolver.captureNetState(entry.state, itemWorld, flyableWorld),
 		notice,
@@ -1265,6 +1267,10 @@ function GreyboxKartServer.start()
 	stepper = FixedStep.new({
 		onDebtDropped = function(dropped: number)
 			totalDroppedDebt += dropped
+			local droppedTicks = math.round(dropped / FixedStep.FIXED_DT)
+			for _, entry in entries do
+				InputAckClock.shift(entry.ackClock, droppedTicks)
+			end
 			warn(string.format("[OpenKart] FixedStep shed %.4fs debt at tick %d", dropped, stepper:getTick()))
 		end,
 	})
@@ -1308,6 +1314,7 @@ function GreyboxKartServer.start()
 				lookBack = false,
 			},
 			lastInputSeq = 0,
+			ackClock = InputAckClock.new(),
 			resetSeq = 1,
 			resetRequested = false,
 			forceSnapshot = true,
@@ -1339,6 +1346,8 @@ function GreyboxKartServer.start()
 		entry.input = sanitized
 		if seq > entry.lastInputSeq then
 			entry.lastInputSeq = seq
+			-- Snapshots acknowledge the client tick this server tick corresponds to, not this packet's seq.
+			InputAckClock.observe(entry.ackClock, seq, stepper:getTick())
 		end
 		if wantsReset then
 			entry.resetRequested = true

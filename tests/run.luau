@@ -36,6 +36,7 @@ local suites = {
 	{ name = "NametagAndCartoonSkin", tests = require("./NametagAndCartoonSkin.spec") },
 	{ name = "MatchLifecycleAndBomb", tests = require("./MatchLifecycleAndBomb.spec") },
 	{ name = "CollisionAndBowling", tests = require("./CollisionAndBowling.spec") },
+	{ name = "CameraHighFps", tests = require("./CameraHighFps.spec") },
 }
 
 local passed = 0

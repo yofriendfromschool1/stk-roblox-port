@@ -59,3 +59,12 @@ Consequences:
 ## 8. Server-Authoritative Slipstream Detection & Snapshot Replication (`src/shared/sim/Slipstream.lua`)
 - **Decision:** Run STK 1.5 slipstream wake detection, credit accumulation/decay, and boost activation **server-authoritatively** on the 120 Hz simulation tick in `GreyboxKartServer.lua` alongside `KartSolver.resolveKartKartCollisions` (never on the client from snapshot-lagged `remoteKartStates`), replicating `MaxSpeed.increases["SLIPSTREAM"]` and the optional slipstream state block in `GreyboxProtocol.lua` (with `forceSnapshot = true` on boost trigger).
 - **Rationale:** Client `remoteKartStates` are frozen at the last 30 Hz server snapshot and do not advance tick-by-tick during client 120 Hz prediction/reconciliation, so the client cannot guarantee reading all kart poses at the same sim tick. Server-authoritative detection preserves exact same-tick multi-kart geometry while client prediction/reconciliation advances the replicated `SLIPSTREAM` `MaxSpeed` entry seamlessly.
+
+## 9. Snapshot Input Acknowledgement Follows the Server Tick (`src/shared/net/InputAckClock.lua`)
+- **Decision:** A snapshot's `lastInputSeq` names the client tick the server state corresponds to (`serverTick + offset - 2`), not the highest input packet received. The per-player offset is the minimum of `packetSeq - 1 - serverTick` over the last `60` packets, and is shifted at once when the server sheds `FixedStep` debt.
+- **Rationale:** The server holds the latest input across several ticks. Acknowledging only that packet's seq made the client replay ticks the snapshot already contained, by a different amount on almost every `30 Hz` snapshot. In a Studio playtest at `~239 FPS` this produced corrections up to `0.37 m` and `10.6%` RMS kart render-speed error, which read as camera judder at high refresh rates (the reconciliation-off bisect, `F8`, was smooth).
+- **Limits:** The server still applies inputs on arrival (no per-tick input buffer), so latency jitter and client hitches can still cause isolated corrections.
+
+## 10. Chase Camera Math Is Pure Luau (`src/shared/camera/ChaseCamera.lua`)
+- **Decision:** Per-frame follow-camera math lives in a Roblox-API-free module fed only interpolated inputs (including speed); the client writes `Camera.CFrame` from its output. `FrameTrace` plus `src/client/diagnostics/FrameTraceProbe.lua` capture Studio frame/tick traces (`Workspace` attribute `OpenKartFrameTrace`).
+- **Rationale:** Lets frame pacing at `540` and `60` FPS be tested headlessly.
