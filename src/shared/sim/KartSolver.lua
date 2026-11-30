@@ -125,6 +125,9 @@ export type KartState = {
 	attachmentType: number,
 	attachmentTicksLeft: number,
 	attachmentInitialSpeed: number,
+	-- Kart id the bomb was passed from, -1 = none (Attachment::m_previous_owner, attachment.cpp:L138, L422, L437).
+	-- Server-owned: not on the wire, because clients never predict attachment transfers.
+	attachmentPrevOwnerId: number,
 	swatterPhase: number,
 	swatterAnimTicks: number,
 	swatterTargetId: number,
@@ -219,6 +222,7 @@ export type NetState = {
 	attachmentType: number?,
 	attachmentTicksLeft: number?,
 	attachmentInitialSpeed: number?,
+	attachmentPrevOwnerId: number?,
 	swatterPhase: number?,
 	swatterAnimTicks: number?,
 	swatterTargetId: number?,
@@ -396,6 +400,7 @@ function KartSolver.createState(
 		attachmentType = ItemTuning.ATTACHMENT_NONE,
 		attachmentTicksLeft = 0,
 		attachmentInitialSpeed = 0.0,
+		attachmentPrevOwnerId = -1,
 		swatterPhase = ItemTuning.SWATTER_PHASE_AIMING,
 		swatterAnimTicks = 0,
 		swatterTargetId = 0,
@@ -500,6 +505,7 @@ function KartSolver.captureNetState(
 		attachmentType = state.attachmentType,
 		attachmentTicksLeft = state.attachmentTicksLeft,
 		attachmentInitialSpeed = state.attachmentInitialSpeed,
+		attachmentPrevOwnerId = state.attachmentPrevOwnerId,
 		swatterPhase = state.swatterPhase,
 		swatterAnimTicks = state.swatterAnimTicks,
 		swatterTargetId = state.swatterTargetId,
@@ -587,6 +593,7 @@ function KartSolver.applyNetState(
 	state.attachmentType = snap.attachmentType or ItemTuning.ATTACHMENT_NONE
 	state.attachmentTicksLeft = snap.attachmentTicksLeft or 0
 	state.attachmentInitialSpeed = snap.attachmentInitialSpeed or 0.0
+	state.attachmentPrevOwnerId = snap.attachmentPrevOwnerId or -1
 	state.swatterPhase = snap.swatterPhase or ItemTuning.SWATTER_PHASE_AIMING
 	state.swatterAnimTicks = snap.swatterAnimTicks or 0
 	state.swatterTargetId = snap.swatterTargetId or 0
@@ -869,6 +876,7 @@ function KartSolver.triggerRescue(state: KartState, targetPos: Vec3, targetYawRa
 	state.attachmentType = ItemTuning.ATTACHMENT_NONE
 	state.attachmentTicksLeft = 0
 	state.attachmentInitialSpeed = 0.0
+	state.attachmentPrevOwnerId = -1
 	clearSwatterState(state)
 	ItemEffectState.setParachuteDrag(state.itemEffect, false)
 	state.resetTriggered = false
@@ -931,6 +939,7 @@ function KartSolver.triggerExplosion(state: KartState, worldTicks: number?, dire
 	state.attachmentType = ItemTuning.ATTACHMENT_NONE
 	state.attachmentTicksLeft = 0
 	state.attachmentInitialSpeed = 0.0
+	state.attachmentPrevOwnerId = -1
 	ItemEffectState.setParachuteDrag(state.itemEffect, false)
 	Skidding.reset(state.skid)
 	Slipstream.reset(state.slipstream, state.profile.width, state.profile.length)
@@ -1193,6 +1202,7 @@ function KartSolver.applyBananaHit(state: KartState, worldTicks: number?, isTime
 			ItemEffectState.setParachuteDrag(state.itemEffect, false)
 			state.attachmentType = ItemTuning.ATTACHMENT_BOMB
 			state.attachmentTicksLeft = FixedStep.timeToTicks(ItemTuning.bomb.DURATION_SEC) + leftoverTicks
+			state.attachmentPrevOwnerId = -1
 		end
 	end
 end
@@ -2738,205 +2748,482 @@ local function normalizeXZAxis(v: Vec3, fallbackX: number, fallbackZ: number): (
 	return v.x * inv, v.z * inv
 end
 
--- Pure-math pairwise 2D OBB SAT + mass-weighted momentum exchange + STK timed central impulse
--- (src/physics/physics.cpp:L438-L558, data/stk_config.xml:L478-L480, src/karts/kart.cpp:L2317-L2326).
-function KartSolver.resolveKartKartCollisions(participants: { CollisionParticipant }): number
+-- Contact data captured before any correction, matching Bullet building its manifolds ahead of the solve
+-- and Physics::KartKartCollision reading cached pre-contact velocities (src/physics/physics.cpp:L183-L223,
+-- src/karts/moveable.cpp:L157).
+export type KartKartHitPair = {
+	aId: number,
+	bId: number,
+	aState: KartState,
+	bState: KartState,
+	nx: number, -- contact normal in XZ, A -> B
+	nz: number,
+	aContactLocalX: number, -- contact point on each kart's local X axis (physics.cpp:L458)
+	bContactLocalX: number,
+	aPreSpeed: number,
+	bPreSpeed: number,
+	aPreVelLocalX: number,
+	bPreVelLocalX: number,
+}
+
+export type KartKartEffectOptions = {
+	numKarts: number, -- karts in the race, not only those touching (attachment.cpp:L423, L438)
+	applyAttachments: boolean, -- false on the predicting client: attachments are server-owned
+}
+
+-- 2D (XZ) oriented boxes of one vertically-overlapping kart pair.
+type KartPairBox = {
+	dx: number, -- box centre offset B - A
+	dz: number,
+	aRx: number,
+	aRz: number,
+	aFx: number,
+	aFz: number,
+	aHalfX: number,
+	aHalfZ: number,
+	bRx: number,
+	bRz: number,
+	bFx: number,
+	bFz: number,
+	bHalfX: number,
+	bHalfZ: number,
+}
+
+local function buildKartPairBox(aState: KartState, bState: KartState): KartPairBox?
+	if
+		ItemEffectState.isDriverInputSuppressed(aState.itemEffect)
+		or ItemEffectState.isDriverInputSuppressed(bState.itemEffect)
+	then
+		return nil
+	end
+	local hA = computeChassisHalfExtents(aState.profile)
+	local hB = computeChassisHalfExtents(bState.profile)
+	local aRight, aUp, aFwd = Math3D.quatBasis(aState.rot)
+	local bRight, bUp, bFwd = Math3D.quatBasis(bState.rot)
+	local cA = computeBoxCenter(aState.pos, aState.rot, hA)
+	local cB = computeBoxCenter(bState.pos, bState.rot, hB)
+
+	-- 3D oriented chassis-up vertical overlap test (Bullet 3D hull overlap: kart.cpp:L659-L731, physics.cpp:L674-L678)
+	local diff3 = Math3D.sub(cB, cA)
+	local avgUp = Math3D.normalize(Math3D.add(aUp, bUp), { x = 0, y = 1, z = 0 })
+	local projUpA = hA.x * math.abs(Math3D.dot(aRight, avgUp))
+		+ hA.y * math.abs(Math3D.dot(aUp, avgUp))
+		+ hA.z * math.abs(Math3D.dot(aFwd, avgUp))
+	local projUpB = hB.x * math.abs(Math3D.dot(bRight, avgUp))
+		+ hB.y * math.abs(Math3D.dot(bUp, avgUp))
+		+ hB.z * math.abs(Math3D.dot(bFwd, avgUp))
+	if math.abs(Math3D.dot(diff3, avgUp)) >= (projUpA + projUpB) then
+		return nil
+	end
+
+	local dx = cB.x - cA.x
+	local dz = cB.z - cA.z
+	local radA = math.sqrt(hA.x * hA.x + hA.y * hA.y + hA.z * hA.z)
+	local radB = math.sqrt(hB.x * hB.x + hB.y * hB.y + hB.z * hB.z)
+	if (dx * dx + dz * dz) > (radA + radB) * (radA + radB) then
+		return nil
+	end
+
+	local aRx, aRz = normalizeXZAxis(aRight, 1.0, 0.0)
+	local aFx, aFz = normalizeXZAxis(aFwd, 0.0, 1.0)
+	local bRx, bRz = normalizeXZAxis(bRight, 1.0, 0.0)
+	local bFx, bFz = normalizeXZAxis(bFwd, 0.0, 1.0)
+
+	return {
+		dx = dx,
+		dz = dz,
+		aRx = aRx,
+		aRz = aRz,
+		aFx = aFx,
+		aFz = aFz,
+		aHalfX = hA.x,
+		aHalfZ = hA.z,
+		bRx = bRx,
+		bRz = bRz,
+		bFx = bFx,
+		bFz = bFz,
+		bHalfX = hB.x,
+		bHalfZ = hB.z,
+	}
+end
+
+local function satAxis(box: KartPairBox, axisIdx: number): (number, number)
+	if axisIdx == 1 then
+		return box.aRx, box.aRz
+	elseif axisIdx == 2 then
+		return box.aFx, box.aFz
+	elseif axisIdx == 3 then
+		return box.bRx, box.bRz
+	end
+	return box.bFx, box.bFz
+end
+
+-- Half-extents of both boxes projected onto a unit XZ axis.
+local function projectPairExtents(box: KartPairBox, ux: number, uz: number): (number, number)
+	local eA = box.aHalfX * math.abs(box.aRx * ux + box.aRz * uz) + box.aHalfZ * math.abs(box.aFx * ux + box.aFz * uz)
+	local eB = box.bHalfX * math.abs(box.bRx * ux + box.bRz * uz) + box.bHalfZ * math.abs(box.bFx * ux + box.bFz * uz)
+	return eA, eB
+end
+
+-- 4-axis SAT: overlap flag, minimum penetration, and its axis oriented A -> B.
+local function satMinimumAxis(box: KartPairBox): (boolean, number, number, number)
+	local minPen = math.huge
+	local bestNx = 1.0
+	local bestNz = 0.0
+	for axisIdx = 1, 4 do
+		local ux, uz = satAxis(box, axisIdx)
+		local eA, eB = projectPairExtents(box, ux, uz)
+		local cProj = box.dx * ux + box.dz * uz
+		local pen = (eA + eB) - math.abs(cProj)
+		if pen <= 0.0 then
+			return false, 0.0, 0.0, 0.0
+		end
+		if pen < minPen then
+			minPen = pen
+			if cProj < 0.0 then
+				bestNx, bestNz = -ux, -uz
+			else
+				bestNx, bestNz = ux, uz
+			end
+		end
+	end
+	if minPen == math.huge then
+		return false, 0.0, 0.0, 0.0
+	end
+	return true, minPen, bestNx, bestNz
+end
+
+-- Chooses the face the pair actually met on. The minimum-penetration axis alone lets a fast, off-centre hit
+-- resolve sideways so karts slide through each other. Instead, take the SAT axis that was still separated at
+-- the start-of-tick positions and closed last (largest time of impact), keeping the side B was on then.
+local function selectContactNormal(
+	box: KartPairBox,
+	aState: KartState,
+	bState: KartState,
+	minNx: number,
+	minNz: number
+): (number, number)
+	local colCfg = KartTuning.collision
+	local relX = (bState.pos.x - bState.prevPos.x) - (aState.pos.x - aState.prevPos.x)
+	local relZ = (bState.pos.z - bState.prevPos.z) - (aState.pos.z - aState.prevPos.z)
+	local maxDisp = colCfg.kartSweptMaxDisplacement
+	-- A larger jump is a teleport, not motion, so it says nothing about the contact face.
+	if relX * relX + relZ * relZ > maxDisp * maxDisp then
+		return minNx, minNz
+	end
+	local prevDx = box.dx - relX
+	local prevDz = box.dz - relZ
+
+	local bestT = -1.0
+	local bestPen = math.huge
+	local nx, nz = minNx, minNz
+	for axisIdx = 1, 4 do
+		local ux, uz = satAxis(box, axisIdx)
+		local eA, eB = projectPairExtents(box, ux, uz)
+		local prevProj = prevDx * ux + prevDz * uz
+		local prevGap = math.abs(prevProj) - (eA + eB)
+		if prevGap >= -colCfg.kartSweptContactSlop then
+			local side = if prevProj < 0.0 then -1.0 else 1.0
+			local penNow = (eA + eB) - side * (box.dx * ux + box.dz * uz)
+			if penNow > 0.0 then
+				local gap = math.max(prevGap, 0.0)
+				local t = gap / (gap + penNow)
+				if t > bestT or (t == bestT and penNow < bestPen) then
+					bestT = t
+					bestPen = penNow
+					nx, nz = side * ux, side * uz
+				end
+			end
+		end
+	end
+	return nx, nz
+end
+
+-- Contact point at the middle of the overlap region, returned on each kart's local X axis.
+local function computeContactLocalX(box: KartPairBox, nx: number, nz: number): (number, number)
+	local tx, tz = -nz, nx
+	local eAn, eBn = projectPairExtents(box, nx, nz)
+	local eAt, eBt = projectPairExtents(box, tx, tz)
+	local midN = 0.5 * (eAn + (box.dx * nx + box.dz * nz) - eBn)
+	local centreT = box.dx * tx + box.dz * tz
+	local midT = 0.5 * (math.max(-eAt, centreT - eBt) + math.min(eAt, centreT + eBt))
+	local px = nx * midN + tx * midT
+	local pz = nz * midN + tz * midT
+	return px * box.aRx + pz * box.aRz, (px - box.dx) * box.bRx + (pz - box.dz) * box.bRz
+end
+
+function KartSolver.measureMaxKartPenetration(participants: { CollisionParticipant }): number
+	local n = #participants
+	local maxPen = 0.0
+	for i = 1, n - 1 do
+		local aState = participants[i].state
+		for j = i + 1, n do
+			local box = buildKartPairBox(aState, participants[j].state)
+			if box ~= nil then
+				local hit, pen = satMinimumAxis(box)
+				if hit and pen > maxPen then
+					maxPen = pen
+				end
+			end
+		end
+	end
+	return maxPen
+end
+
+local function refreshForwardSpeed(state: KartState)
+	local _, _, fwd = Math3D.quatBasis(state.rot)
+	local signed = Math3D.dot(state.linVel, fwd)
+	state.speed = if math.abs(signed) < KartTuning.physics.SPEED_DEADBAND then 0.0 else signed
+end
+
+-- Geometry and velocity half of kart-kart contact (Bullet's solver role): iterated pairwise 2D OBB SAT,
+-- mass-weighted positional separation and normal momentum exchange. Kart body friction is 0
+-- (data/kart_characteristics.xml:L133, src/karts/kart.cpp:L747), so only the normal component changes.
+-- Returns: contacts detected before correction, their data, residual penetration (m), and the deepest
+-- penetration seen on each correction pass.
+function KartSolver.resolveKartKartPenetration(
+	participants: { CollisionParticipant },
+	maxPasses: number?
+): (number, { KartKartHitPair }, number, { number })
 	local n = #participants
 	if n < 2 then
-		return 0
+		return 0, {}, 0.0, {}
 	end
 	-- Deterministic pair order by sorted kart id for replay & client/server bit parity.
 	local sorted = table.clone(participants)
-	table.sort(sorted, function(a: CollisionParticipant, b: CollisionParticipant): boolean
+	table.sort(sorted, function(a, b)
 		return a.id < b.id
 	end)
 
 	local colCfg = KartTuning.collision
-	local impulseTicks = FixedStep.timeToTicks(colCfg.kartImpulseTime)
-	local collisions = 0
+	local hitPairs: { KartKartHitPair } = {}
+	-- Contact normal per pair, fixed for the whole tick so sustained throttle cannot flip it mid-solve.
+	local normals: { [number]: { number } } = {}
+	local detected: { [number]: boolean } = {}
 
 	for i = 1, n - 1 do
 		local aState = sorted[i].state
-		if ItemEffectState.isDriverInputSuppressed(aState.itemEffect) then
-			continue
-		end
-		local hA = computeChassisHalfExtents(aState.profile)
-		local aRight, aUp, aFwd = Math3D.quatBasis(aState.rot)
-		local cA = computeBoxCenter(aState.pos, aState.rot, hA)
-		local aRx, aRz = normalizeXZAxis(aRight, 1.0, 0.0)
-		local aFx, aFz = normalizeXZAxis(aFwd, 0.0, 1.0)
-		local radA = math.sqrt(hA.x * hA.x + hA.y * hA.y + hA.z * hA.z)
-
 		for j = i + 1, n do
 			local bState = sorted[j].state
-			if ItemEffectState.isDriverInputSuppressed(bState.itemEffect) then
+			local box = buildKartPairBox(aState, bState)
+			if box == nil then
 				continue
 			end
-			local hB = computeChassisHalfExtents(bState.profile)
-			local bRight, bUp, bFwd = Math3D.quatBasis(bState.rot)
-			local cB = computeBoxCenter(bState.pos, bState.rot, hB)
-
-			-- 3D oriented chassis-up vertical overlap test (Bullet 3D hull overlap: kart.cpp:L659-L731, physics.cpp:L674-L678)
-			local diff3 = Math3D.sub(cB, cA)
-			local avgUp = Math3D.normalize(Math3D.add(aUp, bUp), { x = 0, y = 1, z = 0 })
-			local projUpA = hA.x * math.abs(Math3D.dot(aRight, avgUp))
-				+ hA.y * math.abs(Math3D.dot(aUp, avgUp))
-				+ hA.z * math.abs(Math3D.dot(aFwd, avgUp))
-			local projUpB = hB.x * math.abs(Math3D.dot(bRight, avgUp))
-				+ hB.y * math.abs(Math3D.dot(bUp, avgUp))
-				+ hB.z * math.abs(Math3D.dot(bFwd, avgUp))
-			if math.abs(Math3D.dot(diff3, avgUp)) >= (projUpA + projUpB) then
+			local hit, minPen, minNx, minNz = satMinimumAxis(box)
+			if not hit or minPen <= colCfg.kartPenTolerance then
 				continue
 			end
-
-			local dx = cB.x - cA.x
-			local dz = cB.z - cA.z
-			local radB = math.sqrt(hB.x * hB.x + hB.y * hB.y + hB.z * hB.z)
-			if (dx * dx + dz * dz) > (radA + radB) * (radA + radB) then
-				continue
-			end
-			local bRx, bRz = normalizeXZAxis(bRight, 1.0, 0.0)
-			local bFx, bFz = normalizeXZAxis(bFwd, 0.0, 1.0)
-
-			local minPen = math.huge
-			local bestNx = 1.0
-			local bestNz = 0.0
-			local separated = false
-
-			for axisIdx = 1, 4 do
-				local ux: number
-				local uz: number
-				if axisIdx == 1 then
-					ux, uz = aRx, aRz
-				elseif axisIdx == 2 then
-					ux, uz = aFx, aFz
-				elseif axisIdx == 3 then
-					ux, uz = bRx, bRz
-				else
-					ux, uz = bFx, bFz
-				end
-
-				local projA = hA.x * math.abs(aRx * ux + aRz * uz) + hA.z * math.abs(aFx * ux + aFz * uz)
-				local projB = hB.x * math.abs(bRx * ux + bRz * uz) + hB.z * math.abs(bFx * ux + bFz * uz)
-				local cProj = dx * ux + dz * uz
-				local pen = (projA + projB) - math.abs(cProj)
-				if pen <= 0.0 then
-					separated = true
-					break
-				end
-				if pen < minPen then
-					minPen = pen
-					if cProj < 0.0 then
-						bestNx, bestNz = -ux, -uz
-					else
-						bestNx, bestNz = ux, uz
-					end
-				end
-			end
-
-			if separated or minPen <= 0.0 or minPen == math.huge then
-				continue
-			end
-
-			collisions += 1
-
-			local mA = getEffectiveMass(aState)
-			local mB = getEffectiveMass(bState)
-			local invMA = 1.0 / mA
-			local invMB = 1.0 / mB
-			local invSum = invMA + invMB
-			local shareA = invMA / invSum
-			local shareB = invMB / invSum
-
-			-- Mass-weighted positional separation along minimum penetration axis (n: A -> B)
-			aState.pos.x -= bestNx * minPen * shareA
-			aState.pos.z -= bestNz * minPen * shareA
-			bState.pos.x += bestNx * minPen * shareB
-			bState.pos.z += bestNz * minPen * shareB
-			aState.lastSafePos = { x = aState.pos.x, y = aState.pos.y, z = aState.pos.z }
-			bState.lastSafePos = { x = bState.pos.x, y = bState.pos.y, z = bState.pos.z }
-
-			-- Mass-weighted normal momentum exchange with speed-dependent STK restitution
-			local rvx = bState.linVel.x - aState.linVel.x
-			local rvz = bState.linVel.z - aState.linVel.z
-			local vRelN = rvx * bestNx + rvz * bestNz
-			if vRelN < 0.0 then
-				local rest = evalWallRestitution(-vRelN)
-				local jNorm = -(1.0 + rest) * vRelN / invSum
-				aState.linVel.x -= bestNx * (jNorm * invMA)
-				aState.linVel.z -= bestNz * (jNorm * invMA)
-				bState.linVel.x += bestNx * (jNorm * invMB)
-				bState.linVel.z += bestNz * (jNorm * invMB)
-			end
-
-			-- STK Physics::KartKartCollision timed separation impulse (physics.cpp:L472-L556)
-			local fB = (mA / mB)
-				* (
-					if math.abs(bState.speed) > 1e-3
-						then math.max(1.0, math.abs(aState.speed)) / math.max(1.0, math.abs(bState.speed))
-						else 1.5
-				)
-			fB = math.clamp(fB, colCfg.kartRatioMin, colCfg.kartRatioMax)
-			local fA = 1.0 / fB
-
-			local velB_n = bState.linVel.x * bestNx + bState.linVel.z * bestNz
-			local velA_n = aState.linVel.x * bestNx + aState.linVel.z * bestNz
-			local velDiff = velB_n - velA_n
-			if velDiff < 0.0 then
-				local speedTerm = math.max(colCfg.kartRamVelFloor, math.abs(velA_n))
-				fA = math.min(colCfg.kartRamBonusMax, fA * (1.0 - velDiff / speedTerm))
-			else
-				local speedTerm = math.max(colCfg.kartRamVelFloor, math.abs(velB_n))
-				fB = math.min(colCfg.kartRamBonusMax, fB * (1.0 + velDiff / speedTerm))
-			end
-			fA *= fA
-			fB *= fB
-
-			if aState.timedImpulseTicks <= 0 then
-				aState.timedImpulsePerSec =
-					{ x = -bestNx * colCfg.kartImpulse * fA, y = 0.0, z = -bestNz * colCfg.kartImpulse * fA }
-				aState.timedImpulseTicks = impulseTicks
-				aState.angVel = { x = 0.0, y = 0.0, z = 0.0 }
-			end
-			if bState.timedImpulseTicks <= 0 then
-				bState.timedImpulsePerSec =
-					{ x = bestNx * colCfg.kartImpulse * fB, y = 0.0, z = bestNz * colCfg.kartImpulse * fB }
-				bState.timedImpulseTicks = impulseTicks
-				bState.angVel = { x = 0.0, y = 0.0, z = 0.0 }
-			end
-
-			-- Transfer bomb on kart-kart collision (src/karts/kart.cpp:L2317-L2326)
-			if
-				aState.attachmentType == ItemTuning.ATTACHMENT_BOMB
-				and aState.attachmentTicksLeft > 0
-				and bState.attachmentType == ItemTuning.ATTACHMENT_NONE
-				and not ItemEffectState.isInvulnerable(bState.itemEffect)
-			then
-				bState.attachmentType = ItemTuning.ATTACHMENT_BOMB
-				bState.attachmentTicksLeft = aState.attachmentTicksLeft
-				aState.attachmentType = ItemTuning.ATTACHMENT_NONE
-				aState.attachmentTicksLeft = 0
-			elseif
-				bState.attachmentType == ItemTuning.ATTACHMENT_BOMB
-				and bState.attachmentTicksLeft > 0
-				and aState.attachmentType == ItemTuning.ATTACHMENT_NONE
-				and not ItemEffectState.isInvulnerable(aState.itemEffect)
-			then
-				aState.attachmentType = ItemTuning.ATTACHMENT_BOMB
-				aState.attachmentTicksLeft = bState.attachmentTicksLeft
-				bState.attachmentType = ItemTuning.ATTACHMENT_NONE
-				bState.attachmentTicksLeft = 0
-			end
-
-			local _, _, newAFwd = Math3D.quatBasis(aState.rot)
-			local _, _, newBFwd = Math3D.quatBasis(bState.rot)
-			local sA = Math3D.dot(aState.linVel, newAFwd)
-			local sB = Math3D.dot(bState.linVel, newBFwd)
-			aState.speed = if math.abs(sA) < KartTuning.physics.SPEED_DEADBAND then 0.0 else sA
-			bState.speed = if math.abs(sB) < KartTuning.physics.SPEED_DEADBAND then 0.0 else sB
+			local nx, nz = selectContactNormal(box, aState, bState, minNx, minNz)
+			local pairKey = (i - 1) * n + j
+			normals[pairKey] = { nx, nz }
+			detected[pairKey] = true
+			local aLocalX, bLocalX = computeContactLocalX(box, nx, nz)
+			local aRight = Math3D.quatBasis(aState.rot)
+			local bRight = Math3D.quatBasis(bState.rot)
+			table.insert(hitPairs, {
+				aId = sorted[i].id,
+				bId = sorted[j].id,
+				aState = aState,
+				bState = bState,
+				nx = nx,
+				nz = nz,
+				aContactLocalX = aLocalX,
+				bContactLocalX = bLocalX,
+				aPreSpeed = aState.speed,
+				bPreSpeed = bState.speed,
+				aPreVelLocalX = Math3D.dot(aState.linVel, aRight),
+				bPreVelLocalX = Math3D.dot(bState.linVel, bRight),
+			})
 		end
 	end
 
+	local passPens: { number } = {}
+	if #hitPairs == 0 then
+		return 0, hitPairs, 0.0, passPens
+	end
+
+	-- Each kart's Bullet restitution follows its own speed (kart.cpp:L1454), captured before correction.
+	local restitutions: { number } = table.create(n, 0.0)
+	for i = 1, n do
+		restitutions[i] = evalWallRestitution(sorted[i].state.speed)
+	end
+
+	for pass = 1, maxPasses or colCfg.kartMaxPasses do
+		local passMaxPen = 0.0
+		for i = 1, n - 1 do
+			local aState = sorted[i].state
+			for j = i + 1, n do
+				local bState = sorted[j].state
+				local box = buildKartPairBox(aState, bState)
+				if box == nil then
+					continue
+				end
+				local hit, minPen, minNx, minNz = satMinimumAxis(box)
+				if not hit or minPen <= colCfg.kartPenTolerance then
+					continue
+				end
+				local pairKey = (i - 1) * n + j
+				local normal = normals[pairKey]
+				if normal == nil then
+					-- Pair created by an earlier correction this tick: separate it, but it gets no effects.
+					local newNx, newNz = selectContactNormal(box, aState, bState, minNx, minNz)
+					normal = { newNx, newNz }
+					normals[pairKey] = normal
+				end
+				local nx, nz = normal[1], normal[2]
+				local eA, eB = projectPairExtents(box, nx, nz)
+				local depth = (eA + eB) - (box.dx * nx + box.dz * nz)
+				if depth <= colCfg.kartPenTolerance then
+					continue
+				end
+				passMaxPen = math.max(passMaxPen, depth)
+
+				local invMA = getEffectiveInvMass(aState)
+				local invMB = getEffectiveInvMass(bState)
+				local invSum = invMA + invMB
+				local shareA = invMA / invSum
+				local shareB = invMB / invSum
+
+				-- Mass-weighted positional separation along the contact normal
+				aState.pos.x -= nx * depth * shareA
+				aState.pos.z -= nz * depth * shareA
+				bState.pos.x += nx * depth * shareB
+				bState.pos.z += nz * depth * shareB
+				aState.lastSafePos = { x = aState.pos.x, y = aState.pos.y, z = aState.pos.z }
+				bState.lastSafePos = { x = bState.pos.x, y = bState.pos.y, z = bState.pos.z }
+
+				-- Mass-weighted normal momentum exchange. Restitution is rA * rB (btManifoldResult.cpp:L39-L42),
+				-- applied on the first pass to detected contacts above the resting threshold only.
+				local vRelN = (bState.linVel.x - aState.linVel.x) * nx + (bState.linVel.z - aState.linVel.z) * nz
+				if vRelN < 0.0 then
+					local rest = 0.0
+					if pass == 1 and detected[pairKey] and -vRelN >= colCfg.restContactBounceVel then
+						rest = restitutions[i] * restitutions[j]
+					end
+					local jNorm = -(1.0 + rest) * vRelN / invSum
+					aState.linVel.x -= nx * (jNorm * invMA)
+					aState.linVel.z -= nz * (jNorm * invMA)
+					bState.linVel.x += nx * (jNorm * invMB)
+					bState.linVel.z += nz * (jNorm * invMB)
+				end
+
+				refreshForwardSpeed(aState)
+				refreshForwardSpeed(bState)
+			end
+		end
+		table.insert(passPens, passMaxPen)
+		if passMaxPen <= colCfg.kartPenTolerance then
+			break
+		end
+	end
+
+	return #hitPairs, hitPairs, KartSolver.measureMaxKartPenetration(sorted), passPens
+end
+
+-- Moves a bomb between karts (Attachment::set + clear, src/items/attachment.cpp:L116-L190, L426-L432).
+local function passBomb(from: KartState, fromId: number, to: KartState)
+	clearSwatterState(to)
+	ItemEffectState.setParachuteDrag(to.itemEffect, false)
+	to.attachmentType = ItemTuning.ATTACHMENT_BOMB
+	to.attachmentTicksLeft = from.attachmentTicksLeft + FixedStep.timeToTicks(ItemTuning.bomb.TIME_INCREASE_SEC)
+	to.attachmentInitialSpeed = 0.0
+	to.attachmentPrevOwnerId = fromId
+	from.attachmentType = ItemTuning.ATTACHMENT_NONE
+	from.attachmentTicksLeft = 0
+	from.attachmentInitialSpeed = 0.0
+end
+
+-- Ported from Attachment::handleCollisionWithKart (src/items/attachment.cpp:L401-L459), called once for
+-- the first kart of the pair (src/physics/physics.cpp:L443-L446).
+local function handleBombOnKartContact(pair: KartKartHitPair, numKarts: number)
+	local a = pair.aState
+	local b = pair.bState
+	if a.attachmentType == ItemTuning.ATTACHMENT_BOMB then
+		if KartSolver.isShielded(b) then
+			KartSolver.decreaseShieldTime(b)
+		elseif b.attachmentType == ItemTuning.ATTACHMENT_BOMB then
+			-- Two bombs: both explode on their next item step
+			a.attachmentTicksLeft = 0
+			b.attachmentTicksLeft = 0
+		elseif a.attachmentPrevOwnerId ~= pair.bId or numKarts <= 2 then
+			passBomb(a, pair.aId, b)
+		end
+	elseif
+		b.attachmentType == ItemTuning.ATTACHMENT_BOMB and (b.attachmentPrevOwnerId ~= pair.aId or numKarts <= 2)
+	then
+		if KartSolver.isShielded(a) then
+			KartSolver.decreaseShieldTime(a)
+		else
+			passBomb(b, pair.bId, a)
+		end
+	end
+end
+
+-- Timed push along the kart's own local X, skipped while one is already running
+-- (src/physics/physics.cpp:L529-L556).
+local function pushKartSideways(state: KartState, signedImpulse: number)
+	if state.timedImpulseTicks > 0 then
+		return
+	end
+	local right = Math3D.quatBasis(state.rot)
+	state.timedImpulsePerSec = Math3D.scale(right, signedImpulse)
+	state.timedImpulseTicks = FixedStep.timeToTicks(KartTuning.collision.kartImpulseTime)
+	state.angVel = { x = 0.0, y = 0.0, z = 0.0 }
+end
+
+-- Gameplay half of kart-kart contact, run once per detected pair per tick. Ported from
+-- Physics::KartKartCollision (src/physics/physics.cpp:L438-L558).
+function KartSolver.applyKartKartEffects(hitPairs: { KartKartHitPair }, opts: KartKartEffectOptions)
+	local colCfg = KartTuning.collision
+
+	for _, pair in hitPairs do
+		if opts.applyAttachments then
+			handleBombOnKartContact(pair, opts.numKarts)
+		end
+
+		local aIsRight = pair.aContactLocalX < pair.bContactLocalX -- physics.cpp:L458-L467
+		local left = if aIsRight then pair.bState else pair.aState
+		local right = if aIsRight then pair.aState else pair.bState
+		local leftSpeed = if aIsRight then pair.bPreSpeed else pair.aPreSpeed
+		local rightSpeed = if aIsRight then pair.aPreSpeed else pair.bPreSpeed
+		local velLeft = if aIsRight then pair.bPreVelLocalX else pair.aPreVelLocalX
+		local velRight = if aIsRight then pair.aPreVelLocalX else pair.bPreVelLocalX
+
+		-- Base kart mass, without attachment weight (physics.cpp:L472-L475)
+		local rightMass = right.profile.mass
+		local fRight = if rightMass > 0 then left.profile.mass / rightMass else colCfg.kartRatioFallback
+		fRight *= if rightSpeed > 0 then leftSpeed / rightSpeed else colCfg.kartRatioFallback -- L477-L480
+		fRight = math.clamp(fRight, colCfg.kartRatioMin, colCfg.kartRatioMax) -- L483-L486
+		local fLeft = 1.0 / fRight
+
+		-- Ramming bonus from sideways velocity (physics.cpp:L489-L523)
+		local velDiff = velRight + velLeft
+		if velDiff < 0.0 then
+			if math.abs(velLeft) > colCfg.kartRamVelFloor then
+				fLeft *= 1.0 - velDiff / math.abs(velLeft)
+			end
+			fLeft = math.min(fLeft, colCfg.kartRamBonusMax)
+		else
+			if math.abs(velRight) > colCfg.kartRamVelFloor then
+				fRight *= 1.0 + velDiff / math.abs(velRight)
+			end
+			fRight = math.min(fRight, colCfg.kartRamBonusMax)
+		end
+
+		-- Squared factors (physics.cpp:L525-L527)
+		pushKartSideways(right, colCfg.kartImpulse * fRight * fRight)
+		pushKartSideways(left, -colCfg.kartImpulse * fLeft * fLeft)
+	end
+end
+
+function KartSolver.resolveKartKartCollisions(
+	participants: { CollisionParticipant },
+	opts: KartKartEffectOptions?
+): number
+	local collisions, hitPairs = KartSolver.resolveKartKartPenetration(participants)
+	if collisions > 0 then
+		KartSolver.applyKartKartEffects(hitPairs, opts or { numKarts = #participants, applyAttachments = true })
+	end
 	return collisions
 end
 

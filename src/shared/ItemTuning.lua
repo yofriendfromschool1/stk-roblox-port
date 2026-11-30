@@ -148,6 +148,7 @@ ItemTuning.anvil = table.freeze({
 
 ItemTuning.bomb = table.freeze({
 	DURATION_SEC = 30.0, -- data/stk_config.xml:L221 time="30.0"
+	TIME_INCREASE_SEC = 0.0, -- added on each kart-to-kart pass, data/stk_config.xml:L221 time-increase="0.0"
 	EXPLOSION_DURATION_SEC = 1.5, -- data/kart_characteristics.xml:L301 duration="1.5"
 	RADIUS = 6.0, -- data/kart_characteristics.xml:L301 radius="6"
 	INVULNERABILITY_SEC = 7.0, -- data/kart_characteristics.xml:L302 invulnerability-time="7"

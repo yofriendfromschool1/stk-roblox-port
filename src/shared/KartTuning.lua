@@ -380,6 +380,12 @@ KartTuning.collision = {
 	kartRatioMax = 1.25, -- src/physics/physics.cpp:L483-L484
 	kartRamBonusMax = 2.0, -- src/physics/physics.cpp:L512-L522
 	kartRamVelFloor = 2.0, -- m/s, src/physics/physics.cpp:L510, L519
+	kartRatioFallback = 1.5, -- src/physics/physics.cpp:L475, L480
+	-- OpenKart solver-internal kart-kart values (replace Bullet's hull solver; not upstream STK constants)
+	kartMaxPasses = 16, -- correction passes per tick; exits early once converged
+	kartPenTolerance = 1e-4, -- m, penetration treated as separated
+	kartSweptContactSlop = 0.05, -- m, start-of-tick overlap still counted as touching on that axis
+	kartSweptMaxDisplacement = 1.0, -- m per tick; larger relative motion is a teleport (120 m/s)
 }
 
 -- AI controller constants (src/karts/controller/ai_base_controller.cpp, skidding_ai.cpp, data/stk_config.xml:L350-L424)

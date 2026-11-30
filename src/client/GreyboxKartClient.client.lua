@@ -274,7 +274,16 @@ local itemVisuals = ItemPresentation.create()
 local flyableVisuals = FlyablePresentation.create()
 local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
 local remoteKartStates: { [string]: KartSolver.KartState } = {}
-local remoteSnapshotBase: { [string]: { pos: Math3D.Vec3, linVel: Math3D.Vec3, rot: Math3D.Quat } } = {}
+local remoteSnapshotBase: {
+	[string]: {
+		pos: Math3D.Vec3,
+		linVel: Math3D.Vec3,
+		rot: Math3D.Quat,
+		speed: number,
+		timedImpulseTicks: number,
+	},
+} =
+	{}
 local remoteKartVisuals: { [string]: KartPresentation.VisualKart } = {}
 local remoteInterpBuffers: { [string]: RemoteInterp.Buffer } = {}
 local sfxPlayer = SfxPlayer.create()
@@ -702,6 +711,8 @@ local function syncRemoteKartStates(remotes: { GreyboxProtocol.RemoteKartState }
 			pos = { x = rs.pos.x, y = rs.pos.y, z = rs.pos.z },
 			linVel = { x = rs.linVel.x, y = rs.linVel.y, z = rs.linVel.z },
 			rot = { w = rs.rot.w, x = rs.rot.x, y = rs.rot.y, z = rs.rot.z },
+			speed = rs.speed,
+			timedImpulseTicks = rs.timedImpulseTicks,
 		}
 	end
 	for id, _ in remoteKartStates do
@@ -721,6 +732,9 @@ local function resetRemotesToSnapshotBase()
 			rs.lastSafePos = { x = base.pos.x, y = base.pos.y, z = base.pos.z }
 			rs.linVel = { x = base.linVel.x, y = base.linVel.y, z = base.linVel.z }
 			rs.rot = { w = base.rot.w, x = base.rot.x, y = base.rot.y, z = base.rot.z }
+			-- Collision prediction mutates these, so replay must start from the snapshot values too
+			rs.speed = base.speed
+			rs.timedImpulseTicks = base.timedImpulseTicks
 		end
 	end
 end
@@ -1056,7 +1070,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 						end
 						advanceRemotesKinematic(FixedStep.FIXED_DT)
 						local rParticipants = buildClientCollisionParticipants()
-						KartSolver.resolveKartKartCollisions(rParticipants)
+						KartSolver.resolveKartKartCollisions(
+							rParticipants,
+							{ numKarts = #rParticipants, applyAttachments = false }
+						)
 						if localState.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
 							KartSolver.checkSwatterHits(
 								localState,
@@ -1245,7 +1262,11 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			end
 			advanceRemotesKinematic(fixedDt)
 			local lParticipants = buildClientCollisionParticipants()
-			KartSolver.resolveKartKartCollisions(lParticipants)
+			-- Predict geometry, velocity and impulse only; attachment transfers arrive from the server.
+			KartSolver.resolveKartKartCollisions(lParticipants, { numKarts = #lParticipants, applyAttachments = false })
+			if IS_STUDIO then
+				Workspace:SetAttribute("OpenKartClientLastMaxPen", KartSolver.measureMaxKartPenetration(lParticipants))
+			end
 			if localState.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
 				KartSolver.checkSwatterHits(
 					localState,

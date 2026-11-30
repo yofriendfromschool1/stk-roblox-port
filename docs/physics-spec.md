@@ -365,6 +365,11 @@ The solver exposes a unified impulse/disruption queue supporting both instantane
    - `leftKart`: local `(-collisionImpulse * f_L, 0, 0)` over `collisionImpulseTime = 0.1 s` (`12 ticks`).
    - Base `collisionImpulse = 3000 N` → total impulse `300 * f² N·s`.
    - Zero both karts' `angularVelocity` on impact to prevent chaotic spinouts.
+6. Contact solve (OpenKart replacement for Bullet, runs after every kart has stepped):
+   - Contacts are detected for all pairs before any correction; only those pairs get steps 1-5, once per tick.
+   - Separation is mass-weighted (anvil weight included) along a normal fixed for the tick, iterated until penetration `<= 1e-4 m` or 16 passes.
+   - Restitution is `r(|v_A|) * r(|v_B|)` on the first pass, zero below the resting threshold (`2.0 m/s`).
+7. Bomb on contact (`src/items/attachment.cpp:L401-L459`, server only): a shield on the receiver blocks the pass and is used up; two bombs both explode; otherwise the bomb moves with its remaining time (`time-increase = 0.0`, `stk_config.xml:L221`), but not back to its previous owner unless the race has `<= 2` karts.
 
 ### 7.2 Wall / Track Collisions & Push-Back Bumpers (`src/karts/kart.cpp:L2334-L2464`, `data/stk_config.xml:L478-L481`)
 

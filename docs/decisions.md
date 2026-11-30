@@ -68,3 +68,8 @@ Consequences:
 ## 10. Chase Camera Math Is Pure Luau (`src/shared/camera/ChaseCamera.lua`)
 - **Decision:** Per-frame follow-camera math lives in a Roblox-API-free module fed only interpolated inputs (including speed); the client writes `Camera.CFrame` from its output. `FrameTrace` plus `src/client/diagnostics/FrameTraceProbe.lua` capture Studio frame/tick traces (`Workspace` attribute `OpenKartFrameTrace`).
 - **Rationale:** Lets frame pacing at `540` and `60` FPS be tested headlessly.
+
+## 11. Kart-Kart Contact: Solve Iterated, Effects Once, Attachments Server-Only (`src/shared/sim/KartSolver.lua`)
+- **Decision:** After all karts step, `resolveKartKartPenetration` records contacts, then iterates separation along a per-tick contact normal chosen from start-of-tick positions. `applyKartKartEffects` runs once per recorded pair. The predicting client passes `applyAttachments = false`; `attachmentPrevOwnerId` is kept in `captureNetState` but not encoded on the wire.
+- **Rationale:** A single pass left up to `0.18 m` of overlap in 3-4 kart chains under nitro (headless harness), and re-running effects on correction passes moved a bomb through several karts in one tick. Bomb ownership is a game result, so only the server decides it.
+

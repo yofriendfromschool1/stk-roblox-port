@@ -159,7 +159,8 @@ return {
 			assertNear(dvLight / dvHeavy, mH / mL, 1e-5, "delta-v ratio equals inverse mass ratio (mH/mL)")
 			assertEqual(kLight.timedImpulseTicks, 12, "timed central push armed on light kart (0.1s)")
 			assertEqual(kHeavy.timedImpulseTicks, 12, "timed central push armed on heavy kart (0.1s)")
-			assert(kLight.timedImpulsePerSec.z < 0 and kHeavy.timedImpulsePerSec.z > 0, "opposing separation impulses")
+			-- STK pushes along each kart's local X, not the contact normal (src/physics/physics.cpp:L529-L556)
+			assert(kLight.timedImpulsePerSec.x < 0 and kHeavy.timedImpulsePerSec.x > 0, "opposing sideways impulses")
 			assert(kHeavy.pos.z - kLight.pos.z >= 1.43, "karts separated cleanly along normal")
 		end,
 	},

@@ -1204,6 +1204,7 @@ function GreyboxKartServer.start()
 				local ticks = math.max(0, math.floor(tonumber(b) or 7200))
 				targetSt.attachmentType = ItemTuning.ATTACHMENT_BOMB
 				targetSt.attachmentTicksLeft = ticks
+				targetSt.attachmentPrevOwnerId = -1
 				firstEntry.forceSnapshot = true
 				return ticks
 			elseif op == "getCollisionParticipants" then
@@ -1258,6 +1259,28 @@ function GreyboxKartServer.start()
 				end
 				firstEntry.forceSnapshot = true
 				return entry.id
+			elseif op == "measureMaxPen" then
+				local parts: { KartSolver.CollisionParticipant } = {}
+				if dummyEnabled then
+					table.insert(parts, { id = TestDummyKart.DUMMY_KART_ID, state = dummyState })
+				end
+				for _, extra in extraAIs do
+					table.insert(parts, { id = extra.id, state = extra.state })
+				end
+				if localP2State ~= nil then
+					table.insert(parts, { id = LOCAL_P2_KART_ID, state = localP2State })
+				end
+				local pIdx = 1
+				for _, pEntry in entries do
+					pIdx += 1
+					local numId = if pEntry.player.UserId ~= 0 then pEntry.player.UserId else pIdx
+					table.insert(parts, { id = numId, state = pEntry.state })
+				end
+				return KartSolver.measureMaxKartPenetration(parts)
+			elseif op == "grantNitro" and firstEntry ~= nil then
+				KartSolver.addNitro(firstEntry.state, tonumber(a) or 20.0)
+				firstEntry.forceSnapshot = true
+				return true
 			end
 			return nil
 		end
@@ -1975,7 +1998,9 @@ function GreyboxKartServer.start()
 				end
 			end
 
-			if KartSolver.resolveKartKartCollisions(collisionParticipants) > 0 then
+			-- After every kart has stepped: the chassis sweep inside step() does not see other karts.
+			local contactOpts = { numKarts = #collisionParticipants, applyAttachments = true }
+			if KartSolver.resolveKartKartCollisions(collisionParticipants, contactOpts) > 0 then
 				for _, other in entries do
 					other.forceSnapshot = true
 				end

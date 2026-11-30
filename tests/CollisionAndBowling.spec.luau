@@ -250,4 +250,376 @@ table.insert(tests, {
 	end,
 })
 
+-- Kart-kart contact under sustained throttle / nitro (src/physics/physics.cpp:L438-L558)
+
+local flatQuery = {
+	raycast = function(origin: Math3D.Vec3, dir: Math3D.Vec3, maxDist: number)
+		if dir.y < -0.5 and origin.y >= 0.0 and origin.y + dir.y * maxDist <= 0.0 then
+			local t = -origin.y / dir.y
+			return {
+				point = { x = origin.x + dir.x * t, y = 0.0, z = origin.z + dir.z * t },
+				normal = { x = 0, y = 1, z = 0 },
+				distance = t,
+				materialName = "road.jpg",
+			}
+		end
+		return nil
+	end,
+}
+
+local MAX_POST_PEN = 1e-3
+local RAM_TICKS = 240
+
+local function makeInput(accel: number, brake: boolean, nitro: boolean): KartSolver.KartInput
+	return {
+		accel = accel,
+		brake = brake,
+		steer = 0.0,
+		drift = false,
+		nitro = nitro,
+		fire = false,
+		lookBack = false,
+	}
+end
+
+local function makeKart(x: number, z: number, yaw: number, speed: number): KartSolver.KartState
+	local prof = KartTuning.buildProfileForKart("tux", "best")
+	local k = KartSolver.createState(prof, { x = x, y = 0.30, z = z }, yaw)
+	k.linVel = { x = math.sin(yaw) * speed, y = 0.0, z = math.cos(yaw) * speed }
+	k.speed = speed
+	return k
+end
+
+type Rammer = {
+	state: KartSolver.KartState,
+	throttle: boolean,
+	holdYaw: number?, -- steer to keep pushing along this heading
+}
+
+-- Sign of the steer input that turns a kart toward +yaw.
+local function steerSignForPositiveYaw(): number
+	local k = makeKart(0, 0, 0, 10.0)
+	local input = makeInput(1.0, false, false)
+	input.steer = 1.0
+	for _ = 1, 60 do
+		KartSolver.step(k, input, flatQuery :: any, FixedStep.FIXED_DT)
+	end
+	local _, _, fwd = Math3D.quatBasis(k.rot)
+	return if fwd.x > 0 then 1.0 else -1.0
+end
+
+-- Steps every kart, then resolves once per tick exactly as the server does. `pairsAhead` lists pairs with an
+-- axis between them. Their order along it may only swap while they are a full kart width apart sideways
+-- (driving around); swapping any closer means one went through the other.
+local function runRam(
+	label: string,
+	rammers: { Rammer },
+	pairsAhead: { { a: number, b: number, axisX: number, axisZ: number } },
+	useNitro: boolean
+)
+	local dt = FixedStep.FIXED_DT
+	local steerSign = steerSignForPositiveYaw()
+	local participants: { KartSolver.CollisionParticipant } = {}
+	for i, r in rammers do
+		table.insert(participants, { id = i, state = r.state })
+		if useNitro and r.throttle then
+			KartSolver.addNitro(r.state, 20.0)
+		end
+	end
+	local contacts = 0
+	local prevRel: { { x: number, z: number } } = {}
+	for pairIdx, p in pairsAhead do
+		local a = rammers[p.a].state
+		local b = rammers[p.b].state
+		prevRel[pairIdx] = { x = b.pos.x - a.pos.x, z = b.pos.z - a.pos.z }
+	end
+	for tick = 1, RAM_TICKS do
+		for _, r in rammers do
+			local input = makeInput(if r.throttle then 1.0 else 0.0, not r.throttle, useNitro and r.throttle)
+			if r.holdYaw ~= nil then
+				local _, _, fwd = Math3D.quatBasis(r.state.rot)
+				local err = r.holdYaw - math.atan2(fwd.x, fwd.z)
+				input.steer = math.clamp(steerSign * err * 4.0, -1.0, 1.0)
+			end
+			KartSolver.step(r.state, input, flatQuery :: any, dt)
+		end
+		local count, hitPairs, residual = KartSolver.resolveKartKartPenetration(participants)
+		contacts += count
+		KartSolver.applyKartKartEffects(hitPairs, { numKarts = #participants, applyAttachments = true })
+		local ctx = string.format("%s nitro=%s tick=%d", label, tostring(useNitro), tick)
+		assertTrue(residual <= MAX_POST_PEN, string.format("%s residual penetration %.5f m", ctx, residual))
+		for pairIdx, p in pairsAhead do
+			local a = rammers[p.a].state
+			local b = rammers[p.b].state
+			local relX = b.pos.x - a.pos.x
+			local relZ = b.pos.z - a.pos.z
+			local last = prevRel[pairIdx]
+			local jump = math.sqrt((relX - last.x) ^ 2 + (relZ - last.z) ^ 2)
+			assert(jump < 0.7, string.format("%s relative position jumped %.3f m", ctx, jump))
+			local along = relX * p.axisX + relZ * p.axisZ
+			local lastAlong = last.x * p.axisX + last.z * p.axisZ
+			if (along < 0) ~= (lastAlong < 0) then
+				local perp = math.abs(relX * p.axisZ - relZ * p.axisX)
+				local kartWidth = 0.5 * (a.profile.width + b.profile.width)
+				assert(perp >= 0.95 * kartWidth, string.format("%s passed through (sideways gap %.3f m)", ctx, perp))
+			end
+			prevRel[pairIdx] = { x = relX, z = relZ }
+		end
+	end
+	assertTrue(contacts > 0, string.format("%s nitro=%s never made contact", label, tostring(useNitro)))
+end
+
+local function ramTest(
+	name: string,
+	build: () -> ({ Rammer }, { { a: number, b: number, axisX: number, axisZ: number } })
+)
+	table.insert(tests, {
+		name = "sustained ram (240 ticks, throttle and nitro): " .. name,
+		fn = function()
+			for _, useNitro in { false, true } do
+				local rammers, pairsAhead = build()
+				runRam(name, rammers, pairsAhead, useNitro)
+			end
+		end,
+	})
+end
+
+ramTest("rear-end into a braked kart", function()
+	return {
+		{ state = makeKart(0, 0, 0, 25.0), throttle = true },
+		{ state = makeKart(0, 2.0, 0, 0.0), throttle = false },
+	}, { { a = 1, b = 2, axisX = 0, axisZ = 1 } }
+end)
+
+ramTest("head-on aligned", function()
+	return {
+		{ state = makeKart(0, 0, 0, 30.0), throttle = true },
+		{ state = makeKart(0, 3.0, math.pi, 30.0), throttle = true },
+	}, { { a = 1, b = 2, axisX = 0, axisZ = 1 } }
+end)
+
+ramTest("head-on with 0.5 m lateral offset", function()
+	return {
+		{ state = makeKart(0, 0, 0, 30.0), throttle = true },
+		{ state = makeKart(0.5, 3.0, math.pi, 30.0), throttle = true },
+	}, { { a = 1, b = 2, axisX = 0, axisZ = 1 } }
+end)
+
+ramTest("45 degree T-bone into a braked kart", function()
+	return {
+		{ state = makeKart(0, 0, 0, 30.0), throttle = true },
+		{ state = makeKart(0.2, 2.5, math.pi / 4, 0.0), throttle = false },
+	}, { { a = 1, b = 2, axisX = 0, axisZ = 1 } }
+end)
+
+ramTest("45 degree converging paths", function()
+	local s = math.sin(math.pi / 4)
+	local len = math.sqrt((3.0 * s) ^ 2 + (3.0 * s + 3.0) ^ 2)
+	return {
+		{ state = makeKart(0, -3.0, 0, 28.0), throttle = true },
+		{ state = makeKart(3.0 * s, 3.0 * s, math.pi * 1.25, 28.0), throttle = true },
+	}, { { a = 1, b = 2, axisX = 3.0 * s / len, axisZ = (3.0 * s + 3.0) / len } }
+end)
+
+ramTest("side-by-side steering into each other", function()
+	return {
+		{ state = makeKart(0, 0, 0.12, 25.0), throttle = true, holdYaw = 0.12 },
+		{ state = makeKart(1.1, 0, -0.12, 25.0), throttle = true, holdYaw = -0.12 },
+	}, { { a = 1, b = 2, axisX = 1, axisZ = 0 } }
+end)
+
+ramTest("3-kart sandwich", function()
+	return {
+		{ state = makeKart(0, 0, 0, 30.0), throttle = true },
+		{ state = makeKart(0.1, 2.0, 0, 0.0), throttle = false },
+		{ state = makeKart(-0.1, 4.0, math.pi, 30.0), throttle = true },
+	}, {
+		{ a = 1, b = 2, axisX = 0, axisZ = 1 },
+		{ a = 2, b = 3, axisX = 0, axisZ = 1 },
+		{ a = 1, b = 3, axisX = 0, axisZ = 1 },
+	}
+end)
+
+ramTest("4-kart pile-up", function()
+	return {
+		{ state = makeKart(0, 0, 0, 30.0), throttle = true },
+		{ state = makeKart(0, 1.44, 0, 0.0), throttle = false },
+		{ state = makeKart(0, 2.88, 0, 0.0), throttle = false },
+		{ state = makeKart(0, 4.32, math.pi, 30.0), throttle = true },
+	}, {
+		{ a = 1, b = 2, axisX = 0, axisZ = 1 },
+		{ a = 2, b = 3, axisX = 0, axisZ = 1 },
+		{ a = 3, b = 4, axisX = 0, axisZ = 1 },
+	}
+end)
+
+local function resolveWithEffects(
+	participants: { KartSolver.CollisionParticipant },
+	applyAttachments: boolean
+): { KartSolver.KartKartHitPair }
+	local _, hitPairs = KartSolver.resolveKartKartPenetration(participants)
+	KartSolver.applyKartKartEffects(hitPairs, { numKarts = #participants, applyAttachments = applyAttachments })
+	return hitPairs
+end
+
+table.insert(tests, {
+	name = "contact face comes from start-of-tick positions, not the shallowest axis",
+	fn = function()
+		local a = makeKart(0, 0, 0, 30.0)
+		local width = a.profile.width
+		local length = a.profile.length
+		local b = makeKart(0.9 * width, length - 0.2, 0, 0.0)
+		a.prevPos = { x = 0, y = 0.30, z = -0.25 }
+		local hitPairs = resolveWithEffects({ { id = 1, state = a }, { id = 2, state = b } }, false)
+		assertTrue(#hitPairs == 1, "one contact")
+		assertTrue(hitPairs[1].nz > 0.99, "normal is the rear-end face")
+		assertTrue(math.abs(a.pos.x) < 1e-9, "no sideways shove")
+		assertTrue(b.pos.z - a.pos.z >= length - MAX_POST_PEN, "separated along travel")
+
+		-- A teleport says nothing about the face: fall back to the minimum-penetration axis
+		local c = makeKart(0, 0, 0, 0.0)
+		local d = makeKart(0.9 * width, length - 0.2, 0, 0.0)
+		c.prevPos = { x = 0, y = 0.30, z = -50.0 }
+		local teleportPairs = resolveWithEffects({ { id = 1, state = c }, { id = 2, state = d } }, false)
+		assertTrue(teleportPairs[1].nx > 0.99, "teleport uses the shallowest axis")
+	end,
+})
+
+table.insert(tests, {
+	name = "kart-kart push follows STK left/right selection along each kart's own local X",
+	fn = function()
+		local impulse = KartTuning.collision.kartImpulse
+		-- Side by side, facing +X, offset along Z: pushes must be along Z (their lateral axis)
+		for _, yaw in { 0.0, math.pi / 2 } do
+			local right = Math3D.quatBasis(Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, yaw))
+			local a = makeKart(0, 0, yaw, 10.0)
+			local b = makeKart(right.x * 0.6, right.z * 0.6, yaw, 10.0)
+			resolveWithEffects({ { id = 1, state = a }, { id = 2, state = b } }, false)
+			local aAlong = Math3D.dot(a.timedImpulsePerSec, right)
+			local bAlong = Math3D.dot(b.timedImpulsePerSec, right)
+			assertTrue(math.abs(aAlong + impulse) < 1e-6, "kart on the left is pushed left at 3000 N")
+			assertTrue(math.abs(bAlong - impulse) < 1e-6, "kart on the right is pushed right at 3000 N")
+			assertTrue(a.timedImpulseTicks == 12 and b.timedImpulseTicks == 12, "0.1 s push armed")
+		end
+
+		-- Speed ratio clamps to 1.25 and both factors are squared (physics.cpp:L477-L527)
+		local slow = makeKart(0.6, 0, 0, 10.0)
+		local fast = makeKart(0, 0, 0, 20.0)
+		resolveWithEffects({ { id = 1, state = fast }, { id = 2, state = slow } }, false)
+		assertTrue(math.abs(slow.timedImpulsePerSec.x - impulse * 1.25 ^ 2) < 1e-6, "slower right kart")
+		assertTrue(math.abs(fast.timedImpulsePerSec.x + impulse * 0.8 ^ 2) < 1e-6, "faster left kart")
+
+		-- Sideways ram: bonus capped at 2.0 before squaring (physics.cpp:L505-L523)
+		local left = makeKart(0, 0, 0, 10.0)
+		local rammer = makeKart(0.6, 0, 0, 10.0)
+		left.linVel.x = 4.0
+		rammer.linVel.x = -10.0
+		resolveWithEffects({ { id = 1, state = left }, { id = 2, state = rammer } }, false)
+		assertTrue(math.abs(left.timedImpulsePerSec.x + impulse * 4.0) < 1e-6, "ramming bonus on left kart")
+		assertTrue(math.abs(rammer.timedImpulsePerSec.x - impulse) < 1e-6, "no bonus on the rammer")
+	end,
+})
+
+table.insert(tests, {
+	name = "kart-kart restitution is the product of both karts' speed-indexed values",
+	fn = function()
+		local a = makeKart(0, 0, 0, 20.0)
+		local b = makeKart(0, 1.3, math.pi, 20.0)
+		b.speed = 20.0
+		resolveWithEffects({ { id = 1, state = a }, { id = 2, state = b } }, false)
+		-- restitution(20) = 0.2, so e = 0.04 and equal masses leave at 0.8 m/s each
+		assertTrue(math.abs(a.linVel.z + 0.8) < 1e-6, string.format("a vz=%.4f", a.linVel.z))
+		assertTrue(math.abs(b.linVel.z - 0.8) < 1e-6, string.format("b vz=%.4f", b.linVel.z))
+	end,
+})
+
+local function giveBomb(k: KartSolver.KartState)
+	k.attachmentType = ItemTuning.ATTACHMENT_BOMB
+	k.attachmentTicksLeft = 1200
+end
+
+-- Overlapping side-by-side pair, re-created each call so every call is a fresh contact.
+local function touch(a: KartSolver.KartState, b: KartSolver.KartState, numKarts: number, applyAttachments: boolean?)
+	a.pos = { x = 0, y = 0.30, z = 0 }
+	b.pos = { x = 0.6, y = 0.30, z = 0 }
+	a.prevPos = table.clone(a.pos)
+	b.prevPos = table.clone(b.pos)
+	local _, hitPairs = KartSolver.resolveKartKartPenetration({ { id = 1, state = a }, { id = 2, state = b } })
+	KartSolver.applyKartKartEffects(hitPairs, { numKarts = numKarts, applyAttachments = applyAttachments ~= false })
+end
+
+table.insert(tests, {
+	name = "bomb pass on kart contact follows Attachment::handleCollisionWithKart",
+	fn = function()
+		local none = ItemTuning.ATTACHMENT_NONE
+		local bomb = ItemTuning.ATTACHMENT_BOMB
+
+		local a, b = makeKart(0, 0, 0, 0.0), makeKart(0.6, 0, 0, 0.0)
+		giveBomb(a)
+		touch(a, b, 3)
+		assertTrue(a.attachmentType == none and b.attachmentType == bomb, "passed to the other kart")
+		assertTrue(b.attachmentTicksLeft == 1200 and b.attachmentPrevOwnerId == 1, "timer and owner carried")
+		touch(a, b, 3)
+		assertTrue(b.attachmentType == bomb, "no hand-back to previous owner with 3 karts")
+		touch(a, b, 2)
+		assertTrue(a.attachmentType == bomb and b.attachmentType == none, "2 karts may swap back")
+
+		local c, d = makeKart(0, 0, 0, 0.0), makeKart(0.6, 0, 0, 0.0)
+		giveBomb(c)
+		giveBomb(d)
+		touch(c, d, 4)
+		assertTrue(c.attachmentTicksLeft == 0 and d.attachmentTicksLeft == 0, "two bombs explode")
+
+		local e, f = makeKart(0, 0, 0, 0.0), makeKart(0.6, 0, 0, 0.0)
+		giveBomb(e)
+		f.attachmentType = ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD
+		f.attachmentTicksLeft = 600
+		touch(e, f, 4)
+		assertTrue(e.attachmentType == bomb, "shield blocks the pass")
+		assertTrue(not KartSolver.isShielded(f), "shield is used up")
+
+		local g, h = makeKart(0, 0, 0, 0.0), makeKart(0.6, 0, 0, 0.0)
+		giveBomb(g)
+		touch(g, h, 4, false)
+		assertTrue(g.attachmentType == bomb and h.attachmentType == none, "client prediction leaves attachments")
+		assertTrue(h.timedImpulseTicks > 0, "client still predicts the push")
+	end,
+})
+
+table.insert(tests, {
+	name = "pile-up passes the bomb once per contact and pairs created by correction get no effects",
+	fn = function()
+		local k1 = makeKart(0, 0, 0, 30.0)
+		local k2 = makeKart(0, 1.44, 0, 0.0)
+		local k3 = makeKart(0, 2.88, 0, 0.0)
+		local k4 = makeKart(0, 4.32, math.pi, 30.0)
+		giveBomb(k1)
+		local participants = {
+			{ id = 1, state = k1 },
+			{ id = 2, state = k2 },
+			{ id = 3, state = k3 },
+			{ id = 4, state = k4 },
+		}
+		local inputs = { makeInput(1.0, false, true), makeInput(0, false, false) }
+		for tick = 1, 120 do
+			KartSolver.step(k1, inputs[1], flatQuery :: any, FixedStep.FIXED_DT)
+			KartSolver.step(k2, inputs[2], flatQuery :: any, FixedStep.FIXED_DT)
+			KartSolver.step(k3, inputs[2], flatQuery :: any, FixedStep.FIXED_DT)
+			KartSolver.step(k4, inputs[1], flatQuery :: any, FixedStep.FIXED_DT)
+			resolveWithEffects(participants, true)
+			if tick == 1 then
+				assertTrue(k2.attachmentType == ItemTuning.ATTACHMENT_BOMB, "bomb went k1 -> k2 only")
+			end
+			assertTrue(k1.attachmentType == ItemTuning.ATTACHMENT_NONE, "bomb never returns to k1")
+			local holders = 0
+			for _, p in participants do
+				if p.state.attachmentType == ItemTuning.ATTACHMENT_BOMB then
+					holders += 1
+				end
+			end
+			assertTrue(holders == 1, "exactly one bomb exists")
+		end
+	end,
+})
+
 return tests
