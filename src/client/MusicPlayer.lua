@@ -1,7 +1,8 @@
 --!strict
 -- src/client/MusicPlayer.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from src/audio/music_manager.cpp:L165-L279 and src/audio/music_ogg.cpp:L243-L283 (STK 1.5).
+-- ported from src/audio/music_manager.cpp:L165-L279, src/audio/music_ogg.cpp:L243-L283 and
+-- src/modes/world_status.cpp:L105-L106, L219-L226 (STK 1.5).
 -- Sole owner of music Sound instances. Applies MusicDirector decisions to two reused Sounds
 -- (two only so the fast-music crossfade can overlap). Presentation only: no netcode or replay state.
 
@@ -13,12 +14,16 @@ local SoundService = game:GetService("SoundService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MusicCatalog = require(Shared.audio.MusicCatalog)
 local MusicDirector = require(Shared.audio.MusicDirector)
+local MusicInformation = require(Shared.audio.MusicInformation)
 local SfxCatalog = require(Shared.audio.SfxCatalog)
 local SfxPlayer = require("./SfxPlayer")
 
 type Slot = {
 	sound: Sound,
 	musicId: string?,
+	loopStart: number, -- requested .music loop points, seconds
+	loopEnd: number,
+	appliedRegion: string, -- loop points the Sound's regions currently reflect
 }
 
 type AudioSettings = {
@@ -43,6 +48,7 @@ local musicVolume = 0.0
 local sfxEnabled = false
 local fanfareSound: Sound? = nil
 local finishSound: Sound? = nil
+local introSound: Sound? = nil
 local lastOutput: MusicDirector.Output? = nil
 local warmFolder: Folder? = nil
 
@@ -81,6 +87,44 @@ local function isSfxPlaying(sound: Sound?): boolean
 	return sound ~= nil and sound.Parent ~= nil and (sound.IsPlaying or not sound.IsLoaded)
 end
 
+-- Studio playtest hook: no imported track declares loop points, so LocalPlayer attribute
+-- OpenKartDebugMusicLoop = "start,end" gives the race track some.
+local function debugLoopPoints(musicId: string): (number?, number?)
+	if musicId ~= trackMusicId or not RunService:IsStudio() then
+		return nil, nil
+	end
+	local forced = Players.LocalPlayer:GetAttribute("OpenKartDebugMusicLoop")
+	if type(forced) ~= "string" then
+		return nil, nil
+	end
+	local first, second = string.match(forced, "^%s*([%d%.]+)%s*,%s*(%-?[%d%.]+)%s*$")
+	return tonumber(first), tonumber(second)
+end
+
+-- PlaybackRegion covers the whole file so the intro plays once from 0, and LoopRegion is where
+-- STK seeks back to loop-start (music_ogg.cpp:L276-L280). Both need TimeLength, so a slot stays
+-- plain-looped until its asset has loaded.
+local function applyLoopRegion(slot: Slot)
+	local sound = slot.sound
+	if slot.musicId == nil or not sound.IsLoaded or sound.TimeLength <= 0 then
+		return
+	end
+	-- TimeLength is part of the key: a reused slot can still report the previous asset's length
+	local key = string.format("%f,%f,%f", slot.loopStart, slot.loopEnd, sound.TimeLength)
+	if slot.appliedRegion == key then
+		return
+	end
+	slot.appliedRegion = key
+	local region = MusicInformation.resolveLoopRegion(slot.loopStart, slot.loopEnd, sound.TimeLength)
+	if region.enabled then
+		sound.PlaybackRegionsEnabled = true
+		sound.PlaybackRegion = NumberRange.new(0, sound.TimeLength)
+		sound.LoopRegion = NumberRange.new(region.loopStart, region.loopEnd)
+	else
+		sound.PlaybackRegionsEnabled = false
+	end
+end
+
 local function applyOutput(out: MusicDirector.Output)
 	local wanted: { [string]: number } = {}
 	if out.normalId then
@@ -112,18 +156,36 @@ local function applyOutput(out: MusicDirector.Output)
 				free = slot
 			end
 		end
+		local isFast = musicId == out.fastId
+		local forcedStart, forcedEnd = debugLoopPoints(musicId)
+		local loopStart = forcedStart or (if isFast then out.fastLoopStart else out.normalLoopStart)
+		local loopEnd = forcedEnd or (if isFast then out.fastLoopEnd else out.normalLoopEnd)
 		if current then
+			current.loopStart = loopStart
+			current.loopEnd = loopEnd
 			current.sound.Volume = volume
+			applyLoopRegion(current)
 			if current.sound.IsLoaded and not current.sound.IsPlaying then
 				current.sound:Play()
 			end
 		elseif free then
 			free.musicId = musicId
+			free.loopStart = loopStart
+			free.loopEnd = loopEnd
+			free.appliedRegion = ""
+			free.sound.PlaybackRegionsEnabled = false
 			free.sound.SoundId = entry.assetId
 			free.sound.TimePosition = 0
 			free.sound.Volume = volume
-			free.sound:Play()
+			free.sound:Play() -- loop regions follow on the next step, once the new asset reports itself
 		end
+	end
+end
+
+local function stopIntro()
+	if introSound then
+		introSound:Stop()
+		introSound = nil
 	end
 end
 
@@ -143,15 +205,21 @@ local function step(dt: number)
 		trackMusicId = trackMusicId,
 		race = race,
 		sfxEnabled = sfxEnabled,
+		musicEnabled = musicVolume > 0.0,
 		fanfarePlaying = isSfxPlaying(fanfareSound),
 		finishSfxPlaying = isSfxPlaying(finishSound),
 		dt = dt,
 	})
 	lastOutput = out
 	applyOutput(out)
+	if out.stopSfx == MusicDirector.TRACK_INTRO_SFX_ID then
+		stopIntro()
+	end
 	if out.playSfx and sfxPlayer then
 		local sound = SfxPlayer.playOneShot(sfxPlayer, out.playSfx, nil, 1.0)
-		if out.playSfx == "last_lap_fanfare" then
+		if out.playSfx == MusicDirector.TRACK_INTRO_SFX_ID then
+			introSound = sound
+		elseif out.playSfx == "last_lap_fanfare" then
 			fanfareSound = sound
 		else
 			finishSound = sound
@@ -174,6 +242,11 @@ local function installStudioProbe()
 					volume = child.Volume,
 					playbackSpeed = child.PlaybackSpeed,
 					timePosition = child.TimePosition,
+					timeLength = child.TimeLength,
+					looped = child.Looped,
+					regionsEnabled = child.PlaybackRegionsEnabled,
+					loopMin = child.LoopRegion.Min,
+					loopMax = child.LoopRegion.Max,
 					groupVolume = if child.SoundGroup then child.SoundGroup.Volume else 1,
 				})
 			end
@@ -199,6 +272,8 @@ local function installStudioProbe()
 			normalId = if lastOutput then lastOutput.normalId or "" else "",
 			fastId = if lastOutput then lastOutput.fastId or "" else "",
 			ducked = director.ducked,
+			introPlayed = director.introPlayed,
+			introPlaying = introSound ~= nil and introSound.Parent ~= nil and introSound.IsPlaying,
 			musicSoundCount = musicSounds,
 			oneShotSoundCount = oneShotSounds,
 			playCounts = if sfxPlayer then table.clone(sfxPlayer.playCounts) else {},
@@ -242,7 +317,7 @@ function MusicPlayer.start(player: SfxPlayer.Player)
 		sound.Looped = true
 		sound.SoundGroup = musicGroup
 		sound.Parent = SoundService
-		table.insert(slots, { sound = sound, musicId = nil })
+		table.insert(slots, { sound = sound, musicId = nil, loopStart = 0.0, loopEnd = -1.0, appliedRegion = "" })
 	end
 	local staleFolder = SoundService:FindFirstChild("OpenKart_AudioCache")
 	if staleFolder then
@@ -252,7 +327,7 @@ function MusicPlayer.start(player: SfxPlayer.Player)
 	folder.Name = "OpenKart_AudioCache"
 	folder.Parent = SoundService
 	warmFolder = folder
-	keepLoaded({ MusicCatalog.TITLE_ID }, { "pre_start_race", "start_race" })
+	keepLoaded({ MusicCatalog.TITLE_ID }, { MusicDirector.TRACK_INTRO_SFX_ID, "pre_start_race", "start_race" })
 	RunService.Heartbeat:Connect(step)
 	if RunService:IsStudio() then
 		task.spawn(installStudioProbe)
@@ -266,6 +341,7 @@ function MusicPlayer.setSession(phase: string)
 	raceInput = nil
 	fanfareSound = nil
 	finishSound = nil
+	stopIntro()
 	if phase == "RACING" then
 		raceSessionId += 1
 	end

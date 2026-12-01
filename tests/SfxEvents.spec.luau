@@ -203,6 +203,19 @@ table.insert(tests, {
 })
 
 table.insert(tests, {
+	name = "the countdown is silent through the track intro and still beeps on Ready",
+	fn = function()
+		local tr = SfxEvents.createTracker()
+		assertEqual(stepPhase(tr, "TRACK_INTRO_PHASE"), "", "intro first snapshot")
+		assertEqual(stepPhase(tr, "TRACK_INTRO_PHASE"), "", "intro held")
+		assertEqual(stepPhase(tr, "READY_PHASE"), "pre_start_race", "ready")
+		assertEqual(stepPhase(tr, "TRACK_INTRO_PHASE"), "", "intro replayed")
+		assertEqual(stepPhase(tr, "READY_PHASE"), "", "ready replayed")
+		assertEqual(stepPhase(tr, "SET_PHASE"), "pre_start_race", "set")
+	end,
+})
+
+table.insert(tests, {
 	name = "reconciliation rewinds and rescue never replay countdown sounds",
 	fn = function()
 		local tr = SfxEvents.createTracker()
@@ -273,6 +286,7 @@ local function makeRig(lookup: ((id: string?) -> MusicCatalog.MusicEntry?)?): Ri
 			trackMusicId = "egypt",
 			race = nil,
 			sfxEnabled = true,
+			musicEnabled = true,
 			fanfarePlaying = false,
 			finishSfxPlaying = false,
 			dt = DT,
@@ -447,6 +461,10 @@ table.insert(tests, {
 				gain = 0.8,
 				enableFast = fastId ~= nil,
 				fastId = fastId,
+				loopStart = if fastId then 4.0 else 0.0,
+				loopEnd = -1.0,
+				fastLoopStart = if fastId then 5.0 else 0.0,
+				fastLoopEnd = if fastId then 30.0 else -1.0,
 			}
 		end
 		local entries: { [string]: MusicCatalog.MusicEntry } = {
@@ -463,6 +481,9 @@ table.insert(tests, {
 		atPhase(rig, "RACE_PHASE")
 		rig.input.fanfarePlaying = true
 		local start = atPhase(rig, "RACE_PHASE", 1)
+		assertEqual(start.normalLoopStart, 4.0, "loop-start of the playing track")
+		assertEqual(start.fastLoopStart, 5.0, "fast-loop-start for the fast stream")
+		assertEqual(start.fastLoopEnd, 30.0, "fast-loop-end for the fast stream")
 		assertNear(start.normalVolume, 0.4, 1e-6, "ducked gain at fade start")
 		assertEqual(start.fastId, "slow_fast", "fast stream starts")
 		assertNear(start.fastVolume, 0.0, 1e-6, "fast starts silent")
@@ -476,6 +497,95 @@ table.insert(tests, {
 		assertNear(done.fastVolume, 0.4, 1e-6, "fast at ducked gain")
 		rig.input.fanfarePlaying = false
 		assertNear(atPhase(rig, "RACE_PHASE").fastVolume, 0.8, 1e-6, "fast at full gain")
+	end,
+})
+
+local function beginAtIntro(rig: Rig)
+	startRace(rig);
+	(rig.input.race :: MusicDirector.RaceInput).racePhase = "TRACK_INTRO_PHASE"
+end
+
+table.insert(tests, {
+	name = "track intro: plays once on entering the intro, never on repeats or rewinds",
+	fn = function()
+		assertEqual(SfxCatalog.get(MusicDirector.TRACK_INTRO_SFX_ID) ~= nil, true, "intro in sfx catalog")
+		local rig = makeRig()
+		assertEqual(run(rig).playSfx, nil, "menu is silent")
+		beginAtIntro(rig)
+		local first = run(rig)
+		assertEqual(first.playSfx, "track_intro", "intro sound")
+		assertEqual(first.normalId, nil, "no music in the intro")
+		for _ = 1, 5 do
+			assertEqual(atPhase(rig, "TRACK_INTRO_PHASE").playSfx, nil, "once")
+		end
+		assertEqual(atPhase(rig, "READY_PHASE").playSfx, nil, "ready")
+		assertEqual(atPhase(rig, "TRACK_INTRO_PHASE").playSfx, nil, "prediction rewind")
+		assertEqual(atPhase(rig, "GO_PHASE").playSfx, nil, "go")
+		assertEqual(atPhase(rig, "RACE_PHASE").playSfx, nil, "race")
+		assertEqual(atPhase(rig, "TRACK_INTRO_PHASE").playSfx, nil, "late rewind")
+	end,
+})
+
+table.insert(tests, {
+	name = "track intro: silent with music off and for a player joining after it",
+	fn = function()
+		local off = makeRig()
+		off.input.musicEnabled = false
+		run(off)
+		beginAtIntro(off)
+		assertEqual(run(off).playSfx, nil, "music off")
+		off.input.musicEnabled = true
+		assertEqual(atPhase(off, "TRACK_INTRO_PHASE").playSfx, nil, "turning music on mid-intro does not replay")
+
+		local late = makeRig()
+		run(late)
+		startRace(late) -- first seen at Ready
+		assertEqual(run(late).playSfx, nil, "late join")
+		assertEqual(atPhase(late, "TRACK_INTRO_PHASE").playSfx, nil, "late join rewind")
+
+		local hydrating = makeRig()
+		hydrating.input.sessionPhase = "RACING"
+		hydrating.input.raceSessionId = 1
+		assertEqual(run(hydrating).playSfx, nil, "no race state yet")
+		hydrating.input.race = {
+			racePhase = "TRACK_INTRO_PHASE",
+			leaderLap = -1,
+			totalLaps = 3,
+			localRanks = { 1 },
+			numKarts = 8,
+		}
+		assertEqual(run(hydrating).playSfx, "track_intro", "plays when the race state arrives")
+	end,
+})
+
+table.insert(tests, {
+	name = "track intro: rematch and menu return cut it off and re-arm it",
+	fn = function()
+		local rig = makeRig()
+		assertEqual(run(rig).stopSfx, nil, "idle menu stops nothing")
+		beginAtIntro(rig)
+		assertEqual(run(rig).playSfx, "track_intro", "first race")
+		assertEqual(run(rig).stopSfx, nil, "intro keeps playing")
+
+		-- Rematch during the intro
+		beginAtIntro(rig)
+		local rematch = run(rig)
+		assertEqual(rematch.stopSfx, "track_intro", "old intro stopped")
+		assertEqual(rematch.playSfx, "track_intro", "new intro")
+
+		-- Back to the menu during the intro
+		rig.input.sessionPhase = "MENU"
+		rig.input.race = nil
+		local menu = run(rig)
+		assertEqual(menu.stopSfx, "track_intro", "menu stops the intro")
+		assertEqual(menu.playSfx, nil, "menu plays nothing")
+		assertEqual(run(rig).stopSfx, nil, "stop is edge triggered")
+
+		beginAtIntro(rig)
+		assertEqual(run(rig).playSfx, "track_intro", "third race")
+		rig.input.sessionPhase = "LOBBY"
+		rig.input.race = nil
+		assertEqual(run(rig).stopSfx, "track_intro", "lobby stops the intro")
 	end,
 })
 

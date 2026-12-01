@@ -1,0 +1,127 @@
+--!strict
+-- tests/MusicInformation.spec.luau
+-- SPDX-License-Identifier: GPL-3.0-or-later
+
+local MusicCatalog = require("../src/shared/audio/MusicCatalog")
+local MusicInformation = require("../src/shared/audio/MusicInformation")
+
+local function assertEqual(actual: any, expected: any, label: string)
+	if actual ~= expected then
+		error(string.format("%s: expected %s, got %s", label, tostring(expected), tostring(actual)))
+	end
+end
+
+-- The .music files of the imported tracks, verbatim (STK 1.5 data/music, stk-assets rev 18627)
+local IMPORTED: { [string]: string } = {
+	menutheme = [[<?xml version="1.0"?>
+<music title    = "SuperTuxKart Theme"
+       composer = "Claude Werner"
+       file     = "menutheme.ogg"/>]],
+	egypt = [[<?xml version="1.0"?>
+<music title    = "Egypt"
+       composer = "0zone0ne"
+       file     = "egypt.ogg" />]],
+	race_win_theme = [[<?xml version="1.0"?>
+<music title    = "Race Win Theme"
+       composer = "Weirwood"
+       file     = "race_win_theme.ogg" />]],
+	race_summary = [[<?xml version="1.0"?>
+<music title    = "Race Summary"
+       composer = "Dundersylt"
+       file     = "race_summary.ogg"/>]],
+	lose_theme = [[<?xml version="1.0"?>
+<music title    = "Lose Theme"
+       composer = "Weirwood"
+       file     = "lose_theme.ogg" />]],
+}
+
+-- data/music/lava.music, a track upstream that declares a loop point (not imported)
+local LAVA = [[<?xml version="1.0"?>
+<music title      = "Lava"
+       composer   = "Kalsan"
+       gain       = "1.0"
+       file       = "Lava.ogg"
+       loop-start = "4.09" />]]
+
+local tests = {}
+
+table.insert(tests, {
+	name = "every catalog entry matches its .music file, including loop points",
+	fn = function()
+		local count = 0
+		for id, entry in MusicCatalog.ENTRIES do
+			count += 1
+			local text = assert(IMPORTED[id], "add the .music text of " .. id .. " to this test")
+			local fields = assert(MusicInformation.parse(text), id)
+			assertEqual(entry.title, fields.title, id .. " title")
+			assertEqual(entry.composer, fields.composer, id .. " composer")
+			assertEqual(entry.gain, fields.gain, id .. " gain")
+			assertEqual(entry.enableFast, fields.fast, id .. " fast")
+			assertEqual(entry.loopStart, fields.loopStart, id .. " loop-start")
+			assertEqual(entry.loopEnd, fields.loopEnd, id .. " loop-end")
+			assertEqual(entry.fastLoopStart, fields.fastLoopStart, id .. " fast-loop-start")
+			assertEqual(entry.fastLoopEnd, fields.fastLoopEnd, id .. " fast-loop-end")
+			assertEqual(fields.file, id .. ".ogg", id .. " file")
+		end
+		assertEqual(count, 5, "imported tracks")
+	end,
+})
+
+table.insert(tests, {
+	name = "parsing reads loop points and keeps upstream defaults",
+	fn = function()
+		local lava = assert(MusicInformation.parse(LAVA))
+		assertEqual(lava.title, "Lava", "title")
+		assertEqual(lava.loopStart, 4.09, "loop-start")
+		assertEqual(lava.loopEnd, -1.0, "loop-end default")
+		assertEqual(lava.fastLoopStart, 0.0, "fast-loop-start default")
+		assertEqual(lava.fastLoopEnd, -1.0, "fast-loop-end default")
+		assertEqual(lava.gain, 1.0, "gain")
+		assertEqual(lava.fast, false, "fast default")
+		assertEqual(lava.fastFilename, "", "fast-filename default")
+
+		local full = assert(
+			MusicInformation.parse(
+				'<music title="A &amp; &#66;" composer="&quot;C&quot;" file="a.ogg" gain="0.5" fast="true" '
+					.. 'fast-filename="a_fast.ogg" loop-start="1.5" loop-end="90.25" fast-loop-start="2" '
+					.. 'fast-loop-end="60"/>'
+			)
+		)
+		assertEqual(full.title, "A & B", "xml entities")
+		assertEqual(full.composer, '"C"', "quoted composer")
+		assertEqual(full.gain, 0.5, "gain")
+		assertEqual(full.fast, true, "fast")
+		assertEqual(full.fastFilename, "a_fast.ogg", "fast-filename")
+		assertEqual(full.loopEnd, 90.25, "loop-end")
+		assertEqual(full.fastLoopStart, 2.0, "fast-loop-start")
+		assertEqual(full.fastLoopEnd, 60.0, "fast-loop-end")
+
+		assertEqual(MusicInformation.parse("<track/>"), nil, "not a music file")
+		assertEqual(MusicInformation.parse('<musical title="x"/>'), nil, "other element")
+	end,
+})
+
+table.insert(tests, {
+	name = "loop regions clamp to the file and stay off when the whole file loops",
+	fn = function()
+		local function check(start: number, finish: number, length: number, enabled: boolean, s: number, e: number)
+			local label = string.format("(%g, %g, %g)", start, finish, length)
+			local region = MusicInformation.resolveLoopRegion(start, finish, length)
+			assertEqual(region.enabled, enabled, label .. " enabled")
+			assertEqual(region.loopStart, s, label .. " start")
+			assertEqual(region.loopEnd, e, label .. " end")
+		end
+		check(0, -1, 100, false, 0, 100) -- no loop points
+		check(4.09, -1, 100, true, 4.09, 100) -- intro, then loop to the end
+		check(0, 90, 100, true, 0, 90) -- loop-end only
+		check(10, 90, 100, true, 10, 90)
+		check(0, 100, 100, false, 0, 100) -- end at the file length
+		check(10, 500, 100, true, 10, 100) -- end past the file
+		check(-5, 50, 100, true, 0, 50) -- negative start
+		check(120, -1, 100, false, 0, 100) -- start past the file
+		check(60, 50, 100, true, 0, 50) -- start past the end
+		check(4, -1, 0, false, 0, 0) -- length unknown
+	end,
+})
+
+return tests

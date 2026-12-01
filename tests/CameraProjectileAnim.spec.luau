@@ -10,6 +10,7 @@ local KartSolver = require("../src/shared/sim/KartSolver")
 local KartTuning = require("../src/shared/KartTuning")
 local Math3D = require("../src/shared/sim/Math3D")
 local RaceState = require("../src/shared/sim/RaceState")
+local StartRefereePose = require("../src/shared/race/StartRefereePose")
 
 local function assertEqual(actual: any, expected: any, msg: string)
 	if actual ~= expected then
@@ -156,9 +157,30 @@ return {
 	{
 		name = "Ready/Set/Go start referee timing constants match world_status.cpp",
 		fn = function()
-			assertEqual(RaceState.SET_START_TICK, 120, "SET starts at 1.0s (120 ticks)")
-			assertEqual(RaceState.GO_TICK, 240, "GO starts at 2.0s (240 ticks)")
-			assertEqual(RaceState.MUSIC_START_TICK, 360, "MUSIC starts at 3.0s (360 ticks)")
+			assertEqual(RaceState.READY_START_TICK, 360, "READY follows the 3.0s track intro")
+			assertEqual(RaceState.SET_START_TICK, 480, "SET starts 1.0s after READY")
+			assertEqual(RaceState.GO_TICK, 600, "GO starts 1.0s after SET")
+			assertEqual(RaceState.MUSIC_START_TICK, 720, "MUSIC starts 1.0s after GO")
+		end,
+	},
+	{
+		name = "Start referee descends with a red light through the track intro",
+		fn = function()
+			local function pose(tick: number)
+				return StartRefereePose.compute(RaceState.phaseAtTick(tick), tick)
+			end
+			local first = pose(0)
+			assertEqual(first.visible, true, "visible")
+			assertEqual(first.rsg, 0, "red")
+			assertNear(first.heightOffsetM, 10.0, 1e-9, "starts 10 m up")
+			assertNear(pose(120).heightOffsetM, 5.0, 1e-9, "5 m/s down")
+			assertNear(pose(240).heightOffsetM, 0.0, 1e-9, "landed at 2 s")
+			assertNear(pose(359).heightOffsetM, 0.0, 1e-9, "never below the grid")
+			assertEqual(pose(RaceState.READY_START_TICK).rsg, 0, "ready red")
+			assertEqual(pose(RaceState.SET_START_TICK).rsg, 1, "set amber")
+			assertEqual(pose(RaceState.GO_TICK).rsg, 2, "go green")
+			assertNear(pose(RaceState.GO_TICK + 60).heightOffsetM, 2.5, 1e-9, "leaves upwards")
+			assertEqual(pose(RaceState.MUSIC_START_TICK).visible, false, "gone after Go")
 		end,
 	},
 }

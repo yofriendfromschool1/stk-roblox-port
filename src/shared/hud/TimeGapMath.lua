@@ -8,6 +8,7 @@
 
 local FixedStep = require("../sim/FixedStep")
 local RaceHudMath = require("./RaceHudMath")
+local RaceState = require("../sim/RaceState")
 local Standings = require("../race/Standings")
 
 export type GapEntry = {
@@ -24,7 +25,7 @@ export type GapJitterCache = {
 }
 
 local GAP_WINDOW_TICKS = FixedStep.timeToTicks(30.0)
-local START_GO_TICK = 240
+local START_GO_TICK = RaceState.GO_TICK
 local QUANTIZE_TICKS = 6 -- 50 ms at 120 Hz to prevent per-frame sub-frame flicker
 
 local TimeGapMath = {}

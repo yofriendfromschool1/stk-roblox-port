@@ -221,6 +221,9 @@ local sfxPlayer = SfxPlayer.create()
 MusicPlayer.start(sfxPlayer) -- title music from the first frame: the session starts in the menu
 -- False from match teardown until the next race state exists, so stale state never drives race audio.
 local matchAudioReady = true
+-- False until a server snapshot lands on that state: a fresh one still reads as the track intro, so
+-- a player joining mid-race would otherwise hear it.
+local raceStateSynced = false
 local localAudioTracker = SfxEvents.createTracker()
 local remoteAudioTrackers: { [string]: SfxEvents.AudioTracker } = {}
 
@@ -460,6 +463,10 @@ ClientSettingsState.loadFromServerAsync()
 
 local function teardownClientMatch(destroyLocalVisuals: boolean)
 	matchAudioReady = false
+	raceStateSynced = false
+	-- A new race starts at tick 0; a stale tick would skip its track intro before the first snapshot
+	localRaceTick = 0
+	localDelayFinishStartTick = -1
 	touch.reset() -- leaving or rebuilding a race must not carry held touches over
 	KartEffects.reset(kartEffects)
 	if destroyLocalVisuals and visuals.model then
@@ -585,6 +592,7 @@ if sessionStateRemote then
 			-- Frames that ran while the kart was hydrating may have stepped the old race's phase
 			SfxEvents.resetTracker(localAudioTracker)
 			matchAudioReady = true
+			raceStateSynced = false
 			ClientSessionState.set({
 				phase = phase :: any,
 				config = cfg,
@@ -819,6 +827,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	if pendingSnapshot ~= nil and not localOnlyMode and worldQuery ~= nil then
 		local snapshot = pendingSnapshot :: TelemetryPacket
 		pendingSnapshot = nil
+		raceStateSynced = true
 		if snapshot.tick > lastAppliedServerTick then
 			lastAppliedServerTick = snapshot.tick
 			latestRemoteKarts = snapshot.remoteKarts or {}
@@ -1559,13 +1568,15 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				table.insert(localRanks, (Standings.getRankForId(standingsEntries, rk.id)))
 			end
 		end
-		MusicPlayer.setRaceInput(activeTrack.musicId, {
-			racePhase = localState.race.phase,
-			leaderLap = leaderLap,
-			totalLaps = localTotalLaps,
-			localRanks = localRanks,
-			numKarts = #standingsEntries,
-		})
+		if raceStateSynced or localOnlyMode then
+			MusicPlayer.setRaceInput(activeTrack.musicId, {
+				racePhase = localState.race.phase,
+				leaderLap = leaderLap,
+				totalLaps = localTotalLaps,
+				localRanks = localRanks,
+				numKarts = #standingsEntries,
+			})
+		end
 	end
 	debug.profileend()
 

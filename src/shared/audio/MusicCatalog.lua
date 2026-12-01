@@ -14,11 +14,25 @@ export type MusicEntry = {
 	gain: number, -- .music `gain`, default 1.0 (music_information.cpp:L88)
 	enableFast: boolean, -- .music `fast`, default false (music_information.cpp:L85)
 	fastId: string?, -- catalog id of the .music `fast-filename` stream
+	-- Loop points in seconds (music_information.cpp:L81-L84, L104-L107); an end <= 0 is the end of file
+	loopStart: number, -- .music `loop-start`
+	loopEnd: number, -- .music `loop-end`
+	fastLoopStart: number, -- .music `fast-loop-start`, applies to the fast stream
+	fastLoopEnd: number, -- .music `fast-loop-end`
+}
+
+-- Optional .music attributes; copy them from the track's .music file when it declares any.
+export type LoopPoints = {
+	loopStart: number?,
+	loopEnd: number?,
+	fastLoopStart: number?,
+	fastLoopEnd: number?,
 }
 
 local MusicCatalog = {}
 
-local function entry(id: string, assetId: string, title: string, composer: string): MusicEntry
+local function entry(id: string, assetId: string, title: string, composer: string, loops: LoopPoints?): MusicEntry
+	local points: LoopPoints = loops or {}
 	return table.freeze({
 		id = id,
 		assetId = assetId,
@@ -27,6 +41,10 @@ local function entry(id: string, assetId: string, title: string, composer: strin
 		gain = 1.0,
 		enableFast = false,
 		fastId = nil,
+		loopStart = points.loopStart or 0.0,
+		loopEnd = points.loopEnd or -1.0,
+		fastLoopStart = points.fastLoopStart or 0.0,
+		fastLoopEnd = points.fastLoopEnd or -1.0,
 	})
 end
 

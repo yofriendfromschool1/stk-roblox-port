@@ -88,6 +88,11 @@ local CARTOON_ATTACHMENT_ICONS: { [number]: string } = {
 -- The Cartoon skin ships no override, so both skins use it.
 local LAP_FLAG_ICON = "rbxassetid://78513474542902"
 
+-- Music credit note (race_gui_base.cpp:L86): data/gui/icons/notes.png (CC-BY-SA 3.0+) and the Cartoon
+-- skin's data/skins/cartoon/data/gui/icons/notes.png (CC-BY-SA 4.0).
+local CLASSIC_MUSIC_NOTE_ICON = "rbxassetid://87377841047563"
+local CARTOON_MUSIC_NOTE_ICON = "rbxassetid://92326727486256"
+
 -- Audited CC-BY-SA 4.0 Cartoon menu icons (data/skins/cartoon/data/gui/icons/)
 local CARTOON_MENU_ICONS: { [string]: string } = {
 	MenuRace = "rbxassetid://111364134416550",
@@ -247,6 +252,10 @@ end
 
 function SkinIconResolver.getLapFlagIcon(_skin: SettingsSchema.SkinName?): string
 	return LAP_FLAG_ICON
+end
+
+function SkinIconResolver.getMusicNoteIcon(skin: SettingsSchema.SkinName?): string
+	return if skin == "Cartoon" then CARTOON_MUSIC_NOTE_ICON else CLASSIC_MUSIC_NOTE_ICON
 end
 
 function SkinIconResolver.getMenuIcon(key: string, skin: SettingsSchema.SkinName?): string

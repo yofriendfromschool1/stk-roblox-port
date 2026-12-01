@@ -5,6 +5,7 @@
 -- src/tracks/check_line.cpp:L86-L230, and src/modes/linear_world.cpp:L376-L526 (STK 1.5).
 -- Pure-Luau ordered checkpoint & lap validator (zero Roblox API).
 
+local RaceState = require("../sim/RaceState")
 local SurfaceMaterials = require("../track/SurfaceMaterials")
 local TrackRegistry = require("../track/TrackRegistry")
 
@@ -141,7 +142,7 @@ function CheckManager.initKartProgress(
 		nextCheckpoint = initialNext,
 		raceFinished = false,
 		finishTick = -1,
-		lapStartTick = 240, -- RaceState.GO_TICK (READY_TICKS + SET_TICKS)
+		lapStartTick = RaceState.GO_TICK,
 		bestLapTicks = 0,
 	}
 end
@@ -191,7 +192,7 @@ function CheckManager.stepKart(
 					progress.lap += 1
 					lapIncremented = true
 					if prevLap >= 0 then
-						local lapStart = progress.lapStartTick or 240
+						local lapStart = progress.lapStartTick or RaceState.GO_TICK
 						local elapsedTicks = math.max(1, raceTick - lapStart)
 						completedLapTicks = elapsedTicks
 						if

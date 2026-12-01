@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AboutPanel = require("./AboutPanel")
 local CatalogData = require(Shared.menu.CatalogData)
 local ClassicSkin = require("./ClassicSkin")
 local ClientSessionState = require("../ClientSessionState")
@@ -404,26 +405,7 @@ local aboutScreen = makeScreenFrame("Screen_ABOUT")
 makeHeader(aboutScreen, "About OpenKart")
 local aboutBox =
 	ClassicSkin.makeGlassBox(aboutScreen, "AboutBox", UDim2.fromScale(0.06, 0.13), UDim2.fromScale(0.88, 0.80), 8)
-local aboutBody = Instance.new("TextLabel")
-aboutBody.Name = "AboutText"
-aboutBody.Position = UDim2.fromOffset(24, 20)
-aboutBody.Size = UDim2.new(1, -48, 1, -40)
-aboutBody.BackgroundTransparency = 1
-aboutBody.Font = ClassicSkin.FONT_BODY
-aboutBody.TextSize = 17
-aboutBody.TextWrapped = true
-aboutBody.TextXAlignment = Enum.TextXAlignment.Left
-aboutBody.TextYAlignment = Enum.TextYAlignment.Top
-aboutBody.TextColor3 = ClassicSkin.COLOR_TEXT_CREDITS
-aboutBody:SetAttribute("OpenKartSkinRole", "CreditsText")
-aboutBody:SetAttribute("OpenKartBaseTextSize", 17)
-aboutBody.Text = "OpenKart — Unofficial Roblox Port of SuperTuxKart 1.5 (pinned SVN rev 18627).\n\n"
-	.. "Upstream: https://supertuxkart.net\n"
-	.. "Source License: GNU General Public License v3.0 or later (GPLv3-or-later).\n"
-	.. "Media & Classic Skin Assets: Audited per-file in assets/CREDITS.md (CC-BY-SA 3.0/4.0, CC0, GPL-2+).\n\n"
-	.. "Local 2-Player Mode: Shared dynamic camera with 2 gamepads via GamepadSelect (P1 keyboard + P2 gamepad supported)."
-aboutBody.ZIndex = 12
-aboutBody.Parent = aboutBox
+AboutPanel.create(aboutBox)
 
 local screens: { [MenuFlow.Screen]: Frame } = {
 	MENU = menuScreen,

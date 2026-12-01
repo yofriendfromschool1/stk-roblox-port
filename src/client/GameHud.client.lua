@@ -22,6 +22,7 @@ local FixedStep = require(Shared.sim.FixedStep)
 local HudNotifications = require(Shared.hud.HudNotifications)
 local HudState = require("./HudState")
 local ItemTuning = require(Shared.ItemTuning)
+local MusicCreditPopup = require("./MusicCreditPopup")
 local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceState = require(Shared.sim.RaceState)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
@@ -1282,6 +1283,7 @@ local lastVisMiniMap: boolean? = nil
 local lastVisPowerups: boolean? = nil
 local notifState = HudNotifications.createState()
 local lastHudFontSize = -1
+local musicCredit = MusicCreditPopup.create(gui)
 
 local function getIsTouchLayout(): boolean
 	if RunService:IsStudio() and localPlayer:GetAttribute("ForceTouchPreview") == true then
@@ -1435,6 +1437,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	if not inRacing then
 		syncBasketballMarkers({}, "")
 		HudNotifications.reset(notifState, nil)
+		MusicCreditPopup.hide(musicCredit)
 		return
 	end
 	debug.profilebegin("OpenKart_GameHud")
@@ -1465,6 +1468,15 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	local currentTouchLayout = getIsTouchLayout()
 	local camera = Workspace.CurrentCamera
 	if camera then
+		MusicCreditPopup.update(musicCredit, {
+			racePhase = if renderHud.ready then renderHud.racePhase else "",
+			raceTick = renderHud.raceTick,
+			musicId = getActiveTrack().musicId,
+			audio = userSettings.audio,
+			skin = activeSkin,
+			fontScale = SettingsSchema.getFontSizeScale(userSettings.ui.fontSize),
+			viewport = camera.ViewportSize,
+		})
 		local padX, padY = updateSafeRootBounds()
 		local vp = camera.ViewportSize
 		local vw = math.max(1, math.floor(vp.X - padX))

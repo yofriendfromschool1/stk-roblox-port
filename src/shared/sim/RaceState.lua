@@ -1,7 +1,7 @@
 --!strict
 -- src/shared/sim/RaceState.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from src/modes/world_status.hpp:L43-L176, src/modes/world_status.cpp:L83-L84, L319-L455,
+-- ported from src/modes/world_status.hpp:L43-L176, src/modes/world_status.cpp:L83-L84, L219-L281, L319-L455,
 -- src/karts/controller/player_controller.cpp:L331-L356, L421-L424,
 -- src/karts/controller/local_player_controller.cpp:L182-L197,
 -- src/karts/kart.cpp:L1197-L1210, L2612-L2625, data/kart_characteristics.xml:L281-L282,
@@ -12,7 +12,8 @@ local FixedStep = require("./FixedStep")
 local KartTuning = require("../KartTuning")
 
 export type RacePhase =
-	"READY_PHASE"
+	"TRACK_INTRO_PHASE"
+	| "READY_PHASE"
 	| "SET_PHASE"
 	| "GO_PHASE"
 	| "MUSIC_PHASE"
@@ -41,13 +42,17 @@ export type RaceKartInputLike = {
 
 local RaceState = {}
 
-local READY_START_TICK = 0
-local SET_START_TICK = KartTuning.race.READY_TICKS
+local TRACK_INTRO_START_TICK = 0
+-- The world clock holds during the 3 s intro upstream; here the race tick keeps counting and every
+-- later phase is offset by it (world_status.cpp:L219-L281).
+local READY_START_TICK = KartTuning.race.TRACK_INTRO_TICKS
+local SET_START_TICK = READY_START_TICK + KartTuning.race.READY_TICKS
 local GO_TICK = SET_START_TICK + KartTuning.race.SET_TICKS
 local MUSIC_START_TICK = GO_TICK + KartTuning.race.GO_TICKS
 local RACE_START_TICK = GO_TICK + KartTuning.race.MUSIC_END_TICKS
 local DELAY_FINISH_TICKS = KartTuning.race.DELAY_FINISH_TICKS
 
+RaceState.TRACK_INTRO_START_TICK = TRACK_INTRO_START_TICK
 RaceState.READY_START_TICK = READY_START_TICK
 RaceState.SET_START_TICK = SET_START_TICK
 RaceState.GO_TICK = GO_TICK
@@ -56,16 +61,18 @@ RaceState.RACE_START_TICK = RACE_START_TICK
 RaceState.DELAY_FINISH_TICKS = DELAY_FINISH_TICKS
 
 local PHASE_TO_ID: { [RacePhase]: number } = {
-	READY_PHASE = 1,
-	SET_PHASE = 2,
-	GO_PHASE = 3,
-	MUSIC_PHASE = 4,
-	RACE_PHASE = 5,
-	DELAY_FINISH_PHASE = 6,
-	RESULT_DISPLAY_PHASE = 7,
+	TRACK_INTRO_PHASE = 1,
+	READY_PHASE = 2,
+	SET_PHASE = 3,
+	GO_PHASE = 4,
+	MUSIC_PHASE = 5,
+	RACE_PHASE = 6,
+	DELAY_FINISH_PHASE = 7,
+	RESULT_DISPLAY_PHASE = 8,
 }
 
 local ID_TO_PHASE: { RacePhase } = {
+	"TRACK_INTRO_PHASE" :: RacePhase,
 	"READY_PHASE" :: RacePhase,
 	"SET_PHASE" :: RacePhase,
 	"GO_PHASE" :: RacePhase,
@@ -85,7 +92,9 @@ function RaceState.phaseAtTick(raceTick: number, delayFinishStartTick: number?):
 		end
 		return "DELAY_FINISH_PHASE" :: RacePhase
 	end
-	if raceTick < SET_START_TICK then
+	if raceTick < READY_START_TICK then
+		return "TRACK_INTRO_PHASE" :: RacePhase
+	elseif raceTick < SET_START_TICK then
 		return "READY_PHASE" :: RacePhase
 	elseif raceTick < GO_TICK then
 		return "SET_PHASE" :: RacePhase
@@ -101,7 +110,7 @@ end
 function RaceState.create(totalLaps: number?): RaceClock
 	return {
 		raceTick = 0,
-		phase = "READY_PHASE" :: RacePhase,
+		phase = "TRACK_INTRO_PHASE" :: RacePhase,
 		totalLaps = totalLaps or KartTuning.race.DEFAULT_LAPS,
 		delayFinishStartTick = -1,
 	}
@@ -120,9 +129,9 @@ function RaceState.enterDelayFinish(clock: RaceClock)
 	clock.phase = RaceState.phaseAtTick(clock.raceTick, clock.delayFinishStartTick)
 end
 
--- WorldStatus::isStartPhase (world_status.hpp:L170)
+-- WorldStatus::isStartPhase, every phase before GO (world_status.hpp:L170)
 function RaceState.isStartPhase(phase: RacePhase): boolean
-	return phase == "READY_PHASE" or phase == "SET_PHASE"
+	return phase == "TRACK_INTRO_PHASE" or phase == "READY_PHASE" or phase == "SET_PHASE"
 end
 
 -- WorldStatus::isRacePhase (world_status.hpp:L172-L173)
@@ -189,10 +198,13 @@ function RaceState.isInStartBonusWindow(raceTick: number, profile: KartTuning.Ka
 end
 
 -- Evaluates first accel press during countdown:
--- before SET_PHASE -> 0 boost + 120-tick (1.0 s) penalty;
+-- during the track intro -> nothing (player_controller.cpp:L339-L341 only penalises READY_PHASE);
+-- during READY_PHASE -> 0 boost + 120-tick (1.0 s) penalty;
 -- during SET_PHASE -> start-bonus window test; at/after GO -> 0 boost, 0 penalty.
 function RaceState.evaluateStartupAccel(raceTick: number, profile: KartTuning.KartProfile): (number, number)
-	if raceTick < SET_START_TICK then
+	if raceTick < READY_START_TICK then
+		return 0.0, 0
+	elseif raceTick < SET_START_TICK then
 		return 0.0, KartTuning.startup.penaltyTicks
 	end
 	local ok, boost = RaceState.isInStartBonusWindow(raceTick, profile)

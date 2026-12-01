@@ -5,6 +5,11 @@
 -- src/states_screens/race_gui_base.cpp:L785-L838, L1212-L1254, src/tracks/track.cpp:L837-L850,
 -- src/tracks/graph.cpp:L511-L540, L590-L595, src/utils/string_utils.cpp:L565-L655 (STK 1.5)
 -- Pure-math HUD layout, mode-conditional visibility, timer formatting, & minimap projection (zero Roblox API).
+-- Also the music title/composer popup (race_gui_base.cpp:L606-L718, race_gui.cpp:L327-L331).
+
+local FixedStep = require("../sim/FixedStep")
+local KartTuning = require("../KartTuning")
+local RaceState = require("../sim/RaceState")
 
 export type HudRect = {
 	x: number,
@@ -44,6 +49,18 @@ export type PlayerStatusBadge = {
 	y: number,
 	size: number,
 	zIndex: number,
+}
+
+export type MusicDescription = {
+	visible: boolean,
+	t: number, -- seconds since GO
+	resize: number, -- 0..1 slide and icon scale
+}
+
+export type MusicDescriptionLayout = {
+	title: HudRect,
+	composer: HudRect,
+	icon: HudRect,
 }
 
 export type Point2D = {
@@ -798,6 +815,87 @@ function RaceHudMath.formatOrdinal(rank: number): string
 		return string.format("%drd", r)
 	end
 	return string.format("%dth", r)
+end
+
+-- STK shows the popup from GO until MUSIC_PHASE ends, stk_config.xml:L217 seconds later
+local MUSIC_CREDIT_SEC = FixedStep.ticksToTime(KartTuning.race.MUSIC_END_TICKS)
+RaceHudMath.MUSIC_CREDIT_SEC = MUSIC_CREDIT_SEC
+
+-- A function of the race tick alone, so a rescue or a prediction replay cannot restart it. Hidden
+-- with music off (race_gui_base.cpp:L612-L613) and outside GO and MUSIC (race_gui.cpp:L327-L331).
+function RaceHudMath.computeMusicDescription(
+	racePhase: string,
+	raceTick: number,
+	musicEnabled: boolean,
+	hasMusic: boolean
+): MusicDescription
+	if not musicEnabled or not hasMusic or (racePhase ~= "GO_PHASE" and racePhase ~= "MUSIC_PHASE") then
+		return { visible = false, t = 0.0, resize = 0.0 }
+	end
+	local t = FixedStep.ticksToTime(RaceState.getTicksSinceGo(raceTick))
+	-- Ramps over the first and last tenth (race_gui_base.cpp:L623-L637)
+	local progress = t / MUSIC_CREDIT_SEC
+	local resize = 1.0
+	if progress < 0.1 then
+		resize = progress / 0.1
+	elseif progress > 0.9 then
+		resize = 1.0 - (progress - 0.9) / 0.1
+	end
+	return { visible = true, t = t, resize = math.clamp(resize, 0.0, 1.0) }
+end
+
+-- Line height of STK's regular font: face size (27 + 3 * 5 - 10) * 0.7 px at 1280x720 with the
+-- default font setting (regular_face.hpp:L34-L36, font_with_face.cpp:L402-L423, user_config.hpp:L715),
+-- times 7/5 for the line (regular_face.cpp:L34).
+function RaceHudMath.computeStkFontHeight(viewportW: number, viewportH: number, fontScale: number?): number
+	local widthFactor = math.max(0, viewportW) / 1280
+	local heightFactor = math.max(0, viewportH) / 720
+	local minFactor = math.min(widthFactor, heightFactor)
+	local scale = (widthFactor ^ 3 * heightFactor ^ 3 * minFactor ^ 2) ^ (1 / 8)
+	local faceSize = math.floor((27 + 3 * 5 - 10) * 0.7 * scale * (fontScale or 1.0))
+	return math.max(10, math.floor(faceSize * 7 / 5))
+end
+
+-- C++ float-to-int conversion
+local function truncate(value: number): number
+	return if value < 0 then math.ceil(value) else math.floor(value)
+end
+
+local function centredRect(centerX: number, centerY: number, width: number, height: number): HudRect
+	return { x = centerX - width / 2, y = centerY - height / 2, width = width, height = height }
+end
+
+-- Screen-pixel rectangles on the full viewport (race_gui_base.cpp:L624-L716). `fh` is the font line
+-- height; the title and composer widths are their measured text widths.
+function RaceHudMath.computeMusicDescriptionLayout(
+	viewportW: number,
+	viewportH: number,
+	fh: number,
+	t: number,
+	resize: number,
+	titleW: number,
+	composerW: number
+): MusicDescriptionLayout
+	local maxWidth = math.floor(viewportW * 2 / 3)
+	local textWidth = math.max(math.min(titleW, maxWidth), math.min(composerW, maxWidth))
+	local halfScreen = math.floor(viewportW / 2)
+	local halfText = math.floor(textWidth / 2)
+	local textCenterX = halfScreen + fh
+	local textY = truncate(viewportH - fh * 2 * resize ^ 3 + fh * (1 - resize))
+
+	local iconSize = fh * 2
+	local pulseX = truncate(math.sin(t * 9) * fh / 4)
+	local pulseY = truncate(math.cos(t * 9) * fh / 4)
+	local iconW = truncate(iconSize * resize + pulseX * resize * resize)
+	local iconH = truncate(iconSize * resize + pulseY * resize * resize)
+	local noteX = halfScreen - halfText - math.floor(iconSize / 2) - fh
+	local noteY = viewportH - math.floor(fh * 5 / 2)
+
+	return {
+		title = centredRect(textCenterX, textY, textWidth, fh),
+		composer = centredRect(textCenterX, textY + fh, textWidth, fh),
+		icon = centredRect(noteX + fh, noteY + math.floor(iconSize / 2), iconW, iconH),
+	}
 end
 
 return table.freeze(RaceHudMath)

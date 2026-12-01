@@ -11,7 +11,7 @@
 
 ## Music
 
-Ported from the same STK 1.5 install; the five `.ogg` files, their `.music` files and `licenses.txt` are byte-identical to `stk-assets` rev `18627`. Asset ids live in the `music` section of `assets/audio/roblox_assets.json` and in `src/shared/audio/MusicCatalog.lua` (upload: `python -m tools.stk2rbx.open_cloud_upload upload-audio`). None of the five declares `gain`, `fast`, `fast-filename` or loop points, so each plays at gain `1.0` (`music_information.cpp:L88`) and loops whole.
+Ported from the same STK 1.5 install; the five `.ogg` files, their `.music` files and `licenses.txt` are byte-identical to `stk-assets` rev `18627`. Asset ids live in the `music` section of `assets/audio/roblox_assets.json` and in `src/shared/audio/MusicCatalog.lua` (upload: `python -m tools.stk2rbx.open_cloud_upload upload-audio`). None of the five declares `gain`, `fast`, `fast-filename` or loop points, so each plays at gain `1.0` (`music_information.cpp:L88`) and loops whole. Loop points (`loop-start`, `loop-end`, `fast-loop-start`, `fast-loop-end`; `music_information.cpp:L104-L107`) are supported: `MusicPlayer` sets `PlaybackRegion` and `LoopRegion` once the asset loads. In Studio, LocalPlayer attribute `OpenKartDebugMusicLoop = "start,end"` gives the race track temporary loop points.
 
 | Role | `.music` / file | Asset id | Composer | License (`music/licenses.txt`) |
 |---|---|---|---|---|
@@ -27,9 +27,11 @@ Ported from the same STK 1.5 install; the five `.ogg` files, their `.music` file
 |---|---|---|
 | Any menu screen | Title music, looped | `guiengine/screen.hpp:L286` |
 | Race load | Title music stops | `world_status.cpp:L116`, `tracks/track.cpp:L730-L737`, `music_information.cpp:L148-L166` |
+| Enter the track intro (`3 s` before Ready) | `track_intro` once, only with music on; cut off by a rematch or return to the menu | `world_status.cpp:L57, L105-L106, L219-L226, L252` |
 | Enter Ready, enter Set | `pre_start_race` | `world_status.cpp:L277-L279, L324-L329` |
 | Enter Go | `start_race` | `world_status.cpp:L350-L354` |
 | Go + 1.0 s (`MUSIC_PHASE`) | Track music starts | `world_status.cpp:L367-L374, L393-L400` |
+| Go to Go + 8 s, with music on | "Title" / by Composer popup | `race_gui.cpp:L327-L331`, `race_gui_base.cpp:L606-L718`, `stk_config.xml:L217` |
 | First kart starts its last lap (once, races of 2+ laps) | `last_lap_fanfare`; music x `0.5` until it ends; skipped when sound effects are off | `modes/linear_world.cpp:L303-L312, L415-L444` |
 | Same moment, tracks with `fast="true"` | `1.5 s` linear crossfade to `fast-filename` | `linear_world.cpp:L446-L453`, `music_information.cpp:L87, L268-L290, L363-L373` |
 | Results screen | Track music stops; `race_finish_victory` if every local player placed in the top half (or 1st), else `race_finish` | `states_screens/race_result_gui.cpp:L103-L131`, `karts/kart.cpp:L1086-L1091` |
@@ -38,8 +40,9 @@ Ported from the same STK 1.5 install; the five `.ogg` files, their `.music` file
 ### Adding a track's music
 
 1. Add the `.ogg` to the `music` section of `assets/audio/roblox_assets.json`, audit its `licenses.txt` stanza into `assets/CREDITS.md`, and run `upload-audio`.
-2. Add a `MusicCatalog` entry with the `.music` file's `gain`, `fast` and `fast-filename` (the fast stream is its own entry, named by `fastId`).
+2. Add a `MusicCatalog` entry with the `.music` file's `gain`, `fast` and `fast-filename` (the fast stream is its own entry, named by `fastId`), and any `loop-start` / `loop-end` / `fast-loop-start` / `fast-loop-end` as the entry's loop points.
 3. Set `musicId` on the track in `TrackRegistry.lua`.
+4. Run `lune run tools/gen_credits_data.luau` for the in-game credits, and add the `.music` text to `tests/MusicInformation.spec.luau`.
 
 ## Stereo-but-Positional Flags
 

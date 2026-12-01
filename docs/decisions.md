@@ -109,3 +109,13 @@ Consequences:
 - **Decision:** A pure director turns session phase and race state into "which track, at what volume" each frame; `MusicPlayer` is the only code that touches music `Sound`s and reuses exactly two (two only for the fast-music crossfade). A track declares `musicId` in `TrackRegistry`; gain and fast music live on the `MusicCatalog` entry, as in STK's `.music` files. The fanfare and finish sounds moved from `SfxEvents` to the director because they are sequenced against the music.
 - **Rationale:** Stopping every unwanted stream before starting the next in one place makes overlapping or leaked tracks impossible across menu, lobby, race, results and rematch, and keeps the sequencing testable under Lune.
 - **Limits:** Music and sequencing sounds are held in `SoundService.OpenKart_AudioCache` after first use so they start on time; the cache grows with the number of distinct tracks played in a session.
+
+## 19. Every Race Opens With STK's 3 s Track Intro (`src/shared/sim/RaceState.lua`)
+- **Decision:** `TRACK_INTRO_PHASE` is race ticks `0..359`; Ready, Set, Go and the later phases follow from it, and code uses the `RaceState.*_TICK` constants rather than literal ticks. `MusicDirector` owns the intro sound; `MusicPlayer` gets race state only after the first server snapshot of a race.
+- **Rationale:** Upstream plays the sound with music on and stops it when a race resets, which is the director's job. A freshly built client state reads as the intro, so without the snapshot gate a mid-race join would replay it.
+- **Limits:** Every race now starts 3 s later than before.
+
+## 20. In-Game Credits Are Generated From the Asset Ledger (`tools/gen_credits_data.luau`)
+- **Decision:** `assets/CREDITS.md` and `MusicCatalog` are the sources; the generated `src/shared/about/CreditsData.lua` is committed, and `tests/CreditsData.spec.luau` fails when it no longer matches the ledger.
+- **Rationale:** Players need CC-BY and GPL attribution inside the experience, and a hand-kept second copy would drift.
+- **Limits:** Run the generator after editing the ledger or the music catalog.

@@ -4,6 +4,7 @@
 
 local ItemTuning = require("../src/shared/ItemTuning")
 local RaceHudMath = require("../src/shared/hud/RaceHudMath")
+local RaceState = require("../src/shared/sim/RaceState")
 local Standings = require("../src/shared/race/Standings")
 
 -- Three karts in running order: ai_1, local, ai_2
@@ -437,5 +438,74 @@ local tests: { TestCase } = {
 		end,
 	},
 }
+
+local function describe(raceTick: number, musicEnabled: boolean?, hasMusic: boolean?)
+	local phase = RaceState.phaseAtTick(raceTick)
+	return RaceHudMath.computeMusicDescription(phase, raceTick, musicEnabled ~= false, hasMusic ~= false)
+end
+
+table.insert(tests, {
+	name = "music credit: from GO for 8 s, sliding in and out over the first and last tenth",
+	fn = function()
+		local go = RaceState.GO_TICK
+		assert(RaceHudMath.MUSIC_CREDIT_SEC == 8.0, "stk_config.xml credits music=8")
+		for _, tick in { 0, 200, RaceState.READY_START_TICK, RaceState.SET_START_TICK, go - 1 } do
+			assert(not describe(tick).visible, "hidden before GO at " .. tick)
+		end
+		local atGo = describe(go)
+		assert(atGo.visible and atGo.t == 0 and atGo.resize == 0, "appears at GO, fully slid out")
+		local half = describe(go + 48) -- 0.4 s
+		assert(half.visible and math.abs(half.resize - 0.5) < 1e-9, "halfway in at 0.4 s")
+		assert(math.abs(describe(go + 96).resize - 1) < 1e-9, "fully in at 0.8 s")
+		assert(describe(go + 480).resize == 1, "held mid-window")
+		assert(math.abs(describe(go + 864).resize - 1) < 1e-9, "starts leaving at 7.2 s")
+		assert(math.abs(describe(go + 912).resize - 0.5) < 1e-9, "halfway out at 7.6 s")
+		local last = describe(go + 959)
+		assert(last.visible and last.resize > 0 and last.resize < 0.02, "almost gone")
+		assert(not describe(RaceState.RACE_START_TICK).visible, "gone when MUSIC_PHASE ends")
+		assert(not describe(go + 5000).visible, "never returns during the race")
+		assert(not describe(0).visible, "a new race starts hidden")
+		for _, phase in { "DELAY_FINISH_PHASE", "RESULT_DISPLAY_PHASE" } do
+			assert(not RaceHudMath.computeMusicDescription(phase, go + 100, true, true).visible, "hidden in " .. phase)
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "music credit: hidden with music off or on a silent track",
+	fn = function()
+		local tick = RaceState.GO_TICK + 240
+		assert(describe(tick).visible, "control")
+		assert(not describe(tick, false, true).visible, "music off")
+		assert(not describe(tick, true, false).visible, "no track music")
+	end,
+})
+
+table.insert(tests, {
+	name = "music credit: layout follows drawGlobalMusicDescription",
+	fn = function()
+		local fh = RaceHudMath.computeStkFontHeight(1280, 720, 1.0)
+		assert(fh == 30, "22 px face and 7/5 line at 720p, got " .. fh)
+		assert(RaceHudMath.computeStkFontHeight(1920, 1080, 1.0) == 46, "scales with resolution")
+
+		-- Fully slid in, t = 0: sin = 0, cos = 1, so only the height pulses
+		local l = RaceHudMath.computeMusicDescriptionLayout(1280, 720, 30, 0, 1, 100, 200)
+		local textY = 720 - 60
+		assert(l.title.x == 640 + 30 - 100 and l.title.width == 200, "centred one fh right of the middle")
+		assert(l.title.y == textY - 15, "title centred on text_y")
+		assert(l.composer.y == l.title.y + 30, "composer one line below")
+		local noteX = 640 - 100 - 30 - 30
+		local noteY = 720 - 75
+		assert(l.icon.width == 60 and l.icon.height == 67, "icon 2 fh plus pulse")
+		assert(l.icon.x == noteX + 30 - 30 and l.icon.y == noteY + 30 - 33.5, "icon centre")
+
+		local hidden = RaceHudMath.computeMusicDescriptionLayout(1280, 720, 30, 0, 0, 100, 200)
+		assert(hidden.title.y == 720 + 30 - 15, "text starts below the screen")
+		assert(hidden.icon.width == 0 and hidden.icon.height == 0, "icon starts at zero size")
+
+		local wide = RaceHudMath.computeMusicDescriptionLayout(900, 720, 30, 0, 1, 5000, 100)
+		assert(wide.title.width == 600, "text capped at two thirds of the screen")
+	end,
+})
 
 return tests

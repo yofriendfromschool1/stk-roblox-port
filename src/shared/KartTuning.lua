@@ -351,9 +351,10 @@ KartTuning.startup = {
 	fadeOutSec = 5.0, -- src/karts/kart.cpp:L2623 (s)
 }
 
--- Race phase durations & lap count (src/modes/world_status.cpp:L83-L84, L322, L347, L374, L437-L438; data/stk_config.xml:L214, L217)
+-- Race phase durations & lap count (src/modes/world_status.cpp:L83-L84, L252, L322, L347, L374, L437-L438; data/stk_config.xml:L214, L217)
 KartTuning.race = {
 	DEFAULT_LAPS = 5, -- OpenKart divergence from STK 3 laps (docs/divergences.md)
+	TRACK_INTRO_TICKS = 360, -- 3.0 s track intro before "Ready!" (world_status.cpp:L252)
 	READY_TICKS = 120, -- 1.0 s ("Ready!", world_status.cpp:L322)
 	SET_TICKS = 120, -- 1.0 s ("Set!", world_status.cpp:L347)
 	GO_TICKS = 120, -- 1.0 s ("Go!", world_status.cpp:L374)

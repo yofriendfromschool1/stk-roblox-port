@@ -53,24 +53,35 @@ table.insert(tests, {
 	fn = function()
 		local clock = RaceState.create()
 		assertTrue(clock.totalLaps == 5, "default laps should be 5")
-		assertTrue(clock.phase == "READY_PHASE", "tick 0 is READY_PHASE")
-		assertTrue(RaceState.getCountdownText(clock.phase) == "Ready!", "tick 0 text is Ready!")
+		assertTrue(clock.phase == "TRACK_INTRO_PHASE", "tick 0 is TRACK_INTRO_PHASE")
+		assertTrue(RaceState.getCountdownText(clock.phase) == nil, "the intro shows no countdown text")
+		assertTrue(RaceState.getCountdownValue(clock.phase) == nil, "the intro has no countdown value")
+		assertTrue(not RaceState.isThrottleAllowed(clock.phase), "throttle blocked in the intro")
+		assertTrue(not RaceState.isSteeringAllowed(clock.phase), "steering blocked in the intro")
+
+		for _ = 1, 359 do
+			RaceState.step(clock)
+		end
+		assertTrue(clock.raceTick == 359 and clock.phase == "TRACK_INTRO_PHASE", "tick 359 still intro")
+
+		RaceState.step(clock)
+		assertTrue(clock.raceTick == 360 and clock.phase == "READY_PHASE", "3.0 s enters READY_PHASE")
+		assertTrue(RaceState.getCountdownText(clock.phase) == "Ready!", "READY_PHASE text is Ready!")
 		assertTrue(not RaceState.isThrottleAllowed(clock.phase), "throttle blocked in READY_PHASE")
-		assertTrue(not RaceState.isSteeringAllowed(clock.phase), "steering blocked in READY_PHASE")
 
 		for _ = 1, 119 do
 			RaceState.step(clock)
 		end
-		assertTrue(clock.raceTick == 119 and clock.phase == "READY_PHASE", "tick 119 still READY_PHASE")
+		assertTrue(clock.raceTick == 479 and clock.phase == "READY_PHASE", "tick 479 still READY_PHASE")
 
 		RaceState.step(clock)
-		assertTrue(clock.raceTick == 120 and clock.phase == "SET_PHASE", "tick 120 enters SET_PHASE")
+		assertTrue(clock.raceTick == 480 and clock.phase == "SET_PHASE", "tick 480 enters SET_PHASE")
 		assertTrue(RaceState.getCountdownText(clock.phase) == "Set!", "SET_PHASE text is Set!")
 
 		for _ = 1, 120 do
 			RaceState.step(clock)
 		end
-		assertTrue(clock.raceTick == 240 and clock.phase == "GO_PHASE", "tick 240 enters GO_PHASE")
+		assertTrue(clock.raceTick == 600 and clock.phase == "GO_PHASE", "tick 600 enters GO_PHASE")
 		assertTrue(RaceState.getCountdownText(clock.phase) == "Go!", "GO_PHASE text is Go!")
 		assertTrue(RaceState.isThrottleAllowed(clock.phase), "throttle allowed at GO")
 		assertTrue(RaceState.isSteeringAllowed(clock.phase), "steering allowed at GO")
@@ -78,12 +89,12 @@ table.insert(tests, {
 		for _ = 1, 120 do
 			RaceState.step(clock)
 		end
-		assertTrue(clock.raceTick == 360 and clock.phase == "MUSIC_PHASE", "tick 360 enters MUSIC_PHASE")
+		assertTrue(clock.raceTick == 720 and clock.phase == "MUSIC_PHASE", "tick 720 enters MUSIC_PHASE")
 
 		for _ = 1, 840 do
 			RaceState.step(clock)
 		end
-		assertTrue(clock.raceTick == 1200 and clock.phase == "RACE_PHASE", "tick 1200 enters RACE_PHASE")
+		assertTrue(clock.raceTick == 1560 and clock.phase == "RACE_PHASE", "tick 1560 enters RACE_PHASE")
 
 		RaceState.enterDelayFinish(clock)
 		assertTrue(clock.phase == "DELAY_FINISH_PHASE", "enterDelayFinish switches to DELAY_FINISH_PHASE")
@@ -110,7 +121,7 @@ table.insert(tests, {
 			fire = false,
 		}
 
-		for _ = 1, 239 do
+		for _ = 1, RaceState.GO_TICK - 1 do
 			local phase = RaceState.step(clock)
 			local filtered = KartSolver.stepRaceInput(state, fullInput, clock.raceTick, phase)
 			assertNear(filtered.accel, 0.0, 1e-6, "countdown accel must be 0")
@@ -123,7 +134,7 @@ table.insert(tests, {
 		local yBeforeGo = state.pos.y
 
 		local goPhase = RaceState.step(clock)
-		assertTrue(goPhase == "GO_PHASE", "tick 240 is GO_PHASE")
+		assertTrue(goPhase == "GO_PHASE", "GO tick is GO_PHASE")
 		local goFiltered = KartSolver.stepRaceInput(state, fullInput, clock.raceTick, goPhase)
 		KartSolver.step(state, goFiltered, wq, FixedStep.FIXED_DT)
 		assertNear(state.pos.y, yBeforeGo, 0.02, "no vertical sink/snap on GO transition")
@@ -136,41 +147,44 @@ table.insert(tests, {
 		local prof = KartTuning.buildProfile("medium", "best")
 		local wq = makeFlatWorldQuery(0.0)
 
-		-- Tier 1: press at SET_PHASE tick 120 (0.0s) and tick 156 (0.3s)
-		local ok0, boost0 = RaceState.isInStartBonusWindow(120, prof)
-		assertTrue(ok0, "tick 120 in window")
+		local set = RaceState.SET_START_TICK
+		local go = RaceState.GO_TICK
+
+		-- Tier 1: press at 0.0 s and 0.3 s (36 ticks) into SET_PHASE
+		local ok0, boost0 = RaceState.isInStartBonusWindow(set, prof)
+		assertTrue(ok0, "SET tick in window")
 		assertNear(boost0, 8.0 * 0.8, 1e-4, "medium tier 1 boost")
 
-		local ok30, boost30 = RaceState.isInStartBonusWindow(156, prof)
-		assertTrue(ok30, "tick 156 (0.3s) in tier 1 window")
+		local ok30, boost30 = RaceState.isInStartBonusWindow(set + 36, prof)
+		assertTrue(ok30, "SET + 0.3 s in tier 1 window")
 		assertNear(boost30, 8.0 * 0.8, 1e-4, "medium tier 1 boundary boost")
 
-		-- Tier 2: press at tick 157 (0.308s) and tick 180 (0.5s)
-		local ok31, boost31 = RaceState.isInStartBonusWindow(157, prof)
-		assertTrue(ok31, "tick 157 in tier 2 window")
+		-- Tier 2: press at 0.308 s and 0.5 s into SET_PHASE
+		local ok31, boost31 = RaceState.isInStartBonusWindow(set + 37, prof)
+		assertTrue(ok31, "SET + 37 ticks in tier 2 window")
 		assertNear(boost31, 4.0 * 0.8, 1e-4, "medium tier 2 boost")
 
-		local ok50, boost50 = RaceState.isInStartBonusWindow(180, prof)
-		assertTrue(ok50, "tick 180 (0.5s) in tier 2 window")
+		local ok50, boost50 = RaceState.isInStartBonusWindow(set + 60, prof)
+		assertTrue(ok50, "SET + 0.5 s in tier 2 window")
 		assertNear(boost50, 4.0 * 0.8, 1e-4, "medium tier 2 boundary boost")
 
-		-- Outside window: tick 181 (> 0.5s) and tick 240 (at GO)
-		local okLate, boostLate = RaceState.isInStartBonusWindow(181, prof)
-		assertTrue(not okLate and boostLate == 0.0, "tick 181 denied start boost")
-		local okGo, boostGo = RaceState.isInStartBonusWindow(240, prof)
-		assertTrue(not okGo and boostGo == 0.0, "tick 240 denied start boost")
+		-- Outside window: past 0.5 s and at GO
+		local okLate, boostLate = RaceState.isInStartBonusWindow(set + 61, prof)
+		assertTrue(not okLate and boostLate == 0.0, "SET + 61 ticks denied start boost")
+		local okGo, boostGo = RaceState.isInStartBonusWindow(go, prof)
+		assertTrue(not okGo and boostGo == 0.0, "GO tick denied start boost")
 
-		-- Sustained Set hold fires ZIPPER boost on GO tick 240
+		-- Sustained Set hold fires ZIPPER boost on the GO tick
 		local sGood = KartSolver.createState(prof, { x = 0, y = 0.35, z = 0 }, 0)
 		local idle: KartSolver.KartInput = { accel = 0, brake = false, steer = 0, drift = false }
 		local goInput: KartSolver.KartInput = { accel = 1, brake = false, steer = 0, drift = false }
-		for t = 1, 239 do
+		for t = 1, go - 1 do
 			local p = RaceState.phaseAtTick(t, nil)
-			local inp = if t >= 130 then goInput else idle
+			local inp = if t >= set + 10 then goInput else idle
 			local f = KartSolver.stepRaceInput(sGood, inp, t, p)
 			KartSolver.step(sGood, f, wq, FixedStep.FIXED_DT)
 		end
-		local fGo = KartSolver.stepRaceInput(sGood, goInput, 240, "GO_PHASE")
+		local fGo = KartSolver.stepRaceInput(sGood, goInput, go, "GO_PHASE")
 		KartSolver.step(sGood, fGo, wq, FixedStep.FIXED_DT)
 		assertTrue(sGood.race.startupBoostFired, "startupBoostFired set on sustained Set->Go hold")
 		assertTrue(sGood.maxSpeedState.increases["ZIPPER"].active, "ZIPPER MaxSpeed active on GO")
@@ -178,29 +192,103 @@ table.insert(tests, {
 
 		-- Tap in Set then release before Go: boost forfeited
 		local sRel = KartSolver.createState(prof, { x = 0, y = 0.35, z = 0 }, 0)
-		for t = 1, 239 do
+		for t = 1, go - 1 do
 			local p = RaceState.phaseAtTick(t, nil)
-			local inp = if t >= 130 and t <= 200 then goInput else idle
+			local inp = if t >= set + 10 and t <= set + 80 then goInput else idle
 			local f = KartSolver.stepRaceInput(sRel, inp, t, p)
 			KartSolver.step(sRel, f, wq, FixedStep.FIXED_DT)
 		end
-		local fRelGo = KartSolver.stepRaceInput(sRel, goInput, 240, "GO_PHASE")
+		local fRelGo = KartSolver.stepRaceInput(sRel, goInput, go, "GO_PHASE")
 		KartSolver.step(sRel, fRelGo, wq, FixedStep.FIXED_DT)
 		assertTrue(not sRel.race.startupBoostFired, "releasing before Go forfeits start boost")
 		assertTrue(not sRel.maxSpeedState.increases["ZIPPER"].active, "ZIPPER must not fire after release")
 
-		-- Early press in READY_PHASE (tick 60) triggers 120-tick penalty after GO
+		-- Early press in READY_PHASE (0.5 s in) triggers 120-tick penalty after GO
 		local sEarly = KartSolver.createState(prof, { x = 0, y = 0.35, z = 0 }, 0)
-		for t = 1, 239 do
+		for t = 1, go - 1 do
 			local p = RaceState.phaseAtTick(t, nil)
-			local inp = if t == 60 then goInput else idle
+			local inp = if t == RaceState.READY_START_TICK + 60 then goInput else idle
 			local f = KartSolver.stepRaceInput(sEarly, inp, t, p)
 			KartSolver.step(sEarly, f, wq, FixedStep.FIXED_DT)
 		end
 		assertTrue(sEarly.race.startupBoostMps == 0.0, "early press gets 0 boost")
 		assertTrue(sEarly.race.startupPenaltyTicks == 120, "early press gets 120-tick penalty")
-		local fPen = KartSolver.stepRaceInput(sEarly, goInput, 240, "GO_PHASE")
+		local fPen = KartSolver.stepRaceInput(sEarly, goInput, go, "GO_PHASE")
 		assertNear(fPen.accel, 0.0, 1e-6, "early-press penalty zeroes throttle on GO")
+	end,
+})
+
+table.insert(tests, {
+	name = "Track intro holds the karts, takes no penalty and leaves the start bonus available",
+	fn = function()
+		local prof = KartTuning.buildProfile("medium", "best")
+		local wq = makeFlatWorldQuery(0.0)
+		local set = RaceState.SET_START_TICK
+		local go = RaceState.GO_TICK
+		local held: KartSolver.KartInput = { accel = 1, brake = true, steer = 1, drift = false, nitro = true }
+		local idle: KartSolver.KartInput = { accel = 0, brake = false, steer = 0, drift = false }
+
+		-- Throttle, brake and nitro through the whole intro (player_controller.cpp:L331-L345)
+		local state = KartSolver.createState(prof, { x = 0, y = 0.35, z = 0 }, 0)
+		for t = 1, go - 1 do
+			local phase = RaceState.phaseAtTick(t, nil)
+			local input = if t < RaceState.READY_START_TICK then held elseif t >= set + 10 then held else idle
+			if t >= set + 10 then
+				input = { accel = 1, brake = false, steer = 0, drift = false }
+			end
+			local filtered = KartSolver.stepRaceInput(state, input, t, phase)
+			assertNear(filtered.accel, 0.0, 1e-6, "no throttle before GO")
+			if phase == "TRACK_INTRO_PHASE" then
+				assertTrue(not state.race.startupHasPressed, "intro presses are not latched")
+				assertTrue(state.race.startupPenaltyTicks == 0, "no penalty in the intro")
+			end
+			KartSolver.step(state, filtered, wq, FixedStep.FIXED_DT)
+		end
+		assertNear(state.speed, 0.0, 0.05, "stationary through the intro and countdown")
+		KartSolver.step(
+			state,
+			KartSolver.stepRaceInput(state, { accel = 1, brake = false, steer = 0, drift = false }, go, "GO_PHASE"),
+			wq,
+			FixedStep.FIXED_DT
+		)
+		assertTrue(state.race.startupBoostFired, "start bonus still fires after intro presses")
+
+		local introBoost, introPenalty = RaceState.evaluateStartupAccel(0, prof)
+		assertTrue(introBoost == 0 and introPenalty == 0, "intro press: nothing")
+		local _, readyPenalty = RaceState.evaluateStartupAccel(RaceState.READY_START_TICK, prof)
+		assertTrue(readyPenalty == KartTuning.startup.penaltyTicks, "READY press: penalty")
+
+		assertTrue(
+			CheckManager.initKartProgress(
+				SandtrackData.checkpoints :: any,
+				SandtrackData.startTransforms[1].pos,
+				SandtrackData.startTransforms[1].yawRad
+			).lapStartTick == go,
+			"first lap is timed from GO"
+		)
+		assertTrue(state.race.lapStartTick == go, "kart state lap timer starts at GO")
+	end,
+})
+
+table.insert(tests, {
+	name = "Every race phase survives the snapshot round trip, starting with the track intro",
+	fn = function()
+		local prof = KartTuning.buildProfile("medium", "best")
+		for _, phase in RaceState.ID_TO_PHASE do
+			local state = KartSolver.createState(prof, { x = 0, y = 0.35, z = 0 }, 0)
+			if phase ~= "TRACK_INTRO_PHASE" then
+				state.race.phase = phase
+			end
+			local buf, _ =
+				GreyboxProtocol.packSnapshot(1, 1, 1, KartSolver.captureNetState(state, nil, nil), "", nil, 0.0)
+			local packet = assert(GreyboxProtocol.unpackSnapshot(buf, nil), "unpack")
+			local race = assert(packet.netState.race, "race state present")
+			assertTrue(race.phase == phase, "round trip " .. phase)
+		end
+		assertTrue(RaceState.ID_TO_PHASE[1] == "TRACK_INTRO_PHASE", "intro is the first phase")
+		for ordinal, phase in RaceState.ID_TO_PHASE do
+			assertTrue(RaceState.PHASE_TO_ID[phase] == ordinal, "ids agree for " .. phase)
+		end
 	end,
 })
 

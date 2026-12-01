@@ -40,7 +40,8 @@
     "speed.png": "rbxassetid://86223127635551",
     "power.png": "rbxassetid://108762846649734",
     "nitro.png": "rbxassetid://114833176408350",
-    "random_kart.png": "rbxassetid://127924971247771"
+    "random_kart.png": "rbxassetid://127924971247771",
+    "notes.png": "rbxassetid://92326727486256"
   },
   "skin": {
     "button.png": "rbxassetid://96734492229780",
@@ -56,5 +57,8 @@
     "checkbox_checked.png": "rbxassetid://122421623559117",
     "gauge_fill.png": "rbxassetid://104581828745169",
     "background.jpg": "rbxassetid://105681632866071"
+  },
+  "decalIds": {
+    "notes.png": "94232966211226"
   }
 }

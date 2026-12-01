@@ -13,6 +13,7 @@ local FixedStep = require(Shared.sim.FixedStep)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemVisuals = require("../items/ItemVisuals")
 local RaceState = require(Shared.sim.RaceState)
+local StartRefereePose = require(Shared.race.StartRefereePose)
 local Units = require(Shared.Units)
 
 local RefereePresentation = {}
@@ -34,16 +35,9 @@ RefereePresentation.LIGHT_COLORS = table.freeze({
 RefereePresentation.START_OFFSET_STK = Vector3.new(-1.2, 2.0, 2.0) -- referee.xml:L15
 RefereePresentation.RESCUE_HEIGHT_ABOVE_KART_M = 0.4 -- referee.cpp:L206
 RefereePresentation.RESCUE_ANIM_FPS = 25.0 -- referee.cpp:L319
-RefereePresentation.ASCENT_SPEED_MPS = 5.0 -- race_gui_base.cpp:L485
 
 -- Angle to face the kart from start-offset (-1.2, 2, 2): referee.cpp:L90-L93
 local START_FACING_YAW_RAD = math.pi + math.atan2(-1.2, 2.0)
-
-export type StartRefereePose = {
-	visible: boolean,
-	rsg: number,
-	heightOffsetM: number,
-}
 
 export type RescueBirdHandle = {
 	bodyPart: MeshPart,
@@ -58,19 +52,6 @@ export type StartRefereeHandle = {
 	pointLight: PointLight?,
 	lastRsg: number,
 }
-
-function RefereePresentation.computeStartRefereePose(phase: RaceState.RacePhase, raceTick: number): StartRefereePose
-	if phase == "READY_PHASE" then
-		return { visible = true, rsg = 0, heightOffsetM = 0.0 }
-	elseif phase == "SET_PHASE" then
-		return { visible = true, rsg = 1, heightOffsetM = 0.0 }
-	elseif phase == "GO_PHASE" then
-		local goTicks = math.max(0, raceTick - RaceState.GO_TICK)
-		local goSec = FixedStep.ticksToTime(goTicks)
-		return { visible = true, rsg = 2, heightOffsetM = goSec * RefereePresentation.ASCENT_SPEED_MPS }
-	end
-	return { visible = false, rsg = 2, heightOffsetM = 0.0 }
-end
 
 function RefereePresentation.createRescueBird(parentModel: Model): RescueBirdHandle?
 	local created = ItemVisuals.create("referee", "pickup")
@@ -179,7 +160,7 @@ function RefereePresentation.updateStartReferee(
 	if ctrl.pointLight ~= nil then
 		ctrl.pointLight.Enabled = dynamicLights
 	end
-	local pose = RefereePresentation.computeStartRefereePose(phase, raceTick)
+	local pose = StartRefereePose.compute(phase, raceTick)
 	if not pose.visible then
 		if ctrl.model.Parent ~= nil then
 			ctrl.model.Parent = nil

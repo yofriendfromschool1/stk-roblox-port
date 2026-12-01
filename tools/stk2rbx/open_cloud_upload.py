@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Upload item .glb meshes, VFX textures and music through the Roblox Open Cloud Assets API (ROBLOX_OPEN_CLOUD_KEY)."""
+"""Upload item .glb meshes, VFX textures, GUI icons and music through the Roblox Open Cloud Assets API (ROBLOX_OPEN_CLOUD_KEY)."""
 
 from __future__ import annotations
 
@@ -218,6 +218,65 @@ def upload_vfx(manifest: Path, repo_root: Path, dry_run: bool, limit: int) -> in
     return 0
 
 
+# (repo-relative image, manifest that records its asset ids)
+GUI_TEXTURES: list[tuple[str, str]] = [
+    ("assets/gui/icons/notes.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/cartoon/notes.png", "assets/gui/cartoon/roblox_assets.json"),
+]
+
+
+def pending_gui_textures(repo_root: Path) -> list[tuple[str, str]]:
+    """Entries whose manifest has neither an image id (`assets`) nor an uploaded Decal (`decalIds`)."""
+    pending = []
+    for image, manifest in GUI_TEXTURES:
+        doc = json.loads((repo_root / manifest).read_text(encoding="utf-8"))
+        name = Path(image).name
+        if name not in doc.get("assets", {}) and name not in doc.get("decalIds", {}):
+            pending.append((image, manifest))
+    return pending
+
+
+def upload_gui(repo_root: Path, creator_manifest: Path, dry_run: bool, limit: int) -> int:
+    pending = pending_gui_textures(repo_root)
+    if limit > 0:
+        pending = pending[:limit]
+    for image, _ in pending:
+        if not (repo_root / image).is_file():
+            raise FileNotFoundError(f"Missing GUI texture: {image}")
+    if dry_run:
+        for image, _ in pending:
+            print(f"Would upload {image}")
+        print(f"Dry run: {len(pending)} GUI texture(s) pending.")
+        return 0
+
+    api_key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
+    if not api_key:
+        raise RuntimeError("Missing ROBLOX_OPEN_CLOUD_KEY environment variable")
+    creator_user_id = str(json.loads(creator_manifest.read_text(encoding="utf-8")).get("creator_user_id") or "")
+    if not creator_user_id:
+        raise RuntimeError("Manifest missing creator_user_id")
+    for image, manifest in pending:
+        path = repo_root / image
+        prefix = "OpenKart_cartoon" if "cartoon" in image else "OpenKart_gui"
+        decal_id = upload_decal_image(
+            path,
+            f"{prefix}_{path.stem}",
+            creator_user_id,
+            api_key,
+            description="OpenKart STK 1.5 GUI icon",
+        )
+        target = repo_root / manifest
+        doc = json.loads(target.read_text(encoding="utf-8"))
+        doc.setdefault("decalIds", {})[path.name] = decal_id
+        target.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"Uploaded {image} -> decalId={decal_id}")
+    print(
+        f"Done: uploaded {len(pending)} GUI decal(s). Resolve each Decal to its image id in Studio "
+        "and record it under `assets`."
+    )
+    return 0
+
+
 AUDIO_MANIFEST = Path("assets/audio/roblox_assets.json")
 # Same STK 1.5 install the SFX upload used (docs/sfx-spec.md); byte-identical to stk-assets rev 18627.
 AUDIO_SOURCE_DIR = Path("C:/Program Files/SuperTuxKart 1.5/data/music")
@@ -332,8 +391,8 @@ def upload_audio(manifest: Path, source_dir: Path, dry_run: bool, limit: int) ->
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Upload pending item meshes, VFX textures or music via Roblox Open Cloud")
-    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx", "upload-audio"), default="items")
+    parser = argparse.ArgumentParser(description="Upload pending item meshes, VFX textures, GUI icons or music via Roblox Open Cloud")
+    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx", "upload-gui", "upload-audio"), default="items")
     parser.add_argument("--source-dir", type=Path, default=AUDIO_SOURCE_DIR, help="upload-audio only: .ogg directory")
     parser.add_argument(
         "--manifest",
@@ -343,15 +402,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on number of uploads (0 = all)")
-    parser.add_argument("--dry-run", action="store_true", help="upload-vfx / upload-audio: list pending files, no network")
+    parser.add_argument("--dry-run", action="store_true", help="upload-vfx / upload-gui / upload-audio: list pending files, no network")
     args = parser.parse_args(argv)
 
     if args.mode == "upload-vfx":
         return upload_vfx(args.manifest or args.repo_root / VFX_MANIFEST, args.repo_root, args.dry_run, args.limit)
+    if args.mode == "upload-gui":
+        # The audio manifest carries the project's creator id; GUI manifests do not.
+        creator_manifest = args.manifest or args.repo_root / AUDIO_MANIFEST
+        return upload_gui(args.repo_root, creator_manifest, args.dry_run, args.limit)
     if args.mode == "upload-audio":
         return upload_audio(args.manifest or args.repo_root / AUDIO_MANIFEST, args.source_dir, args.dry_run, args.limit)
     if args.dry_run:
-        parser.error("--dry-run is only supported for upload-vfx and upload-audio")
+        parser.error("--dry-run is only supported for upload-vfx, upload-gui and upload-audio")
     if args.manifest is None:
         args.manifest = Path("assets/items/roblox_assets.json")
 

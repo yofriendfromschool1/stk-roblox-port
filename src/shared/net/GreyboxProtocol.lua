@@ -930,7 +930,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 	end
 	local raceState: KartSolver.KartRaceState = {
 		raceTick = raceTick,
-		phase = RaceState.ID_TO_PHASE[racePhaseId] or "READY_PHASE",
+		phase = RaceState.ID_TO_PHASE[racePhaseId] or "TRACK_INTRO_PHASE",
 		lap = raceLap,
 		nextCheckpoint = raceNextCheckpoint,
 		raceFinished = bit32.btest(raceFlags, 1),

@@ -205,16 +205,20 @@ local CRASH_IDS = { "crash", "crash2", "crash3" }
 
 local PHASE: { [string]: number } = RaceState.PHASE_TO_ID :: any
 local GO_ORDINAL = PHASE.GO_PHASE
+local INTRO_ORDINAL = PHASE.TRACK_INTRO_PHASE
 
 -- pre_start_race on entering READY and SET, start_race on entering GO (world_status.cpp:L277-L279,
 -- L324-L329, L350-L354). Only a phase later than any already seen can play; a skipped phase stays silent.
+-- The track intro sound is MusicDirector's: it follows the music setting.
 local function countdownSfxId(tracker: AudioTracker, phase: string?): string?
 	local ordinal: number? = if phase then PHASE[phase] else nil
 	if ordinal == nil or ordinal <= tracker.countdownLatch then
 		return nil
 	end
 	tracker.countdownLatch = ordinal
-	if ordinal < GO_ORDINAL then
+	if ordinal == INTRO_ORDINAL then
+		return nil
+	elseif ordinal < GO_ORDINAL then
 		return "pre_start_race"
 	elseif ordinal == GO_ORDINAL then
 		return "start_race"

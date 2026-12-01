@@ -1,7 +1,7 @@
 --!strict
 -- src/shared/audio/MusicDirector.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from src/guiengine/screen.hpp:L286, src/modes/world_status.cpp:L367-L400,
+-- ported from src/guiengine/screen.hpp:L286, src/modes/world_status.cpp:L57, L105-L106, L219-L226, L367-L400,
 -- src/modes/linear_world.cpp:L303-L312, L415-L453, src/audio/music_information.cpp:L268-L290, L340-L373,
 -- src/audio/music_ogg.cpp:L243-L250, src/states_screens/race_result_gui.cpp:L103-L168, L1091-L1100,
 -- and src/karts/kart.cpp:L1086-L1091 (STK 1.5).
@@ -27,6 +27,7 @@ export type Input = {
 	trackMusicId: string?,
 	race: RaceInput?, -- nil while a race is still being built
 	sfxEnabled: boolean,
+	musicEnabled: boolean,
 	fanfarePlaying: boolean,
 	finishSfxPlaying: boolean,
 	dt: number,
@@ -39,6 +40,12 @@ export type Output = {
 	fastId: string?,
 	fastVolume: number,
 	playSfx: string?, -- SfxCatalog id to fire on this step only
+	stopSfx: string?, -- SfxCatalog id to cut off on this step only (applied before playSfx)
+	-- .music loop points of the two streams, in seconds (music_ogg.cpp:L276-L280)
+	normalLoopStart: number,
+	normalLoopEnd: number,
+	fastLoopStart: number,
+	fastLoopEnd: number,
 }
 
 export type Director = {
@@ -51,6 +58,7 @@ export type Director = {
 	fastElapsed: number?,
 	resultsMusicId: string?,
 	finishElapsed: number,
+	introPlayed: boolean, -- latched by the first intro step, or by joining a race past it
 }
 
 local MusicDirector = {}
@@ -61,6 +69,9 @@ MusicDirector.SFX_WAIT_CAP_SEC = 15.0
 
 local PHASE: { [string]: number } = RaceState.PHASE_TO_ID :: any
 
+-- world_status.cpp:L51, L225
+MusicDirector.TRACK_INTRO_SFX_ID = "track_intro"
+
 local function resetRace(director: Director)
 	director.finalLapSeen = false
 	director.ducked = false
@@ -68,6 +79,7 @@ local function resetRace(director: Director)
 	director.fastElapsed = nil
 	director.resultsMusicId = nil
 	director.finishElapsed = 0.0
+	director.introPlayed = false
 end
 
 function MusicDirector.create(lookup: ((id: string?) -> MusicCatalog.MusicEntry?)?): Director
@@ -81,6 +93,7 @@ function MusicDirector.create(lookup: ((id: string?) -> MusicCatalog.MusicEntry?
 		fastElapsed = nil,
 		resultsMusicId = nil,
 		finishElapsed = 0.0,
+		introPlayed = false,
 	}
 end
 
@@ -121,6 +134,15 @@ end
 local function stepRace(director: Director, input: Input, race: RaceInput): string?
 	local ordinal = PHASE[race.racePhase] or 0
 	local state = director.state
+
+	-- Played once on entering the intro, only with music on (world_status.cpp:L57, L219-L226). A
+	-- prediction replay cannot repeat it, and joining later in the countdown stays silent.
+	if not director.introPlayed and ordinal >= PHASE.TRACK_INTRO_PHASE then
+		director.introPlayed = true
+		if race.racePhase == "TRACK_INTRO_PHASE" and input.musicEnabled then
+			return MusicDirector.TRACK_INTRO_SFX_ID
+		end
+	end
 
 	if state == "RESULTS_SFX" then
 		director.finishElapsed += input.dt
@@ -184,7 +206,7 @@ local function stepRace(director: Director, input: Input, race: RaceInput): stri
 	return nil
 end
 
-local function buildOutput(director: Director, trackMusicId: string?, playSfx: string?): Output
+local function buildOutput(director: Director, trackMusicId: string?, playSfx: string?, stopSfx: string?): Output
 	local out: Output = {
 		state = director.state,
 		normalId = nil,
@@ -192,6 +214,11 @@ local function buildOutput(director: Director, trackMusicId: string?, playSfx: s
 		fastId = nil,
 		fastVolume = 0.0,
 		playSfx = playSfx,
+		stopSfx = stopSfx,
+		normalLoopStart = 0.0,
+		normalLoopEnd = -1.0,
+		fastLoopStart = 0.0,
+		fastLoopEnd = -1.0,
 	}
 	local musicId: string? = nil
 	if director.state == "MENU" then
@@ -205,6 +232,10 @@ local function buildOutput(director: Director, trackMusicId: string?, playSfx: s
 	if not entry then
 		return out
 	end
+	out.normalLoopStart = entry.loopStart
+	out.normalLoopEnd = entry.loopEnd
+	out.fastLoopStart = entry.fastLoopStart
+	out.fastLoopEnd = entry.fastLoopEnd
 
 	local base = entry.gain * (if director.ducked then MusicCatalog.LAST_LAP_TEMP_VOLUME else 1.0)
 	local fastElapsed = if director.state == "RACE" then director.fastElapsed else nil
@@ -227,11 +258,14 @@ end
 
 function MusicDirector.step(director: Director, input: Input): Output
 	local playSfx: string? = nil
+	-- Resetting a race stops its intro sound (world_status.cpp:L105-L106)
+	local stopSfx: string? = nil
 	if input.sessionPhase == "MENU" or input.sessionPhase == "LOBBY" then
 		-- Every menu screen plays the title music (screen.hpp:L286)
 		if director.state ~= "MENU" then
 			director.state = "MENU"
 			resetRace(director)
+			stopSfx = MusicDirector.TRACK_INTRO_SFX_ID
 		end
 	else
 		-- Loading a race stops the menu music; the track music waits for MUSIC_PHASE.
@@ -239,12 +273,13 @@ function MusicDirector.step(director: Director, input: Input): Output
 			director.state = "RACE_WAIT"
 			director.raceSessionId = input.raceSessionId
 			resetRace(director)
+			stopSfx = MusicDirector.TRACK_INTRO_SFX_ID
 		end
 		if input.sessionPhase == "RACING" and input.race ~= nil then
 			playSfx = stepRace(director, input, input.race)
 		end
 	end
-	return buildOutput(director, input.trackMusicId, playSfx)
+	return buildOutput(director, input.trackMusicId, playSfx, stopSfx)
 end
 
 return table.freeze(MusicDirector)
