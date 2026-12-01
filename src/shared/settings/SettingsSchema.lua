@@ -2,9 +2,11 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Ported from data/gui/screens/options/options_{video,audio,ui,input}.stkgui & src/config/user_config.hpp (STK 1.5).
 
+local KartTuning = require("../KartTuning")
+
 export type GraphicsPreset = "Low" | "Medium" | "High"
 export type TrackDetailLevel = "Low" | "Medium" | "High"
-export type CameraPreset = "Normal" | "Close" | "Far"
+export type CameraPreset = "Standard" | "Drone" -- user_config.hpp:L1085-L1164
 export type SkinName = "Classic" | "Cartoon"
 export type SkinVariantName = "Peach" | "Coal" | "Desert" | "Forest" | "Ocean" | "Ruby"
 
@@ -79,9 +81,15 @@ local VALID_TRACK_DETAIL: { [string]: boolean } = {
 }
 
 local VALID_CAMERA_PRESETS: { [string]: boolean } = {
-	Normal = true,
-	Close = true,
-	Far = true,
+	Standard = true,
+	Drone = true,
+}
+
+-- Saved settings from before the STK presets
+local LEGACY_CAMERA_PRESETS: { [string]: string } = {
+	Normal = "Standard",
+	Close = "Standard",
+	Far = "Drone",
 }
 
 local VALID_SKINS: { [string]: boolean } = {
@@ -198,7 +206,7 @@ function SettingsSchema.defaults(): UserSettings
 			fontSize = 3, -- user_config.hpp:L715 (3 Medium)
 			showFps = false, -- user_config.hpp:L652
 			showOtherPowerups = false, -- user_config.hpp:L491
-			cameraPreset = "Normal",
+			cameraPreset = "Standard",
 		},
 		input = {
 			keyboard = {
@@ -309,8 +317,11 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		if type(ui.showOtherPowerups) == "boolean" then
 			out.ui.showOtherPowerups = ui.showOtherPowerups
 		end
-		if type(ui.cameraPreset) == "string" and VALID_CAMERA_PRESETS[ui.cameraPreset] then
-			out.ui.cameraPreset = ui.cameraPreset :: CameraPreset
+		if type(ui.cameraPreset) == "string" then
+			local preset: string = LEGACY_CAMERA_PRESETS[ui.cameraPreset] or ui.cameraPreset
+			if VALID_CAMERA_PRESETS[preset] then
+				out.ui.cameraPreset = preset :: CameraPreset
+			end
 		end
 	end
 
@@ -404,16 +415,16 @@ function SettingsSchema.getMinimapLabel(mode: number): string
 	return MINIMAP_LABELS[clamped] or "In the bottom-left"
 end
 
-function SettingsSchema.getCameraPresetScale(preset: CameraPreset): {
-	distanceScale: number,
-	heightOffset: number,
-}
-	if preset == "Close" then
-		return { distanceScale = 0.82, heightOffset = -0.35 }
-	elseif preset == "Far" then
-		return { distanceScale = 1.28, heightOffset = 0.55 }
+-- Applied as in src/states_screens/options/options_screen_display.cpp:L451-L472
+function SettingsSchema.getCameraPreset(preset: CameraPreset)
+	if preset == "Drone" then
+		return KartTuning.camera.presets.Drone
 	end
-	return { distanceScale = 1.0, heightOffset = 0.0 }
+	return KartTuning.camera.presets.Standard
+end
+
+function SettingsSchema.getCameraPresetLabel(preset: CameraPreset): string
+	return if preset == "Drone" then "Drone chase" else "Standard"
 end
 
 return SettingsSchema

@@ -31,7 +31,7 @@ local suites = {
 	{ name = "KartRoster", tests = require("./KartRoster.spec") },
 	{ name = "PhaseABFixes", tests = require("./PhaseABFixes.spec") },
 	{ name = "CameraProjectileAnim", tests = require("./CameraProjectileAnim.spec") },
-	{ name = "CameraComfortAndHud", tests = require("./CameraComfortAndHud.spec") },
+	{ name = "HudAndProtocol", tests = require("./HudAndProtocol.spec") },
 	{ name = "EdgeRescueVoteAndGaps", tests = require("./EdgeRescueVoteAndGaps.spec") },
 	{ name = "NametagAndCartoonSkin", tests = require("./NametagAndCartoonSkin.spec") },
 	{ name = "MatchLifecycleAndBomb", tests = require("./MatchLifecycleAndBomb.spec") },
@@ -39,6 +39,8 @@ local suites = {
 	{ name = "CameraHighFps", tests = require("./CameraHighFps.spec") },
 	{ name = "KartContactHighSpeed", tests = require("./KartContactHighSpeed.spec") },
 	{ name = "KartContactLatency", tests = require("./KartContactLatency.spec") },
+	{ name = "CameraNormal", tests = require("./CameraNormal.spec") },
+	{ name = "CorrectionSpring", tests = require("./CorrectionSpring.spec") },
 }
 
 local passed = 0

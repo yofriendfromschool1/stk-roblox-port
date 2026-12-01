@@ -19,6 +19,10 @@ export type FrameSample = {
 	speed: number, -- expected rendered kart speed, studs/s
 	correction: number, -- residual reconciliation offset, metres
 	replayed: number, -- ticks replayed this frame, -1 when no snapshot was applied
+	camDistance: number?, -- camera to drawn kart, studs
+	fov: number?, -- vertical FOV, degrees
+	foreignCamWrite: boolean?, -- something else moved the camera since last frame
+	simMs: number?, -- snapshot apply, replay and fixed ticks
 }
 
 export type TickSample = {
@@ -60,6 +64,15 @@ export type Summary = {
 	maxCorrectionJump: number, -- largest one-frame growth of the residual, metres
 	snapshots: number,
 	maxReplayed: number,
+	camMaxVelocityStep: number, -- largest one-frame change of camera velocity, studs/s
+	kartMaxVelocityStep: number,
+	foreignCamWrites: number,
+	minCamDistance: number,
+	maxCamDistance: number,
+	minFov: number,
+	maxFov: number,
+	maxSimMsReplayFrames: number,
+	maxSimMsOtherFrames: number,
 }
 
 local FrameTrace = {}
@@ -138,6 +151,27 @@ function FrameTrace.speedStats(frames: { FrameSample }, track: "kart" | "cam", m
 	}
 end
 
+-- Largest change of velocity between consecutive frames: a hitch or snap shows as a spike.
+function FrameTrace.maxVelocityStep(frames: { FrameSample }, track: "kart" | "cam"): number
+	local largest = 0.0
+	local lastX, lastY, lastZ: number? = nil, nil, nil
+	for i = 2, #frames do
+		local prev = frames[i - 1]
+		local cur = frames[i]
+		if cur.dt > 0 then
+			local vx = (if track == "kart" then cur.kartX - prev.kartX else cur.camX - prev.camX) / cur.dt
+			local vy = (if track == "kart" then cur.kartY - prev.kartY else cur.camY - prev.camY) / cur.dt
+			local vz = (if track == "kart" then cur.kartZ - prev.kartZ else cur.camZ - prev.camZ) / cur.dt
+			if lastX ~= nil then
+				local dx, dy, dz = vx - lastX, vy - (lastY :: number), vz - (lastZ :: number)
+				largest = math.max(largest, math.sqrt(dx * dx + dy * dy + dz * dz))
+			end
+			lastX, lastY, lastZ = vx, vy, vz
+		end
+	end
+	return largest
+end
+
 -- Remove 2*pi wraps so heading series can be differenced.
 function FrameTrace.unwrapAngles(angles: { number }): { number }
 	local out: { number } = {}
@@ -172,7 +206,29 @@ function FrameTrace.summarize(recorder: Recorder, minSpeed: number): Summary
 	local maxCorrectionJump = 0.0
 	local snapshots = 0
 	local maxReplayed = 0
+	local foreignCamWrites = 0
+	local minCamDistance, maxCamDistance = math.huge, 0.0
+	local minFov, maxFov = math.huge, 0.0
+	local maxSimReplay, maxSimOther = 0.0, 0.0
 	for i, frame in recorder.frames do
+		if frame.foreignCamWrite then
+			foreignCamWrites += 1
+		end
+		local camDistance = frame.camDistance
+		if camDistance ~= nil then
+			minCamDistance = math.min(minCamDistance, camDistance)
+			maxCamDistance = math.max(maxCamDistance, camDistance)
+		end
+		local fov = frame.fov
+		if fov ~= nil then
+			minFov = math.min(minFov, fov)
+			maxFov = math.max(maxFov, fov)
+		end
+		if frame.replayed >= 0 then
+			maxSimReplay = math.max(maxSimReplay, frame.simMs or 0)
+		else
+			maxSimOther = math.max(maxSimOther, frame.simMs or 0)
+		end
 		dtSum += frame.dt
 		if frame.steps > 0 then
 			tickDtSum += frame.dt
@@ -207,6 +263,15 @@ function FrameTrace.summarize(recorder: Recorder, minSpeed: number): Summary
 		maxCorrectionJump = maxCorrectionJump,
 		snapshots = snapshots,
 		maxReplayed = maxReplayed,
+		camMaxVelocityStep = FrameTrace.maxVelocityStep(recorder.frames, "cam"),
+		kartMaxVelocityStep = FrameTrace.maxVelocityStep(recorder.frames, "kart"),
+		foreignCamWrites = foreignCamWrites,
+		minCamDistance = if minCamDistance == math.huge then 0 else minCamDistance,
+		maxCamDistance = maxCamDistance,
+		minFov = if minFov == math.huge then 0 else minFov,
+		maxFov = maxFov,
+		maxSimMsReplayFrames = maxSimReplay,
+		maxSimMsOtherFrames = maxSimOther,
 	}
 end
 
