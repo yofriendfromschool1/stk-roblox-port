@@ -110,7 +110,6 @@ return {
 			ks.race.bestLapTicks = 1000
 			ks.lastRescueBranchIdx = 1
 			ks.aiStuckTicks = 42
-			ks.aiLastProgressDist = 123.5
 			ks.fastestLapTicks = 1000
 			ks.fastestLapKartId = "7"
 			ks.fastestLapHolderName = "Tux"
@@ -139,7 +138,6 @@ return {
 				assertEqual(unpacked.netState.race.bestLapTicks, 1000, "netState bestLapTicks")
 				assertEqual(unpacked.netState.lastRescueBranchIdx, 1, "netState lastRescueBranchIdx")
 				assertEqual(unpacked.netState.aiStuckTicks, 42, "netState aiStuckTicks")
-				assertNear(unpacked.netState.aiLastProgressDist or 0, 123.5, 0.01, "netState aiLastProgressDist")
 				assertEqual(unpacked.netState.fastestLapTicks, 1000, "netState fastestLapTicks")
 				assertEqual(unpacked.netState.fastestLapKartId, "7", "netState fastestLapKartId")
 				assertEqual(unpacked.netState.fastestLapHolderName, "Tux", "netState fastestLapHolderName")
@@ -166,7 +164,7 @@ return {
 		end,
 	},
 	{
-		name = "AIController.stepStuckWatchdog triggers at 240 ticks and resets when moving",
+		name = "AIController.stepStuckWatchdog triggers after 2 s below 2 m/s and resets when moving",
 		fn = function()
 			local track = TrackRegistry.get("sandtrack")
 			local prof = KartTuning.buildProfileForKart("tux", "intermediate")
@@ -175,20 +173,22 @@ return {
 				AIController.createState(track.drivelineQuadCenters, ks.pos, 12345, track.drivelineBranches :: any)
 
 			ks.speed = 0.5
-			ks.aiLastProgressDist = ai.totalDistance
 			local firedAt = -1
 			for tick = 1, 250 do
-				if AIController.stepStuckWatchdog(ai, ks, true, false) then
+				if AIController.stepStuckWatchdog(ai, ks, true, false, tick) then
 					firedAt = tick
 					break
 				end
 			end
-			assertEqual(firedAt, 240, "watchdog triggers at tick 240")
+			assertEqual(firedAt, 241, "watchdog triggers once stuck for more than 2 s")
 
 			-- Moving slowly (e.g. sand/hairpin at 3 m/s) resets watchdog
 			ks.speed = 3.0
-			for _ = 1, 300 do
-				assertTrue(not AIController.stepStuckWatchdog(ai, ks, true, false), "no false positive when moving")
+			for tick = 1, 300 do
+				assertTrue(
+					not AIController.stepStuckWatchdog(ai, ks, true, false, tick),
+					"no false positive when moving"
+				)
 			end
 		end,
 	},

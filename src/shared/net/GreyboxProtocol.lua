@@ -126,7 +126,7 @@ for idx, kid in ipairs(KartTuning.KART_ORDER) do
 	KART_ID_TO_IDX[kid] = idx
 end
 
-local CORE_HEADER_BYTES = 310
+local CORE_HEADER_BYTES = 306
 local ITEM_EFFECT_BASE_BYTES = 12
 local ITEM_EFFECT_EXPLOSION_BYTES = 88
 local ITEM_EFFECT_RESCUE_BYTES = 116
@@ -489,14 +489,13 @@ function GreyboxProtocol.packSnapshot(
 	buffer.writei32(buf, off + 4, clampI32(if race ~= nil then (race.bestLapTicks or -1) else -1))
 	buffer.writeu16(buf, off + 8, clampU16(ns.lastRescueBranchIdx or 0))
 	buffer.writeu16(buf, off + 10, clampU16(ns.aiStuckTicks or 0))
-	buffer.writef32(buf, off + 12, ns.aiLastProgressDist or 0.0)
-	buffer.writei32(buf, off + 16, clampI32(ns.fastestLapTicks or -1))
-	buffer.writeu16(buf, off + 20, clampU16(ns.rescueTicks or 0))
-	buffer.writeu8(buf, off + 22, #fastestKartIdStr)
+	buffer.writei32(buf, off + 12, clampI32(ns.fastestLapTicks or -1))
+	buffer.writeu16(buf, off + 16, clampU16(ns.rescueTicks or 0))
+	buffer.writeu8(buf, off + 18, #fastestKartIdStr)
 	if #fastestKartIdStr > 0 then
-		buffer.writestring(buf, off + 23, fastestKartIdStr)
+		buffer.writestring(buf, off + 19, fastestKartIdStr)
 	end
-	off += 23 + #fastestKartIdStr
+	off += 19 + #fastestKartIdStr
 	buffer.writeu8(buf, off, #holderName)
 	if #holderName > 0 then
 		buffer.writestring(buf, off + 1, holderName)
@@ -886,18 +885,17 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 	local lastRescueYawRad = buffer.readf64(buf, off + 26)
 	off += 34
 
-	if off + 23 > bufLen then
+	if off + 19 > bufLen then
 		return nil
 	end
 	local lapStartTick = buffer.readu32(buf, off)
 	local bestLapTicks = buffer.readi32(buf, off + 4)
 	local lastRescueBranchIdx = buffer.readu16(buf, off + 8)
 	local aiStuckTicks = buffer.readu16(buf, off + 10)
-	local aiLastProgressDist = buffer.readf32(buf, off + 12)
-	local fastestLapTicks = buffer.readi32(buf, off + 16)
-	local rescueTicks = buffer.readu16(buf, off + 20)
-	local fastestKartIdLen = buffer.readu8(buf, off + 22)
-	off += 23
+	local fastestLapTicks = buffer.readi32(buf, off + 12)
+	local rescueTicks = buffer.readu16(buf, off + 16)
+	local fastestKartIdLen = buffer.readu8(buf, off + 18)
+	off += 19
 	if off + fastestKartIdLen + 1 > bufLen then
 		return nil
 	end
@@ -1486,7 +1484,6 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		lastRescuePos = lastRescuePos,
 		lastRescueYawRad = lastRescueYawRad,
 		aiStuckTicks = aiStuckTicks,
-		aiLastProgressDist = aiLastProgressDist,
 		fastestLapTicks = fastestLapTicks,
 		fastestLapKartId = fastestLapKartId,
 		fastestLapHolderName = fastestLapHolderName,

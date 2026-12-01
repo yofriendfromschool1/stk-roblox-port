@@ -3,6 +3,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 local AIController = require("../src/shared/ai/AIController")
+local AIWorld = require("./support/AIWorld")
 local CheckManager = require("../src/shared/race/CheckManager")
 local GreyboxProtocol = require("../src/shared/net/GreyboxProtocol")
 local KartSolver = require("../src/shared/sim/KartSolver")
@@ -59,6 +60,59 @@ table.insert(tests, {
 			assertTrue(in1.accel == in2.accel and in1.drift == in2.drift, "replayed input flags diverged")
 		end
 		assertTrue(s1.rngState == s2.rngState, "post-replay rngState diverged")
+	end,
+})
+
+table.insert(tests, {
+	name = "AI watchdog state survives the netstate round trip",
+	fn = function()
+		local pts = AIWorld.squareTrack()
+		local a = AIWorld.racer(pts, 24.0, 0.0, math.pi * 0.5, 0.0)
+		a.kart.aiStuckTicks = 117
+		a.ai.crashTicks = { 300, 360, 420 }
+		local packed, _ = GreyboxProtocol.packSnapshot(1, 0, 1, KartSolver.captureNetState(a.kart), "")
+		local unpacked = GreyboxProtocol.unpackSnapshot(packed, nil)
+		assertTrue(unpacked ~= nil, "unpackSnapshot failed")
+		local netAI = AIController.captureNet(a.ai)
+		local b = AIWorld.racer(pts, 24.0, 0.0, math.pi * 0.5, 0.0)
+		KartSolver.applyNetState(b.kart, (unpacked :: GreyboxProtocol.TelemetryPacket).netState)
+		AIController.applyNet(b.ai, netAI)
+		assertTrue(b.kart.aiStuckTicks == 117, "aiStuckTicks mismatch")
+		assertTrue(table.concat(b.ai.crashTicks, ",") == "300,360,420", "crashTicks mismatch")
+		a.ai.crashTicks[1] = 1
+		assertTrue(netAI.crashTicks[1] == 300 and b.ai.crashTicks[1] == 300, "crashTicks must be copied")
+	end,
+})
+
+table.insert(tests, {
+	name = "closed-loop AI with a mid-run spin is deterministic and keeps driving forward",
+	fn = function()
+		local function run(): (string, number, number)
+			local pts = AIWorld.squareTrack()
+			local r = AIWorld.racer(pts, 6.0, 0.0, math.pi * 0.5, 0.0)
+			local trace: { string } = {}
+			local wrongWay = 0
+			for tick = 1, 3600 do
+				if tick == 600 then
+					local v = r.kart.linVel
+					local yaw = math.atan2(v.x, v.z) + math.rad(160)
+					AIWorld.place(r.kart, r.kart.pos.x, r.kart.pos.z, yaw, v.x, v.z)
+				end
+				local speedBefore = r.kart.speed
+				local input = AIWorld.step(r)
+				assertTrue(not (input.brake and speedBefore <= 0.0), "brake held while reversing")
+				if tick > 960 and AIWorld.isWrongWay(r) then
+					wrongWay += 1
+				end
+				table.insert(trace, string.format("%.17g %s %s", input.steer, tostring(input.brake), input.skidControl))
+			end
+			return table.concat(trace, ";"), r.ai.totalDistance, wrongWay
+		end
+		local traceA, distA, wrongA = run()
+		local traceB, distB, _ = run()
+		assertTrue(traceA == traceB and distA == distB, "closed-loop replay diverged")
+		assertTrue(wrongA == 0, "wrong-way ticks after recovery: " .. wrongA)
+		assertTrue(distA > AIWorld.SPACING * AIWorld.SIDE_NODES * 4, "AI must complete more than a lap: " .. distA)
 	end,
 })
 

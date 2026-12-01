@@ -409,6 +409,18 @@ KartTuning.ai = {
 	defaultCruiseSpeedMps = 25.0, -- m/s (AI speed is governed by KartProfile + MS_DECREASE_AI, not throttle cap)
 	maxMainLateralOffsetM = 1.8, -- m (bounded within sandtrack main road min width 7.33 m -> +-3.66 m)
 	maxBranchLateralOffsetM = 1.1, -- m (bounded within temple shortcut min width 6.05 m -> +-3.02 m)
+	brakeMinSpeedMps = 5.0, -- MIN_SPEED, signed forward speed (src/karts/controller/skidding_ai.cpp:L2011)
+	notAlignedAngleRad = 0.22222 * math.pi, -- velocity vs track (src/karts/controller/skidding_ai.cpp:L2806)
+	rescueStuckSpeedMps = 2.0, -- signed forward speed (src/karts/controller/skidding_ai.cpp:L2170)
+	rescueStuckTimeSec = 2.0, -- src/karts/controller/skidding_ai.cpp:L2174
+	crashRescueCount = 3, -- NUM_COLLISION (src/karts/controller/ai_base_controller.cpp:L241)
+	crashRescueWindowSec = 3.0, -- COLLISION_TICKS (src/karts/controller/ai_base_controller.cpp:L242)
+	crashDebounceSec = 0.2, -- src/karts/controller/ai_base_controller.cpp:L257
+	crashPurgeExtraSec = 1.0, -- src/karts/controller/ai_base_controller.cpp:L265-L266
+	roadSectorLookAhead = 10, -- nodes (src/karts/controller/ai_base_lap_controller.cpp:L171)
+	roadSectorMinHeightM = -1.0, -- MIN_HEIGHT_TESTING (src/tracks/graph.cpp:L44)
+	roadSectorMaxHeightM = 5.0, -- MAX_HEIGHT_TESTING (src/tracks/graph.cpp:L45)
+	behindSteerDeadbandM = 0.5, -- m, target-behind sign hold (docs/divergences.md)
 }
 
 export type AIPropsPreset = {

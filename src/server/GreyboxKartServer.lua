@@ -23,6 +23,7 @@ local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
 local KartAssetHydrator = require("./KartAssetHydrator")
+local AiDebugStats = require("./AiDebugStats")
 local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
 local LobbyState = require(Shared.net.LobbyState)
@@ -569,6 +570,7 @@ function GreyboxKartServer.start()
 		sessionConfig.difficulty
 	)
 	local extraAIs: { { id: number, sid: string, state: KartSolver.KartState, ai: AIController.AIState } } = {}
+	local aiDebug: AiDebugStats.Stats? = if RunService:IsStudio() then {} else nil
 	local localP2State: KartSolver.KartState? = nil
 	local localP2AI: AIController.AIState? = nil
 	local localP2Owner: Player? = nil
@@ -1207,6 +1209,26 @@ function GreyboxKartServer.start()
 				targetSt.attachmentPrevOwnerId = -1
 				firstEntry.forceSnapshot = true
 				return ticks
+			elseif (op == "aiTelemetry" or op == "aiPerturb") and aiDebug ~= nil then
+				local racers: { AiDebugStats.Racer } = {}
+				if dummyEnabled then
+					table.insert(racers, { sid = TestDummyKart.DUMMY_STRING_ID, state = dummyState, ai = dummyAI })
+				end
+				for _, extra in extraAIs do
+					table.insert(racers, extra)
+				end
+				if op == "aiTelemetry" then
+					if a == "reset" then
+						table.clear(aiDebug)
+					end
+					return AiDebugStats.report(aiDebug, racers, activeTrack)
+				end
+				for _, racer in racers do
+					if racer.sid == a then
+						return AiDebugStats.perturb(racer, tostring(b), activeTrack)
+					end
+				end
+				return false
 			elseif op == "getCollisionParticipants" then
 				local outKarts = {}
 				local function pushK(idNum: number, sid: string, st: KartSolver.KartState)
@@ -1741,8 +1763,13 @@ function GreyboxKartServer.start()
 					worldQuery = worldQuery,
 				})
 				dummyState.airborneDescentTicks = nextDummyDescent
-				local dummyStuck =
-					AIController.stepStuckWatchdog(dummyAI, dummyState, racePhase == "RACE_PHASE", dummyAnimSuppressed)
+				local dummyStuck = AIController.stepStuckWatchdog(
+					dummyAI,
+					dummyState,
+					RaceState.isActiveRacePhase(racePhase),
+					dummyAnimSuppressed,
+					raceTick
+				)
 				if
 					(
 						dummyState.pos.y < activeTrack.voidResetYMeters
@@ -1751,7 +1778,10 @@ function GreyboxKartServer.start()
 						or dummyEdgeRescue
 					) and not KartSolver.isRescuing(dummyState)
 				then
-					triggerKartRescue(dummyState, dummyState.profile)
+					if triggerKartRescue(dummyState, dummyState.profile) and aiDebug ~= nil then
+						local racer = { sid = TestDummyKart.DUMMY_STRING_ID, state = dummyState, ai = dummyAI }
+						AiDebugStats.noteRescue(aiDebug, racer, dummyStuck)
+					end
 				end
 				local dummyRank = rankById[TestDummyKart.DUMMY_STRING_ID] or 1
 				local rawDummyInput = if dummyState.race.raceFinished
@@ -1773,6 +1803,10 @@ function GreyboxKartServer.start()
 					)
 				local dummyInput = KartSolver.stepRaceInput(dummyState, rawDummyInput, raceTick, racePhase)
 				appliedInputs[dummyState] = dummyInput
+				if aiDebug ~= nil then
+					local racer = { sid = TestDummyKart.DUMMY_STRING_ID, state = dummyState, ai = dummyAI }
+					AiDebugStats.record(aiDebug, racer, dummyInput, activeTrack)
+				end
 				KartSolver.stepWithItems(dummyState, dummyInput, worldQuery, fixedDt, itemWorld, {
 					isServer = true,
 					advanceItemWorld = false,
@@ -1838,8 +1872,9 @@ function GreyboxKartServer.start()
 				local extraStuck = AIController.stepStuckWatchdog(
 					extra.ai,
 					extra.state,
-					racePhase == "RACE_PHASE",
-					extraAnimSuppressed
+					RaceState.isActiveRacePhase(racePhase),
+					extraAnimSuppressed,
+					raceTick
 				)
 				if
 					(
@@ -1849,7 +1884,9 @@ function GreyboxKartServer.start()
 						or extraEdgeRescue
 					) and not KartSolver.isRescuing(extra.state)
 				then
-					triggerKartRescue(extra.state, extra.state.profile)
+					if triggerKartRescue(extra.state, extra.state.profile) and aiDebug ~= nil then
+						AiDebugStats.noteRescue(aiDebug, extra, extraStuck)
+					end
 				end
 				local extraRank = rankById[extra.sid] or 1
 				local rawExtraInput = if extra.state.race.raceFinished
@@ -1871,6 +1908,9 @@ function GreyboxKartServer.start()
 					)
 				local extraInput = KartSolver.stepRaceInput(extra.state, rawExtraInput, raceTick, racePhase)
 				appliedInputs[extra.state] = extraInput
+				if aiDebug ~= nil then
+					AiDebugStats.record(aiDebug, extra, extraInput, activeTrack)
+				end
 				KartSolver.stepWithItems(extra.state, extraInput, worldQuery, fixedDt, itemWorld, {
 					isServer = true,
 					advanceItemWorld = false,

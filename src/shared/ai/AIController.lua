@@ -4,8 +4,11 @@
 -- ported from src/karts/controller/ai_base_controller.cpp:L86-L216,
 -- src/karts/controller/ai_base_lap_controller.cpp:L195-L240,
 -- src/karts/controller/ai_properties.cpp:L128-L136, and
--- src/karts/controller/skidding_ai.cpp:L330-L500, L1081-L1741, L1989-L2450, L2695-L3120 (STK 1.5)
+-- src/karts/controller/skidding_ai.cpp:L330-L500, L1081-L1741, L1989-L2450, L2695-L3120,
+-- src/karts/controller/ai_base_controller.cpp:L234-L285, src/karts/controller/ai_base_lap_controller.cpp:L200-L223,
+-- and src/tracks/graph.cpp:L667-L808 (STK 1.5)
 
+local FixedStep = require("../sim/FixedStep")
 local ItemTuning = require("../ItemTuning")
 local KartSolver = require("../sim/KartSolver")
 local KartTuning = require("../KartTuning")
@@ -82,6 +85,7 @@ export type AIState = {
 	completedRoutes: { string },
 	nextNodeIndex: { number },
 	nextNodeChoices: { [number]: number },
+	crashTicks: { number }, -- race ticks of recent wall hits (STK m_collision_ticks)
 }
 
 export type NetAIState = {
@@ -99,6 +103,7 @@ export type NetAIState = {
 	lastRoute: string,
 	nextNodeIndex: { number },
 	nextNodeChoices: { [number]: number },
+	crashTicks: { number },
 }
 
 local SKID_PROBAB_NOT_YET = 0
@@ -265,79 +270,189 @@ local function buildRouteGraph(points: { DrivelinePoint }, branches: { Driveline
 	return g
 end
 
-local function findNearestNode(
-	pos: Vec3,
-	graph: RouteGraph,
-	hintIdx: number?,
-	nextNodeIndex: { number }?
-): (number, number)
+-- The AI's chosen route as links (STK m_next_node_index). `selected` is false for nodes the route skips.
+type PathLinks = {
+	nextOf: { number },
+	prevOf: { number },
+	selected: { boolean },
+}
+
+local pathLinkCache: { [any]: PathLinks } = setmetatable({}, { __mode = "k" }) :: any
+
+-- `nextNodeIndex` tables are replaced, never mutated, so their identity keys the cache.
+local function getPathLinks(graph: RouteGraph, nextNodeIndex: { number }?): PathLinks
 	local total = graph.totalNodes
-	if total == 0 then
-		return 1, 0.0
+	local chosen: { number }? = if nextNodeIndex ~= nil and #nextNodeIndex == total then nextNodeIndex else nil
+	local key: any = if chosen ~= nil then chosen else graph
+	local cached = pathLinkCache[key]
+	if cached ~= nil and #cached.nextOf == total then
+		return cached
 	end
-	local nodes = graph.nodes
-	local bestIdx = 1
-	local bestDistSq = math.huge
-
-	if hintIdx ~= nil and hintIdx >= 1 and hintIdx <= total then
-		local function testNode(idx: number)
-			local pt = nodes[idx]
-			if pt == nil then
-				return
-			end
-			local d2 = (pt.x - pos.x) ^ 2 + (pt.z - pos.z) ^ 2
-			if d2 < bestDistSq then
-				bestDistSq = d2
-				bestIdx = idx
+	local nextOf: { number } = table.create(total, 1)
+	for i = 1, total do
+		nextOf[i] = if chosen ~= nil then chosen[i] else graph.successors[i][1] or i
+	end
+	local prevOf: { number } = table.create(total, 0)
+	local selected: { boolean } = table.create(total, chosen == nil)
+	if chosen ~= nil then
+		local walk = 1
+		while not selected[walk] do
+			selected[walk] = true
+			prevOf[nextOf[walk]] = walk
+			walk = nextOf[walk]
+		end
+	end
+	for i = 1, total do
+		for _, succ in graph.successors[i] do
+			if prevOf[succ] == 0 then
+				prevOf[succ] = i
 			end
 		end
+	end
+	for i = 1, total do
+		if prevOf[i] == 0 then
+			prevOf[i] = i
+		end
+	end
+	local links: PathLinks = { nextOf = nextOf, prevOf = prevOf, selected = selected }
+	pathLinkCache[key] = links
+	return links
+end
 
-		testNode(hintIdx)
-		-- Backward small window along main/hint
-		if hintIdx <= graph.mainCount then
-			for off = -3, -1 do
-				testNode(wrapIdx(hintIdx + off, graph.mainCount))
+-- Unclamped parameter of `pos` along a->b, and the XZ distance to the point clamped into [lo, hi].
+local function projectSpan(pos: Vec3, a: DrivelinePoint, b: DrivelinePoint, lo: number, hi: number): (number, number)
+	local sx = b.x - a.x
+	local sz = b.z - a.z
+	local lenSq = sx * sx + sz * sz
+	local t = if lenSq > 1e-8 then ((pos.x - a.x) * sx + (pos.z - a.z) * sz) / lenSq else 0.0
+	local c = math.clamp(t, lo, hi)
+	return t, math.sqrt((pos.x - a.x - sx * c) ^ 2 + (pos.z - a.z - sz * c) ^ 2)
+end
+
+-- Vertical window of Quad::pointInside (src/tracks/quad.cpp:L125-L128).
+local function heightWithin(pos: Vec3, graph: RouteGraph, links: PathLinks, i: number): boolean
+	local y = graph.nodes[i].y
+	if y == nil then
+		return true
+	end
+	local backY = (y + (graph.nodes[links.prevOf[i]].y or y)) * 0.5
+	local frontY = (y + (graph.nodes[links.nextOf[i]].y or y)) * 0.5
+	return pos.y - math.min(y, backY, frontY) >= KartTuning.ai.roadSectorMinHeightM
+		and pos.y - math.max(y, backY, frontY) <= KartTuning.ai.roadSectorMaxHeightM
+end
+
+-- Node i's quad is centred on its driveline point and reaches halfway to each neighbour. Only centres are
+-- imported, so a fixed half road width stands in for the quad's side edges (docs/divergences.md).
+local function nodeContains(pos: Vec3, graph: RouteGraph, links: PathLinks, i: number): boolean
+	if not heightWithin(pos, graph, links, i) then
+		return false
+	end
+	local c = graph.nodes[i]
+	local tBack, dBack = projectSpan(pos, graph.nodes[links.prevOf[i]], c, 0.5, 1.0)
+	if tBack >= 0.5 and tBack <= 1.0 and dBack <= DEFAULT_ROAD_HALF_WIDTH_M then
+		return true
+	end
+	local tFront, dFront = projectSpan(pos, c, graph.nodes[links.nextOf[i]], 0.0, 0.5)
+	if tFront >= 0.0 and tFront < 0.5 and dFront <= DEFAULT_ROAD_HALF_WIDTH_M then
+		return true
+	end
+	-- Outer wedge of a corner, between the two half segments.
+	return tBack > 1.0 and tFront < 0.0 and dFront <= DEFAULT_ROAD_HALF_WIDTH_M
+end
+
+local function distanceToNodeLine(pos: Vec3, graph: RouteGraph, links: PathLinks, i: number): number
+	local c = graph.nodes[i]
+	local _, dBack = projectSpan(pos, graph.nodes[links.prevOf[i]], c, 0.5, 1.0)
+	local _, dFront = projectSpan(pos, c, graph.nodes[links.nextOf[i]], 0.0, 0.5)
+	return math.min(dBack, dFront)
+end
+
+-- Ported from Graph::findOutOfRoadSector (src/tracks/graph.cpp:L741-L808).
+local function findOutOfRoadNode(pos: Vec3, graph: RouteGraph, links: PathLinks): number
+	local best = 0
+	local bestDist = math.huge
+	for phase = 1, 2 do
+		for i = 1, graph.totalNodes do
+			local d = distanceToNodeLine(pos, graph, links, i)
+			if d < bestDist and (phase == 2 or heightWithin(pos, graph, links, i)) then
+				bestDist = d
+				best = i
 			end
-		else
-			for off = -3, -1 do
-				local cand = hintIdx + off
-				if cand >= 1 then
-					testNode(cand)
+		end
+		if best ~= 0 then
+			break
+		end
+	end
+	if best == 0 then
+		return 1
+	end
+	-- Neighbouring quads tie where they meet: take the one further along so the target stays ahead.
+	for _ = 1, 2 do
+		local nxt = links.nextOf[best]
+		if distanceToNodeLine(pos, graph, links, nxt) > bestDist + 1e-6 then
+			break
+		end
+		best = nxt
+	end
+	return best
+end
+
+-- Ported from AIBaseLapController::update + Graph::findRoadSector (ai_base_lap_controller.cpp:L200-L223,
+-- graph.cpp:L667-L713): stay on the current quad, else look only forward, else search off road.
+-- Returns the node and whether `pos` is on that node's quad.
+local function findRoadNode(pos: Vec3, graph: RouteGraph, links: PathLinks, hintIdx: number?): (number, boolean)
+	if graph.totalNodes == 0 then
+		return 1, false
+	end
+	if hintIdx ~= nil and hintIdx >= 1 and hintIdx <= graph.totalNodes then
+		local walk: number = hintIdx
+		for _ = 0, KartTuning.ai.roadSectorLookAhead do
+			if nodeContains(pos, graph, links, walk) then
+				return walk, true
+			end
+			walk = links.nextOf[walk]
+		end
+	end
+	local found = findOutOfRoadNode(pos, graph, links)
+	return found, nodeContains(pos, graph, links, found)
+end
+
+-- Choose the fork successor whose route contains `idx`, so a kart pushed onto (or past) the other route keeps
+-- driving forward on it instead of turning back to the fork (docs/divergences.md).
+local function adoptRoute(ai: AIState, graph: RouteGraph, idx: number)
+	local nextMap = table.clone(ai.nextNodeIndex)
+	local choices = table.clone(ai.nextNodeChoices)
+	local mainN = graph.mainCount
+	for fork, succs in graph.successors do
+		for choice = 2, #succs do
+			local first = succs[choice]
+			if graph.isBranch[idx] then
+				if graph.branchIdx[idx] == graph.branchIdx[first] then
+					nextMap[fork] = first
+					choices[fork] = choice
+				end
+			elseif nextMap[fork] == first then
+				local last = first
+				while graph.isBranch[graph.successors[last][1]] do
+					last = graph.successors[last][1]
+				end
+				local span = (graph.successors[last][1] - fork) % mainN
+				local along = (idx - fork) % mainN
+				if along > 0 and along < span then
+					nextMap[fork] = succs[1]
+					choices[fork] = 1
 				end
 			end
 		end
-
-		-- Forward walk along chosen nextNodeIndex + fork successors
-		local walk = hintIdx
-		for _ = 1, 14 do
-			local succList = graph.successors[walk]
-			if succList ~= nil then
-				for _, sIdx in succList do
-					testNode(sIdx)
-				end
-			end
-			local rawNxt: number? = if nextNodeIndex ~= nil then nextNodeIndex[walk] else nil
-			local nxt: number = if rawNxt ~= nil
-				then rawNxt
-				elseif succList ~= nil and succList[1] ~= nil then succList[1]
-				else walk
-			testNode(nxt)
-			walk = nxt
+	end
+	ai.nextNodeIndex = nextMap
+	ai.nextNodeChoices = choices
+	ai.plannedShortcut = false
+	for _, choice in choices do
+		if choice > 1 then
+			ai.plannedShortcut = true
 		end
 	end
-
-	if bestDistSq > (25.0 * 25.0) or hintIdx == nil then
-		bestDistSq = math.huge
-		for idx = 1, total do
-			local pt = nodes[idx]
-			local d2 = (pt.x - pos.x) ^ 2 + (pt.z - pos.z) ^ 2
-			if d2 < bestDistSq then
-				bestDistSq = d2
-				bestIdx = idx
-			end
-		end
-	end
-	return bestIdx, math.sqrt(bestDistSq)
 end
 
 local function computeLapDistanceAtNode(pos: Vec3, graph: RouteGraph, nodeIdx: number): (number, number)
@@ -415,7 +530,7 @@ function AIController.createState(
 	difficulty: string?
 ): AIState
 	local graph = buildRouteGraph(points, branches)
-	local startIdx = findNearestNode(initialPos, graph, nil, nil)
+	local startIdx = findRoadNode(initialPos, graph, getPathLinks(graph, nil), nil)
 	local lapDist, _ = computeLapDistanceAtNode(initialPos, graph, startIdx)
 	local n = math.max(1, graph.mainCount)
 	local ai: AIState = {
@@ -442,6 +557,7 @@ function AIController.createState(
 		completedRoutes = {},
 		nextNodeIndex = {},
 		nextNodeChoices = {},
+		crashTicks = {},
 	}
 	AIController.computePath(ai, nil, points, branches, difficulty)
 	return ai
@@ -463,6 +579,7 @@ function AIController.captureNet(ai: AIState): NetAIState
 		lastRoute = ai.lastRoute,
 		nextNodeIndex = table.clone(ai.nextNodeIndex),
 		nextNodeChoices = table.clone(ai.nextNodeChoices),
+		crashTicks = table.clone(ai.crashTicks),
 	}
 end
 
@@ -481,6 +598,7 @@ function AIController.applyNet(ai: AIState, snap: NetAIState)
 	ai.lastRoute = snap.lastRoute
 	ai.nextNodeIndex = table.clone(snap.nextNodeIndex)
 	ai.nextNodeChoices = table.clone(snap.nextNodeChoices)
+	ai.crashTicks = table.clone(snap.crashTicks)
 end
 
 -- Ported from AIProperties::getSpeedCap (src/karts/controller/ai_properties.cpp:L128-L136).
@@ -516,7 +634,15 @@ function AIController.updateProgress(
 	end
 
 	local prevIdx = ai.trackNodeIdx
-	local nextIdx, _ = findNearestNode(pos, graph, prevIdx, ai.nextNodeIndex)
+	local links = getPathLinks(graph, ai.nextNodeIndex)
+	local nextIdx, onRoad = findRoadNode(pos, graph, links, prevIdx)
+	if not links.selected[nextIdx] then
+		if onRoad then
+			adoptRoute(ai, graph, nextIdx)
+		else
+			nextIdx = prevIdx -- off the chosen route and off road: keep the old node (L219-L222)
+		end
+	end
 	ai.trackNodeIdx = nextIdx
 	if nextIdx > n then
 		ai.usedShortcutThisLap = true
@@ -548,7 +674,7 @@ end
 -- Stateless track progress lookup for any racer (player or remote) on the closed loop.
 function AIController.computeTrackProgress(pos: Vec3, points: { DrivelinePoint }): (number, number)
 	local graph = buildRouteGraph(points, nil)
-	local nodeIdx, _ = findNearestNode(pos, graph, nil, nil)
+	local nodeIdx = findRoadNode(pos, graph, getPathLinks(graph, nil), nil)
 	local lapDist, _ = computeLapDistanceAtNode(pos, graph, nodeIdx)
 	return nodeIdx, lapDist
 end
@@ -640,8 +766,13 @@ function AIController.selectLookaheadPoint(
 		local bestItemPos: Vec3? = nil
 		local bestScore = math.huge
 		for _, entry in ipairs(ctx.itemWorld.items) do
+			-- STK only collects items on upcoming quads, never behind along the track
+			-- (skidding_ai.cpp:L625-L710).
+			local aheadOnTrack = (entry.pos.x - kartState.pos.x) * (pNext.x - pCurr.x)
+				+ (entry.pos.z - kartState.pos.z) * (pNext.z - pCurr.z)
 			if
-				(entry.itemType == "big-nitro" or entry.itemType == "small-nitro")
+				aheadOnTrack > 0.0
+				and (entry.itemType == "big-nitro" or entry.itemType == "small-nitro")
 				and (entry.ticksTillReturn or 0) <= 0
 				and (entry.deactiveTicks or 0) <= 0
 			then
@@ -723,7 +854,10 @@ function AIController.selectLookaheadPoint(
 					checkIdx = nextCheck
 				end
 				if minSegDist > maxSafeHalfRoad then
-					local ox, oz = offsetPointLaterally(b.x, b.z, c.x - b.x, c.z - b.z, laneOffset * 0.5)
+					-- Never fall back behind the next node: upstream's earliest candidate is
+					-- m_next_node_index[m_track_node] (skidding_ai.cpp:L2704, L2761-L2767).
+					local safe = if walkNode == currIdx then c else b
+					local ox, oz = offsetPointLaterally(safe.x, safe.z, c.x - b.x, c.z - b.z, laneOffset * 0.5)
 					return { x = ox, y = kartState.pos.y, z = oz }
 				end
 			end
@@ -736,6 +870,27 @@ function AIController.selectLookaheadPoint(
 
 	local fallback = nodes[walkNode]
 	return { x = fallback.x, y = kartState.pos.y, z = fallback.z }
+end
+
+-- Unsigned angle between the driveline direction and the kart's velocity (not its heading); 0 when stationary.
+-- Ported from SkiddingAI::determineTrackDirection (src/karts/controller/skidding_ai.cpp:L2786-L2796).
+local function velocityAngleToTrack(vel: Vec3, p0: DrivelinePoint, p1: DrivelinePoint): number
+	local y0, y1 = p0.y, p1.y
+	local tx = p1.x - p0.x
+	local ty = 0.0
+	local vy = 0.0
+	if y0 ~= nil and y1 ~= nil then
+		ty = y1 - y0
+		vy = vel.y
+	end
+	local tz = p1.z - p0.z
+	local trackLen = math.sqrt(tx * tx + ty * ty + tz * tz)
+	local velLen = math.sqrt(vel.x * vel.x + vy * vy + vel.z * vel.z)
+	if trackLen < 1e-6 or velLen < 1e-4 then
+		return 0.0
+	end
+	local cosAngle = (tx * vel.x + ty * vy + tz * vel.z) / (trackLen * velLen)
+	return math.acos(math.clamp(cosAngle, -1.0, 1.0))
 end
 
 -- Ported from SkiddingAI::determineTrackDirection + handleCurve (skidding_ai.cpp:L2780-L2891).
@@ -765,10 +920,15 @@ local function updateTrackCurve(
 	local p1 = nodes[nextIdx]
 	local segAngle = math.atan2(p1.x - p0.x, p1.z - p0.z)
 
-	-- Kart heading yaw from forward vector (+Z in STK local)
-	local fwd = Math3D.quatRotateVec(kartState.rot, { x = 0, y = 0, z = 1 })
-	local kartAngle = math.atan2(fwd.x, fwd.z)
-	local angleToTrack = normalizeAngle(segAngle - kartAngle)
+	local angleToTrack = velocityAngleToTrack(kartState.linVel, p0, p1)
+	if angleToTrack > KartTuning.ai.notAlignedAngleRad then
+		-- DIR_UNDEFINED: no curve handling and no skid (skidding_ai.cpp:L2806-L2810, L2926-L2928).
+		ai.curveDir = 0
+		ai.curveRadius = 1000.0
+		ai.curveAngleRad = 0.0
+		ai.curveLastNode = nextIdx
+		return angleToTrack
+	end
 
 	-- Sum upcoming turn angles along the next ~18 segments to detect sustained left/right curve
 	local totalTurn = 0.0
@@ -855,7 +1015,12 @@ local function canSkid(
 end
 
 -- Ported from AIBaseController::steerToPoint (src/karts/controller/ai_base_controller.cpp:L86-L150).
-function AIController.steerToPoint(kartState: KartSolver.KartState, aimPoint: Vec3, skiddingThreshold: number?): number
+function AIController.steerToPoint(
+	kartState: KartSolver.KartState,
+	aimPoint: Vec3,
+	skiddingThreshold: number?,
+	prevSteer: number?
+): number
 	local cfg = KartTuning.ai
 	local thresh = skiddingThreshold or cfg.skiddingThreshold
 	local maxSteer = KartSolver.getMaxSteerAngle(kartState.profile, math.abs(kartState.speed))
@@ -863,6 +1028,13 @@ function AIController.steerToPoint(kartState: KartSolver.KartState, aimPoint: Ve
 
 	if math.abs(lc.x) > math.abs(lc.z) or lc.z <= 0.0 then
 		local sign = if lc.x >= 0.0 then 1.0 else -1.0
+		-- Port divergence: a target (almost) straight behind keeps the current turn direction instead of
+		-- flipping on the sign of a near-zero lateral offset (docs/divergences.md).
+		if lc.z <= 0.0 and math.abs(lc.x) < cfg.behindSteerDeadbandM then
+			if prevSteer ~= nil and prevSteer ~= 0.0 then
+				sign = math.sign(prevSteer)
+			end
+		end
 		return sign * (maxSteer * thresh + 0.1)
 	end
 	if math.abs(lc.x) < 1e-6 then
@@ -995,7 +1167,7 @@ function AIController.computeInput(
 	AIController.updateProgress(ai, kartState.pos, points, branches, normDiff, kartState)
 	local angleToTrack = updateTrackCurve(ai, kartState, points, branches)
 	local aimPoint = AIController.selectLookaheadPoint(ai, kartState, points, branches, ctx)
-	local rawAngle = AIController.steerToPoint(kartState, aimPoint, props.skiddingThreshold)
+	local rawAngle = AIController.steerToPoint(kartState, aimPoint, props.skiddingThreshold, ai.prevSteer)
 
 	local maxSteer = math.max(1e-4, KartSolver.getMaxSteerAngle(kartState.profile, math.abs(kartState.speed)))
 	local steerFraction = rawAngle / maxSteer
@@ -1049,8 +1221,9 @@ function AIController.computeInput(
 	-- Acceleration & Braking (skidding_ai.cpp:L1989-L2068)
 	local accel = KartTuning.ai.acceleration
 	local brake = false
-	local speed = math.abs(kartState.speed)
-	if speed > 5.0 and math.abs(angleToTrack) > 0.22222 * math.pi then
+	-- Brake to re-align only while driving forwards faster than MIN_SPEED: the speed is signed, because brake
+	-- at or below zero speed is reverse thrust (skidding_ai.cpp:L2009-L2015, L2092-L2095).
+	if kartState.speed > KartTuning.ai.brakeMinSpeedMps and angleToTrack > KartTuning.ai.notAlignedAngleRad then
 		brake = true
 		accel = 0.0
 	elseif targetSpeedMps ~= nil and kartState.speed > targetSpeedMps then
@@ -1139,32 +1312,63 @@ function AIController.getCurrentBranchAndNode(
 	return bIdx, qIdx
 end
 
+-- Ported from AIBaseController::crashed (src/karts/controller/ai_base_controller.cpp:L234-L285).
+local function recordWallCrash(ai: AIState, raceTick: number): boolean
+	local cfg = KartTuning.ai
+	local ticks = ai.crashTicks
+	if #ticks == 0 then
+		table.insert(ticks, raceTick)
+		return false
+	end
+	if raceTick - ticks[#ticks] < FixedStep.timeToTicks(cfg.crashDebounceSec) then
+		return false
+	end
+	local window = FixedStep.timeToTicks(cfg.crashRescueWindowSec)
+	local maxAge = FixedStep.timeToTicks(cfg.crashPurgeExtraSec) + window
+	while #ticks > 0 and raceTick - ticks[1] > maxAge do
+		table.remove(ticks, 1)
+	end
+	table.insert(ticks, raceTick)
+	return raceTick - ticks[1] > window and #ticks >= cfg.crashRescueCount
+end
+
+-- True when the AI kart must be rescued: slower than 2 m/s (signed, so reversing counts) for over 2 s
+-- (SkiddingAI::handleRescue, skidding_ai.cpp:L2167-L2187), or repeatedly hitting the terrain.
+-- Call once per tick; `kartState.wallCrashed` is the output of the kart's previous step.
 function AIController.stepStuckWatchdog(
 	ai: AIState,
 	kartState: KartSolver.KartState,
 	isDrivingPhase: boolean,
-	animSuppressed: boolean
+	animSuppressed: boolean,
+	raceTick: number
 ): boolean
-	if not isDrivingPhase or kartState.race.raceFinished or animSuppressed or kartState.itemEffect.effectType == 2 then
+	if
+		not isDrivingPhase
+		or kartState.race.raceFinished
+		or animSuppressed
+		or kartState.itemEffect.effectType == 2
+		or KartSolver.isRescuing(kartState)
+	then
 		kartState.aiStuckTicks = 0
-		kartState.aiLastProgressDist = ai.totalDistance
 		return false
 	end
 
-	local progress = math.abs(ai.totalDistance - kartState.aiLastProgressDist)
-	if kartState.speed < 2.0 and progress < 0.015 then
+	local cfg = KartTuning.ai
+	if kartState.speed < cfg.rescueStuckSpeedMps then
 		kartState.aiStuckTicks += 1
 	else
 		kartState.aiStuckTicks = 0
-		kartState.aiLastProgressDist = ai.totalDistance
+	end
+	local stuck = kartState.aiStuckTicks > FixedStep.timeToTicks(cfg.rescueStuckTimeSec)
+	if kartState.wallCrashed and recordWallCrash(ai, raceTick) then
+		stuck = true
 	end
 
-	if kartState.aiStuckTicks >= 240 then
+	if stuck then
 		kartState.aiStuckTicks = 0
-		kartState.aiLastProgressDist = ai.totalDistance
-		return true
+		table.clear(ai.crashTicks)
 	end
-	return false
+	return stuck
 end
 
 -- Post-finish coasting: follow driveline lookahead steering at zero throttle/brake (no freeze/despawn).

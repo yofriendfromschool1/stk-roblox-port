@@ -158,7 +158,6 @@ export type KartState = {
 	airborneDescentTicks: number,
 	-- AI stuck watchdog & race-wide fastest lap (deterministic, replicated in NetState)
 	aiStuckTicks: number,
-	aiLastProgressDist: number,
 	fastestLapTicks: number,
 	fastestLapKartId: string,
 	fastestLapHolderName: string,
@@ -168,6 +167,9 @@ export type KartState = {
 	maxCompressionRatio: number,
 	depenetrationCount: number,
 	chassisSweepHitCount: number,
+	-- Per-step output, recomputed by every `step`: chassis touched non-drivable geometry
+	-- (Kart::crashed(const Material*), src/karts/kart.cpp:L2334-L2463). Not replicated.
+	wallCrashed: boolean,
 	gravity: number,
 	rngState: number,
 }
@@ -245,7 +247,6 @@ export type NetState = {
 	lastRescueYawRad: number?,
 	rescueTicks: number?,
 	aiStuckTicks: number?,
-	aiLastProgressDist: number?,
 	fastestLapTicks: number?,
 	fastestLapKartId: string?,
 	fastestLapHolderName: string?,
@@ -426,7 +427,6 @@ function KartSolver.createState(
 		rescueTicks = 0,
 		airborneDescentTicks = 0,
 		aiStuckTicks = 0,
-		aiLastProgressDist = 0.0,
 		fastestLapTicks = 0,
 		fastestLapKartId = "",
 		fastestLapHolderName = "",
@@ -435,6 +435,7 @@ function KartSolver.createState(
 		maxCompressionRatio = 0,
 		depenetrationCount = 0,
 		chassisSweepHitCount = 0,
+		wallCrashed = false,
 		gravity = KartTuning.physics.DEFAULT_GRAVITY,
 		rngState = coerceSeed(rngSeed),
 	}
@@ -541,7 +542,6 @@ function KartSolver.captureNetState(
 		lastRescueYawRad = state.lastRescueYawRad,
 		rescueTicks = state.rescueTicks,
 		aiStuckTicks = state.aiStuckTicks,
-		aiLastProgressDist = state.aiLastProgressDist,
 		fastestLapTicks = state.fastestLapTicks,
 		fastestLapKartId = state.fastestLapKartId,
 		fastestLapHolderName = state.fastestLapHolderName,
@@ -637,9 +637,6 @@ function KartSolver.applyNetState(
 	end
 	if snap.aiStuckTicks ~= nil then
 		state.aiStuckTicks = snap.aiStuckTicks
-	end
-	if snap.aiLastProgressDist ~= nil then
-		state.aiLastProgressDist = snap.aiLastProgressDist
 	end
 	if snap.fastestLapTicks ~= nil then
 		state.fastestLapTicks = snap.fastestLapTicks
@@ -1590,6 +1587,14 @@ local function gatherWheelBottomContacts(state: KartState, minSuspLen: number, c
 	return maxComp
 end
 
+-- Bullet reports kart-vs-terrain hits to Kart::crashed (src/physics/physics.cpp:L667); here a chassis
+-- contact steeper than a drivable surface stands in for that terrain hit.
+local function noteWallCrash(state: KartState, normal: Vec3)
+	if normal.y <= KartTuning.collision.drivableNormalMinY then
+		state.wallCrashed = true
+	end
+end
+
 local function gatherChassisOverlapContacts(
 	state: KartState,
 	worldQuery: WorldQuery,
@@ -1628,6 +1633,7 @@ local function gatherChassisOverlapContacts(
 				isWheel = false,
 			})
 			state.chassisSweepHitCount += 1
+			noteWallCrash(state, recNormal)
 		end
 	end
 
@@ -1673,14 +1679,16 @@ local function gatherChassisOverlapContacts(
 		if hit ~= nil and not SurfaceMaterials.get(hit.materialName).ignore then
 			local penDepth = probe.sweepDist * (1.0 - math.clamp(hit.fraction, 0.0, 1.0))
 			if penDepth > 0.0 then
+				local hitNormal = Math3D.normalize(hit.normal, Math3D.scale(probe.dir, -1.0))
 				table.insert(contacts, {
 					point = hit.point,
-					normal = Math3D.normalize(hit.normal, Math3D.scale(probe.dir, -1.0)),
+					normal = hitNormal,
 					depth = penDepth,
 					materialName = hit.materialName,
 					isWheel = false,
 				})
 				state.chassisSweepHitCount += 1
+				noteWallCrash(state, hitNormal)
 			end
 		end
 	end
@@ -1724,6 +1732,7 @@ end
 
 function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQuery, dt: number)
 	state.prevPos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
+	state.wallCrashed = false
 	if ItemEffectState.isDriverInputSuppressed(state.itemEffect) then
 		local effStep = ItemEffectState.tick(state.itemEffect)
 		state.rescueTicks = 0
@@ -2257,6 +2266,7 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 			end
 
 			local hitNormal = Math3D.normalize(sweepHit.normal, { x = 0, y = 1, z = 0 })
+			noteWallCrash(state, hitNormal)
 			local skinFrac = colCfg.sweepSkinWidth / deltaDist
 			local frac = math.clamp(sweepHit.fraction, 0.0, 1.0)
 			local safeFrac = math.max(0.0, frac - skinFrac)
