@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "../stk-code"
+    ],
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(stylua *)",
+      "Bash(selene *)",
+      "Bash(luau-lsp *)",
+      "Bash(lune *)",
+      "Bash(rojo *)",
+      "Bash(python *)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Read(./src/shared/track/*CollisionData.lua)",
+      "Read(./src/server/trackdata/*CollisionData.lua)",
+      "Read(./assets/roblox/tracks/*.rbxmx)"
+    ]
+  }
+}
