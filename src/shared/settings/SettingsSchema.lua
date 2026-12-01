@@ -32,6 +32,13 @@ export type GamepadBindings = {
 	rescue: string,
 }
 
+-- user_config.hpp:L557-L560. "buttons" is an OpenKart layout (docs/divergences.md).
+export type TouchControlsMode = "steering_wheel" | "accelerometer" | "gyroscope" | "buttons"
+
+export type TouchSettings = {
+	controls: TouchControlsMode,
+}
+
 export type GraphicsSettings = {
 	preset: GraphicsPreset,
 	bloom: boolean,
@@ -65,6 +72,7 @@ export type UserSettings = {
 	input: {
 		keyboard: KeyboardBindings,
 		gamepad: GamepadBindings,
+		touch: TouchSettings,
 	},
 }
 
@@ -104,6 +112,20 @@ local VALID_SKIN_VARIANTS: { [string]: boolean } = {
 	Forest = true,
 	Ocean = true,
 	Ruby = true,
+}
+
+local VALID_TOUCH_CONTROLS: { [string]: boolean } = {
+	steering_wheel = true,
+	accelerometer = true,
+	gyroscope = true,
+	buttons = true,
+}
+
+local TOUCH_CONTROLS_LABELS: { [string]: string } = {
+	steering_wheel = "Steering wheel",
+	accelerometer = "Accelerometer",
+	gyroscope = "Gyroscope",
+	buttons = "Buttons",
 }
 
 local VALID_KEYBOARD_NAMES: { [string]: boolean } = {
@@ -153,6 +175,8 @@ local SettingsSchema = {}
 SettingsSchema.SKIN_ORDER = { "Classic", "Cartoon" } :: { SkinName }
 SettingsSchema.SKIN_VARIANT_ORDER = { "Peach", "Coal", "Desert", "Forest", "Ocean", "Ruby" } :: { SkinVariantName }
 SettingsSchema.TRACK_DETAIL_ORDER = { "Low", "Medium", "High" } :: { TrackDetailLevel }
+SettingsSchema.TOUCH_CONTROLS_ORDER =
+	{ "steering_wheel", "accelerometer", "gyroscope", "buttons" } :: { TouchControlsMode }
 
 -- Upstream STK 1.5 font size labels for normal UI range 1..5 (options_screen_ui.cpp:L89-L109)
 local FONT_SIZE_LABELS: { [number]: string } = {
@@ -228,6 +252,10 @@ function SettingsSchema.defaults(): UserSettings
 				nitro = "ButtonB",
 				lookBack = "ButtonX",
 				rescue = "ButtonY",
+			},
+			touch = {
+				-- init_android_dialog.cpp:L192-L198 resolves "undefined" to the steering wheel
+				controls = "steering_wheel",
 			},
 		},
 	}
@@ -347,6 +375,12 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 				end
 			end
 		end
+		if type(input.touch) == "table" then
+			local controls = input.touch.controls
+			if type(controls) == "string" and VALID_TOUCH_CONTROLS[controls] then
+				out.input.touch.controls = controls :: TouchControlsMode
+			end
+		end
 	end
 
 	return out
@@ -425,6 +459,48 @@ end
 
 function SettingsSchema.getCameraPresetLabel(preset: CameraPreset): string
 	return if preset == "Drone" then "Drone chase" else "Standard"
+end
+
+-- Modes that need a missing sensor are unavailable (multitouch_settings_dialog.cpp:L62-L76)
+function SettingsSchema.isTouchControlsAvailable(mode: TouchControlsMode, hasAccel: boolean, hasGyro: boolean): boolean
+	if mode == "accelerometer" then
+		return hasAccel
+	elseif mode == "gyroscope" then
+		return hasAccel and hasGyro
+	end
+	return true
+end
+
+function SettingsSchema.resolveTouchControls(
+	mode: TouchControlsMode,
+	hasAccel: boolean,
+	hasGyro: boolean
+): TouchControlsMode
+	if VALID_TOUCH_CONTROLS[mode] and SettingsSchema.isTouchControlsAvailable(mode, hasAccel, hasGyro) then
+		return mode
+	end
+	return "steering_wheel"
+end
+
+function SettingsSchema.nextTouchControls(
+	current: TouchControlsMode,
+	hasAccel: boolean,
+	hasGyro: boolean
+): TouchControlsMode
+	local order = SettingsSchema.TOUCH_CONTROLS_ORDER
+	local start = table.find(order, current) or 1
+	for offset = 0, #order - 1 do
+		-- The analyzer widens singleton unions read out of arrays
+		local candidate: any = order[(start + offset) % #order + 1]
+		if SettingsSchema.isTouchControlsAvailable(candidate, hasAccel, hasGyro) then
+			return candidate
+		end
+	end
+	return "steering_wheel"
+end
+
+function SettingsSchema.getTouchControlsLabel(mode: TouchControlsMode): string
+	return TOUCH_CONTROLS_LABELS[mode] or "Steering wheel"
 end
 
 return SettingsSchema

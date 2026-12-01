@@ -41,6 +41,7 @@ local suites = {
 	{ name = "KartContactLatency", tests = require("./KartContactLatency.spec") },
 	{ name = "CameraNormal", tests = require("./CameraNormal.spec") },
 	{ name = "CorrectionSpring", tests = require("./CorrectionSpring.spec") },
+	{ name = "TouchControls", tests = require("./TouchControls.spec") },
 }
 
 local passed = 0

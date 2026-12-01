@@ -149,35 +149,22 @@ table.insert(tests, {
 })
 
 table.insert(tests, {
-	name = "touch steering wheel drag-angle mapping matches STK deadzone and sensitivity at boundary angles",
+	name = "touch steering wheel axes match STK deadzone and sensitivity",
 	fn = function()
-		-- 0 deg -> deadzone -> 0
-		local s0, r0 = InputMapper.computeTouchWheelSteer(0, -100)
-		assertNear(s0, 0.0, 1e-6, "0 deg steer")
-		assertNear(r0, 0.0, 1e-6, "0 deg rot")
+		assertNear(InputMapper.touchSteerFromAxis(0.0), 0.0, 1e-6, "centre")
+		assertNear(InputMapper.touchSteerFromAxis(0.1), 0.0, 1e-6, "deadzone edge")
+		-- ((0.5 - 0.1) / 0.9) / (1 - 0.2) = 0.555556
+		assertNear(InputMapper.touchSteerFromAxis(0.5), (0.5 - 0.1) / 0.9 / 0.8, 1e-6, "half right")
+		assertNear(InputMapper.touchSteerFromAxis(-0.5), -((0.5 - 0.1) / 0.9 / 0.8), 1e-6, "half left")
+		assertNear(InputMapper.touchSteerFromAxis(1.0), 1.0, 1e-6, "full right")
+		assertNear(InputMapper.touchSteerFromAxis(-3.0), -1.0, 1e-6, "dragged outside the wheel")
 
-		-- 9 deg (norm = 0.10 <= TOUCH_DEADZONE) -> 0
-		local rad9 = math.rad(9)
-		local s9, _ = InputMapper.computeTouchWheelSteer(math.sin(rad9) * 100, -math.cos(rad9) * 100)
-		assertNear(s9, 0.0, 1e-6, "9 deg boundary deadzone")
-
-		-- +/-45 deg -> norm = 0.5 -> factor = ((0.5 - 0.1)/0.9)/(1 - 0.2) = 0.555556
-		local sPos45, rPos45 = InputMapper.computeTouchWheelSteer(100, -100)
-		assertNear(sPos45, (0.5 - 0.1) / 0.9 / 0.8, 1e-5, "+45 deg steer")
-		assertNear(rPos45, 45.0, 1e-4, "+45 deg rot")
-
-		local sNeg45, rNeg45 = InputMapper.computeTouchWheelSteer(-100, -100)
-		assertNear(sNeg45, -((0.5 - 0.1) / 0.9 / 0.8), 1e-5, "-45 deg steer")
-		assertNear(rNeg45, -45.0, 1e-4, "-45 deg rot")
-
-		-- +/-90 deg -> full +/-1.0
-		local sPos90, rPos90 = InputMapper.computeTouchWheelSteer(100, 0)
-		assertNear(sPos90, 1.0, 1e-6, "+90 deg steer")
-		assertNear(rPos90, 90.0, 1e-4, "+90 deg rot")
-
-		local sNeg90, rNeg90 = InputMapper.computeTouchWheelSteer(-100, 0)
-		assertNear(sNeg90, -1.0, 1e-6, "-90 deg steer")
-		assertNear(rNeg90, -90.0, 1e-4, "-90 deg rot")
+		local accel, brake = InputMapper.touchPedalsFromAxis(-0.3)
+		assertNear(accel, (0.3 - 0.1) / 0.9 / 0.35, 1e-6, "upper half accelerates")
+		assertEqual(brake, false, "no brake above centre")
+		accel, brake = InputMapper.touchPedalsFromAxis(0.6)
+		assertNear(accel, 0.0, 1e-6, "no throttle below centre")
+		assertEqual(brake, true, "lower half brakes")
 	end,
 })
 

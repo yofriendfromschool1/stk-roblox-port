@@ -89,3 +89,9 @@ Consequences:
 - **Decision:** Follow STK 1.5: the AI brakes only while its signed speed is above `5 m/s`, and a kart below `2 m/s` for over `2 s`, or hitting terrain `3` times over more than `3 s`, is rescued. No reverse-unwedge manoeuvre. The track node advances forward only, with an off-road search when the kart is on no nearby quad.
 - **Rationale:** An absolute-speed brake condition held the brake on a kart already sliding backwards, which the solver treats as reverse thrust, and the old progress gate kept such a kart from ever being rescued. Upstream leaves reverse recovery as a TODO (`skidding_ai.cpp:L2164`).
 - **State:** Crash ticks live in `AIState` (like STK's controller member) and round-trip through `captureNet`/`applyNet`. They are not packed into player snapshots. `wallCrashed` is recomputed by every solver step.
+
+## 15. One Touch Layout at a Time, With STK's Finger Trails (`src/shared/input/TouchControlsMath.lua`)
+- **Decision:** Touch input is global `UserInputService` touch tracking hit-tested by a pure port of `MultitouchDevice::updateDeviceState`. Layouts are `steering_wheel` (default), `accelerometer`, `gyroscope` and the OpenKart-only `buttons`; exactly one layout group is visible. The wheel now maps finger position linearly as upstream does (`multitouch_device.cpp:L358-L397`), replacing the earlier drag-angle mapping, and braking needs more than half deflection (`player_controller.cpp:L196`).
+- **Rationale:** Per-button handlers trapped a finger on its first button, so drift could not slide onto nitro, and the wheel was shown beside a second accelerate/brake pair that STK does not have.
+- **Limits:** Fingers held across a pause, race exit or layout switch must be lifted and pressed again. Tilt layouts have not run on a real device.
+

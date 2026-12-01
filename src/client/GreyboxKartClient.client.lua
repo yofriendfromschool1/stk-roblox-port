@@ -370,6 +370,7 @@ local lastSent: ClientInputPacket = {
 }
 local lastSentTime = 0.0
 local inputMapper: any = nil
+local touchControls: TouchControls.Controller? = nil
 local function triggerPauseMenu()
 	if ClientSessionState.get().phase ~= "RACING" then
 		return
@@ -379,15 +380,19 @@ local function triggerPauseMenu()
 	if inputMapper ~= nil then
 		inputMapper.setSuppressed(paused)
 	end
+	if touchControls ~= nil then
+		touchControls.reset()
+	end
 end
 HudState.setPauseHandler(triggerPauseMenu)
 
-local touchControls = TouchControls.create({
+local touch = TouchControls.create({
 	onPause = triggerPauseMenu,
 })
+touchControls = touch
 inputMapper = InputMapper.createLive({
 	isStudio = IS_STUDIO,
-	getTouchState = touchControls.getState,
+	getTouchState = touch.getState,
 	onPause = triggerPauseMenu,
 	onToggleDebugHud = function()
 		hud.gui.Enabled = not hud.gui.Enabled
@@ -429,6 +434,7 @@ end
 
 ClientSettingsState.subscribe(function(settings)
 	inputMapper.setBindings(settings.input)
+	touch.setMode(settings.input.touch.controls)
 	SfxPlayer.applyAudioSettings(sfxPlayer, settings.audio)
 	activeCameraPreset = settings.ui.cameraPreset
 	KartPresentation.applySkinVariant(visuals, settings.ui.skinVariant)
@@ -441,6 +447,7 @@ end)
 ClientSettingsState.loadFromServerAsync()
 
 local function teardownClientMatch(destroyLocalVisuals: boolean)
+	touch.reset() -- leaving or rebuilding a race must not carry held touches over
 	if destroyLocalVisuals and visuals.model then
 		visuals.model:Destroy()
 	elseif visuals.model then

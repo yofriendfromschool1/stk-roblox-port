@@ -1,16 +1,26 @@
 --!strict
 -- src/client/TouchControls.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Ported from src/states_screens/race_gui_multitouch.cpp:L203-L271, L379-L523 and
--- src/input/multitouch_device.cpp:L358-L504 (STK 1.5).
--- On-screen touch drag-angle steering wheel + action buttons with real STK Android textures
--- (audited in assets/CREDITS.md, CC-BY-SA 4.0), shown only when TouchEnabled and no gamepad connected.
+-- ported from src/states_screens/race_gui_multitouch.cpp:L95-L123, L182-L272, L377-L438 and
+-- src/input/input_manager.cpp:L1085-L1107, L1231-L1266 (STK 1.5).
+-- On-screen touch layouts with real STK Android textures (audited in assets/CREDITS.md,
+-- CC-BY-SA 4.0), shown only when TouchEnabled and no gamepad connected. Hit-testing and button
+-- state live in Shared.input.TouchControlsMath.
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local InputMapper = require("./InputMapper")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SettingsSchema = require(Shared.settings.SettingsSchema)
+local TouchControlsMath = require(Shared.input.TouchControlsMath)
+
+type Mode = SettingsSchema.TouchControlsMode
+type ButtonKind = TouchControlsMath.ButtonKind
 
 local TouchControls = {}
 
@@ -37,6 +47,10 @@ local SMALL_RATIO = 0.75
 local BTN_SMALL_SIZE = SMALL_RATIO * BTN_SIZE -- 0.1125 of screen height
 local MARGIN_SMALL = SMALL_RATIO * MARGIN -- 0.0675 of screen height
 local WHEEL_MARGIN = 0.6 * MARGIN -- 0.054 of screen height
+local MASK_ALPHA = 128 / 255 -- race_gui_multitouch.cpp:L391-L395
+
+-- Studio-only simulated fingers use ids outside the real 0..MAX_FINGERS-1 range
+local SIM_FINGER_OFFSET = 100
 
 export type Options = {
 	onPause: (() -> ())?,
@@ -45,13 +59,22 @@ export type Options = {
 export type Controller = {
 	gui: ScreenGui,
 	getState: () -> InputMapper.TouchState?,
+	setMode: (mode: Mode) -> (),
+	getMode: () -> Mode,
+	reset: () -> (),
 	destroy: () -> (),
 }
 
-local function isPointInside(guiObj: GuiObject, pos: Vector3): boolean
-	local absPos = guiObj.AbsolutePosition
-	local absSize = guiObj.AbsoluteSize
-	return pos.X >= absPos.X and pos.X <= absPos.X + absSize.X and pos.Y >= absPos.Y and pos.Y <= absPos.Y + absSize.Y
+local function isForcePreview(): boolean
+	return RunService:IsStudio() and Players.LocalPlayer:GetAttribute("ForceTouchPreview") == true
+end
+
+-- Which motion sensors the tilt layouts can use. The Studio preview exposes every layout.
+function TouchControls.getSensorAvailability(): (boolean, boolean)
+	if isForcePreview() then
+		return true, true
+	end
+	return UserInputService.AccelerometerEnabled, UserInputService.GyroscopeEnabled
 end
 
 function TouchControls.create(options: Options?): Controller
@@ -65,317 +88,446 @@ function TouchControls.create(options: Options?): Controller
 	gui.DisplayOrder = 5
 	gui.Parent = playerGui
 
-	local state: InputMapper.TouchState = {
-		wheelAxisX = 0.0,
-		wheelAxisY = 0.0,
-		wheelActive = false,
-		accel = false,
-		brake = false,
-		drift = false,
-		nitro = false,
-		fire = false,
-		lookBack = false,
-		reset = false,
-	}
+	local requestedMode: Mode = "steering_wheel"
+	local activeMode: Mode = "steering_wheel"
+	local touchModel = TouchControlsMath.new(TouchControlsMath.buttonsForMode(activeMode))
+	local fingers: { [InputObject]: number } = {}
+	local resetPulse = false
+	local tiltAxisX = 0.0
+	local orientation = 0.0
+	local lastDeviceCFrame: CFrame? = nil
+	local lastGyroClock = 0.0
+	local lastAccelClock = 0.0
+	local sensorConns: { RBXScriptConnection } = {}
+	local connections: { RBXScriptConnection } = {}
 
-	local function updateVisibility()
-		local hasGamepad = #UserInputService:GetConnectedGamepads() > 0
-		local forcePreview = RunService:IsStudio() and localPlayer:GetAttribute("ForceTouchPreview") == true
-		gui.Enabled = forcePreview or (UserInputService.TouchEnabled and not hasGamepad)
-		if not gui.Enabled then
-			state.wheelAxisX = 0.0
-			state.wheelAxisY = 0.0
-			state.wheelActive = false
-			state.accel = false
-			state.brake = false
-			state.drift = false
-			state.nitro = false
-			state.fire = false
-			state.lookBack = false
-			state.reset = false
-		end
+	local frames: { [string]: GuiObject } = {}
+	local backgrounds: { [string]: ImageLabel } = {}
+
+	local function makeFrame(parent: Instance, name: string): Frame
+		local frame = Instance.new("Frame")
+		frame.Name = name
+		frame.BackgroundTransparency = 1
+		frame.BorderSizePixel = 0
+		frame.Parent = parent
+		return frame
 	end
 
-	-- Steering Wheel (bottom-left, race_gui_multitouch.cpp:L221-L224, L249-L251, L379-L400)
-	local wheelFrame = Instance.new("Frame")
-	wheelFrame.Name = "SteeringWheel"
-	wheelFrame.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	wheelFrame.AnchorPoint = Vector2.new(0, 1)
-	wheelFrame.Position = UDim2.fromScale(0.03, 1.0 - WHEEL_MARGIN)
-	wheelFrame.Size = UDim2.fromScale(BTN2_SIZE, BTN2_SIZE)
-	wheelFrame.BackgroundTransparency = 1
-	wheelFrame.BorderSizePixel = 0
-	wheelFrame.Parent = gui
+	local function makeImage(parent: Instance, name: string, asset: string, zIndex: number): ImageLabel
+		local image = Instance.new("ImageLabel")
+		image.Name = name
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Position = UDim2.fromScale(0.5, 0.5)
+		image.Size = UDim2.fromScale(1, 1)
+		image.BackgroundTransparency = 1
+		image.BorderSizePixel = 0
+		image.Image = asset
+		image.ScaleType = Enum.ScaleType.Fit
+		image.ZIndex = zIndex
+		image.Parent = parent
+		return image
+	end
 
-	local wheelImage = Instance.new("ImageLabel")
-	wheelImage.Name = "WheelImage"
-	wheelImage.AnchorPoint = Vector2.new(0.5, 0.5)
-	wheelImage.Position = UDim2.fromScale(0.5, 0.5)
-	wheelImage.Size = UDim2.fromScale(1, 1)
-	wheelImage.BackgroundTransparency = 1
-	wheelImage.BorderSizePixel = 0
-	wheelImage.Image = TEX_STEERING_WHEEL
-	wheelImage.ScaleType = Enum.ScaleType.Fit
-	wheelImage.ZIndex = 2
-	wheelImage.Parent = wheelFrame
-
-	local wheelMaskUp = Instance.new("ImageLabel")
-	wheelMaskUp.Name = "MaskUp"
-	wheelMaskUp.Size = UDim2.fromScale(1, 1)
-	wheelMaskUp.BackgroundTransparency = 1
-	wheelMaskUp.Image = TEX_WHEEL_MASK_UP
-	wheelMaskUp.ImageTransparency = 1.0
-	wheelMaskUp.ScaleType = Enum.ScaleType.Fit
-	wheelMaskUp.ZIndex = 3
-	wheelMaskUp.Parent = wheelImage
-
-	local wheelMaskDown = Instance.new("ImageLabel")
-	wheelMaskDown.Name = "MaskDown"
-	wheelMaskDown.Size = UDim2.fromScale(1, 1)
-	wheelMaskDown.BackgroundTransparency = 1
-	wheelMaskDown.Image = TEX_WHEEL_MASK_DOWN
-	wheelMaskDown.ImageTransparency = 1.0
-	wheelMaskDown.ScaleType = Enum.ScaleType.Fit
-	wheelMaskDown.ZIndex = 3
-	wheelMaskDown.Parent = wheelImage
-
-	local function makeTexturedButton(
+	local function makeButton(
 		parent: Instance,
+		kind: ButtonKind,
 		name: string,
-		iconAsset: string,
 		pos: UDim2,
 		size: UDim2,
-		iconRotDeg: number?
-	): (Frame, ImageLabel)
-		local btn = Instance.new("Frame")
-		btn.Name = name
-		btn.AnchorPoint = Vector2.new(1, 1)
+		anchor: Vector2
+	): Frame
+		local btn = makeFrame(parent, name)
+		btn.AnchorPoint = anchor
 		btn.Position = pos
 		btn.Size = size
-		btn.BackgroundTransparency = 1
-		btn.BorderSizePixel = 0
-		btn.Parent = parent
-
-		-- race_gui_multitouch.cpp:L372-L375, L515-L523: bg is 1.4x button size centered behind icon
-		local bg = Instance.new("ImageLabel")
-		bg.Name = "Bg"
-		bg.AnchorPoint = Vector2.new(0.5, 0.5)
-		bg.Position = UDim2.fromScale(0.5, 0.5)
+		-- race_gui_multitouch.cpp:L372-L375, L507-L513: bg is 1.4x button size centered behind icon
+		local bg = makeImage(btn, "Bg", TEX_BG_BUTTON, 1)
 		bg.Size = UDim2.fromScale(1.4, 1.4)
-		bg.BackgroundTransparency = 1
-		bg.Image = TEX_BG_BUTTON
-		bg.ScaleType = Enum.ScaleType.Fit
-		bg.ZIndex = 1
-		bg.Parent = btn
-
-		local icon = Instance.new("ImageLabel")
-		icon.Name = "Icon"
-		icon.Size = UDim2.fromScale(1, 1)
-		icon.BackgroundTransparency = 1
-		icon.Image = iconAsset
-		icon.ScaleType = Enum.ScaleType.Fit
-		icon.Rotation = iconRotDeg or 0
-		icon.ZIndex = 2
-		icon.Parent = btn
-
-		return btn, bg
+		frames[kind] = btn
+		backgrounds[kind] = bg
+		return btn
 	end
 
-	-- Right-hand columns container in RelativeYY coordinates (race_gui_multitouch.cpp:L219-L271)
+	local function addGlyph(btn: Frame, glyph: string)
+		local label = Instance.new("TextLabel")
+		label.Name = "Glyph"
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromScale(0.5, 0.5)
+		label.Size = UDim2.fromScale(0.85, 0.85)
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.GothamBold
+		label.Text = glyph
+		label.TextScaled = true
+		label.TextColor3 = Color3.new(1, 1, 1)
+		label.TextStrokeTransparency = 0
+		label.TextStrokeColor3 = Color3.fromRGB(30, 30, 30)
+		label.ZIndex = 2
+		label.Parent = btn
+	end
+
+	local bottomRight = Vector2.new(1, 1)
+	local bottomLeft = Vector2.new(0, 1)
+
+	-- Steering wheel layout (race_gui_multitouch.cpp:L221-L224, L249-L251, L377-L396)
+	local wheelFrame = makeFrame(gui, "SteeringWheel")
+	wheelFrame.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	wheelFrame.AnchorPoint = bottomLeft
+	wheelFrame.Position = UDim2.fromScale(0.03, 1.0 - WHEEL_MARGIN)
+	wheelFrame.Size = UDim2.fromScale(BTN2_SIZE, BTN2_SIZE)
+	frames.steering = wheelFrame
+
+	local wheelImage = makeImage(wheelFrame, "WheelImage", TEX_STEERING_WHEEL, 2)
+	local wheelMaskUp = makeImage(wheelImage, "MaskUp", TEX_WHEEL_MASK_UP, 3)
+	wheelMaskUp.ImageTransparency = 1.0
+	local wheelMaskDown = makeImage(wheelImage, "MaskDown", TEX_WHEEL_MASK_DOWN, 3)
+	wheelMaskDown.ImageTransparency = 1.0
+
+	-- Accelerator slider used by the tilt layouts (race_gui_multitouch.cpp:L240-L247, L413-L438)
+	local sliderFrame = makeFrame(gui, "UpDownSlider")
+	sliderFrame.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	sliderFrame.AnchorPoint = bottomLeft
+	sliderFrame.Position = UDim2.fromScale(0.05, 1.0 - MARGIN)
+	sliderFrame.Size = UDim2.fromScale(BTN2_SIZE / 2, BTN2_SIZE)
+	frames.upDown = sliderFrame
+	local sliderImage = makeImage(sliderFrame, "Track", TEX_ACCELERATOR, 1)
+	sliderImage.ScaleType = Enum.ScaleType.Stretch
+
+	-- accelerator_handle.png is not uploaded yet, so the handle is a native frame (docs/divergences.md)
+	local sliderHandle = Instance.new("Frame")
+	sliderHandle.Name = "Handle"
+	sliderHandle.Size = UDim2.fromScale(0.5, 0.25)
+	sliderHandle.BackgroundColor3 = Color3.fromRGB(110, 110, 110)
+	sliderHandle.BorderSizePixel = 0
+	sliderHandle.ZIndex = 2
+	sliderHandle.Parent = sliderFrame
+	local handleCorner = Instance.new("UICorner")
+	handleCorner.CornerRadius = UDim.new(0.25, 0)
+	handleCorner.Parent = sliderHandle
+	local handleStroke = Instance.new("UIStroke")
+	handleStroke.Color = Color3.fromRGB(50, 50, 50)
+	handleStroke.Thickness = 2
+	handleStroke.Parent = sliderHandle
+
+	-- Right-hand columns in RelativeYY coordinates (race_gui_multitouch.cpp:L219-L271)
 	local gridW = COL_SIZE * 3.0
 	local gridH = COL_SIZE * 2.0
-	local rightGrid = Instance.new("Frame")
-	rightGrid.Name = "RightButtons"
-	rightGrid.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	rightGrid.AnchorPoint = Vector2.new(1, 1)
-	rightGrid.Position = UDim2.fromScale(0.97, 1.0 - MARGIN)
-	rightGrid.Size = UDim2.fromScale(gridW, gridH)
-	rightGrid.BackgroundTransparency = 1
-	rightGrid.Parent = gui
-
 	local cellBtnSize = UDim2.fromScale(BTN_SIZE / gridW, BTN_SIZE / gridH)
 	local colStepX = COL_SIZE / gridW
 	local rowStepY = COL_SIZE / gridH
 
-	local nitroBtn, nitroBg =
-		makeTexturedButton(rightGrid, "Nitro", TEX_NITRO, UDim2.fromScale(1.0, 1.0 - rowStepY), cellBtnSize)
-	local driftBtn, driftBg = makeTexturedButton(rightGrid, "Drift", TEX_DRIFT, UDim2.fromScale(1.0, 1.0), cellBtnSize)
-	local fireBtn, fireBg = makeTexturedButton(
-		rightGrid,
-		"Fire",
-		TEX_BG_BUTTON_FOCUS,
-		UDim2.fromScale(1.0 - colStepX, 1.0 - rowStepY),
-		cellBtnSize
-	)
-	local lookBackBtn, lookBackBg =
-		makeTexturedButton(rightGrid, "LookBack", TEX_WING_MIRROR, UDim2.fromScale(1.0 - colStepX, 1.0), cellBtnSize)
-	local accelBtn, accelBg =
-		makeTexturedButton(rightGrid, "Accel", TEX_ACCELERATOR, UDim2.fromScale(1.0 - 2.0 * colStepX, 1.0), cellBtnSize)
-	local brakeBtn, brakeBg = makeTexturedButton(
-		rightGrid,
-		"Brake",
-		TEX_ACCELERATOR,
-		UDim2.fromScale(1.0 - 2.0 * colStepX, 1.0 - rowStepY),
-		cellBtnSize,
-		180
-	)
+	local function makeGrid(parent: Instance, name: string): Frame
+		local grid = makeFrame(parent, name)
+		grid.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		grid.AnchorPoint = bottomRight
+		grid.Position = UDim2.fromScale(0.97, 1.0 - MARGIN)
+		grid.Size = UDim2.fromScale(gridW, gridH)
+		return grid
+	end
 
-	-- Top pause & rescue/reset buttons (race_gui_multitouch.cpp:L254-L259)
-	local pauseBtn, _pauseBg = makeTexturedButton(
-		gui,
-		"Pause",
-		TEX_PAUSE,
-		UDim2.fromScale(0.30, MARGIN_SMALL + BTN_SMALL_SIZE),
-		UDim2.fromScale(BTN_SMALL_SIZE, BTN_SMALL_SIZE)
-	)
-	pauseBtn.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	pauseBtn.AnchorPoint = Vector2.new(0, 1)
+	local rightGrid = makeGrid(gui, "RightButtons")
+	local function makeAction(kind: ButtonKind, name: string, icon: string, column: number, row: number)
+		local pos = UDim2.fromScale(1.0 - column * colStepX, 1.0 - row * rowStepY)
+		local btn = makeButton(rightGrid, kind, name, pos, cellBtnSize, bottomRight)
+		makeImage(btn, "Icon", icon, 2)
+	end
+	makeAction("nitro", "Nitro", TEX_NITRO, 0, 1)
+	makeAction("drift", "Drift", TEX_DRIFT, 0, 0)
+	makeAction("fire", "Fire", TEX_BG_BUTTON_FOCUS, 1, 1)
+	makeAction("lookBack", "LookBack", TEX_WING_MIRROR, 1, 0)
 
-	local resetBtn, resetBg = makeTexturedButton(
-		gui,
-		"Reset",
-		TEX_RESET,
-		UDim2.fromScale(0.30 + COL_SIZE * SMALL_RATIO, MARGIN_SMALL + BTN_SMALL_SIZE),
-		UDim2.fromScale(BTN_SMALL_SIZE, BTN_SMALL_SIZE)
-	)
-	resetBtn.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	resetBtn.AnchorPoint = Vector2.new(0, 1)
+	-- "Buttons" layout: OpenKart only (docs/divergences.md)
+	local arrowGroup = makeFrame(gui, "ArrowButtons")
+	arrowGroup.Size = UDim2.fromScale(1, 1)
 
-	type ButtonBinding = {
-		frame: Frame,
-		bg: ImageLabel,
-		key: "accel" | "brake" | "drift" | "nitro" | "fire" | "lookBack" | "reset",
-		activeTouch: InputObject?,
-	}
+	local steerPad = makeFrame(arrowGroup, "Steer")
+	steerPad.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	steerPad.AnchorPoint = bottomLeft
+	steerPad.Position = UDim2.fromScale(0.03, 1.0 - MARGIN)
+	steerPad.Size = UDim2.fromScale(BTN2_SIZE, BTN2_SIZE * 0.46)
+	local arrowSize = UDim2.fromScale(0.46, 1)
+	addGlyph(makeButton(steerPad, "left", "Left", UDim2.fromScale(0, 1), arrowSize, bottomLeft), "◀")
+	addGlyph(makeButton(steerPad, "right", "Right", UDim2.fromScale(1, 1), arrowSize, bottomRight), "▶")
 
-	local buttons: { ButtonBinding } = {
-		{ frame = accelBtn, bg = accelBg, key = "accel", activeTouch = nil },
-		{ frame = brakeBtn, bg = brakeBg, key = "brake", activeTouch = nil },
-		{ frame = driftBtn, bg = driftBg, key = "drift", activeTouch = nil },
-		{ frame = nitroBtn, bg = nitroBg, key = "nitro", activeTouch = nil },
-		{ frame = fireBtn, bg = fireBg, key = "fire", activeTouch = nil },
-		{ frame = lookBackBtn, bg = lookBackBg, key = "lookBack", activeTouch = nil },
-		{ frame = resetBtn, bg = resetBg, key = "reset", activeTouch = nil },
-	}
+	local pedalGrid = makeGrid(arrowGroup, "Pedals")
+	local pedalX = 1.0 - 2.0 * colStepX
+	local accelPos = UDim2.fromScale(pedalX, 1.0 - rowStepY)
+	local brakePos = UDim2.fromScale(pedalX, 1.0)
+	addGlyph(makeButton(pedalGrid, "up", "Accel", accelPos, cellBtnSize, bottomRight), "▲")
+	addGlyph(makeButton(pedalGrid, "down", "Brake", brakePos, cellBtnSize, bottomRight), "▼")
 
-	local wheelTouch: InputObject? = nil
+	-- Top pause and rescue buttons (race_gui_multitouch.cpp:L254-L259)
+	local function makeTopButton(kind: ButtonKind, name: string, icon: string, x: number): Frame
+		local pos = UDim2.fromScale(x, MARGIN_SMALL + BTN_SMALL_SIZE)
+		local size = UDim2.fromScale(BTN_SMALL_SIZE, BTN_SMALL_SIZE)
+		local btn = makeButton(gui, kind, name, pos, size, bottomLeft)
+		btn.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		makeImage(btn, "Icon", icon, 2)
+		return btn
+	end
+	local pauseBtn = makeTopButton("escape", "Pause", TEX_PAUSE, 0.30)
+	makeTopButton("rescue", "Reset", TEX_RESET, 0.30 + COL_SIZE * SMALL_RATIO)
 
-	local function updateWheelFromPos(pos: Vector3)
-		local absPos = wheelFrame.AbsolutePosition
-		local absSize = wheelFrame.AbsoluteSize
-		if absSize.X <= 0 or absSize.Y <= 0 then
+	local function applyVisuals()
+		local readout = TouchControlsMath.readout(touchModel)
+		for _, button in touchModel.buttons do
+			local bg: ImageLabel? = backgrounds[button.kind]
+			if bg ~= nil then
+				bg.Image = if button.pressed then TEX_BG_BUTTON_FOCUS else TEX_BG_BUTTON
+			end
+		end
+
+		-- The wheel turns the other way when held in its lower half (race_gui_multitouch.cpp:L385-L386)
+		local direction = if readout.wheelAxisY >= 0 then -1 else 1
+		local rotation = math.deg(direction * readout.wheelAxisX)
+		wheelImage.Rotation = rotation
+		local accel, brake = InputMapper.touchPedalsFromAxis(readout.wheelAxisY)
+		wheelMaskUp.ImageTransparency = 1.0 - accel * MASK_ALPHA
+		wheelMaskDown.ImageTransparency = if brake then 1.0 - MASK_ALPHA else 1.0
+
+		-- Handle travel in slider heights (race_gui_multitouch.cpp:L420-L433)
+		local sliderAccel, sliderBrake = InputMapper.touchPedalsFromAxis(readout.upDownAxisY)
+		sliderHandle.Position = UDim2.fromScale(0, if sliderBrake then 0.75 else 0.375 * (1.0 - sliderAccel))
+
+		gui:SetAttribute("LastWheelSteer", InputMapper.touchSteerFromAxis(readout.wheelAxisX))
+		gui:SetAttribute("LastWheelRotationDeg", rotation)
+		if RunService:IsStudio() then
+			local held = {}
+			for _, button in touchModel.buttons do
+				if button.pressed then
+					table.insert(held, button.kind)
+				end
+			end
+			gui:SetAttribute("PressedButtons", table.concat(held, ","))
+		end
+	end
+
+	-- Hit rects follow what is drawn, so they stay right across rotation and viewport changes
+	local function refreshRects()
+		for _, button in touchModel.buttons do
+			local frame = frames[button.kind]
+			local pos = frame.AbsolutePosition
+			local size = frame.AbsoluteSize
+			TouchControlsMath.setRect(
+				touchModel,
+				button.kind,
+				{ x = pos.X, y = pos.Y, width = size.X, height = size.Y }
+			)
+		end
+	end
+
+	local function feed(fingerId: number, x: number, y: number, touched: boolean)
+		refreshRects()
+		local edges = TouchControlsMath.update(touchModel, fingerId, x, y, touched)
+		if edges.pressed.rescue then
+			resetPulse = true
+		end
+		applyVisuals()
+		-- Last, because pausing resets these controls
+		if edges.pressed.escape and options ~= nil and options.onPause ~= nil then
+			options.onPause()
+		end
+	end
+
+	local function reset()
+		table.clear(fingers)
+		TouchControlsMath.reset(touchModel)
+		resetPulse = false
+		tiltAxisX = 0.0
+		orientation = 0.0
+		lastDeviceCFrame = nil
+		applyVisuals()
+	end
+
+	local function disconnectSensors()
+		for _, conn in sensorConns do
+			conn:Disconnect()
+		end
+		table.clear(sensorConns)
+	end
+
+	-- input_manager.cpp:L1231-L1266. Not verified on hardware (docs/divergences.md).
+	local function connectSensors()
+		disconnectSensors()
+		if not TouchControlsMath.usesTilt(activeMode) then
 			return
 		end
-		local cx = absPos.X + absSize.X * 0.5
-		local cy = absPos.Y + absSize.Y * 0.5
-		local dx = pos.X - cx
-		local dy = pos.Y - cy
-		local steer, rotDeg = InputMapper.computeTouchWheelSteer(dx, dy)
-		local angle =
-			math.clamp(math.atan2(dx, math.abs(dy)), -InputMapper.MAX_WHEEL_ANGLE_RAD, InputMapper.MAX_WHEEL_ANGLE_RAD)
-		state.wheelAxisX = angle / InputMapper.MAX_WHEEL_ANGLE_RAD
-		state.wheelAxisY = math.clamp(dy / (absSize.Y * 0.5), -1.0, 1.0)
-		state.wheelActive = true
-		wheelImage.Rotation = rotDeg
-		wheelMaskUp.ImageTransparency = if state.wheelAxisY < -InputMapper.TOUCH_DEADZONE then 0.35 else 1.0
-		wheelMaskDown.ImageTransparency = if state.wheelAxisY > InputMapper.TOUCH_DEADZONE then 0.35 else 1.0
-		gui:SetAttribute("LastWheelSteer", steer)
-		gui:SetAttribute("LastWheelRotationDeg", rotDeg)
+		table.insert(
+			sensorConns,
+			UserInputService.DeviceGravityChanged:Connect(function(gravity: InputObject)
+				local g = gravity.Position
+				local stkX, stkY = TouchControlsMath.gravityToStkAccel(g.X, g.Y, g.Z)
+				if activeMode == "accelerometer" then
+					tiltAxisX = TouchControlsMath.axisXFromAccelerometer(stkY)
+					return
+				end
+				local now = os.clock()
+				if now - lastAccelClock >= TouchControlsMath.ACCEL_SAMPLE_SEC then
+					lastAccelClock = now
+					orientation = TouchControlsMath.orientationFromAccelerometer(orientation, stkX, stkY)
+					tiltAxisX = TouchControlsMath.axisXFromOrientation(orientation)
+				end
+			end)
+		)
+		if activeMode == "gyroscope" then
+			table.insert(
+				sensorConns,
+				UserInputService.DeviceRotationChanged:Connect(function(_rotation: InputObject, cframe: CFrame)
+					local now = os.clock()
+					local previous = lastDeviceCFrame
+					local dt = now - lastGyroClock
+					lastDeviceCFrame = cframe
+					lastGyroClock = now
+					if previous == nil or dt <= 0 then
+						return
+					end
+					-- Turn about the out-of-screen axis (+Y) since the previous sample
+					local axis, angle = previous:ToObjectSpace(cframe):ToAxisAngle()
+					local rate = axis.Y * angle / dt
+					orientation = TouchControlsMath.orientationFromGyroscope(orientation, rate, dt)
+					tiltAxisX = TouchControlsMath.axisXFromOrientation(orientation)
+				end)
+			)
+		end
 	end
 
-	local function clearWheel()
-		wheelTouch = nil
-		state.wheelActive = false
-		state.wheelAxisX = 0.0
-		state.wheelAxisY = 0.0
-		wheelImage.Rotation = 0
-		wheelMaskUp.ImageTransparency = 1.0
-		wheelMaskDown.ImageTransparency = 1.0
-		gui:SetAttribute("LastWheelSteer", 0.0)
-		gui:SetAttribute("LastWheelRotationDeg", 0.0)
+	-- Equivalent of RaceGUIMultitouch::recreate (race_gui_multitouch.cpp:L95-L123)
+	local function applyMode()
+		local hasAccel, hasGyro = TouchControls.getSensorAvailability()
+		local resolved = SettingsSchema.resolveTouchControls(requestedMode, hasAccel, hasGyro)
+		if resolved ~= activeMode then
+			reset()
+			activeMode = resolved :: any
+			touchModel = TouchControlsMath.new(TouchControlsMath.buttonsForMode(activeMode))
+			connectSensors()
+		end
+		local visible = TouchControlsMath.groupVisibility(activeMode)
+		wheelFrame.Visible = visible.steeringWheel
+		sliderFrame.Visible = visible.upDownSlider
+		arrowGroup.Visible = visible.arrowButtons
+		gui:SetAttribute("TouchControlsMode", activeMode)
+		applyVisuals()
 	end
 
-	local function setButtonPressed(binding: ButtonBinding, pressed: boolean)
-		(state :: any)[binding.key] = pressed
-		binding.bg.Image = if pressed then TEX_BG_BUTTON_FOCUS else TEX_BG_BUTTON
+	local function updateVisibility()
+		local hasGamepad = #UserInputService:GetConnectedGamepads() > 0
+		gui.Enabled = isForcePreview() or (UserInputService.TouchEnabled and not hasGamepad)
+		if not gui.Enabled then
+			reset()
+		end
+		applyMode()
 	end
 
-	local simConn: RBXScriptConnection? = nil
-	if RunService:IsStudio() then
-		simConn = gui:GetAttributeChangedSignal("SimulatedDragOffset"):Connect(function()
-			local off = gui:GetAttribute("SimulatedDragOffset")
-			if typeof(off) == "Vector2" then
-				local absPos = wheelFrame.AbsolutePosition
-				local absSize = wheelFrame.AbsoluteSize
-				local cx = absPos.X + absSize.X * 0.5
-				local cy = absPos.Y + absSize.Y * 0.5
-				updateWheelFromPos(Vector3.new(cx + off.X, cy + off.Y, 0))
+	local function allocateFinger(): number?
+		local used: { [number]: boolean } = {}
+		for inputObj, id in fingers do
+			-- Drop touches the engine finished without a TouchEnded
+			local ended = inputObj.UserInputState == Enum.UserInputState.End
+				or inputObj.UserInputState == Enum.UserInputState.Cancel
+			if ended then
+				fingers[inputObj] = nil
+				TouchControlsMath.update(touchModel, id, 0, 0, false)
 			else
-				clearWheel()
+				used[id] = true
 			end
-		end)
+		end
+		for id = 0, TouchControlsMath.MAX_FINGERS - 1 do
+			if not used[id] then
+				return id
+			end
+		end
+		return nil
 	end
 
-	local beganConn = UserInputService.InputBegan:Connect(function(inputObj: InputObject)
-		if not gui.Enabled or inputObj.UserInputType ~= Enum.UserInputType.Touch then
-			return
-		end
-		if isPointInside(pauseBtn, inputObj.Position) then
-			if options ~= nil and options.onPause ~= nil then
-				options.onPause()
-			end
-			return
-		end
-		if wheelTouch == nil and isPointInside(wheelFrame, inputObj.Position) then
-			wheelTouch = inputObj
-			updateWheelFromPos(inputObj.Position)
-			return
-		end
-		for _, b in buttons do
-			if b.activeTouch == nil and isPointInside(b.frame, inputObj.Position) then
-				b.activeTouch = inputObj
-				setButtonPressed(b, true)
+	table.insert(
+		connections,
+		UserInputService.TouchStarted:Connect(function(inputObj: InputObject, gameProcessed: boolean)
+			if not gui.Enabled or gameProcessed then
 				return
 			end
-		end
-	end)
-
-	local movedConn = UserInputService.TouchMoved:Connect(function(inputObj: InputObject)
-		if not gui.Enabled then
-			return
-		end
-		if wheelTouch == inputObj then
-			updateWheelFromPos(inputObj.Position)
-		end
-	end)
-
-	local endedConn = UserInputService.InputEnded:Connect(function(inputObj: InputObject)
-		if inputObj.UserInputType ~= Enum.UserInputType.Touch then
-			return
-		end
-		if wheelTouch == inputObj then
-			clearWheel()
-		end
-		for _, b in buttons do
-			if b.activeTouch == inputObj then
-				b.activeTouch = nil
-				setButtonPressed(b, false)
+			local id = fingers[inputObj] or allocateFinger()
+			if id == nil then
+				return
 			end
-		end
-	end)
-
-	local gpConn = UserInputService.GamepadConnected:Connect(updateVisibility)
-	local gpDiscConn = UserInputService.GamepadDisconnected:Connect(updateVisibility)
-	local touchPropConn = UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(updateVisibility)
-	local previewConn = localPlayer:GetAttributeChangedSignal("ForceTouchPreview"):Connect(updateVisibility)
-	local simPauseConn = pauseBtn:GetAttributeChangedSignal("SimulatedPauseClick"):Connect(function()
-		if pauseBtn:GetAttribute("SimulatedPauseClick") == true then
-			pauseBtn:SetAttribute("SimulatedPauseClick", false)
-			if options ~= nil and options.onPause ~= nil then
-				options.onPause()
+			fingers[inputObj] = id
+			feed(id, inputObj.Position.X, inputObj.Position.Y, true)
+		end)
+	)
+	table.insert(
+		connections,
+		UserInputService.TouchMoved:Connect(function(inputObj: InputObject)
+			local id = fingers[inputObj]
+			if id ~= nil and gui.Enabled then
+				feed(id, inputObj.Position.X, inputObj.Position.Y, true)
 			end
-		end
-	end)
+		end)
+	)
+	table.insert(
+		connections,
+		UserInputService.TouchEnded:Connect(function(inputObj: InputObject)
+			local id = fingers[inputObj]
+			if id ~= nil then
+				fingers[inputObj] = nil
+				feed(id, inputObj.Position.X, inputObj.Position.Y, false)
+			end
+		end)
+	)
+	table.insert(connections, UserInputService.WindowFocusReleased:Connect(reset))
+	table.insert(connections, UserInputService.GamepadConnected:Connect(updateVisibility))
+	table.insert(connections, UserInputService.GamepadDisconnected:Connect(updateVisibility))
+	table.insert(connections, UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(updateVisibility))
+	table.insert(connections, localPlayer:GetAttributeChangedSignal("ForceTouchPreview"):Connect(updateVisibility))
+
+	if RunService:IsStudio() then
+		-- Offset from the wheel centre holds a simulated finger there; any other value lifts it
+		local simWheelPos: Vector2? = nil
+		table.insert(
+			connections,
+			gui:GetAttributeChangedSignal("SimulatedDragOffset"):Connect(function()
+				local offset = gui:GetAttribute("SimulatedDragOffset")
+				if typeof(offset) == "Vector2" then
+					local centre = wheelFrame.AbsolutePosition + wheelFrame.AbsoluteSize * 0.5
+					local pos = centre + offset
+					simWheelPos = pos
+					feed(SIM_FINGER_OFFSET - 1, pos.X, pos.Y, true)
+				elseif simWheelPos ~= nil then
+					feed(SIM_FINGER_OFFSET - 1, simWheelPos.X, simWheelPos.Y, false)
+					simWheelPos = nil
+				end
+			end)
+		)
+		-- JSON list of {f, phase = "down"|"move"|"up", b = button kind | x, y}
+		table.insert(
+			connections,
+			gui:GetAttributeChangedSignal("SimulatedTouchEvents"):Connect(function()
+				local raw = gui:GetAttribute("SimulatedTouchEvents")
+				if type(raw) ~= "string" or raw == "" then
+					return
+				end
+				for _, event in HttpService:JSONDecode(raw) :: { any } do
+					local x, y = event.x, event.y
+					local frame: GuiObject? = frames[event.b]
+					if frame ~= nil then
+						local centre = frame.AbsolutePosition + frame.AbsoluteSize * 0.5
+						x, y = centre.X, centre.Y
+					end
+					feed(SIM_FINGER_OFFSET + event.f, x or -1, y or -1, event.phase ~= "up")
+				end
+				gui:SetAttribute("SimulatedTouchEvents", nil)
+			end)
+		)
+	end
+
+	table.insert(
+		connections,
+		pauseBtn:GetAttributeChangedSignal("SimulatedPauseClick"):Connect(function()
+			if pauseBtn:GetAttribute("SimulatedPauseClick") == true then
+				pauseBtn:SetAttribute("SimulatedPauseClick", false)
+				if options ~= nil and options.onPause ~= nil then
+					options.onPause()
+				end
+			end
+		end)
+	)
 
 	updateVisibility()
 
@@ -383,40 +535,52 @@ function TouchControls.create(options: Options?): Controller
 		if not gui.Enabled then
 			return nil
 		end
+		local readout = TouchControlsMath.readout(touchModel)
+		local usesTilt = TouchControlsMath.usesTilt(activeMode)
 		local snapshot: InputMapper.TouchState = {
-			wheelAxisX = state.wheelAxisX,
-			wheelAxisY = state.wheelAxisY,
-			wheelActive = state.wheelActive,
-			accel = state.accel,
-			brake = state.brake,
-			drift = state.drift,
-			nitro = state.nitro,
-			fire = state.fire,
-			lookBack = state.lookBack,
-			reset = state.reset,
+			wheelAxisX = readout.wheelAxisX,
+			wheelAxisY = readout.wheelAxisY,
+			wheelActive = readout.wheelActive,
+			accel = readout.accel,
+			brake = readout.brake,
+			steerLeft = readout.steerLeft,
+			steerRight = readout.steerRight,
+			tiltAxisX = if usesTilt then tiltAxisX else nil,
+			upDownAxisY = if usesTilt then readout.upDownAxisY else nil,
+			drift = readout.drift,
+			nitro = readout.nitro,
+			fire = readout.fire,
+			lookBack = readout.lookBack,
+			reset = resetPulse,
 		}
-		state.reset = false
+		resetPulse = false
 		return snapshot
 	end
 
+	local function setMode(mode: Mode)
+		requestedMode = mode
+		applyMode()
+	end
+
+	local function getMode(): Mode
+		return activeMode
+	end
+
 	local function destroy()
-		if simConn then
-			simConn:Disconnect()
+		reset()
+		disconnectSensors()
+		for _, conn in connections do
+			conn:Disconnect()
 		end
-		beganConn:Disconnect()
-		movedConn:Disconnect()
-		endedConn:Disconnect()
-		gpConn:Disconnect()
-		gpDiscConn:Disconnect()
-		touchPropConn:Disconnect()
-		previewConn:Disconnect()
-		simPauseConn:Disconnect()
 		gui:Destroy()
 	end
 
 	return {
 		gui = gui,
 		getState = getState,
+		setMode = setMode,
+		getMode = getMode,
+		reset = reset,
 		destroy = destroy,
 	}
 end

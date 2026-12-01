@@ -2,7 +2,8 @@
 -- src/client/InputMapper.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Ported from src/input/device_config.cpp:L225-L279, src/input/gamepad_config.cpp:L64-L144, L541-L551,
--- src/input/keyboard_config.cpp:L54-L65, and src/input/multitouch_device.cpp:L439-L504 (STK 1.5).
+-- src/input/keyboard_config.cpp:L54-L65, src/input/multitouch_device.cpp:L439-L504 and
+-- src/karts/controller/player_controller.cpp:L193-L198 (STK 1.5).
 -- Client-side unified input mapper producing KartSolver.KartInput from Keyboard, Gamepad, and Touch.
 
 local InputMapper = {}
@@ -16,7 +17,8 @@ InputMapper.TRIGGER_THRESHOLD = 0.25
 InputMapper.TOUCH_DEADZONE = 0.1
 InputMapper.TOUCH_SENSITIVITY_X = 0.2
 InputMapper.TOUCH_SENSITIVITY_Y = 0.65
-InputMapper.MAX_WHEEL_ANGLE_RAD = math.pi * 0.5
+-- PA_BRAKE only brakes above half of Input::MAX_VALUE (player_controller.cpp:L196)
+InputMapper.TOUCH_BRAKE_THRESHOLD = 0.5
 
 export type KartInput = {
 	accel: number,
@@ -55,6 +57,10 @@ export type TouchState = {
 	fire: boolean,
 	lookBack: boolean,
 	reset: boolean?,
+	steerLeft: boolean?, -- "buttons" layout
+	steerRight: boolean?,
+	tiltAxisX: number?, -- accelerometer / gyroscope steering
+	upDownAxisY: number?, -- accelerometer / gyroscope throttle slider
 }
 
 export type LiveOptions = {
@@ -127,30 +133,27 @@ function InputMapper.getTouchSteeringFactor(value: number, deadzone: number?, se
 	return math.clamp(factor, 0.0, 1.0)
 end
 
--- Drag-angle wheel mapping: touch offset (dx, dy) from wheel center -> (steer in [-1, 1], wheelAngleDeg)
--- Uses STK touch deadzone (0.1), sensitivity_x (0.2), and max deflection (+-90 deg).
-function InputMapper.computeTouchWheelSteer(
-	dx: number,
-	dy: number,
-	deadzone: number?,
-	sensitivityX: number?,
-	maxAngleRad: number?
-): (number, number)
-	if dx == 0.0 and dy == 0.0 then
-		return 0.0, 0.0
+-- Ported from src/input/multitouch_device.cpp:L455-L477 (STK 1.5). Negative steers left.
+function InputMapper.touchSteerFromAxis(axisX: number): number
+	if math.abs(axisX) <= InputMapper.TOUCH_DEADZONE then
+		return 0.0
 	end
-	local dz = deadzone or InputMapper.TOUCH_DEADZONE
-	local sens = sensitivityX or InputMapper.TOUCH_SENSITIVITY_X
-	local maxAng = maxAngleRad or InputMapper.MAX_WHEEL_ANGLE_RAD
-	local rawAngle = math.atan2(dx, math.abs(dy))
-	local clampedAngle = math.clamp(rawAngle, -maxAng, maxAng)
-	local norm = clampedAngle / maxAng
-	local rotDeg = math.deg(clampedAngle)
-	if math.abs(norm) <= dz then
-		return 0.0, rotDeg
+	local magnitude =
+		InputMapper.getTouchSteeringFactor(math.abs(axisX), InputMapper.TOUCH_DEADZONE, InputMapper.TOUCH_SENSITIVITY_X)
+	return if axisX < 0 then -magnitude else magnitude
+end
+
+-- Ported from src/input/multitouch_device.cpp:L481-L503 (STK 1.5). Negative (up) accelerates.
+function InputMapper.touchPedalsFromAxis(axisY: number): (number, boolean)
+	if math.abs(axisY) <= InputMapper.TOUCH_DEADZONE then
+		return 0.0, false
 	end
-	local mag = InputMapper.getTouchSteeringFactor(math.abs(norm), dz, sens)
-	return if norm < 0.0 then -mag else mag, rotDeg
+	local factor =
+		InputMapper.getTouchSteeringFactor(math.abs(axisY), InputMapper.TOUCH_DEADZONE, InputMapper.TOUCH_SENSITIVITY_Y)
+	if axisY < 0 then
+		return factor, false
+	end
+	return 0.0, factor > InputMapper.TOUCH_BRAKE_THRESHOLD
 end
 
 -- Default keyboard bindings from src/input/keyboard_config.cpp:L54-L65 (STK 1.5)
@@ -258,37 +261,28 @@ end
 -- Multitouch mapping from src/input/multitouch_device.cpp:L455-L504 (STK 1.5)
 function InputMapper.fromTouch(touch: TouchState, resetPulse: boolean?): MappedInput
 	local steer = 0.0
-	local wheelAccel = 0.0
-	local wheelBrake = false
+	local axisAccel = 0.0
+	local axisBrake = false
 
 	if touch.wheelActive then
-		if touch.wheelAxisX < -InputMapper.TOUCH_DEADZONE then
-			steer = -InputMapper.getTouchSteeringFactor(
-				math.abs(touch.wheelAxisX),
-				InputMapper.TOUCH_DEADZONE,
-				InputMapper.TOUCH_SENSITIVITY_X
-			)
-		elseif touch.wheelAxisX > InputMapper.TOUCH_DEADZONE then
-			steer = InputMapper.getTouchSteeringFactor(
-				math.abs(touch.wheelAxisX),
-				InputMapper.TOUCH_DEADZONE,
-				InputMapper.TOUCH_SENSITIVITY_X
-			)
-		end
-
-		if touch.wheelAxisY < -InputMapper.TOUCH_DEADZONE then
-			wheelAccel = InputMapper.getTouchSteeringFactor(
-				math.abs(touch.wheelAxisY),
-				InputMapper.TOUCH_DEADZONE,
-				InputMapper.TOUCH_SENSITIVITY_Y
-			)
-		elseif touch.wheelAxisY > InputMapper.TOUCH_DEADZONE then
-			wheelBrake = true
-		end
+		steer = InputMapper.touchSteerFromAxis(touch.wheelAxisX)
+		axisAccel, axisBrake = InputMapper.touchPedalsFromAxis(touch.wheelAxisY)
+	end
+	if touch.tiltAxisX ~= nil then
+		steer = InputMapper.touchSteerFromAxis(touch.tiltAxisX)
+	end
+	if touch.upDownAxisY ~= nil then
+		axisAccel, axisBrake = InputMapper.touchPedalsFromAxis(touch.upDownAxisY)
+	end
+	-- Digital steering buttons send the full value (multitouch_device.cpp:L630-L634)
+	if touch.steerLeft then
+		steer = -1.0
+	elseif touch.steerRight then
+		steer = 1.0
 	end
 
-	local accel = math.max(if touch.accel then 1.0 else 0.0, wheelAccel)
-	local brake = touch.brake or wheelBrake
+	local accel = math.max(if touch.accel then 1.0 else 0.0, axisAccel)
+	local brake = touch.brake or axisBrake
 	local lookBack = touch.lookBack
 	local reset = (resetPulse == true) or (touch.reset == true)
 

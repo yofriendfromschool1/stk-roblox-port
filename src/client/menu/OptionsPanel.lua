@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ClassicSkin = require("./ClassicSkin")
 local ClientSettingsState = require("../ClientSettingsState")
 local MenuIcons = require(Shared.menu.MenuIcons)
+local TouchControls = require("../TouchControls")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 
 export type Panel = {
@@ -435,23 +436,33 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 
 	-- 4) Controls page (options_input.stkgui)
 	local inputPage = pages.input
-	local capturePrompt = makeRowLabel(inputPage, "Click any action to rebind (Esc cancels)", 8, 18, "EmphasisText")
-	capturePrompt.Size = UDim2.new(1, -240, 0, 28)
+	local REBIND_PROMPT = "Click any action to rebind (Esc cancels)"
+	local TOUCH_PROMPT = "Choose the on-screen touch layout"
+	local capturePrompt = makeRowLabel(inputPage, REBIND_PROMPT, 8, 18, "EmphasisText")
+	capturePrompt.Size = UDim2.new(1, -312, 0, 28)
 
 	local kbSubTabBtn = ClassicSkin.makeGlassButton(
 		inputPage,
 		"InputSub_Keyboard",
 		"Keyboard",
-		UDim2.new(1, -222, 0, 6),
-		UDim2.fromOffset(102, 32),
+		UDim2.new(1, -294, 0, 6),
+		UDim2.fromOffset(90, 32),
 		trackConn
 	)
 	local gpSubTabBtn = ClassicSkin.makeGlassButton(
 		inputPage,
 		"InputSub_Gamepad",
 		"Gamepad",
-		UDim2.new(1, -112, 0, 6),
-		UDim2.fromOffset(102, 32),
+		UDim2.new(1, -198, 0, 6),
+		UDim2.fromOffset(90, 32),
+		trackConn
+	)
+	local touchSubTabBtn = ClassicSkin.makeGlassButton(
+		inputPage,
+		"InputSub_Touch",
+		"Touch",
+		UDim2.new(1, -102, 0, 6),
+		UDim2.fromOffset(90, 32),
 		trackConn
 	)
 
@@ -475,7 +486,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		{ key = "lookBack", label = "Look Back" },
 		{ key = "rescue", label = "Rescue" },
 	}
-	local inputDeviceTab: "keyboard" | "gamepad" = "keyboard"
+	local inputDeviceTab: "keyboard" | "gamepad" | "touch" = "keyboard"
 	local kbGroup = Instance.new("Frame")
 	kbGroup.Name = "KeyboardGroup"
 	kbGroup.BackgroundTransparency = 1
@@ -542,6 +553,28 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end))
 	end
 
+	local touchGroup = Instance.new("Frame")
+	touchGroup.Name = "TouchGroup"
+	touchGroup.BackgroundTransparency = 1
+	touchGroup.Position = UDim2.fromOffset(0, 44)
+	touchGroup.Size = UDim2.new(1, 0, 0, 176)
+	touchGroup.Visible = false
+	touchGroup.Parent = inputPage
+
+	makeRowLabel(touchGroup, "Touch controls", 4)
+	local touchControlsBtn = ClassicSkin.makeGlassButton(
+		touchGroup,
+		"TouchControlsBtn",
+		"Steering wheel",
+		UDim2.fromOffset(260, 4),
+		UDim2.fromOffset(220, 34),
+		trackConn
+	)
+	local touchHint = makeRowLabel(touchGroup, "", 50, 18, "EmphasisText")
+	touchHint.Size = UDim2.new(1, -36, 0, 90)
+	touchHint.TextWrapped = true
+	touchHint.TextYAlignment = Enum.TextYAlignment.Top
+
 	local resetBindsBtn = ClassicSkin.makeGlassButton(
 		inputPage,
 		"ResetBindingsBtn",
@@ -561,7 +594,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end
 		if inputObj.UserInputType == Enum.UserInputType.Keyboard and inputObj.KeyCode == Enum.KeyCode.Escape then
 			capturingAction = nil
-			capturePrompt.Text = "Click any action to rebind (Esc cancels)"
+			capturePrompt.Text = REBIND_PROMPT
 			return
 		end
 		if capturingDevice == "keyboard" and inputObj.UserInputType == Enum.UserInputType.Keyboard then
@@ -634,6 +667,15 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		gpGroup.Visible = (inputDeviceTab == "gamepad")
 		ClassicSkin.setButtonSelected(kbSubTabBtn, inputDeviceTab == "keyboard")
 		ClassicSkin.setButtonSelected(gpSubTabBtn, inputDeviceTab == "gamepad")
+		touchGroup.Visible = (inputDeviceTab == "touch")
+		ClassicSkin.setButtonSelected(touchSubTabBtn, inputDeviceTab == "touch")
+
+		local hasAccel, hasGyro = TouchControls.getSensorAvailability()
+		local touchMode = SettingsSchema.resolveTouchControls(s.input.touch.controls, hasAccel, hasGyro)
+		ClassicSkin.setButtonText(touchControlsBtn, SettingsSchema.getTouchControlsLabel(touchMode :: any))
+		touchHint.Text = if hasAccel and hasGyro
+			then "Accelerometer and Gyroscope steer by tilting the device."
+			else "Tilt layouts that need a motion sensor this device lacks are skipped."
 
 		for key, btn in pairs(kbBindButtons) do
 			ClassicSkin.setButtonText(btn, (s.input.keyboard :: { [string]: string })[key] or "?")
@@ -750,19 +792,39 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	end))
 
 	trackConn(resetBindsBtn.Activated:Connect(function()
+		local tab = inputDeviceTab
 		ClientSettingsState.update(function(s)
-			s.input = SettingsSchema.defaults().input
+			local defaults = SettingsSchema.defaults().input
+			if tab == "keyboard" then
+				s.input.keyboard = defaults.keyboard
+			elseif tab == "gamepad" then
+				s.input.gamepad = defaults.gamepad
+			else
+				s.input.touch = defaults.touch
+			end
 		end)
 	end))
-	trackConn(kbSubTabBtn.Activated:Connect(function()
-		inputDeviceTab = "keyboard"
+	local function selectInputTab(tab: "keyboard" | "gamepad" | "touch")
+		inputDeviceTab = tab
 		capturingAction = nil
+		capturePrompt.Text = if tab == "touch" then TOUCH_PROMPT else REBIND_PROMPT
 		refresh()
+	end
+	trackConn(kbSubTabBtn.Activated:Connect(function()
+		selectInputTab("keyboard")
 	end))
 	trackConn(gpSubTabBtn.Activated:Connect(function()
-		inputDeviceTab = "gamepad"
-		capturingAction = nil
-		refresh()
+		selectInputTab("gamepad")
+	end))
+	trackConn(touchSubTabBtn.Activated:Connect(function()
+		selectInputTab("touch")
+	end))
+	trackConn(touchControlsBtn.Activated:Connect(function()
+		local hasAccel, hasGyro = TouchControls.getSensorAvailability()
+		ClientSettingsState.update(function(s)
+			local shown = SettingsSchema.resolveTouchControls(s.input.touch.controls, hasAccel, hasGyro)
+			s.input.touch.controls = SettingsSchema.nextTouchControls(shown :: any, hasAccel, hasGyro) :: any
+		end)
 	end))
 
 	local unsub = ClientSettingsState.subscribe(function()
