@@ -2,7 +2,7 @@
 -- src/client/GreyboxKartClient.client.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Client-side 120 Hz KartSolver prediction, exact server state-reset + input-replay reconciliation,
--- unordered snapshot guard, STK camera curve (shared/camera/ChaseCamera) + 80 deg vertical FOV,
+-- unordered snapshot guard, STK CameraNormal port (shared/camera/CameraNormal),
 -- Studio F8 bisect, Studio frame trace, & Nitro VFX.
 
 local Players = game:GetService("Players")
@@ -14,12 +14,12 @@ local Workspace = game:GetService("Workspace")
 local localPlayer = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AIController = require(Shared.ai.AIController)
-local CameraComfort = require(Shared.camera.CameraComfort)
-local ChaseCamera = require(Shared.camera.ChaseCamera)
+local CameraNormal = require(Shared.camera.CameraNormal)
 local CheckManager = require(Shared.race.CheckManager)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
+local CorrectionSpring = require(Shared.net.CorrectionSpring)
 local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
 local FlyablePresentation = require("./items/FlyablePresentation")
@@ -37,7 +37,6 @@ local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
 local Math3D = require(Shared.sim.Math3D)
 local RaceState = require(Shared.sim.RaceState)
-local ReconciliationSmoother = require(Shared.net.ReconciliationSmoother)
 local RemoteInterp = require(Shared.net.RemoteInterp)
 local RemoteKartPrediction = require(Shared.net.RemoteKartPrediction)
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
@@ -45,6 +44,7 @@ local SettingsApplier = require("./SettingsApplier")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SfxEvents = require(Shared.audio.SfxEvents)
 local SfxPlayer = require("./SfxPlayer")
+local SkidVisualSmoothing = require(Shared.net.SkidVisualSmoothing)
 local SlipstreamVfxMath = require(Shared.kart.SlipstreamVfxMath)
 local Standings = require(Shared.race.Standings)
 local TouchControls = require("./TouchControls")
@@ -60,6 +60,7 @@ type SnapshotPose = {
 	visualSkidYaw: number,
 	hopHeight: number,
 	speedMps: number,
+	linVel: Math3D.Vec3,
 	nitroEnergy: number,
 }
 
@@ -137,55 +138,6 @@ local function createDebugHud()
 	local airLbl = makeRow("Airborne", 8, 15, Color3.fromRGB(115, 240, 145))
 	local camDiagLbl = makeRow("CamDiag", 9, 14, Color3.fromRGB(195, 220, 255))
 
-	local camTuneRow = Instance.new("Frame")
-	camTuneRow.Name = "CamComfortTuning"
-	camTuneRow.LayoutOrder = 10
-	camTuneRow.Size = UDim2.new(1, 0, 0, 26)
-	camTuneRow.BackgroundTransparency = 1
-	camTuneRow.Parent = panel
-
-	local camTuneLayout = Instance.new("UIListLayout")
-	camTuneLayout.FillDirection = Enum.FillDirection.Horizontal
-	camTuneLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	camTuneLayout.Padding = UDim.new(0, 4)
-	camTuneLayout.Parent = camTuneRow
-
-	local camTuneLbl = Instance.new("TextLabel")
-	camTuneLbl.Name = "CamTuneReadout"
-	camTuneLbl.LayoutOrder = 1
-	camTuneLbl.Size = UDim2.fromOffset(390, 24)
-	camTuneLbl.BackgroundTransparency = 1
-	camTuneLbl.Font = Enum.Font.Code
-	camTuneLbl.TextSize = 12
-	camTuneLbl.TextColor3 = Color3.fromRGB(170, 235, 210)
-	camTuneLbl.TextXAlignment = Enum.TextXAlignment.Left
-	camTuneLbl.Text = "CAM TUNE: dz=0.55 tau=0.35 vMax=14.0"
-	camTuneLbl.Parent = camTuneRow
-
-	local camTuneButtons: { { label: string, field: string, delta: number, order: number } } = {
-		{ label = "dz-", field = "deadzone", delta = -0.05, order = 2 },
-		{ label = "dz+", field = "deadzone", delta = 0.05, order = 3 },
-		{ label = "tau-", field = "tau", delta = -0.05, order = 4 },
-		{ label = "tau+", field = "tau", delta = 0.05, order = 5 },
-		{ label = "v-", field = "maxVel", delta = -2.0, order = 6 },
-		{ label = "v+", field = "maxVel", delta = 2.0, order = 7 },
-	}
-	local camTuneBtnRefs: { { btn: TextButton, field: string, delta: number } } = {}
-	for _, spec in camTuneButtons do
-		local b = Instance.new("TextButton")
-		b.Name = "Cam_" .. spec.label
-		b.LayoutOrder = spec.order
-		b.Size = UDim2.fromOffset(29, 22)
-		b.BackgroundColor3 = Color3.fromRGB(36, 46, 66)
-		b.BorderSizePixel = 0
-		b.Font = Enum.Font.Code
-		b.TextSize = 11
-		b.TextColor3 = Color3.fromRGB(235, 245, 255)
-		b.Text = spec.label
-		b.Parent = camTuneRow
-		table.insert(camTuneBtnRefs, { btn = b, field = spec.field, delta = spec.delta })
-	end
-
 	local controlsLbl = makeRow("Controls", 11, 12, Color3.fromRGB(165, 172, 185))
 	controlsLbl.Text = if IS_STUDIO
 		then "Arrows/WASD: Drive | V/Shift: Drift | N: Nitro | Space: Fire | B: Look-Back | G: +3 Nitro | [/]: Cycle Item | R: Reset | F3: Debug | F8: Local"
@@ -221,8 +173,6 @@ local function createDebugHud()
 		mat = matLbl,
 		air = airLbl,
 		camDiag = camDiagLbl,
-		camTuneLbl = camTuneLbl,
-		camTuneBtnRefs = camTuneBtnRefs,
 		switcherFrame = switcherFrame,
 	}
 end
@@ -234,6 +184,7 @@ local function capturePose(state: KartSolver.KartState): SnapshotPose
 		visualSkidYaw = state.skid.visualRotation,
 		hopHeight = state.skid.hopHeight,
 		speedMps = state.speed,
+		linVel = { x = state.linVel.x, y = state.linVel.y, z = state.linVel.z },
 		nitroEnergy = state.nitro.energy,
 	}
 end
@@ -244,24 +195,7 @@ local hydrateKartRemote = if remotesFolder then remotesFolder:FindFirstChild("Hy
 local profile = KartTuning.buildProfileForKart("tux", "best")
 local visuals = KartPresentation.create(localPlayer, profile, "tux")
 local startReferee = RefereePresentation.createStartReferee()
-local camState = ChaseCamera.createState(KartTuning.camera)
-local camComfortCfg: CameraComfort.CameraComfortConfig = {
-	deadzone = KartTuning.camera.verticalDeadzoneStuds,
-	tau = KartTuning.camera.verticalTauSec,
-	maxVel = KartTuning.camera.verticalMaxVelStudsPerSec,
-	lookSmoothSec = KartTuning.camera.lookTargetSmoothSec,
-}
-for _, ref in hud.camTuneBtnRefs do
-	ref.btn.Activated:Connect(function()
-		if ref.field == "deadzone" then
-			camComfortCfg.deadzone = math.clamp(camComfortCfg.deadzone + ref.delta, 0.0, 3.0)
-		elseif ref.field == "tau" then
-			camComfortCfg.tau = math.clamp(camComfortCfg.tau + ref.delta, 0.05, 2.0)
-		elseif ref.field == "maxVel" then
-			camComfortCfg.maxVel = math.clamp(camComfortCfg.maxVel + ref.delta, 2.0, 80.0)
-		end
-	end)
-end
+local camState = CameraNormal.createState()
 
 local localKartId = if localPlayer.UserId ~= 0 then localPlayer.UserId else 2
 local activeTrack = TrackRegistry.get(
@@ -382,10 +316,10 @@ local lastReceivedServerTick = 0
 local lastAppliedServerTick = 0
 local lastResetSeq = 0
 local pendingSnapshot: TelemetryPacket? = nil
-local reconciler = ReconciliationSmoother.new(
-	ReconciliationSmoother.DEFAULT_TAU_SEC,
-	ReconciliationSmoother.DEFAULT_SNAP_THRESHOLD_METERS
-)
+local reconciler = CorrectionSpring.new()
+local skidSmoothing = SkidVisualSmoothing.new()
+-- Camera CFrame written last frame, to detect other writers (Studio trace)
+local lastCamCFrame: CFrame? = nil
 local resetNoticeText = ""
 local resetNoticeExpirySec = 0.0
 local lastCorrectionErrMeters = 0.0
@@ -410,8 +344,9 @@ local function reloadOrientedTrack()
 	localDelayFinishStartTick = -1
 	localProgress = AIController.createState(activeTrack.drivelineQuadCenters, localState.pos)
 	table.clear(inputHistory)
-	ReconciliationSmoother.reset(reconciler)
-	ChaseCamera.resetFollow(camState)
+	CorrectionSpring.reset(reconciler)
+	SkidVisualSmoothing.reset(skidSmoothing)
+	CameraNormal.reset(camState)
 	SettingsApplier.applyTrackDetail(ClientSettingsState.get().graphics.trackDetail)
 	prevPose = capturePose(localState)
 	currPose = capturePose(localState)
@@ -460,7 +395,8 @@ inputMapper = InputMapper.createLive({
 		lastCorrectionErrMeters = 0.0
 		lastReplayedTicks = 0
 		pendingSnapshot = nil
-		ReconciliationSmoother.reset(reconciler)
+		CorrectionSpring.reset(reconciler)
+		SkidVisualSmoothing.reset(skidSmoothing)
 		table.clear(inputHistory)
 	end,
 })
@@ -469,7 +405,7 @@ local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean)
 	return inputMapper.sample()
 end
 
-local activeCameraPreset: SettingsSchema.CameraPreset = "Normal"
+local activeCameraPreset: SettingsSchema.CameraPreset = "Standard"
 local sessionCommandRemote = remotesFolder:WaitForChild("SessionCommand", 10) :: RemoteEvent?
 local sessionStateRemote = remotesFolder:WaitForChild("SessionState", 10) :: RemoteEvent?
 local localP2InputRemote = remotesFolder:WaitForChild("LocalP2Input", 10) :: RemoteEvent?
@@ -544,8 +480,10 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	pendingSnapshot = nil
 	lastAppliedServerTick = 0
 	lastReceivedServerTick = 0
-	ChaseCamera.resetFollow(camState)
-	ReconciliationSmoother.reset(reconciler)
+	CameraNormal.reset(camState)
+	CorrectionSpring.reset(reconciler)
+	SkidVisualSmoothing.reset(skidSmoothing)
+	lastCamCFrame = nil
 	HudState.setPaused(false)
 	HudState.setFastestLap(nil)
 end
@@ -662,6 +600,20 @@ local function formatKartDisplayName(kartId: string?): string
 	return string.upper(string.sub(k, 1, 1)) .. string.sub(k, 2)
 end
 
+-- A snapshot entry's position never changes, so its driveline search runs once, not twice per
+-- replayed tick (long replay frames judder at high frame rates on a published server).
+local remoteLapDistances: { [any]: { track: any, distance: number } } = setmetatable({}, { __mode = "k" }) :: any
+local function remoteLapDistance(rk: GreyboxProtocol.RemoteKartState): number
+	local cached = remoteLapDistances[rk]
+	if cached == nil or cached.track ~= activeTrack then
+		local pos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
+		local _, distance = AIController.computeTrackProgress(pos, activeTrack.drivelineQuadCenters)
+		cached = { track = activeTrack, distance = distance }
+		remoteLapDistances[rk] = cached
+	end
+	return (cached :: { track: any, distance: number }).distance
+end
+
 local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, number, { Flyable.KartProxy })
 	local localName = if #localPlayer.DisplayName > 0 then localPlayer.DisplayName else localPlayer.Name
 	local entries: { Standings.StandingsEntry } = {
@@ -688,8 +640,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 		},
 	}
 	for idx, rk in latestRemoteKarts do
-		local rPos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
-		local _, rDist = AIController.computeTrackProgress(rPos, activeTrack.drivelineQuadCenters)
+		local rDist = remoteLapDistance(rk)
 		local rLap = rk.lap or -1
 		local rNextChk = rk.nextCheckpoint or 0
 		local rFin = rk.raceFinished == true
@@ -751,9 +702,6 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 	return entries, myRank, proxies
 end
 
--- STK normal/reverse follow-camera state (src/graphics/camera/camera_normal.cpp:L102-L144, L224-L241, user_config.hpp:L1046-L1066)
-local camCfg = KartTuning.camera
-
 local function toVec3(v: Vector3): Math3D.Vec3
 	return { x = v.X, y = v.Y, z = v.Z }
 end
@@ -768,10 +716,18 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local sessionState = ClientSessionState.get()
 	if sessionState.phase ~= "RACING" then
 		SfxPlayer.stopAllLoops(sfxPlayer)
+		lastCamCFrame = nil
 		return
 	end
 	local now = os.clock()
 	local tracing = FrameTraceProbe.beginFrame()
+	local foreignCamWrite = false
+	local frameCamera = Workspace.CurrentCamera
+	if tracing and lastCamCFrame ~= nil and frameCamera ~= nil then
+		local previous = lastCamCFrame :: CFrame
+		foreignCamWrite = (frameCamera.CFrame.Position - previous.Position).Magnitude > 1e-3
+			or frameCamera.CFrame.LookVector:Dot(previous.LookVector) < 0.99999
+	end
 	local frameReplayed = -1
 	local solverInput, wantsReset, wantsGrantNitro, lookBack = sampleInput()
 	if
@@ -828,6 +784,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		)
 		KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw)
 	end
+	local simStart = os.clock()
 	if pendingSnapshot ~= nil and not localOnlyMode and worldQuery ~= nil then
 		local snapshot = pendingSnapshot :: TelemetryPacket
 		pendingSnapshot = nil
@@ -856,8 +813,12 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			local preAlpha = localStepper:getAlpha()
 			local preInterpPos = Math3D.vecLerp(prevPose.pos, currPose.pos, preAlpha)
 			local preInterpRot = Math3D.quatSlerp(prevPose.rot, currPose.rot, preAlpha)
-			local renderedBeforePos, renderedBeforeRot =
-				ReconciliationSmoother.apply(reconciler, preInterpPos, preInterpRot)
+			local renderedBeforePos, renderedBeforeRot = CorrectionSpring.apply(reconciler, preInterpPos, preInterpRot)
+			local preVelocity = Math3D.vecLerp(prevPose.linVel, currPose.linVel, preAlpha)
+			SkidVisualSmoothing.prepare(
+				skidSmoothing,
+				prevPose.visualSkidYaw + (currPose.visualSkidYaw - prevPose.visualSkidYaw) * preAlpha
+			)
 
 			if snapshot.resetSeq > lastResetSeq then
 				lastResetSeq = snapshot.resetSeq
@@ -877,7 +838,12 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				table.clear(inputHistory)
 				prevPose = capturePose(localState)
 				currPose = capturePose(localState)
-				ReconciliationSmoother.reset(reconciler)
+				CorrectionSpring.reset(reconciler)
+				SkidVisualSmoothing.reset(skidSmoothing)
+				-- Grid placement at a race start restarts the camera (camera.cpp:L254-L261)
+				if RaceState.isStartPhase(localState.race.phase) then
+					CameraNormal.reset(camState)
+				end
 				table.clear(remotePrediction.smoothers)
 				lastCorrectionErrMeters = 0.0
 				lastReplayedTicks = 0
@@ -980,21 +946,24 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 							)
 						end
 						AIController.updateProgress(localProgress, localState.pos, activeTrack.drivelineQuadCenters)
-						local _, _, postProxies = buildClientStandingsAndProxies()
-						for _, proxy in postProxies do
-							local pState = (proxy :: any)._state
-							if pState ~= nil then
-								KartSolver.refreshFlyableProxy(proxy, pState, proxy.rank)
+						-- Only projectiles read these proxies; with none in flight Flyable.step does nothing
+						if #localFlyableWorld.entries > 0 then
+							local _, _, postProxies = buildClientStandingsAndProxies()
+							for _, proxy in postProxies do
+								local pState = (proxy :: any)._state
+								if pState ~= nil then
+									KartSolver.refreshFlyableProxy(proxy, pState, proxy.rank)
+								end
 							end
+							Flyable.step(
+								localFlyableWorld,
+								postProxies,
+								worldQuery,
+								FixedStep.FIXED_DT,
+								activeTrack.drivelineQuadCenters,
+								localItemWorld.elapsedTicks
+							)
 						end
-						Flyable.step(
-							localFlyableWorld,
-							postProxies,
-							worldQuery,
-							FixedStep.FIXED_DT,
-							activeTrack.drivelineQuadCenters,
-							localItemWorld.elapsedTicks
-						)
 					end
 					currPose = capturePose(localState)
 				else
@@ -1010,13 +979,28 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				RemoteKartPrediction.recordCorrections(remotePrediction, remotesBefore, remoteAlpha)
 				local postInterpPos = Math3D.vecLerp(prevPose.pos, currPose.pos, preAlpha)
 				local postInterpRot = Math3D.quatSlerp(prevPose.rot, currPose.rot, preAlpha)
-				ReconciliationSmoother.recordCorrection(
+				CorrectionSpring.recordCorrection(
 					reconciler,
 					renderedBeforePos,
 					renderedBeforeRot,
 					postInterpPos,
-					postInterpRot
+					postInterpRot,
+					preVelocity,
+					Math3D.vecLerp(prevPose.linVel, currPose.linVel, preAlpha)
 				)
+				-- src/karts/kart_rewinder.cpp:L103-L106: no skid smoothing during kart animations
+				if
+					KartSolver.isRescuing(localState)
+					or localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION
+				then
+					SkidVisualSmoothing.reset(skidSmoothing)
+				else
+					SkidVisualSmoothing.check(
+						skidSmoothing,
+						prevPose.visualSkidYaw + (currPose.visualSkidYaw - prevPose.visualSkidYaw) * preAlpha,
+						KartTuning.turn.timeFullSteer
+					)
+				end
 				lastReplayedTicks = replayCount
 				frameReplayed = replayCount
 				lastCorrectionErrMeters = Math3D.len(Math3D.sub(localState.pos, prePos))
@@ -1203,6 +1187,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		end)
 		debug.profileend()
 	end
+	local simMs = (os.clock() - simStart) * 1000
 
 	ItemPresentation.sync(itemVisuals, localItemWorld, now)
 
@@ -1389,9 +1374,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local alpha = localStepper:getAlpha()
 	local interpPos = Math3D.vecLerp(prevPose.pos, currPose.pos, alpha)
 	local interpRot = Math3D.quatSlerp(prevPose.rot, currPose.rot, alpha)
-	ReconciliationSmoother.decay(reconciler, dt)
-	local finalPos, finalRot = ReconciliationSmoother.apply(reconciler, interpPos, interpRot)
-	local interpYaw = prevPose.visualSkidYaw + (currPose.visualSkidYaw - prevPose.visualSkidYaw) * alpha
+	CorrectionSpring.step(reconciler, dt)
+	local finalPos, finalRot = CorrectionSpring.apply(reconciler, interpPos, interpRot)
+	SkidVisualSmoothing.advance(skidSmoothing, dt)
+	local interpYaw = SkidVisualSmoothing.get(
+		skidSmoothing,
+		prevPose.visualSkidYaw + (currPose.visualSkidYaw - prevPose.visualSkidYaw) * alpha
+	)
 	local interpHop = prevPose.hopHeight + (currPose.hopHeight - prevPose.hopHeight) * alpha
 	local interpSpeedMps = prevPose.speedMps + (currPose.speedMps - prevPose.speedMps) * alpha
 	local interpNitroEnergy = prevPose.nitroEnergy + (currPose.nitroEnergy - prevPose.nitroEnergy) * alpha
@@ -1547,54 +1536,45 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		localState.race.bestLapTicks
 	)
 
-	-- STK CameraNormal speed-proportional pull-back + skid_angle/2 offset + constant 80 deg vertical FOV
-	-- + CM_REVERSE look-back (B / PA_LOOK_BACK); derived strictly from physical renderPose
-	-- (src/graphics/camera/camera_normal.cpp:L98-L146, L224-L241, L344-L349, camera.cpp:L139-L141, L200-L204)
+	-- STK CameraNormal (src/graphics/camera/camera_normal.cpp:L77-L452) fed the same smoothed pose as
+	-- the kart model, in STK space.
 	local camera = Workspace.CurrentCamera
 	local cameraDirFlat = Vector3.new(renderPose.LookVector.X, 0, renderPose.LookVector.Z)
 	if camera then
 		debug.profilebegin("OpenKart_Camera")
-		camera.CameraType = Enum.CameraType.Scriptable
-		camera.FieldOfView = camCfg.fovDeg
+		local preset = SettingsSchema.getCameraPreset(activeCameraPreset)
+		if camera.CameraType ~= Enum.CameraType.Scriptable then
+			camera.CameraType = Enum.CameraType.Scriptable
+		end
+		camera.FieldOfView = preset.fovDeg
 
-		local dzOv = localPlayer:GetAttribute("CamTuneDeadzone")
-		if type(dzOv) == "number" then
-			camComfortCfg.deadzone = math.max(0.0, dzOv)
-		end
-		local tauOv = localPlayer:GetAttribute("CamTuneTau")
-		if type(tauOv) == "number" then
-			camComfortCfg.tau = math.clamp(tauOv, 0.05, 2.0)
-		end
-		local vOv = localPlayer:GetAttribute("CamTuneMaxVel")
-		if type(vOv) == "number" then
-			camComfortCfg.maxVel = math.max(0.5, vOv)
-		end
-
-		local camPresetScale = SettingsSchema.getCameraPresetScale(activeCameraPreset)
+		local camOut = CameraNormal.step(camState, {
+			kartPos = finalPos,
+			kartRot = finalRot,
+			speedMps = interpSpeedMps,
+			engineMaxSpeed = profile.maxSpeed,
+			visualSkidRotation = interpYaw,
+			lookBack = lookBack,
+			exploding = localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION,
+			raycast = if worldQuery ~= nil then worldQuery.raycast else nil,
+		}, dt, KartTuning.camera, preset)
 		local p2Visual = if sessionState.config.playMode == "LOCAL_2P" then remoteKartVisuals["local_p2"] else nil
 		local p2Part = if p2Visual ~= nil then p2Visual.model.PrimaryPart else nil
-		local camOut = ChaseCamera.step(camState, {
-			kartPos = toVec3(renderPose.Position),
-			kartLook = toVec3(renderPose.LookVector),
-			speedMps = interpSpeedMps,
-			maxSpeedMps = profile.maxSpeed,
-			skidYaw = interpYaw,
-			lookBack = lookBack,
-			distanceScale = camPresetScale.distanceScale,
-			heightOffset = camPresetScale.heightOffset,
-			partnerPos = if p2Part ~= nil then toVec3(p2Part.Position) else nil,
-		}, dt, camCfg, camComfortCfg)
-		camera.CFrame = CFrame.lookAt(
-			Vector3.new(camOut.camPos.x, camOut.camPos.y, camOut.camPos.z),
-			Vector3.new(camOut.lookTarget.x, camOut.lookTarget.y, camOut.lookTarget.z)
-		)
-		if camOut.lookY ~= nil then
-			localPlayer:SetAttribute("DebugCamLookY", camOut.lookY)
+		if p2Part ~= nil then
+			camOut = CameraNormal.applyPartnerFraming(camOut, toVec3(renderPose.Position), toVec3(p2Part.Position))
 		end
+		local camPos = Vector3.new(camOut.position.x, camOut.position.y, camOut.position.z)
+		camera.CFrame = CFrame.lookAt(
+			camPos,
+			Vector3.new(camOut.target.x, camOut.target.y, camOut.target.z),
+			Vector3.new(camOut.up.x, camOut.up.y, camOut.up.z)
+		)
+		lastCamCFrame = camera.CFrame
 		cameraDirFlat = Vector3.new(camera.CFrame.LookVector.X, 0, camera.CFrame.LookVector.Z)
+		localPlayer:SetAttribute("DebugCamLookY", camOut.target.y)
 		localPlayer:SetAttribute("DebugCamPitchDeg", math.deg(math.asin(math.clamp(camera.CFrame.LookVector.Y, -1, 1))))
 		localPlayer:SetAttribute("DebugCamPosY", camera.CFrame.Position.Y)
-		localPlayer:SetAttribute("DebugCamVelY", camState.velY)
+		localPlayer:SetAttribute("DebugCamDistance", (camPos - renderPose.Position).Magnitude)
 		localPlayer:SetAttribute("DebugKartPosY", renderPose.Position.Y)
 		if tracing then
 			local errPos = reconciler.errPos
@@ -1606,9 +1586,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				kartX = renderPose.Position.X,
 				kartY = renderPose.Position.Y,
 				kartZ = renderPose.Position.Z,
-				camX = camOut.camPos.x,
-				camY = camOut.camPos.y,
-				camZ = camOut.camPos.z,
+				camX = camPos.X,
+				camY = camPos.Y,
+				camZ = camPos.Z,
+				camDistance = (camPos - renderPose.Position).Magnitude,
+				fov = camera.FieldOfView,
+				foreignCamWrite = foreignCamWrite,
+				simMs = simMs,
 				speed = Units.mpsToStudsPerSec(math.sqrt(localState.linVel.x ^ 2 + localState.linVel.z ^ 2)),
 				correction = Math3D.len(errPos),
 				replayed = frameReplayed,
@@ -1732,18 +1716,12 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local angCamVel = signedYawAngleDeg(velocityDir, cameraDir)
 	local skidHdgVel = signedYawAngleDeg(velocityDir, headingDir)
 	hud.camDiag.Text = string.format(
-		"CAM[%s]: a(C,H)=%+5.1f | a(C,V)=%+5.1f | a(H,V)=%+5.1f | vis=%+5.1f | vY=%+5.2f",
+		"CAM[%s]: a(C,H)=%+5.1f | a(C,V)=%+5.1f | a(H,V)=%+5.1f | vis=%+5.1f | err=%.2fm",
 		velMode,
 		angCamHdg,
 		angCamVel,
 		skidHdgVel,
 		math.deg(interpYaw),
-		camState.velY
-	)
-	hud.camTuneLbl.Text = string.format(
-		"CAM TUNE: dz=%.2f tau=%.2f vMax=%.1f",
-		camComfortCfg.deadzone,
-		camComfortCfg.tau,
-		camComfortCfg.maxVel
+		Math3D.len(reconciler.errPos)
 	)
 end)

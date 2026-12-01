@@ -427,7 +427,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	local camPresetBtn = ClassicSkin.makeGlassButton(
 		uiPage,
 		"CameraPresetBtn",
-		"Normal",
+		"Standard",
 		UDim2.fromOffset(260, 284),
 		UDim2.fromOffset(140, 34),
 		trackConn
@@ -628,7 +628,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		fontFill.Size = UDim2.fromScale(math.clamp((s.ui.fontSize - 1) / 4, 0.08, 1), 1)
 		ClassicSkin.setButtonText(fpsBtn, if s.ui.showFps then "On" else "Off")
 		ClassicSkin.setButtonText(otherPowBtn, if s.ui.showOtherPowerups then "On" else "Off")
-		ClassicSkin.setButtonText(camPresetBtn, s.ui.cameraPreset)
+		ClassicSkin.setButtonText(camPresetBtn, SettingsSchema.getCameraPresetLabel(s.ui.cameraPreset))
 
 		kbGroup.Visible = (inputDeviceTab == "keyboard")
 		gpGroup.Visible = (inputDeviceTab == "gamepad")
@@ -745,13 +745,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	end))
 	trackConn(camPresetBtn.Activated:Connect(function()
 		ClientSettingsState.update(function(s)
-			if s.ui.cameraPreset == "Normal" then
-				s.ui.cameraPreset = "Close"
-			elseif s.ui.cameraPreset == "Close" then
-				s.ui.cameraPreset = "Far"
-			else
-				s.ui.cameraPreset = "Normal"
-			end
+			s.ui.cameraPreset = if s.ui.cameraPreset == "Standard" then "Drone" else "Standard"
 		end)
 	end))
 

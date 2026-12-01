@@ -1,10 +1,12 @@
 --!strict
 -- tests/CameraHighFps.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Drives the client frame pipeline (FixedStep -> interpolation -> ReconciliationSmoother ->
--- ChaseCamera) at 540 FPS and 60 FPS, and guards the 120 Hz solver against tick-to-tick chatter.
+-- Drives the client frame pipeline (FixedStep -> interpolation -> CorrectionSpring -> CameraNormal)
+-- at 540 FPS and 60 FPS, including published-server correction bursts, and guards the 120 Hz solver
+-- against tick-to-tick chatter.
 
-local ChaseCamera = require("../src/shared/camera/ChaseCamera")
+local CameraNormal = require("../src/shared/camera/CameraNormal")
+local CorrectionSpring = require("../src/shared/net/CorrectionSpring")
 local FixedStep = require("../src/shared/sim/FixedStep")
 local FrameTrace = require("../src/shared/camera/FrameTrace")
 local InputAckClock = require("../src/shared/net/InputAckClock")
@@ -22,107 +24,218 @@ export type TestCase = {
 	fn: () -> (),
 }
 
-local SPEED = 25.0 -- m/s
-local YAW_RATE = 0.3 -- rad/s
+local SPEED = 25.0 -- m/s, also the engine maximum fed to the camera
 local DURATION = 4.0
 local SETTLE_SEC = 2.5
-local CORRECTION_AT = 3.0
-local CORRECTION_WINDOW = 0.6
-local CORRECTION_METERS = 0.5
+-- Largest one-frame camera velocity change tolerated at 540 FPS, m/s
+local MAX_VELOCITY_STEP = 1.5
 
-local comfortCfg = {
-	deadzone = KartTuning.camera.verticalDeadzoneStuds,
-	tau = KartTuning.camera.verticalTauSec,
-	maxVel = KartTuning.camera.verticalMaxVelStudsPerSec,
-	lookSmoothSec = KartTuning.camera.lookTargetSmoothSec,
+type MotionSample = { speed: number, yawRate: number, pitch: number, skid: number }
+type Motion = (t: number) -> MotionSample
+type Pose = { pos: Vec3, yaw: number, pitch: number, speed: number, skid: number, vel: Vec3 }
+type SmootherKind = "spring" | "exponential"
+-- Periodic server corrections of min..max metres in random directions.
+type Corrections = { hz: number, min: number, max: number, seed: number }
+type Options = {
+	interpolate: boolean?,
+	motion: Motion?,
+	corrections: Corrections?,
+	smoother: SmootherKind?,
 }
-
-type Pose = { pos: Vec3, yaw: number }
 
 type CameraFrame = {
 	t: number,
 	dt: number,
 	cam: Vec3,
+	target: Vec3,
+	kart: Vec3,
 	heading: Vec3,
+	speed: number,
 }
 
-local function yawQuat(yaw: number): Quat
-	return { w = math.cos(yaw * 0.5), x = 0, y = math.sin(yaw * 0.5), z = 0 }
+local function steady(_t: number): MotionSample
+	return { speed = SPEED, yawRate = 0.3, pitch = 0, skid = 0 }
 end
 
-local function runPipeline(nextDt: (frame: number) -> number, interpolate: boolean): { CameraFrame }
+-- Curves both ways, climbs and drops, skids, and passes the engine maximum as under nitro.
+local function varied(t: number): MotionSample
+	return {
+		speed = 22.5 + 12.5 * math.sin(0.9 * t),
+		yawRate = 0.8 * math.sin(1.3 * t),
+		pitch = 0.25 * math.sin(1.1 * t),
+		skid = 0.5 * math.sin(1.7 * t),
+	}
+end
+
+local function rotationOf(pose: Pose): Quat
+	return Math3D.quatMul(
+		Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, pose.yaw),
+		Math3D.quatFromAxisAngle({ x = 1, y = 0, z = 0 }, -pose.pitch)
+	)
+end
+
+local function randomStream(seed: number): () -> number
+	local value = seed
+	return function(): number
+		value = (value * 48271) % 2147483647
+		return value / 2147483647
+	end
+end
+
+type Smoother = {
+	peek: (pos: Vec3, rot: Quat) -> (Vec3, Quat),
+	record: (beforePos: Vec3, beforeRot: Quat, pos: Vec3, rot: Quat, velBefore: Vec3, velAfter: Vec3) -> (),
+	draw: (dt: number, pos: Vec3, rot: Quat) -> (Vec3, Quat),
+}
+
+local function makeSmoother(kind: SmootherKind): Smoother
+	if kind == "spring" then
+		local state = CorrectionSpring.new()
+		return {
+			peek = function(pos: Vec3, rot: Quat): (Vec3, Quat)
+				return CorrectionSpring.apply(state, pos, rot)
+			end,
+			record = function(beforePos: Vec3, beforeRot: Quat, pos: Vec3, rot: Quat, velBefore: Vec3, velAfter: Vec3)
+				CorrectionSpring.recordCorrection(state, beforePos, beforeRot, pos, rot, velBefore, velAfter)
+			end,
+			draw = function(dt: number, pos: Vec3, rot: Quat): (Vec3, Quat)
+				CorrectionSpring.step(state, dt)
+				return CorrectionSpring.apply(state, pos, rot)
+			end,
+		}
+	end
+	local state = ReconciliationSmoother.new()
+	return {
+		peek = function(pos: Vec3, rot: Quat): (Vec3, Quat)
+			return ReconciliationSmoother.apply(state, pos, rot)
+		end,
+		record = function(beforePos: Vec3, beforeRot: Quat, pos: Vec3, rot: Quat, _velBefore: Vec3, _velAfter: Vec3)
+			ReconciliationSmoother.recordCorrection(state, beforePos, beforeRot, pos, rot)
+		end,
+		draw = function(dt: number, pos: Vec3, rot: Quat): (Vec3, Quat)
+			ReconciliationSmoother.decay(state, dt)
+			return ReconciliationSmoother.apply(state, pos, rot)
+		end,
+	}
+end
+
+local function runPipeline(nextDt: (frame: number) -> number, options: Options?): { CameraFrame }
+	local opts: Options = options or {}
+	local motion: Motion = opts.motion or steady
+	local interpolate = opts.interpolate ~= false
 	local stepper = FixedStep.new()
-	local reconciler = ReconciliationSmoother.new()
-	local camera = ChaseCamera.createState(KartTuning.camera)
-	local sim: Pose = { pos = { x = 0, y = 0.3, z = 0 }, yaw = 0 }
+	local smoother = makeSmoother(opts.smoother or "spring")
+	local camera = CameraNormal.createState()
+	local start = motion(0)
+	local sim: Pose = {
+		pos = { x = 0, y = 0.3, z = 0 },
+		yaw = 0,
+		pitch = start.pitch,
+		speed = start.speed,
+		skid = start.skid,
+		vel = { x = 0, y = 0, z = start.speed },
+	}
 	local prev: Pose = sim
 	local curr: Pose = sim
 	local frames: { CameraFrame } = {}
 	local t = 0.0
 	local frame = 0
-	local corrected = false
+	local ticks = 0
+	local corrections = opts.corrections
+	local random = randomStream(if corrections then corrections.seed else 1)
+	local nextCorrection = 1.0
+	local posError: Vec3 = { x = 0, y = 0, z = 0 }
+	local yawError = 0.0
+
+	local function interpolated(alpha: number): (Vec3, Quat, Vec3)
+		return Math3D.vecLerp(prev.pos, curr.pos, alpha),
+			Math3D.quatSlerp(rotationOf(prev), rotationOf(curr), alpha),
+			Math3D.vecLerp(prev.vel, curr.vel, alpha)
+	end
 
 	while t < DURATION do
 		frame += 1
 		local dt = nextDt(frame)
 		t += dt
 
-		if not corrected and t >= CORRECTION_AT - 1e-9 then
-			corrected = true
+		if corrections ~= nil and t >= nextCorrection then
+			nextCorrection += 1 / corrections.hz
 			local alpha = stepper:getAlpha()
-			local before =
-				ReconciliationSmoother.apply(reconciler, Math3D.vecLerp(prev.pos, curr.pos, alpha), yawQuat(curr.yaw))
-			local shift = {
-				x = math.sin(sim.yaw) * CORRECTION_METERS,
-				y = 0,
-				z = math.cos(sim.yaw) * CORRECTION_METERS,
-			}
-			prev = { pos = Math3D.add(prev.pos, shift), yaw = prev.yaw }
-			curr = { pos = Math3D.add(curr.pos, shift), yaw = curr.yaw }
+			local pos, rot, velBefore = interpolated(alpha)
+			local beforePos, beforeRot = smoother.peek(pos, rot)
+
+			local size = corrections.min + (corrections.max - corrections.min) * random()
+			local angle = random() * 2 * math.pi
+			local direction: Vec3 = { x = math.cos(angle), y = 0, z = math.sin(angle) }
+			-- Keep the prediction near the true path instead of random-walking away from it
+			if Math3D.len(Math3D.add(posError, Math3D.scale(direction, size))) > 0.9 then
+				direction = Math3D.normalize(Math3D.scale(posError, -1), direction)
+			end
+			local shift = Math3D.scale(direction, size)
+			posError = Math3D.add(posError, shift)
+			local yawShift = (random() - 0.5) * 0.04
+			if math.abs(yawError + yawShift) > 0.04 then
+				yawShift = -yawShift
+			end
+			yawError += yawShift
+
+			local function moved(pose: Pose): Pose
+				local copy = table.clone(pose)
+				copy.pos = Math3D.add(pose.pos, shift)
+				copy.yaw = pose.yaw + yawShift
+				return copy
+			end
+			prev = moved(prev)
+			curr = moved(curr)
 			sim = curr
-			ReconciliationSmoother.recordCorrection(
-				reconciler,
-				before,
-				yawQuat(curr.yaw),
-				Math3D.vecLerp(prev.pos, curr.pos, alpha),
-				yawQuat(curr.yaw)
-			)
+
+			local newPos, newRot, velAfter = interpolated(alpha)
+			smoother.record(beforePos, beforeRot, newPos, newRot, velBefore, velAfter)
 		end
 
 		stepper:advance(dt, function(fixedDt: number)
+			ticks += 1
 			prev = sim
-			local yaw = sim.yaw + YAW_RATE * fixedDt
-			sim = {
-				pos = {
-					x = sim.pos.x + math.sin(yaw) * SPEED * fixedDt,
-					y = sim.pos.y,
-					z = sim.pos.z + math.cos(yaw) * SPEED * fixedDt,
-				},
-				yaw = yaw,
+			local m = motion(ticks * fixedDt)
+			local nextPose: Pose = {
+				pos = sim.pos,
+				yaw = sim.yaw + m.yawRate * fixedDt,
+				pitch = m.pitch,
+				speed = m.speed,
+				skid = m.skid,
+				vel = sim.vel,
 			}
+			nextPose.vel = Math3D.quatRotateVec(rotationOf(nextPose), { x = 0, y = 0, z = m.speed })
+			nextPose.pos = Math3D.add(sim.pos, Math3D.scale(nextPose.vel, fixedDt))
+			sim = nextPose
 			curr = sim
 		end)
 
 		local alpha = if interpolate then stepper:getAlpha() else 1.0
-		local interpPos = Math3D.vecLerp(prev.pos, curr.pos, alpha)
-		local interpRot = Math3D.quatSlerp(yawQuat(prev.yaw), yawQuat(curr.yaw), alpha)
-		ReconciliationSmoother.decay(reconciler, dt)
-		local pos, rot = ReconciliationSmoother.apply(reconciler, interpPos, interpRot)
-		local fwd = Math3D.quatRotateVec(rot, { x = 0, y = 0, z = 1 })
-		-- STK -> Roblox axis flip, as in RobloxWorldQuery.stkPoseToRobloxCFrame.
-		local look = { x = fwd.x, y = fwd.y, z = -fwd.z }
-		local out = ChaseCamera.step(camera, {
-			kartPos = { x = pos.x, y = pos.y, z = -pos.z },
-			kartLook = look,
-			speedMps = SPEED,
-			maxSpeedMps = SPEED,
-			skidYaw = 0,
+		local interpPos, interpRot = interpolated(alpha)
+		local speed = prev.speed + (curr.speed - prev.speed) * alpha
+		local pos, rot = smoother.draw(dt, interpPos, interpRot)
+		local out = CameraNormal.step(camera, {
+			kartPos = pos,
+			kartRot = rot,
+			speedMps = speed,
+			engineMaxSpeed = SPEED,
+			visualSkidRotation = prev.skid + (curr.skid - prev.skid) * alpha,
 			lookBack = false,
-			distanceScale = 1,
-			heightOffset = 0,
-			partnerPos = nil,
-		}, dt, KartTuning.camera, comfortCfg)
-		table.insert(frames, { t = t, dt = dt, cam = out.camPos, heading = look })
+			exploding = false,
+			raycast = nil,
+		}, dt, KartTuning.camera, KartTuning.camera.presets.Standard)
+		local forward = Math3D.quatRotateVec(rot, { x = 0, y = 0, z = 1 })
+		table.insert(frames, {
+			t = t,
+			dt = dt,
+			cam = out.position,
+			target = out.target,
+			kart = CameraNormal.pointToRoblox(pos),
+			-- STK -> Roblox axis flip, as in RobloxWorldQuery.stkPoseToRobloxCFrame
+			heading = { x = forward.x, y = forward.y, z = -forward.z },
+			speed = speed,
+		})
 	end
 
 	return frames
@@ -140,22 +253,27 @@ local function jitteredDt(fps: number, amount: number): (number) -> number
 	end
 end
 
-local function assertSmooth(frames: { CameraFrame }, label: string)
+-- Camera and kart must move forward on every frame, at a speed inside [low, high] times the kart's.
+local function assertSmooth(frames: { CameraFrame }, label: string, low: number?, high: number?)
 	local measured = 0
 	for i = 2, #frames do
 		local previous = frames[i - 1]
 		local current = frames[i]
 		if current.t > SETTLE_SEC then
-			local dx = current.cam.x - previous.cam.x
-			local dz = current.cam.z - previous.cam.z
-			local forward = dx * current.heading.x + dz * current.heading.z
-			assert(forward > 0, string.format("%s: camera did not advance at t=%.4f (%g)", label, current.t, forward))
-			local inCorrection = current.t >= CORRECTION_AT - 0.02 and current.t <= CORRECTION_AT + CORRECTION_WINDOW
-			if not inCorrection then
-				local ratio = math.sqrt(dx * dx + dz * dz) / current.dt / SPEED
+			for _, track in { "cam", "kart" } do
+				local a = if track == "cam" then previous.cam else previous.kart
+				local b = if track == "cam" then current.cam else current.kart
+				local dx = b.x - a.x
+				local dz = b.z - a.z
+				local forward = dx * current.heading.x + dz * current.heading.z
 				assert(
-					ratio > 0.85 and ratio < 1.15,
-					string.format("%s: camera speed ratio %.3f at t=%.4f", label, ratio, current.t)
+					forward > 0,
+					string.format("%s: %s did not advance at t=%.4f (%g)", label, track, current.t, forward)
+				)
+				local ratio = math.sqrt(dx * dx + dz * dz) / current.dt / current.speed
+				assert(
+					ratio > (low or 0.85) and ratio < (high or 1.15),
+					string.format("%s: %s speed ratio %.3f at t=%.4f", label, track, ratio, current.t)
 				)
 			end
 			measured += 1
@@ -164,10 +282,22 @@ local function assertSmooth(frames: { CameraFrame }, label: string)
 	assert(measured > 50, label .. ": not enough measured frames")
 end
 
-local function cameraAt(frames: { CameraFrame }, t: number): Vec3
+local function maxCameraVelocityStep(frames: { CameraFrame }): number
+	local largest = 0.0
+	for i = 3, #frames do
+		if frames[i].t > SETTLE_SEC then
+			local now = Math3D.scale(Math3D.sub(frames[i].cam, frames[i - 1].cam), 1 / frames[i].dt)
+			local before = Math3D.scale(Math3D.sub(frames[i - 1].cam, frames[i - 2].cam), 1 / frames[i - 1].dt)
+			largest = math.max(largest, Math3D.len(Math3D.sub(now, before)))
+		end
+	end
+	return largest
+end
+
+local function frameAt(frames: { CameraFrame }, t: number): CameraFrame
 	for _, frame in frames do
 		if math.abs(frame.t - t) < 1e-6 then
-			return frame.cam
+			return frame
 		end
 	end
 	error(string.format("no frame at t=%.4f", t))
@@ -346,62 +476,73 @@ local tests: { TestCase } = {
 	{
 		name = "540 FPS camera advances on every frame at kart speed, including zero-tick frames",
 		fn = function()
-			assertSmooth(runPipeline(constantDt(540), true), "540 FPS")
+			assertSmooth(runPipeline(constantDt(540)), "540 FPS")
 		end,
 	},
 	{
 		name = "60 FPS camera advances on every frame at kart speed",
 		fn = function()
-			assertSmooth(runPipeline(constantDt(60), true), "60 FPS")
+			assertSmooth(runPipeline(constantDt(60)), "60 FPS")
 		end,
 	},
 	{
 		name = "jittered 540 FPS frame pacing keeps camera motion monotonic",
 		fn = function()
-			assertSmooth(runPipeline(jitteredDt(540, 0.2), true), "540 FPS jittered")
+			assertSmooth(runPipeline(jitteredDt(540, 0.2)), "540 FPS jittered")
 		end,
 	},
 	{
-		name = "540 FPS and 60 FPS camera trajectories agree at shared timestamps",
+		name = "60 and 540 FPS trajectories agree within 1 cm through curves, slopes, skid and boost",
 		fn = function()
-			local fast = runPipeline(constantDt(540), true)
-			local slow = runPipeline(constantDt(60), true)
-			for _, t in { 2.6, 2.8, 3.0 - 1 / 60, 3.8 } do
-				local shared = math.floor(t * 60 + 0.5) / 60
-				local gap = Math3D.len(Math3D.sub(cameraAt(fast, shared), cameraAt(slow, shared)))
-				assert(gap < 0.05, string.format("trajectory gap %.4f studs at t=%.4f", gap, shared))
+			local fast = runPipeline(constantDt(540), { motion = varied })
+			local slow = runPipeline(constantDt(60), { motion = varied })
+			local worstCam, worstTarget = 0.0, 0.0
+			for step = 120, 238 do
+				local a, b = frameAt(fast, step / 60), frameAt(slow, step / 60)
+				worstCam = math.max(worstCam, Math3D.len(Math3D.sub(a.cam, b.cam)))
+				worstTarget = math.max(worstTarget, Math3D.len(Math3D.sub(a.target, b.target)))
 			end
+			local report = string.format("camera gap %.5f, target gap %.5f studs", worstCam, worstTarget)
+			print("  [camera] 60 vs 540: " .. report)
+			assert(worstCam < 0.01 and worstTarget < 0.01, report)
+			local step = maxCameraVelocityStep(fast)
+			print(string.format("  [camera] 540 FPS varied drive: worst velocity step %.3f m/s", step))
+			assert(step < MAX_VELOCITY_STEP, string.format("540 FPS velocity step %.3f m/s", step))
+		end,
+	},
+	{
+		name = "published-server correction bursts at 20 and 30 Hz stay smooth at 540 FPS",
+		fn = function()
+			for _, hz in { 20, 30 } do
+				for _, seed in { 7, 1234, 98765 } do
+					for pacingIndex, pacing in { constantDt(540), jitteredDt(540, 0.2) } do
+						local bursts = { hz = hz, min = 0.3, max = 1.5, seed = seed }
+						local frames = runPipeline(pacing, { corrections = bursts })
+						local label = string.format("%d Hz seed %d pacing %d", hz, seed, pacingIndex)
+						assertSmooth(frames, label, 0.5, 1.6)
+						local step = maxCameraVelocityStep(frames)
+						print(string.format("  [camera] %s: worst velocity step %.3f m/s", label, step))
+						assert(step < MAX_VELOCITY_STEP, string.format("%s: velocity step %.3f m/s", label, step))
+					end
+				end
+			end
+		end,
+	},
+	{
+		name = "control: the former exponential residual smoother hitches on the same bursts",
+		fn = function()
+			local bursts = { hz = 20, min = 0.3, max = 1.5, seed = 1234 }
+			local frames = runPipeline(constantDt(540), { corrections = bursts, smoother = "exponential" })
+			local step = maxCameraVelocityStep(frames)
+			print(string.format("  [camera] exponential smoother: worst velocity step %.3f m/s", step))
+			assert(step > 3 * MAX_VELOCITY_STEP, string.format("harness missed the hitch (%.3f m/s)", step))
 		end,
 	},
 	{
 		name = "harness detects missing interpolation as zero-step stutter at 540 FPS",
 		fn = function()
-			local ok = pcall(assertSmooth, runPipeline(constantDt(540), false), "no interpolation")
+			local ok = pcall(assertSmooth, runPipeline(constantDt(540), { interpolate = false }), "no interpolation")
 			assert(not ok, "uninterpolated pipeline must fail the smoothness assertion")
-		end,
-	},
-	{
-		name = "ChaseCamera look-back sits ahead of the kart and releases with the CM_REVERSE snap",
-		fn = function()
-			local camera = ChaseCamera.createState(KartTuning.camera)
-			local input = {
-				kartPos = { x = 0, y = 0, z = 0 },
-				kartLook = { x = 0, y = 0, z = -1 },
-				speedMps = 0,
-				maxSpeedMps = SPEED,
-				skidYaw = 0,
-				lookBack = true,
-				distanceScale = 1,
-				heightOffset = 0,
-				partnerPos = nil,
-			}
-			local back = ChaseCamera.step(camera, input, 1 / 60, KartTuning.camera, comfortCfg)
-			assert(back.camPos.z < 0 and back.lookY == nil, "look-back camera must be in front of the kart")
-			input.lookBack = false
-			local forward = ChaseCamera.step(camera, input, 1 / 60, KartTuning.camera, comfortCfg)
-			assert(forward.camPos.z > 0, "released camera must be behind the kart")
-			assert(math.abs(forward.camPos.z - KartTuning.camera.reverseReturnBack) < 1e-9, "reverse return distance")
-			assert(camera.offsetY == KartTuning.camera.reverseReturnUp, "reverse return height")
 		end,
 	},
 	{

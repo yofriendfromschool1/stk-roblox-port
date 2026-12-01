@@ -75,7 +75,7 @@ return {
 			assertEqual(s.ui.fontSize, 5, "fontSize clamped to 1..5")
 			assertEqual(s.ui.showFps, true, "showFps preserved")
 			assertEqual(s.ui.showOtherPowerups, true, "showOtherPowerups preserved")
-			assertEqual(s.ui.cameraPreset, "Normal", "invalid cameraPreset fallback")
+			assertEqual(s.ui.cameraPreset, "Standard", "invalid cameraPreset fallback")
 			assertEqual(s.input.keyboard.accelerate, "E", "valid rebound key kept")
 			assertEqual(s.input.keyboard.brake, "S", "invalid key rejected")
 			assertEqual(s.input.gamepad.fire, "ButtonX", "valid gamepad bind kept")
@@ -112,9 +112,14 @@ return {
 			assertEqual(SettingsSchema.getMinimapLabel(2), "Hidden", "minimap 2")
 			assertEqual(SettingsSchema.getMinimapLabel(3), "Centered", "minimap 3")
 
-			local closeCam = SettingsSchema.getCameraPresetScale("Close")
-			local farCam = SettingsSchema.getCameraPresetScale("Far")
-			assertTrue(closeCam.distanceScale < 1.0 and farCam.distanceScale > 1.0, "camera scales differ")
+			local standardCam = SettingsSchema.getCameraPreset("Standard")
+			local droneCam = SettingsSchema.getCameraPreset("Drone")
+			assertTrue(standardCam.distance == 1.0 and droneCam.distance == 2.6, "STK preset distances")
+			assertEqual(SettingsSchema.getCameraPresetLabel("Drone"), "Drone chase", "drone label")
+			for saved, migrated in { Normal = "Standard", Close = "Standard", Far = "Drone", Drone = "Drone" } do
+				local loaded = SettingsSchema.sanitize({ ui = { cameraPreset = saved } })
+				assertEqual(loaded.ui.cameraPreset, migrated, "migrates " .. saved)
+			end
 		end,
 	},
 	{

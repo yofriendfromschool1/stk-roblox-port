@@ -479,29 +479,50 @@ KartTuning.aiByDifficulty = {
 	},
 } :: { [string]: AIPropsPreset }
 
--- Follow camera, look-back & vertical FOV constants
--- (data/stk_config.xml:L269, src/graphics/camera/camera_normal.cpp:L102-L144, L226-L230, camera.cpp:L203, user_config.hpp:L1046-L1066)
+-- STK 1.5 CameraNormal constants (STK metres, +Z forward). Paths are relative to src/graphics/camera/
+-- unless noted; user_config.hpp is src/config/user_config.hpp.
 KartTuning.camera = {
-	fovDeg = 80.0, -- vertical FOV in degrees (stk_config.xml:L269, user_config.hpp:L1066, matrix4.h:L1536)
 	distanceBase = 2.8, -- camera_normal.cpp:L107
 	distanceSpeedFactor = 5.6, -- camera_normal.cpp:L107
 	minRatio = -0.12, -- camera_normal.cpp:L104
-	minDistance = 2.0, -- camera_normal.cpp:L109 (distance=1 -> min_distance=2)
+	minDistanceFactor = 2.0, -- camera_normal.cpp:L109
 	heightBase = 0.85, -- camera_normal.cpp:L118
 	heightSpeedDivisor = 2.5, -- camera_normal.cpp:L118
-	lookTargetY = 0.5, -- camera_normal.cpp:L144
-	smoothPosition = 0.2, -- user_config.hpp:L1046
-	smoothRotation = 0.125, -- user_config.hpp:L1051
-	backwardDistance = 2.0, -- user_config.hpp:L1056, camera_normal.cpp:L229
-	backwardUpAngleDeg = 5.0, -- user_config.hpp:L1061, camera_normal.cpp:L227
-	backwardAboveKart = 0.75, -- camera_normal.cpp:L226
-	reverseReturnBack = 3.0, -- camera.cpp:L203 (abs(-3) offset on CM_REVERSE -> CM_NORMAL)
-	reverseReturnUp = 1.6, -- camera.cpp:L203
-	-- Comfort divergence logged in docs/divergences.md (deadzone, framerate-independent exp tau, velocity clamp, look low-pass)
-	verticalDeadzoneStuds = 0.55,
-	verticalTauSec = 0.35,
-	verticalMaxVelStudsPerSec = 14.0,
-	lookTargetSmoothSec = 0.22,
+	moveTargetHeight = 0.5, -- camera_normal.cpp:L144
+	aboveKart = 0.75, -- camera_normal.cpp:L202, L226, L330, L366
+	restartBack = 33.0, -- camera_normal.cpp:L178
+	restartUp = 1.0, -- camera_normal.cpp:L180
+	initialOffsetUp = 1.6, -- camera.cpp:L270
+	initialOffsetBack = 3.0, -- camera.cpp:L270
+	initialTargetAhead = 1.0, -- camera.cpp:L281
+	upBlendPerFrame = 0.04, -- camera_normal.cpp:L437
+	upBlendReferenceFps = 120.0, -- user_config.hpp:L661 (max_fps; converts the per-frame blend to seconds)
+	followSkid = true, -- data/stk_config.xml:L278 (camera-follow-skid)
+	-- OpenKart slope guard, no upstream counterpart (docs/divergences.md)
+	guardMinNormalY = 0.35, -- only ground-like surfaces pull the camera in
+	guardClearance = 0.3, -- m kept between the camera and the surface hit
+	guardMinFraction = 0.25, -- never closer than this fraction of the wanted distance
+	guardReleaseTau = 0.2, -- s, ease back out once the view is clear
+	presets = {
+		Standard = {
+			distance = 1.0, -- user_config.hpp:L1085-L1088
+			forwardUpAngleDeg = 0.0, -- user_config.hpp:L1090-L1093
+			smoothPosition = 0.2, -- user_config.hpp:L1095-L1098
+			smoothRotation = 0.125, -- user_config.hpp:L1100-L1103
+			backwardDistance = 2.0, -- user_config.hpp:L1105-L1108
+			backwardUpAngleDeg = 5.0, -- user_config.hpp:L1110-L1113
+			fovDeg = 80.0, -- user_config.hpp:L1115-L1118 (vertical)
+		},
+		Drone = {
+			distance = 2.6, -- user_config.hpp:L1131-L1134
+			forwardUpAngleDeg = 33.0, -- user_config.hpp:L1136-L1139
+			smoothPosition = 0.0, -- user_config.hpp:L1141-L1144
+			smoothRotation = 0.0, -- user_config.hpp:L1146-L1149
+			backwardDistance = 2.0, -- user_config.hpp:L1151-L1154
+			backwardUpAngleDeg = 10.0, -- user_config.hpp:L1156-L1159
+			fovDeg = 100.0, -- user_config.hpp:L1161-L1164 (vertical)
+		},
+	},
 }
 
 local DIFFICULTY_ALIASES: { [string]: "easy" | "medium" | "hard" | "best" } = {
