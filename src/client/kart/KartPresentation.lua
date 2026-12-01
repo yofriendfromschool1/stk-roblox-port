@@ -2,8 +2,8 @@
 -- src/client/kart/KartPresentation.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from src/karts/kart_model.cpp:L471-L486, L1267-L1311 (STK 1.5)
--- Client visual assembly for Tux kart (hydrated MeshParts, rigid wheel spin/steer/suspension,
--- skid sparks, and Nitro exhaust flames/light).
+-- Client visual assembly for a kart (hydrated MeshParts, rigid wheel spin/steer/suspension,
+-- attachments). Skid, nitro and zipper effects live in KartGfx; slipstream in SlipstreamVfx.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -13,6 +13,7 @@ local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemVisuals = require("../items/ItemVisuals")
 local KartBoundsData = require(Shared.kart.KartBoundsData)
+local KartGfx = require("./KartGfx")
 local KartTuning = require(Shared.KartTuning)
 local KartVisualMath = require(Shared.kart.KartVisualMath)
 local RefereePresentation = require("./RefereePresentation")
@@ -58,32 +59,15 @@ export type VisualKart = {
 	attachments: { [number]: AttachmentVisual },
 	plungerFacePart: MeshPart?,
 	plungerFaceLocalCf: CFrame,
-	sparkLeft: Part,
-	sparkRight: Part,
-	sparkLocalLeftCf: CFrame,
-	sparkLocalRightCf: CFrame,
-	skidEmitterL: ParticleEmitter,
-	skidEmitterR: ParticleEmitter,
-	exhaustLeft: Part,
-	exhaustRight: Part,
-	exhaustLocalLeftCf: CFrame,
-	exhaustLocalRightCf: CFrame,
-	nitroEmitterL: ParticleEmitter,
-	nitroEmitterR: ParticleEmitter,
-	nitroLight: PointLight,
+	gfx: KartGfx.KartGfx,
 	slipstreamVfx: SlipstreamVfx.SlipstreamVfxInstance,
+	originCf: CFrame, -- ground-level kart origin from the last update
 	rescueBird: RefereePresentation.RescueBirdHandle?,
 	nametagGui: BillboardGui?,
 	nametagLabel: TextLabel?,
 	variantHighlight: Highlight?,
 	appliedVariantIdx: number?,
 	kartHeightM: number,
-}
-
-local TIER_COLORS: { [number]: Color3 } = {
-	[0] = Color3.fromRGB(220, 225, 235),
-	[1] = Color3.fromRGB(255, 210, 40),
-	[2] = Color3.fromRGB(255, 65, 45),
 }
 
 local WHEEL_SLOT_NAMES = {
@@ -206,107 +190,6 @@ local function makeVfxHolder(
 	return part
 end
 
-local function attachVfx(
-	model: Model,
-	profile: KartTuning.KartProfile
-): (
-	Part,
-	Part,
-	CFrame,
-	CFrame,
-	ParticleEmitter,
-	ParticleEmitter,
-	Part,
-	Part,
-	CFrame,
-	CFrame,
-	ParticleEmitter,
-	ParticleEmitter,
-	PointLight
-)
-	local wStuds = Units.metersToStuds(profile.width)
-	local lStuds = Units.metersToStuds(profile.length)
-
-	local sparkSize = Vector3.new(Units.metersToStuds(0.13), Units.metersToStuds(0.10), Units.metersToStuds(0.16))
-	local function makeSkidUnit(name: string, localCf: CFrame): (Part, CFrame, ParticleEmitter)
-		local bar = makeVfxHolder(name, sparkSize, TIER_COLORS[0], Enum.Material.Neon, model)
-		bar.Transparency = 0.85
-		bar.CFrame = localCf
-
-		local em = Instance.new("ParticleEmitter")
-		em.Name = name .. "_Emitter"
-		em.Enabled = false
-		em.Rate = 45
-		em.Lifetime = NumberRange.new(0.15, 0.30)
-		em.Speed = NumberRange.new(2, 5)
-		em.SpreadAngle = Vector2.new(25, 25)
-		em.EmissionDirection = Enum.NormalId.Back
-		em.Size = NumberSequence.new(0.14, 0.02)
-		em.Color = ColorSequence.new(TIER_COLORS[1])
-		em.LightEmission = 0.9
-		em.Parent = bar
-		return bar, localCf, em
-	end
-
-	-- Place sparks just behind rear wheels near ground contact (kart_gfx.cpp:L69-L89)
-	local sparkLocalLeftCf = CFrame.new(-0.355, 0.05, 0.42)
-	local sparkLocalRightCf = CFrame.new(0.355, 0.05, 0.42)
-	local sparkLeft, _, skidEmitterL = makeSkidUnit("SparkLeft", sparkLocalLeftCf)
-	local sparkRight, _, skidEmitterR = makeSkidUnit("SparkRight", sparkLocalRightCf)
-
-	-- Nitro emitters at kart.xml:L34-L37 (+-0.20, 0.36, +0.58) relative to kart origin
-	local function makeExhaustUnit(name: string, localCf: CFrame): (Part, CFrame, ParticleEmitter)
-		local holder =
-			makeVfxHolder(name, Vector3.new(0.08, 0.08, 0.08), Color3.fromRGB(60, 68, 82), Enum.Material.Metal, model)
-		holder.Transparency = 1.0
-		holder.CFrame = localCf
-
-		local flame = Instance.new("ParticleEmitter")
-		flame.Name = name .. "_NitroFlame"
-		flame.Enabled = false
-		flame.Rate = 75
-		flame.Lifetime = NumberRange.new(0.12, 0.22)
-		flame.Speed = NumberRange.new(6, 11)
-		flame.SpreadAngle = Vector2.new(10, 10)
-		flame.EmissionDirection = Enum.NormalId.Back
-		flame.Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.22),
-			NumberSequenceKeypoint.new(1, 0.04),
-		})
-		flame.Color = ColorSequence.new(Color3.fromRGB(40, 215, 255), Color3.fromRGB(0, 102, 255))
-		flame.LightEmission = 1.0
-		flame.Parent = holder
-		return holder, localCf, flame
-	end
-
-	local exhaustLocalLeftCf = CFrame.new(-math.min(0.20, wStuds * 0.25), 0.36, math.min(0.58, lStuds * 0.45))
-	local exhaustLocalRightCf = CFrame.new(math.min(0.20, wStuds * 0.25), 0.36, math.min(0.58, lStuds * 0.45))
-	local exhaustLeft, _, nitroEmitterL = makeExhaustUnit("ExhaustLeft", exhaustLocalLeftCf)
-	local exhaustRight, _, nitroEmitterR = makeExhaustUnit("ExhaustRight", exhaustLocalRightCf)
-
-	local nitroLight = Instance.new("PointLight")
-	nitroLight.Name = "NitroLight"
-	nitroLight.Enabled = false
-	nitroLight.Color = Color3.fromRGB(0, 102, 255) -- kart_gfx.cpp:L61 (0, 0.4, 1.0)
-	nitroLight.Range = 10
-	nitroLight.Brightness = 2.0
-	nitroLight.Parent = exhaustLeft
-
-	return sparkLeft,
-		sparkRight,
-		sparkLocalLeftCf,
-		sparkLocalRightCf,
-		skidEmitterL,
-		skidEmitterR,
-		exhaustLeft,
-		exhaustRight,
-		exhaustLocalLeftCf,
-		exhaustLocalRightCf,
-		nitroEmitterL,
-		nitroEmitterR,
-		nitroLight
-end
-
 local function buildGreyboxFallback(model: Model, profile: KartTuning.KartProfile): ({ StaticSubpart }, { WheelVisual })
 	local wStuds = Units.metersToStuds(profile.width)
 	local hStuds = Units.metersToStuds(profile.collisionHeight)
@@ -354,7 +237,8 @@ function KartPresentation.create(
 	profile: KartTuning.KartProfile,
 	kartId: string?,
 	nametagText: string?,
-	skinVariant: (string | number)?
+	skinVariant: (string | number)?,
+	isAI: boolean?
 ): VisualKart
 	local keyStr = if typeof(kartKey) == "string" then kartKey else tostring((kartKey :: Player).UserId)
 	local folder = Workspace:FindFirstChild(GreyboxProtocol.LOCAL_KARTS_FOLDER)
@@ -470,9 +354,6 @@ function KartPresentation.create(
 		table.insert(staticParts, { part = rootPart :: BasePart, localCf = CFrame.identity, baseSize = rootPart.Size })
 	end
 
-	local sparkLeft, sparkRight, sparkLocalLeftCf, sparkLocalRightCf, skidEmitterL, skidEmitterR, exhaustLeft, exhaustRight, exhaustLocalLeftCf, exhaustLocalRightCf, nitroEmitterL, nitroEmitterR, nitroLight =
-		attachVfx(model, profile)
-
 	local attachmentDefs = {
 		{ atype = ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD, itemId = "bubblegum_shield", trans = 0.45 },
 		{ atype = ItemTuning.ATTACHMENT_PARACHUTE, itemId = "parachute", trans = 0.0 },
@@ -531,7 +412,21 @@ function KartPresentation.create(
 		plungerFacePart = pFace
 	end
 
-	local slipstreamVfx = SlipstreamVfx.create(model, profile)
+	local chassisPart: BasePart? = model.PrimaryPart
+	local chassisLocalCf = CFrame.identity
+	for _, sp in staticParts do
+		if sp.part == chassisPart then
+			chassisLocalCf = sp.localCf
+		end
+	end
+	local gfx = KartGfx.create(model, chassisPart or staticParts[1].part, chassisLocalCf, resolvedKartId)
+	local slipstreamVfx = SlipstreamVfx.create()
+	model:SetAttribute("OpenKartIsAI", isAI == true)
+	-- Skid marks and slipstream Beams live in world space, so release them with the model.
+	model.Destroying:Connect(function()
+		KartGfx.destroy(gfx)
+		SlipstreamVfx.destroy(slipstreamVfx)
+	end)
 	local rescueBird = RefereePresentation.createRescueBird(model)
 
 	-- Nametag BillboardGui attached after hydration completes (world.cpp:L563-L564: nil for local kart)
@@ -583,20 +478,9 @@ function KartPresentation.create(
 		attachments = attachments,
 		plungerFacePart = plungerFacePart,
 		plungerFaceLocalCf = plungerFaceLocalCf,
-		sparkLeft = sparkLeft,
-		sparkRight = sparkRight,
-		sparkLocalLeftCf = sparkLocalLeftCf,
-		sparkLocalRightCf = sparkLocalRightCf,
-		skidEmitterL = skidEmitterL,
-		skidEmitterR = skidEmitterR,
-		exhaustLeft = exhaustLeft,
-		exhaustRight = exhaustRight,
-		exhaustLocalLeftCf = exhaustLocalLeftCf,
-		exhaustLocalRightCf = exhaustLocalRightCf,
-		nitroEmitterL = nitroEmitterL,
-		nitroEmitterR = nitroEmitterR,
-		nitroLight = nitroLight,
+		gfx = gfx,
 		slipstreamVfx = slipstreamVfx,
+		originCf = CFrame.identity,
 		rescueBird = rescueBird,
 		nametagGui = nametagGui,
 		nametagLabel = nametagLabel,
@@ -607,6 +491,15 @@ function KartPresentation.create(
 	KartPresentation.applySkinVariant(createdVisual, skinVariant)
 	return createdVisual
 end
+
+export type EffectsInput = {
+	engineMaxSpeed: number,
+	wheelsOnGround: boolean,
+	numKarts: number,
+	zipperTriggered: boolean,
+	slipstreamReady: boolean,
+	raycast: KartGfx.Raycast?,
+}
 
 export type SwatterAnimInput = {
 	phase: number,
@@ -628,7 +521,7 @@ function KartPresentation.update(
 	attachmentType: number?,
 	isSquashed: boolean?,
 	plungerFaceTicks: number?,
-	slipstreamVfxInput: SlipstreamVfxMath.SlipstreamVfxInput?,
+	effects: EffectsInput,
 	attachmentTicksLeft: number?,
 	swatterAnimInput: SwatterAnimInput?,
 	rescueTicks: number?
@@ -636,6 +529,7 @@ function KartPresentation.update(
 	local groundOffsetY = Units.metersToStuds(KartVisualMath.computeBodyGroundOffsetY())
 	local kartOriginCf = bodyCFrame * CFrame.new(0, groundOffsetY, 0)
 	local squashScaleY = if isSquashed == true then 0.5 else 1.0
+	visuals.originCf = kartOriginCf
 
 	for _, sp in visuals.staticParts do
 		sp.part.Size = Vector3.new(sp.baseSize.X, sp.baseSize.Y * squashScaleY, sp.baseSize.Z)
@@ -655,35 +549,18 @@ function KartPresentation.update(
 			* CFrame.Angles(w.spinRad, 0, 0)
 	end
 
-	visuals.sparkLeft.CFrame = kartOriginCf * visuals.sparkLocalLeftCf
-	visuals.sparkRight.CFrame = kartOriginCf * visuals.sparkLocalRightCf
-	visuals.exhaustLeft.CFrame = kartOriginCf * visuals.exhaustLocalLeftCf
-	visuals.exhaustRight.CFrame = kartOriginCf * visuals.exhaustLocalRightCf
-
-	-- Skid tier wheel sparks (src/karts/kart_gfx.cpp:L69-L89, L118-L123)
-	local tierColor = TIER_COLORS[skidTier] or TIER_COLORS[0]
-	local isAccum = (skidState == "SKID_ACCUMULATE_LEFT" or skidState == "SKID_ACCUMULATE_RIGHT")
-	local sparkTrans = if isAccum then 0.0 else 0.85
-	visuals.sparkLeft.Color = tierColor
-	visuals.sparkRight.Color = tierColor
-	visuals.sparkLeft.Transparency = sparkTrans
-	visuals.sparkRight.Transparency = sparkTrans
-	local particleMultAttr = visuals.model:GetAttribute("OpenKartParticleMult")
-	local particleEnabled = if typeof(particleMultAttr) == "number" then particleMultAttr > 0 else true
-	local emitSkid = isAccum and skidTier >= 1 and particleEnabled
-	visuals.skidEmitterL.Enabled = emitSkid
-	visuals.skidEmitterR.Enabled = emitSkid
-	if emitSkid then
-		local seqColor = ColorSequence.new(tierColor)
-		visuals.skidEmitterL.Color = seqColor
-		visuals.skidEmitterR.Color = seqColor
-	end
-
-	-- Nitro exhaust flame emitters + rear point light
-	local emitNitro = nitroActive and particleEnabled
-	visuals.nitroEmitterL.Enabled = emitNitro
-	visuals.nitroEmitterR.Enabled = emitNitro
-	visuals.nitroLight.Enabled = nitroActive and visuals.model:GetAttribute("OpenKartDynamicLights") ~= false
+	KartGfx.update(visuals.gfx, kartOriginCf, {
+		speed = speedMps,
+		engineMaxSpeed = effects.engineMaxSpeed,
+		skidState = skidState,
+		skidTier = skidTier,
+		nitroActive = nitroActive,
+		wheelsOnGround = effects.wheelsOnGround,
+		numKarts = effects.numKarts,
+		zipperTriggered = effects.zipperTriggered,
+		slipstreamReady = effects.slipstreamReady,
+		raycast = effects.raycast,
+	}, dt)
 
 	-- Active kart attachment visual mesh + expiring shield flash + tick-driven swatter/bomb-removal (attachment.cpp:L570-L668, swatter.cpp:L111-L226)
 	local activeAttach = attachmentType or ItemTuning.ATTACHMENT_NONE
@@ -792,26 +669,7 @@ function KartPresentation.update(
 		end
 	end
 
-	SlipstreamVfx.update(
-		visuals.slipstreamVfx,
-		kartOriginCf,
-		slipstreamVfxInput,
-		if typeof(particleMultAttr) == "number" then particleMultAttr else 1
-	)
 	RefereePresentation.updateRescueBird(visuals.rescueBird, kartOriginCf, visuals.kartHeightM, rescueTicks or 0)
-end
-
-local function applyEmitterSettings(emitter: ParticleEmitter, particleMultiplier: number)
-	local baseRate = emitter:GetAttribute("OpenKartBaseRate")
-	if typeof(baseRate) ~= "number" then
-		baseRate = emitter.Rate
-		emitter:SetAttribute("OpenKartBaseRate", baseRate)
-	end
-	local mult = math.clamp(particleMultiplier, 0, 1)
-	emitter.Rate = (baseRate :: number) * mult
-	if mult <= 0 then
-		emitter.Enabled = false
-	end
 end
 
 function KartPresentation.applySkinVariant(visual: VisualKart, variantOrIdx: (string | number)?): ()
@@ -837,12 +695,13 @@ function KartPresentation.applySkinVariant(visual: VisualKart, variantOrIdx: (st
 end
 
 function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: SettingsSchema.GraphicsSettings)
-	local particleMultiplier = SettingsSchema.getParticleRateMultiplier(graphics.particles)
 	local shadowsEnabled = graphics.shadows > 0
-	visual.model:SetAttribute("OpenKartParticleMult", math.clamp(particleMultiplier, 0, 1))
+	-- KartGfx reads these every frame (STK importance gating and dynamic lights)
+	visual.model:SetAttribute("OpenKartParticlesLevel", graphics.particles)
 	visual.model:SetAttribute("OpenKartDynamicLights", graphics.dynamicLights)
 	if not graphics.dynamicLights then
-		visual.nitroLight.Enabled = false
+		visual.gfx.nitroLight.Enabled = false
+		visual.gfx.skidLight.Enabled = false
 	end
 	if visual.variantHighlight ~= nil then
 		visual.variantHighlight.Enabled = graphics.kartHighlight
@@ -853,10 +712,23 @@ function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: Sett
 	for _, wheel in ipairs(visual.wheels) do
 		wheel.part.CastShadow = shadowsEnabled
 	end
-	applyEmitterSettings(visual.skidEmitterL, particleMultiplier)
-	applyEmitterSettings(visual.skidEmitterR, particleMultiplier)
-	applyEmitterSettings(visual.nitroEmitterL, particleMultiplier)
-	applyEmitterSettings(visual.nitroEmitterR, particleMultiplier)
+end
+
+-- Drawn after all karts have been posed, so the funnel reaches the target's current position.
+function KartPresentation.updateSlipstream(visual: VisualKart, input: SlipstreamVfxMath.SlipstreamVfxInput?, dt: number)
+	SlipstreamVfx.update(visual.slipstreamVfx, visual.originCf, input, dt)
+end
+
+-- Clears every effect of a kart that is kept alive but taken out of the race.
+function KartPresentation.reset(visual: VisualKart)
+	KartGfx.reset(visual.gfx)
+	SlipstreamVfx.destroy(visual.slipstreamVfx)
+end
+
+function KartPresentation.destroy(visual: VisualKart)
+	KartGfx.destroy(visual.gfx)
+	SlipstreamVfx.destroy(visual.slipstreamVfx)
+	visual.model:Destroy()
 end
 
 return table.freeze(KartPresentation)

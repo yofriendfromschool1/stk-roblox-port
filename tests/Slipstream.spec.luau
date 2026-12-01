@@ -414,42 +414,128 @@ return {
 		end,
 	},
 	{
-		name = "SlipstreamVfxMath two-state charge: CHARGING (white) -> CHARGED (yellow) -> NONE on exit",
+		name = "SlipstreamVfxMath stages: NONE -> CHARGING -> READY -> BONUS (speed > 2) -> NONE",
 		fn = function()
-			local idle = SlipstreamVfxMath.evaluate({
-				inZone = false,
-				chargeTicks = 0,
-				minCollectTicks = 300,
-			})
-			assert(not idle.enabled and idle.stage == "NONE", "idle must disable emitter")
+			local function eval(inZone: boolean, time: number, bonus: number, speed: number, hasTarget: boolean?)
+				return SlipstreamVfxMath.evaluate({
+					inZone = inZone,
+					slipstreamTime = time,
+					bonusTime = bonus,
+					speed = speed,
+					minCollectTime = 2.5,
+					maxCollectTime = 8.0,
+					targetPosition = if hasTarget == false then nil else { x = 0, y = 0, z = -8 },
+				})
+			end
+			local idle = eval(false, 0, 0, 20)
+			assert(idle.stage == "NONE" and not idle.stream.visible and not idle.bonus.visible, "idle")
 
-			local cEarly = SlipstreamVfxMath.evaluate({
-				inZone = true,
-				chargeTicks = 60,
-				minCollectTicks = 300,
-			})
-			local cMid = SlipstreamVfxMath.evaluate({
-				inZone = true,
-				chargeTicks = 240,
-				minCollectTicks = 300,
-			})
-			local cReady = SlipstreamVfxMath.evaluate({
-				inZone = true,
-				chargeTicks = 301,
-				minCollectTicks = 300,
-			})
-			assert(cEarly.enabled and cEarly.stage == "CHARGING", "early collect")
-			assert(cEarly.colorR == 255 and cEarly.colorG == 255 and cEarly.colorB == 255, "charging is white")
-			assert(cMid.enabled and cMid.stage == "CHARGING" and cMid.intensity > cEarly.intensity, "collect ramps")
-			assert(cReady.enabled and cReady.stage == "CHARGED" and cReady.rate > cMid.rate, "charged ramps rate")
-			assert(cReady.colorR == 255 and cReady.colorG == 208 and cReady.colorB == 41, "charged is yellow")
+			local early = eval(true, 0.5, 0, 20)
+			assert(early.stage == "CHARGING" and early.stream.visible, "charging")
+			assert(early.stream.texture == "slipstream_rot.png", "charging uses slipstream.png")
+			assertNear(early.stream.alpha, 0.5, 1e-9, "alpha follows time")
 
-			local postExit = SlipstreamVfxMath.evaluate({
-				inZone = false,
-				chargeTicks = 0,
-				minCollectTicks = 300,
-			})
-			assert(not postExit.enabled and postExit.stage == "NONE", "post-exit boost must disable streaks")
+			local one = eval(true, 1.0, 0, 20)
+			assertNear(one.stream.alpha, 1.0, 1e-9, "alpha at 1 s")
+			assertNear(one.stream.uvSpeed, 0.5, 1e-9, "uv speed t/2")
+
+			local justBefore = eval(true, 2.49, 0, 20)
+			assert(justBefore.stage == "CHARGING", "still charging below min-collect")
+			local ready = eval(true, 2.5, 0, 20)
+			assert(ready.stage == "READY" and ready.stream.texture == "slipstream2_rot.png", "ready texture")
+			assertNear(ready.stream.alpha, 1.0, 1e-9, "alpha clamps at 1")
+			assertNear(eval(true, 8, 0, 20).stream.uvSpeed, 4.0, 1e-9, "uv speed at max collect")
+			assertNear(eval(true, 10, 0, 20).stream.uvSpeed, 4.0, 1e-9, "uv speed caps at max collect")
+
+			local boost = eval(false, 0, 3.0, 20)
+			assert(boost.stage == "BONUS" and boost.bonus.visible and not boost.stream.visible, "bonus only")
+			assert(boost.bonus.texture == "slipstream_bonus_rot.png", "bonus texture")
+			assertNear(boost.bonus.alpha, 1.0, 1e-9, "bonus alpha clamps")
+			assertNear(boost.bonus.uvSpeed, 3.0, 1e-9, "bonus uv speed 1 + t / 1.5")
+			assertNear(eval(false, 0, 0.25, 20).bonus.alpha, 0.25, 1e-9, "bonus fades with its time")
+			assert(not eval(false, 0, 3.0, 2.0).bonus.visible, "bonus needs speed > 2")
+
+			-- A new wake can charge while the previous bonus is still running
+			local both = eval(true, 1.0, 2.0, 20)
+			assert(both.stream.visible and both.bonus.visible, "funnel and bonus are independent")
+
+			assert(not eval(true, 1.0, 0, 20, false).stream.visible, "no target, no funnel")
+			assert(not eval(false, 1.0, 0, 20).stream.visible, "leaving the zone hides the funnel at once")
+			local cleared = SlipstreamVfxMath.evaluate(nil)
+			assert(cleared.stage == "NONE" and not cleared.stream.visible and not cleared.bonus.visible, "reset")
+		end,
+	},
+	{
+		name = "SlipstreamVfxMath funnel geometry: 14 strips from 0.25|d| to 1.25|d| with a bottom gap",
+		fn = function()
+			local me = { x = 0, y = 0, z = 0 }
+			local target = { x = 0, y = 0, z = -16 }
+			local strips = SlipstreamVfxMath.funnelStrips(me, target)
+			assert(#strips == 14, "14 of 15 segments are drawn")
+			local inset = math.cos(math.pi / 15)
+			for _, s in strips do
+				assertNear(s.p0.z, -4, 1e-9, "wide end at 0.25 |d|")
+				assertNear(s.p1.z, -20, 1e-9, "narrow end at 1.25 |d|")
+				local r0 = math.sqrt(s.p0.x ^ 2 + (s.p0.y - 0.2) ^ 2)
+				local r1 = math.sqrt(s.p1.x ^ 2 + (s.p1.y - 0.2) ^ 2)
+				assertNear(r0, 1.5 * inset, 1e-9, "first ring radius")
+				assertNear(r1, 0.5 * inset, 1e-9, "last ring radius")
+				assertNear((r0 + r1) / 2, 1.0 * inset, 1e-9, "linear taper passes through the middle ring")
+				assertNear(s.width0, 2 * 1.5 * math.sin(math.pi / 15), 1e-9, "wide chord")
+				assertNear(s.width1, 2 * 0.5 * math.sin(math.pi / 15), 1e-9, "narrow chord")
+				local axis = Math3D.sub(s.p1, s.p0)
+				assertNear(Math3D.dot(axis, s.tangent), 0, 1e-9, "width axis is perpendicular to the strip")
+				assertNear(Math3D.len(s.tangent), 1, 1e-9, "unit tangent")
+				assert((s.p0.y - 0.2) / r0 > -0.999, "no strip is centred on the open bottom segment")
+			end
+			-- theta = 0 is the bottom; the first strip centre is at 12 degrees, the last at 324 degrees
+			assertNear(strips[1].p0.x, 1.5 * inset * math.sin(math.rad(12)), 1e-9, "first strip angle")
+			assertNear(strips[14].p0.x, 1.5 * inset * math.sin(math.rad(324)), 1e-9, "last strip angle")
+
+			local bonus = SlipstreamVfxMath.bonusFunnelStrips(me, { x = 3, y = 0, z = 0 })
+			assert(#bonus == 14, "bonus strips")
+			for _, s in bonus do
+				assertNear(s.p0.x, 0.4, 1e-9, "bonus starts 0.4 ahead along travel")
+				assertNear(s.p1.x, 1.2, 1e-9, "bonus ends 1.2 ahead, unscaled")
+				assertNear(math.sqrt(s.p0.z ^ 2 + (s.p0.y - 0.2) ^ 2), 0.9 * inset, 1e-9, "bonus wide radius")
+				assertNear(math.sqrt(s.p1.z ^ 2 + (s.p1.y - 0.2) ^ 2), 0.3 * inset, 1e-9, "bonus narrow radius")
+			end
+		end,
+	},
+	{
+		name = "SlipstreamVfxMath scroll integration is frame-rate independent",
+		fn = function()
+			local function run(fps: number): number
+				local offset = 0.0
+				for _ = 1, fps * 3 do
+					offset = SlipstreamVfxMath.advanceScroll(offset, 1.7, 1 / fps)
+				end
+				return offset
+			end
+			assertNear(run(60), run(540), 1e-9, "same offset at 60 and 540 FPS")
+			assertNear(run(60), (1.7 * 3) % 1, 1e-9, "offset = speed * time mod 1")
+		end,
+	},
+	{
+		name = "SlipstreamVfxMath remote inference: zone from rising time, target = nearest kart ahead in reach",
+		fn = function()
+			assert(SlipstreamVfxMath.inferInZone(0, 0.1, false), "rising")
+			assert(SlipstreamVfxMath.inferInZone(0.1, 0.1, true), "unchanged between snapshots keeps state")
+			assert(not SlipstreamVfxMath.inferInZone(0.1, 0.1, false), "unchanged keeps outside")
+			assert(not SlipstreamVfxMath.inferInZone(1.0, 0.9, true), "decaying means outside")
+			assert(not SlipstreamVfxMath.inferInZone(3.0, 0, true), "zero means outside")
+
+			local function kart(id: number, x: number, z: number, speed: number)
+				return { id = id, position = { x = x, y = 0, z = z }, speed = speed }
+			end
+			local forward = { x = 0, y = 0, z = -1 }
+			local me = { x = 0, y = 0, z = 0 }
+			local karts = { kart(1, 0, 0, 20), kart(2, 0, -9, 20), kart(3, 0.5, -5, 20), kart(4, 0, 6, 20) }
+			assert(SlipstreamVfxMath.pickVisualTarget(me, forward, 1, karts) == 3, "nearest kart ahead")
+			assert(SlipstreamVfxMath.pickVisualTarget(me, forward, 1, { kart(4, 0, 6, 20) }) == nil, "behind")
+			assert(SlipstreamVfxMath.pickVisualTarget(me, forward, 1, { kart(5, 6, -3, 20) }) == nil, "beside")
+			assert(SlipstreamVfxMath.pickVisualTarget(me, forward, 1, { kart(6, 0, -30, 20) }) == nil, "too far")
+			assert(SlipstreamVfxMath.pickVisualTarget(me, forward, 1, { kart(7, 0, -9, 2) }) == nil, "slow wake")
 		end,
 	},
 	{
@@ -496,8 +582,12 @@ return {
 						advanceSyntheticState(p.state, DT)
 						SlipstreamVfxMath.evaluate({
 							inZone = p.state.slipstream.inZone,
-							chargeTicks = p.state.slipstream.chargeTicks,
-							minCollectTicks = FixedStep.timeToTicks(p.state.profile.slipstream.minCollectTime),
+							slipstreamTime = p.state.slipstream.slipstreamTime,
+							bonusTime = p.state.slipstream.bonusTime,
+							speed = p.state.speed,
+							minCollectTime = p.state.profile.slipstream.minCollectTime,
+							maxCollectTime = p.state.profile.slipstream.maxCollectTime,
+							targetPosition = p.state.pos,
 						})
 					end
 					KartSolver.stepSlipstream(parts, DT, tick)

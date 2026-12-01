@@ -1091,6 +1091,53 @@ def emit_kart_model_json(
     }
 
 
+def read_official_kart_sizes(official_karts_xml: Path) -> dict[str, list[float]]:
+    """[width, height, length] per kart from STK data/official_karts.xml (abstract_kart.cpp:L119-L140)."""
+    root = ET.parse(official_karts_xml).getroot()
+    return {
+        el.get("name", ""): [float(el.get(key, "0")) for key in ("width", "height", "length")]
+        for el in root.findall("kart")
+    }
+
+
+def compute_gfx_anchors(spec: KartSpec, size_3dp: list[float]) -> dict[str, Any]:
+    """Kart-origin anchors used by the STK kart particle effects, in Roblox space (S = diag(1, 1, -1)).
+
+    `size_3dp` is [width, height, length]: the official values when known, else the mesh bounds
+    truncated like KartModel::loadModels (kart_model.cpp:L766-L777).
+    Consumers apply the offsets of kart_gfx.cpp:L94-L108.
+    """
+    wheels = {w.slot: w for w in spec.wheels}
+    nitro = {ne.name: ne for ne in spec.nitro_emitters}
+
+    def pos(vec: Vec3) -> list[float]:
+        return [round(v, 6) + 0.0 for v in (vec[0], vec[1], -vec[2])]
+
+    width, height, length = size_3dp
+
+    def wheel_pos(slot: str, default_x_sign: float) -> list[float]:
+        wheel = wheels.get(slot)
+        if wheel is not None:
+            return pos(wheel.position_m)
+        # Undefined wheels sit at the model corners (kart_model.cpp:L782-L793).
+        return pos((default_x_sign * 0.5 * width, 0.0, -0.5 * length))
+
+    front_right = wheels.get("front-right")
+    anchors: dict[str, Any] = {
+        "length": length,
+        "height": height,
+        "rearLeftWheel": wheel_pos("rear-left", -1.0),
+        "rearRightWheel": wheel_pos("rear-right", 1.0),
+        "hasExhaust": bool(spec.exhaust_file),
+        # AbstractKart::isWheeless (abstract_kart.cpp:L202-L205): no model for wheel 0 (front-right).
+        "wheelless": front_right is None or not front_right.model_file,
+    }
+    for key, tag in (("nitroA", "nitro-emitter-a"), ("nitroB", "nitro-emitter-b")):
+        if tag in nitro:
+            anchors[key] = pos(nitro[tag].position_m)
+    return anchors
+
+
 def convert_kart(
     kart_dir: Path,
     out_model: Path,
@@ -1098,6 +1145,7 @@ def convert_kart(
     report_path: Optional[Path] = None,
     revision: str = "",
     assets_manifest_path: Optional[Path] = None,
+    official_size: Optional[list[float]] = None,
 ) -> dict[str, Any]:
     """Convert one STK kart directory into static `.glb` meshes + Rojo `.model.json` + JSON audit report."""
     kart_id = kart_dir.name
@@ -1266,6 +1314,7 @@ def convert_kart(
         "total_vertices": sum(p["vertex_count"] for p in part_entries),
         "total_triangles": sum(p["triangle_count"] for p in part_entries),
         "materials": [asdict(m) for m in materials],
+        "gfx_anchors": compute_gfx_anchors(spec, official_size or trunc_3dp),
         "parts": part_entries,
         "assembly_glb": str(assembly_glb_path.as_posix()),
         "model_json": str(out_model.as_posix()),
@@ -1290,6 +1339,19 @@ def emit_kart_bounds_luau(reports: list[dict[str, Any]], out_path: Path) -> None
         "",
         "KartBoundsData.TOLERANCE_STUDS = 0.005",
         "",
+        "-- Kart-origin particle anchors (kart.xml reflected into Roblox space) and the model",
+        "-- height/length from STK data/official_karts.xml.",
+        "export type GfxAnchors = {",
+        "\tlength: number,",
+        "\theight: number,",
+        "\trearLeftWheel: { number },",
+        "\trearRightWheel: { number },",
+        "\thasExhaust: boolean,",
+        "\twheelless: boolean,",
+        "\tnitroA: { number }?,",
+        "\tnitroB: { number }?,",
+        "}",
+        "",
         "KartBoundsData.karts = table.freeze({",
     ]
     for rep in sorted(reports, key=lambda r: r["kart_id"]):
@@ -1311,7 +1373,27 @@ def emit_kart_bounds_luau(reports: list[dict[str, Any]], out_path: Path) -> None
         lines.append("\t}),")
     lines.append("}) :: { [string]: { [string]: { number } } }")
     lines.append("")
+    lines.append("-- Table literals take the annotated type here, so the optional fields type-check.")
+    lines.append("local function gfx(value: GfxAnchors): GfxAnchors")
+    lines.append("\treturn table.freeze(value)")
+    lines.append("end")
+    lines.append("")
+    lines.append("KartBoundsData.gfxAnchors = table.freeze({")
+    for rep in sorted(reports, key=lambda r: r["kart_id"]):
+        anchors = rep["gfx_anchors"]
+        lines.append(f'\t["{rep["kart_id"]}"] = gfx({{')
+        lines.append(f'\t\tlength = {anchors["length"]},')
+        lines.append(f'\t\theight = {anchors["height"]},')
+        for key in ("rearLeftWheel", "rearRightWheel", "nitroA", "nitroB"):
+            if key in anchors:
+                x, y, z = anchors[key]
+                lines.append(f"\t\t{key} = table.freeze({{ {x}, {y}, {z} }}),")
+        for key in ("hasExhaust", "wheelless"):
+            lines.append(f'\t\t{key} = {"true" if anchors[key] else "false"},')
+        lines.append("\t}),")
+    lines.append("}) :: { [string]: GfxAnchors }")
+    lines.append("")
     lines.append("return table.freeze(KartBoundsData)")
     lines.append("")
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n".join(lines), encoding="utf-8")
+    out_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")

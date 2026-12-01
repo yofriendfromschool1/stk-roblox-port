@@ -706,6 +706,49 @@ class TestStk2Rbx(unittest.TestCase):
                 {"ChassisRoot", "Body", "Driver", "WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"},
             )
 
+            # NitroEmitterA/B sit on ChassisRoot at the reflected kart.xml points
+            chassis = next(c for c in model_doc["Children"] if c["Name"] == "ChassisRoot")
+            centre = chassis["Properties"]["CFrame"]["CFrame"]["position"]
+            emitters = {c["Name"]: c["Properties"]["CFrame"]["CFrame"]["position"] for c in chassis["Children"]}
+            self.assertEqual(set(emitters), {"NitroEmitterA", "NitroEmitterB"})
+            anchors = report["gfx_anchors"]
+            for name, key, x in (("NitroEmitterA", "nitroA", 0.2), ("NitroEmitterB", "nitroB", -0.2)):
+                self.assertEqual(anchors[key], [x, 0.36, 0.58])
+                for axis in range(3):
+                    self.assertAlmostEqual(emitters[name][axis] + centre[axis], anchors[key][axis], delta=2e-4)
+            self.assertEqual(anchors["rearRightWheel"], [0.36, 0.14, 0.34])
+            self.assertEqual(anchors["rearLeftWheel"], [-0.36, 0.14, 0.34])
+            self.assertFalse(anchors["wheelless"])
+            self.assertFalse(anchors["hasExhaust"])
+
+    @unittest.skipUnless(
+        Path(r"C:\dev\stk-assets\karts").is_dir() and Path(r"C:\dev\stk-code\data\official_karts.xml").exists(),
+        "upstream karts or official_karts.xml not present",
+    )
+    def test_kart_gfx_anchors_match_upstream_roster(self) -> None:
+        import xml.etree.ElementTree as ET
+        from tools.stk2rbx.kart_emit import compute_gfx_anchors, parse_kart_xml, read_official_kart_sizes
+
+        sizes = read_official_kart_sizes(Path(r"C:\dev\stk-code\data\official_karts.xml"))
+        self.assertEqual(len(sizes), 18)
+        wheelless = []
+        for kart_id, size in sizes.items():
+            kart_xml = Path(r"C:\dev\stk-assets\karts") / kart_id / "kart.xml"
+            anchors = compute_gfx_anchors(parse_kart_xml(kart_xml), size)
+            self.assertEqual([anchors["height"], anchors["length"]], size[1:])
+            if anchors["wheelless"]:
+                wheelless.append(kart_id)
+            root = ET.parse(kart_xml).getroot()
+            for key, tag in (("nitroA", "nitro-emitter-a"), ("nitroB", "nitro-emitter-b")):
+                x, y, z = (float(v) for v in root.find("nitro-emitter").find(tag).get("position").split())
+                for got, want in zip(anchors[key], (x, y, -z)):
+                    self.assertAlmostEqual(got, want, delta=1e-6)
+        self.assertEqual(sorted(wheelless), ["gnu", "sara_the_racer", "xue"])
+        # Default wheel corners for a kart without <wheels> (kart_model.cpp:L782-L793)
+        gnu = compute_gfx_anchors(parse_kart_xml(Path(r"C:\dev\stk-assets\karts\gnu\kart.xml")), sizes["gnu"])
+        self.assertAlmostEqual(gnu["rearRightWheel"][0], 0.5 * sizes["gnu"][0], delta=1e-6)
+        self.assertAlmostEqual(gnu["rearRightWheel"][2], 0.5 * sizes["gnu"][2], delta=1e-6)
+
     @unittest.skipUnless(
         Path(r"C:\dev\stk-assets\karts\tux\kart.xml").exists()
         and Path(r"C:\dev\stk-code\data\official_karts.xml").exists(),

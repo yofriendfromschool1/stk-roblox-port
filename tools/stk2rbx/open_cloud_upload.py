@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Upload converted item .glb meshes to Roblox Open Cloud Assets API using ROBLOX_OPEN_CLOUD_KEY."""
+"""Upload item .glb meshes and VFX textures through the Roblox Open Cloud Assets API (ROBLOX_OPEN_CLOUD_KEY)."""
 
 from __future__ import annotations
 
@@ -107,17 +107,137 @@ def upload_glb_model(
     return str(asset_id)
 
 
+def upload_decal_image(
+    img_path: Path,
+    display_name: str,
+    creator_user_id: str,
+    api_key: str,
+    poll_timeout_sec: float = 90.0,
+    description: str = "OpenKart STK 1.5 kart texture/icon (rev 18627)",
+) -> str:
+    """Upload a png/jpeg as a Decal and return the Decal asset id (not the image id)."""
+    ext = img_path.suffix.lower()
+    mime = "image/jpeg" if ext in (".jpg", ".jpeg") else "image/png"
+    boundary = f"----OpenKartDecal{uuid.uuid4().hex}"
+    payload = {
+        "assetType": "Decal",
+        "displayName": display_name[:50],
+        "description": description,
+        "creationContext": {"creator": {"userId": str(creator_user_id)}},
+    }
+    chunks = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="request"\r\nContent-Type: application/json\r\n\r\n{json.dumps(payload, separators=(",", ":"))}\r\n'.encode("utf-8"),
+        f'--{boundary}\r\nContent-Disposition: form-data; name="fileContent"; filename="{img_path.name}"\r\nContent-Type: {mime}\r\n\r\n'.encode("utf-8"),
+        img_path.read_bytes(),
+        f"\r\n--{boundary}--\r\n".encode("utf-8"),
+    ]
+    op = _http_json(ASSETS_ENDPOINT, api_key=api_key, method="POST", body=b"".join(chunks), content_type=f"multipart/form-data; boundary={boundary}")
+    op_id = op.get("operationId") or ""
+    op_path = str(op.get("path") or "").lstrip("/")
+    if not op_path and op_id:
+        op_path = f"assets/v1/operations/{op_id}"
+    elif op_path and not op_path.startswith("assets/"):
+        op_path = f"assets/v1/{op_path}"
+    if not op.get("done"):
+        poll_url = f"{OPEN_CLOUD_BASE}/{op_path}"
+        deadline = time.monotonic() + poll_timeout_sec
+        delay = 1.0
+        while time.monotonic() < deadline:
+            time.sleep(delay)
+            op = _http_json(poll_url, api_key=api_key, method="GET")
+            if op.get("done"):
+                break
+            delay = min(3.0, delay * 1.25)
+    if not op.get("done"):
+        raise TimeoutError(f"Timed out waiting for Decal operation {op_path}")
+    if op.get("error"):
+        raise RuntimeError(f"Decal operation failed: {op['error']}")
+    asset_id = (op.get("response") or {}).get("assetId")
+    if not asset_id:
+        raise RuntimeError(f"Decal operation missing assetId: {op}")
+    return str(asset_id)
+
+
+# Texture name (as keyed in assets/vfx/roblox_assets.json) -> repo-relative file.
+VFX_TEXTURE_FILES: dict[str, str] = {
+    "skid-particle1.png": "assets/vfx/particles/skid-particle1.png",
+    "skid-particle2.png": "assets/vfx/particles/skid-particle2.png",
+    "nitro-particle.png": "assets/vfx/particles/nitro-particle.png",
+    "zipper-particle.png": "assets/vfx/particles/zipper-particle.png",
+    "smoke_nitro_cc0.png": "assets/vfx/particles/smoke_nitro_cc0.png",
+    "skidmarks_cc0.png": "assets/vfx/skidmarks/skidmarks_cc0.png",
+    "slipstream_rot.png": "assets/vfx/slipstream/slipstream_rot.png",
+    "slipstream2_rot.png": "assets/vfx/slipstream/slipstream2_rot.png",
+    "slipstream_bonus_rot.png": "assets/vfx/slipstream/slipstream_bonus_rot.png",
+}
+VFX_MANIFEST = Path("assets/vfx/roblox_assets.json")
+
+
+def pending_vfx_textures(doc: dict[str, Any]) -> list[str]:
+    """Names with neither an image id (`textures`) nor an uploaded Decal (`decals`)."""
+    done = set(doc.get("textures", {})) | set(doc.get("decals", {}))
+    return [name for name in VFX_TEXTURE_FILES if name not in done]
+
+
+def upload_vfx(manifest: Path, repo_root: Path, dry_run: bool, limit: int) -> int:
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    creator_user_id = str(doc.get("creator_user_id") or "")
+    if not creator_user_id:
+        raise RuntimeError("Manifest missing creator_user_id")
+
+    pending = pending_vfx_textures(doc)
+    if limit > 0:
+        pending = pending[:limit]
+    for name in pending:
+        if not (repo_root / VFX_TEXTURE_FILES[name]).is_file():
+            raise FileNotFoundError(f"Missing VFX texture: {VFX_TEXTURE_FILES[name]}")
+    if dry_run:
+        for name in pending:
+            print(f"Would upload {VFX_TEXTURE_FILES[name]}")
+        print(f"Dry run: {len(pending)} VFX texture(s) pending.")
+        return 0
+
+    api_key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
+    if not api_key:
+        raise RuntimeError("Missing ROBLOX_OPEN_CLOUD_KEY environment variable")
+    for name in pending:
+        decal_id = upload_decal_image(
+            repo_root / VFX_TEXTURE_FILES[name],
+            f"OpenKart_vfx_{Path(name).stem}",
+            creator_user_id,
+            api_key,
+            description="OpenKart STK 1.5 VFX texture (rev 18627)",
+        )
+        doc.setdefault("decals", {})[name] = decal_id
+        manifest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"Uploaded {name} -> decalId={decal_id}")
+    print(
+        f"Done: uploaded {len(pending)} VFX decal(s). Resolve each Decal to its image id in Studio "
+        "and record it under `textures`."
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Upload pending item .glb submeshes via Roblox Open Cloud Assets API")
+    parser = argparse.ArgumentParser(description="Upload pending item meshes or VFX textures via Roblox Open Cloud")
+    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx"), default="items")
     parser.add_argument(
         "--manifest",
         type=Path,
-        default=Path("assets/items/roblox_assets.json"),
-        help="Path to assets/items/roblox_assets.json",
+        default=None,
+        help="Manifest path (default: the mode's roblox_assets.json)",
     )
     parser.add_argument("--repo-root", type=Path, default=Path("."))
-    parser.add_argument("--limit", type=int, default=0, help="Optional cap on number of parts to upload (0 = all)")
+    parser.add_argument("--limit", type=int, default=0, help="Optional cap on number of uploads (0 = all)")
+    parser.add_argument("--dry-run", action="store_true", help="upload-vfx only: list pending files, no network")
     args = parser.parse_args(argv)
+
+    if args.mode == "upload-vfx":
+        return upload_vfx(args.manifest or args.repo_root / VFX_MANIFEST, args.repo_root, args.dry_run, args.limit)
+    if args.dry_run:
+        parser.error("--dry-run is only supported for upload-vfx")
+    if args.manifest is None:
+        args.manifest = Path("assets/items/roblox_assets.json")
 
     api_key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
     if not api_key:

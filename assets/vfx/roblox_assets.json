@@ -6,6 +6,26 @@
     "slipstream2.png": "rbxassetid://123533793280683",
     "slipstream_bonus.png": "rbxassetid://113245685011538",
     "streak_core_cc0.png": "rbxassetid://94906245797716",
-    "explode.png": "rbxassetid://97263948438627"
+    "explode.png": "rbxassetid://97263948438627",
+    "skid-particle1.png": "rbxassetid://78708309281541",
+    "skid-particle2.png": "rbxassetid://73004826347594",
+    "nitro-particle.png": "rbxassetid://78323431302802",
+    "zipper-particle.png": "rbxassetid://139158508542987",
+    "smoke_nitro_cc0.png": "rbxassetid://103673144344070",
+    "skidmarks_cc0.png": "rbxassetid://75947985505297",
+    "slipstream_rot.png": "rbxassetid://77563476241781",
+    "slipstream2_rot.png": "rbxassetid://124494815997569",
+    "slipstream_bonus_rot.png": "rbxassetid://75015868613252"
+  },
+  "decals": {
+    "skid-particle1.png": "75630890516109",
+    "skid-particle2.png": "113167968258659",
+    "nitro-particle.png": "137373963465430",
+    "zipper-particle.png": "130794097276811",
+    "smoke_nitro_cc0.png": "90565892716578",
+    "skidmarks_cc0.png": "115158526251862",
+    "slipstream_rot.png": "116153756552512",
+    "slipstream2_rot.png": "139970999972400",
+    "slipstream_bonus_rot.png": "138455665946578"
   }
 }

@@ -33,6 +33,7 @@ local ItemPresentation = require("./items/ItemPresentation")
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
 local KartPresentation = require("./kart/KartPresentation")
+local KartEffects = require("./kart/KartEffects")
 local RefereePresentation = require("./kart/RefereePresentation")
 local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
@@ -46,7 +47,6 @@ local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SfxEvents = require(Shared.audio.SfxEvents)
 local SfxPlayer = require("./SfxPlayer")
 local SkidVisualSmoothing = require(Shared.net.SkidVisualSmoothing)
-local SlipstreamVfxMath = require(Shared.kart.SlipstreamVfxMath)
 local Standings = require(Shared.race.Standings)
 local TouchControls = require("./TouchControls")
 local TrackRegistry = require(Shared.track.TrackRegistry)
@@ -213,6 +213,8 @@ local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
 local remotePrediction = RemoteKartPrediction.new("best")
 local remoteKartStates = remotePrediction.states
 local remoteKartVisuals: { [string]: KartPresentation.VisualKart } = {}
+local remoteKartProfiles: { [string]: KartTuning.KartProfile } = {}
+local kartEffects = KartEffects.create()
 local remoteInterpBuffers: { [string]: RemoteInterp.Buffer } = {}
 local sfxPlayer = SfxPlayer.create()
 local localAudioTracker = SfxEvents.createTracker()
@@ -453,18 +455,21 @@ ClientSettingsState.loadFromServerAsync()
 
 local function teardownClientMatch(destroyLocalVisuals: boolean)
 	touch.reset() -- leaving or rebuilding a race must not carry held touches over
+	KartEffects.reset(kartEffects)
 	if destroyLocalVisuals and visuals.model then
-		visuals.model:Destroy()
+		KartPresentation.destroy(visuals)
 	elseif visuals.model then
+		KartPresentation.reset(visuals)
 		visuals.model.Parent = nil
 	end
 	if startReferee ~= nil then
 		startReferee.model.Parent = nil
 	end
 	for _, rv in remoteKartVisuals do
-		rv.model:Destroy()
+		KartPresentation.destroy(rv)
 	end
 	table.clear(remoteKartVisuals)
+	table.clear(remoteKartProfiles)
 	table.clear(remoteInterpBuffers)
 	RemoteKartPrediction.clear(remotePrediction)
 	table.clear(latestRemoteKarts)
@@ -1248,8 +1253,16 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		if rv == nil then
 			local rKartId = rk.kartId or "tux"
 			local rProf = KartTuning.buildProfileForKart(rKartId, "best")
-			rv = KartPresentation.create(rk.id, rProf, rKartId, resolveRemoteNametag(rk.id), rk.skinVariantIdx)
+			rv = KartPresentation.create(
+				rk.id,
+				rProf,
+				rKartId,
+				resolveRemoteNametag(rk.id),
+				rk.skinVariantIdx,
+				KartEffects.isAIKart(rk.id)
+			)
 			remoteKartVisuals[rk.id] = rv
+			remoteKartProfiles[rk.id] = rProf
 			KartPresentation.applyVisualSettings(rv, ClientSettingsState.get().graphics)
 		else
 			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
@@ -1271,12 +1284,17 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		local rSpeed = if sampled then sampled.speed else rk.speed
 		local rSteer = if sampled then sampled.steer else rk.steer
 		local rCf = RobloxWorldQuery.stkPoseToRobloxCFrame(rPos, rRot, 0, 0)
-		local rSSTime = rk.slipstreamTime or 0.0
-		local remoteVfxInput: SlipstreamVfxMath.SlipstreamVfxInput = {
-			inZone = rSSTime > 0.0,
-			chargeTicks = FixedStep.timeToTicks(rSSTime),
-			minCollectTicks = FixedStep.timeToTicks(profile.slipstream.minCollectTime),
-		}
+		local rPredictedState = remoteKartStates[rk.id]
+		local rEffects = KartEffects.remoteInput(
+			kartEffects,
+			rv,
+			rk,
+			idx,
+			remoteKartProfiles[rk.id] or profile,
+			if rPredictedState then rPredictedState.isOnGround else true,
+			#latestRemoteKarts + 1,
+			worldQuery
+		)
 		KartPresentation.update(
 			rv,
 			rCf,
@@ -1290,7 +1308,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			rk.attachmentType,
 			rk.isSquashed,
 			rk.plungerFaceTicks,
-			remoteVfxInput,
+			rEffects,
 			rk.attachmentTicksLeft,
 			if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER
 				then {
@@ -1332,13 +1350,15 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			plungerFaceTicks = rk.plungerFaceTicks,
 			bounceBackTicks = if rRs then rRs.bounceBackTicks else 0,
 		}, dt, false)
-		SfxPlayer.applyStep(sfxPlayer, rk.id, rStep, rv.model.PrimaryPart or rv.sparkLeft)
+		SfxPlayer.applyStep(sfxPlayer, rk.id, rStep, rv.model.PrimaryPart or rv.staticParts[1].part)
 	end
 	for id, rv in remoteKartVisuals do
 		if not seenRemotes[id] then
 			SfxPlayer.removeKartLoops(sfxPlayer, id)
-			rv.model:Destroy()
+			KartPresentation.destroy(rv)
 			remoteKartVisuals[id] = nil
+			remoteKartProfiles[id] = nil
+			kartEffects.wakes[id] = nil
 			remoteAudioTrackers[id] = nil
 			remoteInterpBuffers[id] = nil
 		end
@@ -1426,11 +1446,16 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		localState.wheels[4].suspensionLength,
 	}
 	debug.profilebegin("OpenKart_KartPres")
-	local localVfxInput: SlipstreamVfxMath.SlipstreamVfxInput = {
-		inZone = localState.slipstream.inZone,
-		chargeTicks = localState.slipstream.chargeTicks,
-		minCollectTicks = FixedStep.timeToTicks(profile.slipstream.minCollectTime),
-	}
+	local localEffects = KartEffects.localInput(
+		kartEffects,
+		localKartId,
+		visuals,
+		localState,
+		profile,
+		interpSpeedMps,
+		#latestRemoteKarts + 1,
+		worldQuery
+	)
 	KartPresentation.update(
 		visuals,
 		bodyCFrame,
@@ -1444,7 +1469,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		tel.attachmentType,
 		tel.isSquashed,
 		tel.plungerFaceTicks,
-		localVfxInput,
+		localEffects,
 		tel.attachmentTicksLeft,
 		if tel.attachmentType == ItemTuning.ATTACHMENT_SWATTER
 			then {
@@ -1456,6 +1481,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			else nil,
 		tel.rescueTicks
 	)
+	KartEffects.drawSlipstreams(kartEffects, profile, dt)
 	RefereePresentation.updateStartReferee(
 		startReferee,
 		renderPose,
@@ -1506,7 +1532,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		startupBoostMps = localState.race.startupBoostMps,
 		startupPenaltyTicks = localState.race.startupPenaltyTicks,
 	}, dt, true)
-	SfxPlayer.applyStep(sfxPlayer, "local", localAudioStep, visuals.model.PrimaryPart or visuals.sparkLeft)
+	SfxPlayer.applyStep(sfxPlayer, "local", localAudioStep, visuals.model.PrimaryPart or visuals.staticParts[1].part)
 	debug.profileend()
 
 	local attrStart = Workspace:GetAttribute("OpenKartRaceStartTime")

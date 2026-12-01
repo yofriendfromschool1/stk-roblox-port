@@ -1,153 +1,199 @@
 --!strict
 -- src/client/kart/SlipstreamVfx.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from src/graphics/slip_stream.cpp:L53-L56, L594-L615, L664-L668 (STK 1.5)
--- Pooled per-kart slipstream trailing-streak ParticleEmitter positioned AHEAD of the chassis (-Z),
--- sweeping tight forward-to-back streaks around the kart, colored strictly by sim charge state.
+-- ported from src/graphics/slip_stream.cpp:L84-L138, L283-L415, L560-L658 (STK 1.5)
+-- The STK airflow funnel and bonus cone as 14 curved-surface Beam strips each. The Beams and
+-- their world-space Attachments are created once per kart and only re-posed afterwards.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local KartTuning = require(Shared.KartTuning)
+local Math3D = require(Shared.sim.Math3D)
 local SlipstreamVfxMath = require(Shared.kart.SlipstreamVfxMath)
 local Units = require(Shared.Units)
+local VfxAssets = require(Shared.vfx.VfxAssets)
 
-export type SlipstreamVfxInstance = {
-	regionPart: Part,
-	emitter: ParticleEmitter,
-	localCf: CFrame,
-	lastEnabled: boolean,
-	lastStage: SlipstreamVfxMath.SlipstreamVfxStage,
-	lastQuantIntensity: number,
-	lastParticleMult: number,
+type Strip = {
+	a0: Attachment,
+	a1: Attachment,
+	beam: Beam,
 }
 
--- Self-authored CC0 single-streak radial core (assets/vfx/slipstream/streak_core_cc0.png)
-local STREAK_TEXTURE = "rbxassetid://94906245797716"
+type Funnel = {
+	strips: { Strip },
+	offset: number,
+	texture: string,
+	alphaStep: number,
+	visible: boolean,
+}
 
-local CHARGING_COLOR = ColorSequence.new(Color3.fromRGB(255, 255, 255))
-local CHARGED_COLOR = ColorSequence.new(Color3.fromRGB(255, 208, 41))
-
-local STREAK_SIZE_SEQ = NumberSequence.new(0.45)
-local CLEAR_TRANSPARENCY = NumberSequence.new(1)
--- Positive Squash elongates ParticleEmitter along VelocityParallel motion axis (+Y)
-local STREAK_SQUASH = NumberSequence.new(1.5)
+export type SlipstreamVfxInstance = {
+	stream: Funnel,
+	bonus: Funnel,
+	lastPosition: Vector3?,
+	travel: Vector3?,
+}
 
 local SlipstreamVfx = {}
 
-function SlipstreamVfx.create(parentModel: Instance, profile: KartTuning.KartProfile): SlipstreamVfxInstance
-	-- Thin cross-sectional box AHEAD of the chassis (-Z forward in Roblox) so streaks
-	-- sweep forward-to-back around both sides and over the kart in a tight airflow band.
-	local wStuds = Units.metersToStuds(math.max(1.45, profile.width * 1.75))
-	local hStuds = Units.metersToStuds(0.50)
-	local lStuds = Units.metersToStuds(0.20)
+local ATTACHMENT_NAME = "OpenKartSlipstream"
+local ALPHA_STEPS = 32
+local MIN_TRAVEL = 0.02 -- studs moved before the travel direction is refreshed
 
-	local regionPart = Instance.new("Part")
-	regionPart.Name = "SlipstreamRegion"
-	regionPart.Anchored = true
-	regionPart.CanCollide = false
-	regionPart.CanTouch = false
-	regionPart.CanQuery = false
-	regionPart.Massless = true
-	regionPart.Transparency = 1.0
-	regionPart.Size = Vector3.new(wStuds, hStuds, lStuds)
-	regionPart.TopSurface = Enum.SurfaceType.Smooth
-	regionPart.BottomSurface = Enum.SurfaceType.Smooth
-	regionPart.Parent = parentModel
-
-	local localCf = CFrame.new(0, Units.metersToStuds(0.55), Units.metersToStuds(-1.65))
-	regionPart.CFrame = localCf
-
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Name = "SlipstreamEmitter"
-	emitter.Enabled = false
-	emitter.Texture = STREAK_TEXTURE
-	emitter.Orientation = Enum.ParticleOrientation.VelocityParallel
-	emitter.VelocityInheritance = 0
-	emitter.LockedToPart = false
-	emitter.EmissionDirection = Enum.NormalId.Back
-	emitter.LightEmission = 1.0
-	emitter.Brightness = 2.5
-	emitter.Color = CHARGING_COLOR
-	emitter.Size = STREAK_SIZE_SEQ
-	emitter.Squash = STREAK_SQUASH
-	emitter.Transparency = CLEAR_TRANSPARENCY
-	emitter.SpreadAngle = Vector2.new(2.5, 2.0)
-	emitter.Rate = 0
-	emitter.Lifetime = NumberRange.new(0.16, 0.24)
-	emitter.Speed = NumberRange.new(12, 18)
-	emitter.Parent = regionPart
-
-	return {
-		regionPart = regionPart,
-		emitter = emitter,
-		localCf = localCf,
-		lastEnabled = false,
-		lastStage = "NONE",
-		lastQuantIntensity = -1,
-		lastParticleMult = 1,
-	}
+local function newFunnel(): Funnel
+	return { strips = {}, offset = 0, texture = "", alphaStep = -1, visible = false }
 end
 
-function SlipstreamVfx.update(
-	vfx: SlipstreamVfxInstance,
-	kartOriginCf: CFrame,
-	inp: SlipstreamVfxMath.SlipstreamVfxInput?,
-	particleMultiplier: number
-)
-	vfx.regionPart.CFrame = kartOriginCf * vfx.localCf
-	-- Particle density setting scales the streak rate; a change must rewrite it
-	if particleMultiplier ~= vfx.lastParticleMult then
-		vfx.lastParticleMult = particleMultiplier
-		vfx.lastQuantIntensity = -1
-	end
+local function newStrip(): Strip
+	local a0 = Instance.new("Attachment")
+	a0.Name = ATTACHMENT_NAME
+	a0.Parent = Workspace.Terrain
+	local a1 = Instance.new("Attachment")
+	a1.Name = ATTACHMENT_NAME
+	a1.Parent = Workspace.Terrain
 
-	if inp == nil then
-		if vfx.lastEnabled then
-			vfx.emitter.Enabled = false
-			vfx.lastEnabled = false
-			vfx.lastStage = "NONE"
-			vfx.lastQuantIntensity = -1
+	local beam = Instance.new("Beam")
+	beam.Name = "SlipstreamBeam"
+	beam.Enabled = false
+	beam.Attachment0 = a0
+	beam.Attachment1 = a1
+	beam.FaceCamera = false
+	beam.CurveSize0 = 0
+	beam.CurveSize1 = 0
+	beam.TextureMode = Enum.TextureMode.Stretch
+	beam.TextureLength = 1
+	beam.TextureSpeed = 0 -- scrolled by SetTextureOffset so speed changes never jump
+	beam.LightEmission = 1 -- additive (textures/materials.xml)
+	beam.LightInfluence = 0
+	beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	beam.Parent = a0
+
+	return { a0 = a0, a1 = a1, beam = beam }
+end
+
+local function toVector3(v: Math3D.Vec3): Vector3
+	return Vector3.new(v.x, v.y, v.z)
+end
+
+local function hide(funnel: Funnel)
+	if funnel.visible then
+		for _, strip in funnel.strips do
+			strip.beam.Enabled = false
 		end
-		return
+		funnel.visible = false
+	end
+end
+
+local function show(
+	funnel: Funnel,
+	geometry: { SlipstreamVfxMath.FunnelStrip },
+	layer: SlipstreamVfxMath.SlipstreamLayer,
+	dt: number
+)
+	if #funnel.strips == 0 then
+		for _ = 1, #geometry do
+			table.insert(funnel.strips, newStrip())
+		end
 	end
 
-	local params = SlipstreamVfxMath.evaluate(inp)
-	if params.enabled ~= vfx.lastEnabled then
-		vfx.emitter.Enabled = params.enabled
-		vfx.lastEnabled = params.enabled
-	end
+	funnel.offset = SlipstreamVfxMath.advanceScroll(funnel.offset, layer.uvSpeed, dt)
 
-	if not params.enabled then
-		vfx.lastStage = "NONE"
-		vfx.lastQuantIntensity = -1
-		return
-	end
-
-	local quantIntensity = math.round(params.intensity * 20)
-	if params.stage ~= vfx.lastStage then
-		vfx.emitter.Color = if params.stage == "CHARGED" then CHARGED_COLOR else CHARGING_COLOR
-		vfx.lastStage = params.stage
-		vfx.lastQuantIntensity = -1
-	end
-
-	if quantIntensity ~= vfx.lastQuantIntensity then
-		vfx.lastQuantIntensity = quantIntensity
-		vfx.emitter.Rate = params.rate * particleMultiplier
-		local peakT = math.clamp(1.0 - params.peakAlpha, 0.05, 0.95)
-		local tailT = math.clamp(1.0 - params.peakAlpha * 0.85, 0.1, 0.98)
-		vfx.emitter.Transparency = NumberSequence.new({
+	local alphaStep = math.round(layer.alpha * ALPHA_STEPS)
+	local retexture = funnel.texture ~= layer.texture
+	local refade = funnel.alphaStep ~= alphaStep
+	local transparency: NumberSequence? = nil
+	if refade then
+		-- Ring alpha {0, 1, 0} times the layer alpha
+		transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.25, peakT),
-			NumberSequenceKeypoint.new(0.75, tailT),
+			NumberSequenceKeypoint.new(0.5, 1 - alphaStep / ALPHA_STEPS),
 			NumberSequenceKeypoint.new(1, 1),
 		})
 	end
+	funnel.texture = layer.texture
+	funnel.alphaStep = alphaStep
+
+	for i, strip in funnel.strips do
+		local g = geometry[i]
+		local p0, p1 = toVector3(g.p0), toVector3(g.p1)
+		local axis = p1 - p0
+		if axis.Magnitude < 1e-3 then
+			strip.beam.Enabled = false
+			continue
+		end
+		-- Attachment up (Y) is the Beam's width direction: the ring tangent.
+		local tangent = toVector3(g.tangent)
+		strip.a0.WorldCFrame = CFrame.fromMatrix(p0, axis.Unit, tangent)
+		strip.a1.WorldCFrame = CFrame.fromMatrix(p1, axis.Unit, tangent)
+		local beam = strip.beam
+		beam.Width0 = Units.metersToStuds(g.width0)
+		beam.Width1 = Units.metersToStuds(g.width1)
+		if retexture then
+			beam.Texture = VfxAssets.get(layer.texture)
+		end
+		if transparency then
+			beam.Transparency = transparency
+		end
+		beam:SetTextureOffset(funnel.offset)
+		beam.Enabled = true
+	end
+	funnel.visible = true
 end
 
+function SlipstreamVfx.create(): SlipstreamVfxInstance
+	return { stream = newFunnel(), bonus = newFunnel(), lastPosition = nil, travel = nil }
+end
+
+-- Positions in `input` and `kartOriginCf` are world space (1 stud = 1 m).
+function SlipstreamVfx.update(
+	vfx: SlipstreamVfxInstance,
+	kartOriginCf: CFrame,
+	input: SlipstreamVfxMath.SlipstreamVfxInput?,
+	dt: number
+)
+	local position = kartOriginCf.Position
+	local last = vfx.lastPosition
+	if last == nil then
+		vfx.lastPosition = position
+	elseif (position - last).Magnitude >= MIN_TRAVEL then
+		vfx.travel = position - last
+		vfx.lastPosition = position
+	end
+
+	local params = SlipstreamVfxMath.evaluate(input)
+	local origin = Math3D.vec3(position.X, position.Y, position.Z)
+
+	local target = if input then input.targetPosition else nil
+	if params.stream.visible and target then
+		show(vfx.stream, SlipstreamVfxMath.funnelStrips(origin, target), params.stream, dt)
+	else
+		hide(vfx.stream)
+	end
+
+	if params.bonus.visible then
+		local travel = vfx.travel or kartOriginCf.LookVector
+		local strips = SlipstreamVfxMath.bonusFunnelStrips(origin, Math3D.vec3(travel.X, travel.Y, travel.Z))
+		show(vfx.bonus, strips, params.bonus, dt)
+	else
+		hide(vfx.bonus)
+	end
+end
+
+-- Releases every Beam and Attachment. The instance stays usable and rebuilds them on demand.
 function SlipstreamVfx.destroy(vfx: SlipstreamVfxInstance)
-	vfx.emitter.Enabled = false
-	vfx.regionPart:Destroy()
+	for _, funnel in { vfx.stream, vfx.bonus } do
+		for _, strip in funnel.strips do
+			strip.a0:Destroy()
+			strip.a1:Destroy()
+		end
+		table.clear(funnel.strips)
+		funnel.visible = false
+		funnel.texture = ""
+		funnel.alphaStep = -1
+	end
+	vfx.lastPosition = nil
+	vfx.travel = nil
 end
 
 return table.freeze(SlipstreamVfx)

@@ -100,3 +100,7 @@ Consequences:
 - **Rationale:** The earlier applier toggled duplicate `OpenKartClient*` effects, so switching an option off left the place's own effect running. Client property writes never replicate, so each player's settings stay private and the server's place is unchanged.
 - **Limits:** Server-side changes to those properties during a session would be overridden by the next settings change. Studio edit-mode values are unaffected.
 
+## 17. Kart VFX Derive From Replicated State; No Snapshot Bytes (`src/client/kart/KartEffects.lua`)
+- **Decision:** Skid, nitro, zipper, skid-mark and slipstream visuals are computed on each client from data it already holds. Pure rules live in `KartGfxMath`, `SkidMarkMath` and `SlipstreamVfxMath`; the client modules only own Roblox instances. Slipstream funnels are drawn after every kart has been posed.
+- **Rationale:** The snapshot payload is already close to the unreliable-remote limit with a full grid. The state upstream reads is either replicated (`skidState`, `skidTier`, `nitroActive`, `slipstreamTime`, bonus time) or can be inferred from positions and a rising slipstream time.
+- **Limits:** Other karts' zipper boosts show no fire, and a remote funnel's target is the nearest kart ahead in reach rather than the server's choice (divergences.md).
