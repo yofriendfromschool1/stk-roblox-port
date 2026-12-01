@@ -25,6 +25,14 @@ from tools.stk2rbx.coords import (
 )
 from tools.stk2rbx.mesh_inspect import audit_mesh
 from tools.stk2rbx.road_probe import RoadPatch, extract_contiguous_road_patch, write_glb
+from tools.stk2rbx.track_audit import (
+    audit_all,
+    classify,
+    is_racing_track,
+    license_for,
+    parse_license_stanzas,
+    scan_scene,
+)
 from tools.stk2rbx.xml_parser import (
     parse_graph_and_quads,
     parse_materials_xml,
@@ -989,6 +997,93 @@ class TestStk2Rbx(unittest.TestCase):
         self.assertEqual([k["id"] for k in catalog["karts"]], expected_karts)
         self.assertTrue(catalog["tracks"][0]["playable"])
         self.assertTrue(all(k["playable"] for k in catalog["karts"]))
+
+
+RACE_TRACK_IDS = [
+    "abyss",
+    "black_forest",
+    "candela_city",
+    "cocoa_temple",
+    "cornfield_crossing",
+    "fortmagma",
+    "gran_paradiso_island",
+    "hacienda",
+    "lighthouse",
+    "mines",
+    "minigolf",
+    "olivermath",
+    "ravenbridge_mansion",
+    "sandtrack",
+    "scotland",
+    "snowmountain",
+    "snowtuxpeak",
+    "stk_enterprise",
+    "volcano_island",
+    "xr591",
+    "zengarden",
+]
+
+
+class TestTrackAudit(unittest.TestCase):
+    def test_tier_rules(self) -> None:
+        self.assertEqual(classify(["particle-emitter", "lightshaft", "displace", "decorative-animation"])[0], 1)
+        self.assertEqual(classify(["weather"])[0], 2)
+        self.assertEqual(classify(["billboard", "sfx-emitter"])[0], 2)
+        for blocker in ("cannon", "movable-physics", "moving-obstacle", "check-sphere", "has-gravity", "zipper"):
+            self.assertEqual(classify(["weather", blocker])[0], 3, blocker)
+
+    def test_race_track_filter(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for attrs, expected in (
+                ("", True),
+                ('ctf="Y"', True),
+                ('arena="Y"', False),
+                ('soccer="Y"', False),
+                ('internal="Y"', False),
+                ('cutscene="Y"', False),
+            ):
+                path = Path(tmp) / "track.xml"
+                path.write_text(f'<track name="T" version="7" {attrs}/>', encoding="utf-8")
+                self.assertEqual(is_racing_track(parse_track_xml(path)), expected, attrs)
+
+    def test_scene_mechanics_respect_interaction(self) -> None:
+        scene = (
+            "<scene>"
+            '<object type="animation" interaction="ghost" model="a.spm"><curve/></object>'
+            '<object type="animation" interaction="static" model="b.spm"><curve/></object>'
+            '<object type="movable" interaction="movable" model="c.spm"/>'
+            '<checks><cannon p1="0 0 0" p2="1 0 0"/></checks>'
+            "</scene>"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scene.xml"
+            path.write_text(scene, encoding="utf-8")
+            mechanics = scan_scene(path)[0]
+        self.assertEqual(mechanics["decorative-animation"], 1)
+        self.assertEqual(mechanics["moving-obstacle"], 1)
+        self.assertEqual(mechanics["movable-physics"], 1)
+        self.assertEqual(mechanics["cannon"], 1)
+
+    def test_license_stanzas(self) -> None:
+        text = "Files: *.music\nLicense: NA\n\nFiles: a.ogg\n b.ogg\nLicense: CC-BY-SA 3.0\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "licenses.txt"
+            path.write_text(text, encoding="utf-8")
+            stanzas = parse_license_stanzas(path)
+        self.assertEqual(license_for(stanzas, "b.ogg"), "CC-BY-SA 3.0")
+        self.assertEqual(license_for(stanzas, "A.ogg"), "CC-BY-SA 3.0 (listed as a.ogg)")
+        self.assertEqual(license_for(stanzas, "missing.ogg"), "")
+
+    @unittest.skipUnless(
+        Path(r"C:\dev\stk-assets\tracks\zengarden\track.xml").exists(), "run `stk2rbx fetch-meta` first"
+    )
+    def test_audit_finds_the_21_official_race_tracks(self) -> None:
+        audits = {a.track_id: a for a in audit_all(Path(r"C:\dev\stk-assets"))}
+        self.assertEqual(sorted(audits), RACE_TRACK_IDS)
+        self.assertEqual(audits["sandtrack"].tier, 1)
+        self.assertEqual(audits["zengarden"].tier, 1)
+        self.assertEqual(audits["lighthouse"].tier, 2)
+        self.assertEqual(audits["olivermath"].tier, 3)
 
 
 if __name__ == "__main__":

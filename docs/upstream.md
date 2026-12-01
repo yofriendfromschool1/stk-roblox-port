@@ -44,6 +44,10 @@ Upstream repositories are kept **outside** `C:\dev\openkart` so that un-audited 
 | `stk-code` (tag `1.5`) | `C:\dev\stk-code` | Checked out (shallow, detached HEAD at `1fb491f507216c5d181ccd85f29ff08eca003827`) | `git clone --depth 1 --branch 1.5 https://github.com/supertuxkart/stk-code.git C:\dev\stk-code` |
 | `stk-assets` (SVN) | `C:\dev\stk-assets` | Partial checkout (`tracks/sandtrack` at rev `18627` via `tools/stk2rbx fetch`) | `svn co https://svn.code.sf.net/p/supertuxkart/code/stk-assets C:\dev\stk-assets` |
 
+### Metadata checkout for the track audit
+
+`python -m tools.stk2rbx fetch-meta --assets-root C:\dev\stk-assets --revision 18627` downloads only `track.xml`, `scene.xml`, `materials.xml`, `scripting.as` and `licenses.txt` for every track, the `library/*` `node.xml`/`materials.xml` those tracks reference, `music/*.music` + `music/licenses.txt`, and the root `licenses.txt`. No meshes or media. `python -m tools.stk2rbx.track_audit --assets-root C:\dev\stk-assets` regenerates `docs/track-audit.md` from it.
+
 Verification command against `C:\dev\stk-code`:
 
 ```powershell

@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from .item_emit import convert_items
 from .kart_emit import convert_kart
@@ -39,17 +39,32 @@ def _svn_assets_url(subpath: str, revision: str = "") -> str:
     return f"{STK_SVN_REPO_BASE}/stk-assets/{clean}"
 
 
+def _fetch_svn_index(base_url: str) -> str:
+    req = urllib.request.Request(base_url, headers={"User-Agent": "OpenKart-stk2rbx/0.1"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def list_svn_subdirs(subpath: str, revision: str = "") -> list[str]:
+    """Names of the immediate sub-directories of one stk-assets directory."""
+    index_html = _fetch_svn_index(_svn_assets_url(subpath, revision).rstrip("/") + "/")
+    names = [html.unescape(h) for h in re.findall(r'href="([^"]+)"', index_html)]
+    return sorted(n.rstrip("/") for n in names if n.endswith("/") and not n.startswith(("?", "/", "..")))
+
+
 def _fetch_svn_dir(
     subpath: str,
     dest_dir: Path,
     revision: str = "",
     include_media: bool = False,
+    file_filter: Optional[Callable[[str], bool]] = None,
 ) -> tuple[str, list[str]]:
-    """Download one SVN directory from stk-assets over HTTPS (optionally pinned via !svn/bc/<rev>)."""
+    """Download one SVN directory from stk-assets over HTTPS (optionally pinned via !svn/bc/<rev>).
+
+    ``file_filter`` replaces the extension allow-list when given.
+    """
     base_url = _svn_assets_url(subpath, revision).rstrip("/") + "/"
-    req = urllib.request.Request(base_url, headers={"User-Agent": "OpenKart-stk2rbx/0.1"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        index_html = resp.read().decode("utf-8", errors="replace")
+    index_html = _fetch_svn_index(base_url)
 
     rev_match = re.search(r"Revision\s+(\d+)", index_html)
     resolved_rev = revision or (rev_match.group(1) if rev_match else "unknown")
@@ -65,7 +80,10 @@ def _fetch_svn_dir(
         if fname.startswith("?") or fname.startswith("/") or fname == "../" or fname.endswith("/"):
             continue
         ext = Path(fname).suffix.lower()
-        if ext not in allowed and fname.lower() != "licenses.txt":
+        if file_filter is not None:
+            if not file_filter(fname):
+                continue
+        elif ext not in allowed and fname.lower() != "licenses.txt":
             continue
         file_url = urllib.parse.urljoin(base_url, raw_href)
         out_path = dest_dir / Path(fname).name
@@ -76,6 +94,76 @@ def _fetch_svn_dir(
 
     (dest_dir / "svn_revision.txt").write_text(f"{resolved_rev}\n", encoding="utf-8")
     return resolved_rev, sorted(downloaded)
+
+
+TRACK_META_FILES = frozenset({"track.xml", "scene.xml", "materials.xml", "licenses.txt", "scripting.as"})
+LIBRARY_META_FILES = frozenset({"node.xml", "materials.xml", "licenses.txt"})
+
+
+def fetch_meta(
+    assets_root: Path,
+    revision: str = "18627",
+    log: Callable[[str], None] = lambda _msg: None,
+) -> dict[str, int]:
+    """Download only the XML / license metadata the track audit needs (no meshes or media).
+
+    Pulls every ``tracks/*`` directory, ``music/*.music`` + ``music/licenses.txt``, the root
+    ``licenses.txt`` and the ``node.xml`` of every library referenced by any track.
+    """
+    track_ids = list_svn_subdirs("tracks", revision)
+    for track_id in track_ids:
+        _fetch_svn_dir(
+            f"tracks/{track_id}",
+            assets_root / "tracks" / track_id,
+            revision=revision,
+            file_filter=lambda n: n.lower() in TRACK_META_FILES,
+        )
+        log(f"tracks/{track_id}")
+
+    _fetch_svn_dir(
+        "music",
+        assets_root / "music",
+        revision=revision,
+        file_filter=lambda n: n.lower().endswith(".music") or n.lower() == "licenses.txt",
+    )
+    log("music")
+
+    lic_req = urllib.request.Request(
+        _svn_assets_url("licenses.txt", revision), headers={"User-Agent": "OpenKart-stk2rbx/0.1"}
+    )
+    with urllib.request.urlopen(lic_req, timeout=30) as l_resp:
+        assets_root.mkdir(parents=True, exist_ok=True)
+        (assets_root / "licenses.txt").write_bytes(l_resp.read())
+
+    def referenced_libraries(scene_path: Path) -> set[str]:
+        if not scene_path.is_file():
+            return set()
+        return {o.name for o in parse_scene_xml(scene_path).objects if o.tag == "library" and o.name}
+
+    pending: set[str] = set()
+    for track_id in track_ids:
+        pending |= referenced_libraries(assets_root / "tracks" / track_id / "scene.xml")
+
+    available = set(list_svn_subdirs("library", revision))
+    seen: set[str] = set()
+    missing: set[str] = set()
+    while pending:
+        lib = pending.pop()
+        if lib in seen:
+            continue
+        seen.add(lib)
+        if lib not in available:
+            missing.add(lib)  # track-local library folder; not part of stk-assets/library
+            continue
+        _fetch_svn_dir(
+            f"library/{lib}",
+            assets_root / "library" / lib,
+            revision=revision,
+            file_filter=lambda n: n.lower() in LIBRARY_META_FILES,
+        )
+        log(f"library/{lib}")
+        pending |= referenced_libraries(assets_root / "library" / lib / "node.xml")
+    return {"tracks": len(track_ids), "libraries": len(seen - missing), "missing_libraries": len(missing)}
 
 
 def fetch_library(
@@ -370,6 +458,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         help="Root stk-assets directory outside repo for library/ and root licenses.txt",
     )
 
+    p_meta = sub.add_parser("fetch-meta", help="Download XML/license metadata for every track (audit input)")
+    p_meta.add_argument("--assets-root", required=True, type=Path, help="Local stk-assets directory outside repo")
+    p_meta.add_argument("--revision", default="18627", help="Pinned SVN revision")
+
     p_conv = sub.add_parser("convert", help="Parse track XMLs + inspect meshes + emit .model.json")
     p_conv.add_argument("track_dir", type=Path, help="Local upstream track directory")
     p_conv.add_argument("--out", required=True, type=Path, help="Output .model.json path")
@@ -424,6 +516,11 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(f"  {f}")
         for lib_name, lfiles in libs.items():
             print(f"Fetched library/{lib_name} (rev {rev}): {len(lfiles)} files")
+        return 0
+
+    if args.cmd == "fetch-meta":
+        counts = fetch_meta(args.assets_root, revision=args.revision, log=print)
+        print(f"Fetched metadata (rev {args.revision}): {counts}")
         return 0
 
     if args.cmd == "convert":

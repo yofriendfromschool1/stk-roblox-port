@@ -109,6 +109,10 @@ class TrackInfo:
     is_arena: bool = False
     is_soccer: bool = False
     is_ctf: bool = False
+    is_internal: bool = False
+    is_cutscene: bool = False
+    music: list[str] = field(default_factory=list)
+    is_during_day: bool = True
     groups: list[str] = field(default_factory=list)
     modes: list[TrackModeInfo] = field(default_factory=list)
 
@@ -306,6 +310,10 @@ def parse_track_xml(path: Path) -> TrackInfo:
         is_arena=is_arena,
         is_soccer=is_soccer,
         is_ctf=_parse_bool(root.get("ctf"), False),
+        is_internal=_parse_bool(root.get("internal"), False),
+        is_cutscene=_parse_bool(root.get("cutscene"), False),
+        music=(root.get("music") or "").split(),
+        is_during_day=_parse_bool(root.get("is-during-day"), True),
         groups=groups,
         modes=modes,
     )
