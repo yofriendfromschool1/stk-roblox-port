@@ -72,6 +72,7 @@ Several STK files live under `src/graphics/`, `src/physics/`, or `src/config/` e
 |---|---|---|---|---|---|
 | `src/main_loop.{cpp,hpp}` | `src/shared/sim/FixedStep.lua` | Shared | P0 | `Ported` | Fixed-timestep `120 Hz` accumulator (`FIXED_DT = 1/120`, `MAX_FRAME_DT = 0.25`, `MAX_SUBSTEPS = 8`) decoupled from variable-`dt` `Heartbeat`; Lune-tested (`tests/FixedStep.spec.luau`). |
 | `src/modes/world_status.{cpp,hpp}` | `src/shared/sim/RaceState.lua` | Shared | P0 | `Ported` | Deterministic `120 Hz` race phase machine (`COUNTDOWN_3`, `READY_PHASE`, `SET_PHASE`, `GO_PHASE`, `MUSIC_PHASE`, `RACE_PHASE`, `DELAY_FINISH_PHASE`, `RESULT_DISPLAY_PHASE`) + `0.3s`/`0.5s` start-bonus window + `1.0s` early-press penalty. |
+| `src/audio/music_{manager,information,ogg}.cpp`, `modes/linear_world.cpp` (final-lap audio), `states_screens/race_result_gui.cpp` (results audio) | `src/shared/audio/MusicCatalog.lua`, `src/shared/audio/MusicDirector.lua`, `src/client/MusicPlayer.lua` | Shared / Client | P1 | `Ported` | Title, track and results music, final-lap fanfare with duck and fast-track crossfade, finish-sound sequencing. Roblox `Sound` replaces OpenAL streaming. |
 
 ### 3.2 Kart Tuning, Stats & Characteristics (P0)
 

@@ -71,6 +71,7 @@ export type UserSettings = {
 	graphics: GraphicsSettings,
 	audio: {
 		masterMuted: boolean,
+		musicVolume: number,
 		sfxVolume: number,
 		engineVolume: number,
 		uiVolume: number,
@@ -371,6 +372,7 @@ function SettingsSchema.defaults(): UserSettings
 		graphics = SettingsSchema.defaultGraphics(),
 		audio = {
 			masterMuted = false,
+			musicVolume = 0.85, -- equal to SFX, as upstream's defaults are (user_config.hpp:L410-L419)
 			sfxVolume = 0.85,
 			engineVolume = 0.85,
 			uiVolume = 0.85,
@@ -516,6 +518,7 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		if type(audio.masterMuted) == "boolean" then
 			out.audio.masterMuted = audio.masterMuted
 		end
+		out.audio.musicVolume = clamp01(audio.musicVolume, out.audio.musicVolume)
 		out.audio.sfxVolume = clamp01(audio.sfxVolume, out.audio.sfxVolume)
 		out.audio.engineVolume = clamp01(audio.engineVolume, out.audio.engineVolume)
 		out.audio.uiVolume = clamp01(audio.uiVolume, out.audio.uiVolume)

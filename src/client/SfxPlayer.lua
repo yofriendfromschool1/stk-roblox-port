@@ -22,6 +22,7 @@ export type Player = {
 	groups: { [string]: SoundGroup },
 	loopsByKart: { [string]: KartLoops },
 	oneShotPools: { [string]: { Sound } },
+	playCounts: { [string]: number }, -- one-shots played since creation, for Studio playtest probes
 	destroyed: boolean,
 }
 
@@ -48,6 +49,7 @@ function SfxPlayer.create(): Player
 		},
 		loopsByKart = {},
 		oneShotPools = {},
+		playCounts = {},
 		destroyed = false,
 	}
 end
@@ -134,24 +136,26 @@ local function getOrCreateLoopSound(
 	return snd
 end
 
-function SfxPlayer.playOneShot(player: Player, sfxId: string, kartPart: BasePart?, volumeScale: number?)
+function SfxPlayer.playOneShot(player: Player, sfxId: string, kartPart: BasePart?, volumeScale: number?): Sound?
 	if player.destroyed then
-		return
+		return nil
 	end
 	local entry = SfxCatalog.get(sfxId)
 	if not entry or entry.assetId == "" then
-		return
+		return nil
 	end
 	local parent: Instance = if entry.positional and kartPart then kartPart else SoundService
 	local snd = acquireOneShotSound(player, entry, parent)
 	if not snd then
-		return
+		return nil
 	end
 	local group = player.groups[entry.group] or player.groups.sfx
 	configureSound(snd, entry, group, parent)
 	snd.Volume = entry.volume * (volumeScale or 1.0)
 	snd.PlaybackSpeed = 1.0
 	snd:Play()
+	player.playCounts[sfxId] = (player.playCounts[sfxId] or 0) + 1
+	return snd
 end
 
 function SfxPlayer.applyStep(player: Player, kartKey: string, stepOut: SfxEvents.StepOutput, kartPart: BasePart?)

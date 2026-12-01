@@ -45,6 +45,7 @@ local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
 local SettingsApplier = require("./SettingsApplier")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SfxEvents = require(Shared.audio.SfxEvents)
+local MusicPlayer = require("./MusicPlayer")
 local SfxPlayer = require("./SfxPlayer")
 local SkidVisualSmoothing = require(Shared.net.SkidVisualSmoothing)
 local Standings = require(Shared.race.Standings)
@@ -217,6 +218,9 @@ local remoteKartProfiles: { [string]: KartTuning.KartProfile } = {}
 local kartEffects = KartEffects.create()
 local remoteInterpBuffers: { [string]: RemoteInterp.Buffer } = {}
 local sfxPlayer = SfxPlayer.create()
+MusicPlayer.start(sfxPlayer) -- title music from the first frame: the session starts in the menu
+-- False from match teardown until the next race state exists, so stale state never drives race audio.
+local matchAudioReady = true
 local localAudioTracker = SfxEvents.createTracker()
 local remoteAudioTrackers: { [string]: SfxEvents.AudioTracker } = {}
 
@@ -438,6 +442,7 @@ ClientSettingsState.subscribe(function(settings)
 	inputMapper.setBindings(settings.input)
 	touch.setMode(settings.input.touch.controls)
 	SfxPlayer.applyAudioSettings(sfxPlayer, settings.audio)
+	MusicPlayer.applyAudioSettings(settings.audio)
 	activeCameraPreset = settings.ui.cameraPreset
 	KartPresentation.applySkinVariant(visuals, settings.ui.skinVariant)
 	local allVisuals: { [string]: any } = { ["local"] = visuals }
@@ -454,6 +459,7 @@ end)
 ClientSettingsState.loadFromServerAsync()
 
 local function teardownClientMatch(destroyLocalVisuals: boolean)
+	matchAudioReady = false
 	touch.reset() -- leaving or rebuilding a race must not carry held touches over
 	KartEffects.reset(kartEffects)
 	if destroyLocalVisuals and visuals.model then
@@ -516,6 +522,7 @@ if sessionStateRemote then
 		end
 		local phase = if payload.phase == "RACING" then "RACING" elseif payload.phase == "LOBBY" then "LOBBY" else "MENU"
 		local cfg = payload.config
+		MusicPlayer.setSession(phase)
 		if phase ~= "RACING" then
 			ClientSessionState.set({
 				phase = phase :: any,
@@ -575,6 +582,9 @@ if sessionStateRemote then
 			localProgress = AIController.createState(activeTrack.drivelineQuadCenters, localState.pos)
 			prevPose = capturePose(localState)
 			currPose = capturePose(localState)
+			-- Frames that ran while the kart was hydrating may have stepped the old race's phase
+			SfxEvents.resetTracker(localAudioTracker)
+			matchAudioReady = true
 			ClientSessionState.set({
 				phase = phase :: any,
 				config = cfg,
@@ -1513,30 +1523,50 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	end
 	HudState.setBasketballs(basketballs)
 	local standingsEntries, myRank, _ = buildClientStandingsAndProxies()
-	local localAudioStep = SfxEvents.step(localAudioTracker, {
-		speedMps = interpSpeedMps,
-		maxSpeedMps = profile.maxSpeed,
-		isOnGround = localState.isOnGround,
-		skidState = tel.skidState,
-		nitroActive = tel.nitroActive,
-		nitroEnergy = interpNitroEnergy,
-		nitroMax = profile.nitro.max,
-		heldPowerup = localState.heldPowerup,
-		heldPowerupCount = localState.heldPowerupCount,
-		attachmentType = tel.attachmentType,
-		itemEffectType = localState.itemEffect.effectType,
-		plungerFaceTicks = tel.plungerFaceTicks,
-		bounceBackTicks = localState.bounceBackTicks,
-		racePhase = localState.race.phase,
-		lap = localState.race.lap,
-		totalLaps = localTotalLaps,
-		raceFinished = localState.race.raceFinished,
-		rank = myRank,
-		startupBoostFired = localState.race.startupBoostFired,
-		startupBoostMps = localState.race.startupBoostMps,
-		startupPenaltyTicks = localState.race.startupPenaltyTicks,
-	}, dt, true)
-	SfxPlayer.applyStep(sfxPlayer, "local", localAudioStep, visuals.model.PrimaryPart or visuals.staticParts[1].part)
+	if matchAudioReady then
+		local localAudioStep = SfxEvents.step(localAudioTracker, {
+			speedMps = interpSpeedMps,
+			maxSpeedMps = profile.maxSpeed,
+			isOnGround = localState.isOnGround,
+			skidState = tel.skidState,
+			nitroActive = tel.nitroActive,
+			nitroEnergy = interpNitroEnergy,
+			nitroMax = profile.nitro.max,
+			heldPowerup = localState.heldPowerup,
+			heldPowerupCount = localState.heldPowerupCount,
+			attachmentType = tel.attachmentType,
+			itemEffectType = localState.itemEffect.effectType,
+			plungerFaceTicks = tel.plungerFaceTicks,
+			bounceBackTicks = localState.bounceBackTicks,
+			racePhase = localState.race.phase,
+			startupBoostFired = localState.race.startupBoostFired,
+			startupBoostMps = localState.race.startupBoostMps,
+			startupPenaltyTicks = localState.race.startupPenaltyTicks,
+		}, dt, true)
+		SfxPlayer.applyStep(
+			sfxPlayer,
+			"local",
+			localAudioStep,
+			visuals.model.PrimaryPart or visuals.staticParts[1].part
+		)
+		local leaderLap = localState.race.lap
+		local localRanks = { myRank }
+		for _, entry in standingsEntries do
+			leaderLap = math.max(leaderLap, entry.lap)
+		end
+		for _, rk in latestRemoteKarts do
+			if rk.id == "local_p2" then
+				table.insert(localRanks, (Standings.getRankForId(standingsEntries, rk.id)))
+			end
+		end
+		MusicPlayer.setRaceInput(activeTrack.musicId, {
+			racePhase = localState.race.phase,
+			leaderLap = leaderLap,
+			totalLaps = localTotalLaps,
+			localRanks = localRanks,
+			numKarts = #standingsEntries,
+		})
+	end
 	debug.profileend()
 
 	local attrStart = Workspace:GetAttribute("OpenKartRaceStartTime")

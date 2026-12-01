@@ -2,12 +2,44 @@
 
 - **Source directory:** `C:\Program Files\SuperTuxKart 1.5\data\sfx\` (68 `.ogg` files total; 53 registered in `sfx.xml`, 15 track-object/ambient/unused)
 - **Provenance:** `stk-assets/sfx/` at SVN rev `18627`
-- **Excluded:** `data/music/` (no music ported)
+- **Music:** see [Music](#music) (only the tracks OpenKart plays are uploaded)
 - **Upstream engine & controller audio citations:**
   - `src/audio/sfx_manager.hpp:L98-L111` (`CustomSFX` enum: `CUSTOM_HORN`, `CUSTOM_CRASH`, `CUSTOM_WIN`, `CUSTOM_EXPLODE`, `CUSTOM_GOO`, `CUSTOM_PASS`, `CUSTOM_ZIPPER`, `CUSTOM_NAME`, `CUSTOM_ATTACH`, `CUSTOM_SHOOT`)
   - `src/audio/sfx_manager.cpp:L550-L599` (`SFXManager::loadSfx()` reading `data/sfx/sfx.xml`)
   - `src/karts/kart.cpp:L2682-L2725` (`Kart::updateEngineSFX()` pitch/speed curve)
   - `stk-assets/karts/tux/kart.xml:L12` (`<sounds engine="large"/>` — per-kart engine selection; `horn` and `crash` fall back to global `horn.ogg`, `crash.ogg`, `crash2.ogg`, `crash3.ogg` unless overridden per-kart)
+
+## Music
+
+Ported from the same STK 1.5 install; the five `.ogg` files, their `.music` files and `licenses.txt` are byte-identical to `stk-assets` rev `18627`. Asset ids live in the `music` section of `assets/audio/roblox_assets.json` and in `src/shared/audio/MusicCatalog.lua` (upload: `python -m tools.stk2rbx.open_cloud_upload upload-audio`). None of the five declares `gain`, `fast`, `fast-filename` or loop points, so each plays at gain `1.0` (`music_information.cpp:L88`) and loops whole.
+
+| Role | `.music` / file | Asset id | Composer | License (`music/licenses.txt`) |
+|---|---|---|---|---|
+| Menus and lobby (`stk_config.xml:L168`) | `main_theme.music` / `menutheme.ogg` | `104170990391347` | Claude Werner (bollen) | `CC-BY-SA 3.0` (L70-L72) |
+| Shifting Sands (`sandtrack/track.xml:L7`) | `egypt.music` / `egypt.ogg` | `82450950324559` | 0zone0ne | `CC-BY-SA 3.0` (L24-L26; see divergences.md) |
+| Results, first place (`stk_config.xml:L170`) | `race_win_theme.music` / `race_win_theme.ogg` | `112241056700187` | Weirwood | `CC-BY-SA 3.0` (L122-L124) |
+| Results, winning but not first (`stk_config.xml:L171`) | `race_summary.music` / `race_summary.ogg` | `93383565331094` | Dundersylt | `CC-BY-SA 3.0+` (L82-L84) |
+| Results, lost (`stk_config.xml:L172`) | `lose_theme.music` / `lose_theme.ogg` | `102250528363980` | Weirwood | `CC-BY-SA 3.0` (L66-L68) |
+
+### Timing
+
+| Moment | Behaviour | Upstream |
+|---|---|---|
+| Any menu screen | Title music, looped | `guiengine/screen.hpp:L286` |
+| Race load | Title music stops | `world_status.cpp:L116`, `tracks/track.cpp:L730-L737`, `music_information.cpp:L148-L166` |
+| Enter Ready, enter Set | `pre_start_race` | `world_status.cpp:L277-L279, L324-L329` |
+| Enter Go | `start_race` | `world_status.cpp:L350-L354` |
+| Go + 1.0 s (`MUSIC_PHASE`) | Track music starts | `world_status.cpp:L367-L374, L393-L400` |
+| First kart starts its last lap (once, races of 2+ laps) | `last_lap_fanfare`; music x `0.5` until it ends; skipped when sound effects are off | `modes/linear_world.cpp:L303-L312, L415-L444` |
+| Same moment, tracks with `fast="true"` | `1.5 s` linear crossfade to `fast-filename` | `linear_world.cpp:L446-L453`, `music_information.cpp:L87, L268-L290, L363-L373` |
+| Results screen | Track music stops; `race_finish_victory` if every local player placed in the top half (or 1st), else `race_finish` | `states_screens/race_result_gui.cpp:L103-L131`, `karts/kart.cpp:L1086-L1091` |
+| Finish sound ends | Win, neutral or lose theme (at once if sound effects are off) | `race_result_gui.cpp:L133-L168, L1091-L1100` |
+
+### Adding a track's music
+
+1. Add the `.ogg` to the `music` section of `assets/audio/roblox_assets.json`, audit its `licenses.txt` stanza into `assets/CREDITS.md`, and run `upload-audio`.
+2. Add a `MusicCatalog` entry with the `.music` file's `gain`, `fast` and `fast-filename` (the fast stream is its own entry, named by `fastId`).
+3. Set `musicId` on the track in `TrackRegistry.lua`.
 
 ## Stereo-but-Positional Flags
 

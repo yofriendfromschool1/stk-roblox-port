@@ -4,11 +4,14 @@
 -- ported from src/karts/kart.cpp:L2268-L2302, L2500-L2525, L2637-L2647, L2682-L2725,
 -- src/items/powerup.cpp:L167-L193, L379-L383, src/items/attachment.cpp:L554-L555, L679-L683,
 -- src/items/swatter.cpp:L190-L192, src/items/plunger.cpp:L210,
+-- src/modes/world_status.cpp:L277-L354 (countdown), src/karts/controller/player_controller.cpp:L331-L345,
 -- and src/karts/controller/local_player_controller.cpp:L88-L93 (STK 1.5).
+-- Final-lap and finish sounds belong to MusicDirector, which sequences them against the music.
 -- Pure Luau presentation-layer SFX transition detector and pitch curve (zero Roblox API).
 
 local ItemEffectState = require("../sim/ItemEffectState")
 local ItemTuning = require("../ItemTuning")
+local RaceState = require("../sim/RaceState")
 
 export type KartAudioSnapshot = {
 	speedMps: number,
@@ -25,10 +28,6 @@ export type KartAudioSnapshot = {
 	plungerFaceTicks: number,
 	bounceBackTicks: number,
 	racePhase: string?,
-	lap: number?,
-	totalLaps: number?,
-	raceFinished: boolean?,
-	rank: number?,
 	startupBoostFired: boolean?,
 	startupBoostMps: number?,
 	startupPenaltyTicks: number?,
@@ -55,6 +54,11 @@ export type AudioTracker = {
 	nitroLoopActive: boolean,
 	bombLoopActive: boolean,
 	crashCycle: number,
+	-- Race-start sounds are latched until resetTracker: a prediction replay or rescue that rewinds
+	-- the phase or the start flags must not play them again.
+	countdownLatch: number, -- highest RaceState.PHASE_TO_ID seen
+	startBoostPlayed: boolean,
+	startPenaltyPlayed: boolean,
 }
 
 export type StepOutput = {
@@ -85,10 +89,6 @@ local function cloneSnapshot(s: KartAudioSnapshot): KartAudioSnapshot
 		plungerFaceTicks = s.plungerFaceTicks,
 		bounceBackTicks = s.bounceBackTicks,
 		racePhase = s.racePhase,
-		lap = s.lap,
-		totalLaps = s.totalLaps,
-		raceFinished = s.raceFinished,
-		rank = s.rank,
 		startupBoostFired = s.startupBoostFired,
 		startupBoostMps = s.startupBoostMps,
 		startupPenaltyTicks = s.startupPenaltyTicks,
@@ -119,6 +119,9 @@ function SfxEvents.createTracker(): AudioTracker
 		nitroLoopActive = false,
 		bombLoopActive = false,
 		crashCycle = 0,
+		countdownLatch = 0,
+		startBoostPlayed = false,
+		startPenaltyPlayed = false,
 	}
 end
 
@@ -130,6 +133,9 @@ function SfxEvents.resetTracker(tracker: AudioTracker)
 	tracker.nitroLoopActive = false
 	tracker.bombLoopActive = false
 	tracker.crashCycle = 0
+	tracker.countdownLatch = 0
+	tracker.startBoostPlayed = false
+	tracker.startPenaltyPlayed = false
 	tracker.prev = {
 		speedMps = 0.0,
 		maxSpeedMps = 23.0,
@@ -197,6 +203,25 @@ end
 
 local CRASH_IDS = { "crash", "crash2", "crash3" }
 
+local PHASE: { [string]: number } = RaceState.PHASE_TO_ID :: any
+local GO_ORDINAL = PHASE.GO_PHASE
+
+-- pre_start_race on entering READY and SET, start_race on entering GO (world_status.cpp:L277-L279,
+-- L324-L329, L350-L354). Only a phase later than any already seen can play; a skipped phase stays silent.
+local function countdownSfxId(tracker: AudioTracker, phase: string?): string?
+	local ordinal: number? = if phase then PHASE[phase] else nil
+	if ordinal == nil or ordinal <= tracker.countdownLatch then
+		return nil
+	end
+	tracker.countdownLatch = ordinal
+	if ordinal < GO_ORDINAL then
+		return "pre_start_race"
+	elseif ordinal == GO_ORDINAL then
+		return "start_race"
+	end
+	return nil
+end
+
 function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: number, isLocalPlayer: boolean): StepOutput
 	local enginePitch =
 		SfxEvents.computeEnginePlaybackSpeed(tracker, curr.speedMps, curr.maxSpeedMps, curr.isOnGround, dt)
@@ -227,8 +252,9 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 
 	if not tracker.initialized then
 		tracker.initialized = true
-		if isLocalPlayer and curr.racePhase == "READY_PHASE" then
-			table.insert(oneShots, { id = "pre_start_race", positional = false, volumeScale = 1.0 })
+		local startId = if isLocalPlayer then countdownSfxId(tracker, curr.racePhase) else nil
+		if startId then
+			table.insert(oneShots, { id = startId, positional = false, volumeScale = 1.0 })
 		end
 		tracker.prev = cloneSnapshot(curr)
 		return {
@@ -314,32 +340,26 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 	end
 
 	if isLocalPlayer then
-		if curr.racePhase ~= nil and curr.racePhase ~= prev.racePhase then
-			if curr.racePhase == "READY_PHASE" or curr.racePhase == "SET_PHASE" then
-				table.insert(oneShots, { id = "pre_start_race", positional = false, volumeScale = 1.0 })
-			elseif curr.racePhase == "GO_PHASE" then
-				table.insert(oneShots, { id = "start_race", positional = false, volumeScale = 1.0 })
-			end
+		local startId = countdownSfxId(tracker, curr.racePhase)
+		if startId then
+			table.insert(oneShots, { id = startId, positional = false, volumeScale = 1.0 })
 		end
-		if curr.startupBoostFired == true and prev.startupBoostFired ~= true and (curr.startupBoostMps or 0) > 0 then
+		if
+			not tracker.startBoostPlayed
+			and curr.startupBoostFired == true
+			and prev.startupBoostFired ~= true
+			and (curr.startupBoostMps or 0) > 0
+		then
+			tracker.startBoostPlayed = true
 			table.insert(oneShots, { id = "wee", positional = false, volumeScale = 1.0 })
 		end
-		if (curr.startupPenaltyTicks or 0) > 0 and (prev.startupPenaltyTicks or 0) == 0 then
-			table.insert(oneShots, { id = "bzzt", positional = false, volumeScale = 1.0 })
-		end
-		local totalLaps = curr.totalLaps or 5
 		if
-			totalLaps > 1
-			and curr.lap ~= nil
-			and prev.lap ~= nil
-			and curr.lap == totalLaps - 1
-			and prev.lap < totalLaps - 1
+			not tracker.startPenaltyPlayed
+			and (curr.startupPenaltyTicks or 0) > 0
+			and (prev.startupPenaltyTicks or 0) == 0
 		then
-			table.insert(oneShots, { id = "last_lap_fanfare", positional = false, volumeScale = 1.0 })
-		end
-		if curr.raceFinished == true and prev.raceFinished ~= true then
-			local finishId = if (curr.rank or 1) == 1 then "race_finish_victory" else "race_finish"
-			table.insert(oneShots, { id = finishId, positional = false, volumeScale = 1.0 })
+			tracker.startPenaltyPlayed = true
+			table.insert(oneShots, { id = "bzzt", positional = false, volumeScale = 1.0 })
 		end
 	end
 

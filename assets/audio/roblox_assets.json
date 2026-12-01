@@ -228,5 +228,58 @@
       "moderationState": "Reviewing"
     }
   },
-  "failed": {}
+  "failed": {},
+  "music_source": "stk-assets/music@18627 (STK 1.5)",
+  "music": {
+    "menutheme": {
+      "file": "menutheme.ogg",
+      "musicFile": "main_theme.music",
+      "title": "SuperTuxKart Theme",
+      "composer": "Claude Werner",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "104170990391347",
+      "moderationState": "Approved"
+    },
+    "egypt": {
+      "file": "egypt.ogg",
+      "musicFile": "egypt.music",
+      "title": "Egypt",
+      "composer": "0zone0ne",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "82450950324559",
+      "moderationState": "Approved"
+    },
+    "race_win_theme": {
+      "file": "race_win_theme.ogg",
+      "musicFile": "race_win_theme.music",
+      "title": "Race Win Theme",
+      "composer": "Weirwood",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "112241056700187",
+      "moderationState": "Approved"
+    },
+    "race_summary": {
+      "file": "race_summary.ogg",
+      "musicFile": "race_summary.music",
+      "title": "Race Summary",
+      "composer": "Dundersylt",
+      "license": "CC-BY-SA 3.0+",
+      "gain": 1.0,
+      "assetId": "93383565331094",
+      "moderationState": "Approved"
+    },
+    "lose_theme": {
+      "file": "lose_theme.ogg",
+      "musicFile": "lose_theme.music",
+      "title": "Lose Theme",
+      "composer": "Weirwood",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "102250528363980",
+      "moderationState": "Approved"
+    }
+  }
 }

@@ -2,6 +2,8 @@
 -- src/shared/track/TrackRegistry.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Registry of playable OpenKart tracks (defaulting to Shifting Sands / sandtrack).
+-- A track names its music with `musicId`, a MusicCatalog id (one per upstream .music file); gain and
+-- fast music live on that catalog entry, as they do in the .music file.
 
 local GreyboxArenaData = require("./GreyboxArenaData")
 local Math3D = require("../sim/Math3D")
@@ -25,6 +27,7 @@ export type CheckpointSpec = {
 export type TrackConfig = {
 	trackId: string,
 	name: string,
+	musicId: string?,
 	voidResetYMeters: number,
 	startPos: Math3D.Vec3,
 	startYawRad: number,
@@ -49,6 +52,7 @@ local TRACKS: { [string]: TrackConfig } = {
 	sandtrack = {
 		trackId = "sandtrack",
 		name = SandtrackData.name,
+		musicId = "egypt", -- stk-assets/tracks/sandtrack/track.xml:L7 (egypt.music)
 		voidResetYMeters = SandtrackData.voidResetYMeters,
 		startPos = { x = slot0.pos.x, y = slot0.pos.y, z = slot0.pos.z },
 		startYawRad = slot0.yawRad,
@@ -188,6 +192,7 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 	return {
 		trackId = base.trackId,
 		name = base.name,
+		musicId = base.musicId,
 		voidResetYMeters = base.voidResetYMeters,
 		startPos = { x = base.startPos.x - fwdX * 4.0, y = base.startPos.y, z = base.startPos.z - fwdZ * 4.0 },
 		startYawRad = revStartYaw,

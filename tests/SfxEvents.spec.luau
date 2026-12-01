@@ -4,7 +4,12 @@
 
 local ItemEffectState = require("../src/shared/sim/ItemEffectState")
 local ItemTuning = require("../src/shared/ItemTuning")
+local MusicCatalog = require("../src/shared/audio/MusicCatalog")
+local MusicDirector = require("../src/shared/audio/MusicDirector")
+local RaceState = require("../src/shared/sim/RaceState")
+local SfxCatalog = require("../src/shared/audio/SfxCatalog")
 local SfxEvents = require("../src/shared/audio/SfxEvents")
+local TrackRegistry = require("../src/shared/track/TrackRegistry")
 
 local function assertEqual(actual: any, expected: any, label: string)
 	if actual ~= expected then
@@ -159,73 +164,405 @@ table.insert(tests, {
 	end,
 })
 
+local DT = 1 / 60
+
+local function oneShotIds(out: SfxEvents.StepOutput): string
+	local ids = {}
+	for _, ev in out.oneShots do
+		table.insert(ids, ev.id)
+	end
+	return table.concat(ids, ",")
+end
+
+local function stepPhase(tr: SfxEvents.AudioTracker, phase: string, extra: { [string]: any }?): string
+	local overrides: { [string]: any } = { racePhase = phase }
+	if extra then
+		for k, v in extra do
+			overrides[k] = v
+		end
+	end
+	return oneShotIds(SfxEvents.step(tr, makeSnap(overrides), DT, true))
+end
+
 table.insert(tests, {
-	name = "countdown, start boost, penalty, final lap, and finish SFX transitions fire and reset cleanly",
+	name = "countdown sounds fire once on entering Ready, Set and Go",
 	fn = function()
 		local tr = SfxEvents.createTracker()
-		local rReady =
-			SfxEvents.step(tr, makeSnap({ racePhase = "READY_PHASE", lap = -1, totalLaps = 5 }), 1 / 60, true)
-		assertEqual(#rReady.oneShots, 1, "READY_PHASE fires pre_start_race")
-		assertEqual(rReady.oneShots[1].id, "pre_start_race", "READY_PHASE id")
+		assertEqual(stepPhase(tr, "READY_PHASE"), "pre_start_race", "ready")
+		assertEqual(stepPhase(tr, "READY_PHASE"), "", "ready held")
+		assertEqual(stepPhase(tr, "SET_PHASE"), "pre_start_race", "set")
+		assertEqual(stepPhase(tr, "SET_PHASE"), "", "set held")
+		assertEqual(stepPhase(tr, "GO_PHASE"), "start_race", "go")
+		assertEqual(stepPhase(tr, "GO_PHASE"), "", "go held")
+		assertEqual(stepPhase(tr, "MUSIC_PHASE"), "", "music phase silent")
+		assertEqual(stepPhase(tr, "RACE_PHASE"), "", "race phase silent")
 
-		local rSet = SfxEvents.step(tr, makeSnap({ racePhase = "SET_PHASE", lap = -1, totalLaps = 5 }), 1 / 60, true)
-		assertEqual(#rSet.oneShots, 1, "SET_PHASE fires pre_start_race")
-		assertEqual(rSet.oneShots[1].id, "pre_start_race", "SET_PHASE id")
-
-		local rGo = SfxEvents.step(
-			tr,
-			makeSnap({
-				racePhase = "GO_PHASE",
-				lap = -1,
-				totalLaps = 5,
-				startupBoostFired = true,
-				startupBoostMps = 6.4,
-			}),
-			1 / 60,
-			true
-		)
-		assertEqual(#rGo.oneShots, 2, "GO + start boost fires two oneShots")
-		assertEqual(rGo.oneShots[1].id, "start_race", "GO id")
-		assertEqual(rGo.oneShots[2].id, "wee", "start boost id")
-
-		local rFinal = SfxEvents.step(
-			tr,
-			makeSnap({
-				racePhase = "RACE_PHASE",
-				lap = 4,
-				totalLaps = 5,
-				startupBoostFired = true,
-				startupBoostMps = 6.4,
-			}),
-			1 / 60,
-			true
-		)
-		assertEqual(#rFinal.oneShots, 1, "final lap fires fanfare")
-		assertEqual(rFinal.oneShots[1].id, "last_lap_fanfare", "final lap id")
-
-		local rWin = SfxEvents.step(
-			tr,
-			makeSnap({
-				racePhase = "RACE_PHASE",
-				lap = 5,
-				totalLaps = 5,
-				raceFinished = true,
-				rank = 1,
-				startupBoostFired = true,
-				startupBoostMps = 6.4,
-			}),
-			1 / 60,
-			true
-		)
-		assertEqual(#rWin.oneShots, 1, "finish rank 1 fires victory")
-		assertEqual(rWin.oneShots[1].id, "race_finish_victory", "victory id")
-
-		-- Reset tracker between matches
 		SfxEvents.resetTracker(tr)
-		local rRestart =
-			SfxEvents.step(tr, makeSnap({ racePhase = "READY_PHASE", lap = -1, totalLaps = 5 }), 1 / 60, true)
-		assertEqual(#rRestart.oneShots, 1, "resetTracker re-arms READY_PHASE pre_start_race")
-		assertEqual(#rRestart.loopTransitions, 1, "resetTracker re-arms engine_large loop start")
+		assertEqual(stepPhase(tr, "READY_PHASE"), "pre_start_race", "rematch re-arms countdown")
+	end,
+})
+
+table.insert(tests, {
+	name = "reconciliation rewinds and rescue never replay countdown sounds",
+	fn = function()
+		local tr = SfxEvents.createTracker()
+		stepPhase(tr, "READY_PHASE")
+		stepPhase(tr, "SET_PHASE")
+		stepPhase(tr, "GO_PHASE")
+		for _, phase in { "SET_PHASE", "GO_PHASE", "READY_PHASE", "SET_PHASE", "GO_PHASE" } do
+			assertEqual(stepPhase(tr, phase), "", "replayed " .. phase)
+		end
+		-- Rescue: the kart stops and leaves the ground while the replay rewinds the phase
+		assertEqual(stepPhase(tr, "RACE_PHASE", { speedMps = 0.0, isOnGround = false }), "", "rescue start")
+		assertEqual(stepPhase(tr, "GO_PHASE", { speedMps = 0.0 }), "", "rescue replay")
+	end,
+})
+
+table.insert(tests, {
+	name = "late first snapshot fires only the current countdown sound and skipped phases stay silent",
+	fn = function()
+		local inSet = SfxEvents.createTracker()
+		assertEqual(stepPhase(inSet, "SET_PHASE"), "pre_start_race", "first snapshot in set")
+		assertEqual(stepPhase(inSet, "READY_PHASE"), "", "no earlier ready afterwards")
+
+		local skipped = SfxEvents.createTracker()
+		stepPhase(skipped, "READY_PHASE")
+		assertEqual(stepPhase(skipped, "GO_PHASE"), "start_race", "hitch over set")
+
+		local late = SfxEvents.createTracker()
+		assertEqual(stepPhase(late, "RACE_PHASE"), "", "late join mid-race")
+		assertEqual(stepPhase(late, "GO_PHASE"), "", "no go after late join")
+
+		local remote = SfxEvents.createTracker()
+		local out = SfxEvents.step(remote, makeSnap({ racePhase = "GO_PHASE" }), DT, false)
+		assertEqual(oneShotIds(out), "", "remote karts never play the countdown")
+	end,
+})
+
+table.insert(tests, {
+	name = "start boost and start penalty sounds play once per race despite replays",
+	fn = function()
+		local boost = { startupBoostFired = true, startupBoostMps = 6.4 }
+		local tr = SfxEvents.createTracker()
+		stepPhase(tr, "SET_PHASE")
+		assertEqual(stepPhase(tr, "GO_PHASE", boost), "start_race,wee", "go with start boost")
+		assertEqual(stepPhase(tr, "GO_PHASE", { startupBoostFired = false }), "", "rewound before boost")
+		assertEqual(stepPhase(tr, "GO_PHASE", boost), "", "boost replayed")
+
+		local penalty = SfxEvents.createTracker()
+		stepPhase(penalty, "READY_PHASE")
+		assertEqual(stepPhase(penalty, "READY_PHASE", { startupPenaltyTicks = 120 }), "bzzt", "penalty")
+		stepPhase(penalty, "READY_PHASE", { startupPenaltyTicks = 0 })
+		assertEqual(stepPhase(penalty, "READY_PHASE", { startupPenaltyTicks = 120 }), "", "penalty replayed")
+	end,
+})
+
+-- Music director ----------------------------------------------------------------------------
+
+type Rig = {
+	director: MusicDirector.Director,
+	input: MusicDirector.Input,
+}
+
+local function makeRig(lookup: ((id: string?) -> MusicCatalog.MusicEntry?)?): Rig
+	return {
+		director = MusicDirector.create(lookup),
+		input = {
+			sessionPhase = "MENU",
+			raceSessionId = 0,
+			trackMusicId = "egypt",
+			race = nil,
+			sfxEnabled = true,
+			fanfarePlaying = false,
+			finishSfxPlaying = false,
+			dt = DT,
+		},
+	}
+end
+
+local function run(rig: Rig): MusicDirector.Output
+	local out = MusicDirector.step(rig.director, rig.input)
+	-- At most one music track, except while crossfading to the fast stream
+	if out.normalId ~= nil and out.fastId ~= nil then
+		assertEqual(out.state, "RACE", "two streams only in a race crossfade")
+	end
+	return out
+end
+
+local function startRace(rig: Rig, totalLaps: number?)
+	rig.input.sessionPhase = "RACING"
+	rig.input.raceSessionId += 1
+	rig.input.race = {
+		racePhase = "READY_PHASE",
+		leaderLap = -1,
+		totalLaps = totalLaps or 3,
+		localRanks = { 1 },
+		numKarts = 8,
+	}
+end
+
+local function atPhase(rig: Rig, phase: string, leaderLap: number?): MusicDirector.Output
+	local race = rig.input.race :: MusicDirector.RaceInput
+	race.racePhase = phase
+	if leaderLap then
+		race.leaderLap = leaderLap
+	end
+	return run(rig)
+end
+
+table.insert(tests, {
+	name = "music: menu theme, silence through the countdown, track music one second after Go",
+	fn = function()
+		local rig = makeRig()
+		local menu = run(rig)
+		assertEqual(menu.normalId, "menutheme", "menu music")
+		assertEqual(menu.normalVolume, 1.0, "menu gain")
+		rig.input.sessionPhase = "LOBBY"
+		assertEqual(run(rig).normalId, "menutheme", "lobby keeps menu music")
+
+		-- Hydrating: racing, but no race state yet
+		rig.input.sessionPhase = "RACING"
+		rig.input.raceSessionId = 1
+		local loading = run(rig)
+		assertEqual(loading.state, "RACE_WAIT", "loading state")
+		assertEqual(loading.normalId, nil, "menu music stops on entering the race")
+
+		startRace(rig)
+		for _, phase in { "READY_PHASE", "SET_PHASE", "GO_PHASE" } do
+			assertEqual(atPhase(rig, phase).normalId, nil, "silent in " .. phase)
+		end
+		assertEqual(RaceState.MUSIC_START_TICK - RaceState.GO_TICK, 120, "music starts 1.0 s after Go")
+		assertEqual(RaceState.phaseAtTick(RaceState.MUSIC_START_TICK - 1), "GO_PHASE", "still Go")
+		assertEqual(RaceState.phaseAtTick(RaceState.MUSIC_START_TICK), "MUSIC_PHASE", "music phase")
+		local music = atPhase(rig, "MUSIC_PHASE")
+		assertEqual(music.state, "RACE", "race state")
+		assertEqual(music.normalId, "egypt", "track music")
+		assertEqual(music.normalVolume, 1.0, "track gain")
+		assertEqual(atPhase(rig, "GO_PHASE").normalId, "egypt", "a phase rewind keeps the music")
+		assertEqual(atPhase(rig, "RACE_PHASE").normalId, "egypt", "race phase")
+	end,
+})
+
+table.insert(tests, {
+	name = "music: tracks declare their music and the arena is silent",
+	fn = function()
+		assertEqual(TrackRegistry.get("sandtrack").musicId, "egypt", "sandtrack music")
+		assertEqual(TrackRegistry.getOriented("sandtrack", true).musicId, "egypt", "reverse keeps music")
+		for _, id in { "sandtrack", "openkart_arena" } do
+			local musicId = TrackRegistry.get(id).musicId
+			if musicId then
+				assertEqual(MusicCatalog.get(musicId) ~= nil, true, id .. " music exists in the catalog")
+			end
+		end
+		for id, entry in MusicCatalog.ENTRIES do
+			assertEqual(entry.id, id, "catalog key")
+			assertEqual(string.match(entry.assetId, "^rbxassetid://%d+$") ~= nil, true, id .. " asset id")
+		end
+		for _, id in { "pre_start_race", "start_race", "last_lap_fanfare", "race_finish", "race_finish_victory" } do
+			assertEqual(SfxCatalog.get(id) ~= nil, true, id .. " in sfx catalog")
+		end
+
+		local rig = makeRig()
+		rig.input.trackMusicId = TrackRegistry.get("openkart_arena").musicId
+		run(rig)
+		startRace(rig)
+		assertEqual(atPhase(rig, "RACE_PHASE").normalId, nil, "arena silent")
+	end,
+})
+
+table.insert(tests, {
+	name = "music: final lap fanfare once per race ducks the music until it ends",
+	fn = function()
+		local rig = makeRig()
+		run(rig)
+		startRace(rig, 3)
+		atPhase(rig, "RACE_PHASE", 1)
+		assertEqual(rig.director.finalLapSeen, false, "not the final lap yet")
+
+		local first = atPhase(rig, "RACE_PHASE", 2)
+		assertEqual(first.playSfx, "last_lap_fanfare", "fanfare on the leader's final lap")
+		assertEqual(first.normalVolume, 0.5, "ducked")
+		rig.input.fanfarePlaying = true
+		for _ = 1, 30 do
+			local out = atPhase(rig, "RACE_PHASE", 2)
+			assertEqual(out.playSfx, nil, "fanfare not repeated")
+			assertEqual(out.normalVolume, 0.5, "ducked while the fanfare plays")
+		end
+		rig.input.fanfarePlaying = false
+		local restored = atPhase(rig, "RACE_PHASE", 2)
+		assertEqual(restored.normalVolume, 1.0, "volume restored")
+		-- egypt.music has no fast track: no switch and no speed-up
+		assertEqual(restored.normalId, "egypt", "same stream")
+		assertEqual(restored.fastId, nil, "no fast stream")
+		-- A rewind, a second kart and the finish line fire nothing
+		assertEqual(atPhase(rig, "RACE_PHASE", 1).playSfx, nil, "rewind")
+		assertEqual(atPhase(rig, "RACE_PHASE", 2).playSfx, nil, "second kart")
+		assertEqual(atPhase(rig, "RACE_PHASE", 3).playSfx, nil, "leader finishes")
+
+		-- One-lap races have no fanfare
+		local single = makeRig()
+		run(single)
+		startRace(single, 1)
+		atPhase(single, "MUSIC_PHASE")
+		local lap = atPhase(single, "RACE_PHASE", 0)
+		assertEqual(lap.playSfx, nil, "single lap: no fanfare")
+		assertEqual(lap.normalVolume, 1.0, "single lap: no duck")
+	end,
+})
+
+table.insert(tests, {
+	name = "music: sound effects off means no fanfare or duck, and a stuck fanfare cannot hold the duck",
+	fn = function()
+		local rig = makeRig()
+		run(rig)
+		startRace(rig, 2)
+		atPhase(rig, "RACE_PHASE")
+		rig.input.sfxEnabled = false
+		local out = atPhase(rig, "RACE_PHASE", 1)
+		assertEqual(out.playSfx, nil, "no fanfare")
+		assertEqual(out.normalVolume, 1.0, "no duck")
+		rig.input.sfxEnabled = true
+		assertEqual(atPhase(rig, "RACE_PHASE", 1).playSfx, nil, "not replayed once sfx return")
+
+		local stuck = makeRig()
+		run(stuck)
+		startRace(stuck, 2)
+		atPhase(stuck, "RACE_PHASE")
+		atPhase(stuck, "RACE_PHASE", 1)
+		stuck.input.fanfarePlaying = true
+		stuck.input.dt = MusicDirector.SFX_WAIT_CAP_SEC
+		assertEqual(atPhase(stuck, "RACE_PHASE").normalVolume, 1.0, "duck released at the cap")
+	end,
+})
+
+table.insert(tests, {
+	name = "music: a track with fast music crossfades over 1.5 s after the fanfare starts",
+	fn = function()
+		local function synthetic(id: string, fastId: string?): MusicCatalog.MusicEntry
+			return {
+				id = id,
+				assetId = "rbxassetid://1",
+				title = id,
+				composer = "test",
+				gain = 0.8,
+				enableFast = fastId ~= nil,
+				fastId = fastId,
+			}
+		end
+		local entries: { [string]: MusicCatalog.MusicEntry } = {
+			menutheme = synthetic("menutheme"),
+			slow = synthetic("slow", "slow_fast"),
+			slow_fast = synthetic("slow_fast"),
+		}
+		local rig = makeRig(function(id: string?): MusicCatalog.MusicEntry?
+			return if id then entries[id] else nil
+		end)
+		rig.input.trackMusicId = "slow"
+		run(rig)
+		startRace(rig, 2)
+		atPhase(rig, "RACE_PHASE")
+		rig.input.fanfarePlaying = true
+		local start = atPhase(rig, "RACE_PHASE", 1)
+		assertNear(start.normalVolume, 0.4, 1e-6, "ducked gain at fade start")
+		assertEqual(start.fastId, "slow_fast", "fast stream starts")
+		assertNear(start.fastVolume, 0.0, 1e-6, "fast starts silent")
+
+		rig.input.dt = 0.75
+		local mid = atPhase(rig, "RACE_PHASE")
+		assertNear(mid.normalVolume, 0.2, 1e-6, "halfway normal")
+		assertNear(mid.fastVolume, 0.2, 1e-6, "halfway fast")
+		local done = atPhase(rig, "RACE_PHASE")
+		assertEqual(done.normalId, nil, "normal stream stopped")
+		assertNear(done.fastVolume, 0.4, 1e-6, "fast at ducked gain")
+		rig.input.fanfarePlaying = false
+		assertNear(atPhase(rig, "RACE_PHASE").fastVolume, 0.8, 1e-6, "fast at full gain")
+	end,
+})
+
+table.insert(tests, {
+	name = "music: results stop the track, play the finish sound, then the matching theme",
+	fn = function()
+		local cases = {
+			{ ranks = { 1 }, sfx = "race_finish_victory", music = "race_win_theme" },
+			{ ranks = { 3 }, sfx = "race_finish_victory", music = "race_summary" },
+			{ ranks = { 4 }, sfx = "race_finish_victory", music = "race_summary" },
+			{ ranks = { 5 }, sfx = "race_finish", music = "lose_theme" },
+			{ ranks = { 1, 8 }, sfx = "race_finish", music = "lose_theme" },
+			{ ranks = { 2, 1 }, sfx = "race_finish_victory", music = "race_win_theme" },
+		}
+		for _, case in cases do
+			local rig = makeRig()
+			run(rig)
+			startRace(rig)
+			local race = rig.input.race :: MusicDirector.RaceInput
+			race.localRanks = case.ranks
+			atPhase(rig, "RACE_PHASE")
+			assertEqual(atPhase(rig, "DELAY_FINISH_PHASE").normalId, "egypt", "track plays through delay finish")
+			local results = atPhase(rig, "RESULT_DISPLAY_PHASE")
+			assertEqual(results.normalId, nil, "track stops")
+			assertEqual(results.playSfx, case.sfx, "finish sound")
+			rig.input.finishSfxPlaying = true
+			local waiting = atPhase(rig, "RESULT_DISPLAY_PHASE")
+			assertEqual(waiting.normalId, nil, "silent under the finish sound")
+			assertEqual(waiting.playSfx, nil, "finish sound once")
+			rig.input.finishSfxPlaying = false
+			assertEqual(atPhase(rig, "RESULT_DISPLAY_PHASE").normalId, case.music, "results theme")
+			assertEqual(atPhase(rig, "RACE_PHASE").normalId, case.music, "results latched")
+			assertEqual(atPhase(rig, "RESULT_DISPLAY_PHASE").playSfx, nil, "no replay")
+		end
+
+		local quiet = makeRig()
+		run(quiet)
+		startRace(quiet)
+		quiet.input.sfxEnabled = false
+		atPhase(quiet, "RACE_PHASE")
+		local out = atPhase(quiet, "RESULT_DISPLAY_PHASE")
+		assertEqual(out.playSfx, nil, "no finish sound with sfx off")
+		assertEqual(out.normalId, "race_win_theme", "theme starts at once")
+	end,
+})
+
+table.insert(tests, {
+	name = "music: return to menu and rematch reset every race latch",
+	fn = function()
+		local rig = makeRig()
+		run(rig)
+		for round = 1, 2 do
+			startRace(rig, 2)
+			assertEqual(atPhase(rig, "READY_PHASE").normalId, nil, "countdown silent " .. round)
+			assertEqual(atPhase(rig, "RACE_PHASE").normalId, "egypt", "track " .. round)
+			assertEqual(atPhase(rig, "RACE_PHASE", 1).playSfx, "last_lap_fanfare", "fanfare " .. round)
+			assertEqual(atPhase(rig, "RESULT_DISPLAY_PHASE").playSfx, "race_finish_victory", "finish " .. round)
+			atPhase(rig, "RESULT_DISPLAY_PHASE")
+			rig.input.sessionPhase = "MENU"
+			rig.input.race = nil
+			assertEqual(run(rig).normalId, "menutheme", "back to menu " .. round)
+		end
+
+		-- Rematch from the results screen without visiting the menu
+		startRace(rig, 2)
+		atPhase(rig, "RACE_PHASE")
+		atPhase(rig, "RESULT_DISPLAY_PHASE")
+		atPhase(rig, "RESULT_DISPLAY_PHASE")
+		startRace(rig, 2)
+		local rematch = atPhase(rig, "READY_PHASE")
+		assertEqual(rematch.state, "RACE_WAIT", "rematch waits")
+		assertEqual(rematch.normalId, nil, "results theme stops")
+		assertEqual(atPhase(rig, "RACE_PHASE").normalId, "egypt", "rematch track")
+	end,
+})
+
+table.insert(tests, {
+	name = "music: volume follows the music slider and mute, clamped to 0..1",
+	fn = function()
+		assertEqual(MusicDirector.groupVolume(false, 0.85), 0.85, "slider")
+		assertEqual(MusicDirector.groupVolume(true, 0.85), 0.0, "muted")
+		assertEqual(MusicDirector.groupVolume(false, 4.0), 1.0, "clamp high")
+		assertEqual(MusicDirector.groupVolume(false, -1.0), 0.0, "clamp low")
+		assertEqual(MusicDirector.isSfxEnabled(false, 0.85, 0.85), true, "sfx on")
+		assertEqual(MusicDirector.isSfxEnabled(true, 0.85, 0.85), false, "muted")
+		assertEqual(MusicDirector.isSfxEnabled(false, 0.0, 0.85), false, "sfx slider zero")
+		assertEqual(MusicDirector.isSfxEnabled(false, 0.85, 0.0), false, "ui slider zero")
 	end,
 })
 

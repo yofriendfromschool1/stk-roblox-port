@@ -364,9 +364,10 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		makeControlLabel(row, label, CONTROL_WIDTH + 24)
 		return spinner
 	end
-	local engineGauge = makeVolumeRow(2, "Engine Volume", "EngineVol", "engineVolume")
-	local sfxGauge = makeVolumeRow(3, "SFX Volume", "SfxVol", "sfxVolume")
-	local uiGauge = makeVolumeRow(4, "UI Volume", "UiVol", "uiVolume")
+	local musicGauge = makeVolumeRow(2, "Music Volume", "MusicVol", "musicVolume")
+	local engineGauge = makeVolumeRow(3, "Engine Volume", "EngineVol", "engineVolume")
+	local sfxGauge = makeVolumeRow(4, "SFX Volume", "SfxVol", "sfxVolume")
+	local uiGauge = makeVolumeRow(5, "UI Volume", "UiVol", "uiVolume")
 
 	-- 3) Interface page (options_ui.stkgui + options_screen_ui.cpp)
 	local uiPage = makePage(pages.ui, "InterfaceScroll")
@@ -661,6 +662,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		muteCheck.setChecked(s.audio.masterMuted)
 		for _, entry in
 			{
+				{ gauge = musicGauge, value = s.audio.musicVolume },
 				{ gauge = engineGauge, value = s.audio.engineVolume },
 				{ gauge = sfxGauge, value = s.audio.sfxVolume },
 				{ gauge = uiGauge, value = s.audio.uiVolume },

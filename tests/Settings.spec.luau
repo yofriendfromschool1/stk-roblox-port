@@ -66,6 +66,7 @@ return {
 			assertEqual(s.audio.engineVolume, 0, "engineVol clamped min")
 			assertEqual(s.audio.sfxVolume, 1, "sfxVol clamped max")
 			assertEqual(s.audio.uiVolume, 0.5, "uiVol preserved")
+			assertEqual(s.audio.musicVolume, 0.85, "missing musicVol takes the default")
 			assertEqual(s.ui.skin, "Classic", "invalid skin falls back")
 			assertEqual(s.ui.skinVariant, "Peach", "invalid variant falls back")
 			assertEqual(s.ui.minimapDisplay, 3, "minimap clamped to 0..3")

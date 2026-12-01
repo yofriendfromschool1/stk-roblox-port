@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Upload item .glb meshes and VFX textures through the Roblox Open Cloud Assets API (ROBLOX_OPEN_CLOUD_KEY)."""
+"""Upload item .glb meshes, VFX textures and music through the Roblox Open Cloud Assets API (ROBLOX_OPEN_CLOUD_KEY)."""
 
 from __future__ import annotations
 
@@ -218,9 +218,123 @@ def upload_vfx(manifest: Path, repo_root: Path, dry_run: bool, limit: int) -> in
     return 0
 
 
+AUDIO_MANIFEST = Path("assets/audio/roblox_assets.json")
+# Same STK 1.5 install the SFX upload used (docs/sfx-spec.md); byte-identical to stk-assets rev 18627.
+AUDIO_SOURCE_DIR = Path("C:/Program Files/SuperTuxKart 1.5/data/music")
+
+
+def _poll_operation(op_path: str, api_key: str, poll_timeout_sec: float) -> str:
+    """Poll an asset operation until done and return the new asset id."""
+    deadline = time.monotonic() + poll_timeout_sec
+    delay = 1.0
+    while True:
+        op = _http_json(f"{OPEN_CLOUD_BASE}/{op_path}", api_key=api_key)
+        if op.get("done"):
+            break
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"Timed out waiting for Open Cloud operation {op_path}; re-run to resume")
+        time.sleep(delay)
+        delay = min(5.0, delay * 1.4)
+    if op.get("error"):
+        raise RuntimeError(f"Open Cloud operation failed: {op['error']}")
+    asset_id = (op.get("response") or {}).get("assetId")
+    if not asset_id:
+        raise RuntimeError(f"Completed Open Cloud operation missing assetId: {op}")
+    return str(asset_id)
+
+
+def start_audio_upload(ogg_path: Path, display_name: str, description: str, creator_user_id: str, api_key: str) -> str:
+    """POST an .ogg as an Audio asset and return the operation path to poll."""
+    boundary = f"----OpenKartAudio{uuid.uuid4().hex}"
+    payload = {
+        "assetType": "Audio",
+        "displayName": display_name[:50],
+        "description": description,
+        "creationContext": {"creator": {"userId": str(creator_user_id)}},
+    }
+    chunks = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="request"\r\nContent-Type: application/json\r\n\r\n{json.dumps(payload, separators=(",", ":"))}\r\n'.encode("utf-8"),
+        f'--{boundary}\r\nContent-Disposition: form-data; name="fileContent"; filename="{ogg_path.name}"\r\nContent-Type: audio/ogg\r\n\r\n'.encode("utf-8"),
+        ogg_path.read_bytes(),
+        f"\r\n--{boundary}--\r\n".encode("utf-8"),
+    ]
+    op = _http_json(ASSETS_ENDPOINT, api_key=api_key, method="POST", body=b"".join(chunks), content_type=f"multipart/form-data; boundary={boundary}")
+    op_path = str(op.get("path") or "").lstrip("/")
+    if not op_path and op.get("operationId"):
+        op_path = f"operations/{op['operationId']}"
+    if not op_path:
+        raise RuntimeError(f"Unexpected Open Cloud response (no path/operationId): {op}")
+    return op_path if op_path.startswith("assets/") else f"assets/v1/{op_path}"
+
+
+def moderation_state(asset_id: str, api_key: str) -> str:
+    info = _http_json(f"{ASSETS_ENDPOINT}/{asset_id}?readMask=moderationResult", api_key=api_key)
+    return str((info.get("moderationResult") or {}).get("moderationState") or "Unknown")
+
+
+def pending_audio(doc: dict[str, Any]) -> list[str]:
+    """Keys of the `music` section that have no assetId yet."""
+    return [key for key, meta in doc.get("music", {}).items() if not meta.get("assetId")]
+
+
+def upload_audio(manifest: Path, source_dir: Path, dry_run: bool, limit: int) -> int:
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    creator_user_id = str(doc.get("creator_user_id") or "")
+    if not creator_user_id:
+        raise RuntimeError("Manifest missing creator_user_id")
+    music: dict[str, Any] = doc.get("music", {})
+
+    def save() -> None:
+        manifest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    pending = pending_audio(doc)
+    already = len(music) - len(pending)
+    if limit > 0:
+        pending = pending[:limit]
+    for key in pending:
+        if not (source_dir / music[key]["file"]).is_file():
+            raise FileNotFoundError(f"Missing audio file: {source_dir / music[key]['file']}")
+    if dry_run:
+        for key in pending:
+            print(f"Would upload {source_dir / music[key]['file']}")
+        print(f"Dry run: {len(pending)} audio file(s) pending, {already} already uploaded.")
+        return 0
+
+    api_key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
+    if not api_key:
+        raise RuntimeError("Missing ROBLOX_OPEN_CLOUD_KEY environment variable")
+    for key in pending:
+        meta = music[key]
+        # A recorded operation means the POST already happened: resume polling instead of uploading twice.
+        if not meta.get("operationPath"):
+            meta["operationPath"] = start_audio_upload(
+                source_dir / meta["file"],
+                f"OpenKart_music_{key}",
+                f"SuperTuxKart 1.5 music '{meta['title']}' by {meta['composer']}, {meta['license']} (stk-assets rev 18627)",
+                creator_user_id,
+                api_key,
+            )
+            save()
+        meta["assetId"] = _poll_operation(meta["operationPath"], api_key, poll_timeout_sec=180.0)
+        del meta["operationPath"]
+        save()
+        print(f"Uploaded {key} -> assetId={meta['assetId']}")
+
+    for key, meta in music.items():
+        if not meta.get("assetId"):
+            continue
+        if meta.get("moderationState") != "Approved":
+            meta["moderationState"] = moderation_state(meta["assetId"], api_key)
+            save()
+        print(f"{key}: assetId={meta['assetId']} moderation={meta['moderationState']}")
+    print(f"Done: uploaded {len(pending)} audio file(s).")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Upload pending item meshes or VFX textures via Roblox Open Cloud")
-    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx"), default="items")
+    parser = argparse.ArgumentParser(description="Upload pending item meshes, VFX textures or music via Roblox Open Cloud")
+    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx", "upload-audio"), default="items")
+    parser.add_argument("--source-dir", type=Path, default=AUDIO_SOURCE_DIR, help="upload-audio only: .ogg directory")
     parser.add_argument(
         "--manifest",
         type=Path,
@@ -229,13 +343,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on number of uploads (0 = all)")
-    parser.add_argument("--dry-run", action="store_true", help="upload-vfx only: list pending files, no network")
+    parser.add_argument("--dry-run", action="store_true", help="upload-vfx / upload-audio: list pending files, no network")
     args = parser.parse_args(argv)
 
     if args.mode == "upload-vfx":
         return upload_vfx(args.manifest or args.repo_root / VFX_MANIFEST, args.repo_root, args.dry_run, args.limit)
+    if args.mode == "upload-audio":
+        return upload_audio(args.manifest or args.repo_root / AUDIO_MANIFEST, args.source_dir, args.dry_run, args.limit)
     if args.dry_run:
-        parser.error("--dry-run is only supported for upload-vfx")
+        parser.error("--dry-run is only supported for upload-vfx and upload-audio")
     if args.manifest is None:
         args.manifest = Path("assets/items/roblox_assets.json")
 

@@ -1,0 +1,58 @@
+--!strict
+-- src/shared/audio/MusicCatalog.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- ported from data/stk_config.xml:L168-L175, src/audio/music_information.cpp:L66-L123 and
+-- stk-assets/music/*.music (STK 1.5, rev 18627).
+-- One entry per upstream .music file; asset ids mirror the `music` section of
+-- assets/audio/roblox_assets.json (pure Luau, no Roblox API).
+
+export type MusicEntry = {
+	id: string,
+	assetId: string,
+	title: string,
+	composer: string,
+	gain: number, -- .music `gain`, default 1.0 (music_information.cpp:L88)
+	enableFast: boolean, -- .music `fast`, default false (music_information.cpp:L85)
+	fastId: string?, -- catalog id of the .music `fast-filename` stream
+}
+
+local MusicCatalog = {}
+
+local function entry(id: string, assetId: string, title: string, composer: string): MusicEntry
+	return table.freeze({
+		id = id,
+		assetId = assetId,
+		title = title,
+		composer = composer,
+		gain = 1.0,
+		enableFast = false,
+		fastId = nil,
+	})
+end
+
+local ENTRIES: { [string]: MusicEntry } = table.freeze({
+	menutheme = entry("menutheme", "rbxassetid://104170990391347", "SuperTuxKart Theme", "Claude Werner"),
+	egypt = entry("egypt", "rbxassetid://82450950324559", "Egypt", "0zone0ne"),
+	race_win_theme = entry("race_win_theme", "rbxassetid://112241056700187", "Race Win Theme", "Weirwood"),
+	race_summary = entry("race_summary", "rbxassetid://93383565331094", "Race Summary", "Dundersylt"),
+	lose_theme = entry("lose_theme", "rbxassetid://102250528363980", "Lose Theme", "Weirwood"),
+})
+
+MusicCatalog.ENTRIES = ENTRIES
+
+-- data/stk_config.xml:L168-L174
+MusicCatalog.TITLE_ID = "menutheme"
+MusicCatalog.RACE_WIN_ID = "race_win_theme"
+MusicCatalog.RACE_NEUTRAL_ID = "race_summary"
+MusicCatalog.RACE_LOSE_ID = "lose_theme"
+
+-- Normal-to-fast crossfade length (music_information.cpp:L87, L268-L290)
+MusicCatalog.FASTER_TIME_SEC = 1.5
+-- Music volume factor while the final-lap fanfare plays (linear_world.cpp:L437)
+MusicCatalog.LAST_LAP_TEMP_VOLUME = 0.5
+
+function MusicCatalog.get(id: string?): MusicEntry?
+	return if id then ENTRIES[id] else nil
+end
+
+return table.freeze(MusicCatalog)
