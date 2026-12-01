@@ -95,3 +95,8 @@ Consequences:
 - **Rationale:** Per-button handlers trapped a finger on its first button, so drift could not slide onto nitro, and the wheel was shown beside a second accelerate/brake pair that STK does not have.
 - **Limits:** Fingers held across a pause, race exit or layout switch must be lifted and pressed again. Tilt layouts have not run on a real device.
 
+## 16. Graphics Settings Override the Place's Lighting on Each Client (`src/client/SettingsApplier.lua`)
+- **Decision:** The applier adopts the place's own `Lighting` effects (`Bloom`, `SunRays`, `DepthOfField`, `Atmosphere`) and properties, snapshots their authored values once as attributes, and sets them locally from the player's graphics settings. It creates an effect only when the place has none.
+- **Rationale:** The earlier applier toggled duplicate `OpenKartClient*` effects, so switching an option off left the place's own effect running. Client property writes never replicate, so each player's settings stay private and the server's place is unchanged.
+- **Limits:** Server-side changes to those properties during a session would be overridden by the next settings change. Studio edit-mode values are unaffected.
+

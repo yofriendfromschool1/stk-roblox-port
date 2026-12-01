@@ -13,10 +13,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local ClientSettingsState = require("./ClientSettingsState")
+local HudState = require("./HudState")
 local InputMapper = require("./InputMapper")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
+local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 local TouchControlsMath = require(Shared.input.TouchControlsMath)
 
 type Mode = SettingsSchema.TouchControlsMode
@@ -32,6 +35,7 @@ local TEX_BG_BUTTON = "rbxassetid://138056251155457"
 local TEX_BG_BUTTON_FOCUS = "rbxassetid://95283772383405"
 local TEX_DRIFT = "rbxassetid://130967942117194"
 local TEX_NITRO = "rbxassetid://83998478837258"
+local TEX_NITRO_EMPTY = "rbxassetid://73013047029096"
 local TEX_WING_MIRROR = "rbxassetid://96145198722298"
 local TEX_RESET = "rbxassetid://87263946566326"
 local TEX_PAUSE = "rbxassetid://86852632601328"
@@ -232,8 +236,38 @@ function TouchControls.create(options: Options?): Controller
 	end
 	makeAction("nitro", "Nitro", TEX_NITRO, 0, 1)
 	makeAction("drift", "Drift", TEX_DRIFT, 0, 0)
-	makeAction("fire", "Fire", TEX_BG_BUTTON_FOCUS, 1, 1)
+	makeAction("fire", "Fire", "", 1, 1)
 	makeAction("lookBack", "LookBack", TEX_WING_MIRROR, 1, 0)
+
+	-- The fire button shows the held powerup (nothing when empty-handed) with its count, and the
+	-- nitro button swaps to the empty art without energy (race_gui_multitouch.cpp:L461-L486, L529-L546)
+	local fireButton = frames.fire
+	local fireIcon = fireButton:FindFirstChild("Icon") :: ImageLabel
+	local nitroIcon = frames.nitro:FindFirstChild("Icon") :: ImageLabel
+	local fireCount = Instance.new("TextLabel")
+	fireCount.Name = "Count"
+	fireCount.Size = UDim2.fromScale(0.5, 0.5)
+	fireCount.BackgroundTransparency = 1
+	fireCount.Font = Enum.Font.GothamBlack
+	fireCount.TextScaled = true
+	fireCount.TextColor3 = Color3.new(1, 1, 1)
+	fireCount.TextStrokeTransparency = 0
+	fireCount.ZIndex = 3
+	fireCount.Parent = fireButton
+
+	local function refreshHudButtons()
+		local hud = HudState.get()
+		local skin = ClientSettingsState.get().ui.skin :: any
+		local holding = hud.heldPowerup > 0 and hud.heldPowerupCount > 0 and not hud.raceFinished
+		backgrounds.fire.Visible = holding
+		fireIcon.Visible = holding
+		if holding then
+			fireIcon.Image = SkinIconResolver.getPowerupIcon(hud.heldPowerup, skin)
+		end
+		fireCount.Visible = holding and hud.heldPowerupCount > 1
+		fireCount.Text = tostring(hud.heldPowerupCount)
+		nitroIcon.Image = if hud.nitroEnergy > 0 then TEX_NITRO else TEX_NITRO_EMPTY
+	end
 
 	-- "Buttons" layout: OpenKart only (docs/divergences.md)
 	local arrowGroup = makeFrame(gui, "ArrowButtons")
@@ -525,6 +559,15 @@ function TouchControls.create(options: Options?): Controller
 				if options ~= nil and options.onPause ~= nil then
 					options.onPause()
 				end
+			end
+		end)
+	)
+
+	table.insert(
+		connections,
+		RunService.RenderStepped:Connect(function()
+			if gui.Enabled then
+				refreshHudButtons()
 			end
 		end)
 	)

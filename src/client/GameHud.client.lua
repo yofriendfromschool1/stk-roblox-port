@@ -159,6 +159,7 @@ gui.Name = "OpenKartGameHud"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.DisplayOrder = 6 -- above the touch controls (5): STK draws the nitro meter over its button
 gui.Parent = playerGui
 
 -- Global GuiService:GetGuiInset() safe-area container so no HUD element sits under the Roblox topbar.
@@ -850,6 +851,20 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 	return row
 end
 
+-- "Top N" caption when not every kart fits (race_gui_base.cpp:L944-L961)
+local playerListTopLabel = Instance.new("TextLabel")
+playerListTopLabel.Name = "PlayerListTop"
+playerListTopLabel.BackgroundTransparency = 1
+playerListTopLabel.Position = UDim2.fromOffset(0, -20)
+playerListTopLabel.Size = UDim2.fromOffset(80, 18)
+playerListTopLabel.Font = Enum.Font.GothamBold
+playerListTopLabel.TextSize = 15
+playerListTopLabel.TextXAlignment = Enum.TextXAlignment.Left
+playerListTopLabel.TextColor3 = Color3.new(1, 1, 1)
+playerListTopLabel.TextStrokeTransparency = 0
+playerListTopLabel.Visible = false
+playerListTopLabel.Parent = playerIconRoot
+
 createBlockedSlot(playerIconRoot, "PlungerBadgeSlot", "Blocked: Plunger / Attachment unbuilt (P1)")
 createBlockedSlot(playerIconRoot, "AttachmentBadgeSlot", "Blocked: Attachment unbuilt (P1)")
 
@@ -865,6 +880,7 @@ powerupRoot.Parent = hudSafeRoot
 
 type PowerupSlotWidget = {
 	frame: Frame,
+	frameBg: ImageLabel,
 	image: ImageLabel,
 	fallbackLabel: TextLabel,
 }
@@ -913,6 +929,7 @@ for i = 1, RaceHudMath.POWERUP_MAX_STACK do
 
 	powerupSlots[i] = {
 		frame = slotFrame,
+		frameBg = frameBg,
 		image = img,
 		fallbackLabel = lbl,
 	}
@@ -1134,6 +1151,7 @@ local function syncBasketballMarkers(markers: { RaceHudMath.MinimapMarker }, ico
 end
 
 -- Attribution & debug telemetry key hint (AGENTS.md Identity requirement)
+local FOOTER_ATTRIBUTION = "OpenKart (unofficial SuperTuxKart 1.5 port)"
 local footer = Instance.new("TextLabel")
 footer.Name = "AttributionFooter"
 footer.BackgroundTransparency = 1
@@ -1145,7 +1163,7 @@ footer.TextSize = 12
 footer.TextXAlignment = Enum.TextXAlignment.Left
 footer.TextColor3 = Color3.fromRGB(220, 226, 236)
 footer.TextStrokeTransparency = 0.4
-footer.Text = "OpenKart (unofficial SuperTuxKart 1.5 port) | F3: Telemetry"
+footer.Text = FOOTER_ATTRIBUTION .. " | F3: Telemetry"
 footer.Parent = hudSafeRoot
 
 -- Explicitly inactive blocked RaceGUI / RaceGUIBase elements per docs/hud-spec.md & docs/port-map.md
@@ -1227,12 +1245,13 @@ local function getIsTouchLayout(): boolean
 end
 
 local lastTouchLayout: boolean? = nil
+local cachedPlayerListMargin = 0
+local lastThemeKey = ""
 
 local function layoutStaticElements(vw: number, vh: number, minimapVisible: boolean, totalKarts: number, _rank: number)
 	cachedSpeedRect = RaceHudMath.computeSpeedometerRect(vw, vh)
 	cachedRankAnchor = RaceHudMath.computeRankAnchor(cachedSpeedRect)
 	applyRect(speedRoot, cachedSpeedRect)
-	applyRect(energyRoot, RaceHudMath.computeEnergyMeterRect(vw, vh))
 	applyRect(timerLabel, RaceHudMath.computeTimerRect(vw, vh))
 	applyRect(lapLabel, RaceHudMath.computeLapRect(vw, vh))
 	local cdRect = RaceHudMath.computeCountdownAnchor(vw, vh)
@@ -1243,18 +1262,34 @@ local function layoutStaticElements(vw: number, vh: number, minimapVisible: bool
 	local isTouchMode = getIsTouchLayout()
 	lastTouchLayout = isTouchMode
 	local mmMode = ClientSettingsState.get().ui.minimapDisplay
-	cachedMinimapLayout = RaceHudMath.computeMinimapLayout(vw, vh, mmMode, isTouchMode)
+	local insetTL, insetBR = GuiService:GetGuiInset()
+	if isTouchMode then
+		-- Touch rects are full-viewport coordinates; shift them into the safe root
+		local meter = RaceHudMath.computeTouchEnergyMeterRect(vw + insetTL.X + insetBR.X, vh + insetTL.Y + insetBR.Y)
+		meter.x -= insetTL.X
+		meter.y -= insetTL.Y
+		applyRect(energyRoot, meter)
+	else
+		applyRect(energyRoot, RaceHudMath.computeEnergyMeterRect(vw, vh))
+	end
+	cachedMinimapLayout = RaceHudMath.computeMinimapLayout(vw, vh, mmMode, isTouchMode, insetTL.Y)
 	minimapRoot.Position = UDim2.fromOffset(cachedMinimapLayout.x, cachedMinimapLayout.y)
 	minimapRoot.Size = UDim2.fromOffset(cachedMinimapLayout.width, cachedMinimapLayout.height)
 	mmKartMarker.Size = UDim2.fromOffset(cachedMinimapLayout.playerIconSize, cachedMinimapLayout.playerIconSize)
 
-	local bottomMargin = if minimapVisible
-			and not isTouchMode
-			and mmMode == 0
-		then (cachedMinimapLayout.height + cachedMinimapLayout.mapBottom)
+	local bottomMargin = if isTouchMode
+		then RaceHudMath.computeTouchControlsHeight(vh + insetTL.Y + insetBR.Y)
+		elseif minimapVisible and mmMode == 0 then cachedMinimapLayout.height + cachedMinimapLayout.mapBottom
 		else 0
-	local topRect = RaceHudMath.computePlayerIconRect(vw, vh, totalKarts, bottomMargin, 1, true)
-	playerIconRoot.Position = UDim2.fromOffset(topRect.x, math.max(topRect.y, 44))
+	-- Touch screens use STK's own top offset so more of the list fits above the controls. Otherwise
+	-- the list starts lower (under the desktop Menu button), which costs the same space at the bottom.
+	local listTop = if isTouchMode then RaceHudMath.PLAYER_LIST_Y_BASE else math.max(RaceHudMath.PLAYER_LIST_Y_BASE, 44)
+	cachedPlayerListMargin = bottomMargin + (listTop - RaceHudMath.PLAYER_LIST_Y_BASE)
+	-- The held-item badge hangs a quarter icon below its row (race_gui_base.cpp:L1199)
+	local widest = RaceHudMath.computePlayerIconRect(vw, vh, totalKarts, cachedPlayerListMargin, 1, true).width
+	cachedPlayerListMargin += math.ceil(widest * 0.25)
+	local topRect = RaceHudMath.computePlayerIconRect(vw, vh, totalKarts, cachedPlayerListMargin, 1, true)
+	playerIconRoot.Position = UDim2.fromOffset(topRect.x, listTop)
 	playerIconRoot.Size = UDim2.fromOffset(topRect.width, math.max(topRect.height, totalKarts * (topRect.height + 2)))
 
 	-- Project canonical driveline quad centers through RaceHudMath.projectToMinimap
@@ -1336,6 +1371,16 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	end
 	local activeSkin: SettingsSchema.SkinName = userSettings.ui.skin :: SettingsSchema.SkinName
 	local isCartoonSkin = (activeSkin :: string) == "Cartoon"
+	local themeKey = userSettings.ui.skin .. "/" .. userSettings.ui.skinVariant
+	if themeKey ~= lastThemeKey then
+		lastThemeKey = themeKey
+		for _, panel in { pauseModal :: Instance, finishCard :: Instance } do
+			ClassicSkin.applyTheme(panel, activeSkin, userSettings.ui.skinVariant, 1)
+		end
+		-- applyTheme restyles descendants only; the pause box is itself a skinned section
+		ClassicSkin.applyChrome(pauseModal, "section")
+		pauseModal.ImageColor3 = ClassicSkin.getPalette(userSettings.ui.skinVariant).boxTint
+	end
 
 	local inRacing = ClientSessionState.get().phase == "RACING"
 	if gui.Enabled ~= inRacing then
@@ -1362,10 +1407,12 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		}
 	local rank, totalKarts = Standings.getRankForId(standingsInput, "local")
 	local inRacePhase = renderHud.ready and RaceState.isRacePhase(renderHud.racePhase :: RaceState.RacePhase)
+	local isMultitouch = getIsTouchLayout()
 	local vis = RaceHudMath.getModeVisibility(renderHud.raceMode, {
 		isRacePhase = inRacePhase,
 		numKarts = totalKarts,
 		hasNavMesh = true,
+		isMultitouch = isMultitouch,
 	})
 	vis.showMiniMap = vis.showMiniMap and (userSettings.ui.minimapDisplay ~= 2)
 
@@ -1398,11 +1445,28 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 
 	-- Apply mode-conditional visibility only on changes (race_gui.cpp:L314-L407)
 	-- Upstream hides speed/energy/rank when multitouch controls are active (race_gui.cpp:L399-L402).
-	local showSpeedEnergy = vis.showSpeedAndEnergy and not currentTouchLayout
+	local showSpeedEnergy = vis.showSpeedAndEnergy
 	if lastVisSpeedEnergy ~= showSpeedEnergy then
 		lastVisSpeedEnergy = showSpeedEnergy
 		speedRoot.Visible = showSpeedEnergy
-		energyRoot.Visible = showSpeedEnergy
+	end
+	-- Touch layouts pause from their own button; the desktop one would cover the player list
+	if raceMenuBtn.Visible == currentTouchLayout then
+		raceMenuBtn.Visible = not currentTouchLayout
+		-- Touch: the attribution sits between the wheel and the buttons, without the keyboard hint
+		local touchX = if currentTouchLayout then 0.5 else 0
+		footer.AnchorPoint = Vector2.new(touchX, 1)
+		footer.Position =
+			UDim2.new(touchX, if currentTouchLayout then 0 else 12, 1, if currentTouchLayout then -2 else -8)
+		footer.Size = if currentTouchLayout then UDim2.new(0.36, 0, 0, 14) else UDim2.fromOffset(480, 18)
+		footer.TextScaled = currentTouchLayout
+		footer.TextXAlignment = if currentTouchLayout then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
+		footer.Text = if currentTouchLayout then FOOTER_ATTRIBUTION else FOOTER_ATTRIBUTION .. " | F3: Telemetry"
+	end
+	-- Multitouch hides the speedometer but keeps the nitro meter beside its button
+	local showEnergy = showSpeedEnergy or (currentTouchLayout and inRacePhase)
+	if energyRoot.Visible ~= showEnergy then
+		energyRoot.Visible = showEnergy
 	end
 	if lastVisTimer ~= vis.showTimer then
 		lastVisTimer = vis.showTimer
@@ -1610,8 +1674,10 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				end
 			end
 		end
+	end
 
-		-- 3) Nitro Energy Meter CanvasGroup mask updated only when ratio, nitroUsing, or nitroGateOpen toggles
+	-- 3) Nitro Energy Meter CanvasGroup mask updated only when ratio, nitroUsing, or nitroGateOpen toggles
+	if showEnergy then
 		local nitroRatio = RaceHudMath.snapNitroRatio(renderHud.nitroEnergy, renderHud.nitroMaxEnergy)
 		if
 			math.abs(nitroRatio - lastNitroRatio) > 1e-4
@@ -1760,20 +1826,21 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		if lastTouchLayout ~= isTouchMode then
 			layoutStaticElements(lastViewportW, lastViewportH, vis.showMiniMap, count, shownRank)
 		end
-		local bottomMargin = if vis.showMiniMap
-				and not isTouchMode
-				and userSettings.ui.minimapDisplay == 0
-			then (cachedMinimapLayout.height + cachedMinimapLayout.mapBottom)
-			else 0
+		local bottomMargin = cachedPlayerListMargin
 		local playerW =
 			RaceHudMath.computePlayerIconRect(lastViewportW, lastViewportH, count, bottomMargin, 1, true).width
+		local shownCount = if isTouchMode
+			then RaceHudMath.computePlayerListCount(lastViewportH, bottomMargin, playerW, count)
+			else count
+		playerListTopLabel.Visible = shownCount < count
+		playerListTopLabel.Text = "Top " .. shownCount
 		local aiW = math.floor(playerW * 5 / 6)
 		local yOff = 0
 		local showOthersPowerup = userSettings.ui.showOtherPowerups
 		local gapsById = if sortedEntries ~= nil
 			then TimeGapMath.computeGaps(sortedEntries, renderHud.raceTick, renderHud.totalLaps, timeGapCache)
 			else {}
-		for idx = 1, count do
+		for idx = 1, shownCount do
 			local entry = if sortedEntries then sortedEntries[idx] else nil
 			local isLocal = if entry then (entry.id == "local" or entry.id == tostring(renderHud.localKartId)) else true
 			local w = if isLocal then playerW else aiW
@@ -1833,7 +1900,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			end
 			yOff += playerW + 2
 		end
-		for idx = count + 1, #playerIconRows do
+		for idx = shownCount + 1, #playerIconRows do
 			playerIconRows[idx].rowFrame.Visible = false
 		end
 	end
@@ -1867,6 +1934,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		for i = 1, RaceHudMath.POWERUP_MAX_STACK do
 			local slot = powerupSlots[i]
 			local r = layout.rects[i]
+			slot.frameBg.Image = SkinIconResolver.getHudHighlightAsset(activeSkin)
 			if r ~= nil then
 				slot.frame.Visible = true
 				slot.frame.Position = UDim2.fromOffset(r.x, r.y)

@@ -24,7 +24,92 @@ local function assertEqual(actual: any, expected: any, label: string?)
 	end
 end
 
+local function intersects(a: RaceHudMath.HudRect, b: RaceHudMath.HudRect): boolean
+	return a.x < b.x + b.width and b.x < a.x + a.width and a.y < b.y + b.height and b.y < a.y + a.height
+end
+
 local tests: { TestCase } = {
+	{
+		name = "1920x1080 HUD rects match the STK 1.5 formulas",
+		fn = function()
+			local function rectNear(r: any, x: number, y: number, size: number, label: string)
+				assertNear(r.x, x, 1.5, label .. " x")
+				assertNear(r.y, y, 1.5, label .. " y")
+				assertNear(r.width, size, 1, label .. " width")
+			end
+			-- race_gui.cpp:L1018-L1038: 128 * 2.4, 24 px and 10 px scaled margins
+			rectNear(RaceHudMath.computeSpeedometerRect(1920, 1080), 1555, 749, 307, "speedometer")
+			-- race_gui.cpp:L801-L819: 94 * 2.4, 9.5 px and 11.5 px scaled margins
+			rectNear(RaceHudMath.computeEnergyMeterRect(1920, 1080), 1672, 827, 225, "nitro")
+			-- race_gui.cpp:L194-L243: 180 * min(w, h) / 480, 10 px scaled margins
+			rectNear(RaceHudMath.computeMinimapLayout(1920, 1080, 0), 22, 653, 405, "minimap")
+			-- race_gui_base.cpp:L403-L440: 64 * 2.4, top margin 20 * 2.4
+			local powerup = RaceHudMath.computePowerupLayout(1920, 1080, 1, 0)
+			assertEqual(powerup.iconSize, 153, "powerup size")
+			assertNear(powerup.rects[1].y, 48, 1, "powerup top")
+		end,
+	},
+	{
+		name = "multitouch hides the speedometer and powerup strip (race_gui.cpp:L397-L402)",
+		fn = function()
+			local desktop = RaceHudMath.getModeVisibility("NORMAL_RACE", { numKarts = 8 })
+			assertEqual(desktop.showSpeedAndEnergy, true, "desktop gauges")
+			assertEqual(desktop.showPowerups, true, "desktop powerups")
+			local touch = RaceHudMath.getModeVisibility("NORMAL_RACE", { numKarts = 8, isMultitouch = true })
+			assertEqual(touch.showSpeedAndEnergy, false, "touch gauges")
+			assertEqual(touch.showPowerups, false, "touch powerups")
+			assertEqual(touch.showMiniMap, true, "touch minimap")
+			assertEqual(touch.showPlayerIcons, true, "touch player list")
+		end,
+	},
+	{
+		name = "touch HUD never overlaps the on-screen controls on phone and tablet screens",
+		fn = function()
+			-- { viewport width, viewport height, top bar inset }
+			local screens = { { 874, 402, 58 }, { 750, 362, 58 }, { 640, 360, 36 }, { 1180, 820, 58 } }
+			for _, screen in screens do
+				local fullW, fullH, inset = screen[1], screen[2], screen[3]
+				local safeH = fullH - inset
+				local label = string.format("%dx%d", fullW, fullH)
+				local map = RaceHudMath.computeMinimapLayout(fullW, safeH, 0, true, inset)
+				local mapRect = { x = map.x, y = map.y + inset, width = map.width, height = map.height }
+				assert(mapRect.x >= 0 and mapRect.y >= inset, label .. " minimap on screen")
+				assert(mapRect.height >= math.floor(0.15 * fullH), label .. " minimap readable")
+				local timer = RaceHudMath.computeTimerRect(fullW, safeH)
+				local lap = RaceHudMath.computeLapRect(fullW, safeH)
+				assert(map.x + map.width <= math.min(timer.x, lap.x), label .. " minimap clear of timer and lap")
+
+				local margin = RaceHudMath.computeTouchControlsHeight(fullH)
+				local playerW = RaceHudMath.computePlayerIconRect(fullW, safeH, 8, margin, 1, true).width
+				local rows = RaceHudMath.computePlayerListCount(safeH, margin, playerW, 8)
+				local first = RaceHudMath.computePlayerIconRect(fullW, safeH, 8, margin, 1, true)
+				local list = { x = first.x, y = first.y + inset, width = playerW, height = rows * (playerW + 2) - 2 }
+
+				local meter = RaceHudMath.computeTouchEnergyMeterRect(fullW, fullH)
+				assert(meter.x + meter.width <= fullW and meter.y + meter.height <= fullH, label .. " meter on screen")
+				for _, mode in { "steering_wheel", "accelerometer", "gyroscope", "buttons" } do
+					local controls = RaceHudMath.computeTouchControlRects(fullW, fullH, mode)
+					for index, control in controls do
+						local where = string.format("%s %s control %d", label, mode, index)
+						assert(not intersects(mapRect, control), where .. " under the minimap")
+						assert(not intersects(list, control), where .. " under the player list")
+						-- The meter wraps the nitro button (the 4th rect) and touches nothing else
+						if index ~= 4 then
+							assert(not intersects(meter, control), where .. " under the nitro meter")
+						end
+					end
+				end
+			end
+		end,
+	},
+	{
+		name = "player list stops at the bottom margin like STK's Top N",
+		fn = function()
+			assertEqual(RaceHudMath.computePlayerListCount(1080, 0, 60, 8), 8, "all fit on desktop")
+			assertEqual(RaceHudMath.computePlayerListCount(344, 212, 35, 8), 2, "phone shows the leaders")
+			assertEqual(RaceHudMath.computePlayerListCount(100, 90, 35, 8), 1, "always at least one")
+		end,
+	},
 	{
 		name = "computeScale matches sqrt(W/800) * sqrt(H/450) from race_gui.cpp:L378-L379",
 		fn = function()

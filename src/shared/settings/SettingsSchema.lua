@@ -4,8 +4,6 @@
 
 local KartTuning = require("../KartTuning")
 
-export type GraphicsPreset = "Low" | "Medium" | "High"
-export type TrackDetailLevel = "Low" | "Medium" | "High"
 export type CameraPreset = "Standard" | "Drone" -- user_config.hpp:L1085-L1164
 export type SkinName = "Classic" | "Cartoon"
 export type SkinVariantName = "Peach" | "Coal" | "Desert" | "Forest" | "Ocean" | "Ruby"
@@ -39,16 +37,33 @@ export type TouchSettings = {
 	controls: TouchControlsMode,
 }
 
+-- STK video settings that Roblox can honour (options_screen_video.cpp:L45-L99,
+-- custom_video_settings.cpp:L180-L260). Omitted upstream fields: docs/divergences.md.
 export type GraphicsSettings = {
-	preset: GraphicsPreset,
+	gfxLevel: number, -- 1..7, 0 = "Custom" (derived by matchGfxLevel)
+	dynamicLights: boolean, -- "Advanced pipeline (lights, etc.)"; gates every effect below
+	shadows: number, -- 0..4 Disabled / Low / Medium / High / Very High
 	bloom: boolean,
-	depthOfField: boolean,
-	sunRays: boolean,
-	colorCorrection: boolean,
+	lightShaft: boolean,
+	lightScatter: boolean,
+	glow: boolean, -- item outlines (item.cpp:L410)
+	ibl: boolean, -- inverse of STK m_degraded_IBL
+	depthOfField: boolean, -- STK blur level 2; not part of the effects presets
+	particles: number, -- 0 Disabled / 1 Important only / 2 Enabled
+	geometryDetail: number, -- 0..5 Very Low .. Ultra
+	kartHighlight: boolean, -- OpenKart-only kart rim outline; not part of the effects presets
+}
+
+export type GfxPreset = {
+	dynamicLights: boolean,
+	shadows: number,
+	bloom: boolean,
+	lightShaft: boolean,
+	lightScatter: boolean,
+	glow: boolean,
+	ibl: boolean,
 	particles: number,
-	shadows: boolean,
-	kartHighlight: boolean,
-	trackDetail: TrackDetailLevel,
+	geometryDetail: number,
 }
 
 export type UserSettings = {
@@ -74,18 +89,6 @@ export type UserSettings = {
 		gamepad: GamepadBindings,
 		touch: TouchSettings,
 	},
-}
-
-local VALID_PRESETS: { [string]: boolean } = {
-	Low = true,
-	Medium = true,
-	High = true,
-}
-
-local VALID_TRACK_DETAIL: { [string]: boolean } = {
-	Low = true,
-	Medium = true,
-	High = true,
 }
 
 local VALID_CAMERA_PRESETS: { [string]: boolean } = {
@@ -174,9 +177,89 @@ local SettingsSchema = {}
 
 SettingsSchema.SKIN_ORDER = { "Classic", "Cartoon" } :: { SkinName }
 SettingsSchema.SKIN_VARIANT_ORDER = { "Peach", "Coal", "Desert", "Forest", "Ocean", "Ruby" } :: { SkinVariantName }
-SettingsSchema.TRACK_DETAIL_ORDER = { "Low", "Medium", "High" } :: { TrackDetailLevel }
 SettingsSchema.TOUCH_CONTROLS_ORDER =
 	{ "steering_wheel", "accelerometer", "gyroscope", "buttons" } :: { TouchControlsMode }
+
+local function gfxPreset(
+	dynamicLights: boolean,
+	shadows: number,
+	bloom: boolean,
+	lightShaft: boolean,
+	glow: boolean,
+	lightScatter: boolean,
+	particles: number,
+	ibl: boolean,
+	geometryDetail: number
+): GfxPreset
+	return table.freeze({
+		dynamicLights = dynamicLights,
+		shadows = shadows,
+		bloom = bloom,
+		lightShaft = lightShaft,
+		lightScatter = lightScatter,
+		glow = glow,
+		ibl = ibl,
+		particles = particles,
+		geometryDetail = geometryDetail,
+	})
+end
+
+-- The seven "Graphical Effects Level" rows, options_screen_video.cpp:L45-L99, projected onto the
+-- fields above. Argument order: light, shadow gauge, bloom, lightshaft, glow, light scatter,
+-- particles, IBL (= not degraded), geometry. Shadow resolutions 512 / 1024 / 2048+PCSS become
+-- gauge values 1 / 2 / 4 (custom_video_settings.cpp:L96-L104).
+SettingsSchema.GFX_PRESETS = table.freeze({
+	gfxPreset(false, 0, false, false, false, false, 1, false, 0), -- L45-L51
+	gfxPreset(false, 0, false, false, false, false, 2, false, 1), -- L53-L59
+	gfxPreset(true, 0, false, false, false, false, 2, false, 2), -- L61-L67
+	gfxPreset(true, 0, false, false, true, true, 2, false, 2), -- L69-L75
+	gfxPreset(true, 1, true, true, true, true, 2, true, 3), -- L77-L83
+	gfxPreset(true, 2, true, true, true, true, 2, true, 4), -- L85-L91
+	gfxPreset(true, 4, true, true, true, true, 2, true, 5), -- L93-L99
+}) :: { GfxPreset }
+
+SettingsSchema.GFX_LEVEL_COUNT = 7 -- options_screen_video.cpp:L235-L241
+SettingsSchema.GFX_LEVEL_CUSTOM = 0
+SettingsSchema.DEFAULT_GFX_LEVEL = 6
+
+-- Roblox stand-in for STK level-of-detail distances: decorative props whose largest part
+-- diagonal is below this many studs are hidden at that geometry level (docs/divergences.md).
+local PROP_CULL_STUDS: { [number]: number } = {
+	[0] = math.huge,
+	[1] = 30,
+	[2] = 22,
+	[3] = 15,
+	[4] = 6,
+	[5] = 0,
+}
+
+-- custom_video_settings.cpp:L96-L104, L201-L206 (4 = 2048 with PCSS)
+local SHADOW_RESOLUTIONS: { [number]: number } = { [0] = 0, [1] = 512, [2] = 1024, [3] = 2048, [4] = 2048 }
+
+local SHADOW_LABELS: { [number]: string } = {
+	[0] = "Disabled",
+	[1] = "Low",
+	[2] = "Medium",
+	[3] = "High",
+	[4] = "Very High",
+}
+
+local PARTICLES_LABELS: { [number]: string } = {
+	[0] = "Disabled",
+	[1] = "Important only",
+	[2] = "Enabled",
+}
+
+local GEOMETRY_LABELS: { [number]: string } = {
+	[0] = "Very Low",
+	[1] = "Low",
+	[2] = "Medium",
+	[3] = "High",
+	[4] = "Very High",
+	[5] = "Ultra",
+}
+
+local LEGACY_GEOMETRY: { [string]: number } = { Low = 0, Medium = 2, High = 5 }
 
 -- Upstream STK 1.5 font size labels for normal UI range 1..5 (options_screen_ui.cpp:L89-L109)
 local FONT_SIZE_LABELS: { [number]: string } = {
@@ -203,20 +286,89 @@ local MINIMAP_LABELS: { [number]: string } = {
 	[3] = "Centered",
 }
 
+SettingsSchema.VERSION = 3
+
+local function copyPresetInto(gfx: GraphicsSettings, level: number): ()
+	local row = SettingsSchema.GFX_PRESETS[level]
+	gfx.gfxLevel = level
+	gfx.dynamicLights = row.dynamicLights
+	gfx.shadows = row.shadows
+	gfx.bloom = row.bloom
+	gfx.lightShaft = row.lightShaft
+	gfx.lightScatter = row.lightScatter
+	gfx.glow = row.glow
+	gfx.ibl = row.ibl
+	gfx.particles = row.particles
+	gfx.geometryDetail = row.geometryDetail
+end
+
+-- Returns the effects level whose row equals every preset field, or 0 for "Custom"
+-- (options_screen_video.cpp:L362-L396). Blur (depth of field) is not compared, as upstream.
+function SettingsSchema.matchGfxLevel(gfx: GraphicsSettings): number
+	for level, row in SettingsSchema.GFX_PRESETS do
+		if
+			row.dynamicLights == gfx.dynamicLights
+			and row.shadows == gfx.shadows
+			and row.bloom == gfx.bloom
+			and row.lightShaft == gfx.lightShaft
+			and row.lightScatter == gfx.lightScatter
+			and row.glow == gfx.glow
+			and row.ibl == gfx.ibl
+			and row.particles == gfx.particles
+			and row.geometryDetail == gfx.geometryDetail
+		then
+			return level
+		end
+	end
+	return SettingsSchema.GFX_LEVEL_CUSTOM
+end
+
+-- Without the advanced pipeline every advanced effect is off
+-- (custom_video_settings.cpp:L193-L238). Particles and geometry are independent of it.
+local function normalizeGraphics(gfx: GraphicsSettings): ()
+	if not gfx.dynamicLights then
+		gfx.shadows = 0
+		gfx.bloom = false
+		gfx.lightShaft = false
+		gfx.lightScatter = false
+		gfx.glow = false
+		gfx.ibl = false
+		gfx.depthOfField = false
+	end
+	gfx.gfxLevel = SettingsSchema.matchGfxLevel(gfx)
+end
+
+function SettingsSchema.defaultGraphics(): GraphicsSettings
+	local gfx: GraphicsSettings = {
+		gfxLevel = 0,
+		dynamicLights = false,
+		shadows = 0,
+		bloom = false,
+		lightShaft = false,
+		lightScatter = false,
+		glow = false,
+		ibl = false,
+		depthOfField = true,
+		particles = 2,
+		geometryDetail = 0,
+		kartHighlight = false,
+	}
+	copyPresetInto(gfx, SettingsSchema.DEFAULT_GFX_LEVEL)
+	return gfx
+end
+
+-- Selecting a level overwrites only the preset fields (options_screen_video.cpp:L606-L637).
+function SettingsSchema.applyGfxLevel(current: GraphicsSettings, level: number): GraphicsSettings
+	local out = table.clone(current)
+	copyPresetInto(out, math.clamp(math.floor(level + 0.5), 1, SettingsSchema.GFX_LEVEL_COUNT))
+	normalizeGraphics(out)
+	return out
+end
+
 function SettingsSchema.defaults(): UserSettings
 	return {
-		version = 2,
-		graphics = {
-			preset = "High",
-			bloom = true,
-			depthOfField = true,
-			sunRays = true,
-			colorCorrection = true,
-			particles = 2,
-			shadows = true,
-			kartHighlight = false,
-			trackDetail = "High",
-		},
+		version = SettingsSchema.VERSION,
+		graphics = SettingsSchema.defaultGraphics(),
 		audio = {
 			masterMuted = false,
 			sfxVolume = 0.85,
@@ -275,6 +427,75 @@ local function clampInt(value: any, minVal: number, maxVal: number, fallback: nu
 	return math.clamp(math.floor(value + 0.5), minVal, maxVal)
 end
 
+local function readBool(value: any, fallback: boolean): boolean
+	if type(value) == "boolean" then
+		return value
+	end
+	return fallback
+end
+
+-- Keys written only by the pre-v3 Low / Medium / High graphics page
+local function isLegacyGraphics(gfx: any): boolean
+	return type(gfx.shadows) == "boolean"
+		or gfx.preset ~= nil
+		or gfx.trackDetail ~= nil
+		or gfx.postEffects ~= nil
+		or gfx.sunRays ~= nil
+		or gfx.colorCorrection ~= nil
+end
+
+local function migrateLegacyGraphics(gfx: any): GraphicsSettings
+	local out = SettingsSchema.defaultGraphics()
+	local post = readBool(gfx.postEffects, true)
+	local bloom = readBool(gfx.bloom, post)
+	local dof = readBool(gfx.depthOfField, post)
+	local sunRays = readBool(gfx.sunRays, post)
+	local colorCorrection = readBool(gfx.colorCorrection, post)
+	local shadows = readBool(gfx.shadows, true)
+	local particles = clampInt(gfx.particles, 0, 2, 2)
+	local detail: number = LEGACY_GEOMETRY[tostring(gfx.trackDetail)] or 5
+	out.kartHighlight = readBool(gfx.kartHighlight, false)
+	out.depthOfField = dof
+
+	-- An untouched old "High" page becomes the new default level instead of "Custom"
+	if bloom and dof and sunRays and colorCorrection and shadows and particles == 2 and detail == 5 then
+		return out
+	end
+
+	local advanced = bloom or dof or sunRays or colorCorrection or shadows
+	out.dynamicLights = advanced
+	out.shadows = if shadows then 2 else 0
+	out.bloom = bloom
+	out.lightShaft = sunRays
+	-- Atmosphere and environment lighting were always on before v3
+	out.lightScatter = advanced
+	out.ibl = advanced
+	out.glow = false
+	out.particles = particles
+	out.geometryDetail = detail
+	normalizeGraphics(out)
+	return out
+end
+
+local function readGraphics(out: GraphicsSettings, gfx: any): ()
+	-- A bare level (no per-effect fields) selects that preset
+	if type(gfx.gfxLevel) == "number" and gfx.dynamicLights == nil and gfx.gfxLevel >= 1 then
+		copyPresetInto(out, clampInt(gfx.gfxLevel, 1, SettingsSchema.GFX_LEVEL_COUNT, out.gfxLevel))
+	end
+	out.dynamicLights = readBool(gfx.dynamicLights, out.dynamicLights)
+	out.shadows = clampInt(gfx.shadows, 0, 4, out.shadows)
+	out.bloom = readBool(gfx.bloom, out.bloom)
+	out.lightShaft = readBool(gfx.lightShaft, out.lightShaft)
+	out.lightScatter = readBool(gfx.lightScatter, out.lightScatter)
+	out.glow = readBool(gfx.glow, out.glow)
+	out.ibl = readBool(gfx.ibl, out.ibl)
+	out.depthOfField = readBool(gfx.depthOfField, out.depthOfField)
+	out.particles = clampInt(gfx.particles, 0, 2, out.particles)
+	out.geometryDetail = clampInt(gfx.geometryDetail, 0, 5, out.geometryDetail)
+	out.kartHighlight = readBool(gfx.kartHighlight, out.kartHighlight)
+	normalizeGraphics(out)
+end
+
 function SettingsSchema.sanitize(raw: any): UserSettings
 	local out = SettingsSchema.defaults()
 	if type(raw) ~= "table" then
@@ -283,39 +504,10 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 
 	local gfx = raw.graphics
 	if type(gfx) == "table" then
-		if type(gfx.preset) == "string" and VALID_PRESETS[gfx.preset] then
-			out.graphics.preset = gfx.preset :: GraphicsPreset
-		end
-		local legacyPost = if type(gfx.postEffects) == "boolean" then gfx.postEffects else nil
-		if type(gfx.bloom) == "boolean" then
-			out.graphics.bloom = gfx.bloom
-		elseif legacyPost ~= nil then
-			out.graphics.bloom = legacyPost
-		end
-		if type(gfx.depthOfField) == "boolean" then
-			out.graphics.depthOfField = gfx.depthOfField
-		elseif legacyPost ~= nil then
-			out.graphics.depthOfField = legacyPost
-		end
-		if type(gfx.sunRays) == "boolean" then
-			out.graphics.sunRays = gfx.sunRays
-		elseif legacyPost ~= nil then
-			out.graphics.sunRays = legacyPost
-		end
-		if type(gfx.colorCorrection) == "boolean" then
-			out.graphics.colorCorrection = gfx.colorCorrection
-		elseif legacyPost ~= nil then
-			out.graphics.colorCorrection = legacyPost
-		end
-		out.graphics.particles = clampInt(gfx.particles, 0, 2, out.graphics.particles)
-		if type(gfx.shadows) == "boolean" then
-			out.graphics.shadows = gfx.shadows
-		end
-		if type(gfx.kartHighlight) == "boolean" then
-			out.graphics.kartHighlight = gfx.kartHighlight
-		end
-		if type(gfx.trackDetail) == "string" and VALID_TRACK_DETAIL[gfx.trackDetail] then
-			out.graphics.trackDetail = gfx.trackDetail :: TrackDetailLevel
+		if isLegacyGraphics(gfx) then
+			out.graphics = migrateLegacyGraphics(gfx)
+		else
+			readGraphics(out.graphics, gfx)
 		end
 	end
 
@@ -386,42 +578,42 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 	return out
 end
 
-function SettingsSchema.applyGraphicsPreset(preset: GraphicsPreset): GraphicsSettings
-	if preset == "Low" then
-		return {
-			preset = "Low",
-			bloom = false,
-			depthOfField = false,
-			sunRays = false,
-			colorCorrection = false,
-			particles = 0,
-			shadows = false,
-			kartHighlight = false,
-			trackDetail = "Low",
-		}
-	elseif preset == "Medium" then
-		return {
-			preset = "Medium",
-			bloom = true,
-			depthOfField = false,
-			sunRays = false,
-			colorCorrection = true,
-			particles = 1,
-			shadows = true,
-			kartHighlight = false,
-			trackDetail = "Medium",
-		}
+function SettingsSchema.getShadowLabel(level: number): string
+	return SHADOW_LABELS[level] or SHADOW_LABELS[0]
+end
+
+function SettingsSchema.getParticlesLabel(level: number): string
+	return PARTICLES_LABELS[level] or PARTICLES_LABELS[2]
+end
+
+function SettingsSchema.getGeometryLabel(level: number): string
+	return GEOMETRY_LABELS[level] or GEOMETRY_LABELS[2]
+end
+
+function SettingsSchema.getPropCullThresholdStuds(geometryDetail: number): number
+	return PROP_CULL_STUDS[geometryDetail] or 0
+end
+
+-- tools/stk2rbx/track_emit.py names every submesh of one prop instance "Prop_<index>_<lib>_<sub>"
+function SettingsSchema.getPropGroupKey(partName: string): string
+	return string.match(partName, "^(Prop_%d+)_") or partName
+end
+
+-- Level tooltip lines, options_screen_video.cpp:L505-L556 (Roblox-honoured fields only)
+function SettingsSchema.getGfxTooltip(gfx: GraphicsSettings): { string }
+	local function onOff(v: boolean): string
+		return if v then "Enabled" else "Disabled"
 	end
+	local resolution = SHADOW_RESOLUTIONS[gfx.shadows] or 0
 	return {
-		preset = "High",
-		bloom = true,
-		depthOfField = true,
-		sunRays = true,
-		colorCorrection = true,
-		particles = 2,
-		shadows = true,
-		kartHighlight = false,
-		trackDetail = "High",
+		"Dynamic lights: " .. onOff(gfx.dynamicLights),
+		"Shadows: " .. (if resolution == 0 then "Disabled" else tostring(resolution)),
+		"Light scattering: " .. onOff(gfx.lightScatter),
+		"Glow (outlines): " .. onOff(gfx.glow),
+		"Light shaft (God rays): " .. onOff(gfx.lightShaft),
+		"Bloom: " .. onOff(gfx.bloom),
+		"Particles Effects: " .. SettingsSchema.getParticlesLabel(gfx.particles),
+		"Geometry detail: " .. SettingsSchema.getGeometryLabel(gfx.geometryDetail),
 	}
 end
 

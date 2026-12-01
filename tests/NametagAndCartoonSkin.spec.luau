@@ -2,6 +2,9 @@
 -- tests/NametagAndCartoonSkin.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+
 local GreyboxProtocol = require("../src/shared/net/GreyboxProtocol")
 local ItemTuning = require("../src/shared/ItemTuning")
 local KartSolver = require("../src/shared/sim/KartSolver")
@@ -136,6 +139,61 @@ table.insert(tests, {
 		local missing = SkinIconResolver.getMissingCartoonReport()
 		assert(#missing.kartPortraits == 18, "Expected 18 documented missing cartoon kart portraits")
 		assert(#missing.hudGauges == 5, "Expected 5 documented missing cartoon HUD gauge sprites")
+	end,
+})
+
+table.insert(tests, {
+	name = "SkinIconResolver chrome covers every element of both skins with in-bounds 9-slices",
+	fn = function()
+		assert(#SkinIconResolver.CHROME_KEYS == 13, "13 chrome keys")
+		for _, skin in { "Classic" :: any, "Cartoon" :: any } do
+			for _, key in SkinIconResolver.CHROME_KEYS do
+				local art = SkinIconResolver.getChrome(skin, key)
+				assert(art ~= nil, skin .. " missing " .. key)
+				assert(string.match(art.image, "^rbxassetid://%d+$") ~= nil, skin .. " bad id for " .. key)
+				assert(art.size[1] > 0 and art.size[2] > 0, skin .. " size " .. key)
+				local slice = art.slice
+				if slice then
+					assert(
+						slice[1] >= 0 and slice[2] >= 0 and slice[1] < slice[3] and slice[2] < slice[4],
+						skin .. " empty slice centre " .. key
+					)
+					assert(slice[3] <= art.size[1] and slice[4] <= art.size[2], skin .. " slice outside image " .. key)
+				end
+			end
+		end
+		for _, key in SkinIconResolver.CHROME_KEYS do
+			local classic = SkinIconResolver.getChrome("Classic", key).image
+			local cartoon = SkinIconResolver.getChrome("Cartoon", key).image
+			assert(classic ~= cartoon, "skins must not share art for " .. key)
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "Cartoon chrome ids match the uploaded asset manifest",
+	fn = function()
+		local manifest = serde.decode("json", fs.readFile("assets/gui/cartoon/roblox_assets.json"))
+		local files: { [string]: string } = {
+			button = "button.png",
+			buttonFocus = "button_focused.png",
+			section = "section.png",
+			roundedSection = "rsection.png",
+			spinner = "spinner.png",
+			spinnerFocus = "spinner_focus.png",
+			gaugeFill = "spinner_fill.png",
+			progressFill = "gauge_fill.png",
+			tabVert = "tab_vert.png",
+			tabVertFocus = "tab_vert_focus.png",
+			checkbox = "checkbox.png",
+			checkboxChecked = "checkbox_checked.png",
+			background = "background.jpg",
+		}
+		for _, key in SkinIconResolver.CHROME_KEYS do
+			local file = files[key]
+			assert(file ~= nil and fs.isFile("assets/gui/cartoon/skin/" .. file), "source art for " .. key)
+			assert(manifest.skin[file] == SkinIconResolver.getChrome("Cartoon", key).image, "manifest drift " .. key)
+		end
 	end,
 })
 

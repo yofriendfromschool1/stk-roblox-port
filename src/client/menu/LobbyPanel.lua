@@ -11,7 +11,6 @@ local CatalogData = require(Shared.menu.CatalogData)
 local ClassicSkin = require("./ClassicSkin")
 local LobbyState = require(Shared.net.LobbyState)
 local MenuFlow = require(Shared.menu.MenuFlow)
-local MenuIcons = require(Shared.menu.MenuIcons)
 
 local LobbyPanel = {}
 
@@ -73,7 +72,7 @@ function LobbyPanel.build(
 	backBtn.BorderSizePixel = 0
 	backBtn.Position = UDim2.fromScale(0.01, 0.005)
 	backBtn.Size = UDim2.fromOffset(56, 56)
-	backBtn.Image = MenuIcons.Back
+	ClassicSkin.setMenuIcon(backBtn, "Back")
 	backBtn.ScaleType = Enum.ScaleType.Fit
 	backBtn.ZIndex = 14
 	backBtn.Parent = parent

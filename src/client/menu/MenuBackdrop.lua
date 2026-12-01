@@ -6,7 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local MenuIcons = require(Shared.menu.MenuIcons)
+local SettingsSchema = require(Shared.settings.SettingsSchema)
+local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 
 export type Backdrop = {
 	frame: Frame,
@@ -15,6 +16,7 @@ export type Backdrop = {
 	setViewportRect: (pos: UDim2, size: UDim2) -> (),
 	setKart: (kartId: string) -> (),
 	setTint: (color: Color3) -> (),
+	setSkin: (skin: SettingsSchema.SkinName) -> (),
 	destroy: () -> (),
 }
 
@@ -29,13 +31,13 @@ function MenuBackdrop.create(parent: Instance): Backdrop
 	frame.ZIndex = 1
 	frame.Parent = parent
 
-	-- data/skins/common/background.jpg (data/skins/classic/stkskin.xml:L18)
+	-- Skin background (data/skins/classic/stkskin.xml:L18, data/skins/cartoon/stkskin.xml:L17)
 	local bgImg = Instance.new("ImageLabel")
 	bgImg.Name = "ClassicBackground"
 	bgImg.Size = UDim2.fromScale(1, 1)
 	bgImg.BackgroundTransparency = 1
 	bgImg.BorderSizePixel = 0
-	bgImg.Image = MenuIcons.SkinBackground
+	bgImg.Image = SkinIconResolver.getChrome("Classic", "background").image
 	bgImg.ScaleType = Enum.ScaleType.Crop
 	bgImg.ZIndex = 1
 	bgImg.Parent = frame
@@ -168,6 +170,10 @@ function MenuBackdrop.create(parent: Instance): Backdrop
 		bgImg.ImageColor3 = color
 	end
 
+	local function setSkin(skin: SettingsSchema.SkinName)
+		bgImg.Image = SkinIconResolver.getChrome(skin, "background").image
+	end
+
 	return {
 		frame = frame,
 		viewport = viewport,
@@ -175,6 +181,7 @@ function MenuBackdrop.create(parent: Instance): Backdrop
 		setViewportRect = setViewportRect,
 		setKart = setKart,
 		setTint = setTint,
+		setSkin = setSkin,
 		destroy = destroy,
 	}
 end

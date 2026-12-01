@@ -277,12 +277,91 @@ function RaceHudMath.computeTimerRect(viewportW: number, viewportH: number): Hud
 	}
 end
 
--- Minimap screen rect & icon sizes (race_gui.cpp:L194-L265, L584-L588)
+-- Multitouch layout in screen-height units (race_gui_multitouch.cpp:L203-L271, scale 1.2 from
+-- user_config.hpp:L584). Rects are full-viewport coordinates, as the touch ScreenGui ignores insets.
+local TOUCH_SCALE = 1.2
+local TOUCH_BTN = 0.125 * TOUCH_SCALE
+local TOUCH_MARGIN = 0.075 * TOUCH_SCALE
+local TOUCH_COL = TOUCH_BTN + TOUCH_MARGIN
+local TOUCH_ENERGY_ANCHOR = 1.15 -- race_gui_multitouch.cpp:L521-L528
+local TOUCH_ENERGY_SCALE_REF = 760.0
+
+-- Height the controls occupy from the bottom of the screen (race_gui_multitouch.cpp:L238)
+function RaceHudMath.computeTouchControlsHeight(fullH: number): number
+	return math.ceil((2 * TOUCH_COL + TOUCH_MARGIN / 2) * fullH)
+end
+
+local function touchNitroButtonRect(fullW: number, fullH: number): HudRect
+	local size = TOUCH_BTN * fullH
+	return {
+		x = 0.97 * fullW - size,
+		y = (1.0 - TOUCH_MARGIN - TOUCH_COL) * fullH - size,
+		width = size,
+		height = size,
+	}
+end
+
+-- Nitro meter drawn around the touch nitro button (race_gui_multitouch.cpp:L521-L528 calling
+-- RaceGUI::drawEnergyMeter, race_gui.cpp:L801-L819)
+function RaceHudMath.computeTouchEnergyMeterRect(fullW: number, fullH: number): HudRect
+	local button = touchNitroButtonRect(fullW, fullH)
+	local scale = TOUCH_SCALE * fullH / TOUCH_ENERGY_SCALE_REF
+	local size = math.floor(RaceHudMath.GAUGE_WIDTH * scale)
+	local right = button.x + button.width * TOUCH_ENERGY_ANCHOR
+	local bottom = button.y + button.height * TOUCH_ENERGY_ANCHOR
+	return {
+		x = math.floor(right - size - RaceHudMath.GAUGE_MARGIN_RIGHT * scale),
+		y = math.floor(bottom - RaceHudMath.GAUGE_MARGIN_BOTTOM * scale - size),
+		width = size,
+		height = size,
+	}
+end
+
+-- Bounding rects of every control a layout shows (src/client/TouchControls.lua)
+function RaceHudMath.computeTouchControlRects(fullW: number, fullH: number, mode: string): { HudRect }
+	local function rect(x: number, y: number, w: number, ht: number): HudRect
+		return { x = x, y = y, width = w, height = ht }
+	end
+	local button = TOUCH_BTN * fullH
+	local small = 0.75 * button
+	local smallMargin = 0.75 * TOUCH_MARGIN
+	local rects: { HudRect } = {}
+	-- Pause and rescue, top left of centre
+	for _, x in { 0.30, 0.30 + 0.75 * TOUCH_COL } do
+		table.insert(rects, rect(x * fullW, smallMargin * fullH, small, small))
+	end
+	-- Right-hand action columns: nitro, drift, fire, look back
+	for column = 0, 1 do
+		for row = 0, 1 do
+			local right = 0.97 * fullW - column * TOUCH_COL * fullH
+			local bottom = (1.0 - TOUCH_MARGIN - row * TOUCH_COL) * fullH
+			table.insert(rects, rect(right - button, bottom - button, button, button))
+		end
+	end
+	local wheel = 0.35 * TOUCH_SCALE * fullH
+	if mode == "steering_wheel" then
+		table.insert(rects, rect(0.03 * fullW, (1.0 - 0.6 * TOUCH_MARGIN) * fullH - wheel, wheel, wheel))
+	elseif mode == "buttons" then
+		table.insert(rects, rect(0.03 * fullW, (1.0 - TOUCH_MARGIN) * fullH - wheel * 0.46, wheel, wheel * 0.46))
+		for row = 0, 1 do
+			local right = 0.97 * fullW - 2 * TOUCH_COL * fullH
+			local bottom = (1.0 - TOUCH_MARGIN - row * TOUCH_COL) * fullH
+			table.insert(rects, rect(right - button, bottom - button, button, button))
+		end
+	else
+		table.insert(rects, rect(0.05 * fullW, (1.0 - TOUCH_MARGIN) * fullH - wheel, wheel / 2, wheel))
+	end
+	return rects
+end
+
+-- Minimap screen rect & icon sizes (race_gui.cpp:L194-L265, L584-L588). `insetTop` is the height
+-- removed from the top of the viewport before `viewportH` (the Roblox top bar).
 function RaceHudMath.computeMinimapLayout(
 	viewportW: number,
 	viewportH: number,
 	displayMode: number?,
-	isMultitouch: boolean?
+	isMultitouch: boolean?,
+	insetTop: number?
 ): MinimapLayout
 	local scaling = math.min(viewportW, viewportH) / RaceHudMath.MINIMAP_REF_DIM
 	local mapWidth = math.floor(RaceHudMath.MINIMAP_SIZE_DEFAULT * scaling)
@@ -294,9 +373,23 @@ function RaceHudMath.computeMinimapLayout(
 	local mapLeft: number
 	local mapBottom: number
 	if isMultitouch == true then
-		-- race_gui.cpp:L259-L265: on touch, minimap sits on the right side above the right-hand buttons
-		local topMargin = math.max(24, math.floor(viewportH * 0.08))
-		mapLeft = math.floor((viewportW - mapWidth) * 0.95)
+		-- race_gui.cpp:L199-L216, L259-L265: on touch the map shrinks to fit above the right-hand
+		-- controls (never below 15 % of the screen height). It sits left of the timer / lap column
+		-- rather than under it (docs/divergences.md).
+		local inset = insetTop or 0
+		local fullH = viewportH + inset
+		local topMargin = 4
+		local controlsTop = fullH - RaceHudMath.computeTouchControlsHeight(fullH) - inset
+		local available = controlsTop - topMargin - 4
+		local fitted = math.floor(math.clamp(available, 0.15 * fullH, mapWidth))
+		local shrink = fitted / math.max(1, mapWidth)
+		mapWidth = fitted
+		mapHeight = fitted
+		playerIconSize = math.floor(playerIconSize * shrink)
+		aiIconSize = math.floor(aiIconSize * shrink)
+		local lapRect = RaceHudMath.computeLapRect(viewportW, viewportH)
+		local timerRect = RaceHudMath.computeTimerRect(viewportW, viewportH)
+		mapLeft = math.floor(math.min(lapRect.x, timerRect.x) - mapWidth - 8)
 		mapBottom = math.floor(viewportH - topMargin - mapHeight)
 	elseif mode == 1 then
 		mapLeft = math.floor(viewportW - mapWidth - RaceHudMath.MINIMAP_MARGIN * scaling)
@@ -436,6 +529,19 @@ function RaceHudMath.computePlayerIconRect(
 		width = w,
 		height = w,
 	}
+end
+
+-- How many player-list rows fit above the bottom margin; STK stops there and writes "Top N"
+-- (race_gui_base.cpp:L866-L870, L944-L961)
+function RaceHudMath.computePlayerListCount(
+	viewportH: number,
+	bottomMargin: number,
+	playerW: number,
+	numKarts: number
+): number
+	local space = viewportH - bottomMargin - RaceHudMath.PLAYER_LIST_Y_BASE
+	local fits = math.floor((space + 2) / math.max(1, playerW + 2))
+	return math.clamp(fits, 1, math.max(1, numKarts))
 end
 
 -- Speed ratio [0, 1] with STK's 8-segment 3D border snap (race_gui.cpp:L1048-L1123)

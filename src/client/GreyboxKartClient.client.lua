@@ -349,7 +349,7 @@ local function reloadOrientedTrack()
 	CorrectionSpring.reset(reconciler)
 	SkidVisualSmoothing.reset(skidSmoothing)
 	CameraNormal.reset(camState)
-	SettingsApplier.applyTrackDetail(ClientSettingsState.get().graphics.trackDetail)
+	SettingsApplier.applyTrackDetail(ClientSettingsState.get().graphics.geometryDetail)
 	prevPose = capturePose(localState)
 	currPose = capturePose(localState)
 end
@@ -443,6 +443,11 @@ ClientSettingsState.subscribe(function(settings)
 		allVisuals[id] = rv
 	end
 	SettingsApplier.applyGraphicsToWorkspace(settings, allVisuals, KartPresentation)
+	-- Roblox renders at most 31 Highlights; kart outlines share that budget with item glow
+	ItemPresentation.setGlowBudget(
+		itemVisuals,
+		if not settings.graphics.glow then 0 elseif settings.graphics.kartHighlight then 10 else 24
+	)
 end)
 ClientSettingsState.loadFromServerAsync()
 
@@ -554,13 +559,7 @@ if sessionStateRemote then
 				nil,
 				ClientSettingsState.get().ui.skinVariant
 			)
-			local sInit = ClientSettingsState.get()
-			KartPresentation.applyVisualSettings(
-				visuals,
-				sInit.graphics.shadows,
-				SettingsSchema.getParticleRateMultiplier(sInit.graphics.particles),
-				sInit.graphics.kartHighlight
-			)
+			KartPresentation.applyVisualSettings(visuals, ClientSettingsState.get().graphics)
 			visuals.model.Parent = Workspace
 			localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
 			local defPowerup, defCount =
@@ -1251,13 +1250,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			local rProf = KartTuning.buildProfileForKart(rKartId, "best")
 			rv = KartPresentation.create(rk.id, rProf, rKartId, resolveRemoteNametag(rk.id), rk.skinVariantIdx)
 			remoteKartVisuals[rk.id] = rv
-			local sNow = ClientSettingsState.get()
-			KartPresentation.applyVisualSettings(
-				rv,
-				sNow.graphics.shadows,
-				SettingsSchema.getParticleRateMultiplier(sNow.graphics.particles),
-				sNow.graphics.kartHighlight
-			)
+			KartPresentation.applyVisualSettings(rv, ClientSettingsState.get().graphics)
 		else
 			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
 		end
@@ -1463,7 +1456,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			else nil,
 		tel.rescueTicks
 	)
-	RefereePresentation.updateStartReferee(startReferee, renderPose, localState.race.phase, localState.race.raceTick)
+	RefereePresentation.updateStartReferee(
+		startReferee,
+		renderPose,
+		localState.race.phase,
+		localState.race.raceTick,
+		ClientSettingsState.get().graphics.dynamicLights
+	)
 	kartPositionsById[localKartId] = bodyCFrame.Position
 	FlyablePresentation.sync(flyableVisuals, localFlyableWorld, now, kartPositionsById)
 	if localFlyableWorld.cancelEffects and #localFlyableWorld.cancelEffects > 0 then

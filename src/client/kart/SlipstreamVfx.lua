@@ -19,6 +19,7 @@ export type SlipstreamVfxInstance = {
 	lastEnabled: boolean,
 	lastStage: SlipstreamVfxMath.SlipstreamVfxStage,
 	lastQuantIntensity: number,
+	lastParticleMult: number,
 }
 
 -- Self-authored CC0 single-streak radial core (assets/vfx/slipstream/streak_core_cc0.png)
@@ -84,15 +85,22 @@ function SlipstreamVfx.create(parentModel: Instance, profile: KartTuning.KartPro
 		lastEnabled = false,
 		lastStage = "NONE",
 		lastQuantIntensity = -1,
+		lastParticleMult = 1,
 	}
 end
 
 function SlipstreamVfx.update(
 	vfx: SlipstreamVfxInstance,
 	kartOriginCf: CFrame,
-	inp: SlipstreamVfxMath.SlipstreamVfxInput?
+	inp: SlipstreamVfxMath.SlipstreamVfxInput?,
+	particleMultiplier: number
 )
 	vfx.regionPart.CFrame = kartOriginCf * vfx.localCf
+	-- Particle density setting scales the streak rate; a change must rewrite it
+	if particleMultiplier ~= vfx.lastParticleMult then
+		vfx.lastParticleMult = particleMultiplier
+		vfx.lastQuantIntensity = -1
+	end
 
 	if inp == nil then
 		if vfx.lastEnabled then
@@ -125,7 +133,7 @@ function SlipstreamVfx.update(
 
 	if quantIntensity ~= vfx.lastQuantIntensity then
 		vfx.lastQuantIntensity = quantIntensity
-		vfx.emitter.Rate = params.rate
+		vfx.emitter.Rate = params.rate * particleMultiplier
 		local peakT = math.clamp(1.0 - params.peakAlpha, 0.05, 0.95)
 		local tailT = math.clamp(1.0 - params.peakAlpha * 0.85, 0.1, 0.98)
 		vfx.emitter.Transparency = NumberSequence.new({

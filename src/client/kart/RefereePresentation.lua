@@ -170,10 +170,14 @@ function RefereePresentation.updateStartReferee(
 	ctrl: StartRefereeHandle?,
 	startCFrame: CFrame,
 	phase: RaceState.RacePhase,
-	raceTick: number
+	raceTick: number,
+	dynamicLights: boolean
 )
 	if ctrl == nil then
 		return
+	end
+	if ctrl.pointLight ~= nil then
+		ctrl.pointLight.Enabled = dynamicLights
 	end
 	local pose = RefereePresentation.computeStartRefereePose(phase, raceTick)
 	if not pose.visible then

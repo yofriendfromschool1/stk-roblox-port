@@ -1,6 +1,7 @@
 --!strict
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Ported from data/gui/screens/options/options_{video,audio,ui,input}.stkgui & options_screen_ui.cpp (STK 1.5).
+-- Ported from data/gui/screens/options/options_{video,audio,ui,input}.stkgui, options_screen_video.cpp,
+-- data/gui/dialogs/custom_video_settings.stkgui & options_screen_ui.cpp (STK 1.5).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -8,9 +9,9 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ClassicSkin = require("./ClassicSkin")
 local ClientSettingsState = require("../ClientSettingsState")
-local MenuIcons = require(Shared.menu.MenuIcons)
-local TouchControls = require("../TouchControls")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
+local SkinWidgets = require("./SkinWidgets")
+local TouchControls = require("../TouchControls")
 
 export type Panel = {
 	root: Frame,
@@ -37,13 +38,51 @@ local function makeRowLabel(parent: Instance, text: string, y: number, x: number
 	return lbl
 end
 
-local function cycleInList<T>(list: { T }, current: T): T
-	for i, v in ipairs(list) do
-		if v == current then
-			return list[(i % #list) + 1]
-		end
-	end
-	return list[1]
+local function stepInList<T>(list: { T }, current: T, step: number): T
+	local index = table.find(list, current) or 1
+	return list[(index - 1 + step) % #list + 1]
+end
+
+-- One settings row: control on the left, its label filling the rest (options_video.stkgui:L45-L55)
+local CONTROL_WIDTH = 220
+local ROW_HEIGHT = 40
+
+local function makePage(parent: Instance, name: string): ScrollingFrame
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Name = name
+	scroll.Size = UDim2.fromScale(1, 1)
+	scroll.CanvasSize = UDim2.fromOffset(0, 0)
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.ScrollBarThickness = 6
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.ZIndex = 10
+	scroll.Parent = parent
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = scroll
+	return scroll
+end
+
+local function makeRow(page: Instance, order: number, height: number?): Frame
+	local row = Instance.new("Frame")
+	row.Name = "Row" .. order
+	row.LayoutOrder = order
+	row.Size = UDim2.new(1, -10, 0, height or ROW_HEIGHT)
+	row.BackgroundTransparency = 1
+	row.BorderSizePixel = 0
+	row.ZIndex = 10
+	row.Parent = page
+	return row
+end
+
+local function makeControlLabel(row: Instance, text: string, x: number): TextLabel
+	local label = makeRowLabel(row, text, 0, x)
+	label.Size = UDim2.new(1, -x, 1, 0)
+	label.TextWrapped = true
+	return label
 end
 
 function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) -> ()): Panel
@@ -64,15 +103,19 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	tabCol.BackgroundTransparency = 1
 	tabCol.ZIndex = 10
 	tabCol.Parent = root
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabLayout.Padding = UDim.new(0, 8)
+	tabLayout.Parent = tabCol
 
 	local contentBox =
 		ClassicSkin.makeGlassBox(root, "ContentBox", UDim2.fromScale(0.22, 0), UDim2.fromScale(0.78, 1), 9)
 
 	local tabs = {
-		{ id = "video", label = "Graphics", icon = MenuIcons.OptionsVideo },
-		{ id = "audio", label = "Audio", icon = MenuIcons.OptionsAudio },
-		{ id = "ui", label = "Interface", icon = MenuIcons.OptionsUi },
-		{ id = "input", label = "Controls", icon = MenuIcons.OptionsInput },
+		{ id = "video", label = "Graphics", icon = "OptionsVideo" },
+		{ id = "audio", label = "Audio", icon = "OptionsAudio" },
+		{ id = "ui", label = "Interface", icon = "OptionsUi" },
+		{ id = "input", label = "Controls", icon = "OptionsInput" },
 	}
 	local activeTab = "video"
 	local tabButtons: { [string]: TextButton } = {}
@@ -82,44 +125,49 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	for idx, t in ipairs(tabs) do
 		local btn = Instance.new("TextButton")
 		btn.Name = "Tab_" .. t.id
-		btn.Position = UDim2.fromOffset(0, (idx - 1) * 74)
-		btn.Size = UDim2.new(1, 0, 0, 66)
+		btn.LayoutOrder = idx
+		btn.Size = UDim2.fromScale(1, 0.22)
 		btn.BackgroundTransparency = 1
 		btn.BorderSizePixel = 0
 		btn.Text = ""
 		btn.ZIndex = 12
 		btn.Parent = tabCol
+		local maxHeight = Instance.new("UISizeConstraint")
+		maxHeight.MaxSize = Vector2.new(math.huge, 66)
+		maxHeight.Parent = btn
 
 		local bg = Instance.new("ImageLabel")
 		bg.Size = UDim2.fromScale(1, 1)
 		bg.BackgroundTransparency = 1
-		bg.Image = MenuIcons.SkinGlassTabVert
-		bg.ScaleType = Enum.ScaleType.Slice
-		bg.SliceCenter = Rect.new(45, 28, 211, 36)
+		ClassicSkin.applyChrome(bg, "tabVert", 66)
 		bg.ZIndex = 11
 		bg.Parent = btn
 
 		local ico = Instance.new("ImageLabel")
 		ico.BackgroundTransparency = 1
-		ico.Position = UDim2.fromOffset(12, 13)
-		ico.Size = UDim2.fromOffset(40, 40)
-		ico.Image = t.icon
+		ico.AnchorPoint = Vector2.new(0, 0.5)
+		ico.Position = UDim2.new(0, 10, 0.5, 0)
+		ico.Size = UDim2.fromScale(0.6, 0.6)
+		ico.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		ClassicSkin.setMenuIcon(ico, t.icon)
 		ico.ZIndex = 13
 		ico.Parent = btn
 
 		local tabLbl = Instance.new("TextLabel")
 		tabLbl.Name = "TabText"
 		tabLbl.BackgroundTransparency = 1
-		tabLbl.Position = UDim2.fromOffset(60, 0)
-		tabLbl.Size = UDim2.new(1, -68, 1, 0)
+		tabLbl.Position = UDim2.new(0, 50, 0.2, 0)
+		tabLbl.Size = UDim2.new(1, -70, 0.6, 0) -- clear of the slanted right edge of the tab art
 		tabLbl.Font = ClassicSkin.FONT_BODY
-		tabLbl.TextSize = 16
+		tabLbl.TextScaled = true -- phone-width tabs shrink the caption instead of cutting it
 		tabLbl.TextXAlignment = Enum.TextXAlignment.Left
 		tabLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 		tabLbl.Text = t.label
 		tabLbl.ZIndex = 13
-		tabLbl:SetAttribute("OpenKartBaseTextSize", 16)
 		tabLbl.Parent = btn
+		local tabTextLimit = Instance.new("UITextSizeConstraint")
+		tabTextLimit.MaxTextSize = 16
+		tabTextLimit.Parent = tabLbl
 
 		local page = Instance.new("Frame")
 		page.Name = "Page_" .. t.id
@@ -136,310 +184,265 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		pages[t.id] = page
 	end
 
-	-- 1) Graphics page (client-owned Lighting FX, particles, shadows, track detail)
-	local videoScroll = Instance.new("ScrollingFrame")
-	videoScroll.Name = "VideoScroll"
-	videoScroll.Size = UDim2.fromScale(1, 1)
-	videoScroll.CanvasSize = UDim2.fromOffset(0, 470)
-	videoScroll.ScrollBarThickness = 6
-	videoScroll.BackgroundTransparency = 1
-	videoScroll.BorderSizePixel = 0
-	videoScroll.ZIndex = 10
-	videoScroll.Parent = pages.video
+	-- 1) Graphics page (options_video.stkgui + custom_video_settings.stkgui)
+	local videoPage = makePage(pages.video, "VideoScroll")
 
-	makeRowLabel(videoScroll, "Quality Preset", 10)
-	local presetLowBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"PresetLowBtn",
-		"Low",
-		UDim2.fromOffset(260, 8),
-		UDim2.fromOffset(88, 34),
-		trackConn
+	local lastPresetLevel = SettingsSchema.DEFAULT_GFX_LEVEL
+	local levelRow = makeRow(videoPage, 1)
+	local gfxGauge = SkinWidgets.makeSpinner(
+		levelRow,
+		"GfxLevel",
+		UDim2.fromOffset(8, 2),
+		UDim2.fromOffset(CONTROL_WIDTH, 36),
+		true,
+		trackConn,
+		function(step)
+			ClientSettingsState.update(function(s)
+				local level = s.graphics.gfxLevel
+				-- From "Custom" an arrow starts from the last level shown
+				local base = if level == SettingsSchema.GFX_LEVEL_CUSTOM then lastPresetLevel else level
+				s.graphics = SettingsSchema.applyGfxLevel(s.graphics, base + step)
+			end)
+		end
 	)
-	local presetMedBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"PresetMedBtn",
-		"Medium",
-		UDim2.fromOffset(356, 8),
-		UDim2.fromOffset(96, 34),
-		trackConn
-	)
-	local presetHighBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"PresetHighBtn",
-		"High",
-		UDim2.fromOffset(460, 8),
-		UDim2.fromOffset(88, 34),
-		trackConn
-	)
+	makeControlLabel(levelRow, "Graphical Effects Level", CONTROL_WIDTH + 24)
 
-	makeRowLabel(videoScroll, "Bloom", 56)
-	local bloomBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"BloomToggleBtn",
-		"On",
-		UDim2.fromOffset(260, 54),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(videoScroll, "Depth of Field", 102)
-	local dofBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"DofToggleBtn",
-		"On",
-		UDim2.fromOffset(260, 100),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(videoScroll, "Sun Rays", 148)
-	local sunRaysBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"SunRaysToggleBtn",
-		"On",
-		UDim2.fromOffset(260, 146),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(videoScroll, "Color Correction", 194)
-	local colorCorrBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"ColorCorrToggleBtn",
-		"On",
-		UDim2.fromOffset(260, 192),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(videoScroll, "Particle Density", 240)
-	local particlesBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"ParticlesCycleBtn",
-		"Full",
-		UDim2.fromOffset(260, 238),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(videoScroll, "Kart Shadows", 286)
-	local shadowsBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"ShadowsToggleBtn",
-		"On",
-		UDim2.fromOffset(260, 284),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(videoScroll, "Track Decoration Detail", 332)
-	local trackDetailBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"TrackDetailCycleBtn",
-		"High",
-		UDim2.fromOffset(260, 330),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(videoScroll, "Kart Outline Highlight", 378)
-	local kartHighlightBtn = ClassicSkin.makeGlassButton(
-		videoScroll,
-		"KartHighlightToggleBtn",
-		"Off",
-		UDim2.fromOffset(260, 376),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	local persistNote = makeRowLabel(videoScroll, "Persistence: Checking...", 424, 18, "EmphasisText")
-	persistNote.Size = UDim2.new(1, -36, 0, 28)
-
-	-- 2) Audio page (options_audio.stkgui)
-	local audioPage = pages.audio
-	makeRowLabel(audioPage, "Master Mute", 18)
-	local muteBtn = ClassicSkin.makeGlassButton(
-		audioPage,
-		"MasterMuteBtn",
-		"Unmuted",
-		UDim2.fromOffset(270, 16),
-		UDim2.fromOffset(140, 36),
-		trackConn
-	)
-
-	local function makeSliderRow(
-		page: Frame,
-		label: string,
-		namePrefix: string,
-		y: number,
-		onDelta: (number) -> ()
-	): (TextLabel, ImageLabel)
-		makeRowLabel(page, label, y)
-		local minusBtn = ClassicSkin.makeGlassButton(
-			page,
-			namePrefix .. "Minus",
-			"-",
-			UDim2.fromOffset(270, y),
-			UDim2.fromOffset(42, 36),
-			trackConn
-		)
-		local barBg = Instance.new("Frame")
-		barBg.Position = UDim2.fromOffset(318, y + 6)
-		barBg.Size = UDim2.fromOffset(130, 24)
-		barBg.BackgroundColor3 = Color3.fromRGB(200, 215, 235)
-		barBg.BorderSizePixel = 0
-		barBg.ZIndex = 11
-		barBg.Parent = page
-		local fill = Instance.new("ImageLabel")
-		fill.BackgroundTransparency = 1
-		fill.Size = UDim2.fromScale(0.85, 1)
-		fill.Image = MenuIcons.SkinGlassGaugeFill
-		fill.ScaleType = Enum.ScaleType.Stretch
-		fill.ZIndex = 12
-		fill.Parent = barBg
-		local valLbl = makeRowLabel(page, "85%", y, 318)
-		valLbl.Size = UDim2.fromOffset(130, 36)
-		valLbl.TextXAlignment = Enum.TextXAlignment.Center
-		valLbl.ZIndex = 13
-		local plusBtn = ClassicSkin.makeGlassButton(
-			page,
-			namePrefix .. "Plus",
-			"+",
-			UDim2.fromOffset(454, y),
-			UDim2.fromOffset(42, 36),
-			trackConn
-		)
-		trackConn(minusBtn.Activated:Connect(function()
-			onDelta(-0.15)
-		end))
-		trackConn(plusBtn.Activated:Connect(function()
-			onDelta(0.15)
-		end))
-		return valLbl, fill
+	-- STK shows these lines as the gauge's tooltip (options_screen_video.cpp:L505-L556)
+	local summaryRow = makeRow(videoPage, 2, 80)
+	local summaryColumns: { TextLabel } = {}
+	for column = 1, 2 do
+		local label = makeRowLabel(summaryRow, "", 0, 18, "EmphasisText")
+		label.Name = "GfxSummary" .. column
+		label.Position = UDim2.new((column - 1) * 0.5, if column == 1 then 18 else 4, 0, 0)
+		label.Size = UDim2.new(0.5, -22, 1, 0)
+		label.TextSize = 13
+		label:SetAttribute("OpenKartBaseTextSize", 13)
+		label.TextYAlignment = Enum.TextYAlignment.Top
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+		summaryColumns[column] = label
 	end
 
-	local engineValLbl, engineFill = makeSliderRow(audioPage, "Engine Volume", "EngineVol", 72, function(d)
-		ClientSettingsState.update(function(s)
-			s.audio.engineVolume = math.clamp(s.audio.engineVolume + d, 0, 1)
-		end)
-	end)
-	local sfxValLbl, sfxFill = makeSliderRow(audioPage, "SFX Volume", "SfxVol", 126, function(d)
-		ClientSettingsState.update(function(s)
-			s.audio.sfxVolume = math.clamp(s.audio.sfxVolume + d, 0, 1)
-		end)
-	end)
-	local uiValLbl, uiFill = makeSliderRow(audioPage, "UI Volume", "UiVol", 180, function(d)
-		ClientSettingsState.update(function(s)
-			s.audio.uiVolume = math.clamp(s.audio.uiVolume + d, 0, 1)
-		end)
-	end)
+	local customRow = makeRow(videoPage, 3)
+	local advancedShown = false
+	local customBtn = ClassicSkin.makeGlassButton(
+		customRow,
+		"CustomSettingsBtn",
+		"Custom settings...",
+		UDim2.fromOffset(8, 2),
+		UDim2.fromOffset(CONTROL_WIDTH, 36),
+		trackConn
+	)
+
+	local advanced = Instance.new("Frame")
+	advanced.Name = "AdvancedSettings"
+	advanced.LayoutOrder = 4
+	advanced.Size = UDim2.new(1, -10, 0, 0)
+	advanced.AutomaticSize = Enum.AutomaticSize.Y
+	advanced.BackgroundTransparency = 1
+	advanced.BorderSizePixel = 0
+	advanced.Visible = false
+	advanced.ZIndex = 10
+	advanced.Parent = videoPage
+	local advancedLayout = Instance.new("UIListLayout")
+	advancedLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	advancedLayout.Padding = UDim.new(0, 6)
+	advancedLayout.Parent = advanced
+
+	type CheckEntry = { field: string, label: string, gated: boolean }
+	local gfxChecks: { { CheckEntry } } = {
+		{ { field = "dynamicLights", label = "Advanced pipeline (lights, etc.)", gated = false } },
+		{
+			{ field = "lightScatter", label = "Light Scattering", gated = true },
+			{ field = "glow", label = "Glow (Outlines)", gated = true },
+		},
+		{
+			{ field = "ibl", label = "Image-based lighting", gated = true },
+			{ field = "lightShaft", label = "Light shaft (God rays)", gated = true },
+		},
+		{
+			{ field = "bloom", label = "Bloom", gated = true },
+			{ field = "depthOfField", label = "Depth of field", gated = true },
+		},
+		{ { field = "kartHighlight", label = "Kart outline highlight", gated = false } },
+	}
+	local checkboxes: { [string]: { box: SkinWidgets.Checkbox, label: TextLabel, gated: boolean } } = {}
+	for rowIndex, cells in gfxChecks do
+		local row = makeRow(advanced, rowIndex, 36)
+		for column, entry in cells do
+			local cell = Instance.new("Frame")
+			cell.Name = "Cell_" .. entry.field
+			cell.Position = UDim2.fromScale((column - 1) * 0.5, 0)
+			cell.Size = UDim2.fromScale(if #cells == 1 then 1 else 0.5, 1)
+			cell.BackgroundTransparency = 1
+			cell.ZIndex = 10
+			cell.Parent = row
+			local box = SkinWidgets.makeCheckbox(
+				cell,
+				"Chk_" .. entry.field,
+				UDim2.fromOffset(18, 3),
+				30,
+				trackConn,
+				function()
+					ClientSettingsState.update(function(s)
+						local graphics = s.graphics :: any
+						graphics[entry.field] = not graphics[entry.field]
+					end)
+				end
+			)
+			local label = makeControlLabel(cell, entry.label, 56)
+			checkboxes[entry.field] = { box = box, label = label, gated = entry.gated }
+		end
+	end
+
+	local gfxSpinners: { { field: string, label: string, max: number, gated: boolean } } = {
+		{ field = "shadows", label = "Shadows", max = 4, gated = true },
+		{ field = "particles", label = "Particle effects", max = 2, gated = false },
+		{ field = "geometryDetail", label = "Geometry detail", max = 5, gated = false },
+	}
+	local gfxSpinnerWidgets: { [string]: SkinWidgets.Spinner } = {}
+	for index, entry in gfxSpinners do
+		local row = makeRow(advanced, #gfxChecks + index)
+		gfxSpinnerWidgets[entry.field] = SkinWidgets.makeSpinner(
+			row,
+			"Gfx_" .. entry.field,
+			UDim2.fromOffset(8, 2),
+			UDim2.fromOffset(CONTROL_WIDTH, 36),
+			true,
+			trackConn,
+			function(step)
+				ClientSettingsState.update(function(s)
+					local graphics = s.graphics :: any
+					graphics[entry.field] = math.clamp(graphics[entry.field] + step, 0, entry.max)
+				end)
+			end
+		)
+		makeControlLabel(row, entry.label, CONTROL_WIDTH + 24)
+	end
+
+	local persistNote = makeRowLabel(makeRow(videoPage, 5, 28), "Persistence: Checking...", 0, 18, "EmphasisText")
+	persistNote.Size = UDim2.new(1, -36, 1, 0)
+
+	trackConn(customBtn.Activated:Connect(function()
+		advancedShown = not advancedShown
+		advanced.Visible = advancedShown
+		ClassicSkin.setButtonText(customBtn, if advancedShown then "Hide custom settings" else "Custom settings...")
+	end))
+
+	-- 2) Audio page (options_audio.stkgui)
+	local audioPage = makePage(pages.audio, "AudioScroll")
+	local muteRow = makeRow(audioPage, 1)
+	local muteCheck = SkinWidgets.makeCheckbox(
+		muteRow,
+		"MasterMuteBtn",
+		UDim2.fromOffset(18, 4),
+		32,
+		trackConn,
+		function()
+			ClientSettingsState.update(function(s)
+				s.audio.masterMuted = not s.audio.masterMuted
+			end)
+		end
+	)
+	makeControlLabel(muteRow, "Master Mute", 62)
+
+	local function makeVolumeRow(order: number, label: string, name: string, field: string): SkinWidgets.Spinner
+		local row = makeRow(audioPage, order)
+		local spinner = SkinWidgets.makeSpinner(
+			row,
+			name,
+			UDim2.fromOffset(8, 2),
+			UDim2.fromOffset(CONTROL_WIDTH, 36),
+			true,
+			trackConn,
+			function(step)
+				ClientSettingsState.update(function(s)
+					local audio = s.audio :: any
+					audio[field] = math.clamp(audio[field] + step * 0.15, 0, 1)
+				end)
+			end
+		)
+		makeControlLabel(row, label, CONTROL_WIDTH + 24)
+		return spinner
+	end
+	local engineGauge = makeVolumeRow(2, "Engine Volume", "EngineVol", "engineVolume")
+	local sfxGauge = makeVolumeRow(3, "SFX Volume", "SfxVol", "sfxVolume")
+	local uiGauge = makeVolumeRow(4, "UI Volume", "UiVol", "uiVolume")
 
 	-- 3) Interface page (options_ui.stkgui + options_screen_ui.cpp)
-	local uiPage = pages.ui
-	makeRowLabel(uiPage, "Skin", 10)
-	local skinBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"SkinCycleBtn",
-		"Classic",
-		UDim2.fromOffset(260, 8),
-		UDim2.fromOffset(210, 34),
-		trackConn
-	)
+	local uiPage = makePage(pages.ui, "InterfaceScroll")
+	local function makeUiSpinner(
+		order: number,
+		label: string,
+		name: string,
+		gauge: boolean,
+		onStep: (number) -> ()
+	): SkinWidgets.Spinner
+		local row = makeRow(uiPage, order)
+		local spinner = SkinWidgets.makeSpinner(
+			row,
+			name,
+			UDim2.fromOffset(8, 2),
+			UDim2.fromOffset(CONTROL_WIDTH + 40, 36),
+			gauge,
+			trackConn,
+			onStep
+		)
+		makeControlLabel(row, label, CONTROL_WIDTH + 64)
+		return spinner
+	end
+	local function makeUiCheck(order: number, label: string, name: string, onToggle: () -> ()): SkinWidgets.Checkbox
+		local row = makeRow(uiPage, order)
+		local box = SkinWidgets.makeCheckbox(row, name, UDim2.fromOffset(18, 4), 32, trackConn, onToggle)
+		makeControlLabel(row, label, 62)
+		return box
+	end
 
-	makeRowLabel(uiPage, "Skin variant", 56)
-	local skinVariantBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"SkinVariantCycleBtn",
-		"Peach",
-		UDim2.fromOffset(260, 54),
-		UDim2.fromOffset(210, 34),
-		trackConn
-	)
-
-	makeRowLabel(uiPage, "Minimap", 102)
-	local minimapBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"MinimapCycleBtn",
-		"In the bottom-left",
-		UDim2.fromOffset(260, 100),
-		UDim2.fromOffset(210, 34),
-		trackConn
-	)
-
-	makeRowLabel(uiPage, "Font size", 148)
-	local fontMinusBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"FontSizeMinus",
-		"-",
-		UDim2.fromOffset(260, 146),
-		UDim2.fromOffset(38, 34),
-		trackConn
-	)
-	local fontBarBg = Instance.new("Frame")
-	fontBarBg.Position = UDim2.fromOffset(304, 151)
-	fontBarBg.Size = UDim2.fromOffset(122, 24)
-	fontBarBg.BackgroundColor3 = Color3.fromRGB(200, 215, 235)
-	fontBarBg.BorderSizePixel = 0
-	fontBarBg.ZIndex = 11
-	fontBarBg.Parent = uiPage
-	local fontFill = Instance.new("ImageLabel")
-	fontFill.BackgroundTransparency = 1
-	fontFill.Size = UDim2.fromScale(0.6, 1)
-	fontFill.Image = MenuIcons.SkinGlassGaugeFill
-	fontFill.ScaleType = Enum.ScaleType.Stretch
-	fontFill.ZIndex = 12
-	fontFill.Parent = fontBarBg
-	local fontValLbl = makeRowLabel(uiPage, "Medium", 146, 304)
-	fontValLbl.Size = UDim2.fromOffset(122, 34)
-	fontValLbl.TextXAlignment = Enum.TextXAlignment.Center
-	fontValLbl.ZIndex = 13
-	local fontPlusBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"FontSizePlus",
-		"+",
-		UDim2.fromOffset(432, 146),
-		UDim2.fromOffset(38, 34),
-		trackConn
-	)
-
-	makeRowLabel(uiPage, "Display FPS", 194)
-	local fpsBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"ShowFpsToggleBtn",
-		"Off",
-		UDim2.fromOffset(260, 192),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	local otherPowLbl = makeRowLabel(uiPage, "Show other karts' held powerups", 240)
-	otherPowLbl.Size = UDim2.fromOffset(238, 34)
-	local otherPowBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"OtherPowerupsToggleBtn",
-		"Off",
-		UDim2.fromOffset(260, 238),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
-
-	makeRowLabel(uiPage, "Camera Preset", 286)
-	local camPresetBtn = ClassicSkin.makeGlassButton(
-		uiPage,
-		"CameraPresetBtn",
-		"Standard",
-		UDim2.fromOffset(260, 284),
-		UDim2.fromOffset(140, 34),
-		trackConn
-	)
+	local skinSpinner = makeUiSpinner(1, "Skin", "Skin", false, function(step)
+		ClientSettingsState.update(function(s)
+			s.ui.skin = stepInList(SettingsSchema.SKIN_ORDER, s.ui.skin, step) :: any
+		end)
+	end)
+	local variantSpinner = makeUiSpinner(2, "Skin variant", "SkinVariant", false, function(step)
+		ClientSettingsState.update(function(s)
+			s.ui.skinVariant = stepInList(SettingsSchema.SKIN_VARIANT_ORDER, s.ui.skinVariant, step) :: any
+		end)
+	end)
+	local minimapSpinner = makeUiSpinner(3, "Minimap", "Minimap", false, function(step)
+		ClientSettingsState.update(function(s)
+			s.ui.minimapDisplay = (s.ui.minimapDisplay + step) % 4
+		end)
+	end)
+	local fontGauge = makeUiSpinner(4, "Font size", "FontSize", true, function(step)
+		ClientSettingsState.update(function(s)
+			s.ui.fontSize = math.clamp(s.ui.fontSize + step, 1, 5)
+		end)
+	end)
+	local fpsCheck = makeUiCheck(5, "Display FPS", "ShowFpsToggleBtn", function()
+		ClientSettingsState.update(function(s)
+			s.ui.showFps = not s.ui.showFps
+		end)
+	end)
+	local otherPowCheck = makeUiCheck(6, "Show other karts' held powerups", "OtherPowerupsToggleBtn", function()
+		ClientSettingsState.update(function(s)
+			s.ui.showOtherPowerups = not s.ui.showOtherPowerups
+		end)
+	end)
+	local camSpinner = makeUiSpinner(7, "Camera Preset", "CameraPreset", false, function(_step)
+		ClientSettingsState.update(function(s)
+			s.ui.cameraPreset = if s.ui.cameraPreset == "Standard" then "Drone" else "Standard"
+		end)
+	end)
 
 	-- 4) Controls page (options_input.stkgui)
 	local inputPage = pages.input
 	local REBIND_PROMPT = "Click any action to rebind (Esc cancels)"
 	local TOUCH_PROMPT = "Choose the on-screen touch layout"
 	local capturePrompt = makeRowLabel(inputPage, REBIND_PROMPT, 8, 18, "EmphasisText")
-	capturePrompt.Size = UDim2.new(1, -312, 0, 28)
+	capturePrompt.Position = UDim2.fromOffset(8, 4)
+	capturePrompt.Size = UDim2.new(1, -310, 0, 36)
+	capturePrompt.TextSize = 13
+	capturePrompt:SetAttribute("OpenKartBaseTextSize", 13)
+	capturePrompt.TextWrapped = true
 
 	local kbSubTabBtn = ClassicSkin.makeGlassButton(
 		inputPage,
@@ -507,21 +510,27 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	local capturingAction: string? = nil
 	local capturingDevice: "keyboard" | "gamepad" = "keyboard"
 
+	-- Two proportional columns so phone widths do not clip the bind buttons
+	local function makeBindRow(group: Frame, name: string, text: string, col: number, row: number): TextButton
+		local y = 4 + row * 40
+		local lbl = makeRowLabel(group, text, y, 0)
+		lbl.Position = UDim2.new(col * 0.5, 8, 0, y)
+		lbl.Size = UDim2.new(0.22, -8, 0, 34)
+		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		return ClassicSkin.makeGlassButton(
+			group,
+			name,
+			"?",
+			UDim2.new(col * 0.5 + 0.22, 0, 0, y),
+			UDim2.new(0.26, 0, 0, 34),
+			trackConn
+		)
+	end
+
 	for i, item in ipairs(kbActions) do
 		local col = if i <= 5 then 0 else 1
 		local row = if i <= 5 then (i - 1) else (i - 6)
-		local x = 18 + col * 310
-		local y = 4 + row * 44
-		local lbl = makeRowLabel(kbGroup, item.label, y, x)
-		lbl.Size = UDim2.fromOffset(125, 34)
-		local btn = ClassicSkin.makeGlassButton(
-			kbGroup,
-			"Bind_" .. item.key,
-			"?",
-			UDim2.fromOffset(x + 130, y),
-			UDim2.fromOffset(145, 34),
-			trackConn
-		)
+		local btn = makeBindRow(kbGroup, "Bind_" .. item.key, item.label, col, row)
 		kbBindButtons[item.key] = btn
 		trackConn(btn.Activated:Connect(function()
 			capturingDevice = "keyboard"
@@ -533,18 +542,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	for i, item in ipairs(gpActions) do
 		local col = if i <= 4 then 0 else 1
 		local row = if i <= 4 then (i - 1) else (i - 5)
-		local x = 18 + col * 310
-		local y = 4 + row * 44
-		local lbl = makeRowLabel(gpGroup, item.label, y, x)
-		lbl.Size = UDim2.fromOffset(125, 34)
-		local btn = ClassicSkin.makeGlassButton(
-			gpGroup,
-			"BindGP_" .. item.key,
-			"?",
-			UDim2.fromOffset(x + 130, y),
-			UDim2.fromOffset(145, 34),
-			trackConn
-		)
+		local btn = makeBindRow(gpGroup, "BindGP_" .. item.key, item.label, col, row)
 		gpBindButtons[item.key] = btn
 		trackConn(btn.Activated:Connect(function()
 			capturingDevice = "gamepad"
@@ -579,8 +577,8 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		inputPage,
 		"ResetBindingsBtn",
 		"Reset Defaults",
-		UDim2.fromOffset(328, 224),
-		UDim2.fromOffset(275, 36),
+		UDim2.new(0.5, 8, 0, 208),
+		UDim2.new(0.48, -8, 0, 34),
 		trackConn
 	)
 
@@ -620,7 +618,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		local s = ClientSettingsState.get()
 		for id, btn in pairs(tabButtons) do
 			local selected = (id == activeTab)
-			tabBgs[id].Image = if selected then MenuIcons.SkinGlassTabVertFocus else MenuIcons.SkinGlassTabVert
+			ClassicSkin.applyChrome(tabBgs[id], if selected then "tabVertFocus" else "tabVert")
 			local tabText = btn:FindFirstChild("TabText")
 			if tabText and tabText:IsA("TextLabel") then
 				tabText.TextColor3 = if selected then ClassicSkin.COLOR_TEXT_FOCUSED else ClassicSkin.COLOR_TEXT_NEUTRAL
@@ -628,40 +626,58 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 			pages[id].Visible = selected
 		end
 
-		ClassicSkin.setButtonSelected(presetLowBtn, s.graphics.preset == "Low")
-		ClassicSkin.setButtonSelected(presetMedBtn, s.graphics.preset == "Medium")
-		ClassicSkin.setButtonSelected(presetHighBtn, s.graphics.preset == "High")
-		ClassicSkin.setButtonText(bloomBtn, if s.graphics.bloom then "On" else "Off")
-		ClassicSkin.setButtonText(dofBtn, if s.graphics.depthOfField then "On" else "Off")
-		ClassicSkin.setButtonText(sunRaysBtn, if s.graphics.sunRays then "On" else "Off")
-		ClassicSkin.setButtonText(colorCorrBtn, if s.graphics.colorCorrection then "On" else "Off")
-		ClassicSkin.setButtonText(
-			particlesBtn,
-			if s.graphics.particles == 0 then "Off" elseif s.graphics.particles == 1 then "Reduced" else "Full"
-		)
-		ClassicSkin.setButtonText(shadowsBtn, if s.graphics.shadows then "On" else "Off")
-		ClassicSkin.setButtonText(trackDetailBtn, s.graphics.trackDetail)
-		ClassicSkin.setButtonText(kartHighlightBtn, if s.graphics.kartHighlight then "On" else "Off")
+		local graphics = s.graphics :: any
+		local level = s.graphics.gfxLevel
+		if level ~= SettingsSchema.GFX_LEVEL_CUSTOM then
+			lastPresetLevel = level
+		end
+		gfxGauge.setText(if level == SettingsSchema.GFX_LEVEL_CUSTOM then "Custom" else tostring(level))
+		gfxGauge.setFraction(level / SettingsSchema.GFX_LEVEL_COUNT)
+		local lines = SettingsSchema.getGfxTooltip(s.graphics)
+		local half = math.ceil(#lines / 2)
+		summaryColumns[1].Text = table.concat(lines, "\n", 1, half)
+		summaryColumns[2].Text = table.concat(lines, "\n", half + 1, #lines)
+		for field, entry in checkboxes do
+			local active = not entry.gated or s.graphics.dynamicLights
+			entry.box.setChecked(graphics[field])
+			entry.box.setEnabled(active)
+			entry.label.TextTransparency = if active then 0 else 0.55
+		end
+		for _, entry in gfxSpinners do
+			local spinner = gfxSpinnerWidgets[entry.field]
+			local value: number = graphics[entry.field]
+			local text = if entry.field == "shadows"
+				then SettingsSchema.getShadowLabel(value)
+				elseif entry.field == "particles" then SettingsSchema.getParticlesLabel(value)
+				else SettingsSchema.getGeometryLabel(value)
+			spinner.setText(text)
+			spinner.setFraction(value / entry.max)
+			spinner.setEnabled(not entry.gated or s.graphics.dynamicLights)
+		end
 		persistNote.Text = if ClientSettingsState.isPersisted()
 			then "Persistence: Saved to Roblox DataStore"
 			else "Persistence: Session-only (DataStore unavailable)"
 
-		ClassicSkin.setButtonText(muteBtn, if s.audio.masterMuted then "Muted" else "Unmuted")
-		engineValLbl.Text = string.format("%d%%", math.floor(s.audio.engineVolume * 100 + 0.5))
-		engineFill.Size = UDim2.fromScale(math.clamp(s.audio.engineVolume, 0, 1), 1)
-		sfxValLbl.Text = string.format("%d%%", math.floor(s.audio.sfxVolume * 100 + 0.5))
-		sfxFill.Size = UDim2.fromScale(math.clamp(s.audio.sfxVolume, 0, 1), 1)
-		uiValLbl.Text = string.format("%d%%", math.floor(s.audio.uiVolume * 100 + 0.5))
-		uiFill.Size = UDim2.fromScale(math.clamp(s.audio.uiVolume, 0, 1), 1)
+		muteCheck.setChecked(s.audio.masterMuted)
+		for _, entry in
+			{
+				{ gauge = engineGauge, value = s.audio.engineVolume },
+				{ gauge = sfxGauge, value = s.audio.sfxVolume },
+				{ gauge = uiGauge, value = s.audio.uiVolume },
+			}
+		do
+			entry.gauge.setText(string.format("%d%%", math.floor(entry.value * 100 + 0.5)))
+			entry.gauge.setFraction(entry.value)
+		end
 
-		ClassicSkin.setButtonText(skinBtn, s.ui.skin)
-		ClassicSkin.setButtonText(skinVariantBtn, s.ui.skinVariant)
-		ClassicSkin.setButtonText(minimapBtn, SettingsSchema.getMinimapLabel(s.ui.minimapDisplay))
-		fontValLbl.Text = SettingsSchema.getFontSizeLabel(s.ui.fontSize)
-		fontFill.Size = UDim2.fromScale(math.clamp((s.ui.fontSize - 1) / 4, 0.08, 1), 1)
-		ClassicSkin.setButtonText(fpsBtn, if s.ui.showFps then "On" else "Off")
-		ClassicSkin.setButtonText(otherPowBtn, if s.ui.showOtherPowerups then "On" else "Off")
-		ClassicSkin.setButtonText(camPresetBtn, SettingsSchema.getCameraPresetLabel(s.ui.cameraPreset))
+		skinSpinner.setText(s.ui.skin)
+		variantSpinner.setText(s.ui.skinVariant)
+		minimapSpinner.setText(SettingsSchema.getMinimapLabel(s.ui.minimapDisplay))
+		fontGauge.setText(SettingsSchema.getFontSizeLabel(s.ui.fontSize))
+		fontGauge.setFraction(s.ui.fontSize / 5)
+		fpsCheck.setChecked(s.ui.showFps)
+		otherPowCheck.setChecked(s.ui.showOtherPowerups)
+		camSpinner.setText(SettingsSchema.getCameraPresetLabel(s.ui.cameraPreset))
 
 		kbGroup.Visible = (inputDeviceTab == "keyboard")
 		gpGroup.Visible = (inputDeviceTab == "gamepad")
@@ -691,105 +707,6 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 			refresh()
 		end))
 	end
-
-	local function bindPreset(btn: TextButton, preset: SettingsSchema.GraphicsPreset)
-		trackConn(btn.Activated:Connect(function()
-			ClientSettingsState.update(function(s)
-				s.graphics = SettingsSchema.applyGraphicsPreset(preset)
-			end)
-		end))
-	end
-	bindPreset(presetLowBtn, "Low")
-	bindPreset(presetMedBtn, "Medium")
-	bindPreset(presetHighBtn, "High")
-
-	trackConn(bloomBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.bloom = not s.graphics.bloom
-		end)
-	end))
-	trackConn(dofBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.depthOfField = not s.graphics.depthOfField
-		end)
-	end))
-	trackConn(sunRaysBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.sunRays = not s.graphics.sunRays
-		end)
-	end))
-	trackConn(colorCorrBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.colorCorrection = not s.graphics.colorCorrection
-		end)
-	end))
-	trackConn(particlesBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.particles = (s.graphics.particles + 1) % 3
-		end)
-	end))
-	trackConn(shadowsBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.shadows = not s.graphics.shadows
-		end)
-	end))
-	trackConn(trackDetailBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.trackDetail = cycleInList(SettingsSchema.TRACK_DETAIL_ORDER, s.graphics.trackDetail) :: any
-		end)
-	end))
-	trackConn(kartHighlightBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.graphics.kartHighlight = not s.graphics.kartHighlight
-		end)
-	end))
-
-	trackConn(muteBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.audio.masterMuted = not s.audio.masterMuted
-		end)
-	end))
-
-	trackConn(skinBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.skin = cycleInList(SettingsSchema.SKIN_ORDER, s.ui.skin) :: any
-		end)
-	end))
-	trackConn(skinVariantBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.skinVariant = cycleInList(SettingsSchema.SKIN_VARIANT_ORDER, s.ui.skinVariant) :: any
-		end)
-	end))
-	trackConn(minimapBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.minimapDisplay = (s.ui.minimapDisplay + 1) % 4
-		end)
-	end))
-	trackConn(fontMinusBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.fontSize = math.clamp(s.ui.fontSize - 1, 1, 5)
-		end)
-	end))
-	trackConn(fontPlusBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.fontSize = math.clamp(s.ui.fontSize + 1, 1, 5)
-		end)
-	end))
-	trackConn(fpsBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.showFps = not s.ui.showFps
-		end)
-	end))
-	trackConn(otherPowBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.showOtherPowerups = not s.ui.showOtherPowerups
-		end)
-	end))
-	trackConn(camPresetBtn.Activated:Connect(function()
-		ClientSettingsState.update(function(s)
-			s.ui.cameraPreset = if s.ui.cameraPreset == "Standard" then "Drone" else "Standard"
-		end)
-	end))
 
 	trackConn(resetBindsBtn.Activated:Connect(function()
 		local tab = inputDeviceTab

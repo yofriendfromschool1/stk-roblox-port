@@ -9,6 +9,29 @@ local ItemTuning = require("../ItemTuning")
 local MenuIcons = require("./MenuIcons")
 local SettingsSchema = require("../settings/SettingsSchema")
 
+-- 9-slice art for one skin element. `slice` is { left, top, right, bottom } of the stretchable
+-- centre in source pixels (SliceCenter); nil = the image is stretched whole, as upstream does.
+export type Chrome = {
+	image: string,
+	size: { number },
+	slice: { number }?,
+}
+
+export type ChromeKey =
+	"button"
+	| "buttonFocus"
+	| "section"
+	| "roundedSection"
+	| "spinner"
+	| "spinnerFocus"
+	| "gaugeFill"
+	| "progressFill"
+	| "tabVert"
+	| "tabVertFocus"
+	| "checkbox"
+	| "checkboxChecked"
+	| "background"
+
 export type MissingCartoonReport = {
 	kartPortraits: { string },
 	hudGauges: { string },
@@ -101,6 +124,50 @@ local CLASSIC_MENU_ICONS: { [string]: string } = {
 local HUD_HIGHLIGHT_CLASSIC = "rbxassetid://128866264800446" -- karts/tux/icons-frame.png
 local HUD_HIGHLIGHT_CARTOON = "rbxassetid://73586125092974" -- data/skins/cartoon/bubble.png
 
+local function chrome(image: string, width: number, height: number, slice: { number }?): Chrome
+	return table.freeze({
+		image = image,
+		size = table.freeze({ width, height }),
+		slice = if slice then table.freeze(slice) else nil,
+	}) :: Chrome
+end
+
+-- data/skins/classic/stkskin.xml:L38-L48, L83-L96, L122-L184, L216-L228. The button centre keeps
+-- the wider OpenKart inset so the glass corners stay round at Roblox's 1:1 slice scale.
+local CLASSIC_CHROME: { [string]: Chrome } = {
+	button = chrome(MenuIcons.SkinGlassButton, 256, 89, { 40, 12, 216, 77 }),
+	buttonFocus = chrome(MenuIcons.SkinGlassButtonFocused, 256, 89, { 40, 12, 216, 77 }),
+	section = chrome(MenuIcons.SkinGlassSection, 64, 63, { 15, 15, 49, 48 }),
+	roundedSection = chrome(MenuIcons.SkinGlassRSection, 128, 128, { 15, 15, 113, 113 }),
+	spinner = chrome(MenuIcons.SkinGlassSpinner, 256, 128, nil),
+	spinnerFocus = chrome(MenuIcons.SkinGlassSpinnerFocus, 256, 128, nil),
+	gaugeFill = chrome(MenuIcons.SkinGlassGaugeFill, 64, 64, nil),
+	progressFill = chrome(MenuIcons.SkinGlassGaugeFill, 64, 64, { 10, 10, 54, 54 }),
+	tabVert = chrome(MenuIcons.SkinGlassTabVert, 256, 64, { 45, 28, 211, 36 }),
+	tabVertFocus = chrome(MenuIcons.SkinGlassTabVertFocus, 256, 64, { 45, 28, 211, 36 }),
+	checkbox = chrome(MenuIcons.SkinGlassCheckbox, 64, 64, nil),
+	checkboxChecked = chrome(MenuIcons.SkinGlassCheckboxChecked, 64, 64, nil),
+	background = chrome(MenuIcons.SkinBackground, 1920, 1080, nil),
+}
+
+-- data/skins/cartoon/stkskin.xml:L17, L37-L50, L66-L68, L87-L100, L126-L184, L217-L232
+-- (uploaded ids: assets/gui/cartoon/roblox_assets.json "skin")
+local CARTOON_CHROME: { [string]: Chrome } = {
+	button = chrome("rbxassetid://96734492229780", 448, 113, { 40, 12, 408, 101 }),
+	buttonFocus = chrome("rbxassetid://85568608422662", 448, 113, { 40, 12, 408, 101 }),
+	section = chrome("rbxassetid://123586417205234", 64, 64, { 15, 15, 49, 49 }),
+	roundedSection = chrome("rbxassetid://105837909908859", 64, 64, { 15, 15, 49, 49 }),
+	spinner = chrome("rbxassetid://139284309842001", 256, 128, nil),
+	spinnerFocus = chrome("rbxassetid://137261596571547", 256, 128, nil),
+	gaugeFill = chrome("rbxassetid://91756540619983", 64, 64, nil),
+	progressFill = chrome("rbxassetid://104581828745169", 64, 64, { 7, 7, 57, 57 }),
+	tabVert = chrome("rbxassetid://112879414126479", 512, 128, { 45, 28, 467, 100 }),
+	tabVertFocus = chrome("rbxassetid://137782932619537", 512, 128, { 45, 28, 467, 100 }),
+	checkbox = chrome("rbxassetid://81584785758371", 64, 64, nil),
+	checkboxChecked = chrome("rbxassetid://122421623559117", 64, 64, nil),
+	background = chrome("rbxassetid://105681632866071", 1920, 1080, nil),
+}
+
 local KART_ICON_BY_ID: { [string]: string } = {}
 local MISSING_CARTOON_KART_PORTRAITS: { string } = {}
 for _, kEntry in ipairs(CatalogData.karts) do
@@ -117,6 +184,27 @@ local MISSING_CARTOON_GAUGES: { string } = {
 }
 
 local SkinIconResolver = {}
+
+SkinIconResolver.CHROME_KEYS = table.freeze({
+	"button",
+	"buttonFocus",
+	"section",
+	"roundedSection",
+	"spinner",
+	"spinnerFocus",
+	"gaugeFill",
+	"progressFill",
+	"tabVert",
+	"tabVertFocus",
+	"checkbox",
+	"checkboxChecked",
+	"background",
+} :: { ChromeKey })
+
+function SkinIconResolver.getChrome(skin: SettingsSchema.SkinName?, key: ChromeKey): Chrome
+	local set = if skin == "Cartoon" then CARTOON_CHROME else CLASSIC_CHROME
+	return set[key]
+end
 
 function SkinIconResolver.getPowerupIcon(powerupId: number, skin: SettingsSchema.SkinName?): string
 	if skin == "Cartoon" then

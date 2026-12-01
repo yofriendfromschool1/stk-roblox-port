@@ -32,7 +32,20 @@ export type ItemVisualInstance = {
 export type ItemPresentationController = {
 	folder: Folder,
 	instances: { [number]: ItemVisualInstance },
+	glowBudget: number, -- nearest items that get an outline ("Glow (outlines)"); 0 = off
+	nextGlowUpdateSec: number,
 }
+
+-- Item outline colours, data/items.xml:L3-L11 (applied by item.cpp:L410)
+local GLOW_COLORS: { [string]: Color3 } = {
+	["item"] = Color3.fromRGB(31, 202, 253),
+	["banana"] = Color3.fromRGB(197, 152, 37),
+	["big-nitro"] = Color3.fromRGB(0, 70, 158),
+	["small-nitro"] = Color3.fromRGB(0, 70, 158),
+	["bubblegum"] = Color3.fromRGB(246, 150, 209),
+}
+local GLOW_NAME = "OpenKartItemGlow"
+local GLOW_UPDATE_SEC = 0.2
 
 local TYPE_TO_MODEL_ID: { [ItemWorld.ItemType]: string } = {
 	["small-nitro"] = "nitrotank-small",
@@ -81,7 +94,63 @@ function ItemPresentation.create(): ItemPresentationController
 	return {
 		folder = folder,
 		instances = {},
+		glowBudget = 0,
+		nextGlowUpdateSec = 0,
 	}
+end
+
+function ItemPresentation.setGlowBudget(ctrl: ItemPresentationController, budget: number)
+	ctrl.glowBudget = math.max(0, budget)
+	ctrl.nextGlowUpdateSec = 0
+end
+
+-- Outlines the nearest available items, up to the budget
+local function updateGlow(ctrl: ItemPresentationController, itemWorld: ItemWorld.ItemWorldState)
+	local camera = Workspace.CurrentCamera
+	local viewPos = if camera then camera.CFrame.Position else Vector3.zero
+	local candidates: { { vis: ItemVisualInstance, itemType: ItemWorld.ItemType, dist: number } } = {}
+	for _, entry in itemWorld.items do
+		local vis = ctrl.instances[entry.id]
+		local first = if vis then vis.subparts[1] else nil
+		if vis and first and entry.ticksTillReturn <= 0 then
+			table.insert(candidates, {
+				vis = vis,
+				itemType = entry.itemType,
+				-- subparts are posed individually, so the model pivot is stale
+				dist = (first.part.Position - viewPos).Magnitude,
+			})
+		end
+	end
+	table.sort(candidates, function(a, b)
+		return a.dist < b.dist
+	end)
+	local lit: { [Instance]: boolean } = {}
+	for index, candidate in candidates do
+		if index > ctrl.glowBudget then
+			break
+		end
+		local container = candidate.vis.container
+		local highlight = container:FindFirstChild(GLOW_NAME) :: Highlight?
+		if highlight == nil then
+			local created = Instance.new("Highlight")
+			created.Name = GLOW_NAME
+			created.DepthMode = Enum.HighlightDepthMode.Occluded
+			created.FillTransparency = 1
+			created.OutlineTransparency = 0
+			created.OutlineColor = GLOW_COLORS[candidate.itemType] or Color3.new(1, 1, 1)
+			created.Adornee = container
+			created.Parent = container
+			highlight = created
+		end
+		(highlight :: Highlight).Enabled = true
+		lit[container] = true
+	end
+	for _, vis in ctrl.instances do
+		local highlight = vis.container:FindFirstChild(GLOW_NAME) :: Highlight?
+		if highlight and not lit[vis.container] then
+			highlight:Destroy()
+		end
+	end
 end
 
 function ItemPresentation.clear(ctrl: ItemPresentationController): ()
@@ -167,6 +236,10 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 			vis.container:Destroy()
 			ctrl.instances[id] = nil
 		end
+	end
+	if nowSec >= ctrl.nextGlowUpdateSec then
+		ctrl.nextGlowUpdateSec = nowSec + GLOW_UPDATE_SEC
+		updateGlow(ctrl, itemWorld)
 	end
 	debug.profileend()
 end

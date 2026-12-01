@@ -81,6 +81,21 @@ return {
 		end,
 	},
 	{
+		name = "a trip through the options screen keeps the race setup choices",
+		fn = function()
+			local st = MenuFlow.create()
+			MenuFlow.selectPlayMode(st, "SINGLEPLAYER")
+			MenuFlow.setConfig(st, { difficulty = "best" })
+			MenuFlow.selectRaceType(st, "TIME_TRIAL")
+			MenuFlow.openOptions(st)
+			assertEqual(st.screen, "OPTIONS", "options open over race setup")
+			MenuFlow.back(st)
+			assertEqual(st.screen, "TRACK", "returns to the screen that opened options")
+			assertEqual(st.config.difficulty, "best", "difficulty kept")
+			assertEqual(st.config.raceType, "TIME_TRIAL", "race type kept")
+		end,
+	},
+	{
 		name = "sanitizeSessionConfig rejects invalid track/kart and clamps laps & time trial AI",
 		fn = function()
 			assertTrue(not MenuFlow.selectTrack(MenuFlow.create(), "openkart_arena"), "reject arena")

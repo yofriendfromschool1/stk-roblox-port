@@ -45,26 +45,36 @@ function ClientSettingsState.subscribe(cb: Listener): () -> ()
 	end
 end
 
+-- Stepping a gauge fires many updates; one DataStore write covers each burst
+local SAVE_DELAY_SEC = 0.5
+local saveQueued = false
+
+local function sendSave()
+	saveQueued = false
+	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
+	if not remotes then
+		return
+	end
+	local rf = remotes:FindFirstChild("SettingsSync")
+	if rf and rf:IsA("RemoteFunction") then
+		local ok, res = pcall(function()
+			return rf:InvokeServer("SAVE", current)
+		end)
+		if ok and type(res) == "table" and type(res.persisted) == "boolean" then
+			persisted = res.persisted
+		end
+	end
+end
+
 function ClientSettingsState.update(mutator: (draft: SettingsSchema.UserSettings) -> ()): ()
 	local draft = SettingsSchema.sanitize(current)
 	mutator(draft)
 	current = SettingsSchema.sanitize(draft)
 	notify()
-	task.spawn(function()
-		local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
-		if not remotes then
-			return
-		end
-		local rf = remotes:FindFirstChild("SettingsSync")
-		if rf and rf:IsA("RemoteFunction") then
-			local ok, res = pcall(function()
-				return rf:InvokeServer("SAVE", current)
-			end)
-			if ok and type(res) == "table" and type(res.persisted) == "boolean" then
-				persisted = res.persisted
-			end
-		end
-	end)
+	if not saveQueued then
+		saveQueued = true
+		task.delay(SAVE_DELAY_SEC, sendSave)
+	end
 end
 
 function ClientSettingsState.loadFromServerAsync(): ()

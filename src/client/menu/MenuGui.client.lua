@@ -6,6 +6,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CatalogData = require(Shared.menu.CatalogData)
@@ -20,6 +21,7 @@ local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OptionsPanel = require("./OptionsPanel")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
+local SkinWidgets = require("./SkinWidgets")
 
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui") :: PlayerGui
@@ -91,7 +93,7 @@ local function makeBackButton(parent: Instance, onBack: () -> ()): ImageButton
 	btn.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	btn.BackgroundTransparency = 1
 	btn.BorderSizePixel = 0
-	btn.Image = MenuIcons.Back
+	ClassicSkin.setMenuIcon(btn, "Back")
 	btn.ScaleType = Enum.ScaleType.Fit
 	btn.ZIndex = 16
 	btn.Parent = parent
@@ -105,30 +107,23 @@ local logoTitle = Instance.new("TextLabel")
 logoTitle.Name = "LogoHeader"
 logoTitle.BackgroundTransparency = 1
 logoTitle.AnchorPoint = Vector2.new(0.5, 0)
-logoTitle.Position = UDim2.fromScale(0.50, 0.04)
-logoTitle.Size = UDim2.fromScale(0.56, 0.18)
+-- main_menu.stkgui:L4-L30 -> logo (proportion 5), icon row (proportion 3), spacer, bottom bar
+logoTitle.Position = UDim2.fromScale(0.50, 0.10)
+logoTitle.Size = UDim2.fromScale(0.50, 0.28)
 logoTitle.TextScaled = true
 logoTitle.TextXAlignment = Enum.TextXAlignment.Center
 logoTitle.Text = "OpenKart"
 logoTitle.ZIndex = 12
 ClassicSkin.applyHeaderGradient(logoTitle)
 logoTitle.Parent = menuScreen
+local logoLimit = Instance.new("UITextSizeConstraint")
+logoLimit.MaxTextSize = 100
+logoLimit.Parent = logoTitle
 
-local playerNameBar = Instance.new("ImageLabel")
-playerNameBar.Name = "PlayerNameBar"
+-- main_menu.stkgui:L77 -> the player name sits in a skinned box at the top right
+local playerNameBar =
+	ClassicSkin.makeGlassBox(menuScreen, "PlayerNameBar", UDim2.new(1, -12, 0, 6), UDim2.fromOffset(230, 34), 14)
 playerNameBar.AnchorPoint = Vector2.new(1, 0)
-playerNameBar.Position = UDim2.new(1, -12, 0, 10)
-playerNameBar.Size = UDim2.fromOffset(230, 34)
-playerNameBar.BackgroundTransparency = 1
-playerNameBar.Image = MenuIcons.SkinBottomBar
-playerNameBar.ScaleType = Enum.ScaleType.Stretch
-playerNameBar.ZIndex = 14
-playerNameBar:SetAttribute("OpenKartSkinRole", "BottomBar")
-playerNameBar.Parent = menuScreen
-
-local playerNameCorner = Instance.new("UICorner")
-playerNameCorner.CornerRadius = UDim.new(0, 6)
-playerNameCorner.Parent = playerNameBar
 
 local playerNameLbl = Instance.new("TextLabel")
 playerNameLbl.Name = "PlayerUsername"
@@ -147,75 +142,89 @@ playerNameLbl.Parent = playerNameBar
 local topRow = Instance.new("Frame")
 topRow.Name = "TopRow"
 topRow.AnchorPoint = Vector2.new(0.5, 0.5)
-topRow.Position = UDim2.fromScale(0.50, 0.56)
-topRow.Size = UDim2.fromOffset(520, 168)
+topRow.Position = UDim2.fromScale(0.50, 0.63)
+topRow.Size = UDim2.fromScale(0.90, 0.29)
 topRow.BackgroundTransparency = 1
 topRow.ZIndex = 10
 topRow.Parent = menuScreen
+local topRowLayout = Instance.new("UIListLayout")
+topRowLayout.FillDirection = Enum.FillDirection.Horizontal
+topRowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+topRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+topRowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+topRowLayout.Padding = UDim.new(0.03, 0)
+topRowLayout.Parent = topRow
 
-local function makeMainTopCard(
-	name: string,
-	label: string,
-	icon: string,
-	focusIcon: string,
-	idx: number,
-	onClick: () -> ()
-)
+-- 128 px icon buttons with separate focus art (main_menu.stkgui:L6-L21)
+local function makeMainTopCard(name: string, label: string, iconKey: string, idx: number, onClick: () -> ())
 	local btn = Instance.new("TextButton")
 	btn.Name = name
-	btn.Position = UDim2.fromOffset((idx - 1) * 180, 0)
-	btn.Size = UDim2.fromOffset(156, 166)
+	btn.LayoutOrder = idx
+	btn.Size = UDim2.fromScale(0.96, 1)
+	btn.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	btn.BackgroundTransparency = 1
 	btn.BorderSizePixel = 0
 	btn.Text = ""
 	btn.ZIndex = 10
 	btn.Parent = topRow
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(160, 168)
+	limit.Parent = btn
 
 	local halo = Instance.new("ImageLabel")
 	halo.BackgroundTransparency = 1
-	halo.Position = UDim2.fromOffset(-6, -6)
-	halo.Size = UDim2.fromOffset(168, 168)
+	halo.AnchorPoint = Vector2.new(0.5, 0.5)
+	halo.Position = UDim2.fromScale(0.5, 0.40)
+	halo.Size = UDim2.fromScale(1.08, 1.04)
 	halo.Image = MenuIcons.SkinGlassIconFocusHalo
+	halo.ScaleType = Enum.ScaleType.Fit
 	halo.Visible = false
 	halo.ZIndex = 9
 	halo.Parent = btn
 
 	local img = Instance.new("ImageLabel")
 	img.BackgroundTransparency = 1
-	img.Position = UDim2.fromOffset(14, 4)
-	img.Size = UDim2.fromOffset(128, 128)
-	img.Image = icon
+	img.AnchorPoint = Vector2.new(0.5, 0)
+	img.Position = UDim2.fromScale(0.5, 0)
+	img.Size = UDim2.fromScale(0.82, 0.80)
+	ClassicSkin.setMenuIcon(img, iconKey)
 	img.ScaleType = Enum.ScaleType.Fit
 	img.ZIndex = 11
 	img.Parent = btn
 
 	local txt = Instance.new("TextLabel")
 	txt.BackgroundTransparency = 1
-	txt.Position = UDim2.fromOffset(0, 134)
-	txt.Size = UDim2.new(1, 0, 0, 28)
+	txt.Position = UDim2.fromScale(0, 0.81)
+	txt.Size = UDim2.fromScale(1, 0.19)
 	txt.Font = ClassicSkin.FONT_BODY
-	txt.TextSize = 16
+	txt.TextScaled = true
 	txt.TextColor3 = ClassicSkin.COLOR_TEXT_FOCUSED
-	txt.TextStrokeTransparency = 0.35
+	txt.TextStrokeTransparency = 0.2
 	txt.Text = label
 	txt.ZIndex = 12
+	txt:SetAttribute("OpenKartSkinRole", "FocusedText")
 	txt.Parent = btn
+	local textLimit = Instance.new("UITextSizeConstraint")
+	textLimit.MaxTextSize = 18
+	textLimit.Parent = txt
 
+	local function setFocus(focused: boolean)
+		ClassicSkin.setMenuIcon(img, if focused then iconKey .. "Focus" else iconKey)
+		halo.Visible = focused
+	end
 	trackConn(btn.MouseEnter:Connect(function()
-		img.Image = focusIcon
-		halo.Visible = true
+		setFocus(true)
 	end))
 	trackConn(btn.MouseLeave:Connect(function()
-		img.Image = icon
-		halo.Visible = false
+		setFocus(false)
 	end))
 	trackConn(btn.Activated:Connect(onClick))
 end
 
 local bottomBar = Instance.new("ImageLabel")
 bottomBar.Name = "BottomBar"
-bottomBar.Position = UDim2.fromScale(0, 0.80)
-bottomBar.Size = UDim2.fromScale(1, 0.20)
+bottomBar.Position = UDim2.fromScale(0, 0.81)
+bottomBar.Size = UDim2.fromScale(1, 0.19)
 bottomBar.BackgroundTransparency = 1
 bottomBar.Image = MenuIcons.SkinBottomBar
 bottomBar.ScaleType = Enum.ScaleType.Stretch
@@ -226,10 +235,11 @@ bottomBar.Parent = menuScreen
 local subtitle = Instance.new("TextLabel")
 subtitle.Name = "Attribution"
 subtitle.BackgroundTransparency = 1
-subtitle.Position = UDim2.fromScale(0.03, 0.25)
-subtitle.Size = UDim2.fromScale(0.50, 0.55)
+subtitle.Position = UDim2.fromScale(0.03, 0.22)
+subtitle.Size = UDim2.fromScale(0.52, 0.62)
 subtitle.Font = ClassicSkin.FONT_BODY
 subtitle.TextSize = 15
+subtitle.TextWrapped = true
 subtitle.TextXAlignment = Enum.TextXAlignment.Left
 subtitle.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 subtitle.Text = "Unofficial SuperTuxKart 1.5 Port (GPLv3-or-later)"
@@ -238,45 +248,79 @@ subtitle:SetAttribute("OpenKartSkinRole", "BodyText")
 subtitle:SetAttribute("OpenKartBaseTextSize", 15)
 subtitle.Parent = bottomBar
 
+-- main_menu.stkgui:L41-L69 -> 42 % wide icon bar, 64 px icons, label on hover
 local bottomRow = Instance.new("Frame")
 bottomRow.Name = "BottomRow"
-bottomRow.Position = UDim2.fromScale(0.58, 0.12)
-bottomRow.Size = UDim2.fromScale(0.40, 0.80)
+bottomRow.Position = UDim2.fromScale(0.56, 0.06)
+bottomRow.Size = UDim2.fromScale(0.42, 0.90)
 bottomRow.BackgroundTransparency = 1
 bottomRow.ZIndex = 10
 bottomRow.Parent = bottomBar
+local bottomRowLayout = Instance.new("UIListLayout")
+bottomRowLayout.FillDirection = Enum.FillDirection.Horizontal
+bottomRowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+bottomRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+bottomRowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+bottomRowLayout.Padding = UDim.new(0.04, 0)
+bottomRowLayout.Parent = bottomRow
 
-local function makeMainBottomBtn(name: string, label: string, icon: string, idx: number, onClick: () -> ())
+local function makeMainBottomBtn(name: string, label: string, iconKey: string, idx: number, onClick: () -> ())
 	local btn = Instance.new("TextButton")
 	btn.Name = name
-	btn.Position = UDim2.fromOffset((idx - 1) * 96, 4)
-	btn.Size = UDim2.fromOffset(82, 86)
+	btn.LayoutOrder = idx
+	btn.Size = UDim2.fromScale(1.0, 1)
+	btn.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	btn.BackgroundTransparency = 1
 	btn.BorderSizePixel = 0
 	btn.Text = ""
 	btn.ZIndex = 10
 	btn.Parent = bottomRow
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(86, 90)
+	limit.Parent = btn
 
 	local img = Instance.new("ImageLabel")
 	img.BackgroundTransparency = 1
-	img.Position = UDim2.fromOffset(9, 2)
-	img.Size = UDim2.fromOffset(64, 64)
-	img.Image = icon
+	img.AnchorPoint = Vector2.new(0.5, 0)
+	img.Position = UDim2.fromScale(0.5, 0)
+	img.Size = UDim2.fromScale(0.76, 0.74)
+	ClassicSkin.setMenuIcon(img, iconKey)
 	img.ScaleType = Enum.ScaleType.Fit
 	img.ZIndex = 11
 	img.Parent = btn
 
 	local txt = Instance.new("TextLabel")
 	txt.BackgroundTransparency = 1
-	txt.Position = UDim2.fromOffset(0, 66)
-	txt.Size = UDim2.new(1, 0, 0, 18)
+	txt.Position = UDim2.fromScale(0, 0.75)
+	txt.Size = UDim2.fromScale(1, 0.24)
 	txt.Font = ClassicSkin.FONT_BODY
-	txt.TextSize = 13
+	txt.TextScaled = true
 	txt.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 	txt.Text = label
 	txt.ZIndex = 11
+	-- Touch devices have no hover, so their labels stay visible
+	txt.Visible = UserInputService.TouchEnabled
+	txt:SetAttribute("OpenKartSkinRole", "BodyText")
 	txt.Parent = btn
+	local textLimit = Instance.new("UITextSizeConstraint")
+	textLimit.MaxTextSize = 14
+	textLimit.Parent = txt
 
+	local function setFocus(focused: boolean)
+		txt.Visible = focused or UserInputService.TouchEnabled
+	end
+	trackConn(btn.MouseEnter:Connect(function()
+		setFocus(true)
+	end))
+	trackConn(btn.MouseLeave:Connect(function()
+		setFocus(false)
+	end))
+	trackConn(btn.SelectionGained:Connect(function()
+		setFocus(true)
+	end))
+	trackConn(btn.SelectionLost:Connect(function()
+		setFocus(false)
+	end))
 	trackConn(btn.Activated:Connect(onClick))
 end
 
@@ -394,8 +438,8 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 }
 
 local summaryLabel: TextLabel
-local lapsValueLabel: TextLabel
-local aiValueLabel: TextLabel
+local lapsSpinner: SkinWidgets.Spinner
+local aiSpinner: SkinWidgets.Spinner
 local aiRowFrame: Frame
 local reverseToggleBtn: TextButton
 local modeDiffButtons: { [string]: TextButton } = {}
@@ -438,8 +482,8 @@ local function renderScreen()
 			cfg.difficulty,
 			cfg.kartId
 		)
-		lapsValueLabel.Text = tostring(cfg.laps)
-		aiValueLabel.Text = tostring(cfg.aiCount)
+		lapsSpinner.setText(tostring(cfg.laps))
+		aiSpinner.setText(tostring(cfg.aiCount))
 		aiRowFrame.Visible = (cfg.raceType == "NORMAL_RACE")
 		if reverseToggleBtn then
 			ClassicSkin.setButtonText(reverseToggleBtn, if cfg.reverse then "On" else "Off")
@@ -451,15 +495,15 @@ local function renderScreen()
 	end
 end
 
-makeMainTopCard("SingleplayerBtn", "Singleplayer", MenuIcons.MenuRace, MenuIcons.MenuRaceFocus, 1, function()
+makeMainTopCard("SingleplayerBtn", "Singleplayer", "MenuRace", 1, function()
 	MenuFlow.selectPlayMode(menuState, "SINGLEPLAYER")
 	renderScreen()
 end)
-makeMainTopCard("Local2PBtn", "Local 2P", MenuIcons.MenuMulti, MenuIcons.MenuMultiFocus, 2, function()
+makeMainTopCard("Local2PBtn", "Local 2P", "MenuMulti", 2, function()
 	MenuFlow.selectPlayMode(menuState, "LOCAL_2P")
 	renderScreen()
 end)
-makeMainTopCard("OnlineBtn", "Online", MenuIcons.MenuOnline, MenuIcons.MenuOnlineFocus, 3, function()
+makeMainTopCard("OnlineBtn", "Online", "MenuOnline", 3, function()
 	MenuFlow.openLobby(menuState)
 	renderScreen()
 	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
@@ -468,11 +512,11 @@ makeMainTopCard("OnlineBtn", "Online", MenuIcons.MenuOnline, MenuIcons.MenuOnlin
 		lobbyCmd:FireServer("JOIN_LOBBY")
 	end
 end)
-makeMainBottomBtn("OptionsBtn", "Options", MenuIcons.MainOptions, 1, function()
+makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 1, function()
 	MenuFlow.openOptions(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AboutBtn", "About", MenuIcons.MainAbout, 2, function()
+makeMainBottomBtn("AboutBtn", "About", "MainAbout", 2, function()
 	MenuFlow.openAbout(menuState)
 	renderScreen()
 end)
@@ -491,43 +535,53 @@ makeBackButton(aboutScreen, goBack)
 
 local _lobbyHandle = LobbyPanel.build(lobbyScreen, trackConn, goBack)
 
--- Populate race_setup.stkgui Difficulty ribbon (128x128 icons)
+-- race_setup.stkgui:L9-L19 -> centred 70 % x 96 % difficulty ribbon, icon over label
 local diffs: { { id: MenuFlow.Difficulty, label: string, icon: string } } = {
-	{ id = "novice", label = "Novice", icon = MenuIcons.DifficultyEasy },
-	{ id = "intermediate", label = "Intermediate", icon = MenuIcons.DifficultyMedium },
-	{ id = "expert", label = "Expert", icon = MenuIcons.DifficultyHard },
-	{ id = "best", label = "SuperTux", icon = MenuIcons.DifficultyBest },
+	{ id = "novice", label = "Novice", icon = "DifficultyEasy" },
+	{ id = "intermediate", label = "Intermediate", icon = "DifficultyMedium" },
+	{ id = "expert", label = "Expert", icon = "DifficultyHard" },
+	{ id = "best", label = "SuperTux", icon = "DifficultyBest" },
 }
-for idx, d in ipairs(diffs) do
-	local btn = ClassicSkin.makeGlassButton(
-		diffBox,
-		"Diff_" .. d.id,
-		"",
-		UDim2.fromScale(0.04 + (idx - 1) * 0.24, 0.12),
-		UDim2.fromScale(0.20, 0.76),
-		trackConn
-	)
+
+-- An STK ribbon item: square icon above its label, filling a glass button
+local function fillRibbonButton(btn: TextButton, iconKey: string, title: string)
 	local ico = Instance.new("ImageLabel")
+	ico.Name = "Icon"
 	ico.BackgroundTransparency = 1
-	ico.AnchorPoint = Vector2.new(0.5, 0)
-	ico.Position = UDim2.fromScale(0.5, 0.08)
-	ico.Size = UDim2.fromScale(0.65, 0.65)
-	ico.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	ico.Image = d.icon
+	ico.Position = UDim2.fromScale(0.08, 0.07)
+	ico.Size = UDim2.fromScale(0.84, 0.66)
+	ClassicSkin.setMenuIcon(ico, iconKey)
 	ico.ScaleType = Enum.ScaleType.Fit
 	ico.ZIndex = 13
 	ico.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
+	lbl.Name = "Title"
 	lbl.BackgroundTransparency = 1
-	lbl.Position = UDim2.fromScale(0.05, 0.74)
-	lbl.Size = UDim2.fromScale(0.90, 0.22)
+	lbl.Position = UDim2.fromScale(0.06, 0.74)
+	lbl.Size = UDim2.fromScale(0.88, 0.19)
 	lbl.Font = ClassicSkin.FONT_BODY
 	lbl.TextScaled = true
 	lbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	lbl.Text = d.label
+	lbl.Text = title
 	lbl.ZIndex = 13
+	lbl:SetAttribute("OpenKartSkinRole", "BodyText")
 	lbl.Parent = btn
+	local textLimit = Instance.new("UITextSizeConstraint")
+	textLimit.MaxTextSize = 20
+	textLimit.Parent = lbl
+end
+
+for idx, d in ipairs(diffs) do
+	local btn = ClassicSkin.makeGlassButton(
+		diffBox,
+		"Diff_" .. d.id,
+		"",
+		UDim2.fromScale(0.15 + (idx - 1) * 0.177, 0.04),
+		UDim2.fromScale(0.169, 0.92),
+		trackConn
+	)
+	fillRibbonButton(btn, d.icon, d.label)
 
 	modeDiffButtons[d.id] = btn
 	trackConn(btn.Activated:Connect(function()
@@ -536,43 +590,39 @@ for idx, d in ipairs(diffs) do
 	end))
 end
 
--- Populate race_setup.stkgui Game Mode buttons (96x96 icons)
-local function makeModeCard(name: string, title: string, icon: string, xScale: number, raceType: MenuFlow.RaceType)
-	local btn = ClassicSkin.makeGlassButton(
-		gameModeBox,
-		name,
-		"",
-		UDim2.fromScale(xScale, 0.14),
-		UDim2.fromOffset(180, 150),
-		trackConn
-	)
-	local img = Instance.new("ImageLabel")
-	img.BackgroundTransparency = 1
-	img.Position = UDim2.fromOffset(42, 14)
-	img.Size = UDim2.fromOffset(96, 96)
-	img.Image = icon
-	img.ScaleType = Enum.ScaleType.Fit
-	img.ZIndex = 13
-	img.Parent = btn
+-- race_setup.stkgui:L27-L30 -> 70 % game mode grid, 96 px icons with labels below
+local modeGrid = Instance.new("Frame")
+modeGrid.Name = "ModeGrid"
+modeGrid.Position = UDim2.fromScale(0.15, 0.025)
+modeGrid.Size = UDim2.fromScale(0.70, 0.95)
+modeGrid.BackgroundTransparency = 1
+modeGrid.ZIndex = 9
+modeGrid.Parent = gameModeBox
+local modeLayout = Instance.new("UIListLayout")
+modeLayout.FillDirection = Enum.FillDirection.Horizontal
+modeLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+modeLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+modeLayout.SortOrder = Enum.SortOrder.LayoutOrder
+modeLayout.Padding = UDim.new(0.05, 0)
+modeLayout.Parent = modeGrid
 
-	local lbl = Instance.new("TextLabel")
-	lbl.BackgroundTransparency = 1
-	lbl.Position = UDim2.fromOffset(8, 114)
-	lbl.Size = UDim2.new(1, -16, 0, 28)
-	lbl.Font = ClassicSkin.FONT_BODY
-	lbl.TextSize = 18
-	lbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	lbl.Text = title
-	lbl.ZIndex = 13
-	lbl.Parent = btn
+local function makeModeCard(name: string, title: string, iconKey: string, order: number, raceType: MenuFlow.RaceType)
+	local btn =
+		ClassicSkin.makeGlassButton(modeGrid, name, "", UDim2.fromScale(0, 0), UDim2.fromScale(1.1, 0.9), trackConn)
+	btn.LayoutOrder = order
+	btn.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(180, 150)
+	limit.Parent = btn
+	fillRibbonButton(btn, iconKey, title)
 
 	trackConn(btn.Activated:Connect(function()
 		MenuFlow.selectRaceType(menuState, raceType)
 		renderScreen()
 	end))
 end
-makeModeCard("NormalRaceBtn", "Normal Race", MenuIcons.ModeNormal, 0.22, "NORMAL_RACE")
-makeModeCard("TimeTrialBtn", "Time Trial", MenuIcons.ModeTimeTrial, 0.56, "TIME_TRIAL")
+makeModeCard("NormalRaceBtn", "Normal Race", "ModeNormal", 1, "NORMAL_RACE")
+makeModeCard("TimeTrialBtn", "Time Trial", "ModeTimeTrial", 2, "TIME_TRIAL")
 
 -- Populate tracks_and_gp.stkgui (176x132 track cards strictly from playable CatalogData.tracks)
 for idx, track in ipairs(CatalogData.tracks) do
@@ -581,13 +631,13 @@ for idx, track in ipairs(CatalogData.tracks) do
 		"TrackCard_" .. track.id,
 		"",
 		UDim2.fromOffset(24 + (idx - 1) * 260, 24),
-		UDim2.fromOffset(230, 196),
+		UDim2.fromOffset(230, 222),
 		trackConn
 	)
 	local shot = Instance.new("ImageLabel")
 	shot.BackgroundColor3 = Color3.fromRGB(16, 24, 38)
 	shot.BorderSizePixel = 0
-	shot.Position = UDim2.fromOffset(27, 14)
+	shot.Position = UDim2.fromOffset(27, 16)
 	shot.Size = UDim2.fromOffset(176, 132)
 	shot.Image = track.screenshotId
 	shot.ScaleType = Enum.ScaleType.Crop
@@ -596,22 +646,24 @@ for idx, track in ipairs(CatalogData.tracks) do
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.Position = UDim2.fromOffset(10, 152)
+	title.Position = UDim2.fromOffset(10, 156)
 	title.Size = UDim2.fromOffset(210, 22)
 	title.Font = ClassicSkin.FONT_BODY
 	title.TextSize = 17
 	title.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 	title.Text = track.name
 	title.ZIndex = 13
+	title:SetAttribute("OpenKartSkinRole", "BodyText")
 	title.Parent = card
 
 	local meta = Instance.new("TextLabel")
 	meta.BackgroundTransparency = 1
-	meta.Position = UDim2.fromOffset(10, 174)
+	meta.Position = UDim2.fromOffset(10, 180)
 	meta.Size = UDim2.fromOffset(210, 16)
 	meta.Font = ClassicSkin.FONT_BODY
 	meta.TextSize = 12
-	meta.TextColor3 = ClassicSkin.COLOR_TEXT_EMPHASIS
+	meta.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+	meta:SetAttribute("OpenKartSkinRole", "BodyText")
 	meta.Text = string.format("By %s | %d Laps", track.designer, track.defaultLaps)
 	meta.ZIndex = 13
 	meta.Parent = card
@@ -636,66 +688,71 @@ statsPanel.BackgroundTransparency = 1
 statsPanel.ZIndex = 12
 statsPanel.Parent = kartScreen
 
+-- kart_stats_widget.cpp:L106-L127 order and icons
 local statRows = {
-	{ key = "mass", label = "Mass", icon = MenuIcons.StatMass },
-	{ key = "speed", label = "Max Speed", icon = MenuIcons.StatSpeed },
-	{ key = "accel", label = "Acceleration", icon = MenuIcons.StatAccel },
-	{ key = "nitro", label = "Nitro Efficiency", icon = MenuIcons.StatNitro },
+	{ key = "mass", icon = "StatMass" },
+	{ key = "speed", icon = "StatSpeed" },
+	{ key = "accel", icon = "StatAccel" },
+	{ key = "nitro", icon = "StatNitro" },
 }
-local statFills: { [string]: Frame } = {}
+local statFills: { [string]: ImageLabel } = {}
 local statValueLabels: { [string]: TextLabel } = {}
+
+-- kart_stats_widget.cpp:L164-L203: rows start at 1/5 of the height and step 0.6 / count;
+-- skill_level_widget.cpp:L123-L133: square icon, then the bar after a width / 32 gap
+local STAT_TOP = 0.08
+local STAT_STEP = 0.23
 
 for idx, rowDef in ipairs(statRows) do
 	local row = Instance.new("Frame")
 	row.Name = "StatRow_" .. rowDef.key
-	row.Position = UDim2.fromScale(0, (idx - 1) * 0.24)
+	row.Position = UDim2.fromScale(0, STAT_TOP + (idx - 1) * STAT_STEP)
 	row.Size = UDim2.fromScale(1, 0.19)
 	row.BackgroundTransparency = 1
 	row.ZIndex = 12
 	row.Parent = statsPanel
+	local rowLayout = Instance.new("UIListLayout")
+	rowLayout.FillDirection = Enum.FillDirection.Horizontal
+	rowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rowLayout.Padding = UDim.new(1 / 32, 0)
+	rowLayout.Parent = row
 
 	local ico = Instance.new("ImageLabel")
 	ico.Name = "Icon"
-	ico.Position = UDim2.fromScale(0, 0)
-	ico.Size = UDim2.fromScale(0.09, 1)
+	ico.LayoutOrder = 1
+	ico.Size = UDim2.fromScale(1, 1)
+	ico.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	ico.BackgroundTransparency = 1
-	ico.Image = rowDef.icon
+	ClassicSkin.setMenuIcon(ico, rowDef.icon)
 	ico.ScaleType = Enum.ScaleType.Fit
 	ico.ZIndex = 13
 	ico.Parent = row
 
 	local barBg = Instance.new("Frame")
 	barBg.Name = "BarBg"
-	barBg.Position = UDim2.fromScale(0.11, 0.12)
-	barBg.Size = UDim2.fromScale(0.89, 0.76)
-	barBg.BackgroundColor3 = Color3.fromRGB(130, 138, 150)
-	barBg.BackgroundTransparency = 0.25
+	barBg.LayoutOrder = 2
+	barBg.Size = UDim2.fromScale(0.84, 0.62)
+	barBg.BackgroundColor3 = Color3.fromRGB(40, 44, 52)
+	barBg.BackgroundTransparency = 0.35
 	barBg.BorderSizePixel = 0
 	barBg.ZIndex = 12
 	barBg.Parent = row
 
 	local bgStroke = Instance.new("UIStroke")
-	bgStroke.Color = Color3.fromRGB(32, 36, 44)
+	bgStroke.Color = Color3.fromRGB(24, 26, 32)
 	bgStroke.Thickness = 2
 	bgStroke.Parent = barBg
 
-	local fill = Instance.new("Frame")
+	local fill = Instance.new("ImageLabel")
 	fill.Name = "StatBar_" .. rowDef.key
-	fill.Position = UDim2.fromScale(0, 0)
 	fill.Size = UDim2.fromScale(0.5, 1)
-	fill.BackgroundColor3 = Color3.fromRGB(255, 118, 28)
+	fill.BackgroundTransparency = 1
 	fill.BorderSizePixel = 0
+	ClassicSkin.applyChrome(fill, "progressFill")
 	fill.ZIndex = 13
 	fill.Parent = barBg
-
-	local fillGrad = Instance.new("UIGradient")
-	fillGrad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 175, 55)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 108, 20)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 62, 16)),
-	})
-	fillGrad.Rotation = 90
-	fillGrad.Parent = fill
+	ClassicSkin.trackChromeSize(fill, trackConn)
 
 	local valLbl = Instance.new("TextLabel")
 	valLbl.Name = "ValueLabel"
@@ -703,13 +760,16 @@ for idx, rowDef in ipairs(statRows) do
 	valLbl.Size = UDim2.fromScale(0.96, 1)
 	valLbl.BackgroundTransparency = 1
 	valLbl.Font = ClassicSkin.FONT_BODY
-	valLbl.TextSize = 13
+	valLbl.TextScaled = true
 	valLbl.TextXAlignment = Enum.TextXAlignment.Right
 	valLbl.TextColor3 = Color3.new(1, 1, 1)
-	valLbl.TextStrokeTransparency = 0.45
+	valLbl.TextStrokeTransparency = 0.2
 	valLbl.Text = ""
 	valLbl.ZIndex = 14
 	valLbl.Parent = barBg
+	local textLimit = Instance.new("UITextSizeConstraint")
+	textLimit.MaxTextSize = 14
+	textLimit.Parent = valLbl
 
 	statFills[rowDef.key] = fill
 	statValueLabels[rowDef.key] = valLbl
@@ -733,15 +793,15 @@ ClassicSkin.applyHeaderGradient(highlightedKartLabel)
 local kartFilterBar = Instance.new("Frame")
 kartFilterBar.Name = "KartFilterBar"
 kartFilterBar.Position = UDim2.fromScale(0.02, 0.04)
-kartFilterBar.Size = UDim2.fromScale(0.96, 0.18)
+kartFilterBar.Size = UDim2.new(0.96, 0, 0.12, 20) -- the offset keeps the controls usable on phones
 kartFilterBar.BackgroundTransparency = 1
 kartFilterBar.ZIndex = 12
 kartFilterBar.Parent = kartBox
 
 local classLbl = Instance.new("TextLabel")
 classLbl.Name = "KartClassLabel"
-classLbl.Position = UDim2.fromScale(0, 0)
-classLbl.Size = UDim2.fromScale(0.11, 1)
+classLbl.Position = UDim2.fromOffset(0, 9)
+classLbl.Size = UDim2.new(0.11, 0, 1, -18) -- short enough that phones keep it on one line
 classLbl.BackgroundTransparency = 1
 classLbl.Font = ClassicSkin.FONT_BODY
 classLbl.TextScaled = true
@@ -751,34 +811,18 @@ classLbl.Text = "Kart Class"
 classLbl.ZIndex = 13
 classLbl.Parent = kartFilterBar
 
-local classPrevBtn = ClassicSkin.makeGlassButton(
+-- karts.stkgui:L21 class filter spinner
+local onClassStep: (number) -> () = function(_step) end
+local classSpinner = SkinWidgets.makeSpinner(
 	kartFilterBar,
-	"ClassPrevBtn",
-	"<",
-	UDim2.fromScale(0.12, 0.05),
-	UDim2.fromScale(0.04, 0.90),
-	trackConn
-)
-local classValueLabel = Instance.new("TextLabel")
-classValueLabel.Name = "ClassValueLabel"
-classValueLabel.Position = UDim2.fromScale(0.165, 0.05)
-classValueLabel.Size = UDim2.fromScale(0.15, 0.90)
-classValueLabel.BackgroundColor3 = Color3.fromRGB(165, 175, 190)
-classValueLabel.BackgroundTransparency = 0.2
-classValueLabel.BorderSizePixel = 0
-classValueLabel.Font = ClassicSkin.FONT_BODY
-classValueLabel.TextScaled = true
-classValueLabel.TextColor3 = Color3.fromRGB(20, 24, 32)
-classValueLabel.Text = "All"
-classValueLabel.ZIndex = 13
-classValueLabel.Parent = kartFilterBar
-local classNextBtn = ClassicSkin.makeGlassButton(
-	kartFilterBar,
-	"ClassNextBtn",
-	">",
-	UDim2.fromScale(0.32, 0.05),
-	UDim2.fromScale(0.04, 0.90),
-	trackConn
+	"ClassFilter",
+	UDim2.new(0.12, 0, 0.5, -17),
+	UDim2.new(0.25, 0, 0, 34),
+	false,
+	trackConn,
+	function(step)
+		onClassStep(step)
+	end
 )
 
 local kartSearchBox = Instance.new("TextBox")
@@ -809,8 +853,8 @@ local kartConfirmBtn = ClassicSkin.makeGlassButton(
 
 local kartGridScroll = Instance.new("ScrollingFrame")
 kartGridScroll.Name = "KartGridScroll"
-kartGridScroll.Position = UDim2.fromScale(0.02, 0.25)
-kartGridScroll.Size = UDim2.fromScale(0.96, 0.71)
+kartGridScroll.Position = UDim2.new(0.02, 0, 0.16, 24)
+kartGridScroll.Size = UDim2.new(0.96, 0, 0.8, -24)
 kartGridScroll.BackgroundTransparency = 1
 kartGridScroll.BorderSizePixel = 0
 kartGridScroll.ScrollBarThickness = 6
@@ -850,7 +894,7 @@ local function refreshHighlightedKartUI(kartId: string)
 end
 
 local function refreshKartGridFilter()
-	classValueLabel.Text = KartSelectMath.CLASS_LABELS[activeClassFilter] or "All"
+	classSpinner.setText(KartSelectMath.CLASS_LABELS[activeClassFilter] or "All")
 	local filtered = KartSelectMath.filterKarts(CatalogData.karts, activeClassFilter, kartSearchQuery)
 	local allowed: { [string]: boolean } = {}
 	for _, entry in ipairs(filtered) do
@@ -919,7 +963,7 @@ local randIco = Instance.new("ImageLabel")
 randIco.BackgroundTransparency = 1
 randIco.Position = UDim2.fromOffset(5, 5)
 randIco.Size = UDim2.new(1, -10, 1, -10)
-randIco.Image = MenuIcons.RandomKart
+ClassicSkin.setMenuIcon(randIco, "RandomKart")
 randIco.ScaleType = Enum.ScaleType.Fit
 randIco.ZIndex = 14
 randIco.Parent = randomTile
@@ -932,14 +976,10 @@ trackConn(randomTile.Activated:Connect(function()
 		refreshHighlightedKartUI(picked)
 	end
 end))
-trackConn(classPrevBtn.Activated:Connect(function()
-	activeClassFilter = KartSelectMath.stepClassFilter(activeClassFilter, -1)
+onClassStep = function(step)
+	activeClassFilter = KartSelectMath.stepClassFilter(activeClassFilter, step)
 	refreshKartGridFilter()
-end))
-trackConn(classNextBtn.Activated:Connect(function()
-	activeClassFilter = KartSelectMath.stepClassFilter(activeClassFilter, 1)
-	refreshKartGridFilter()
-end))
+end
 trackConn(kartSearchBox:GetPropertyChangedSignal("Text"):Connect(function()
 	kartSearchQuery = kartSearchBox.Text
 	refreshKartGridFilter()
@@ -958,102 +998,74 @@ summaryLabel.BackgroundTransparency = 1
 summaryLabel.Position = UDim2.fromOffset(24, 20)
 summaryLabel.Size = UDim2.new(1, -48, 0, 32)
 summaryLabel.Font = ClassicSkin.FONT_BODY
-summaryLabel.TextSize = 16
+summaryLabel.TextScaled = true -- shrinks to the card on phones
 summaryLabel.TextXAlignment = Enum.TextXAlignment.Left
 summaryLabel.TextColor3 = ClassicSkin.COLOR_TEXT_EMPHASIS
 summaryLabel.ZIndex = 12
 summaryLabel.Parent = configCard
+local summaryTextLimit = Instance.new("UITextSizeConstraint")
+summaryTextLimit.MaxTextSize = 16
+summaryTextLimit.Parent = summaryLabel
 
-local function makeSpinnerRow(name: string, label: string, y: number, onStep: (number) -> ()): (Frame, TextLabel)
+-- track_info.stkgui spinner row: glass spinner on the left, label on the right
+local function makeSpinnerRow(
+	name: string,
+	label: string,
+	y: number,
+	onStep: (number) -> ()
+): (Frame, SkinWidgets.Spinner)
 	local row = Instance.new("Frame")
 	row.Name = name
 	row.BackgroundTransparency = 1
-	row.Position = UDim2.fromOffset(24, y)
-	row.Size = UDim2.new(1, -48, 0, 44)
+	row.Position = UDim2.new(0, 24, y, 0)
+	row.Size = UDim2.new(1, -48, 0, 40)
 	row.ZIndex = 11
 	row.Parent = configCard
 
-	local spinnerBg = Instance.new("ImageLabel")
-	spinnerBg.BackgroundTransparency = 1
-	spinnerBg.Size = UDim2.fromOffset(160, 44)
-	spinnerBg.Image = MenuIcons.SkinGlassSpinner
-	spinnerBg.ScaleType = Enum.ScaleType.Stretch
-	spinnerBg.ZIndex = 11
-	spinnerBg.Parent = row
-
-	local minus = Instance.new("TextButton")
-	minus.Name = "Minus"
-	minus.Size = UDim2.fromOffset(44, 44)
-	minus.BackgroundTransparency = 1
-	minus.Font = ClassicSkin.FONT_TITLE
-	minus.TextSize = 20
-	minus.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	minus.Text = "<"
-	minus.ZIndex = 13
-	minus.Parent = row
-
-	local val = Instance.new("TextLabel")
-	val.Name = "Value"
-	val.BackgroundTransparency = 1
-	val.Position = UDim2.fromOffset(44, 0)
-	val.Size = UDim2.fromOffset(72, 44)
-	val.Font = ClassicSkin.FONT_TITLE
-	val.TextSize = 20
-	val.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	val.Text = "5"
-	val.ZIndex = 13
-	val.Parent = row
-
-	local plus = Instance.new("TextButton")
-	plus.Name = "Plus"
-	plus.Position = UDim2.fromOffset(116, 0)
-	plus.Size = UDim2.fromOffset(44, 44)
-	plus.BackgroundTransparency = 1
-	plus.Font = ClassicSkin.FONT_TITLE
-	plus.TextSize = 20
-	plus.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	plus.Text = ">"
-	plus.ZIndex = 13
-	plus.Parent = row
+	local spinner = SkinWidgets.makeSpinner(
+		row,
+		name .. "Spinner",
+		UDim2.fromOffset(0, 0),
+		UDim2.fromOffset(170, 40),
+		false,
+		trackConn,
+		onStep
+	)
 
 	local lbl = Instance.new("TextLabel")
 	lbl.BackgroundTransparency = 1
-	lbl.Position = UDim2.fromOffset(180, 0)
-	lbl.Size = UDim2.new(1, -180, 1, 0)
+	lbl.Position = UDim2.fromOffset(186, 0)
+	lbl.Size = UDim2.new(1, -186, 1, 0)
 	lbl.Font = ClassicSkin.FONT_BODY
 	lbl.TextSize = 18
+	lbl.TextWrapped = true
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 	lbl.Text = label
 	lbl.ZIndex = 12
+	lbl:SetAttribute("OpenKartSkinRole", "BodyText")
+	lbl:SetAttribute("OpenKartBaseTextSize", 18)
 	lbl.Parent = row
-
-	trackConn(minus.Activated:Connect(function()
-		onStep(-1)
-	end))
-	trackConn(plus.Activated:Connect(function()
-		onStep(1)
-	end))
-	return row, val
+	return row, spinner
 end
 
-local _, lapsLbl = makeSpinnerRow("LapsRow", "Number of laps", 84, function(delta)
+local _, lapsWidget = makeSpinnerRow("LapsRow", "Number of laps", 0.22, function(delta)
 	MenuFlow.setConfig(menuState, { laps = menuState.config.laps + delta })
 	renderScreen()
 end)
-lapsValueLabel = lapsLbl
+lapsSpinner = lapsWidget
 
-local aiRow, aiLbl = makeSpinnerRow("AiRow", "Number of AI karts", 148, function(delta)
+local aiRow, aiWidget = makeSpinnerRow("AiRow", "Number of AI karts", 0.42, function(delta)
 	MenuFlow.setConfig(menuState, { aiCount = menuState.config.aiCount + delta })
 	renderScreen()
 end)
 aiRowFrame = aiRow
-aiValueLabel = aiLbl
+aiSpinner = aiWidget
 
 local revRowLbl = Instance.new("TextLabel")
 revRowLbl.BackgroundTransparency = 1
-revRowLbl.Position = UDim2.fromOffset(204, 212)
-revRowLbl.Size = UDim2.fromOffset(220, 40)
+revRowLbl.Position = UDim2.new(0, 210, 0.62, 0)
+revRowLbl.Size = UDim2.new(1, -234, 0, 40)
 revRowLbl.Font = ClassicSkin.FONT_BODY
 revRowLbl.TextSize = 18
 revRowLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1068,8 +1080,8 @@ reverseToggleBtn = ClassicSkin.makeGlassButton(
 	configCard,
 	"ReverseToggleBtn",
 	"Off",
-	UDim2.fromOffset(24, 212),
-	UDim2.fromOffset(162, 40),
+	UDim2.new(0, 24, 0.62, 0),
+	UDim2.fromOffset(170, 40),
 	trackConn
 )
 trackConn(reverseToggleBtn.Activated:Connect(function()
@@ -1077,26 +1089,31 @@ trackConn(reverseToggleBtn.Activated:Connect(function()
 	renderScreen()
 end))
 
+local previewCard =
+	ClassicSkin.makeGlassBox(configRightCol, "TrackPreviewCard", UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.38), 9)
 local trackPreview = Instance.new("ImageLabel")
 trackPreview.Name = "TrackScreenshot"
-trackPreview.Size = UDim2.fromScale(1, 0.38)
-trackPreview.BackgroundColor3 = Color3.fromRGB(14, 24, 40)
+trackPreview.Position = UDim2.fromOffset(8, 8)
+trackPreview.Size = UDim2.new(1, -16, 1, -16)
+trackPreview.BackgroundTransparency = 1
 trackPreview.BorderSizePixel = 0
 trackPreview.Image = MenuIcons.SandtrackScreenshot
 trackPreview.ScaleType = Enum.ScaleType.Fit
 trackPreview.ZIndex = 10
-trackPreview.Parent = configRightCol
+trackPreview.Parent = previewCard
 
 local infoBox =
 	ClassicSkin.makeGlassBox(configRightCol, "InfoBox", UDim2.fromScale(0, 0.40), UDim2.fromScale(1, 0.37), 9)
 local authorLbl = Instance.new("TextLabel")
 authorLbl.BackgroundTransparency = 1
-authorLbl.Position = UDim2.fromScale(0.06, 0.25)
-authorLbl.Size = UDim2.fromScale(0.88, 0.50)
+authorLbl.Position = UDim2.fromScale(0.06, 0.10)
+authorLbl.Size = UDim2.fromScale(0.88, 0.80)
 authorLbl.Font = ClassicSkin.FONT_BODY
 authorLbl.TextSize = 17
 authorLbl.TextWrapped = true
 authorLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+authorLbl:SetAttribute("OpenKartSkinRole", "BodyText")
+authorLbl:SetAttribute("OpenKartBaseTextSize", 17)
 authorLbl.Text = "Track by ctdabomb\nShifting Sands (STK 1.5)"
 authorLbl.ZIndex = 12
 authorLbl.Parent = infoBox
@@ -1114,19 +1131,19 @@ startRaceBtn.Parent = configRightCol
 local startCheckIco = Instance.new("ImageLabel")
 startCheckIco.BackgroundTransparency = 1
 startCheckIco.AnchorPoint = Vector2.new(0.5, 0)
-startCheckIco.Position = UDim2.fromScale(0.5, 0.04)
-startCheckIco.Size = UDim2.fromOffset(64, 64)
-startCheckIco.Image = MenuIcons.GreenCheck
+startCheckIco.Position = UDim2.fromScale(0.5, 0)
+startCheckIco.Size = UDim2.fromScale(1, 0.66)
+ClassicSkin.setMenuIcon(startCheckIco, "GreenCheck")
 startCheckIco.ScaleType = Enum.ScaleType.Fit
 startCheckIco.ZIndex = 13
 startCheckIco.Parent = startRaceBtn
 
 local startLbl = Instance.new("TextLabel")
 startLbl.BackgroundTransparency = 1
-startLbl.Position = UDim2.fromOffset(0, 68)
-startLbl.Size = UDim2.new(1, 0, 0, 24)
+startLbl.Position = UDim2.fromScale(0, 0.68)
+startLbl.Size = UDim2.fromScale(1, 0.30)
 startLbl.Font = ClassicSkin.FONT_BODY
-startLbl.TextSize = 18
+startLbl.TextScaled = true
 startLbl.TextColor3 = ClassicSkin.COLOR_TEXT_FOCUSED
 startLbl.TextStrokeTransparency = 0.3
 startLbl.Text = "Start Race"
@@ -1158,6 +1175,7 @@ end)
 local function applyActiveMenuTheme(s: SettingsSchema.UserSettings)
 	local fontScale = SettingsSchema.getFontSizeScale(s.ui.fontSize)
 	local pal = ClassicSkin.applyTheme(gui, s.ui.skin, s.ui.skinVariant, fontScale)
+	backdrop.setSkin(s.ui.skin)
 	backdrop.setTint(pal.backdropTint)
 	if menuState.screen == "OPTIONS" then
 		optionsPanel.refresh()

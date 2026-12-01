@@ -5,7 +5,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local MenuIcons = require(Shared.menu.MenuIcons)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
@@ -68,6 +67,82 @@ local activePalette: VariantPalette = PEACH_PALETTE
 local activeBodyFont: Enum.Font = ClassicSkin.FONT_BODY
 local activeSkinName: SettingsSchema.SkinName = "Classic"
 
+function ClassicSkin.getSkin(): SettingsSchema.SkinName
+	return activeSkinName
+end
+
+local function chromeSliceScale(key: string, chrome: SkinIconResolver.Chrome, height: number?, width: number?): number
+	if height == nil or height <= 0 then
+		return 1
+	end
+	if width ~= nil and width > 0 and (key == "button" or key == "buttonFocus") then
+		-- Square-ish cards: fit the side borders to the width as well
+		height = math.min(height, width * chrome.size[2] / chrome.size[1])
+	end
+	local ratio = height / chrome.size[2]
+	if key == "tabVert" or key == "tabVertFocus" then
+		return ratio -- stkskin.xml preserve_h_aspect_ratios: borders scale with the widget height
+	end
+	if key == "progressFill" then
+		return math.min(ratio, 1) -- the fill art has a transparent rim that must shrink with the bar
+	end
+	if key == "button" or key == "buttonFocus" then
+		if activeSkinName == "Cartoon" then
+			return math.clamp(ratio * 1.5, 0.15, 1) -- the 113 px cartoon art would otherwise swamp short buttons
+		end
+		return math.min(height / 34, 1) -- 34 px is the shortest height the glass borders fit at full size
+	end
+	return 1
+end
+
+-- Points an image at the active skin's art for one element and remembers the element, so that
+-- applyTheme can swap it when the skin changes. `height` is the image's on-screen pixel height.
+function ClassicSkin.applyChrome(image: ImageLabel | ImageButton, key: SkinIconResolver.ChromeKey, height: number?)
+	local chrome = SkinIconResolver.getChrome(activeSkinName, key)
+	image:SetAttribute("OpenKartChromeKey", key)
+	if height ~= nil then
+		image:SetAttribute("OpenKartChromeHeight", height)
+	end
+	local storedHeight = image:GetAttribute("OpenKartChromeHeight")
+	local target = image :: any
+	target.Image = chrome.image
+	local slice = chrome.slice
+	if slice then
+		target.ScaleType = Enum.ScaleType.Slice
+		target.SliceCenter = Rect.new(slice[1], slice[2], slice[3], slice[4])
+		local storedWidth = image:GetAttribute("OpenKartChromeWidth")
+		target.SliceScale = chromeSliceScale(
+			key,
+			chrome,
+			if type(storedHeight) == "number" then storedHeight else nil,
+			if type(storedWidth) == "number" then storedWidth else nil
+		)
+	else
+		target.ScaleType = Enum.ScaleType.Stretch
+	end
+end
+
+-- For images sized by layout rather than offsets: keeps the slice borders fitted to the size
+function ClassicSkin.trackChromeSize(image: ImageLabel, trackConn: (RBXScriptConnection) -> ())
+	local function refresh()
+		local size = image.AbsoluteSize
+		local key = image:GetAttribute("OpenKartChromeKey")
+		if size.Y > 0 and type(key) == "string" then
+			image:SetAttribute("OpenKartChromeWidth", size.X)
+			ClassicSkin.applyChrome(image, key :: any, size.Y)
+		end
+	end
+	trackConn(image:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh))
+	refresh()
+end
+
+-- Menu icon that follows the active skin (src/guiengine/skin.cpp:L3129-L3163)
+function ClassicSkin.setMenuIcon(image: ImageLabel | ImageButton, key: string)
+	image:SetAttribute("OpenKartMenuIconKey", key)
+	local target = image :: any
+	target.Image = SkinIconResolver.getMenuIcon(key, activeSkinName)
+end
+
 function ClassicSkin.getPalette(variant: SettingsSchema.SkinVariantName?): VariantPalette
 	if variant ~= nil and VARIANT_PALETTES[variant] ~= nil then
 		return VARIANT_PALETTES[variant]
@@ -98,10 +173,8 @@ function ClassicSkin.makeGlassBox(parent: Instance, name: string, pos: UDim2, si
 	box.Size = size
 	box.BackgroundTransparency = 1
 	box.BorderSizePixel = 0
-	box.Image = MenuIcons.SkinGlassSection
+	ClassicSkin.applyChrome(box, "section")
 	box.ImageColor3 = activePalette.boxTint
-	box.ScaleType = Enum.ScaleType.Slice
-	box.SliceCenter = Rect.new(15, 15, 49, 48)
 	box.ZIndex = zIndex or 8
 	box:SetAttribute("OpenKartSkinRole", "Box")
 	box.Parent = parent
@@ -131,12 +204,14 @@ function ClassicSkin.makeGlassButton(
 	bg.Name = "SkinBg"
 	bg.Size = UDim2.fromScale(1, 1)
 	bg.BackgroundTransparency = 1
-	bg.Image = MenuIcons.SkinGlassButton
+	local height = if size.Y.Scale == 0 then size.Y.Offset else nil
+	ClassicSkin.applyChrome(bg, "button", height)
 	bg.ImageColor3 = activePalette.buttonTint
-	bg.ScaleType = Enum.ScaleType.Slice
-	bg.SliceCenter = Rect.new(40, 12, 216, 77)
 	bg.ZIndex = 11
 	bg.Parent = btn
+	if height == nil then
+		ClassicSkin.trackChromeSize(bg, trackConn)
+	end
 
 	local label = Instance.new("TextLabel")
 	label.Name = "BtnText"
@@ -152,13 +227,13 @@ function ClassicSkin.makeGlassButton(
 	label.Parent = btn
 
 	trackConn(btn.MouseEnter:Connect(function()
-		bg.Image = MenuIcons.SkinGlassButtonFocused
+		ClassicSkin.applyChrome(bg, "buttonFocus")
 		bg.ImageColor3 = activePalette.buttonFocusTint
 		label.TextColor3 = activePalette.textFocused
 	end))
 	trackConn(btn.MouseLeave:Connect(function()
 		if not btn:GetAttribute("Selected") then
-			bg.Image = MenuIcons.SkinGlassButton
+			ClassicSkin.applyChrome(bg, "button")
 			bg.ImageColor3 = activePalette.buttonTint
 			label.TextColor3 = activePalette.textNeutral
 		end
@@ -178,7 +253,7 @@ function ClassicSkin.setButtonSelected(btn: TextButton, selected: boolean)
 	btn:SetAttribute("Selected", selected)
 	local bg = btn:FindFirstChild("SkinBg")
 	if bg and bg:IsA("ImageLabel") then
-		bg.Image = if selected then MenuIcons.SkinGlassButtonFocused else MenuIcons.SkinGlassButton
+		ClassicSkin.applyChrome(bg, if selected then "buttonFocus" else "button")
 		bg.ImageColor3 = if selected then activePalette.buttonFocusTint else activePalette.buttonTint
 	end
 	local lbl = btn:FindFirstChild("BtnText")
@@ -208,6 +283,20 @@ function ClassicSkin.applyTheme(
 	local scale = math.clamp(fontScale, 0.75, 1.35)
 	for _, desc in ipairs(root:GetDescendants()) do
 		local role = desc:GetAttribute("OpenKartSkinRole")
+		if desc:IsA("ImageLabel") or desc:IsA("ImageButton") then
+			local chromeKey = desc:GetAttribute("OpenKartChromeKey")
+			-- A button's own background is restyled by setButtonSelected below
+			if type(chromeKey) == "string" and desc.Name ~= "SkinBg" then
+				ClassicSkin.applyChrome(desc, chromeKey :: any)
+			end
+			local iconKey = desc:GetAttribute("OpenKartMenuIconKey")
+			if type(iconKey) == "string" and #iconKey > 0 then
+				local resolved = SkinIconResolver.getMenuIcon(iconKey, skin)
+				if resolved ~= "" then
+					(desc :: any).Image = resolved
+				end
+			end
+		end
 		if role == "Header" and desc:IsA("TextLabel") then
 			ClassicSkin.applyHeaderGradient(desc)
 			desc.TextStrokeTransparency = if activeSkinName == "Cartoon" then 0.0 else 0.15
@@ -218,19 +307,7 @@ function ClassicSkin.applyTheme(
 		elseif role == "Button" and desc:IsA("TextButton") then
 			local sel = desc:GetAttribute("Selected") == true
 			ClassicSkin.setButtonSelected(desc, sel)
-		elseif desc:IsA("ImageLabel") or desc:IsA("ImageButton") then
-			local iconKey = desc:GetAttribute("OpenKartMenuIconKey")
-			if type(iconKey) == "string" and #iconKey > 0 then
-				local resolved = SkinIconResolver.getMenuIcon(iconKey, skin)
-				if resolved ~= "" then
-					if desc:IsA("ImageLabel") then
-						desc.Image = resolved
-					else
-						(desc :: ImageButton).Image = resolved
-					end
-				end
-			end
-		elseif desc:IsA("TextLabel") and role ~= "Header" then
+		elseif desc:IsA("TextLabel") then
 			if desc.Font ~= Enum.Font.Code and desc.Font ~= ClassicSkin.FONT_TITLE then
 				desc.Font = activeBodyFont
 			end

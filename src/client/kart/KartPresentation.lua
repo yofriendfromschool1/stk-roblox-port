@@ -16,6 +16,7 @@ local KartBoundsData = require(Shared.kart.KartBoundsData)
 local KartTuning = require(Shared.KartTuning)
 local KartVisualMath = require(Shared.kart.KartVisualMath)
 local RefereePresentation = require("./RefereePresentation")
+local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
 local SlipstreamVfx = require("./SlipstreamVfx")
 local SlipstreamVfxMath = require(Shared.kart.SlipstreamVfxMath)
@@ -682,7 +683,7 @@ function KartPresentation.update(
 	local emitNitro = nitroActive and particleEnabled
 	visuals.nitroEmitterL.Enabled = emitNitro
 	visuals.nitroEmitterR.Enabled = emitNitro
-	visuals.nitroLight.Enabled = nitroActive
+	visuals.nitroLight.Enabled = nitroActive and visuals.model:GetAttribute("OpenKartDynamicLights") ~= false
 
 	-- Active kart attachment visual mesh + expiring shield flash + tick-driven swatter/bomb-removal (attachment.cpp:L570-L668, swatter.cpp:L111-L226)
 	local activeAttach = attachmentType or ItemTuning.ATTACHMENT_NONE
@@ -791,7 +792,12 @@ function KartPresentation.update(
 		end
 	end
 
-	SlipstreamVfx.update(visuals.slipstreamVfx, kartOriginCf, slipstreamVfxInput)
+	SlipstreamVfx.update(
+		visuals.slipstreamVfx,
+		kartOriginCf,
+		slipstreamVfxInput,
+		if typeof(particleMultAttr) == "number" then particleMultAttr else 1
+	)
 	RefereePresentation.updateRescueBird(visuals.rescueBird, kartOriginCf, visuals.kartHeightM, rescueTicks or 0)
 end
 
@@ -830,15 +836,16 @@ function KartPresentation.applySkinVariant(visual: VisualKart, variantOrIdx: (st
 	end
 end
 
-function KartPresentation.applyVisualSettings(
-	visual: VisualKart,
-	shadowsEnabled: boolean,
-	particleMultiplier: number,
-	highlightEnabled: boolean?
-)
+function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: SettingsSchema.GraphicsSettings)
+	local particleMultiplier = SettingsSchema.getParticleRateMultiplier(graphics.particles)
+	local shadowsEnabled = graphics.shadows > 0
 	visual.model:SetAttribute("OpenKartParticleMult", math.clamp(particleMultiplier, 0, 1))
+	visual.model:SetAttribute("OpenKartDynamicLights", graphics.dynamicLights)
+	if not graphics.dynamicLights then
+		visual.nitroLight.Enabled = false
+	end
 	if visual.variantHighlight ~= nil then
-		visual.variantHighlight.Enabled = (highlightEnabled == true)
+		visual.variantHighlight.Enabled = graphics.kartHighlight
 	end
 	for _, sub in ipairs(visual.staticParts) do
 		sub.part.CastShadow = shadowsEnabled

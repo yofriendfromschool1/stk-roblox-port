@@ -37,5 +37,20 @@
     "power.png": "rbxassetid://108762846649734",
     "nitro.png": "rbxassetid://114833176408350",
     "random_kart.png": "rbxassetid://127924971247771"
+  },
+  "skin": {
+    "button.png": "rbxassetid://96734492229780",
+    "button_focused.png": "rbxassetid://85568608422662",
+    "section.png": "rbxassetid://123586417205234",
+    "rsection.png": "rbxassetid://105837909908859",
+    "spinner.png": "rbxassetid://139284309842001",
+    "spinner_focus.png": "rbxassetid://137261596571547",
+    "spinner_fill.png": "rbxassetid://91756540619983",
+    "tab_vert.png": "rbxassetid://112879414126479",
+    "tab_vert_focus.png": "rbxassetid://137782932619537",
+    "checkbox.png": "rbxassetid://81584785758371",
+    "checkbox_checked.png": "rbxassetid://122421623559117",
+    "gauge_fill.png": "rbxassetid://104581828745169",
+    "background.jpg": "rbxassetid://105681632866071"
   }
 }
