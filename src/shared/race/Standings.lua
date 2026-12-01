@@ -18,6 +18,9 @@ export type StandingsEntry = {
 	lapStartTick: number?,
 	heldPowerup: number?,
 	heldPowerupCount: number?,
+	-- Top-left list status badges (race_gui_base.cpp:L1212-L1242); never used for ordering.
+	attachmentType: number?,
+	plungerTicks: number?,
 }
 
 export type RankedEntry = {

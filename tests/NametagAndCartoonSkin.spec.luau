@@ -197,4 +197,36 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "SkinIconResolver attachment badges follow attachment_manager.cpp in both skins",
+	fn = function()
+		local manifest = serde.decode("json", fs.readFile("assets/gui/cartoon/roblox_assets.json"))
+		-- src/items/attachment_manager.cpp:L56-L63
+		local files: { [number]: string } = {
+			[ItemTuning.ATTACHMENT_PARACHUTE] = "parachute-attach-icon.png",
+			[ItemTuning.ATTACHMENT_ANVIL] = "anchor-attach-icon.png",
+			[ItemTuning.ATTACHMENT_BOMB] = "bomb-attach-icon.png",
+			[ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD] = "shield-icon.png",
+			[ItemTuning.ATTACHMENT_SWATTER] = "swatter-icon.png",
+		}
+		local seen: { [string]: boolean } = {}
+		for attachmentType, file in files do
+			assert(fs.isFile("assets/gui/cartoon/" .. file), "cartoon source art " .. file)
+			assert(fs.isFile("assets/gui/icons/" .. file), "classic source art " .. file)
+			local classic = SkinIconResolver.getAttachmentIcon(attachmentType, "Classic")
+			local cartoon = SkinIconResolver.getAttachmentIcon(attachmentType, "Cartoon")
+			assert(string.match(classic, "^rbxassetid://%d+$") ~= nil, "classic id for " .. file)
+			assert(cartoon == manifest.assets[file], "cartoon manifest drift " .. file)
+			assert(classic ~= cartoon, "skins must differ for " .. file)
+			assert(not seen[classic] and not seen[cartoon], "attachments must not share art: " .. file)
+			seen[classic], seen[cartoon] = true, true
+		end
+		for _, skin in { "Classic" :: any, "Cartoon" :: any } do
+			assert(SkinIconResolver.getAttachmentIcon(ItemTuning.ATTACHMENT_NONE, skin) == "", "NONE has no icon")
+			assert(SkinIconResolver.getAttachmentIcon(99, skin) == "", "unknown type has no icon")
+			assert(string.match(SkinIconResolver.getLapFlagIcon(skin), "^rbxassetid://%d+$") ~= nil, "lap flag")
+		end
+	end,
+})
+
 return tests

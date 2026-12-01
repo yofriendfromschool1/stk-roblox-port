@@ -2,7 +2,7 @@
 -- src/shared/hud/RaceHudMath.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from src/states_screens/race_gui.cpp:L171-L266, L320-L487, L564-L699, L795-L1131,
--- src/states_screens/race_gui_base.cpp:L785-L838, src/tracks/track.cpp:L837-L850,
+-- src/states_screens/race_gui_base.cpp:L785-L838, L1212-L1254, src/tracks/track.cpp:L837-L850,
 -- src/tracks/graph.cpp:L511-L540, L590-L595, src/utils/string_utils.cpp:L565-L655 (STK 1.5)
 -- Pure-math HUD layout, mode-conditional visibility, timer formatting, & minimap projection (zero Roblox API).
 
@@ -35,6 +35,15 @@ export type MinimapBounds = {
 	minZ: number,
 	maxZ: number,
 	range: number,
+}
+
+export type PlayerStatusBadge = {
+	kind: "plunger" | "attachment" | "lapFlag",
+	attachmentType: number,
+	x: number,
+	y: number,
+	size: number,
+	zIndex: number,
 }
 
 export type Point2D = {
@@ -133,6 +142,13 @@ local RaceHudMath = {
 	PLAYER_LIST_Y_BASE = 25, -- race_gui_base.cpp:L796
 	PLAYER_LIST_MIN_ICON = 35, -- race_gui_base.cpp:L824
 	PLAYER_LIST_MAX_ICON_AT_1024 = 60, -- race_gui_base.cpp:L822
+	PLAYER_BADGE_PLUNGER_X = 10, -- race_gui_base.cpp:L1221
+	PLAYER_BADGE_ATTACHMENT_X = -20, -- race_gui_base.cpp:L1237, L1251
+	PLAYER_BADGE_Y = -10, -- race_gui_base.cpp:L1221, L1237, L1251
+	-- Layers within a list entry, continuing portrait 3 / held powerup 4 / count 5 in draw order.
+	PLAYER_BADGE_Z_PLUNGER = 6, -- race_gui_base.cpp:L1212-L1226
+	PLAYER_BADGE_Z_ATTACHMENT = 7, -- race_gui_base.cpp:L1227-L1242
+	PLAYER_BADGE_Z_LAP_FLAG = 8, -- race_gui_base.cpp:L1244-L1254
 	POWERUP_SIZE_DEFAULT = 64.0, -- user_config.hpp:L1302
 	POWERUP_MARGIN_TOP = 20.0, -- race_gui_base.cpp:L428
 	POWERUP_MAX_STACK = 5, -- race_gui_base.cpp:L395
@@ -542,6 +558,51 @@ function RaceHudMath.computePlayerListCount(
 	local space = viewportH - bottomMargin - RaceHudMath.PLAYER_LIST_Y_BASE
 	local fits = math.floor((space + 2) / math.max(1, playerW + 2))
 	return math.clamp(fits, 1, math.max(1, numKarts))
+end
+
+-- Status badges on one top-left list entry (RaceGUIBase::drawPlayerIcon, race_gui_base.cpp:L1212-L1254).
+-- Each badge is a square as wide as the entry's icon, offset from the icon's top-left corner, with no
+-- blink or fade. Returned in upstream draw order. attachmentType 0 is ItemTuning.ATTACHMENT_NONE
+-- (Attachment::ATTACH_NOTHING).
+function RaceHudMath.computePlayerStatusBadges(
+	iconW: number,
+	attachmentType: number?,
+	plungerTicks: number?,
+	finished: boolean?
+): { PlayerStatusBadge }
+	local badges: { PlayerStatusBadge } = {}
+	if (plungerTicks or 0) > 0 then -- L1213
+		table.insert(badges, {
+			kind = "plunger",
+			attachmentType = 0,
+			x = RaceHudMath.PLAYER_BADGE_PLUNGER_X,
+			y = RaceHudMath.PLAYER_BADGE_Y,
+			size = iconW,
+			zIndex = RaceHudMath.PLAYER_BADGE_Z_PLUNGER,
+		})
+	end
+	local attached = attachmentType or 0
+	if attached ~= 0 then -- L1228
+		table.insert(badges, {
+			kind = "attachment",
+			attachmentType = attached,
+			x = RaceHudMath.PLAYER_BADGE_ATTACHMENT_X,
+			y = RaceHudMath.PLAYER_BADGE_Y,
+			size = iconW,
+			zIndex = RaceHudMath.PLAYER_BADGE_Z_ATTACHMENT,
+		})
+	end
+	if finished == true then -- L1245; same rect as the attachment (L1251), drawn over it
+		table.insert(badges, {
+			kind = "lapFlag",
+			attachmentType = 0,
+			x = RaceHudMath.PLAYER_BADGE_ATTACHMENT_X,
+			y = RaceHudMath.PLAYER_BADGE_Y,
+			size = iconW,
+			zIndex = RaceHudMath.PLAYER_BADGE_Z_LAP_FLAG,
+		})
+	end
+	return badges
 end
 
 -- Speed ratio [0, 1] with STK's 8-segment 3D border snap (race_gui.cpp:L1048-L1123)

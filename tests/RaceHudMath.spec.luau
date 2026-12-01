@@ -2,7 +2,43 @@
 -- tests/RaceHudMath.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+local ItemTuning = require("../src/shared/ItemTuning")
 local RaceHudMath = require("../src/shared/hud/RaceHudMath")
+local Standings = require("../src/shared/race/Standings")
+
+-- Three karts in running order: ai_1, local, ai_2
+local function badgeEntries(): { Standings.StandingsEntry }
+	return {
+		{ id = "local", lap = 1, checkpoint = 1, distance = 200.0 },
+		{ id = "ai_1", lap = 1, checkpoint = 1, distance = 300.0 },
+		{ id = "ai_2", lap = 1, checkpoint = 1, distance = 100.0 },
+	}
+end
+
+local function findEntry(entries: { Standings.StandingsEntry }, id: string): Standings.StandingsEntry
+	for _, entry in entries do
+		if entry.id == id then
+			return entry
+		end
+	end
+	error("missing entry " .. id)
+end
+
+local function badgesFor(entry: Standings.StandingsEntry): { RaceHudMath.PlayerStatusBadge }
+	return RaceHudMath.computePlayerStatusBadges(40, entry.attachmentType, entry.plungerTicks, entry.finished)
+end
+
+-- The single list row that currently carries a badge
+local function badgeRow(ranked: { Standings.RankedEntry }): number
+	local found = 0
+	for row, r in ranked do
+		if #badgesFor(r.entry) > 0 then
+			assert(found == 0, "only one row may carry the badge")
+			found = row
+		end
+	end
+	return found
+end
 
 export type TestCase = {
 	name: string,
@@ -324,6 +360,80 @@ local tests: { TestCase } = {
 			-- Ultrawide W/H > 2.0 shifts anchor to 3*W/4 (race_gui_base.cpp:L411-L415)
 			local ultrawide = RaceHudMath.computePowerupLayout(1000, 450, 1, 0)
 			assertEqual(ultrawide.rects[1].x > 650, true, "ultrawide shifts to 3/4 viewport width")
+		end,
+	},
+	{
+		name = "player status badges use the STK rects and draw order (race_gui_base.cpp:L1212-L1254)",
+		fn = function()
+			local playerW = RaceHudMath.computePlayerIconRect(1024, 720, 8, 180, 1, true).width
+			local aiW = RaceHudMath.computePlayerIconRect(1024, 720, 8, 180, 2, false).width
+			for _, w in { playerW, aiW } do
+				local all = RaceHudMath.computePlayerStatusBadges(w, ItemTuning.ATTACHMENT_PARACHUTE, 60, true)
+				assertEqual(#all, 3, "plunger, attachment and lap flag")
+				assertEqual(all[1].kind, "plunger", "drawn first")
+				assertEqual(all[2].kind, "attachment", "drawn second")
+				assertEqual(all[3].kind, "lapFlag", "drawn last, over the attachment")
+				assertEqual(all[1].x, 10, "plunger x+10")
+				assertEqual(all[2].x, -20, "attachment x-20")
+				assertEqual(all[3].x, -20, "lap flag shares the attachment rect")
+				for i, badge in all do
+					assertEqual(badge.y, -10, "y-10")
+					assertEqual(badge.size, w, "badge is as wide as the kart icon")
+					assertEqual(badge.zIndex > 5, true, "above the held powerup and its count")
+					if i > 1 then
+						assertEqual(badge.zIndex > all[i - 1].zIndex, true, "later draws sit on top")
+					end
+				end
+			end
+		end,
+	},
+	{
+		name = "attachment badge shows for the affected kart only, local or AI",
+		fn = function()
+			for _, affected in { "local", "ai_2" } do
+				local entries = badgeEntries()
+				findEntry(entries, affected).attachmentType = ItemTuning.ATTACHMENT_PARACHUTE
+				for _, ranked in Standings.compute(entries) do
+					local badges = badgesFor(ranked.entry)
+					if ranked.id == affected then
+						assertEqual(#badges, 1, affected .. " has one badge")
+						assertEqual(badges[1].kind, "attachment", "attachment badge")
+						assertEqual(badges[1].attachmentType, ItemTuning.ATTACHMENT_PARACHUTE, "parachute")
+					else
+						assertEqual(#badges, 0, ranked.id .. " has no badge")
+					end
+				end
+			end
+		end,
+	},
+	{
+		name = "attachment badge follows its kart when the standings reorder",
+		fn = function()
+			local entries = badgeEntries()
+			local target = findEntry(entries, "ai_2")
+			target.attachmentType = ItemTuning.ATTACHMENT_PARACHUTE
+			assertEqual(badgeRow(Standings.compute(entries)), 3, "starts third")
+			target.distance = 500.0
+			assertEqual(badgeRow(Standings.compute(entries)), 1, "moves to first with its kart")
+		end,
+	},
+	{
+		name = "status badges clear as soon as the state ends",
+		fn = function()
+			local entries = badgeEntries()
+			local target = findEntry(entries, "ai_1")
+			target.attachmentType = ItemTuning.ATTACHMENT_BOMB
+			target.plungerTicks = 1
+			assertEqual(#badgesFor(target), 2, "plunger and bomb")
+			target.plungerTicks = 0
+			assertEqual(#badgesFor(target), 1, "plunger gone at 0 ticks")
+			target.attachmentType = ItemTuning.ATTACHMENT_NONE
+			assertEqual(#badgesFor(target), 0, "attachment gone on ATTACHMENT_NONE")
+			target.finished = true
+			local finished = badgesFor(target)
+			assertEqual(#finished, 1, "finished kart shows the flag")
+			assertEqual(finished[1].kind, "lapFlag", "lap flag")
+			assertEqual(#RaceHudMath.computePlayerStatusBadges(40, nil, nil, nil), 0, "missing state draws nothing")
 		end,
 	},
 }

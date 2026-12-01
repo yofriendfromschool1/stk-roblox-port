@@ -1209,6 +1209,27 @@ function GreyboxKartServer.start()
 				targetSt.attachmentPrevOwnerId = -1
 				firstEntry.forceSnapshot = true
 				return ticks
+			elseif op == "attachParachute" and firstEntry ~= nil then
+				-- a = "local" or an AI sid, b = ticks, c = initial speed (defaults to the current speed)
+				local targetSt: KartSolver.KartState? = if a == "local"
+					then firstEntry.state
+					elseif a == TestDummyKart.DUMMY_STRING_ID then dummyState
+					else nil
+				for _, extra in extraAIs do
+					if extra.sid == a then
+						targetSt = extra.state
+					end
+				end
+				if targetSt == nil then
+					return false
+				end
+				local ticks = math.max(0, math.floor(tonumber(b) or 1200))
+				targetSt.attachmentType = ItemTuning.ATTACHMENT_PARACHUTE
+				targetSt.attachmentTicksLeft = ticks
+				targetSt.attachmentInitialSpeed = tonumber(c) or targetSt.speed
+				ItemEffectState.setParachuteDrag(targetSt.itemEffect, true)
+				firstEntry.forceSnapshot = true
+				return ticks
 			elseif (op == "aiTelemetry" or op == "aiPerturb") and aiDebug ~= nil then
 				local racers: { AiDebugStats.Racer } = {}
 				if dummyEnabled then

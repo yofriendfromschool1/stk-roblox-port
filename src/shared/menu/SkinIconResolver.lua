@@ -64,6 +64,30 @@ local CARTOON_POWERUP_ICONS: { [number]: string } = {
 	[ItemTuning.POWERUP_ANVIL] = "rbxassetid://98377453830223",
 }
 
+-- Attachment badge icons (src/items/attachment_manager.cpp:L56-L63), themed per skin (L96-L106).
+-- These are STK's *-attach-icon.png files, not the powerup icons; the swatter reuses swatter-icon.png.
+local CLASSIC_ATTACHMENT_ICONS: { [number]: string } = {
+	[ItemTuning.ATTACHMENT_PARACHUTE] = "rbxassetid://119219793225174",
+	[ItemTuning.ATTACHMENT_ANVIL] = "rbxassetid://89598076680653",
+	[ItemTuning.ATTACHMENT_BOMB] = "rbxassetid://131292505327308",
+	[ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD] = "rbxassetid://101756567571259",
+	[ItemTuning.ATTACHMENT_SWATTER] = CLASSIC_POWERUP_ICONS[ItemTuning.POWERUP_SWATTER],
+}
+
+-- data/skins/cartoon/data/gui/icons/ (assets/gui/cartoon/roblox_assets.json). Upstream's parachute,
+-- anvil and shield art is byte-identical to its powerup icons, so those ids repeat.
+local CARTOON_ATTACHMENT_ICONS: { [number]: string } = {
+	[ItemTuning.ATTACHMENT_PARACHUTE] = "rbxassetid://99923863653466",
+	[ItemTuning.ATTACHMENT_ANVIL] = "rbxassetid://98377453830223",
+	[ItemTuning.ATTACHMENT_BOMB] = "rbxassetid://127808868624729",
+	[ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD] = "rbxassetid://121600662169081",
+	[ItemTuning.ATTACHMENT_SWATTER] = CARTOON_POWERUP_ICONS[ItemTuning.POWERUP_SWATTER],
+}
+
+-- data/gui/icons/lap_flag.png (race_gui_base.cpp:L124). "racing flag" by Alina Oleynik, CC BY 3.0.
+-- The Cartoon skin ships no override, so both skins use it.
+local LAP_FLAG_ICON = "rbxassetid://78513474542902"
+
 -- Audited CC-BY-SA 4.0 Cartoon menu icons (data/skins/cartoon/data/gui/icons/)
 local CARTOON_MENU_ICONS: { [string]: string } = {
 	MenuRace = "rbxassetid://111364134416550",
@@ -211,6 +235,18 @@ function SkinIconResolver.getPowerupIcon(powerupId: number, skin: SettingsSchema
 		return CARTOON_POWERUP_ICONS[powerupId] or ""
 	end
 	return CLASSIC_POWERUP_ICONS[powerupId] or ""
+end
+
+-- AttachmentManager::getIcon (attachment_manager.hpp:L51). "" for ATTACHMENT_NONE or unknown ids.
+function SkinIconResolver.getAttachmentIcon(attachmentType: number, skin: SettingsSchema.SkinName?): string
+	if skin == "Cartoon" then
+		return CARTOON_ATTACHMENT_ICONS[attachmentType] or ""
+	end
+	return CLASSIC_ATTACHMENT_ICONS[attachmentType] or ""
+end
+
+function SkinIconResolver.getLapFlagIcon(_skin: SettingsSchema.SkinName?): string
+	return LAP_FLAG_ICON
 end
 
 function SkinIconResolver.getMenuIcon(key: string, skin: SettingsSchema.SkinName?): string

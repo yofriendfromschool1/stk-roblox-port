@@ -756,6 +756,7 @@ type PlayerIconRow = {
 	powerupIcon: ImageLabel,
 	powerupCount: TextLabel,
 	timeGapLabel: TextLabel,
+	statusBadges: { [string]: ImageLabel }, -- keyed by RaceHudMath.PlayerStatusBadge.kind
 }
 local playerIconRows: { PlayerIconRow } = {}
 local timeGapCache = TimeGapMath.createCache()
@@ -769,6 +770,7 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 	rowFrame.Name = "PlayerRow_" .. tostring(idx)
 	rowFrame.BackgroundTransparency = 1
 	rowFrame.BorderSizePixel = 0
+	rowFrame.ZIndex = idx -- entries are drawn by position, so lower ones overlap (race_gui_base.cpp:L875-L1025)
 	rowFrame.Parent = playerIconRoot
 
 	local highlight = Instance.new("ImageLabel")
@@ -839,6 +841,21 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 	timeGapLabel.Visible = false
 	timeGapLabel.Parent = rowFrame
 
+	-- Plunger / attachment / finish-flag badges over the portrait (race_gui_base.cpp:L1212-L1254)
+	local statusBadges: { [string]: ImageLabel } = {}
+	local badgeNames: { [string]: string } =
+		{ plunger = "PlungerBadge", attachment = "AttachmentBadge", lapFlag = "LapFlagBadge" }
+	for kind, name in badgeNames do
+		local badge = Instance.new("ImageLabel")
+		badge.Name = name
+		badge.BackgroundTransparency = 1
+		badge.BorderSizePixel = 0
+		badge.ScaleType = Enum.ScaleType.Stretch -- upstream stretches into a square rect
+		badge.Visible = false
+		badge.Parent = rowFrame
+		statusBadges[kind] = badge
+	end
+
 	local row: PlayerIconRow = {
 		rowFrame = rowFrame,
 		highlightFrame = highlight,
@@ -846,9 +863,40 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 		powerupIcon = powerupIcon,
 		powerupCount = powerupCount,
 		timeGapLabel = timeGapLabel,
+		statusBadges = statusBadges,
 	}
 	playerIconRows[idx] = row
 	return row
+end
+
+-- Rows are pooled and re-filled in standings order every frame, so a badge follows its kart and is
+-- hidden on the first frame its state ends.
+local function applyPlayerStatusBadges(
+	row: PlayerIconRow,
+	badges: { RaceHudMath.PlayerStatusBadge },
+	skin: SettingsSchema.SkinName
+)
+	local shown: { [string]: boolean } = {}
+	for _, badge in badges do
+		local image = if badge.kind == "plunger"
+			then SkinIconResolver.getPowerupIcon(ItemTuning.POWERUP_PLUNGER, skin)
+			elseif badge.kind == "attachment" then SkinIconResolver.getAttachmentIcon(badge.attachmentType, skin)
+			else SkinIconResolver.getLapFlagIcon(skin)
+		if image ~= "" then
+			local label = row.statusBadges[badge.kind]
+			label.Position = UDim2.fromOffset(badge.x, badge.y)
+			label.Size = UDim2.fromOffset(badge.size, badge.size)
+			label.ZIndex = badge.zIndex
+			label.Image = image
+			label.Visible = true
+			shown[badge.kind] = true
+		end
+	end
+	for kind, label in row.statusBadges do
+		if not shown[kind] then
+			label.Visible = false
+		end
+	end
 end
 
 -- "Top N" caption when not every kart fits (race_gui_base.cpp:L944-L961)
@@ -863,10 +911,8 @@ playerListTopLabel.TextXAlignment = Enum.TextXAlignment.Left
 playerListTopLabel.TextColor3 = Color3.new(1, 1, 1)
 playerListTopLabel.TextStrokeTransparency = 0
 playerListTopLabel.Visible = false
+playerListTopLabel.ZIndex = 100 -- above every row (drawn after the icons, race_gui_base.cpp:L944-L961)
 playerListTopLabel.Parent = playerIconRoot
-
-createBlockedSlot(playerIconRoot, "PlungerBadgeSlot", "Blocked: Plunger / Attachment unbuilt (P1)")
-createBlockedSlot(playerIconRoot, "AttachmentBadgeSlot", "Blocked: Attachment unbuilt (P1)")
 
 -- Bindable Element #9: Top-Center Held Powerup Icons & Count (race_gui_base.cpp:L380-L456)
 local powerupRoot = Instance.new("Frame")
@@ -1885,6 +1931,16 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				row.powerupIcon.Visible = false
 				row.powerupCount.Visible = false
 			end
+			applyPlayerStatusBadges(
+				row,
+				RaceHudMath.computePlayerStatusBadges(
+					w,
+					if entry then entry.entry.attachmentType else nil,
+					if entry then entry.entry.plungerTicks else nil,
+					isFin
+				),
+				activeSkin
+			)
 			local gapId = if entry then entry.id else "local"
 			local gap = gapsById[gapId]
 			if gap ~= nil and gap.visible and #gap.text > 0 then

@@ -652,6 +652,8 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			lapStartTick = localState.race.lapStartTick,
 			heldPowerup = localState.heldPowerup,
 			heldPowerupCount = localState.heldPowerupCount,
+			attachmentType = localState.attachmentType,
+			plungerTicks = localState.itemEffect.plungerFaceTicks,
 		},
 	}
 	for idx, rk in latestRemoteKarts do
@@ -678,6 +680,8 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			lapStartTick = rk.lapStartTick,
 			heldPowerup = rk.heldPowerup or 0,
 			heldPowerupCount = rk.heldPowerupCount or 0,
+			attachmentType = rk.attachmentType,
+			plungerTicks = rk.plungerFaceTicks,
 		})
 	end
 	local myRank = Standings.getRankForId(entries, "local")
