@@ -28,6 +28,8 @@ from .kart_emit import (
 )
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
+from .track_profiles import ChunkRules, TrackProfile, get_profile
+from .track_scene import PlacedModel, camel_prefix, resolve_scene
 from .xml_parser import parse_materials_xml
 
 Vec3 = tuple[float, float, float]
@@ -267,44 +269,211 @@ def _raycast_down_stk(
     return best_y, best_mat
 
 
+def irr_rotate_vect(hpr_deg: Vec3, v: Vec3) -> Vec3:
+    """Irrlicht ``CMatrix4::setRotationDegrees`` + ``rotateVect`` (lib/irrlicht matrix4.h:L828-L855, L1104-L1110)."""
+    if hpr_deg == (0.0, 0.0, 0.0):
+        return v
+    rx, ry, rz = (math.radians(a) for a in hpr_deg)
+    cr, sr = math.cos(rx), math.sin(rx)
+    cp, sp = math.cos(ry), math.sin(ry)
+    cy, sy = math.cos(rz), math.sin(rz)
+    m0, m1, m2 = cp * cy, cp * sy, -sp
+    m4, m5, m6 = sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, sr * cp
+    m8, m9, m10 = cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp
+    return (
+        v[0] * m0 + v[1] * m4 + v[2] * m8,
+        v[0] * m1 + v[1] * m5 + v[2] * m9,
+        v[0] * m2 + v[1] * m6 + v[2] * m10,
+    )
+
+
+def compose_stk_transforms(
+    parent: tuple[Vec3, Vec3, Vec3], child: tuple[Vec3, Vec3, Vec3]
+) -> tuple[Vec3, Vec3, Vec3]:
+    """(pos, hpr, scale) of ``child`` placed inside ``parent`` as one transform, hpr recovered from the matrix.
+
+    Only valid when the parent scale is uniform (library nodes are placed with uniform scale).
+    """
+    p_pos, p_hpr, p_scl = parent
+    c_pos, c_hpr, c_scl = child
+    if c_pos == (0.0, 0.0, 0.0) and c_hpr == (0.0, 0.0, 0.0) and c_scl == (1.0, 1.0, 1.0):
+        return parent
+    scaled = (c_pos[0] * p_scl[0], c_pos[1] * p_scl[1], c_pos[2] * p_scl[2])
+    rot = irr_rotate_vect(p_hpr, scaled)
+    pos = (p_pos[0] + rot[0], p_pos[1] + rot[1], p_pos[2] + rot[2])
+    if c_hpr == (0.0, 0.0, 0.0):
+        hpr = p_hpr
+    elif p_hpr == (0.0, 0.0, 0.0):
+        hpr = c_hpr
+    else:
+        # Rotate the basis vectors and re-extract Irrlicht Euler angles (getRotationDegrees).
+        cols = [irr_rotate_vect(p_hpr, irr_rotate_vect(c_hpr, e)) for e in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))]
+        m0, m1, m2 = cols[0]
+        m6 = cols[1][2]
+        m10 = cols[2][2]
+        ry = -math.asin(max(-1.0, min(1.0, m2)))
+        c = math.cos(ry)
+        if abs(c) > 1e-6:
+            rx = math.atan2(m6 / c, m10 / c)
+            rz = math.atan2(m1 / c, m0 / c)
+        else:
+            rx = 0.0
+            rz = math.atan2(-cols[1][0], cols[1][1])
+        hpr = (math.degrees(rx) % 360.0, math.degrees(ry) % 360.0, math.degrees(rz) % 360.0)
+    scl = (p_scl[0] * c_scl[0], p_scl[1] * c_scl[1], p_scl[2] * c_scl[2])
+    return pos, hpr, scl
+
+
+def _transform_sub_stk(sub: SpmSubmeshGeom, pos: Vec3, hpr: Vec3, scale: Vec3) -> SpmSubmeshGeom:
+    """Scale, rotate and translate one submesh in STK space (Irrlicht order: R * (S * v) + T)."""
+    out: list[Vec3] = []
+    for vp in sub.positions_stk:
+        s = (vp[0] * scale[0], vp[1] * scale[1], vp[2] * scale[2])
+        r = irr_rotate_vect(hpr, s)
+        out.append((r[0] + pos[0], r[1] + pos[1], r[2] + pos[2]))
+    return dataclasses.replace(sub, positions_stk=out)
+
+
+def _aabb_box_sub(meshes: Sequence[SpmSubmeshGeom], material: str) -> SpmSubmeshGeom:
+    """12-triangle box over a model's bounding box (PhysicalObject MP_BOX, physical_object.cpp:L101)."""
+    xs = [p[0] for m in meshes for p in m.positions_stk]
+    ys = [p[1] for m in meshes for p in m.positions_stk]
+    zs = [p[2] for m in meshes for p in m.positions_stk]
+    x0, x1, y0, y1, z0, z1 = min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)
+    corners: list[Vec3] = [
+        (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+        (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1),
+    ]  # fmt: skip
+    # Outward faces for STK (left-handed): convert_submesh_to_rbx flips the winding afterwards.
+    quads = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (3, 7, 6, 2), (0, 4, 7, 3), (1, 2, 6, 5)]
+    idx: list[int] = []
+    for a, b, c, d in quads:
+        idx.extend([a, b, c, a, c, d])
+    return SpmSubmeshGeom(
+        submesh_index=0,
+        material_id=0,
+        texture_1=material,
+        texture_2="",
+        positions_stk=corners,
+        normals_stk=[(0.0, 1.0, 0.0)] * 8,
+        uv1=[(0.0, 0.0)] * 8,
+        indices_stk=idx,
+        bbox_min_stk=(x0, y0, z0),
+        bbox_max_stk=(x1, y1, z1),
+    )
+
+
+PHYSICS_ONLY_MATERIAL = "physics-only"
+
+
+def _main_mesh_name(track_dir: Path, scene_root: ET.Element) -> str:
+    track_el = scene_root.find("track")
+    named = track_el.get("model", "") if track_el is not None else ""
+    return named or f"{track_dir.name}_track.spm"
+
+
+def load_material_flags(
+    track_dir: Path, assets_root: Optional[Path], library_names: Sequence[str] = ()
+) -> dict[str, Any]:
+    """Merged materials.xml table: global textures < library < track (STK Material lookup order)."""
+    table: dict[str, Any] = {}
+    sources: list[Path] = []
+    if assets_root is not None:
+        sources.append(assets_root / "textures" / "materials.xml")
+        sources.extend(assets_root / "library" / n / "materials.xml" for n in library_names)
+    sources.append(track_dir / "materials.xml")
+    for src in sources:
+        if src.is_file():
+            for m in parse_materials_xml(src):
+                table[m.name.lower()] = m
+    return table
+
+
+def collision_submeshes(
+    track_dir: Path,
+    scene_root: ET.Element,
+    profile: TrackProfile,
+    assets_root: Optional[Path],
+) -> list[tuple[SpmSubmeshGeom, str]]:
+    """Every physical triangle source as (STK-space submesh, collision material name), in emit order.
+
+    Mirrors Track::convertTrackToBullet (track.cpp:L948-L1130): main mesh and every static-object
+    under <track>, minus materials flagged ``ignore``; ``<object>`` and library children only
+    when their interaction/shape creates a physics body.
+    """
+    library_root = assets_root / "library" if assets_root is not None else None
+    scene = resolve_scene(track_dir, scene_root, library_root)
+    lib_names = sorted(scene.library_children)
+    mats = load_material_flags(track_dir, assets_root, lib_names)
+
+    def ignored(texture: str) -> bool:
+        flags = mats.get(texture.lower())
+        return bool(flags is not None and flags.ignore and not flags.surface)
+
+    out: list[tuple[SpmSubmeshGeom, str]] = []
+    cache: dict[Path, Any] = {}
+
+    def mesh_of(path: Path) -> Any:
+        if path not in cache:
+            cache[path] = read_spm_mesh(path)
+        return cache[path]
+
+    main = mesh_of(track_dir / _main_mesh_name(track_dir, scene_root))
+    for sub in main.submeshes:
+        if not ignored(sub.texture_1):
+            out.append((sub, sub.texture_1))
+
+    def add_placed(placed: PlacedModel, pos: Vec3, hpr: Vec3, scl: Vec3) -> None:
+        if placed.collide == "none" or placed.model in profile.non_collidable_models:
+            return
+        mesh = mesh_of(placed.source_dir / placed.model)
+        override = profile.collision_material_override.get(placed.model)
+        if placed.collide == "box":
+            box = _aabb_box_sub(mesh.submeshes, PHYSICS_ONLY_MATERIAL)
+            out.append((_transform_sub_stk(box, pos, hpr, scl), PHYSICS_ONLY_MATERIAL))
+            return
+        for sub in mesh.submeshes:
+            if ignored(sub.texture_1):
+                continue
+            out.append((_transform_sub_stk(sub, pos, hpr, scl), override or sub.texture_1))
+
+    for placed in scene.track_models:
+        add_placed(placed, placed.pos_stk, placed.hpr_deg, placed.scale)
+    for node in scene.library_nodes:
+        for child in scene.library_children.get(node["name"], []):
+            pos, hpr, scl = compose_stk_transforms(
+                (node["pos_stk"], node["hpr_deg"], node["scale"]),
+                (child.pos_stk, child.hpr_deg, child.scale),
+            )
+            add_placed(child, pos, hpr, scl)
+    return out
+
+
 def _collect_track_collision_tris_stk(
     track_dir: Path,
     scene_root: ET.Element,
-    ignored_mats: set[str],
+    profile: TrackProfile,
+    assets_root: Optional[Path],
 ) -> list[tuple[Vec3, Vec3, Vec3, str]]:
     """Collect all physical track triangles in canonical STK meter coordinates."""
-    track_id = track_dir.name
-    spm = read_spm_mesh(track_dir / f"{track_id}_track.spm")
     tris: list[tuple[Vec3, Vec3, Vec3, str]] = []
-    for sub in spm.submeshes:
-        if sub.texture_1.lower() in ignored_mats:
-            continue
+    for sub, material in collision_submeshes(track_dir, scene_root, profile, assets_root):
         for k in range(0, len(sub.indices_stk) - 2, 3):
-            p0 = sub.positions_stk[sub.indices_stk[k]]
-            p1 = sub.positions_stk[sub.indices_stk[k + 1]]
-            p2 = sub.positions_stk[sub.indices_stk[k + 2]]
-            tris.append((p0, p1, p2, sub.texture_1))
-
-    bridge_path = track_dir / "bridge_physics.spm"
-    if bridge_path.exists():
-        bspm = read_spm_mesh(bridge_path)
-        for el in scene_root.iter():
-            if el.tag in ("static-object", "object") and el.attrib.get("model") == "bridge_physics.spm":
-                xyz = _parse_vec3_attr(el.attrib.get("xyz", ""), (0.0, 0.0, 0.0))
-                scl = _parse_vec3_attr(el.attrib.get("scale", ""), (1.0, 1.0, 1.0))
-                for sub in bspm.submeshes:
-                    for k in range(0, len(sub.indices_stk) - 2, 3):
-                        pts = []
-                        for idx_v in (sub.indices_stk[k], sub.indices_stk[k + 1], sub.indices_stk[k + 2]):
-                            vp = sub.positions_stk[idx_v]
-                            pts.append((vp[0] * scl[0] + xyz[0], vp[1] * scl[1] + xyz[1], vp[2] * scl[2] + xyz[2]))
-                        tris.append((pts[0], pts[1], pts[2], "road.jpg"))
+            tris.append(
+                (
+                    sub.positions_stk[sub.indices_stk[k]],
+                    sub.positions_stk[sub.indices_stk[k + 1]],
+                    sub.positions_stk[sub.indices_stk[k + 2]],
+                    material,
+                )
+            )
     return tris
 
 
 def parse_scene_items(
     scene_root: ET.Element,
     track_tris: Optional[Sequence[tuple[Vec3, Vec3, Vec3, str]]] = None,
+    strict: bool = True,
 ) -> list[dict[str, Any]]:
     """Extract track items from scene.xml with STK Track::itemCommand ground drop -> Roblox studs."""
     tag_map = {
@@ -330,8 +499,11 @@ def parse_scene_items(
         if drop and track_tris is not None:
             hit = _raycast_down_stk(sx, sy + 0.1, sz, track_tris)
             if hit is None:
-                raise RuntimeError(f"Item #{idx} ({item_type}) at ({sx}, {sy}, {sz}) missed track ground")
-            sy = hit[0]
+                if strict:
+                    raise RuntimeError(f"Item #{idx} ({item_type}) at ({sx}, {sy}, {sz}) missed track ground")
+                # Track::itemCommand (track.cpp:L2815-L2830): a missed ray leaves the item where it was placed.
+            else:
+                sy = hit[0]
         items.append(
             {
                 "id": idx,
@@ -420,95 +592,117 @@ def _parse_vec3_attr(raw: str, default: tuple[float, float, float]) -> tuple[flo
     return default
 
 
+def _instance_record(placed: PlacedModel) -> dict[str, Any]:
+    return {
+        "model": placed.model,
+        "interaction": placed.interaction,
+        "posStk": list(placed.pos_stk),
+        "hprDeg": list(placed.hpr_deg),
+        "scale": list(placed.scale),
+        "visual": placed.visual,
+        "lodGroup": placed.lod_group,
+    }
+
+
 def export_track_glbs(
     track_dir: Path,
     out_glb_dir: Path,
     only_textures: Optional[Sequence[str]] = None,
     include_aux: bool = False,
     library_root: Optional[Path] = None,
+    profile: Optional[TrackProfile] = None,
+    assets_root: Optional[Path] = None,
 ) -> dict[str, Any]:
-    """Export track `.spm` submeshes (+ aux & library meshes) to centered `.glb` files."""
+    """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
+
+    ``library_root`` defaults to ``<assets_root>/library``; pass ``assets_root`` so the global
+    ``textures/materials.xml`` participates in collision (STK material lookup order).
+    """
     track_id = track_dir.name
-    spm_path = track_dir / f"{track_id}_track.spm"
-    skip_tex = ["transparence2.png"] if only_textures is None else []
+    profile = profile or get_profile(track_id)
+    if library_root is None and assets_root is not None:
+        library_root = assets_root / "library"
+    scene_root = ET.parse(track_dir / "scene.xml").getroot()
+    main_name = _main_mesh_name(track_dir, scene_root)
+    skip_tex = sorted(profile.invisible_textures) if only_textures is None else []
     sub_reports = _export_spm_submeshes(
-        spm_path,
+        track_dir / main_name,
         out_glb_dir,
         prefix="Submesh",
         only_textures=only_textures,
         skip_textures=skip_tex,
     )
-    # Keep Phase 1 Submesh_06_road glb filename consistent
+    # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
-        if sp["part_name"] == "Submesh_06_road":
+        override = profile.glb_name_overrides.get(sp["part_name"])
+        if override and sp["glb_file"]:
             old_glb = Path(sp["glb_file"])
-            new_glb = out_glb_dir / f"{track_id}_06_road.glb"
+            new_glb = out_glb_dir / override
             if old_glb.exists() and old_glb != new_glb:
                 new_glb.write_bytes(old_glb.read_bytes())
-                sp["glb_file"] = f"{out_glb_dir.as_posix().rstrip('/')}/{track_id}_06_road.glb"
+                sp["glb_file"] = f"{out_glb_dir.as_posix().rstrip('/')}/{override}"
 
-    scene_root = ET.parse(track_dir / "scene.xml").getroot()
+    scene = resolve_scene(track_dir, scene_root, library_root)
     aux_meshes: list[dict[str, Any]] = []
     aux_instances: list[dict[str, Any]] = []
     lib_meshes: list[dict[str, Any]] = []
     lib_proxies: list[dict[str, Any]] = []
 
     if include_aux:
-        for aux_spm, aux_prefix in [
-            ("bridge_physics.spm", "AuxBridgePhysics"),
-            ("ghost_bridge.spm", "AuxGhostBridge"),
-            ("sand-clouds.spm", "AuxSandClouds"),
-        ]:
+        if profile.aux_models is not None:
+            aux_specs = list(profile.aux_models)
+        else:
+            seen_models: dict[str, str] = {}
+            for placed in scene.track_models:
+                if placed.visual and placed.model not in seen_models:
+                    seen_models[placed.model] = "Aux" + camel_prefix(placed.model)
+            aux_specs = list(seen_models.items())
+        aux_names = {m for m, _ in aux_specs}
+        for aux_spm, aux_prefix in aux_specs:
             p = track_dir / aux_spm
             if p.exists():
-                aux_meshes.extend(_export_spm_submeshes(p, out_glb_dir, prefix=aux_prefix))
-
-        for el in scene_root.iter():
-            if el.tag in ("static-object", "object"):
-                model_name = el.attrib.get("model", "")
-                if model_name in ("bridge_physics.spm", "ghost_bridge.spm", "sand-clouds.spm"):
-                    xyz = _parse_vec3_attr(el.attrib.get("xyz", ""), (0.0, 0.0, 0.0))
-                    hpr = _parse_vec3_attr(el.attrib.get("hpr", ""), (0.0, 0.0, 0.0))
-                    scl = _parse_vec3_attr(el.attrib.get("scale", ""), (1.0, 1.0, 1.0))
-                    aux_instances.append(
-                        {
-                            "model": model_name,
-                            "interaction": el.attrib.get("interaction", "static"),
-                            "posStk": list(xyz),
-                            "hprDeg": list(hpr),
-                            "scale": list(scl),
-                        }
-                    )
+                parts = _export_spm_submeshes(p, out_glb_dir, prefix=aux_prefix)
+                for sp in parts:
+                    sp["model"] = aux_spm
+                    sp["prefix"] = aux_prefix
+                aux_meshes.extend(parts)
+        for placed in scene.track_models:
+            if placed.model in aux_names:
+                aux_instances.append(_instance_record(placed))
 
     if library_root is not None:
-        lib_specs = {
-            "stklib_accacia_a": "stklib_accacia_a_high.spm",
-            "stklib_agave_a": "stklib_agave_main.spm",
-            "stklib_lowPalmTree_a": "stklib_lowPalmTree_a_main.spm",
-            "stklib_palmTree_a": "stklib_palmTree_a_LOD_a.spm",
-        }
-        for lib_name, spm_name in lib_specs.items():
-            lpath = library_root / lib_name / spm_name
-            if lpath.exists():
-                exported = _export_spm_submeshes(lpath, out_glb_dir, prefix=f"Lib_{lib_name}")
-                for sp in exported:
-                    sp["library_name"] = lib_name
-                lib_meshes.extend(exported)
-
-        for idx, el in enumerate(scene_root.findall("library"), 1):
-            lname = el.attrib.get("name", "")
-            if lname in lib_specs:
-                xyz = _parse_vec3_attr(el.attrib.get("xyz", ""), (0.0, 0.0, 0.0))
-                hpr = _parse_vec3_attr(el.attrib.get("hpr", ""), (0.0, 0.0, 0.0))
-                scl = _parse_vec3_attr(el.attrib.get("scale", ""), (1.0, 1.0, 1.0))
+        exported: dict[tuple[str, str], list[str]] = {}
+        for lname in sorted(scene.library_children):
+            first_visual = True
+            for child in scene.library_children[lname]:
+                if not child.visual or (lname, child.model) in exported:
+                    continue
+                prefix = f"Lib_{lname}" if first_visual else f"Lib_{lname}_{camel_prefix(child.model)}"
+                first_visual = False
+                parts = _export_spm_submeshes(child.source_dir / child.model, out_glb_dir, prefix=prefix)
+                for sp in parts:
+                    sp["library_name"] = lname
+                    sp["model"] = child.model
+                lib_meshes.extend(parts)
+                exported[(lname, child.model)] = [sp["part_name"] for sp in parts]
+        for node in scene.library_nodes:
+            for child in scene.library_children.get(node["name"], []):
+                if not child.visual:
+                    continue
+                lod = {"library_name": node["name"], "model": child.model}
                 lib_proxies.append(
                     {
-                        "index": idx,
-                        "library_name": lname,
-                        "id": el.attrib.get("id", f"{lname}_{idx}"),
-                        "posStk": list(xyz),
-                        "hprDeg": list(hpr),
-                        "scale": list(scl),
+                        "index": node["index"],
+                        "library_name": node["name"],
+                        "id": node["id"],
+                        "model": child.model,
+                        "posStk": list(node["pos_stk"]),
+                        "hprDeg": list(node["hpr_deg"]),
+                        "scale": list(node["scale"]),
+                        "childPosStk": list(child.pos_stk),
+                        "childHprDeg": list(child.hpr_deg),
+                        "childScale": list(child.scale),
+                        **lod,
                     }
                 )
 
@@ -543,11 +737,11 @@ def export_track_glbs(
     mid_x = 0.5 * (min_x + max_x)
     mid_z = 0.5 * (min_z + max_z)
 
-    mat_path = track_dir / "materials.xml"
-    ignored_mats = {m.name.lower() for m in parse_materials_xml(mat_path) if m.ignore} if mat_path.exists() else set()
-    track_tris = _collect_track_collision_tris_stk(track_dir, scene_root, ignored_mats)
-    items = parse_scene_items(scene_root, track_tris=track_tris)
+    track_tris = _collect_track_collision_tris_stk(track_dir, scene_root, profile, assets_root)
+    items = parse_scene_items(scene_root, track_tris=track_tris, strict=track_id == "sandtrack")
     checkpoints = parse_scene_checkpoints(scene_root, quads)
+    lowest_y = min((min(t[0][1], t[1][1], t[2][1]) for t in track_tris), default=0.0)
+    void_reset = profile.void_reset_y_m if profile.void_reset_y_m is not None else math.floor(lowest_y) - 50.0
 
     return {
         "track_id": track_id,
@@ -568,6 +762,8 @@ def export_track_glbs(
             "range": round(span, 4),
         },
         "items": items,
+        "voidResetYMeters": void_reset,
+        "unsupported": scene.unsupported + [f"nested library {n}" for n in scene.nested_libraries],
     }
 
 
@@ -575,22 +771,19 @@ def _chunk_submesh_per_material(
     sub_rbx: SpmSubmeshGeom,
     material_name: str,
     all_quad_centers_stk: Sequence[tuple[float, float]],
+    rules: Optional[ChunkRules] = None,
 ) -> list[dict[str, Any]]:
     """Split ONE material submesh into spatial + normal-band convex-safe collision chunks."""
+    rules = rules if rules is not None else get_profile("sandtrack").chunk_rules
     mat_lower = material_name.lower()
     stem = sanitize_tex_stem(material_name)
-    single_chunk = mat_lower in ("camel_col.jpg", "monkey_col.png", "water_light.png", "transparence2.png")
-    split_bands = mat_lower in (
-        "road.jpg",
-        "sand.png",
-        "pyramidwall.jpg",
-        "bumpy_surface.png",
-        "texture_egypte.jpg",
-        "egypt2.jpg",
-        "seabed.jpg",
-    )
-    near_dist_sq = 55.0 * 55.0
-    cells: dict[tuple[int, int, int, int], list[tuple[int, int, int]]] = defaultdict(list)
+    single_chunk = mat_lower in rules.single_chunk
+    split_bands = rules.split_bands is None or mat_lower in rules.split_bands
+    zoned = rules.zoned_cells.get(mat_lower)
+    if zoned is None and rules.zone_everything and not single_chunk:
+        zoned = rules.zone_default
+    near_dist_sq = rules.near_dist_m * rules.near_dist_m
+    cells: dict[tuple[int, int, int, int, int, int], list[tuple[int, int, int]]] = defaultdict(list)
 
     pos = sub_rbx.positions_studs
     idxs = sub_rbx.indices_rbx
@@ -616,52 +809,27 @@ def _chunk_submesh_per_material(
         # Split opposing walls (left vs right tunnel wall) into separate normal quadrants
         wdir = (int((math.atan2(nz, nx) + math.pi) / (math.pi * 0.5)) % 4) if band == 1 else 0
 
+        cx_studs = (p0[0] + p1[0] + p2[0]) / 3.0
+        cy_studs = (p0[1] + p1[1] + p2[1]) / 3.0
+        cz_studs = (p0[2] + p1[2] + p2[2]) / 3.0
         if single_chunk:
             key = (0, band, wdir, 0, 0, 0)
-        elif mat_lower == "sand.png":
-            cx_studs = (p0[0] + p1[0] + p2[0]) / 3.0
-            cz_studs = (p0[2] + p1[2] + p2[2]) / 3.0
+        elif zoned is not None:
+            near_xz, near_y, far_xz, far_y = zoned
             cx_m = cx_studs * METERS_PER_STUD
             cz_m = -cz_studs * METERS_PER_STUD
             near = any((cx_m - qx) ** 2 + (cz_m - qz) ** 2 <= near_dist_sq for qx, qz in all_quad_centers_stk)
-            cell = 25.0 if near else 120.0
-            zone = 0 if near else 1
-            key = (zone, band, wdir, math.floor(cx_studs / cell), 0, math.floor(cz_studs / cell))
-        elif mat_lower in ("pyramidwall.jpg", "texture_egypte.jpg", "bumpy_surface.png"):
-            cx_studs = (p0[0] + p1[0] + p2[0]) / 3.0
-            cy_studs = (p0[1] + p1[1] + p2[1]) / 3.0
-            cz_studs = (p0[2] + p1[2] + p2[2]) / 3.0
-            cx_m = cx_studs * METERS_PER_STUD
-            cz_m = -cz_studs * METERS_PER_STUD
-            near = any((cx_m - qx) ** 2 + (cz_m - qz) ** 2 <= near_dist_sq for qx, qz in all_quad_centers_stk)
-            if mat_lower == "pyramidwall.jpg":
-                cell_xz, cell_y = (10.0, 6.0) if near else (80.0, 40.0)
-            elif mat_lower == "texture_egypte.jpg":
-                cell_xz, cell_y = (15.0, 8.0) if near else (60.0, 30.0)
-            else:
-                cell_xz, cell_y = (20.0, 8.0) if near else (80.0, 40.0)
-            zone = 0 if near else 1
+            cell_xz, cell_y = (near_xz, near_y) if near else (far_xz, far_y)
             key = (
-                zone,
+                0 if near else 1,
                 band,
                 wdir,
                 math.floor(cx_studs / cell_xz),
-                math.floor(cy_studs / cell_y),
+                math.floor(cy_studs / cell_y) if cell_y else 0,
                 math.floor(cz_studs / cell_xz),
             )
         else:
-            cell_map = {
-                "road.jpg": 35.0,
-                "woodpost.png": 40.0,
-                "wood_planks1.jpg": 40.0,
-                "sphinx.png": 40.0,
-                "stktex_generic_wooda.png": 40.0,
-                "egypt2.jpg": 60.0,
-                "seabed.jpg": 60.0,
-            }
-            cell = cell_map.get(mat_lower, 40.0)
-            cx_studs = (p0[0] + p1[0] + p2[0]) / 3.0
-            cz_studs = (p0[2] + p1[2] + p2[2]) / 3.0
+            cell = rules.cell_by_material.get(mat_lower, rules.default_cell)
             key = (0, band, wdir, math.floor(cx_studs / cell), 0, math.floor(cz_studs / cell))
         cells[key].append((i0, i1, i2))
 
@@ -698,51 +866,36 @@ def _chunk_submesh_per_material(
     return chunks
 
 
-def build_track_collision_chunks(track_dir: Path) -> list[dict[str, Any]]:
-    """Build strictly per-material collision chunks for all non-ignored surfaces."""
-    track_id = track_dir.name
+def build_track_collision_chunks(
+    track_dir: Path,
+    profile: Optional[TrackProfile] = None,
+    assets_root: Optional[Path] = None,
+) -> list[dict[str, Any]]:
+    """Build strictly per-material collision chunks for every physical surface of the track."""
+    profile = profile or get_profile(track_dir.name)
     quads = _parse_quads(track_dir / "quads.xml")
-    all_quad_centers = [
-        (0.25 * sum(p[0] for p in q), 0.25 * sum(p[2] for p in q)) for q in quads
-    ]
-    mat_path = track_dir / "materials.xml"
-    ignored_mats = {m.name.lower() for m in parse_materials_xml(mat_path) if m.ignore} if mat_path.exists() else set()
-
-    spm = read_spm_mesh(track_dir / f"{track_id}_track.spm")
+    all_quad_centers = [(0.25 * sum(p[0] for p in q), 0.25 * sum(p[2] for p in q)) for q in quads]
+    scene_root = ET.parse(track_dir / "scene.xml").getroot()
     chunks: list[dict[str, Any]] = []
-    for sub in spm.submeshes:
-        if sub.texture_1.lower() in ignored_mats:
-            continue
+    for sub, material in collision_submeshes(track_dir, scene_root, profile, assets_root):
         sub_rbx = convert_submesh_to_rbx(sub)
-        chunks.extend(_chunk_submesh_per_material(sub_rbx, sub.texture_1, all_quad_centers))
-
-    bridge_path = track_dir / "bridge_physics.spm"
-    scene_path = track_dir / "scene.xml"
-    if bridge_path.exists() and scene_path.exists():
-        scene_root = ET.parse(scene_path).getroot()
-        bspm = read_spm_mesh(bridge_path)
-        for el in scene_root.iter():
-            if el.tag in ("static-object", "object") and el.attrib.get("model") == "bridge_physics.spm":
-                xyz = _parse_vec3_attr(el.attrib.get("xyz", ""), (0.0, 0.0, 0.0))
-                scl = _parse_vec3_attr(el.attrib.get("scale", ""), (1.0, 1.0, 1.0))
-                for sub in bspm.submeshes:
-                    world_stk_verts = [
-                        (p[0] * scl[0] + xyz[0], p[1] * scl[1] + xyz[1], p[2] * scl[2] + xyz[2])
-                        for p in sub.positions_stk
-                    ]
-                    shifted = dataclasses.replace(sub, positions_stk=world_stk_verts)
-                    sub_rbx = convert_submesh_to_rbx(shifted)
-                    chunks.extend(_chunk_submesh_per_material(sub_rbx, "road.jpg", all_quad_centers))
+        chunks.extend(_chunk_submesh_per_material(sub_rbx, material, all_quad_centers, profile.chunk_rules))
     return chunks
 
 
-def emit_track_collision_lua(chunks: Sequence[dict[str, Any]], out_lua: Path, revision: str) -> None:
-    """Emit SandtrackCollisionData.lua with per-material spatial + normal-band chunks."""
+def emit_track_collision_lua(
+    chunks: Sequence[dict[str, Any]],
+    out_lua: Path,
+    revision: str,
+    track_id: str = "sandtrack",
+    lua_dir: str = "src/shared/track",
+) -> None:
+    """Emit ``<Id>CollisionData.lua`` with per-material spatial + normal-band chunks."""
     lines: list[str] = [
         "--!strict",
-        "-- src/shared/track/SandtrackCollisionData.lua",
+        f"-- {lua_dir}/{track_module_name(track_id)}CollisionData.lua",
         "-- SPDX-License-Identifier: GPL-3.0-or-later",
-        f"-- AUTO-GENERATED per-material collision chunks for sandtrack (rev {revision}).",
+        f"-- AUTO-GENERATED per-material collision chunks for {track_id} (rev {revision}).",
         "",
         "export type CollisionChunk = {",
         "\tmaterial: string,",
@@ -814,21 +967,39 @@ def verify_canonical_transforms(report: dict[str, Any], chunks: Sequence[dict[st
                 raise AssertionError(f"Checkpoint {chk} outside minimapBounds {mb}")
 
 
-def emit_sandtrack_data_lua(report: dict[str, Any], out_lua: Path, revision: str) -> None:
-    """Emit pure-Luau SandtrackData.lua with start transforms, driveline, items, and bounds."""
+def track_module_name(track_id: str) -> str:
+    """``black_forest`` -> ``BlackForest`` (module stem; ``<stem>Data`` / ``<stem>CollisionData``)."""
+    return "".join(part.capitalize() for part in track_id.split("_"))
+
+
+def emit_track_data_lua(
+    report: dict[str, Any],
+    out_lua: Path,
+    revision: str,
+    profile: Optional[TrackProfile] = None,
+    display_name: Optional[str] = None,
+    extra_lines: Sequence[str] = (),
+    lua_dir: str = "src/shared/track",
+) -> None:
+    """Emit pure-Luau ``<Id>Data.lua`` with start transforms, driveline, items, and bounds."""
+    profile = profile or get_profile(report["track_id"])
+    mod = track_module_name(report["track_id"]) + "Data"
+    void_reset = profile.void_reset_y_m if profile.void_reset_y_m is not None else report["voidResetYMeters"]
+    name = display_name or profile.display_name or report["track_id"]
     lines: list[str] = [
         "--!strict",
-        "-- src/shared/track/SandtrackData.lua",
+        f"-- {lua_dir}/{mod}.lua",
         "-- SPDX-License-Identifier: GPL-3.0-or-later",
         f"-- AUTO-GENERATED by tools/stk2rbx/track_emit.py (METERS_PER_STUD = {METERS_PER_STUD}, rev {revision}).",
         "",
         "local SandtrackData = {}",
         "",
-        'SandtrackData.trackId = "sandtrack"',
-        'SandtrackData.name = "Shifting Sands"',
-        "SandtrackData.voidResetYMeters = -250.0",
-        "SandtrackData.drivelineWidthM = 12.0",
+        f'SandtrackData.trackId = "{report["track_id"]}"',
+        f'SandtrackData.name = "{name}"',
+        f"SandtrackData.voidResetYMeters = {float(void_reset)}",
+        f"SandtrackData.drivelineWidthM = {float(profile.driveline_width_m)}",
         "SandtrackData.drivelineClosedLoop = true",
+        *extra_lines,
         "",
         "SandtrackData.startTransforms = table.freeze({",
     ]
@@ -896,12 +1067,12 @@ def emit_sandtrack_data_lua(report: dict[str, Any], out_lua: Path, revision: str
     lines.append("")
 
     lines.append("SandtrackData.expectedBounds = table.freeze({")
-    for sp in report["submeshes"]:
-        sz = sp["size_studs"]
-        lines.append(
-            f'\t["{sp["part_name"]}"] = table.freeze({{ size = table.freeze({{ {sz[0]}, {sz[1]}, {sz[2]} }}), tris = {sp["triangle_count"]} }}),'
-        )
-    for sp in report.get("auxMeshes", []):
+    bounds_entries: list[dict[str, Any]] = []
+    if "Submesh" in profile.expected_bounds_prefixes:
+        bounds_entries.extend(report["submeshes"])
+    if "Aux" in profile.expected_bounds_prefixes:
+        bounds_entries.extend(report.get("auxMeshes", []))
+    for sp in bounds_entries:
         sz = sp["size_studs"]
         lines.append(
             f'\t["{sp["part_name"]}"] = table.freeze({{ size = table.freeze({{ {sz[0]}, {sz[1]}, {sz[2]} }}), tris = {sp["triangle_count"]} }}),'
@@ -912,29 +1083,22 @@ def emit_sandtrack_data_lua(report: dict[str, Any], out_lua: Path, revision: str
     lines.append("")
 
     out_lua.parent.mkdir(parents=True, exist_ok=True)
-    out_lua.write_text("\n".join(lines), encoding="utf-8")
+    out_lua.write_text("\n".join(lines).replace("SandtrackData", mod), encoding="utf-8")
 
 
-TEXTURE_ALIASES: dict[str, str] = {
-    "stktex_generic_wooda.png": "wood_substitute_cc0.png",
-    "gfx_sandanimated_a.png": "sand_clouds_substitute_cc0.png",
-}
-
-ALPHA_TRANSPARENCY_TEXTURES: set[str] = {
-    "oasis-water.png",
-    "water_light.png",
-    "sand_clouds_substitute_cc0.png",
-    "stk_accacia_a.png",
-    "stktex_agave_a.png",
-    "stktex_lowpalmleaf_a.png",
-    "stktex_lowpalmtree_a.png",
-    "stktex_palmleaf_a.png",
-    "stktex_palmleafdry_a.png",
-}
+def emit_sandtrack_data_lua(report: dict[str, Any], out_lua: Path, revision: str) -> None:
+    """Backward-compatible wrapper for the original single-track entry point."""
+    emit_track_data_lua(report, out_lua, revision)
 
 
-def _resolve_tex_id(tex_name: str, textures: dict[str, str]) -> tuple[str, str]:
-    resolved_name = TEXTURE_ALIASES.get(tex_name.lower(), tex_name)
+# Visual MeshParts never take part in physics: all collision lives in the runtime collision chunks
+# (server-built, parented under Surfaces). Keeping one flag set here means CanQuery can never
+# disagree with CanCollide on a visual part.
+VISUAL_PART_FLAGS: dict[str, bool] = {"Anchored": True, "CanCollide": False, "CanQuery": False, "CanTouch": False}
+
+
+def _resolve_tex_id(tex_name: str, textures: dict[str, str], aliases: dict[str, str]) -> tuple[str, str]:
+    resolved_name = aliases.get(tex_name.lower(), tex_name)
     return resolved_name, textures.get(resolved_name, "")
 
 
@@ -956,13 +1120,20 @@ def _transform_local_center(
     return [wx, wy, wz], orient
 
 
+def _vec3_t(v: Sequence[float]) -> Vec3:
+    return (float(v[0]), float(v[1]), float(v[2]))
+
+
 def emit_track_rbxmx(
     report: dict[str, Any],
     manifest: dict[str, Any],
     out_rbxmx: Path,
     materials_meta: Optional[dict[str, dict[str, Any]]] = None,
+    profile: Optional[TrackProfile] = None,
 ) -> None:
     """Emit Rojo-compatible `.rbxmx` Model with Surfaces, Visuals, and Props folders."""
+    profile = profile or get_profile(report["track_id"])
+    aliases = profile.texture_aliases
     textures = manifest.get("textures", {})
     sub_meta = manifest.get("submeshes", {})
     mat_meta = materials_meta or {}
@@ -986,12 +1157,6 @@ def emit_track_rbxmx(
         pos_studs: list[float],
         orient: list[list[float]],
         size_studs: list[float],
-        can_collide: bool,
-        can_query: bool,
-        transparency: float,
-        surface_material: Optional[str],
-        desired_fidelity: str,
-        skip_sa: bool = False,
     ) -> None:
         pname = sp["part_name"]
         meta = sub_meta.get(pname, {})
@@ -999,12 +1164,11 @@ def emit_track_rbxmx(
         if not mesh_id:
             raise ValueError(f"Missing meshId for {pname} in manifest")
         tex_name = sp["texture_1"]
-        resolved_tex, tex_id = _resolve_tex_id(tex_name, textures)
+        resolved_tex, tex_id = _resolve_tex_id(tex_name, textures, aliases)
         m_info = mat_meta.get(tex_name.lower(), {})
         nm_name = m_info.get("normal_map", "")
         nm_id = textures.get(nm_name, "") if nm_name else ""
-        col_tok = 3 if desired_fidelity == "PreciseConvexDecomposition" else 2
-        alpha_mode = 1 if resolved_tex.lower() in ALPHA_TRANSPARENCY_TEXTURES else 0
+        alpha_mode = 1 if resolved_tex.lower() in profile.alpha_textures else 0
 
         attrs: dict[str, Any] = {
             "MeshAssetId": mesh_id,
@@ -1012,27 +1176,25 @@ def emit_track_rbxmx(
             "VertexCount": sp["vertex_count"],
             "SourceTrack": report["track_id"],
             "ImportFlipY180": bool(meta.get("importFlipY180", False)),
-            "DesiredCollisionFidelity": desired_fidelity,
+            "DesiredCollisionFidelity": "Box",
         }
-        if surface_material:
-            attrs["SurfaceMaterial"] = surface_material
 
         target_lines.extend(
             [
                 f'      <Item class="MeshPart" referent="{next_ref()}">',
                 "        <Properties>",
                 f'          <string name="Name">{_xml_escape(name)}</string>',
-                '          <bool name="Anchored">true</bool>',
-                f'          <bool name="CanCollide">{"true" if can_collide else "false"}</bool>',
-                '          <bool name="CanTouch">false</bool>',
-                f'          <bool name="CanQuery">{"true" if can_query else "false"}</bool>',
+                f'          <bool name="Anchored">{"true" if VISUAL_PART_FLAGS["Anchored"] else "false"}</bool>',
+                f'          <bool name="CanCollide">{"true" if VISUAL_PART_FLAGS["CanCollide"] else "false"}</bool>',
+                f'          <bool name="CanTouch">{"true" if VISUAL_PART_FLAGS["CanTouch"] else "false"}</bool>',
+                f'          <bool name="CanQuery">{"true" if VISUAL_PART_FLAGS["CanQuery"] else "false"}</bool>',
                 '          <bool name="DoubleSided">true</bool>',
-                f'          <float name="Transparency">{transparency}</float>',
+                '          <float name="Transparency">0.0</float>',
                 f'          <Content name="MeshId"><url>{_xml_escape(mesh_id)}</url></Content>',
                 f'          <Content name="TextureID"><url>{_xml_escape(tex_id)}</url></Content>',
                 '          <token name="Material">816</token>',
                 '          <token name="RenderFidelity">1</token>',
-                f'          <token name="CollisionFidelity">{col_tok}</token>',
+                '          <token name="CollisionFidelity">2</token>',
                 f'          {xml_vec3("InitialSize", size_studs)}',
                 f'          {xml_vec3("size", size_studs)}',
                 f'          {_xml_cf("CFrame", pos_studs, orient)}',
@@ -1040,7 +1202,7 @@ def emit_track_rbxmx(
                 "        </Properties>",
             ]
         )
-        if tex_id and not skip_sa:
+        if tex_id:
             target_lines.extend(
                 [
                     f'        <Item class="SurfaceAppearance" referent="{next_ref()}">',
@@ -1061,10 +1223,9 @@ def emit_track_rbxmx(
     prop_lines: list[str] = []
 
     for sp in report["submeshes"]:
-        tex_lower = sp["texture_1"].lower()
         pname = sp["part_name"]
         sz, _, _ = stk_to_rbx_size(*sp["size_studs"], min_studs=0.05)
-        if tex_lower == "transparence2.png":
+        if sp["texture_1"].lower() in profile.invisible_textures:
             # Reset trigger surface lives in per-material runtime collision chunks (invisible).
             continue
         flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
@@ -1075,88 +1236,39 @@ def emit_track_rbxmx(
             sp["world_center_studs"],
             FLIP_Y180_MAT3 if flip_y180 else IDENTITY_MAT3,
             sz,
-            can_collide=False,
-            can_query=False,
-            transparency=0.0,
-            surface_material=None,
-            desired_fidelity="Box",
         )
 
-    # Auxiliary meshes (bridge_physics, ghost_bridge, sand-clouds)
-    aux_by_model: dict[str, dict[str, Any]] = {}
+    # Placed track-dir models (ghost bridge, clouds, LOD objects, ...). Physics-only models are collision only.
+    aux_by_model: dict[str, list[dict[str, Any]]] = {}
     for sp in report.get("auxMeshes", []):
-        if sp["part_name"].startswith("AuxBridgePhysics"):
-            aux_by_model["bridge_physics.spm"] = sp
-        elif sp["part_name"].startswith("AuxGhostBridge"):
-            aux_by_model["ghost_bridge.spm"] = sp
-        elif sp["part_name"].startswith("AuxSandClouds"):
-            aux_by_model["sand-clouds.spm"] = sp
-
-    cloud_idx = 0
+        model = sp.get("model")
+        if model is None:
+            continue
+        aux_by_model.setdefault(model, []).append(sp)
+    prefix_of: dict[str, str] = {}
+    for sp in report.get("auxMeshes", []):
+        if sp.get("model") is not None:
+            prefix_of.setdefault(sp["model"], sp["prefix"])
+    visual_count: dict[str, int] = {}
+    for inst in report.get("auxInstances", []):
+        if inst.get("visual", True):
+            visual_count[inst["model"]] = visual_count.get(inst["model"], 0) + 1
+    seen_count: dict[str, int] = {}
     for inst in report.get("auxInstances", []):
         mname = inst["model"]
-        sp = aux_by_model.get(mname)
-        if not sp:
+        subs = aux_by_model.get(mname, [])
+        if not subs or not inst.get("visual", True):
             continue
-        pname = sp["part_name"]
-        flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
-        wpos, worient = _transform_local_center(
-            inst["posStk"], inst["hprDeg"], inst["scale"], sp["world_center_studs"], flip_y180
-        )
+        seen_count[mname] = seen_count.get(mname, 0) + 1
+        base = prefix_of[mname]
+        if visual_count[mname] > 1:
+            base = f"{base}_{seen_count[mname]}"
         scl = inst["scale"]
-        sz, _, _ = stk_to_rbx_size(
-            sp["size_studs"][0] * scl[0],
-            sp["size_studs"][1] * scl[1],
-            sp["size_studs"][2] * scl[2],
-            min_studs=0.05,
-        )
-        if mname == "bridge_physics.spm":
-            # bridge_physics.spm collision lives in per-material runtime collision chunks (road.jpg).
-            continue
-        elif mname == "ghost_bridge.spm":
-            append_mesh_part(
-                visual_lines,
-                "AuxGhostBridge",
-                sp,
-                wpos,
-                worient,
-                sz,
-                can_collide=False,
-                can_query=False,
-                transparency=0.0,
-                surface_material=None,
-                desired_fidelity="Box",
-            )
-        elif mname == "sand-clouds.spm":
-            cloud_idx += 1
-            append_mesh_part(
-                visual_lines,
-                f"AuxSandClouds_{cloud_idx}",
-                sp,
-                wpos,
-                worient,
-                sz,
-                can_collide=False,
-                can_query=False,
-                transparency=0.0,
-                surface_material=None,
-                desired_fidelity="Box",
-            )
-
-    # 95 Library proxies (Props)
-    lib_by_name: dict[str, list[dict[str, Any]]] = {}
-    for sp in report.get("libraryMeshes", []):
-        lib_by_name.setdefault(sp["library_name"], []).append(sp)
-
-    for proxy in report.get("libraryProxies", []):
-        lname = proxy["library_name"]
-        subs = lib_by_name.get(lname, [])
-        scl = proxy["scale"]
         for sp in subs:
             pname = sp["part_name"]
             flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
             wpos, worient = _transform_local_center(
-                proxy["posStk"], proxy["hprDeg"], scl, sp["world_center_studs"], flip_y180
+                inst["posStk"], inst["hprDeg"], scl, sp["world_center_studs"], flip_y180
             )
             sz, _, _ = stk_to_rbx_size(
                 sp["size_studs"][0] * scl[0],
@@ -1164,20 +1276,39 @@ def emit_track_rbxmx(
                 sp["size_studs"][2] * scl[2],
                 min_studs=0.05,
             )
-            inst_name = f"Prop_{proxy['index']:03d}_{lname}_{sp['submesh_index']}"
-            append_mesh_part(
-                prop_lines,
-                inst_name,
-                sp,
-                wpos,
-                worient,
-                sz,
-                can_collide=False,
-                can_query=False,
-                transparency=0.0,
-                surface_material=None,
-                desired_fidelity="Box",
+            part_name = base if len(subs) == 1 else f"{base}_{sp['submesh_index']:02d}"
+            append_mesh_part(visual_lines, part_name, sp, wpos, worient, sz)
+
+    # Library props (Props)
+    lib_by_key: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for sp in report.get("libraryMeshes", []):
+        lib_by_key.setdefault((sp["library_name"], sp.get("model", "")), []).append(sp)
+
+    for proxy in report.get("libraryProxies", []):
+        lname = proxy["library_name"]
+        subs = lib_by_key.get((lname, proxy.get("model", "")), [])
+        pos_stk, hpr_deg, scl = compose_stk_transforms(
+            (_vec3_t(proxy["posStk"]), _vec3_t(proxy["hprDeg"]), _vec3_t(proxy["scale"])),
+            (
+                _vec3_t(proxy.get("childPosStk", (0, 0, 0))),
+                _vec3_t(proxy.get("childHprDeg", (0, 0, 0))),
+                _vec3_t(proxy.get("childScale", (1, 1, 1))),
+            ),
+        )
+        for sp in subs:
+            pname = sp["part_name"]
+            flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
+            wpos, worient = _transform_local_center(pos_stk, hpr_deg, scl, sp["world_center_studs"], flip_y180)
+            sz, _, _ = stk_to_rbx_size(
+                sp["size_studs"][0] * scl[0],
+                sp["size_studs"][1] * scl[1],
+                sp["size_studs"][2] * scl[2],
+                min_studs=0.05,
             )
+            inst_name = f"Prop_{proxy['index']:03d}_{lname}_{sp['submesh_index']}"
+            if len({m for (ln, m) in lib_by_key if ln == lname}) > 1:
+                inst_name = f"Prop_{proxy['index']:03d}_{lname}_{camel_prefix(proxy['model'])}_{sp['submesh_index']}"
+            append_mesh_part(prop_lines, inst_name, sp, wpos, worient, sz)
 
     lines: list[str] = [
         '<roblox version="4">',

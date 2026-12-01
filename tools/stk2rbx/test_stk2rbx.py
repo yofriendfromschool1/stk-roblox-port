@@ -1086,5 +1086,83 @@ class TestTrackAudit(unittest.TestCase):
         self.assertEqual(audits["olivermath"].tier, 3)
 
 
+SANDTRACK_ASSETS = Path(r"C:\dev\stk-assets\tracks\sandtrack\sandtrack_track.spm")
+
+
+@unittest.skipUnless(SANDTRACK_ASSETS.exists(), r"needs the sandtrack fetch in C:\dev\stk-assets")
+class TestSandtrackReemit(unittest.TestCase):
+    """The generic emitter must reproduce the shipped Shifting Sands files byte for byte."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import json
+        import shutil
+        import subprocess
+        import xml.etree.ElementTree as ET
+
+        from tools.stk2rbx import track_emit as te
+
+        cls.repo = Path(__file__).resolve().parents[2]
+        assets = Path(r"C:\dev\stk-assets")
+        track = assets / "tracks" / "sandtrack"
+        cls.tmp = tempfile.TemporaryDirectory()
+        out = Path(cls.tmp.name)
+        glb = out / "glb"
+        report = te.export_track_glbs(track, glb, include_aux=True, assets_root=assets)
+        chunks = te.build_track_collision_chunks(track, assets_root=assets)
+        te.verify_canonical_transforms(report, chunks)
+        te.emit_track_collision_lua(chunks, out / "SandtrackCollisionData.lua", "18627")
+        te.emit_track_data_lua(report, out / "SandtrackData.lua", "18627")
+        manifest = json.loads((cls.repo / "assets/tracks/sandtrack/roblox_assets.json").read_text(encoding="utf-8"))
+        meta = {
+            m.get("name").lower(): {"normal_map": m.get("normal-map", "")}
+            for m in ET.parse(track / "materials.xml").getroot().iter("material")
+        }
+        te.emit_track_rbxmx(report, manifest, out / "sandtrack.rbxmx", materials_meta=meta)
+        cls.have_stylua = shutil.which("stylua") is not None
+        if cls.have_stylua:
+            subprocess.run(
+                ["stylua", str(out / "SandtrackData.lua"), str(out / "SandtrackCollisionData.lua")], check=True
+            )
+        cls.out = out
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.tmp.cleanup()
+
+    @staticmethod
+    def _same(a: Path, b: Path) -> bool:
+        return a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
+
+    def test_rbxmx_is_identical(self) -> None:
+        self.assertTrue(self._same(self.out / "sandtrack.rbxmx", self.repo / "assets/roblox/tracks/sandtrack.rbxmx"))
+
+    def test_lua_data_is_identical(self) -> None:
+        if not self.have_stylua:
+            self.skipTest("stylua not installed")
+        self.assertTrue(self._same(self.out / "SandtrackData.lua", self.repo / "src/shared/track/SandtrackData.lua"))
+        self.assertTrue(
+            self._same(
+                self.out / "SandtrackCollisionData.lua", self.repo / "src/shared/track/SandtrackCollisionData.lua"
+            )
+        )
+
+    def test_visual_parts_never_collide_or_query(self) -> None:
+        import xml.etree.ElementTree as ET
+
+        root = ET.parse(self.out / "sandtrack.rbxmx").getroot()
+        parts = [i for i in root.iter("Item") if i.get("class") == "MeshPart"]
+        self.assertGreater(len(parts), 100)
+        for part in parts:
+            props = part.find("Properties")
+            flags = {b.get("name"): b.text for b in props.findall("bool")}
+            self.assertEqual(flags["CanCollide"], "false")
+            self.assertEqual(flags["CanQuery"], "false")
+            self.assertEqual(flags["CanTouch"], "false")
+            self.assertEqual(flags["Anchored"], "true")
+        names = {n.text for n in root.iter("string") if n.get("name") == "Name"}
+        self.assertNotIn("MainTrack", names)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -128,12 +128,13 @@ def fetch_meta(
     )
     log("music")
 
-    lic_req = urllib.request.Request(
-        _svn_assets_url("licenses.txt", revision), headers={"User-Agent": "OpenKart-stk2rbx/0.1"}
-    )
-    with urllib.request.urlopen(lic_req, timeout=30) as l_resp:
-        assets_root.mkdir(parents=True, exist_ok=True)
-        (assets_root / "licenses.txt").write_bytes(l_resp.read())
+    # Root license list plus the global texture material table / license list (STK material lookup
+    # falls back to textures/materials.xml for any texture a track does not override).
+    for rel in ("licenses.txt", "textures/materials.xml", "textures/licenses.txt"):
+        lic_req = urllib.request.Request(_svn_assets_url(rel, revision), headers={"User-Agent": "OpenKart-stk2rbx/0.1"})
+        with urllib.request.urlopen(lic_req, timeout=30) as l_resp:
+            (assets_root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (assets_root / rel).write_bytes(l_resp.read())
 
     def referenced_libraries(scene_path: Path) -> set[str]:
         if not scene_path.is_file():
