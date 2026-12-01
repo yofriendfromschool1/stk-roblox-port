@@ -173,6 +173,40 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
+		name = "computeBasketballMarkers projects every ball with the player icon size (race_gui.cpp:L751-L768)",
+		fn = function()
+			local layout = RaceHudMath.computeMinimapLayout(1920, 960, 0)
+			assertEqual(layout.playerIconSize, 40, "20 px at 2x scaling")
+			local bounds = RaceHudMath.computeMinimapBounds({ { x = -256, z = -256 }, { x = 256, z = 256 } })
+			local markers = RaceHudMath.computeBasketballMarkers(
+				{ { x = 0, z = 0 }, { x = 256, z = 256 }, { x = -256, z = -256 } },
+				bounds,
+				200,
+				200,
+				false,
+				layout.playerIconSize
+			)
+			assertEqual(#markers, 3, "one marker per ball")
+			assertNear(markers[1].x, 100, 1e-6, "centre x")
+			assertNear(markers[1].y, 100, 1e-6, "centre y")
+			assertNear(markers[2].x, 200, 1e-6, "max corner x")
+			assertNear(markers[2].y, 0, 1e-6, "max corner y")
+			assertNear(markers[3].x, 0, 1e-6, "min corner x")
+			assertNear(markers[3].y, 200, 1e-6, "min corner y")
+			for _, marker in markers do
+				assertEqual(marker.size, layout.playerIconSize, "sized like the player icon")
+			end
+
+			local inverted = RaceHudMath.computeBasketballMarkers({ { x = 256, z = 256 } }, bounds, 200, 200, true, 21)
+			assertNear(inverted[1].x, 0, 1e-6, "inverted x")
+			assertNear(inverted[1].y, 200, 1e-6, "inverted y")
+			assertEqual(inverted[1].size, 20, "integer half size like upstream")
+
+			local cleared = RaceHudMath.computeBasketballMarkers({}, bounds, 200, 200, false, 20)
+			assertEqual(#cleared, 0, "no balls, no markers: the HUD destroys all of them")
+		end,
+	},
+	{
 		name = "computePowerupLayout matches RaceGUIBase::drawPowerupIcons (race_gui_base.cpp:L380-L456)",
 		fn = function()
 			-- Empty or hidden returns zero icons

@@ -1108,6 +1108,7 @@ function KartSolver.refreshFlyableProxy(proxy: Flyable.KartProxy, state: KartSta
 	proxy.isInvulnerable = ItemEffectState.isInvulnerable(state.itemEffect)
 	proxy.isInAnimation = ItemEffectState.isDriverInputSuppressed(state.itemEffect)
 	proxy.isShielded = KartSolver.isShielded(state)
+	proxy.explosionRadius = state.profile.explosionRadius
 	proxy.hasBomb = (state.attachmentType == ItemTuning.ATTACHMENT_BOMB and state.attachmentTicksLeft > 0)
 	if rank ~= nil then
 		proxy.rank = rank
@@ -1127,6 +1128,7 @@ function KartSolver.makeFlyableProxy(id: number, state: KartState, rank: number,
 		width = state.profile.width,
 		height = state.profile.collisionHeight,
 		length = state.profile.length,
+		explosionRadius = state.profile.explosionRadius,
 		rank = rank,
 		baseMaxSpeed = state.profile.maxSpeed,
 		isInvulnerable = ItemEffectState.isInvulnerable(state.itemEffect),
@@ -1138,6 +1140,10 @@ function KartSolver.makeFlyableProxy(id: number, state: KartState, rank: number,
 		end,
 		onSquash = function(durationSec: number, slowdown: number, worldTicks: number)
 			KartSolver.applySquashHit(state, durationSec, slowdown, worldTicks)
+		end,
+		onShieldHit = function()
+			-- bowling.cpp:L160-L163, cake.cpp:L67-L70, rubber_ball.cpp:L876-L878: no invulnerability gate
+			KartSolver.decreaseShieldTime(state)
 		end,
 		onPlungerFace = function()
 			KartSolver.applyPlungerFaceHit(state, difficulty)

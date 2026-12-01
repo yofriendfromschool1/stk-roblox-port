@@ -2,7 +2,8 @@
 -- src/shared/sim/Flyable.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from src/items/flyable.cpp:L65-L615, bowling.cpp:L36-L239, cake.cpp:L34-L168,
--- plunger.cpp:L42-L255, rubber_band.cpp:L56-L388, and rubber_ball.cpp:L186-L884 (STK 1.5)
+-- plunger.cpp:L42-L255, rubber_band.cpp:L56-L388, rubber_ball.cpp:L186-L884, and the flyable-vs-flyable
+-- dispatch in physics.cpp:L405-L411, L702-L716 (STK 1.5)
 -- Pure-math Luau projectile & rubber-band physics simulation with deterministic snapshots.
 
 local FixedStep = require("./FixedStep")
@@ -39,7 +40,9 @@ export type KartProxy = {
 	isInAnimation: boolean,
 	isShielded: boolean,
 	hasBomb: boolean,
+	explosionRadius: number?, -- kart_characteristics.xml:L301, L374-L399
 	onExplode: (directHit: boolean, worldTicks: number) -> (),
+	onShieldHit: () -> (),
 	onSquash: (durationSec: number, slowdown: number, worldTicks: number) -> (),
 	onPlungerFace: () -> (),
 	onRubberBandPull: (forceVec: Vec3, grantBoost: boolean) -> (),
@@ -73,7 +76,10 @@ export type FlyableEntry = {
 	bandAnchorPos: Vec3,
 }
 
+-- Destruction effect (Flyable::getHitEffect, flyable.cpp:L631-L637; bowling.cpp:L188-L198).
+-- Transient presentation events: never part of net state.
 export type CancelEffect = {
+	id: number,
 	kind: FlyableKind,
 	pos: Vec3,
 	sfxId: string?,
@@ -544,7 +550,6 @@ local function triggerExplosionHit(
 	secondaryHits: boolean,
 	worldTicks: number
 )
-	local radSq = ItemTuning.bomb.RADIUS * ItemTuning.bomb.RADIUS
 	for _, k in karts do
 		if not secondaryHits and k ~= directKart then
 			continue
@@ -553,8 +558,17 @@ local function triggerExplosionHit(
 		if not isDirect and k.id == entry.ownerId then
 			continue
 		end
-		if isDirect or Math3D.lenSq(Math3D.sub(k.pos, entry.pos)) <= radSq then
-			k.onExplode(isDirect, worldTicks)
+		-- ExplosionAnimation::create (explosion_animation.cpp:L50-L61): invulnerability, then the
+		-- victim's own explosion radius, then the shield.
+		local radius = k.explosionRadius or ItemTuning.bomb.RADIUS
+		if isDirect or Math3D.lenSq(Math3D.sub(k.pos, entry.pos)) <= radius * radius then
+			if k.isShielded and not k.isInvulnerable and not k.isInAnimation then
+				-- Kart::isShielded is type-based upstream, so a second blast in the same step is
+				-- absorbed by the same shield (kart.cpp:L1275-L1313).
+				k.onShieldHit()
+			else
+				k.onExplode(isDirect, worldTicks)
+			end
 		end
 	end
 end
@@ -572,7 +586,7 @@ local function resolveProjectileKartHit(
 	if entry.kind == "bowling" then
 		entry.hasHitSomething = true
 		if kart.isShielded then
-			kart.onExplode(true, worldTicks) -- Shield absorbs impact and drops bubblegum
+			kart.onShieldHit() -- Shield absorbs impact and drops bubblegum (bowling.cpp:L160-L163)
 		else
 			triggerExplosionHit(entry, kart, karts, false, worldTicks)
 		end
@@ -580,7 +594,7 @@ local function resolveProjectileKartHit(
 	elseif entry.kind == "cake" then
 		entry.hasHitSomething = true
 		if kart.isShielded then
-			kart.onExplode(true, worldTicks)
+			kart.onShieldHit() -- cake.cpp:L67-L70
 		else
 			triggerExplosionHit(entry, kart, karts, true, worldTicks)
 		end
@@ -598,7 +612,8 @@ local function resolveProjectileKartHit(
 		end
 		entry.hasHitSomething = true
 		if kart.isShielded then
-			kart.onExplode(true, worldTicks)
+			-- rubber_ball.cpp:L876-L878: consume the shield, remove the ball, no explosion
+			kart.onShieldHit()
 		else
 			triggerExplosionHit(entry, kart, karts, true, worldTicks)
 		end
@@ -742,6 +757,8 @@ local function stepRubberBall(
 		heightCap = math.min(cfg.MAX_HEIGHT, 0.5 * math.sqrt(math.max(0.04, distToTarget)))
 		period = math.max(0.1, heightCap / 10.0)
 	end
+	local lastFrac = (entry.bouncePhaseSec % period) / period
+	local lastGroundY = entry.pos.y - entry.radius * 0.5 - heightCap * 4.0 * lastFrac * (1.0 - lastFrac)
 	entry.bouncePhaseSec = (entry.bouncePhaseSec + dt) % period
 	local tNorm = entry.bouncePhaseSec / period
 	local bounceFrac = 4.0 * tNorm * (1.0 - tNorm)
@@ -750,11 +767,10 @@ local function stepRubberBall(
 		local hit = worldQuery.raycast(
 			{ x = entry.pos.x, y = entry.pos.y + 4.0, z = entry.pos.z },
 			{ x = 0, y = -1, z = 0 },
-			16.0
+			cfg.GROUND_RAY_LENGTH
 		)
-		if hit ~= nil then
-			groundY = hit.point.y
-		end
+		-- A miss keeps the last terrain hit point (terrain_info.cpp:L99-L107, triangle_mesh.cpp:L383-L407)
+		groundY = if hit ~= nil then hit.point.y else lastGroundY
 	end
 
 	entry.vel = { x = math.sin(nextYaw) * desiredSpeed, y = 0.0, z = math.cos(nextYaw) * desiredSpeed }
@@ -882,7 +898,120 @@ function Flyable.segmentIntersectsExpandedOBB(p0: Vec3, p1: Vec3, halfExtents: V
 	return false, math.huge
 end
 
+-- Earliest time of impact in [0, 1] between two flyables moving linearly over one step.
+-- Swept in the relative frame so a fast plunger or bowling ball cannot tunnel through a basketball.
+-- Divergence: Bullet only tests end-of-step overlap, and cylinders are approximated by their
+-- circumscribing box (docs/divergences.md).
+function Flyable.sweptPairContact(a: FlyableEntry, b: FlyableEntry, prevA: Vec3, prevB: Vec3): (boolean, number)
+	local sa = ItemTuning.flyableShapes[a.kind]
+	local sb = ItemTuning.flyableShapes[b.kind]
+	local p0 = Math3D.sub(prevB, prevA)
+	local p1 = Math3D.sub(b.pos, a.pos)
+
+	if sa.shape == "sphere" and sb.shape == "sphere" then
+		local radius = sa.radius + sb.radius
+		local d = Math3D.sub(p1, p0)
+		local qc = Math3D.lenSq(p0) - radius * radius
+		if qc <= 0.0 then
+			return true, 0.0
+		end
+		local qa = Math3D.lenSq(d)
+		if qa < 1e-12 then
+			return false, math.huge
+		end
+		local qb = 2.0 * Math3D.dot(p0, d)
+		local disc = qb * qb - 4.0 * qa * qc
+		if disc < 0.0 then
+			return false, math.huge
+		end
+		local t = (-qb - math.sqrt(disc)) / (2.0 * qa)
+		if t < 0.0 or t > 1.0 then
+			return false, math.huge
+		end
+		return true, t
+	end
+
+	local box = sa
+	local other = sb
+	if sa.shape == "sphere" then
+		box = sb
+		other = sa
+	end
+	-- The box is symmetric about the origin, so the sign of the relative path does not matter
+	local half = { x = box.radius, y = box.halfHeight, z = box.radius }
+	return Flyable.segmentIntersectsExpandedOBB(p0, p1, half, other.radius)
+end
+
+local function emitDestroyEffect(world: FlyableWorldState, entry: FlyableEntry, sfxId: string?)
+	if entry.kind == "plunger" then
+		return -- Plunger::getHitEffect returns NULL (plunger.hpp:L68)
+	end
+	if world.cancelEffects == nil then
+		world.cancelEffects = {}
+	end
+	table.insert(world.cancelEffects :: { CancelEffect }, {
+		id = entry.id,
+		kind = entry.kind,
+		pos = cloneVec3(entry.pos),
+		sfxId = sfxId,
+	})
+end
+
+local function defaultHitSfx(kind: FlyableKind): string
+	return if kind == "bowling" then "crash" else "explosion"
+end
+
+-- One side of a flyable-vs-flyable pair: Flyable::hit(NULL) (physics.cpp:L405-L411).
+local function resolveFlyablePairSide(
+	world: FlyableWorldState,
+	entry: FlyableEntry,
+	contactPos: Vec3,
+	karts: { KartProxy },
+	worldTicks: number
+)
+	if entry.hasHitSomething then
+		return
+	end
+	if entry.kind == "plunger" then
+		-- Plunger::hit (plunger.cpp:L194-L243)
+		if entry.movedToInfinity then
+			return
+		end
+		entry.pos = cloneVec3(contactPos)
+		entry.movedToInfinity = true
+		if entry.reverseMode or entry.isBattle then
+			entry.keepAliveTicks = 0
+		else
+			entry.keepAliveTicks = FixedStep.timeToTicks(ItemTuning.plunger.BAND_DURATION_SEC)
+			entry.bandState = 3 -- RB_TO_TRACK
+			entry.bandAnchorPos = cloneVec3(contactPos)
+		end
+		return
+	end
+
+	entry.pos = cloneVec3(contactPos)
+	entry.hasHitSomething = true
+	if entry.kind ~= "bowling" then
+		-- Cake::hit / RubberBall::hit (NULL) -> explode(NULL) with secondary hits
+		-- (cake.cpp:L62-L76, rubber_ball.cpp:L873-L883). Bowling explodes with secondary_hits=false,
+		-- which affects no kart (bowling.cpp:L165-L169).
+		triggerExplosionHit(entry, nil, karts, true, worldTicks)
+	end
+	emitDestroyEffect(world, entry, defaultHitSfx(entry.kind))
+end
+
+type Contact = {
+	tHit: number,
+	order: number,
+	eventType: number, -- 0 = kart, 1 = flyable pair
+	a: FlyableEntry,
+	idB: number,
+	kart: KartProxy?,
+	b: FlyableEntry?,
+}
+
 -- Advance all active Flyables by one 120 Hz fixed step (server & client prediction parity).
+-- Order follows World::update: all projectiles move, then all collisions resolve (world.cpp:L1215-L1219).
 function Flyable.step(
 	world: FlyableWorldState,
 	karts: { KartProxy },
@@ -892,6 +1021,9 @@ function Flyable.step(
 	worldTicks: number?
 )
 	local ticksNow = worldTicks or 0
+	local prevPosById: { [number]: Vec3 } = {}
+
+	-- Phase A: lifetimes, motion and track hits
 	for i = #world.entries, 1, -1 do
 		local entry = world.entries[i]
 		entry.ticksSinceThrown += 1
@@ -915,6 +1047,7 @@ function Flyable.step(
 			entry.deleteTicks -= 1
 			if entry.deleteTicks <= 0 then
 				entry.hasHitSomething = true
+				emitDestroyEffect(world, entry, defaultHitSfx(entry.kind))
 				table.remove(world.entries, i)
 				continue
 			end
@@ -922,12 +1055,14 @@ function Flyable.step(
 
 		if entry.maxLifespanTicks > -1 and entry.ticksSinceThrown > entry.maxLifespanTicks then
 			entry.hasHitSomething = true
+			emitDestroyEffect(world, entry, defaultHitSfx(entry.kind))
 			table.remove(world.entries, i)
 			continue
 		end
 
 		-- 2. Motion update
 		local prevBallPos = cloneVec3(entry.pos)
+		prevPosById[entry.id] = prevBallPos
 		if entry.kind == "rubber_ball" then
 			stepRubberBall(entry, karts, worldQuery, dt, drivelineCenters)
 		else
@@ -1072,11 +1207,31 @@ function Flyable.step(
 			updateRubberBand(entry, karts)
 		end
 
-		-- 3. Analytic relative swept segment vs 3D kart chassis OBB expanded by entry.radius (prevents tunneling)
-		local removed = false
-		local hitCandidates: { { kart: KartProxy, tHit: number } } = {}
+		-- Track hits and water destroy the projectile before any collision this step
+		if entry.hasHitSomething then
+			emitDestroyEffect(world, entry, defaultHitSfx(entry.kind))
+			table.remove(world.entries, i)
+		end
+	end
+
+	-- Phase B: gather every contact of this step, iterating in stable flyable-id order
+	local active: { FlyableEntry } = {}
+	for _, entry in world.entries do
+		if not entry.movedToInfinity then
+			table.insert(active, entry)
+		end
+	end
+	table.sort(active, function(a: FlyableEntry, b: FlyableEntry): boolean
+		return a.id < b.id
+	end)
+
+	local contacts: { Contact } = {}
+	for idxA, a in active do
+		local prevA = prevPosById[a.id] or a.pos
+
+		-- Analytic relative swept segment vs 3D kart chassis OBB expanded by the flyable radius
 		for _, k in karts do
-			if isOwnerImmune(entry, k.id) then
+			if isOwnerImmune(a, k.id) then
 				continue
 			end
 			local kHalfX = 0.5 * (k.width or 0.85)
@@ -1088,87 +1243,86 @@ function Flyable.step(
 			local kCenterPrev = Math3D.add(kPrev, upHalf)
 			local kCenterCurr = Math3D.add(k.pos, upHalf)
 			local invKRot = Math3D.quatConjugate(k.rot)
-			local p0 = Math3D.quatRotateVec(invKRot, Math3D.sub(prevBallPos, kCenterPrev))
-			local p1 = Math3D.quatRotateVec(invKRot, Math3D.sub(entry.pos, kCenterCurr))
+			local p0 = Math3D.quatRotateVec(invKRot, Math3D.sub(prevA, kCenterPrev))
+			local p1 = Math3D.quatRotateVec(invKRot, Math3D.sub(a.pos, kCenterCurr))
 
 			local hitKart, tHit =
-				Flyable.segmentIntersectsExpandedOBB(p0, p1, { x = kHalfX, y = kHalfY, z = kHalfZ }, entry.radius)
+				Flyable.segmentIntersectsExpandedOBB(p0, p1, { x = kHalfX, y = kHalfY, z = kHalfZ }, a.radius)
 			if hitKart then
-				table.insert(hitCandidates, { kart = k, tHit = tHit })
+				table.insert(contacts, {
+					tHit = tHit,
+					order = math.floor(tHit * 1e6 + 0.5),
+					eventType = 0,
+					a = a,
+					idB = k.id,
+					kart = k,
+				})
 			end
 		end
 
-		if #hitCandidates > 0 then
-			table.sort(hitCandidates, function(a, b)
-				if math.abs(a.tHit - b.tHit) > 1e-6 then
-					return a.tHit < b.tHit
-				end
-				return a.kart.id < b.kart.id
-			end)
-			for _, cand in hitCandidates do
-				if resolveProjectileKartHit(entry, cand.kart, karts, ticksNow) then
-					if entry.hasHitSomething then
-						removed = true
-						break
-					end
-				end
-			end
-		end
-
-		if removed or entry.hasHitSomething then
-			table.remove(world.entries, i)
-		end
-	end
-
-	-- 4. General flyable-vs-flyable collision (physics.cpp:L405-L411, L702-L711; bowling.cpp:L155-L198; cake.cpp:L62-L76)
-	-- Stable pair iteration sorted by id; mark destroyed immediately and skip dead flyables in subsequent pairs.
-	local active: { FlyableEntry } = {}
-	for _, entry in world.entries do
-		if not entry.hasHitSomething and not entry.movedToInfinity then
-			table.insert(active, entry)
-		end
-	end
-	table.sort(active, function(a: FlyableEntry, b: FlyableEntry): boolean
-		return a.id < b.id
-	end)
-
-	for idxA = 1, #active - 1 do
-		local a = active[idxA]
-		if a.hasHitSomething then
-			continue
-		end
 		for idxB = idxA + 1, #active do
 			local b = active[idxB]
-			if b.hasHitSomething then
-				continue
+			local hit, tHit = Flyable.sweptPairContact(a, b, prevA, prevPosById[b.id] or b.pos)
+			if hit then
+				table.insert(contacts, {
+					tHit = tHit,
+					order = math.floor(tHit * 1e6 + 0.5),
+					eventType = 1,
+					a = a,
+					idB = b.id,
+					b = b,
+				})
 			end
-			local pairRad = a.radius + b.radius
-			if Math3D.lenSq(Math3D.sub(a.pos, b.pos)) <= pairRad * pairRad then
-				a.hasHitSomething = true
-				b.hasHitSomething = true
-				if a.kind == "cake" then
-					triggerExplosionHit(a, nil, karts, true, ticksNow)
+		end
+	end
+
+	-- Phase C: resolve in time order
+	table.sort(contacts, function(x: Contact, y: Contact): boolean
+		if x.order ~= y.order then
+			return x.order < y.order
+		end
+		if x.eventType ~= y.eventType then
+			return x.eventType < y.eventType
+		end
+		if x.a.id ~= y.a.id then
+			return x.a.id < y.a.id
+		end
+		return x.idB < y.idB
+	end)
+
+	-- Contact positions come from the pre-resolution paths, which resolution overwrites
+	local endPosById: { [number]: Vec3 } = {}
+	for _, entry in active do
+		endPosById[entry.id] = cloneVec3(entry.pos)
+	end
+	local function posAt(entry: FlyableEntry, t: number): Vec3
+		local endPos = endPosById[entry.id]
+		local prev = prevPosById[entry.id] or endPos
+		return Math3D.add(prev, Math3D.scale(Math3D.sub(endPos, prev), t))
+	end
+
+	for _, contact in contacts do
+		local a = contact.a
+		local kart = contact.kart
+		local b = contact.b
+		if kart ~= nil then
+			local shielded = kart.isShielded
+			local directExplodes = not (shielded or kart.isInvulnerable or kart.isInAnimation)
+			if resolveProjectileKartHit(a, kart, karts, ticksNow) and a.hasHitSomething then
+				local sfxId: string? = defaultHitSfx(a.kind)
+				if a.kind == "bowling" then
+					-- bowling.cpp:L195-L197: "strike" only when a kart was actually hit
+					sfxId = if shielded then "crash" else "strike"
+				elseif directExplodes then
+					sfxId = nil -- the kart's own explosion transition already plays "explosion"
 				end
-				if b.kind == "cake" then
-					triggerExplosionHit(b, nil, karts, true, ticksNow)
-				end
-				if world.cancelEffects == nil then
-					world.cancelEffects = {}
-				end
-				local effects = world.cancelEffects :: { CancelEffect }
-				for _, dead in { a, b } do
-					local sfxId: string? = if dead.kind == "bowling"
-						then "crash"
-						elseif dead.kind == "cake" or dead.kind == "rubber_ball" then "explosion"
-						else nil
-					table.insert(effects, {
-						kind = dead.kind,
-						pos = cloneVec3(dead.pos),
-						sfxId = sfxId,
-					})
-				end
-				break
+				emitDestroyEffect(world, a, sfxId)
 			end
+		elseif b ~= nil then
+			local contactA = posAt(a, contact.tHit)
+			local contactB = posAt(b, contact.tHit)
+			resolveFlyablePairSide(world, a, contactA, karts, ticksNow)
+			resolveFlyablePairSide(world, b, contactB, karts, ticksNow)
 		end
 	end
 

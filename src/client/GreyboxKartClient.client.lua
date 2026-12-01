@@ -22,6 +22,7 @@ local ClientSettingsState = require("./ClientSettingsState")
 local CorrectionSpring = require(Shared.net.CorrectionSpring)
 local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
+local FlyableHitFx = require("./items/FlyableHitFx")
 local FlyablePresentation = require("./items/FlyablePresentation")
 local FrameTraceProbe = require("./diagnostics/FrameTraceProbe")
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
@@ -207,6 +208,7 @@ local localItemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, "NORMAL_RACE"
 local localFlyableWorld = Flyable.createWorld()
 local itemVisuals = ItemPresentation.create()
 local flyableVisuals = FlyablePresentation.create()
+local flyableHitFx = FlyableHitFx.create()
 local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
 local remotePrediction = RemoteKartPrediction.new("best")
 local remoteKartStates = remotePrediction.states
@@ -463,6 +465,8 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 		end
 	end
 	FlyablePresentation.clear(flyableVisuals)
+	FlyableHitFx.clear(flyableHitFx)
+	HudState.setBasketballs({})
 	ItemPresentation.clear(itemVisuals)
 	localFlyableWorld = Flyable.createWorld()
 	SfxPlayer.clearMatchSounds(sfxPlayer)
@@ -686,6 +690,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 				width = fbProf.width,
 				height = fbProf.collisionHeight,
 				length = fbProf.length,
+				explosionRadius = fbProf.explosionRadius,
 				rank = rk.rank,
 				baseMaxSpeed = fbProf.maxSpeed,
 				isInvulnerable = false,
@@ -694,6 +699,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 				hasBomb = (rk.attachmentType == ItemTuning.ATTACHMENT_BOMB),
 				onExplode = function() end,
 				onSquash = function() end,
+				onShieldHit = function() end,
 				onPlungerFace = function() end,
 				onRubberBandPull = function() end,
 			})
@@ -1454,13 +1460,22 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	kartPositionsById[localKartId] = bodyCFrame.Position
 	FlyablePresentation.sync(flyableVisuals, localFlyableWorld, now, kartPositionsById)
 	if localFlyableWorld.cancelEffects and #localFlyableWorld.cancelEffects > 0 then
-		for _, ce in localFlyableWorld.cancelEffects do
-			if ce.sfxId then
-				SfxPlayer.playOneShot(sfxPlayer, ce.sfxId, visuals.model.PrimaryPart or visuals.sparkLeft, 1.0)
-			end
-		end
-		table.clear(localFlyableWorld.cancelEffects)
+		FlyableHitFx.consume(
+			flyableHitFx,
+			localFlyableWorld.cancelEffects,
+			sfxPlayer,
+			SettingsSchema.getParticleRateMultiplier(ClientSettingsState.get().graphics.particles),
+			now
+		)
 	end
+	-- Minimap basketball markers (race_gui.cpp:L751-L768)
+	local basketballs = {}
+	for _, entry in localFlyableWorld.entries do
+		if entry.kind == "rubber_ball" and not entry.hasHitSomething then
+			table.insert(basketballs, { x = entry.pos.x, z = entry.pos.z })
+		end
+	end
+	HudState.setBasketballs(basketballs)
 	local standingsEntries, myRank, _ = buildClientStandingsAndProxies()
 	local localAudioStep = SfxEvents.step(localAudioTracker, {
 		speedMps = interpSpeedMps,

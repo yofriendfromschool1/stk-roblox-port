@@ -4,6 +4,8 @@
 -- Upstream item & powerup tuning constants and full data/powerup.xml weight tables.
 -- Cited from C++ / XML in supertuxkart/stk-code (STK 1.5, commit 1fb491f5).
 
+local ItemBoundsData = require("./items/ItemBoundsData")
+
 local ItemTuning = {}
 
 export type PowerupId = number
@@ -259,8 +261,40 @@ ItemTuning.rubberBall = table.freeze({
 	SQUASH_SLOWDOWN = 0.5, -- data/powerup.xml:L88 squash-slowdown="0.5"
 	SQUASH_DURATION_SEC = 2.0, -- data/powerup.xml:L88 squash-duration="2"
 	SQUASH_FADE_IN_SEC = 0.1, -- src/karts/kart.cpp:L1879 time2Ticks(0.1f)
+	-- Upstream casts 10000 m (terrain_info.cpp:L103); capped at Roblox's classic 5000 stud ray limit
+	GROUND_RAY_LENGTH = 5000.0,
 	RADIUS = 0.92,
 })
+
+-- Flyable-vs-flyable collision shapes (physics.cpp:L405-L411). Half extents are 0.5 * model extent
+-- (ItemBoundsData). Spheres: bowling.cpp:L226, rubber_ball.cpp:L91. Y-axis btCylinderShape(0.5 * extent):
+-- cake.cpp:L144, plunger.cpp:L103.
+export type FlyableShape = {
+	shape: "sphere" | "cylinder",
+	radius: number,
+	halfHeight: number,
+}
+
+local function boundsSize(item: string): { number }
+	return ItemBoundsData.items[item]["Main"].size
+end
+
+local function sphereShape(item: string): FlyableShape
+	local r = 0.5 * boundsSize(item)[2]
+	return table.freeze({ shape = "sphere" :: "sphere", radius = r, halfHeight = r })
+end
+
+local function cylinderShape(item: string): FlyableShape
+	local size = boundsSize(item)
+	return table.freeze({ shape = "cylinder" :: "cylinder", radius = 0.5 * size[1], halfHeight = 0.5 * size[2] })
+end
+
+ItemTuning.flyableShapes = table.freeze({
+	bowling = sphereShape("bowling"),
+	rubber_ball = sphereShape("rubber_ball"),
+	cake = cylinderShape("cake"),
+	plunger = cylinderShape("plunger"),
+}) :: { [string]: FlyableShape }
 
 -- StandardRace::haveBonusBoxes (src/modes/standard_race.cpp:L64-L68) and
 -- PowerupManager::computeWeightsForRace mode mapping (src/items/powerup_manager.cpp:L528-L547).

@@ -1277,6 +1277,107 @@ function GreyboxKartServer.start()
 					table.insert(parts, { id = numId, state = pEntry.state })
 				end
 				return KartSolver.measureMaxKartPenetration(parts)
+			elseif op == "fireTestFlyable" or op == "giveShield" or op == "listFlyables" then
+				-- Studio-only counterplay probes; items are used through the normal stepWithItems paths
+				local karts: { { sid: string, id: number, state: KartSolver.KartState } } = {}
+				if firstEntry ~= nil then
+					local userId = firstEntry.player.UserId
+					table.insert(
+						karts,
+						{ sid = "player", id = if userId ~= 0 then userId else 2, state = firstEntry.state }
+					)
+				end
+				if dummyEnabled then
+					table.insert(
+						karts,
+						{ sid = TestDummyKart.DUMMY_STRING_ID, id = TestDummyKart.DUMMY_KART_ID, state = dummyState }
+					)
+				end
+				for _, extra in extraAIs do
+					table.insert(karts, { sid = extra.sid, id = extra.id, state = extra.state })
+				end
+				if op == "listFlyables" then
+					local flyables = {}
+					for _, fly in flyableWorld.entries do
+						table.insert(flyables, {
+							id = fly.id,
+							kind = fly.kind,
+							ownerId = fly.ownerId,
+							targetKartId = fly.targetKartId,
+							pos = { fly.pos.x, fly.pos.y, fly.pos.z },
+							movedToInfinity = fly.movedToInfinity,
+						})
+					end
+					local kartInfo = {}
+					for _, kart in karts do
+						kartInfo[kart.sid] = {
+							id = kart.id,
+							pos = { kart.state.pos.x, kart.state.pos.y, kart.state.pos.z },
+							speed = kart.state.speed,
+							effectType = kart.state.itemEffect.effectType,
+							attachmentType = kart.state.attachmentType,
+							attachmentTicksLeft = kart.state.attachmentTicksLeft,
+						}
+					end
+					return { flyables = flyables, karts = kartInfo }
+				end
+
+				-- fireTestFlyable(ownerSlot, kind, lookBack, targetSlot?) / giveShield(slot)
+				local powerupByKind: { [string]: number } = {
+					bowling = ItemTuning.POWERUP_BOWLING,
+					cake = ItemTuning.POWERUP_CAKE,
+					plunger = ItemTuning.POWERUP_PLUNGER,
+					rubber_ball = ItemTuning.POWERUP_RUBBERBALL,
+				}
+				local powerup = if op == "giveShield" then ItemTuning.POWERUP_BUBBLEGUM else powerupByKind[tostring(b)]
+				local owner: { sid: string, id: number, state: KartSolver.KartState }? = nil
+				local proxies: { Flyable.KartProxy } = {}
+				for index, kart in karts do
+					if kart.sid == a then
+						owner = kart
+					end
+					-- The requested target is ranked first so a basketball homes on it
+					local rank = if kart.sid == d then 1 else index + 1
+					table.insert(
+						proxies,
+						KartSolver.makeFlyableProxy(kart.id, kart.state, rank, sessionConfig.difficulty :: string)
+					)
+				end
+				if owner == nil or powerup == nil then
+					return false
+				end
+				local before = flyableWorld.nextId
+				KartSolver.setPowerup(owner.state, powerup, 1)
+				owner.state.fireWasDown = false
+				KartSolver.stepWithItems(
+					owner.state,
+					{
+						accel = 0,
+						brake = false,
+						steer = 0,
+						drift = false,
+						fire = true,
+						lookBack = op == "fireTestFlyable" and c == true,
+					},
+					worldQuery,
+					FixedStep.FIXED_DT,
+					itemWorld,
+					{
+						isServer = true,
+						advanceItemWorld = false,
+						kartId = owner.id,
+						flyableWorld = flyableWorld,
+						allKartProxies = proxies,
+						drivelineCenters = activeTrack.drivelineQuadCenters,
+					}
+				)
+				if firstEntry ~= nil then
+					firstEntry.forceSnapshot = true
+				end
+				if op == "giveShield" then
+					return KartSolver.isShielded(owner.state)
+				end
+				return if flyableWorld.nextId > before then before else false
 			elseif op == "grantNitro" and firstEntry ~= nil then
 				KartSolver.addNitro(firstEntry.state, tonumber(a) or 20.0)
 				firstEntry.forceSnapshot = true
@@ -2080,6 +2181,7 @@ function GreyboxKartServer.start()
 				activeTrack.drivelineQuadCenters,
 				itemWorld.elapsedTicks
 			)
+			flyableWorld.cancelEffects = nil -- destruction VFX/SFX are presented by client prediction
 			local flyChanged = (#flyableWorld.entries ~= preFlyCount)
 			for player, entry in entries do
 				if flyChanged or entry.state.itemEffect.effectType ~= preEffects[player] then

@@ -53,6 +53,7 @@ export type KartClassPreset = {
 	slipstreamDurationFactorMult: number,
 	slipstreamFadeOutMult: number,
 	startupBoostMult: number,
+	explosionRadiusMult: number,
 	turnRadius: { TablePoint },
 	gearSwitchRatio: { number },
 	gearPowerIncrease: { number },
@@ -120,6 +121,7 @@ export type KartProfile = {
 	collisionHeight: number,
 	length: number,
 	wheelBase: number,
+	explosionRadius: number,
 	invInertia: Vec3Table,
 	wheelHardpoints: { Vec3Table }, -- 1: FL, 2: FR, 3: RL, 4: RR
 }
@@ -330,6 +332,11 @@ KartTuning.zipper = {
 	speedGain = 4.5, -- L249 speed-gain="4.5" (m/s)
 	maxSpeedIncrease = 15.0, -- L249 max-speed-increase="15" (m/s)
 	fadeOutTime = 1.0, -- L250 fade-out-time="1.0" (s)
+}
+
+-- Base explosion blast radius, data/kart_characteristics.xml:L301 (radius="6")
+KartTuning.explosion = {
+	RADIUS_BASE = 6.0,
 }
 
 -- Startup boost & early-press penalty (data/kart_characteristics.xml:L281-L282, data/stk_config.xml:L99, src/karts/kart.cpp:L2619-L2623)
@@ -597,6 +604,7 @@ KartTuning.kartClasses = {
 		slipstreamDurationFactorMult = 1.0, -- L377
 		slipstreamFadeOutMult = 1.0, -- L377
 		startupBoostMult = 1.0, -- L373 (<startup boost="*1 *1" />)
+		explosionRadiusMult = 1.0, -- L374 (<explosion radius="*1" />)
 		turnRadius = { { 0, 2.0 }, { 10, 7.5 }, { 25, 15.0 }, { 45, 30.0 } }, -- L367
 		gearSwitchRatio = { 0.1, 0.25, 0.45, 0.7, 1.0, 4.0 }, -- L370
 		gearPowerIncrease = { 2.8, 2.3, 1.9, 1.5, 1.25, 1.0 }, -- L371
@@ -615,6 +623,7 @@ KartTuning.kartClasses = {
 		slipstreamDurationFactorMult = 0.8, -- L389
 		slipstreamFadeOutMult = 1.0, -- L389
 		startupBoostMult = 0.8, -- L386 (<startup boost="*0.8 *0.8" />)
+		explosionRadiusMult = 0.8, -- L387 (<explosion radius="*0.8" />)
 		turnRadius = { { 0, 2.3 }, { 10, 8.625 }, { 25, 17.25 }, { 45, 34.5 } }, -- L380
 		gearSwitchRatio = { 0.1, 0.25, 0.45, 0.7, 1.0, 4.0 }, -- L383
 		gearPowerIncrease = { 2.4, 2.0, 1.7, 1.4, 1.2, 1.0 }, -- L384
@@ -633,6 +642,7 @@ KartTuning.kartClasses = {
 		slipstreamDurationFactorMult = 0.6, -- L402
 		slipstreamFadeOutMult = 1.0, -- L402
 		startupBoostMult = 0.6, -- L398 (<startup boost="*0.6 *0.6" />)
+		explosionRadiusMult = 0.6, -- L399 (<explosion radius="*0.6" />)
 		turnRadius = { { 0, 2.6 }, { 10, 9.75 }, { 25, 19.5 }, { 45, 39.0 } }, -- L392
 		gearSwitchRatio = { 0.1, 0.25, 0.45, 0.7, 1.0, 4.0 }, -- L395
 		gearPowerIncrease = { 2.0, 1.7, 1.5, 1.3, 1.15, 1.0 }, -- L396
@@ -731,6 +741,8 @@ function KartTuning.buildProfile(
 		collisionHeight = collisionHeight,
 		length = d.length,
 		wheelBase = d.length,
+		-- kart_characteristics.xml:L301 (radius="6") scaled per class (L374/L387/L399)
+		explosionRadius = KartTuning.explosion.RADIUS_BASE * cls.explosionRadiusMult,
 		invInertia = {
 			x = KartTuning.stability.angularFactor.x / ix,
 			y = KartTuning.stability.angularFactor.y / iy,

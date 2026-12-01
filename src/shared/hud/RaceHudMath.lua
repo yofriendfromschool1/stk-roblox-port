@@ -381,6 +381,31 @@ function RaceHudMath.projectToMinimap(
 	return drawX, mapHeight - drawY
 end
 
+export type MinimapMarker = {
+	x: number, -- marker centre in local minimap pixels
+	y: number,
+	size: number,
+}
+
+-- One basketball icon per airborne rubber ball, centred on its projected position and sized like the
+-- player icon (marker_half_size = m_minimap_player_size / 2, src/states_screens/race_gui.cpp:L751-L768).
+function RaceHudMath.computeBasketballMarkers(
+	balls: { Point2D },
+	bounds: MinimapBounds,
+	mapWidth: number,
+	mapHeight: number,
+	invertXZ: boolean?,
+	playerIconSize: number
+): { MinimapMarker }
+	local size = 2 * (playerIconSize // 2)
+	local markers: { MinimapMarker } = table.create(#balls)
+	for _, ball in balls do
+		local x, y = RaceHudMath.projectToMinimap(ball.x, ball.z, bounds, mapWidth, mapHeight, invertXZ)
+		table.insert(markers, { x = x, y = y, size = size })
+	end
+	return markers
+end
+
 -- Top-left player icon column layout (race_gui_base.cpp:L793-L838, L1023, L1054)
 function RaceHudMath.computePlayerIconRect(
 	viewportW: number,

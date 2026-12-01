@@ -848,4 +848,41 @@ return {
 			end
 		end,
 	},
+	{
+		name = "look-back fire sends bowling, cake and plunger out of the back of the kart",
+		fn = function()
+			local profile = KartTuning.buildProfile("medium", "best")
+			local owner = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 0.0 }, 0)
+			local proxy = KartSolver.makeFlyableProxy(1, owner, 1, "best")
+			local _, _, fwd = Math3D.quatBasis(owner.rot)
+			for _, lookBack in { false, true } do
+				local w = Flyable.createWorld()
+				-- bowling.cpp:L208-L213, cake.cpp:L114-L160, plunger.cpp:L72-L112
+				Flyable.spawnBowling(w, proxy, lookBack)
+				Flyable.spawnCake(w, proxy, { proxy }, lookBack)
+				Flyable.spawnPlunger(w, proxy, { proxy }, lookBack, false)
+				for _, entry in w.entries do
+					local velAlong = Math3D.dot(entry.vel, fwd)
+					local posAlong = Math3D.dot(Math3D.sub(entry.pos, owner.pos), fwd)
+					assertEqual(velAlong < 0, lookBack, entry.kind .. " velocity direction")
+					assertEqual(posAlong < 0, lookBack, entry.kind .. " release side")
+					assertEqual(entry.reverseMode, lookBack, entry.kind .. " reverseMode")
+				end
+				assertEqual(w.entries[3].bandState, if lookBack then 0 else 1, "no rubber band backward")
+			end
+		end,
+	},
+	{
+		name = "kart proxies carry the per-class explosion radius",
+		fn = function()
+			for className, radius in { light = 6.0, medium = 4.8, heavy = 3.6 } do
+				local state = KartSolver.createState(KartTuning.buildProfile(className, "best"))
+				local proxy = KartSolver.makeFlyableProxy(1, state, 1, "best")
+				assertNear(proxy.explosionRadius :: number, radius, 1e-9, className)
+				proxy.explosionRadius = nil
+				KartSolver.refreshFlyableProxy(proxy, state)
+				assertNear(proxy.explosionRadius :: any, radius, 1e-9, className .. " after refresh")
+			end
+		end,
+	},
 }

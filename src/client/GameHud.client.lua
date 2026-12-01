@@ -1102,7 +1102,36 @@ end
 
 createBlockedSlot(minimapRoot, "CTFFlagMarkersSlot", "Blocked: CaptureTheFlag mode unbuilt (P2)")
 createBlockedSlot(minimapRoot, "SoccerBallMarkerSlot", "Blocked: SoccerWorld mode unbuilt (P2)")
-createBlockedSlot(minimapRoot, "BasketballMarkersSlot", "Blocked: ProjectileManager / RubberBall unbuilt (P1)")
+
+-- One icon per airborne basketball, drawn over the kart icons (race_gui.cpp:L751-L768).
+-- Markers exist only while their ball does, so match teardown leaves no GUI elements behind.
+local basketballMinimapMarkers: { ImageLabel } = {}
+
+local function syncBasketballMarkers(markers: { RaceHudMath.MinimapMarker }, iconAsset: string)
+	for index, data in markers do
+		local marker: ImageLabel? = basketballMinimapMarkers[index]
+		if marker == nil then
+			local created = Instance.new("ImageLabel")
+			created.Name = "BasketballMarker_" .. index
+			created.AnchorPoint = Vector2.new(0.5, 0.5)
+			created.BackgroundTransparency = 1
+			created.BorderSizePixel = 0
+			created.ScaleType = Enum.ScaleType.Stretch
+			created.ZIndex = 6
+			created.Parent = minimapRoot
+			basketballMinimapMarkers[index] = created
+			marker = created
+		end
+		local active = marker :: ImageLabel
+		active.Image = iconAsset
+		active.Size = UDim2.fromOffset(data.size, data.size)
+		active.Position = UDim2.fromOffset(data.x, data.y)
+	end
+	for index = #basketballMinimapMarkers, #markers + 1, -1 do
+		basketballMinimapMarkers[index]:Destroy()
+		basketballMinimapMarkers[index] = nil
+	end
+end
 
 -- Attribution & debug telemetry key hint (AGENTS.md Identity requirement)
 local footer = Instance.new("TextLabel")
@@ -1313,6 +1342,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		gui.Enabled = inRacing
 	end
 	if not inRacing then
+		syncBasketballMarkers({}, "")
 		HudNotifications.reset(notifState, nil)
 		return
 	end
@@ -1706,6 +1736,20 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				marker.Visible = false
 			end
 		end
+
+		syncBasketballMarkers(
+			RaceHudMath.computeBasketballMarkers(
+				renderHud.basketballs,
+				arenaBounds,
+				cachedMinimapLayout.width,
+				cachedMinimapLayout.height,
+				false,
+				cachedMinimapLayout.playerIconSize
+			),
+			SkinIconResolver.getPowerupIcon(ItemTuning.POWERUP_RUBBERBALL, activeSkin)
+		)
+	else
+		syncBasketballMarkers({}, "")
 	end
 
 	-- 5b) PlayerIconsList ordered by Standings.compute rank (1st at top) with local-player highlight

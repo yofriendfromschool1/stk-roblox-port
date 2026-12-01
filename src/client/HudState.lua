@@ -53,6 +53,7 @@ export type InterpolatedHudState = {
 	plungerFaceTicks: number,
 	standingsEntries: { Standings.StandingsEntry }?,
 	remotePoses: { RemoteMinimapPose }?,
+	basketballs: { RaceHudMath.Point2D }, -- airborne rubber balls (STK XZ)
 	localKartId: number,
 	localKartSpecId: string,
 	bestLapTicks: number,
@@ -91,6 +92,7 @@ local currentState: InterpolatedHudState = {
 	plungerFaceTicks = 0,
 	standingsEntries = nil,
 	remotePoses = nil,
+	basketballs = {},
 	localKartId = 1,
 	localKartSpecId = "tux",
 	bestLapTicks = -1,
@@ -124,6 +126,10 @@ end
 
 function HudState.setPaused(paused: boolean)
 	currentState.isPaused = paused
+end
+
+function HudState.setBasketballs(balls: { RaceHudMath.Point2D })
+	currentState.basketballs = balls
 end
 
 function HudState.setPauseHandler(fn: (() -> ())?)
