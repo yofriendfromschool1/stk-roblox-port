@@ -375,7 +375,7 @@ local kartBox =
 
 -- Screen 5: TRACK INFO / CONFIG (track_info.stkgui)
 local configScreen = makeScreenFrame("Screen_CONFIG")
-local configTrackHeader = makeHeader(configScreen, "Shifting Sands")
+local configTrackHeader = makeHeader(configScreen, "Track")
 local configCard =
 	ClassicSkin.makeGlassBox(configScreen, "ConfigCard", UDim2.fromScale(0.02, 0.11), UDim2.fromScale(0.68, 0.85), 8)
 local configRightCol = Instance.new("Frame")
@@ -420,6 +420,8 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 }
 
 local summaryLabel: TextLabel
+local trackPreview: ImageLabel
+local authorLbl: TextLabel
 local lapsSpinner: SkinWidgets.Spinner
 local aiSpinner: SkinWidgets.Spinner
 local aiRowFrame: Frame
@@ -455,8 +457,17 @@ local function renderScreen()
 	end
 
 	if summaryLabel then
-		local trackEntry = CatalogData.tracks[1]
-		configTrackHeader.Text = if trackEntry then trackEntry.name else "Shifting Sands"
+		local trackEntry: CatalogData.TrackEntry? = nil
+		for _, entry in ipairs(CatalogData.tracks) do
+			if entry.id == cfg.trackId then
+				trackEntry = entry
+			end
+		end
+		configTrackHeader.Text = if trackEntry then trackEntry.name else "Random Track"
+		trackPreview.Image = if trackEntry then trackEntry.screenshotId else ""
+		authorLbl.Text = if trackEntry
+			then string.format("Track by %s\n%s (STK 1.5)", trackEntry.designer, trackEntry.name)
+			else "A random track is chosen\nwhen the race starts"
 		summaryLabel.Text = string.format(
 			"Mode: %s (%s)  |  Difficulty: %s  |  Kart: %s",
 			cfg.playMode,
@@ -606,39 +617,79 @@ end
 makeModeCard("NormalRaceBtn", "Normal Race", "ModeNormal", 1, "NORMAL_RACE")
 makeModeCard("TimeTrialBtn", "Time Trial", "ModeTimeTrial", 2, "TIME_TRIAL")
 
--- Populate tracks_and_gp.stkgui (176x132 track cards strictly from playable CatalogData.tracks)
-for idx, track in ipairs(CatalogData.tracks) do
+-- Populate tracks_and_gp.stkgui (176x132 track cards strictly from playable CatalogData.tracks) in a scrolling
+-- grid, with a Random Track card first, so any number of tracks stays reachable.
+local trackGrid = Instance.new("ScrollingFrame")
+trackGrid.Name = "TrackGrid"
+trackGrid.Position = UDim2.fromOffset(16, 16)
+trackGrid.Size = UDim2.new(1, -32, 1, -32)
+trackGrid.BackgroundTransparency = 1
+trackGrid.BorderSizePixel = 0
+trackGrid.ScrollBarThickness = 10
+trackGrid.ScrollingDirection = Enum.ScrollingDirection.Y
+trackGrid.AutomaticCanvasSize = Enum.AutomaticSize.Y
+trackGrid.CanvasSize = UDim2.fromOffset(0, 0)
+trackGrid.ZIndex = 9
+trackGrid.Parent = trackBox
+local trackGridLayout = Instance.new("UIGridLayout")
+trackGridLayout.CellSize = UDim2.fromOffset(230, 222)
+trackGridLayout.CellPadding = UDim2.fromOffset(18, 14)
+trackGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+trackGridLayout.Parent = trackGrid
+
+local function makeTrackCard(
+	trackId: string,
+	titleText: string,
+	metaText: string,
+	image: string,
+	order: number
+): TextButton
 	local card = ClassicSkin.makeGlassButton(
-		trackBox,
-		"TrackCard_" .. track.id,
+		trackGrid,
+		"TrackCard_" .. trackId,
 		"",
-		UDim2.fromOffset(24 + (idx - 1) * 260, 24),
+		UDim2.fromOffset(0, 0),
 		UDim2.fromOffset(230, 222),
 		trackConn
 	)
+	card.LayoutOrder = order
 	local shot = Instance.new("ImageLabel")
+	shot.Name = "Screenshot"
 	shot.BackgroundColor3 = Color3.fromRGB(16, 24, 38)
 	shot.BorderSizePixel = 0
 	shot.Position = UDim2.fromOffset(27, 16)
 	shot.Size = UDim2.fromOffset(176, 132)
-	shot.Image = track.screenshotId
+	shot.Image = image
 	shot.ScaleType = Enum.ScaleType.Crop
 	shot.ZIndex = 13
 	shot.Parent = card
+	if image == "" then
+		local mark = Instance.new("TextLabel")
+		mark.BackgroundTransparency = 1
+		mark.Size = UDim2.fromScale(1, 1)
+		mark.Font = ClassicSkin.FONT_BODY
+		mark.TextSize = 64
+		mark.TextColor3 = Color3.fromRGB(240, 240, 240)
+		mark.Text = "?"
+		mark.ZIndex = 14
+		mark.Parent = shot
+	end
 
 	local title = Instance.new("TextLabel")
+	title.Name = "TrackName"
 	title.BackgroundTransparency = 1
 	title.Position = UDim2.fromOffset(10, 156)
 	title.Size = UDim2.fromOffset(210, 22)
 	title.Font = ClassicSkin.FONT_BODY
 	title.TextSize = 17
 	title.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	title.Text = track.name
+	title.Text = titleText
 	title.ZIndex = 13
 	title:SetAttribute("OpenKartSkinRole", "BodyText")
 	title.Parent = card
 
 	local meta = Instance.new("TextLabel")
+	meta.Name = "TrackMeta"
 	meta.BackgroundTransparency = 1
 	meta.Position = UDim2.fromOffset(10, 180)
 	meta.Size = UDim2.fromOffset(210, 16)
@@ -646,14 +697,26 @@ for idx, track in ipairs(CatalogData.tracks) do
 	meta.TextSize = 12
 	meta.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 	meta:SetAttribute("OpenKartSkinRole", "BodyText")
-	meta.Text = string.format("By %s | %d Laps", track.designer, track.defaultLaps)
+	meta.Text = metaText
 	meta.ZIndex = 13
 	meta.Parent = card
 
 	trackConn(card.Activated:Connect(function()
-		MenuFlow.selectTrack(menuState, track.id)
+		MenuFlow.selectTrack(menuState, trackId)
 		renderScreen()
 	end))
+	return card
+end
+
+makeTrackCard(MenuFlow.RANDOM_TRACK_ID, "Random Track", "The server picks one", "", 0)
+for idx, track in ipairs(CatalogData.tracks) do
+	makeTrackCard(
+		track.id,
+		track.name,
+		string.format("By %s | %d Laps", track.designer, track.defaultLaps),
+		track.screenshotId,
+		idx
+	)
 end
 
 -- Populate karts.stkgui: 4-bar KartStatsWidget + Class Filter (All/Light/Medium/Heavy) + Search + 2D Icon Grid + Random
@@ -1073,20 +1136,20 @@ end))
 
 local previewCard =
 	ClassicSkin.makeGlassBox(configRightCol, "TrackPreviewCard", UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.38), 9)
-local trackPreview = Instance.new("ImageLabel")
+trackPreview = Instance.new("ImageLabel")
 trackPreview.Name = "TrackScreenshot"
 trackPreview.Position = UDim2.fromOffset(8, 8)
 trackPreview.Size = UDim2.new(1, -16, 1, -16)
 trackPreview.BackgroundTransparency = 1
 trackPreview.BorderSizePixel = 0
-trackPreview.Image = MenuIcons.SandtrackScreenshot
+trackPreview.Image = ""
 trackPreview.ScaleType = Enum.ScaleType.Fit
 trackPreview.ZIndex = 10
 trackPreview.Parent = previewCard
 
 local infoBox =
 	ClassicSkin.makeGlassBox(configRightCol, "InfoBox", UDim2.fromScale(0, 0.40), UDim2.fromScale(1, 0.37), 9)
-local authorLbl = Instance.new("TextLabel")
+authorLbl = Instance.new("TextLabel")
 authorLbl.BackgroundTransparency = 1
 authorLbl.Position = UDim2.fromScale(0.06, 0.10)
 authorLbl.Size = UDim2.fromScale(0.88, 0.80)
@@ -1096,7 +1159,7 @@ authorLbl.TextWrapped = true
 authorLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 authorLbl:SetAttribute("OpenKartSkinRole", "BodyText")
 authorLbl:SetAttribute("OpenKartBaseTextSize", 17)
-authorLbl.Text = "Track by ctdabomb\nShifting Sands (STK 1.5)"
+authorLbl.Text = ""
 authorLbl.ZIndex = 12
 authorLbl.Parent = infoBox
 
@@ -1191,7 +1254,7 @@ if game:GetService("RunService"):IsStudio() then
 	navHook.OnInvoke = function(classFilter: any, kartId: any)
 		MenuFlow.selectPlayMode(menuState, "SINGLEPLAYER")
 		MenuFlow.selectRaceType(menuState, "NORMAL_RACE")
-		MenuFlow.selectTrack(menuState, "sandtrack")
+		MenuFlow.selectTrack(menuState, menuState.config.trackId)
 		if classFilter == "all" or classFilter == "light" or classFilter == "medium" or classFilter == "heavy" then
 			activeClassFilter = classFilter
 		end

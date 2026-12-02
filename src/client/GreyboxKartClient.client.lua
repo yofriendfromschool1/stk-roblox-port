@@ -49,7 +49,9 @@ local MusicPlayer = require("./MusicPlayer")
 local SfxPlayer = require("./SfxPlayer")
 local SkidVisualSmoothing = require(Shared.net.SkidVisualSmoothing)
 local Standings = require(Shared.race.Standings)
+local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
 local TouchControls = require("./TouchControls")
+local TrackEnvironment = require("./TrackEnvironment")
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local Units = require(Shared.Units)
 
@@ -343,6 +345,10 @@ local function reloadOrientedTrack()
 	local trackId = if type(rawId) == "string" then rawId else TrackRegistry.DEFAULT_TRACK_ID
 	local isReverse = (revAttr == true) or (ClientSessionState.get().config.reverse == true)
 	activeTrack = TrackRegistry.getOriented(trackId, isReverse)
+	SurfaceMaterials.setActive(trackId)
+	if TrackEnvironment.getActiveTrackId() ~= trackId then
+		TrackEnvironment.apply(trackId)
+	end
 	cachedWorldQuery = nil
 	localItemWorld =
 		ItemWorld.fromArenaSpec(activeTrack :: any, ClientSessionState.get().config.raceType or "NORMAL_RACE")

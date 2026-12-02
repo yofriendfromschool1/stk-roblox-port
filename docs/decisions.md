@@ -119,3 +119,15 @@ Consequences:
 - **Decision:** `assets/CREDITS.md` and `MusicCatalog` are the sources; the generated `src/shared/about/CreditsData.lua` is committed, and `tests/CreditsData.spec.luau` fails when it no longer matches the ledger.
 - **Rationale:** Players need CC-BY and GPL attribution inside the experience, and a hand-kept second copy would drift.
 - **Limits:** Run the generator after editing the ledger or the music catalog.
+
+## 21. One Track Is Loaded at a Time; Track Data Is Split by Audience (`GreyboxKartServer.lua`, `TrackRegistry.lua`)
+- **Decision:** Track templates live in `ServerStorage.Assets.Tracks`; the server hydrates one lazily and clones only the active track into `Workspace.OpenKartActiveTrack` (`ensureTrackLoaded`, called by `applySessionStart`). Chunk vertex data (`*CollisionData.lua`) lives under `src/server/trackdata/` behind `TrackCollisionRegistry`; replicated `src/shared/track/<Id>Data.lua` carries driveline, checkpoints, minimap, materials, music and `environment`. `TrackIndex.lua` (generated) lists the tracks in menu order.
+- **Rationale:** Megabytes of collision vertices never replicate, a menu or lobby race start now swaps geometry (it used to swap data only), and 21 tracks do not sit in Workspace at once.
+- **Limits:** The simulation pauses while a new track's collision chunks build. `OpenKartSwitchTrack` now restarts the session on the new track. The `MainTrack` references in decision 5 and `tools/debug_viz.luau` are historical: the converter has never emitted one.
+
+## 22. Per-Track Lighting, Sky and Surface Materials (`src/client/TrackEnvironment.lua`, `SurfaceMaterials.lua`)
+- **Decision:** `TrackEnvironment` snapshots the place's Lighting/Atmosphere/Sky on first use, restores it before each apply, and owns one tagged `Sky`. Sandtrack carries no `environment`, so it keeps the place baseline. `SurfaceMaterials.register/setActive` select the per-track `materials` table.
+- **Rationale:** A track switch must not leak lighting, sky or surface behaviour from the previous track.
+
+## 23. Random Track Resolves on the Server (`MenuFlow.sanitizeSessionConfig`, `LobbyState.resolveVoting`)
+- **Decision:** `"random"` is a menu/lobby pseudo-track; menu state keeps it, and the server replaces it with a playable id (injectable `pick` for tests) when the race is built. Selecting a track loads its `defaultLaps`.

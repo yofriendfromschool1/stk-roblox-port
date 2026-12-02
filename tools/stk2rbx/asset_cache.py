@@ -73,7 +73,9 @@ class AssetCache:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         text = json.dumps(self.doc, indent=1, sort_keys=True) + "\n"
-        self.path.write_text(text, encoding="utf-8", newline="\n")
+        tmp = self.path.with_suffix(".json.tmp")
+        tmp.write_text(text, encoding="utf-8", newline="\n")
+        tmp.replace(self.path)
 
     def cached_upload(
         self,

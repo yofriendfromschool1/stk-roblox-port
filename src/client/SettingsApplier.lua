@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
+local TrackEnvironment = require("./TrackEnvironment")
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
 local SettingsApplier = {}
@@ -99,6 +100,7 @@ function SettingsApplier.applyLighting(graphics: SettingsSchema.GraphicsSettings
 	atmosphere.Offset = if graphics.lightScatter then offset else 0
 	atmosphere.Haze = if graphics.lightScatter then haze else 0
 	atmosphere.Glare = if graphics.lightScatter then glare else 0
+	TrackEnvironment.setLightScatter(graphics.lightScatter)
 
 	local specular = original(Lighting, ORIG_SPECULAR, Lighting.EnvironmentSpecularScale)
 	local diffuse = original(Lighting, ORIG_DIFFUSE, Lighting.EnvironmentDiffuseScale)

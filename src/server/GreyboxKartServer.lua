@@ -33,12 +33,13 @@ local PowerupManager = require(Shared.items.PowerupManager)
 local RaceState = require(Shared.sim.RaceState)
 local ReservedLobbyService = require("./ReservedLobbyService")
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
-local SandtrackCollisionData = require(Shared.track.SandtrackCollisionData)
 local SandtrackRoadProbeData = require(Shared.track.SandtrackRoadProbeData)
 local SettingsStore = require("./SettingsStore")
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
 local Standings = require(Shared.race.Standings)
 local TestDummyKart = require(Shared.race.TestDummyKart)
+local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
+local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
 type PlayerKartEntry = {
@@ -310,7 +311,7 @@ local function fireSnapshotPacket(
 	telemetryRemote:FireClient(entry.player, payload, noticeArg)
 end
 
-local function buildChunkMeshPart(chunk: SandtrackCollisionData.CollisionChunk): (boolean, MeshPart | string)
+local function buildChunkMeshPart(chunk: TrackCollisionRegistry.CollisionChunk): (boolean, MeshPart | string)
 	local function tryCreate(extrudeBackface: boolean, fidelity: Enum.CollisionFidelity): (boolean, any)
 		return pcall(function(): MeshPart
 			local em = AssetService:CreateEditableMesh()
@@ -346,9 +347,72 @@ local function buildChunkMeshPart(chunk: SandtrackCollisionData.CollisionChunk):
 	if not ok then
 		ok, res = tryCreate(true, Enum.CollisionFidelity.Hull)
 	end
+	if not ok then
+		ok, res = tryCreate(true, Enum.CollisionFidelity.Box)
+	end
 	return ok, res
 end
 
+-- Builds the invisible collision chunks of one track under `surfaces` (16 EditableMesh builds in flight).
+local function buildCollisionChunks(trackId: string, surfaces: Folder)
+	local chunks = TrackCollisionRegistry.load(trackId)
+	if chunks == nil then
+		return
+	end
+	local total = #chunks
+	local remaining = total
+	local failedCount = 0
+	local doneEvent = Instance.new("BindableEvent")
+	local batchLimit = 16
+	local nextIdx = 1
+	local function spawnNext()
+		while nextIdx <= total do
+			local idx = nextIdx
+			nextIdx += 1
+			local chunk = chunks[idx]
+			local ok, partOrErr = buildChunkMeshPart(chunk)
+			if ok then
+				local mp = partOrErr :: MeshPart
+				mp.Name = string.format("ColChunk_%03d_%s", idx, chunk.materialStem)
+				mp.Anchored = true
+				mp.CanCollide = true
+				mp.CanTouch = false
+				mp.CanQuery = true
+				mp.DoubleSided = true
+				mp.Transparency = 1
+				mp.CFrame = CFrame.new(chunk.center[1], chunk.center[2], chunk.center[3])
+				mp:SetAttribute("SurfaceMaterial", chunk.material)
+				mp.Parent = surfaces
+			else
+				failedCount += 1
+				warn(
+					string.format(
+						"[OpenKart] ColChunk_%03d_%s failed: %s",
+						idx,
+						chunk.materialStem,
+						tostring(partOrErr)
+					)
+				)
+			end
+			remaining -= 1
+			if remaining == 0 then
+				doneEvent:Fire()
+			end
+		end
+	end
+	for _ = 1, math.min(batchLimit, total) do
+		task.spawn(spawnNext)
+	end
+	if remaining > 0 then
+		doneEvent.Event:Wait()
+	end
+	doneEvent:Destroy()
+	assert(failedCount == 0, string.format("[OpenKart] %d %s collision chunks failed to build", failedCount, trackId))
+end
+
+-- Replaces whatever track is in Workspace with `trackId`: the previous OpenKartActiveTrack clone is destroyed and
+-- the template (ServerStorage.Assets.Tracks, hydrated on demand) is cloned in, so only the active track is
+-- ever present in Workspace.
 local function loadTrackGeometry(trackId: string): (Folder, BasePart)
 	local prevLegacy = Workspace:FindFirstChild("Tracks")
 	if prevLegacy then
@@ -367,70 +431,17 @@ local function loadTrackGeometry(trackId: string): (Folder, BasePart)
 		return createGreyboxArena()
 	end
 
-	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local tracksFolder = if assets then assets:FindFirstChild("Tracks") else nil
-	local template = if tracksFolder then tracksFolder:FindFirstChild(trackId) else nil
-	if template and template:IsA("Model") then
+	KartAssetHydrator.hydrateTrack(trackId)
+	local template = KartAssetHydrator.getTrackTemplate(trackId)
+	if template then
 		local cloned = template:Clone()
 		cloned.Name = TrackRegistry.ACTIVE_TRACK_MODEL_NAME
 		cloned.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		cloned:SetAttribute("TrackId", trackId)
 		local surfaces = cloned:FindFirstChild("Surfaces")
 		local primary: BasePart? = cloned.PrimaryPart or cloned:FindFirstChildWhichIsA("BasePart", true)
 		if surfaces and surfaces:IsA("Folder") and primary then
-			if trackId == "sandtrack" then
-				local total = #SandtrackCollisionData
-				local remaining = total
-				local failedCount = 0
-				local doneEvent = Instance.new("BindableEvent")
-				local batchLimit = 16
-				local nextIdx = 1
-				local function spawnNext()
-					while nextIdx <= total do
-						local idx = nextIdx
-						nextIdx += 1
-						local chunk = SandtrackCollisionData[idx]
-						local ok, partOrErr = buildChunkMeshPart(chunk)
-						if ok then
-							local mp = partOrErr :: MeshPart
-							mp.Name = string.format("ColChunk_%03d_%s", idx, chunk.materialStem)
-							mp.Anchored = true
-							mp.CanCollide = true
-							mp.CanTouch = false
-							mp.CanQuery = true
-							mp.DoubleSided = true
-							mp.Transparency = 1
-							mp.CFrame = CFrame.new(chunk.center[1], chunk.center[2], chunk.center[3])
-							mp:SetAttribute("SurfaceMaterial", chunk.material)
-							mp.Parent = surfaces
-						else
-							failedCount += 1
-							warn(
-								string.format(
-									"[OpenKart] ColChunk_%03d_%s failed: %s",
-									idx,
-									chunk.materialStem,
-									tostring(partOrErr)
-								)
-							)
-						end
-						remaining -= 1
-						if remaining == 0 then
-							doneEvent:Fire()
-						end
-					end
-				end
-				for _ = 1, math.min(batchLimit, total) do
-					task.spawn(spawnNext)
-				end
-				if remaining > 0 then
-					doneEvent.Event:Wait()
-				end
-				doneEvent:Destroy()
-				assert(
-					failedCount == 0,
-					string.format("[OpenKart] %d sandtrack collision chunks failed to build", failedCount)
-				)
-			end
+			buildCollisionChunks(trackId, surfaces)
 			for _, desc in cloned:GetDescendants() do
 				if desc:IsA("BasePart") then
 					if desc:IsDescendantOf(surfaces) then
@@ -469,6 +480,8 @@ function GreyboxKartServer.start()
 	Workspace:SetAttribute("OpenKartActiveTrack", activeTrack.trackId)
 	Workspace:SetAttribute("OpenKartRaceStartTime", Workspace:GetServerTimeNow())
 	local worldQuery = RobloxWorldQuery.create(surfacesFolder)
+	local loadedTrackId = activeTrack.trackId
+	local geometryLoading = false
 
 	local remotesFolder = Instance.new("Folder")
 	remotesFolder.Name = GreyboxProtocol.REMOTES_FOLDER
@@ -660,9 +673,32 @@ function GreyboxKartServer.start()
 		localP2Owner = nil
 	end
 
+	-- Swaps the Workspace geometry (and the world query karts raycast against) when a race needs another track.
+	-- The simulation is paused while the new track's collision chunks build (Heartbeat checks geometryLoading).
+	local function ensureTrackLoaded(trackId: string)
+		while geometryLoading do
+			task.wait(0.05)
+		end
+		if loadedTrackId == trackId then
+			return
+		end
+		geometryLoading = true
+		local ok, err = pcall(function()
+			surfacesFolder, arenaPrimaryPart = loadTrackGeometry(trackId)
+			worldQuery = RobloxWorldQuery.create(surfacesFolder)
+			loadedTrackId = if Workspace:FindFirstChild(GreyboxProtocol.ARENA_NAME) then "openkart_arena" else trackId
+		end)
+		geometryLoading = false
+		if not ok then
+			error(string.format("[OpenKart] failed to load track '%s': %s", trackId, tostring(err)))
+		end
+	end
+
 	local function applySessionStart(rawConfig: any, requestingPlayer: Player?, fromLobby: boolean?)
 		inLobbySession = (fromLobby == true)
 		sessionConfig = MenuFlow.sanitizeSessionConfig(rawConfig)
+		ensureTrackLoaded(sessionConfig.trackId)
+		SurfaceMaterials.setActive(sessionConfig.trackId)
 		Workspace:SetAttribute("OpenKartActiveTrack", sessionConfig.trackId)
 		Workspace:SetAttribute("OpenKartActiveTrackReverse", sessionConfig.reverse == true)
 		activeTrack = TrackRegistry.getOriented(sessionConfig.trackId, sessionConfig.reverse)
@@ -1006,11 +1042,10 @@ function GreyboxKartServer.start()
 			if type(nextTrackId) ~= "string" then
 				return
 			end
-			activeTrack = TrackRegistry.get(nextTrackId)
-			surfacesFolder, arenaPrimaryPart = loadTrackGeometry(activeTrack.trackId)
-			worldQuery = RobloxWorldQuery.create(surfacesFolder)
-			Workspace:SetAttribute("OpenKartActiveTrack", activeTrack.trackId)
-			resetFullRace()
+			-- Studio-only: restart the current session on another track (applySessionStart loads its geometry).
+			local nextConfig = table.clone(sessionConfig)
+			nextConfig.trackId = TrackRegistry.get(nextTrackId).trackId
+			applySessionStart(nextConfig, localP2Owner, inLobbySession)
 		end)
 
 		local debugHarness = Instance.new("BindableFunction")
@@ -1627,6 +1662,9 @@ function GreyboxKartServer.start()
 
 	local voteSnapshotAccum = 0.0
 	RunService.Heartbeat:Connect(function(dt: number)
+		if geometryLoading then
+			return
+		end
 		if sessionPhase ~= "RACING" then
 			if lobby.phase == "VOTING" and lobby.voting.active then
 				local resolvedCfg = LobbyState.tickVoting(lobby, os.clock())

@@ -235,6 +235,13 @@ def license_for(stanzas: list[tuple[list[str], str]], file_name: str) -> str:
             found = license_name
     if found:
         return found
+    # Many track stanzas list extension-less stems ("grass grassroad"); match them case-insensitively.
+    stem = Path(file_name).stem.lower()
+    for patterns, license_name in stanzas:
+        if any("." not in pattern and "*" not in pattern and pattern.lower() == stem for pattern in patterns):
+            found = f"{license_name} (stem match)"
+    if found:
+        return found
     # Upstream sometimes spells a file differently in the stanza; report that rather than hide it.
     for patterns, license_name in stanzas:
         for pattern in patterns:

@@ -87,6 +87,34 @@ local SurfaceMaterials = {}
 SurfaceMaterials.DEFAULT = DEFAULT_MATERIAL
 SurfaceMaterials.SANDTRACK = SANDTRACK_TABLE
 
+-- Per-track tables generated from each track's materials.xml (`<Id>Data.materials`, tools/stk2rbx), keyed by track id.
+local trackTables: { [string]: { [string]: SurfaceMaterial } } = { sandtrack = SANDTRACK_TABLE }
+local activeTable: { [string]: SurfaceMaterial } = SANDTRACK_TABLE
+local activeTrackId = "sandtrack"
+
+-- Registers a track's gameplay-relevant materials (texture name -> overrides); anything absent is the default
+-- material, exactly as STK treats a texture without a <material> entry.
+function SurfaceMaterials.register(trackId: string, entries: { [string]: MaterialOverrides })
+	local built: { [string]: SurfaceMaterial } = {}
+	for name, overrides in entries do
+		built[string.lower(name)] = makeMaterial(name, overrides)
+	end
+	trackTables[trackId] = table.freeze(built)
+	if trackId == activeTrackId then
+		activeTable = trackTables[trackId]
+	end
+end
+
+-- Selects the table `get` consults; called by the server and client whenever the active track changes.
+function SurfaceMaterials.setActive(trackId: string)
+	activeTrackId = trackId
+	activeTable = trackTables[trackId] or table.freeze({})
+end
+
+function SurfaceMaterials.getActiveTrackId(): string
+	return activeTrackId
+end
+
 function SurfaceMaterials.get(name: string?, overrides: { [string]: SurfaceMaterial }?): SurfaceMaterial
 	if name == nil or name == "" then
 		return DEFAULT_MATERIAL
@@ -98,7 +126,7 @@ function SurfaceMaterials.get(name: string?, overrides: { [string]: SurfaceMater
 			return found
 		end
 	end
-	return SANDTRACK_TABLE[key] or DEFAULT_MATERIAL
+	return activeTable[key] or DEFAULT_MATERIAL
 end
 
 return table.freeze(SurfaceMaterials)

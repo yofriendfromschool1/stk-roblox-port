@@ -977,7 +977,10 @@ class TestStk2Rbx(unittest.TestCase):
 
         repo_root = Path(__file__).resolve().parents[2]
         catalog = build_catalog(repo_root)
-        self.assertEqual([t["id"] for t in catalog["tracks"]], ["sandtrack", "zengarden"])
+        self.assertEqual(
+            [t["id"] for t in catalog["tracks"]],
+            ["sandtrack", "zengarden", "abyss", "lighthouse", "snowmountain", "xr591"],
+        )
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
         expected_karts = [
             "adiumy",

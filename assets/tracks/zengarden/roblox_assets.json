@@ -1,0 +1,835 @@
+{
+  "track_id": "zengarden",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_Catail": {
+      "modelAssetId": "129727126253971",
+      "glbFile": "build/tracks/zengarden/submesh_00_Catail.glb",
+      "texture": "Catail.png",
+      "meshId": "rbxassetid://121207985657730",
+      "meshSize": [
+        1.3263473510742188,
+        3.201754093170166,
+        1.7197418212890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_JapanwoodBridge": {
+      "modelAssetId": "131798402630516",
+      "glbFile": "build/tracks/zengarden/submesh_01_JapanwoodBridge.glb",
+      "texture": "JapanwoodBridge.jpg",
+      "meshId": "rbxassetid://98347326591240",
+      "meshSize": [
+        77.54096984863281,
+        10.403961181640625,
+        39.88549041748047
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_ToblackRoad": {
+      "modelAssetId": "70731111094626",
+      "glbFile": "build/tracks/zengarden/submesh_02_ToblackRoad.glb",
+      "texture": "ToblackRoad.jpg",
+      "meshId": "rbxassetid://104320094418814",
+      "meshSize": [
+        96.0810775756836,
+        0.3000054955482483,
+        73.2084732055664
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_blackRoad": {
+      "modelAssetId": "118702780877508",
+      "glbFile": "build/tracks/zengarden/submesh_03_blackRoad.glb",
+      "texture": "blackRoad.jpg",
+      "meshId": "rbxassetid://102933288812615",
+      "meshSize": [
+        108.60813903808594,
+        5.012620449066162,
+        93.02933502197266
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_grass": {
+      "modelAssetId": "106751134152577",
+      "glbFile": "build/tracks/zengarden/submesh_04_grass.glb",
+      "texture": "grass.jpg",
+      "meshId": "rbxassetid://81994191918818",
+      "meshSize": [
+        199.54861450195312,
+        6.150403022766113,
+        181.14874267578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_grassroad": {
+      "modelAssetId": "89905192850685",
+      "glbFile": "build/tracks/zengarden/submesh_05_grassroad.glb",
+      "texture": "grassroad.jpg",
+      "meshId": "rbxassetid://139603896963305",
+      "meshSize": [
+        190.84463500976562,
+        1.4039758443832397,
+        120.84910583496094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_japanRedWood": {
+      "modelAssetId": "89033643248466",
+      "glbFile": "build/tracks/zengarden/submesh_06_japanRedWood.glb",
+      "texture": "japanRedWood.png",
+      "meshId": "rbxassetid://130211287121398",
+      "meshSize": [
+        32.488582611083984,
+        10.641700744628906,
+        34.90351867675781
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_koiFish": {
+      "modelAssetId": "102974711035312",
+      "glbFile": "build/tracks/zengarden/submesh_07_koiFish.glb",
+      "texture": "koiFish.png",
+      "meshId": "rbxassetid://132743425346148",
+      "meshSize": [
+        156.313232421875,
+        3.786562442779541,
+        51.67692947387695
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_landscapeMountFudji": {
+      "modelAssetId": "135127761441327",
+      "glbFile": "build/tracks/zengarden/submesh_08_landscapeMountFudji.glb",
+      "texture": "landscapeMountFudji.jpg",
+      "meshId": "rbxassetid://128746423057837",
+      "meshSize": [
+        596.92822265625,
+        124.43357849121094,
+        664.8466796875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_monumentWater": {
+      "modelAssetId": "136605072653277",
+      "glbFile": "build/tracks/zengarden/submesh_09_monumentWater.glb",
+      "texture": "monumentWater.png",
+      "meshId": "rbxassetid://113924215343234",
+      "meshSize": [
+        5.7965545654296875,
+        16.359844207763672,
+        4.410999298095703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_monumentWater2": {
+      "modelAssetId": "137250591875509",
+      "glbFile": "build/tracks/zengarden/submesh_10_monumentWater2.glb",
+      "texture": "monumentWater2.png",
+      "meshId": "rbxassetid://115748236994723",
+      "meshSize": [
+        5.8672637939453125,
+        16.359844207763672,
+        4.481712341308594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_monumentWater3": {
+      "modelAssetId": "119452837024918",
+      "glbFile": "build/tracks/zengarden/submesh_11_monumentWater3.glb",
+      "texture": "monumentWater3.png",
+      "meshId": "rbxassetid://138938345273754",
+      "meshSize": [
+        5.8672637939453125,
+        16.359844207763672,
+        4.481712341308594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_rockTograss": {
+      "modelAssetId": "107193352211008",
+      "glbFile": "build/tracks/zengarden/submesh_13_rockTograss.glb",
+      "texture": "rockTograss.png",
+      "meshId": "rbxassetid://139128639117631",
+      "meshSize": [
+        211.04092407226562,
+        19.53530502319336,
+        182.24972534179688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_rock_grey": {
+      "modelAssetId": "123455959199836",
+      "glbFile": "build/tracks/zengarden/submesh_14_rock_grey.glb",
+      "texture": "rock_grey.png",
+      "meshId": "rbxassetid://135351502656614",
+      "meshSize": [
+        12.538116455078125,
+        6.2271881103515625,
+        8.814156532287598
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_sakura_leaves": {
+      "modelAssetId": "119637071462837",
+      "glbFile": "build/tracks/zengarden/submesh_15_sakura_leaves.glb",
+      "texture": "sakura_leaves.jpg",
+      "meshId": "rbxassetid://101090581416909",
+      "meshSize": [
+        22.950361251831055,
+        11.340832710266113,
+        28.62881088256836
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_shintoB": {
+      "modelAssetId": "128019764248516",
+      "glbFile": "build/tracks/zengarden/submesh_16_shintoB.glb",
+      "texture": "shintoB.jpg",
+      "meshId": "rbxassetid://131983853932710",
+      "meshSize": [
+        35.05912780761719,
+        4.5419111251831055,
+        35.27812957763672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_generic_rockSnow_a": {
+      "modelAssetId": "109704982469774",
+      "glbFile": "build/tracks/zengarden/submesh_17_stk_generic_rockSnow_a.glb",
+      "texture": "stk_generic_rockSnow_a.png",
+      "meshId": "rbxassetid://134959351554170",
+      "meshSize": [
+        258.24139404296875,
+        54.140625,
+        226.58656311035156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_generic_rockSnow_b": {
+      "modelAssetId": "84014040781318",
+      "glbFile": "build/tracks/zengarden/submesh_18_stk_generic_rockSnow_b.glb",
+      "texture": "stk_generic_rockSnow_b.png",
+      "meshId": "rbxassetid://98978008325263",
+      "meshSize": [
+        191.0748291015625,
+        45.19556427001953,
+        186.22702026367188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stktex_generic_WoodA": {
+      "modelAssetId": "86543817051188",
+      "glbFile": "build/tracks/zengarden/submesh_19_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://130552206875640",
+      "meshSize": [
+        81.73446655273438,
+        29.356603622436523,
+        43.87945556640625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_to_black_rockMountain": {
+      "modelAssetId": "83966794576866",
+      "glbFile": "build/tracks/zengarden/submesh_20_to_black_rockMountain.glb",
+      "texture": "to_black_rockMountain.png",
+      "meshId": "rbxassetid://85404515626913",
+      "meshSize": [
+        181.12335205078125,
+        30.493030548095703,
+        183.8555145263672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_tree_zen": {
+      "modelAssetId": "114987164798753",
+      "glbFile": "build/tracks/zengarden/submesh_21_tree_zen.glb",
+      "texture": "tree_zen.jpg",
+      "meshId": "rbxassetid://138970928630765",
+      "meshSize": [
+        8.646383285522461,
+        11.55811882019043,
+        8.359892845153809
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_tree_zenRed": {
+      "modelAssetId": "102691436886871",
+      "glbFile": "build/tracks/zengarden/submesh_22_tree_zenRed.glb",
+      "texture": "tree_zenRed.jpg",
+      "meshId": "rbxassetid://86393774056530",
+      "meshSize": [
+        24.947629928588867,
+        7.991598129272461,
+        26.9755859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_water_light2": {
+      "modelAssetId": "79373826875248",
+      "glbFile": "build/tracks/zengarden/submesh_23_water_light2.glb",
+      "texture": "water_light2.png",
+      "meshId": "rbxassetid://74519524120601",
+      "meshSize": [
+        191.05238342285156,
+        3.3735156059265137,
+        152.50352478027344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_water_light3": {
+      "modelAssetId": "133222059839763",
+      "glbFile": "build/tracks/zengarden/submesh_24_water_light3.glb",
+      "texture": "water_light3.png",
+      "meshId": "rbxassetid://103279918217355",
+      "meshSize": [
+        61.697322845458984,
+        0,
+        61.69731903076172
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_waterparticles": {
+      "modelAssetId": "132478774542244",
+      "glbFile": "build/tracks/zengarden/submesh_25_waterparticles.glb",
+      "texture": "waterparticles.png",
+      "meshId": "rbxassetid://76805794197936",
+      "meshSize": [
+        2,
+        0,
+        2
+      ],
+      "importFlipY180": true
+    },
+    "AuxBridgeLod50_00_JapanwoodBridge": {
+      "modelAssetId": "118222764782496",
+      "glbFile": "build/tracks/zengarden/auxbridgelod50_00_JapanwoodBridge.glb",
+      "texture": "JapanwoodBridge.jpg",
+      "meshId": "rbxassetid://106829840285344",
+      "meshSize": [
+        16.454519271850586,
+        17.707820892333984,
+        5.368790626525879
+      ],
+      "importFlipY180": true
+    },
+    "AuxBridgeLod50_01_japanRedWood": {
+      "modelAssetId": "86272143272075",
+      "glbFile": "build/tracks/zengarden/auxbridgelod50_01_japanRedWood.glb",
+      "texture": "japanRedWood.png",
+      "meshId": "rbxassetid://90319552389063",
+      "meshSize": [
+        18.68841552734375,
+        20.38123321533203,
+        5.368790626525879
+      ],
+      "importFlipY180": true
+    },
+    "AuxBridgeLod50_02_stktex_generic_WoodA": {
+      "modelAssetId": "102940763043153",
+      "glbFile": "build/tracks/zengarden/auxbridgelod50_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://115820923897516",
+      "meshSize": [
+        19.728307723999023,
+        20.728099822998047,
+        3.7965402603149414
+      ],
+      "importFlipY180": true
+    },
+    "AuxFernLod30_00_vegetation_1": {
+      "modelAssetId": "95279308435276",
+      "glbFile": "build/tracks/zengarden/auxfernlod30_00_vegetation_1.glb",
+      "texture": "vegetation_1.png",
+      "meshId": "rbxassetid://80138363612753",
+      "meshSize": [
+        5.544715881347656,
+        6.624567031860352,
+        3.8654465675354004
+      ],
+      "importFlipY180": true
+    },
+    "AuxPineverylow_00_tree_1Low": {
+      "modelAssetId": "134826741723003",
+      "glbFile": "build/tracks/zengarden/auxpineverylow_00_tree_1Low.glb",
+      "texture": "tree_1Low.png",
+      "meshId": "rbxassetid://76848470737628",
+      "meshSize": [
+        23.880773544311523,
+        0.06628751754760742,
+        12.769356727600098
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_00_submesh": {
+      "modelAssetId": "108644234612933",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://109061869725197",
+      "meshSize": [
+        9.614273071289062,
+        9.614273071289062,
+        4.000000953674316
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_01_JapanwoodBridge": {
+      "modelAssetId": "112969394161912",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_01_JapanwoodBridge.glb",
+      "texture": "JapanwoodBridge.jpg",
+      "meshId": "rbxassetid://139000030543853",
+      "meshSize": [
+        14.033378601074219,
+        14.03338623046875,
+        8.000000953674316
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_02_fence_pagoda": {
+      "modelAssetId": "99615710931384",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_02_fence_pagoda.glb",
+      "texture": "fence_pagoda.png",
+      "meshId": "rbxassetid://104922886529840",
+      "meshSize": [
+        12.826553344726562,
+        12.82655143737793,
+        0.6437241435050964
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_03_japanRedWood": {
+      "modelAssetId": "111670349746723",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_03_japanRedWood.glb",
+      "texture": "japanRedWood.png",
+      "meshId": "rbxassetid://139410118604075",
+      "meshSize": [
+        13.004129409790039,
+        13.004129409790039,
+        0.6437243819236755
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_04_pagoda_wall": {
+      "modelAssetId": "128869129300697",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_04_pagoda_wall.glb",
+      "texture": "pagoda_wall.png",
+      "meshId": "rbxassetid://76052451097185",
+      "meshSize": [
+        9.614274024963379,
+        9.614273071289062,
+        8.000000953674316
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_05_roadRoundBrick": {
+      "modelAssetId": "126854925084430",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_05_roadRoundBrick.glb",
+      "texture": "roadRoundBrick.jpg",
+      "meshId": "rbxassetid://73694592086488",
+      "meshSize": [
+        16.479995727539062,
+        16.480003356933594,
+        2.0000009536743164
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_06_shintoB": {
+      "modelAssetId": "125040959043082",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_06_shintoB.glb",
+      "texture": "shintoB.jpg",
+      "meshId": "rbxassetid://93688928674026",
+      "meshSize": [
+        16.378662109375,
+        16.378662109375,
+        7.504238605499268
+      ],
+      "importFlipY180": true
+    },
+    "AuxPagoda1Lod50_07_stktex_generic_WoodA": {
+      "modelAssetId": "106195529328932",
+      "glbFile": "build/tracks/zengarden/auxpagoda1lod50_07_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://131839153322240",
+      "meshSize": [
+        17.178672790527344,
+        17.17867088317871,
+        12.302032470703125
+      ],
+      "importFlipY180": true
+    },
+    "AuxLimitLod35_00_JapanwoodBridge": {
+      "modelAssetId": "139746722705291",
+      "glbFile": "build/tracks/zengarden/auxlimitlod35_00_JapanwoodBridge.glb",
+      "texture": "JapanwoodBridge.jpg",
+      "meshId": "rbxassetid://109160897457565",
+      "meshSize": [
+        0.4621236026287079,
+        4.303580284118652,
+        2.2500863075256348
+      ],
+      "importFlipY180": true
+    },
+    "AuxLimitLod35_01_detailJapan": {
+      "modelAssetId": "122514094340259",
+      "glbFile": "build/tracks/zengarden/auxlimitlod35_01_detailJapan.glb",
+      "texture": "detailJapan.png",
+      "meshId": "rbxassetid://111812322180518",
+      "meshSize": [
+        0.0017706434009596705,
+        3.774010181427002,
+        1.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxLimitLod35_02_stktex_generic_WoodA": {
+      "modelAssetId": "89831267910782",
+      "glbFile": "build/tracks/zengarden/auxlimitlod35_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://108009468961900",
+      "meshSize": [
+        0.1512758880853653,
+        3.8173844814300537,
+        0.19774194061756134
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane007_00_plants": {
+      "modelAssetId": "113199074421314",
+      "glbFile": "build/tracks/zengarden/auxplane007_00_plants.glb",
+      "texture": "plants.png",
+      "meshId": "rbxassetid://132336736962120",
+      "meshSize": [
+        56.60948944091797,
+        14.21723747253418,
+        56.85643005371094
+      ],
+      "importFlipY180": true
+    },
+    "AuxSakuralowLod100_00_sakura_leaves": {
+      "modelAssetId": "88541933934842",
+      "glbFile": "build/tracks/zengarden/auxsakuralowlod100_00_sakura_leaves.glb",
+      "texture": "sakura_leaves.jpg",
+      "meshId": "rbxassetid://102050552207808",
+      "meshSize": [
+        4.818345546722412,
+        11.188275337219238,
+        4.8183465003967285
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterlily_00_waterlily": {
+      "modelAssetId": "81261705572673",
+      "glbFile": "build/tracks/zengarden/auxwaterlily_00_waterlily.glb",
+      "texture": "waterlily.png",
+      "meshId": "rbxassetid://126323560796835",
+      "meshSize": [
+        15.570943832397461,
+        0,
+        13.020170211791992
+      ],
+      "importFlipY180": true
+    },
+    "AuxCatailvegLod50_00_Catail": {
+      "modelAssetId": "96019651234671",
+      "glbFile": "build/tracks/zengarden/auxcatailveglod50_00_Catail.glb",
+      "texture": "Catail.png",
+      "meshId": "rbxassetid://113249720704460",
+      "meshSize": [
+        6.724365234375,
+        14.921350479125977,
+        6.842442989349365
+      ],
+      "importFlipY180": true
+    },
+    "AuxSakurapineLod45_00_sakura_leaves": {
+      "modelAssetId": "103121949411018",
+      "glbFile": "build/tracks/zengarden/auxsakurapinelod45_00_sakura_leaves.glb",
+      "texture": "sakura_leaves.jpg",
+      "meshId": "rbxassetid://131076344969332",
+      "meshSize": [
+        16.300899505615234,
+        11.765084266662598,
+        17.845985412597656
+      ],
+      "importFlipY180": true
+    },
+    "AuxSakurapineLod45_01_tree_zen": {
+      "modelAssetId": "75121250594314",
+      "glbFile": "build/tracks/zengarden/auxsakurapinelod45_01_tree_zen.glb",
+      "texture": "tree_zen.jpg",
+      "meshId": "rbxassetid://72831805235503",
+      "meshSize": [
+        6.978358268737793,
+        12.864593505859375,
+        14.049081802368164
+      ],
+      "importFlipY180": true
+    },
+    "AuxClouds_00_dynamic_clouds": {
+      "modelAssetId": "108191819485841",
+      "glbFile": "build/tracks/zengarden/auxclouds_00_dynamic_clouds.glb",
+      "texture": "dynamic_clouds.png",
+      "meshId": "rbxassetid://75645646683821",
+      "meshSize": [
+        721.0864868164062,
+        301.29473876953125,
+        721.0864868164062
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianLantern_a_00_stkflag_asianPaperLantern_a": {
+      "modelAssetId": "71341490327064",
+      "glbFile": "build/tracks/zengarden/lib_stklib_asianlantern_a_00_stkflag_asianPaperLantern_a.glb",
+      "texture": "stkflag_asianPaperLantern_a.png",
+      "meshId": "rbxassetid://74996814625250",
+      "meshSize": [
+        1.0949398279190063,
+        1.5414060354232788,
+        1.1199705600738525
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_00_stk_generic_asianRoof_a": {
+      "modelAssetId": "86615559285375",
+      "glbFile": "build/tracks/zengarden/lib_stklib_asianwoodpost_a_00_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://89670092868382",
+      "meshSize": [
+        1.3026988506317139,
+        0.36989903450012207,
+        1.3603507280349731
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_01_stktex_generic_WoodC": {
+      "modelAssetId": "70578499806903",
+      "glbFile": "build/tracks/zengarden/lib_stklib_asianwoodpost_a_01_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://129039548140679",
+      "meshSize": [
+        1.3026988506317139,
+        2.6101479530334473,
+        1.31613290309906
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_02_stktex_generic_WoodF": {
+      "modelAssetId": "122353114624932",
+      "glbFile": "build/tracks/zengarden/lib_stklib_asianwoodpost_a_02_stktex_generic_WoodF.glb",
+      "texture": "stktex_generic_WoodF.png",
+      "meshId": "rbxassetid://84448148869690",
+      "meshSize": [
+        1.1084247827529907,
+        1.4421358108520508,
+        0.808424711227417
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "110181327529225",
+      "glbFile": "build/tracks/zengarden/lib_stklib_asianwoodpost_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://90442501508776",
+      "meshSize": [
+        0.5244947671890259,
+        0.24772679805755615,
+        0.5244947671890259
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPineTree_a_00_stklib_conifer_a_low": {
+      "modelAssetId": "93881201562476",
+      "glbFile": "build/tracks/zengarden/lib_stklib_lowpinetree_a_00_stklib_conifer_a_low.glb",
+      "texture": "stklib_conifer_a_low.png",
+      "meshId": "rbxassetid://117334163494092",
+      "meshSize": [
+        8.390352249145508,
+        11,
+        8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_00_stk_pineBranch_a": {
+      "modelAssetId": "78548210293326",
+      "glbFile": "build/tracks/zengarden/lib_stklib_pinetree_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://126679250698186",
+      "meshSize": [
+        13.68326187133789,
+        14.537571907043457,
+        13.518630027770996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_01_stktex_treeBark_a": {
+      "modelAssetId": "120638886788773",
+      "glbFile": "build/tracks/zengarden/lib_stklib_pinetree_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://123689757826248",
+      "meshSize": [
+        1.5895686149597168,
+        16.049583435058594,
+        1.615762710571289
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_00_stk_generic_asianRoof_a": {
+      "modelAssetId": "104589786563539",
+      "glbFile": "build/tracks/zengarden/lib_stklib_redtoriiportal_a_00_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://127259101854070",
+      "meshSize": [
+        28.64693260192871,
+        2.3912391662597656,
+        2.497600793838501
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_01_stktex_generic_WoodC": {
+      "modelAssetId": "77299126394789",
+      "glbFile": "build/tracks/zengarden/lib_stklib_redtoriiportal_a_01_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://125271450513548",
+      "meshSize": [
+        21.73853302001953,
+        15.319903373718262,
+        2.257188081741333
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_02_stktex_generic_WoodF": {
+      "modelAssetId": "112974191814158",
+      "glbFile": "build/tracks/zengarden/lib_stklib_redtoriiportal_a_02_stktex_generic_WoodF.glb",
+      "texture": "stktex_generic_WoodF.png",
+      "meshId": "rbxassetid://82714191927991",
+      "meshSize": [
+        28.64693260192871,
+        7.1199798583984375,
+        2.497600793838501
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "91967009720838",
+      "glbFile": "build/tracks/zengarden/lib_stklib_redtoriiportal_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://124822175205055",
+      "meshSize": [
+        23.091327667236328,
+        4.818964958190918,
+        2.9765307903289795
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "108540097865004",
+      "glbFile": "build/tracks/zengarden/lib_stklib_stkvertical_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://88174609819151",
+      "meshSize": [
+        2,
+        9.992947578430176,
+        0.10000026226043701
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "blackRoad.jpg": "rbxassetid://102349880199158",
+    "Catail.png": "rbxassetid://118172509298189",
+    "detailJapan.png": "rbxassetid://132172136908701",
+    "dynamic_clouds_substitute_cc0.png": "rbxassetid://76748279843470",
+    "fence_pagoda.png": "rbxassetid://92030000026783",
+    "grass.jpg": "rbxassetid://106493092329125",
+    "grassroad.jpg": "rbxassetid://138562352107995",
+    "japanRedWood.png": "rbxassetid://129756024678723",
+    "JapanwoodBridge.jpg": "rbxassetid://116536485596056",
+    "koiFish.png": "rbxassetid://92854909755455",
+    "landscapeMountFudji.jpg": "rbxassetid://101672391197699",
+    "monumentWater.png": "rbxassetid://117188768931193",
+    "monumentWater2.png": "rbxassetid://129559514066949",
+    "monumentWater3.png": "rbxassetid://135410418632094",
+    "pagoda_wall.png": "rbxassetid://86003526700033",
+    "plants.png": "rbxassetid://80235805250660",
+    "roadRoundBrick.jpg": "rbxassetid://107291128572198",
+    "rockTograss.png": "rbxassetid://89458813894130",
+    "rock_grey_substitute_cc0.png": "rbxassetid://79229010879556",
+    "sakura_leaves_masked.png": "rbxassetid://75504717293684",
+    "shintoB.jpg": "rbxassetid://131957992271279",
+    "stkflag_asianPaperLantern_a.png": "rbxassetid://116100222345593",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stklib_conifer_a_low.png": "rbxassetid://84540373978242",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_WoodC.png": "rbxassetid://91044775014425",
+    "stktex_generic_WoodF.png": "rbxassetid://113267968201324",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "stk_generic_asianRoof_a.png": "rbxassetid://125459164642319",
+    "stk_generic_rockSnow_a.png": "rbxassetid://81849321057344",
+    "stk_generic_rockSnow_b.png": "rbxassetid://92271680248545",
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "ToblackRoad.jpg": "rbxassetid://81681363316419",
+    "to_black_rockMountain.png": "rbxassetid://108976887502248",
+    "tree_1Low.png": "rbxassetid://105830406373967",
+    "tree_zenRed.jpg": "rbxassetid://135536188074126",
+    "tree_zen_substitute_cc0.png": "rbxassetid://71392881895585",
+    "vegetation_1.png": "rbxassetid://71166496456167",
+    "waterlily_substitute_cc0.png": "rbxassetid://133606159837512",
+    "waterparticles_substitute_cc0.png": "rbxassetid://75350376908965",
+    "water_light2_substitute_cc0.png": "rbxassetid://89285261958432",
+    "water_light3.png": "rbxassetid://108890096272651",
+    "zenSkyTop_substitute_cc0.png": "rbxassetid://117063494669207",
+    "zenSky_substitute_cc0.png": "rbxassetid://93913791802965",
+    "sshot-zengarden.png": "rbxassetid://73761720415471"
+  },
+  "textureDecalIds": {
+    "Catail.png": "128687331182206",
+    "JapanwoodBridge.jpg": "121976019730350",
+    "ToblackRoad.jpg": "80804430205491",
+    "blackRoad.jpg": "135386031142776",
+    "detailJapan.png": "109769603400059",
+    "dynamic_clouds_substitute_cc0.png": "83508620742413",
+    "fence_pagoda.png": "132938994413130",
+    "grass.jpg": "132580127823198",
+    "grassroad.jpg": "79710403242055",
+    "japanRedWood.png": "80919178053166",
+    "koiFish.png": "72691670052423",
+    "landscapeMountFudji.jpg": "105553989453486",
+    "monumentWater.png": "128334772004971",
+    "monumentWater2.png": "77201478067735",
+    "monumentWater3.png": "76565900830084",
+    "pagoda_wall.png": "106281068022098",
+    "plants.png": "80174869138053",
+    "roadRoundBrick.jpg": "82927270829786",
+    "rockTograss.png": "111620674950451",
+    "rock_grey_substitute_cc0.png": "91493461536826",
+    "sakura_leaves_masked.png": "72292683158451",
+    "shintoB.jpg": "129788162154197",
+    "stk_generic_asianRoof_a.png": "122607746291293",
+    "stk_generic_rockSnow_a.png": "132659466746023",
+    "stk_generic_rockSnow_b.png": "72465007517035",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stkflag_asianPaperLantern_a.png": "90382898119809",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stklib_conifer_a_low.png": "138827352308160",
+    "stktex_generic_WoodC.png": "110469929728512",
+    "stktex_generic_WoodF.png": "95196351367089",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_treeBark_a.png": "106378861135502",
+    "to_black_rockMountain.png": "82170105942508",
+    "tree_1Low.png": "139256436404117",
+    "tree_zenRed.jpg": "113475280722446",
+    "tree_zen_substitute_cc0.png": "101216677639114",
+    "vegetation_1.png": "123882600015344",
+    "water_light2_substitute_cc0.png": "83639288519541",
+    "water_light3.png": "96163397641232",
+    "waterlily_substitute_cc0.png": "79870618490857",
+    "waterparticles_substitute_cc0.png": "80315186389942",
+    "zenSkyTop_substitute_cc0.png": "134125910281381",
+    "zenSky_substitute_cc0.png": "124772291483593",
+    "sshot-zengarden.png": "71575093173946"
+  }
+}

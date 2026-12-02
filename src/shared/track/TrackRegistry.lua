@@ -7,7 +7,8 @@
 
 local GreyboxArenaData = require("./GreyboxArenaData")
 local Math3D = require("../sim/Math3D")
-local SandtrackData = require("./SandtrackData")
+local SurfaceMaterials = require("./SurfaceMaterials")
+local TrackIndex = require("./TrackIndex")
 
 export type DrivelineBranch = {
 	fromQuad: number,
@@ -24,9 +25,25 @@ export type CheckpointSpec = {
 	p2: { x: number, y: number, z: number },
 }
 
+-- Lighting, fog and sky from the track's scene.xml `<sun>` / `<sky-box>` (src/tracks/track.cpp:L2419-L2550, STK 1.5).
+-- Colours are 0-255 RGB triples; positions are Roblox studs (STK +Z flipped); sky faces are rbxassetid:// image ids.
+export type TrackEnvironment = {
+	isDuringDay: boolean,
+	ambient: { number }?,
+	sunDiffuse: { number }?,
+	sunSpecular: { number }?,
+	sunPosition: { number }?,
+	fog: { color: { number }, startM: number, endM: number, maxFraction: number }?,
+	skyColor: { number }?,
+	skyBox: { top: string, bottom: string, left: string, right: string, front: string, back: string }?,
+	lightshaft: { color: { number }, opacity: number }?,
+}
+
 export type TrackConfig = {
 	trackId: string,
 	name: string,
+	defaultLaps: number?,
+	environment: TrackEnvironment?,
 	musicId: string?,
 	voidResetYMeters: number,
 	startPos: Math3D.Vec3,
@@ -45,25 +62,36 @@ local TrackRegistry = {}
 TrackRegistry.DEFAULT_TRACK_ID = "sandtrack"
 TrackRegistry.ACTIVE_TRACK_MODEL_NAME = "OpenKartActiveTrack"
 
-local slot0 = SandtrackData.startTransforms[1]
-local slot1 = SandtrackData.startTransforms[2]
+-- Fields the committed SandtrackData predates (newer generated data carries them itself, e.g. ZengardenData).
+local DATA_FALLBACKS: { [string]: { musicId: string?, defaultLaps: number? } } = {
+	-- stk-assets/tracks/sandtrack/track.xml:L7 (egypt.music), default-number-of-laps
+	sandtrack = { musicId = "egypt", defaultLaps = 5 },
+}
 
-local TRACKS: { [string]: TrackConfig } = {
-	sandtrack = {
-		trackId = "sandtrack",
-		name = SandtrackData.name,
-		musicId = "egypt", -- stk-assets/tracks/sandtrack/track.xml:L7 (egypt.music)
-		voidResetYMeters = SandtrackData.voidResetYMeters,
+local function configFromData(data: any): TrackConfig
+	local fallback = DATA_FALLBACKS[data.trackId]
+	local slot0 = data.startTransforms[1]
+	local slot1 = data.startTransforms[2]
+	return {
+		trackId = data.trackId,
+		name = data.name,
+		defaultLaps = data.defaultLaps or (fallback and fallback.defaultLaps),
+		environment = data.environment,
+		musicId = data.musicId or (fallback and fallback.musicId), -- track.xml `music` stem, a MusicCatalog id
+		voidResetYMeters = data.voidResetYMeters,
 		startPos = { x = slot0.pos.x, y = slot0.pos.y, z = slot0.pos.z },
 		startYawRad = slot0.yawRad,
 		dummyStartPos = { x = slot1.pos.x, y = slot1.pos.y, z = slot1.pos.z },
 		dummyStartYawRad = slot1.yawRad,
-		drivelineQuadCenters = SandtrackData.drivelineQuadCenters,
-		drivelineBranches = SandtrackData.drivelineBranches :: any,
-		checkpoints = SandtrackData.checkpoints :: any,
-		minimapBounds = SandtrackData.minimapBounds,
-		items = SandtrackData.items :: any,
-	},
+		drivelineQuadCenters = data.drivelineQuadCenters,
+		drivelineBranches = data.drivelineBranches,
+		checkpoints = data.checkpoints,
+		minimapBounds = data.minimapBounds,
+		items = data.items,
+	}
+end
+
+local TRACKS: { [string]: TrackConfig } = {
 	openkart_arena = {
 		trackId = "openkart_arena",
 		name = "OpenKart Greybox Arena",
@@ -113,11 +141,37 @@ local TRACKS: { [string]: TrackConfig } = {
 	},
 }
 
-function TrackRegistry.get(trackId: string?): TrackConfig
-	if type(trackId) == "string" and TRACKS[trackId] ~= nil then
-		return TRACKS[trackId]
+-- Converted STK tracks come from the generated TrackIndex, in menu order.
+for _, id in TrackIndex.order do
+	local data = TrackIndex.data[id]
+	TRACKS[id] = configFromData(data)
+	if data.materials ~= nil then
+		SurfaceMaterials.register(id, data.materials)
 	end
-	return TRACKS[TrackRegistry.DEFAULT_TRACK_ID]
+end
+
+function TrackRegistry.trackIds(): { string }
+	return table.clone(TrackIndex.order :: any)
+end
+
+function TrackRegistry.has(trackId: string?): boolean
+	return type(trackId) == "string" and TRACKS[trackId] ~= nil
+end
+
+function TrackRegistry.get(trackId: string?): TrackConfig
+	if type(trackId) ~= "string" or TRACKS[trackId] == nil then
+		if trackId ~= nil then
+			warn(
+				string.format(
+					"[OpenKart] Unknown track '%s'; using %s",
+					tostring(trackId),
+					TrackRegistry.DEFAULT_TRACK_ID
+				)
+			)
+		end
+		return TRACKS[TrackRegistry.DEFAULT_TRACK_ID]
+	end
+	return TRACKS[trackId]
 end
 
 local function wrapPi(a: number): number
@@ -192,6 +246,8 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 	return {
 		trackId = base.trackId,
 		name = base.name,
+		defaultLaps = base.defaultLaps,
+		environment = base.environment,
 		musicId = base.musicId,
 		voidResetYMeters = base.voidResetYMeters,
 		startPos = { x = base.startPos.x - fwdX * 4.0, y = base.startPos.y, z = base.startPos.z - fwdZ * 4.0 },

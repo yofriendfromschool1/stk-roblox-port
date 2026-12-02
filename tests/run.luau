@@ -47,6 +47,7 @@ local suites = {
 	{ name = "KartGfx", tests = require("./KartGfx.spec") },
 	{ name = "SkidMarks", tests = require("./SkidMarks.spec") },
 	{ name = "VfxAssets", tests = require("./VfxAssets.spec") },
+	{ name = "MultiTrack", tests = require("./MultiTrack.spec") },
 }
 
 local passed = 0

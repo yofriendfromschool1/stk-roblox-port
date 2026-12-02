@@ -7,352 +7,882 @@
     "Submesh_00_submesh": {
       "modelAssetId": "138453095489953",
       "glbFile": "build/tracks/abyss/submesh_00_submesh.glb",
-      "texture": ""
+      "texture": "",
+      "meshId": "rbxassetid://120588309470252",
+      "meshSize": [
+        32.671051025390625,
+        49.38835906982422,
+        333.0908508300781
+      ],
+      "importFlipY180": true
     },
     "Submesh_01_gfxGlow_green_a": {
       "modelAssetId": "133314554715842",
       "glbFile": "build/tracks/abyss/submesh_01_gfxGlow_green_a.glb",
-      "texture": "gfxGlow_green_a.png"
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://85487232228730",
+      "meshSize": [
+        0.5081024169921875,
+        0.5081024169921875,
+        0.1276703178882599
+      ],
+      "importFlipY180": true
     },
     "Submesh_02_gfxGlow_yellow_a": {
       "modelAssetId": "87995869004455",
       "glbFile": "build/tracks/abyss/submesh_02_gfxGlow_yellow_a.glb",
-      "texture": "gfxGlow_yellow_a.png"
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://82861814515435",
+      "meshSize": [
+        4.439727783203125,
+        0.36757659912109375,
+        0.12768590450286865
+      ],
+      "importFlipY180": true
     },
     "Submesh_03_glass_crack": {
       "modelAssetId": "84680819809931",
       "glbFile": "build/tracks/abyss/submesh_03_glass_crack.glb",
-      "texture": "glass_crack.png"
+      "texture": "glass_crack.png",
+      "meshId": "rbxassetid://77562898179073",
+      "meshSize": [
+        26.1954345703125,
+        11.215461730957031,
+        15.770781517028809
+      ],
+      "importFlipY180": true
     },
     "Submesh_04_oceanicWater": {
       "modelAssetId": "91367040267578",
       "glbFile": "build/tracks/abyss/submesh_04_oceanicWater.glb",
-      "texture": "oceanicWater.png"
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://113551899815948",
+      "meshSize": [
+        287.6187744140625,
+        118.64802551269531,
+        331.462158203125
+      ],
+      "importFlipY180": true
     },
     "Submesh_05_oceanic_water_normal": {
       "modelAssetId": "133859100699972",
       "glbFile": "build/tracks/abyss/submesh_05_oceanic_water_normal.glb",
-      "texture": "oceanic_water_normal.png"
+      "texture": "oceanic_water_normal.png",
+      "meshId": "rbxassetid://79304770989871",
+      "meshSize": [
+        214.03298950195312,
+        33.96323776245117,
+        321.4722900390625
+      ],
+      "importFlipY180": true
     },
     "Submesh_06_stk_generic_borderA": {
       "modelAssetId": "118045849672001",
       "glbFile": "build/tracks/abyss/submesh_06_stk_generic_borderA.glb",
-      "texture": "stk_generic_borderA.png"
+      "texture": "stk_generic_borderA.png",
+      "meshId": "rbxassetid://117626554729616",
+      "meshSize": [
+        286.9043884277344,
+        17.471458435058594,
+        317.5312194824219
+      ],
+      "importFlipY180": true
     },
     "Submesh_07_stk_generic_greyWall_a": {
       "modelAssetId": "83655228991499",
       "glbFile": "build/tracks/abyss/submesh_07_stk_generic_greyWall_a.glb",
-      "texture": "stk_generic_greyWall_a.png"
+      "texture": "stk_generic_greyWall_a.png",
+      "meshId": "rbxassetid://113325127168599",
+      "meshSize": [
+        502.73309326171875,
+        120.74179077148438,
+        444.7589111328125
+      ],
+      "importFlipY180": true
     },
     "Submesh_08_stk_generic_gridA": {
       "modelAssetId": "85458223754887",
       "glbFile": "build/tracks/abyss/submesh_08_stk_generic_gridA.glb",
-      "texture": "stk_generic_gridA.png"
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://76891379060428",
+      "meshSize": [
+        282.90411376953125,
+        17.16679573059082,
+        313.531982421875
+      ],
+      "importFlipY180": true
     },
     "Submesh_09_stk_generic_ironA": {
       "modelAssetId": "75462548714649",
       "glbFile": "build/tracks/abyss/submesh_09_stk_generic_ironA.glb",
-      "texture": "stk_generic_ironA.png"
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://115081673778950",
+      "meshSize": [
+        222.1763458251953,
+        132.4675750732422,
+        397.39984130859375
+      ],
+      "importFlipY180": true
     },
     "Submesh_10_stk_generic_sand_a": {
       "modelAssetId": "128576536636032",
       "glbFile": "build/tracks/abyss/submesh_10_stk_generic_sand_a.glb",
-      "texture": "stk_generic_sand_a.png"
+      "texture": "stk_generic_sand_a.png",
+      "meshId": "rbxassetid://104025647163644",
+      "meshSize": [
+        280.55120849609375,
+        2.9623374938964844,
+        163.33872985839844
+      ],
+      "importFlipY180": true
     },
     "Submesh_11_stk_generic_sand_b": {
       "modelAssetId": "134340539801331",
       "glbFile": "build/tracks/abyss/submesh_11_stk_generic_sand_b.glb",
-      "texture": "stk_generic_sand_b.png"
+      "texture": "stk_generic_sand_b.png",
+      "meshId": "rbxassetid://133643218030112",
+      "meshSize": [
+        864.8720703125,
+        48.28102493286133,
+        570.8130493164062
+      ],
+      "importFlipY180": true
     },
     "Submesh_12_stk_greyMetal_a": {
       "modelAssetId": "123812561345578",
       "glbFile": "build/tracks/abyss/submesh_12_stk_greyMetal_a.glb",
-      "texture": "stk_greyMetal_a.png"
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://129489028600516",
+      "meshSize": [
+        283.73968505859375,
+        132.1150665283203,
+        394.961181640625
+      ],
+      "importFlipY180": true
     },
     "Submesh_13_stk_longEmptyPanel_a": {
       "modelAssetId": "132051824990838",
       "glbFile": "build/tracks/abyss/submesh_13_stk_longEmptyPanel_a.glb",
-      "texture": "stk_longEmptyPanel_a.png"
+      "texture": "stk_longEmptyPanel_a.png",
+      "meshId": "rbxassetid://136616079340772",
+      "meshSize": [
+        5.349639892578125,
+        5.62493896484375,
+        2.6356358528137207
+      ],
+      "importFlipY180": true
     },
     "Submesh_14_stk_lowPolyFish_a": {
       "modelAssetId": "71796901556320",
       "glbFile": "build/tracks/abyss/submesh_14_stk_lowPolyFish_a.glb",
-      "texture": "stk_lowPolyFish_a.png"
+      "texture": "stk_lowPolyFish_a.png",
+      "meshId": "rbxassetid://119206768683406",
+      "meshSize": [
+        462.0499267578125,
+        104.72035217285156,
+        413.102294921875
+      ],
+      "importFlipY180": true
     },
     "Submesh_15_stk_metalRustedBlue_a": {
       "modelAssetId": "113826390277153",
       "glbFile": "build/tracks/abyss/submesh_15_stk_metalRustedBlue_a.glb",
-      "texture": "stk_metalRustedBlue_a.png"
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://77155942540643",
+      "meshSize": [
+        161.17462158203125,
+        132.0030517578125,
+        271.464599609375
+      ],
+      "importFlipY180": true
     },
     "Submesh_16_stkflag_abyssBanner_a": {
       "modelAssetId": "111554968991505",
       "glbFile": "build/tracks/abyss/submesh_16_stkflag_abyssBanner_a.glb",
-      "texture": "stkflag_abyssBanner_a.png"
+      "texture": "stkflag_abyssBanner_a.png",
+      "meshId": "rbxassetid://81972614770886",
+      "meshSize": [
+        1.513665795326233,
+        6.161797523498535,
+        36.11773681640625
+      ],
+      "importFlipY180": true
     },
     "Submesh_17_stktex_generic_cobbleStoneA": {
       "modelAssetId": "135710283135232",
       "glbFile": "build/tracks/abyss/submesh_17_stktex_generic_cobbleStoneA.glb",
-      "texture": "stktex_generic_cobbleStoneA.png"
+      "texture": "stktex_generic_cobbleStoneA.png",
+      "meshId": "rbxassetid://96766932386908",
+      "meshSize": [
+        323.68133544921875,
+        62.663185119628906,
+        209.9459228515625
+      ],
+      "importFlipY180": true
     },
     "Submesh_18_stktex_generic_concreteA": {
       "modelAssetId": "98927755318785",
       "glbFile": "build/tracks/abyss/submesh_18_stktex_generic_concreteA.glb",
-      "texture": "stktex_generic_concreteA.png"
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://93416459890177",
+      "meshSize": [
+        580.57470703125,
+        70.55543518066406,
+        528.6727294921875
+      ],
+      "importFlipY180": true
     },
     "Submesh_19_stktex_generic_coral_a": {
       "modelAssetId": "111894528371645",
       "glbFile": "build/tracks/abyss/submesh_19_stktex_generic_coral_a.glb",
-      "texture": "stktex_generic_coral_a.png"
+      "texture": "stktex_generic_coral_a.png",
+      "meshId": "rbxassetid://76102211828470",
+      "meshSize": [
+        335.62982177734375,
+        34.046051025390625,
+        321.42132568359375
+      ],
+      "importFlipY180": true
     },
     "Submesh_20_stktex_generic_rockA": {
       "modelAssetId": "105806908506662",
       "glbFile": "build/tracks/abyss/submesh_20_stktex_generic_rockA.glb",
-      "texture": "stktex_generic_rockA.png"
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://80317351050908",
+      "meshSize": [
+        132.63156127929688,
+        22.295289993286133,
+        167.12551879882812
+      ],
+      "importFlipY180": true
     },
     "Submesh_21_stktex_generic_underwaterRock_a": {
       "modelAssetId": "114897947271163",
       "glbFile": "build/tracks/abyss/submesh_21_stktex_generic_underwaterRock_a.glb",
-      "texture": "stktex_generic_underwaterRock_a.png"
+      "texture": "stktex_generic_underwaterRock_a.png",
+      "meshId": "rbxassetid://74857201895799",
+      "meshSize": [
+        868.6478271484375,
+        87.38484954833984,
+        552.1513671875
+      ],
+      "importFlipY180": true
     },
     "Submesh_22_stktex_generic_waterConcreteA": {
       "modelAssetId": "114176588592765",
       "glbFile": "build/tracks/abyss/submesh_22_stktex_generic_waterConcreteA.glb",
-      "texture": "stktex_generic_waterConcreteA.png"
+      "texture": "stktex_generic_waterConcreteA.png",
+      "meshId": "rbxassetid://89641256163676",
+      "meshSize": [
+        280.55120849609375,
+        10.962337493896484,
+        163.33872985839844
+      ],
+      "importFlipY180": true
     },
     "Submesh_23_stktex_rope_a": {
       "modelAssetId": "125488881862191",
       "glbFile": "build/tracks/abyss/submesh_23_stktex_rope_a.glb",
-      "texture": "stktex_rope_a.png"
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://110903211754493",
+      "meshSize": [
+        160.47842407226562,
+        117.48123168945312,
+        299.8939208984375
+      ],
+      "importFlipY180": true
     },
     "AuxStartChecker_00_stkflag_blueCheckBorard_a": {
       "modelAssetId": "121107399449175",
       "glbFile": "build/tracks/abyss/auxstartchecker_00_stkflag_blueCheckBorard_a.glb",
-      "texture": "stkflag_blueCheckBorard_a.png"
+      "texture": "stkflag_blueCheckBorard_a.png",
+      "meshId": "rbxassetid://138291965737273",
+      "meshSize": [
+        0.13437867164611816,
+        3.341984748840332,
+        13.516831398010254
+      ],
+      "importFlipY180": true
     },
     "AuxStartCheckerReverse_00_stkflag_blueCheckBorard_a": {
       "modelAssetId": "88340926249138",
       "glbFile": "build/tracks/abyss/auxstartcheckerreverse_00_stkflag_blueCheckBorard_a.glb",
-      "texture": "stkflag_blueCheckBorard_a.png"
+      "texture": "stkflag_blueCheckBorard_a.png",
+      "meshId": "rbxassetid://71577163161891",
+      "meshSize": [
+        0.18483233451843262,
+        3.419757843017578,
+        13.703299522399902
+      ],
+      "importFlipY180": true
     },
     "AuxUnderwaterLights_00_underwater_lights": {
       "modelAssetId": "73277387147575",
       "glbFile": "build/tracks/abyss/auxunderwaterlights_00_underwater_lights.glb",
-      "texture": "underwater_lights.png"
+      "texture": "underwater_lights.png",
+      "meshId": "rbxassetid://113165248557985",
+      "meshSize": [
+        157.873046875,
+        28.419626235961914,
+        136.44735717773438
+      ],
+      "importFlipY180": true
     },
     "AuxSubmarineSphereA_00_submesh": {
       "modelAssetId": "105373961894967",
       "glbFile": "build/tracks/abyss/auxsubmarinespherea_00_submesh.glb",
-      "texture": ""
+      "texture": "",
+      "meshId": "rbxassetid://116929032130028",
+      "meshSize": [
+        4.002340316772461,
+        4.208309650421143,
+        1.61212158203125
+      ],
+      "importFlipY180": true
     },
     "AuxSubmarineSphereA_01_gfxGlow_green_a": {
       "modelAssetId": "104129891965185",
       "glbFile": "build/tracks/abyss/auxsubmarinespherea_01_gfxGlow_green_a.glb",
-      "texture": "gfxGlow_green_a.png"
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://122731872411029",
+      "meshSize": [
+        0.5081017017364502,
+        0.5081017017364502,
+        0.12767770886421204
+      ],
+      "importFlipY180": true
     },
     "AuxSubmarineSphereA_02_gfxGlow_yellow_a": {
       "modelAssetId": "73674187030611",
       "glbFile": "build/tracks/abyss/auxsubmarinespherea_02_gfxGlow_yellow_a.glb",
-      "texture": "gfxGlow_yellow_a.png"
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://80613052934057",
+      "meshSize": [
+        4.439733505249023,
+        0.36757445335388184,
+        0.12767809629440308
+      ],
+      "importFlipY180": true
     },
     "AuxSubmarineSphereA_03_stk_generic_ironA": {
       "modelAssetId": "116940179246312",
       "glbFile": "build/tracks/abyss/auxsubmarinespherea_03_stk_generic_ironA.glb",
-      "texture": "stk_generic_ironA.png"
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://98976204970356",
+      "meshSize": [
+        4.605510711669922,
+        3.894310474395752,
+        4.072504043579102
+      ],
+      "importFlipY180": true
     },
     "AuxSubmarineSphereA_04_stk_greyMetal_a": {
       "modelAssetId": "72051818818487",
       "glbFile": "build/tracks/abyss/auxsubmarinespherea_04_stk_greyMetal_a.glb",
-      "texture": "stk_greyMetal_a.png"
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://79199018912321",
+      "meshSize": [
+        4.248537063598633,
+        4.46717643737793,
+        0.6561718583106995
+      ],
+      "importFlipY180": true
     },
     "AuxSubmarineSphereA_05_stk_longEmptyPanel_a": {
       "modelAssetId": "94477983825726",
       "glbFile": "build/tracks/abyss/auxsubmarinespherea_05_stk_longEmptyPanel_a.glb",
-      "texture": "stk_longEmptyPanel_a.png"
+      "texture": "stk_longEmptyPanel_a.png",
+      "meshId": "rbxassetid://121267249878167",
+      "meshSize": [
+        5.349631309509277,
+        5.624935150146484,
+        2.6356372833251953
+      ],
+      "importFlipY180": true
     },
     "AuxSubmarineSphereA_06_stk_metalRustedBlue_a": {
       "modelAssetId": "77248666150872",
       "glbFile": "build/tracks/abyss/auxsubmarinespherea_06_stk_metalRustedBlue_a.glb",
-      "texture": "stk_metalRustedBlue_a.png"
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://138687498563236",
+      "meshSize": [
+        4.875144004821777,
+        5.1260294914245605,
+        4.577719688415527
+      ],
+      "importFlipY180": true
     },
     "AuxStartingSignReverse_00_stkflag_pinkStartingLine_a": {
       "modelAssetId": "83116821399491",
       "glbFile": "build/tracks/abyss/auxstartingsignreverse_00_stkflag_pinkStartingLine_a.glb",
-      "texture": "stkflag_pinkStartingLine_a.png"
+      "texture": "stkflag_pinkStartingLine_a.png",
+      "meshId": "rbxassetid://102767739755504",
+      "meshSize": [
+        6.886844516884594e-07,
+        2.8386411666870117,
+        7.031674385070801
+      ],
+      "importFlipY180": true
     },
     "AuxWindowsRestaurant_00_oceanicWater": {
       "modelAssetId": "130551260881292",
       "glbFile": "build/tracks/abyss/auxwindowsrestaurant_00_oceanicWater.glb",
-      "texture": "oceanicWater.png"
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://95386005647708",
+      "meshSize": [
+        104.82404327392578,
+        8.902864456176758,
+        165.55307006835938
+      ],
+      "importFlipY180": true
     },
     "AuxWindowsRestaurant_01_stk_generic_ironA": {
       "modelAssetId": "86648130118686",
       "glbFile": "build/tracks/abyss/auxwindowsrestaurant_01_stk_generic_ironA.glb",
-      "texture": "stk_generic_ironA.png"
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://71779194920987",
+      "meshSize": [
+        105.11540222167969,
+        11.149234771728516,
+        166.05191040039062
+      ],
+      "importFlipY180": true
     },
     "AuxSeaSurface_00_water_dark_transp_subsea": {
       "modelAssetId": "139673396440822",
       "glbFile": "build/tracks/abyss/auxseasurface_00_water_dark_transp_subsea.glb",
-      "texture": "water_dark-transp-subsea.png"
+      "texture": "water_dark-transp-subsea.png",
+      "meshId": "rbxassetid://118318590292791",
+      "meshSize": [
+        2048,
+        492.8229064941406,
+        2048
+      ],
+      "importFlipY180": true
     },
     "AuxBigWindowsTemple_00_oceanicWater": {
       "modelAssetId": "118477297935913",
       "glbFile": "build/tracks/abyss/auxbigwindowstemple_00_oceanicWater.glb",
-      "texture": "oceanicWater.png"
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://80068124587571",
+      "meshSize": [
+        34.00001525878906,
+        45,
+        164
+      ],
+      "importFlipY180": true
     },
     "AuxEntraceWindowsTemple_00_oceanic_water_normal": {
       "modelAssetId": "74222887731084",
       "glbFile": "build/tracks/abyss/auxentracewindowstemple_00_oceanic_water_normal.glb",
-      "texture": "oceanic_water_normal.png"
+      "texture": "oceanic_water_normal.png",
+      "meshId": "rbxassetid://116501566682514",
+      "meshSize": [
+        28.503376007080078,
+        45,
+        166.0851593017578
+      ],
+      "importFlipY180": true
     },
     "AuxStartingSign_00_stkflag_pinkStartingLine_a": {
       "modelAssetId": "139867177794298",
       "glbFile": "build/tracks/abyss/auxstartingsign_00_stkflag_pinkStartingLine_a.glb",
-      "texture": "stkflag_pinkStartingLine_a.png"
+      "texture": "stkflag_pinkStartingLine_a.png",
+      "meshId": "rbxassetid://102767739755504",
+      "meshSize": [
+        6.886844516884594e-07,
+        2.8386411666870117,
+        7.031674385070801
+      ],
+      "importFlipY180": true
     },
     "AuxWaterFlowMinorA_00_stktex_waterfall_a": {
       "modelAssetId": "126237040343793",
       "glbFile": "build/tracks/abyss/auxwaterflowminora_00_stktex_waterfall_a.glb",
-      "texture": "stktex_waterfall_a.png"
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://121180899921496",
+      "meshSize": [
+        3.595064163208008,
+        5.430638313293457,
+        5.368291854858398
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_candle_a_00_gfxGlow_yellow_a": {
       "modelAssetId": "79105341264760",
       "glbFile": "build/tracks/abyss/lib_stklib_candle_a_00_gfxGlow_yellow_a.glb",
-      "texture": "gfxGlow_yellow_a.png"
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://94955329570922",
+      "meshSize": [
+        0.5835894346237183,
+        0.46081873774528503,
+        0.5057345628738403
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_candle_a_01_gfx_distord_AlphaTested": {
       "modelAssetId": "132289061446395",
       "glbFile": "build/tracks/abyss/lib_stklib_candle_a_01_gfx_distord_AlphaTested.glb",
-      "texture": "gfx_distord_AlphaTested.png"
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://118863036569822",
+      "meshSize": [
+        0.6215667724609375,
+        0.6233470439910889,
+        0.5565387010574341
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_candle_a_02_stktex_candle_a": {
       "modelAssetId": "125352741118025",
       "glbFile": "build/tracks/abyss/lib_stklib_candle_a_02_stktex_candle_a.glb",
-      "texture": "stktex_candle_a.png"
+      "texture": "stktex_candle_a.png",
+      "meshId": "rbxassetid://117638146230647",
+      "meshSize": [
+        1.0513474941253662,
+        0.7545061111450195,
+        1.016857385635376
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_fishSkeleton_a_00_stk_greyMetal_a": {
       "modelAssetId": "115627455058350",
       "glbFile": "build/tracks/abyss/lib_stklib_fishskeleton_a_00_stk_greyMetal_a.glb",
-      "texture": "stk_greyMetal_a.png"
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://134992659948146",
+      "meshSize": [
+        33.55692672729492,
+        9.832904815673828,
+        21.737590789794922
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_mermaid_a_00_submesh": {
       "modelAssetId": "132533663937657",
       "glbFile": "build/tracks/abyss/lib_stklib_mermaid_a_00_submesh.glb",
-      "texture": ""
+      "texture": "",
+      "meshId": "rbxassetid://113127324457651",
+      "meshSize": [
+        2.656973123550415,
+        2.656972885131836,
+        2.656972885131836
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_mermaid_a_01_stk_lightGrayMetal_a": {
       "modelAssetId": "134693937734220",
       "glbFile": "build/tracks/abyss/lib_stklib_mermaid_a_01_stk_lightGrayMetal_a.glb",
-      "texture": "stk_lightGrayMetal_a.png"
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://94876019729018",
+      "meshSize": [
+        4.687917709350586,
+        9.308704376220703,
+        8.665582656860352
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_mermaid_a_02_stk_metalRustedBlue_a": {
       "modelAssetId": "77589438435813",
       "glbFile": "build/tracks/abyss/lib_stklib_mermaid_a_02_stk_metalRustedBlue_a.glb",
-      "texture": "stk_metalRustedBlue_a.png"
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://108442030325195",
+      "meshSize": [
+        3.6620230674743652,
+        16.8243350982666,
+        10.457210540771484
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_piranha_a_00_submesh": {
       "modelAssetId": "126927491857721",
       "glbFile": "build/tracks/abyss/lib_stklib_piranha_a_00_submesh.glb",
-      "texture": ""
+      "texture": "",
+      "meshId": "rbxassetid://134913539090889",
+      "meshSize": [
+        2.0727663040161133,
+        4.044901371002197,
+        6.760235786437988
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_piranha_a_01_stktex_piranhaScales_a": {
       "modelAssetId": "117980224694147",
       "glbFile": "build/tracks/abyss/lib_stklib_piranha_a_01_stktex_piranhaScales_a.glb",
-      "texture": "stktex_piranhaScales_a.png"
+      "texture": "stktex_piranhaScales_a.png",
+      "meshId": "rbxassetid://100365218371188",
+      "meshSize": [
+        2.2382116317749023,
+        3.0792622566223145,
+        4.88833475112915
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_poseidon_a_00_submesh": {
       "modelAssetId": "78446851311815",
       "glbFile": "build/tracks/abyss/lib_stklib_poseidon_a_00_submesh.glb",
-      "texture": ""
+      "texture": "",
+      "meshId": "rbxassetid://113265316636697",
+      "meshSize": [
+        0.09108154475688934,
+        0.000998854637145996,
+        0.010450415313243866
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_poseidon_a_01_stk_goldMetal_a": {
       "modelAssetId": "124589177518009",
       "glbFile": "build/tracks/abyss/lib_stklib_poseidon_a_01_stk_goldMetal_a.glb",
-      "texture": "stk_goldMetal_a.png"
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://130556863263395",
+      "meshSize": [
+        0.3591662645339966,
+        2.7042012214660645,
+        2.301337718963623
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_poseidon_a_02_stk_lightGrayMetal_a": {
       "modelAssetId": "128831894744652",
       "glbFile": "build/tracks/abyss/lib_stklib_poseidon_a_02_stk_lightGrayMetal_a.glb",
-      "texture": "stk_lightGrayMetal_a.png"
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://117317898943785",
+      "meshSize": [
+        2.3773086071014404,
+        3.306657552719116,
+        0.8719180822372437
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_poseidon_a_03_stk_metalRustedBlue_a": {
       "modelAssetId": "123599189251941",
       "glbFile": "build/tracks/abyss/lib_stklib_poseidon_a_03_stk_metalRustedBlue_a.glb",
-      "texture": "stk_metalRustedBlue_a.png"
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://102673040947972",
+      "meshSize": [
+        0.9083023071289062,
+        2.9648077487945557,
+        0.685448408126831
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_redCrab_a_00_stk_redCrab_a": {
       "modelAssetId": "110585158717576",
       "glbFile": "build/tracks/abyss/lib_stklib_redcrab_a_00_stk_redCrab_a.glb",
-      "texture": "stk_redCrab_a.png"
+      "texture": "stk_redCrab_a.png",
+      "meshId": "rbxassetid://88193871807746",
+      "meshSize": [
+        5.293482780456543,
+        2.9240570068359375,
+        4.2633161544799805
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_redSeaweed_a_00_stktex_seaFlower_a": {
       "modelAssetId": "80326132191608",
       "glbFile": "build/tracks/abyss/lib_stklib_redseaweed_a_00_stktex_seaFlower_a.glb",
-      "texture": "stktex_seaFlower_a.png"
+      "texture": "stktex_seaFlower_a.png",
+      "meshId": "rbxassetid://130810380231085",
+      "meshSize": [
+        15.540488243103027,
+        10.780675888061523,
+        5.556266784667969
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_redShell_a_00_stk_redshell_a": {
       "modelAssetId": "102161257370821",
       "glbFile": "build/tracks/abyss/lib_stklib_redshell_a_00_stk_redshell_a.glb",
-      "texture": "stk_redshell_a.png"
+      "texture": "stk_redshell_a.png",
+      "meshId": "rbxassetid://84351079876322",
+      "meshSize": [
+        9.734405517578125,
+        1.4239964485168457,
+        8.967551231384277
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_reef_a_00_stktex_coralBump_a": {
       "modelAssetId": "132112442080152",
       "glbFile": "build/tracks/abyss/lib_stklib_reef_a_00_stktex_coralBump_a.glb",
-      "texture": "stktex_coralBump_a.png"
+      "texture": "stktex_coralBump_a.png",
+      "meshId": "rbxassetid://96178541145424",
+      "meshSize": [
+        4.817285060882568,
+        4.090808868408203,
+        5.857359409332275
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_reef_a_01_stktex_coralDisk_a": {
       "modelAssetId": "110321602412746",
       "glbFile": "build/tracks/abyss/lib_stklib_reef_a_01_stktex_coralDisk_a.glb",
-      "texture": "stktex_coralDisk_a.png"
+      "texture": "stktex_coralDisk_a.png",
+      "meshId": "rbxassetid://88461210714573",
+      "meshSize": [
+        7.682656764984131,
+        4.103490352630615,
+        8.549805641174316
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_reef_a_StklibReefAMain_00_stktex_stonePurple_a": {
       "modelAssetId": "88183475180808",
       "glbFile": "build/tracks/abyss/lib_stklib_reef_a_stklibreefamain_00_stktex_stonePurple_a.glb",
-      "texture": "stktex_stonePurple_a.png"
+      "texture": "stktex_stonePurple_a.png",
+      "meshId": "rbxassetid://127246667138203",
+      "meshSize": [
+        4.015813827514648,
+        3.8525583744049072,
+        3.999999761581421
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_seaLantern_a_00_submesh": {
       "modelAssetId": "75854950103697",
       "glbFile": "build/tracks/abyss/lib_stklib_sealantern_a_00_submesh.glb",
-      "texture": ""
+      "texture": "",
+      "meshId": "rbxassetid://114884513251920",
+      "meshSize": [
+        0.14539740979671478,
+        1.804170846939087,
+        1.8041706085205078
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_seaLantern_a_01_gfxGlow_blue_a": {
       "modelAssetId": "127879273218237",
       "glbFile": "build/tracks/abyss/lib_stklib_sealantern_a_01_gfxGlow_blue_a.glb",
-      "texture": "gfxGlow_blue_a.png"
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://72895887017689",
+      "meshSize": [
+        0.1453973948955536,
+        1.804170846939087,
+        1.8041706085205078
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_seaLantern_a_02_stk_generic_ironA": {
       "modelAssetId": "126890927417833",
       "glbFile": "build/tracks/abyss/lib_stklib_sealantern_a_02_stk_generic_ironA.glb",
-      "texture": "stk_generic_ironA.png"
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://76508547694210",
+      "meshSize": [
+        0.3922406733036041,
+        4.065930366516113,
+        4.011737823486328
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_seaweed_a_00_stktex_seaweed_a": {
       "modelAssetId": "96891938538698",
       "glbFile": "build/tracks/abyss/lib_stklib_seaweed_a_00_stktex_seaweed_a.glb",
-      "texture": "stktex_seaweed_a.png"
+      "texture": "stktex_seaweed_a.png",
+      "meshId": "rbxassetid://109899625057276",
+      "meshSize": [
+        8.009989738464355,
+        32.019996643066406,
+        6.945526599884033
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_silvianFence_a_00_stk_goldMetal_a": {
       "modelAssetId": "72944954472370",
       "glbFile": "build/tracks/abyss/lib_stklib_silvianfence_a_00_stk_goldMetal_a.glb",
-      "texture": "stk_goldMetal_a.png"
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://138541854857782",
+      "meshSize": [
+        3.432756185531616,
+        1.5798006057739258,
+        6.577289468623349e-07
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_silvianFence_a_01_stk_greyMetal_a": {
       "modelAssetId": "113975254509480",
       "glbFile": "build/tracks/abyss/lib_stklib_silvianfence_a_01_stk_greyMetal_a.glb",
-      "texture": "stk_greyMetal_a.png"
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://94594087993680",
+      "meshSize": [
+        3.910104751586914,
+        2.1828904151916504,
+        0.4411579966545105
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_silvianFence_a_02_stk_metalRustedBlue_a": {
       "modelAssetId": "103108200306606",
       "glbFile": "build/tracks/abyss/lib_stklib_silvianfence_a_02_stk_metalRustedBlue_a.glb",
-      "texture": "stk_metalRustedBlue_a.png"
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://140655345703776",
+      "meshSize": [
+        1.4793394804000854,
+        1.889958143234253,
+        0.012054156512022018
+      ],
+      "importFlipY180": true
     },
     "Lib_stklib_spiralBlueShell_a_00_stk_spiralBlueShell_a": {
       "modelAssetId": "136383008184984",
       "glbFile": "build/tracks/abyss/lib_stklib_spiralblueshell_a_00_stk_spiralBlueShell_a.glb",
-      "texture": "stk_spiralBlueShell_a.png"
+      "texture": "stk_spiralBlueShell_a.png",
+      "meshId": "rbxassetid://102317351124559",
+      "meshSize": [
+        2.7855072021484375,
+        2.785287380218506,
+        8.344902038574219
+      ],
+      "importFlipY180": true
     }
   },
   "textures": {
     "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
-    "stkflag_pinkStartingLine_sanitized_cc0.png": "rbxassetid://72183725634466"
+    "stkflag_pinkStartingLine_sanitized_cc0.png": "rbxassetid://72183725634466",
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "glass_crack.png": "rbxassetid://117823551136662",
+    "oceanicWater.png": "rbxassetid://136428203366099",
+    "oceanic_water_normal.png": "rbxassetid://136428203366099",
+    "sky1.jpg": "rbxassetid://70984613091570",
+    "sky2.jpg": "rbxassetid://99514789194517",
+    "sky3.jpg": "rbxassetid://119497153081075",
+    "sshot-abyss.jpg": "rbxassetid://94478903424210",
+    "stkflag_abyssBanner_a.png": "rbxassetid://125554004806335",
+    "stkflag_blueCheckBorard_a.png": "rbxassetid://100443941695067",
+    "stktex_candle_a.png": "rbxassetid://98714309189199",
+    "stktex_coralBump_a.png": "rbxassetid://92667655157989",
+    "stktex_coralDisk_a.png": "rbxassetid://82537725850365",
+    "stktex_generic_cobbleStoneA.png": "rbxassetid://83145038510116",
+    "stktex_generic_cobbleStoneA_Normal.png": "rbxassetid://73543381394483",
+    "stktex_generic_coral_a.png": "rbxassetid://96306886711443",
+    "stktex_generic_rockA.png": "rbxassetid://108409661550084",
+    "stktex_generic_rockA_Normal.png": "rbxassetid://79250209072084",
+    "stktex_generic_underwaterRock_a.png": "rbxassetid://102078031396628",
+    "stktex_generic_waterConcreteA.png": "rbxassetid://135546163273479",
+    "stktex_piranhaScales_a.png": "rbxassetid://133757287692709",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_seaFlower_a.png": "rbxassetid://121781105585907",
+    "stktex_seaweed_a.png": "rbxassetid://138470940752690",
+    "stktex_stonePurple_a.png": "rbxassetid://97513619569820",
+    "stktex_waterfall_a.png": "rbxassetid://104874926666325",
+    "stk_generic_borderA.png": "rbxassetid://101485140148061",
+    "stk_generic_greyWall_a.png": "rbxassetid://117735507516081",
+    "stk_generic_gridA.png": "rbxassetid://94672099274949",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_sand_a.png": "rbxassetid://99023165843049",
+    "stk_generic_sand_b.png": "rbxassetid://132580921094167",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_longEmptyPanel_a.png": "rbxassetid://124974596728481",
+    "stk_lowPolyFish_a.png": "rbxassetid://138526429538491",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_redCrab_a.png": "rbxassetid://115578518054865",
+    "stk_redshell_a.png": "rbxassetid://130024191373613",
+    "stk_spiralBlueShell_a.png": "rbxassetid://75695314017484",
+    "underwater_lights.png": "rbxassetid://96023944649210",
+    "water_dark-transp-subsea.png": "rbxassetid://88647771785490"
   },
   "textureDecalIds": {
     "gfxGlow_blue_a.png": "92153322420995",

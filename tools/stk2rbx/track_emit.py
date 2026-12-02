@@ -219,8 +219,11 @@ def parse_scene_checkpoints(scene_root: ET.Element, quads: list[list[Vec3]]) -> 
         other_ids = [int(v) for v in el.attrib.get("other-ids", "").split() if v]
         same_group = [int(v) for v in el.attrib.get("same-group", "").split() if v]
         if "p1" in el.attrib and "p2" in el.attrib:
-            p1 = [round(float(v), 4) for v in el.attrib["p1"].split()[:3]]
-            p2 = [round(float(v), 4) for v in el.attrib["p2"].split()[:3]]
+            min_h = round(float(el.attrib.get("min-height", "0")), 4)
+            v1 = [round(float(v), 4) for v in el.attrib["p1"].split()[:3]]
+            v2 = [round(float(v), 4) for v in el.attrib["p2"].split()[:3]]
+            p1 = [v1[0], min_h, v1[1]] if len(v1) == 2 else v1
+            p2 = [v2[0], min_h, v2[1]] if len(v2) == 2 else v2
         elif quads:
             p1 = [round(v, 4) for v in quads[0][0]]
             p2 = [round(v, 4) for v in quads[0][1]]
@@ -364,6 +367,7 @@ def _aabb_box_sub(meshes: Sequence[SpmSubmeshGeom], material: str) -> SpmSubmesh
 
 
 PHYSICS_ONLY_MATERIAL = "physics-only"
+UNTEXTURED_MATERIAL = "untextured"
 
 
 def _main_mesh_name(track_dir: Path, scene_root: ET.Element) -> str:
@@ -421,7 +425,7 @@ def collision_submeshes(
     main = mesh_of(track_dir / _main_mesh_name(track_dir, scene_root))
     for sub in main.submeshes:
         if not ignored(sub.texture_1):
-            out.append((sub, sub.texture_1))
+            out.append((sub, sub.texture_1 or UNTEXTURED_MATERIAL))
 
     def add_placed(placed: PlacedModel, pos: Vec3, hpr: Vec3, scl: Vec3) -> None:
         if placed.collide == "none" or placed.model in profile.non_collidable_models:
@@ -435,7 +439,7 @@ def collision_submeshes(
         for sub in mesh.submeshes:
             if ignored(sub.texture_1):
                 continue
-            out.append((_transform_sub_stk(sub, pos, hpr, scl), override or sub.texture_1))
+            out.append((_transform_sub_stk(sub, pos, hpr, scl), override or sub.texture_1 or UNTEXTURED_MATERIAL))
 
     for placed in scene.track_models:
         add_placed(placed, placed.pos_stk, placed.hpr_deg, placed.scale)
@@ -802,7 +806,7 @@ def _chunk_submesh_per_material(
             math.sqrt(e2[0] * e2[0] + e2[1] * e2[1] + e2[2] * e2[2]),
             math.sqrt(e3[0] * e3[0] + e3[1] * e3[1] + e3[2] * e3[2]),
         )
-        if nlen < 1e-3 or (max_edge > 1e-6 and (nlen / max_edge) < 0.01):
+        if nlen < 1e-3 or (max_edge > 1e-6 and (nlen / max_edge) < rules.min_altitude_studs):
             continue
         nny = ny / nlen
         band = (0 if nny > 0.35 else (1 if nny >= -0.35 else 2)) if split_bands else 0
@@ -888,7 +892,7 @@ def emit_track_collision_lua(
     out_lua: Path,
     revision: str,
     track_id: str = "sandtrack",
-    lua_dir: str = "src/shared/track",
+    lua_dir: str = "src/server/trackdata",
 ) -> None:
     """Emit ``<Id>CollisionData.lua`` with per-material spatial + normal-band chunks."""
     lines: list[str] = [
@@ -1169,6 +1173,8 @@ def emit_track_rbxmx(
         nm_name = m_info.get("normal_map", "")
         nm_id = textures.get(nm_name, "") if nm_name else ""
         alpha_mode = 1 if resolved_tex.lower() in profile.alpha_textures else 0
+        if profile.alpha_from_materials and m_info.get("shader") in ("alphatest", "alphablend", "grass", "additive"):
+            alpha_mode = 1
 
         attrs: dict[str, Any] = {
             "MeshAssetId": mesh_id,

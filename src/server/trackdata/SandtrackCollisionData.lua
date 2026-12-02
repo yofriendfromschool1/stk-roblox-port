@@ -1,5 +1,5 @@
 --!strict
--- src/shared/track/SandtrackCollisionData.lua
+-- src/server/trackdata/SandtrackCollisionData.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- AUTO-GENERATED per-material collision chunks for sandtrack (rev 18627).
 

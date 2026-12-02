@@ -426,6 +426,8 @@ local function buildPlayableTrackCandidates(): { string }
 			table.insert(out, entry.id)
 		end
 	end
+	-- Last, so the deterministic tiebreak (earliest candidate) never prefers it over a real track.
+	table.insert(out, MenuFlow.RANDOM_TRACK_ID)
 	return out
 end
 
@@ -490,7 +492,7 @@ function LobbyState.submitVote(state: Lobby, userId: number, rawVote: { [string]
 	return true, (admittedCount > 0 and votedCount >= admittedCount), nil
 end
 
-function LobbyState.resolveVoting(state: Lobby): MenuFlow.SessionConfig
+function LobbyState.resolveVoting(state: Lobby, pick: ((number) -> number)?): MenuFlow.SessionConfig
 	local trackCounts: { [string]: number } = {}
 	local lapCounts: { [number]: number } = {}
 	local revTrue = 0
@@ -538,6 +540,9 @@ function LobbyState.resolveVoting(state: Lobby): MenuFlow.SessionConfig
 		winReverse = (revTrue > revFalse)
 	end
 
+	if winTrack == MenuFlow.RANDOM_TRACK_ID then
+		winTrack = MenuFlow.pickRandomTrackId(pick)
+	end
 	state.settings.trackId = winTrack
 	state.settings.laps = winLaps
 	state.settings.reverse = winReverse

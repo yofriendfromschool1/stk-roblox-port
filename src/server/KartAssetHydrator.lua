@@ -6,11 +6,11 @@
 
 local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ItemBoundsData = require(Shared.items.ItemBoundsData)
 local KartBoundsData = require(Shared.kart.KartBoundsData)
-local SandtrackData = require(Shared.track.SandtrackData)
 
 local KartAssetHydrator = {}
 local hydratedKartCache: { [string]: boolean } = {}
@@ -291,13 +291,67 @@ function KartAssetHydrator.hydrateKart(kartId: string): boolean
 	return allReady
 end
 
+-- Lazy per-track hydration of the template in ServerStorage.Assets.Tracks (only the track about to be
+-- cloned into Workspace is ever hydrated, never the whole catalog).
+local hydratedTrackCache: { [string]: boolean } = {}
+local inFlightTracks: { [string]: boolean } = {}
+
+function KartAssetHydrator.getTrackTemplate(trackId: string): Model?
+	local assets = ServerStorage:FindFirstChild("Assets")
+	local tracksFolder = if assets then assets:FindFirstChild("Tracks") else nil
+	local template = if tracksFolder then tracksFolder:FindFirstChild(trackId) else nil
+	if template ~= nil and template:IsA("Model") then
+		return template
+	end
+	return nil
+end
+
+function KartAssetHydrator.hydrateTrack(trackId: string): boolean
+	while inFlightTracks[trackId] do
+		task.wait(0.05)
+	end
+	if hydratedTrackCache[trackId] then
+		return true
+	end
+	local template = KartAssetHydrator.getTrackTemplate(trackId)
+	if template == nil then
+		return false
+	end
+	inFlightTracks[trackId] = true
+	local count = 0
+	for _, subFolder in template:GetChildren() do
+		if subFolder:IsA("Folder") then
+			count += hydrateModelFolder(subFolder, nil)
+		end
+	end
+	local ready = true
+	for _, desc in template:GetDescendants() do
+		if desc:IsA("MeshPart") and (desc.MeshId == "" or desc.MeshSize.Magnitude <= 1e-4) then
+			ready = false
+			break
+		end
+	end
+	template:SetAttribute("MeshesHydrated", ready)
+	hydratedTrackCache[trackId] = ready
+	inFlightTracks[trackId] = nil
+	print(
+		string.format(
+			"[OpenKart] Hydrated track '%s' (%d MeshParts replaced, ready=%s)",
+			trackId,
+			count,
+			tostring(ready)
+		)
+	)
+	return ready
+end
+
 function KartAssetHydrator.hydrateAll(): number
 	local t0 = os.clock()
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	if assets == nil then
 		return 0
 	end
-	-- Boot hydrates ONLY Items and Tracks (0 karts hydrated at boot; karts hydrate lazily on preview/race).
+	-- Boot hydrates ONLY Items (0 karts at boot: karts hydrate lazily on preview/race; tracks hydrate in hydrateTrack).
 	local kartsCount = 0
 	local itemBounds: { [string]: { [string]: { number } } } = {}
 	for itemId, subs in ItemBoundsData.items do
@@ -308,46 +362,12 @@ function KartAssetHydrator.hydrateAll(): number
 		itemBounds[itemId] = byPart
 	end
 	local itemsCount = hydrateModelFolder(assets:FindFirstChild("Items"), itemBounds)
-	local tracksFolder = assets:FindFirstChild("Tracks")
-	local tracksCount = 0
-	if tracksFolder then
-		for _, trackModel in tracksFolder:GetChildren() do
-			if trackModel:IsA("Model") then
-				for _, subFolder in trackModel:GetChildren() do
-					if subFolder:IsA("Folder") then
-						tracksCount += hydrateModelFolder(subFolder, nil)
-					end
-				end
-				if trackModel.Name == "sandtrack" then
-					local surfaces = trackModel:FindFirstChild("Surfaces")
-					if surfaces then
-						local expBounds =
-							SandtrackData.expectedBounds :: { [string]: { size: { number }, tris: number } }
-						for pname, info in expBounds do
-							if string.sub(pname, 1, 8) == "Submesh_" then
-								local mp = surfaces:FindFirstChild(pname)
-								if mp and mp:IsA("MeshPart") then
-									local dx = math.abs(mp.Size.X - info.size[1])
-									local dy = math.abs(mp.Size.Y - info.size[2])
-									local dz = math.abs(mp.Size.Z - info.size[3])
-									if dx > 0.05 or dy > 0.05 or dz > 0.05 then
-										error(string.format("[OpenKart] Sandtrack bounds mismatch on %s", pname))
-									end
-								end
-							end
-						end
-					end
-				end
-			end
-		end
-	end
 	print(
 		string.format(
-			"[OpenKart] HydrateAll total=%.1f ms (karts=%d items=%d tracks=%d)",
+			"[OpenKart] HydrateAll total=%.1f ms (karts=%d items=%d; tracks hydrate lazily)",
 			(os.clock() - t0) * 1000,
 			kartsCount,
-			itemsCount,
-			tracksCount
+			itemsCount
 		)
 	)
 	local itemsFolder = assets:FindFirstChild("Items")
@@ -372,7 +392,7 @@ function KartAssetHydrator.hydrateAll(): number
 			end
 		end
 	end
-	return kartsCount + itemsCount + tracksCount
+	return kartsCount + itemsCount
 end
 
 return table.freeze(KartAssetHydrator)

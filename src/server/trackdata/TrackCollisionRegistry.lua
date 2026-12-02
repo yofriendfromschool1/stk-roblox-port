@@ -1,0 +1,60 @@
+--!strict
+-- src/server/trackdata/TrackCollisionRegistry.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Lazy loaders for the generated `<Id>CollisionData` modules (tools/stk2rbx). These live under
+-- ServerScriptService only, so the megabytes of chunk vertices never replicate to clients, and a
+-- module is only required when its track is loaded.
+
+export type CollisionChunk = {
+	material: string,
+	materialStem: string,
+	center: { number },
+	verts: { number },
+	tris: { number },
+}
+
+local loaders: { [string]: () -> { CollisionChunk } } = {
+	sandtrack = function()
+		return require("./SandtrackCollisionData")
+	end,
+	zengarden = function()
+		return require("./ZengardenCollisionData")
+	end,
+	abyss = function()
+		return require("./AbyssCollisionData")
+	end,
+	lighthouse = function()
+		return require("./LighthouseCollisionData")
+	end,
+	snowmountain = function()
+		return require("./SnowmountainCollisionData")
+	end,
+	xr591 = function()
+		return require("./Xr591CollisionData")
+	end,
+}
+
+local TrackCollisionRegistry = {}
+
+function TrackCollisionRegistry.has(trackId: string): boolean
+	return loaders[trackId] ~= nil
+end
+
+function TrackCollisionRegistry.trackIds(): { string }
+	local ids: { string } = {}
+	for id in loaders do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	return ids
+end
+
+function TrackCollisionRegistry.load(trackId: string): { CollisionChunk }?
+	local loader = loaders[trackId]
+	if loader == nil then
+		return nil
+	end
+	return loader()
+end
+
+return table.freeze(TrackCollisionRegistry)

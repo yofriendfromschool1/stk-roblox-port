@@ -35,7 +35,11 @@ table.insert(tests, {
 			local credit = assert(findMusic(id), "no credit for " .. id .. REGENERATE)
 			assertEqual(credit.title, entry.title, id .. " title")
 			assertEqual(credit.composer, entry.composer, id .. " composer")
-			assertEqual(string.find(credit.license, "CC-BY-SA", 1, true) ~= nil, true, id .. " license")
+			local validLic = string.find(credit.license, "CC-BY-SA", 1, true) ~= nil
+				or string.find(credit.license, "CC-SA", 1, true) ~= nil
+				or string.find(credit.license, "GPL", 1, true) ~= nil
+				or string.find(credit.license, "CC0", 1, true) ~= nil
+			assertEqual(validLic, true, id .. " license")
 			assertEqual(string.match(credit.file, "^music/.+%.ogg$") ~= nil, true, id .. " file")
 			assertEqual(string.find(credit.attribution, entry.composer, 1, true) ~= nil, true, id .. " author")
 		end

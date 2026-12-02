@@ -280,6 +280,56 @@
       "gain": 1.0,
       "assetId": "102250528363980",
       "moderationState": "Approved"
+    },
+    "garden": {
+      "file": "garden.ogg",
+      "musicFile": "garden.music",
+      "title": "Secret Garden",
+      "composer": "DJ Helium",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "113206492244454",
+      "moderationState": "Approved"
+    },
+    "subsea": {
+      "file": "subsea.ogg",
+      "musicFile": "subsea.music",
+      "title": "Subsea",
+      "composer": "Claude Werner",
+      "license": "CC-BY-SA 3.0",
+      "gain": 0.75,
+      "assetId": "111290919697378",
+      "moderationState": "Approved"
+    },
+    "klabauter_dance": {
+      "file": "klabauter_dance.ogg",
+      "musicFile": "klabauter_dance.music",
+      "title": "Klabauter Dance",
+      "composer": "Krobonil",
+      "license": "GPL",
+      "gain": 1.0,
+      "assetId": "133932456794473",
+      "moderationState": "Approved"
+    },
+    "Snowy": {
+      "file": "Snowy.ogg",
+      "musicFile": "Snowy.music",
+      "title": "Snowy",
+      "composer": "Chris Leutwyler",
+      "license": "CC-SA",
+      "gain": 1.0,
+      "assetId": "72394339600705",
+      "moderationState": "Approved"
+    },
+    "SkyVibe-HighFrequency": {
+      "file": "SkyVibe-HighFrequency.ogg",
+      "musicFile": "SkyVibe-HighFrequency.music",
+      "title": "Sky Vibe - High Frequency",
+      "composer": "Speedsound",
+      "license": "CC-BY-SA 3.0",
+      "gain": 0.5,
+      "assetId": "137952926154494",
+      "moderationState": "Approved"
     }
   }
 }

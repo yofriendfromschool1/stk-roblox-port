@@ -1,0 +1,788 @@
+{
+  "track_id": "xr591",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_acid_lake": {
+      "modelAssetId": "87530923290501",
+      "glbFile": "build/tracks/xr591/submesh_00_acid_lake.glb",
+      "texture": "acid_lake.jpg",
+      "meshId": "rbxassetid://131368359271970",
+      "meshSize": [
+        9.76598834991455,
+        13.101381301879883,
+        209.15493774414062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_acid_lake_bottom": {
+      "modelAssetId": "135589342224326",
+      "glbFile": "build/tracks/xr591/submesh_01_acid_lake_bottom.glb",
+      "texture": "acid_lake_bottom.jpg",
+      "meshId": "rbxassetid://130007308178886",
+      "meshSize": [
+        176.84567260742188,
+        5.066982269287109,
+        269.6291198730469
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_arc1": {
+      "modelAssetId": "124845221729904",
+      "glbFile": "build/tracks/xr591/submesh_02_arc1.glb",
+      "texture": "arc1.png",
+      "meshId": "rbxassetid://107324413858933",
+      "meshSize": [
+        57.448524475097656,
+        19.599185943603516,
+        221.3861083984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_arc2": {
+      "modelAssetId": "87197101866830",
+      "glbFile": "build/tracks/xr591/submesh_03_arc2.glb",
+      "texture": "arc2.png",
+      "meshId": "rbxassetid://87433319259070",
+      "meshSize": [
+        40.63446044921875,
+        2.8328189849853516,
+        14.055749893188477
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_basic_wall": {
+      "modelAssetId": "96643236032421",
+      "glbFile": "build/tracks/xr591/submesh_04_basic_wall.glb",
+      "texture": "basic-wall.png",
+      "meshId": "rbxassetid://128960530552590",
+      "meshSize": [
+        561.3134765625,
+        129.54896545410156,
+        636.219482421875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_canyon_red": {
+      "modelAssetId": "104791885327909",
+      "glbFile": "build/tracks/xr591/submesh_05_canyon_red.glb",
+      "texture": "canyon-red.jpg",
+      "meshId": "rbxassetid://88094076992301",
+      "meshSize": [
+        194.61624145507812,
+        43.654823303222656,
+        303.2552795410156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_columngreen": {
+      "modelAssetId": "130422684395192",
+      "glbFile": "build/tracks/xr591/submesh_06_columngreen.glb",
+      "texture": "columngreen.png",
+      "meshId": "rbxassetid://113803908563495",
+      "meshSize": [
+        52.239681243896484,
+        24.805952072143555,
+        77.25784301757812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_columnred": {
+      "modelAssetId": "135369282741347",
+      "glbFile": "build/tracks/xr591/submesh_07_columnred.glb",
+      "texture": "columnred.png",
+      "meshId": "rbxassetid://115706328605069",
+      "meshSize": [
+        561.3134765625,
+        108.88800048828125,
+        636.219482421875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_eyes": {
+      "modelAssetId": "121174677674813",
+      "glbFile": "build/tracks/xr591/submesh_08_eyes.glb",
+      "texture": "eyes.jpg",
+      "meshId": "rbxassetid://115961146017675",
+      "meshSize": [
+        0.622344970703125,
+        0.7846384048461914,
+        0.21470637619495392
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_gfxGlow_White_a": {
+      "modelAssetId": "137525308389761",
+      "glbFile": "build/tracks/xr591/submesh_09_gfxGlow_White_a.glb",
+      "texture": "gfxGlow_White_a.png",
+      "meshId": "rbxassetid://129234965056025",
+      "meshSize": [
+        17.2269287109375,
+        17.424850463867188,
+        17.19305419921875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_gfxGlow_red_a": {
+      "modelAssetId": "76522076715600",
+      "glbFile": "build/tracks/xr591/submesh_10_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://89519517577630",
+      "meshSize": [
+        75.1697998046875,
+        76.03341674804688,
+        75.02198028564453
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_gfxGlow_yellow_a": {
+      "modelAssetId": "127459708791552",
+      "glbFile": "build/tracks/xr591/submesh_11_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://125562009282393",
+      "meshSize": [
+        29.1964111328125,
+        29.531814575195312,
+        29.13897705078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_marsrobot4": {
+      "modelAssetId": "72323460526908",
+      "glbFile": "build/tracks/xr591/submesh_12_marsrobot4.glb",
+      "texture": "marsrobot4.jpg",
+      "meshId": "rbxassetid://106912872053992",
+      "meshSize": [
+        7.274113655090332,
+        7.127472877502441,
+        208.47103881835938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_marsrobot5": {
+      "modelAssetId": "102033816997676",
+      "glbFile": "build/tracks/xr591/submesh_13_marsrobot5.glb",
+      "texture": "marsrobot5.jpg",
+      "meshId": "rbxassetid://97366900835754",
+      "meshSize": [
+        81.69505310058594,
+        56.61213302612305,
+        259.15185546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_marssnail": {
+      "modelAssetId": "89149138758773",
+      "glbFile": "build/tracks/xr591/submesh_14_marssnail.glb",
+      "texture": "marssnail.jpg",
+      "meshId": "rbxassetid://103782752858788",
+      "meshSize": [
+        4.64080810546875,
+        5.510820388793945,
+        8.588958740234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_red_dirt": {
+      "modelAssetId": "84376035001912",
+      "glbFile": "build/tracks/xr591/submesh_15_red_dirt.glb",
+      "texture": "red_dirt.jpg",
+      "meshId": "rbxassetid://79679062434957",
+      "meshSize": [
+        571.640869140625,
+        43.83371353149414,
+        571.6409301757812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_redrock": {
+      "modelAssetId": "120499715448685",
+      "glbFile": "build/tracks/xr591/submesh_16_redrock.glb",
+      "texture": "redrock.jpg",
+      "meshId": "rbxassetid://117667079917035",
+      "meshSize": [
+        154.3594970703125,
+        36.47962188720703,
+        270.7381286621094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_darkGrayMetal_a": {
+      "modelAssetId": "98350183544707",
+      "glbFile": "build/tracks/xr591/submesh_17_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://123558126397743",
+      "meshSize": [
+        51.26197814941406,
+        4.338530540466309,
+        14.734743118286133
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stkflag_albikStartingLine_a": {
+      "modelAssetId": "113863445639118",
+      "glbFile": "build/tracks/xr591/submesh_18_stkflag_albikStartingLine_a.glb",
+      "texture": "stkflag_albikStartingLine_a.png",
+      "meshId": "rbxassetid://86983431182382",
+      "meshSize": [
+        12.326421737670898,
+        1.2138113975524902,
+        0.35449302196502686
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_trail_metal": {
+      "modelAssetId": "127632825867319",
+      "glbFile": "build/tracks/xr591/submesh_19_trail_metal.glb",
+      "texture": "trail-metal.png",
+      "meshId": "rbxassetid://103092394720021",
+      "meshSize": [
+        166.82806396484375,
+        32.260902404785156,
+        198.5382080078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_trail": {
+      "modelAssetId": "122571144004239",
+      "glbFile": "build/tracks/xr591/submesh_20_trail.glb",
+      "texture": "trail.png",
+      "meshId": "rbxassetid://127731631088869",
+      "meshSize": [
+        177.02886962890625,
+        27.99665069580078,
+        292.61273193359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_trailtometal": {
+      "modelAssetId": "137080278734642",
+      "glbFile": "build/tracks/xr591/submesh_21_trailtometal.glb",
+      "texture": "trailtometal.png",
+      "meshId": "rbxassetid://115924885032747",
+      "meshSize": [
+        117.93514251708984,
+        22.425567626953125,
+        177.56930541992188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_window": {
+      "modelAssetId": "117795173930642",
+      "glbFile": "build/tracks/xr591/submesh_22_window.glb",
+      "texture": "window.png",
+      "meshId": "rbxassetid://99181943187860",
+      "meshSize": [
+        11.606430053710938,
+        5.632652282714844,
+        11.606426239013672
+      ],
+      "importFlipY180": true
+    },
+    "AuxWater2_00_acid_lake": {
+      "modelAssetId": "88053788023696",
+      "glbFile": "build/tracks/xr591/auxwater2_00_acid_lake.glb",
+      "texture": "acid_lake.jpg",
+      "meshId": "rbxassetid://116592388194086",
+      "meshSize": [
+        156.50453186035156,
+        4.855277061462402,
+        278.76702880859375
+      ],
+      "importFlipY180": true
+    },
+    "AuxTube2_00_basic_wall": {
+      "modelAssetId": "90002542033962",
+      "glbFile": "build/tracks/xr591/auxtube2_00_basic_wall.glb",
+      "texture": "basic-wall.png",
+      "meshId": "rbxassetid://133952453263499",
+      "meshSize": [
+        62.000003814697266,
+        15.329221725463867,
+        15.329227447509766
+      ],
+      "importFlipY180": true
+    },
+    "AuxTube2_01_glass": {
+      "modelAssetId": "125134670065746",
+      "glbFile": "build/tracks/xr591/auxtube2_01_glass.glb",
+      "texture": "glass.png",
+      "meshId": "rbxassetid://129915812922849",
+      "meshSize": [
+        61.0000114440918,
+        14.632440567016602,
+        14.632444381713867
+      ],
+      "importFlipY180": true
+    },
+    "AuxTube1_00_basic_wall": {
+      "modelAssetId": "137939659696900",
+      "glbFile": "build/tracks/xr591/auxtube1_00_basic_wall.glb",
+      "texture": "basic-wall.png",
+      "meshId": "rbxassetid://133952453263499",
+      "meshSize": [
+        62.000003814697266,
+        15.329221725463867,
+        15.329227447509766
+      ],
+      "importFlipY180": true
+    },
+    "AuxTube1_01_glass": {
+      "modelAssetId": "95510104803148",
+      "glbFile": "build/tracks/xr591/auxtube1_01_glass.glb",
+      "texture": "glass.png",
+      "meshId": "rbxassetid://129915812922849",
+      "meshSize": [
+        61.0000114440918,
+        14.632440567016602,
+        14.632444381713867
+      ],
+      "importFlipY180": true
+    },
+    "AuxAliensHi_00_submesh": {
+      "modelAssetId": "130786461382335",
+      "glbFile": "build/tracks/xr591/auxalienshi_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://90767718428097",
+      "meshSize": [
+        4.308601379394531,
+        6.571434020996094,
+        3.328119993209839
+      ],
+      "importFlipY180": true
+    },
+    "AuxAliensHi_01_mars_eye": {
+      "modelAssetId": "81198137331263",
+      "glbFile": "build/tracks/xr591/auxalienshi_01_mars_eye.glb",
+      "texture": "mars_eye.png",
+      "meshId": "rbxassetid://133858505067516",
+      "meshSize": [
+        2.658050537109375,
+        5.043388366699219,
+        0.9495192766189575
+      ],
+      "importFlipY180": true
+    },
+    "AuxAliensHi_02_mars_nose": {
+      "modelAssetId": "115451619127425",
+      "glbFile": "build/tracks/xr591/auxalienshi_02_mars_nose.glb",
+      "texture": "mars_nose.jpg",
+      "meshId": "rbxassetid://79774168366049",
+      "meshSize": [
+        2.6728172302246094,
+        5.005561828613281,
+        1.1804128885269165
+      ],
+      "importFlipY180": true
+    },
+    "AuxCuriosity_00_submesh": {
+      "modelAssetId": "80129072822346",
+      "glbFile": "build/tracks/xr591/auxcuriosity_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://83392053634029",
+      "meshSize": [
+        1.3423755168914795,
+        0.5848902463912964,
+        0.7177659869194031
+      ],
+      "importFlipY180": true
+    },
+    "AuxCuriosity_01_marsrobot4": {
+      "modelAssetId": "78293182208349",
+      "glbFile": "build/tracks/xr591/auxcuriosity_01_marsrobot4.glb",
+      "texture": "marsrobot4.jpg",
+      "meshId": "rbxassetid://121114463620112",
+      "meshSize": [
+        1.3423755168914795,
+        0.5179606080055237,
+        0.5991212725639343
+      ],
+      "importFlipY180": true
+    },
+    "AuxCuriosity_02_marsrobot5": {
+      "modelAssetId": "97983346811740",
+      "glbFile": "build/tracks/xr591/auxcuriosity_02_marsrobot5.glb",
+      "texture": "marsrobot5.jpg",
+      "meshId": "rbxassetid://93166098323089",
+      "meshSize": [
+        1.6865917444229126,
+        0.8739530444145203,
+        2.2094526290893555
+      ],
+      "importFlipY180": true
+    },
+    "AuxCurious_00_curious": {
+      "modelAssetId": "136230335899314",
+      "glbFile": "build/tracks/xr591/auxcurious_00_curious.glb",
+      "texture": "curious.png",
+      "meshId": "rbxassetid://117032232405045",
+      "meshSize": [
+        1.6162264347076416,
+        6.731236457824707,
+        4.276037216186523
+      ],
+      "importFlipY180": true
+    },
+    "AuxLove_00_love": {
+      "modelAssetId": "102507994539655",
+      "glbFile": "build/tracks/xr591/auxlove_00_love.glb",
+      "texture": "love.png",
+      "meshId": "rbxassetid://82805389917112",
+      "meshSize": [
+        1.3000903129577637,
+        5.414597511291504,
+        3.439638137817383
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrows_00_arrows": {
+      "modelAssetId": "129685976431327",
+      "glbFile": "build/tracks/xr591/auxarrows_00_arrows.glb",
+      "texture": "arrows.png",
+      "meshId": "rbxassetid://119263486064709",
+      "meshSize": [
+        50.78904342651367,
+        24.698040008544922,
+        48.76634216308594
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrows_01_basic_wall": {
+      "modelAssetId": "117719390419025",
+      "glbFile": "build/tracks/xr591/auxarrows_01_basic_wall.glb",
+      "texture": "basic-wall.png",
+      "meshId": "rbxassetid://104124007198215",
+      "meshSize": [
+        2.7450262507500156e-08,
+        10.258163452148438,
+        0.3139944076538086
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrows_02_columnred": {
+      "modelAssetId": "96171275506685",
+      "glbFile": "build/tracks/xr591/auxarrows_02_columnred.glb",
+      "texture": "columnred.png",
+      "meshId": "rbxassetid://89875530169664",
+      "meshSize": [
+        50.78904342651367,
+        20.591197967529297,
+        48.93588638305664
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam2_00_gfxGlow_yellow_a": {
+      "modelAssetId": "104389098412891",
+      "glbFile": "build/tracks/xr591/auxskybeam2_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://79804573894092",
+      "meshSize": [
+        5.323628902435303,
+        5.49829626083374,
+        5.373421669006348
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam2_01_gfx_yellowBeam_a": {
+      "modelAssetId": "88141007131302",
+      "glbFile": "build/tracks/xr591/auxskybeam2_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://126680601068249",
+      "meshSize": [
+        12.607409477233887,
+        12.607410430908203,
+        178.45791625976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam3_00_gfxGlow_yellow_a": {
+      "modelAssetId": "115665349444273",
+      "glbFile": "build/tracks/xr591/auxskybeam3_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://79804573894092",
+      "meshSize": [
+        5.323628902435303,
+        5.49829626083374,
+        5.373421669006348
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam3_01_gfx_yellowBeam_a": {
+      "modelAssetId": "82939139323181",
+      "glbFile": "build/tracks/xr591/auxskybeam3_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://126680601068249",
+      "meshSize": [
+        12.607409477233887,
+        12.607410430908203,
+        178.45791625976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam4_00_gfxGlow_yellow_a": {
+      "modelAssetId": "91875754048382",
+      "glbFile": "build/tracks/xr591/auxskybeam4_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://79804573894092",
+      "meshSize": [
+        5.323628902435303,
+        5.49829626083374,
+        5.373421669006348
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam4_01_gfx_yellowBeam_a": {
+      "modelAssetId": "97950005728258",
+      "glbFile": "build/tracks/xr591/auxskybeam4_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://126680601068249",
+      "meshSize": [
+        12.607409477233887,
+        12.607410430908203,
+        178.45791625976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam5_00_gfxGlow_yellow_a": {
+      "modelAssetId": "110968937416614",
+      "glbFile": "build/tracks/xr591/auxskybeam5_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://79804573894092",
+      "meshSize": [
+        5.323628902435303,
+        5.49829626083374,
+        5.373421669006348
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam5_01_gfx_yellowBeam_a": {
+      "modelAssetId": "132002677327601",
+      "glbFile": "build/tracks/xr591/auxskybeam5_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://126680601068249",
+      "meshSize": [
+        12.607409477233887,
+        12.607410430908203,
+        178.45791625976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam1_00_gfxGlow_yellow_a": {
+      "modelAssetId": "106662419659145",
+      "glbFile": "build/tracks/xr591/auxskybeam1_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://79804573894092",
+      "meshSize": [
+        5.323628902435303,
+        5.49829626083374,
+        5.373421669006348
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam1_01_gfx_yellowBeam_a": {
+      "modelAssetId": "105601981167015",
+      "glbFile": "build/tracks/xr591/auxskybeam1_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://126680601068249",
+      "meshSize": [
+        12.607409477233887,
+        12.607410430908203,
+        178.45791625976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam0_00_gfxGlow_yellow_a": {
+      "modelAssetId": "99787289699767",
+      "glbFile": "build/tracks/xr591/auxskybeam0_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://79804573894092",
+      "meshSize": [
+        5.323628902435303,
+        5.49829626083374,
+        5.373421669006348
+      ],
+      "importFlipY180": true
+    },
+    "AuxSkyBeam0_01_gfx_yellowBeam_a": {
+      "modelAssetId": "113136503869438",
+      "glbFile": "build/tracks/xr591/auxskybeam0_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://126680601068249",
+      "meshSize": [
+        12.607409477233887,
+        12.607410430908203,
+        178.45791625976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxSignCorrectDirection_00_arrows": {
+      "modelAssetId": "90488200826332",
+      "glbFile": "build/tracks/xr591/auxsigncorrectdirection_00_arrows.glb",
+      "texture": "arrows.png",
+      "meshId": "rbxassetid://136725074947233",
+      "meshSize": [
+        4.161750316619873,
+        2,
+        33.86842346191406
+      ],
+      "importFlipY180": true
+    },
+    "AuxSignCorrectDirection_01_columnred": {
+      "modelAssetId": "97350076791326",
+      "glbFile": "build/tracks/xr591/auxsigncorrectdirection_01_columnred.glb",
+      "texture": "columnred.png",
+      "meshId": "rbxassetid://75530677246431",
+      "meshSize": [
+        4.161750316619873,
+        2,
+        33.86842346191406
+      ],
+      "importFlipY180": true
+    },
+    "AuxSignCorrectDirection2_00_arrows": {
+      "modelAssetId": "135620673830012",
+      "glbFile": "build/tracks/xr591/auxsigncorrectdirection2_00_arrows.glb",
+      "texture": "arrows.png",
+      "meshId": "rbxassetid://93102569125549",
+      "meshSize": [
+        19.13858413696289,
+        2,
+        12.01530647277832
+      ],
+      "importFlipY180": true
+    },
+    "AuxGreenWaterDist_00_gfx_distord_AlphaTested": {
+      "modelAssetId": "101807849728697",
+      "glbFile": "build/tracks/xr591/auxgreenwaterdist_00_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://72354179349240",
+      "meshSize": [
+        84.06594848632812,
+        0,
+        105.79888916015625
+      ],
+      "importFlipY180": true
+    },
+    "AuxGreenWaterDist1_00_gfx_distord_AlphaTested": {
+      "modelAssetId": "86138615400513",
+      "glbFile": "build/tracks/xr591/auxgreenwaterdist1_00_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://126376786955554",
+      "meshSize": [
+        115.97367858886719,
+        0,
+        131.70382690429688
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonster2_00_mars_eye2": {
+      "modelAssetId": "122513035642083",
+      "glbFile": "build/tracks/xr591/auxmonster2_00_mars_eye2.glb",
+      "texture": "mars_eye2.jpg",
+      "meshId": "rbxassetid://93529687618620",
+      "meshSize": [
+        5.396694183349609,
+        2.961313247680664,
+        7.243445873260498
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonster1_00_mars_eye2": {
+      "modelAssetId": "79775045538225",
+      "glbFile": "build/tracks/xr591/auxmonster1_00_mars_eye2.glb",
+      "texture": "mars_eye2.jpg",
+      "meshId": "rbxassetid://78041661240400",
+      "meshSize": [
+        6.6600189208984375,
+        5.3233184814453125,
+        9.701321601867676
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "acid_lake.jpg": "rbxassetid://73339993334273",
+    "acid_lake_bottom.jpg": "rbxassetid://129925293258401",
+    "arc1.png": "rbxassetid://124363979025952",
+    "arc2.png": "rbxassetid://126553867365246",
+    "arrows.png": "rbxassetid://109937107574806",
+    "basic-wall.png": "rbxassetid://132115856262149",
+    "canyon-red.jpg": "rbxassetid://106417456445546",
+    "columngreen.png": "rbxassetid://93841375619743",
+    "columnred.png": "rbxassetid://128862415148525",
+    "curious.png": "rbxassetid://135989924921636",
+    "eyes.jpg": "rbxassetid://127684665873435",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_White_a.png": "rbxassetid://124607483706796",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "gfx_yellowBeam_a.png": "rbxassetid://114390610400845",
+    "glass.png": "rbxassetid://89357916819510",
+    "love.png": "rbxassetid://73907078439600",
+    "marsrobot4.jpg": "rbxassetid://106355132666334",
+    "marsrobot5.jpg": "rbxassetid://94568938995553",
+    "marssnail.jpg": "rbxassetid://97410493100039",
+    "mars_eye.png": "rbxassetid://120122507346357",
+    "mars_eye2.jpg": "rbxassetid://130359447631097",
+    "mars_nose.jpg": "rbxassetid://138798844174783",
+    "redrock.jpg": "rbxassetid://83765676633013",
+    "red_dirt.jpg": "rbxassetid://83848864054245",
+    "sandred.jpg": "rbxassetid://122308711614634",
+    "SKY0002.png": "rbxassetid://75282157359682",
+    "SKY0003.png": "rbxassetid://95273501367142",
+    "SKY0004.png": "rbxassetid://80006016503478",
+    "SKY0005.png": "rbxassetid://129710657028873",
+    "SKY0006.png": "rbxassetid://105669499125099",
+    "sshot-xr591.jpg": "rbxassetid://138649006174596",
+    "stkflag_albikStartingLine_a.png": "rbxassetid://77513971945479",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "trail-metal.png": "rbxassetid://128393989250664",
+    "trail.png": "rbxassetid://105007080370787",
+    "trailtometal.png": "rbxassetid://130824267350968",
+    "window.png": "rbxassetid://100302322065516"
+  },
+  "textureDecalIds": {
+    "SKY0002.png": "125365739515152",
+    "SKY0003.png": "98994508061154",
+    "SKY0004.png": "99247306734997",
+    "SKY0005.png": "116486120562955",
+    "SKY0006.png": "96502910104869",
+    "acid_lake.jpg": "108882757563909",
+    "acid_lake_bottom.jpg": "74958306153188",
+    "arc1.png": "73698632254669",
+    "arc2.png": "104953568473078",
+    "arrows.png": "134438308166063",
+    "basic-wall.png": "81638440481335",
+    "canyon-red.jpg": "80184585485871",
+    "columngreen.png": "133643219151037",
+    "columnred.png": "126018373362432",
+    "curious.png": "106909929355505",
+    "eyes.jpg": "83612203795038",
+    "gfxGlow_White_a.png": "71259625573094",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "gfx_yellowBeam_a.png": "125307799476084",
+    "glass.png": "111894105945300",
+    "love.png": "102457566267213",
+    "mars_eye.png": "93176366373034",
+    "mars_eye2.jpg": "117947515220127",
+    "mars_nose.jpg": "76353255194047",
+    "marsrobot4.jpg": "115557689678641",
+    "marsrobot5.jpg": "131912263908681",
+    "marssnail.jpg": "88708514954050",
+    "red_dirt.jpg": "129441875492907",
+    "redrock.jpg": "78784577372862",
+    "sandred.jpg": "70987738174157",
+    "sshot-xr591.jpg": "114234440691724",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stkflag_albikStartingLine_a.png": "91485170754714",
+    "trail-metal.png": "129316877119309",
+    "trail.png": "99556871305852",
+    "trailtometal.png": "88329298316180",
+    "window.png": "101312464563637"
+  }
+}

@@ -124,7 +124,7 @@ function LobbyPanel.build(
 	-- Settings controls (Left box)
 	makeRowLabel(settingsBox, "Track:", 16, 14, 110)
 	local trackValLbl = makeValueBox(settingsBox, "LobbyTrackVal", 130, 14, 240)
-	trackValLbl.Text = "Shifting Sands (sandtrack)"
+	trackValLbl.Text = ""
 
 	makeRowLabel(settingsBox, "Mode:", 16, 52, 110)
 	local modeNormalBtn = ClassicSkin.makeGlassButton(
@@ -373,58 +373,142 @@ function LobbyPanel.build(
 	voteTimerLbl.TextSize = 17
 	voteTimerLbl.ZIndex = 19
 
-	local voteTrackRow = Instance.new("Frame")
+	-- Scrollable thumbnail grid: one card per playable track plus Random, so 21+ tracks stay reachable.
+	local voteTrackRow = Instance.new("ScrollingFrame")
 	voteTrackRow.Name = "VoteTrackRow"
 	voteTrackRow.Position = UDim2.fromOffset(20, 86)
-	voteTrackRow.Size = UDim2.new(1, -40, 0, 56)
+	voteTrackRow.Size = UDim2.new(1, -40, 0, 196)
 	voteTrackRow.BackgroundTransparency = 1
+	voteTrackRow.BorderSizePixel = 0
+	voteTrackRow.ScrollBarThickness = 8
+	voteTrackRow.ScrollingDirection = Enum.ScrollingDirection.Y
+	voteTrackRow.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	voteTrackRow.CanvasSize = UDim2.fromOffset(0, 0)
 	voteTrackRow.ZIndex = 19
 	voteTrackRow.Parent = votingBox
+	local voteGrid = Instance.new("UIGridLayout")
+	voteGrid.CellSize = UDim2.fromOffset(200, 56)
+	voteGrid.CellPadding = UDim2.fromOffset(8, 8)
+	voteGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	voteGrid.Parent = voteTrackRow
 
-	local voteSelectedTrack = "sandtrack"
-	local voteSelectedLaps = 3
+	local voteSelectedTrack = if CatalogData.tracks[1] ~= nil then CatalogData.tracks[1].id else "sandtrack"
+	local voteSelectedLaps = if CatalogData.tracks[1] ~= nil then CatalogData.tracks[1].defaultLaps else 3
 	local voteSelectedReverse = false
 	local voteTrackButtons: { [string]: TextButton } = {}
-	local tIdx = 0
-	for _, tEntry in ipairs(CatalogData.tracks) do
-		if tEntry.playable then
-			tIdx += 1
-			local btn = ClassicSkin.makeGlassButton(
-				voteTrackRow,
-				"VoteTrack_" .. tEntry.id,
-				tEntry.name,
-				UDim2.fromOffset((tIdx - 1) * 200, 4),
-				UDim2.fromOffset(188, 44),
-				trackConn
-			)
-			btn.ZIndex = 20
-			voteTrackButtons[tEntry.id] = btn
-			trackConn(btn.Activated:Connect(function()
-				voteSelectedTrack = tEntry.id
-				for id, b in pairs(voteTrackButtons) do
-					ClassicSkin.setButtonSelected(b, id == voteSelectedTrack)
-				end
-			end))
+	local vLapsVal: TextLabel
+
+	local function addVoteCard(
+		id: string,
+		title: string,
+		subtitle: string,
+		image: string,
+		defaultLaps: number?,
+		order: number
+	)
+		local btn = ClassicSkin.makeGlassButton(
+			voteTrackRow,
+			"VoteTrack_" .. id,
+			"",
+			UDim2.fromOffset(0, 0),
+			UDim2.fromOffset(200, 56),
+			trackConn
+		)
+		btn.LayoutOrder = order
+		btn.ZIndex = 20
+		local thumb = Instance.new("ImageLabel")
+		thumb.Name = "Thumb"
+		thumb.BackgroundColor3 = Color3.fromRGB(16, 24, 38)
+		thumb.BorderSizePixel = 0
+		thumb.Position = UDim2.fromOffset(6, 6)
+		thumb.Size = UDim2.fromOffset(56, 44)
+		thumb.Image = image
+		thumb.ScaleType = Enum.ScaleType.Crop
+		thumb.ZIndex = 21
+		thumb.Parent = btn
+		if image == "" then
+			local mark = Instance.new("TextLabel")
+			mark.BackgroundTransparency = 1
+			mark.Size = UDim2.fromScale(1, 1)
+			mark.Font = ClassicSkin.FONT_BODY
+			mark.TextSize = 28
+			mark.TextColor3 = Color3.fromRGB(240, 240, 240)
+			mark.Text = "?"
+			mark.ZIndex = 22
+			mark.Parent = thumb
 		end
+		local name = Instance.new("TextLabel")
+		name.Name = "TrackName"
+		name.BackgroundTransparency = 1
+		name.Position = UDim2.fromOffset(68, 6)
+		name.Size = UDim2.new(1, -72, 0, 24)
+		name.Font = ClassicSkin.FONT_BODY
+		name.TextSize = 15
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextTruncate = Enum.TextTruncate.AtEnd
+		name.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+		name.Text = title
+		name.ZIndex = 21
+		name.Parent = btn
+		local sub = Instance.new("TextLabel")
+		sub.Name = "TrackMeta"
+		sub.BackgroundTransparency = 1
+		sub.Position = UDim2.fromOffset(68, 30)
+		sub.Size = UDim2.new(1, -72, 0, 18)
+		sub.Font = ClassicSkin.FONT_BODY
+		sub.TextSize = 12
+		sub.TextXAlignment = Enum.TextXAlignment.Left
+		sub.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+		sub.Text = subtitle
+		sub.ZIndex = 21
+		sub.Parent = btn
+		voteTrackButtons[id] = btn
+		trackConn(btn.Activated:Connect(function()
+			voteSelectedTrack = id
+			if defaultLaps ~= nil then
+				voteSelectedLaps = defaultLaps
+				vLapsVal.Text = tostring(voteSelectedLaps)
+			end
+			for otherId, b in pairs(voteTrackButtons) do
+				ClassicSkin.setButtonSelected(b, otherId == voteSelectedTrack)
+			end
+		end))
 	end
 
-	makeRowLabel(votingBox, "Number of laps:", 20, 158, 150).ZIndex = 19
+	local voteOrder = 0
+	for _, tEntry in ipairs(CatalogData.tracks) do
+		if tEntry.playable then
+			voteOrder += 1
+			addVoteCard(
+				tEntry.id,
+				tEntry.name,
+				string.format("%d laps", tEntry.defaultLaps),
+				tEntry.screenshotId,
+				tEntry.defaultLaps,
+				voteOrder
+			)
+		end
+	end
+	addVoteCard(MenuFlow.RANDOM_TRACK_ID, "Random Track", "Server picks", "", nil, voteOrder + 1)
+	ClassicSkin.setButtonSelected(voteTrackButtons[voteSelectedTrack], true)
+
+	makeRowLabel(votingBox, "Number of laps:", 20, 298, 150).ZIndex = 19
 	local vLapsMinus = ClassicSkin.makeGlassButton(
 		votingBox,
 		"VoteLapsMinus",
 		"-",
-		UDim2.fromOffset(180, 156),
+		UDim2.fromOffset(180, 296),
 		UDim2.fromOffset(38, 32),
 		trackConn
 	)
-	local vLapsVal = makeValueBox(votingBox, "VoteLapsVal", 224, 157, 60)
-	vLapsVal.Text = "3"
+	vLapsVal = makeValueBox(votingBox, "VoteLapsVal", 224, 297, 60)
+	vLapsVal.Text = tostring(voteSelectedLaps)
 	vLapsVal.ZIndex = 19
 	local vLapsPlus = ClassicSkin.makeGlassButton(
 		votingBox,
 		"VoteLapsPlus",
 		"+",
-		UDim2.fromOffset(290, 156),
+		UDim2.fromOffset(290, 296),
 		UDim2.fromOffset(38, 32),
 		trackConn
 	)
@@ -432,7 +516,7 @@ function LobbyPanel.build(
 		votingBox,
 		"VoteReverseBtn",
 		"Drive in reverse: Off",
-		UDim2.fromOffset(20, 206),
+		UDim2.fromOffset(20, 346),
 		UDim2.fromOffset(220, 36),
 		trackConn
 	)
@@ -440,11 +524,11 @@ function LobbyPanel.build(
 		votingBox,
 		"VoteCastBtn",
 		"Cast Vote",
-		UDim2.fromOffset(20, 260),
+		UDim2.fromOffset(20, 400),
 		UDim2.fromOffset(180, 40),
 		trackConn
 	)
-	local voteTallyLbl = makeRowLabel(votingBox, "Votes: 0", 20, 314, 500)
+	local voteTallyLbl = makeRowLabel(votingBox, "Votes: 0", 20, 454, 500)
 	voteTallyLbl.Name = "VoteTallyLbl"
 	voteTallyLbl.ZIndex = 19
 
@@ -547,6 +631,13 @@ function LobbyPanel.build(
 			ClassicSkin.setButtonSelected(btn, s.difficulty == diffId)
 		end
 
+		local trackName = s.trackId
+		for _, tEntry in ipairs(CatalogData.tracks) do
+			if tEntry.id == s.trackId then
+				trackName = tEntry.name
+			end
+		end
+		trackValLbl.Text = trackName
 		lapsValLbl.Text = tostring(s.laps)
 		maxValLbl.Text = tostring(s.maxPlayers)
 		aiValLbl.Text = tostring(s.aiCount)

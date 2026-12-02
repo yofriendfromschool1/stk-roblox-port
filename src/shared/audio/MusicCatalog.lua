@@ -31,14 +31,21 @@ export type LoopPoints = {
 
 local MusicCatalog = {}
 
-local function entry(id: string, assetId: string, title: string, composer: string, loops: LoopPoints?): MusicEntry
+local function entry(
+	id: string,
+	assetId: string,
+	title: string,
+	composer: string,
+	loops: LoopPoints?,
+	gain: number?
+): MusicEntry
 	local points: LoopPoints = loops or {}
 	return table.freeze({
 		id = id,
 		assetId = assetId,
 		title = title,
 		composer = composer,
-		gain = 1.0,
+		gain = gain or 1.0,
 		enableFast = false,
 		fastId = nil,
 		loopStart = points.loopStart or 0.0,
@@ -52,6 +59,17 @@ local ENTRIES: { [string]: MusicEntry } = table.freeze({
 	menutheme = entry("menutheme", "rbxassetid://104170990391347", "SuperTuxKart Theme", "Claude Werner"),
 	egypt = entry("egypt", "rbxassetid://82450950324559", "Egypt", "0zone0ne"),
 	garden = entry("garden", "rbxassetid://113206492244454", "Secret Garden", "DJ Helium"),
+	subsea = entry("subsea", "rbxassetid://111290919697378", "Subsea", "Claude Werner", nil, 0.75),
+	klabauter_dance = entry("klabauter_dance", "rbxassetid://133932456794473", "Klabauter Dance", "Krobonil", nil, 1.0),
+	Snowy = entry("Snowy", "rbxassetid://72394339600705", "Snowy", "Chris Leutwyler", nil, 1.0),
+	["SkyVibe-HighFrequency"] = entry(
+		"SkyVibe-HighFrequency",
+		"rbxassetid://137952926154494",
+		"Sky Vibe - High Frequency",
+		"Speedsound",
+		nil,
+		0.5
+	),
 	race_win_theme = entry("race_win_theme", "rbxassetid://112241056700187", "Race Win Theme", "Weirwood"),
 	race_summary = entry("race_summary", "rbxassetid://93383565331094", "Race Summary", "Dundersylt"),
 	lose_theme = entry("lose_theme", "rbxassetid://102250528363980", "Lose Theme", "Weirwood"),

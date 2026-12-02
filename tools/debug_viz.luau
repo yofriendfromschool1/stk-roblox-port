@@ -30,7 +30,7 @@ for _, c in ipairs(checks) do
 	end
 end
 
-track.MainTrack.Transparency = 1
+-- The converter emits no MainTrack (decisions.md section 21); only Surfaces/SceneObjects exist.
 for _, d in ipairs(track.SceneObjects:GetDescendants()) do
 	if d:IsA("BasePart") then
 		d.Transparency = 1

@@ -57,6 +57,9 @@ local VALID_DIFFICULTIES: { [string]: boolean } = {
 
 local MenuFlow = {}
 
+-- Menu / lobby pseudo-track: the server replaces it with a playable track when the race starts.
+MenuFlow.RANDOM_TRACK_ID = "random"
+
 local function isPlayableTrack(trackId: string): boolean
 	for _, entry in ipairs(CatalogData.tracks) do
 		if entry.id == trackId and entry.playable then
@@ -64,6 +67,30 @@ local function isPlayableTrack(trackId: string): boolean
 		end
 	end
 	return false
+end
+
+local function trackEntry(trackId: string): CatalogData.TrackEntry?
+	for _, entry in ipairs(CatalogData.tracks) do
+		if entry.id == trackId then
+			return entry
+		end
+	end
+	return nil
+end
+
+-- A uniformly random playable track id. `pick(n)` returns an integer in [1, n] (defaults to math.random).
+function MenuFlow.pickRandomTrackId(pick: ((number) -> number)?): string
+	local playable: { string } = {}
+	for _, entry in ipairs(CatalogData.tracks) do
+		if entry.playable then
+			table.insert(playable, entry.id)
+		end
+	end
+	if #playable == 0 then
+		return "sandtrack"
+	end
+	local index = if pick ~= nil then pick(#playable) else math.random(1, #playable)
+	return playable[math.clamp(index, 1, #playable)]
 end
 
 local function isPlayableKart(kartId: string): boolean
@@ -96,7 +123,13 @@ local function defaultKartId(): string
 	return "tux"
 end
 
-function MenuFlow.sanitizeSessionConfig(raw: { [string]: any }?): SessionConfig
+-- `keepRandom` leaves trackId == RANDOM_TRACK_ID untouched (menu state); without it the server-side
+-- sanitize resolves it with `pick`.
+function MenuFlow.sanitizeSessionConfig(
+	raw: { [string]: any }?,
+	keepRandom: boolean?,
+	pick: ((number) -> number)?
+): SessionConfig
 	local src: { [string]: any } = if type(raw) == "table" then raw else {}
 	local playMode: PlayMode = if type(src.playMode) == "string" and VALID_PLAY_MODES[src.playMode]
 		then src.playMode :: PlayMode
@@ -106,6 +139,9 @@ function MenuFlow.sanitizeSessionConfig(raw: { [string]: any }?): SessionConfig
 		else "NORMAL_RACE"
 	local trackId = if type(src.trackId) == "string" and isPlayableTrack(src.trackId)
 		then src.trackId
+		elseif src.trackId == MenuFlow.RANDOM_TRACK_ID then (if keepRandom == true
+			then MenuFlow.RANDOM_TRACK_ID
+			else MenuFlow.pickRandomTrackId(pick))
 		else defaultTrackId()
 	local kartId = if type(src.kartId) == "string" and isPlayableKart(src.kartId) then src.kartId else defaultKartId()
 	local difficulty: Difficulty = if type(src.difficulty) == "string" and VALID_DIFFICULTIES[src.difficulty]
@@ -133,7 +169,7 @@ function MenuFlow.create(initialConfig: { [string]: any }?): MenuState
 	return {
 		screen = "MENU",
 		previousScreen = "MENU",
-		config = MenuFlow.sanitizeSessionConfig(initialConfig),
+		config = MenuFlow.sanitizeSessionConfig(initialConfig, true),
 	}
 end
 
@@ -164,10 +200,15 @@ function MenuFlow.selectRaceType(state: MenuState, raceType: RaceType): ()
 end
 
 function MenuFlow.selectTrack(state: MenuState, trackId: string): boolean
-	if not isPlayableTrack(trackId) then
+	if trackId ~= MenuFlow.RANDOM_TRACK_ID and not isPlayableTrack(trackId) then
 		return false
 	end
 	state.config.trackId = trackId
+	-- Picking a track loads its default lap count (tracks/<id>/track.xml default-number-of-laps).
+	local entry = trackEntry(trackId)
+	if entry ~= nil then
+		state.config.laps = math.clamp(entry.defaultLaps, 1, 20)
+	end
 	state.previousScreen = "TRACK"
 	state.screen = "KART"
 	return true
@@ -194,11 +235,11 @@ function MenuFlow.setConfig(state: MenuState, patch: { [string]: any }): ()
 		aiCount = if patch.aiCount ~= nil then patch.aiCount else state.config.aiCount,
 		reverse = if patch.reverse ~= nil then patch.reverse else state.config.reverse,
 	}
-	state.config = MenuFlow.sanitizeSessionConfig(merged)
+	state.config = MenuFlow.sanitizeSessionConfig(merged, true)
 end
 
 function MenuFlow.startRace(state: MenuState): ()
-	state.config = MenuFlow.sanitizeSessionConfig(state.config :: any)
+	state.config = MenuFlow.sanitizeSessionConfig(state.config :: any, true)
 	state.previousScreen = "CONFIG"
 	state.screen = "LOADING"
 end

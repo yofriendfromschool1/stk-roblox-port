@@ -36,6 +36,7 @@ class ChunkRules:
     zone_everything: bool = False
     zone_default: tuple[float, float, float, float] = (25.0, 8.0, 80.0, 40.0)
     near_dist_m: float = 55.0
+    min_altitude_studs: float = 0.01
 
 
 SANDTRACK_CHUNK_RULES = ChunkRules(
@@ -186,7 +187,7 @@ ABYSS_PROFILE = TrackProfile(
 LIGHTHOUSE_PROFILE = TrackProfile(
     track_id="lighthouse",
     alpha_from_materials=True,
-    chunk_rules=ChunkRules(zone_everything=True),
+    chunk_rules=ChunkRules(zone_everything=True, min_altitude_studs=0.02),
     display_name="Around the Lighthouse",
 )
 

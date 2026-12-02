@@ -1,0 +1,920 @@
+{
+  "track_id": "lighthouse",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "130454892067394",
+      "glbFile": "build/tracks/lighthouse/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://133112217048162",
+      "meshSize": [
+        76.0783462524414,
+        26.911720275878906,
+        105.73123931884766
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_Woodpile": {
+      "modelAssetId": "92335009488022",
+      "glbFile": "build/tracks/lighthouse/submesh_01_Woodpile.glb",
+      "texture": "Woodpile.png",
+      "meshId": "rbxassetid://104842610577417",
+      "meshSize": [
+        217.84124755859375,
+        64.51956176757812,
+        249.0770721435547
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_city_checker": {
+      "modelAssetId": "128259212894394",
+      "glbFile": "build/tracks/lighthouse/submesh_02_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://85100084023469",
+      "meshSize": [
+        2.632035255432129,
+        0.0882711410522461,
+        11.387275695800781
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_crate1_diffuse": {
+      "modelAssetId": "91377729520085",
+      "glbFile": "build/tracks/lighthouse/submesh_03_crate1_diffuse.glb",
+      "texture": "crate1_diffuse.jpg",
+      "meshId": "rbxassetid://126283678556069",
+      "meshSize": [
+        98.6947021484375,
+        13.59997844696045,
+        200.6150665283203
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_earth": {
+      "modelAssetId": "113525220432809",
+      "glbFile": "build/tracks/lighthouse/submesh_04_earth.glb",
+      "texture": "earth.png",
+      "meshId": "rbxassetid://121664966616753",
+      "meshSize": [
+        204.21115112304688,
+        26.923723220825195,
+        155.77017211914062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_fence_chain": {
+      "modelAssetId": "89777391147242",
+      "glbFile": "build/tracks/lighthouse/submesh_05_fence_chain.glb",
+      "texture": "fence_chain.png",
+      "meshId": "rbxassetid://108973192063033",
+      "meshSize": [
+        60.39793395996094,
+        15.066661834716797,
+        188.28932189941406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_lighthouseRoof_diff": {
+      "modelAssetId": "104573036201816",
+      "glbFile": "build/tracks/lighthouse/submesh_06_lighthouseRoof_diff.glb",
+      "texture": "lighthouseRoof_diff.png",
+      "meshId": "rbxassetid://76669920988690",
+      "meshSize": [
+        26.671051025390625,
+        67.46005249023438,
+        28.064727783203125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_lighthouseWall_diff": {
+      "modelAssetId": "95943935326510",
+      "glbFile": "build/tracks/lighthouse/submesh_07_lighthouseWall_diff.glb",
+      "texture": "lighthouseWall_diff.png",
+      "meshId": "rbxassetid://76703784718097",
+      "meshSize": [
+        204.67117309570312,
+        83.05075073242188,
+        151.10537719726562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_metaldirt_diff": {
+      "modelAssetId": "97694244006610",
+      "glbFile": "build/tracks/lighthouse/submesh_08_metaldirt_diff.glb",
+      "texture": "metaldirt_diff.png",
+      "meshId": "rbxassetid://110385909367810",
+      "meshSize": [
+        223.0067138671875,
+        114.74098205566406,
+        180.42686462402344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_racetrack_blend": {
+      "modelAssetId": "70401730007825",
+      "glbFile": "build/tracks/lighthouse/submesh_09_racetrack_blend.glb",
+      "texture": "racetrack_blend.png",
+      "meshId": "rbxassetid://75933483174615",
+      "meshSize": [
+        204.40921020507812,
+        19.582202911376953,
+        153.70045471191406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_racetrack_grass": {
+      "modelAssetId": "108535908153002",
+      "glbFile": "build/tracks/lighthouse/submesh_10_racetrack_grass.glb",
+      "texture": "racetrack_grass.jpg",
+      "meshId": "rbxassetid://79999345128502",
+      "meshSize": [
+        523.352783203125,
+        98.6796875,
+        406.28253173828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_roadRoundBrick": {
+      "modelAssetId": "134504850032754",
+      "glbFile": "build/tracks/lighthouse/submesh_11_roadRoundBrick.glb",
+      "texture": "roadRoundBrick.jpg",
+      "meshId": "rbxassetid://105949465248188",
+      "meshSize": [
+        205.7484130859375,
+        35.76030731201172,
+        155.04034423828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_rock_gray": {
+      "modelAssetId": "135987938692555",
+      "glbFile": "build/tracks/lighthouse/submesh_12_rock_gray.glb",
+      "texture": "rock_gray.jpg",
+      "meshId": "rbxassetid://75905639592292",
+      "meshSize": [
+        338.29449462890625,
+        43.96954345703125,
+        143.39999389648438
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_rock_grey": {
+      "modelAssetId": "123274308002724",
+      "glbFile": "build/tracks/lighthouse/submesh_13_rock_grey.glb",
+      "texture": "rock_grey.png",
+      "meshId": "rbxassetid://111637054526765",
+      "meshSize": [
+        331.9557189941406,
+        73.26673889160156,
+        211.21670532226562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_rope": {
+      "modelAssetId": "134532649432130",
+      "glbFile": "build/tracks/lighthouse/submesh_14_rope.glb",
+      "texture": "rope.png",
+      "meshId": "rbxassetid://112528726844944",
+      "meshSize": [
+        221.1153564453125,
+        23.635101318359375,
+        225.05239868164062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_sea_bed": {
+      "modelAssetId": "103779203780718",
+      "glbFile": "build/tracks/lighthouse/submesh_15_sea_bed.glb",
+      "texture": "sea-bed.jpg",
+      "meshId": "rbxassetid://100686074599586",
+      "meshSize": [
+        1034.23876953125,
+        30.949790954589844,
+        591.3106079101562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_sea": {
+      "modelAssetId": "121926388775499",
+      "glbFile": "build/tracks/lighthouse/submesh_16_sea.glb",
+      "texture": "sea.png",
+      "meshId": "rbxassetid://139406763983576",
+      "meshSize": [
+        692.284423828125,
+        8.392333984375e-05,
+        513.5499267578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_sign_backside": {
+      "modelAssetId": "92333935276437",
+      "glbFile": "build/tracks/lighthouse/submesh_17_sign_backside.glb",
+      "texture": "sign_backside.jpg",
+      "meshId": "rbxassetid://125579083331106",
+      "meshSize": [
+        215.82559204101562,
+        46.5341682434082,
+        230.23565673828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_greyMetal_a": {
+      "modelAssetId": "85494485339694",
+      "glbFile": "build/tracks/lighthouse/submesh_18_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://131347323856820",
+      "meshSize": [
+        4.3863983154296875,
+        2.5127782821655273,
+        1.33062744140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_lightGrayMetal_a": {
+      "modelAssetId": "100346975427695",
+      "glbFile": "build/tracks/lighthouse/submesh_19_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://73910571877820",
+      "meshSize": [
+        0.3766784965991974,
+        0.44753265380859375,
+        0.4349365234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stktex_generic_concreteA": {
+      "modelAssetId": "93476064931919",
+      "glbFile": "build/tracks/lighthouse/submesh_20_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://102973706866650",
+      "meshSize": [
+        1.6924896240234375,
+        1.9334707260131836,
+        1.479621403177589e-07
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stktex_waterLily_a": {
+      "modelAssetId": "120177694940670",
+      "glbFile": "build/tracks/lighthouse/submesh_21_stktex_waterLily_a.glb",
+      "texture": "stktex_waterLily_a.png",
+      "meshId": "rbxassetid://103029081183696",
+      "meshSize": [
+        0.641845703125,
+        1.3301105499267578,
+        0.26739501953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_trail_diff": {
+      "modelAssetId": "121719786903226",
+      "glbFile": "build/tracks/lighthouse/submesh_22_trail_diff.glb",
+      "texture": "trail_diff.png",
+      "meshId": "rbxassetid://119451742765433",
+      "meshSize": [
+        212.56549072265625,
+        18.919986724853516,
+        208.48171997070312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_tree_1": {
+      "modelAssetId": "75539440040875",
+      "glbFile": "build/tracks/lighthouse/submesh_23_tree_1.glb",
+      "texture": "tree_1.png",
+      "meshId": "rbxassetid://109077296611911",
+      "meshSize": [
+        12.933380126953125,
+        25.11618423461914,
+        14.14468002319336
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_tree_zen": {
+      "modelAssetId": "94041111439588",
+      "glbFile": "build/tracks/lighthouse/submesh_24_tree_zen.glb",
+      "texture": "tree_zen.jpg",
+      "meshId": "rbxassetid://114170090157665",
+      "meshSize": [
+        211.01580810546875,
+        102.19473266601562,
+        230.8939666748047
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_trunk_bark": {
+      "modelAssetId": "93235926011500",
+      "glbFile": "build/tracks/lighthouse/submesh_25_trunk_bark.glb",
+      "texture": "trunk_bark.png",
+      "meshId": "rbxassetid://90161133305024",
+      "meshSize": [
+        378.9629211425781,
+        61.97925567626953,
+        20.1632080078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_yellow_dirt": {
+      "modelAssetId": "113351917290509",
+      "glbFile": "build/tracks/lighthouse/submesh_26_yellow_dirt.glb",
+      "texture": "yellow_dirt.jpg",
+      "meshId": "rbxassetid://73632205195206",
+      "meshSize": [
+        185.4796142578125,
+        18.530216217041016,
+        161.2227783203125
+      ],
+      "importFlipY180": true
+    },
+    "AuxVineundercave_00_plants": {
+      "modelAssetId": "82275376687181",
+      "glbFile": "build/tracks/lighthouse/auxvineundercave_00_plants.glb",
+      "texture": "plants.png",
+      "meshId": "rbxassetid://107646146515740",
+      "meshSize": [
+        38.22230529785156,
+        7.097587585449219,
+        25.077796936035156
+      ],
+      "importFlipY180": true
+    },
+    "AuxBigterrainchunk_00_racetrack_blend": {
+      "modelAssetId": "111828222619166",
+      "glbFile": "build/tracks/lighthouse/auxbigterrainchunk_00_racetrack_blend.glb",
+      "texture": "racetrack_blend.png",
+      "meshId": "rbxassetid://77949616253182",
+      "meshSize": [
+        180.7183074951172,
+        33.90556335449219,
+        165.69891357421875
+      ],
+      "importFlipY180": true
+    },
+    "AuxBigterrainchunk_01_racetrack_grass": {
+      "modelAssetId": "118166267245398",
+      "glbFile": "build/tracks/lighthouse/auxbigterrainchunk_01_racetrack_grass.glb",
+      "texture": "racetrack_grass.jpg",
+      "meshId": "rbxassetid://116267853248208",
+      "meshSize": [
+        463.2793273925781,
+        48.14076232910156,
+        222.75076293945312
+      ],
+      "importFlipY180": true
+    },
+    "AuxBigterrainchunk_02_rock_grey": {
+      "modelAssetId": "91909163119925",
+      "glbFile": "build/tracks/lighthouse/auxbigterrainchunk_02_rock_grey.glb",
+      "texture": "rock_grey.png",
+      "meshId": "rbxassetid://97893287134590",
+      "meshSize": [
+        177.8613739013672,
+        76.90005493164062,
+        168.96722412109375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightwindows_00_lighthousWindows_diff": {
+      "modelAssetId": "85712265951387",
+      "glbFile": "build/tracks/lighthouse/auxlightwindows_00_lighthousWindows_diff.glb",
+      "texture": "lighthousWindows_diff.png",
+      "meshId": "rbxassetid://135429879057226",
+      "meshSize": [
+        6.395015716552734,
+        7.731279373168945,
+        7.384325981140137
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassChunkHight_00_grass_anim": {
+      "modelAssetId": "82465452378068",
+      "glbFile": "build/tracks/lighthouse/auxgrasschunkhight_00_grass_anim.glb",
+      "texture": "grass-anim.png",
+      "meshId": "rbxassetid://121907570790334",
+      "meshSize": [
+        5.735170364379883,
+        2.7095425128936768,
+        6.091740608215332
+      ],
+      "importFlipY180": true
+    },
+    "AuxDynamicsky_00_dynamic_clouds": {
+      "modelAssetId": "97578804748349",
+      "glbFile": "build/tracks/lighthouse/auxdynamicsky_00_dynamic_clouds.glb",
+      "texture": "dynamic_clouds.png",
+      "meshId": "rbxassetid://137957841609382",
+      "meshSize": [
+        1609.6302490234375,
+        395.2008056640625,
+        1609.6300048828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxDeathGrassChunkHight_00_grass_anim_death": {
+      "modelAssetId": "90110197592188",
+      "glbFile": "build/tracks/lighthouse/auxdeathgrasschunkhight_00_grass_anim_death.glb",
+      "texture": "grass-anim_death.png",
+      "meshId": "rbxassetid://121907570790334",
+      "meshSize": [
+        5.735170364379883,
+        2.7095425128936768,
+        6.091740608215332
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightbeam_00_gfxGlow_yellow_a": {
+      "modelAssetId": "118891849996942",
+      "glbFile": "build/tracks/lighthouse/auxlightbeam_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://136496380582882",
+      "meshSize": [
+        4.016273021697998,
+        4.016273498535156,
+        1.7875784635543823
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightbeam_01_light_1": {
+      "modelAssetId": "71865183117339",
+      "glbFile": "build/tracks/lighthouse/auxlightbeam_01_light_1.glb",
+      "texture": "light-1.png",
+      "meshId": "rbxassetid://109948734449147",
+      "meshSize": [
+        10.639908790588379,
+        10.639869689941406,
+        187.30392456054688
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightbeam_02_light": {
+      "modelAssetId": "123455346179106",
+      "glbFile": "build/tracks/lighthouse/auxlightbeam_02_light.glb",
+      "texture": "light.png",
+      "meshId": "rbxassetid://100725284987637",
+      "meshSize": [
+        14.9032564163208,
+        14.903175354003906,
+        752.8089599609375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightbeam_03_stk_greyMetal_a": {
+      "modelAssetId": "138487937879707",
+      "glbFile": "build/tracks/lighthouse/auxlightbeam_03_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://108921282222133",
+      "meshSize": [
+        4.016273021697998,
+        4.016273498535156,
+        1.8700931072235107
+      ],
+      "importFlipY180": true
+    },
+    "AuxBuoy_00_gfxGlow_yellow_a": {
+      "modelAssetId": "75833748903428",
+      "glbFile": "build/tracks/lighthouse/auxbuoy_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://114732253262956",
+      "meshSize": [
+        2.790750026702881,
+        2.160512924194336,
+        2.790750026702881
+      ],
+      "importFlipY180": true
+    },
+    "AuxBuoy_01_lighthouseRoof_diff": {
+      "modelAssetId": "109663338832267",
+      "glbFile": "build/tracks/lighthouse/auxbuoy_01_lighthouseRoof_diff.glb",
+      "texture": "lighthouseRoof_diff.png",
+      "meshId": "rbxassetid://131262515546754",
+      "meshSize": [
+        13.40723705291748,
+        26.976238250732422,
+        13.40723705291748
+      ],
+      "importFlipY180": true
+    },
+    "AuxBuoy_02_metaldirt_diff": {
+      "modelAssetId": "139858011593210",
+      "glbFile": "build/tracks/lighthouse/auxbuoy_02_metaldirt_diff.glb",
+      "texture": "metaldirt_diff.png",
+      "meshId": "rbxassetid://118006998408273",
+      "meshSize": [
+        14.370061874389648,
+        25.192306518554688,
+        14.370061874389648
+      ],
+      "importFlipY180": true
+    },
+    "AuxBuoyLantern_00_lighthousWindows_diff": {
+      "modelAssetId": "84382204037581",
+      "glbFile": "build/tracks/lighthouse/auxbuoylantern_00_lighthousWindows_diff.glb",
+      "texture": "lighthousWindows_diff.png",
+      "meshId": "rbxassetid://90952185556925",
+      "meshSize": [
+        1.4900072813034058,
+        1.1535178422927856,
+        1.4900072813034058
+      ],
+      "importFlipY180": true
+    },
+    "AuxBuoyLantern_01_lighthouseRoof_diff": {
+      "modelAssetId": "121369522031307",
+      "glbFile": "build/tracks/lighthouse/auxbuoylantern_01_lighthouseRoof_diff.glb",
+      "texture": "lighthouseRoof_diff.png",
+      "meshId": "rbxassetid://86413958601450",
+      "meshSize": [
+        1.922782301902771,
+        1.5168776512145996,
+        1.922782301902771
+      ],
+      "importFlipY180": true
+    },
+    "AuxBuoyLantern_02_metaldirt_diff": {
+      "modelAssetId": "103611346315873",
+      "glbFile": "build/tracks/lighthouse/auxbuoylantern_02_metaldirt_diff.glb",
+      "texture": "metaldirt_diff.png",
+      "meshId": "rbxassetid://120243764948351",
+      "meshSize": [
+        1.7611007690429688,
+        1.231323003768921,
+        1.7611007690429688
+      ],
+      "importFlipY180": true
+    },
+    "AuxFishingBuoy2_00_lighthouseWall_diff": {
+      "modelAssetId": "108148024641133",
+      "glbFile": "build/tracks/lighthouse/auxfishingbuoy2_00_lighthouseWall_diff.glb",
+      "texture": "lighthouseWall_diff.png",
+      "meshId": "rbxassetid://134824385086773",
+      "meshSize": [
+        12.336440086364746,
+        2.173252582550049,
+        6.254972457885742
+      ],
+      "importFlipY180": true
+    },
+    "AuxFishingBuoy2_01_metaldirt_diff": {
+      "modelAssetId": "83632251368902",
+      "glbFile": "build/tracks/lighthouse/auxfishingbuoy2_01_metaldirt_diff.glb",
+      "texture": "metaldirt_diff.png",
+      "meshId": "rbxassetid://95536402030107",
+      "meshSize": [
+        11.951188087463379,
+        1.4701409339904785,
+        5.910669803619385
+      ],
+      "importFlipY180": true
+    },
+    "AuxFishingBuoy2_02_natural_rope": {
+      "modelAssetId": "87067205954831",
+      "glbFile": "build/tracks/lighthouse/auxfishingbuoy2_02_natural_rope.glb",
+      "texture": "natural_rope.jpg",
+      "meshId": "rbxassetid://93817610025084",
+      "meshSize": [
+        21.83280372619629,
+        8.340730667114258,
+        10.935355186462402
+      ],
+      "importFlipY180": true
+    },
+    "AuxFishingBuoy_00_lighthouseWall_diff": {
+      "modelAssetId": "125366080763724",
+      "glbFile": "build/tracks/lighthouse/auxfishingbuoy_00_lighthouseWall_diff.glb",
+      "texture": "lighthouseWall_diff.png",
+      "meshId": "rbxassetid://97119766937652",
+      "meshSize": [
+        4.1845245361328125,
+        1.384894847869873,
+        2.899989366531372
+      ],
+      "importFlipY180": true
+    },
+    "AuxFishingBuoy_01_metaldirt_diff": {
+      "modelAssetId": "85219232542540",
+      "glbFile": "build/tracks/lighthouse/auxfishingbuoy_01_metaldirt_diff.glb",
+      "texture": "metaldirt_diff.png",
+      "meshId": "rbxassetid://129961089184820",
+      "meshSize": [
+        3.8025143146514893,
+        0.5669841766357422,
+        2.558929681777954
+      ],
+      "importFlipY180": true
+    },
+    "AuxFishingBuoy_02_natural_rope": {
+      "modelAssetId": "78052744969074",
+      "glbFile": "build/tracks/lighthouse/auxfishingbuoy_02_natural_rope.glb",
+      "texture": "natural_rope.jpg",
+      "meshId": "rbxassetid://135808579893881",
+      "meshSize": [
+        3.674781560897827,
+        5.529483795166016,
+        2.390246629714966
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "79105341264760",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_candle_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://94955329570922",
+      "meshSize": [
+        0.5835894346237183,
+        0.46081873774528503,
+        0.5057345628738403
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "132289061446395",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_candle_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://118863036569822",
+      "meshSize": [
+        0.6215667724609375,
+        0.6233470439910889,
+        0.5565387010574341
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_02_stktex_candle_a": {
+      "modelAssetId": "125352741118025",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_candle_a_02_stktex_candle_a.glb",
+      "texture": "stktex_candle_a.png",
+      "meshId": "rbxassetid://117638146230647",
+      "meshSize": [
+        1.0513474941253662,
+        0.7545061111450195,
+        1.016857385635376
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrierEndPost_a_00_stk_endLog_a": {
+      "modelAssetId": "104305569716436",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_logbarrierendpost_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://111400555107222",
+      "meshSize": [
+        0.55425626039505,
+        0.03650856018066406,
+        0.6399999856948853
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrierEndPost_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "110029782746776",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_logbarrierendpost_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://72027728653402",
+      "meshSize": [
+        0.630500316619873,
+        4.130000114440918,
+        0.743678092956543
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_00_stk_endLog_a": {
+      "modelAssetId": "137688026881399",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_logbarrier_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://91717735714377",
+      "meshSize": [
+        18.303916931152344,
+        2.556490421295166,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "120092915794734",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_logbarrier_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://83804055877254",
+      "meshSize": [
+        18.303916931152344,
+        4.177240371704102,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPineTree_a_00_stklib_conifer_a_low": {
+      "modelAssetId": "93881201562476",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_lowpinetree_a_00_stklib_conifer_a_low.glb",
+      "texture": "stklib_conifer_a_low.png",
+      "meshId": "rbxassetid://117334163494092",
+      "meshSize": [
+        8.390352249145508,
+        11,
+        8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "112300338449405",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_oldschoollamp_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://111135232767699",
+      "meshSize": [
+        0.2083272933959961,
+        0.34672218561172485,
+        0.20832733809947968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_01_stk_generic_grid_b": {
+      "modelAssetId": "124719213117859",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_oldschoollamp_a_01_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://75437578399384",
+      "meshSize": [
+        0.24917839467525482,
+        0.4543851315975189,
+        0.2491784691810608
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_02_stk_goldMetal_a": {
+      "modelAssetId": "122557012656481",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_oldschoollamp_a_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://122138138241691",
+      "meshSize": [
+        0.1479782909154892,
+        0.08650967478752136,
+        0.1479783058166504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "83182148120322",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_oldschoollamp_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://74596803246189",
+      "meshSize": [
+        1.9255156517028809,
+        0.9807777404785156,
+        1.4510315656661987
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "81333768621430",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_oldschoollamp_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://84225546668208",
+      "meshSize": [
+        0.3221640884876251,
+        0.32216399908065796,
+        0.322163850069046
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_05_stktex_rope_a": {
+      "modelAssetId": "128076607194466",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_oldschoollamp_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://75926479649478",
+      "meshSize": [
+        1.408888339996338,
+        0.7574966549873352,
+        0.22617894411087036
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_00_stk_pineBranch_a": {
+      "modelAssetId": "78548210293326",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_pinetree_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://126679250698186",
+      "meshSize": [
+        13.68326187133789,
+        14.537571907043457,
+        13.518630027770996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_01_stktex_treeBark_a": {
+      "modelAssetId": "120638886788773",
+      "glbFile": "build/tracks/lighthouse/lib_stklib_pinetree_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://123689757826248",
+      "meshSize": [
+        1.5895686149597168,
+        16.049583435058594,
+        1.615762710571289
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "stklib_conifer_a_low.png": "rbxassetid://84540373978242",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "city_checker.png": "rbxassetid://84221766999499",
+    "crate1_diffuse.jpg": "rbxassetid://108332297832673",
+    "dynamic_clouds.png": "rbxassetid://116006734837751",
+    "earth.png": "rbxassetid://123817435491532",
+    "fence_chain.png": "rbxassetid://80534747628218",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "grass-anim.png": "rbxassetid://140645598126682",
+    "grass-anim_death.png": "rbxassetid://121907958439473",
+    "light-1.png": "rbxassetid://83070759373719",
+    "light.png": "rbxassetid://126498646455764",
+    "lighthouseRoof_diff.png": "rbxassetid://87877811623451",
+    "lighthouseWall_diff.png": "rbxassetid://71747131370833",
+    "lighthousWindows_diff.png": "rbxassetid://123411134380997",
+    "metaldirt_diff.png": "rbxassetid://119080325694708",
+    "natural_rope.jpg": "rbxassetid://122375680306832",
+    "plants.png": "rbxassetid://120201748662158",
+    "racetrack_blend.png": "rbxassetid://76087410446613",
+    "racetrack_grass.jpg": "rbxassetid://97232343248978",
+    "roadRoundBrick.jpg": "rbxassetid://106417593043655",
+    "rock_gray.jpg": "rbxassetid://72884620253168",
+    "rock_grey.png": "rbxassetid://90320808514550",
+    "rope.png": "rbxassetid://93224314298516",
+    "sea-bed.jpg": "rbxassetid://89629024934555",
+    "sea.png": "rbxassetid://108308975414902",
+    "sign_backside.jpg": "rbxassetid://117026856388705",
+    "sky-m.jpg": "rbxassetid://125744827863555",
+    "sky.jpg": "rbxassetid://98570368115757",
+    "sky_top.jpg": "rbxassetid://75021059755976",
+    "sshot-lighthouse.jpg": "rbxassetid://80005797375549",
+    "stktex_candle_a.png": "rbxassetid://98714309189199",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_waterLily_a.png": "rbxassetid://87513586718792",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "trail_diff.png": "rbxassetid://133049170756809",
+    "tree_1.png": "rbxassetid://77760713503180",
+    "tree_zen.jpg": "rbxassetid://116248944075232",
+    "trunk_bark.png": "rbxassetid://113238278724033",
+    "Woodpile.png": "rbxassetid://134717516718810",
+    "yellow_dirt.jpg": "rbxassetid://104041749906527"
+  },
+  "textureDecalIds": {
+    "Woodpile.png": "93587667792829",
+    "city_checker.png": "78351615709700",
+    "crate1_diffuse.jpg": "82827107213751",
+    "dynamic_clouds.png": "111602818356739",
+    "earth.png": "132436990773680",
+    "fence_chain.png": "129923630544634",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "grass-anim.png": "129739019027037",
+    "grass-anim_death.png": "86565251610919",
+    "light-1.png": "97241609531305",
+    "light.png": "124774459072955",
+    "lighthousWindows_diff.png": "82448393208091",
+    "lighthouseRoof_diff.png": "88873669605163",
+    "lighthouseWall_diff.png": "120000698765368",
+    "metaldirt_diff.png": "123444136410206",
+    "natural_rope.jpg": "100854833090309",
+    "plants.png": "118594192426242",
+    "racetrack_blend.png": "97198402302176",
+    "racetrack_grass.jpg": "103283645858236",
+    "roadRoundBrick.jpg": "119670751013031",
+    "rock_gray.jpg": "81873543374326",
+    "rock_grey.png": "135155685532755",
+    "rope.png": "92417465937744",
+    "sea-bed.jpg": "87818719500082",
+    "sea.png": "101378086577968",
+    "sign_backside.jpg": "121719919544431",
+    "sky-m.jpg": "91796813274292",
+    "sky.jpg": "91463092111309",
+    "sky_top.jpg": "89353632562633",
+    "sshot-lighthouse.jpg": "97292285531002",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stklib_conifer_a_low.png": "138827352308160",
+    "stktex_candle_a.png": "75470259135192",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_treeBark_a.png": "106378861135502",
+    "stktex_waterLily_a.png": "74350896001941",
+    "trail_diff.png": "126654896800399",
+    "tree_1.png": "102139504264258",
+    "tree_zen.jpg": "125497807659631",
+    "trunk_bark.png": "72771868845119",
+    "yellow_dirt.jpg": "105312021463650"
+  }
+}

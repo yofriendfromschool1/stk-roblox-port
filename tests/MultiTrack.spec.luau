@@ -1,0 +1,157 @@
+--!strict
+-- tests/MultiTrack.spec.luau
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Multi-track plumbing: registry, catalog, per-track materials, environment mapping, Random Track.
+
+local CatalogData = require("../src/shared/menu/CatalogData")
+local LobbyState = require("../src/shared/net/LobbyState")
+local MenuFlow = require("../src/shared/menu/MenuFlow")
+local SandtrackData = require("../src/shared/track/SandtrackData")
+local SurfaceMaterials = require("../src/shared/track/SurfaceMaterials")
+local TrackCollisionRegistry = require("../src/server/trackdata/TrackCollisionRegistry")
+local TrackEnvironmentMath = require("../src/shared/track/TrackEnvironmentMath")
+local TrackIndex = require("../src/shared/track/TrackIndex")
+local TrackRegistry = require("../src/shared/track/TrackRegistry")
+local ZengardenData = require("../src/shared/track/ZengardenData")
+
+local function assertTrue(cond: boolean, msg: string)
+	if not cond then
+		error(msg, 2)
+	end
+end
+
+local function assertEqual(actual: any, expected: any, msg: string)
+	if actual ~= expected then
+		error(string.format("%s: expected %s, got %s", msg, tostring(expected), tostring(actual)), 2)
+	end
+end
+
+return {
+	{
+		name = "TrackIndex, catalog and collision registry list the same tracks in the same order",
+		fn = function()
+			assertEqual(#CatalogData.tracks, #TrackIndex.order, "catalog vs index count")
+			for i, id in TrackIndex.order do
+				assertEqual(CatalogData.tracks[i].id, id, "catalog order " .. i)
+				assertTrue(TrackCollisionRegistry.has(id), "collision data registered for " .. id)
+				assertTrue(TrackRegistry.has(id), "registry has " .. id)
+			end
+			assertEqual(#TrackCollisionRegistry.trackIds(), #TrackIndex.order, "collision registry size")
+		end,
+	},
+	{
+		name = "registry entries carry each track's own start grid, laps, music and environment",
+		fn = function()
+			local sand = TrackRegistry.get("sandtrack")
+			local zen = TrackRegistry.get("zengarden")
+			assertEqual(sand.musicId, "egypt", "sandtrack music")
+			assertEqual(zen.musicId, "garden", "zengarden music")
+			assertEqual(zen.defaultLaps, 4, "zengarden laps")
+			assertTrue(zen.environment ~= nil and zen.environment.skyBox ~= nil, "zengarden sky box")
+			assertTrue(zen.environment ~= nil and zen.environment.isDuringDay == false, "zengarden is a night track")
+			assertTrue(sand.environment == nil, "sandtrack keeps the place baseline")
+			assertEqual(#zen.drivelineQuadCenters, #ZengardenData.drivelineQuadCenters, "driveline passthrough")
+			assertEqual(#sand.drivelineQuadCenters, #SandtrackData.drivelineQuadCenters, "sandtrack driveline")
+			assertTrue(
+				zen.startPos.x ~= sand.startPos.x or zen.startPos.z ~= sand.startPos.z,
+				"start positions differ between tracks"
+			)
+
+			local expectedMeta: { [string]: { laps: number, musicId: string, day: boolean } } = {
+				abyss = { laps = 3, musicId = "subsea", day = false },
+				lighthouse = { laps = 4, musicId = "klabauter_dance", day = false },
+				snowmountain = { laps = 3, musicId = "Snowy", day = false },
+				xr591 = { laps = 3, musicId = "SkyVibe-HighFrequency", day = true },
+			}
+			for id, meta in expectedMeta do
+				local cfg = TrackRegistry.get(id)
+				assertEqual(cfg.defaultLaps, meta.laps, id .. " laps")
+				assertEqual(cfg.musicId, meta.musicId, id .. " musicId")
+				assertTrue(cfg.environment ~= nil and cfg.environment.skyBox ~= nil, id .. " skyBox")
+				assertEqual((cfg.environment :: any).isDuringDay, meta.day, id .. " isDuringDay")
+				assertTrue(#cfg.drivelineQuadCenters > 10, id .. " driveline")
+				assertTrue(#cfg.checkpoints >= 2, id .. " checkpoints")
+				assertTrue(cfg.minimapBounds.range > 0, id .. " minimapBounds")
+			end
+		end,
+	},
+	{
+		name = "SurfaceMaterials switches per-track tables and falls back to the default material",
+		fn = function()
+			SurfaceMaterials.setActive("zengarden")
+			assertEqual(SurfaceMaterials.get("pix.png").reset, true, "zengarden pix.png resets")
+			assertEqual(SurfaceMaterials.get("not-a-texture.png"), SurfaceMaterials.DEFAULT, "unknown -> default")
+			SurfaceMaterials.setActive("xr591")
+			assertEqual(SurfaceMaterials.get("arc1.png").collisionReaction, "push", "xr591 arc1.png pushes")
+			assertEqual(SurfaceMaterials.get("transparence.png").reset, true, "xr591 transparence.png resets")
+			SurfaceMaterials.setActive("sandtrack")
+			assertEqual(SurfaceMaterials.get("pix.png"), SurfaceMaterials.DEFAULT, "sandtrack has no pix.png entry")
+			assertEqual(SurfaceMaterials.get("oasis-water.png").ignore, true, "sandtrack water ignored")
+			assertEqual(SurfaceMaterials.getActiveTrackId(), "sandtrack", "active id")
+		end,
+	},
+	{
+		name = "STK fog and sun values map to Roblox lighting",
+		fn = function()
+			assertEqual(TrackEnvironmentMath.fogEndStuds(10, 110, 1), 110, "full fog keeps the end distance")
+			assertEqual(TrackEnvironmentMath.fogEndStuds(10, 110, 0.5), 210, "half max fog doubles the ramp")
+			local x, y, z = TrackEnvironmentMath.sunDirection({ 0, 30, 40 })
+			assertTrue(math.abs(x) < 1e-9 and math.abs(y - 0.6) < 1e-9 and math.abs(z - 0.8) < 1e-9, "unit direction")
+			assertEqual(TrackEnvironmentMath.brightnessFromDiffuse({ 255, 0, 0 }), 3, "full diffuse is full brightness")
+			local tint = TrackEnvironmentMath.normalisedTint({ 100, 50, 25 })
+			assertTrue(tint[1] == 255 and tint[2] == 127.5, "tint normalised to the brightest channel")
+		end,
+	},
+	{
+		name = "Random Track stays random in the menu and is resolved when a race is built",
+		fn = function()
+			local st = MenuFlow.create()
+			assertTrue(MenuFlow.selectTrack(st, MenuFlow.RANDOM_TRACK_ID), "random selectable")
+			assertEqual(st.config.trackId, MenuFlow.RANDOM_TRACK_ID, "menu keeps random")
+			MenuFlow.setConfig(st, { laps = 3 })
+			assertEqual(st.config.trackId, MenuFlow.RANDOM_TRACK_ID, "setConfig keeps random")
+			local last = MenuFlow.sanitizeSessionConfig(st.config :: any, false, function(n)
+				return n
+			end)
+			assertEqual(last.trackId, TrackIndex.order[#TrackIndex.order], "pick(n) selects the last playable id")
+			local first = MenuFlow.sanitizeSessionConfig(st.config :: any, false, function(_)
+				return 1
+			end)
+			assertEqual(first.trackId, TrackIndex.order[1], "pick(1) selects the first playable id")
+			assertEqual(MenuFlow.sanitizeSessionConfig({ trackId = "nope" }).trackId, "sandtrack", "unknown -> default")
+		end,
+	},
+	{
+		name = "selecting a track loads its default lap count",
+		fn = function()
+			local st = MenuFlow.create()
+			MenuFlow.selectTrack(st, "zengarden")
+			assertEqual(st.config.laps, 4, "zengarden default laps")
+			MenuFlow.selectTrack(st, "sandtrack")
+			assertEqual(st.config.laps, 5, "sandtrack default laps")
+		end,
+	},
+	{
+		name = "lobby voting offers every track plus Random, and a Random win resolves to a real track",
+		fn = function()
+			local lobby = LobbyState.create()
+			local joined = LobbyState.addPlayer(lobby, 1, "host")
+			assertTrue(joined, "host joins")
+			assertTrue(LobbyState.setPlayerReady(lobby, 1, true), "host ready")
+			local began = LobbyState.beginVoting(lobby, 1, 0, 25)
+			assertTrue(began, "voting starts")
+			assertEqual(#lobby.voting.candidates, #TrackIndex.order + 1, "tracks + random")
+			assertEqual(
+				lobby.voting.candidates[#lobby.voting.candidates],
+				MenuFlow.RANDOM_TRACK_ID,
+				"random is the last candidate"
+			)
+			LobbyState.submitVote(lobby, 1, { trackId = MenuFlow.RANDOM_TRACK_ID, laps = 2, reverse = false })
+			local cfg = LobbyState.resolveVoting(lobby, function(_)
+				return 2
+			end)
+			assertEqual(cfg.trackId, "zengarden", "random resolved by the injected pick")
+			assertEqual(lobby.settings.trackId, "zengarden", "lobby settings hold the real track")
+		end,
+	},
+}
