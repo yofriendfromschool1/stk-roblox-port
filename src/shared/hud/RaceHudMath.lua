@@ -2,8 +2,10 @@
 -- src/shared/hud/RaceHudMath.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from src/states_screens/race_gui.cpp:L171-L266, L320-L487, L564-L699, L795-L1131,
--- src/states_screens/race_gui_base.cpp:L785-L838, L1212-L1254, src/tracks/track.cpp:L837-L850,
--- src/tracks/graph.cpp:L511-L540, L590-L595, src/utils/string_utils.cpp:L565-L655 (STK 1.5)
+-- src/states_screens/race_gui_base.cpp:L298-L350, L785-L838, L1212-L1254,
+-- src/modes/linear_world.cpp:L304-L331, L1045-L1103,
+-- src/font/bold_face.hpp:L35-L37, src/font/bold_face.cpp:L36, src/font/font_with_face.cpp:L402-L423,
+-- src/tracks/track.cpp:L837-L850, src/tracks/graph.cpp:L511-L540, L590-L595, src/utils/string_utils.cpp:L565-L655 (STK 1.5)
 -- Pure-math HUD layout, mode-conditional visibility, timer formatting, & minimap projection (zero Roblox API).
 -- Also the music title/composer popup (race_gui_base.cpp:L606-L718, race_gui.cpp:L327-L331).
 
@@ -61,6 +63,25 @@ export type MusicDescriptionLayout = {
 	title: HudRect,
 	composer: HudRect,
 	icon: HudRect,
+}
+
+export type WrongWayState = {
+	timerSec: number,
+	active: boolean,
+	lastQuadIdx: number?,
+	lastBranchIdx: number,
+}
+
+export type WrongWayInput = {
+	dt: number,
+	linVel: { x: number, y: number, z: number },
+	kartForward: { x: number, y: number, z: number },
+	trackDir: { x: number, y: number, z: number },
+	isForkNode: boolean?,
+	racePhase: string,
+	raceFinished: boolean,
+	isInAnimation: boolean,
+	isPaused: boolean?,
 }
 
 export type Point2D = {
@@ -169,6 +190,12 @@ local RaceHudMath = {
 	POWERUP_SIZE_DEFAULT = 64.0, -- user_config.hpp:L1302
 	POWERUP_MARGIN_TOP = 20.0, -- race_gui_base.cpp:L428
 	POWERUP_MAX_STACK = 5, -- race_gui_base.cpp:L395
+	WRONG_WAY_ANGLE_DEG = 120.0, -- linear_world.cpp:L1073-L1074
+	WRONG_WAY_ANGLE_RAD = math.rad(120.0), -- linear_world.cpp:L1073-L1074
+	WRONG_WAY_SHOW_SEC = 1.0, -- linear_world.cpp:L1094
+	WRONG_WAY_MAX_TIMER_SEC = 2.0, -- linear_world.cpp:L1080-L1081
+	WRONG_WAY_MIN_FORWARD_SPEED_MPS = 0.01,
+	WRONG_WAY_TEXT = "WRONG WAY!", -- linear_world.cpp:L1096
 }
 
 export type PowerupLayout = {
@@ -895,6 +922,104 @@ function RaceHudMath.computeMusicDescriptionLayout(
 		title = centredRect(textCenterX, textY, textWidth, fh),
 		composer = centredRect(textCenterX, textY + fh, textWidth, fh),
 		icon = centredRect(noteX + fh, noteY + math.floor(iconSize / 2), iconW, iconH),
+	}
+end
+
+function RaceHudMath.createWrongWayState(): WrongWayState
+	return {
+		timerSec = 0.0,
+		active = false,
+		lastQuadIdx = nil,
+		lastBranchIdx = 0,
+	}
+end
+
+function RaceHudMath.resetWrongWayState(state: WrongWayState)
+	state.timerSec = 0.0
+	state.active = false
+	state.lastQuadIdx = nil
+	state.lastBranchIdx = 0
+end
+
+-- Wrong-way detection ported from LinearWorld::checkForWrongDirection (src/modes/linear_world.cpp:L304-L331, L1045-L1103, STK 1.5).
+-- Uses local Z forward velocity (dot(linVel, kartForward) > 0.01 m/s) in place of STK's legacy PLIB getVelocityLC().getY() check,
+-- clears immediately when turning back into the forward hemisphere, and suppresses during countdown/finish/animation/pause.
+function RaceHudMath.stepWrongWay(state: WrongWayState, input: WrongWayInput): boolean
+	if
+		input.isPaused == true
+		or input.raceFinished == true
+		or input.isInAnimation == true
+		or (input.racePhase ~= "MUSIC_PHASE" and input.racePhase ~= "RACE_PHASE")
+	then
+		state.timerSec = 0.0
+		state.active = false
+		return false
+	end
+
+	-- linear_world.cpp:L1058-L1059: suppress updates at fork nodes with > 1 successor
+	if input.isForkNode == true then
+		return state.active
+	end
+
+	local dt = math.max(0.0, input.dt)
+	local tx, ty, tz = input.trackDir.x, input.trackDir.y, input.trackDir.z
+	local trackLen = math.sqrt(tx * tx + ty * ty + tz * tz)
+	if trackLen <= 1e-6 then
+		state.timerSec = 0.0
+		state.active = false
+		return false
+	end
+
+	local vx, vy, vz = input.linVel.x, input.linVel.y, input.linVel.z
+	local velLen = math.sqrt(vx * vx + vy * vy + vz * vz)
+	local fx, fy, fz = input.kartForward.x, input.kartForward.y, input.kartForward.z
+	local fwdLen = math.sqrt(fx * fx + fy * fy + fz * fz)
+
+	local localFwdSpeed = if fwdLen > 1e-6 then (vx * fx + vy * fy + vz * fz) / fwdLen else 0.0
+	local headingDot = if fwdLen > 1e-6 then (fx * tx + fy * ty + fz * tz) / (fwdLen * trackLen) else 0.0
+	local cosAngle = if velLen > 1e-4
+		then math.clamp((vx * tx + vy * ty + vz * tz) / (velLen * trackLen), -1.0, 1.0)
+		else 1.0
+	local angleRad = if velLen > 1e-4 then math.acos(cosAngle) else 0.0
+
+	local isDrivingWrongWay = (velLen > 1e-4)
+		and (angleRad > RaceHudMath.WRONG_WAY_ANGLE_RAD)
+		and (localFwdSpeed > RaceHudMath.WRONG_WAY_MIN_FORWARD_SPEED_MPS)
+	local isFacingForward = (headingDot > 0.0) or ((velLen > 1e-4) and (cosAngle > 0.0))
+
+	if isDrivingWrongWay then
+		state.timerSec = math.min(state.timerSec + dt, RaceHudMath.WRONG_WAY_MAX_TIMER_SEC)
+	elseif isFacingForward then
+		state.timerSec = 0.0
+	else
+		state.timerSec = math.max(0.0, state.timerSec - dt)
+	end
+
+	state.active = state.timerSec > RaceHudMath.WRONG_WAY_SHOW_SEC
+	return state.active
+end
+
+-- Line height of STK's BoldFace title font (bold_face.hpp:L35-L37, bold_face.cpp:L36, font_with_face.cpp:L402-L423).
+function RaceHudMath.computeStkTitleFontHeight(viewportW: number, viewportH: number, fontScale: number?): number
+	local widthFactor = math.max(0, viewportW) / 1280
+	local heightFactor = math.max(0, viewportH) / 720
+	local minFactor = math.min(widthFactor, heightFactor)
+	local scale = (widthFactor ^ 3 * heightFactor ^ 3 * minFactor ^ 2) ^ (1 / 8)
+	local faceSize = math.floor((120 + 3 * 5 - 10) * 0.3 * scale * (fontScale or 1.0))
+	return math.max(18, math.floor(faceSize * 7 / 5))
+end
+
+-- Centered "WRONG WAY!" banner rect at 25% viewport height (RaceGUIBase::drawAllMessages, race_gui_base.cpp:L299-L335).
+function RaceHudMath.computeWrongWayRect(viewportW: number, viewportH: number, fontScale: number?): HudRect
+	local h = RaceHudMath.computeStkTitleFontHeight(viewportW, viewportH, fontScale)
+	local w = math.floor(math.min(viewportW * 0.60, h * 8.5))
+	local x = math.floor((viewportW - w) * 0.5)
+	local y = math.floor(viewportH * 0.25)
+	return {
+		x = x,
+		y = y,
+		width = w,
+		height = h,
 	}
 end
 

@@ -39,6 +39,7 @@ local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
 local Math3D = require(Shared.sim.Math3D)
 local Nitro = require(Shared.kart.Nitro)
+local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceState = require(Shared.sim.RaceState)
 local RemoteInterp = require(Shared.net.RemoteInterp)
 local RemoteKartPrediction = require(Shared.net.RemoteKartPrediction)
@@ -332,6 +333,7 @@ local lastResetSeq = 0
 local pendingSnapshot: TelemetryPacket? = nil
 local reconciler = CorrectionSpring.new()
 local skidSmoothing = SkidVisualSmoothing.new()
+local wrongWayState = RaceHudMath.createWrongWayState()
 -- Camera CFrame written last frame, to detect other writers (Studio trace)
 local lastCamCFrame: CFrame? = nil
 local resetNoticeText = ""
@@ -364,6 +366,7 @@ local function reloadOrientedTrack()
 	table.clear(inputHistory)
 	CorrectionSpring.reset(reconciler)
 	SkidVisualSmoothing.reset(skidSmoothing)
+	RaceHudMath.resetWrongWayState(wrongWayState)
 	CameraNormal.reset(camState)
 	SettingsApplier.applyTrackDetail(ClientSettingsState.get().graphics.geometryDetail)
 	prevPose = capturePose(localState)
@@ -522,6 +525,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	CameraNormal.reset(camState)
 	CorrectionSpring.reset(reconciler)
 	SkidVisualSmoothing.reset(skidSmoothing)
+	RaceHudMath.resetWrongWayState(wrongWayState)
 	lastCamCFrame = nil
 	HudState.setPaused(false)
 	HudState.setFastestLap(nil)
@@ -592,6 +596,7 @@ if sessionStateRemote then
 				KartSolver.setPowerup(localState, defPowerup, defCount)
 			end
 			localProgress = AIController.createState(activeTrack.drivelineQuadCenters, localState.pos)
+			RaceHudMath.resetWrongWayState(wrongWayState)
 			prevPose = capturePose(localState)
 			currPose = capturePose(localState)
 			-- Frames that ran while the kart was hydrating may have stepped the old race's phase
@@ -885,6 +890,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				currPose = capturePose(localState)
 				CorrectionSpring.reset(reconciler)
 				SkidVisualSmoothing.reset(skidSmoothing)
+				RaceHudMath.resetWrongWayState(wrongWayState)
 				-- Grid placement at a race start restarts the camera (camera.cpp:L254-L261)
 				if RaceState.isStartPhase(localState.race.phase) then
 					CameraNormal.reset(camState)
@@ -1135,6 +1141,22 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 						profile.maxSpeed
 					)
 				end
+			end
+			local debugThrottle = if IS_STUDIO then Workspace:GetAttribute("OpenKartDebugThrottle") else nil
+			if
+				type(debugThrottle) == "number"
+				and not localState.race.raceFinished
+				and RaceState.isRacePhase(lPhase)
+			then
+				solverInput = {
+					accel = math.clamp(debugThrottle, 0.0, 1.0),
+					brake = false,
+					steer = 0.0,
+					drift = false,
+					nitro = false,
+					fire = false,
+					lookBack = false,
+				}
 			end
 			local rawStepInput = if localState.race.raceFinished
 				then AIController.computeCoastInput(
@@ -1601,6 +1623,34 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local finishTimeSec: number? = if localState.race.raceFinished and localState.race.finishTick >= 0
 		then RaceState.getRaceElapsedSec(localState.race.finishTick)
 		else nil
+	local wwQuadIdx, wwBranchIdx = CheckManager.findNearestQuadOnGraph(
+		activeTrack.drivelineQuadCenters,
+		activeTrack.drivelineBranches,
+		finalPos,
+		wrongWayState.lastBranchIdx,
+		wrongWayState.lastQuadIdx
+	)
+	wrongWayState.lastQuadIdx = if wwQuadIdx > 0 then wwQuadIdx else nil
+	wrongWayState.lastBranchIdx = wwBranchIdx
+	local trackDir, isForkNode = CheckManager.getDrivelineQuadDirection(
+		activeTrack.drivelineQuadCenters,
+		wwQuadIdx,
+		activeTrack.drivelineBranches,
+		wwBranchIdx
+	)
+	local kartForward = Math3D.quatRotateVec(finalRot, { x = 0, y = 0, z = 1 })
+	local isInAnim = KartSolver.isRescuing(localState) or ItemEffectState.isDriverInputSuppressed(localState.itemEffect)
+	local wrongWayActive = RaceHudMath.stepWrongWay(wrongWayState, {
+		dt = dt,
+		linVel = localState.linVel,
+		kartForward = kartForward,
+		trackDir = trackDir,
+		isForkNode = isForkNode,
+		racePhase = localState.race.phase,
+		raceFinished = localState.race.raceFinished,
+		isInAnimation = isInAnim,
+		isPaused = HudState.get().isPaused,
+	})
 	HudState.publish(
 		finalPos.x,
 		finalPos.z,
@@ -1638,6 +1688,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			startupPenaltyTicks = localState.race.startupPenaltyTicks,
 			rescueTicks = localState.rescueTicks,
 			resetSeq = lastResetSeq,
+			wrongWay = wrongWayActive,
 		},
 		profile.kartId,
 		localState.race.bestLapTicks

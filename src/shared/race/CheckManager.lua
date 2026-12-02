@@ -776,4 +776,73 @@ function CheckManager.verifyRescuePlacement(
 	return pos, yawRad, false, "no drivable ground below rescue placement and no driveline quads"
 end
 
+-- Computes the 3D forward tangent vector along the driveline (or active branch) and whether
+-- the quad is a fork node with multiple successors (src/modes/linear_world.cpp:L1058-L1063,
+-- src/tracks/drive_node.cpp:L47-L57, STK 1.5).
+function CheckManager.getDrivelineQuadDirection(
+	drivelinePoints: { { x: number, y: number?, z: number } },
+	quadIdx: number,
+	branches: { TrackRegistry.DrivelineBranch }?,
+	branchIdx: number?
+): ({ x: number, y: number, z: number }, boolean)
+	local aPt: { x: number, y: number?, z: number }
+	local bPt: { x: number, y: number?, z: number }
+	local isFork = false
+
+	if
+		branchIdx ~= nil
+		and branchIdx > 0
+		and branches ~= nil
+		and branches[branchIdx] ~= nil
+		and #branches[branchIdx].points >= 2
+	then
+		local br = branches[branchIdx]
+		local pts = br.points
+		local n = #pts
+		local idx = math.clamp(quadIdx, 1, n)
+		if idx < n then
+			aPt = pts[idx]
+			bPt = pts[idx + 1]
+		else
+			local mergePt = drivelinePoints[br.toQuad]
+			if mergePt ~= nil then
+				local lastPt = pts[n]
+				local dx = mergePt.x - lastPt.x
+				local dz = mergePt.z - lastPt.z
+				if dx * dx + dz * dz > 1e-8 then
+					aPt = lastPt
+					bPt = mergePt
+				else
+					aPt = pts[n - 1]
+					bPt = lastPt
+				end
+			else
+				aPt = pts[n - 1]
+				bPt = pts[n]
+			end
+		end
+	else
+		local n = #drivelinePoints
+		if n < 2 then
+			return { x = 0, y = 0, z = 0 }, false
+		end
+		local idx = ((quadIdx - 1) % n) + 1
+		local nextIdx = (idx % n) + 1
+		aPt = drivelinePoints[idx]
+		bPt = drivelinePoints[nextIdx]
+		if branches ~= nil then
+			for _, br in branches do
+				if br.fromQuad == idx and #br.points >= 2 then
+					isFork = true
+					break
+				end
+			end
+		end
+	end
+
+	local ay = if type(aPt.y) == "number" then aPt.y :: number else 0.0
+	local by = if type(bPt.y) == "number" then bPt.y :: number else 0.0
+	return { x = bPt.x - aPt.x, y = by - ay, z = bPt.z - aPt.z }, isFork
+end
+
 return table.freeze(CheckManager)

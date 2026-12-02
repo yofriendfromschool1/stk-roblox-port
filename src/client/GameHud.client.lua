@@ -329,6 +329,52 @@ subBannerLabel.Visible = false
 subBannerLabel.ZIndex = 20
 subBannerLabel.Parent = hudSafeRoot
 
+-- Centered "WRONG WAY!" banner (race_gui_base.cpp:L298-L350, linear_world.cpp:L1094-L1101)
+local wrongWayLabel = Instance.new("TextLabel")
+wrongWayLabel.Name = "WrongWayBanner"
+wrongWayLabel.BackgroundTransparency = 1
+wrongWayLabel.BorderSizePixel = 0
+wrongWayLabel.TextScaled = true
+wrongWayLabel.TextXAlignment = Enum.TextXAlignment.Center
+wrongWayLabel.TextYAlignment = Enum.TextYAlignment.Center
+wrongWayLabel.Text = RaceHudMath.WRONG_WAY_TEXT
+wrongWayLabel.Visible = false
+wrongWayLabel.ZIndex = 22
+ClassicSkin.applyHeaderGradient(wrongWayLabel)
+wrongWayLabel.Parent = hudSafeRoot
+
+local wrongWayOutline = Instance.new("UIStroke")
+wrongWayOutline.Name = "Outline"
+wrongWayOutline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+wrongWayOutline.Color = Color3.fromRGB(28, 12, 0)
+wrongWayOutline.Thickness = 2.5
+wrongWayOutline.Parent = wrongWayLabel
+
+local function applyWrongWayTheme(skin: SettingsSchema.SkinName, variant: SettingsSchema.SkinVariantName)
+	local pal = ClassicSkin.getPalette(variant)
+	if (skin :: string) == "Cartoon" then
+		wrongWayLabel.Font = Enum.Font.Cartoon
+		wrongWayLabel.TextStrokeColor3 = Color3.fromRGB(12, 12, 16)
+		wrongWayLabel.TextStrokeTransparency = 0.0
+		wrongWayOutline.Color = Color3.fromRGB(12, 12, 16)
+		wrongWayOutline.Thickness = 3.5
+	else
+		wrongWayLabel.Font = ClassicSkin.FONT_TITLE
+		wrongWayLabel.TextStrokeColor3 = Color3.fromRGB(45, 18, 0)
+		wrongWayLabel.TextStrokeTransparency = 0.0
+		wrongWayOutline.Color = Color3.fromRGB(28, 12, 0)
+		wrongWayOutline.Thickness = 2.5
+	end
+	local grad = wrongWayLabel:FindFirstChildOfClass("UIGradient")
+	if grad then
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, pal.headerTop),
+			ColorSequenceKeypoint.new(1, pal.headerBottom),
+		})
+		grad.Rotation = 90
+	end
+end
+
 local function sendReturnToMenu()
 	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
 	local cmd = if remotes then remotes:FindFirstChild("SessionCommand") else nil
@@ -1306,6 +1352,8 @@ local function layoutStaticElements(vw: number, vh: number, minimapVisible: bool
 	applyRect(countdownLabel, cdRect)
 	subBannerLabel.Position = UDim2.fromOffset(cdRect.x, cdRect.y + cdRect.height + 6)
 	subBannerLabel.Size = UDim2.fromOffset(cdRect.width, math.max(24, math.floor(cdRect.height * 0.36)))
+	local fontScale = SettingsSchema.getFontSizeScale(ClientSettingsState.get().ui.fontSize)
+	applyRect(wrongWayLabel, RaceHudMath.computeWrongWayRect(vw, vh, fontScale))
 
 	local isTouchMode = getIsTouchLayout()
 	lastTouchLayout = isTouchMode
@@ -1416,6 +1464,9 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		fpsLabel.TextSize = math.max(10, math.round(13 * fScale))
 		bestLapValueLabel.TextSize = math.max(12, math.round(16 * fScale))
 		resultsSummaryLabel.TextSize = math.max(11, math.round(14 * fScale))
+		if lastViewportW > 0 and lastViewportH > 0 then
+			applyRect(wrongWayLabel, RaceHudMath.computeWrongWayRect(lastViewportW, lastViewportH, fScale))
+		end
 	end
 	local activeSkin: SettingsSchema.SkinName = userSettings.ui.skin :: SettingsSchema.SkinName
 	local isCartoonSkin = (activeSkin :: string) == "Cartoon"
@@ -1428,6 +1479,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		-- applyTheme restyles descendants only; the pause box is itself a skinned section
 		ClassicSkin.applyChrome(pauseModal, "section")
 		pauseModal.ImageColor3 = ClassicSkin.getPalette(userSettings.ui.skinVariant).boxTint
+		applyWrongWayTheme(activeSkin, userSettings.ui.skinVariant)
 	end
 
 	local inRacing = ClientSessionState.get().phase == "RACING"
@@ -1438,6 +1490,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		syncBasketballMarkers({}, "")
 		HudNotifications.reset(notifState, nil)
 		MusicCreditPopup.hide(musicCredit)
+		wrongWayLabel.Visible = false
 		return
 	end
 	debug.profilebegin("OpenKart_GameHud")
@@ -1549,6 +1602,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	end
 
 	if not renderHud.ready then
+		wrongWayLabel.Visible = false
 		if lastSpeedRatio ~= 0.0 then
 			lastSpeedRatio = 0.0
 			speedHalf1.container.Visible = false
@@ -1621,6 +1675,8 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	else
 		subBannerLabel.Visible = false
 	end
+
+	wrongWayLabel.Visible = renderHud.wrongWay and not renderHud.raceFinished and not renderHud.isPaused
 
 	pauseModal.Visible = renderHud.isPaused and not renderHud.raceFinished
 

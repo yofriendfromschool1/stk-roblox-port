@@ -2,10 +2,12 @@
 -- tests/RaceHudMath.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+local CheckManager = require("../src/shared/race/CheckManager")
 local ItemTuning = require("../src/shared/ItemTuning")
 local RaceHudMath = require("../src/shared/hud/RaceHudMath")
 local RaceState = require("../src/shared/sim/RaceState")
 local Standings = require("../src/shared/race/Standings")
+local TrackRegistry = require("../src/shared/track/TrackRegistry")
 
 -- Three karts in running order: ai_1, local, ai_2
 local function badgeEntries(): { Standings.StandingsEntry }
@@ -505,6 +507,330 @@ table.insert(tests, {
 
 		local wide = RaceHudMath.computeMusicDescriptionLayout(900, 720, 30, 0, 1, 5000, 100)
 		assert(wide.title.width == 600, "text capped at two thirds of the screen")
+	end,
+})
+
+table.insert(tests, {
+	name = "wrong way: triggers after > 1.0 s backwards at both 60 FPS and 540 FPS",
+	fn = function()
+		for _, fps in { 60, 540 } do
+			local dt = 1.0 / fps
+			local state = RaceHudMath.createWrongWayState()
+			local triggered = false
+			for i = 1, fps * 2 do
+				local active = RaceHudMath.stepWrongWay(state, {
+					dt = dt,
+					linVel = { x = 0, y = 0, z = -15 },
+					kartForward = { x = 0, y = 0, z = -1 },
+					trackDir = { x = 0, y = 0, z = 1 },
+					isForkNode = false,
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+					isPaused = false,
+				})
+				local elapsed = i * dt
+				if elapsed <= 1.0 - 1e-6 then
+					assertEqual(active, false, string.format("%d FPS: hidden at %.4fs", fps, elapsed))
+				end
+				if active then
+					triggered = true
+				end
+			end
+			assertEqual(triggered, true, string.format("%d FPS: triggered after 1.0 s", fps))
+			assert(state.timerSec <= RaceHudMath.WRONG_WAY_MAX_TIMER_SEC + 1e-6, "timer capped at 2.0 s")
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "wrong way: brief spins, wide drifts (<120 deg), standstill, reverse gear, and forks do not trigger",
+	fn = function()
+		-- 1) Brief spin (< 1.0 s) does not trigger
+		local spinState = RaceHudMath.createWrongWayState()
+		for _ = 1, 50 do -- 50/60 = 0.833 s
+			assertEqual(
+				RaceHudMath.stepWrongWay(spinState, {
+					dt = 1 / 60,
+					linVel = { x = 0, y = 0, z = -12 },
+					kartForward = { x = 0, y = 0, z = -1 },
+					trackDir = { x = 0, y = 0, z = 1 },
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+				}),
+				false,
+				"brief spin < 1.0 s"
+			)
+		end
+
+		-- 2) Wide drift at 115 deg (<= 120 deg threshold) does not trigger
+		local driftRad = math.rad(115)
+		local driftState = RaceHudMath.createWrongWayState()
+		for _ = 1, 120 do
+			assertEqual(
+				RaceHudMath.stepWrongWay(driftState, {
+					dt = 1 / 60,
+					linVel = { x = math.sin(driftRad) * 15, y = 0, z = math.cos(driftRad) * 15 },
+					kartForward = { x = math.sin(driftRad), y = 0, z = math.cos(driftRad) },
+					trackDir = { x = 0, y = 0, z = 1 },
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+				}),
+				false,
+				"115 deg drift"
+			)
+		end
+
+		-- 3) Standing still while facing backwards does not trigger
+		local idleState = RaceHudMath.createWrongWayState()
+		for _ = 1, 120 do
+			assertEqual(
+				RaceHudMath.stepWrongWay(idleState, {
+					dt = 1 / 60,
+					linVel = { x = 0, y = 0, z = 0 },
+					kartForward = { x = 0, y = 0, z = -1 },
+					trackDir = { x = 0, y = 0, z = 1 },
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+				}),
+				false,
+				"standing still"
+			)
+		end
+
+		-- 4) Reversing in reverse gear while facing forward (localFwdSpeed < 0) does not trigger
+		local revGearState = RaceHudMath.createWrongWayState()
+		for _ = 1, 120 do
+			assertEqual(
+				RaceHudMath.stepWrongWay(revGearState, {
+					dt = 1 / 60,
+					linVel = { x = 0, y = 0, z = -6 },
+					kartForward = { x = 0, y = 0, z = 1 },
+					trackDir = { x = 0, y = 0, z = 1 },
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+				}),
+				false,
+				"reverse gear facing forward"
+			)
+		end
+
+		-- 5) Fork node suppresses accumulation
+		local forkState = RaceHudMath.createWrongWayState()
+		for _ = 1, 120 do
+			assertEqual(
+				RaceHudMath.stepWrongWay(forkState, {
+					dt = 1 / 60,
+					linVel = { x = 0, y = 0, z = -15 },
+					kartForward = { x = 0, y = 0, z = -1 },
+					trackDir = { x = 0, y = 0, z = 1 },
+					isForkNode = true,
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+				}),
+				false,
+				"fork node"
+			)
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "wrong way: clears immediately on turning forward, rescue, finish, pause, or countdown",
+	fn = function()
+		local function triggerState(): RaceHudMath.WrongWayState
+			local s = RaceHudMath.createWrongWayState()
+			for _ = 1, 90 do
+				RaceHudMath.stepWrongWay(s, {
+					dt = 1 / 60,
+					linVel = { x = 0, y = 0, z = -15 },
+					kartForward = { x = 0, y = 0, z = -1 },
+					trackDir = { x = 0, y = 0, z = 1 },
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+				})
+			end
+			assertEqual(s.active, true, "precondition active")
+			return s
+		end
+
+		-- Turn back forward -> clears on single step
+		local sTurn = triggerState()
+		assertEqual(
+			RaceHudMath.stepWrongWay(sTurn, {
+				dt = 1 / 60,
+				linVel = { x = 0, y = 0, z = 5 },
+				kartForward = { x = 0, y = 0, z = 1 },
+				trackDir = { x = 0, y = 0, z = 1 },
+				racePhase = "RACE_PHASE",
+				raceFinished = false,
+				isInAnimation = false,
+			}),
+			false,
+			"cleared on turning forward"
+		)
+		assertEqual(sTurn.timerSec, 0, "timer reset on turning forward")
+
+		-- Rescue / explosion animation -> clears immediately
+		local sRescue = triggerState()
+		assertEqual(
+			RaceHudMath.stepWrongWay(sRescue, {
+				dt = 1 / 60,
+				linVel = { x = 0, y = 0, z = -15 },
+				kartForward = { x = 0, y = 0, z = -1 },
+				trackDir = { x = 0, y = 0, z = 1 },
+				racePhase = "RACE_PHASE",
+				raceFinished = false,
+				isInAnimation = true,
+			}),
+			false,
+			"cleared on rescue/animation"
+		)
+
+		-- Race finished -> clears immediately
+		local sFin = triggerState()
+		assertEqual(
+			RaceHudMath.stepWrongWay(sFin, {
+				dt = 1 / 60,
+				linVel = { x = 0, y = 0, z = -15 },
+				kartForward = { x = 0, y = 0, z = -1 },
+				trackDir = { x = 0, y = 0, z = 1 },
+				racePhase = "RACE_PHASE",
+				raceFinished = true,
+				isInAnimation = false,
+			}),
+			false,
+			"cleared on finish"
+		)
+
+		-- Paused -> clears immediately
+		local sPause = triggerState()
+		assertEqual(
+			RaceHudMath.stepWrongWay(sPause, {
+				dt = 1 / 60,
+				linVel = { x = 0, y = 0, z = -15 },
+				kartForward = { x = 0, y = 0, z = -1 },
+				trackDir = { x = 0, y = 0, z = 1 },
+				racePhase = "RACE_PHASE",
+				raceFinished = false,
+				isInAnimation = false,
+				isPaused = true,
+			}),
+			false,
+			"cleared on pause"
+		)
+
+		-- Countdown phases suppress
+		for _, phase in { "TRACK_INTRO_PHASE", "READY_PHASE", "SET_PHASE", "GO_PHASE" } do
+			local sCd = triggerState()
+			assertEqual(
+				RaceHudMath.stepWrongWay(sCd, {
+					dt = 1 / 60,
+					linVel = { x = 0, y = 0, z = -15 },
+					kartForward = { x = 0, y = 0, z = -1 },
+					trackDir = { x = 0, y = 0, z = 1 },
+					racePhase = phase,
+					raceFinished = false,
+					isInAnimation = false,
+				}),
+				false,
+				"suppressed in " .. phase
+			)
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "wrong way: works across branching, multi-level, and reverse-mode ported tracks",
+	fn = function()
+		-- Sandtrack fork node (fromQuad = 148)
+		local sand = TrackRegistry.get("sandtrack")
+		local _, isFork148 =
+			CheckManager.getDrivelineQuadDirection(sand.drivelineQuadCenters, 148, sand.drivelineBranches, 0)
+		assertEqual(isFork148, true, "sandtrack quad 148 is a fork")
+
+		-- Sandtrack temple branch & XR591 & Abyss multi-level checks
+		for _, trackCfg in
+			{
+				sand,
+				TrackRegistry.get("xr591"),
+				TrackRegistry.get("abyss"),
+				TrackRegistry.getOriented("sandtrack", true),
+			}
+		do
+			local qIdx, brIdx = CheckManager.findNearestQuadOnGraph(
+				trackCfg.drivelineQuadCenters,
+				trackCfg.drivelineBranches,
+				trackCfg.startPos,
+				0,
+				nil
+			)
+			assert(qIdx > 0, trackCfg.trackId .. " resolved start quad")
+			local dir, isFork = CheckManager.getDrivelineQuadDirection(
+				trackCfg.drivelineQuadCenters,
+				qIdx,
+				trackCfg.drivelineBranches,
+				brIdx
+			)
+			assertEqual(isFork, false, trackCfg.trackId .. " start is not a fork")
+			local len = math.sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z)
+			assert(len > 1e-4, trackCfg.trackId .. " tangent nonzero")
+			local fwd = { x = math.sin(trackCfg.startYawRad), y = 0, z = math.cos(trackCfg.startYawRad) }
+			local dotFwd = (fwd.x * dir.x + fwd.z * dir.z) / len
+			assert(dotFwd > 0.3, trackCfg.trackId .. " start yaw aligns with driveline tangent")
+
+			-- Driving opposite to dir triggers; driving along dir does not
+			local revFwd = { x = -dir.x / len, y = -dir.y / len, z = -dir.z / len }
+			local s = RaceHudMath.createWrongWayState()
+			for _ = 1, 90 do
+				RaceHudMath.stepWrongWay(s, {
+					dt = 1 / 60,
+					linVel = { x = revFwd.x * 15, y = revFwd.y * 15, z = revFwd.z * 15 },
+					kartForward = revFwd,
+					trackDir = dir,
+					isForkNode = isFork,
+					racePhase = "RACE_PHASE",
+					raceFinished = false,
+					isInAnimation = false,
+				})
+			end
+			assertEqual(s.active, true, trackCfg.trackId .. " triggers when driving backwards")
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "wrong way: banner rect never overlaps desktop powerups or mobile touch controls",
+	fn = function()
+		for _, vp in { { 800, 450 }, { 1280, 720 }, { 1920, 1080 } } do
+			local ww = RaceHudMath.computeWrongWayRect(vp[1], vp[2], 1.0)
+			local pu = RaceHudMath.computePowerupLayout(vp[1], vp[2], 3, 0)
+			for _, pr in pu.rects do
+				assert(not intersects(ww, pr), string.format("%dx%d wrong way clear of powerup", vp[1], vp[2]))
+			end
+		end
+
+		local screens = { { 874, 402, 58 }, { 750, 362, 58 }, { 640, 360, 36 }, { 1180, 820, 58 } }
+		for _, screen in screens do
+			local fullW, fullH, inset = screen[1], screen[2], screen[3]
+			local safeH = fullH - inset
+			local ww = RaceHudMath.computeWrongWayRect(fullW, safeH, 1.0)
+			local wwFull = { x = ww.x, y = ww.y + inset, width = ww.width, height = ww.height }
+			for _, mode in { "steering_wheel", "accelerometer", "gyroscope", "buttons" } do
+				for idx, ctrl in RaceHudMath.computeTouchControlRects(fullW, fullH, mode) do
+					assert(
+						not intersects(wwFull, ctrl),
+						string.format("%dx%d %s ctrl %d clear of wrong way", fullW, fullH, mode, idx)
+					)
+				end
+			end
+		end
 	end,
 })
 
