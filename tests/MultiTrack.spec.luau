@@ -178,4 +178,23 @@ return {
 			assertTrue(zenId ~= "rbxassetid://73761720415471", "zengarden must not use blank gradient")
 		end,
 	},
+	{
+		name = "scotland, ravenbridge_mansion, and snowtuxpeak register with zipper and hasGravity materials",
+		fn = function()
+			assertEqual(#TrackIndex.order, 9, "9 tracks registered")
+			assertTrue(TrackIndex.data.scotland.materials["zipper_collect.png"].isZipper == true, "scotland zipper")
+			assertTrue(
+				TrackIndex.data.ravenbridge_mansion.materials["zipper_mansion.png"].isZipper == true,
+				"ravenbridge zipper"
+			)
+			assertTrue(
+				TrackIndex.data.ravenbridge_mansion.materials["stktex_generic_cobblestonea.png"].hasGravity == true,
+				"ravenbridge hasGravity"
+			)
+			assertTrue(
+				TrackIndex.data.snowtuxpeak.materials["snowroad.jpg"].hasGravity == true,
+				"snowtuxpeak hasGravity"
+			)
+		end,
+	},
 }

@@ -984,7 +984,17 @@ class TestStk2Rbx(unittest.TestCase):
         catalog = build_catalog(repo_root)
         self.assertEqual(
             [t["id"] for t in catalog["tracks"]],
-            ["sandtrack", "zengarden", "abyss", "lighthouse", "snowmountain", "xr591"],
+            [
+                "sandtrack",
+                "zengarden",
+                "abyss",
+                "lighthouse",
+                "snowmountain",
+                "xr591",
+                "scotland",
+                "ravenbridge_mansion",
+                "snowtuxpeak",
+            ],
         )
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
         expected_karts = [
@@ -1176,8 +1186,8 @@ class TestTrackAudit(unittest.TestCase):
     def test_tier_rules(self) -> None:
         self.assertEqual(classify(["particle-emitter", "lightshaft", "displace", "decorative-animation"])[0], 1)
         self.assertEqual(classify(["weather"])[0], 2)
-        self.assertEqual(classify(["billboard", "sfx-emitter"])[0], 2)
-        for blocker in ("cannon", "movable-physics", "moving-obstacle", "check-sphere", "has-gravity", "zipper"):
+        self.assertEqual(classify(["billboard", "sfx-emitter", "has-gravity", "zipper"])[0], 2)
+        for blocker in ("cannon", "movable-physics", "moving-obstacle", "check-sphere"):
             self.assertEqual(classify(["weather", blocker])[0], 3, blocker)
 
     def test_race_track_filter(self) -> None:
@@ -1708,6 +1718,70 @@ class TestThunderbirdArmature(unittest.TestCase):
         frames = [int(x) for x in re.findall(r"frame = (\d+)", body_start)]
         self.assertLessEqual(frames[0], 265)
         self.assertGreaterEqual(frames[-1], 290)
+
+
+class ZipperHasGravityAndToSGateTests(unittest.TestCase):
+    def test_parse_materials_zipper_and_has_gravity(self) -> None:
+        from tools.stk2rbx.xml_parser import parse_materials_xml
+
+        xml_text = """<materials>
+  <material name="snowroad.jpg" has-gravity="Y"/>
+  <material name="zipper_mansion.png">
+    <zipper duration="1.0" max-speed-increase="8.0" fade-out-time="1.2" speed-gain="0.8" engine-force="250.0" min-speed="10.0"/>
+  </material>
+  <material name="gfx_booster_AlphaTest.png" shader="alphatest">
+    <zipper duration="3.5" max-speed-increase="15.0" fade-out-time="3.0" speed-gain="4.5" sengine-force="300.0" min-speed="37.0"/>
+  </material>
+</materials>"""
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "materials.xml"
+            p.write_text(xml_text, encoding="utf-8")
+            mats = {m.name.lower(): m for m in parse_materials_xml(p)}
+
+        sr = mats["snowroad.jpg"]
+        self.assertTrue(sr.has_gravity)
+        self.assertTrue(sr.high_adhesion)  # has-gravity forces high-adhesion per material.cpp:L397
+
+        zm = mats["zipper_mansion.png"]
+        self.assertTrue(zm.is_zipper)
+        self.assertAlmostEqual(zm.zipper_duration, 1.0)
+        self.assertAlmostEqual(zm.zipper_max_speed_increase, 8.0)
+        self.assertAlmostEqual(zm.zipper_fade_out_time, 1.2)
+        self.assertAlmostEqual(zm.zipper_speed_gain, 0.8)
+        self.assertAlmostEqual(zm.zipper_engine_force, 250.0)
+        self.assertAlmostEqual(zm.zipper_min_speed, 10.0)
+
+        zb = mats["gfx_booster_alphatest.png"]
+        self.assertTrue(zb.is_zipper)
+        self.assertAlmostEqual(zb.zipper_engine_force, 300.0)
+        self.assertAlmostEqual(zb.zipper_min_speed, 37.0)
+
+    def test_water_element_and_ignored_libraries(self) -> None:
+        import xml.etree.ElementTree as ET
+        from tools.stk2rbx.track_scene import resolve_scene
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tdir = root / "tracks" / "demo"
+            tdir.mkdir(parents=True)
+            scene_root = ET.fromstring(
+                '<scene>\n  <track model="track.spm"/>\n  <water model="sea.spm"/>\n  <library name="gfx_lightning_a" x="0" y="0" z="0"/>\n</scene>'
+            )
+            scene = resolve_scene(tdir, scene_root, root / "library", ignored_libraries=frozenset({"gfx_lightning_a"}))
+            self.assertEqual(scene.main_model, "track.spm")
+            self.assertEqual(len(scene.track_models), 1)
+            self.assertEqual(scene.track_models[0].model, "sea.spm")
+            self.assertEqual(scene.track_models[0].collide, "none")
+            self.assertEqual(len(scene.library_nodes), 0)
+
+    def test_tos_blocklist_rejects_scotland_tux_inn(self) -> None:
+        from tools.stk2rbx.open_cloud_upload import check_image_tos_gate
+
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "tux_inn.png"
+            bad.write_bytes(b"dummy")
+            with self.assertRaises(RuntimeError):
+                check_image_tos_gate(bad, tos_verified=True)
 
 
 if __name__ == "__main__":

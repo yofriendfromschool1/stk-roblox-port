@@ -107,6 +107,8 @@ class TrackProfile:
     material_culling: bool = True
     # Textures this port stands in for with a self-authored CC0 file (no upstream license grant).
     substitute_textures: frozenset[str] = frozenset()
+    # Library nodes skipped during export (e.g. script-gated lightning flashes).
+    ignored_libraries: frozenset[str] = frozenset()
 
 
 SANDTRACK_PROFILE = TrackProfile(
@@ -231,6 +233,56 @@ XR591_PROFILE = TrackProfile(
     display_name="XR591",
 )
 
+SCOTLAND_PROFILE = TrackProfile(
+    track_id="scotland",
+    texture_aliases={
+        "tux_inn.png": "tux_inn_sanitized_cc0.png",
+        "redwhite.png": "redwhite_substitute_cc0.png",
+        "chess.png": "chess_substitute_cc0.png",
+        "city_bricks.png": "bricks_substitute_cc0.png",
+        "tiles.png": "tiles_substitute_cc0.png",
+        "seabed.png": "seabed_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "tux_inn_sanitized_cc0.png",
+            "redwhite_substitute_cc0.png",
+            "chess_substitute_cc0.png",
+            "bricks_substitute_cc0.png",
+            "tiles_substitute_cc0.png",
+            "seabed_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Nessie's Pond",
+)
+
+RAVENBRIDGE_MANSION_PROFILE = TrackProfile(
+    track_id="ravenbridge_mansion",
+    texture_aliases={
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"wood_substitute_cc0.png"}),
+    ignored_libraries=frozenset({"gfx_lightning_a"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Ravenbridge Mansion",
+)
+
+SNOWTUXPEAK_PROFILE = TrackProfile(
+    track_id="snowtuxpeak",
+    texture_aliases={
+        "logs.png": "logs_substitute_cc0.png",
+        "coniferous_tree.jpg": "coniferous_tree_masked.png",
+    },
+    substitute_textures=frozenset({"logs_substitute_cc0.png"}),
+    invisible_textures=frozenset({"transparence.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Snow Peak",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
     "sandtrack": SANDTRACK_PROFILE,
     "zengarden": ZENGARDEN_PROFILE,
@@ -238,6 +290,9 @@ _PROFILES: dict[str, TrackProfile] = {
     "lighthouse": LIGHTHOUSE_PROFILE,
     "snowmountain": SNOWMOUNTAIN_PROFILE,
     "xr591": XR591_PROFILE,
+    "scotland": SCOTLAND_PROFILE,
+    "ravenbridge_mansion": RAVENBRIDGE_MANSION_PROFILE,
+    "snowtuxpeak": SNOWTUXPEAK_PROFILE,
 }
 
 

@@ -37,7 +37,8 @@ local function entry(
 	title: string,
 	composer: string,
 	loops: LoopPoints?,
-	gain: number?
+	gain: number?,
+	enableFast: boolean?
 ): MusicEntry
 	local points: LoopPoints = loops or {}
 	return table.freeze({
@@ -46,7 +47,7 @@ local function entry(
 		title = title,
 		composer = composer,
 		gain = gain or 1.0,
-		enableFast = false,
+		enableFast = enableFast == true,
 		fastId = nil,
 		loopStart = points.loopStart or 0.0,
 		loopEnd = points.loopEnd or -1.0,
@@ -70,6 +71,25 @@ local ENTRIES: { [string]: MusicEntry } = table.freeze({
 		nil,
 		0.5
 	),
+	celtic = entry(
+		"celtic",
+		"rbxassetid://103699670043107",
+		"Scottish bagpipes",
+		"Ozoneone and Krobonil",
+		nil,
+		0.95,
+		true
+	),
+	ravenbridge_mansion = entry(
+		"ravenbridge_mansion",
+		"rbxassetid://101136485749432",
+		"Ravenbridge Mansion",
+		"Krobonil & OzoneOne",
+		{ loopStart = 3.429, fastLoopStart = 3.200 },
+		1.0,
+		true
+	),
+	snowmountain = entry("snowmountain", "rbxassetid://129985558966182", "Snow", "0zone0ne", nil, 1.0),
 	race_win_theme = entry("race_win_theme", "rbxassetid://112241056700187", "Race Win Theme", "Weirwood"),
 	race_summary = entry("race_summary", "rbxassetid://93383565331094", "Race Summary", "Dundersylt"),
 	lose_theme = entry("lose_theme", "rbxassetid://102250528363980", "Lose Theme", "Weirwood"),

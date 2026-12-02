@@ -406,7 +406,7 @@ def collision_submeshes(
     when their interaction/shape creates a physics body.
     """
     library_root = assets_root / "library" if assets_root is not None else None
-    scene = resolve_scene(track_dir, scene_root, library_root)
+    scene = resolve_scene(track_dir, scene_root, library_root, profile.ignored_libraries)
     lib_names = sorted(scene.library_children)
     mats = load_material_flags(track_dir, assets_root, lib_names)
 
@@ -513,6 +513,7 @@ def parse_scene_items(
                 "id": idx,
                 "itemType": item_type,
                 "pos": stk_to_rbx_pos(sx, sy, sz),
+                "drop": drop,
             }
         )
     return items
@@ -646,7 +647,7 @@ def export_track_glbs(
                 new_glb.write_bytes(old_glb.read_bytes())
                 sp["glb_file"] = f"{out_glb_dir.as_posix().rstrip('/')}/{override}"
 
-    scene = resolve_scene(track_dir, scene_root, library_root)
+    scene = resolve_scene(track_dir, scene_root, library_root, profile.ignored_libraries)
     aux_meshes: list[dict[str, Any]] = []
     aux_instances: list[dict[str, Any]] = []
     lib_meshes: list[dict[str, Any]] = []
@@ -1061,7 +1062,7 @@ def build_track_collision_chunks(
     all_quad_centers = [(0.25 * sum(p[0] for p in q), 0.25 * sum(p[2] for p in q)) for q in quads]
     scene_root = ET.parse(track_dir / "scene.xml").getroot()
     library_root = assets_root / "library" if assets_root is not None else None
-    scene = resolve_scene(track_dir, scene_root, library_root)
+    scene = resolve_scene(track_dir, scene_root, library_root, profile.ignored_libraries)
     mats = load_material_flags(track_dir, assets_root, sorted(scene.library_children))
     col_subs = collision_submeshes(track_dir, scene_root, profile, assets_root)
     road_grid = _build_road_grid(col_subs, mats) if profile.chunk_rules.excise_buried_slowdown else None
@@ -1144,6 +1145,8 @@ def verify_canonical_transforms(report: dict[str, Any], chunks: Sequence[dict[st
             chunk_tris_stk.append((pts_stk[t[k] - 1], pts_stk[t[k + 1] - 1], pts_stk[t[k + 2] - 1], mat))
 
     for it in report["items"]:
+        if it.get("drop") is False:
+            continue
         rx, ry, rz = it["pos"]
         sx, sy, sz = rx * METERS_PER_STUD, ry * METERS_PER_STUD, -rz * METERS_PER_STUD
         hit = _raycast_down_stk(sx, sy + 0.05, sz, chunk_tris_stk)

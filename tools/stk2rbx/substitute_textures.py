@@ -164,7 +164,40 @@ _PIXEL_GLYPHS_5X7: dict[str, tuple[str, ...]] = {
     "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
     "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
     "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "I": ("11111", "00100", "00100", "00100", "00100", "00100", "11111"),
+    "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
+    "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
+    " ": ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
 }
+
+
+def inn_sign(size: int = 128) -> list[Pixel]:
+    """Self-authored CC0 wooden sign reading 'SAILOR INN' (replaces scotland/tux_inn.png)."""
+    px = tiled_noise(size, 41, (18, 34, 62), 20, cells=6)
+    border = (64, 68, 76, 255)
+    bw = max(4, size // 16)
+    for y in range(size):
+        for x in range(size):
+            if x < bw or x >= size - bw or y < bw // 2 or y >= size - bw // 2:
+                px[y * size + x] = border
+    sx, sy = max(1, size // 64), max(1, size // 48)
+    for line_idx, word in enumerate(("SAILOR", "INN")):
+        glyph_w, gap_w = 5 * sx, max(1, sx)
+        total_w = len(word) * glyph_w + (len(word) - 1) * gap_w
+        start_x = (size - total_w) // 2
+        start_y = int(size * (0.20 + line_idx * 0.34))
+        for gi, ch in enumerate(word):
+            rows = _PIXEL_GLYPHS_5X7[ch]
+            gx0 = start_x + gi * (glyph_w + gap_w)
+            for r_idx, row in enumerate(rows):
+                for c_idx, bit in enumerate(row):
+                    if bit != "1":
+                        continue
+                    for yy in range(start_y + r_idx * sy, min(size, start_y + (r_idx + 1) * sy)):
+                        for xx in range(gx0 + c_idx * sx, min(size, gx0 + (c_idx + 1) * sx)):
+                            px[yy * size + xx] = (242, 244, 248, 255)
+    return px
 
 
 def start_banner(
@@ -198,3 +231,66 @@ def start_banner(
                     for xx in range(px0, min(width, px0 + sx)):
                         px[base + xx] = rgba
     return px
+
+
+def checkerboard(
+    size: int = 128,
+    seed: int = 31,
+    c1: tuple[int, int, int] = (232, 232, 236),
+    c2: tuple[int, int, int] = (28, 30, 34),
+    tiles: int = 8,
+) -> list[Pixel]:
+    """Deterministic CC0 checkerboard pattern."""
+    cell = max(1, size // tiles)
+    n = _noise_grid(size, seed, 8)
+    out: list[Pixel] = []
+    for y in range(size):
+        for x in range(size):
+            base = c1 if ((x // cell) + (y // cell)) % 2 == 0 else c2
+            delta = (n(x / size, y / size) - 0.5) * 8
+            out.append((_clamp(base[0] + delta), _clamp(base[1] + delta), _clamp(base[2] + delta), 255))
+    return out
+
+
+def brick_wall(
+    size: int = 128,
+    seed: int = 32,
+    brick: tuple[int, int, int] = (146, 72, 54),
+    mortar: tuple[int, int, int] = (178, 170, 158),
+    rows: int = 8,
+) -> list[Pixel]:
+    """Deterministic CC0 running-bond brick wall texture."""
+    row_h = max(4, size // rows)
+    brick_w = row_h * 2
+    n = _noise_grid(size, seed, 12)
+    out: list[Pixel] = []
+    for y in range(size):
+        r = y // row_h
+        ry = y % row_h
+        x_off = (brick_w // 2) if (r % 2 == 1) else 0
+        for x in range(size):
+            cx = (x + x_off) % brick_w
+            is_mortar = ry < 2 or cx < 2
+            b = mortar if is_mortar else brick
+            delta = (n(x / size, y / size) - 0.5) * 18
+            out.append((_clamp(b[0] + delta), _clamp(b[1] + delta), _clamp(b[2] + delta), 255))
+    return out
+
+
+def log_bark(
+    size: int = 128,
+    seed: int = 33,
+    base: tuple[int, int, int] = (96, 66, 44),
+) -> list[Pixel]:
+    """Deterministic CC0 horizontal wood-log bark texture."""
+    n1 = _noise_grid(size, seed, 16)
+    n2 = _noise_grid(size, seed + 1, 8)
+    out: list[Pixel] = []
+    for y in range(size):
+        band = 12.0 * ((y % 16) / 16.0 - 0.5)
+        for x in range(size):
+            ridge = 20.0 * (n1(x / (size * 2), y / size) - 0.5)
+            fine = 10.0 * (n2(x / size, y / size) - 0.5)
+            d = band + ridge + fine
+            out.append((_clamp(base[0] + d), _clamp(base[1] + d * 0.85), _clamp(base[2] + d * 0.7), 255))
+    return out

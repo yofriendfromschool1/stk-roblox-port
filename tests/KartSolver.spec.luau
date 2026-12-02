@@ -9,6 +9,7 @@ local KartTuning = require("../src/shared/KartTuning")
 local Math3D = require("../src/shared/sim/Math3D")
 local MaxSpeed = require("../src/shared/kart/MaxSpeed")
 local Nitro = require("../src/shared/kart/Nitro")
+local SurfaceMaterials = require("../src/shared/track/SurfaceMaterials")
 
 type Vec3 = Math3D.Vec3
 type Quat = Math3D.Quat
@@ -1342,6 +1343,129 @@ local tests: { TestCase } = {
 				local frontZ = state.pos.z + 0.5 * profile.length
 				assert(frontZ <= 10.0 + 1e-4, string.format("kart ratcheted past z=10 wall: frontZ=%.4f", frontZ))
 			end
+		end,
+	},
+	{
+		name = "track zipper material triggers ZIPPER speed boost, enforces minSpeed, and clears off-road slowdown",
+		fn = function()
+			SurfaceMaterials.register("test_zipper", {
+				["mud_slow.png"] = { maxSpeedFraction = 0.5, slowdownTime = 0.5 },
+				["zipper_pad.png"] = {
+					isZipper = true,
+					zipperDuration = 3.0,
+					zipperMaxSpeedIncrease = 12.0,
+					zipperFadeOutTime = 2.0,
+					zipperSpeedGain = 4.0,
+					zipperEngineForce = 250.0,
+					zipperMinSpeed = 20.0,
+				},
+			})
+			SurfaceMaterials.setActive("test_zipper")
+			local currentMat = "mud_slow.png"
+			local world: WorldQuery = {
+				raycast = function(origin: Vec3, dir: Vec3, length: number): RayHit?
+					if math.abs(dir.y) < 1e-9 then
+						return nil
+					end
+					local t = (0 - origin.y) / dir.y
+					if t >= 0 and t <= length then
+						return {
+							distance = t,
+							point = { x = origin.x + dir.x * t, y = 0, z = origin.z + dir.z * t },
+							normal = { x = 0, y = 1, z = 0 },
+							materialName = currentMat,
+						}
+					end
+					return nil
+				end,
+				sweepChassis = nil,
+				checkChassisOverlap = nil,
+			}
+			local profile = KartTuning.buildProfile("medium", "best")
+			local state = KartSolver.createState(profile, { x = 0, y = 0.291, z = 0 }, 0)
+			local driveInput: KartInput = { accel = 1, brake = false, steer = 0, drift = false }
+
+			for _ = 1, 30 do
+				KartSolver.step(state, driveInput, world, FixedStep.FIXED_DT)
+			end
+			assert(
+				MaxSpeed.isSpeedDecreaseActive(state.maxSpeedState, "TERRAIN"),
+				"terrain slowdown active before zipper"
+			)
+
+			currentMat = "zipper_pad.png"
+			KartSolver.step(state, driveInput, world, FixedStep.FIXED_DT)
+			SurfaceMaterials.setActive("sandtrack")
+
+			assert(state.speed >= 20.0 - 1e-4, string.format("zipper enforced minSpeed 20, got %.4f", state.speed))
+			local cap = state.maxSpeedState.currentMaxSpeed
+			assert(
+				cap > profile.maxSpeed,
+				string.format(
+					"zipper raised maxSpeed cap above %.2f (clearing 0.5x terrain slowdown), got %.2f",
+					profile.maxSpeed,
+					cap
+				)
+			)
+		end,
+	},
+	{
+		name = "hasGravity surface aligns gravity along surface normal instead of world down",
+		fn = function()
+			local n = Math3D.normalize({ x = 0.5, y = math.sqrt(3) * 0.5, z = 0 })
+			local function makeSlopeWorld(matName: string): WorldQuery
+				return {
+					raycast = function(origin: Vec3, dir: Vec3, length: number): RayHit?
+						local denom = Math3D.dot(dir, n)
+						if math.abs(denom) < 1e-9 then
+							return nil
+						end
+						local t = -Math3D.dot(origin, n) / denom
+						if t >= 0 and t <= length then
+							return {
+								distance = t,
+								point = Math3D.add(origin, Math3D.scale(dir, t)),
+								normal = n,
+								materialName = matName,
+							}
+						end
+						return nil
+					end,
+					sweepChassis = nil,
+					checkChassisOverlap = nil,
+				}
+			end
+
+			SurfaceMaterials.register("test_gravity", {
+				["banked_road.png"] = { hasGravity = true },
+				["normal_road.png"] = {},
+			})
+			SurfaceMaterials.setActive("test_gravity")
+
+			local profile = KartTuning.buildProfile("medium", "best")
+			local startPos = Math3D.scale(n, 0.291)
+			local idleInput: KartInput = { accel = 0, brake = false, steer = 0, drift = false }
+
+			local stateBanked = KartSolver.createState(profile, startPos, 0)
+			local stateNormal = KartSolver.createState(profile, startPos, 0)
+			local wBanked = makeSlopeWorld("banked_road.png")
+			local wNormal = makeSlopeWorld("normal_road.png")
+			for _ = 1, 30 do
+				KartSolver.step(stateBanked, idleInput, wBanked, FixedStep.FIXED_DT)
+				KartSolver.step(stateNormal, idleInput, wNormal, FixedStep.FIXED_DT)
+			end
+			SurfaceMaterials.setActive("sandtrack")
+
+			local bankedSpeed = math.abs(stateBanked.linVel.x)
+			local normalSpeed = math.abs(stateNormal.linVel.x)
+			assert(
+				bankedSpeed < normalSpeed * 0.5,
+				string.format(
+					"expected hasGravity lateral slide (%.4f) << non-hasGravity slide (%.4f)",
+					bankedSpeed,
+					normalSpeed
+				)
+			)
 		end,
 	},
 }

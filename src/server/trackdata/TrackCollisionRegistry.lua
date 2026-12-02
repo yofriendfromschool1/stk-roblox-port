@@ -32,6 +32,15 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 	xr591 = function()
 		return require("./Xr591CollisionData")
 	end,
+	scotland = function()
+		return require("./ScotlandCollisionData")
+	end,
+	ravenbridge_mansion = function()
+		return require("./RavenbridgeMansionCollisionData")
+	end,
+	snowtuxpeak = function()
+		return require("./SnowtuxpeakCollisionData")
+	end,
 }
 
 local TrackCollisionRegistry = {}

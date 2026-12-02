@@ -218,10 +218,18 @@ class MaterialData:
     backface_culling: Optional[bool] = None
     normal_map: str = ""
     gloss_map: str = ""
+    has_gravity: bool = False
+    is_zipper: bool = False
+    zipper_duration: float = 3.5
+    zipper_max_speed_increase: float = 15.0
+    zipper_fade_out_time: float = 3.0
+    zipper_speed_gain: float = 4.5
+    zipper_engine_force: float = 250.0
+    zipper_min_speed: float = -1.0
 
 
 def parse_materials_xml(path: Path) -> list[MaterialData]:
-    """Parse STK materials.xml gameplay attributes (src/graphics/material.cpp:L100-L187)."""
+    """Parse STK materials.xml gameplay attributes (src/graphics/material.cpp:L100-L187, L371-L398)."""
     root = ET.parse(path).getroot()
     if root.tag != "materials":
         raise ValueError(f"Expected <materials> root in {path}, got <{root.tag}>")
@@ -234,7 +242,11 @@ def parse_materials_xml(path: Path) -> list[MaterialData]:
         if not name:
             continue
 
+        has_gravity = _parse_bool(child.get("has-gravity"), False)
         high_adhesion = _parse_bool(child.get("high-adhesion"), False)
+        # STK material.cpp:L397-L398: has-gravity forces high_tire_adhesion = true
+        if has_gravity:
+            high_adhesion = True
         reset = _parse_bool(child.get("reset"), False)
         falling_effect = _parse_bool(child.get("falling-effect"), False)
         # STK material.cpp:L159-L160: falling-effect forces reset = true
@@ -249,6 +261,24 @@ def parse_materials_xml(path: Path) -> list[MaterialData]:
         creaction = (child.get("collision-reaction") or "").strip().lower()
         if creaction in ("reset", "push", "push-soccer"):
             reaction = creaction
+
+        # STK material.cpp:L371-L387: <zipper> boost pad parameters
+        zip_el = child.find("zipper")
+        is_zipper = zip_el is not None
+        zip_dur = 3.5
+        zip_max_inc = 15.0
+        zip_fade = 3.0
+        zip_gain = 4.5
+        zip_force = 250.0
+        zip_min = -1.0
+        if zip_el is not None:
+            zip_dur = _parse_float(zip_el.get("duration"), 3.5)
+            zip_max_inc = _parse_float(zip_el.get("max-speed-increase"), 15.0)
+            zip_fade = _parse_float(zip_el.get("fade-out-time"), 3.0)
+            zip_gain = _parse_float(zip_el.get("speed-gain"), 4.5)
+            force_raw = zip_el.get("sengine-force") if zip_el.get("sengine-force") is not None else zip_el.get("engine-force")
+            zip_force = _parse_float(force_raw, 250.0)
+            zip_min = _parse_float(zip_el.get("min-speed"), -1.0)
 
         materials.append(
             MaterialData(
@@ -270,6 +300,14 @@ def parse_materials_xml(path: Path) -> list[MaterialData]:
                 else None,
                 normal_map=(child.get("normal-map") or "").strip(),
                 gloss_map=(child.get("gloss-map") or "").strip(),
+                has_gravity=has_gravity,
+                is_zipper=is_zipper,
+                zipper_duration=zip_dur,
+                zipper_max_speed_increase=zip_max_inc,
+                zipper_fade_out_time=zip_fade,
+                zipper_speed_gain=zip_gain,
+                zipper_engine_force=zip_force,
+                zipper_min_speed=zip_min,
             )
         )
     return materials

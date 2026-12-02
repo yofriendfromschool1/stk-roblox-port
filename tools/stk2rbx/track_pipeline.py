@@ -53,6 +53,19 @@ def _recipes(track_id: str) -> dict[str, Any]:
         return {
             "stkflag_pinkStartingLine_sanitized_cc0.png": lambda: (1024, 512, sub.start_banner(1024, 512)),
         }
+    if track_id == "scotland":
+        return {
+            "tux_inn_sanitized_cc0.png": lambda: (128, 128, sub.inn_sign(128)),
+            "redwhite_substitute_cc0.png": lambda: (128, 128, sub.striped_barrier(128, 22, (205, 38, 38), (238, 238, 240), 4)),
+            "chess_substitute_cc0.png": lambda: (128, 128, sub.checkerboard(128, 31)),
+            "bricks_substitute_cc0.png": lambda: (128, 128, sub.brick_wall(128, 32)),
+            "tiles_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 34, (152, 114, 92), 24)),
+            "seabed_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 35, (48, 74, 72), 34)),
+        }
+    if track_id == "snowtuxpeak":
+        return {
+            "logs_substitute_cc0.png": lambda: (128, 128, sub.log_bark(128, 33)),
+        }
     if track_id == "snowmountain":
         return {
             "concrete_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 21, (145, 145, 150), 32)),
@@ -82,7 +95,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)
@@ -170,6 +183,7 @@ def _material_lines(chunks: list[dict[str, Any]], mats: dict[str, Any]) -> list[
             fields.append(f"slowdownTime = {m.slowdown_time}")
         for attr, lua in (
             ("high_adhesion", "highTireAdhesion"),
+            ("has_gravity", "hasGravity"),
             ("ignore", "ignore"),
             ("reset", "reset"),
             ("falling_effect", "fallingEffect"),
@@ -179,6 +193,14 @@ def _material_lines(chunks: list[dict[str, Any]], mats: dict[str, Any]) -> list[
         ):
             if getattr(m, attr):
                 fields.append(f"{lua} = true")
+        if m.is_zipper:
+            fields.append("isZipper = true")
+            fields.append(f"zipperDuration = {m.zipper_duration}")
+            fields.append(f"zipperMaxSpeedIncrease = {m.zipper_max_speed_increase}")
+            fields.append(f"zipperFadeOutTime = {m.zipper_fade_out_time}")
+            fields.append(f"zipperSpeedGain = {m.zipper_speed_gain}")
+            fields.append(f"zipperEngineForce = {m.zipper_engine_force}")
+            fields.append(f"zipperMinSpeed = {m.zipper_min_speed}")
         if m.collision_reaction != "normal":
             fields.append(f'collisionReaction = "{m.collision_reaction}"')
         if m.friction != 1.0:

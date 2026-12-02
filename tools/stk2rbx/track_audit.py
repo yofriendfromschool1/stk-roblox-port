@@ -35,8 +35,6 @@ TIER3_MECHANICS: dict[str, str] = {
     "explode-object": "objects that blow karts up",
     "flatten-object": "objects that flatten karts",
     "check-sphere": "check-sphere trigger",
-    "has-gravity": "custom-gravity material",
-    "zipper": "zipper material (boost pad)",
 }
 # Needs asset / material / sky / library support, but no new kart simulation.
 TIER2_MECHANICS: dict[str, str] = {
@@ -60,8 +58,18 @@ COSMETIC_MECHANICS: dict[str, str] = {
     "displace": "water displacement shader",
 }
 
-SUPPORTED_MATERIAL_FLAGS = ("reset", "falling-effect", "ignore", "surface", "slowdown", "high-adhesion", "push")
-UNSUPPORTED_MATERIAL_FLAGS = ("zipper", "has-gravity", "jump")
+SUPPORTED_MATERIAL_FLAGS = (
+    "reset",
+    "falling-effect",
+    "ignore",
+    "surface",
+    "slowdown",
+    "high-adhesion",
+    "push",
+    "zipper",
+    "has-gravity",
+)
+UNSUPPORTED_MATERIAL_FLAGS = ("jump",)
 _HAZARD_WORDS = ("ice", "mud", "lava")
 
 

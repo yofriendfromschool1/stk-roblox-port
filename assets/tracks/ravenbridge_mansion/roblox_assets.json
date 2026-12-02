@@ -1,0 +1,1801 @@
+{
+  "track_id": "ravenbridge_mansion",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "100841788126898",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://107447589006336",
+      "meshSize": [
+        279.1639404296875,
+        113.86982727050781,
+        351.81097412109375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_gfx_booster_AlphaTest": {
+      "modelAssetId": "107392558169943",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_01_gfx_booster_AlphaTest.glb",
+      "texture": "gfx_booster_AlphaTest.png",
+      "meshId": "rbxassetid://127416277534740",
+      "meshSize": [
+        5.2934651374816895,
+        10.221834182739258,
+        10.19671630859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_stk_blueMetal_a": {
+      "modelAssetId": "136069902067168",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_02_stk_blueMetal_a.glb",
+      "texture": "stk_blueMetal_a.png",
+      "meshId": "rbxassetid://99234432746562",
+      "meshSize": [
+        228.334228515625,
+        29.805038452148438,
+        435.4608154296875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_stk_books_a": {
+      "modelAssetId": "76512849795286",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_03_stk_books_a.glb",
+      "texture": "stk_books_a.png",
+      "meshId": "rbxassetid://138594891938637",
+      "meshSize": [
+        68.97792053222656,
+        40.20150375366211,
+        69.75213623046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_stk_generic_asianRoof_a": {
+      "modelAssetId": "140665609137606",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_04_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://121551860134027",
+      "meshSize": [
+        169.92921447753906,
+        72,
+        206.92919921875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_stk_generic_brownRock_a": {
+      "modelAssetId": "87794835093633",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_05_stk_generic_brownRock_a.glb",
+      "texture": "stk_generic_brownRock_a.png",
+      "meshId": "rbxassetid://70495756550033",
+      "meshSize": [
+        775.4218139648438,
+        73.89847564697266,
+        765.6010131835938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_stk_generic_dirtRoad_b": {
+      "modelAssetId": "139919778493232",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_06_stk_generic_dirtRoad_b.glb",
+      "texture": "stk_generic_dirtRoad_b.png",
+      "meshId": "rbxassetid://85017585972711",
+      "meshSize": [
+        220.11923217773438,
+        11.998004913330078,
+        370.8189697265625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_stk_generic_grassC": {
+      "modelAssetId": "96299684091144",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_07_stk_generic_grassC.glb",
+      "texture": "stk_generic_grassC.png",
+      "meshId": "rbxassetid://116151371557226",
+      "meshSize": [
+        959.3626708984375,
+        70.58245849609375,
+        853.970947265625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_stk_generic_greyWall_a": {
+      "modelAssetId": "96434877182993",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_08_stk_generic_greyWall_a.glb",
+      "texture": "stk_generic_greyWall_a.png",
+      "meshId": "rbxassetid://112414366704986",
+      "meshSize": [
+        92.25042724609375,
+        57.49577331542969,
+        83.21813201904297
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_stk_generic_gridA": {
+      "modelAssetId": "112277763559355",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_09_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://71954407581764",
+      "meshSize": [
+        157.677490234375,
+        40.9681510925293,
+        80.18693542480469
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_stk_generic_ironA": {
+      "modelAssetId": "106035234347831",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_10_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://82528511498885",
+      "meshSize": [
+        171.06716918945312,
+        72,
+        208.3853759765625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_stk_generic_oldbricks_a": {
+      "modelAssetId": "98667294404827",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_11_stk_generic_oldbricks_a.glb",
+      "texture": "stk_generic_oldbricks_a.png",
+      "meshId": "rbxassetid://115907108964634",
+      "meshSize": [
+        193.9517059326172,
+        101.27442932128906,
+        367.67236328125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_stk_generic_paper_a": {
+      "modelAssetId": "81796279181336",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_12_stk_generic_paper_a.glb",
+      "texture": "stk_generic_paper_a.png",
+      "meshId": "rbxassetid://104575726342822",
+      "meshSize": [
+        58.03136444091797,
+        24.212051391601562,
+        60.27239990234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_generic_plaster_a": {
+      "modelAssetId": "124109834656725",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_13_stk_generic_plaster_a.glb",
+      "texture": "stk_generic_plaster_a.png",
+      "meshId": "rbxassetid://135055175751124",
+      "meshSize": [
+        187.49305725097656,
+        70.25874328613281,
+        197.13900756835938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_generic_wallRock_a": {
+      "modelAssetId": "116654784851590",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_14_stk_generic_wallRock_a.glb",
+      "texture": "stk_generic_wallRock_a.png",
+      "meshId": "rbxassetid://87961225110270",
+      "meshSize": [
+        256.80792236328125,
+        124.18336486816406,
+        203.22314453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stk_grassAlpha": {
+      "modelAssetId": "129414345247271",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_15_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://131567732035264",
+      "meshSize": [
+        304.97515869140625,
+        53.065673828125,
+        469.51251220703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stk_grasscliff_a": {
+      "modelAssetId": "102254483991759",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_16_stk_grasscliff_a.glb",
+      "texture": "stk_grasscliff_a.png",
+      "meshId": "rbxassetid://130974790022371",
+      "meshSize": [
+        269.8050537109375,
+        49.6257438659668,
+        430.7490234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_greyMetal_a": {
+      "modelAssetId": "91369310036491",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_17_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://75078825698257",
+      "meshSize": [
+        91.72303771972656,
+        66.2906494140625,
+        85.2315902709961
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_metalRustedBlue_a": {
+      "modelAssetId": "117618842245465",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_18_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://139297510239995",
+      "meshSize": [
+        249.81979370117188,
+        156.48675537109375,
+        400.27947998046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_mudpot_a": {
+      "modelAssetId": "104364071003118",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_19_stk_mudpot_a.glb",
+      "texture": "stk_mudpot_a.png",
+      "meshId": "rbxassetid://106954368157520",
+      "meshSize": [
+        237.15573120117188,
+        52.23930740356445,
+        392.3402099609375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stk_spiderWeb_a": {
+      "modelAssetId": "72720663727831",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_20_stk_spiderWeb_a.glb",
+      "texture": "stk_spiderWeb_a.png",
+      "meshId": "rbxassetid://133125036048112",
+      "meshSize": [
+        89.3335952758789,
+        72.7822265625,
+        81.99349212646484
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stk_wallpaperOld_a": {
+      "modelAssetId": "135312074483890",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_21_stk_wallpaperOld_a.glb",
+      "texture": "stk_wallpaperOld_a.png",
+      "meshId": "rbxassetid://135237866214930",
+      "meshSize": [
+        44.084163665771484,
+        9.149559020996094,
+        48.244510650634766
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stkt_rustedMetal_a": {
+      "modelAssetId": "108488380899753",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_22_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://133060162228296",
+      "meshSize": [
+        246.95022583007812,
+        74.22843933105469,
+        151.8722686767578
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stktex_churchRosette_a": {
+      "modelAssetId": "120017103194669",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_23_stktex_churchRosette_a.glb",
+      "texture": "stktex_churchRosette_a.png",
+      "meshId": "rbxassetid://123550334040538",
+      "meshSize": [
+        60.1159553527832,
+        32.442073822021484,
+        177.2863006591797
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stktex_deadTree_a": {
+      "modelAssetId": "121012498230598",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_24_stktex_deadTree_a.glb",
+      "texture": "stktex_deadTree_a.png",
+      "meshId": "rbxassetid://131635789573859",
+      "meshSize": [
+        664.3245849609375,
+        118.36894226074219,
+        649.2628173828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stktex_generic_WoodA": {
+      "modelAssetId": "102572678812850",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_25_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://124343721380257",
+      "meshSize": [
+        309.89422607421875,
+        123.6299819946289,
+        472.0531311035156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_stktex_generic_WoodC": {
+      "modelAssetId": "82844546074759",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_26_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://76499027195793",
+      "meshSize": [
+        10.5675048828125,
+        0.24947547912597656,
+        13.530773162841797
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_stktex_generic_WoodD": {
+      "modelAssetId": "102006009995864",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_27_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://122263239087553",
+      "meshSize": [
+        172.49395751953125,
+        91.9585189819336,
+        209.09393310546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_stktex_generic_WoodG": {
+      "modelAssetId": "99189574007582",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_28_stktex_generic_WoodG.glb",
+      "texture": "stktex_generic_WoodG.png",
+      "meshId": "rbxassetid://135924269581828",
+      "meshSize": [
+        59.16126251220703,
+        19.175691604614258,
+        65.24322509765625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_stktex_generic_cobbleStoneA": {
+      "modelAssetId": "98261438836212",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_29_stktex_generic_cobbleStoneA.glb",
+      "texture": "stktex_generic_cobbleStoneA.png",
+      "meshId": "rbxassetid://79945082784124",
+      "meshSize": [
+        296.19854736328125,
+        64.22509765625,
+        484.3251037597656
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_stktex_generic_concreteA": {
+      "modelAssetId": "73538137863059",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_30_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://78225329256227",
+      "meshSize": [
+        310.06298828125,
+        102.75518798828125,
+        498.894775390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_stktex_generic_tilesA": {
+      "modelAssetId": "98579335114396",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_31_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://132054982821146",
+      "meshSize": [
+        46.3800048828125,
+        19.333755493164062,
+        50.98001480102539
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_stktex_generic_waterConcreteA": {
+      "modelAssetId": "119145296808977",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_32_stktex_generic_waterConcreteA.glb",
+      "texture": "stktex_generic_waterConcreteA.png",
+      "meshId": "rbxassetid://107964173384101",
+      "meshSize": [
+        278.9248352050781,
+        68.94026184082031,
+        312.16973876953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_stktex_ivyVines_a": {
+      "modelAssetId": "126988727680522",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_33_stktex_ivyVines_a.glb",
+      "texture": "stktex_ivyVines_a.png",
+      "meshId": "rbxassetid://137296769818852",
+      "meshSize": [
+        269.60931396484375,
+        101.64643859863281,
+        332.8922119140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_stktex_mansionLocationAtlas_a": {
+      "modelAssetId": "110159487357267",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_34_stktex_mansionLocationAtlas_a.glb",
+      "texture": "stktex_mansionLocationAtlas_a.png",
+      "meshId": "rbxassetid://75579454013388",
+      "meshSize": [
+        220.28350830078125,
+        62.67918014526367,
+        423.5616455078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_stktex_pupleCarpet_a": {
+      "modelAssetId": "86595693930468",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_35_stktex_pupleCarpet_a.glb",
+      "texture": "stktex_pupleCarpet_a.png",
+      "meshId": "rbxassetid://115048800090257",
+      "meshSize": [
+        75.49758911132812,
+        18.333805084228516,
+        105.533935546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_36_stktex_windowsSet_a": {
+      "modelAssetId": "76079512952912",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_36_stktex_windowsSet_a.glb",
+      "texture": "stktex_windowsSet_a.png",
+      "meshId": "rbxassetid://125632901310858",
+      "meshSize": [
+        162.0220184326172,
+        67.55696105957031,
+        195.40643310546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_37_swamp_water": {
+      "modelAssetId": "83400234307243",
+      "glbFile": "build/tracks/ravenbridge_mansion/submesh_37_swamp_water.glb",
+      "texture": "swamp_water.png",
+      "meshId": "rbxassetid://113706436772007",
+      "meshSize": [
+        625.09423828125,
+        1.52587890625e-05,
+        669.856689453125
+      ],
+      "importFlipY180": true
+    },
+    "AuxTreeShortcut_00_stktex_generic_WoodC": {
+      "modelAssetId": "105209825102254",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxtreeshortcut_00_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://119052304682874",
+      "meshSize": [
+        17.847606658935547,
+        31.906055450439453,
+        21.994991302490234
+      ],
+      "importFlipY180": true
+    },
+    "AuxForwardPad_00_gfx_booster_AlphaTest": {
+      "modelAssetId": "75543191901521",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxforwardpad_00_gfx_booster_AlphaTest.glb",
+      "texture": "gfx_booster_AlphaTest.png",
+      "meshId": "rbxassetid://114744614161798",
+      "meshSize": [
+        14.9239501953125,
+        0.3712272644042969,
+        10.188414573669434
+      ],
+      "importFlipY180": true
+    },
+    "AuxForwardPad_01_stk_greyMetal_a": {
+      "modelAssetId": "76490810841346",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxforwardpad_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://83395932289047",
+      "meshSize": [
+        9.479578971862793,
+        0.1250019073486328,
+        8.56234073638916
+      ],
+      "importFlipY180": true
+    },
+    "AuxForwardPad_02_stkflag_blueCheckBorard_a": {
+      "modelAssetId": "124065028880299",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxforwardpad_02_stkflag_blueCheckBorard_a.glb",
+      "texture": "stkflag_blueCheckBorard_a.png",
+      "meshId": "rbxassetid://110570020204733",
+      "meshSize": [
+        121.24258422851562,
+        27.70352554321289,
+        53.97470474243164
+      ],
+      "importFlipY180": true
+    },
+    "AuxForwardPad_03_stktex_generic_WoodA": {
+      "modelAssetId": "131678602569208",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxforwardpad_03_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://129933990451630",
+      "meshSize": [
+        63.918365478515625,
+        1.0885124206542969,
+        56.06227111816406
+      ],
+      "importFlipY180": true
+    },
+    "AuxForwardPad_04_stktex_generic_cobbleStoneA": {
+      "modelAssetId": "72930932835105",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxforwardpad_04_stktex_generic_cobbleStoneA.glb",
+      "texture": "stktex_generic_cobbleStoneA.png",
+      "meshId": "rbxassetid://96730306083386",
+      "meshSize": [
+        77.99992370605469,
+        23.778268814086914,
+        73.94876861572266
+      ],
+      "importFlipY180": true
+    },
+    "AuxForwardPad_05_stktex_generic_concreteA": {
+      "modelAssetId": "138495827111169",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxforwardpad_05_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://124881087392195",
+      "meshSize": [
+        80.32818603515625,
+        30.442806243896484,
+        76.61408233642578
+      ],
+      "importFlipY180": true
+    },
+    "AuxForwardPad_06_stktex_pupleCarpet_a": {
+      "modelAssetId": "120412399238369",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxforwardpad_06_stktex_pupleCarpet_a.glb",
+      "texture": "stktex_pupleCarpet_a.png",
+      "meshId": "rbxassetid://71184170563530",
+      "meshSize": [
+        8.004450798034668,
+        0.10000038146972656,
+        7.922794818878174
+      ],
+      "importFlipY180": true
+    },
+    "AuxGhost_00_stkcrowd_ghost_a": {
+      "modelAssetId": "83220528537469",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxghost_00_stkcrowd_ghost_a.glb",
+      "texture": "stkcrowd_ghost_a.png",
+      "meshId": "rbxassetid://137173566894195",
+      "meshSize": [
+        3.558992624282837,
+        3.130223274230957,
+        1.831458330154419
+      ],
+      "importFlipY180": true
+    },
+    "AuxGround_00_stk_generic_brownRock_a": {
+      "modelAssetId": "132831718443272",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxground_00_stk_generic_brownRock_a.glb",
+      "texture": "stk_generic_brownRock_a.png",
+      "meshId": "rbxassetid://78011431509448",
+      "meshSize": [
+        155.72384643554688,
+        44.274505615234375,
+        153.9984588623047
+      ],
+      "importFlipY180": true
+    },
+    "AuxGround_01_stk_generic_grassC": {
+      "modelAssetId": "128497951355218",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxground_01_stk_generic_grassC.glb",
+      "texture": "stk_generic_grassC.png",
+      "meshId": "rbxassetid://130716033022137",
+      "meshSize": [
+        226.61065673828125,
+        48.09683609008789,
+        281.18304443359375
+      ],
+      "importFlipY180": true
+    },
+    "AuxMudWaterfall_00_stk_mudpot_a": {
+      "modelAssetId": "99541016678952",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxmudwaterfall_00_stk_mudpot_a.glb",
+      "texture": "stk_mudpot_a.png",
+      "meshId": "rbxassetid://120481483401829",
+      "meshSize": [
+        2.512769937515259,
+        7.612631797790527,
+        2.156367778778076
+      ],
+      "importFlipY180": true
+    },
+    "AuxMudWaterfallLong_00_stk_mudpot_a": {
+      "modelAssetId": "134008604430755",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxmudwaterfalllong_00_stk_mudpot_a.glb",
+      "texture": "stk_mudpot_a.png",
+      "meshId": "rbxassetid://103025012050206",
+      "meshSize": [
+        1.6406700611114502,
+        6.305811405181885,
+        1.8485928773880005
+      ],
+      "importFlipY180": true
+    },
+    "AuxZipperAnimation_00_stkflag_blueBooster_a": {
+      "modelAssetId": "123497463262394",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxzipperanimation_00_stkflag_blueBooster_a.glb",
+      "texture": "stkflag_blueBooster_a.png",
+      "meshId": "rbxassetid://82643438059627",
+      "meshSize": [
+        120.67929077148438,
+        27.827312469482422,
+        53.81413650512695
+      ],
+      "importFlipY180": true
+    },
+    "AuxZipperArrowShortcut_00_stktex_generic_WoodB": {
+      "modelAssetId": "73631229525223",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxzipperarrowshortcut_00_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://125345115200476",
+      "meshSize": [
+        12.423812866210938,
+        6.523281097412109,
+        18.187782287597656
+      ],
+      "importFlipY180": true
+    },
+    "AuxZipperArrowShortcut_01_zipper_mansion": {
+      "modelAssetId": "105771107419271",
+      "glbFile": "build/tracks/ravenbridge_mansion/auxzipperarrowshortcut_01_zipper_mansion.glb",
+      "texture": "zipper_mansion.png",
+      "meshId": "rbxassetid://92745280823426",
+      "meshSize": [
+        12.423812866210938,
+        6.579883575439453,
+        18.187782287597656
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireflies_a_00_gfx_fireflies_a": {
+      "modelAssetId": "80692903425134",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_gfx_fireflies_a_00_gfx_fireflies_a.glb",
+      "texture": "gfx_fireflies_a.png",
+      "meshId": "rbxassetid://86527439006762",
+      "meshSize": [
+        4.763054370880127,
+        5.316742420196533,
+        4.399999618530273
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_00_gfxGlow_red_a": {
+      "modelAssetId": "110738671630146",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_gfx_fireworkexplosion_a_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://120525333748726",
+      "meshSize": [
+        0.10620713233947754,
+        0.11874349415302277,
+        0.10100796073675156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_GfxFireworkexplosionA1_00_gfxGlow_red_a": {
+      "modelAssetId": "80494197126817",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_gfx_fireworkexplosion_a_gfxfireworkexplosiona1_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://120525333748726",
+      "meshSize": [
+        0.10620713233947754,
+        0.11874349415302277,
+        0.10100796073675156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_GfxFireworkexplosionA2_00_gfxGlow_red_a": {
+      "modelAssetId": "105892026013778",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_gfx_fireworkexplosion_a_gfxfireworkexplosiona2_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://120525333748726",
+      "meshSize": [
+        0.10620713233947754,
+        0.11874349415302277,
+        0.10100796073675156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_FireworkRocket_00_gfxGlow_yellow_a": {
+      "modelAssetId": "136577596311902",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_gfx_fireworkexplosion_a_fireworkrocket_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://140463304325776",
+      "meshSize": [
+        0.10354328155517578,
+        0.11576521396636963,
+        0.09847450256347656
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_volumetricNebula_a_00_gfxGlow_red_a": {
+      "modelAssetId": "137636870466226",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_gfx_volumetricnebula_a_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://71812808000833",
+      "meshSize": [
+        57.276119232177734,
+        108.88058471679688,
+        17.74312973022461
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_00_stk_greyMetal_a": {
+      "modelAssetId": "133123043344350",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128156450687257",
+      "meshSize": [
+        0.03369308263063431,
+        0.29805803298950195,
+        0.3441677689552307
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_01_stk_metalRustedBlue_a": {
+      "modelAssetId": "78871808705349",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_01_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://131773256062707",
+      "meshSize": [
+        0.6543046236038208,
+        1.1322362422943115,
+        1.0039658546447754
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_00_stk_futureBox_a": {
+      "modelAssetId": "101073766324778",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_stklibairconditioneramain_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://132845115546088",
+      "meshSize": [
+        0.24393920600414276,
+        0.22186636924743652,
+        0.22186638414859772
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_01_stk_generic_gridA": {
+      "modelAssetId": "134257986056120",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_stklibairconditioneramain_01_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://134336363054212",
+      "meshSize": [
+        0.13529612123966217,
+        1.2213701009750366,
+        1.3842191696166992
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_02_stk_greyMetal_a": {
+      "modelAssetId": "86708477597778",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_stklibairconditioneramain_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128266477703369",
+      "meshSize": [
+        1.4223875999450684,
+        1.5042248964309692,
+        2.247391700744629
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_03_stk_metalDoor_a": {
+      "modelAssetId": "137745924440276",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_stklibairconditioneramain_03_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://121250756080192",
+      "meshSize": [
+        0.9000003337860107,
+        1.5,
+        2.5000009536743164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_04_stk_pipe_a": {
+      "modelAssetId": "137199942281988",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_stklibairconditioneramain_04_stk_pipe_a.glb",
+      "texture": "stk_pipe_a.png",
+      "meshId": "rbxassetid://99951951172267",
+      "meshSize": [
+        0.5429140329360962,
+        1.3547048568725586,
+        1.3547048568725586
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_05_stktex_generic_concreteA": {
+      "modelAssetId": "74549669115154",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_stklibairconditioneramain_05_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://112742737219218",
+      "meshSize": [
+        0.4301631450653076,
+        0.41872477531433105,
+        0.41872480511665344
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_06_stktex_rope_a": {
+      "modelAssetId": "105069931329450",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_airconditioner_a_stklibairconditioneramain_06_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://126578613735046",
+      "meshSize": [
+        0.09867626428604126,
+        1.0129053592681885,
+        0.24533289670944214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_00_submesh": {
+      "modelAssetId": "89593138657163",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_armchair_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://139521783784972",
+      "meshSize": [
+        0.734271764755249,
+        0.08708776533603668,
+        0.8298531770706177
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_01_stk_generic_wickerA": {
+      "modelAssetId": "132766647987090",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_armchair_a_01_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://97937895951205",
+      "meshSize": [
+        0.9398552179336548,
+        1.2722160816192627,
+        1.1039042472839355
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bugLamp_a_00_gfxGlow_blue_a": {
+      "modelAssetId": "105487161979286",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_buglamp_a_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://121978131026994",
+      "meshSize": [
+        1.788849949836731,
+        2,
+        1.7012799978256226
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bugLamp_a_StklibBuglampAMain_00_gfxGlow_blue_a": {
+      "modelAssetId": "106007733154537",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_buglamp_a_stklibbuglampamain_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://78938120274278",
+      "meshSize": [
+        0.42770397663116455,
+        2.7331130504608154,
+        0.42770397663116455
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bugLamp_a_StklibBuglampAMain_01_gfx_fireflies_a": {
+      "modelAssetId": "72402057518552",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_buglamp_a_stklibbuglampamain_01_gfx_fireflies_a.glb",
+      "texture": "gfx_fireflies_a.png",
+      "meshId": "rbxassetid://77734485650644",
+      "meshSize": [
+        10.11328125,
+        9.812763214111328,
+        9.53199291229248
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bugLamp_a_StklibBuglampAMain_02_stk_plasticPanel_a": {
+      "modelAssetId": "135706260882274",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_buglamp_a_stklibbuglampamain_02_stk_plasticPanel_a.glb",
+      "texture": "stk_plasticPanel_a.png",
+      "meshId": "rbxassetid://74149596518277",
+      "meshSize": [
+        2.2309184074401855,
+        4.263050556182861,
+        2.2309184074401855
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "79105341264760",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_candle_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://94955329570922",
+      "meshSize": [
+        0.5835894346237183,
+        0.46081873774528503,
+        0.5057345628738403
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "132289061446395",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_candle_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://118863036569822",
+      "meshSize": [
+        0.6215667724609375,
+        0.6233470439910889,
+        0.5565387010574341
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_02_stktex_candle_a": {
+      "modelAssetId": "125352741118025",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_candle_a_02_stktex_candle_a.glb",
+      "texture": "stktex_candle_a.png",
+      "meshId": "rbxassetid://117638146230647",
+      "meshSize": [
+        1.0513474941253662,
+        0.7545061111450195,
+        1.016857385635376
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cattail_a_00_stktex_cattail_diff_a": {
+      "modelAssetId": "92129347565238",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_cattail_a_00_stktex_cattail_diff_a.glb",
+      "texture": "stktex_cattail_diff_a.png",
+      "meshId": "rbxassetid://84823559042034",
+      "meshSize": [
+        5.257827281951904,
+        7.3421630859375,
+        4.536755561828613
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_00_stk_generic_brickA": {
+      "modelAssetId": "85587038333302",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_chimney_a_00_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://105473191342591",
+      "meshSize": [
+        2.0000009536743164,
+        3.1183724403381348,
+        0.8000002503395081
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "129507552520793",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_chimney_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://80434333366241",
+      "meshSize": [
+        2.3563475608825684,
+        0.7519988417625427,
+        1.1563470363616943
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_02_stktex_generic_tilesB": {
+      "modelAssetId": "87031245093293",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_chimney_a_02_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://75210197732954",
+      "meshSize": [
+        2.3563475608825684,
+        0.2544630169868469,
+        1.1563470363616943
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_00_stk_generic_brickA": {
+      "modelAssetId": "78762843845242",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_chimney_b_00_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://80500431017093",
+      "meshSize": [
+        1.5000007152557373,
+        2.5966405868530273,
+        0.8000001311302185
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_01_stk_generic_ironA": {
+      "modelAssetId": "109998999846597",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_chimney_b_01_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://134621933458650",
+      "meshSize": [
+        1.6088863611221313,
+        1.3890385627746582,
+        0.6971685290336609
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_02_stktex_generic_concreteA": {
+      "modelAssetId": "84537512360280",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_chimney_b_02_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://95394648129215",
+      "meshSize": [
+        1.641422152519226,
+        0.5348272323608398,
+        0.941421627998352
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cypress_a_00_stk_pineBranch_a": {
+      "modelAssetId": "127461735583348",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_cypress_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://124233693642044",
+      "meshSize": [
+        4.2870988845825195,
+        11.123366355895996,
+        4.135425567626953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cypress_a_01_stktex_treeBark_a": {
+      "modelAssetId": "82775207756906",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_cypress_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://133976364483525",
+      "meshSize": [
+        1.174100399017334,
+        12.447966575622559,
+        0.961234450340271
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_deadTree_a_00_stktex_deadTree_a": {
+      "modelAssetId": "124858599803926",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_deadtree_a_00_stktex_deadTree_a.glb",
+      "texture": "stktex_deadTree_a.png",
+      "meshId": "rbxassetid://109286435019283",
+      "meshSize": [
+        56.91402053833008,
+        44.58501052856445,
+        50.44732666015625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_deadTree_a_01_stktex_generic_WoodC": {
+      "modelAssetId": "133975312535792",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_deadtree_a_01_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://113333177566622",
+      "meshSize": [
+        42.49617004394531,
+        41.322940826416016,
+        22.584659576416016
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_entranceGuardianMale_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "134341503579668",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_entranceguardianmale_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://126027168706777",
+      "meshSize": [
+        19.132816314697266,
+        2.657318115234375,
+        2.0203514099121094
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_entranceGuardianMale_a_01_stk_darkGrayMetal_a": {
+      "modelAssetId": "132981679211992",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_entranceguardianmale_a_01_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://91165395464780",
+      "meshSize": [
+        19.7100772857666,
+        17.68185806274414,
+        4.287139415740967
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_entranceGuardianMale_a_02_stklib_entranceGuardianMale_a": {
+      "modelAssetId": "140637652579002",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_entranceguardianmale_a_02_stklib_entranceGuardianMale_a.glb",
+      "texture": "stklib_entranceGuardianMale_a.png",
+      "meshId": "rbxassetid://120262559718982",
+      "meshSize": [
+        35.40062713623047,
+        13.426196098327637,
+        4.435819625854492
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_gramophone_a_00_stk_gramaphone_a": {
+      "modelAssetId": "116497619241462",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_gramophone_a_00_stk_gramaphone_a.glb",
+      "texture": "stk_gramaphone_a.png",
+      "meshId": "rbxassetid://131728448882095",
+      "meshSize": [
+        6.3375043869018555,
+        7.082154273986816,
+        4.661743640899658
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_00_submesh": {
+      "modelAssetId": "75878382145610",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_industriallamp_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://87527055469153",
+      "meshSize": [
+        1.6233327388763428,
+        0.8116663694381714,
+        0.09113236516714096
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_01_gfxGlow_green_a": {
+      "modelAssetId": "77360458116923",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_industriallamp_a_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://90736721633889",
+      "meshSize": [
+        1.4292877912521362,
+        0.6337254047393799,
+        3.1649460792541504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "121300341922831",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_industriallamp_a_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://125241863454885",
+      "meshSize": [
+        1.6659245491027832,
+        0.8116663694381714,
+        3.8169758319854736
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_03_stkt_rustedMetal_a": {
+      "modelAssetId": "123526350310583",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_industriallamp_a_03_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://111710767610905",
+      "meshSize": [
+        2.000000238418579,
+        0.11227795481681824,
+        4
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jackOLantern_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "103109070706566",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_jackolantern_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://130536237469901",
+      "meshSize": [
+        1.253270149230957,
+        0.8304210901260376,
+        0.729837954044342
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jackOLantern_a_01_stklib_jackOLantern_a": {
+      "modelAssetId": "108148114963912",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_jackolantern_a_01_stklib_jackOLantern_a.glb",
+      "texture": "stklib_jackOLantern_a.png",
+      "meshId": "rbxassetid://112061483631164",
+      "meshSize": [
+        2.114320993423462,
+        2.0548572540283203,
+        2.276750087738037
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_00_stktex_jungleLeaf_a": {
+      "modelAssetId": "122321510880451",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_jungletree_a_00_stktex_jungleLeaf_a.glb",
+      "texture": "stktex_jungleLeaf_a.png",
+      "meshId": "rbxassetid://114166317351708",
+      "meshSize": [
+        41.323333740234375,
+        23.99594497680664,
+        33.33636474609375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_StklibJungletreeA_00_stktex_generic_WoodB": {
+      "modelAssetId": "96208144437176",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_jungletree_a_stklibjungletreea_00_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://129822272765777",
+      "meshSize": [
+        31.955036163330078,
+        33.845027923583984,
+        28.019451141357422
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_00_stk_endLog_a": {
+      "modelAssetId": "137688026881399",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_logbarrier_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://91717735714377",
+      "meshSize": [
+        18.303916931152344,
+        2.556490421295166,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "120092915794734",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_logbarrier_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://83804055877254",
+      "meshSize": [
+        18.303916931152344,
+        4.177240371704102,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPineTree_a_00_stklib_conifer_a_low": {
+      "modelAssetId": "93881201562476",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_lowpinetree_a_00_stklib_conifer_a_low.glb",
+      "texture": "stklib_conifer_a_low.png",
+      "meshId": "rbxassetid://117334163494092",
+      "meshSize": [
+        8.390352249145508,
+        11,
+        8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "113353348216360",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_metalpostlamp_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://100068080839379",
+      "meshSize": [
+        1.4705532789230347,
+        4.831669330596924,
+        0.6000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "117616752930902",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_metalpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://126612051466823",
+      "meshSize": [
+        0.8476627469062805,
+        0.48575618863105774,
+        0.8476628065109253
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mudpot_a_00_stk_mudpot_a": {
+      "modelAssetId": "95156484335131",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_mudpot_a_00_stk_mudpot_a.glb",
+      "texture": "stk_mudpot_a.png",
+      "meshId": "rbxassetid://118491467206078",
+      "meshSize": [
+        7.106334209442139,
+        0.4912239909172058,
+        5.039173126220703
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mudpot_a_StklibMudpotAMain_00_stk_mudpot_a": {
+      "modelAssetId": "111971590973880",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_mudpot_a_stklibmudpotamain_00_stk_mudpot_a.glb",
+      "texture": "stk_mudpot_a.png",
+      "meshId": "rbxassetid://85433958795958",
+      "meshSize": [
+        10.50550651550293,
+        0.43824806809425354,
+        7.7126007080078125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mushroom_a_00_stk_mushroom_a": {
+      "modelAssetId": "125107211735296",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_mushroom_a_00_stk_mushroom_a.glb",
+      "texture": "stk_mushroom_a.png",
+      "meshId": "rbxassetid://129382625830148",
+      "meshSize": [
+        3.347242593765259,
+        0.6544690728187561,
+        2.046888828277588
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mushroom_b_00_stk_mushroom_b": {
+      "modelAssetId": "109076309084001",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_mushroom_b_00_stk_mushroom_b.glb",
+      "texture": "stk_mushroom_b.png",
+      "meshId": "rbxassetid://99042561148262",
+      "meshSize": [
+        1.6728928089141846,
+        2.822648286819458,
+        1.5008244514465332
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_00_stklib_oldLantern_ao_a": {
+      "modelAssetId": "132879848357281",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_oldlantern_a_00_stklib_oldLantern_ao_a.glb",
+      "texture": "stklib_oldLantern_ao_a.png",
+      "meshId": "rbxassetid://76220768314771",
+      "meshSize": [
+        0.726926863193512,
+        1.0583715438842773,
+        0.7269265651702881
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_StklibOldlanternGlowA_00_gfxGlow_yellow_a": {
+      "modelAssetId": "94699538438346",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_oldlantern_a_stkliboldlanternglowa_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://118992190597824",
+      "meshSize": [
+        0.39569202065467834,
+        0.5727113485336304,
+        0.39569202065467834
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_00_stk_goldMetal_a": {
+      "modelAssetId": "133674023966804",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_oldlibrarylamp_a_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://89991275009333",
+      "meshSize": [
+        0.35409948229789734,
+        0.05443517863750458,
+        0.408878892660141
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_01_stkflag_asianPaperLantern_a": {
+      "modelAssetId": "136543632228743",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_oldlibrarylamp_a_01_stkflag_asianPaperLantern_a.glb",
+      "texture": "stkflag_asianPaperLantern_a.png",
+      "meshId": "rbxassetid://94584101338307",
+      "meshSize": [
+        1.351941704750061,
+        1.2059135437011719,
+        1.4215154647827148
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_02_stktex_generic_WoodA": {
+      "modelAssetId": "121241949477249",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_oldlibrarylamp_a_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://73729234468147",
+      "meshSize": [
+        1.4069517850875854,
+        2.240039587020874,
+        1.4793567657470703
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_00_stk_pineBranch_a": {
+      "modelAssetId": "78548210293326",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_pinetree_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://126679250698186",
+      "meshSize": [
+        13.68326187133789,
+        14.537571907043457,
+        13.518630027770996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_01_stktex_treeBark_a": {
+      "modelAssetId": "120638886788773",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_pinetree_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://123689757826248",
+      "meshSize": [
+        1.5895686149597168,
+        16.049583435058594,
+        1.615762710571289
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pumpkin_a_00_stklib_pumpkin_diff_a": {
+      "modelAssetId": "102226242957155",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_pumpkin_a_00_stklib_pumpkin_diff_a.glb",
+      "texture": "stklib_pumpkin_diff_a.png",
+      "meshId": "rbxassetid://72173314238481",
+      "meshSize": [
+        2.1167831420898438,
+        1.677138090133667,
+        2.276750087738037
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_roots_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "137975085062008",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_roots_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://123869399479061",
+      "meshSize": [
+        2.1445260047912598,
+        2.092407464981079,
+        4.976794242858887
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "83750340121322",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://125004389083694",
+      "meshSize": [
+        1.411397933959961,
+        0.5964825749397278,
+        1.279160976409912
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_01_gfx_yellowBeam_a": {
+      "modelAssetId": "74085899345065",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://120930785811829",
+      "meshSize": [
+        2.9224305152893066,
+        134.65562438964844,
+        64.1788330078125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "71114900963604",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://83698675411907",
+      "meshSize": [
+        1.6011722087860107,
+        1.5967637300491333,
+        1.764497995376587
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "131841739221431",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://116526378916945",
+      "meshSize": [
+        1.9118531942367554,
+        0.76285719871521,
+        1.4511549472808838
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "71298546441536",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_stklibskybeamamain_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://139071427859514",
+      "meshSize": [
+        1.7732430696487427,
+        1.2777354717254639,
+        0.8053672313690186
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_01_stk_emptyPanel_a": {
+      "modelAssetId": "74702096395935",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_stklibskybeamamain_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://131201027168394",
+      "meshSize": [
+        2.0225164890289307,
+        0.3311411142349243,
+        1.57466721534729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_02_stk_emptyPanel_b": {
+      "modelAssetId": "91509666523770",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_stklibskybeamamain_02_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://106799420618830",
+      "meshSize": [
+        2.0225164890289307,
+        0.3311411142349243,
+        1.57466721534729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_03_stktex_rope_a": {
+      "modelAssetId": "85131988776003",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_skybeam_a_stklibskybeamamain_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://72815851365752",
+      "meshSize": [
+        0.3130826950073242,
+        1.1501405239105225,
+        0.052761055529117584
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_waterLily_a_00_stktex_waterLily_a": {
+      "modelAssetId": "89576213388426",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_waterlily_a_00_stktex_waterLily_a.glb",
+      "texture": "stktex_waterLily_a.png",
+      "meshId": "rbxassetid://115560392567712",
+      "meshSize": [
+        9.905909538269043,
+        17.174713134765625,
+        9.00253677368164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_weatherCock_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "89311786589381",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_weathercock_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://132825811444691",
+      "meshSize": [
+        0.08057305961847305,
+        1.3850024938583374,
+        3.269730567932129
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_weatherCock_a_01_stktex_cockSilhouette_a": {
+      "modelAssetId": "111262628442226",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_weathercock_a_01_stktex_cockSilhouette_a.glb",
+      "texture": "stktex_cockSilhouette_a.png",
+      "meshId": "rbxassetid://71862946560919",
+      "meshSize": [
+        2.9405484269773297e-07,
+        2,
+        2
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_weatherCock_a_StklibWeathercockAStructure_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "102701780048101",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_weathercock_a_stklibweathercockastructure_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://75559824955916",
+      "meshSize": [
+        2.303109645843506,
+        0.7425061464309692,
+        2.303109645843506
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodLittleBridge_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "114487857251748",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_woodlittlebridge_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://129717189104862",
+      "meshSize": [
+        15.314656257629395,
+        0.39558881521224976,
+        8.589029312133789
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "86944188464177",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_woodpostlamp_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://127191703573919",
+      "meshSize": [
+        1.6433720588684082,
+        3.3603477478027344,
+        0.4185389280319214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "103363213074000",
+      "glbFile": "build/tracks/ravenbridge_mansion/lib_stklib_woodpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://98131518682637",
+      "meshSize": [
+        0.6326029300689697,
+        0.4732202887535095,
+        0.6326031684875488
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_booster_AlphaTest.png": "rbxassetid://127877806551093",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "gfx_yellowBeam_a.png": "rbxassetid://114390610400845",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_generic_asianRoof_a.png": "rbxassetid://125459164642319",
+    "stk_generic_greyWall_a.png": "rbxassetid://117735507516081",
+    "stk_generic_gridA.png": "rbxassetid://94672099274949",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_wallRock_a.png": "rbxassetid://123967937017144",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "stkflag_asianPaperLantern_a.png": "rbxassetid://116100222345593",
+    "stkflag_blueCheckBorard_a.png": "rbxassetid://100443941695067",
+    "stklib_conifer_a_low.png": "rbxassetid://84540373978242",
+    "stklib_oldLantern_ao_a.png": "rbxassetid://85082580878896",
+    "stktex_candle_a.png": "rbxassetid://98714309189199",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_WoodC.png": "rbxassetid://91044775014425",
+    "stktex_generic_cobbleStoneA.png": "rbxassetid://83145038510116",
+    "stktex_generic_cobbleStoneA_Normal.png": "rbxassetid://73543381394483",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_waterConcreteA.png": "rbxassetid://135546163273479",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "stktex_waterLily_a.png": "rbxassetid://87513586718792",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "generic_dark_skybox_bottom.png": "rbxassetid://133072492595944",
+    "generic_dark_skybox_east.png": "rbxassetid://71972526418122",
+    "generic_dark_skybox_north.png": "rbxassetid://92213622644346",
+    "generic_dark_skybox_south.png": "rbxassetid://127813990655125",
+    "generic_dark_skybox_top.png": "rbxassetid://71825283874676",
+    "generic_dark_skybox_west.png": "rbxassetid://86397370516330",
+    "gfx_fireflies_a.png": "rbxassetid://122352095616998",
+    "sshot-ravenbridge_mansion.jpg": "rbxassetid://93025064870103",
+    "stkcrowd_ghost_a.png": "rbxassetid://135039164735748",
+    "stkflag_blueBooster_a.png": "rbxassetid://131969182852739",
+    "stklib_entranceGuardianMale_a.png": "rbxassetid://124877699717727",
+    "stklib_jackOLantern_a.png": "rbxassetid://81427148942768",
+    "stklib_pumpkin_diff_a.png": "rbxassetid://85329592987701",
+    "stktex_branches_diff_a.png": "rbxassetid://113058669511856",
+    "stktex_cattail_diff_a.png": "rbxassetid://120434242395402",
+    "stktex_churchRosette_a.png": "rbxassetid://102629562607889",
+    "stktex_cockSilhouette_a.png": "rbxassetid://88480840146127",
+    "stktex_deadTree_a.png": "rbxassetid://112047237851535",
+    "stktex_generic_tilesA.png": "rbxassetid://126665229923144",
+    "stktex_generic_tilesB.png": "rbxassetid://117867162187237",
+    "stktex_generic_WoodD.png": "rbxassetid://70750905598090",
+    "stktex_generic_WoodG.png": "rbxassetid://91846938864672",
+    "stktex_ivyVines_a.png": "rbxassetid://106104877775025",
+    "stktex_jungleLeaf_a.png": "rbxassetid://90968824073017",
+    "stktex_mansionLocationAtlas_a.png": "rbxassetid://105061041646619",
+    "stktex_pupleCarpet_a.png": "rbxassetid://137897975223833",
+    "stktex_windowsSet_a.png": "rbxassetid://114593009114354",
+    "stktex_windowsSet_a_Normal.png": "rbxassetid://108367668464347",
+    "stkt_rustedMetal_a.png": "rbxassetid://140724136725021",
+    "stk_blueMetal_a.png": "rbxassetid://133464744195332",
+    "stk_books_a.png": "rbxassetid://107403185377438",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_emptyPanel_b.png": "rbxassetid://109650420341570",
+    "stk_futureBox_a.png": "rbxassetid://112470871196260",
+    "stk_generic_brickA.png": "rbxassetid://113246862250991",
+    "stk_generic_brickA_Normal.png": "rbxassetid://117552075295783",
+    "stk_generic_brownRock_a.png": "rbxassetid://130600183089908",
+    "stk_generic_dirtRoad_b.png": "rbxassetid://118357754734096",
+    "stk_generic_grassC.png": "rbxassetid://91486222874086",
+    "stk_generic_oldbricks_a.png": "rbxassetid://138815964853678",
+    "stk_generic_paper_a.png": "rbxassetid://129840150540561",
+    "stk_generic_plaster_a.png": "rbxassetid://71796923411070",
+    "stk_generic_wickerA.png": "rbxassetid://133260575603227",
+    "stk_gramaphone_a.png": "rbxassetid://123541165155648",
+    "stk_grassAlpha.png": "rbxassetid://80997198026785",
+    "stk_grasscliff_a.png": "rbxassetid://128533647293180",
+    "stk_metalDoor_a.png": "rbxassetid://98428687671157",
+    "stk_mudpot_a.png": "rbxassetid://105111123413401",
+    "stk_mushroom_a.png": "rbxassetid://123121923059826",
+    "stk_mushroom_b.png": "rbxassetid://107677389119191",
+    "stk_pipe_a.png": "rbxassetid://137234165607351",
+    "stk_plasticPanel_a.png": "rbxassetid://104782169113943",
+    "stk_spiderWeb_a.png": "rbxassetid://109409514208302",
+    "stk_wallpaperOld_a.png": "rbxassetid://138297198373688",
+    "swamp_water.png": "rbxassetid://87538849676391",
+    "zipper_mansion.png": "rbxassetid://90948342698434"
+  },
+  "textureDecalIds": {
+    "generic_dark_skybox_bottom.png": "74800565665904",
+    "generic_dark_skybox_east.png": "128868840007300",
+    "generic_dark_skybox_north.png": "114786833435582",
+    "generic_dark_skybox_south.png": "99958961658975",
+    "generic_dark_skybox_top.png": "110647357497758",
+    "generic_dark_skybox_west.png": "114666018830566",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "gfxGlow_green_a.png": "128178114151219",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_booster_AlphaTest.png": "125741060032585",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "gfx_fireflies_a.png": "105484695637546",
+    "gfx_yellowBeam_a.png": "125307799476084",
+    "sshot-ravenbridge_mansion.jpg": "103127777167857",
+    "stk_blueMetal_a.png": "139236508208151",
+    "stk_books_a.png": "115580752678422",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_emptyPanel_b.png": "111608427269603",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_futureBox_a.png": "129784557765354",
+    "stk_generic_asianRoof_a.png": "122607746291293",
+    "stk_generic_brickA.png": "81190043850874",
+    "stk_generic_brickA_Normal.png": "93399063841475",
+    "stk_generic_brownRock_a.png": "104040019930565",
+    "stk_generic_dirtRoad_b.png": "80100735106053",
+    "stk_generic_grassC.png": "140144413767544",
+    "stk_generic_greyWall_a.png": "113275699333706",
+    "stk_generic_gridA.png": "99371355877873",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_oldbricks_a.png": "89477562584363",
+    "stk_generic_paper_a.png": "90973291478081",
+    "stk_generic_plaster_a.png": "134122128173875",
+    "stk_generic_wallRock_a.png": "123926853660632",
+    "stk_generic_wickerA.png": "133237410756579",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_gramaphone_a.png": "82956456538683",
+    "stk_grassAlpha.png": "135834150767550",
+    "stk_grasscliff_a.png": "117493972904475",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_metalDoor_a.png": "91661723347793",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_mudpot_a.png": "121138607935238",
+    "stk_mushroom_a.png": "136893093626989",
+    "stk_mushroom_b.png": "71370383171440",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stk_pipe_a.png": "117669975470643",
+    "stk_plasticPanel_a.png": "124673895988999",
+    "stk_spiderWeb_a.png": "109282887905927",
+    "stk_wallpaperOld_a.png": "117118671064512",
+    "stkcrowd_ghost_a.png": "79683335830500",
+    "stkflag_asianPaperLantern_a.png": "90382898119809",
+    "stkflag_blueBooster_a.png": "116276576529815",
+    "stkflag_blueCheckBorard_a.png": "82774434257464",
+    "stklib_conifer_a_low.png": "138827352308160",
+    "stklib_entranceGuardianMale_a.png": "109428871606186",
+    "stklib_jackOLantern_a.png": "89717097368544",
+    "stklib_oldLantern_ao_a.png": "117005788505222",
+    "stklib_pumpkin_diff_a.png": "124973645258763",
+    "stkt_rustedMetal_a.png": "84761689681417",
+    "stktex_branches_diff_a.png": "100256156807654",
+    "stktex_candle_a.png": "75470259135192",
+    "stktex_cattail_diff_a.png": "117316290200000",
+    "stktex_churchRosette_a.png": "100740795661945",
+    "stktex_cockSilhouette_a.png": "76518444501838",
+    "stktex_deadTree_a.png": "105889008702482",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_WoodC.png": "110469929728512",
+    "stktex_generic_WoodD.png": "123534595187982",
+    "stktex_generic_WoodG.png": "133996499939549",
+    "stktex_generic_cobbleStoneA.png": "92763949631596",
+    "stktex_generic_cobbleStoneA_Normal.png": "80289593113241",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_tilesA.png": "78307252000867",
+    "stktex_generic_tilesB.png": "71886333386791",
+    "stktex_generic_waterConcreteA.png": "114506888297554",
+    "stktex_ivyVines_a.png": "140583418927325",
+    "stktex_jungleLeaf_a.png": "84445239718375",
+    "stktex_mansionLocationAtlas_a.png": "70792363399740",
+    "stktex_pupleCarpet_a.png": "110291061307541",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_treeBark_a.png": "106378861135502",
+    "stktex_waterLily_a.png": "74350896001941",
+    "stktex_windowsSet_a.png": "83129230835720",
+    "stktex_windowsSet_a_Normal.png": "139876934515546",
+    "swamp_water.png": "73628579750543",
+    "zipper_mansion.png": "79028487718490"
+  }
+}

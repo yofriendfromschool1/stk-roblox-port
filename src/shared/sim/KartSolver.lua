@@ -1817,8 +1817,24 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 					or (
 						(selectedMat :: SurfaceMaterials.SurfaceMaterial).collisionReaction == "normal"
 						and not (selectedMat :: SurfaceMaterials.SurfaceMaterial).reset
-						and mat.maxSpeedFraction
-							< (selectedMat :: SurfaceMaterials.SurfaceMaterial).maxSpeedFraction
+						and (
+							(mat.isZipper and not (selectedMat :: SurfaceMaterials.SurfaceMaterial).isZipper)
+							or (
+								not (selectedMat :: SurfaceMaterials.SurfaceMaterial).isZipper
+								and (
+									(
+										mat.hasGravity
+										and not (selectedMat :: SurfaceMaterials.SurfaceMaterial).hasGravity
+									)
+									or (
+										mat.hasGravity
+											== (selectedMat :: SurfaceMaterials.SurfaceMaterial).hasGravity
+										and mat.maxSpeedFraction
+											< (selectedMat :: SurfaceMaterials.SurfaceMaterial).maxSpeedFraction
+									)
+								)
+							)
+						)
 					)
 				if shouldSelect then
 					selectedMat = mat
@@ -1827,6 +1843,7 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 		end
 	end
 
+	local zipperInstantMinSpeed = 0.0
 	if selectedMat ~= nil then
 		state.activeMaterialName = selectedMat.name
 		if selectedMat.collisionReaction == "reset" or (selectedMat.reset and state.isOnGround) then
@@ -1839,6 +1856,35 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 				local push = { x = dir.x, y = 0.1, z = dir.z }
 				applyImpulseAtPoint(state, Math3D.scale(push, -4000.0), { x = 0, y = 0, z = 0 })
 				state.bounceBackTicks = FixedStep.timeToTicks(2.0)
+			end
+		elseif selectedMat.isZipper and state.isOnGround then
+			-- Track <zipper> pad (kart.cpp:L1716-L1720, L2182-L2238, L2658-L2659)
+			MaxSpeed.setSlowdown(state.maxSpeedState, "TERRAIN", 1.0, 0, -1)
+			if not input.brake and rawSignedSpeed >= 0.0 then
+				local z = KartTuning.zipper
+				local maxInc = if selectedMat.zipperMaxSpeedIncrease >= 0
+					then selectedMat.zipperMaxSpeedIncrease
+					else z.maxSpeedIncrease
+				local durSec = if selectedMat.zipperDuration >= 0 then selectedMat.zipperDuration else z.duration
+				local gain = if selectedMat.zipperSpeedGain >= 0 then selectedMat.zipperSpeedGain else z.speedGain
+				local fadeSec = if selectedMat.zipperFadeOutTime >= 0
+					then selectedMat.zipperFadeOutTime
+					else z.fadeOutTime
+				local force = if selectedMat.zipperEngineForce >= 0 then selectedMat.zipperEngineForce else z.force
+				zipperInstantMinSpeed = MaxSpeed.instantSpeedIncrease(
+					state.maxSpeedState,
+					"ZIPPER",
+					maxInc,
+					gain,
+					force,
+					FixedStep.timeToTicks(durSec),
+					FixedStep.timeToTicks(fadeSec),
+					math.max(0.0, rawSignedSpeed),
+					true
+				)
+				if selectedMat.zipperMinSpeed > 0.0 then
+					zipperInstantMinSpeed = math.max(zipperInstantMinSpeed, selectedMat.zipperMinSpeed)
+				end
 			end
 		else
 			MaxSpeed.setSlowdown(
@@ -1856,7 +1902,7 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 	-- 3. Drift state machine (Skidding::update) & MaxSpeed update
 	local releaseBonus =
 		Skidding.update(state.skid, 1, state.isOnGround, rawSignedSpeed, state.steer, skidControl, gravity)
-	local instantMinSpeed = 0.0
+	local instantMinSpeed = zipperInstantMinSpeed
 	if releaseBonus ~= nil then
 		if releaseBonus.timedRotationTicks > 0 then
 			state.timedRotationTicks = releaseBonus.timedRotationTicks
@@ -1865,16 +1911,19 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 		end
 		if releaseBonus.tier >= 1 and releaseBonus.bonusTicks > 0 then
 			local cat: MaxSpeed.SpeedIncreaseCategory = if releaseBonus.tier == 1 then "SKIDDING" else "RED_SKIDDING"
-			instantMinSpeed = MaxSpeed.instantSpeedIncrease(
-				state.maxSpeedState,
-				cat,
-				releaseBonus.bonusSpeed,
-				releaseBonus.instantGain,
-				releaseBonus.bonusForce,
-				releaseBonus.bonusTicks,
-				releaseBonus.fadeOutTicks,
-				math.max(0.0, rawSignedSpeed),
-				state.isOnGround
+			instantMinSpeed = math.max(
+				instantMinSpeed,
+				MaxSpeed.instantSpeedIncrease(
+					state.maxSpeedState,
+					cat,
+					releaseBonus.bonusSpeed,
+					releaseBonus.instantGain,
+					releaseBonus.bonusForce,
+					releaseBonus.bonusTicks,
+					releaseBonus.fadeOutTicks,
+					math.max(0.0, rawSignedSpeed),
+					state.isOnGround
+				)
 			)
 		end
 	end
@@ -1959,8 +2008,25 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 		end
 	end
 
-	-- 5. Apply gravity & airborne stabilization (btKart.cpp:L438-L461, kart.cpp:L1513-L1529)
-	state.linVel.y -= gravity * dt
+	-- 5. Apply gravity & airborne stabilization (btKart.cpp:L438-L461, kart.cpp:L1513-L1529, L1632-L1638)
+	local effectiveGravityUp = gravityUp
+	if selectedMat ~= nil and selectedMat.hasGravity and numGrounded > 0 then
+		local nx, ny, nz = 0.0, 0.0, 0.0
+		for i = 1, 4 do
+			local w = state.wheels[i]
+			if w.isInContact then
+				nx += w.contactNormalWS.x
+				ny += w.contactNormalWS.y
+				nz += w.contactNormalWS.z
+			end
+		end
+		effectiveGravityUp = Math3D.normalize({ x = nx, y = ny, z = nz }, gravityUp)
+		state.linVel.x -= effectiveGravityUp.x * gravity * dt
+		state.linVel.y -= effectiveGravityUp.y * gravity * dt
+		state.linVel.z -= effectiveGravityUp.z * gravity * dt
+	else
+		state.linVel.y -= gravity * dt
+	end
 
 	if numGrounded == 0 then
 		-- Zero pitch & roll angVel, then apply uprighting torque impulse (btKart.cpp:L448-L460)
@@ -2072,7 +2138,7 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 			end
 
 			-- Effective grip scale
-			local slopeGrip, slidingActive = computeSlopeGrip(w, gravityUp)
+			local slopeGrip, slidingActive = computeSlopeGrip(w, effectiveGravityUp)
 			local driftGrip = if not isFront and isDrifting then KartTuning.tire.driftRearGripScale else 1.0
 			local gEff = slopeGrip * w.surfaceGrip * driftGrip * knockbackGrip
 

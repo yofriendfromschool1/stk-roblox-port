@@ -330,6 +330,37 @@
       "gain": 0.5,
       "assetId": "137952926154494",
       "moderationState": "Approved"
+    },
+    "celtic": {
+      "file": "celtic.ogg",
+      "musicFile": "celtic.music",
+      "title": "Scottish bagpipes",
+      "composer": "Ozoneone and Krobonil",
+      "license": "CC-BY-SA 3.0",
+      "gain": 0.95,
+      "assetId": "103699670043107",
+      "moderationState": "Approved"
+    },
+    "ravenbridge_mansion": {
+      "file": "ravenbridge_mansion.ogg",
+      "musicFile": "ravenbridge_mansion.music",
+      "title": "Ravenbridge Mansion",
+      "composer": "Krobonil & OzoneOne",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "loopStart": 3.429,
+      "assetId": "101136485749432",
+      "moderationState": "Approved"
+    },
+    "snowmountain": {
+      "file": "snowmountain.ogg",
+      "musicFile": "snowmountain.music",
+      "title": "Snow",
+      "composer": "0zone0ne",
+      "license": "CC-SA 3.0",
+      "gain": 1.0,
+      "assetId": "129985558966182",
+      "moderationState": "Approved"
     }
   }
 }

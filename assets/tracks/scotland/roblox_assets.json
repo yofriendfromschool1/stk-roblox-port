@@ -1,0 +1,899 @@
+{
+  "track_id": "scotland",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "76108596541441",
+      "glbFile": "build/tracks/scotland/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://135677532980812",
+      "meshSize": [
+        566.4758911132812,
+        52.846107482910156,
+        528.2894897460938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_Door4": {
+      "modelAssetId": "129300261643569",
+      "glbFile": "build/tracks/scotland/submesh_01_Door4.glb",
+      "texture": "Door4.png",
+      "meshId": "rbxassetid://125486975103605",
+      "meshSize": [
+        122.5439453125,
+        11.760236740112305,
+        47.106712341308594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_DoorOld": {
+      "modelAssetId": "97460767896133",
+      "glbFile": "build/tracks/scotland/submesh_02_DoorOld.glb",
+      "texture": "DoorOld.png",
+      "meshId": "rbxassetid://137672738545251",
+      "meshSize": [
+        135.08677673339844,
+        10.71009635925293,
+        215.22952270507812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_Factory4b": {
+      "modelAssetId": "132181225795605",
+      "glbFile": "build/tracks/scotland/submesh_03_Factory4b.glb",
+      "texture": "Factory4b.png",
+      "meshId": "rbxassetid://137944888310552",
+      "meshSize": [
+        28.976669311523438,
+        13.603561401367188,
+        8.411494255065918
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_Flag_of_Scotland": {
+      "modelAssetId": "92618069971413",
+      "glbFile": "build/tracks/scotland/submesh_04_Flag_of_Scotland.glb",
+      "texture": "Flag_of_Scotland.png",
+      "meshId": "rbxassetid://126475415860725",
+      "meshSize": [
+        18.455427169799805,
+        1.7536327838897705,
+        0.905678927898407
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_HortonRockWall": {
+      "modelAssetId": "92025592352758",
+      "glbFile": "build/tracks/scotland/submesh_05_HortonRockWall.glb",
+      "texture": "HortonRockWall.jpg",
+      "meshId": "rbxassetid://134322458987481",
+      "meshSize": [
+        113.63514709472656,
+        23.57604217529297,
+        74.82766723632812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_HortonRockWall2": {
+      "modelAssetId": "125184230124022",
+      "glbFile": "build/tracks/scotland/submesh_06_HortonRockWall2.glb",
+      "texture": "HortonRockWall2.jpg",
+      "meshId": "rbxassetid://108056042149689",
+      "meshSize": [
+        144.28807067871094,
+        31.53406524658203,
+        79.41866302490234
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_HortonStone6": {
+      "modelAssetId": "131958088702451",
+      "glbFile": "build/tracks/scotland/submesh_07_HortonStone6.glb",
+      "texture": "HortonStone6.jpg",
+      "meshId": "rbxassetid://91492425634814",
+      "meshSize": [
+        252.70150756835938,
+        25.289093017578125,
+        150.45553588867188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_HortonStone7": {
+      "modelAssetId": "92102692568627",
+      "glbFile": "build/tracks/scotland/submesh_08_HortonStone7.glb",
+      "texture": "HortonStone7.jpg",
+      "meshId": "rbxassetid://81784313640553",
+      "meshSize": [
+        110.33442687988281,
+        25.844728469848633,
+        137.4434051513672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_Mossy_wall": {
+      "modelAssetId": "125320698486265",
+      "glbFile": "build/tracks/scotland/submesh_09_Mossy_wall.glb",
+      "texture": "Mossy_wall.png",
+      "meshId": "rbxassetid://108093944622959",
+      "meshSize": [
+        257.45245361328125,
+        28.044160842895508,
+        356.08416748046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_POD_Pillar": {
+      "modelAssetId": "132368489802606",
+      "glbFile": "build/tracks/scotland/submesh_10_POD_Pillar.glb",
+      "texture": "POD_Pillar.png",
+      "meshId": "rbxassetid://123081765194578",
+      "meshSize": [
+        101.63982391357422,
+        3.784095287322998,
+        55.469825744628906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_Paving_stones_2": {
+      "modelAssetId": "120953579117637",
+      "glbFile": "build/tracks/scotland/submesh_11_Paving_stones_2.glb",
+      "texture": "Paving_stones_2.jpg",
+      "meshId": "rbxassetid://125324234941707",
+      "meshSize": [
+        156.549072265625,
+        10.423416137695312,
+        112.61298370361328
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_Phoque_Plane": {
+      "modelAssetId": "77552779957596",
+      "glbFile": "build/tracks/scotland/submesh_12_Phoque_Plane.glb",
+      "texture": "Phoque_Plane.png",
+      "meshId": "rbxassetid://108592417377540",
+      "meshSize": [
+        17.244369506835938,
+        6.238395690917969,
+        23.053634643554688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_Public_Phone_Box": {
+      "modelAssetId": "122598624104883",
+      "glbFile": "build/tracks/scotland/submesh_13_Public_Phone_Box.glb",
+      "texture": "Public_Phone_Box.png",
+      "meshId": "rbxassetid://115393406389707",
+      "meshSize": [
+        113.54662322998047,
+        5.643196105957031,
+        108.58257293701172
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_Puffy_bar": {
+      "modelAssetId": "134045341197994",
+      "glbFile": "build/tracks/scotland/submesh_14_Puffy_bar.glb",
+      "texture": "Puffy_bar.png",
+      "meshId": "rbxassetid://133599582091295",
+      "meshSize": [
+        1.0504916906356812,
+        1.223564863204956,
+        3.5398025512695312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_TiZeta_ivy": {
+      "modelAssetId": "79265761086880",
+      "glbFile": "build/tracks/scotland/submesh_15_TiZeta_ivy.glb",
+      "texture": "TiZeta_ivy.png",
+      "meshId": "rbxassetid://80319312522186",
+      "meshSize": [
+        32.19709777832031,
+        2.255794048309326,
+        13.08496379852295
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_Tileroof": {
+      "modelAssetId": "137030094244823",
+      "glbFile": "build/tracks/scotland/submesh_16_Tileroof.glb",
+      "texture": "Tileroof.png",
+      "meshId": "rbxassetid://101378919314036",
+      "meshSize": [
+        85.55152130126953,
+        6.698583602905273,
+        74.39752960205078
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_Window4": {
+      "modelAssetId": "99283626310789",
+      "glbFile": "build/tracks/scotland/submesh_17_Window4.glb",
+      "texture": "Window4.png",
+      "meshId": "rbxassetid://72169909549661",
+      "meshSize": [
+        125.10202026367188,
+        16.181901931762695,
+        77.69329833984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_Window5": {
+      "modelAssetId": "90420634427696",
+      "glbFile": "build/tracks/scotland/submesh_18_Window5.glb",
+      "texture": "Window5.png",
+      "meshId": "rbxassetid://87103965692682",
+      "meshSize": [
+        50.56532287597656,
+        4.254300117492676,
+        34.91410827636719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_Window6": {
+      "modelAssetId": "137415781982695",
+      "glbFile": "build/tracks/scotland/submesh_19_Window6.glb",
+      "texture": "Window6.png",
+      "meshId": "rbxassetid://110113797933469",
+      "meshSize": [
+        40.367897033691406,
+        17.40478515625,
+        47.42652130126953
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_WindowOld": {
+      "modelAssetId": "109098627700945",
+      "glbFile": "build/tracks/scotland/submesh_20_WindowOld.glb",
+      "texture": "WindowOld.png",
+      "meshId": "rbxassetid://86844739944744",
+      "meshSize": [
+        137.46949768066406,
+        21.550777435302734,
+        241.63742065429688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_brick1": {
+      "modelAssetId": "93567985638446",
+      "glbFile": "build/tracks/scotland/submesh_21_brick1.glb",
+      "texture": "brick1.png",
+      "meshId": "rbxassetid://97157772716926",
+      "meshSize": [
+        208.2366943359375,
+        37.54517364501953,
+        139.79254150390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_bush3": {
+      "modelAssetId": "76599345340683",
+      "glbFile": "build/tracks/scotland/submesh_22_bush3.glb",
+      "texture": "bush3.png",
+      "meshId": "rbxassetid://120305077274510",
+      "meshSize": [
+        180.69284057617188,
+        9.754884719848633,
+        221.69607543945312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_city_asphalt_1": {
+      "modelAssetId": "71843830019978",
+      "glbFile": "build/tracks/scotland/submesh_23_city_asphalt_1.glb",
+      "texture": "city_asphalt_1.jpg",
+      "meshId": "rbxassetid://126738124511623",
+      "meshSize": [
+        417.0697326660156,
+        10.37508487701416,
+        361.24151611328125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_city_bricks": {
+      "modelAssetId": "90210106776283",
+      "glbFile": "build/tracks/scotland/submesh_24_city_bricks.glb",
+      "texture": "city_bricks.png",
+      "meshId": "rbxassetid://89595480776606",
+      "meshSize": [
+        4.4397406578063965,
+        4.431489944458008,
+        14.762794494628906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_city_building_3": {
+      "modelAssetId": "110212952633622",
+      "glbFile": "build/tracks/scotland/submesh_25_city_building_3.glb",
+      "texture": "city_building_3.png",
+      "meshId": "rbxassetid://123952119655510",
+      "meshSize": [
+        62.415611267089844,
+        9.365762710571289,
+        228.45889282226562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_gnu_bar": {
+      "modelAssetId": "138798147048485",
+      "glbFile": "build/tracks/scotland/submesh_26_gnu_bar.glb",
+      "texture": "gnu_bar.png",
+      "meshId": "rbxassetid://127634038683052",
+      "meshSize": [
+        0.3254929780960083,
+        1.8722448348999023,
+        1.5144920349121094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_leaves2": {
+      "modelAssetId": "120140107024288",
+      "glbFile": "build/tracks/scotland/submesh_27_leaves2.glb",
+      "texture": "leaves2.png",
+      "meshId": "rbxassetid://128735766693478",
+      "meshSize": [
+        167.71749877929688,
+        15.462230682373047,
+        191.56903076171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_mozillas_pub": {
+      "modelAssetId": "132832581473047",
+      "glbFile": "build/tracks/scotland/submesh_28_mozillas_pub.glb",
+      "texture": "mozillas_pub.png",
+      "meshId": "rbxassetid://83167796553700",
+      "meshSize": [
+        0.3254929780960083,
+        1.522104263305664,
+        1.5144920349121094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_pub1": {
+      "modelAssetId": "131301853988836",
+      "glbFile": "build/tracks/scotland/submesh_29_pub1.glb",
+      "texture": "pub1.png",
+      "meshId": "rbxassetid://110660056105285",
+      "meshSize": [
+        19.480224609375,
+        6.425664901733398,
+        5.62443733215332
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_pub2": {
+      "modelAssetId": "113828860429880",
+      "glbFile": "build/tracks/scotland/submesh_30_pub2.glb",
+      "texture": "pub2.png",
+      "meshId": "rbxassetid://123588694365752",
+      "meshSize": [
+        19.46893310546875,
+        2.482912063598633,
+        5.630228042602539
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_redwhite": {
+      "modelAssetId": "73245393840212",
+      "glbFile": "build/tracks/scotland/submesh_31_redwhite.glb",
+      "texture": "redwhite.png",
+      "meshId": "rbxassetid://96638553025477",
+      "meshSize": [
+        12.591583251953125,
+        34.29813003540039,
+        12.369583129882812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_rock_grey": {
+      "modelAssetId": "118949181502151",
+      "glbFile": "build/tracks/scotland/submesh_32_rock_grey.glb",
+      "texture": "rock_grey.png",
+      "meshId": "rbxassetid://93642796794609",
+      "meshSize": [
+        356.8017578125,
+        36.61329650878906,
+        426.12274169921875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_rockwall": {
+      "modelAssetId": "121820872916691",
+      "glbFile": "build/tracks/scotland/submesh_33_rockwall.glb",
+      "texture": "rockwall.jpg",
+      "meshId": "rbxassetid://101526710977087",
+      "meshSize": [
+        158.48385620117188,
+        31.292102813720703,
+        50.1537971496582
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_roof": {
+      "modelAssetId": "130576660289636",
+      "glbFile": "build/tracks/scotland/submesh_34_roof.glb",
+      "texture": "roof.png",
+      "meshId": "rbxassetid://80841515178521",
+      "meshSize": [
+        156.6781768798828,
+        10.49319076538086,
+        41.68333053588867
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_sand2": {
+      "modelAssetId": "83694368458653",
+      "glbFile": "build/tracks/scotland/submesh_35_sand2.glb",
+      "texture": "sand2.jpg",
+      "meshId": "rbxassetid://139268858226601",
+      "meshSize": [
+        129.34378051757812,
+        6.522819519042969,
+        115.31805419921875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_36_seabed": {
+      "modelAssetId": "120041160181578",
+      "glbFile": "build/tracks/scotland/submesh_36_seabed.glb",
+      "texture": "seabed.png",
+      "meshId": "rbxassetid://122705092274557",
+      "meshSize": [
+        850.8160400390625,
+        0,
+        768.2510375976562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_37_stk_generic_grassA": {
+      "modelAssetId": "77574620021289",
+      "glbFile": "build/tracks/scotland/submesh_37_stk_generic_grassA.glb",
+      "texture": "stk_generic_grassA.png",
+      "meshId": "rbxassetid://71283087374422",
+      "meshSize": [
+        624.3023681640625,
+        65.6991958618164,
+        582.7838134765625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_38_tiles": {
+      "modelAssetId": "108605452093893",
+      "glbFile": "build/tracks/scotland/submesh_38_tiles.glb",
+      "texture": "tiles.png",
+      "meshId": "rbxassetid://73084890567454",
+      "meshSize": [
+        130.1204833984375,
+        27.130996704101562,
+        233.15292358398438
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_39_tux_inn": {
+      "modelAssetId": "119143911966420",
+      "glbFile": "build/tracks/scotland/submesh_39_tux_inn.glb",
+      "texture": "tux_inn.png",
+      "meshId": "rbxassetid://139298783862934",
+      "meshSize": [
+        0.5811692476272583,
+        1.5221045017242432,
+        1.4359207153320312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_40_water_dark": {
+      "modelAssetId": "94589024811597",
+      "glbFile": "build/tracks/scotland/submesh_40_water_dark.glb",
+      "texture": "water_dark.png",
+      "meshId": "rbxassetid://93193675078044",
+      "meshSize": [
+        78.32383728027344,
+        8.332730293273926,
+        312.24029541015625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_wood_planks1": {
+      "modelAssetId": "125488860828444",
+      "glbFile": "build/tracks/scotland/submesh_41_wood_planks1.glb",
+      "texture": "wood_planks1.jpg",
+      "meshId": "rbxassetid://114134630303466",
+      "meshSize": [
+        208.1533660888672,
+        14.636795043945312,
+        227.10809326171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_42_wood_planks2": {
+      "modelAssetId": "90326638018931",
+      "glbFile": "build/tracks/scotland/submesh_42_wood_planks2.glb",
+      "texture": "wood_planks2.png",
+      "meshId": "rbxassetid://120323834959905",
+      "meshSize": [
+        220.54513549804688,
+        3.6673545837402344,
+        119.66886138916016
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_43_wood_planks3": {
+      "modelAssetId": "81943511188882",
+      "glbFile": "build/tracks/scotland/submesh_43_wood_planks3.glb",
+      "texture": "wood_planks3.png",
+      "meshId": "rbxassetid://103568509185179",
+      "meshSize": [
+        362.91510009765625,
+        3.6673574447631836,
+        273.1087341308594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_44_wood_planks4": {
+      "modelAssetId": "104091619612083",
+      "glbFile": "build/tracks/scotland/submesh_44_wood_planks4.glb",
+      "texture": "wood_planks4.png",
+      "meshId": "rbxassetid://111290325973337",
+      "meshSize": [
+        429.8584899902344,
+        18.579914093017578,
+        126.07157897949219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_45_wood_planks5": {
+      "modelAssetId": "86289094261401",
+      "glbFile": "build/tracks/scotland/submesh_45_wood_planks5.glb",
+      "texture": "wood_planks5.png",
+      "meshId": "rbxassetid://94643011920104",
+      "meshSize": [
+        483.9290771484375,
+        5.449926853179932,
+        279.7818908691406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_46_wood_planks6": {
+      "modelAssetId": "99586540468534",
+      "glbFile": "build/tracks/scotland/submesh_46_wood_planks6.glb",
+      "texture": "wood_planks6.png",
+      "meshId": "rbxassetid://78839902700724",
+      "meshSize": [
+        407.5356750488281,
+        3.903775215148926,
+        273.1087341308594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_47_wood_planks7": {
+      "modelAssetId": "132878993086490",
+      "glbFile": "build/tracks/scotland/submesh_47_wood_planks7.glb",
+      "texture": "wood_planks7.png",
+      "meshId": "rbxassetid://126077346533882",
+      "meshSize": [
+        511.7945556640625,
+        8.088918685913086,
+        350.56427001953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_48_zipper_collect": {
+      "modelAssetId": "78877787637357",
+      "glbFile": "build/tracks/scotland/submesh_48_zipper_collect.glb",
+      "texture": "zipper_collect.png",
+      "meshId": "rbxassetid://95379029888438",
+      "meshSize": [
+        42.86619567871094,
+        1.585586428642273,
+        5.412057876586914
+      ],
+      "importFlipY180": true
+    },
+    "AuxWater_00_water_dark": {
+      "modelAssetId": "101916269679126",
+      "glbFile": "build/tracks/scotland/auxwater_00_water_dark.glb",
+      "texture": "water_dark.png",
+      "meshId": "rbxassetid://123739335532630",
+      "meshSize": [
+        850.8160400390625,
+        0,
+        768.2510375976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxNessy_00_NessyDarkGreen": {
+      "modelAssetId": "78365101866268",
+      "glbFile": "build/tracks/scotland/auxnessy_00_NessyDarkGreen.glb",
+      "texture": "NessyDarkGreen.png",
+      "meshId": "rbxassetid://112496053692122",
+      "meshSize": [
+        260.6351318359375,
+        77.20893859863281,
+        93.9588394165039
+      ],
+      "importFlipY180": true
+    },
+    "AuxNessy_01_NessyGreen": {
+      "modelAssetId": "134824158651852",
+      "glbFile": "build/tracks/scotland/auxnessy_01_NessyGreen.glb",
+      "texture": "NessyGreen.png",
+      "meshId": "rbxassetid://85695406428458",
+      "meshSize": [
+        299.8865966796875,
+        76.53323364257812,
+        112.3658218383789
+      ],
+      "importFlipY180": true
+    },
+    "AuxNessy_02_chess": {
+      "modelAssetId": "109115817624924",
+      "glbFile": "build/tracks/scotland/auxnessy_02_chess.glb",
+      "texture": "chess.png",
+      "meshId": "rbxassetid://93349518062795",
+      "meshSize": [
+        13.15789794921875,
+        27.326251983642578,
+        19.93328857421875
+      ],
+      "importFlipY180": true
+    },
+    "AuxWater2_00_water_dark": {
+      "modelAssetId": "117510889600083",
+      "glbFile": "build/tracks/scotland/auxwater2_00_water_dark.glb",
+      "texture": "water_dark.png",
+      "meshId": "rbxassetid://124933875336039",
+      "meshSize": [
+        104.99810791015625,
+        1.9380769729614258,
+        96.99966430664062
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_00_stk_generic_brickA": {
+      "modelAssetId": "85587038333302",
+      "glbFile": "build/tracks/scotland/lib_stklib_chimney_a_00_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://105473191342591",
+      "meshSize": [
+        2.0000009536743164,
+        3.1183724403381348,
+        0.8000002503395081
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "129507552520793",
+      "glbFile": "build/tracks/scotland/lib_stklib_chimney_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://80434333366241",
+      "meshSize": [
+        2.3563475608825684,
+        0.7519988417625427,
+        1.1563470363616943
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_02_stktex_generic_tilesB": {
+      "modelAssetId": "87031245093293",
+      "glbFile": "build/tracks/scotland/lib_stklib_chimney_a_02_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://75210197732954",
+      "meshSize": [
+        2.3563475608825684,
+        0.2544630169868469,
+        1.1563470363616943
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_00_stk_generic_brickA": {
+      "modelAssetId": "78762843845242",
+      "glbFile": "build/tracks/scotland/lib_stklib_chimney_b_00_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://80500431017093",
+      "meshSize": [
+        1.5000007152557373,
+        2.5966405868530273,
+        0.8000001311302185
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_01_stk_generic_ironA": {
+      "modelAssetId": "109998999846597",
+      "glbFile": "build/tracks/scotland/lib_stklib_chimney_b_01_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://134621933458650",
+      "meshSize": [
+        1.6088863611221313,
+        1.3890385627746582,
+        0.6971685290336609
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_02_stktex_generic_concreteA": {
+      "modelAssetId": "84537512360280",
+      "glbFile": "build/tracks/scotland/lib_stklib_chimney_b_02_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://95394648129215",
+      "meshSize": [
+        1.641422152519226,
+        0.5348272323608398,
+        0.941421627998352
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPineTree_a_00_stklib_conifer_a_low": {
+      "modelAssetId": "93881201562476",
+      "glbFile": "build/tracks/scotland/lib_stklib_lowpinetree_a_00_stklib_conifer_a_low.glb",
+      "texture": "stklib_conifer_a_low.png",
+      "meshId": "rbxassetid://117334163494092",
+      "meshSize": [
+        8.390352249145508,
+        11,
+        8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_00_stk_pineBranch_a": {
+      "modelAssetId": "78548210293326",
+      "glbFile": "build/tracks/scotland/lib_stklib_pinetree_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://126679250698186",
+      "meshSize": [
+        13.68326187133789,
+        14.537571907043457,
+        13.518630027770996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_01_stktex_treeBark_a": {
+      "modelAssetId": "120638886788773",
+      "glbFile": "build/tracks/scotland/lib_stklib_pinetree_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://123689757826248",
+      "meshSize": [
+        1.5895686149597168,
+        16.049583435058594,
+        1.615762710571289
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "Tileroof.png": "rbxassetid://100478389926057",
+    "redwhite_substitute_cc0.png": "rbxassetid://140037965267875",
+    "rockwall.jpg": "rbxassetid://91033049936214",
+    "roof.png": "rbxassetid://100478389926057",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "stklib_conifer_a_low.png": "rbxassetid://84540373978242",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "wood_planks1.jpg": "rbxassetid://91050302189247",
+    "brick1.png": "rbxassetid://106033093212353",
+    "bricks_substitute_cc0.png": "rbxassetid://131539651934052",
+    "bush3.png": "rbxassetid://127387325529280",
+    "chess_substitute_cc0.png": "rbxassetid://79112299409506",
+    "city_asphalt_1.jpg": "rbxassetid://99270654693337",
+    "city_building_3.png": "rbxassetid://132920393193711",
+    "Door4.png": "rbxassetid://108524584385188",
+    "DoorOld.png": "rbxassetid://102152873845538",
+    "Factory4b.png": "rbxassetid://76721606573740",
+    "Flag_of_Scotland.png": "rbxassetid://100835338277437",
+    "genericskybox_bottom.jpg": "rbxassetid://110618877417596",
+    "genericskybox_east.jpg": "rbxassetid://74271616815149",
+    "genericskybox_north.jpg": "rbxassetid://117044909931404",
+    "genericskybox_south.jpg": "rbxassetid://112056169033490",
+    "genericskybox_top.jpg": "rbxassetid://129070682195866",
+    "genericskybox_west.jpg": "rbxassetid://133853570793007",
+    "gnu_bar.png": "rbxassetid://119995331912584",
+    "HortonRockWall.jpg": "rbxassetid://73955686692757",
+    "HortonRockWall2.jpg": "rbxassetid://114802200147292",
+    "HortonStone6.jpg": "rbxassetid://112756310612188",
+    "HortonStone7.jpg": "rbxassetid://126343557081809",
+    "leaves2.png": "rbxassetid://90096149794852",
+    "Mossy_wall.png": "rbxassetid://92241342797219",
+    "mozillas_pub.png": "rbxassetid://91491906182612",
+    "NessyDarkGreen.png": "rbxassetid://117716902225753",
+    "NessyGreen.png": "rbxassetid://92571444152255",
+    "Paving_stones_2.jpg": "rbxassetid://92602233920158",
+    "Phoque_Plane.png": "rbxassetid://93178179162882",
+    "POD_Pillar.png": "rbxassetid://124127306157063",
+    "pub1.png": "rbxassetid://89840065683014",
+    "pub2.png": "rbxassetid://118964806657325",
+    "Public_Phone_Box.png": "rbxassetid://87795983174982",
+    "Puffy_bar.png": "rbxassetid://75849770160376",
+    "rock_grey.png": "rbxassetid://127742997535465",
+    "sand2.jpg": "rbxassetid://102901826104229",
+    "seabed_substitute_cc0.png": "rbxassetid://104537174427829",
+    "sshot-scotland.jpg": "rbxassetid://125236613140393",
+    "stktex_generic_tilesB.png": "rbxassetid://117867162187237",
+    "stk_generic_brickA.png": "rbxassetid://113246862250991",
+    "stk_generic_brickA_Normal.png": "rbxassetid://117552075295783",
+    "stk_generic_grassA.png": "rbxassetid://111017937802632",
+    "tiles_substitute_cc0.png": "rbxassetid://99785460215333",
+    "TiZeta_ivy.png": "rbxassetid://119875803478428",
+    "tux_inn_sanitized_cc0.png": "rbxassetid://72741076445847",
+    "water_dark.png": "rbxassetid://113302009276052",
+    "Window4.png": "rbxassetid://104967919466100",
+    "Window5.png": "rbxassetid://120357211552667",
+    "Window6.png": "rbxassetid://100494691810840",
+    "WindowOld.png": "rbxassetid://85178413535857",
+    "wood_planks2.png": "rbxassetid://71579768092542",
+    "wood_planks3.png": "rbxassetid://80764385344506",
+    "wood_planks4.png": "rbxassetid://112116922839774",
+    "wood_planks5.png": "rbxassetid://97573656078258",
+    "wood_planks6.png": "rbxassetid://125053062356276",
+    "wood_planks7.png": "rbxassetid://75436971312352",
+    "zipper_collect.png": "rbxassetid://113143377835824"
+  },
+  "textureDecalIds": {
+    "Door4.png": "80901745329088",
+    "DoorOld.png": "119668682883671",
+    "Factory4b.png": "133250366435639",
+    "Flag_of_Scotland.png": "130628075264477",
+    "HortonRockWall.jpg": "98581382966918",
+    "HortonRockWall2.jpg": "103236865327535",
+    "HortonStone6.jpg": "115940735082555",
+    "HortonStone7.jpg": "100980870638417",
+    "Mossy_wall.png": "112811963503068",
+    "NessyDarkGreen.png": "96778386405304",
+    "NessyGreen.png": "95245766991038",
+    "POD_Pillar.png": "124075304256230",
+    "Paving_stones_2.jpg": "79420620102684",
+    "Phoque_Plane.png": "119246564429180",
+    "Public_Phone_Box.png": "74826961498323",
+    "Puffy_bar.png": "128699542622340",
+    "TiZeta_ivy.png": "85033944773484",
+    "Tileroof.png": "74466036787583",
+    "Window4.png": "81527285576610",
+    "Window5.png": "102675262294233",
+    "Window6.png": "70410906633548",
+    "WindowOld.png": "129161629549319",
+    "brick1.png": "133141094394771",
+    "bricks_substitute_cc0.png": "134456518794385",
+    "bush3.png": "108393135020599",
+    "chess_substitute_cc0.png": "109390973325148",
+    "city_asphalt_1.jpg": "104338022604228",
+    "city_building_3.png": "126965326986765",
+    "genericskybox_bottom.jpg": "74711447373926",
+    "genericskybox_east.jpg": "115850303408077",
+    "genericskybox_north.jpg": "77828596529376",
+    "genericskybox_south.jpg": "93738758149484",
+    "genericskybox_top.jpg": "107617180472737",
+    "genericskybox_west.jpg": "122530668431540",
+    "gnu_bar.png": "139178333935896",
+    "leaves2.png": "113934704825388",
+    "mozillas_pub.png": "85306404300617",
+    "pub1.png": "91123667395610",
+    "pub2.png": "89493115013833",
+    "redwhite_substitute_cc0.png": "114590640017601",
+    "rock_grey.png": "129474772044283",
+    "rockwall.jpg": "78102432301058",
+    "roof.png": "74466036787583",
+    "sand2.jpg": "106956483315227",
+    "seabed_substitute_cc0.png": "108478984799955",
+    "sshot-scotland.jpg": "121321296473135",
+    "stk_generic_brickA.png": "81190043850874",
+    "stk_generic_brickA_Normal.png": "93399063841475",
+    "stk_generic_grassA.png": "83409486120837",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stklib_conifer_a_low.png": "138827352308160",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_tilesB.png": "71886333386791",
+    "stktex_treeBark_a.png": "106378861135502",
+    "tiles_substitute_cc0.png": "101043016087127",
+    "tux_inn_sanitized_cc0.png": "129622990865064",
+    "water_dark.png": "79115684025014",
+    "wood_planks2.png": "71073791289031",
+    "wood_planks3.png": "113275169959788",
+    "wood_planks4.png": "99221931104716",
+    "wood_planks5.png": "110550640532041",
+    "wood_planks6.png": "94228538501150",
+    "wood_planks7.png": "77181096646235",
+    "zipper_collect.png": "133871701873722"
+  }
+}

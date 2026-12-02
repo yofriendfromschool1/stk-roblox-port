@@ -172,6 +172,25 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
                 lod_group=group,
             )
         )
+    for el in scene_root.findall("water"):
+        if _skip_for_forward_track(el):
+            continue
+        model = el.get("model", "")
+        if not model:
+            continue
+        placed.append(
+            PlacedModel(
+                model=model,
+                source_dir=track_dir,
+                pos_stk=_xyz(el),
+                hpr_deg=_hpr(el),
+                scale=_vec3(el.get("scale"), (1.0, 1.0, 1.0)),
+                interaction="ghost",
+                collide="none",
+                visual=True,
+                lod_group="",
+            )
+        )
     return placed
 
 
@@ -212,7 +231,12 @@ def resolve_library(library_dir: Path, name: str) -> tuple[list[PlacedModel], li
     return children, nested
 
 
-def resolve_scene(track_dir: Path, scene_root: ET.Element, library_root: Optional[Path]) -> SceneResolution:
+def resolve_scene(
+    track_dir: Path,
+    scene_root: ET.Element,
+    library_root: Optional[Path],
+    ignored_libraries: frozenset[str] = frozenset(),
+) -> SceneResolution:
     result = SceneResolution()
     track_el = scene_root.find("track")
     result.main_model = track_el.get("model", "") if track_el is not None else ""
@@ -222,6 +246,8 @@ def resolve_scene(track_dir: Path, scene_root: ET.Element, library_root: Optiona
         return result
     for idx, el in enumerate(scene_root.findall("library"), 1):
         name = el.get("name", "")
+        if name in ignored_libraries:
+            continue
         if name not in result.library_children:
             lib_dir = library_root / name
             if not (lib_dir / "node.xml").is_file():

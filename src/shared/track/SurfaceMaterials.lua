@@ -12,6 +12,14 @@ export type SurfaceMaterial = {
 	maxSpeedFraction: number,
 	slowdownTime: number,
 	highTireAdhesion: boolean,
+	hasGravity: boolean,
+	isZipper: boolean,
+	zipperDuration: number,
+	zipperMaxSpeedIncrease: number,
+	zipperFadeOutTime: number,
+	zipperSpeedGain: number,
+	zipperEngineForce: number,
+	zipperMinSpeed: number,
 	ignore: boolean,
 	reset: boolean,
 	fallingEffect: boolean,
@@ -26,6 +34,14 @@ export type MaterialOverrides = {
 	maxSpeedFraction: number?,
 	slowdownTime: number?,
 	highTireAdhesion: boolean?,
+	hasGravity: boolean?,
+	isZipper: boolean?,
+	zipperDuration: number?,
+	zipperMaxSpeedIncrease: number?,
+	zipperFadeOutTime: number?,
+	zipperSpeedGain: number?,
+	zipperEngineForce: number?,
+	zipperMinSpeed: number?,
 	ignore: boolean?,
 	reset: boolean?,
 	fallingEffect: boolean?,
@@ -41,11 +57,22 @@ local function makeMaterial(name: string, overrides: MaterialOverrides?): Surfac
 	local falling = o.fallingEffect == true
 	-- src/graphics/material.cpp:L159-L160: falling-effect forces m_drive_reset = true
 	local reset = (o.reset == true) or falling
+	-- src/graphics/material.cpp:L397-L398: has-gravity forces m_high_tire_adhesion = true
+	local hasGravity = o.hasGravity == true
+	local highTireAdhesion = (o.highTireAdhesion == true) or hasGravity
 	return table.freeze({
 		name = name,
 		maxSpeedFraction = o.maxSpeedFraction or 1.0,
 		slowdownTime = o.slowdownTime or 1.0,
-		highTireAdhesion = o.highTireAdhesion == true,
+		highTireAdhesion = highTireAdhesion,
+		hasGravity = hasGravity,
+		isZipper = o.isZipper == true,
+		zipperDuration = o.zipperDuration or 3.5,
+		zipperMaxSpeedIncrease = o.zipperMaxSpeedIncrease or 15.0,
+		zipperFadeOutTime = o.zipperFadeOutTime or 3.0,
+		zipperSpeedGain = o.zipperSpeedGain or 4.5,
+		zipperEngineForce = o.zipperEngineForce or 250.0,
+		zipperMinSpeed = o.zipperMinSpeed or -1.0,
 		ignore = o.ignore == true,
 		reset = reset,
 		fallingEffect = falling,

@@ -69,6 +69,30 @@ local CatalogData = {
 			screenshotId = "rbxassetid://138649006174596",
 			playable = true,
 		},
+		{
+			id = "scotland",
+			name = "Nessie's Pond",
+			designer = "Canis Lupus",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://125236613140393",
+			playable = true,
+		},
+		{
+			id = "ravenbridge_mansion",
+			name = "Ravenbridge Mansion",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://93025064870103",
+			playable = true,
+		},
+		{
+			id = "snowtuxpeak",
+			name = "Snow Peak",
+			designer = "SuperTuxKart team / Ivar ten Cate",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://126465677102566",
+			playable = true,
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

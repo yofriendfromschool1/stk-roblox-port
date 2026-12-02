@@ -1,0 +1,527 @@
+{
+  "track_id": "snowtuxpeak",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "136114187077961",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://87527883351172",
+      "meshSize": [
+        1.9490509033203125,
+        0.7898902893066406,
+        0.7898898124694824
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_coniferous_tree": {
+      "modelAssetId": "98606093314907",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_01_coniferous_tree.glb",
+      "texture": "coniferous_tree.jpg",
+      "meshId": "rbxassetid://80638541309977",
+      "meshSize": [
+        11.850006103515625,
+        11.720855712890625,
+        11.854732513427734
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_cottage_wall1": {
+      "modelAssetId": "126647483171113",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_02_cottage_wall1.glb",
+      "texture": "cottage_wall1.jpg",
+      "meshId": "rbxassetid://79880179030574",
+      "meshSize": [
+        90.38648223876953,
+        26.31893539428711,
+        136.0850372314453
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_cottage_wall2": {
+      "modelAssetId": "126644941653492",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_03_cottage_wall2.glb",
+      "texture": "cottage_wall2.jpg",
+      "meshId": "rbxassetid://134169782298194",
+      "meshSize": [
+        84.46977233886719,
+        19.707351684570312,
+        145.57705688476562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_cottage_wall3": {
+      "modelAssetId": "101145069979331",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_04_cottage_wall3.glb",
+      "texture": "cottage_wall3.jpg",
+      "meshId": "rbxassetid://83668753623696",
+      "meshSize": [
+        107.80174255371094,
+        32.148921966552734,
+        150.54132080078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_eyes": {
+      "modelAssetId": "110266430841770",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_05_eyes.glb",
+      "texture": "eyes.jpg",
+      "meshId": "rbxassetid://106517351354237",
+      "meshSize": [
+        0.583908200263977,
+        0.9524898529052734,
+        2.2565388679504395
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_greenice": {
+      "modelAssetId": "75473797398024",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_06_greenice.glb",
+      "texture": "greenice.png",
+      "meshId": "rbxassetid://135010126243974",
+      "meshSize": [
+        334.90771484375,
+        78.48143768310547,
+        330.07330322265625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_ice": {
+      "modelAssetId": "80860135047288",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_07_ice.glb",
+      "texture": "ice.png",
+      "meshId": "rbxassetid://110496518741634",
+      "meshSize": [
+        1377.3421630859375,
+        4.291534423828125e-05,
+        1357.7200927734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_logs": {
+      "modelAssetId": "111220405778045",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_08_logs.glb",
+      "texture": "logs.png",
+      "meshId": "rbxassetid://138354350043559",
+      "meshSize": [
+        2.482666015625,
+        5.988670349121094,
+        2.4637413024902344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_oldWood": {
+      "modelAssetId": "128420943702876",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_09_oldWood.glb",
+      "texture": "oldWood.png",
+      "meshId": "rbxassetid://102155393524516",
+      "meshSize": [
+        41.010986328125,
+        26.43533706665039,
+        25.242938995361328
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_rockwall": {
+      "modelAssetId": "81188025888180",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_10_rockwall.glb",
+      "texture": "rockwall.jpg",
+      "meshId": "rbxassetid://85832180778548",
+      "meshSize": [
+        174.76483154296875,
+        110.5155258178711,
+        185.90882873535156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_snowoodbridge": {
+      "modelAssetId": "77738005640622",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_11_snowoodbridge.glb",
+      "texture": "snowoodbridge.jpg",
+      "meshId": "rbxassetid://88228255871667",
+      "meshSize": [
+        11.02850341796875,
+        0.5782489776611328,
+        15.707383155822754
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_snowroad": {
+      "modelAssetId": "127971889741948",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_12_snowroad.glb",
+      "texture": "snowroad.jpg",
+      "meshId": "rbxassetid://90057403773518",
+      "meshSize": [
+        386.8375549316406,
+        85.24884033203125,
+        357.0451965332031
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_snowrock": {
+      "modelAssetId": "97871724196429",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_13_snowrock.glb",
+      "texture": "snowrock.jpg",
+      "meshId": "rbxassetid://77358952306064",
+      "meshSize": [
+        382.03399658203125,
+        82.19507598876953,
+        765.14208984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_wood_planks1": {
+      "modelAssetId": "107127501463590",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_14_wood_planks1.glb",
+      "texture": "wood_planks1.jpg",
+      "meshId": "rbxassetid://99031636315030",
+      "meshSize": [
+        98.53489685058594,
+        27.403472900390625,
+        100.75419616699219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_wooden": {
+      "modelAssetId": "131915057207215",
+      "glbFile": "build/tracks/snowtuxpeak/submesh_15_wooden.glb",
+      "texture": "wooden.png",
+      "meshId": "rbxassetid://96169930797813",
+      "meshSize": [
+        17.451690673828125,
+        1.5330619812011719,
+        4.740987300872803
+      ],
+      "importFlipY180": true
+    },
+    "AuxPipeLod50_00_oldmetal": {
+      "modelAssetId": "72935375870551",
+      "glbFile": "build/tracks/snowtuxpeak/auxpipelod50_00_oldmetal.glb",
+      "texture": "oldmetal.png",
+      "meshId": "rbxassetid://87621521426061",
+      "meshSize": [
+        2.605781078338623,
+        3.9090988636016846,
+        2.5942978858947754
+      ],
+      "importFlipY180": true
+    },
+    "AuxAdscreenLod50_00_rock_mountain": {
+      "modelAssetId": "135542341189510",
+      "glbFile": "build/tracks/snowtuxpeak/auxadscreenlod50_00_rock_mountain.glb",
+      "texture": "rock_mountain.jpg",
+      "meshId": "rbxassetid://92058177061541",
+      "meshSize": [
+        1.7030969858169556,
+        7.189873218536377,
+        18.66904640197754
+      ],
+      "importFlipY180": true
+    },
+    "AuxAdscreenLod50_01_snowroad": {
+      "modelAssetId": "122079705218609",
+      "glbFile": "build/tracks/snowtuxpeak/auxadscreenlod50_01_snowroad.glb",
+      "texture": "snowroad.jpg",
+      "meshId": "rbxassetid://106190260605948",
+      "meshSize": [
+        1.8111010789871216,
+        2.11830997467041,
+        16.75115966796875
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay001_00_blueZipper": {
+      "modelAssetId": "117116207682670",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay001_00_blueZipper.glb",
+      "texture": "blueZipper.png",
+      "meshId": "rbxassetid://119119298743557",
+      "meshSize": [
+        1.6371828905903385e-06,
+        4.000001430511475,
+        16.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay002_00_blueZipper_effect": {
+      "modelAssetId": "92641340397141",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay002_00_blueZipper_effect.glb",
+      "texture": "blueZipper_effect.png",
+      "meshId": "rbxassetid://108003447275559",
+      "meshSize": [
+        1.6371828905903385e-06,
+        4.000001430511475,
+        16.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay003_00_blueZipper": {
+      "modelAssetId": "100476516086713",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay003_00_blueZipper.glb",
+      "texture": "blueZipper.png",
+      "meshId": "rbxassetid://113494150834826",
+      "meshSize": [
+        11.313712120056152,
+        4.000001430511475,
+        11.313711166381836
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay004_00_blueZipper": {
+      "modelAssetId": "139446991665659",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay004_00_blueZipper.glb",
+      "texture": "blueZipper.png",
+      "meshId": "rbxassetid://117012205066486",
+      "meshSize": [
+        11.313713073730469,
+        4.000001430511475,
+        11.313709259033203
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay005_00_blueZipper_effect": {
+      "modelAssetId": "101773814495958",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay005_00_blueZipper_effect.glb",
+      "texture": "blueZipper_effect.png",
+      "meshId": "rbxassetid://108003447275559",
+      "meshSize": [
+        1.6371828905903385e-06,
+        4.000001430511475,
+        16.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay006_00_blueZipper": {
+      "modelAssetId": "139512192308764",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay006_00_blueZipper.glb",
+      "texture": "blueZipper.png",
+      "meshId": "rbxassetid://113509291038148",
+      "meshSize": [
+        11.313709259033203,
+        4.000001430511475,
+        11.313714027404785
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay007_00_blueZipper_effect": {
+      "modelAssetId": "70544169441704",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay007_00_blueZipper_effect.glb",
+      "texture": "blueZipper_effect.png",
+      "meshId": "rbxassetid://108003447275559",
+      "meshSize": [
+        1.6371828905903385e-06,
+        4.000001430511475,
+        16.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay008_00_blueZipper_effect": {
+      "modelAssetId": "135931882080173",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay008_00_blueZipper_effect.glb",
+      "texture": "blueZipper_effect.png",
+      "meshId": "rbxassetid://108003447275559",
+      "meshSize": [
+        1.6371828905903385e-06,
+        4.000001430511475,
+        16.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay009_00_blueZipper_effect": {
+      "modelAssetId": "117892933535220",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay009_00_blueZipper_effect.glb",
+      "texture": "blueZipper_effect.png",
+      "meshId": "rbxassetid://90322134354326",
+      "meshSize": [
+        1.8995704067492625e-06,
+        4.000001907348633,
+        16.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaneldisplay_00_blueZipper": {
+      "modelAssetId": "95397616772844",
+      "glbFile": "build/tracks/snowtuxpeak/auxpaneldisplay_00_blueZipper.glb",
+      "texture": "blueZipper.png",
+      "meshId": "rbxassetid://94131708467851",
+      "meshSize": [
+        10.284607887268066,
+        4.000001907348633,
+        12.25671100616455
+      ],
+      "importFlipY180": true
+    },
+    "AuxPillardLod70_00_rock_mountain": {
+      "modelAssetId": "140281046367609",
+      "glbFile": "build/tracks/snowtuxpeak/auxpillardlod70_00_rock_mountain.glb",
+      "texture": "rock_mountain.jpg",
+      "meshId": "rbxassetid://136911711691355",
+      "meshSize": [
+        3.211838722229004,
+        10.475457191467285,
+        3.211838483810425
+      ],
+      "importFlipY180": true
+    },
+    "AuxPillardLod70_01_snowroad": {
+      "modelAssetId": "103387594584899",
+      "glbFile": "build/tracks/snowtuxpeak/auxpillardlod70_01_snowroad.glb",
+      "texture": "snowroad.jpg",
+      "meshId": "rbxassetid://89792812223320",
+      "meshSize": [
+        2.000000238418579,
+        1.031470537185669,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxTreemod1Lod80_00_tree_1": {
+      "modelAssetId": "119425698437004",
+      "glbFile": "build/tracks/snowtuxpeak/auxtreemod1lod80_00_tree_1.glb",
+      "texture": "tree_1.png",
+      "meshId": "rbxassetid://104274220000137",
+      "meshSize": [
+        10.046823501586914,
+        9.744561195373535,
+        10.767580032348633
+      ],
+      "importFlipY180": true
+    },
+    "AuxTreemod1Lod80_01_wooden": {
+      "modelAssetId": "106773975583099",
+      "glbFile": "build/tracks/snowtuxpeak/auxtreemod1lod80_01_wooden.glb",
+      "texture": "wooden.png",
+      "meshId": "rbxassetid://133598239878087",
+      "meshSize": [
+        1.1322214603424072,
+        10.744080543518066,
+        1.1322214603424072
+      ],
+      "importFlipY180": true
+    },
+    "AuxTreelow1_00_tree_1Low": {
+      "modelAssetId": "85483323068191",
+      "glbFile": "build/tracks/snowtuxpeak/auxtreelow1_00_tree_1Low.glb",
+      "texture": "tree_1Low.png",
+      "meshId": "rbxassetid://88547984880087",
+      "meshSize": [
+        2.000000476837158,
+        3.4052085876464844,
+        2.000000476837158
+      ],
+      "importFlipY180": true
+    },
+    "AuxWpillLod50_00_oldWood": {
+      "modelAssetId": "123062243913239",
+      "glbFile": "build/tracks/snowtuxpeak/auxwpilllod50_00_oldWood.glb",
+      "texture": "oldWood.png",
+      "meshId": "rbxassetid://92273321212689",
+      "meshSize": [
+        0.4677761197090149,
+        1.8320037126541138,
+        0.47854354977607727
+      ],
+      "importFlipY180": true
+    },
+    "AuxBalloon_00_palmtree": {
+      "modelAssetId": "107584391500804",
+      "glbFile": "build/tracks/snowtuxpeak/auxballoon_00_palmtree.glb",
+      "texture": "palmtree.png",
+      "meshId": "rbxassetid://79069537975565",
+      "meshSize": [
+        2.1572179794311523,
+        1.9759101867675781,
+        2.0556259155273438
+      ],
+      "importFlipY180": true
+    },
+    "AuxBalloon_01_snowroad": {
+      "modelAssetId": "133492836358579",
+      "glbFile": "build/tracks/snowtuxpeak/auxballoon_01_snowroad.glb",
+      "texture": "snowroad.jpg",
+      "meshId": "rbxassetid://86102800976292",
+      "meshSize": [
+        2.33145809173584,
+        2.331420421600342,
+        2.331418752670288
+      ],
+      "importFlipY180": true
+    },
+    "AuxBalloon_02_tux_body": {
+      "modelAssetId": "80361077536963",
+      "glbFile": "build/tracks/snowtuxpeak/auxballoon_02_tux_body.glb",
+      "texture": "tux_body.png",
+      "meshId": "rbxassetid://79648498175490",
+      "meshSize": [
+        0.37624600529670715,
+        0.3750510811805725,
+        0.5400250554084778
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "coniferous_tree_masked.png": "rbxassetid://122226479243506",
+    "wood_planks1.jpg": "rbxassetid://91050302189247",
+    "blueZipper.png": "rbxassetid://101446837361839",
+    "blueZipper_effect.png": "rbxassetid://128199725000015",
+    "cottage_wall1.jpg": "rbxassetid://122839646812672",
+    "cottage_wall2.jpg": "rbxassetid://91618475204703",
+    "cottage_wall3.jpg": "rbxassetid://125716495475642",
+    "eyes.jpg": "rbxassetid://114504819757820",
+    "greenice.png": "rbxassetid://126563081092663",
+    "ice.png": "rbxassetid://75268333006934",
+    "logs_substitute_cc0.png": "rbxassetid://74546272647175",
+    "oldmetal.png": "rbxassetid://120194002440584",
+    "oldWood.png": "rbxassetid://127117751539162",
+    "palmtree.png": "rbxassetid://100514127042806",
+    "rockwall.jpg": "rbxassetid://108345847614931",
+    "rock_mountain.jpg": "rbxassetid://100252800893065",
+    "snowoodbridge.jpg": "rbxassetid://73100109119869",
+    "snowroad.jpg": "rbxassetid://129802933366562",
+    "snowrock.jpg": "rbxassetid://92697084836647",
+    "snowsky_b.jpg": "rbxassetid://114605863843967",
+    "snowsky_e.jpg": "rbxassetid://133916376400935",
+    "snowsky_n.jpg": "rbxassetid://101213403638071",
+    "snowsky_s.jpg": "rbxassetid://131892320587539",
+    "snowsky_t.jpg": "rbxassetid://102314699320862",
+    "snowsky_w.jpg": "rbxassetid://106313789981893",
+    "sshot-snowtuxpeak.jpg": "rbxassetid://126465677102566",
+    "tree_1.png": "rbxassetid://73456017806455",
+    "tree_1Low.png": "rbxassetid://85121691694989",
+    "tux_body.png": "rbxassetid://73692738852071",
+    "wooden.png": "rbxassetid://72989602941125"
+  },
+  "textureDecalIds": {
+    "blueZipper.png": "106844563462344",
+    "blueZipper_effect.png": "79139124604126",
+    "coniferous_tree_masked.png": "87264405448105",
+    "cottage_wall1.jpg": "91402590359950",
+    "cottage_wall2.jpg": "73238724455201",
+    "cottage_wall3.jpg": "104166261623062",
+    "eyes.jpg": "129029461102821",
+    "greenice.png": "129256399086681",
+    "ice.png": "122686270583085",
+    "logs_substitute_cc0.png": "90246214122181",
+    "oldWood.png": "88069591791951",
+    "oldmetal.png": "124011058490543",
+    "palmtree.png": "80061693674586",
+    "rock_mountain.jpg": "83905377807734",
+    "rockwall.jpg": "132626335871751",
+    "snowoodbridge.jpg": "73163932912647",
+    "snowroad.jpg": "87033216810284",
+    "snowrock.jpg": "79466076294360",
+    "snowsky_b.jpg": "110273660721457",
+    "snowsky_e.jpg": "80268022389786",
+    "snowsky_n.jpg": "104682830677529",
+    "snowsky_s.jpg": "133119459128479",
+    "snowsky_t.jpg": "114015110083837",
+    "snowsky_w.jpg": "70480221634299",
+    "sshot-snowtuxpeak.jpg": "130574464057695",
+    "tree_1.png": "132010206724892",
+    "tree_1Low.png": "98742448424884",
+    "tux_body.png": "94290652744213",
+    "wooden.png": "134087354777596"
+  }
+}

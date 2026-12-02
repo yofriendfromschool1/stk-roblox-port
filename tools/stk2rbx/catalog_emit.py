@@ -44,6 +44,24 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 3,
         "screenshotAssetKey": "sshot-xr591.jpg",
     },
+    "scotland": {
+        "name": "Nessie's Pond",
+        "designer": "Canis Lupus",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-scotland.jpg",
+    },
+    "ravenbridge_mansion": {
+        "name": "Ravenbridge Mansion",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-ravenbridge_mansion.jpg",
+    },
+    "snowtuxpeak": {
+        "name": "Snow Peak",
+        "designer": "SuperTuxKart team / Ivar ten Cate",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-snowtuxpeak.jpg",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

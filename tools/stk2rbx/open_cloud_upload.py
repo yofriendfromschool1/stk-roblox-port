@@ -22,10 +22,13 @@ ASSETS_ENDPOINT = f"{OPEN_CLOUD_BASE}/assets/v1/assets"
 # Known ToS-violating upstream files are hard-blocked even when --tos-verified is passed.
 TOS_HARD_BLOCKED_FILENAMES: frozenset[str] = frozenset({
     "stkflag_pinkstartingline_a.png",
+    "tux_inn.png",
 })
 TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     # Raw upstream stk-assets/tracks/abyss/stkflag_pinkStartingLine_a.png ("Donate.supertuxkart.net")
     "1f3949b883ace4c1178e1ceeba39e0085af0cd80d5b71315516625aa1a826b67",
+    # Raw upstream scotland/tux_inn.png ("Sailor's bar" + beer tankard icon)
+    "00dc08d23997e96236b67524875ba0376938864390c33883e76cd1d8b9bd39b6",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",

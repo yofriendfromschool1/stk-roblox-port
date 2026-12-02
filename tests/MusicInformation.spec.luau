@@ -56,6 +56,27 @@ local IMPORTED: { [string]: string } = {
 <music title    = "Lose Theme"
        composer = "Weirwood"
        file     = "lose_theme.ogg" />]],
+	celtic = [[<?xml version="1.0"?>
+<music title    = "Scottish bagpipes"
+       composer = "Ozoneone and Krobonil"
+       file     = "celtic.ogg"
+       fast     = "true"
+       fast-filename = "celtic_fast.ogg"
+       gain     = "0.95"/>]],
+	ravenbridge_mansion = [[<?xml version="1.0"?>
+<music title    = "Ravenbridge Mansion"
+       composer = "Krobonil &amp; OzoneOne"
+       file = "ravenbridge_mansion.ogg"
+       fast = "true"
+       fast-filename = "ravenbridge_mansion_fast.ogg"
+       gain = "1"
+       loop-start = "3.429"
+       fast-loop-start = "3.200"
+/>]],
+	snowmountain = [[<?xml version="1.0"?>
+<music title    = "Snow"
+       composer = "0zone0ne"
+       file     = "snowmountain.ogg" />]],
 }
 
 -- data/music/lava.music, a track upstream that declares a loop point (not imported)
@@ -86,7 +107,7 @@ table.insert(tests, {
 			assertEqual(entry.fastLoopEnd, fields.fastLoopEnd, id .. " fast-loop-end")
 			assertEqual(fields.file, id .. ".ogg", id .. " file")
 		end
-		assertEqual(count, 10, "imported tracks")
+		assertEqual(count, 13, "imported tracks")
 	end,
 })
 
