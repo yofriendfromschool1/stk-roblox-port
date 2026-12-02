@@ -38,6 +38,7 @@ local RefereePresentation = require("./kart/RefereePresentation")
 local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
 local Math3D = require(Shared.sim.Math3D)
+local Nitro = require(Shared.kart.Nitro)
 local RaceState = require(Shared.sim.RaceState)
 local RemoteInterp = require(Shared.net.RemoteInterp)
 local RemoteKartPrediction = require(Shared.net.RemoteKartPrediction)
@@ -1596,7 +1597,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 
 	local attrStart = Workspace:GetAttribute("OpenKartRaceStartTime")
 	local raceStartServerTime = if type(attrStart) == "number" then attrStart else Workspace:GetServerTimeNow()
-	local nitroGateOpen = (solverInput.accel > 0 and localState.isOnGround) or tel.nitroActive
+	local nitroGateOpen = (Nitro.isControlEngaged(true, solverInput.accel, solverInput.brake) and localState.isOnGround)
+		or tel.nitroActive
 	local finishTimeSec: number? = if localState.race.raceFinished and localState.race.finishTick >= 0
 		then RaceState.getRaceElapsedSec(localState.race.finishTick)
 		else nil

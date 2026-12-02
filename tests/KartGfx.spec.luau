@@ -164,6 +164,18 @@ return {
 		end,
 	},
 	{
+		name = "nitro flame stays white additive (blue comes from the texture); smoke stays alphablend",
+		fn = function()
+			local flame = KartGfxConfig.kinds.nitro
+			assert(flame.additive and flame.important, "nitro flame additive + important (materials.xml)")
+			for i = 1, 3 do
+				assert(flame.colorMin[i] == 255 and flame.colorMax[i] == 255, "nitro.xml colour is 255 white")
+			end
+			local smoke = KartGfxConfig.kinds.nitroSmoke
+			assert(not smoke.additive and not smoke.important, "smoke_nitro is alphablend and unimportant")
+		end,
+	},
+	{
 		name = "anchors reflect kart.xml per kart (dual pipe, coincident pipes, no exhaust)",
 		fn = function()
 			local tux = KartGfxMath.anchorsFor("tux")

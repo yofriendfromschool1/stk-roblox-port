@@ -1884,9 +1884,8 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 		profile.nitro,
 		state.maxSpeedState,
 		1,
-		input.nitro == true,
-		state.isOnGround,
-		input.accel > 0
+		Nitro.isControlEngaged(input.nitro == true, input.accel, input.brake),
+		state.isOnGround
 	)
 	MaxSpeed.update(state.maxSpeedState, 0, state.isOnGround)
 

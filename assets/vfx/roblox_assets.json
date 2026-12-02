@@ -11,7 +11,7 @@
     "skid-particle2.png": "rbxassetid://73004826347594",
     "nitro-particle.png": "rbxassetid://78323431302802",
     "zipper-particle.png": "rbxassetid://139158508542987",
-    "smoke_nitro_cc0.png": "rbxassetid://103673144344070",
+    "smoke_nitro_cc0.png": "rbxassetid://134529293457258",
     "skidmarks_cc0.png": "rbxassetid://75947985505297",
     "slipstream_rot.png": "rbxassetid://77563476241781",
     "slipstream2_rot.png": "rbxassetid://124494815997569",
@@ -22,10 +22,10 @@
     "skid-particle2.png": "113167968258659",
     "nitro-particle.png": "137373963465430",
     "zipper-particle.png": "130794097276811",
-    "smoke_nitro_cc0.png": "90565892716578",
     "skidmarks_cc0.png": "115158526251862",
     "slipstream_rot.png": "116153756552512",
     "slipstream2_rot.png": "139970999972400",
-    "slipstream_bonus_rot.png": "138455665946578"
+    "slipstream_bonus_rot.png": "138455665946578",
+    "smoke_nitro_cc0.png": "90217108964533"
   }
 }

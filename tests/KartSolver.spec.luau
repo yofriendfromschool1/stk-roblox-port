@@ -802,14 +802,14 @@ local tests: { TestCase } = {
 			assertNear(Nitro.collect(nitroState, 50.0), 20.0, 1e-6, "nitro reserve clamps at max=20.0")
 			local burnMs = MaxSpeed.new(profile.maxSpeed)
 			-- Press nitro + accel for 1 tick, then release; minNitroTicks counts down 63 -> 0 (ticks 1..63 active, tick 64 exits)
-			local firstActive = Nitro.update(nitroState, profile.nitro, burnMs, 1, true, true, true)
+			local firstActive = Nitro.update(nitroState, profile.nitro, burnMs, 1, true, true)
 			assert(firstActive == true, "tick 1 activates nitro")
 			assert(nitroState.minNitroTicks == 63, "min burn starts at 64-1=63 ticks")
 			for _ = 2, 63 do
-				local active = Nitro.update(nitroState, profile.nitro, burnMs, 1, false, true, true)
+				local active = Nitro.update(nitroState, profile.nitro, burnMs, 1, false, true)
 				assert(active == true, "nitro stays active throughout 64-tick minimum burn")
 			end
-			local afterMin = Nitro.update(nitroState, profile.nitro, burnMs, 1, false, true, true)
+			local afterMin = Nitro.update(nitroState, profile.nitro, burnMs, 1, false, true)
 			assert(afterMin == false, "nitro stops once 64-tick min burn expires with key released")
 
 			-- Partial reserve below minConsumption scales NITRO duration proportionally
@@ -817,7 +817,7 @@ local tests: { TestCase } = {
 			local minConsumption = profile.nitro.minConsumptionTicks * profile.nitro.consumptionPerTick
 			Nitro.collect(tinyNitro, minConsumption * 0.5)
 			local partialMs = MaxSpeed.new(profile.maxSpeed)
-			Nitro.update(tinyNitro, profile.nitro, partialMs, 1, true, true, true)
+			Nitro.update(tinyNitro, profile.nitro, partialMs, 1, true, true)
 			assertNear(tinyNitro.energyToMinRatio, 0.5, 1e-4, "partial reserve scales energyToMinRatio")
 			local expectedHalfTicks = FixedStep.timeToTicks(profile.nitro.duration * 0.5)
 			assert(
@@ -1170,7 +1170,7 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "nitro activation follows kart.cpp:L2249-L2296 (no accel gate; airborne drains without boost)",
+		name = "nitro activation follows kart.cpp:L2249-L2296 behind the player_controller.cpp:L183-L214 throttle gate (airborne drains without boost)",
 		fn = function()
 			local profile = KartTuning.buildProfile("medium", "best")
 			local roadWorld = makeMaterialPlaneWorld(function()
@@ -1178,7 +1178,7 @@ local tests: { TestCase } = {
 			end, 0.0)
 			local airWorld = makeEmptyAirWorld()
 
-			-- 1) Grounded kart pressing nitro without accel activates and drains per kart.cpp:L2249
+			-- 1) Grounded kart pressing nitro without accel is gated off (player_controller.cpp:L213-L214)
 			local sNoAccel = KartSolver.createState(profile, { x = 0, y = 0.291, z = 0 }, 0)
 			KartSolver.addNitro(sNoAccel, 10.0)
 			for _ = 1, 20 do
@@ -1189,9 +1189,9 @@ local tests: { TestCase } = {
 					FixedStep.FIXED_DT
 				)
 			end
-			assert(sNoAccel.nitro.active, "nitro activates on nitroPressed even without accel > 0")
-			assert(sNoAccel.nitro.minNitroTicks > 0, "minNitroTicks committed")
-			assert(sNoAccel.nitro.energy < 10.0, "nitro energy drained on burn")
+			assert(not sNoAccel.nitro.active, "nitro does not activate without accel > 0")
+			assert(sNoAccel.nitro.minNitroTicks == 0, "no burn committed without accel")
+			assert(sNoAccel.nitro.energy == 10.0, "nitro energy untouched without accel")
 
 			-- 2) Airborne kart pressing nitro commits burn & drains energy, but does NOT apply speed boost
 			local sAir = KartSolver.createState(profile, { x = 0, y = 10.0, z = 0 }, 0)

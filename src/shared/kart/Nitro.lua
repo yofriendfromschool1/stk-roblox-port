@@ -1,7 +1,8 @@
 --!strict
 -- src/shared/kart/Nitro.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from src/karts/kart.cpp:L135-L136, L1141-L1185, L2244-L2302, L2786-L2789 (STK 1.5)
+-- ported from src/karts/kart.cpp:L135-L136, L1141-L1185, L2244-L2302, L2786-L2789,
+-- src/karts/controller/player_controller.cpp:L183-L214 (STK 1.5)
 -- Pure-Luau STK nitro reserve, 64-tick minimum burn commitment, and MaxSpeed NITRO integration.
 
 local FixedStep = require("../sim/FixedStep")
@@ -44,16 +45,23 @@ function Nitro.collect(state: NitroState, amount: number): number
 	return state.energy
 end
 
+-- STK only lets the nitro control reach Kart::updateNitro while the kart is accelerating:
+-- PA_NITRO sets nitro = pressed && accel, PA_ACCEL release and PA_BRAKE press clear it
+-- (player_controller.cpp:L183-L214). Throttle wins over brake in the solver, so only accel matters here.
+function Nitro.isControlEngaged(nitroHeld: boolean, accel: number, _brake: boolean): boolean
+	return nitroHeld and accel > 0
+end
+
 -- Per-tick nitro consumption and MaxSpeed::MS_INCREASE_NITRO activation (kart.cpp:L2244-L2302)
--- Activation & continuation depend only on nitroPressed and energy > 0; speed increase is gated on isOnGround.
+-- `nitroControl` is the already-gated control (see isControlEngaged). Once the minimum burn has started it
+-- runs to completion regardless of the control; speed increase is gated on isOnGround.
 function Nitro.update(
 	state: NitroState,
 	nitroCfg: KartTuning.NitroProfile,
 	maxSpeedState: MaxSpeed.MaxSpeedState,
 	ticks: number,
-	nitroPressed: boolean,
-	isOnGround: boolean,
-	_accelHeld: boolean?
+	nitroControl: boolean,
+	isOnGround: boolean
 ): boolean
 	if state.energy <= 0 then
 		state.energy = 0.0
@@ -62,7 +70,7 @@ function Nitro.update(
 		return false
 	end
 
-	local canActivate = nitroPressed
+	local canActivate = nitroControl
 	if canActivate and state.minNitroTicks <= 0 and state.energy > 0 then
 		state.minNitroTicks = nitroCfg.minConsumptionTicks
 		local minConsumption = state.minNitroTicks * nitroCfg.consumptionPerTick
@@ -71,7 +79,7 @@ function Nitro.update(
 
 	if state.minNitroTicks > 0 then
 		state.minNitroTicks -= ticks
-		-- Keep active while key + throttle remain held on ground after initial min burn completes
+		-- Keep active while the gated control stays held after the initial min burn completes (kart.cpp:L2259-L2264)
 		if canActivate and state.minNitroTicks <= 0 then
 			state.minNitroTicks = 1
 		end

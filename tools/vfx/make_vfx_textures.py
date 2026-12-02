@@ -134,10 +134,18 @@ def _smoothstep(edge0: float, edge1: float, x: float) -> float:
 
 
 def make_smoke_puff(size: int = 128) -> list[Pixel]:
-    """Soft, lumpy, pale grey puff (exhaust smoke)."""
+    """Soft, lumpy, faint cyan puff (nitro exhaust smoke).
+
+    Matches the aggregate look of upstream smoke_nitro.png so the alphablend puffs tint the scene
+    slightly instead of greying out the additive blue flame behind them. Only these measured
+    statistics were taken from upstream (no pixels are read or copied): alpha-weighted RGB about
+    (143, 193, 203), peak alpha about 38/255, mean alpha about 15/255.
+    """
     coarse = ValueNoise(1701, 8, 8)
     fine = ValueNoise(42, 16, 16)
     pixels: list[Pixel] = []
+    peak_alpha = 0.15  # 38/255
+    tint = (143, 193, 203)
     for y in range(size):
         for x in range(size):
             u = (x + 0.5) / size * 2 - 1
@@ -145,10 +153,11 @@ def make_smoke_puff(size: int = 128) -> list[Pixel]:
             lump = coarse.at((u + 1) * 3.2, (v + 1) * 3.2) - 0.5
             grain = fine.at((u + 1) * 7.0, (v + 1) * 7.0) - 0.5
             radius = math.hypot(u, v) + 0.30 * lump + 0.08 * grain
-            alpha = (1 - _smoothstep(0.35, 0.95, radius)) * (0.62 + 0.30 * lump + 0.12 * grain)
-            shade = int(round(222 + 40 * lump))
-            shade = min(255, max(0, shade))
-            pixels.append((shade, shade, min(255, shade + 4), int(round(min(1.0, max(0.0, alpha)) * 255))))
+            body = (1 - _smoothstep(0.45, 1.0, radius)) * (0.62 + 0.30 * lump + 0.12 * grain)
+            alpha = min(1.0, max(0.0, body)) * peak_alpha / 0.71
+            shade = 1.0 + 0.10 * lump
+            r, g, b = (min(255, max(0, int(round(c * shade)))) for c in tint)
+            pixels.append((r, g, b, int(round(min(peak_alpha, alpha) * 255))))
     return pixels
 
 

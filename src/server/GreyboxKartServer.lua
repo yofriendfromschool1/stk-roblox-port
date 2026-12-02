@@ -1117,6 +1117,11 @@ function GreyboxKartServer.start()
 					inputSuppressed = ItemEffectState.isDriverInputSuppressed(st.itemEffect),
 					racePhase = st.race.phase,
 					raceTick = st.race.raceTick,
+					userId = firstEntry.player.UserId,
+					speed = st.speed,
+					nitroEnergy = st.nitro.energy,
+					nitroActive = st.nitro.active,
+					minNitroTicks = st.nitro.minNitroTicks,
 				}
 			elseif op == "driftFire" and firstEntry ~= nil then
 				local st: KartSolver.KartState = firstEntry.state
