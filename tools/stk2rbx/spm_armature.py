@@ -35,9 +35,24 @@ class SpmArmature:
     # One entry per vertex in file order: (joint indices, weights).
     vertex_skin: list[tuple[tuple[int, ...], tuple[float, ...]]] = field(default_factory=list)
     vertex_positions: list[tuple[float, float, float]] = field(default_factory=list)
+    # Index of this armature's first joint in the mesh-wide joint numbering used by `vertex_skin`
+    # (sp_mesh_loader.cpp:L296-L300 numbers the joints of every armature consecutively). `parents` stay local.
+    joint_offset: int = 0
 
 
 def read_spm_armature(path: Path) -> SpmArmature:
+    """Read a single-armature SPMA mesh (swatter, bomb); `read_spm_armatures` handles several."""
+    armatures = read_spm_armatures(path)
+    if len(armatures) != 1:
+        raise ValueError(f"{path}: expected one armature, found {len(armatures)}")
+    return armatures[0]
+
+
+def read_spm_armatures(path: Path) -> list[SpmArmature]:
+    """Read every armature of an SPMA mesh (the thunderbird has two: the traffic-light `Bone` and the bird body).
+
+    The bind frame is stored once, ahead of the armature blocks (ge_animation.hpp / sp_mesh_loader.cpp:L698-L766).
+    """
     d = path.read_bytes()
     if d[0:2] != b"SP":
         raise ValueError(f"{path}: not an SPM file")
@@ -92,43 +107,49 @@ def read_spm_armature(path: Path) -> SpmArmature:
 
     armature_count = d[off]
     off += 1
-    if armature_count != 1:
-        raise ValueError(f"{path}: expected one armature, found {armature_count}")
     (bind_frame,) = struct.unpack_from("<H", d, off)
     off += 2
-    (_joints_used, joint_total) = struct.unpack_from("<HH", d, off)
-    off += 4
-    names: list[str] = []
-    for _ in range(joint_total):
-        n = d[off]
-        off += 1
-        names.append(d[off : off + n].decode("utf-8"))
-        off += n
-    off += 40 * joint_total  # stored rest matrices; STK replaces them with inverse(W_j(bind_frame))
-    parents = list(struct.unpack_from(f"<{joint_total}h", d, off))
-    off += 2 * joint_total
-    (frame_count,) = struct.unpack_from("<H", d, off)
-    off += 2
-    frames: list[tuple[int, list[JointPose]]] = []
-    for _ in range(frame_count):
-        (frame_index,) = struct.unpack_from("<H", d, off)
-        off += 2
-        poses: list[JointPose] = []
+    armatures: list[SpmArmature] = []
+    joint_offset = 0
+    for _ in range(armature_count):
+        (_joints_used, joint_total) = struct.unpack_from("<HH", d, off)
+        off += 4
+        names: list[str] = []
         for _ in range(joint_total):
-            t = struct.unpack_from("<10f", d, off)
-            off += 40
-            poses.append(JointPose(loc=t[0:3], rot=t[3:7], scale=t[7:10]))
-        frames.append((frame_index, poses))
+            n = d[off]
+            off += 1
+            names.append(d[off : off + n].decode("utf-8"))
+            off += n
+        off += 40 * joint_total  # stored rest matrices; STK replaces them with inverse(W_j(bind_frame))
+        parents = list(struct.unpack_from(f"<{joint_total}h", d, off))
+        off += 2 * joint_total
+        (frame_count,) = struct.unpack_from("<H", d, off)
+        off += 2
+        frames: list[tuple[int, list[JointPose]]] = []
+        for _ in range(frame_count):
+            (frame_index,) = struct.unpack_from("<H", d, off)
+            off += 2
+            poses: list[JointPose] = []
+            for _ in range(joint_total):
+                t = struct.unpack_from("<10f", d, off)
+                off += 40
+                poses.append(JointPose(loc=t[0:3], rot=t[3:7], scale=t[7:10]))
+            frames.append((frame_index, poses))
+        armatures.append(
+            SpmArmature(
+                joint_names=names,
+                parents=parents,
+                bind_frame=bind_frame,
+                frames=frames,
+                vertex_skin=skin,
+                vertex_positions=positions,
+                joint_offset=joint_offset,
+            )
+        )
+        joint_offset += joint_total
     if off != len(d):
         raise ValueError(f"{path}: {len(d) - off} unread trailing bytes")
-    return SpmArmature(
-        joint_names=names,
-        parents=parents,
-        bind_frame=bind_frame,
-        frames=frames,
-        vertex_skin=skin,
-        vertex_positions=positions,
-    )
+    return armatures
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -175,12 +196,20 @@ def pose_matrix(p: JointPose) -> Mat4:
 
 def world_matrices_at_key(arm: SpmArmature, key_index: int) -> list[Mat4]:
     poses = arm.frames[key_index][1]
-    world: list[Mat4] = []
-    for j, pose in enumerate(poses):
-        local = pose_matrix(pose)
+    locals_ = [pose_matrix(p) for p in poses]
+    world: list[Mat4 | None] = [None] * len(poses)
+
+    def resolve(j: int) -> Mat4:
+        # Joints are not guaranteed to follow their parents (the thunderbird lists `neck` before `trunk`).
+        cached = world[j]
+        if cached is not None:
+            return cached
         parent = arm.parents[j]
-        world.append(local if parent == -1 else mat_mul(world[parent], local))
-    return world
+        result = locals_[j] if parent == -1 else mat_mul(resolve(parent), locals_[j])
+        world[j] = result
+        return result
+
+    return [resolve(j) for j in range(len(poses))]
 
 
 def check_rigid_reuse(

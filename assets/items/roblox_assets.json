@@ -274,11 +274,11 @@
       "parts": {
         "Body": {
           "glbFile": "build/items/referee/referee_0_thunderbird.glb",
-          "meshId": "rbxassetid://105683098751269",
+          "meshId": "rbxassetid://126947757880399",
           "textureId": "rbxassetid://128827511685602",
           "importFlipY180": true,
           "robloxMaterial": "SmoothPlastic",
-          "modelAssetId": "104006565081298"
+          "modelAssetId": "104788740020251"
         },
         "TrafficLight": {
           "glbFile": "build/items/referee/referee_1_traffic_light.glb",

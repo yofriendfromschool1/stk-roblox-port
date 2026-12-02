@@ -26,6 +26,12 @@ from .kart_emit import (
     write_glb_scene,
 )
 from .rbx_emit import IDENTITY_MAT3, _encode_attributes
+from .referee_emit import (
+    emit_referee_anim_lua,
+    load_referee_skeleton,
+    read_referee_config,
+    write_skinned_glb,
+)
 from .spm_armature import (
     SpmArmature,
     check_rigid_reuse,
@@ -447,6 +453,7 @@ def convert_items(
     revision: str = "18627",
     out_swatter_anim_lua: Optional[Path] = None,
     glb_only: bool = False,
+    out_referee_anim_lua: Optional[Path] = None,
 ) -> dict[str, Any]:
     """Batch convert every authoritative STK 1.5 item `.spm` into `.glb`, report, and `.model.json`."""
     manifest_items: dict[str, Any] = {}
@@ -459,6 +466,7 @@ def convert_items(
 
     items_report: list[dict[str, Any]] = []
     swatter_extra: dict[str, Any] = {}
+    referee_extra: dict[str, Any] = {}
 
     for item_def in AUTHORITATIVE_ITEMS:
         spm_path = models_dir / item_def.spm_file
@@ -495,6 +503,19 @@ def convert_items(
                 (_subpart_name(s.texture_1, idx, len(spm.submeshes)), convert_submesh_to_rbx(s))
                 for idx, s in enumerate(spm.submeshes)
             ]
+        referee_skeleton = None
+        if item_def.item_id == "referee" and spm.mesh_format == "SPMA":
+            referee_skeleton = load_referee_skeleton(spm_path, spm)
+            if out_referee_anim_lua is not None:
+                referee_extra.update(
+                    emit_referee_anim_lua(
+                        referee_skeleton,
+                        read_referee_config(models_dir / "referee.xml"),
+                        models_dir.name,
+                        out_referee_anim_lua,
+                        revision,
+                    )
+                )
         rbx_subs: list[RbxSubmeshGeom] = [sub for (_, sub) in rbx_pairs]
         for sub in rbx_subs:
             verify_submesh_outward_winding(sub, max_opposed_ratio=0.10)
@@ -506,8 +527,14 @@ def convert_items(
         for idx, (pname, sub) in enumerate(rbx_pairs):
             stem = pname.lower() if item_def.item_id in ("bomb", "swatter") else (Path(sub.texture_1).stem if sub.texture_1 else f"sub{idx}")
             glb_name = f"{item_def.item_id}_{idx}_{stem}.glb" if len(rbx_subs) > 1 else f"{item_def.item_id}.glb"
-            node = GlbNodeSpec(name=pname, translation_studs=(0.0, 0.0, 0.0), submeshes=[sub])
-            write_glb_scene([node], item_sub_dir / glb_name, root_name=pname)
+            if referee_skeleton is not None and pname == "Body":
+                # The bird is skinned to the 30-joint armature; the traffic light stays a rigid mesh (referee.cpp:L95-L135).
+                referee_extra["body_glb"] = write_skinned_glb(
+                    sub, referee_skeleton.body, referee_skeleton.body_skin, item_sub_dir / glb_name, pname, item_def.scale
+                )
+            else:
+                node = GlbNodeSpec(name=pname, translation_studs=(0.0, 0.0, 0.0), submeshes=[sub])
+                write_glb_scene([node], item_sub_dir / glb_name, root_name=pname)
             metrics = _part_metrics([sub])
             metrics["part_name"] = pname
             metrics["texture_1"] = sub.texture_1
@@ -548,6 +575,8 @@ def convert_items(
     }
     if swatter_extra:
         full_report["swatter"] = swatter_extra
+    if referee_extra:
+        full_report["referee"] = referee_extra
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(full_report, indent=2) + "\n", encoding="utf-8")
 

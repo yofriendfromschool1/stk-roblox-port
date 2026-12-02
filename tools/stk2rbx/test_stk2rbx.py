@@ -1392,5 +1392,188 @@ class TestSwatterArmature(unittest.TestCase):
         self.assertEqual(report["blended_vertices_skipped"], 21)
 
 
+@unittest.skipUnless((STK_MODELS / "thunderbird.spm").is_file(), "stk-assets thunderbird.spm not available")
+class TestThunderbirdArmature(unittest.TestCase):
+    """thunderbird.spm: two armatures, skinned bird body, rigid traffic light (referee.cpp, sp_mesh.cpp:L148-L166)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from tools.stk2rbx.kart_emit import read_spm_mesh
+        from tools.stk2rbx.referee_emit import load_referee_skeleton, read_referee_config
+
+        cls.path = STK_MODELS / "thunderbird.spm"
+        cls.spm = read_spm_mesh(cls.path)
+        cls.skeleton = load_referee_skeleton(cls.path, cls.spm)
+        cls.config = read_referee_config(STK_MODELS / "referee.xml")
+
+    def test_two_armatures_with_global_joint_numbering(self) -> None:
+        from tools.stk2rbx.spm_armature import read_spm_armatures
+
+        light, body = read_spm_armatures(self.path)
+        self.assertEqual(light.joint_names, ["Bone"])
+        self.assertEqual(len(body.joint_names), 30)
+        self.assertEqual((light.joint_offset, body.joint_offset), (0, 1))
+        self.assertEqual(len(body.vertex_skin), 238)
+        self.assertEqual(len(self.skeleton.body_skin), 150)
+        self.assertEqual(len(self.skeleton.light_skin), 88)
+        blended = sum(1 for _, w in self.skeleton.body_skin if sum(1 for x in w if x > 1e-3) > 1)
+        self.assertEqual(blended, 49)
+        # `neck` is listed before its parent `trunk`: forward kinematics must not assume parent-first order.
+        self.assertLess(body.joint_names.index("neck"), body.joint_names.index("trunk"))
+
+    def test_referee_xml_values(self) -> None:
+        c = self.config
+        self.assertEqual((c.first_start_frame, c.last_start_frame), (265, 290))
+        self.assertEqual((c.first_rescue_frame, c.last_rescue_frame), (625, 700))
+        self.assertEqual(c.start_offset, (-1.2, 2.0, 2.0))
+        self.assertAlmostEqual(c.scale, 0.2)
+        self.assertEqual(c.start_rotation, (0.0, 180.0, 0.0))
+
+    def test_skinning_reproduces_the_bind_pose_and_moves_the_wings(self) -> None:
+        from tools.stk2rbx.referee_emit import skin_vertex
+        from tools.stk2rbx.spm_armature import world_matrices_at_key
+
+        body = self.skeleton.body
+        positions = self.spm.submeshes[0].positions_stk
+        bind_worlds = world_matrices_at_key(body, 0)
+        for pos, skin in zip(positions, self.skeleton.body_skin):
+            out = skin_vertex(body, pos, skin, bind_worlds, bind_worlds)
+            for a, b in zip(out, pos):
+                self.assertAlmostEqual(a, b, places=5)
+        # Start loop key 274: the wings flap up from the flat bind pose.
+        key = next(i for i, (f, _) in enumerate(body.frames) if f == 274)
+        flap = world_matrices_at_key(body, key)
+        moved = [
+            math.dist(skin_vertex(body, p, s, flap, bind_worlds), p)
+            for p, s in zip(positions, self.skeleton.body_skin)
+        ]
+        self.assertGreater(max(moved), 0.3)
+        self.assertTrue(all(math.isfinite(m) for m in moved))
+
+    def test_traffic_light_is_rigid_and_scaled(self) -> None:
+        light = self.skeleton.light
+        for joints, weights in self.skeleton.light_skin:
+            self.assertEqual(joints[0], 0)
+            self.assertAlmostEqual(weights[0], 1.0, places=3)
+        self.assertAlmostEqual(dict(light.frames)[0][0].scale[0], 2.41, places=2)
+        # The light is scaled to nothing during the rescue loop (it is not shown there).
+        self.assertTrue(all(c < 1e-3 for c in dict(light.frames)[659][0].scale))
+
+    def test_skinned_glb_is_consistent(self) -> None:
+        from tools.stk2rbx.referee_emit import build_body_submesh, stk_to_rbx_affine, write_skinned_glb
+        from tools.stk2rbx.spm_armature import JointPose, mat_mul, pose_matrix, world_matrices_at_key
+
+        spm = type(self).spm
+        saved = [list(s.positions_stk) for s in spm.submeshes]
+        try:
+            for s in spm.submeshes:
+                s.positions_stk = [(x * 0.2, y * 0.2, z * 0.2) for x, y, z in s.positions_stk]
+            sub = build_body_submesh(spm)
+            with tempfile.TemporaryDirectory() as td:
+                out = Path(td) / "body.glb"
+                info = write_skinned_glb(sub, self.skeleton.body, self.skeleton.body_skin, out, "Body", 0.2)
+                blob = out.read_bytes()
+        finally:
+            for s, p in zip(spm.submeshes, saved):
+                s.positions_stk = p
+        self.assertEqual(info["joint_count"], 30)
+        self.assertEqual(info["blended_vertices"], 49)
+        json_len, json_type = struct.unpack_from("<II", blob, 12)
+        self.assertEqual(json_type, 0x4E4F534A)
+        gltf = json.loads(blob[20 : 20 + json_len])
+        bin_off = 20 + json_len + 8
+        skin = gltf["skins"][0]
+        self.assertEqual(len(skin["joints"]), 30)
+        prim = gltf["meshes"][0]["primitives"][0]
+        self.assertEqual(set(prim["attributes"]), {"POSITION", "NORMAL", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0"})
+
+        def view_bytes(acc_idx: int) -> bytes:
+            acc = gltf["accessors"][acc_idx]
+            view = gltf["bufferViews"][acc["bufferView"]]
+            return blob[bin_off + view["byteOffset"] : bin_off + view["byteOffset"] + view["byteLength"]]
+
+        n = gltf["accessors"][prim["attributes"]["POSITION"]]["count"]
+        self.assertEqual(n, 150)
+        weights = struct.unpack(f"<{n * 4}f", view_bytes(prim["attributes"]["WEIGHTS_0"]))
+        joints = struct.unpack(f"<{n * 4}B", view_bytes(prim["attributes"]["JOINTS_0"]))
+        for v in range(n):
+            self.assertAlmostEqual(sum(weights[v * 4 : v * 4 + 4]), 1.0, places=5)
+            self.assertTrue(all(j < 30 for j in joints[v * 4 : v * 4 + 4]))
+
+        # inverseBindMatrices * (node world from the glTF TRS) == identity, in Roblox space.
+        ibm = struct.unpack(f"<{30 * 16}f", view_bytes(skin["inverseBindMatrices"]))
+        nodes = gltf["nodes"]
+        parent_of = {c: i for i, nd in enumerate(nodes) for c in nd.get("children", [])}
+
+        def local(node: dict) -> list[list[float]]:
+            return pose_matrix(
+                JointPose(
+                    loc=tuple(node["translation"]),
+                    rot=tuple(node["rotation"]),
+                    scale=tuple(node.get("scale", (1.0, 1.0, 1.0))),
+                )
+            )
+
+        def world(i: int) -> list[list[float]]:
+            m = local(nodes[i])
+            return m if i not in parent_of else mat_mul(world(parent_of[i]), m)
+
+        worlds = world_matrices_at_key(self.skeleton.body, 0)
+        for j, node_idx in enumerate(skin["joints"]):
+            inv = [[ibm[j * 16 + col * 4 + row] for col in range(4)] for row in range(4)]
+            prod = mat_mul(inv, world(node_idx))
+            for r in range(4):
+                for c in range(4):
+                    self.assertAlmostEqual(prod[r][c], 1.0 if r == c else 0.0, places=4)
+            # The glTF joint world equals the converter's S*M*S conversion of the STK bind world matrix.
+            expect = stk_to_rbx_affine(worlds[j], 0.2)
+            got = world(node_idx)
+            for r in range(3):
+                for c in range(4):
+                    self.assertAlmostEqual(got[r][c], expect[r][c], places=4)
+
+    def test_importer_bone_rest_frames_match_the_stk_bind_pose(self) -> None:
+        """Roblox's importer re-orients the bones, but their positions must be (-x, y, z) * 0.2 * STK minus the centre."""
+        from tools.stk2rbx.referee_emit import REFEREE_SCALE, bone_rest_world_positions, load_bone_rest
+        from tools.stk2rbx.spm_armature import world_matrices_at_key
+
+        rest = load_bone_rest()
+        positions = bone_rest_world_positions(rest)
+        body = self.skeleton.body
+        self.assertEqual(sorted(positions), sorted(body.joint_names))
+        worlds = world_matrices_at_key(body, 0)
+        cx, cy, cz = rest.part_center
+        for j, name in enumerate(body.joint_names):
+            sx, sy, sz = (worlds[j][i][3] * REFEREE_SCALE for i in range(3))
+            self.assertLess(math.dist((-sx - cx, sy - cy, sz - cz), positions[name]), 1e-4, name)
+        for bone in rest.bones:
+            r = bone["cf"][3:12]
+            for a in range(3):
+                for b in range(3):
+                    dot = sum(r[a * 3 + k] * r[b * 3 + k] for k in range(3))
+                    self.assertAlmostEqual(dot, 1.0 if a == b else 0.0, places=3, msg=bone["name"])
+
+    def test_emitted_anim_lua_keys_cover_both_loops(self) -> None:
+        import re
+
+        from tools.stk2rbx.referee_emit import emit_referee_anim_lua
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "RefereeAnimData.lua"
+            info = emit_referee_anim_lua(self.skeleton, self.config, "models", out, "18627")
+            text = out.read_text(encoding="utf-8")
+        self.assertEqual(info["body_start_keys"], 8)
+        self.assertEqual(info["body_rescue_keys"], 20)
+        self.assertIn("firstStartFrame = 265", text)
+        self.assertIn("lastRescueFrame = 700", text)
+        self.assertIn("RefereeAnimData.body", text)
+        self.assertIn("RefereeAnimData.light", text)
+        # The start loop must be bracketed by keys on both sides (key <= 265 and key >= 290).
+        body_start = text.split("RefereeAnimData.body")[1].split("start = ")[1].split("rescue = ")[0]
+        frames = [int(x) for x in re.findall(r"frame = (\d+)", body_start)]
+        self.assertLessEqual(frames[0], 265)
+        self.assertGreaterEqual(frames[-1], 290)
+
+
 if __name__ == "__main__":
     unittest.main()

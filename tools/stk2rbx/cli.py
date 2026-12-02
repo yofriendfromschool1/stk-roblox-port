@@ -512,6 +512,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_ci.add_argument("--revision", default="18627", help="Upstream STK revision string")
     p_ci.add_argument("--glb-only", action="store_true", help="Write .glb files and the report only (before mesh ids exist)")
     p_ci.add_argument("--out-swatter-anim-lua", type=Path, default=None, help="Optional SwatterAnimData.lua output path")
+    p_ci.add_argument("--out-referee-anim-lua", type=Path, default=None, help="Optional RefereeAnimData.lua output path")
 
     args = parser.parse_args(argv)
     if args.cmd == "fetch":
@@ -609,6 +610,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             assets_manifest_path=args.assets_manifest,
             revision=args.revision,
             out_swatter_anim_lua=args.out_swatter_anim_lua,
+            out_referee_anim_lua=args.out_referee_anim_lua,
             glb_only=args.glb_only,
         )
         print(f"Converted {report['item_count']} items (rev={report['assets_revision']}) -> {args.report}")
