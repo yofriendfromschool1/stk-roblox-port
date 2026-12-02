@@ -130,6 +130,22 @@ ItemTuning.bubblegum = table.freeze({
 	SHIELD_FAST_FLASH_PERIOD_SEC = 0.07,
 })
 
+-- Attachment zoom-in animation (src/items/attachment.cpp:L139-L140 `m_scaling_end_ticks`, L612-L653 updateGraphics)
+ItemTuning.attachZoom = table.freeze({
+	DURATION_SEC = 0.7, -- attachment.cpp:L140 time2Ticks(0.7f), divisor at L617
+	START_SCALE = 0.3, -- attachment.cpp:L644 `0.3f * scale_ratio`
+	SHIELD_HEIGHT_FACTOR = 1.1, -- attachment.cpp:L614-L615 max(1, highestPoint * 1.1)
+	-- Parachute x/y/z curve (attachment.cpp:L624-L626): x = ATAN_GAIN*atan(ATAN_SLOPE*p - ATAN_OFFSET) + BASE, z = 1 - 2^(-Z_RATE*p)
+	PARACHUTE_ATAN_GAIN = 0.2,
+	PARACHUTE_ATAN_SLOPE = 20.0,
+	PARACHUTE_ATAN_OFFSET = 5.0,
+	PARACHUTE_XY_BASE = 0.7,
+	PARACHUTE_Z_RATE = 15.0,
+	-- A same-type attachment whose ticks rise by more than this was renewed (powerup.cpp:L366-L367 adds time),
+	-- which replays the zoom because set() resets m_scaling_end_ticks.
+	RENEW_MIN_RISE_TICKS = 2,
+})
+
 -- Banana-triggered & item-triggered attachment constants (kart_characteristics.xml:L211, L229-L231, L301)
 ItemTuning.parachute = table.freeze({
 	FRICTION = 5.0, -- data/kart_characteristics.xml:L229 friction="5.0"

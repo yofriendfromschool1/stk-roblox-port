@@ -199,7 +199,7 @@ local hydrateKartRemote = if remotesFolder then remotesFolder:FindFirstChild("Hy
 
 local profile = KartTuning.buildProfileForKart("tux", "best")
 local visuals = KartPresentation.create(localPlayer, profile, "tux")
-local startReferee = RefereePresentation.createStartReferee()
+local startReferee = RefereePresentation.newStartReferee()
 local camState = CameraNormal.createState()
 
 local localKartId = if localPlayer.UserId ~= 0 then localPlayer.UserId else 2
@@ -482,9 +482,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 		KartPresentation.reset(visuals)
 		visuals.model.Parent = nil
 	end
-	if startReferee ~= nil then
-		startReferee.model.Parent = nil
-	end
+	RefereePresentation.hideStartReferee(startReferee)
 	for _, rv in remoteKartVisuals do
 		KartPresentation.destroy(rv)
 	end
@@ -1522,7 +1520,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		renderPose,
 		localState.race.phase,
 		localState.race.raceTick,
-		ClientSettingsState.get().graphics.dynamicLights
+		ClientSettingsState.get().graphics.dynamicLights,
+		os.clock()
 	)
 	kartPositionsById[localKartId] = bodyCFrame.Position
 	FlyablePresentation.sync(flyableVisuals, localFlyableWorld, now, kartPositionsById)

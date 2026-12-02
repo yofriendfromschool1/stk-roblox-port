@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AttachmentZoomMath = require(Shared.items.AttachmentZoomMath)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemVisuals = require("../items/ItemVisuals")
@@ -51,6 +52,9 @@ export type AttachmentVisual = {
 	localCf: CFrame,
 	activeTransparency: number,
 	subparts: { AttachmentSubpart }?,
+	-- Unscaled mesh size and the zoom-in target scale (attachment.cpp:L612-L653): the shield is kart sized.
+	baseSize: Vector3,
+	wantedScale: number,
 }
 
 export type VisualKart = {
@@ -76,6 +80,8 @@ export type VisualKart = {
 	swatterSmoother: SwatterVisualMath.FrameSmoother,
 	flingLatch: SwatterVisualMath.FlingLatch,
 	lastBombTicksLeft: number,
+	-- Attachment zoom-in (attachment.cpp:L139-L140, L612-L653), anchored to the render clock when the attachment appears.
+	zoomLatch: AttachmentZoomMath.ZoomLatch,
 }
 
 -- Swatter part name -> joint index in SwatterAnimData (Arm, Hand, Swatter, Swatter.001).
@@ -385,9 +391,8 @@ function KartPresentation.create(
 			local firstPart = created.subparts[1].part
 			local localCf: CFrame
 			if def.atype == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD then
-				-- attachment.cpp:L614-L615 scale = max(1.0, kart.highestPoint * 1.1)
-				local shieldScale = math.max(1.0, profile.collisionHeight * 1.1)
-				firstPart.Size = firstPart.Size * shieldScale
+				-- The kart-sized scale (attachment.cpp:L614-L615 max(1, highestPoint * 1.1)) is applied per frame by the
+				-- zoom-in, so the mesh keeps its unscaled size here.
 				localCf = CFrame.new(0, 0.35, 0) * created.subparts[1].baseRot
 			else
 				localCf = CFrame.new(created.subparts[1].localPos) * created.subparts[1].baseRot
@@ -411,6 +416,8 @@ function KartPresentation.create(
 				localCf = localCf,
 				activeTransparency = def.trans,
 				subparts = subList,
+				baseSize = created.subparts[1].baseSize,
+				wantedScale = AttachmentZoomMath.wantedScale(def.atype, profile.collisionHeight),
 			}
 		end
 	end
@@ -508,9 +515,30 @@ function KartPresentation.create(
 		swatterSmoother = SwatterVisualMath.newFrameSmoother(),
 		flingLatch = SwatterVisualMath.newFlingLatch(),
 		lastBombTicksLeft = 0,
+		zoomLatch = AttachmentZoomMath.newLatch(),
 	}
 	KartPresentation.applySkinVariant(createdVisual, skinVariant)
 	return createdVisual
+end
+
+-- Node scale of the attachment zoom-in applied to one rigid subpart (Irrlicht T*R*S: the mesh offset and size scale
+-- about the node origin). Per-axis scale (parachute) is taken along the part's own axes; uniform scale stays exact
+-- for any rotation.
+local function zoomSubpart(
+	localPos: Vector3,
+	baseRot: CFrame,
+	baseSize: Vector3,
+	zs: AttachmentZoomMath.ZoomScale
+): (Vector3, Vector3)
+	if zs.x == zs.y and zs.y == zs.z then
+		return localPos * zs.x, baseSize * zs.x
+	end
+	local nodeScale = Vector3.new(zs.x, zs.y, zs.z)
+	local function along(axis: Vector3): number
+		return math.abs(axis.X) * nodeScale.X + math.abs(axis.Y) * nodeScale.Y + math.abs(axis.Z) * nodeScale.Z
+	end
+	local partScale = Vector3.new(along(baseRot.RightVector), along(baseRot.UpVector), along(baseRot.LookVector))
+	return localPos * nodeScale, baseSize * partScale
 end
 
 export type EffectsInput = {
@@ -593,6 +621,8 @@ function KartPresentation.update(
 	-- (attachment.cpp:L570-L668, swatter.cpp:L108-L226)
 	local activeAttach = attachmentType or ItemTuning.ATTACHMENT_NONE
 	local nowSec = os.clock()
+	-- Zoom-in since the attachment was set (attachment.cpp:L139-L140); nil while the kart carries nothing.
+	local zoomElapsed = AttachmentZoomMath.step(visuals.zoomLatch, nowSec, activeAttach, attachmentTicksLeft or 0)
 	local swIn = swatterAnimInput
 	local bombMode = activeAttach == ItemTuning.ATTACHMENT_SWATTER and swIn ~= nil and swIn.bombMode
 	if activeAttach == ItemTuning.ATTACHMENT_BOMB then
@@ -651,20 +681,23 @@ function KartPresentation.update(
 	local BOMB_HAND_PIVOT_RBX = Vector3.new(0.0, 0.4136, 1.0295)
 	local BOMB_DIAL_NORMAL_RBX = Vector3.new(0.0, 0.258819, 0.965926).Unit
 
-	local function poseBombHand(baseCf: CFrame, sp: AttachmentSubpart, ticksLeft: number)
+	-- `nodeScale` is the uniform zoom-in scale of the bomb node (the hand pivots about its scaled pivot).
+	local function poseBombHand(baseCf: CFrame, sp: AttachmentSubpart, ticksLeft: number, nodeScale: number)
 		local secLeft = math.clamp(ticksLeft / 120.0, 0.0, 60.0)
 		local angleRad = (60.0 - secLeft) * (math.pi / 30.0)
 		local rotCf = CFrame.fromAxisAngle(BOMB_DIAL_NORMAL_RBX, angleRad)
+		sp.part.Size = sp.baseSize * nodeScale
 		sp.part.CFrame = baseCf
-			* CFrame.new(BOMB_HAND_PIVOT_RBX)
+			* CFrame.new(BOMB_HAND_PIVOT_RBX * nodeScale)
 			* rotCf
-			* CFrame.new(sp.localPos - BOMB_HAND_PIVOT_RBX)
+			* CFrame.new((sp.localPos - BOMB_HAND_PIVOT_RBX) * nodeScale)
 			* sp.baseRot
 	end
 
 	for atype, att in visuals.attachments do
 		local subList = att.subparts
 		if atype == activeAttach then
+			local zs = AttachmentZoomMath.scaleAt(atype, zoomElapsed or math.huge, att.wantedScale)
 			if atype == ItemTuning.ATTACHMENT_SWATTER and swatterJoints ~= nil and subList ~= nil then
 				local swOff = ItemTuning.swatter.POS_OFFSET
 				-- SWAT_POS_OFFSET node, then node yaw about +Y (STK Euler Y of theta is Roblox -theta); STK -Z behind
@@ -684,10 +717,13 @@ function KartPresentation.update(
 						continue
 					end
 					local r = joint.rot
+					-- The zoom-in node scale (uniform for the swatter) scales every node-space offset; the node
+					-- position itself (SWAT_POS_OFFSET) is translation only and stays put (Irrlicht T*R*S).
+					local zoom = zs.x
 					local jointCf = CFrame.new(
-						Units.metersToStuds(joint.px),
-						Units.metersToStuds(joint.py),
-						Units.metersToStuds(joint.pz),
+						Units.metersToStuds(joint.px) * zoom,
+						Units.metersToStuds(joint.py) * zoom,
+						Units.metersToStuds(joint.pz) * zoom,
 						r[1],
 						r[2],
 						r[3],
@@ -700,31 +736,40 @@ function KartPresentation.update(
 					)
 					-- Keyframed joint scale (the head squashes on impact) scales the part about the joint origin.
 					local lp = sp.localPos
-					sp.part.Size =
-						Vector3.new(sp.baseSize.X * joint.sx, sp.baseSize.Y * joint.sy, sp.baseSize.Z * joint.sz)
+					sp.part.Size = Vector3.new(
+						sp.baseSize.X * joint.sx * zoom,
+						sp.baseSize.Y * joint.sy * zoom,
+						sp.baseSize.Z * joint.sz * zoom
+					)
 					sp.part.CFrame = nodeCf
 						* jointCf
-						* CFrame.new(lp.X * joint.sx, lp.Y * joint.sy, lp.Z * joint.sz)
+						* CFrame.new(lp.X * joint.sx * zoom, lp.Y * joint.sy * zoom, lp.Z * joint.sz * zoom)
 						* sp.baseRot
 					sp.part.Transparency = att.activeTransparency
 				end
 			elseif atype == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD and attachmentTicksLeft ~= nil then
+				-- Inflates about the node origin: the kart-sized shield grows 0.3 -> wanted with an elastic overshoot.
+				att.part.Size = att.baseSize * zs.x
 				att.part.CFrame = kartOriginCf * att.localCf
 				local visible = KartVisualMath.isBubblegumShieldVisible(attachmentTicksLeft)
 				att.part.Transparency = if visible then att.activeTransparency else 1.0
 			elseif atype == ItemTuning.ATTACHMENT_BOMB and subList ~= nil then
 				for _, sp in subList do
 					if string.find(sp.name, "_Hand$") then
-						poseBombHand(kartOriginCf, sp, attachmentTicksLeft or 0)
+						poseBombHand(kartOriginCf, sp, attachmentTicksLeft or 0, zs.x)
 					else
-						sp.part.CFrame = kartOriginCf * CFrame.new(sp.localPos) * sp.baseRot
+						sp.part.Size = sp.baseSize * zs.x
+						sp.part.CFrame = kartOriginCf * CFrame.new(sp.localPos * zs.x) * sp.baseRot
 					end
 					sp.part.Transparency = att.activeTransparency
 				end
 			else
 				if subList ~= nil then
 					for _, sp in subList do
-						sp.part.CFrame = kartOriginCf * CFrame.new(sp.localPos) * sp.baseRot
+						-- Parachute (and anvil) zoom in about the node origin; the parachute scales per axis.
+						local pos, size = zoomSubpart(sp.localPos, sp.baseRot, sp.baseSize, zs)
+						sp.part.Size = size
+						sp.part.CFrame = kartOriginCf * CFrame.new(pos) * sp.baseRot
 						sp.part.Transparency = att.activeTransparency
 					end
 				else
@@ -741,8 +786,9 @@ function KartPresentation.update(
 			if subList ~= nil then
 				for _, sp in subList do
 					if string.find(sp.name, "_Hand$") then
-						poseBombHand(bombThrowCf, sp, visuals.lastBombTicksLeft)
+						poseBombHand(bombThrowCf, sp, visuals.lastBombTicksLeft, 1.0)
 					else
+						sp.part.Size = sp.baseSize
 						sp.part.CFrame = bombThrowCf * CFrame.new(sp.localPos) * sp.baseRot
 					end
 					sp.part.Transparency = att.activeTransparency
@@ -827,6 +873,7 @@ function KartPresentation.reset(visual: VisualKart)
 	SwatterVisualMath.resetFrameSmoother(visual.swatterSmoother)
 	visual.swatterYawDeg = 0.0
 	visual.lastBombTicksLeft = 0
+	AttachmentZoomMath.resetLatch(visual.zoomLatch)
 	KartGfx.reset(visual.gfx)
 	SlipstreamVfx.destroy(visual.slipstreamVfx)
 end

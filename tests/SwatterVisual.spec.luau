@@ -351,4 +351,20 @@ return {
 			assert(SwatterVisualMath.stepFlingLatch(late, 6, true, total) ~= nil, "next removal draws again")
 		end,
 	},
+	{
+		name = "rest pose: clip frame 0 (shown on attach) equals the AIMING frame 39",
+		fn = function()
+			-- swatter.cpp / attachment.cpp:L594-L595 show frame 0 on attach; the port shows frame 39 while AIMING.
+			-- They must be the same pose or the swatter would snap when it is first attached.
+			local first = SwatterVisualMath.jointWorlds(CLIP, 0)
+			local last = SwatterVisualMath.jointWorlds(CLIP, ItemTuning.swatter.ANIM_LAST_FRAME)
+			assert(#first == #last and #first > 0, "same joint count")
+			for j = 1, #first do
+				for i = 1, 12 do
+					assertNear(first[j][i], last[j][i], 1e-6, string.format("joint %d element %d", j, i))
+				end
+			end
+			assertNear(SwatterVisualMath.swatFrame(ItemTuning.SWATTER_PHASE_AIMING, 0, 1200), 39, 1e-9, "AIMING frame")
+		end,
+	},
 }

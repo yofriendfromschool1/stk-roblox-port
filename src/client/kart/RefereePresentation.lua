@@ -3,7 +3,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from src/graphics/referee.cpp:L55-L324, data/models/referee.xml:L10-L18,
 -- src/karts/rescue_animation.cpp:L162-L195, and src/states_screens/race_gui_base.cpp:L172-L186, L478-L518, L565-L575 (STK 1.5)
--- Tick-driven Thunderbird Rescue Bird and Ready/Set/Go Start Referee presentation.
+-- Skinned Thunderbird: the Ready/Set/Go start referee and the rescue bird. The wing animation is the real
+-- `thunderbird.spm` skeleton (RefereeVisualMath drives the Roblox Bones), the traffic light a rigid part.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -13,6 +14,8 @@ local FixedStep = require(Shared.sim.FixedStep)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemVisuals = require("../items/ItemVisuals")
 local RaceState = require(Shared.sim.RaceState)
+local RefereeAnimData = require(Shared.items.RefereeAnimData)
+local RefereeVisualMath = require(Shared.race.RefereeVisualMath)
 local StartRefereePose = require(Shared.race.StartRefereePose)
 local Units = require(Shared.Units)
 
@@ -32,26 +35,64 @@ RefereePresentation.LIGHT_COLORS = table.freeze({
 	[2] = Color3.new(0.0, 0.6, 0.0),
 })
 
-RefereePresentation.START_OFFSET_STK = Vector3.new(-1.2, 2.0, 2.0) -- referee.xml:L15
 RefereePresentation.RESCUE_HEIGHT_ABOVE_KART_M = 0.4 -- referee.cpp:L206
-RefereePresentation.RESCUE_ANIM_FPS = 25.0 -- referee.cpp:L319
-
--- Angle to face the kart from start-offset (-1.2, 2, 2): referee.cpp:L90-L93
-local START_FACING_YAW_RAD = math.pi + math.atan2(-1.2, 2.0)
 
 export type RescueBirdHandle = {
 	bodyPart: MeshPart,
 	localPos: Vector3,
 	baseRot: CFrame,
+	bones: { Bone },
 }
 
 export type StartRefereeHandle = {
 	model: Model,
 	subparts: { ItemVisuals.VisualSubpart },
+	bodyPart: MeshPart?,
 	trafficPart: MeshPart?,
+	trafficSub: ItemVisuals.VisualSubpart?,
 	pointLight: PointLight?,
+	bones: { Bone },
 	lastRsg: number,
 }
+
+-- The start referee lives for the whole client session: the model is created lazily (the item template may not
+-- be hydrated yet), parented while the countdown runs and unparented afterwards.
+export type StartReferee = {
+	handle: StartRefereeHandle?,
+	anchorCf: CFrame?, -- kart pose when the referee appeared (race_gui_base.cpp:L172-L186 reset())
+	animStartSec: number?, -- render time the referee node was attached; drives the 25 fps loop
+}
+
+local function componentsToCFrame(c: { number }): CFrame
+	return CFrame.new(c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], c[12])
+end
+
+-- Roblox's importer made one Bone per skin joint; the rest frames it chose are the committed `boneRest` data.
+-- The runtime MeshPart (CreateMeshPartAsync) binds them by name, so they are rebuilt here.
+local function buildBones(body: MeshPart): { Bone }
+	local byName: { [string]: Bone } = {}
+	for _, b in RefereeAnimData.boneRest.bones do
+		local bone = Instance.new("Bone")
+		bone.Name = b.name
+		bone.CFrame = componentsToCFrame(b.cf)
+		byName[b.name] = bone
+	end
+	for _, b in RefereeAnimData.boneRest.bones do
+		local bone = byName[b.name]
+		bone.Parent = if b.parent == "" then body else byName[b.parent]
+	end
+	local ordered: { Bone } = {}
+	for j, name in RefereeVisualMath.newRig().boneNames do
+		ordered[j] = byName[name]
+	end
+	return ordered
+end
+
+local function applyBoneTransforms(bones: { Bone }, transforms: { RefereeVisualMath.Affine })
+	for j, bone in bones do
+		bone.Transform = componentsToCFrame(RefereeVisualMath.cframeComponents(transforms[j]))
+	end
+end
 
 function RefereePresentation.createRescueBird(parentModel: Model): RescueBirdHandle?
 	local created = ItemVisuals.create("referee", "pickup")
@@ -75,15 +116,19 @@ function RefereePresentation.createRescueBird(parentModel: Model): RescueBirdHan
 	mp.Transparency = 1.0
 	mp.CanCollide = false
 	mp.Anchored = true
+	local bones = buildBones(mp)
 	mp.Parent = parentModel
 	created.model:Destroy()
 	return {
 		bodyPart = mp,
 		localPos = bodySub.localPos,
 		baseRot = bodySub.baseRot,
+		bones = bones,
 	}
 end
 
+-- referee.cpp:L192-L208 / L315-L324: a child of the kart node, `kart height + 0.4` above its origin, playing
+-- frames 625-700 at 25 fps from the moment the rescue starts.
 function RefereePresentation.updateRescueBird(
 	bird: RescueBirdHandle?,
 	kartOriginCf: CFrame,
@@ -101,35 +146,42 @@ function RefereePresentation.updateRescueBird(
 	local totalT = totalRescueTicks or FixedStep.timeToTicks(ItemEffectState.RESCUE_DURATION_SEC)
 	local elapsedTicks = math.max(0, totalT - rescueTicks)
 	local elapsedSec = FixedStep.ticksToTime(elapsedTicks)
-	-- referee.cpp:L315-L324: 25 fps animation phase synchronized with world ticks
-	local animPhase = elapsedSec * RefereePresentation.RESCUE_ANIM_FPS * (2.0 * math.pi / 15.0)
-	local flapRollRad = math.sin(animPhase) * 0.14
-	local bobMeters = math.sin(animPhase) * 0.06
+	local frame = RefereeVisualMath.rescueFrame(elapsedSec)
+	applyBoneTransforms(bird.bones, RefereeVisualMath.boneTransforms(RefereeVisualMath.newRig(), "rescue", frame))
 	local mountCf = kartOriginCf
-		* CFrame.new(
-			0,
-			Units.metersToStuds(kartHeightM + RefereePresentation.RESCUE_HEIGHT_ABOVE_KART_M + bobMeters),
-			0
-		)
-		* CFrame.Angles(0, 0, flapRollRad)
+		* CFrame.new(0, Units.metersToStuds(kartHeightM + RefereePresentation.RESCUE_HEIGHT_ABOVE_KART_M), 0)
 	bird.bodyPart.CFrame = mountCf * CFrame.new(bird.localPos) * bird.baseRot
 	bird.bodyPart.Transparency = 0.0
 end
 
-function RefereePresentation.createStartReferee(): StartRefereeHandle?
+function RefereePresentation.newStartReferee(): StartReferee
+	return { handle = nil, anchorCf = nil, animStartSec = nil }
+end
+
+local function createStartHandle(): StartRefereeHandle?
 	local created = ItemVisuals.create("referee", "pickup")
 	if created == nil then
 		return nil
 	end
 	created.model.Name = "OpenKartStartReferee"
 	created.model.Parent = nil
+	local bodyPart: MeshPart? = nil
 	local trafficPart: MeshPart? = nil
+	local trafficSub: ItemVisuals.VisualSubpart? = nil
 	local light: PointLight? = nil
+	local bones: { Bone } = {}
 	for _, sub in created.subparts do
 		sub.part.CanCollide = false
 		sub.part.Anchored = true
-		if sub.part.Name == "TrafficLight" then
+		if sub.part.Name == "Body" then
+			bodyPart = sub.part
+			bones = buildBones(sub.part)
+		elseif sub.part.Name == "TrafficLight" then
 			trafficPart = sub.part
+			trafficSub = sub
+			-- `traffic_light.png` uses STK's unlit shader (models/materials.xml) and referee.cpp:L266-L271 forces its
+			-- colours to white. Neon is Roblox's closest unlit surface: the bulb texture shows at full brightness.
+			sub.part.Material = Enum.Material.Neon
 			local pl = Instance.new("PointLight")
 			pl.Range = 8
 			pl.Brightness = 2.0
@@ -141,55 +193,99 @@ function RefereePresentation.createStartReferee(): StartRefereeHandle?
 	return {
 		model = created.model,
 		subparts = created.subparts,
+		bodyPart = bodyPart,
 		trafficPart = trafficPart,
+		trafficSub = trafficSub,
 		pointLight = light,
+		bones = bones,
 		lastRsg = -1,
 	}
 end
 
+-- Takes the referee off the scene and forgets its anchor, so the next race starts from a fresh grid position.
+function RefereePresentation.hideStartReferee(ref: StartReferee)
+	if ref.handle ~= nil and ref.handle.model.Parent ~= nil then
+		ref.handle.model.Parent = nil
+	end
+	ref.anchorCf = nil
+	ref.animStartSec = nil
+end
+
+function RefereePresentation.destroyStartReferee(ref: StartReferee)
+	RefereePresentation.hideStartReferee(ref)
+	if ref.handle ~= nil then
+		ref.handle.model:Destroy()
+		ref.handle = nil
+	end
+end
+
+-- `kartCFrame` is the live kart pose; the referee itself hovers at the pose the kart had when it appeared (STK computes
+-- `m_referee_pos` once in reset()) and only the height above it follows the kart's current up vector (L565-L575).
 function RefereePresentation.updateStartReferee(
-	ctrl: StartRefereeHandle?,
-	startCFrame: CFrame,
+	ref: StartReferee,
+	kartCFrame: CFrame,
 	phase: RaceState.RacePhase,
 	raceTick: number,
-	dynamicLights: boolean
+	dynamicLights: boolean,
+	nowSec: number
 )
-	if ctrl == nil then
-		return
-	end
-	if ctrl.pointLight ~= nil then
-		ctrl.pointLight.Enabled = dynamicLights
-	end
 	local pose = StartRefereePose.compute(phase, raceTick)
 	if not pose.visible then
-		if ctrl.model.Parent ~= nil then
-			ctrl.model.Parent = nil
-		end
+		RefereePresentation.hideStartReferee(ref)
 		return
 	end
-	if ctrl.model.Parent ~= Workspace then
-		ctrl.model.Parent = Workspace
+	if ref.handle == nil then
+		ref.handle = createStartHandle()
+		if ref.handle == nil then
+			return -- template not hydrated yet; try again next frame
+		end
 	end
-	if pose.rsg ~= ctrl.lastRsg then
-		ctrl.lastRsg = pose.rsg
-		if ctrl.trafficPart ~= nil then
-			ctrl.trafficPart.TextureID = RefereePresentation.TRAFFIC_LIGHT_TEXTURES[pose.rsg]
+	local handle = ref.handle :: StartRefereeHandle
+	if handle.pointLight ~= nil then
+		handle.pointLight.Enabled = dynamicLights
+	end
+	if handle.model.Parent ~= Workspace then
+		handle.model.Parent = Workspace
+	end
+	if ref.anchorCf == nil then
+		ref.anchorCf = kartCFrame
+	end
+	if ref.animStartSec == nil then
+		ref.animStartSec = nowSec
+	end
+	local anchor = ref.anchorCf :: CFrame
+
+	if pose.rsg ~= handle.lastRsg then
+		handle.lastRsg = pose.rsg
+		if handle.trafficPart ~= nil then
+			handle.trafficPart.TextureID = RefereePresentation.TRAFFIC_LIGHT_TEXTURES[pose.rsg]
 				or RefereePresentation.TRAFFIC_LIGHT_TEXTURES[0]
 		end
-		if ctrl.pointLight ~= nil then
-			ctrl.pointLight.Color = RefereePresentation.LIGHT_COLORS[pose.rsg] or RefereePresentation.LIGHT_COLORS[0]
+		if handle.pointLight ~= nil then
+			handle.pointLight.Color = RefereePresentation.LIGHT_COLORS[pose.rsg] or RefereePresentation.LIGHT_COLORS[0]
 		end
 	end
-	-- STK start-offset (-1.2, 2.0, 2.0) -> Roblox (+X=right, +Y=up, -Z=forward)
-	local refOrigin = startCFrame
-		* CFrame.new(
-			Units.metersToStuds(-1.2),
-			Units.metersToStuds(2.0 + pose.heightOffsetM),
-			Units.metersToStuds(-2.0)
-		)
-		* CFrame.Angles(0, START_FACING_YAW_RAD, 0)
-	for _, sub in ctrl.subparts do
-		sub.part.CFrame = refOrigin * CFrame.new(sub.localPos) * sub.baseRot
+
+	-- start-offset in the anchor's frame, then up by the Ready/Set/Go height along the live kart normal.
+	local place = RefereeVisualMath.startPlacement()
+	local anchored = anchor
+		* CFrame.new(Units.metersToStuds(place.x), Units.metersToStuds(place.y), Units.metersToStuds(place.z))
+	local position = anchored.Position + kartCFrame.UpVector * Units.metersToStuds(pose.heightOffsetM)
+	local refOrigin = CFrame.new(position) * anchor.Rotation * CFrame.Angles(0, place.yawRad, 0)
+
+	-- 25 fps skeleton loop (referee.cpp:L183): the wings flap through Ready, Set, Go and the fly-away.
+	local rig = RefereeVisualMath.newRig()
+	local frame = RefereeVisualMath.startFrame(nowSec - (ref.animStartSec :: number))
+	applyBoneTransforms(handle.bones, RefereeVisualMath.boneTransforms(rig, "start", frame))
+	local motion =
+		componentsToCFrame(RefereeVisualMath.cframeComponents(RefereeVisualMath.lightMotion(rig, "start", frame)))
+
+	for _, sub in handle.subparts do
+		if sub == handle.trafficSub then
+			sub.part.CFrame = refOrigin * motion * CFrame.new(sub.localPos) * sub.baseRot
+		else
+			sub.part.CFrame = refOrigin * CFrame.new(sub.localPos) * sub.baseRot
+		end
 	end
 end
 

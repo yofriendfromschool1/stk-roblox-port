@@ -50,6 +50,8 @@ local suites = {
 	{ name = "SkidMarks", tests = require("./SkidMarks.spec") },
 	{ name = "VfxAssets", tests = require("./VfxAssets.spec") },
 	{ name = "MultiTrack", tests = require("./MultiTrack.spec") },
+	{ name = "AttachmentZoom", tests = require("./AttachmentZoom.spec") },
+	{ name = "RefereeVisual", tests = require("./RefereeVisual.spec") },
 }
 
 local passed = 0
