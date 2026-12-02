@@ -30,6 +30,7 @@ local suites = {
 	{ name = "AIRoutes", tests = require("./AIRoutes.spec") },
 	{ name = "LobbyState", tests = require("./LobbyState.spec") },
 	{ name = "SwatterAndRescue", tests = require("./SwatterAndRescue.spec") },
+	{ name = "SwatterVisual", tests = require("./SwatterVisual.spec") },
 	{ name = "KartRoster", tests = require("./KartRoster.spec") },
 	{ name = "PhaseABFixes", tests = require("./PhaseABFixes.spec") },
 	{ name = "CameraProjectileAnim", tests = require("./CameraProjectileAnim.spec") },

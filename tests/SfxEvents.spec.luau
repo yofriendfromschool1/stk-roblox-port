@@ -150,6 +150,83 @@ table.insert(tests, {
 })
 
 table.insert(tests, {
+	name = "swatter: silent to arm and to squash, sounds once when the swing starts (hammer for Nolok), silent for bomb removal",
+	fn = function()
+		local function swing(kartIdent: string)
+			local tr = SfxEvents.createTracker()
+			SfxEvents.step(
+				tr,
+				makeSnap({ heldPowerup = ItemTuning.POWERUP_SWATTER, heldPowerupCount = 1, kartIdent = kartIdent }),
+				1 / 60,
+				true
+			)
+			-- Arming the swatter: no sound (powerup.cpp:L160-L162).
+			local armed = SfxEvents.step(
+				tr,
+				makeSnap({
+					attachmentType = ItemTuning.ATTACHMENT_SWATTER,
+					swatterPhase = ItemTuning.SWATTER_PHASE_AIMING,
+					kartIdent = kartIdent,
+				}),
+				1 / 60,
+				true
+			)
+			assertEqual(#armed.oneShots, 0, kartIdent .. ": arming is silent")
+			local started = SfxEvents.step(
+				tr,
+				makeSnap({
+					attachmentType = ItemTuning.ATTACHMENT_SWATTER,
+					swatterPhase = ItemTuning.SWATTER_PHASE_TO_TARGET,
+					kartIdent = kartIdent,
+				}),
+				1 / 60,
+				true
+			)
+			local again = SfxEvents.step(
+				tr,
+				makeSnap({
+					attachmentType = ItemTuning.ATTACHMENT_SWATTER,
+					swatterPhase = ItemTuning.SWATTER_PHASE_TO_TARGET,
+					kartIdent = kartIdent,
+				}),
+				1 / 60,
+				true
+			)
+			assertEqual(#again.oneShots, 0, kartIdent .. ": plays once per swing")
+			return started
+		end
+		local tux = swing("tux")
+		assertEqual(#tux.oneShots, 1, "swing start fires once")
+		assertEqual(tux.oneShots[1].id, "swatter", "swatter sound")
+		assertEqual(tux.oneShots[1].positional, true, "positional at the swatter")
+		assertEqual(swing("nolok").oneShots[1].id, "hammer", "Nolok swings a hammer")
+
+		-- The victim's squash has no sound of its own (kart.cpp:L1862-L1882).
+		local tr = SfxEvents.createTracker()
+		SfxEvents.step(tr, makeSnap({}), 1 / 60, false)
+		local squashed = SfxEvents.step(tr, makeSnap({ itemEffectType = ItemEffectState.EFFECT_SQUASH }), 1 / 60, false)
+		assertEqual(#squashed.oneShots, 0, "squash is silent")
+
+		-- Bomb removal never plays the swing sound.
+		local trBomb = SfxEvents.createTracker()
+		SfxEvents.step(trBomb, makeSnap({ attachmentType = ItemTuning.ATTACHMENT_BOMB }), 1 / 60, true)
+		local removal = SfxEvents.step(
+			trBomb,
+			makeSnap({
+				attachmentType = ItemTuning.ATTACHMENT_SWATTER,
+				swatterBombMode = true,
+				swatterPhase = ItemTuning.SWATTER_PHASE_TO_TARGET,
+			}),
+			1 / 60,
+			true
+		)
+		for _, ev in removal.oneShots do
+			assert(ev.id ~= "swatter" and ev.id ~= "hammer", "bomb removal is silent, got " .. ev.id)
+		end
+	end,
+})
+
+table.insert(tests, {
 	name = "engine pitch curve increases with speed and decays when airborne",
 	fn = function()
 		local tr = SfxEvents.createTracker()

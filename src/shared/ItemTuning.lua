@@ -161,7 +161,7 @@ ItemTuning.switch = table.freeze({
 	DURATION_SEC = 5.0,
 })
 
--- Swatter constants (data/kart_characteristics.xml:L260-L261, src/items/swatter.cpp:L48-L83, L151-L166, L253-L305)
+-- Swatter constants (data/kart_characteristics.xml:L260-L261, src/items/swatter.cpp:L48-L83, L144-L166, L253-L305)
 ItemTuning.SWATTER_PHASE_AIMING = 0
 ItemTuning.SWATTER_PHASE_TO_TARGET = 1
 ItemTuning.SWATTER_PHASE_FROM_TARGET = 2
@@ -177,7 +177,9 @@ ItemTuning.swatter = table.freeze({
 	END_GUARD_SEC = 0.75,
 	SWING_DOWN_SEC = 0.166666672,
 	SWING_UP_SEC = 0.5,
-	ANGLE_OFFSET_DEG = 105.0,
+	ANGLE_OFFSET_DEG = 105.0, -- swatter.cpp:L51 (SWAT_ANGLE_OFFSET = 90 + 15)
+	ANIM_FPS = 100.0, -- swatter.cpp:L52 SWATTER_ANIMATION_SPEED, frames per second of the swing clip
+	ANIM_LAST_FRAME = 39, -- last keyframe of swatter.spm / swatter_anim.spm (tools/stk2rbx SwatterAnimData)
 	BOMB_FPS = 25.0,
 	BOMB_TOTAL_FRAMES = 40.0,
 	BOMB_FLY_START_FRAME = 32.5,

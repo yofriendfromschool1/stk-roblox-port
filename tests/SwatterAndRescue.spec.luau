@@ -10,7 +10,7 @@ local ItemTuning = require("../src/shared/ItemTuning")
 local ItemWorld = require("../src/shared/items/ItemWorld")
 local KartSolver = require("../src/shared/sim/KartSolver")
 local KartTuning = require("../src/shared/KartTuning")
-local KartVisualMath = require("../src/shared/kart/KartVisualMath")
+local SwatterVisualMath = require("../src/shared/items/SwatterVisualMath")
 local SandtrackData = require("../src/shared/track/SandtrackData")
 
 local function assertEqual(actual: any, expected: any, msg: string)
@@ -203,16 +203,16 @@ return {
 			assertEqual(k.swatterBombMode, true, "swatterBombMode set")
 
 			-- Animation checks at frame 0 (192t), frame 33.75 (30t), frame 37.5 (12t)
-			local p0 = KartVisualMath.computeSwatterAnimation(192, 0, 0, true, 0)
-			assertEqual(p0.showBomb, true, "bomb visible at start of removal")
-			assertEqual(p0.bombOffsetXMeters, 0, "bomb at rest before frame 32.5")
+			local p0 = SwatterVisualMath.bombFlingPose(SwatterVisualMath.bombFrame(192))
+			assertEqual(p0.visible, true, "bomb visible at start of removal")
+			assertEqual(p0.offsetXMeters, 0, "bomb at rest before frame 32.5")
 
-			local pFly = KartVisualMath.computeSwatterAnimation(30, 0, 0, true, 0)
-			assertEqual(pFly.showBomb, true, "bomb visible while flying off (frame 33.75)")
-			assertTrue(pFly.bombOffsetXMeters < -1.0, "bomb knocked off sideways at frame 33.75")
+			local pFly = SwatterVisualMath.bombFlingPose(SwatterVisualMath.bombFrame(30))
+			assertEqual(pFly.visible, true, "bomb visible while flying off (frame 33.75)")
+			assertTrue(pFly.offsetXMeters < -1.0, "bomb knocked off sideways at frame 33.75")
 
-			local pHide = KartVisualMath.computeSwatterAnimation(12, 0, 0, true, 0)
-			assertEqual(pHide.showBomb, false, "bomb hidden after frame 35")
+			local pHide = SwatterVisualMath.bombFlingPose(SwatterVisualMath.bombFrame(12))
+			assertEqual(pHide.visible, false, "bomb hidden after frame 35")
 
 			-- Advance full 192 ticks: nearby opponent must NOT be squashed, and attachment clears cleanly
 			for t = 1, 192 do

@@ -510,6 +510,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_ci.add_argument("--out-bounds-lua", type=Path, default=None, help="Optional ItemBoundsData.lua output path")
     p_ci.add_argument("--assets-manifest", type=Path, default=None, help="Optional assets/items/roblox_assets.json")
     p_ci.add_argument("--revision", default="18627", help="Upstream STK revision string")
+    p_ci.add_argument("--glb-only", action="store_true", help="Write .glb files and the report only (before mesh ids exist)")
+    p_ci.add_argument("--out-swatter-anim-lua", type=Path, default=None, help="Optional SwatterAnimData.lua output path")
 
     args = parser.parse_args(argv)
     if args.cmd == "fetch":
@@ -606,6 +608,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             out_bounds_lua=args.out_bounds_lua,
             assets_manifest_path=args.assets_manifest,
             revision=args.revision,
+            out_swatter_anim_lua=args.out_swatter_anim_lua,
+            glb_only=args.glb_only,
         )
         print(f"Converted {report['item_count']} items (rev={report['assets_revision']}) -> {args.report}")
         return 0

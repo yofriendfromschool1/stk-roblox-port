@@ -26,11 +26,15 @@ export type RemoteKartState = {
 	swatterPhase: number?,
 	swatterAnimTicks: number?,
 	swatterBombMode: boolean?,
+	swatterHasTarget: boolean?,
 	swatterTargetYawRad: number?,
 	plungerFaceTicks: number,
 	timedImpulseTicks: number?,
 	isSquashed: boolean,
 	isExploding: boolean?,
+	-- Floor bubblegum stuck to the tyres (forces pink / Nolok green skid marks, kart.cpp:L3375-L3386).
+	bubblegumStuck: boolean?,
+	bubblegumNolok: boolean?,
 	skidState: Skidding.SkidStateName?,
 	skidTier: number?,
 	nitroActive: boolean?,
@@ -525,7 +529,8 @@ function GreyboxProtocol.packSnapshot(
 			+ (if eff.parachuteDragActive then 32 else 0)
 			+ (if hasExp then 64 else 0)
 			+ (if hasPull then 128 else 0)
-		buffer.writeu8(buf, off, clampU8(eff.effectType))
+		-- Bit 7 of the effect byte: floor bubblegum dropped by Nolok (effect types are below 8).
+		buffer.writeu8(buf, off, bit32.band(clampU8(eff.effectType), 127) + (if eff.bubblegumNolok then 128 else 0))
 		buffer.writeu8(buf, off + 1, effFlags)
 		buffer.writei16(buf, off + 2, clampI16(eff.ticksRemaining))
 		buffer.writei16(buf, off + 4, clampI16(eff.totalTicks))
@@ -633,7 +638,13 @@ function GreyboxProtocol.packSnapshot(
 			local dyn = iw.dynamicItems[idx]
 			buffer.writeu16(buf, off, clampU16(dyn.id))
 			buffer.writeu8(buf, off + 2, ITEM_TYPE_TO_ID[dyn.itemType] or 4)
-			buffer.writeu8(buf, off + 3, if dyn.originalType then (ITEM_TYPE_TO_ID[dyn.originalType] or 0) else 0)
+			-- Bit 7 of the original-type byte: gum dropped by Nolok (item type ids are small).
+			buffer.writeu8(
+				buf,
+				off + 3,
+				(if dyn.originalType then (ITEM_TYPE_TO_ID[dyn.originalType] or 0) else 0)
+					+ (if dyn.fromNolok then 128 else 0)
+			)
 			buffer.writef32(buf, off + 4, dyn.pos.x)
 			buffer.writef32(buf, off + 8, dyn.pos.y)
 			buffer.writef32(buf, off + 12, dyn.pos.z)
@@ -758,13 +769,20 @@ function GreyboxProtocol.packSnapshot(
 			buffer.writeu8(buf, rOff + 67, kartIdxByte + varBits)
 			buffer.writei32(buf, rOff + 68, clampI32(rk.bestLapTicks or -1))
 			buffer.writeu16(buf, rOff + 72, clampU16(rk.rescueTicks or 0))
-			local hpByte = bit32.band(clampU8(rk.heldPowerup or 0), 127) + (if rk.isExploding then 128 else 0)
+			-- Bits 0-4 held powerup (ids <= 10), bit 5 gum from Nolok, bit 6 gum stuck, bit 7 exploding.
+			local hpByte = bit32.band(clampU8(rk.heldPowerup or 0), 31)
+				+ (if rk.bubblegumNolok then 32 else 0)
+				+ (if rk.bubblegumStuck then 64 else 0)
+				+ (if rk.isExploding then 128 else 0)
 			buffer.writeu8(buf, rOff + 74, hpByte)
 			buffer.writeu8(buf, rOff + 75, clampU8(rk.heldPowerupCount or 0))
 			buffer.writei32(buf, rOff + 76, clampI32(rk.lapStartTick or 240))
 			off = rOff + REMOTE_KART_FIXED_BYTES
 			if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
-				local rSwFlags = bit32.band(rk.swatterPhase or 0, 3) + (if rk.swatterBombMode then 4 else 0)
+				-- Bit 3 says a target exists, so a bearing of exactly 0 is not mistaken for "no target".
+				local rSwFlags = bit32.band(rk.swatterPhase or 0, 3)
+					+ (if rk.swatterBombMode then 4 else 0)
+					+ (if rk.swatterHasTarget then 8 else 0)
 				buffer.writeu8(buf, off, rSwFlags)
 				buffer.writei16(buf, off + 1, clampI16(rk.swatterAnimTicks or 0))
 				local clampedYaw = math.clamp(rk.swatterTargetYawRad or 0.0, -math.pi, math.pi)
@@ -948,7 +966,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		if off + ITEM_EFFECT_BASE_BYTES > bufLen then
 			return nil
 		end
-		local effType = buffer.readu8(buf, off)
+		local effByte = buffer.readu8(buf, off)
+		local effType = bit32.band(effByte, 127)
 		local effFlags = buffer.readu8(buf, off + 1)
 		local ticksRemaining = buffer.readi16(buf, off + 2)
 		local totalTicks = buffer.readi16(buf, off + 4)
@@ -1048,6 +1067,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			suppressDrift = bit32.btest(effFlags, 4),
 			suppressFire = bit32.btest(effFlags, 8),
 			torqueSign = bit32.btest(effFlags, 16),
+			bubblegumNolok = bit32.btest(effByte, 128),
 			parachuteDragActive = bit32.btest(effFlags, 32),
 			invulnerableTicks = invulnerableTicks,
 			originPos = originPos,
@@ -1076,6 +1096,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			suppressDrift = false,
 			suppressFire = false,
 			torqueSign = false,
+			bubblegumNolok = false,
 			parachuteDragActive = false,
 			invulnerableTicks = 0,
 			originPos = { 0, 0, 0 },
@@ -1175,7 +1196,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		local dynamics: { ItemWorld.NetDynamicItem } = table.create(nDynamics)
 		for _ = 1, nDynamics do
 			local typeId = buffer.readu8(buf, off + 2)
-			local origId = buffer.readu8(buf, off + 3)
+			local origByte = buffer.readu8(buf, off + 3)
+			local origId = bit32.band(origByte, 127)
 			local origType: ItemWorld.ItemType? = if origId > 0 then ITEM_TYPES[origId] :: ItemWorld.ItemType? else nil
 			table.insert(dynamics, {
 				id = buffer.readu16(buf, off),
@@ -1189,6 +1211,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				deactiveTicks = buffer.readi16(buf, off + 16),
 				disappearCounter = buffer.readi16(buf, off + 18),
 				ownerId = buffer.readf64(buf, off + 20),
+				fromNolok = bit32.btest(origByte, 128),
 			})
 			off += DYNAMIC_ITEM_ENTRY_BYTES
 		end
@@ -1355,6 +1378,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			local rSwPhase: number? = nil
 			local rSwAnimTicks: number? = nil
 			local rSwBombMode: boolean? = nil
+			local rSwHasTarget: boolean? = nil
 			local rSwTargetYawRad: number? = nil
 			if rAttachType == ItemTuning.ATTACHMENT_SWATTER then
 				if rNextOff + REMOTE_SWATTER_BYTES > bufLen then
@@ -1363,6 +1387,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				local rSwFlags = buffer.readu8(buf, rNextOff)
 				rSwPhase = bit32.band(rSwFlags, 3)
 				rSwBombMode = bit32.btest(rSwFlags, 4)
+				rSwHasTarget = bit32.btest(rSwFlags, 8)
 				rSwAnimTicks = buffer.readi16(buf, rNextOff + 1)
 				rSwTargetYawRad = buffer.readi16(buf, rNextOff + 3) / 10000.0
 				rNextOff += REMOTE_SWATTER_BYTES
@@ -1387,6 +1412,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				swatterPhase = rSwPhase,
 				swatterAnimTicks = rSwAnimTicks,
 				swatterBombMode = rSwBombMode,
+				swatterHasTarget = rSwHasTarget,
 				swatterTargetYawRad = rSwTargetYawRad,
 				plungerFaceTicks = buffer.readi16(buf, rOff + 49),
 				timedImpulseTicks = buffer.readi16(buf, rOff + 51),
@@ -1411,10 +1437,12 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				kartId = KartTuning.KART_ORDER[bit32.band(buffer.readu8(buf, rOff + 67), 31)] or "tux",
 				bestLapTicks = buffer.readi32(buf, rOff + 68),
 				rescueTicks = buffer.readu16(buf, rOff + 72),
-				heldPowerup = bit32.band(buffer.readu8(buf, rOff + 74), 127),
+				heldPowerup = bit32.band(buffer.readu8(buf, rOff + 74), 31),
 				heldPowerupCount = buffer.readu8(buf, rOff + 75),
 				lapStartTick = buffer.readi32(buf, rOff + 76),
 				isExploding = bit32.btest(buffer.readu8(buf, rOff + 74), 128),
+				bubblegumStuck = bit32.btest(buffer.readu8(buf, rOff + 74), 64),
+				bubblegumNolok = bit32.btest(buffer.readu8(buf, rOff + 74), 32),
 				skinVariantIdx = math.clamp(bit32.rshift(buffer.readu8(buf, rOff + 67), 5) + 1, 1, 6),
 			})
 			off = rNextOff

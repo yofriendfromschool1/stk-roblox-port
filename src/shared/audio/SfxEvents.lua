@@ -25,6 +25,11 @@ export type KartAudioSnapshot = {
 	heldPowerupCount: number,
 	attachmentType: number,
 	itemEffectType: number,
+	-- Swatter swing phase (ItemTuning.SWATTER_PHASE_*), whether it is removing a bomb, and the kart's
+	-- identifier (Nolok swings a hammer, swatter.cpp:L187-L192).
+	swatterPhase: number?,
+	swatterBombMode: boolean?,
+	kartIdent: string?,
 	plungerFaceTicks: number,
 	bounceBackTicks: number,
 	racePhase: string?,
@@ -86,6 +91,9 @@ local function cloneSnapshot(s: KartAudioSnapshot): KartAudioSnapshot
 		heldPowerupCount = s.heldPowerupCount,
 		attachmentType = s.attachmentType,
 		itemEffectType = s.itemEffectType,
+		swatterPhase = s.swatterPhase,
+		swatterBombMode = s.swatterBombMode,
+		kartIdent = s.kartIdent,
 		plungerFaceTicks = s.plungerFaceTicks,
 		bounceBackTicks = s.bounceBackTicks,
 		racePhase = s.racePhase,
@@ -193,8 +201,7 @@ local function powerupUseSfxId(powerupType: number, newAttachmentType: number): 
 		return "goo"
 	elseif powerupType == ItemTuning.POWERUP_SWITCH then
 		return "swap"
-	elseif powerupType == ItemTuning.POWERUP_SWATTER then
-		return "swatter"
+	-- No sound when arming the swatter (powerup.cpp:L160-L162); it sounds when the swing starts.
 	elseif powerupType == ItemTuning.POWERUP_CAKE or powerupType == ItemTuning.POWERUP_PLUNGER then
 		return "shoot"
 	end
@@ -324,11 +331,27 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 	if curr.itemEffectType ~= prev.itemEffectType then
 		if curr.itemEffectType == ItemEffectState.EFFECT_EXPLOSION then
 			table.insert(oneShots, { id = "explosion", positional = true, volumeScale = 1.0 })
-		elseif curr.itemEffectType == ItemEffectState.EFFECT_SQUASH then
-			table.insert(oneShots, { id = "hammer", positional = true, volumeScale = 1.0 })
 		elseif curr.itemEffectType == ItemEffectState.EFFECT_BUBBLEGUM_SLOW then
 			table.insert(oneShots, { id = "goo", positional = true, volumeScale = 1.0 })
 		end
+	end
+
+	-- Swatter swing start (swatter.cpp:L204-L216): the sound is created once per swatter and played as the
+	-- animation restarts. Squashing the victim and removing a bomb are silent.
+	if
+		curr.attachmentType == ItemTuning.ATTACHMENT_SWATTER
+		and curr.swatterBombMode ~= true
+		and curr.swatterPhase == ItemTuning.SWATTER_PHASE_TO_TARGET
+		and (
+			prev.attachmentType ~= ItemTuning.ATTACHMENT_SWATTER
+			or prev.swatterPhase ~= ItemTuning.SWATTER_PHASE_TO_TARGET
+		)
+	then
+		table.insert(oneShots, {
+			id = if curr.kartIdent == "nolok" then "hammer" else "swatter",
+			positional = true,
+			volumeScale = 1.0,
+		})
 	end
 
 	if isLocalPlayer and curr.plungerFaceTicks > 0 and prev.plungerFaceTicks == 0 then

@@ -43,7 +43,19 @@ local TRANSPARENCY: NumberSequence = (function()
 	return NumberSequence.new(points)
 end)()
 
-local COLOR = ColorSequence.new(Color3.fromRGB(SkidMarkMath.GREY, SkidMarkMath.GREY, SkidMarkMath.GREY))
+local colorSequences: { [string]: ColorSequence? } = {}
+
+-- One shared ColorSequence per mark colour (grey, pink, Nolok green).
+local function colorFor(color: SkidMarkMath.MarkColor): ColorSequence
+	local key = color.r .. "," .. color.g .. "," .. color.b
+	local existing = colorSequences[key]
+	if existing ~= nil then
+		return existing
+	end
+	local created = ColorSequence.new(Color3.fromRGB(color.r, color.g, color.b))
+	colorSequences[key] = created
+	return created
+end
 
 local function newStrip(): Strip
 	local a0 = Instance.new("Attachment")
@@ -66,7 +78,7 @@ local function newStrip(): Strip
 	trail.FaceCamera = false
 	trail.LightEmission = 0
 	trail.LightInfluence = 0
-	trail.Color = COLOR
+	trail.Color = colorFor(SkidMarkMath.GREY_COLOR)
 	trail.Transparency = TRANSPARENCY
 	trail.Parent = a0
 
@@ -106,7 +118,9 @@ local function place(strip: Strip, edges: { Math3D.Vec3 })
 	strip.a1.WorldPosition = Vector3.new(edges[2].x, edges[2].y, edges[2].z)
 end
 
-local function advance(wheel: Wheel, edges: { Math3D.Vec3 }, budget: number, now: number)
+-- A strip keeps the colour it started with; a pooled strip is recoloured when it is reused
+-- (skid_marks.cpp:L281-L283).
+local function advance(wheel: Wheel, edges: { Math3D.Vec3 }, budget: number, now: number, color: SkidMarkMath.MarkColor)
 	local strip = wheel.current
 	if strip then
 		place(strip, edges)
@@ -115,6 +129,7 @@ local function advance(wheel: Wheel, edges: { Math3D.Vec3 }, budget: number, now
 	local fresh = acquire(wheel, budget, now)
 	fresh.trail.Enabled = false
 	fresh.trail:Clear()
+	fresh.trail.Color = colorFor(color)
 	place(fresh, edges)
 	fresh.trail.Enabled = true
 	fresh.startedAt = now
@@ -133,7 +148,8 @@ end
 function SkidMarks.update(
 	marks: SkidMarks,
 	contacts: { left: Vector3, right: Vector3, normal: Vector3 }?,
-	numKarts: number
+	numKarts: number,
+	color: SkidMarkMath.MarkColor?
 )
 	local now = os.clock()
 	local edges = nil
@@ -150,8 +166,9 @@ function SkidMarks.update(
 		return
 	end
 	local budget = SkidMarkMath.maxStripsPerWheel(numKarts)
-	advance(marks.left, edges.left, budget, now)
-	advance(marks.right, edges.right, budget, now)
+	local markColor = color or SkidMarkMath.GREY_COLOR
+	advance(marks.left, edges.left, budget, now, markColor)
+	advance(marks.right, edges.right, budget, now, markColor)
 end
 
 -- Removes every mark (race reset or kart teardown).

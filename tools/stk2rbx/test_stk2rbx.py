@@ -915,7 +915,12 @@ class TestStk2Rbx(unittest.TestCase):
                         self.assertAlmostEqual(emitted["size_studs"][ax], src_size, delta=0.001)
 
                     # Also verify every exported GLB file accessor bounds match its subpart size
-                    expected_parts = 2 if (item_def.item_id == "bomb" and audit.mesh_format == "SPMA") else len(audit.submeshes)
+                    if audit.mesh_format == "SPMA" and item_def.item_id == "swatter":
+                        expected_parts = 4  # one part per joint, in joint-local space
+                    elif audit.mesh_format == "SPMA" and item_def.item_id == "bomb":
+                        expected_parts = 2
+                    else:
+                        expected_parts = len(audit.submeshes)
                     self.assertEqual(len(emitted["subparts"]), expected_parts)
                     for idx, sp in enumerate(emitted["subparts"]):
                         glb_path = Path(tmp) / "glbs" / sp["glb_file"]
@@ -1307,6 +1312,84 @@ class TestOpenCloudTosGate(unittest.TestCase):
         # Lower region (y >= 175) where Donate.supertuxkart.net used to live is 100% transparent
         bottom_opaque = sum(1 for y in range(175, 512) for x in range(1024) if px[y * 1024 + x][3] != 0)
         self.assertEqual(bottom_opaque, 0)
+
+
+STK_MODELS = Path(r"C:\dev\stk-assets\models")
+
+
+@unittest.skipUnless(
+    (STK_MODELS / "swatter.spm").exists() and (STK_MODELS / "swatter_anim.spm").exists(),
+    "Local stk-assets swatter meshes not present",
+)
+class TestSwatterArmature(unittest.TestCase):
+    """swatter.spm / swatter_anim.spm skeleton, joint split and Luau clip emission (swatter.cpp, ge_animation.hpp)."""
+
+    def test_armature_parse_matches_the_spm_layout(self) -> None:
+        from tools.stk2rbx.spm_armature import read_spm_armature
+
+        swatter = read_spm_armature(STK_MODELS / "swatter.spm")
+        anim = read_spm_armature(STK_MODELS / "swatter_anim.spm")
+        self.assertEqual(swatter.joint_names, ["Arm", "Hand", "Swatter", "Swatter.001"])
+        self.assertEqual(swatter.parents, [-1, 0, 1, 2])
+        self.assertEqual(anim.joint_names, swatter.joint_names)
+        self.assertEqual(len(swatter.vertex_skin), 573)
+        self.assertEqual(len(anim.vertex_skin), 573)
+        self.assertEqual([f for f, _ in swatter.frames][0], 0)
+        self.assertEqual([f for f, _ in swatter.frames][-1], 39)
+        self.assertEqual([f for f, _ in anim.frames][-1], 39)
+        # The head squashes on impact (keyframe 18): scale 1.5 x 0.8 x 1.17.
+        squash = dict(swatter.frames)[18][3].scale
+        self.assertAlmostEqual(squash[0], 1.5, places=3)
+        self.assertAlmostEqual(squash[1], 0.8, places=3)
+
+    def test_parts_carry_into_the_bomb_removal_pose(self) -> None:
+        from tools.stk2rbx.spm_armature import check_rigid_reuse, read_spm_armature
+
+        errors, blended = check_rigid_reuse(
+            read_spm_armature(STK_MODELS / "swatter.spm"), read_spm_armature(STK_MODELS / "swatter_anim.spm")
+        )
+        self.assertEqual(blended, 21)
+        for joint in (0, 2, 3):
+            self.assertLess(errors[joint], 1e-4, f"joint {joint} is an exact rigid copy")
+        # A few hand vertices differ by up to 1.9 cm between the two meshes (docs/divergences.md).
+        self.assertLess(errors[1], 0.02)
+
+    def test_split_keeps_every_triangle_in_joint_local_space(self) -> None:
+        from tools.stk2rbx.item_emit import _split_swatter_spm
+        from tools.stk2rbx.kart_emit import read_spm_mesh
+        from tools.stk2rbx.spm_armature import read_spm_armature
+
+        spm = read_spm_mesh(STK_MODELS / "swatter.spm")
+        arm = read_spm_armature(STK_MODELS / "swatter.spm")
+        parts, straddling = _split_swatter_spm(spm, arm)
+        self.assertEqual([name for name, _ in parts], ["Arm", "Hand", "Swatter", "SwatterHead"])
+        self.assertEqual(sum(len(sub.indices_stk) // 3 for _, sub in parts), len(spm.submeshes[0].indices_stk) // 3)
+        self.assertEqual(straddling, 30)
+        # Joint-local space: the head part is centred near its joint origin, not 1.5 m up the model.
+        head = dict(parts)["SwatterHead"]
+        top = max(p[1] for p in head.positions_stk)
+        self.assertLess(abs(top), 0.1)
+
+    def test_emitted_luau_clip_data_is_valid(self) -> None:
+        from tools.stk2rbx.item_emit import _emit_swatter_anim_lua
+        from tools.stk2rbx.spm_armature import read_spm_armature
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "SwatterAnimData.lua"
+            report = _emit_swatter_anim_lua(
+                read_spm_armature(STK_MODELS / "swatter.spm"),
+                read_spm_armature(STK_MODELS / "swatter_anim.spm"),
+                "models",
+                out,
+                "18627",
+            )
+            text = out.read_text(encoding="utf-8")
+        self.assertIn("SPDX-License-Identifier: GPL-3.0-or-later", text)
+        self.assertIn("SwatterAnimData.swatter = table.freeze({", text)
+        self.assertIn("SwatterAnimData.bombRemoval = table.freeze({", text)
+        self.assertEqual(text.count("{ frame = "), 24)  # 12 keyframes per clip
+        self.assertIn("scale = { 1.5, 0.8, 1.169229 }", text)
+        self.assertEqual(report["blended_vertices_skipped"], 21)
 
 
 if __name__ == "__main__":

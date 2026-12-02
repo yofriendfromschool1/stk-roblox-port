@@ -26,6 +26,14 @@ from .kart_emit import (
     write_glb_scene,
 )
 from .rbx_emit import IDENTITY_MAT3, _encode_attributes
+from .spm_armature import (
+    SpmArmature,
+    check_rigid_reuse,
+    mat_apply,
+    read_spm_armature,
+    rigid_inverse,
+    world_matrices_at_key,
+)
 
 
 @dataclass(frozen=True)
@@ -170,6 +178,163 @@ def _split_bomb_spm(spm_path: Path, spm: SpmMeshData) -> list[tuple[str, SpmSubm
     return [("Body", _extract(False)), ("Hand", _extract(True))]
 
 
+SWATTER_JOINT_PART_NAMES: dict[int, str] = {0: "Arm", 1: "Hand", 2: "Swatter", 3: "SwatterHead"}
+# Rigid-reuse tolerances for carrying swatter.spm parts into swatter_anim.spm's bind pose (spm_armature.check_rigid_reuse).
+SWATTER_EXACT_JOINT_TOLERANCE_M = 1e-4
+SWATTER_HAND_TOLERANCE_M = 0.02
+
+
+def _split_swatter_spm(
+    spm: SpmMeshData, arm: SpmArmature
+) -> tuple[list[tuple[str, SpmSubmeshGeom]], int]:
+    """Split skinned swatter.spm into one mesh per joint (Arm, Hand, Swatter, SwatterHead), in joint-local space.
+
+    Vertices are carried by inverse(W_j(bind)) so that drawing a part with W_j(frame) reproduces STK's skin matrix
+    W_j(frame) * inverse(W_j(bind)) (src/graphics/sp/sp_mesh.cpp:L148-L166), including keyframed joint scale.
+
+    A triangle goes to the joint most of its vertices are primarily weighted to (ties: lowest joint index).
+    Returns the named parts and the number of triangles whose vertices span more than one joint.
+    """
+    src = spm.submeshes[0]
+    if len(spm.submeshes) != 1 or len(src.positions_stk) != len(arm.vertex_skin):
+        raise ValueError("swatter.spm vertex data does not line up with its skin weights")
+    to_local = [rigid_inverse(m) for m in world_matrices_at_key(arm, 0)]
+    primary = [skin[0][0] for skin in arm.vertex_skin]
+    buckets: dict[int, list[int]] = {j: [] for j in SWATTER_JOINT_PART_NAMES}
+    straddling = 0
+    for k in range(0, len(src.indices_stk), 3):
+        tri = src.indices_stk[k : k + 3]
+        joints = [primary[v] for v in tri]
+        if len(set(joints)) > 1:
+            straddling += 1
+        owner = min(set(joints), key=lambda j: (-joints.count(j), j))
+        buckets[owner].extend(tri)
+
+    parts: list[tuple[str, SpmSubmeshGeom]] = []
+    for joint, tri_indices in buckets.items():
+        remap: dict[int, int] = {}
+        pos: list[tuple[float, float, float]] = []
+        nrm: list[tuple[float, float, float]] = []
+        uvs: list[tuple[float, float]] = []
+        idxs: list[int] = []
+        for v in tri_indices:
+            if v not in remap:
+                remap[v] = len(pos)
+                inv = to_local[joint]
+                pos.append(mat_apply(inv, src.positions_stk[v]))
+                nx, ny, nz = src.normals_stk[v]
+                nrm.append(
+                    (
+                        inv[0][0] * nx + inv[0][1] * ny + inv[0][2] * nz,
+                        inv[1][0] * nx + inv[1][1] * ny + inv[1][2] * nz,
+                        inv[2][0] * nx + inv[2][1] * ny + inv[2][2] * nz,
+                    )
+                )
+                uvs.append(src.uv1[v])
+            idxs.append(remap[v])
+        if not idxs:
+            raise ValueError(f"swatter joint {joint} owns no triangles")
+        bmin, bmax = _bbox_from_points(pos)
+        parts.append(
+            (
+                SWATTER_JOINT_PART_NAMES[joint],
+                SpmSubmeshGeom(
+                    submesh_index=joint,
+                    material_id=src.material_id,
+                    texture_1=src.texture_1,
+                    texture_2=src.texture_2,
+                    positions_stk=pos,
+                    normals_stk=nrm,
+                    uv1=uvs,
+                    indices_stk=idxs,
+                    bbox_min_stk=bmin,
+                    bbox_max_stk=bmax,
+                ),
+            )
+        )
+    return parts, straddling
+
+
+def _lua_num(v: float) -> str:
+    text = f"{v:.6f}".rstrip("0").rstrip(".")
+    return "0" if text in ("", "-0") else text
+
+
+def _emit_swatter_anim_lua(
+    swatter: SpmArmature, anim: SpmArmature, models_dir_name: str, out_lua: Path, revision: str
+) -> dict[str, Any]:
+    """Validate that swatter.spm's parts can play swatter_anim.spm, then emit both clips as Luau data."""
+    if swatter.joint_names != anim.joint_names or swatter.parents != anim.parents:
+        raise ValueError("swatter and swatter_anim armatures differ")
+    for arm in (swatter, anim):
+        if arm.bind_frame != arm.frames[0][0]:
+            raise ValueError("swatter clips are expected to bind at their first keyframe")
+    # The part meshes are exported in swatter.spm joint-local space (inverse of its bind world matrix),
+    # which is only a rigid inverse when that bind pose is unscaled.
+    for pose in swatter.frames[0][1]:
+        if any(abs(c - 1.0) > 1e-4 for c in pose.scale):
+            raise ValueError("swatter.spm bind pose is expected to be unscaled")
+    errors, blended = check_rigid_reuse(swatter, anim)
+    for joint, err in errors.items():
+        limit = SWATTER_HAND_TOLERANCE_M if joint == 1 else SWATTER_EXACT_JOINT_TOLERANCE_M
+        if err > limit:
+            raise ValueError(f"swatter_anim vertices drift {err:.5f} m from the swatter parts on joint {joint}")
+
+    def clip(arm: SpmArmature) -> list[str]:
+        out_lines: list[str] = []
+        for frame_index, poses in arm.frames:
+            out_lines.append(f"	{{ frame = {frame_index}, joints = {{")
+            for pose in poses:
+                loc = ", ".join(_lua_num(c) for c in pose.loc)
+                rot = ", ".join(_lua_num(c) for c in pose.rot)
+                if any(abs(c - 1.0) > 1e-4 for c in pose.scale):
+                    scale = ", ".join(_lua_num(c) for c in pose.scale)
+                    out_lines.append(f"		{{ loc = {{ {loc} }}, rot = {{ {rot} }}, scale = {{ {scale} }} }},")
+                else:
+                    out_lines.append(f"		{{ loc = {{ {loc} }}, rot = {{ {rot} }} }},")
+            out_lines.append("	} },")
+        return out_lines
+
+    names = ", ".join(f'"{n}"' for n in swatter.joint_names)
+    parents = ", ".join(str(p + 1) for p in swatter.parents)  # 1-based, 0 = root
+    out: list[str] = [
+        "--!strict",
+        "-- src/shared/items/SwatterAnimData.lua",
+        "-- SPDX-License-Identifier: GPL-3.0-or-later",
+        f"-- AUTO-GENERATED by tools/stk2rbx/item_emit.py from {models_dir_name}/swatter.spm and swatter_anim.spm (STK rev {revision}).",
+        "-- Armature layout: lib/graphics_engine/include/ge_animation.hpp:L60-L145. Poses are STK space (Irrlicht, +Z forward):",
+        "-- loc in metres, rot a unit quaternion { x, y, z, w }, optional scale (default 1, 1, 1). Frames are keyframe indices,",
+        "-- interpolated as in ge_animation.hpp:L193-L242 and composed as W_j = W_parent * T * R * S (L51-L58, L246-L259).",
+        "-- Part meshes are exported in swatter.spm joint-local space, so a part is drawn with W_j(frame) for either clip.",
+        "",
+        "export type JointKey = { loc: { number }, rot: { number }, scale: { number }? }",
+        "export type FrameKey = { frame: number, joints: { JointKey } }",
+        "",
+        "local SwatterAnimData = {}",
+        "",
+        f"SwatterAnimData.names = table.freeze({{ {names} }})",
+        f"SwatterAnimData.parents = table.freeze({{ {parents} }}) -- 1-based parent index, 0 for the root",
+        "",
+        "-- swatter.spm: bind pose = frame 0; played at 100 fps from TO_TARGET (swatter.cpp:L52, L204-L215).",
+        "SwatterAnimData.swatter = table.freeze({",
+    ]
+    out += clip(swatter)
+    out += [
+        "}) :: { FrameKey }",
+        "",
+        "-- swatter_anim.spm: bomb removal, scrubbed at 25 fps (swatter.cpp:L144-L153).",
+        "SwatterAnimData.bombRemoval = table.freeze({",
+    ]
+    out += clip(anim)
+    out += ["}) :: { FrameKey }", "", "return SwatterAnimData", ""]
+    out_lua.parent.mkdir(parents=True, exist_ok=True)
+    out_lua.write_text("\n".join(out), encoding="utf-8")
+    return {
+        "rigid_reuse_max_error_m_by_joint": {SWATTER_JOINT_PART_NAMES[j]: round(e, 6) for j, e in sorted(errors.items())},
+        "blended_vertices_skipped": blended,
+    }
+
+
 def _emit_bounds_lua(items_report: list[dict[str, Any]], out_lua: Path, revision: str) -> None:
     lines: list[str] = [
         "--!strict",
@@ -280,6 +445,8 @@ def convert_items(
     out_bounds_lua: Optional[Path] = None,
     assets_manifest_path: Optional[Path] = None,
     revision: str = "18627",
+    out_swatter_anim_lua: Optional[Path] = None,
+    glb_only: bool = False,
 ) -> dict[str, Any]:
     """Batch convert every authoritative STK 1.5 item `.spm` into `.glb`, report, and `.model.json`."""
     manifest_items: dict[str, Any] = {}
@@ -291,6 +458,7 @@ def convert_items(
     out_models_dir.mkdir(parents=True, exist_ok=True)
 
     items_report: list[dict[str, Any]] = []
+    swatter_extra: dict[str, Any] = {}
 
     for item_def in AUTHORITATIVE_ITEMS:
         spm_path = models_dir / item_def.spm_file
@@ -298,6 +466,7 @@ def convert_items(
             raise FileNotFoundError(f"Missing authoritative item mesh: {spm_path}")
 
         spm = read_spm_mesh(spm_path)
+        unsplit_bounds_subs: list[RbxSubmeshGeom] | None = None
         if item_def.scale != 1.0:
             sc = item_def.scale
             for s in spm.submeshes:
@@ -307,6 +476,20 @@ def convert_items(
             rbx_pairs: list[tuple[str, RbxSubmeshGeom]] = [
                 (pname, convert_submesh_to_rbx(sub)) for (pname, sub) in named_stk
             ]
+        elif item_def.item_id == "swatter" and spm.mesh_format == "SPMA":
+            swatter_arm = read_spm_armature(spm_path)
+            named_stk, straddling = _split_swatter_spm(spm, swatter_arm)
+            rbx_pairs = [(pname, convert_submesh_to_rbx(sub)) for (pname, sub) in named_stk]
+            # Parts are in joint-local space, so the whole-item size comes from the unsplit bind-pose mesh.
+            unsplit_bounds_subs = [convert_submesh_to_rbx(spm.submeshes[0])]
+            swatter_extra["straddling_triangles"] = straddling
+            if out_swatter_anim_lua is not None:
+                anim_path = models_dir / "swatter_anim.spm"
+                swatter_extra.update(
+                    _emit_swatter_anim_lua(
+                        swatter_arm, read_spm_armature(anim_path), models_dir.name, out_swatter_anim_lua, revision
+                    )
+                )
         else:
             rbx_pairs = [
                 (_subpart_name(s.texture_1, idx, len(spm.submeshes)), convert_submesh_to_rbx(s))
@@ -321,7 +504,7 @@ def convert_items(
 
         subparts: list[dict[str, Any]] = []
         for idx, (pname, sub) in enumerate(rbx_pairs):
-            stem = pname.lower() if item_def.item_id == "bomb" else (Path(sub.texture_1).stem if sub.texture_1 else f"sub{idx}")
+            stem = pname.lower() if item_def.item_id in ("bomb", "swatter") else (Path(sub.texture_1).stem if sub.texture_1 else f"sub{idx}")
             glb_name = f"{item_def.item_id}_{idx}_{stem}.glb" if len(rbx_subs) > 1 else f"{item_def.item_id}.glb"
             node = GlbNodeSpec(name=pname, translation_studs=(0.0, 0.0, 0.0), submeshes=[sub])
             write_glb_scene([node], item_sub_dir / glb_name, root_name=pname)
@@ -331,11 +514,11 @@ def convert_items(
             metrics["glb_file"] = f"{item_def.item_id}/{glb_name}"
             subparts.append(metrics)
 
-        if len(rbx_subs) > 1:
+        if len(rbx_subs) > 1 and item_def.item_id != "swatter":
             assembly_node = GlbNodeSpec(name=item_def.item_id, translation_studs=(0.0, 0.0, 0.0), submeshes=rbx_subs)
             write_glb_scene([assembly_node], item_sub_dir / f"{item_def.item_id}_assembly.glb", root_name=item_def.item_id)
 
-        whole_metrics = _part_metrics(rbx_subs)
+        whole_metrics = _part_metrics(unsplit_bounds_subs or rbx_subs)
         entry: dict[str, Any] = {
             "item_id": item_def.item_id,
             "spm_file": item_def.spm_file,
@@ -351,7 +534,7 @@ def convert_items(
         }
         items_report.append(entry)
 
-        if item_def.emit_model_json:
+        if item_def.emit_model_json and not glb_only:
             model_doc = _build_item_model_json(entry, manifest_items, revision)
             (out_models_dir / f"{item_def.item_id}.rbxmx").write_text(
                 emit_kart_rbxmx(item_def.item_id, model_doc), encoding="utf-8"
@@ -363,6 +546,8 @@ def convert_items(
         "item_count": len(items_report),
         "items": items_report,
     }
+    if swatter_extra:
+        full_report["swatter"] = swatter_extra
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(full_report, indent=2) + "\n", encoding="utf-8")
 

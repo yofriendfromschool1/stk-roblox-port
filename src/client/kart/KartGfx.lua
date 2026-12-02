@@ -27,6 +27,8 @@ export type FrameInput = {
 	skidTier: number,
 	nitroActive: boolean,
 	wheelsOnGround: boolean,
+	bubblegumStuck: boolean?, -- forces skid marks on while true (kart.cpp:L3379-L3386)
+	bubblegumNolok: boolean?,
 	numKarts: number,
 	zipperTriggered: boolean,
 	slipstreamReady: boolean,
@@ -282,11 +284,16 @@ function KartGfx.update(gfx: KartGfx, kartOriginCf: CFrame, input: FrameInput, d
 	if
 		raycast ~= nil
 		and not gfx.anchors.wheelless
-		and SkidMarkMath.isSkidding(input.skidState, input.wheelsOnGround, skid.jumping)
+		and SkidMarkMath.isSkidding(input.skidState, input.wheelsOnGround, skid.jumping, input.bubblegumStuck)
 	then
 		contacts = wheelContacts(gfx, kartOriginCf, raycast)
 	end
-	SkidMarks.update(gfx.skidMarks, contacts, input.numKarts)
+	SkidMarks.update(
+		gfx.skidMarks,
+		contacts,
+		input.numKarts,
+		SkidMarkMath.markColor(input.bubblegumStuck == true, input.bubblegumNolok == true)
+	)
 end
 
 -- Stops every effect and removes the skid marks, keeping the instances for reuse.

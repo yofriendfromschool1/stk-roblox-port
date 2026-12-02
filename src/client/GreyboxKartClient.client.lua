@@ -1344,6 +1344,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					phase = rk.swatterPhase or 0,
 					animTicks = rk.swatterAnimTicks or 0,
 					bombMode = rk.swatterBombMode == true,
+					hasTarget = rk.swatterHasTarget == true,
 					targetYawRad = rk.swatterTargetYawRad or 0.0,
 				}
 				else nil,
@@ -1371,6 +1372,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			heldPowerup = 0,
 			heldPowerupCount = 0,
 			attachmentType = rk.attachmentType,
+			swatterPhase = rk.swatterPhase,
+			swatterBombMode = rk.swatterBombMode,
+			kartIdent = rk.kartId,
 			itemEffectType = if rk.isExploding
 				then ItemEffectState.EFFECT_EXPLOSION
 				elseif rk.isSquashed then ItemEffectState.EFFECT_SQUASH
@@ -1505,6 +1509,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				phase = tel.swatterPhase,
 				animTicks = tel.swatterAnimTicks,
 				bombMode = tel.swatterBombMode,
+				hasTarget = tel.swatterTargetId ~= 0,
 				targetYawRad = tel.swatterTargetYawRad,
 			}
 			else nil,
@@ -1550,6 +1555,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			heldPowerup = localState.heldPowerup,
 			heldPowerupCount = localState.heldPowerupCount,
 			attachmentType = tel.attachmentType,
+			swatterPhase = tel.swatterPhase,
+			swatterBombMode = tel.swatterBombMode,
+			kartIdent = profile.kartId,
 			itemEffectType = localState.itemEffect.effectType,
 			plungerFaceTicks = tel.plungerFaceTicks,
 			bounceBackTicks = localState.bounceBackTicks,

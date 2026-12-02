@@ -2,7 +2,7 @@
   "assets_revision": "18627",
   "meters_per_stud": 1.0,
   "creator_user_id": "7225229891",
-  "status": "ALL_19_MESHES_AND_18_TEXTURES_UPLOADED",
+  "status": "MODELS_UPLOADED_EXTRACTING_MESH_IDS",
   "items": {
     "gift-box": {
       "spm_file": "gift-box.spm",
@@ -221,15 +221,40 @@
     "swatter": {
       "spm_file": "swatter.spm",
       "parts": {
-        "Main": {
-          "glbFile": "build/items/swatter/swatter.glb",
-          "meshId": "rbxassetid://89711722142902",
+        "Arm": {
+          "glbFile": "build/items/swatter/swatter_0_arm.glb",
           "textureId": "rbxassetid://89673417063080",
           "importFlipY180": true,
           "robloxMaterial": "SmoothPlastic",
-          "modelAssetId": "122745302217822"
+          "modelAssetId": "117845634887964",
+          "meshId": "rbxassetid://118717751885780"
+        },
+        "Hand": {
+          "glbFile": "build/items/swatter/swatter_1_hand.glb",
+          "textureId": "rbxassetid://89673417063080",
+          "importFlipY180": true,
+          "robloxMaterial": "SmoothPlastic",
+          "modelAssetId": "130446099506777",
+          "meshId": "rbxassetid://122556281475444"
+        },
+        "Swatter": {
+          "glbFile": "build/items/swatter/swatter_2_swatter.glb",
+          "textureId": "rbxassetid://89673417063080",
+          "importFlipY180": true,
+          "robloxMaterial": "SmoothPlastic",
+          "modelAssetId": "110033380139053",
+          "meshId": "rbxassetid://97506662143920"
+        },
+        "SwatterHead": {
+          "glbFile": "build/items/swatter/swatter_3_swatterhead.glb",
+          "textureId": "rbxassetid://89673417063080",
+          "importFlipY180": true,
+          "robloxMaterial": "SmoothPlastic",
+          "modelAssetId": "95976136996990",
+          "meshId": "rbxassetid://83447263855765"
         }
-      }
+      },
+      "note": "Joint-split parts in swatter.spm joint-local space (tools/stk2rbx/item_emit.py _split_swatter_spm); the previous single 'Main' mesh is superseded."
     },
     "easter_egg": {
       "spm_file": "easter_egg.spm",

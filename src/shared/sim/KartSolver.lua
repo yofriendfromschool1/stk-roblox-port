@@ -289,6 +289,7 @@ export type KartTelemetry = {
 	swatterTargetYawRad: number,
 	swatterBombMode: boolean,
 	bubblegumTicks: number,
+	bubblegumNolok: boolean,
 	effectType: number,
 	effectTicksRemaining: number,
 	rescueTicks: number,
@@ -993,8 +994,8 @@ function KartSolver.applySquashHit(
 end
 
 -- Floor bubblegum contact (src/karts/kart.cpp:L1160-L1180, data/kart_characteristics.xml:L238) via ItemEffectState.
-function KartSolver.applyBubblegumHit(state: KartState, worldTicks: number?): boolean
-	if not ItemEffectState.triggerBubblegumSlow(state.itemEffect, worldTicks) then
+function KartSolver.applyBubblegumHit(state: KartState, worldTicks: number?, fromNolok: boolean?): boolean
+	if not ItemEffectState.triggerBubblegumSlow(state.itemEffect, worldTicks, fromNolok) then
 		return false
 	end
 	local bg = ItemTuning.bubblegum
@@ -2391,7 +2392,7 @@ local function finalizeExpiredAttachment(
 	end
 	if state.attachmentType == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD and itemWorld ~= nil then
 		-- Bubblegum shield drops ITEM_BUBBLEGUM at kart ground position on pop or expiry (attachment.cpp:L545-L560)
-		ItemWorld.dropBubblegum(itemWorld, state.pos, kartId, worldQuery)
+		ItemWorld.dropBubblegum(itemWorld, state.pos, kartId, worldQuery, state.profile.kartId == "nolok")
 	elseif state.attachmentType == ItemTuning.ATTACHMENT_BOMB then
 		KartSolver.triggerExplosion(state, worldTicks, true)
 		return
@@ -2476,7 +2477,7 @@ function KartSolver.stepWithItems(
 		elseif firedPowerup == ItemTuning.POWERUP_BUBBLEGUM then
 			-- Look-back + fire drops ITEM_BUBBLEGUM; forward fire activates/extends shield (powerup.cpp:L318-L386)
 			if input.lookBack == true then
-				ItemWorld.dropBubblegum(itemWorld, state.pos, kartId, worldQuery)
+				ItemWorld.dropBubblegum(itemWorld, state.pos, kartId, worldQuery, state.profile.kartId == "nolok")
 			else
 				ItemEffectState.setParachuteDrag(state.itemEffect, false)
 				local shieldTicks = FixedStep.timeToTicks(ItemTuning.bubblegum.SHIELD_DURATION_SEC)
@@ -2600,7 +2601,7 @@ function KartSolver.stepWithItems(
 			elseif ev.isBanana then
 				KartSolver.applyBananaHit(state, itemWorld.elapsedTicks, not itemWorld.haveBonusBoxes)
 			elseif ev.isBubblegum then
-				KartSolver.applyBubblegumHit(state, itemWorld.elapsedTicks)
+				KartSolver.applyBubblegumHit(state, itemWorld.elapsedTicks, ev.fromNolok)
 			end
 		end
 	end
@@ -3395,6 +3396,7 @@ function KartSolver.getTelemetry(state: KartState): KartTelemetry
 		swatterTargetYawRad = state.swatterTargetYawRad,
 		swatterBombMode = state.swatterBombMode,
 		bubblegumTicks = bubbleTicks,
+		bubblegumNolok = eff.bubblegumNolok,
 		effectType = eff.effectType,
 		effectTicksRemaining = eff.ticksRemaining,
 		rescueTicks = state.rescueTicks,

@@ -24,6 +24,8 @@ export type ItemEntry = {
 	deactiveTicks: number,
 	disappearCounter: number,
 	ownerId: number,
+	-- Dropped by Nolok: the gum leaves green skid marks (kart.cpp:L1161-L1163).
+	fromNolok: boolean?,
 	original: boolean,
 }
 
@@ -45,6 +47,7 @@ export type ItemPickupEvent = {
 	isBonusBox: boolean,
 	isBanana: boolean,
 	isBubblegum: boolean,
+	fromNolok: boolean,
 }
 
 export type NetTrackCooldown = {
@@ -61,6 +64,7 @@ export type NetDynamicItem = {
 	deactiveTicks: number,
 	disappearCounter: number,
 	ownerId: number,
+	fromNolok: boolean?,
 }
 
 export type ItemWorldSnapshot = {
@@ -193,7 +197,8 @@ function ItemWorld.dropNewItem(
 	itemType: ItemType,
 	stkPos: Math3D.Vec3,
 	ownerId: number?,
-	worldQuery: any?
+	worldQuery: any?,
+	fromNolok: boolean?
 ): ItemEntry
 	local dropPos = cloneVec3(stkPos)
 	if worldQuery ~= nil and type(worldQuery.raycast) == "function" then
@@ -228,6 +233,7 @@ function ItemWorld.dropNewItem(
 		deactiveTicks = deactiveTicks,
 		disappearCounter = disappearCounter,
 		ownerId = resolvedOwner,
+		fromNolok = fromNolok == true,
 		original = false,
 	}
 	table.insert(world.items, entry)
@@ -238,9 +244,10 @@ function ItemWorld.dropBubblegum(
 	world: ItemWorldState,
 	stkPos: Math3D.Vec3,
 	ownerId: number?,
-	worldQuery: any?
+	worldQuery: any?,
+	fromNolok: boolean?
 ): ItemEntry
-	return ItemWorld.dropNewItem(world, "bubblegum", stkPos, ownerId, worldQuery)
+	return ItemWorld.dropNewItem(world, "bubblegum", stkPos, ownerId, worldQuery, fromNolok)
 end
 
 function ItemWorld.dropBanana(world: ItemWorldState, stkPos: Math3D.Vec3, ownerId: number?, worldQuery: any?): ItemEntry
@@ -369,6 +376,7 @@ function ItemWorld.checkHits(
 					isBonusBox = isBonusBox,
 					isBanana = isBanana,
 					isBubblegum = isBubblegum,
+					fromNolok = entry.fromNolok == true,
 				})
 
 				if removed then
@@ -404,6 +412,7 @@ function ItemWorld.captureSnapshot(world: ItemWorldState): ItemWorldSnapshot
 				deactiveTicks = entry.deactiveTicks,
 				disappearCounter = entry.disappearCounter,
 				ownerId = entry.ownerId,
+				fromNolok = entry.fromNolok == true,
 			})
 		end
 	end
@@ -458,6 +467,7 @@ function ItemWorld.applySnapshot(world: ItemWorldState, snap: ItemWorldSnapshot)
 			deactiveTicks = dyn.deactiveTicks,
 			disappearCounter = dyn.disappearCounter,
 			ownerId = dyn.ownerId,
+			fromNolok = dyn.fromNolok == true,
 			original = false,
 		})
 	end

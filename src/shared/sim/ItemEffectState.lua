@@ -51,6 +51,8 @@ export type State = {
 	addPitchRate: number,
 	addRollRate: number,
 	torqueSign: boolean,
+	-- Gum dropped by Nolok leaves green skid marks instead of pink (kart.cpp:L1161-L1163, L3369-L3386).
+	bubblegumNolok: boolean,
 	slowdownFraction: number,
 	parachuteDragActive: boolean,
 	plungerFaceTicks: number,
@@ -79,6 +81,7 @@ export type NetEffectState = {
 	addPitchRate: number,
 	addRollRate: number,
 	torqueSign: boolean,
+	bubblegumNolok: boolean?,
 	slowdownFraction: number,
 	parachuteDragActive: boolean,
 	plungerFaceTicks: number,
@@ -125,6 +128,7 @@ function ItemEffectState.create(): State
 		addPitchRate = 0,
 		addRollRate = 0,
 		torqueSign = false,
+		bubblegumNolok = false,
 		slowdownFraction = 1.0,
 		parachuteDragActive = false,
 		plungerFaceTicks = 0,
@@ -312,7 +316,7 @@ function ItemEffectState.triggerSquash(eff: State, durationSec: number?, slowdow
 end
 
 -- Trigger floor ITEM_BUBBLEGUM slowdown + engine_power=0 + +-500 yaw torque (kart.cpp:L1160-L1180, L2791-L2798).
-function ItemEffectState.triggerBubblegumSlow(eff: State, worldTicks: number?): boolean
+function ItemEffectState.triggerBubblegumSlow(eff: State, worldTicks: number?, fromNolok: boolean?): boolean
 	if not ItemEffectState.canTrigger(eff, ItemEffectState.EFFECT_BUBBLEGUM_SLOW) then
 		return false
 	end
@@ -328,6 +332,7 @@ function ItemEffectState.triggerBubblegumSlow(eff: State, worldTicks: number?): 
 	eff.suppressDrift = false
 	eff.suppressFire = false
 	eff.torqueSign = (math.floor(tNow / 10) % 2) == 0
+	eff.bubblegumNolok = fromNolok == true
 	eff.slowdownFraction = bg.SPEED_FRACTION
 	return true
 end
@@ -340,6 +345,7 @@ local function clearActiveEffect(eff: State)
 	eff.suppressSteer = false
 	eff.suppressDrift = false
 	eff.suppressFire = false
+	eff.bubblegumNolok = false
 	eff.slowdownFraction = 1.0
 end
 
@@ -480,6 +486,12 @@ function ItemEffectState.tick(eff: State): StepResult
 	}
 end
 
+-- True while bubblegum is stuck to the tyres; STK forces skid marks on for exactly this long
+-- (kart.cpp:L1166, L1385-L1386, L3379-L3386: m_bubblegum_ticks > 0).
+function ItemEffectState.isBubblegumStuck(eff: State): boolean
+	return eff.effectType == ItemEffectState.EFFECT_BUBBLEGUM_SLOW and eff.ticksRemaining > 0
+end
+
 function ItemEffectState.captureNet(eff: State): NetEffectState
 	return {
 		effectType = eff.effectType,
@@ -499,6 +511,7 @@ function ItemEffectState.captureNet(eff: State): NetEffectState
 		addPitchRate = eff.addPitchRate,
 		addRollRate = eff.addRollRate,
 		torqueSign = eff.torqueSign,
+		bubblegumNolok = eff.bubblegumNolok,
 		slowdownFraction = eff.slowdownFraction,
 		parachuteDragActive = eff.parachuteDragActive,
 		plungerFaceTicks = eff.plungerFaceTicks,
@@ -533,6 +546,7 @@ function ItemEffectState.applyNet(eff: State, snap: NetEffectState)
 	eff.addPitchRate = snap.addPitchRate
 	eff.addRollRate = snap.addRollRate
 	eff.torqueSign = snap.torqueSign
+	eff.bubblegumNolok = snap.bubblegumNolok == true
 	eff.slowdownFraction = snap.slowdownFraction
 	eff.parachuteDragActive = snap.parachuteDragActive == true
 	eff.plungerFaceTicks = snap.plungerFaceTicks or 0

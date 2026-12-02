@@ -272,7 +272,7 @@ CreditsData.LEDGER = {
 	},
 	{
 		asset = "assets/roblox/items/*.rbxmx & build/items/ (powerup & attachment meshes)",
-		author = "MiniBjorn (cake, anchor, parachute, plunger, CC-BY-SA 3.0); Marianne Gagnon (bowling.spm, tnt-bomb.png); Totoplus62 (bowling.png); Lionel Fuentes (swatter); Fraang (tnt-bomb.png); johannesr1 & Gagnon (bubblegum_shield, CC-BY-SA 3.0); Clémençon (rubber_ball.spm, CC-BY-SA 4.0)",
+		author = "MiniBjorn (cake, anchor, parachute, plunger, CC-BY-SA 3.0); Marianne Gagnon (bowling.spm, tnt-bomb.png); Totoplus62 (bowling.png); Lionel Fuentes (swatter); Lionel Fuentes & Marianne Gagnon (swatter_anim.spm, CC-BY-SA 3.0); Fraang (tnt-bomb.png); johannesr1 & Gagnon (bubblegum_shield, CC-BY-SA 3.0); Clémençon (rubber_ball.spm, CC-BY-SA 4.0)",
 		license = "CC-BY-SA 3.0 / CC-BY-SA 4.0",
 		scope = "per-file",
 	},

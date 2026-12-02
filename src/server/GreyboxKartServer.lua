@@ -1231,6 +1231,19 @@ function GreyboxKartServer.start()
 				ItemWorld.dropBubblegum(itemWorld, st.pos, firstEntry.player.UserId, worldQuery)
 				firstEntry.forceSnapshot = true
 				return true
+			elseif op == "dropGum" then
+				-- a, b, c = STK-space position; d = true for gum dropped by Nolok
+				local dropped = ItemWorld.dropBubblegum(
+					itemWorld,
+					{ x = tonumber(a) or 0, y = tonumber(b) or 0, z = tonumber(c) or 0 },
+					0,
+					worldQuery,
+					d == true
+				)
+				if firstEntry ~= nil then
+					firstEntry.forceSnapshot = true
+				end
+				return dropped.id
 			elseif op == "restartRace" then
 				resetFullRace()
 				return true
@@ -1238,6 +1251,11 @@ function GreyboxKartServer.start()
 				local targetSt: KartSolver.KartState = if a == TestDummyKart.DUMMY_STRING_ID
 					then dummyState
 					else firstEntry.state
+				for _, extra in extraAIs do
+					if extra.sid == a then
+						targetSt = extra.state
+					end
+				end
 				local ticks = math.max(0, math.floor(tonumber(b) or 7200))
 				targetSt.attachmentType = ItemTuning.ATTACHMENT_BOMB
 				targetSt.attachmentTicksLeft = ticks
@@ -1406,6 +1424,7 @@ function GreyboxKartServer.start()
 					cake = ItemTuning.POWERUP_CAKE,
 					plunger = ItemTuning.POWERUP_PLUNGER,
 					rubber_ball = ItemTuning.POWERUP_RUBBERBALL,
+					swatter = ItemTuning.POWERUP_SWATTER,
 				}
 				local powerup = if op == "giveShield" then ItemTuning.POWERUP_BUBBLEGUM else powerupByKind[tostring(b)]
 				local owner: { sid: string, id: number, state: KartSolver.KartState }? = nil
@@ -1454,6 +1473,10 @@ function GreyboxKartServer.start()
 				end
 				if op == "giveShield" then
 					return KartSolver.isShielded(owner.state)
+				end
+				if powerup == ItemTuning.POWERUP_SWATTER then
+					-- Armed: a bomb-removal swing when the kart carried a bomb, otherwise the 10 s swatter.
+					return owner.state.attachmentType == ItemTuning.ATTACHMENT_SWATTER
 				end
 				return if flyableWorld.nextId > before then before else false
 			elseif op == "grantNitro" and firstEntry ~= nil then
@@ -2351,6 +2374,9 @@ function GreyboxKartServer.start()
 			swatterPhase = dummyTel.swatterPhase,
 			swatterAnimTicks = dummyTel.swatterAnimTicks,
 			swatterBombMode = dummyTel.swatterBombMode,
+			swatterHasTarget = dummyTel.swatterTargetId ~= 0,
+			bubblegumStuck = dummyTel.bubblegumTicks > 0,
+			bubblegumNolok = dummyTel.bubblegumNolok,
 			swatterTargetYawRad = dummyTel.swatterTargetYawRad,
 			plungerFaceTicks = dummyTel.plungerFaceTicks,
 			timedImpulseTicks = dummyState.timedImpulseTicks,
@@ -2435,6 +2461,9 @@ function GreyboxKartServer.start()
 						swatterPhase = eTel.swatterPhase,
 						swatterAnimTicks = eTel.swatterAnimTicks,
 						swatterBombMode = eTel.swatterBombMode,
+						swatterHasTarget = eTel.swatterTargetId ~= 0,
+						bubblegumStuck = eTel.bubblegumTicks > 0,
+						bubblegumNolok = eTel.bubblegumNolok,
 						swatterTargetYawRad = eTel.swatterTargetYawRad,
 						plungerFaceTicks = eTel.plungerFaceTicks,
 						timedImpulseTicks = extra.state.timedImpulseTicks,
@@ -2477,6 +2506,9 @@ function GreyboxKartServer.start()
 						swatterPhase = p2Tel.swatterPhase,
 						swatterAnimTicks = p2Tel.swatterAnimTicks,
 						swatterBombMode = p2Tel.swatterBombMode,
+						swatterHasTarget = p2Tel.swatterTargetId ~= 0,
+						bubblegumStuck = p2Tel.bubblegumTicks > 0,
+						bubblegumNolok = p2Tel.bubblegumNolok,
 						swatterTargetYawRad = p2Tel.swatterTargetYawRad,
 						plungerFaceTicks = p2Tel.plungerFaceTicks,
 						timedImpulseTicks = localP2State.timedImpulseTicks,
@@ -2521,6 +2553,9 @@ function GreyboxKartServer.start()
 							swatterPhase = oTel.swatterPhase,
 							swatterAnimTicks = oTel.swatterAnimTicks,
 							swatterBombMode = oTel.swatterBombMode,
+							swatterHasTarget = oTel.swatterTargetId ~= 0,
+							bubblegumStuck = oTel.bubblegumTicks > 0,
+							bubblegumNolok = oTel.bubblegumNolok,
 							swatterTargetYawRad = oTel.swatterTargetYawRad,
 							plungerFaceTicks = oTel.plungerFaceTicks,
 							timedImpulseTicks = other.state.timedImpulseTicks,

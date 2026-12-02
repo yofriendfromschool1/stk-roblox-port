@@ -121,9 +121,24 @@ ItemBoundsData.items = table.freeze({
 		}),
 	}),
 	["swatter"] = table.freeze({
-		["Main"] = table.freeze({
-			size = table.freeze({ 0.7761, 2.0026, 0.2182 }),
-			center = table.freeze({ -0.28246, 1.00179, -0.00346 }),
+		["Arm"] = table.freeze({
+			size = table.freeze({ 0.2112, 0.2112, 0.5991 }),
+			center = table.freeze({ 0.0, -0.0, -0.15167 }),
+			texture = "swatter.png",
+		}),
+		["Hand"] = table.freeze({
+			size = table.freeze({ 0.1759, 1.0714, 0.5064 }),
+			center = table.freeze({ 0.02458, 0.42575, -0.301 }),
+			texture = "swatter.png",
+		}),
+		["Swatter"] = table.freeze({
+			size = table.freeze({ 0.055, 0.0523, 1.0897 }),
+			center = table.freeze({ -0.00104, 0.03164, -0.4349 }),
+			texture = "swatter.png",
+		}),
+		["SwatterHead"] = table.freeze({
+			size = table.freeze({ 0.4416, 0.05, 0.492 }),
+			center = table.freeze({ -0.00104, 0.03547, -0.23394 }),
 			texture = "swatter.png",
 		}),
 	}),

@@ -6,21 +6,78 @@
     </Properties>
     <Item class="MeshPart" referent="RBX1">
       <Properties>
-        <string name="Name">Main</string>
+        <string name="Name">Arm</string>
         <bool name="Anchored">true</bool>
         <bool name="CanCollide">false</bool>
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
         <bool name="Massless">true</bool>
-        <Content name="MeshId"><url>rbxassetid://89711722142902</url></Content>
+        <Content name="MeshId"><url>rbxassetid://118717751885780</url></Content>
         <Content name="TextureID"><url>rbxassetid://89673417063080</url></Content>
         <token name="Material">256</token>
         <token name="RenderFidelity">1</token>
         <token name="CollisionFidelity">2</token>
-        <Vector3 name="InitialSize"><X>0.7761</X><Y>2.0026</Y><Z>0.2182</Z></Vector3>
-        <Vector3 name="size"><X>0.7761</X><Y>2.0026</Y><Z>0.2182</Z></Vector3>
-        <CoordinateFrame name="CFrame"><X>-0.28246</X><Y>1.00179</Y><Z>-0.00346</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg5NzExNzIyMTQyOTAyBwAAAEdsYkZpbGUCEwAAAHN3YXR0ZXIvc3dhdHRlci5nbGIOAAAAU291cmNlTWF0ZXJpYWwCCwAAAHN3YXR0ZXIucG5nCwAAAFZlcnRleENvdW50BgAAAAAA6IFADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAggkAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gG+WabG9MT0r8JAAAATG9jYWxQb3NZBoFbd/NUB/A/CQAAAExvY2FsUG9zWgbVWwNbJVhsvw==</BinaryString>
+        <Vector3 name="InitialSize"><X>0.2112</X><Y>0.2112</Y><Z>0.5991</Z></Vector3>
+        <Vector3 name="size"><X>0.2112</X><Y>0.2112</Y><Z>0.5991</Z></Vector3>
+        <CoordinateFrame name="CFrame"><X>0.0</X><Y>-0.0</Y><Z>-0.15167</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODcxNzc1MTg4NTc4MAcAAABHbGJGaWxlAhkAAABzd2F0dGVyL3N3YXR0ZXJfMF9hcm0uZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAgsAAABzd2F0dGVyLnBuZwsAAABWZXJ0ZXhDb3VudAYAAAAAAABwQA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGpADgAAAEltcG9ydEZsaXBZMTgwAwEJAAAATG9jYWxQb3NYBgAAAAAAAAAACQAAAExvY2FsUG9zWQYAAAAAAAAAgAkAAABMb2NhbFBvc1oGmWTkLOxpw78=</BinaryString>
+      </Properties>
+    </Item>
+    <Item class="MeshPart" referent="RBX2">
+      <Properties>
+        <string name="Name">Hand</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="Massless">true</bool>
+        <Content name="MeshId"><url>rbxassetid://122556281475444</url></Content>
+        <Content name="TextureID"><url>rbxassetid://89673417063080</url></Content>
+        <token name="Material">256</token>
+        <token name="RenderFidelity">1</token>
+        <token name="CollisionFidelity">2</token>
+        <Vector3 name="InitialSize"><X>0.1759</X><Y>1.0714</Y><Z>0.5064</Z></Vector3>
+        <Vector3 name="size"><X>0.1759</X><Y>1.0714</Y><Z>0.5064</Z></Vector3>
+        <CoordinateFrame name="CFrame"><X>0.02458</X><Y>0.42575</Y><Z>-0.301</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMjU1NjI4MTQ3NTQ0NAcAAABHbGJGaWxlAhoAAABzd2F0dGVyL3N3YXR0ZXJfMV9oYW5kLmdsYg4AAABTb3VyY2VNYXRlcmlhbAILAAAAc3dhdHRlci5wbmcLAAAAVmVydGV4Q291bnQGAAAAAAAAb0ANAAAAVHJpYW5nbGVDb3VudAYAAAAAAKBxQA4AAABJbXBvcnRGbGlwWTE4MAMBCQAAAExvY2FsUG9zWAaz74rgfyuZPwkAAABMb2NhbFBvc1kGc2iR7Xw/2z8JAAAATG9jYWxQb3NaBt0kBoGVQ9O/</BinaryString>
+      </Properties>
+    </Item>
+    <Item class="MeshPart" referent="RBX3">
+      <Properties>
+        <string name="Name">Swatter</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="Massless">true</bool>
+        <Content name="MeshId"><url>rbxassetid://97506662143920</url></Content>
+        <Content name="TextureID"><url>rbxassetid://89673417063080</url></Content>
+        <token name="Material">256</token>
+        <token name="RenderFidelity">1</token>
+        <token name="CollisionFidelity">2</token>
+        <Vector3 name="InitialSize"><X>0.055</X><Y>0.0523</Y><Z>1.0897</Z></Vector3>
+        <Vector3 name="size"><X>0.055</X><Y>0.0523</Y><Z>1.0897</Z></Vector3>
+        <CoordinateFrame name="CFrame"><X>-0.00104</X><Y>0.03164</Y><Z>-0.4349</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk3NTA2NjYyMTQzOTIwBwAAAEdsYkZpbGUCHQAAAHN3YXR0ZXIvc3dhdHRlcl8yX3N3YXR0ZXIuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAgsAAABzd2F0dGVyLnBuZwsAAABWZXJ0ZXhDb3VudAYAAAAAAAA4QA0AAABUcmlhbmdsZUNvdW50BgAAAAAAADBADgAAAEltcG9ydEZsaXBZMTgwAwEJAAAATG9jYWxQb3NYBkPFOH8TClG/CQAAAExvY2FsUG9zWQZQqn06HjOgPwkAAABMb2NhbFBvc1oGE/JBz2bV278=</BinaryString>
+      </Properties>
+    </Item>
+    <Item class="MeshPart" referent="RBX4">
+      <Properties>
+        <string name="Name">SwatterHead</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="Massless">true</bool>
+        <Content name="MeshId"><url>rbxassetid://83447263855765</url></Content>
+        <Content name="TextureID"><url>rbxassetid://89673417063080</url></Content>
+        <token name="Material">256</token>
+        <token name="RenderFidelity">1</token>
+        <token name="CollisionFidelity">2</token>
+        <Vector3 name="InitialSize"><X>0.4416</X><Y>0.05</Y><Z>0.492</Z></Vector3>
+        <Vector3 name="size"><X>0.4416</X><Y>0.05</Y><Z>0.492</Z></Vector3>
+        <CoordinateFrame name="CFrame"><X>-0.00104</X><Y>0.03547</Y><Z>-0.23394</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgzNDQ3MjYzODU1NzY1BwAAAEdsYkZpbGUCIQAAAHN3YXR0ZXIvc3dhdHRlcl8zX3N3YXR0ZXJoZWFkLmdsYg4AAABTb3VyY2VNYXRlcmlhbAILAAAAc3dhdHRlci5wbmcLAAAAVmVydGV4Q291bnQGAAAAAABAUUANAAAAVHJpYW5nbGVDb3VudAYAAAAAAIBRQA4AAABJbXBvcnRGbGlwWTE4MAMBCQAAAExvY2FsUG9zWAZDxTh/EwpRvwkAAABMb2NhbFBvc1kG8G36sx8poj8JAAAATG9jYWxQb3NaBm/1nPS+8c2/</BinaryString>
       </Properties>
     </Item>
   </Item>

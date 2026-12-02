@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FixedStep = require(Shared.sim.FixedStep)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
+local ItemEffectState = require(Shared.sim.ItemEffectState)
 local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
 local MaxSpeed = require(Shared.kart.MaxSpeed)
@@ -118,6 +119,8 @@ function KartEffects.localInput(
 	return {
 		engineMaxSpeed = profile.maxSpeed,
 		wheelsOnGround = state.isOnGround,
+		bubblegumStuck = ItemEffectState.isBubblegumStuck(state.itemEffect),
+		bubblegumNolok = state.itemEffect.bubblegumNolok,
 		numKarts = numKarts,
 		zipperTriggered = triggered,
 		slipstreamReady = slipstream.inZone
@@ -158,6 +161,8 @@ function KartEffects.remoteInput(
 	return {
 		engineMaxSpeed = profile.maxSpeed,
 		wheelsOnGround = isOnGround,
+		bubblegumStuck = kart.bubblegumStuck == true,
+		bubblegumNolok = kart.bubblegumNolok == true,
 		numKarts = numKarts,
 		zipperTriggered = false, -- zipper boosts of other karts are not replicated
 		slipstreamReady = wake.inZone and time >= profile.slipstream.minCollectTime,

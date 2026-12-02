@@ -21,6 +21,7 @@ local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
 local SlipstreamVfx = require("./SlipstreamVfx")
 local SlipstreamVfxMath = require(Shared.kart.SlipstreamVfxMath)
+local SwatterVisualMath = require(Shared.items.SwatterVisualMath)
 local Units = require(Shared.Units)
 
 export type StaticSubpart = {
@@ -42,6 +43,7 @@ export type AttachmentSubpart = {
 	part: MeshPart,
 	localPos: Vector3,
 	baseRot: CFrame,
+	baseSize: Vector3,
 }
 
 export type AttachmentVisual = {
@@ -68,6 +70,20 @@ export type VisualKart = {
 	variantHighlight: Highlight?,
 	appliedVariantIdx: number?,
 	kartHeightM: number,
+	-- Swatter presentation state (swatter.cpp:L108-L226): node yaw is held through FROM_TARGET, the swing/removal
+	-- clip frame is smoothed between snapshots, and the knocked-off bomb is driven by a render-clock latch.
+	swatterYawDeg: number,
+	swatterSmoother: SwatterVisualMath.FrameSmoother,
+	flingLatch: SwatterVisualMath.FlingLatch,
+	lastBombTicksLeft: number,
+}
+
+-- Swatter part name -> joint index in SwatterAnimData (Arm, Hand, Swatter, Swatter.001).
+local SWATTER_PART_JOINT: { [string]: number } = {
+	Arm = 1,
+	Hand = 2,
+	Swatter = 3,
+	SwatterHead = 4,
 }
 
 local WHEEL_SLOT_NAMES = {
@@ -386,6 +402,7 @@ function KartPresentation.create(
 					part = mp,
 					localPos = sp.localPos,
 					baseRot = sp.baseRot,
+					baseSize = sp.baseSize,
 				})
 			end
 			created.model:Destroy()
@@ -487,6 +504,10 @@ function KartPresentation.create(
 		variantHighlight = variantHighlight,
 		appliedVariantIdx = nil,
 		kartHeightM = profile.collisionHeight,
+		swatterYawDeg = 0.0,
+		swatterSmoother = SwatterVisualMath.newFrameSmoother(),
+		flingLatch = SwatterVisualMath.newFlingLatch(),
+		lastBombTicksLeft = 0,
 	}
 	KartPresentation.applySkinVariant(createdVisual, skinVariant)
 	return createdVisual
@@ -495,6 +516,9 @@ end
 export type EffectsInput = {
 	engineMaxSpeed: number,
 	wheelsOnGround: boolean,
+	-- Floor bubblegum stuck to the tyres forces pink (Nolok: green) skid marks (kart.cpp:L3375-L3386).
+	bubblegumStuck: boolean,
+	bubblegumNolok: boolean,
 	numKarts: number,
 	zipperTriggered: boolean,
 	slipstreamReady: boolean,
@@ -505,6 +529,7 @@ export type SwatterAnimInput = {
 	phase: number,
 	animTicks: number,
 	bombMode: boolean,
+	hasTarget: boolean,
 	targetYawRad: number,
 }
 
@@ -556,24 +581,70 @@ function KartPresentation.update(
 		skidTier = skidTier,
 		nitroActive = nitroActive,
 		wheelsOnGround = effects.wheelsOnGround,
+		bubblegumStuck = effects.bubblegumStuck,
+		bubblegumNolok = effects.bubblegumNolok,
 		numKarts = effects.numKarts,
 		zipperTriggered = effects.zipperTriggered,
 		slipstreamReady = effects.slipstreamReady,
 		raycast = effects.raycast,
 	}, dt)
 
-	-- Active kart attachment visual mesh + expiring shield flash + tick-driven swatter/bomb-removal (attachment.cpp:L570-L668, swatter.cpp:L111-L226)
+	-- Active kart attachment visual mesh + expiring shield flash + skeletal swatter / bomb knock-off
+	-- (attachment.cpp:L570-L668, swatter.cpp:L108-L226)
 	local activeAttach = attachmentType or ItemTuning.ATTACHMENT_NONE
-	local swatterPose: KartVisualMath.SwatterAnimPose? = nil
+	local nowSec = os.clock()
+	local swIn = swatterAnimInput
+	local bombMode = activeAttach == ItemTuning.ATTACHMENT_SWATTER and swIn ~= nil and swIn.bombMode
+	if activeAttach == ItemTuning.ATTACHMENT_BOMB then
+		-- The knocked-off bomb's dial stays at the time it had left when the swatter replaced it (swatter.cpp:L133-L141).
+		visuals.lastBombTicksLeft = attachmentTicksLeft or 0
+	end
+	local flingFrame = SwatterVisualMath.stepFlingLatch(
+		visuals.flingLatch,
+		nowSec,
+		bombMode,
+		if activeAttach == ItemTuning.ATTACHMENT_SWATTER then (attachmentTicksLeft or 0) else nil
+	)
+
+	local swatterJoints: { SwatterVisualMath.RobloxJoint }? = nil
 	if activeAttach == ItemTuning.ATTACHMENT_SWATTER then
-		local swIn = swatterAnimInput
-		swatterPose = KartVisualMath.computeSwatterAnimation(
-			attachmentTicksLeft or 0,
-			if swIn then swIn.phase else nil,
-			if swIn then swIn.animTicks else nil,
-			if swIn then swIn.bombMode else false,
-			if swIn then swIn.targetYawRad else 0.0
-		)
+		local ticks = attachmentTicksLeft or 0
+		local clip: string
+		local frame: number
+		if bombMode then
+			clip = SwatterVisualMath.CLIP_BOMB_REMOVAL
+			frame = SwatterVisualMath.smoothFrame(
+				visuals.swatterSmoother,
+				nowSec,
+				SwatterVisualMath.bombFrame(ticks),
+				ItemTuning.swatter.BOMB_FPS
+			)
+			visuals.swatterYawDeg = SwatterVisualMath.BOMB_NODE_YAW_DEG
+		else
+			clip = SwatterVisualMath.CLIP_SWATTER
+			local phase = if swIn then swIn.phase else ItemTuning.SWATTER_PHASE_AIMING
+			frame = SwatterVisualMath.smoothFrame(
+				visuals.swatterSmoother,
+				nowSec,
+				SwatterVisualMath.swatFrame(phase, if swIn then swIn.animTicks else 0, ticks),
+				ItemTuning.swatter.ANIM_FPS
+			)
+			-- pointToTarget runs while aiming and swinging down, not on the way back (swatter.cpp:L198-L221).
+			if phase ~= ItemTuning.SWATTER_PHASE_FROM_TARGET then
+				visuals.swatterYawDeg = SwatterVisualMath.nodeYawDeg(
+					swIn ~= nil and swIn.hasTarget,
+					if swIn then swIn.targetYawRad else 0.0
+				)
+			end
+		end
+		local worlds = SwatterVisualMath.jointWorlds(clip, frame)
+		local joints: { SwatterVisualMath.RobloxJoint } = {}
+		for j, world in worlds do
+			joints[j] = SwatterVisualMath.toRoblox(world)
+		end
+		swatterJoints = joints
+	else
+		SwatterVisualMath.resetFrameSmoother(visuals.swatterSmoother)
 	end
 
 	-- Exact bomb.spm Hand bone pivot & dial normal in Roblox studs (STK z -> -z):
@@ -594,20 +665,49 @@ function KartPresentation.update(
 	for atype, att in visuals.attachments do
 		local subList = att.subparts
 		if atype == activeAttach then
-			if atype == ItemTuning.ATTACHMENT_SWATTER and swatterPose ~= nil then
+			if atype == ItemTuning.ATTACHMENT_SWATTER and swatterJoints ~= nil and subList ~= nil then
 				local swOff = ItemTuning.swatter.POS_OFFSET
-				-- STK -Z behind kart maps to Roblox +Z behind kart
-				local mountPosCf = CFrame.new(
-					Units.metersToStuds(swOff.x),
-					Units.metersToStuds(swOff.y),
-					Units.metersToStuds(-swOff.z)
-				)
-				att.part.CFrame = kartOriginCf
-					* mountPosCf
-					* CFrame.Angles(0, -swatterPose.swatterYawRad, 0)
-					* CFrame.Angles(swatterPose.swatterSwingPitchRad, 0, 0)
-					* att.localCf
-				att.part.Transparency = att.activeTransparency
+				-- SWAT_POS_OFFSET node, then node yaw about +Y (STK Euler Y of theta is Roblox -theta); STK -Z behind
+				-- the kart maps to Roblox +Z.
+				local nodeCf = kartOriginCf
+					* CFrame.new(
+						Units.metersToStuds(swOff.x),
+						Units.metersToStuds(swOff.y),
+						Units.metersToStuds(-swOff.z)
+					)
+					* CFrame.Angles(0, -math.rad(visuals.swatterYawDeg), 0)
+				for _, sp in subList do
+					local jointIndex = SWATTER_PART_JOINT[string.match(sp.name, "_(%w+)$") or ""]
+					local joint = if jointIndex then swatterJoints[jointIndex] else nil
+					if joint == nil then
+						sp.part.Transparency = 1.0
+						continue
+					end
+					local r = joint.rot
+					local jointCf = CFrame.new(
+						Units.metersToStuds(joint.px),
+						Units.metersToStuds(joint.py),
+						Units.metersToStuds(joint.pz),
+						r[1],
+						r[2],
+						r[3],
+						r[4],
+						r[5],
+						r[6],
+						r[7],
+						r[8],
+						r[9]
+					)
+					-- Keyframed joint scale (the head squashes on impact) scales the part about the joint origin.
+					local lp = sp.localPos
+					sp.part.Size =
+						Vector3.new(sp.baseSize.X * joint.sx, sp.baseSize.Y * joint.sy, sp.baseSize.Z * joint.sz)
+					sp.part.CFrame = nodeCf
+						* jointCf
+						* CFrame.new(lp.X * joint.sx, lp.Y * joint.sy, lp.Z * joint.sz)
+						* sp.baseRot
+					sp.part.Transparency = att.activeTransparency
+				end
 			elseif atype == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD and attachmentTicksLeft ~= nil then
 				att.part.CFrame = kartOriginCf * att.localCf
 				local visible = KartVisualMath.isBubblegumShieldVisible(attachmentTicksLeft)
@@ -632,14 +732,16 @@ function KartPresentation.update(
 					att.part.Transparency = att.activeTransparency
 				end
 			end
-		elseif atype == ItemTuning.ATTACHMENT_BOMB and swatterPose ~= nil and swatterPose.showBomb then
+		elseif atype == ItemTuning.ATTACHMENT_BOMB and flingFrame ~= nil then
+			-- Knocked-off bomb (swatter.cpp:L155-L166): slides along the kart's -X and tilts, then disappears.
+			local pose = SwatterVisualMath.bombFlingPose(flingFrame)
 			local bombThrowCf = kartOriginCf
-				* CFrame.new(Units.metersToStuds(swatterPose.bombOffsetXMeters), 0, 0)
-				* CFrame.Angles(swatterPose.bombRotXRad, 0, 0)
+				* CFrame.new(Units.metersToStuds(pose.offsetXMeters), 0, 0)
+				* CFrame.Angles(pose.tiltRobloxRad, 0, 0)
 			if subList ~= nil then
 				for _, sp in subList do
 					if string.find(sp.name, "_Hand$") then
-						poseBombHand(bombThrowCf, sp, attachmentTicksLeft or 0)
+						poseBombHand(bombThrowCf, sp, visuals.lastBombTicksLeft)
 					else
 						sp.part.CFrame = bombThrowCf * CFrame.new(sp.localPos) * sp.baseRot
 					end
@@ -721,6 +823,10 @@ end
 
 -- Clears every effect of a kart that is kept alive but taken out of the race.
 function KartPresentation.reset(visual: VisualKart)
+	SwatterVisualMath.resetFlingLatch(visual.flingLatch)
+	SwatterVisualMath.resetFrameSmoother(visual.swatterSmoother)
+	visual.swatterYawDeg = 0.0
+	visual.lastBombTicksLeft = 0
 	KartGfx.reset(visual.gfx)
 	SlipstreamVfx.destroy(visual.slipstreamVfx)
 end
