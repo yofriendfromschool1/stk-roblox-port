@@ -771,11 +771,187 @@ def export_track_glbs(
     }
 
 
+def _build_road_grid(
+    col_subs: Sequence[tuple[SpmSubmeshGeom, str]],
+    mats: dict[str, Any],
+    cell_m: float = 8.0,
+) -> dict[tuple[int, int], list[tuple[Vec3, Vec3, Vec3]]]:
+    """2D XZ spatial grid of upward-facing full-speed road triangles in STK space."""
+    grid: dict[tuple[int, int], list[tuple[Vec3, Vec3, Vec3]]] = defaultdict(list)
+    for sub, mat in col_subs:
+        mf = mats.get(mat.lower())
+        if mf is not None and (mf.max_speed_fraction < 1.0 or mf.reset or mf.ignore):
+            continue
+        pos = sub.positions_stk
+        idxs = sub.indices_stk
+        for k in range(0, len(idxs) - 2, 3):
+            p0, p1, p2 = pos[idxs[k]], pos[idxs[k + 1]], pos[idxs[k + 2]]
+            e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+            e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+            nx = e1[1] * e2[2] - e1[2] * e2[1]
+            ny = e1[2] * e2[0] - e1[0] * e2[2]
+            nz = e1[0] * e2[1] - e1[1] * e2[0]
+            nlen = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if nlen <= 1e-6 or (ny / nlen) <= 0.35:
+                continue
+            ix0 = math.floor(min(p0[0], p1[0], p2[0]) / cell_m)
+            ix1 = math.floor(max(p0[0], p1[0], p2[0]) / cell_m)
+            iz0 = math.floor(min(p0[2], p1[2], p2[2]) / cell_m)
+            iz1 = math.floor(max(p0[2], p1[2], p2[2]) / cell_m)
+            tri = (p0, p1, p2)
+            for ix in range(ix0, ix1 + 1):
+                for iz in range(iz0, iz1 + 1):
+                    grid[(ix, iz)].append(tri)
+    return grid
+
+
+def _road_y_above(
+    x: float,
+    y: float,
+    z: float,
+    road_grid: dict[tuple[int, int], list[tuple[Vec3, Vec3, Vec3]]],
+    cell_m: float = 8.0,
+) -> Optional[float]:
+    """Return road Y if an upward-facing full-speed road lies within [-0.05, 1.0] m vertically of (x, y, z)."""
+    tris = road_grid.get((math.floor(x / cell_m), math.floor(z / cell_m)))
+    if not tris:
+        return None
+    best_hy: Optional[float] = None
+    best_dist = float("inf")
+    for p0, p1, p2 in tris:
+        if x < min(p0[0], p1[0], p2[0]) - 1e-4 or x > max(p0[0], p1[0], p2[0]) + 1e-4:
+            continue
+        if z < min(p0[2], p1[2], p2[2]) - 1e-4 or z > max(p0[2], p1[2], p2[2]) + 1e-4:
+            continue
+        d00 = (p1[0] - p0[0]) * (p2[2] - p0[2]) - (p1[2] - p0[2]) * (p2[0] - p0[0])
+        if abs(d00) < 1e-9:
+            continue
+        u = ((x - p0[0]) * (p2[2] - p0[2]) - (z - p0[2]) * (p2[0] - p0[0])) / d00
+        v = ((p1[0] - p0[0]) * (z - p0[2]) - (p1[2] - p0[2]) * (x - p0[0])) / d00
+        if u >= -1e-4 and v >= -1e-4 and (u + v) <= 1.0 + 1e-4:
+            hy = p0[1] + u * (p1[1] - p0[1]) + v * (p2[1] - p0[1])
+            dy = hy - y
+            if -0.05 <= dy <= 1.0 and abs(dy) < best_dist:
+                best_dist = abs(dy)
+                best_hy = hy
+    return best_hy
+
+
+def _excise_buried_slow_triangles(
+    sub: SpmSubmeshGeom,
+    road_grid: dict[tuple[int, int], list[tuple[Vec3, Vec3, Vec3]]],
+    max_depth: int = 3,
+    max_edge_m: float = 2.5,
+) -> SpmSubmeshGeom:
+    """Adaptively subdivide and drop slowdown triangles buried beneath full-speed road surfaces."""
+    if not road_grid or not sub.indices_stk:
+        return sub
+    pos = list(sub.positions_stk)
+    norms = list(sub.normals_stk)
+    uvs = list(sub.uv1)
+    edge_mid: dict[tuple[int, int], int] = {}
+    kept_indices: list[int] = []
+
+    def is_buried(pt: Vec3) -> bool:
+        return _road_y_above(pt[0], pt[1], pt[2], road_grid) is not None
+
+    def get_mid(a: int, b: int) -> int:
+        key = (a, b) if a < b else (b, a)
+        existing = edge_mid.get(key)
+        if existing is not None:
+            return existing
+        pa, pb = pos[a], pos[b]
+        na, nb = norms[a], norms[b]
+        ua, ub = uvs[a], uvs[b]
+        idx = len(pos)
+        pos.append((0.5 * (pa[0] + pb[0]), 0.5 * (pa[1] + pb[1]), 0.5 * (pa[2] + pb[2])))
+        nx, ny, nz = 0.5 * (na[0] + nb[0]), 0.5 * (na[1] + nb[1]), 0.5 * (na[2] + nb[2])
+        nlen = math.sqrt(nx * nx + ny * ny + nz * nz)
+        norms.append((nx / nlen, ny / nlen, nz / nlen) if nlen > 1e-9 else (0.0, 1.0, 0.0))
+        uvs.append((0.5 * (ua[0] + ub[0]), 0.5 * (ua[1] + ub[1])))
+        edge_mid[key] = idx
+        return idx
+
+    def process(i0: int, i1: int, i2: int, depth: int) -> None:
+        p0, p1, p2 = pos[i0], pos[i1], pos[i2]
+        c = ((p0[0] + p1[0] + p2[0]) / 3.0, (p0[1] + p1[1] + p2[1]) / 3.0, (p0[2] + p1[2] + p2[2]) / 3.0)
+        b0, b1, b2, bc = is_buried(p0), is_buried(p1), is_buried(p2), is_buried(c)
+        if b0 and b1 and b2 and bc:
+            return
+        m01 = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]), 0.5 * (p0[2] + p1[2]))
+        m12 = (0.5 * (p1[0] + p2[0]), 0.5 * (p1[1] + p2[1]), 0.5 * (p1[2] + p2[2]))
+        m20 = (0.5 * (p2[0] + p0[0]), 0.5 * (p2[1] + p0[1]), 0.5 * (p2[2] + p0[2]))
+        if not (b0 or b1 or b2 or bc or is_buried(m01) or is_buried(m12) or is_buried(m20)):
+            kept_indices.extend((i0, i1, i2))
+            return
+        longest = max(math.dist(p0, p1), math.dist(p1, p2), math.dist(p2, p0))
+        if depth < max_depth and longest > max_edge_m:
+            a = get_mid(i0, i1)
+            b = get_mid(i1, i2)
+            c_idx = get_mid(i2, i0)
+            process(i0, a, c_idx, depth + 1)
+            process(a, i1, b, depth + 1)
+            process(c_idx, b, i2, depth + 1)
+            process(a, b, c_idx, depth + 1)
+            return
+        if bc or (int(b0) + int(b1) + int(b2) >= 2):
+            return
+        kept_indices.extend((i0, i1, i2))
+
+    idxs = sub.indices_stk
+    for k in range(0, len(idxs) - 2, 3):
+        process(idxs[k], idxs[k + 1], idxs[k + 2], 0)
+    return dataclasses.replace(sub, positions_stk=pos, normals_stk=norms, uv1=uvs, indices_stk=kept_indices)
+
+
+def _split_connected_components(
+    tri_list: list[tuple[int, int, int]],
+    pos: Sequence[Vec3],
+) -> list[list[tuple[int, int, int]]]:
+    """Split triangles in one cell into vertex-connected components (separates opposite embankments)."""
+    if len(tri_list) <= 1:
+        return [tri_list] if tri_list else []
+    q_to_tris: dict[tuple[float, float, float], list[int]] = defaultdict(list)
+    tri_keys: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]] = []
+    for t_idx, (i0, i1, i2) in enumerate(tri_list):
+        ks = (
+            (round(pos[i0][0], 3), round(pos[i0][1], 3), round(pos[i0][2], 3)),
+            (round(pos[i1][0], 3), round(pos[i1][1], 3), round(pos[i1][2], 3)),
+            (round(pos[i2][0], 3), round(pos[i2][1], 3), round(pos[i2][2], 3)),
+        )
+        tri_keys.append(ks)
+        for k in ks:
+            q_to_tris[k].append(t_idx)
+
+    visited = [False] * len(tri_list)
+    components: list[list[tuple[int, int, int]]] = []
+    for start in range(len(tri_list)):
+        if visited[start]:
+            continue
+        visited[start] = True
+        queue = [start]
+        comp_indices: list[int] = []
+        head = 0
+        while head < len(queue):
+            cur = queue[head]
+            head += 1
+            comp_indices.append(cur)
+            for k in tri_keys[cur]:
+                for nb in q_to_tris[k]:
+                    if not visited[nb]:
+                        visited[nb] = True
+                        queue.append(nb)
+        comp_indices.sort()
+        components.append([tri_list[idx] for idx in comp_indices])
+    return components
+
+
 def _chunk_submesh_per_material(
     sub_rbx: SpmSubmeshGeom,
     material_name: str,
     all_quad_centers_stk: Sequence[tuple[float, float]],
     rules: Optional[ChunkRules] = None,
+    is_slowdown: bool = False,
 ) -> list[dict[str, Any]]:
     """Split ONE material submesh into spatial + normal-band convex-safe collision chunks."""
     rules = rules if rules is not None else get_profile("sandtrack").chunk_rules
@@ -786,6 +962,8 @@ def _chunk_submesh_per_material(
     zoned = rules.zoned_cells.get(mat_lower)
     if zoned is None and rules.zone_everything and not single_chunk:
         zoned = rules.zone_default
+    if is_slowdown and rules.split_slowdown_components and zoned is not None:
+        zoned = (min(zoned[0], 12.0), min(zoned[1] or 4.0, 4.0), zoned[2], zoned[3])
     near_dist_sq = rules.near_dist_m * rules.near_dist_m
     cells: dict[tuple[int, int, int, int, int, int], list[tuple[int, int, int]]] = defaultdict(list)
 
@@ -839,34 +1017,36 @@ def _chunk_submesh_per_material(
 
     chunks: list[dict[str, Any]] = []
     for key in sorted(cells.keys()):
-        tri_list = cells[key]
-        remap: dict[int, int] = {}
-        local_world: list[Vec3] = []
-        chunk_tris: list[int] = []
-        for i0, i1, i2 in tri_list:
-            for orig in (i0, i1, i2):
-                if orig not in remap:
-                    remap[orig] = len(local_world) + 1
-                    local_world.append(pos[orig])
-                chunk_tris.append(remap[orig])
-        xs = [v[0] for v in local_world]
-        ys = [v[1] for v in local_world]
-        zs = [v[2] for v in local_world]
-        cx = 0.5 * (min(xs) + max(xs))
-        cy = 0.5 * (min(ys) + max(ys))
-        cz = 0.5 * (min(zs) + max(zs))
-        verts_flat: list[float] = []
-        for vx, vy, vz in local_world:
-            verts_flat.extend([round(vx - cx, 4), round(vy - cy, 4), round(vz - cz, 4)])
-        chunks.append(
-            {
-                "material": material_name,
-                "materialStem": stem,
-                "center": [round(cx, 4), round(cy, 4), round(cz, 4)],
-                "verts": verts_flat,
-                "tris": chunk_tris,
-            }
-        )
+        raw_tris = cells[key]
+        groups = _split_connected_components(raw_tris, pos) if (is_slowdown and rules.split_slowdown_components) else [raw_tris]
+        for tri_list in groups:
+            remap: dict[int, int] = {}
+            local_world: list[Vec3] = []
+            chunk_tris: list[int] = []
+            for i0, i1, i2 in tri_list:
+                for orig in (i0, i1, i2):
+                    if orig not in remap:
+                        remap[orig] = len(local_world) + 1
+                        local_world.append(pos[orig])
+                    chunk_tris.append(remap[orig])
+            xs = [v[0] for v in local_world]
+            ys = [v[1] for v in local_world]
+            zs = [v[2] for v in local_world]
+            cx = 0.5 * (min(xs) + max(xs))
+            cy = 0.5 * (min(ys) + max(ys))
+            cz = 0.5 * (min(zs) + max(zs))
+            verts_flat: list[float] = []
+            for vx, vy, vz in local_world:
+                verts_flat.extend([round(vx - cx, 4), round(vy - cy, 4), round(vz - cz, 4)])
+            chunks.append(
+                {
+                    "material": material_name,
+                    "materialStem": stem,
+                    "center": [round(cx, 4), round(cy, 4), round(cz, 4)],
+                    "verts": verts_flat,
+                    "tris": chunk_tris,
+                }
+            )
     return chunks
 
 
@@ -880,10 +1060,29 @@ def build_track_collision_chunks(
     quads = _parse_quads(track_dir / "quads.xml")
     all_quad_centers = [(0.25 * sum(p[0] for p in q), 0.25 * sum(p[2] for p in q)) for q in quads]
     scene_root = ET.parse(track_dir / "scene.xml").getroot()
+    library_root = assets_root / "library" if assets_root is not None else None
+    scene = resolve_scene(track_dir, scene_root, library_root)
+    mats = load_material_flags(track_dir, assets_root, sorted(scene.library_children))
+    col_subs = collision_submeshes(track_dir, scene_root, profile, assets_root)
+    road_grid = _build_road_grid(col_subs, mats) if profile.chunk_rules.excise_buried_slowdown else None
     chunks: list[dict[str, Any]] = []
-    for sub, material in collision_submeshes(track_dir, scene_root, profile, assets_root):
+    for sub, material in col_subs:
+        mf = mats.get(material.lower())
+        is_slowdown = bool(mf is not None and mf.max_speed_fraction < 1.0)
+        if is_slowdown and road_grid is not None:
+            sub = _excise_buried_slow_triangles(sub, road_grid)
+        if not sub.indices_stk:
+            continue
         sub_rbx = convert_submesh_to_rbx(sub)
-        chunks.extend(_chunk_submesh_per_material(sub_rbx, material, all_quad_centers, profile.chunk_rules))
+        chunks.extend(
+            _chunk_submesh_per_material(
+                sub_rbx,
+                material,
+                all_quad_centers,
+                profile.chunk_rules,
+                is_slowdown=is_slowdown,
+            )
+        )
     return chunks
 
 
@@ -1100,6 +1299,12 @@ def emit_sandtrack_data_lua(report: dict[str, Any], out_lua: Path, revision: str
 # disagree with CanCollide on a visual part.
 VISUAL_PART_FLAGS: dict[str, bool] = {"Anchored": True, "CanCollide": False, "CanQuery": False, "CanTouch": False}
 
+# STK 1.5 Material::isTransparent() & Material::useAlphaChannel()
+# (src/graphics/material.hpp:L284-L295, sp_shader_manager.cpp:L101-L120)
+TRANSPARENT_SHADERS: frozenset[str] = frozenset({"alphablend", "displace", "additive"})
+ALPHA_SHADERS: frozenset[str] = frozenset({"alphatest", "alphablend", "displace", "additive", "grass", "unlit"})
+DEFAULT_MATTE_ROUGHNESS_ID = "rbxassetid://95967558727570"
+
 
 def _resolve_tex_id(tex_name: str, textures: dict[str, str], aliases: dict[str, str]) -> tuple[str, str]:
     resolved_name = aliases.get(tex_name.lower(), tex_name)
@@ -1152,7 +1357,9 @@ def emit_track_rbxmx(
     def xml_vec3(name: str, v: Sequence[float]) -> str:
         return f'<Vector3 name="{name}"><X>{v[0]}</X><Y>{v[1]}</Y><Z>{v[2]}</Z></Vector3>'
 
-    rough_id = textures.get("matte_roughness.png", "")
+    default_rough_id = textures.get("matte_roughness.png", "")
+    if profile.material_culling and not default_rough_id:
+        default_rough_id = DEFAULT_MATTE_ROUGHNESS_ID
 
     def append_mesh_part(
         target_lines: list[str],
@@ -1172,9 +1379,19 @@ def emit_track_rbxmx(
         m_info = mat_meta.get(tex_name.lower(), {})
         nm_name = m_info.get("normal_map", "")
         nm_id = textures.get(nm_name, "") if nm_name else ""
+        shader = str(m_info.get("shader") or "solid").strip().lower()
         alpha_mode = 1 if resolved_tex.lower() in profile.alpha_textures else 0
-        if profile.alpha_from_materials and m_info.get("shader") in ("alphatest", "alphablend", "grass", "additive"):
+        if profile.alpha_from_materials and shader in ALPHA_SHADERS:
             alpha_mode = 1
+        if profile.material_culling:
+            bc = m_info.get("backface_culling")
+            double_sided = (not bool(bc)) if bc is not None else (shader in TRANSPARENT_SHADERS)
+            cast_shadow: Optional[bool] = shader not in TRANSPARENT_SHADERS
+            rough_id = "" if bool(m_info.get("gloss_map")) else default_rough_id
+        else:
+            double_sided = True
+            cast_shadow = None
+            rough_id = default_rough_id
 
         attrs: dict[str, Any] = {
             "MeshAssetId": mesh_id,
@@ -1185,16 +1402,20 @@ def emit_track_rbxmx(
             "DesiredCollisionFidelity": "Box",
         }
 
-        target_lines.extend(
+        props_lines = [
+            f'      <Item class="MeshPart" referent="{next_ref()}">',
+            "        <Properties>",
+            f'          <string name="Name">{_xml_escape(name)}</string>',
+            f'          <bool name="Anchored">{"true" if VISUAL_PART_FLAGS["Anchored"] else "false"}</bool>',
+            f'          <bool name="CanCollide">{"true" if VISUAL_PART_FLAGS["CanCollide"] else "false"}</bool>',
+            f'          <bool name="CanTouch">{"true" if VISUAL_PART_FLAGS["CanTouch"] else "false"}</bool>',
+            f'          <bool name="CanQuery">{"true" if VISUAL_PART_FLAGS["CanQuery"] else "false"}</bool>',
+            f'          <bool name="DoubleSided">{"true" if double_sided else "false"}</bool>',
+        ]
+        if cast_shadow is not None:
+            props_lines.append(f'          <bool name="CastShadow">{"true" if cast_shadow else "false"}</bool>')
+        props_lines.extend(
             [
-                f'      <Item class="MeshPart" referent="{next_ref()}">',
-                "        <Properties>",
-                f'          <string name="Name">{_xml_escape(name)}</string>',
-                f'          <bool name="Anchored">{"true" if VISUAL_PART_FLAGS["Anchored"] else "false"}</bool>',
-                f'          <bool name="CanCollide">{"true" if VISUAL_PART_FLAGS["CanCollide"] else "false"}</bool>',
-                f'          <bool name="CanTouch">{"true" if VISUAL_PART_FLAGS["CanTouch"] else "false"}</bool>',
-                f'          <bool name="CanQuery">{"true" if VISUAL_PART_FLAGS["CanQuery"] else "false"}</bool>',
-                '          <bool name="DoubleSided">true</bool>',
                 '          <float name="Transparency">0.0</float>',
                 f'          <Content name="MeshId"><url>{_xml_escape(mesh_id)}</url></Content>',
                 f'          <Content name="TextureID"><url>{_xml_escape(tex_id)}</url></Content>',
@@ -1208,6 +1429,7 @@ def emit_track_rbxmx(
                 "        </Properties>",
             ]
         )
+        target_lines.extend(props_lines)
         if tex_id:
             target_lines.extend(
                 [

@@ -71,6 +71,8 @@ local function hydrateMeshPart(placeholder: MeshPart): MeshPart?
 	created.CanQuery = placeholder.CanQuery
 	created.Massless = placeholder.Massless
 	created.DoubleSided = placeholder.DoubleSided
+	created.Transparency = placeholder.Transparency
+	created.CastShadow = placeholder.CastShadow
 	created.Size = placeholder.Size
 	created.CFrame = placeholder.CFrame
 	created.Color = placeholder.Color

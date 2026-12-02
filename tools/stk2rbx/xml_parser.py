@@ -214,6 +214,10 @@ class MaterialData:
     collision_detect: bool = False
     collision_reaction: str = "normal"  # "normal" | "reset" | "push" | "push-soccer"
     friction: float = 1.0
+    shader: str = "solid"
+    backface_culling: Optional[bool] = None
+    normal_map: str = ""
+    gloss_map: str = ""
 
 
 def parse_materials_xml(path: Path) -> list[MaterialData]:
@@ -260,6 +264,12 @@ def parse_materials_xml(path: Path) -> list[MaterialData]:
                 collision_detect=_parse_bool(child.get("collision-detect"), False),
                 collision_reaction=reaction,
                 friction=_parse_float(child.get("friction"), 1.0),
+                shader=(child.get("shader") or "solid").strip().lower(),
+                backface_culling=_parse_bool(child.get("backface-culling"), True)
+                if child.get("backface-culling") is not None
+                else None,
+                normal_map=(child.get("normal-map") or "").strip(),
+                gloss_map=(child.get("gloss-map") or "").strip(),
             )
         )
     return materials

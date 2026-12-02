@@ -121,6 +121,11 @@ def _resolve_model(elem: ET.Element, groups: dict[str, list[tuple[str, float]]])
     return model, group
 
 
+def _skip_for_forward_track(elem: ET.Element) -> bool:
+    cond = (elem.get("if") or "").strip().lower()
+    return cond in ("istrackreverse", "isreverse")
+
+
 def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[PlacedModel]:
     """Models placed by the track's own scene.xml (everything except <library> nodes)."""
     groups = parse_lod_groups(scene_root)
@@ -128,7 +133,7 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
     track_el = scene_root.find("track")
     if track_el is not None:
         for el in track_el:
-            if el.tag != "static-object":
+            if el.tag != "static-object" or _skip_for_forward_track(el):
                 continue
             model, group = _resolve_model(el, groups)
             if not model:
@@ -148,6 +153,8 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
                 )
             )
     for el in scene_root.findall("object"):
+        if _skip_for_forward_track(el):
+            continue
         model, group = _resolve_model(el, groups)
         if not model:
             continue

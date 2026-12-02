@@ -154,4 +154,28 @@ return {
 			assertEqual(lobby.settings.trackId, "zengarden", "lobby settings hold the real track")
 		end,
 	},
+	{
+		name = "every registered track has a valid distinct thumbnail Asset ID",
+		fn = function()
+			local seen: { [string]: string } = {}
+			local zenId: string? = nil
+			for _, entry in CatalogData.tracks do
+				assertTrue(type(entry.screenshotId) == "string", entry.id .. " screenshotId is string")
+				assertTrue(
+					string.match(entry.screenshotId, "^rbxassetid://%d+$") ~= nil,
+					entry.id .. " screenshotId format: " .. tostring(entry.screenshotId)
+				)
+				assertTrue(
+					seen[entry.screenshotId] == nil,
+					entry.id .. " shares screenshotId with " .. tostring(seen[entry.screenshotId])
+				)
+				seen[entry.screenshotId] = entry.id
+				if entry.id == "zengarden" then
+					zenId = entry.screenshotId
+				end
+			end
+			assertEqual(zenId, "rbxassetid://109667483620273", "zengarden screenshotId")
+			assertTrue(zenId ~= "rbxassetid://73761720415471", "zengarden must not use blank gradient")
+		end,
+	},
 }

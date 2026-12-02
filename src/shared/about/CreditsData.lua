@@ -547,10 +547,16 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
-		asset = "assets/tracks/zengarden/textures/{dynamic_clouds,rock_grey,tree_zen,water_light2,waterlily,waterparticles,zenSky,zenSkyTop}_substitute_cc0.png, sshot-zengarden.png, wood_substitute_cc0.png",
+		asset = "assets/tracks/zengarden/textures/{dynamic_clouds,rock_grey,tree_zen,water_light2,waterlily,waterparticles,zenSky,zenSkyTop}_substitute_cc0.png, wood_substitute_cc0.png",
 		author = "OpenKart contributors",
 		license = "CC0",
 		scope = "self-authored",
+	},
+	{
+		asset = "assets/tracks/zengarden/textures/sshot-zengarden.jpg (Zen Garden menu preview)",
+		author = 'Jean-Manuel "Samuncle" Clémençon',
+		license = "CC-BY-SA 3.0",
+		scope = "package-level (track render)",
 	},
 	{
 		asset = 'assets/audio/roblox_assets.json music.garden (Zen Garden music, "Secret Garden")',

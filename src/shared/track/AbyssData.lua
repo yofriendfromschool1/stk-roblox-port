@@ -392,10 +392,6 @@ AbyssData.expectedBounds = table.freeze({
 		size = table.freeze({ 0.1344, 3.342, 13.5168 }),
 		tris = 12,
 	}),
-	["AuxStartCheckerReverse_00_stkflag_blueCheckBorard_a"] = table.freeze({
-		size = table.freeze({ 0.1848, 3.4198, 13.7033 }),
-		tris = 12,
-	}),
 	["AuxUnderwaterLights_00_underwater_lights"] = table.freeze({
 		size = table.freeze({ 157.873, 28.4196, 136.4474 }),
 		tris = 512,
@@ -424,10 +420,6 @@ AbyssData.expectedBounds = table.freeze({
 	["AuxSubmarineSphereA_06_stk_metalRustedBlue_a"] = table.freeze({
 		size = table.freeze({ 4.8751, 5.126, 4.5777 }),
 		tris = 110,
-	}),
-	["AuxStartingSignReverse_00_stkflag_pinkStartingLine_a"] = table.freeze({
-		size = table.freeze({ 0.0, 2.8386, 7.0317 }),
-		tris = 8,
 	}),
 	["AuxWindowsRestaurant_00_oceanicWater"] = table.freeze({
 		size = table.freeze({ 104.824, 8.9029, 165.5531 }),

@@ -37,6 +37,8 @@ class ChunkRules:
     zone_default: tuple[float, float, float, float] = (25.0, 8.0, 80.0, 40.0)
     near_dist_m: float = 55.0
     min_altitude_studs: float = 0.01
+    excise_buried_slowdown: bool = True
+    split_slowdown_components: bool = True
 
 
 SANDTRACK_CHUNK_RULES = ChunkRules(
@@ -68,6 +70,8 @@ SANDTRACK_CHUNK_RULES = ChunkRules(
         "texture_egypte.jpg": (15.0, 8.0, 60.0, 30.0),
         "bumpy_surface.png": (20.0, 8.0, 80.0, 40.0),
     },
+    excise_buried_slowdown=False,
+    split_slowdown_components=False,
 )
 
 
@@ -98,7 +102,9 @@ class TrackProfile:
     # Display name; ``None`` reads track.xml.
     display_name: Optional[str] = None
     # Mark SurfaceAppearance AlphaMode from the material shader (alphatest / alphablend) as well.
-    alpha_from_materials: bool = False
+    alpha_from_materials: bool = True
+    # Apply STK 1.5 backface-culling / transparent CastShadow / default matte RoughnessMap rules.
+    material_culling: bool = True
     # Textures this port stands in for with a self-authored CC0 file (no upstream license grant).
     substitute_textures: frozenset[str] = frozenset()
 
@@ -136,6 +142,8 @@ SANDTRACK_PROFILE = TrackProfile(
     ),
     chunk_rules=SANDTRACK_CHUNK_RULES,
     display_name="Shifting Sands",
+    alpha_from_materials=False,
+    material_culling=False,
 )
 
 # Zen Garden: textures below have no license stanza at any scope (track, textures/, root licenses.txt),

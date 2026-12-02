@@ -18,7 +18,7 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "name": "Zen Garden",
         "designer": "Jean-Manuel Clémençon",
         "defaultLaps": 4,  # stk-assets tracks/zengarden/track.xml default-number-of-laps
-        "screenshotAssetKey": "sshot-zengarden.png",
+        "screenshotAssetKey": "sshot-zengarden.jpg",
     },
     "abyss": {
         "name": "Antediluvian Abyss",

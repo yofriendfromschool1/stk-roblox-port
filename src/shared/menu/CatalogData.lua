@@ -34,7 +34,7 @@ local CatalogData = {
 			name = "Zen Garden",
 			designer = "Jean-Manuel Clémençon",
 			defaultLaps = 4,
-			screenshotId = "rbxassetid://73761720415471",
+			screenshotId = "rbxassetid://109667483620273",
 			playable = true,
 		},
 		{

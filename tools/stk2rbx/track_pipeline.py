@@ -68,8 +68,6 @@ def _recipes(track_id: str) -> dict[str, Any]:
         "water_light2_substitute_cc0.png": lambda: (128, 128, sub.water_surface(128, 14, (60, 110, 150), 170)),
         "waterlily_substitute_cc0.png": lambda: (128, 128, sub.leaf_cards(128, 15, (70, 130, 70), 6)),
         "waterparticles_substitute_cc0.png": lambda: (64, 64, sub.water_surface(64, 16, (200, 225, 240), 90)),
-        # Menu card: the upstream screenshot.jpg has no license grant, so a plain dusk gradient stands in.
-        "sshot-zengarden.png": lambda: (512, 512, sub.screenshot_card(512, 512, (34, 30, 70), (190, 120, 90))),
         "zenSky_substitute_cc0.png": lambda: (256, 256, sub.sky_gradient(256, 17, (10, 12, 30), (74, 50, 58), 70)),
         "zenSkyTop_substitute_cc0.png": lambda: (256, 256, sub.sky_zenith(256, 18, (10, 12, 30), 120)),
     }
@@ -308,14 +306,22 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
 
     materials_meta: dict[str, dict[str, Any]] = {}
     for key, m in track_dir_mats.items():
-        materials_meta[key] = {"normal_map": ""}
+        materials_meta[key] = {
+            "normal_map": m.normal_map,
+            "gloss_map": m.gloss_map,
+            "shader": m.shader,
+            "backface_culling": m.backface_culling,
+        }
     lib_mats = [assets_root / "library" / d.name / "materials.xml" for d in _library_dirs(assets_root, report)]
     for src in (assets_root / "textures" / "materials.xml", *lib_mats, track_dir / "materials.xml"):
         if not src.is_file():
             continue
         for el in ET.parse(src).getroot().iter("material"):
-            entry = materials_meta.setdefault(el.get("name", "").lower(), {"normal_map": ""})
+            entry = materials_meta.setdefault(el.get("name", "").lower(), {"normal_map": "", "gloss_map": ""})
             entry["normal_map"] = el.get("normal-map", entry["normal_map"])
+            entry["gloss_map"] = el.get("gloss-map", entry.get("gloss_map", ""))
             entry["shader"] = el.get("shader", entry.get("shader", ""))
+            if el.get("backface-culling") is not None:
+                entry["backface_culling"] = el.get("backface-culling", "").strip().lower() in ("true", "1", "yes", "y")
     emit_track_rbxmx(report, manifest, repo_root / "assets" / "roblox" / "tracks" / f"{track_id}.rbxmx", materials_meta, profile)
     return {"parts": len(manifest.get("submeshes", {})), "textures": len(manifest.get("textures", {}))}

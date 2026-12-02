@@ -1010,6 +1010,141 @@ class TestStk2Rbx(unittest.TestCase):
         self.assertEqual([k["id"] for k in catalog["karts"]], expected_karts)
         self.assertTrue(all(t["playable"] for t in catalog["tracks"]))
         self.assertTrue(all(k["playable"] for k in catalog["karts"]))
+        ids = [t["screenshotId"] for t in catalog["tracks"]]
+        self.assertEqual(len(ids), len(set(ids)), "track screenshotIds must be distinct")
+        zen = next(t for t in catalog["tracks"] if t["id"] == "zengarden")
+        self.assertEqual(zen["screenshotId"], "rbxassetid://109667483620273")
+
+    def test_emit_track_rbxmx_shaders_and_backface_culling(self) -> None:
+        from tools.stk2rbx.track_emit import DEFAULT_MATTE_ROUGHNESS_ID, emit_track_rbxmx
+        from tools.stk2rbx.track_profiles import TrackProfile
+
+        report = {
+            "track_id": "testtrack",
+            "submeshes": [
+                {"part_name": "Sub_displace", "texture_1": "water.png", "triangle_count": 2, "vertex_count": 4, "world_center_studs": [0, 0, 0], "size_studs": [2, 2, 2]},
+                {"part_name": "Sub_solid", "texture_1": "wall.png", "triangle_count": 2, "vertex_count": 4, "world_center_studs": [0, 0, 0], "size_studs": [2, 2, 2]},
+                {"part_name": "Sub_nobc", "texture_1": "flag.png", "triangle_count": 2, "vertex_count": 4, "world_center_studs": [0, 0, 0], "size_studs": [2, 2, 2]},
+                {"part_name": "Sub_alpha", "texture_1": "leaf.png", "triangle_count": 2, "vertex_count": 4, "world_center_studs": [0, 0, 0], "size_studs": [2, 2, 2]},
+            ],
+        }
+        manifest = {
+            "textures": {
+                "water.png": "rbxassetid://11",
+                "wall.png": "rbxassetid://12",
+                "flag.png": "rbxassetid://13",
+                "leaf.png": "rbxassetid://14",
+            },
+            "submeshes": {
+                "Sub_displace": {"meshId": "rbxassetid://21"},
+                "Sub_solid": {"meshId": "rbxassetid://22"},
+                "Sub_nobc": {"meshId": "rbxassetid://23"},
+                "Sub_alpha": {"meshId": "rbxassetid://24"},
+            },
+        }
+        mats_meta = {
+            "water.png": {"shader": "displace", "normal_map": "", "gloss_map": ""},
+            "wall.png": {"shader": "solid", "normal_map": "", "gloss_map": ""},
+            "flag.png": {"shader": "solid", "backface_culling": False, "normal_map": "", "gloss_map": ""},
+            "leaf.png": {"shader": "alphatest", "normal_map": "", "gloss_map": ""},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "testtrack.rbxmx"
+            emit_track_rbxmx(report, manifest, out, materials_meta=mats_meta, profile=TrackProfile(track_id="testtrack"))
+            root = ET.fromstring(out.read_text(encoding="utf-8"))
+        by_name: dict[str, tuple[str, str, str, str]] = {}
+        for item in root.iter("Item"):
+            if item.get("class") != "MeshPart":
+                continue
+            props = item.find("Properties")
+            name = next(s.text for s in props.findall("string") if s.get("name") == "Name")
+            bools = {b.get("name"): b.text for b in props.findall("bool")}
+            sa = item.find("Item").find("Properties")
+            am = next(t.text for t in sa.findall("token") if t.get("name") == "AlphaMode")
+            rm = next(c.find("url").text for c in sa.findall("Content") if c.get("name") == "RoughnessMap")
+            by_name[name] = (bools["DoubleSided"], bools["CastShadow"], am, rm)
+        self.assertEqual(by_name["Sub_displace"], ("true", "false", "1", DEFAULT_MATTE_ROUGHNESS_ID))
+        self.assertEqual(by_name["Sub_solid"], ("false", "true", "0", DEFAULT_MATTE_ROUGHNESS_ID))
+        self.assertEqual(by_name["Sub_nobc"], ("true", "true", "0", DEFAULT_MATTE_ROUGHNESS_ID))
+        self.assertEqual(by_name["Sub_alpha"], ("false", "true", "1", DEFAULT_MATTE_ROUGHNESS_ID))
+
+    def test_resolve_track_models_skips_reverse_only_objects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = ET.fromstring(
+                "<scene><track model='main.spm'>"
+                "<static-object model='forward.spm'/>"
+                "<static-object model='rev.spm' if='isTrackReverse'/>"
+                "</track>"
+                "<object type='animation' interaction='ghost' model='fwd_anim.spm'/>"
+                "<object type='animation' interaction='ghost' model='rev_anim.spm' if='isReverse'/>"
+                "</scene>"
+            )
+            placed = resolve_track_models(Path(tmp), scene)
+            self.assertEqual([p.model for p in placed], ["forward.spm", "fwd_anim.spm"])
+
+    def test_excise_buried_slow_triangles_and_split_components(self) -> None:
+        import dataclasses
+        from tools.stk2rbx.kart_emit import SpmSubmeshGeom
+        from tools.stk2rbx.track_emit import (
+            _build_road_grid,
+            _excise_buried_slow_triangles,
+            _split_connected_components,
+        )
+        from tools.stk2rbx.xml_parser import MaterialData
+
+        # Road strip x in [-5, 5], z in [-10, 10], y = 1.0
+        road_sub = SpmSubmeshGeom(
+            submesh_index=0,
+            material_id=0,
+            texture_1="road.png",
+            texture_2="",
+            positions_stk=[(-5.0, 1.0, -10.0), (5.0, 1.0, -10.0), (5.0, 1.0, 10.0), (-5.0, 1.0, 10.0)],
+            normals_stk=[(0.0, 1.0, 0.0)] * 4,
+            uv1=[(0.0, 0.0)] * 4,
+            indices_stk=[0, 2, 1, 0, 3, 2],
+            bbox_min_stk=(-5.0, 1.0, -10.0),
+            bbox_max_stk=(5.0, 1.0, 10.0),
+        )
+        # Grass at y = 0.95 (5 cm below road) spanning x in [-20, 20], z in [-10, 10]
+        grass_buried = SpmSubmeshGeom(
+            submesh_index=1,
+            material_id=1,
+            texture_1="grass.png",
+            texture_2="",
+            positions_stk=[(-20.0, 0.95, -10.0), (20.0, 0.95, -10.0), (20.0, 0.95, 10.0), (-20.0, 0.95, 10.0)],
+            normals_stk=[(0.0, 1.0, 0.0)] * 4,
+            uv1=[(0.0, 0.0)] * 4,
+            indices_stk=[0, 2, 1, 0, 3, 2],
+            bbox_min_stk=(-20.0, 0.95, -10.0),
+            bbox_max_stk=(20.0, 0.95, 10.0),
+        )
+        # Grass at y = -2.0 (3 m below bridge) must be preserved
+        grass_under_bridge = dataclasses.replace(
+            grass_buried,
+            positions_stk=[(-20.0, -2.0, -10.0), (20.0, -2.0, -10.0), (20.0, -2.0, 10.0), (-20.0, -2.0, 10.0)],
+            bbox_min_stk=(-20.0, -2.0, -10.0),
+            bbox_max_stk=(20.0, -2.0, 10.0),
+        )
+        mats = {
+            "road.png": MaterialData(name="road.png", max_speed_fraction=1.0),
+            "grass.png": MaterialData(name="grass.png", max_speed_fraction=0.75),
+        }
+        grid = _build_road_grid([(road_sub, "road.png"), (grass_buried, "grass.png")], mats)
+        excised = _excise_buried_slow_triangles(grass_buried, grid)
+        self.assertGreater(len(excised.indices_stk), 0)
+        # No kept triangle centroid should lie inside the road strip x in [-4.5, 4.5]
+        tris = [
+            (excised.indices_stk[k], excised.indices_stk[k + 1], excised.indices_stk[k + 2])
+            for k in range(0, len(excised.indices_stk), 3)
+        ]
+        for i0, i1, i2 in tris:
+            cx = (excised.positions_stk[i0][0] + excised.positions_stk[i1][0] + excised.positions_stk[i2][0]) / 3.0
+            self.assertGreater(abs(cx), 4.5)
+        comps = _split_connected_components(tris, excised.positions_stk)
+        self.assertEqual(len(comps), 2, "left and right embankments must split into 2 disjoint components")
+
+        preserved = _excise_buried_slow_triangles(grass_under_bridge, grid)
+        self.assertEqual(len(preserved.indices_stk), 6)
 
 
 RACE_TRACK_IDS = [
