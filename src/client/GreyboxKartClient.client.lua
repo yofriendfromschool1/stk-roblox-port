@@ -162,7 +162,7 @@ local function createDebugHud()
 	end
 
 	local creditLbl = makeRow("Attribution", 13, 11, Color3.fromRGB(125, 132, 145))
-	creditLbl.Text = "Unofficial SuperTuxKart 1.5 port (supertuxkart.net)"
+	creditLbl.Text = "Unofficial SuperTuxKart 1.5 port (GPLv3-or-later)"
 
 	return {
 		gui = gui,

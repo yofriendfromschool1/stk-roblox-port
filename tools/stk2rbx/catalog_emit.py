@@ -14,6 +14,36 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 5,
         "screenshotAssetKey": "sshot-sandtrack.jpg",
     },
+    "zengarden": {
+        "name": "Zen Garden",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 4,  # stk-assets tracks/zengarden/track.xml default-number-of-laps
+        "screenshotAssetKey": "sshot-zengarden.png",
+    },
+    "abyss": {
+        "name": "Antediluvian Abyss",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-abyss.jpg",
+    },
+    "lighthouse": {
+        "name": "Around the Lighthouse",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 4,
+        "screenshotAssetKey": "sshot-lighthouse.jpg",
+    },
+    "snowmountain": {
+        "name": "Northern Resort",
+        "designer": "Canis Lupus",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-snowmountain.jpg",
+    },
+    "xr591": {
+        "name": "XR591",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-xr591.jpg",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {
@@ -51,14 +81,13 @@ def build_catalog(repo_root: Path) -> dict[str, list[dict[str, Any]]]:
     tracks: list[dict[str, Any]] = []
     tracks_dir = repo_root / "assets" / "tracks"
     if tracks_dir.is_dir():
-        for manifest_path in sorted(tracks_dir.glob("*/roblox_assets.json")):
-            track_dir = manifest_path.parent
-            track_id = track_dir.name
+        for track_id, meta in TRACK_METADATA.items():
+            manifest_path = tracks_dir / track_id / "roblox_assets.json"
+            rbxmx_path = repo_root / "assets" / "roblox" / "tracks" / f"{track_id}.rbxmx"
+            if not manifest_path.is_file() or not rbxmx_path.is_file():
+                continue
             doc = json.loads(manifest_path.read_text(encoding="utf-8"))
             if not doc.get("track_id") or not doc.get("textures"):
-                continue
-            meta = TRACK_METADATA.get(track_id)
-            if not meta:
                 continue
             tracks.append(
                 {
@@ -66,7 +95,8 @@ def build_catalog(repo_root: Path) -> dict[str, list[dict[str, Any]]]:
                     "name": meta["name"],
                     "designer": meta["designer"],
                     "defaultLaps": int(meta["defaultLaps"]),
-                    "screenshotId": menu_assets.get(meta["screenshotAssetKey"], ""),
+                    "screenshotId": menu_assets.get(meta["screenshotAssetKey"])
+                    or doc["textures"].get(meta["screenshotAssetKey"], ""),
                     "playable": True,
                 }
             )

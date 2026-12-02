@@ -1,0 +1,2303 @@
+{
+ "assets": {
+  "003c77f3ded6d9e39ba2bee64f979e1328bdf2fb98022d219f6c9851644d1339": {
+   "Model": {
+    "assetId": "133314554715842",
+    "firstUsedBy": "abyss/Submesh_01_gfxGlow_green_a"
+   }
+  },
+  "010d28b11158c237091c62bc6e7b26d12aedc07507f15619930f1d2d2af007d7": {
+   "Model": {
+    "assetId": "80326132191608",
+    "firstUsedBy": "abyss/Lib_stklib_redSeaweed_a_00_stktex_seaFlower_a"
+   }
+  },
+  "012797bbbfa647546f6ddac5eff00d3d485cd483a22409567f3ab0dc87e20133": {
+   "Model": {
+    "assetId": "75462548714649",
+    "firstUsedBy": "abyss/Submesh_09_stk_generic_ironA"
+   }
+  },
+  "025da4ede669937602ca6a5f41de4bcf5e0f28be82cc9be38cb608ea1c6a1ba6": {
+   "Decal": {
+    "assetId": "132659466746023",
+    "firstUsedBy": "zengarden/stk_generic_rockSnow_a.png",
+    "resolvedId": "rbxassetid://81849321057344"
+   }
+  },
+  "0431a4475656f7e7e59243ac15c0517ad61a1fd12bb724950a084ca4d3f81946": {
+   "Model": {
+    "assetId": "83116821399491",
+    "firstUsedBy": "abyss/AuxStartingSignReverse_00_stkflag_pinkStartingLine_a"
+   }
+  },
+  "0530f3b7caae93204c98ef62f9722550a193a5b992b5d41aa5a7295396ab5953": {
+   "Model": {
+    "assetId": "102691436886871",
+    "firstUsedBy": "zengarden/Submesh_22_tree_zenRed",
+    "importFlipY180": true,
+    "meshSize": [
+     24.947629928588867,
+     7.991598129272461,
+     26.9755859375
+    ],
+    "resolvedId": "rbxassetid://86393774056530"
+   }
+  },
+  "05f81781b28d4489a86681b255967a951c566557b10474eccc945540e2e76389": {
+   "Model": {
+    "assetId": "118222764782496",
+    "firstUsedBy": "zengarden/AuxBridgeLod50_00_JapanwoodBridge",
+    "importFlipY180": true,
+    "meshSize": [
+     16.454519271850586,
+     17.707820892333984,
+     5.368790626525879
+    ],
+    "resolvedId": "rbxassetid://106829840285344"
+   }
+  },
+  "05ff44039089898426ebe15f4e2ca0f9cd55b4cff31167b50100e81b9539f0db": {
+   "Model": {
+    "assetId": "104129891965185",
+    "firstUsedBy": "abyss/AuxSubmarineSphereA_01_gfxGlow_green_a"
+   }
+  },
+  "07c1841e742e0684945c57d989d4be8a2d94f6f063c674408590e2246010e6eb": {
+   "Model": {
+    "assetId": "110321602412746",
+    "firstUsedBy": "abyss/Lib_stklib_reef_a_01_stktex_coralDisk_a"
+   }
+  },
+  "095b5e4ac39eebade09aeedd4562f5ce983bf3ad00f202fad098c124e0c558ee": {
+   "Model": {
+    "assetId": "101063843790461",
+    "firstUsedBy": "sandtrack/Submesh_04_oasis_water",
+    "importFlipY180": true,
+    "meshSize": [
+     412.5549,
+     23.2009,
+     280.4048
+    ],
+    "resolvedId": "rbxassetid://74151578961721"
+   }
+  },
+  "0a00220221717d6062309f5887bc27361c9c3ee37ce29c60915dc974fe554520": {
+   "Model": {
+    "assetId": "75336854003788",
+    "firstUsedBy": "sandtrack/Submesh_01_camel_col",
+    "importFlipY180": true,
+    "meshSize": [
+     1.1941,
+     2.9611,
+     3.8371
+    ],
+    "resolvedId": "rbxassetid://126429038223651"
+   }
+  },
+  "0aad72e515c9c2dd342935173fd3294f266a2d40d4f64cc50544878d57c70b81": {
+   "Decal": {
+    "assetId": "109365226299620",
+    "firstUsedBy": "abyss/stktex_coralDisk_a.png"
+   }
+  },
+  "0c0454d6d558a52fdf2fd5dafacbe5e2a4161bfdd17d32f2e652b32373517b31": {
+   "Model": {
+    "assetId": "126890927417833",
+    "firstUsedBy": "abyss/Lib_stklib_seaLantern_a_02_stk_generic_ironA"
+   }
+  },
+  "0cfe160f1db8aa9fceabaf70750eb68029535608c1aadada8895c325ae08946f": {
+   "Model": {
+    "assetId": "112974191814158",
+    "firstUsedBy": "zengarden/Lib_stklib_redToriiPortal_a_02_stktex_generic_WoodF",
+    "importFlipY180": true,
+    "meshSize": [
+     28.64693260192871,
+     7.1199798583984375,
+     2.497600793838501
+    ],
+    "resolvedId": "rbxassetid://82714191927991"
+   }
+  },
+  "0ee0191b6455dfdf9d6d8d6be83cb0eb3df138e39ac3512f2e952e6a34868426": {
+   "Decal": {
+    "assetId": "80315186389942",
+    "firstUsedBy": "zengarden/waterparticles_substitute_cc0.png",
+    "resolvedId": "rbxassetid://75350376908965"
+   }
+  },
+  "0f04b32abceceff1da6ddbae34e22c7c9568826a5476f94f5b81a7e97cb5e77e": {
+   "Model": {
+    "assetId": "110237642915039",
+    "firstUsedBy": "sandtrack/Lib_stklib_lowPalmTree_a_01_stktex_lowPalmTree_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.9433,
+     15.6355,
+     3.9433
+    ],
+    "resolvedId": "rbxassetid://73167185969682"
+   }
+  },
+  "10ab4ceb5355db569a6ca478e3445ea3da6bd4b624029ce287b21029c9c14c46": {
+   "Model": {
+    "assetId": "81261705572673",
+    "firstUsedBy": "zengarden/AuxWaterlily_00_waterlily",
+    "importFlipY180": true,
+    "meshSize": [
+     15.570943832397461,
+     0,
+     13.020170211791992
+    ],
+    "resolvedId": "rbxassetid://126323560796835"
+   }
+  },
+  "10b0128730a420c6e9e326c3b7540ad5325104170f9d09d8686250504aa6fe1f": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/road_nm.png",
+    "resolvedId": "rbxassetid://115579901862190"
+   }
+  },
+  "11f1ef0b23a3878f906063692232996953a0df8af4dc698a1dd6f9dc99fe8c47": {
+   "Model": {
+    "assetId": "77299126394789",
+    "firstUsedBy": "zengarden/Lib_stklib_redToriiPortal_a_01_stktex_generic_WoodC",
+    "importFlipY180": true,
+    "meshSize": [
+     21.73853302001953,
+     15.319903373718262,
+     2.257188081741333
+    ],
+    "resolvedId": "rbxassetid://125271450513548"
+   }
+  },
+  "13222ca882509768b6337e2966b17f4ff3c2370bb5ffec73f521378cf1a3eaa5": {
+   "Decal": {
+    "assetId": "133009132213996",
+    "firstUsedBy": "abyss/sky2.jpg"
+   }
+  },
+  "13beb15adb49c0979ab14536eda512b41e3b246c415ea4b86fb78083c01975c0": {
+   "Decal": {
+    "assetId": "80965075528541",
+    "firstUsedBy": "abyss/stk_longEmptyPanel_a.png"
+   }
+  },
+  "14750310f89b8230a57dee60d1e8070daa6ca3a5f7cc8328f9783d088e7dffec": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/water_light.png",
+    "resolvedId": "rbxassetid://74484616890040"
+   }
+  },
+  "159975e8e5bb74fe81953eadd6c1a408770abd831b4293bf331aaa7029160c03": {
+   "Decal": {
+    "assetId": "77201478067735",
+    "firstUsedBy": "zengarden/monumentWater2.png",
+    "resolvedId": "rbxassetid://129559514066949"
+   }
+  },
+  "17a81a480fcd20f531f38cc00dcaf64a6d9003eb739872949d8919d6537f4254": {
+   "Decal": {
+    "assetId": "80289593113241",
+    "firstUsedBy": "abyss/stktex_generic_cobbleStoneA_Normal.png"
+   }
+  },
+  "182ab6cfc022e84e672be3f63f39a12fd5e33988ced852bf404df0027235e364": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/stktex_lowPalmTree_a.png",
+    "resolvedId": "rbxassetid://84058243666350"
+   }
+  },
+  "186087b06e7745b2f7b4c4f92b075a8510598c4478e323ebee1daed123cce1c5": {
+   "Model": {
+    "assetId": "135710283135232",
+    "firstUsedBy": "abyss/Submesh_17_stktex_generic_cobbleStoneA"
+   }
+  },
+  "196147aceff7828fbcf8966aae956b8cb4a8f91598e171b444ee23bdc06ba29f": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/stktex_palmLeafDry_a.png",
+    "resolvedId": "rbxassetid://110113130487984"
+   }
+  },
+  "1a975d243dfcf48f5e7ab23d43c9eb410b6b06898409a2798a341a3c808e3765": {
+   "Model": {
+    "assetId": "113975254509480",
+    "firstUsedBy": "abyss/Lib_stklib_silvianFence_a_01_stk_greyMetal_a"
+   }
+  },
+  "1af75f0bac64348e3332aa965632d0dd115d8153b0f73f2cfc8f3019e5e4ab47": {
+   "Decal": {
+    "assetId": "121976019730350",
+    "firstUsedBy": "zengarden/JapanwoodBridge.jpg",
+    "resolvedId": "rbxassetid://116536485596056"
+   }
+  },
+  "1bcf075a8ade7aeefd89c9524929fa9758c57183755909ca73396cca06ccfa51": {
+   "Model": {
+    "assetId": "102974711035312",
+    "firstUsedBy": "zengarden/Submesh_07_koiFish",
+    "importFlipY180": true,
+    "meshSize": [
+     156.313232421875,
+     3.786562442779541,
+     51.67692947387695
+    ],
+    "resolvedId": "rbxassetid://132743425346148"
+   }
+  },
+  "1d36d2bc7353a0e2d24ab24ef52e52be2b18bc0e2f6bd6f3d1c3957e309acd3c": {
+   "Model": {
+    "assetId": "125488881862191",
+    "firstUsedBy": "abyss/Submesh_23_stktex_rope_a"
+   }
+  },
+  "1e173282f90cf1233b028ce441ad37c5ab4dcda4f094c0af6416501f77480ae4": {
+   "Decal": {
+    "assetId": "124213504975906",
+    "firstUsedBy": "abyss/sky1.jpg"
+   }
+  },
+  "1eb39d6eb59a4811d9c01e853710a4f5af28ffa1fa6b4cd0ea5f847b359b46d2": {
+   "Decal": {
+    "assetId": "91750357094550",
+    "firstUsedBy": "zengarden/stkflag_stkVertical_a.png",
+    "resolvedId": "rbxassetid://138985586289293"
+   }
+  },
+  "201b124f616dee4b612ff76428af13583eba364ccbb15c48641b2881cb4a91f0": {
+   "Decal": {
+    "assetId": "82774434257464",
+    "firstUsedBy": "abyss/stkflag_blueCheckBorard_a.png"
+   }
+  },
+  "2029134c2c8d34ce880df5b3548a7bc78f3415c27c45b5ab489e405671d0b2b9": {
+   "Decal": {
+    "assetId": "82927270829786",
+    "firstUsedBy": "zengarden/roadRoundBrick.jpg",
+    "resolvedId": "rbxassetid://107291128572198"
+   }
+  },
+  "205652c0670b3e065534f35c4d5ca857c3b68ea8bb806a08b37c7f45a40c03a5": {
+   "Decal": {
+    "assetId": "96163397641232",
+    "firstUsedBy": "zengarden/water_light3.png",
+    "resolvedId": "rbxassetid://108890096272651"
+   }
+  },
+  "20af3edec8452bcf115a665a78a4488e823aab4ee85cde1e222c778a83d47ba0": {
+   "Model": {
+    "assetId": "139746722705291",
+    "firstUsedBy": "zengarden/AuxLimitLod35_00_JapanwoodBridge",
+    "importFlipY180": true,
+    "meshSize": [
+     0.4621236026287079,
+     4.303580284118652,
+     2.2500863075256348
+    ],
+    "resolvedId": "rbxassetid://109160897457565"
+   }
+  },
+  "20e8cb7dcd0c6aa2e376ad23a326af6faab3af2a4059980da19f558ab66195bb": {
+   "Model": {
+    "assetId": "96891938538698",
+    "firstUsedBy": "abyss/Lib_stklib_seaweed_a_00_stktex_seaweed_a"
+   }
+  },
+  "224e2e590fa40350b8bbd2e98e974120812a5ba6562476185b878fb617a7c677": {
+   "Decal": {
+    "assetId": "89960919196006",
+    "firstUsedBy": "abyss/stk_greyMetal_a_Normal.png"
+   }
+  },
+  "22f428fda43bb52f8bb46b4a9749f6c9f0c00743679b45bc448e30ed6363a5be": {
+   "Model": {
+    "assetId": "84680819809931",
+    "firstUsedBy": "abyss/Submesh_03_glass_crack"
+   }
+  },
+  "2456f5c7032ba6fea6e2237b5faf3d2c5377616b1a54188e8ae76268974fb24e": {
+   "Model": {
+    "assetId": "111894528371645",
+    "firstUsedBy": "abyss/Submesh_19_stktex_generic_coral_a"
+   }
+  },
+  "251fc8eb8d7ea6696efb886636d45cc78764ee5561cfdfaf184f995744daa2c3": {
+   "Model": {
+    "assetId": "108156101805252",
+    "firstUsedBy": "sandtrack/Lib_stklib_lowPalmTree_a_00_stktex_lowPalmLeaf_a",
+    "importFlipY180": true,
+    "meshSize": [
+     12.2802,
+     12.2811,
+     10.6449
+    ],
+    "resolvedId": "rbxassetid://104006046571891"
+   }
+  },
+  "27b0cc47a388f66213fdf0737d2d973682f41c78c4b80fd58401938a33fa419f": {
+   "Decal": {
+    "assetId": "70642252867059",
+    "firstUsedBy": "abyss/underwater_lights.png"
+   }
+  },
+  "27d987fd0cd53fd343c55f7d542a8546f9d7b5c3e48db1c7cefcd416b669e9f3": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/egypt2.jpg",
+    "resolvedId": "rbxassetid://91313755323683"
+   }
+  },
+  "282b7a1effa4470021518658b973e54b7e87abfb2077decb9c44dcd6bd0354f3": {
+   "Model": {
+    "assetId": "88541933934842",
+    "firstUsedBy": "zengarden/AuxSakuralowLod100_00_sakura_leaves",
+    "importFlipY180": true,
+    "meshSize": [
+     4.818345546722412,
+     11.188275337219238,
+     4.8183465003967285
+    ],
+    "resolvedId": "rbxassetid://102050552207808"
+   }
+  },
+  "28708fdcabe29a2e7a4d885dd57f522213cd8630c8582ead91a420edc34f8ef6": {
+   "Model": {
+    "assetId": "75854950103697",
+    "firstUsedBy": "abyss/Lib_stklib_seaLantern_a_00_submesh"
+   }
+  },
+  "2bc17fe85627ccc434b3c5d76435c82ff147d6d03e785542228cbb24ee42b167": {
+   "Decal": {
+    "assetId": "108533392437268",
+    "firstUsedBy": "abyss/water_dark-transp-subsea.png"
+   }
+  },
+  "2c6e878b3811efd8f889ff7ef54811359e5239dbd0f60f633beaf431bbeaf018": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/stktex_palmLeaf_a.png",
+    "resolvedId": "rbxassetid://114102830983324"
+   }
+  },
+  "2c78b547e83019b8093b2ab19432c44044955934fec7c11b7805dfd1549773bd": {
+   "Decal": {
+    "assetId": "134125910281381",
+    "firstUsedBy": "zengarden/zenSkyTop_substitute_cc0.png",
+    "resolvedId": "rbxassetid://117063494669207"
+   }
+  },
+  "2caa635e7aa8b1b7384ab45bd35a2cae5c69a04c994e0a3c3659925338d908a1": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/pyramidwall.jpg",
+    "resolvedId": "rbxassetid://124942731068445"
+   }
+  },
+  "2d66b8ca94485ed6ea42e09bbb8e8b11d58653e9e3fb3f6f7306757d6c37e23a": {
+   "Decal": {
+    "assetId": "137325763507501",
+    "firstUsedBy": "abyss/sky3.jpg"
+   }
+  },
+  "2f3c4df41dc7a20e4a80eefb65f63340c4eb97f49be7caaba9b574f6a541df9d": {
+   "Model": {
+    "assetId": "136383008184984",
+    "firstUsedBy": "abyss/Lib_stklib_spiralBlueShell_a_00_stk_spiralBlueShell_a"
+   }
+  },
+  "2f4353f43146d95bee9c7834c84dfcf753f74eafba1b859a1bb430ced2bc3a7c": {
+   "Model": {
+    "assetId": "77248666150872",
+    "firstUsedBy": "abyss/AuxSubmarineSphereA_06_stk_metalRustedBlue_a"
+   }
+  },
+  "2f61d2ee3a3cfa4cb79bb86ed7c10202cf03ebb8a327a9542d9135b3d9aba199": {
+   "Decal": {
+    "assetId": "72292683158451",
+    "firstUsedBy": "zengarden/sakura_leaves_masked.png",
+    "resolvedId": "rbxassetid://75504717293684"
+   }
+  },
+  "2f627b2e9e35713857881d0ccda22874fee20e6105592d183e33b0836030ff7e": {
+   "Model": {
+    "assetId": "134693937734220",
+    "firstUsedBy": "abyss/Lib_stklib_mermaid_a_01_stk_lightGrayMetal_a"
+   }
+  },
+  "3144ab19aead465cf2d105572c86cbc54c13a51d35dc11e19c4ecb7c98479466": {
+   "Model": {
+    "assetId": "86272143272075",
+    "firstUsedBy": "zengarden/AuxBridgeLod50_01_japanRedWood",
+    "importFlipY180": true,
+    "meshSize": [
+     18.68841552734375,
+     20.38123321533203,
+     5.368790626525879
+    ],
+    "resolvedId": "rbxassetid://90319552389063"
+   }
+  },
+  "32ec8922619b9f77f57c2d8a1117d6891fc90ba2c2c7a57937a954b515ae017b": {
+   "Decal": {
+    "assetId": "101216677639114",
+    "firstUsedBy": "zengarden/tree_zen_substitute_cc0.png",
+    "resolvedId": "rbxassetid://71392881895585"
+   }
+  },
+  "3327d61d0523f3f65149aac49a4851feabcab8fdfddb82e395a03495046902a2": {
+   "Model": {
+    "assetId": "117980224694147",
+    "firstUsedBy": "abyss/Lib_stklib_piranha_a_01_stktex_piranhaScales_a"
+   }
+  },
+  "3378b5eebc6fc17ef197f7b74b0f5b7cff9b9f5b1d5f643a4b1a076b08e12bd9": {
+   "Model": {
+    "assetId": "132478774542244",
+    "firstUsedBy": "zengarden/Submesh_25_waterparticles",
+    "importFlipY180": true,
+    "meshSize": [
+     2,
+     0,
+     2
+    ],
+    "resolvedId": "rbxassetid://76805794197936"
+   }
+  },
+  "39404b49865f6f92bb57e23f7cbd37af1b17379181e72f47bed673fb1866953c": {
+   "Decal": {
+    "assetId": "113279214253006",
+    "firstUsedBy": "abyss/stk_generic_ironA.png"
+   }
+  },
+  "3a179877dc9b3a1e1ba2202b9865d650607ea5e351fb18d81a1d1b0c910e3365": {
+   "Decal": {
+    "assetId": "92763949631596",
+    "firstUsedBy": "abyss/stktex_generic_cobbleStoneA.png"
+   }
+  },
+  "3a5c09fbefd6dc45aa0e476f9e71d396ce6c6480252194eb8f32e88001d04760": {
+   "Model": {
+    "assetId": "111670349746723",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_03_japanRedWood",
+    "importFlipY180": true,
+    "meshSize": [
+     13.004129409790039,
+     13.004129409790039,
+     0.6437243819236755
+    ],
+    "resolvedId": "rbxassetid://139410118604075"
+   }
+  },
+  "3a962056d2cf86fe60435fb88b9fe84e0913c497997a318dd1f49012fcdd5294": {
+   "Decal": {
+    "assetId": "113461420117837",
+    "firstUsedBy": "abyss/stk_greyMetal_a.png"
+   }
+  },
+  "3abf64af4ac7234ed41fd547769944a7a4caa3f18baaa2949eedc83e0608cfb0": {
+   "Model": {
+    "assetId": "93555909921278",
+    "firstUsedBy": "sandtrack/Submesh_15_wood_planks1",
+    "importFlipY180": true,
+    "meshSize": [
+     64.7224,
+     21.2951,
+     86.8767
+    ],
+    "resolvedId": "rbxassetid://132207927287330"
+   }
+  },
+  "3b8c836ff6461e53784087d17dc427ae1c7e4d2a72b2e5d2c5c49727c2b37135": {
+   "Model": {
+    "assetId": "136605072653277",
+    "firstUsedBy": "zengarden/Submesh_09_monumentWater",
+    "importFlipY180": true,
+    "meshSize": [
+     5.7965545654296875,
+     16.359844207763672,
+     4.410999298095703
+    ],
+    "resolvedId": "rbxassetid://113924215343234"
+   }
+  },
+  "3c9a42c27e3000f2abba3a89c54da4fbe7e4de3bf7b56cebacd202fd266272fd": {
+   "Model": {
+    "assetId": "94118621013205",
+    "firstUsedBy": "sandtrack/Submesh_11_texture_egypte",
+    "importFlipY180": true,
+    "meshSize": [
+     324.6741,
+     26.9327,
+     248.6422
+    ],
+    "resolvedId": "rbxassetid://128276230968666"
+   }
+  },
+  "3e6ef1d28a67abccce56f0caa5df955e3050cd9fba18d6e37afb5efe9230b8d1": {
+   "Model": {
+    "assetId": "118045849672001",
+    "firstUsedBy": "abyss/Submesh_06_stk_generic_borderA"
+   }
+  },
+  "3ff29179459f68ca776acc466c04c5444863188e9803c4e1481a17c5f3e82b80": {
+   "Decal": {
+    "assetId": "109769603400059",
+    "firstUsedBy": "zengarden/detailJapan.png",
+    "resolvedId": "rbxassetid://132172136908701"
+   }
+  },
+  "41309c5da6a9853f49b55dac6cdabb93e47d273bfd28c8496a1852e4f4ea0384": {
+   "Decal": {
+    "assetId": "132938994413130",
+    "firstUsedBy": "zengarden/fence_pagoda.png",
+    "resolvedId": "rbxassetid://92030000026783"
+   }
+  },
+  "425f09143552955988a8c4329bab31fe4b89e69448549628be3595ad876f1050": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/monkey_col.png",
+    "resolvedId": "rbxassetid://133638954216140"
+   }
+  },
+  "43531f117423809cad718c74405e2ca35facf479d844c7251f8993b56c89a51b": {
+   "Model": {
+    "assetId": "132289061446395",
+    "firstUsedBy": "abyss/Lib_stklib_candle_a_01_gfx_distord_AlphaTested"
+   }
+  },
+  "436d7a045d0d40496fa485f9dda582c8de677ab6060e683c9ad2aeca8e866864": {
+   "Model": {
+    "assetId": "129727126253971",
+    "firstUsedBy": "zengarden/Submesh_00_Catail",
+    "importFlipY180": true,
+    "meshSize": [
+     1.3263473510742188,
+     3.201754093170166,
+     1.7197418212890625
+    ],
+    "resolvedId": "rbxassetid://121207985657730"
+   }
+  },
+  "43b4fd910d040e4f4734e4f5a5702c9a9e80d3adf6abf672f546d7e362ea94ee": {
+   "Model": {
+    "assetId": "77589438435813",
+    "firstUsedBy": "abyss/Lib_stklib_mermaid_a_02_stk_metalRustedBlue_a"
+   }
+  },
+  "44033b749e4602c1b91e46357604e31378906a4e2503d50f6198b730eab2dad9": {
+   "Model": {
+    "assetId": "76694475949206",
+    "firstUsedBy": "sandtrack/Lib_stklib_accacia_a_00_stk_accacia_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.6489,
+     5.1545,
+     4.8
+    ],
+    "resolvedId": "rbxassetid://108055460223500"
+   }
+  },
+  "443be51a82faad0e06e448c3953b5f4a46c3036a4c62f0b42f4355d91508f89b": {
+   "Decal": {
+    "assetId": "109618096528831",
+    "firstUsedBy": "abyss/stktex_piranhaScales_a.png"
+   }
+  },
+  "4457180d78927f28db78b514032ff7e454981a9f7bc91d41bb35b3a0c9667724": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/sphinx.png",
+    "resolvedId": "rbxassetid://86971642585689"
+   }
+  },
+  "44bc4b89f93be376c77ac767344218ec7abaed4f70295b68bc7bd0371db1f1c2": {
+   "Model": {
+    "assetId": "102940763043153",
+    "firstUsedBy": "zengarden/AuxBridgeLod50_02_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     19.728307723999023,
+     20.728099822998047,
+     3.7965402603149414
+    ],
+    "resolvedId": "rbxassetid://115820923897516"
+   }
+  },
+  "46604634735e9010b5e6cf6e8635ce540ca9678f4f314c6c3e40906931daf319": {
+   "Decal": {
+    "assetId": "126864886031242",
+    "firstUsedBy": "abyss/stktex_waterfall_a.png"
+   }
+  },
+  "476b048a0e6493db5d421a7b7fdf20d8b1a4a658894a1d1723120de82dceb71f": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/pyramidwall_nm.png",
+    "resolvedId": "rbxassetid://125127744897744"
+   }
+  },
+  "47d0c5c8a53790f24193e3fd0886802abb4314818cf3d12b99df0670310490b4": {
+   "Model": {
+    "assetId": "128019764248516",
+    "firstUsedBy": "zengarden/Submesh_16_shintoB",
+    "importFlipY180": true,
+    "meshSize": [
+     35.05912780761719,
+     4.5419111251831055,
+     35.27812957763672
+    ],
+    "resolvedId": "rbxassetid://131983853932710"
+   }
+  },
+  "48516f848d89ce7a428cd970485c62c0727e887bb9f71bd04c1bce86eb1d7af5": {
+   "Decal": {
+    "assetId": "138827352308160",
+    "firstUsedBy": "zengarden/stklib_conifer_a_low.png",
+    "resolvedId": "rbxassetid://84540373978242"
+   }
+  },
+  "4a8cae96aeec3bff842c8a062fa90ab38d056b1bdb1145f8b4444f4caeaa754d": {
+   "Model": {
+    "assetId": "134826741723003",
+    "firstUsedBy": "zengarden/AuxPineverylow_00_tree_1Low",
+    "importFlipY180": true,
+    "meshSize": [
+     23.880773544311523,
+     0.06628751754760742,
+     12.769356727600098
+    ],
+    "resolvedId": "rbxassetid://76848470737628"
+   }
+  },
+  "4b608d00e356568d7ad162a75a4e5559aeb4d19779b6365be953d2ec4c777aa3": {
+   "Decal": {
+    "assetId": "92153322420995",
+    "firstUsedBy": "abyss/gfxGlow_blue_a.png"
+   }
+  },
+  "4d64382581ae74016abf8a1e0f06bbb0f83c0dbe0040a5986a2f63e47c4ae2fe": {
+   "Model": {
+    "assetId": "106751134152577",
+    "firstUsedBy": "zengarden/Submesh_04_grass",
+    "importFlipY180": true,
+    "meshSize": [
+     199.54861450195312,
+     6.150403022766113,
+     181.14874267578125
+    ],
+    "resolvedId": "rbxassetid://81994191918818"
+   }
+  },
+  "4e96b29526d3ccd5e8d0ec22b23b9916f9a967da2174b1073fd85acda1813fbb": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/road.jpg",
+    "resolvedId": "rbxassetid://132919119427148"
+   }
+  },
+  "4f065f3748f6ba6b60f6f9dfe5bcd0476ff4a2c45c7761947fc284bc2ddaf9e6": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/matte_roughness.png",
+    "resolvedId": "rbxassetid://95967558727570"
+   }
+  },
+  "4f670f41b95e7d08697c2786c2686355611afb60e70b6b2266777272a5853312": {
+   "Model": {
+    "assetId": "134410796644800",
+    "firstUsedBy": "sandtrack/Lib_stklib_agave_a_00_stktex_agave_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.2628,
+     1.5793,
+     3.1618
+    ],
+    "resolvedId": "rbxassetid://118611578263604"
+   }
+  },
+  "50239b321aa28bf7e5bad154241a915fff7e67d8e803127f65cb5b5e8d242932": {
+   "Model": {
+    "assetId": "103108200306606",
+    "firstUsedBy": "abyss/Lib_stklib_silvianFence_a_02_stk_metalRustedBlue_a"
+   }
+  },
+  "53161979d663c731ca2cb9edf4dfaaa13815fe1c919f53925d404d5489b56d66": {
+   "Decal": {
+    "assetId": "110469929728512",
+    "firstUsedBy": "zengarden/stktex_generic_WoodC.png",
+    "resolvedId": "rbxassetid://91044775014425"
+   }
+  },
+  "53b9a2dd1eaa333681a3d92c24ac679344b86a1720f3055b46ca90a8a68cbe65": {
+   "Model": {
+    "assetId": "130551260881292",
+    "firstUsedBy": "abyss/AuxWindowsRestaurant_00_oceanicWater"
+   }
+  },
+  "54657e0f69ca0af536057497043b5b1e6caf85df0bd6cf6fefe4509875325745": {
+   "Model": {
+    "assetId": "113826390277153",
+    "firstUsedBy": "abyss/Submesh_15_stk_metalRustedBlue_a"
+   }
+  },
+  "55192a990084887b76fe9bcc457a8469de5ec420f12fda3f29be4df62697921c": {
+   "Model": {
+    "assetId": "114176588592765",
+    "firstUsedBy": "abyss/Submesh_22_stktex_generic_waterConcreteA"
+   }
+  },
+  "5698d4f3c17ba15bfee76219bbd23d02d0036bada23f4d2ba48e1af54ed57730": {
+   "Decal": {
+    "assetId": "105553989453486",
+    "firstUsedBy": "zengarden/landscapeMountFudji.jpg",
+    "resolvedId": "rbxassetid://101672391197699"
+   }
+  },
+  "5967cae65d002e03d7488f5f42f38423a894e7d09240d528721650f9285f2e81": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/sand.png",
+    "resolvedId": "rbxassetid://82684804291769"
+   }
+  },
+  "59a0a9a3a6d0065dbd4bb71d4a75b603962499d940b53a1d883da229f40ee37d": {
+   "Model": {
+    "assetId": "71796901556320",
+    "firstUsedBy": "abyss/Submesh_14_stk_lowPolyFish_a"
+   }
+  },
+  "59ab91300733be0894ff7640688dad0ed478ced01f9e3e90c8106772d725ed1a": {
+   "Decal": {
+    "assetId": "93057113356369",
+    "firstUsedBy": "abyss/stk_lightGrayMetal_a.png"
+   }
+  },
+  "5b8b15fa9890c6500449c257adfcb9c9efee9dc6c37c3f0393b39ef2911f8dae": {
+   "Decal": {
+    "assetId": "95196351367089",
+    "firstUsedBy": "zengarden/stktex_generic_WoodF.png",
+    "resolvedId": "rbxassetid://113267968201324"
+   }
+  },
+  "5ba29d0bff11c23de2c88f3c8c0d71c135b851c950ba18594b5bb5688a65ce69": {
+   "Decal": {
+    "assetId": "76524711906891",
+    "firstUsedBy": "abyss/sshot-abyss.jpg"
+   }
+  },
+  "5ecb2ffe1d0826ac0c0367b694c55e5d865a85484447c25eaa8e7cfd38831552": {
+   "Model": {
+    "assetId": "133222059839763",
+    "firstUsedBy": "zengarden/Submesh_24_water_light3",
+    "importFlipY180": true,
+    "meshSize": [
+     61.697322845458984,
+     0,
+     61.69731903076172
+    ],
+    "resolvedId": "rbxassetid://103279918217355"
+   }
+  },
+  "5ed46c4bd55ff75c176e07dce4b36c4e0e5a20c02e3a55164467356e2dc8cb72": {
+   "Model": {
+    "assetId": "113656280010318",
+    "firstUsedBy": "sandtrack/AuxGhostBridge_00_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     72.6945,
+     23.8408,
+     101.8858
+    ],
+    "resolvedId": "rbxassetid://71902954157391"
+   }
+  },
+  "5f4e718c2f84d38e33c25607ca3e524297ed48087abcbbed102ea2f05ef42e10": {
+   "Model": {
+    "assetId": "132051824990838",
+    "firstUsedBy": "abyss/Submesh_13_stk_longEmptyPanel_a"
+   }
+  },
+  "5f545d703b417be7da1480434548a16426d02ff4f3254674417002ac3d41dd43": {
+   "Model": {
+    "assetId": "103121949411018",
+    "firstUsedBy": "zengarden/AuxSakurapineLod45_00_sakura_leaves",
+    "importFlipY180": true,
+    "meshSize": [
+     16.300899505615234,
+     11.765084266662598,
+     17.845985412597656
+    ],
+    "resolvedId": "rbxassetid://131076344969332"
+   }
+  },
+  "6017ba7cc55702dc315a91b17c5ebb768ef58567e34d344525e0bdaaa1835da6": {
+   "Decal": {
+    "assetId": "114506888297554",
+    "firstUsedBy": "abyss/stktex_generic_waterConcreteA.png"
+   }
+  },
+  "60b810a6d699619f383bf2a370979a0a5dea1de517d7d59a5bc14e5e26ae16ff": {
+   "Model": {
+    "assetId": "75121250594314",
+    "firstUsedBy": "zengarden/AuxSakurapineLod45_01_tree_zen",
+    "importFlipY180": true,
+    "meshSize": [
+     6.978358268737793,
+     12.864593505859375,
+     14.049081802368164
+    ],
+    "resolvedId": "rbxassetid://72831805235503"
+   }
+  },
+  "6140740cb07bad4085acb9d493c306ad2813b4e130548f3bd959453080a65590": {
+   "Model": {
+    "assetId": "123455959199836",
+    "firstUsedBy": "zengarden/Submesh_14_rock_grey",
+    "importFlipY180": true,
+    "meshSize": [
+     12.538116455078125,
+     6.2271881103515625,
+     8.814156532287598
+    ],
+    "resolvedId": "rbxassetid://135351502656614"
+   }
+  },
+  "631a4812460369954898aab7152b6a2f6afd3456837ddbdc067c819516eb78d3": {
+   "Model": {
+    "assetId": "76334290913573",
+    "firstUsedBy": "sandtrack/Submesh_03_monkey_col",
+    "importFlipY180": true,
+    "meshSize": [
+     24.9044,
+     13.2888,
+     14.1654
+    ],
+    "resolvedId": "rbxassetid://118653569627926"
+   }
+  },
+  "647a1b8382600cd0e468c5b6a7c7b663aea08bc513b6c9127885e05c03edd1bd": {
+   "Model": {
+    "assetId": "123599189251941",
+    "firstUsedBy": "abyss/Lib_stklib_poseidon_a_03_stk_metalRustedBlue_a"
+   }
+  },
+  "64fdfa1f13312ab3bf45d268639666507cc4e349c43bc5510c217851a858d940": {
+   "Model": {
+    "assetId": "105806908506662",
+    "firstUsedBy": "abyss/Submesh_20_stktex_generic_rockA"
+   }
+  },
+  "6569d407cc2c7222f22d1f00131c494a852b15f40b61db36dfce1d46573655ac": {
+   "Decal": {
+    "assetId": "128178114151219",
+    "firstUsedBy": "abyss/gfxGlow_green_a.png"
+   }
+  },
+  "685abf99a58aa2c8d704b16c8a298138b3ed50b6d5dd9d5b3436d1a5edd69f34": {
+   "Model": {
+    "assetId": "91367040267578",
+    "firstUsedBy": "abyss/Submesh_04_oceanicWater"
+   }
+  },
+  "68c5216b4002f195e272286892d233814d8cb5c8db64d3f05bac5af2cfb7961d": {
+   "Model": {
+    "assetId": "119452837024918",
+    "firstUsedBy": "zengarden/Submesh_11_monumentWater3",
+    "importFlipY180": true,
+    "meshSize": [
+     5.8672637939453125,
+     16.359844207763672,
+     4.481712341308594
+    ],
+    "resolvedId": "rbxassetid://138938345273754"
+   }
+  },
+  "6b54c147e39f2660ac1aaa292c12368c321370f41b0ab2c5caf5dcb6362749f1": {
+   "Decal": {
+    "assetId": "89401122563788",
+    "firstUsedBy": "abyss/stktex_seaweed_a.png"
+   }
+  },
+  "6d9c8bf80b53e31531afbc246cbc11b86615bddae106948def1c80cbfdae1eb9": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/stktex_agave_a.png",
+    "resolvedId": "rbxassetid://138031266468585"
+   }
+  },
+  "6e7917381adb71721a3f7438e42b8223750dbad0df5100a96382d4cf22e58191": {
+   "Model": {
+    "assetId": "87995869004455",
+    "firstUsedBy": "abyss/Submesh_02_gfxGlow_yellow_a"
+   }
+  },
+  "6fd25519735129a9cd2e2d527f51f6542f09b846ca337caef7f1d23f362ffc9d": {
+   "Model": {
+    "assetId": "107193352211008",
+    "firstUsedBy": "zengarden/Submesh_13_rockTograss",
+    "importFlipY180": true,
+    "meshSize": [
+     211.04092407226562,
+     19.53530502319336,
+     182.24972534179688
+    ],
+    "resolvedId": "rbxassetid://139128639117631"
+   }
+  },
+  "6ff7498ef00aa75c79bebbab243e29d23f166ade803a482a37bc867598c1f903": {
+   "Decal": {
+    "assetId": "79870618490857",
+    "firstUsedBy": "zengarden/waterlily_substitute_cc0.png",
+    "resolvedId": "rbxassetid://133606159837512"
+   }
+  },
+  "7021a3372104f31e693453a7459de6a315a86d06d87883489e31d9bb66f46f0a": {
+   "Model": {
+    "assetId": "110585158717576",
+    "firstUsedBy": "abyss/Lib_stklib_redCrab_a_00_stk_redCrab_a"
+   }
+  },
+  "71a960f52b5df74ce6792889918296cedc670775da76a0a109b12095b01cd84e": {
+   "Model": {
+    "assetId": "139867177794298",
+    "firstUsedBy": "abyss/AuxStartingSign_00_stkflag_pinkStartingLine_a"
+   }
+  },
+  "72eb754492f9b7c70758b13bb91d22fb71d0b5647644617abfd1f39c9ba74bdf": {
+   "Decal": {
+    "assetId": "85635238234555",
+    "firstUsedBy": "abyss/stktex_rope_a.png"
+   }
+  },
+  "7320a1a63ddf9d1034efe74082d570e991bc992e2239dba948599d3df5661dcf": {
+   "Model": {
+    "assetId": "72051818818487",
+    "firstUsedBy": "abyss/AuxSubmarineSphereA_04_stk_greyMetal_a"
+   }
+  },
+  "738b270ac1398c3065ceb2a8990add369801d6af893a10324609e6a348ec0fa4": {
+   "Model": {
+    "assetId": "104543068644597",
+    "firstUsedBy": "sandtrack/Submesh_08_seabed",
+    "importFlipY180": true,
+    "meshSize": [
+     404.7379,
+     26.4879,
+     269.4221
+    ],
+    "resolvedId": "rbxassetid://110473508462918"
+   }
+  },
+  "73a3f961a4c7dfea35e65fc6636f8aef5ee8feddb80d8689355ce2671adc3553": {
+   "Model": {
+    "assetId": "132533663937657",
+    "firstUsedBy": "abyss/Lib_stklib_mermaid_a_00_submesh"
+   }
+  },
+  "75a54718b51caf68cff85832806b628d45a9df754f6ab25b37fe684802cb7024": {
+   "Decal": {
+    "assetId": "91493461536826",
+    "firstUsedBy": "zengarden/rock_grey_substitute_cc0.png",
+    "resolvedId": "rbxassetid://79229010879556"
+   }
+  },
+  "767a4bd4a766e92b028d715eb20b13178d1dc96cd3204901ba6fd49b2cee1faa": {
+   "Decal": {
+    "assetId": "111620674950451",
+    "firstUsedBy": "zengarden/rockTograss.png",
+    "resolvedId": "rbxassetid://89458813894130"
+   }
+  },
+  "76b5cb333b2a4e9af90b10527d9135b207515fa14bda544f97175f61ed8cc5af": {
+   "Decal": {
+    "assetId": "132580127823198",
+    "firstUsedBy": "zengarden/grass.jpg",
+    "resolvedId": "rbxassetid://106493092329125"
+   }
+  },
+  "7739e1b6bca94b2a8ec19f3ce3cc8ae8a9863c6f137714371cdfba7da64f9f4b": {
+   "Model": {
+    "assetId": "114987164798753",
+    "firstUsedBy": "zengarden/Submesh_21_tree_zen",
+    "importFlipY180": true,
+    "meshSize": [
+     8.646383285522461,
+     11.55811882019043,
+     8.359892845153809
+    ],
+    "resolvedId": "rbxassetid://138970928630765"
+   }
+  },
+  "77a9127ed11c362f57087aa24b4064cfb050a7ac0f1194d9353cc5c1fa5152d0": {
+   "Model": {
+    "assetId": "120648292477046",
+    "firstUsedBy": "sandtrack/Submesh_10_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     35.2489,
+     25.4281,
+     51.6743
+    ],
+    "resolvedId": "rbxassetid://93193257609653"
+   }
+  },
+  "78a7454967a1365166db18aa5a628f1b060e24d12322daa59588a29d9ac658e7": {
+   "Decal": {
+    "assetId": "99371355877873",
+    "firstUsedBy": "abyss/stk_generic_gridA.png"
+   }
+  },
+  "79e4ff39e62c9dd6c900d1ff9963b7e5fb5f58d8d0b572d7e9b6be971b08ebd1": {
+   "Model": {
+    "assetId": "94477983825726",
+    "firstUsedBy": "abyss/AuxSubmarineSphereA_05_stk_longEmptyPanel_a"
+   }
+  },
+  "7b96550cff219673696b04e18c8ebcd62dfaa6fcc16ad18fffd153d9497de457": {
+   "Decal": {
+    "assetId": "105446685874601",
+    "firstUsedBy": "abyss/stk_generic_borderA.png"
+   }
+  },
+  "7c46c7ba0f2eb2462c87a5266f2220acd9ca70ec7be23e8d66462ded46526623": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/oasis-water.png",
+    "resolvedId": "rbxassetid://78980673392486"
+   }
+  },
+  "7ebf71d240545dd7c4a5d438482ff759ba61334d962cb1d1e1e025f594b3af84": {
+   "Model": {
+    "assetId": "72944954472370",
+    "firstUsedBy": "abyss/Lib_stklib_silvianFence_a_00_stk_goldMetal_a"
+   }
+  },
+  "7f8713b97b987755739bf7e67a056c3f13a9fef448cbc40abd2e69514022b834": {
+   "Decal": {
+    "assetId": "89211051951429",
+    "firstUsedBy": "abyss/gfxGlow_yellow_a.png"
+   }
+  },
+  "80232e32feb70c884d348eabff904aba67f5a4a00642ee4c2481362b69ab7172": {
+   "Decal": {
+    "assetId": "106281068022098",
+    "firstUsedBy": "zengarden/pagoda_wall.png",
+    "resolvedId": "rbxassetid://86003526700033"
+   }
+  },
+  "81aaceabb3468f5658142210a2a66e2f22e40c1766c082ec6c47c3d6c1f7aa01": {
+   "Decal": {
+    "assetId": "96526068716005",
+    "firstUsedBy": "abyss/stktex_generic_rockA.png"
+   }
+  },
+  "826fdee802ea8c10ff0d0bd2557b7a70b5cca3f665d06bf50fe1adaec0c2ce1a": {
+   "Decal": {
+    "assetId": "113475280722446",
+    "firstUsedBy": "zengarden/tree_zenRed.jpg",
+    "resolvedId": "rbxassetid://135536188074126"
+   }
+  },
+  "837e35a68e26fa684e7af11cb7c07840434200bc0ea9b7c321369911ff60f469": {
+   "Model": {
+    "assetId": "105373961894967",
+    "firstUsedBy": "abyss/AuxSubmarineSphereA_00_submesh"
+   }
+  },
+  "83dc3836fd0a67fb5204eae95594dc71a879d9011cb87b34c8a1d1f651ffb790": {
+   "Model": {
+    "assetId": "126854925084430",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_05_roadRoundBrick",
+    "importFlipY180": true,
+    "meshSize": [
+     16.479995727539062,
+     16.480003356933594,
+     2.0000009536743164
+    ],
+    "resolvedId": "rbxassetid://73694592086488"
+   }
+  },
+  "84184ccec4adffd0845338071a1930de0ca9967ca373f3d14119d263d7fedf75": {
+   "Model": {
+    "assetId": "108540097865004",
+    "firstUsedBy": "zengarden/Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2,
+     9.992947578430176,
+     0.10000026226043701
+    ],
+    "resolvedId": "rbxassetid://88174609819151"
+   }
+  },
+  "84fcc64918a0db9191da4e380f78e90caa795b835e5dbc5de98d6faea9b3c4c0": {
+   "Model": {
+    "assetId": "114897947271163",
+    "firstUsedBy": "abyss/Submesh_21_stktex_generic_underwaterRock_a"
+   }
+  },
+  "85509b306226321706c9fdb28e9ff1a4101339a0b6dfb9829155f351eafb6653": {
+   "Model": {
+    "assetId": "78446851311815",
+    "firstUsedBy": "abyss/Lib_stklib_poseidon_a_00_submesh"
+   }
+  },
+  "859a70a10dfc1a49ccae1cc791e11e1608456daae1a54d057fa6c6437078d370": {
+   "Model": {
+    "assetId": "138453095489953",
+    "firstUsedBy": "abyss/Submesh_00_submesh"
+   }
+  },
+  "89b4d175b5c58a68b78da1c299821283e553a7bed488fac9c7796b89ded3e65a": {
+   "Decal": {
+    "assetId": "111810510368463",
+    "firstUsedBy": "abyss/stktex_stonePurple_a.png"
+   }
+  },
+  "89c08d05559cda54223783bd47d01a78d2b516f4b6c33b471e39388420773af3": {
+   "Model": {
+    "assetId": "125352741118025",
+    "firstUsedBy": "abyss/Lib_stklib_candle_a_02_stktex_candle_a"
+   }
+  },
+  "8a4f5edb78c08459b794c59d3361c0e48019906300f988b0c61121a0f1131aef": {
+   "Decal": {
+    "assetId": "83639288519541",
+    "firstUsedBy": "zengarden/water_light2_substitute_cc0.png",
+    "resolvedId": "rbxassetid://89285261958432"
+   }
+  },
+  "8a75d0479edafb0a22fec908263663f302b1286222587b1f1b4b25101175956a": {
+   "Decal": {
+    "assetId": "80804430205491",
+    "firstUsedBy": "zengarden/ToblackRoad.jpg",
+    "resolvedId": "rbxassetid://81681363316419"
+   }
+  },
+  "8a86a4f1420d4bdd46fbde5f14b505e7cc6567ece53703bc76e3d8f9eae31fdc": {
+   "Model": {
+    "assetId": "83655228991499",
+    "firstUsedBy": "abyss/Submesh_07_stk_generic_greyWall_a"
+   }
+  },
+  "8d6e2b1f4abd8380a7214123d891b9e6460036a5d18f28b962d7022899c875aa": {
+   "Decal": {
+    "assetId": "123882600015344",
+    "firstUsedBy": "zengarden/vegetation_1.png",
+    "resolvedId": "rbxassetid://71166496456167"
+   }
+  },
+  "8e0bd424314e6f7f635fe84f210dc64f7fa92a30260f91db0b401ccb978afa62": {
+   "Decal": {
+    "assetId": "90984363944875",
+    "firstUsedBy": "abyss/stk_metalRustedBlue_a.png"
+   }
+  },
+  "8e7f841278422c98b2d1e4ae295660976d3b3a8ef51edbdd3a1fefc45d76ce44": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/stktex_palmTreeBark_a.png",
+    "resolvedId": "rbxassetid://74615528267773"
+   }
+  },
+  "9247709043c3475d25b74cab384441ca2fded2cb27c39104ffa3b21baedb737b": {
+   "Model": {
+    "assetId": "83966794576866",
+    "firstUsedBy": "zengarden/Submesh_20_to_black_rockMountain",
+    "importFlipY180": true,
+    "meshSize": [
+     181.12335205078125,
+     30.493030548095703,
+     183.8555145263672
+    ],
+    "resolvedId": "rbxassetid://85404515626913"
+   }
+  },
+  "9360f068c273724b4842f521147cb02adfa3043af2d523348899b57dfdaa50f5": {
+   "Model": {
+    "assetId": "124589177518009",
+    "firstUsedBy": "abyss/Lib_stklib_poseidon_a_01_stk_goldMetal_a"
+   }
+  },
+  "95436e2de9315648f3c2e54cc187dfbfa7d9d47067077d22cad4720c27cd6f06": {
+   "Model": {
+    "assetId": "72293678499514",
+    "firstUsedBy": "sandtrack/Submesh_00_bumpy_surface",
+    "importFlipY180": true,
+    "meshSize": [
+     936.1924,
+     107.8556,
+     812.864
+    ],
+    "resolvedId": "rbxassetid://86720961309227"
+   }
+  },
+  "95831b95943328022729af1a61a022e3439a9df4b1a82b5dfe72e0a296319352": {
+   "Model": {
+    "assetId": "131798402630516",
+    "firstUsedBy": "zengarden/Submesh_01_JapanwoodBridge",
+    "importFlipY180": true,
+    "meshSize": [
+     77.54096984863281,
+     10.403961181640625,
+     39.88549041748047
+    ],
+    "resolvedId": "rbxassetid://98347326591240"
+   }
+  },
+  "963f86662b5284cba117f7c5e4aec2eda0f4c64df76524660b6518cb92ef812a": {
+   "Model": {
+    "assetId": "108191819485841",
+    "firstUsedBy": "zengarden/AuxClouds_00_dynamic_clouds",
+    "importFlipY180": true,
+    "meshSize": [
+     721.0864868164062,
+     301.29473876953125,
+     721.0864868164062
+    ],
+    "resolvedId": "rbxassetid://75645646683821"
+   }
+  },
+  "96a1df767e21126d4fe793b13d6e8d70a4cb154fc5d17d723b05248e9c07cf38": {
+   "Model": {
+    "assetId": "112969394161912",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_01_JapanwoodBridge",
+    "importFlipY180": true,
+    "meshSize": [
+     14.033378601074219,
+     14.03338623046875,
+     8.000000953674316
+    ],
+    "resolvedId": "rbxassetid://139000030543853"
+   }
+  },
+  "96bf91ef27dcb6067e7b9c6df83c56211f235610320e170e6e5920558ef9cc8e": {
+   "Model": {
+    "assetId": "99615710931384",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_02_fence_pagoda",
+    "importFlipY180": true,
+    "meshSize": [
+     12.826553344726562,
+     12.82655143737793,
+     0.6437241435050964
+    ],
+    "resolvedId": "rbxassetid://104922886529840"
+   }
+  },
+  "9778a6dca38470a77e6c9381eb774c1d296a5dd175483f3c6320ce314839a349": {
+   "Model": {
+    "assetId": "128831894744652",
+    "firstUsedBy": "abyss/Lib_stklib_poseidon_a_02_stk_lightGrayMetal_a"
+   }
+  },
+  "978c30aa1c62b309410855af41ca66bf3443e438c8f6ad212ad5f586bf4269b4": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/seabed.jpg",
+    "resolvedId": "rbxassetid://135307595971382"
+   }
+  },
+  "97df9a8df02219ed4e6c9c436c5089e593a16b4470a6d2c57ad0ff8a721e953c": {
+   "Model": {
+    "assetId": "134340539801331",
+    "firstUsedBy": "abyss/Submesh_11_stk_generic_sand_b"
+   }
+  },
+  "99a6ef1e8f38bc2bcaca7bd200d55686190e136c1532dc65eaece3590081e90d": {
+   "Decal": {
+    "assetId": "106378861135502",
+    "firstUsedBy": "zengarden/stktex_treeBark_a.png",
+    "resolvedId": "rbxassetid://85602074044802"
+   }
+  },
+  "9bbb498d727b1821b68b7fd970c08a9153f7e7a4bf958cbee4e85cb9c62d1e99": {
+   "Model": {
+    "assetId": "86615559285375",
+    "firstUsedBy": "zengarden/Lib_stklib_asianWoodPost_a_00_stk_generic_asianRoof_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.3026988506317139,
+     0.36989903450012207,
+     1.3603507280349731
+    ],
+    "resolvedId": "rbxassetid://89670092868382"
+   }
+  },
+  "9c68d2c8286e381742d1ab06e96679ee60d1b27a9ddd7072cc05b76797d91490": {
+   "Decal": {
+    "assetId": "117290871419511",
+    "firstUsedBy": "abyss/stkflag_abyssBanner_a.png"
+   }
+  },
+  "9da590e3547a1eaf3a6a65517a97b0dbba6087da39fb83d98f819963ba7e3359": {
+   "Model": {
+    "assetId": "122353114624932",
+    "firstUsedBy": "zengarden/Lib_stklib_asianWoodPost_a_02_stktex_generic_WoodF",
+    "importFlipY180": true,
+    "meshSize": [
+     1.1084247827529907,
+     1.4421358108520508,
+     0.808424711227417
+    ],
+    "resolvedId": "rbxassetid://84448148869690"
+   }
+  },
+  "9e4f14102076bf636cf3bb8594f5d1ea3e3b192ffbf3df8fdb3064e294282d60": {
+   "Model": {
+    "assetId": "71341490327064",
+    "firstUsedBy": "zengarden/Lib_stklib_asianLantern_a_00_stkflag_asianPaperLantern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.0949398279190063,
+     1.5414060354232788,
+     1.1199705600738525
+    ],
+    "resolvedId": "rbxassetid://74996814625250"
+   }
+  },
+  "9e60f4b6dd8153eb5b6633f716839fed970685d3babb24ea24e42d4cb2ab5514": {
+   "Model": {
+    "assetId": "116940179246312",
+    "firstUsedBy": "abyss/AuxSubmarineSphereA_03_stk_generic_ironA"
+   }
+  },
+  "9f5062312ce2b8074b6f62b6c8423feca23c95392fec473c85e6acde6473e6fb": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/texture_egypte.jpg",
+    "resolvedId": "rbxassetid://96452238500120"
+   }
+  },
+  "a2d81786330836a6465ed34fdb01070664537818468aced705c98935f41a3667": {
+   "Decal": {
+    "assetId": "126522545684009",
+    "firstUsedBy": "abyss/stk_lowPolyFish_a.png"
+   }
+  },
+  "a46771f604508171c95ae32fd3849fca27627e8a51704a461c8b7e31e3dbf3cb": {
+   "Decal": {
+    "assetId": "139256436404117",
+    "firstUsedBy": "zengarden/tree_1Low.png",
+    "resolvedId": "rbxassetid://105830406373967"
+   }
+  },
+  "a57d923e413f710fc29308ee6c5ad1776783d6dbf2a75ba5ec18ad0d61a93c81": {
+   "Decal": {
+    "assetId": "100880247491584",
+    "firstUsedBy": "abyss/stk_spiralBlueShell_a.png"
+   }
+  },
+  "a67f463f728d9e8b98545e45ee9a0e9cc361f5afa65079c56a5a3b0ea5d85582": {
+   "Model": {
+    "assetId": "139673396440822",
+    "firstUsedBy": "abyss/AuxSeaSurface_00_water_dark_transp_subsea"
+   }
+  },
+  "a72f9dafa1b6fb06d669a5359e607e4c6190c807f5736c30fead5459dd7e4dae": {
+   "Model": {
+    "assetId": "78548210293326",
+    "firstUsedBy": "zengarden/Lib_stklib_pinetree_a_00_stk_pineBranch_a",
+    "importFlipY180": true,
+    "meshSize": [
+     13.68326187133789,
+     14.537571907043457,
+     13.518630027770996
+    ],
+    "resolvedId": "rbxassetid://126679250698186"
+   }
+  },
+  "a7a247c06e445434217991ac0651fffeabfb510603461936471eb0ae25a0137c": {
+   "Model": {
+    "assetId": "89033643248466",
+    "firstUsedBy": "zengarden/Submesh_06_japanRedWood",
+    "importFlipY180": true,
+    "meshSize": [
+     32.488582611083984,
+     10.641700744628906,
+     34.90351867675781
+    ],
+    "resolvedId": "rbxassetid://130211287121398"
+   }
+  },
+  "a8b445472fed8a954bae6d8194e340ffb5856528ba1681eb672660a79fadc382": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/sand_clouds_substitute_cc0.png",
+    "resolvedId": "rbxassetid://129687349772780"
+   }
+  },
+  "aa935b2ed17298366613ab84ff9e91089db48ea2f0b2d1ea472ac37ab13cba46": {
+   "Model": {
+    "assetId": "126927491857721",
+    "firstUsedBy": "abyss/Lib_stklib_piranha_a_00_submesh"
+   }
+  },
+  "aad917a16bf0d844688291ca3b349c64dde0d18ad3d16de64a7ce33042ae3986": {
+   "Decal": {
+    "assetId": "103380460944444",
+    "firstUsedBy": "abyss/stktex_coralBump_a.png"
+   }
+  },
+  "ab9e474615dbf690e9e90947c536306bda1dbb54290217e6171ed89e5090215c": {
+   "Model": {
+    "assetId": "132112442080152",
+    "firstUsedBy": "abyss/Lib_stklib_reef_a_00_stktex_coralBump_a"
+   }
+  },
+  "abe4fb8cf131bff10787af1fba0a1daf2bedb1270daefbe1362c51d79a9fa6bf": {
+   "Decal": {
+    "assetId": "132299383743066",
+    "firstUsedBy": "abyss/stktex_generic_coral_a.png"
+   }
+  },
+  "ac7f39956da1a6f5ac8274ab2bd65e9f9b8a19e15b0b7fc1e003e343fa4e8ed1": {
+   "Model": {
+    "assetId": "123812561345578",
+    "firstUsedBy": "abyss/Submesh_12_stk_greyMetal_a"
+   }
+  },
+  "ac88e3ede16b5891d7bd2ea88fdf421e4e31f8c54ed035e750164c34bf69a14e": {
+   "Model": {
+    "assetId": "128869129300697",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_04_pagoda_wall",
+    "importFlipY180": true,
+    "meshSize": [
+     9.614274024963379,
+     9.614273071289062,
+     8.000000953674316
+    ],
+    "resolvedId": "rbxassetid://76052451097185"
+   }
+  },
+  "acff5c858b23064d5edaa64760b51b26c3d4c808ad02032b912f1d1eeacccd72": {
+   "Model": {
+    "assetId": "103398537725586",
+    "firstUsedBy": "sandtrack/Submesh_14_woodPost",
+    "importFlipY180": true,
+    "meshSize": [
+     265.1222,
+     8.4822,
+     73.3545
+    ],
+    "resolvedId": "rbxassetid://137388376087651"
+   }
+  },
+  "adfda90458e8f49d36c0af58e1afc61209717b2050853577ffcfe6625389b084": {
+   "Model": {
+    "assetId": "70578499806903",
+    "firstUsedBy": "zengarden/Lib_stklib_asianWoodPost_a_01_stktex_generic_WoodC",
+    "importFlipY180": true,
+    "meshSize": [
+     1.3026988506317139,
+     2.6101479530334473,
+     1.31613290309906
+    ],
+    "resolvedId": "rbxassetid://129039548140679"
+   }
+  },
+  "ae85d87fbbc3d58c9b3efde58a88ccc33634cb60273d94e11f2fb71bfd7a4e66": {
+   "Decal": {
+    "assetId": "75175477074320",
+    "firstUsedBy": "zengarden/stktex_generic_concreteA.png",
+    "resolvedId": "rbxassetid://90099912139278"
+   }
+  },
+  "afc731935bad0a387f217bb930759f055718f666618364661fdc3c4c7f42188a": {
+   "Decal": {
+    "assetId": "77788018296554",
+    "firstUsedBy": "abyss/stktex_generic_rockA_Normal.png"
+   }
+  },
+  "afe75f395834ab864c220e042a853cd08093d534451559bd76955703eb6a3520": {
+   "Decal": {
+    "assetId": "115517755376902",
+    "firstUsedBy": "abyss/stk_generic_sand_b.png"
+   }
+  },
+  "aff47839e48215dfa3a9cf08f72b3b7a028e75d6c92b96a2ddb57743aeb91ff9": {
+   "Model": {
+    "assetId": "120638886788773",
+    "firstUsedBy": "zengarden/Lib_stklib_pinetree_a_01_stktex_treeBark_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.5895686149597168,
+     16.049583435058594,
+     1.615762710571289
+    ],
+    "resolvedId": "rbxassetid://123689757826248"
+   }
+  },
+  "b0297a497efe6a913f61def3f921f4e22a8a644b51397ddce487c016d1f27f93": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/camel_col.jpg",
+    "resolvedId": "rbxassetid://126383268215780"
+   }
+  },
+  "b11578be75ab6d50ef19fba575b44e69cbabb84b6309170f35bf34bb993144cc": {
+   "Model": {
+    "assetId": "91967009720838",
+    "firstUsedBy": "zengarden/Lib_stklib_redToriiPortal_a_03_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     23.091327667236328,
+     4.818964958190918,
+     2.9765307903289795
+    ],
+    "resolvedId": "rbxassetid://124822175205055"
+   }
+  },
+  "b2b676290a9f2c9e18a88da2621be34fe49b8c5d00aaf60bc9a50d4402aec7ba": {
+   "Model": {
+    "assetId": "89831267910782",
+    "firstUsedBy": "zengarden/AuxLimitLod35_02_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     0.1512758880853653,
+     3.8173844814300537,
+     0.19774194061756134
+    ],
+    "resolvedId": "rbxassetid://108009468961900"
+   }
+  },
+  "b30675aa8dc2dc171afe7ae4c4e75fb9ed22caa92e136e31e1c69730e1ef7945": {
+   "Model": {
+    "assetId": "74222887731084",
+    "firstUsedBy": "abyss/AuxEntraceWindowsTemple_00_oceanic_water_normal"
+   }
+  },
+  "b35b962e4750dfe14b87ca761bde7aca5c7186812e001156471276bcb5989462": {
+   "Model": {
+    "assetId": "84014040781318",
+    "firstUsedBy": "zengarden/Submesh_18_stk_generic_rockSnow_b",
+    "importFlipY180": true,
+    "meshSize": [
+     191.0748291015625,
+     45.19556427001953,
+     186.22702026367188
+    ],
+    "resolvedId": "rbxassetid://98978008325263"
+   }
+  },
+  "b367ad41251ccbf305e4c34b7d8801c8f0fc447b135c77e0b699ccd864c7e283": {
+   "Decal": {
+    "assetId": "80919178053166",
+    "firstUsedBy": "zengarden/japanRedWood.png",
+    "resolvedId": "rbxassetid://129756024678723"
+   }
+  },
+  "b41b7d3b581ccc90f6630d6aa09cfd49cab6724dc945e3cf9bdd63c60f7fbfd9": {
+   "Decal": {
+    "assetId": "76565900830084",
+    "firstUsedBy": "zengarden/monumentWater3.png",
+    "resolvedId": "rbxassetid://135410418632094"
+   }
+  },
+  "b476f6eb771049522e7e1d4219ff97b85d9f0fcf8e445809e1ea505089cc2c81": {
+   "Model": {
+    "assetId": "128576536636032",
+    "firstUsedBy": "abyss/Submesh_10_stk_generic_sand_a"
+   }
+  },
+  "b4968d4bb945ae6a357a274e286d23b186bb7c594a9147dcfe36d9f7047ab97c": {
+   "Model": {
+    "assetId": "135127761441327",
+    "firstUsedBy": "zengarden/Submesh_08_landscapeMountFudji",
+    "importFlipY180": true,
+    "meshSize": [
+     596.92822265625,
+     124.43357849121094,
+     664.8466796875
+    ],
+    "resolvedId": "rbxassetid://128746423057837"
+   }
+  },
+  "b4d81a5a233cdd42256c4433c279bf6aba26d1544dac478d72106ad046e23614": {
+   "Decal": {
+    "assetId": "72691670052423",
+    "firstUsedBy": "zengarden/koiFish.png",
+    "resolvedId": "rbxassetid://92854909755455"
+   }
+  },
+  "b5266e094d0ac8c617bc20c41a395e2e702020a662168468e7fc6d307ea69983": {
+   "Model": {
+    "assetId": "137250591875509",
+    "firstUsedBy": "zengarden/Submesh_10_monumentWater2",
+    "importFlipY180": true,
+    "meshSize": [
+     5.8672637939453125,
+     16.359844207763672,
+     4.481712341308594
+    ],
+    "resolvedId": "rbxassetid://115748236994723"
+   }
+  },
+  "b55c0b7926a1b2444b723a846d3828f96140e3011429e9c15a3e713a06237248": {
+   "Model": {
+    "assetId": "127879273218237",
+    "firstUsedBy": "abyss/Lib_stklib_seaLantern_a_01_gfxGlow_blue_a"
+   }
+  },
+  "b6d3d1a7dd8276c2da4220861ce4b421716eb562824e5687134ced045aa795c7": {
+   "Model": {
+    "assetId": "109704982469774",
+    "firstUsedBy": "zengarden/Submesh_17_stk_generic_rockSnow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     258.24139404296875,
+     54.140625,
+     226.58656311035156
+    ],
+    "resolvedId": "rbxassetid://134959351554170"
+   }
+  },
+  "b81359ab98a622bd8d758ab4482955a2ae40ab492f580a48973ab67c9d45bc10": {
+   "Model": {
+    "assetId": "126237040343793",
+    "firstUsedBy": "abyss/AuxWaterFlowMinorA_00_stktex_waterfall_a"
+   }
+  },
+  "b8d1feea31fae613b58c9604418cdc69b4adbd1ab713788dec33a12b6dde309c": {
+   "Decal": {
+    "assetId": "82170105942508",
+    "firstUsedBy": "zengarden/to_black_rockMountain.png",
+    "resolvedId": "rbxassetid://108976887502248"
+   }
+  },
+  "b9a613c139fb99cb1edf547fb115ec637842b060de6642f738163f48e58e777e": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/wood_planks1.jpg",
+    "resolvedId": "rbxassetid://91050302189247"
+   }
+  },
+  "bba963c12f47de7b97d5708ab8ca60b0df03a280f586e3ff7250fa630643d740": {
+   "Decal": {
+    "assetId": "71005519496181",
+    "firstUsedBy": "zengarden/stk_pineBranch_a.png",
+    "resolvedId": "rbxassetid://87200819497423"
+   }
+  },
+  "bcbebc1f743634a4e751da7a0fc6af3ba489cda4ce9d3a619b01e61c85afd9b9": {
+   "Decal": {
+    "assetId": "112741335429820",
+    "firstUsedBy": "abyss/stktex_seaFlower_a.png"
+   }
+  },
+  "bd09f7b31cba3e45d2db9e402632f7f0b8d193da77e3e60276080f800a685e55": {
+   "Model": {
+    "assetId": "118702780877508",
+    "firstUsedBy": "zengarden/Submesh_03_blackRoad",
+    "importFlipY180": true,
+    "meshSize": [
+     108.60813903808594,
+     5.012620449066162,
+     93.02933502197266
+    ],
+    "resolvedId": "rbxassetid://102933288812615"
+   }
+  },
+  "be1a38ef7981dfea8d5e7e49321700c080961ea203dc8b5599e1f336b469f787": {
+   "Model": {
+    "assetId": "123461558230029",
+    "firstUsedBy": "sandtrack/Submesh_13_water_light",
+    "importFlipY180": true,
+    "meshSize": [
+     31.7393,
+     25.6717,
+     53.6465
+    ],
+    "resolvedId": "rbxassetid://105408382066051"
+   }
+  },
+  "be4656fd2e4dfb97e305ee2e575a730a3bc37fc37c2840b727ff5617d4c029f6": {
+   "Model": {
+    "assetId": "83644914699575",
+    "firstUsedBy": "sandtrack/Submesh_09_sphinx",
+    "importFlipY180": true,
+    "meshSize": [
+     57.2285,
+     35.1012,
+     56.0574
+    ],
+    "resolvedId": "rbxassetid://102627699386577"
+   }
+  },
+  "c09d8d70bff53e9b686144014c1ccd1044d67d5bdd7c4c4d253fe204ce662f37": {
+   "Model": {
+    "assetId": "125040959043082",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_06_shintoB",
+    "importFlipY180": true,
+    "meshSize": [
+     16.378662109375,
+     16.378662109375,
+     7.504238605499268
+    ],
+    "resolvedId": "rbxassetid://93688928674026"
+   }
+  },
+  "c1c82787269147530f2d764033d56cf99bfc0dbb6df5830286bfbdcdc6d0e2e4": {
+   "Model": {
+    "assetId": "73277387147575",
+    "firstUsedBy": "abyss/AuxUnderwaterLights_00_underwater_lights"
+   }
+  },
+  "c25a11cf744cb02be404358c8c52dac359fb7551d4c69ddf5a0814999e33fbdf": {
+   "Decal": {
+    "assetId": "125741060032585",
+    "firstUsedBy": "abyss/gfx_distord_AlphaTested.png"
+   }
+  },
+  "c2a2db9d5c512f84f4f30e282fd71dd21a6055d1a4f587015a3d6e67dcd026b0": {
+   "Model": {
+    "assetId": "79105341264760",
+    "firstUsedBy": "abyss/Lib_stklib_candle_a_00_gfxGlow_yellow_a"
+   }
+  },
+  "c6d7ea924b2869ab0bbc037206f701fc87add96221dd796281d3fcd1769439e1": {
+   "Model": {
+    "assetId": "88183475180808",
+    "firstUsedBy": "abyss/Lib_stklib_reef_a_StklibReefAMain_00_stktex_stonePurple_a"
+   }
+  },
+  "c8a2d126835a87788c856ac4c7e1090074d4e421e3a0e012efaba942de3ced99": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/stktex_lowPalmLeaf_a.png",
+    "resolvedId": "rbxassetid://111717421149209"
+   }
+  },
+  "c99e71cd50d5e700be6e1e7ec11a768a3c7e570646b00e74a117a56b9ffd915b": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/wood_substitute_cc0.png",
+    "resolvedId": "rbxassetid://81075329731998"
+   }
+  },
+  "cb53e61a24c2f90b3b8fa0303f6088d50bff06a0f77d15793c0bd8ca36b8c341": {
+   "Model": {
+    "assetId": "101011325341715",
+    "firstUsedBy": "sandtrack/Submesh_02_egypt2",
+    "importFlipY180": true,
+    "meshSize": [
+     963.6813,
+     51.4927,
+     802.7026
+    ],
+    "resolvedId": "rbxassetid://110452498281136"
+   }
+  },
+  "cbdc181dbbdfcba0b9c1a1b8c755c21a7242b13f872da12a33cf7dfb83643a56": {
+   "Decal": {
+    "assetId": "113275699333706",
+    "firstUsedBy": "abyss/stk_generic_greyWall_a.png"
+   }
+  },
+  "cce99a3af2b3813ab74322999101341bca3be4364c28d6eca7284f84b1d19d4f": {
+   "Model": {
+    "assetId": "98927755318785",
+    "firstUsedBy": "abyss/Submesh_18_stktex_generic_concreteA"
+   }
+  },
+  "cf49733777ccc6ca39d450edfb871fa8da82deefeabeaa49c9a3c2bbab7562e2": {
+   "Model": {
+    "assetId": "137934255078480",
+    "firstUsedBy": "sandtrack/Lib_stklib_palmTree_a_00_stktex_palmLeafDry_a",
+    "importFlipY180": true,
+    "meshSize": [
+     8.5658,
+     14.7275,
+     8.3016
+    ],
+    "resolvedId": "rbxassetid://102118030358661"
+   }
+  },
+  "d1f3658b2477325d9ea0a1e9708a343ff877087dc0603fabfaeaaca3aaa8716a": {
+   "Decal": {
+    "assetId": "128687331182206",
+    "firstUsedBy": "zengarden/Catail.png",
+    "resolvedId": "rbxassetid://118172509298189"
+   }
+  },
+  "d243cf1d708bd9f23be5f050a5cae7d0a60e86762dc0c06bb3820c854f26b834": {
+   "Model": {
+    "assetId": "115627455058350",
+    "firstUsedBy": "abyss/Lib_stklib_fishSkeleton_a_00_stk_greyMetal_a"
+   }
+  },
+  "d2b30cba5538e59bdb5ad3725cd6343185ab281ab2f0fb9f03b9bb039009873a": {
+   "Model": {
+    "assetId": "93881201562476",
+    "firstUsedBy": "zengarden/Lib_stklib_lowPineTree_a_00_stklib_conifer_a_low",
+    "importFlipY180": true,
+    "meshSize": [
+     8.390352249145508,
+     11,
+     8
+    ],
+    "resolvedId": "rbxassetid://117334163494092"
+   }
+  },
+  "d300cfc578d7aa94ddcac0d4faf1fd705343c31fc6b01531e26f55d0fc901b1f": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/sand_nm.png",
+    "resolvedId": "rbxassetid://131395986687859"
+   }
+  },
+  "d45258e615e26e7a04b3e569bc83ef2e6108a4a2fb9057e5b0ced1a69a58ce84": {
+   "Model": {
+    "assetId": "100137676787633",
+    "firstUsedBy": "sandtrack/Lib_stklib_palmTree_a_01_stktex_palmLeaf_a",
+    "importFlipY180": true,
+    "meshSize": [
+     19.9656,
+     14.2786,
+     17.1968
+    ],
+    "resolvedId": "rbxassetid://86136166628298"
+   }
+  },
+  "d47f7b06e5dd5d09a366793e3f087e0d615b93373719c574df0951711d77efcb": {
+   "Decal": {
+    "assetId": "71575093173946",
+    "firstUsedBy": "zengarden/sshot-zengarden.png",
+    "resolvedId": "rbxassetid://73761720415471"
+   }
+  },
+  "d71a88f3240ef89c9b25bd41ec76eeb0962416d1f7293545c56dc0c48f61a080": {
+   "Model": {
+    "assetId": "121107399449175",
+    "firstUsedBy": "abyss/AuxStartChecker_00_stkflag_blueCheckBorard_a"
+   }
+  },
+  "d732eed42a1063c506f0bd2b81f081ba9e383d53c00f19c307d749f2317842e2": {
+   "Model": {
+    "assetId": "111554968991505",
+    "firstUsedBy": "abyss/Submesh_16_stkflag_abyssBanner_a"
+   }
+  },
+  "d7d0fae61c0ad9bc3d93667e0661d4943c137a74fa98f36c5531635e54580856": {
+   "Model": {
+    "assetId": "114996636416368",
+    "firstUsedBy": "sandtrack/Lib_stklib_palmTree_a_02_stktex_palmTreeBark_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.693,
+     29.9458,
+     4.026
+    ],
+    "resolvedId": "rbxassetid://117135721855854"
+   }
+  },
+  "d8f9d8be65a127efc098d917867a42fdc84b925475140b45c738275304b5a2b4": {
+   "Model": {
+    "assetId": "88340926249138",
+    "firstUsedBy": "abyss/AuxStartCheckerReverse_00_stkflag_blueCheckBorard_a"
+   }
+  },
+  "d99b837aca1c41188148236db32e0de0d14201a0c20465ea67db1e9332b1414a": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/bumpy_surface_nm.png",
+    "resolvedId": "rbxassetid://110938507515932"
+   }
+  },
+  "da3f80f3bec6a619e12626fe28cf01df083067d9f27a5cf4154f079b9b3da7c1": {
+   "Model": {
+    "assetId": "95279308435276",
+    "firstUsedBy": "zengarden/AuxFernLod30_00_vegetation_1",
+    "importFlipY180": true,
+    "meshSize": [
+     5.544715881347656,
+     6.624567031860352,
+     3.8654465675354004
+    ],
+    "resolvedId": "rbxassetid://80138363612753"
+   }
+  },
+  "daa16fbd96e072a933cda1f2c76d172eb8594174791729a515707857b47c5961": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/stk_accacia_a.png",
+    "resolvedId": "rbxassetid://129702783931299"
+   }
+  },
+  "daa63b615e50df1d0acc188a7798b59ce267100011a0d07f70e20a9cece73459": {
+   "Decal": {
+    "assetId": "128334772004971",
+    "firstUsedBy": "zengarden/monumentWater.png",
+    "resolvedId": "rbxassetid://117188768931193"
+   }
+  },
+  "db8181d02c4edca1d74eb067426c85fc84bc765075e7fe0ee3f4d8d94009b283": {
+   "Decal": {
+    "assetId": "75470259135192",
+    "firstUsedBy": "abyss/stktex_candle_a.png"
+   }
+  },
+  "dba8eeddc80d706bc4aff13bfd2ee0d988bd200b6e98d10dcef5ce83e746038b": {
+   "Decal": {
+    "assetId": "82443672815584",
+    "firstUsedBy": "abyss/stk_goldMetal_a.png"
+   }
+  },
+  "dc2859fbc9b376ef17e3aa1edf4860a2117ea9e7ef36b2490cf755aef2267dff": {
+   "Model": {
+    "assetId": "119637071462837",
+    "firstUsedBy": "zengarden/Submesh_15_sakura_leaves",
+    "importFlipY180": true,
+    "meshSize": [
+     22.950361251831055,
+     11.340832710266113,
+     28.62881088256836
+    ],
+    "resolvedId": "rbxassetid://101090581416909"
+   }
+  },
+  "dcd3d695ccd856f643988031cd88a7ab7106929a8bd3c67a7be572a889aac972": {
+   "Model": {
+    "assetId": "122514094340259",
+    "firstUsedBy": "zengarden/AuxLimitLod35_01_detailJapan",
+    "importFlipY180": true,
+    "meshSize": [
+     0.0017706434009596705,
+     3.774010181427002,
+     1.000000238418579
+    ],
+    "resolvedId": "rbxassetid://111812322180518"
+   }
+  },
+  "dd399d4193d88f6bac417c430f909268726c103ff3256cabb9698413bf9b4993": {
+   "Model": {
+    "assetId": "106195529328932",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_07_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     17.178672790527344,
+     17.17867088317871,
+     12.302032470703125
+    ],
+    "resolvedId": "rbxassetid://131839153322240"
+   }
+  },
+  "de32a200dd5933c84e8cca8625bf03ba874455e7f4acc671d930e14aa69ad996": {
+   "Model": {
+    "assetId": "76259645715190",
+    "firstUsedBy": "sandtrack/Submesh_05_pyramidwall",
+    "importFlipY180": true,
+    "meshSize": [
+     1724.8906,
+     232.7398,
+     806.4093
+    ],
+    "resolvedId": "rbxassetid://128277416389709"
+   }
+  },
+  "defed5b2139c3f088b47921cf900fbecaba9304ebad737ef943a03304a5b3bdc": {
+   "Model": {
+    "assetId": "96019651234671",
+    "firstUsedBy": "zengarden/AuxCatailvegLod50_00_Catail",
+    "importFlipY180": true,
+    "meshSize": [
+     6.724365234375,
+     14.921350479125977,
+     6.842442989349365
+    ],
+    "resolvedId": "rbxassetid://113249720704460"
+   }
+  },
+  "df5e4d2cd3b0727b4d2509ce93ef47d325548278c94a4476edb88d8b50bae388": {
+   "Decal": {
+    "assetId": "135386031142776",
+    "firstUsedBy": "zengarden/blackRoad.jpg",
+    "resolvedId": "rbxassetid://102349880199158"
+   }
+  },
+  "e0d5a86f2793e9d9ac6528b26fcca6cd8b439373a0431add63bbe98c4c3774d3": {
+   "Model": {
+    "assetId": "70731111094626",
+    "firstUsedBy": "zengarden/Submesh_02_ToblackRoad",
+    "importFlipY180": true,
+    "meshSize": [
+     96.0810775756836,
+     0.3000054955482483,
+     73.2084732055664
+    ],
+    "resolvedId": "rbxassetid://104320094418814"
+   }
+  },
+  "e121220621684bf8982067ebd6fcf6a46378997c9f580607774df6c990987321": {
+   "Decal": {
+    "assetId": "131122746979541",
+    "firstUsedBy": "abyss/stk_redCrab_a.png"
+   }
+  },
+  "e20c062b116549129cf5ebc21478650ec90b3f16b3c9fa6a1d03eb7b354739c7": {
+   "Decal": {
+    "assetId": "137579523365558",
+    "firstUsedBy": "abyss/glass_crack.png"
+   }
+  },
+  "e2b65855ea1038cf29d756ae2132408f7f24b68afb9748fbb95eb733deb5d392": {
+   "Decal": {
+    "assetId": "83508620742413",
+    "firstUsedBy": "zengarden/dynamic_clouds_substitute_cc0.png",
+    "resolvedId": "rbxassetid://76748279843470"
+   }
+  },
+  "e4024e2b8b1f6767222abeff0278c3d52652bef471a8d3ae172ffbc38097e78d": {
+   "Decal": {
+    "assetId": "122289483106006",
+    "firstUsedBy": "abyss/stk_redshell_a.png"
+   }
+  },
+  "e417a4144b61b5e2fcd4918e27d6eb25448aefc7b30e289e3cdc3d0a32a4a8e3": {
+   "Model": {
+    "assetId": "109616717575850",
+    "firstUsedBy": "sandtrack/AuxSandClouds_00_gfx_sandAnimated_a",
+    "importFlipY180": true,
+    "meshSize": [
+     230.849,
+     405.4981,
+     54.6801
+    ],
+    "resolvedId": "rbxassetid://82754914945376"
+   }
+  },
+  "e4a59832eb1a8826390f4275cffd30b312bc40cce823379e1d70e98842104be1": {
+   "Model": {
+    "assetId": "118477297935913",
+    "firstUsedBy": "abyss/AuxBigWindowsTemple_00_oceanicWater"
+   }
+  },
+  "e51d1ecaca4cdfb84ee33cb72cc6d4a82cfa320365f8035092a114c85e1cb626": {
+   "Model": {
+    "assetId": "109720412787205",
+    "firstUsedBy": "sandtrack/Submesh_07_sand",
+    "importFlipY180": true,
+    "meshSize": [
+     1400.0403,
+     95.9256,
+     1287.4731
+    ],
+    "resolvedId": "rbxassetid://80535606523201"
+   }
+  },
+  "e6457dccff35c5d6a9a37872e5dce450c3e89f58108d77f8fed1601bbeac5207": {
+   "Decal": {
+    "assetId": "80174869138053",
+    "firstUsedBy": "zengarden/plants.png",
+    "resolvedId": "rbxassetid://80235805250660"
+   }
+  },
+  "e98011d74ad3e26dc4020aa468c500392ae192924b9d3ed48572f13ce07f663d": {
+   "Model": {
+    "assetId": "133859100699972",
+    "firstUsedBy": "abyss/Submesh_05_oceanic_water_normal"
+   }
+  },
+  "e9ad024ce71595b9e89adcf7a9956fcf7ad8f1f9b37d668a8d1d6e9a18bb4e7d": {
+   "Decal": {
+    "assetId": "124772291483593",
+    "firstUsedBy": "zengarden/zenSky_substitute_cc0.png",
+    "resolvedId": "rbxassetid://93913791802965"
+   }
+  },
+  "e9fb5c5927028c6a63db3da4c8aa7e7b2a8f4246946e622ef594e6548597b916": {
+   "Decal": {
+    "assetId": "124529924765133",
+    "firstUsedBy": "abyss/stk_generic_sand_a.png"
+   }
+  },
+  "ea405946fb60f4b397989f3edcef26b03d7b25a233c76499d276ca0726e8a60d": {
+   "Model": {
+    "assetId": "134268693511755",
+    "firstUsedBy": "sandtrack/AuxBridgePhysics_00_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     72.7675,
+     23.8215,
+     101.6298
+    ],
+    "resolvedId": "rbxassetid://113508992492095"
+   }
+  },
+  "eb20b30d893f356a981d014de24abdff88b4e7a077266add0f913e7c16d6a2b8": {
+   "Model": {
+    "assetId": "86543817051188",
+    "firstUsedBy": "zengarden/Submesh_19_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     81.73446655273438,
+     29.356603622436523,
+     43.87945556640625
+    ],
+    "resolvedId": "rbxassetid://130552206875640"
+   }
+  },
+  "eba232c31da9d475076f2dd5bf09380cc127330d3737502e372f60d8455777fb": {
+   "Model": {
+    "assetId": "73674187030611",
+    "firstUsedBy": "abyss/AuxSubmarineSphereA_02_gfxGlow_yellow_a"
+   }
+  },
+  "ecc7a449cd02766d3783c9d2de9a90766db393e4d14b5b4612569568023aeed3": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/bumpy_surface.png",
+    "resolvedId": "rbxassetid://126756736584197"
+   }
+  },
+  "ecce715e1d23627e9a3b6f5f6457d235c4bf55ec57811cd392a8e0849fc838b2": {
+   "Model": {
+    "assetId": "86648130118686",
+    "firstUsedBy": "abyss/AuxWindowsRestaurant_01_stk_generic_ironA"
+   }
+  },
+  "ed1a840e30956bdfffd51de047bcd9a97ba0ef68fe6b1c459f4577cc4408ff86": {
+   "Model": {
+    "assetId": "79373826875248",
+    "firstUsedBy": "zengarden/Submesh_23_water_light2",
+    "importFlipY180": true,
+    "meshSize": [
+     191.05238342285156,
+     3.3735156059265137,
+     152.50352478027344
+    ],
+    "resolvedId": "rbxassetid://74519524120601"
+   }
+  },
+  "ede6989bb46fc6e1e423d587d4b2c078ac5b54da34fb243dd46164734e617fde": {
+   "Decal": {
+    "assetId": "86676016313795",
+    "firstUsedBy": "abyss/stktex_generic_underwaterRock_a.png"
+   }
+  },
+  "edf368addb32da9f6704c4ba382decb2e2b7d0a81482a8bfe7de5ac012b651a0": {
+   "Decal": {
+    "assetId": "81687480451666",
+    "firstUsedBy": "abyss/stkflag_pinkStartingLine_sanitized_cc0.png",
+    "resolvedId": "rbxassetid://72183725634466"
+   }
+  },
+  "ef3e595a4bd05b8c1f0bcb771060c88f034363b08bc84b30bc09c2881595de03": {
+   "Model": {
+    "assetId": "89905192850685",
+    "firstUsedBy": "zengarden/Submesh_05_grassroad",
+    "importFlipY180": true,
+    "meshSize": [
+     190.84463500976562,
+     1.4039758443832397,
+     120.84910583496094
+    ],
+    "resolvedId": "rbxassetid://139603896963305"
+   }
+  },
+  "f01fb72a496c34e688501540235f49bafec54dd498785b366ab2d35791f00cba": {
+   "Decal": {
+    "assetId": "91131845082563",
+    "firstUsedBy": "abyss/oceanicWater.png"
+   }
+  },
+  "f205e3a1b3e724a17f79144e4759cd3ac92a24ad35c015ed10588e16867a26f7": {
+   "Decal": {
+    "assetId": "90382898119809",
+    "firstUsedBy": "zengarden/stkflag_asianPaperLantern_a.png",
+    "resolvedId": "rbxassetid://116100222345593"
+   }
+  },
+  "f2e7465fc8776522943fd125a436193dbb3bba4b8f6640beffa204cb4e9aad1f": {
+   "Model": {
+    "assetId": "108644234612933",
+    "firstUsedBy": "zengarden/AuxPagoda1Lod50_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     9.614273071289062,
+     9.614273071289062,
+     4.000000953674316
+    ],
+    "resolvedId": "rbxassetid://109061869725197"
+   }
+  },
+  "f316e5c7cd1295b045ef8077244923e775a5518094f5901ecda6c5df5aca3cf0": {
+   "Decal": {
+    "assetId": "122607746291293",
+    "firstUsedBy": "zengarden/stk_generic_asianRoof_a.png",
+    "resolvedId": "rbxassetid://125459164642319"
+   }
+  },
+  "f3ac230227b6fc332e166608d9b3417dac5ae1c1ebcdc2bd0d31983108a9817e": {
+   "Model": {
+    "assetId": "110181327529225",
+    "firstUsedBy": "zengarden/Lib_stklib_asianWoodPost_a_03_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     0.5244947671890259,
+     0.24772679805755615,
+     0.5244947671890259
+    ],
+    "resolvedId": "rbxassetid://90442501508776"
+   }
+  },
+  "f935a4334bca0ac98b47b99a2e2536a92b759cbb027cecfb1990ecc02ad2cfe2": {
+   "Model": {
+    "assetId": "102161257370821",
+    "firstUsedBy": "abyss/Lib_stklib_redShell_a_00_stk_redshell_a"
+   }
+  },
+  "f9a9eff22bcc8d4398e8cb6ef228f91232e1596603b11281b117db27bb53ca10": {
+   "Model": {
+    "assetId": "113199074421314",
+    "firstUsedBy": "zengarden/AuxPlane007_00_plants",
+    "importFlipY180": true,
+    "meshSize": [
+     56.60948944091797,
+     14.21723747253418,
+     56.85643005371094
+    ],
+    "resolvedId": "rbxassetid://132336736962120"
+   }
+  },
+  "fa9cba4f462e67915e8af9aa63480021c0824255bc7c5d6db0647e548b32042b": {
+   "Model": {
+    "assetId": "85458223754887",
+    "firstUsedBy": "abyss/Submesh_08_stk_generic_gridA"
+   }
+  },
+  "fafde50fcf553c002bdc98cb92729724b3471aca35cbd81aaa4597658fa9f4e9": {
+   "Decal": {
+    "firstUsedBy": "sandtrack/woodPost.png",
+    "resolvedId": "rbxassetid://106149772669769"
+   }
+  },
+  "fb72f7dbe0e384294517499f858655f7ea2ea531a08a6f82abe3eeaf33c89202": {
+   "Decal": {
+    "assetId": "72465007517035",
+    "firstUsedBy": "zengarden/stk_generic_rockSnow_b.png",
+    "resolvedId": "rbxassetid://92271680248545"
+   }
+  },
+  "fc044ef8f76e8ef12104b3325763539ca54c001f27abb02ce2661177d4e3f640": {
+   "Model": {
+    "assetId": "104589786563539",
+    "firstUsedBy": "zengarden/Lib_stklib_redToriiPortal_a_00_stk_generic_asianRoof_a",
+    "importFlipY180": true,
+    "meshSize": [
+     28.64693260192871,
+     2.3912391662597656,
+     2.497600793838501
+    ],
+    "resolvedId": "rbxassetid://127259101854070"
+   }
+  },
+  "fc758455aa40a5481b74e1920f0a59791ed258f62266f3c8b6dc7cfaaf0a9fe7": {
+   "Model": {
+    "assetId": "77648507459757",
+    "firstUsedBy": "sandtrack/Submesh_06_road",
+    "importFlipY180": true,
+    "meshSize": [
+     319.0457,
+     21.5226,
+     358.9474
+    ],
+    "resolvedId": "rbxassetid://71401143394549"
+   }
+  },
+  "fcff45b80fdee8aa78d4df4f8ee2d373d5716bc9838e17ac3612f61fa177cdfe": {
+   "Decal": {
+    "assetId": "129788162154197",
+    "firstUsedBy": "zengarden/shintoB.jpg",
+    "resolvedId": "rbxassetid://131957992271279"
+   }
+  },
+  "fd132c9058d33c80d5adbd5967bedbd937fbf431aac0bdcb39b0acd54ac05420": {
+   "Decal": {
+    "assetId": "79710403242055",
+    "firstUsedBy": "zengarden/grassroad.jpg",
+    "resolvedId": "rbxassetid://138562352107995"
+   }
+  }
+ },
+ "version": 1
+}

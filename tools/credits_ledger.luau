@@ -78,10 +78,20 @@ function CreditsLedger.clean(text: string): string
 		return spans[tonumber(index) :: number]
 	end)
 	out = string.gsub(out, "%s*<[^<>]*>", "") -- contact addresses are not needed for attribution
+	-- Strip off-site URLs and domain suffixes per Roblox Community Standards (no off-site links in UI)
+	out = string.gsub(out, "https?://[^%s%),;]+", "")
+	out = string.gsub(out, "www%.[^%s%),;]+", "")
+	out = string.gsub(out, "([%w%-]+)%.[cC][oO][mM]%f[%s%p%z]", "%1")
+	out = string.gsub(out, "([%w%-]+)%.[nN][eE][tT]%f[%s%p%z]", "%1")
+	out = string.gsub(out, "([%w%-]+)%.[oO][rR][gG]%f[%s%p%z]", "%1")
+	out = string.gsub(out, "([%w%-]+)%.[iI][oO]%f[%s%p%z]", "%1")
+	out = string.gsub(out, "([%w%-]+)%.[gG][gG]%f[%s%p%z]", "%1")
+	out = string.gsub(out, "([%w%-]+)%.[tT][vV]%f[%s%p%z]", "%1")
 	out = stripCitations(out)
 	out = string.gsub(out, ":L%d+%-L%d+", "")
 	out = string.gsub(out, ":L%d+", "")
 	out = string.gsub(out, "%s+", " ")
+	out = string.gsub(out, ",%s*%)", ")")
 	-- Close the gap a removed citation leaves before punctuation, but keep " .spm"
 	out = string.gsub(out, " ([,;%.])%f[%s%z%)]", "%1")
 	return trim(out)

@@ -81,7 +81,7 @@ table.insert(tests, {
 })
 
 table.insert(tests, {
-	name = "core attribution names the port's licence, the source code and SuperTuxKart",
+	name = "core attribution names the port's licence and SuperTuxKart",
 	fn = function()
 		local text = ""
 		for _, section in CreditsData.CORE do
@@ -91,14 +91,68 @@ table.insert(tests, {
 			{
 				"Unofficial Roblox port",
 				"GPLv3-or-later",
-				"https://github.com/yofriendfromschool1/stk-roblox-port",
-				"https://supertuxkart.net",
 				"SuperTuxKart team",
-				"https://creativecommons.org/licenses/by-sa/3.0/",
-				"https://creativecommons.org/licenses/by-sa/4.0/",
+				"CC-BY-SA 3.0",
+				"CC-BY-SA 4.0",
+				"CC0 1.0",
 			}
 		do
 			assertEqual(string.find(text, needle, 1, true) ~= nil, true, needle)
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "in-game credits contain no off-site URLs, domains, or donation prompts (Roblox ToS)",
+	fn = function()
+		assertEqual(
+			CreditsLedger.clean(
+				'Alina Oleynik ("racing flag", The Noun Project #1298802, https://thenounproject.com/icon/racing-flag-1298802/)'
+			),
+			'Alina Oleynik ("racing flag", The Noun Project #1298802)',
+			"URL stripped from parentheses"
+		)
+		assertEqual(CreditsLedger.clean("onyum.com and Burningwell.org"), "onyum and Burningwell", "domain stripped")
+
+		local function assertToSClean(text: string, label: string)
+			local lower = string.lower(text)
+			for _, pat in
+				{
+					"https?://",
+					"www%.",
+					"%.com%f[%W]",
+					"%.net%f[%W]",
+					"%.org%f[%W]",
+					"%.io%f[%W]",
+					"%.gg%f[%W]",
+					"%.tv%f[%W]",
+					"github",
+					"donate",
+					"discord",
+					"patreon",
+					"paypal",
+					"ko%-fi",
+					"@",
+				}
+			do
+				if string.find(lower, pat) ~= nil then
+					error(string.format("ToS-forbidden pattern '%s' found in %s: %s", pat, label, text))
+				end
+			end
+		end
+
+		for index, section in CreditsData.CORE do
+			assertToSClean(section.heading .. " " .. section.body, "CORE[" .. index .. "]")
+		end
+		for index, music in CreditsData.MUSIC do
+			for _, field in { music.id, music.title, music.composer, music.file, music.attribution, music.license } do
+				assertToSClean(field, "MUSIC[" .. index .. "]")
+			end
+		end
+		for index, row in CreditsData.LEDGER do
+			for _, field in { row.asset, row.author, row.license, row.scope } do
+				assertToSClean(field, "LEDGER[" .. index .. "]")
+			end
 		end
 	end,
 })

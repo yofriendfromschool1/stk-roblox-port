@@ -8,6 +8,7 @@ import math
 import struct
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from unittest.mock import patch
@@ -23,7 +24,10 @@ from tools.stk2rbx.coords import (
     stk_to_rbx_pos,
     stk_to_rbx_size,
 )
+from tools.stk2rbx.asset_cache import AssetCache
 from tools.stk2rbx.mesh_inspect import audit_mesh
+from tools.stk2rbx.substitute_textures import tiled_noise, write_png
+from tools.stk2rbx.track_scene import camel_prefix, parse_lod_groups, resolve_track_models
 from tools.stk2rbx.road_probe import RoadPatch, extract_contiguous_road_patch, write_glb
 from tools.stk2rbx.track_audit import (
     audit_all,
@@ -968,12 +972,13 @@ class TestStk2Rbx(unittest.TestCase):
             report = export_track_glbs(track_dir, Path(tmp), include_aux=True)
             verify_canonical_transforms(report, chunks)
 
-    def test_catalog_emit_playable_sandtrack_and_18_karts(self) -> None:
-        from catalog_emit import build_catalog
+    def test_catalog_emit_playable_tracks_and_18_karts(self) -> None:
+        from tools.stk2rbx.catalog_emit import build_catalog
 
         repo_root = Path(__file__).resolve().parents[2]
         catalog = build_catalog(repo_root)
-        self.assertEqual([t["id"] for t in catalog["tracks"]], ["sandtrack"])
+        self.assertEqual([t["id"] for t in catalog["tracks"]], ["sandtrack", "zengarden"])
+        self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
         expected_karts = [
             "adiumy",
             "amanda",
@@ -995,7 +1000,7 @@ class TestStk2Rbx(unittest.TestCase):
             "xue",
         ]
         self.assertEqual([k["id"] for k in catalog["karts"]], expected_karts)
-        self.assertTrue(catalog["tracks"][0]["playable"])
+        self.assertTrue(all(t["playable"] for t in catalog["tracks"]))
         self.assertTrue(all(k["playable"] for k in catalog["karts"]))
 
 
@@ -1143,7 +1148,7 @@ class TestSandtrackReemit(unittest.TestCase):
         self.assertTrue(self._same(self.out / "SandtrackData.lua", self.repo / "src/shared/track/SandtrackData.lua"))
         self.assertTrue(
             self._same(
-                self.out / "SandtrackCollisionData.lua", self.repo / "src/shared/track/SandtrackCollisionData.lua"
+                self.out / "SandtrackCollisionData.lua", self.repo / "src/server/trackdata/SandtrackCollisionData.lua"
             )
         )
 
@@ -1162,6 +1167,143 @@ class TestSandtrackReemit(unittest.TestCase):
             self.assertEqual(flags["Anchored"], "true")
         names = {n.text for n in root.iter("string") if n.get("name") == "Name"}
         self.assertNotIn("MainTrack", names)
+
+
+class TestMultiTrackPipeline(unittest.TestCase):
+    def test_asset_cache_uploads_identical_bytes_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b, c = root / "a.png", root / "b.png", root / "c.png"
+            a.write_bytes(b"same bytes")
+            b.write_bytes(b"same bytes")  # same content, different track / name
+            c.write_bytes(b"other bytes")
+            cache = AssetCache(root / "ledger.json")
+            calls: list[str] = []
+
+            def upload(path: Path) -> str:
+                calls.append(path.name)
+                return f"id-{len(calls)}"
+
+            self.assertEqual(cache.cached_upload(a, "Decal", upload, "t1/a"), ("id-1", False))
+            self.assertEqual(cache.cached_upload(b, "Decal", upload, "t2/b"), ("id-1", True))
+            self.assertEqual(cache.cached_upload(c, "Decal", upload, "t2/c"), ("id-2", False))
+            # Same bytes uploaded as a different asset type is a different asset.
+            self.assertEqual(cache.cached_upload(a, "Model", upload, "t1/a"), ("id-3", False))
+            self.assertEqual(calls, ["a.png", "c.png", "a.png"])
+            self.assertEqual((cache.stats.hits, cache.stats.misses), (1, 3))
+            # The ledger survives a reload and a resolved id alone counts as a hit.
+            reloaded = AssetCache(root / "ledger.json")
+            reloaded.record(c, "Decal", resolved_id="rbxassetid://77")
+            self.assertTrue(reloaded.cached_upload(c, "Decal", upload, "t3/c", dry_run=True)[1])
+            self.assertEqual(calls, ["a.png", "c.png", "a.png"])
+
+    def test_lod_group_uses_highest_detail_first(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scene = ET.fromstring(
+                "<scene><lod><group name='bridge'>"
+                "<static-object lod_distance='500' lod_group='bridge' model='b500.spm'/>"
+                "<static-object lod_distance='50' lod_group='bridge' model='b50.spm'/>"
+                "<static-object lod_distance='150' lod_group='bridge' model='b150.spm'/>"
+                "</group></lod>"
+                "<track model='main.spm'>"
+                "<static-object lod_instance='true' lod_group='bridge' xyz='1 2 3' scale='2 2 2'/>"
+                "<static-object model='ground.spm' interaction='physics-only'/>"
+                "</track>"
+                "<object type='animation' interaction='ghost' model='clouds.spm'/>"
+                "</scene>"
+            )
+            self.assertEqual(parse_lod_groups(scene)["bridge"][0][0], "b50.spm")
+            placed = resolve_track_models(root, scene)
+            self.assertEqual([p.model for p in placed], ["b50.spm", "ground.spm", "clouds.spm"])
+            self.assertEqual(placed[0].collide, "exact")  # LOD node collides with its first model
+            self.assertTrue(placed[0].visual)
+            self.assertFalse(placed[1].visual)  # physics-only is collision only
+            self.assertEqual(placed[2].collide, "none")  # ghost objects have no body
+            self.assertEqual(camel_prefix("bridge_LOD50.spm"), "BridgeLod50")
+
+    def test_substitute_textures_are_deterministic_pngs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            one, two = Path(tmp) / "one.png", Path(tmp) / "two.png"
+            write_png(one, 16, 16, tiled_noise(16, 5, (100, 100, 100), 30))
+            write_png(two, 16, 16, tiled_noise(16, 5, (100, 100, 100), 30))
+            self.assertEqual(one.read_bytes(), two.read_bytes())
+            self.assertEqual(one.read_bytes()[1:4], b"PNG")
+
+
+class TestOpenCloudTosGate(unittest.TestCase):
+    def test_hard_blocked_filename_rejected_even_when_verified(self) -> None:
+        from tools.stk2rbx.open_cloud_upload import TOSComplianceError, check_image_tos_gate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "stkflag_pinkStartingLine_a.png"
+            bad.write_bytes(b"not-even-used")
+            with self.assertRaises(TOSComplianceError) as ctx:
+                check_image_tos_gate(bad, tos_verified=True)
+            self.assertIn("HARD DENYLIST", str(ctx.exception))
+
+    def test_blocked_sha256_rejected_even_if_renamed_and_verified(self) -> None:
+        from tools.stk2rbx import open_cloud_upload as ocu
+
+        with tempfile.TemporaryDirectory() as tmp:
+            renamed = Path(tmp) / "innocent_looking_name.png"
+            renamed.write_bytes(b"blocked-raw-bytes")
+            import hashlib
+
+            digest = hashlib.sha256(b"blocked-raw-bytes").hexdigest()
+            with patch.object(ocu, "TOS_BLOCKED_SHA256S", frozenset({digest})):
+                with self.assertRaises(ocu.TOSComplianceError) as ctx:
+                    ocu.check_image_tos_gate(renamed, tos_verified=True)
+                self.assertIn("HASH DENYLIST", str(ctx.exception))
+
+    def test_risky_and_unverified_filenames_require_verification(self) -> None:
+        from tools.stk2rbx.open_cloud_upload import TOSComplianceError, check_image_tos_gate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for risky_name in ("track_banner.png", "sponsor_sign.png", "donate_flag.png", "promo_ad.png"):
+                p = Path(tmp) / risky_name
+                p.write_bytes(b"clean-bytes")
+                with self.assertRaises(TOSComplianceError) as ctx:
+                    check_image_tos_gate(p, tos_verified=False)
+                self.assertIn("RISKY TEXTURE NAME", str(ctx.exception))
+
+            grass = Path(tmp) / "grass.png"
+            grass.write_bytes(b"clean-bytes")
+            with self.assertRaises(TOSComplianceError) as ctx:
+                check_image_tos_gate(grass, tos_verified=False)
+            self.assertIn("UNVERIFIED IMAGE", str(ctx.exception))
+
+            # Allowed when explicitly verified via flag or manifest list
+            check_image_tos_gate(grass, tos_verified=True)
+            check_image_tos_gate(Path(tmp) / "track_banner.png", verified_files={"track_banner.png"})
+
+    def test_upload_decal_image_enforces_gate_before_http(self) -> None:
+        from tools.stk2rbx import open_cloud_upload as ocu
+
+        with tempfile.TemporaryDirectory() as tmp:
+            banner = Path(tmp) / "track_banner.png"
+            banner.write_bytes(b"clean-png")
+            with patch.object(ocu, "_http_json") as mock_http:
+                with self.assertRaises(ocu.TOSComplianceError):
+                    ocu.upload_decal_image(banner, "Test", "123", "key")
+                mock_http.assert_not_called()
+
+                mock_http.return_value = {"done": True, "response": {"assetId": "999"}}
+                asset_id = ocu.upload_decal_image(banner, "Test", "123", "key", tos_verified=True)
+                self.assertEqual(asset_id, "999")
+                mock_http.assert_called_once()
+
+    def test_start_banner_has_clean_top_start_and_transparent_bottom(self) -> None:
+        from tools.stk2rbx.substitute_textures import start_banner
+
+        px = start_banner(1024, 512)
+        self.assertEqual(len(px), 1024 * 512)
+        # Top region (y=52..137) has opaque pink START pixels
+        top_opaque = sum(1 for y in range(52, 138) for x in range(1024) if px[y * 1024 + x][3] == 255)
+        self.assertGreater(top_opaque, 5000)
+        # Lower region (y >= 175) where Donate.supertuxkart.net used to live is 100% transparent
+        bottom_opaque = sum(1 for y in range(175, 512) for x in range(1024) if px[y * 1024 + x][3] != 0)
+        self.assertEqual(bottom_opaque, 0)
 
 
 if __name__ == "__main__":

@@ -28,23 +28,15 @@ CreditsData.CORE = {
 	{
 		heading = "OpenKart",
 		body = "Unofficial Roblox port of SuperTuxKart 1.5 (pinned SVN rev 18627). Not endorsed by the SuperTuxKart team.\n"
-			.. "Source code: https://github.com/yofriendfromschool1/stk-roblox-port\n"
 			.. "Source license: GNU General Public License v3.0 or later (GPLv3-or-later).",
 	},
 	{
 		heading = "SuperTuxKart",
-		body = "Original game, code and media by the SuperTuxKart team and contributors.\n"
-			.. "https://supertuxkart.net",
+		body = "Original game, code and media by the SuperTuxKart team and contributors.",
 	},
 	{
 		heading = "License texts",
-		body = "GPL 3.0: https://www.gnu.org/licenses/gpl-3.0.html\n"
-			.. "GPL 2.0: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n"
-			.. "CC BY 3.0: https://creativecommons.org/licenses/by/3.0/\n"
-			.. "CC BY 4.0: https://creativecommons.org/licenses/by/4.0/\n"
-			.. "CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/\n"
-			.. "CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/\n"
-			.. "CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/\n"
+		body = "Licenses used by code and assets: GPL-3.0-or-later, GPL-2.0, CC-BY 3.0, CC-BY 4.0, CC-BY-SA 3.0, CC-BY-SA 4.0, CC0 1.0, and Public Domain.\n"
 			.. "Some assets were converted or modified for Roblox; per-file changes are listed in assets/CREDITS.md "
 			.. "with the source code.",
 	},
@@ -65,6 +57,14 @@ CreditsData.MUSIC = {
 		composer = "0zone0ne",
 		file = "music/egypt.ogg",
 		attribution = "0zone0ne",
+		license = "CC-BY-SA 3.0",
+	},
+	{
+		id = "garden",
+		title = "Secret Garden",
+		composer = "DJ Helium",
+		file = "music/garden.ogg",
+		attribution = "DJ Helium (DJHelium)",
 		license = "CC-BY-SA 3.0",
 	},
 	{
@@ -168,7 +168,7 @@ CreditsData.LEDGER = {
 	},
 	{
 		asset = "assets/gui/icons/lap_flag.png (top-left list finished badge)",
-		author = 'Alina Oleynik ("racing flag", The Noun Project #1298802, https://thenounproject.com/icon/racing-flag-1298802/)',
+		author = 'Alina Oleynik ("racing flag", The Noun Project #1298802)',
 		license = "CC BY 3.0",
 		scope = "per-file",
 	},
@@ -210,7 +210,7 @@ CreditsData.LEDGER = {
 	},
 	{
 		asset = "DEP-5 Re-audited HUD Icons",
-		author = "SuperTuxKart dev team / onyum.com (CC-BY-SA 3.0+); MiniBjorn (anchor-icon.png, swap-icon.png, CC-BY-SA 3.0); Totoplus62 (bowling/cake/plunger/rubber_ball-icon.png CC-BY-SA 3.0, swatter-icon.png CC0); Connor (zipper_collect.png public-domain)",
+		author = "SuperTuxKart dev team / onyum (CC-BY-SA 3.0+); MiniBjorn (anchor-icon.png, swap-icon.png, CC-BY-SA 3.0); Totoplus62 (bowling/cake/plunger/rubber_ball-icon.png CC-BY-SA 3.0, swatter-icon.png CC0); Connor (zipper_collect.png public-domain)",
 		license = "CC-BY-SA 3.0+ / CC-BY-SA 3.0 / CC0 / PD",
 		scope = "per-file",
 	},
@@ -360,7 +360,7 @@ CreditsData.LEDGER = {
 	},
 	{
 		asset = "assets/gui/menu/{menu_race,menu_race_focus,menu_multi,menu_multi_focus}.png",
-		author = "Dakal, SuperTuxKart dev team (Open Game Art onyum.com, commissioned by Bart Kelsey)",
+		author = "Dakal, SuperTuxKart dev team (Open Game Art onyum, commissioned by Bart Kelsey)",
 		license = "CC-BY-SA 3.0",
 		scope = "package-level",
 	},
@@ -372,7 +372,7 @@ CreditsData.LEDGER = {
 	},
 	{
 		asset = "assets/gui/menu/{main_options,main_about,options_video,options_audio,options_ui,options_input,back}.png",
-		author = "SuperTuxKart dev team (Open Game Art onyum.com, commissioned by Bart Kelsey)",
+		author = "SuperTuxKart dev team (Open Game Art onyum, commissioned by Bart Kelsey)",
 		license = "CC-BY-SA 3.0+",
 		scope = "package-level",
 	},
@@ -480,7 +480,7 @@ CreditsData.LEDGER = {
 	},
 	{
 		asset = "assets/gui/icons/notes.png (music credit popup note)",
-		author = "SuperTuxKart dev team (DEP-5 wildcard *.png, art by onyum.com, commissioned by Bart Kelsey)",
+		author = "SuperTuxKart dev team (DEP-5 wildcard *.png, art by onyum, commissioned by Bart Kelsey)",
 		license = "CC-BY-SA 3.0+",
 		scope = "package-level",
 	},
@@ -489,6 +489,48 @@ CreditsData.LEDGER = {
 		author = "LCP & QwertyChouskie (Copyright 2018-2020)",
 		license = "CC-BY-SA 4.0",
 		scope = "wildcard (skin package)",
+	},
+	{
+		asset = "zengarden main geometry, props and collision (26 track meshes, 23 placed, 13 library meshes, 8 stklib_* packages)",
+		author = 'Jean-Manuel "Samuncle" Clémençon, tweaks by QwertyChouskie and others (Files: *.spm *.blend)',
+		license = "CC-BY-SA 3.0",
+		scope = "directory wildcard (*.spm)",
+	},
+	{
+		asset = "zengarden track-local textures (grass, grassroad, plants, roadRoundBrick, japanRedWood, JapanwoodBridge, pagoda_wall, tree_zenRed, blackRoad, ToblackRoad, rockTograss, landscapeMountFudji, koiFish, water_light3, Catail, vegetation_1, shintoB, fence_pagoda, monumentWater{, 2, 3}, detailJapan, tree_1Low, stk_generic_rockSnow_{a, b}, to_black_rockMountain)",
+		author = "Clémençon, Burningwell, NASA (public domain), Dezidor, Dims, gladius, MiniBjorn, Sean Greene, Marianne Gagnon, Christoph Egger, QwertyChouskie",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0, Public Domain",
+		scope = "per-file (stem matches such as grass → grass.jpg are listed in docs/track-audit.md)",
+	},
+	{
+		asset = "zengarden shared/library textures (stk_generic_asianRoof_a, stk_pineBranch_a, stkflag_asianPaperLantern_a, stkflag_stkVertical_a, stklib_conifer_a_low, stktex_generic_WoodC/F, stktex_generic_concreteA, stktex_treeBark_a)",
+		author = "Jean-Manuel Clémençon and the stk-assets contributors named in the root licenses.txt",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (library/stklib_*/*)",
+	},
+	{
+		asset = "assets/tracks/zengarden/textures/sakura_leaves_masked.png",
+		author = "Yo Frankie team",
+		license = "CC-BY-3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/tracks/zengarden/textures/{dynamic_clouds,rock_grey,tree_zen,water_light2,waterlily,waterparticles,zenSky,zenSkyTop}_substitute_cc0.png, sshot-zengarden.png, wood_substitute_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.garden (Zen Garden music, "Secret Garden")',
+		author = "DJ Helium (DJHelium)",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/tracks/abyss/textures/stkflag_pinkStartingLine_sanitized_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
 	},
 } :: { LedgerCredit }
 

@@ -10,6 +10,22 @@
 - Keep docs/port-map.md current: upstream file → Luau module → status.
 - May reference https://supertuxkart.net and upstream docs for behavioral intent. Pinned STK 1.5 source is authoritative for all constants. Log any conflict in divergences.md.
 
+## Roblox Terms of Service & Community Standards Gate (MANDATORY — ZERO EXCEPTIONS)
+Before uploading ANY asset via Open Cloud or committing ANY texture, UI text, mesh, or audio, you MUST verify it complies with Roblox Community Standards. Violations risk account moderation and strikes.
+
+**Strictly Forbidden in ALL Textures, Decals, UI, In-Game Text, and Audio:**
+- **Off-site links & URLs:** No `.net`, `.com`, `.org`, `http://`, `https://`, `www.`, or domain names (e.g., `supertuxkart.net`, `donate.supertuxkart.net`, `github.com`, `creativecommons.org`, `gnu.org`).
+- **Donation / fundraising prompts:** No "Donate", "Support us", Patreon, PayPal, Ko-fi, or real-money solicitation text/banners.
+- **Off-platform socials & QR codes:** No Discord, Twitter/X, Mastodon, YouTube, IRC, Matrix, email addresses, usernames, or QR codes/barcodes.
+- **Other Roblox ToS violations:** No profanity/slurs, alcohol/drug/tobacco references, blood/gore, real-world political/religious symbols, or unlicensed third-party trademarks/logos.
+
+**Mandatory Pre-Upload Verification Workflow:**
+1. **Visually inspect every texture** (especially track banners, signs, billboards, start/finish arches, posters, and UI icons) before uploading. Do NOT blindly batch-upload raw `../stk-assets` textures.
+2. **Sanitize before upload:** If an upstream STK texture contains a URL, donation text, or off-site reference (like a start banner saying `donate.supertuxkart.net`), edit/paint over the offending text with a clean, neutral substitute (e.g., plain `START` or `OPENKART`) or swap in a `_cc0_substitutes` texture BEFORE uploading. Never upload the raw texture first.
+3. **In-game text & About screen:** Keep composer/license attributions compliant without clickable or plain-text off-site URLs (e.g., write `GPL-3.0` or `CC-BY-SA 4.0`, NOT `https://creativecommons.org/...` or `github.com/...`).
+4. **Log every sanitized texture** in `docs/divergences.md` so future track re-exports never overwrite the clean version with the raw upstream file.
+5. **Enforced in code:** `tools/stk2rbx/open_cloud_upload.py` enforces this gate with a hard blocklist/denylist and requires `--tos-verified` (or a manifest `tosVerified` entry) before any image upload.
+
 ## License
 - GPLv3-or-later. SPDX header on every source file. Never relicense.
 - Screen every Wally dependency's license; reject GPL-incompatible.
@@ -19,7 +35,7 @@
   is NOT uniformly CC-BY-SA. Skip anything unverified. No Nintendo IP.
 
 ## Identity
-- Unofficial port. Attribution + upstream link in-game and in repo.
+- Unofficial port. Plain-text attribution in-game (no off-site URLs per Roblox ToS); attribution + upstream link in repo.
 - Roblox title "SuperTuxKart": PENDING upstream permission (docs/upstream.md).
   GPLv3 grants copyright, not trademark. Use a fallback title until resolved.
 

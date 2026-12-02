@@ -4,17 +4,102 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Collection
 
 OPEN_CLOUD_BASE = "https://apis.roblox.com"
 ASSETS_ENDPOINT = f"{OPEN_CLOUD_BASE}/assets/v1/assets"
+
+# Roblox Terms of Service & Community Standards pre-upload gate (AGENTS.md).
+# Known ToS-violating upstream files are hard-blocked even when --tos-verified is passed.
+TOS_HARD_BLOCKED_FILENAMES: frozenset[str] = frozenset({
+    "stkflag_pinkstartingline_a.png",
+})
+TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
+    # Raw upstream stk-assets/tracks/abyss/stkflag_pinkStartingLine_a.png ("Donate.supertuxkart.net")
+    "1f3949b883ace4c1178e1ceeba39e0085af0cd80d5b71315516625aa1a826b67",
+})
+TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
+    "banner",
+    "flag",
+    "sign",
+    "billboard",
+    "poster",
+    "donate",
+    "sponsor",
+    "promo",
+    "advert",
+    "startingline",
+    "startline",
+    "panel",
+    "sshot",
+    "logo",
+    "credits",
+    "about",
+    "url",
+    "link",
+    "qr",
+)
+_TOS_AD_STEM_RE = re.compile(r"(^|[_-])ad([_-]|\d|$)")
+
+
+class TOSComplianceError(RuntimeError):
+    """Raised when an image upload is blocked by the Roblox ToS pre-upload gate."""
+
+
+def matched_risky_tokens(filename: str) -> list[str]:
+    """Return any ToS-sensitive tokens matched by ``filename``."""
+    lower = filename.lower()
+    stem = Path(lower).stem
+    hits = [tok for tok in TOS_RISKY_IMAGE_TOKENS if tok in lower]
+    if _TOS_AD_STEM_RE.search(stem):
+        hits.append("ad")
+    return hits
+
+
+def check_image_tos_gate(
+    img_path: Path,
+    *,
+    tos_verified: bool = False,
+    verified_files: Collection[str] | None = None,
+) -> None:
+    """Block unverified or known-offending image textures before any Open Cloud upload."""
+    name_lower = img_path.name.lower()
+    if name_lower in TOS_HARD_BLOCKED_FILENAMES:
+        raise TOSComplianceError(
+            f"BLOCKED (HARD DENYLIST): '{img_path.name}' is a known ToS-violating upstream texture "
+            "(off-site URL/donation prompt). Replace it with its sanitized CC0 substitute per AGENTS.md."
+        )
+    if img_path.is_file():
+        digest = hashlib.sha256(img_path.read_bytes()).hexdigest()
+        if digest in TOS_BLOCKED_SHA256S:
+            raise TOSComplianceError(
+                f"BLOCKED (HASH DENYLIST): '{img_path.name}' (sha256={digest}) matches a known "
+                "ToS-violating upstream texture. Replace it with its sanitized CC0 substitute per AGENTS.md."
+            )
+
+    verified_set = {v.lower() for v in verified_files} if verified_files else set()
+    if tos_verified or name_lower in verified_set:
+        return
+
+    risky = matched_risky_tokens(img_path.name)
+    if risky:
+        raise TOSComplianceError(
+            f"BLOCKED (RISKY TEXTURE NAME): '{img_path.name}' matches ToS-sensitive pattern(s) {risky}. "
+            "Visually inspect per AGENTS.md, sanitize if needed, and pass --tos-verified (or list in manifest tosVerified)."
+        )
+    raise TOSComplianceError(
+        f"BLOCKED (UNVERIFIED IMAGE): '{img_path.name}' requires --tos-verified "
+        "(or manifest tosVerified entry) after visual inspection per AGENTS.md."
+    )
 
 
 def _encode_multipart(request_payload: dict[str, Any], filename: str, file_bytes: bytes) -> tuple[bytes, str]:
@@ -114,8 +199,12 @@ def upload_decal_image(
     api_key: str,
     poll_timeout_sec: float = 90.0,
     description: str = "OpenKart STK 1.5 kart texture/icon (rev 18627)",
+    *,
+    tos_verified: bool = False,
+    verified_files: Collection[str] | None = None,
 ) -> str:
     """Upload a png/jpeg as a Decal and return the Decal asset id (not the image id)."""
+    check_image_tos_gate(img_path, tos_verified=tos_verified, verified_files=verified_files)
     ext = img_path.suffix.lower()
     mime = "image/jpeg" if ext in (".jpg", ".jpeg") else "image/png"
     boundary = f"----OpenKartDecal{uuid.uuid4().hex}"
@@ -179,18 +268,21 @@ def pending_vfx_textures(doc: dict[str, Any]) -> list[str]:
     return [name for name in VFX_TEXTURE_FILES if name not in done]
 
 
-def upload_vfx(manifest: Path, repo_root: Path, dry_run: bool, limit: int) -> int:
+def upload_vfx(manifest: Path, repo_root: Path, dry_run: bool, limit: int, tos_verified: bool = False) -> int:
     doc = json.loads(manifest.read_text(encoding="utf-8"))
     creator_user_id = str(doc.get("creator_user_id") or "")
     if not creator_user_id:
         raise RuntimeError("Manifest missing creator_user_id")
+    verified_files = doc.get("tosVerified", [])
 
     pending = pending_vfx_textures(doc)
     if limit > 0:
         pending = pending[:limit]
     for name in pending:
-        if not (repo_root / VFX_TEXTURE_FILES[name]).is_file():
+        img_path = repo_root / VFX_TEXTURE_FILES[name]
+        if not img_path.is_file():
             raise FileNotFoundError(f"Missing VFX texture: {VFX_TEXTURE_FILES[name]}")
+        check_image_tos_gate(img_path, tos_verified=tos_verified, verified_files=verified_files)
     if dry_run:
         for name in pending:
             print(f"Would upload {VFX_TEXTURE_FILES[name]}")
@@ -207,6 +299,8 @@ def upload_vfx(manifest: Path, repo_root: Path, dry_run: bool, limit: int) -> in
             creator_user_id,
             api_key,
             description="OpenKart STK 1.5 VFX texture (rev 18627)",
+            tos_verified=tos_verified,
+            verified_files=verified_files,
         )
         doc.setdefault("decals", {})[name] = decal_id
         manifest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -236,13 +330,18 @@ def pending_gui_textures(repo_root: Path) -> list[tuple[str, str]]:
     return pending
 
 
-def upload_gui(repo_root: Path, creator_manifest: Path, dry_run: bool, limit: int) -> int:
+def upload_gui(repo_root: Path, creator_manifest: Path, dry_run: bool, limit: int, tos_verified: bool = False) -> int:
     pending = pending_gui_textures(repo_root)
     if limit > 0:
         pending = pending[:limit]
-    for image, _ in pending:
-        if not (repo_root / image).is_file():
+    manifest_verified: dict[str, list[str]] = {}
+    for image, manifest in pending:
+        img_path = repo_root / image
+        if not img_path.is_file():
             raise FileNotFoundError(f"Missing GUI texture: {image}")
+        if manifest not in manifest_verified:
+            manifest_verified[manifest] = json.loads((repo_root / manifest).read_text(encoding="utf-8")).get("tosVerified", [])
+        check_image_tos_gate(img_path, tos_verified=tos_verified, verified_files=manifest_verified[manifest])
     if dry_run:
         for image, _ in pending:
             print(f"Would upload {image}")
@@ -264,6 +363,8 @@ def upload_gui(repo_root: Path, creator_manifest: Path, dry_run: bool, limit: in
             creator_user_id,
             api_key,
             description="OpenKart STK 1.5 GUI icon",
+            tos_verified=tos_verified,
+            verified_files=manifest_verified.get(manifest, []),
         )
         target = repo_root / manifest
         doc = json.loads(target.read_text(encoding="utf-8"))
@@ -390,9 +491,42 @@ def upload_audio(manifest: Path, source_dir: Path, dry_run: bool, limit: int) ->
     return 0
 
 
+def upload_single_decal(
+    image: Path,
+    display_name: str,
+    description: str,
+    creator_manifest: Path,
+    dry_run: bool,
+    tos_verified: bool,
+) -> int:
+    if not image.is_file():
+        raise FileNotFoundError(f"Missing image file: {image}")
+    check_image_tos_gate(image, tos_verified=tos_verified)
+    if dry_run:
+        print(f"Would upload {image} as '{display_name[:50]}'")
+        return 0
+    api_key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
+    if not api_key:
+        raise RuntimeError("Missing ROBLOX_OPEN_CLOUD_KEY environment variable")
+    creator_user_id = str(json.loads(creator_manifest.read_text(encoding="utf-8")).get("creator_user_id") or "")
+    if not creator_user_id:
+        raise RuntimeError("Manifest missing creator_user_id")
+    decal_id = upload_decal_image(
+        image,
+        display_name,
+        creator_user_id,
+        api_key,
+        description=description,
+        tos_verified=tos_verified,
+    )
+    state = moderation_state(decal_id, api_key)
+    print(f"Uploaded {image} -> decalId={decal_id} moderation={state}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Upload pending item meshes, VFX textures, GUI icons or music via Roblox Open Cloud")
-    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx", "upload-gui", "upload-audio"), default="items")
+    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx", "upload-gui", "upload-audio", "upload-decal"), default="items")
     parser.add_argument("--source-dir", type=Path, default=AUDIO_SOURCE_DIR, help="upload-audio only: .ogg directory")
     parser.add_argument(
         "--manifest",
@@ -402,15 +536,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on number of uploads (0 = all)")
-    parser.add_argument("--dry-run", action="store_true", help="upload-vfx / upload-gui / upload-audio: list pending files, no network")
+    parser.add_argument("--dry-run", action="store_true", help="upload-vfx / upload-gui / upload-audio / upload-decal: no network")
+    parser.add_argument(
+        "--tos-verified",
+        action="store_true",
+        help="Confirm image assets were visually inspected and comply with Roblox ToS (AGENTS.md)",
+    )
+    parser.add_argument("--image", type=Path, default=None, help="upload-decal only: image file to upload")
+    parser.add_argument("--display-name", default="", help="upload-decal only: Roblox asset display name")
+    parser.add_argument("--description", default="OpenKart sanitized CC0 texture", help="upload-decal only: asset description")
     args = parser.parse_args(argv)
 
+    if args.mode == "upload-decal":
+        if args.image is None:
+            parser.error("--image is required for upload-decal")
+        creator_manifest = args.manifest or args.repo_root / AUDIO_MANIFEST
+        display_name = args.display_name or f"OpenKart_{args.image.stem}"
+        return upload_single_decal(args.image, display_name, args.description, creator_manifest, args.dry_run, args.tos_verified)
     if args.mode == "upload-vfx":
-        return upload_vfx(args.manifest or args.repo_root / VFX_MANIFEST, args.repo_root, args.dry_run, args.limit)
+        return upload_vfx(args.manifest or args.repo_root / VFX_MANIFEST, args.repo_root, args.dry_run, args.limit, args.tos_verified)
     if args.mode == "upload-gui":
         # The audio manifest carries the project's creator id; GUI manifests do not.
         creator_manifest = args.manifest or args.repo_root / AUDIO_MANIFEST
-        return upload_gui(args.repo_root, creator_manifest, args.dry_run, args.limit)
+        return upload_gui(args.repo_root, creator_manifest, args.dry_run, args.limit, args.tos_verified)
     if args.mode == "upload-audio":
         return upload_audio(args.manifest or args.repo_root / AUDIO_MANIFEST, args.source_dir, args.dry_run, args.limit)
     if args.dry_run:

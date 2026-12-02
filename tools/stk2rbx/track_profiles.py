@@ -96,8 +96,10 @@ class TrackProfile:
     chunk_rules: ChunkRules = ChunkRules()
     # Display name; ``None`` reads track.xml.
     display_name: Optional[str] = None
-    # Reproduce the legacy sandtrack-only quirk: every <library> is exported with the first model.
-    legacy_library_selection: bool = False
+    # Mark SurfaceAppearance AlphaMode from the material shader (alphatest / alphablend) as well.
+    alpha_from_materials: bool = False
+    # Textures this port stands in for with a self-authored CC0 file (no upstream license grant).
+    substitute_textures: frozenset[str] = frozenset()
 
 
 SANDTRACK_PROFILE = TrackProfile(
@@ -133,10 +135,101 @@ SANDTRACK_PROFILE = TrackProfile(
     ),
     chunk_rules=SANDTRACK_CHUNK_RULES,
     display_name="Shifting Sands",
-    legacy_library_selection=True,
 )
 
-_PROFILES: dict[str, TrackProfile] = {"sandtrack": SANDTRACK_PROFILE}
+# Zen Garden: textures below have no license stanza at any scope (track, textures/, root licenses.txt),
+# so AGENTS.md requires self-authored CC0 stand-ins; see docs/divergences.md.
+ZENGARDEN_PROFILE = TrackProfile(
+    track_id="zengarden",
+    invisible_textures=frozenset({"pix.png"}),  # 8x8, alpha 0 everywhere: reset surface only
+    texture_aliases={
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+        "dynamic_clouds.png": "dynamic_clouds_substitute_cc0.png",
+        "rock_grey.png": "rock_grey_substitute_cc0.png",
+        "tree_zen.jpg": "tree_zen_substitute_cc0.png",
+        "water_light2.png": "water_light2_substitute_cc0.png",
+        "waterlily.png": "waterlily_substitute_cc0.png",
+        "waterparticles.png": "waterparticles_substitute_cc0.png",
+        "zensky.png": "zenSky_substitute_cc0.png",
+        "zenskytop.png": "zenSkyTop_substitute_cc0.png",
+        "sakura_leaves.jpg": "sakura_leaves_masked.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "wood_substitute_cc0.png",
+            "dynamic_clouds_substitute_cc0.png",
+            "rock_grey_substitute_cc0.png",
+            "tree_zen_substitute_cc0.png",
+            "water_light2_substitute_cc0.png",
+            "waterlily_substitute_cc0.png",
+            "waterparticles_substitute_cc0.png",
+            "zenSky_substitute_cc0.png",
+            "zenSkyTop_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Zen Garden",
+)
+
+ABYSS_PROFILE = TrackProfile(
+    track_id="abyss",
+    texture_aliases={
+        "stkflag_pinkstartingline_a.png": "stkflag_pinkStartingLine_sanitized_cc0.png",
+    },
+    substitute_textures=frozenset({"stkflag_pinkStartingLine_sanitized_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Antediluvian Abyss",
+)
+
+LIGHTHOUSE_PROFILE = TrackProfile(
+    track_id="lighthouse",
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Around the Lighthouse",
+)
+
+SNOWMOUNTAIN_PROFILE = TrackProfile(
+    track_id="snowmountain",
+    invisible_textures=frozenset({"transparence.png"}),
+    texture_aliases={
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+        "coniferous_tree.jpg": "coniferous_tree_masked.png",
+        "concrete.png": "concrete_substitute_cc0.png",
+        "redwhite.png": "redwhite_substitute_cc0.png",
+        "cs_tux_body.jpg": "tux_statue_substitute_cc0.png",
+    },
+    alpha_textures=frozenset({"coniferous_tree_masked.png"}),
+    substitute_textures=frozenset(
+        {
+            "wood_substitute_cc0.png",
+            "concrete_substitute_cc0.png",
+            "redwhite_substitute_cc0.png",
+            "tux_statue_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Northern Resort",
+)
+
+XR591_PROFILE = TrackProfile(
+    track_id="xr591",
+    invisible_textures=frozenset({"transparence.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="XR591",
+)
+
+_PROFILES: dict[str, TrackProfile] = {
+    "sandtrack": SANDTRACK_PROFILE,
+    "zengarden": ZENGARDEN_PROFILE,
+    "abyss": ABYSS_PROFILE,
+    "lighthouse": LIGHTHOUSE_PROFILE,
+    "snowmountain": SNOWMOUNTAIN_PROFILE,
+    "xr591": XR591_PROFILE,
+}
 
 
 def register_profile(profile: TrackProfile) -> None:

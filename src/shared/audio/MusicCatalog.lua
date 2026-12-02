@@ -51,6 +51,7 @@ end
 local ENTRIES: { [string]: MusicEntry } = table.freeze({
 	menutheme = entry("menutheme", "rbxassetid://104170990391347", "SuperTuxKart Theme", "Claude Werner"),
 	egypt = entry("egypt", "rbxassetid://82450950324559", "Egypt", "0zone0ne"),
+	garden = entry("garden", "rbxassetid://113206492244454", "Secret Garden", "DJ Helium"),
 	race_win_theme = entry("race_win_theme", "rbxassetid://112241056700187", "Race Win Theme", "Weirwood"),
 	race_summary = entry("race_summary", "rbxassetid://93383565331094", "Race Summary", "Dundersylt"),
 	lose_theme = entry("lose_theme", "rbxassetid://102250528363980", "Lose Theme", "Weirwood"),

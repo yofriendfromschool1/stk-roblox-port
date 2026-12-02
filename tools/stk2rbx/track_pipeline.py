@@ -1,0 +1,321 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""End-to-end ``convert-track`` stages: export -> stage textures -> upload -> resolve -> emit.
+
+Each stage reads / writes ``build/tracks/<id>/`` (git-ignored) and ``assets/tracks/<id>/`` (committed), so a run
+can stop after any stage and resume later. Outputs written for the game:
+
+  assets/roblox/tracks/<id>.rbxmx                   visual model (template; Rojo -> ServerStorage)
+  src/server/trackdata/<Id>CollisionData.lua        collision chunks (server only, never replicated)
+  src/shared/track/<Id>Data.lua                     driveline, checkpoints, items, environment, music, materials
+  src/shared/track/TrackIndex.lua                   ordered list of converted tracks
+"""
+
+from __future__ import annotations
+
+import json
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any, Optional
+
+from . import substitute_textures as sub
+from .asset_cache import LEDGER_PATH, AssetCache
+from .track_emit import (
+    build_track_collision_chunks,
+    emit_track_collision_lua,
+    emit_track_data_lua,
+    emit_track_rbxmx,
+    export_track_glbs,
+    load_material_flags,
+    track_module_name,
+    verify_canonical_transforms,
+)
+from .track_environment import environment_lua, music_id, parse_environment, sky_texture_names
+from .track_profiles import TrackProfile, get_profile
+from .track_upload import (
+    find_texture,
+    merge_alpha_mask,
+    merge_resolved,
+    pending_resolution,
+    stage_textures,
+    upload_track,
+    write_resolve_script,
+)
+from .xml_parser import parse_track_xml
+
+REVISION = "18627"
+COLLISION_DIR = "src/server/trackdata"
+DATA_DIR = "src/shared/track"
+
+
+def _recipes(track_id: str) -> dict[str, Any]:
+    """Self-authored CC0 stand-ins per track (deterministic, see substitute_textures.py)."""
+    if track_id == "abyss":
+        return {
+            "stkflag_pinkStartingLine_sanitized_cc0.png": lambda: (1024, 512, sub.start_banner(1024, 512)),
+        }
+    if track_id == "snowmountain":
+        return {
+            "concrete_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 21, (145, 145, 150), 32)),
+            "redwhite_substitute_cc0.png": lambda: (128, 128, sub.striped_barrier(128, 22, (205, 38, 38), (238, 238, 240), 4)),
+            "tux_statue_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 23, (55, 60, 72), 28)),
+        }
+    if track_id != "zengarden":
+        return {}
+    return {
+        "dynamic_clouds_substitute_cc0.png": lambda: (256, 256, sub.soft_clouds(256, 11)),
+        "rock_grey_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 12, (110, 110, 115), 50)),
+        "tree_zen_substitute_cc0.png": lambda: (256, 256, sub.tiled_noise(256, 13, (96, 72, 60), 40)),
+        "water_light2_substitute_cc0.png": lambda: (128, 128, sub.water_surface(128, 14, (60, 110, 150), 170)),
+        "waterlily_substitute_cc0.png": lambda: (128, 128, sub.leaf_cards(128, 15, (70, 130, 70), 6)),
+        "waterparticles_substitute_cc0.png": lambda: (64, 64, sub.water_surface(64, 16, (200, 225, 240), 90)),
+        # Menu card: the upstream screenshot.jpg has no license grant, so a plain dusk gradient stands in.
+        "sshot-zengarden.png": lambda: (512, 512, sub.screenshot_card(512, 512, (34, 30, 70), (190, 120, 90))),
+        "zenSky_substitute_cc0.png": lambda: (256, 256, sub.sky_gradient(256, 17, (10, 12, 30), (74, 50, 58), 70)),
+        "zenSkyTop_substitute_cc0.png": lambda: (256, 256, sub.sky_zenith(256, 18, (10, 12, 30), 120)),
+    }
+
+
+def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
+    out_dir = repo_root / "assets" / "tracks" / track_id / "textures"
+    written: list[Path] = []
+    for name, recipe in _recipes(track_id).items():
+        w, h, pixels = recipe()
+        sub.write_png(out_dir / name, w, h, pixels)
+        written.append(out_dir / name)
+    # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
+    shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
+    if track_id in ("zengarden", "snowmountain") and shared.is_file():
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / shared.name).write_bytes(shared.read_bytes())
+        written.append(out_dir / shared.name)
+    return written
+
+
+def _library_dirs(assets_root: Path, report: dict[str, Any]) -> list[Path]:
+    names = {sp["library_name"] for sp in report.get("libraryMeshes", [])}
+    return [assets_root / "library" / n for n in sorted(names)]
+
+
+def needed_textures(
+    track_id: str, track_dir: Path, assets_root: Path, repo_root: Path, report: dict[str, Any], profile: TrackProfile,
+    env: dict[str, Any],
+) -> dict[str, Optional[Path]]:
+    """Resolved texture name -> source file (None if missing) for everything the track draws."""
+    lib_dirs = _library_dirs(assets_root, report)
+    own = repo_root / "assets" / "tracks" / track_id / "textures"
+    search = [own, track_dir, *lib_dirs, assets_root / "textures"]
+    mats = load_material_flags(track_dir, assets_root, [d.name for d in lib_dirs])
+    raw_mask: dict[str, str] = {}
+    raw_normal: dict[str, str] = {}
+    for src in (assets_root / "textures" / "materials.xml", track_dir / "materials.xml", *[d / "materials.xml" for d in lib_dirs]):
+        if src.is_file():
+            for m in ET.parse(src).getroot().iter("material"):
+                mname = m.get("name", "").lower()
+                if m.get("mask"):
+                    raw_mask[mname] = m.get("mask", "")
+                if m.get("normal-map"):
+                    raw_normal[mname] = m.get("normal-map", "")
+
+    names: set[str] = set()
+    for sp in list(report["submeshes"]) + list(report.get("auxMeshes", [])) + list(report.get("libraryMeshes", [])):
+        tex = sp["texture_1"]
+        if not tex or tex.lower() in profile.invisible_textures:
+            continue
+        names.add(tex)
+    for tex in sky_texture_names(env):
+        names.add(tex)
+
+    needed: dict[str, Optional[Path]] = {}
+    menu_card = own / f"sshot-{track_id}.png"
+    if menu_card.is_file():
+        needed[menu_card.name] = menu_card
+    elif (track_dir / "track.xml").is_file():
+        screenshot_attr = (ET.parse(track_dir / "track.xml").getroot().get("screenshot") or "").strip()
+        if screenshot_attr:
+            src_shot = find_texture(screenshot_attr, [track_dir])
+            if src_shot is not None:
+                needed[f"sshot-{track_id}{src_shot.suffix.lower()}"] = src_shot
+    for tex in sorted(names):
+        resolved = profile.texture_aliases.get(tex.lower(), tex)
+        if resolved.endswith("_masked.png"):
+            mask_name = raw_mask.get(tex.lower())
+            color = find_texture(tex, search)
+            mask = find_texture(mask_name, search) if mask_name else None
+            target = own / resolved
+            if color and mask and not target.is_file():
+                merge_alpha_mask(color, mask, target)
+            needed[resolved] = target if target.is_file() else None
+        else:
+            needed[resolved] = find_texture(resolved, search)
+        nm = raw_normal.get(tex.lower()) or getattr(mats.get(tex.lower()), "normal_map", None)
+        if nm:
+            needed[nm] = find_texture(nm, search)
+    return needed
+
+
+def _material_lines(chunks: list[dict[str, Any]], mats: dict[str, Any]) -> list[str]:
+    """``<Id>Data.materials``: gameplay flags for every chunk material that differs from the default."""
+    entries: list[str] = []
+    seen: set[str] = set()
+    for chunk in chunks:
+        key = chunk["material"].lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        m = mats.get(key)
+        if m is None:
+            continue
+        fields: list[str] = []
+        if m.max_speed_fraction != 1.0:
+            fields.append(f"maxSpeedFraction = {m.max_speed_fraction}")
+        if m.slowdown_time != 1.0:
+            fields.append(f"slowdownTime = {m.slowdown_time}")
+        for attr, lua in (
+            ("high_adhesion", "highTireAdhesion"),
+            ("ignore", "ignore"),
+            ("reset", "reset"),
+            ("falling_effect", "fallingEffect"),
+            ("surface", "surface"),
+            ("below_surface", "belowSurface"),
+            ("collision_detect", "collisionDetect"),
+        ):
+            if getattr(m, attr):
+                fields.append(f"{lua} = true")
+        if m.collision_reaction != "normal":
+            fields.append(f'collisionReaction = "{m.collision_reaction}"')
+        if m.friction != 1.0:
+            fields.append(f"friction = {m.friction}")
+        if fields:
+            entries.append(f'\t["{key}"] = {{ {", ".join(fields)} }},')
+    return ["SandtrackData.materials = table.freeze({", *sorted(entries), "})"]
+
+
+def run_export(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any]:
+    """Stage 1: GLBs, collision chunks, driveline, checkpoints, items; writes build/tracks/<id>/report.json."""
+    profile = get_profile(track_id)
+    track_dir = assets_root / "tracks" / track_id
+    generate_substitutes(track_id, repo_root)
+    glb_dir = Path("build") / "tracks" / track_id
+    report = export_track_glbs(track_dir, glb_dir, include_aux=True, assets_root=assets_root, profile=profile)
+    chunks = build_track_collision_chunks(track_dir, profile=profile, assets_root=assets_root)
+    verify_canonical_transforms(report, chunks)
+    emit_track_collision_lua(chunks, repo_root / COLLISION_DIR / f"{track_module_name(track_id)}CollisionData.lua", REVISION, track_id, COLLISION_DIR)
+    report["collisionMaterials"] = sorted({c["material"] for c in chunks})
+    report["chunkCount"] = len(chunks)
+    out = repo_root / "build" / "tracks" / track_id
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
+    (out / "chunks_materials.json").write_text(
+        json.dumps(sorted({c["material"] for c in chunks})), encoding="utf-8", newline="\n"
+    )
+    return report
+
+
+def run_upload(track_id: str, repo_root: Path, assets_root: Path, dry_run: bool, tos_verified: bool = False) -> dict[str, Any]:
+    """Stage 2: stage textures, upload only ledger misses, write the Studio resolve script."""
+    profile = get_profile(track_id)
+    track_dir = assets_root / "tracks" / track_id
+    report = json.loads((repo_root / "build" / "tracks" / track_id / "report.json").read_text(encoding="utf-8"))
+    info = parse_track_xml(track_dir / "track.xml")
+    env = parse_environment(track_dir / "scene.xml", info.is_during_day)
+    needed = needed_textures(track_id, track_dir, assets_root, repo_root, report, profile, env)
+    textures = stage_textures(track_id, needed, repo_root)
+    cache = AssetCache(repo_root / LEDGER_PATH)
+    manifest = upload_track(track_id, report, textures, repo_root, cache, dry_run=dry_run, tos_verified=tos_verified)
+    pending = pending_resolution(report, textures, repo_root, cache)
+    write_resolve_script(pending, repo_root / "build" / "tracks" / track_id / "resolve_script.luau")
+    return {
+        "hits": cache.stats.hits,
+        "misses": cache.stats.misses,
+        "reused": cache.stats.reused,
+        "uploaded": cache.stats.uploaded,
+        "pendingResolution": len(pending),
+        "manifestTextures": len(manifest.get("textures", {})),
+    }
+
+
+def run_merge(track_id: str, repo_root: Path, resolved_json: Path) -> dict[str, int]:
+    """Stage 3: fold Studio ``RESOLVED_JSON`` output into the ledger, then refresh the track manifest."""
+    cache = AssetCache(repo_root / LEDGER_PATH)
+    text = resolved_json.read_text(encoding="utf-8")
+    payload = text.split("RESOLVED_JSON:", 1)[-1].strip()
+    resolved = json.loads(payload)
+    errors: list[dict[str, Any]] = []
+    merged = merge_resolved(resolved, cache, lambda _kind, r: errors.append(r))
+    return {"merged": merged, "errors": len(errors)}
+
+
+def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any]:
+    """Stage 4: ``<Id>Data.lua`` and the ``.rbxmx`` template from a fully resolved manifest."""
+    profile = get_profile(track_id)
+    track_dir = assets_root / "tracks" / track_id
+    report = json.loads((repo_root / "build" / "tracks" / track_id / "report.json").read_text(encoding="utf-8"))
+    info = parse_track_xml(track_dir / "track.xml")
+    env = parse_environment(track_dir / "scene.xml", info.is_during_day)
+
+    # Refresh the manifest from the ledger (adds ids resolved since the upload stage).
+    cache = AssetCache(repo_root / LEDGER_PATH)
+    textures = {p.name: p for p in (repo_root / "assets" / "tracks" / track_id / "textures").glob("*") if p.is_file()}
+    upload_track(track_id, report, textures, repo_root, cache, dry_run=True)
+    manifest_path = repo_root / "assets" / "tracks" / track_id / "roblox_assets.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for name, path in textures.items():
+        entry = cache.lookup(path, "Decal") or {}
+        if entry.get("resolvedId"):
+            manifest.setdefault("textures", {})[name] = entry["resolvedId"]
+        if entry.get("assetId"):
+            manifest.setdefault("textureDecalIds", {})[name] = entry["assetId"]
+    for sp in list(report["submeshes"]) + list(report.get("auxMeshes", [])) + list(report.get("libraryMeshes", [])):
+        if not sp.get("glb_file"):
+            continue
+        entry = cache.lookup(repo_root / sp["glb_file"], "Model") or {}
+        meta = manifest.setdefault("submeshes", {}).setdefault(sp["part_name"], {})
+        if entry.get("resolvedId"):
+            meta.update(
+                {
+                    "modelAssetId": entry.get("assetId", ""),
+                    "meshId": entry["resolvedId"],
+                    "meshSize": entry.get("meshSize"),
+                    "importFlipY180": bool(entry.get("importFlipY180", True)),
+                    "glbFile": sp["glb_file"],
+                    "texture": sp["texture_1"],
+                }
+            )
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    sky_ids = {
+        name: manifest["textures"].get(profile.texture_aliases.get(name.lower(), name), "")
+        for name in sky_texture_names(env)
+    }
+    track_dir_mats = load_material_flags(track_dir, assets_root, [d.name for d in _library_dirs(assets_root, report)])
+    chunk_materials = json.loads((repo_root / "build" / "tracks" / track_id / "chunks_materials.json").read_text(encoding="utf-8"))
+    extra = [
+        f"SandtrackData.defaultLaps = {info.default_laps}",
+        f'SandtrackData.musicId = "{music_id(info.music)}"',
+        *_material_lines([{"material": m} for m in chunk_materials], track_dir_mats),
+    ]
+    if track_id != "sandtrack":
+        extra += environment_lua(env, sky_ids)
+    emit_track_data_lua(
+        report,
+        repo_root / DATA_DIR / f"{track_module_name(track_id)}Data.lua",
+        REVISION,
+        profile=profile,
+        display_name=info.name,
+        extra_lines=extra,
+        lua_dir=DATA_DIR,
+    )
+
+    materials_meta: dict[str, dict[str, Any]] = {}
+    for key, m in track_dir_mats.items():
+        materials_meta[key] = {"normal_map": ""}
+    lib_mats = [assets_root / "library" / d.name / "materials.xml" for d in _library_dirs(assets_root, report)]
+    for src in (assets_root / "textures" / "materials.xml", *lib_mats, track_dir / "materials.xml"):
+        if not src.is_file():
+            continue
+        for el in ET.parse(src).getroot().iter("material"):
+            entry = materials_meta.setdefault(el.get("name", "").lower(), {"normal_map": ""})
+            entry["normal_map"] = el.get("normal-map", entry["normal_map"])
+            entry["shader"] = el.get("shader", entry.get("shader", ""))
+    emit_track_rbxmx(report, manifest, repo_root / "assets" / "roblox" / "tracks" / f"{track_id}.rbxmx", materials_meta, profile)
+    return {"parts": len(manifest.get("submeshes", {})), "textures": len(manifest.get("textures", {}))}

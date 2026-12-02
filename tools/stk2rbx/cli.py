@@ -86,7 +86,7 @@ def _fetch_svn_dir(
         elif ext not in allowed and fname.lower() != "licenses.txt":
             continue
         file_url = urllib.parse.urljoin(base_url, raw_href)
-        out_path = dest_dir / Path(fname).name
+        out_path = dest_dir / urllib.parse.unquote(Path(fname).name)
         file_req = urllib.request.Request(file_url, headers={"User-Agent": "OpenKart-stk2rbx/0.1"})
         with urllib.request.urlopen(file_req, timeout=60) as f_resp:
             out_path.write_bytes(f_resp.read())
@@ -463,6 +463,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_meta.add_argument("--assets-root", required=True, type=Path, help="Local stk-assets directory outside repo")
     p_meta.add_argument("--revision", default="18627", help="Pinned SVN revision")
 
+    p_ct = sub.add_parser("convert-track", help="Convert one track: export, upload (hash-deduplicated), merge, emit")
+    p_ct.add_argument("track_id")
+    p_ct.add_argument("--stage", choices=("export", "upload", "merge", "emit"), required=True)
+    p_ct.add_argument("--assets-root", type=Path, default=Path(r"C:\dev\stk-assets"))
+    p_ct.add_argument("--repo-root", type=Path, default=Path("."))
+    p_ct.add_argument("--dry-run", action="store_true", help="upload stage: report ledger hits/misses, upload nothing")
+    p_ct.add_argument("--tos-verified", action="store_true", help="upload stage: confirm textures passed ToS inspection (AGENTS.md)")
+    p_ct.add_argument("--resolved", type=Path, default=None, help="merge stage: file holding the Studio RESOLVED_JSON line")
+
     p_conv = sub.add_parser("convert", help="Parse track XMLs + inspect meshes + emit .model.json")
     p_conv.add_argument("track_dir", type=Path, help="Local upstream track directory")
     p_conv.add_argument("--out", required=True, type=Path, help="Output .model.json path")
@@ -517,6 +526,25 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(f"  {f}")
         for lib_name, lfiles in libs.items():
             print(f"Fetched library/{lib_name} (rev {rev}): {len(lfiles)} files")
+        return 0
+
+    if args.cmd == "convert-track":
+        from . import track_pipeline as tp
+
+        repo = args.repo_root.resolve()
+        if args.stage == "export":
+            report = tp.run_export(args.track_id, repo, args.assets_root)
+            print(f"Exported {args.track_id}: {report['chunkCount']} collision chunks, "
+                  f"{len(report['submeshes'])} track + {len(report['auxMeshes'])} placed + "
+                  f"{len(report['libraryMeshes'])} library meshes, unsupported={report['unsupported']}")
+        elif args.stage == "upload":
+            print(json.dumps(tp.run_upload(args.track_id, repo, args.assets_root, args.dry_run, tos_verified=args.tos_verified), indent=1))
+        elif args.stage == "merge":
+            if args.resolved is None:
+                parser.error("--resolved is required for the merge stage")
+            print(tp.run_merge(args.track_id, repo, args.resolved))
+        else:
+            print(tp.run_emit(args.track_id, repo, args.assets_root))
         return 0
 
     if args.cmd == "fetch-meta":

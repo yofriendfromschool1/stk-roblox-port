@@ -98,23 +98,15 @@ CreditsData.CORE = {
 	{
 		heading = "OpenKart",
 		body = "Unofficial Roblox port of SuperTuxKart 1.5 (pinned SVN rev 18627). Not endorsed by the SuperTuxKart team.\n"
-			.. "Source code: https://github.com/yofriendfromschool1/stk-roblox-port\n"
 			.. "Source license: GNU General Public License v3.0 or later (GPLv3-or-later).",
 	},
 	{
 		heading = "SuperTuxKart",
-		body = "Original game, code and media by the SuperTuxKart team and contributors.\n"
-			.. "https://supertuxkart.net",
+		body = "Original game, code and media by the SuperTuxKart team and contributors.",
 	},
 	{
 		heading = "License texts",
-		body = "GPL 3.0: https://www.gnu.org/licenses/gpl-3.0.html\n"
-			.. "GPL 2.0: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n"
-			.. "CC BY 3.0: https://creativecommons.org/licenses/by/3.0/\n"
-			.. "CC BY 4.0: https://creativecommons.org/licenses/by/4.0/\n"
-			.. "CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/\n"
-			.. "CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/\n"
-			.. "CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/\n"
+		body = "Licenses used by code and assets: GPL-3.0-or-later, GPL-2.0, CC-BY 3.0, CC-BY 4.0, CC-BY-SA 3.0, CC-BY-SA 4.0, CC0 1.0, and Public Domain.\n"
 			.. "Some assets were converted or modified for Roblox; per-file changes are listed in assets/CREDITS.md "
 			.. "with the source code.",
 	},
