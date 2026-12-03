@@ -181,7 +181,7 @@ return {
 	{
 		name = "scotland, ravenbridge_mansion, and snowtuxpeak register with zipper and hasGravity materials",
 		fn = function()
-			assertEqual(#TrackIndex.order, 9, "9 tracks registered")
+			assertEqual(#TrackIndex.order, 11, "11 tracks registered")
 			assertTrue(TrackIndex.data.scotland.materials["zipper_collect.png"].isZipper == true, "scotland zipper")
 			assertTrue(
 				TrackIndex.data.ravenbridge_mansion.materials["zipper_mansion.png"].isZipper == true,
@@ -195,6 +195,34 @@ return {
 				TrackIndex.data.snowtuxpeak.materials["snowroad.jpg"].hasGravity == true,
 				"snowtuxpeak hasGravity"
 			)
+		end,
+	},
+	{
+		name = "olivermath carries its cannon and mines its movers and crates through TrackRegistry (forward and reversed)",
+		fn = function()
+			local oliver = TrackRegistry.get("olivermath")
+			assertTrue(oliver.cannons ~= nil and #oliver.cannons == 1, "olivermath has one cannon")
+			local reversed = TrackRegistry.getOriented("olivermath", true)
+			assertTrue(reversed.reversed and #reversed.cannons == 1, "reversed cannons are built")
+			local mines = TrackRegistry.get("mines")
+			local movables, movers, explode = 0, 0, 0
+			for _, o in mines.trackObjects or {} do
+				if o.kind == "movable" then
+					movables += 1
+				else
+					movers += 1
+				end
+				if o.explode == true then
+					explode += 1
+				end
+			end
+			assertEqual(movables, 15, "mines movable crates (network cap)")
+			assertEqual(movers, 3, "mines movers (cart + two wheels)")
+			assertEqual(explode, 1, "mines explode objects (the cart)")
+			local oc = TrackCollisionRegistry.load("olivermath")
+			local mc = TrackCollisionRegistry.load("mines")
+			assertTrue(oc ~= nil and #oc > 1000, "olivermath collision chunks load")
+			assertTrue(mc ~= nil and #mc > 1000, "mines collision chunks load")
 		end,
 	},
 }

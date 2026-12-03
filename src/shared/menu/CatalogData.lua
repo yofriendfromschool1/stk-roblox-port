@@ -93,6 +93,22 @@ local CatalogData = {
 			screenshotId = "rbxassetid://126465677102566",
 			playable = true,
 		},
+		{
+			id = "olivermath",
+			name = "Oliver's Math Class",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://117590486329908",
+			playable = true,
+		},
+		{
+			id = "mines",
+			name = "Old Mine",
+			designer = "Jean-Manuel Clémençon & Ivar Ten Cate",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://124496297396700",
+			playable = true,
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

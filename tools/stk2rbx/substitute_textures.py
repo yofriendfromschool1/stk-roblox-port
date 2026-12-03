@@ -294,3 +294,131 @@ def log_bark(
             d = band + ridge + fine
             out.append((_clamp(base[0] + d), _clamp(base[1] + d * 0.85), _clamp(base[2] + d * 0.7), 255))
     return out
+
+
+def _fill_rect(
+    px: list[Pixel], width: int, x0: int, y0: int, x1: int, y1: int, color: tuple[int, int, int, int]
+) -> None:
+    for y in range(max(0, y0), min(len(px) // width, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            px[base + x] = color
+
+
+def plain_poster(width: int, height: int, seed: int = 61) -> list[Pixel]:
+    """Text-free poster: sand band with a framed picture over a sea-green to deep-teal gradient.
+
+    Self-authored CC0 stand-in for olivermath/stkflag_monoTubeAd_a.png, whose last line is a donation URL.
+    """
+    n = _noise_grid(max(width, height), seed, 8)
+    px: list[Pixel] = []
+    for y in range(height):
+        t = y / (height - 1)
+        if t < 0.26:
+            col = (226, 204, 150)
+        elif t < 0.64:
+            k = (t - 0.26) / 0.38
+            col = (138 - 40 * k, 168 - 30 * k, 128 + 10 * k)
+        else:
+            k = (t - 0.64) / 0.36
+            col = (98 - 76 * k, 138 - 66 * k, 138 - 48 * k)
+        for x in range(width):
+            j = (n(x / width, y / height) - 0.5) * 10.0
+            px.append((_clamp(col[0] + j), _clamp(col[1] + j), _clamp(col[2] + j), 255))
+    m = max(6, width // 40)
+    _fill_rect(px, width, m, m, width - m, int(height * 0.24), (118, 150, 176, 255))
+    _fill_rect(px, width, 2 * m, 2 * m, width - 2 * m, int(height * 0.24) - m, (176, 204, 220, 255))
+    # Plain route-map style bars instead of lettering.
+    for i in range(3):
+        top = int(height * (0.34 + 0.07 * i))
+        right = int(width * (0.58 + 0.08 * i))
+        _fill_rect(px, width, int(width * 0.16), top, right, top + max(4, height // 100), (70, 78, 76, 255))
+    return px
+
+
+def plain_screen(width: int, height: int, seed: int = 62) -> list[Pixel]:
+    """Text-free device screen: dark status bar, light body with grey placeholder lines, dark footer.
+
+    Self-authored CC0 stand-in for olivermath/stkflag_smartphoneLandscape_a.png and stkflag_computerSpam_a.png
+    (an off-platform social call to action and a scam-mail text).
+    """
+    n = _noise_grid(max(width, height), seed, 6)
+    px: list[Pixel] = []
+    bar = max(4, height // 14)
+    for y in range(height):
+        for x in range(width):
+            j = (n(x / width, y / height) - 0.5) * 6.0
+            if y < bar:
+                col = (24, 32, 48)
+            elif y > height - bar:
+                col = (60, 64, 72)
+            else:
+                col = (240, 241, 244)
+            px.append((_clamp(col[0] + j), _clamp(col[1] + j), _clamp(col[2] + j), 255))
+    step = max(8, height // 12)
+    for i, y in enumerate(range(bar + step, height - bar - step, step)):
+        w = int(width * (0.84 - 0.18 * ((i * 7) % 4) / 3.0))
+        left = int(width * 0.08)
+        _fill_rect(px, width, left, y, left + w, y + max(3, step // 3), (172, 176, 184, 255))
+    return px
+
+
+def desktop_screen(size: int = 1024, seed: int = 63) -> list[Pixel]:
+    """Text-free desktop: green hill gradient, one blue-titled window, taskbar.
+
+    Self-authored CC0 stand-in for olivermath/stkflag_computerScreen_a.png (a scam-mail inbox).
+    """
+    n = _noise_grid(size, seed, 8)
+    px: list[Pixel] = []
+    for y in range(size):
+        t = y / (size - 1)
+        for x in range(size):
+            j = (n(x / size, y / size) - 0.5) * 36.0
+            col = (30 + 20 * t, 80 + 40 * (1 - t), 90 + 30 * t)
+            px.append((_clamp(col[0] + j), _clamp(col[1] + j), _clamp(col[2] + j), 255))
+    _fill_rect(px, size, 28, 90, 982, 890, (54, 140, 208, 255))
+    _fill_rect(px, size, 34, 152, 276, 884, (36, 44, 52, 255))
+    _fill_rect(px, size, 282, 152, 976, 884, (74, 92, 100, 255))
+    for i in range(6):
+        _fill_rect(px, size, 48, 180 + i * 56, 48 + 150 + (i % 3) * 22, 196 + i * 56, (190, 196, 200, 255))
+    _fill_rect(px, size, 0, size - 62, size, size, (0, 98, 190, 255))
+    return px
+
+
+def beach_quads(size: int = 512) -> list[Pixel]:
+    """Four flat colour panels plus a pink strip (no characters or logos).
+
+    Self-authored CC0 stand-in for olivermath/stktex_beachball_a.png, which paints project mascots.
+    """
+    px: list[Pixel] = []
+    half, strip = int(size * 0.386), int(size * 0.772)
+    for y in range(size):
+        for x in range(size):
+            if x >= strip:
+                col = (255, 86, 156)
+            elif y < half:
+                col = (240, 20, 20) if x < half else (0, 200, 30)
+            else:
+                col = (246, 204, 0) if x < half else (0, 150, 200)
+            px.append((col[0], col[1], col[2], 255))
+    return px
+
+
+def classroom_wall(width: int, height: int, seed: int, window: bool) -> list[Pixel]:
+    """Plain classroom wall: beige plaster, a white board, optional window, dark floor strip.
+
+    Self-authored CC0 stand-in for olivermath/mathclasseast.png, whose poster carries a national flag.
+    """
+    n = _noise_grid(max(width, height), seed, 10)
+    px: list[Pixel] = []
+    for y in range(height):
+        for x in range(width):
+            j = (n(x / width, y / height) - 0.5) * 14.0
+            px.append((_clamp(214 + j), _clamp(208 + j), _clamp(186 + j), 255))
+    _fill_rect(px, width, int(width * 0.30), int(height * 0.28), int(width * 0.66), int(height * 0.78), (226, 229, 232, 255))
+    _fill_rect(px, width, int(width * 0.30), int(height * 0.78), int(width * 0.66), int(height * 0.81), (118, 96, 70, 255))
+    if window:
+        _fill_rect(px, width, int(width * 0.72), 0, int(width * 0.97), int(height * 0.74), (92, 138, 150, 255))
+        _fill_rect(px, width, int(width * 0.74), int(height * 0.05), int(width * 0.95), int(height * 0.72), (150, 186, 214, 255))
+    _fill_rect(px, width, 0, int(height * 0.96), width, height, (36, 56, 52, 255))
+    return px

@@ -56,6 +56,15 @@ local IMPORTED: { [string]: string } = {
 <music title    = "Lose Theme"
        composer = "Weirwood"
        file     = "lose_theme.ogg" />]],
+	Boom_boom_boom = [[<?xml version="1.0"?>
+<music title    = "Boom boom boom"
+       composer = "Keith Baylis aka Vim"
+       file     = "Boom_boom_boom.ogg"/>]],
+	West = [[<?xml version="1.0"?>
+<music title    = "West"
+       composer = "Chris Leutwyler (Krobonil)"
+       gain     = "1.5"
+       file     = "West.ogg"                  />]],
 	celtic = [[<?xml version="1.0"?>
 <music title    = "Scottish bagpipes"
        composer = "Ozoneone and Krobonil"
@@ -107,7 +116,7 @@ table.insert(tests, {
 			assertEqual(entry.fastLoopEnd, fields.fastLoopEnd, id .. " fast-loop-end")
 			assertEqual(fields.file, id .. ".ogg", id .. " file")
 		end
-		assertEqual(count, 13, "imported tracks")
+		assertEqual(count, 15, "imported tracks")
 	end,
 })
 

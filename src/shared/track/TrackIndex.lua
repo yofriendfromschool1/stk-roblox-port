@@ -14,6 +14,8 @@ return table.freeze({
 		"scotland",
 		"ravenbridge_mansion",
 		"snowtuxpeak",
+		"olivermath",
+		"mines",
 	}),
 	data = table.freeze({
 		sandtrack = require("./SandtrackData") :: any,
@@ -25,5 +27,7 @@ return table.freeze({
 		scotland = require("./ScotlandData") :: any,
 		ravenbridge_mansion = require("./RavenbridgeMansionData") :: any,
 		snowtuxpeak = require("./SnowtuxpeakData") :: any,
+		olivermath = require("./OlivermathData") :: any,
+		mines = require("./MinesData") :: any,
 	}),
 })

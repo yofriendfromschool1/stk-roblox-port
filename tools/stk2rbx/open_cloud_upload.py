@@ -23,12 +23,26 @@ ASSETS_ENDPOINT = f"{OPEN_CLOUD_BASE}/assets/v1/assets"
 TOS_HARD_BLOCKED_FILENAMES: frozenset[str] = frozenset({
     "stkflag_pinkstartingline_a.png",
     "tux_inn.png",
+    "stkflag_monotubead_a.png",
+    "stkflag_smartphonelandscape_a.png",
+    "stkflag_computerspam_a.png",
+    "stkflag_computerscreen_a.png",
+    "stktex_beachball_a.png",
 })
 TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     # Raw upstream stk-assets/tracks/abyss/stkflag_pinkStartingLine_a.png ("Donate.supertuxkart.net")
     "1f3949b883ace4c1178e1ceeba39e0085af0cd80d5b71315516625aa1a826b67",
     # Raw upstream scotland/tux_inn.png ("Sailor's bar" + beer tankard icon)
     "00dc08d23997e96236b67524875ba0376938864390c33883e76cd1d8b9bd39b6",
+    # Raw upstream stk-assets/textures/stkflag_monoTubeAd_a.png ("donate.supertuxkart.net")
+    "14a35f0308dead0566cc84f2f84e7281729ef70acc542833649bf6a0f0cc9c80",
+    # Raw upstream stkflag_smartphoneLandscape_a.png ("follow us #supertuxkart on Twitter")
+    "141c2a44651e99f299c5e7e93b9439000e13675a7a629fd57008c78f7734b505",
+    # Raw upstream stkflag_computerSpam_a.png and stkflag_computerScreen_a.png (scam-mail text)
+    "335b2dde326aaf66b4d53b16292725f48a7e0511dfc52dda603039932cf90df4",
+    "24df41359a57ea86bfce40e3bd551641ae3b9fdfc741c17ea35e0f8dfa0094ae",
+    # Raw upstream stktex_beachball_a.png (project mascots; replaced by a plain CC0 ball)
+    "543f121f02d1c7386d0922231382765c149b3f928b3ac9628f9263ac5fc2f5ce",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",

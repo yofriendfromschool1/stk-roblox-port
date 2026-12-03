@@ -1,0 +1,1147 @@
+{
+  "track_id": "mines",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "125212168708484",
+      "glbFile": "build/tracks/mines/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://131644095280561",
+      "meshSize": [
+        69.24215698242188,
+        32.13259506225586,
+        188.614013671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_GrassTall": {
+      "modelAssetId": "101856623065443",
+      "glbFile": "build/tracks/mines/submesh_01_GrassTall.glb",
+      "texture": "GrassTall.png",
+      "meshId": "rbxassetid://113950260328277",
+      "meshSize": [
+        72.4198989868164,
+        18.39186668395996,
+        55.509620666503906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_cavrern_rock": {
+      "modelAssetId": "127853754059946",
+      "glbFile": "build/tracks/mines/submesh_02_cavrern_rock.glb",
+      "texture": "cavrern-rock.png",
+      "meshId": "rbxassetid://120419023213315",
+      "meshSize": [
+        156.93405151367188,
+        45.016963958740234,
+        187.13363647460938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_city_checker": {
+      "modelAssetId": "126300147378747",
+      "glbFile": "build/tracks/mines/submesh_03_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://126928372831897",
+      "meshSize": [
+        11.38131332397461,
+        1.4809839725494385,
+        0.0447721891105175
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_crate1_diffuse": {
+      "modelAssetId": "100284396360905",
+      "glbFile": "build/tracks/mines/submesh_04_crate1_diffuse.glb",
+      "texture": "crate1_diffuse.jpg",
+      "meshId": "rbxassetid://104245324189070",
+      "meshSize": [
+        187.64404296875,
+        20.597675323486328,
+        285.7333984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_crate2_diffuse": {
+      "modelAssetId": "114926490046545",
+      "glbFile": "build/tracks/mines/submesh_05_crate2_diffuse.glb",
+      "texture": "crate2_diffuse.jpg",
+      "meshId": "rbxassetid://77932610874666",
+      "meshSize": [
+        182.1579132080078,
+        8.338919639587402,
+        90.31962585449219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_crate_explose": {
+      "modelAssetId": "104370569351665",
+      "glbFile": "build/tracks/mines/submesh_06_crate_explose.glb",
+      "texture": "crate_explose.jpg",
+      "meshId": "rbxassetid://121975197926369",
+      "meshSize": [
+        186.471923828125,
+        12.237506866455078,
+        284.6801452636719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_dark_wall_wood": {
+      "modelAssetId": "124787384789504",
+      "glbFile": "build/tracks/mines/submesh_07_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://83125223904385",
+      "meshSize": [
+        217.36614990234375,
+        57.765098571777344,
+        355.01837158203125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_fence_chain": {
+      "modelAssetId": "105529516501030",
+      "glbFile": "build/tracks/mines/submesh_08_fence_chain.glb",
+      "texture": "fence_chain.png",
+      "meshId": "rbxassetid://107427183625855",
+      "meshSize": [
+        160.14768981933594,
+        14.958890914916992,
+        145.98455810546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_metal_rusted": {
+      "modelAssetId": "89554897743096",
+      "glbFile": "build/tracks/mines/submesh_09_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://72040414863159",
+      "meshSize": [
+        197.72280883789062,
+        36.59107971191406,
+        309.0338134765625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_metal_rusted_circle": {
+      "modelAssetId": "138938310558913",
+      "glbFile": "build/tracks/mines/submesh_10_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://115536240928723",
+      "meshSize": [
+        202.02622985839844,
+        16.73749542236328,
+        346.34783935546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_mine_rail": {
+      "modelAssetId": "97354117497573",
+      "glbFile": "build/tracks/mines/submesh_11_mine_rail.glb",
+      "texture": "mine_rail.jpg",
+      "meshId": "rbxassetid://82365897354897",
+      "meshSize": [
+        178.42893981933594,
+        1.9354530572891235,
+        140.29823303222656
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_mine_road": {
+      "modelAssetId": "120605720963039",
+      "glbFile": "build/tracks/mines/submesh_12_mine_road.glb",
+      "texture": "mine_road.png",
+      "meshId": "rbxassetid://98650225267429",
+      "meshSize": [
+        222.9512176513672,
+        25.868112564086914,
+        345.6146240234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_mine_rock": {
+      "modelAssetId": "134052925221322",
+      "glbFile": "build/tracks/mines/submesh_13_mine_rock.glb",
+      "texture": "mine_rock.png",
+      "meshId": "rbxassetid://84387837489566",
+      "meshSize": [
+        257.12994384765625,
+        118.75523376464844,
+        370.5180358886719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_modern_mine_beam": {
+      "modelAssetId": "115271160648064",
+      "glbFile": "build/tracks/mines/submesh_14_modern_mine_beam.glb",
+      "texture": "modern_mine_beam.png",
+      "meshId": "rbxassetid://78668128061167",
+      "meshSize": [
+        171.73529052734375,
+        76.29716491699219,
+        358.70068359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_plants": {
+      "modelAssetId": "129385764155977",
+      "glbFile": "build/tracks/mines/submesh_15_plants.glb",
+      "texture": "plants.png",
+      "meshId": "rbxassetid://120179808895284",
+      "meshSize": [
+        118.30976867675781,
+        57.29069519042969,
+        237.8668212890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_roller": {
+      "modelAssetId": "126537567075461",
+      "glbFile": "build/tracks/mines/submesh_16_roller.glb",
+      "texture": "roller.png",
+      "meshId": "rbxassetid://89113356443708",
+      "meshSize": [
+        94.31329345703125,
+        13.193998336791992,
+        220.80450439453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_rope": {
+      "modelAssetId": "93036288093022",
+      "glbFile": "build/tracks/mines/submesh_17_rope.glb",
+      "texture": "rope.png",
+      "meshId": "rbxassetid://129235124644989",
+      "meshSize": [
+        216.8432159423828,
+        71.8454818725586,
+        337.3804931640625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_sign_backside": {
+      "modelAssetId": "126454497941627",
+      "glbFile": "build/tracks/mines/submesh_18_sign_backside.glb",
+      "texture": "sign_backside.png",
+      "meshId": "rbxassetid://134902819791125",
+      "meshSize": [
+        163.17855834960938,
+        26.421058654785156,
+        201.91409301757812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_generic_grid_b": {
+      "modelAssetId": "111396995849796",
+      "glbFile": "build/tracks/mines/submesh_19_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://100319862062203",
+      "meshSize": [
+        16.321584701538086,
+        0.43740296363830566,
+        18.7144775390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stktex_generic_WoodA": {
+      "modelAssetId": "131850791927004",
+      "glbFile": "build/tracks/mines/submesh_20_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://87712186044362",
+      "meshSize": [
+        36.44493103027344,
+        16.421417236328125,
+        67.54609680175781
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stop_sign": {
+      "modelAssetId": "135472353002236",
+      "glbFile": "build/tracks/mines/submesh_21_stop_sign.glb",
+      "texture": "stop_sign.png",
+      "meshId": "rbxassetid://85458773228125",
+      "meshSize": [
+        1.0758533477783203,
+        1.1192224025726318,
+        0.3791428506374359
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_tnt_bomb": {
+      "modelAssetId": "136110216821784",
+      "glbFile": "build/tracks/mines/submesh_22_tnt_bomb.glb",
+      "texture": "tnt-bomb.png",
+      "meshId": "rbxassetid://79502768231211",
+      "meshSize": [
+        3.813282012939453,
+        4.540340900421143,
+        196.56851196289062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_wall_wood1": {
+      "modelAssetId": "133878538376143",
+      "glbFile": "build/tracks/mines/submesh_23_wall_wood1.glb",
+      "texture": "wall_wood1.jpg",
+      "meshId": "rbxassetid://127185222083478",
+      "meshSize": [
+        15.376692771911621,
+        3.1788198947906494,
+        24.466598510742188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_wood_beam": {
+      "modelAssetId": "114335873302870",
+      "glbFile": "build/tracks/mines/submesh_24_wood_beam.glb",
+      "texture": "wood_beam.png",
+      "meshId": "rbxassetid://90017691899021",
+      "meshSize": [
+        204.572509765625,
+        68.91255950927734,
+        298.70001220703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_wood_beam2": {
+      "modelAssetId": "74497303777726",
+      "glbFile": "build/tracks/mines/submesh_25_wood_beam2.glb",
+      "texture": "wood_beam2.png",
+      "meshId": "rbxassetid://80910238480581",
+      "meshSize": [
+        42.86731719970703,
+        26.882591247558594,
+        155.87757873535156
+      ],
+      "importFlipY180": true
+    },
+    "AuxBridgeinvisibleplane_00_fence_chain": {
+      "modelAssetId": "127658406023474",
+      "glbFile": "build/tracks/mines/auxbridgeinvisibleplane_00_fence_chain.glb",
+      "texture": "fence_chain.png",
+      "meshId": "rbxassetid://88160665494325",
+      "meshSize": [
+        20.12973403930664,
+        20.186172485351562,
+        1.0152941942214966
+      ],
+      "importFlipY180": true
+    },
+    "AuxCircle036Circle000_00_metal_transfo": {
+      "modelAssetId": "138478339157107",
+      "glbFile": "build/tracks/mines/auxcircle036circle000_00_metal_transfo.glb",
+      "texture": "metal_transfo.png",
+      "meshId": "rbxassetid://108277911151339",
+      "meshSize": [
+        1.3855705261230469,
+        1.889559030532837,
+        2.3571600914001465
+      ],
+      "importFlipY180": true
+    },
+    "AuxLamp2_00_bulb": {
+      "modelAssetId": "134407168500379",
+      "glbFile": "build/tracks/mines/auxlamp2_00_bulb.glb",
+      "texture": "bulb.png",
+      "meshId": "rbxassetid://75115913378930",
+      "meshSize": [
+        0.26989078521728516,
+        0.4241771697998047,
+        0.269890695810318
+      ],
+      "importFlipY180": true
+    },
+    "AuxLamp2_01_fence_chain": {
+      "modelAssetId": "80050577509198",
+      "glbFile": "build/tracks/mines/auxlamp2_01_fence_chain.glb",
+      "texture": "fence_chain.png",
+      "meshId": "rbxassetid://135605596757667",
+      "meshSize": [
+        0.31935521960258484,
+        0.4555544853210449,
+        0.36875954270362854
+      ],
+      "importFlipY180": true
+    },
+    "AuxLamp2_02_metal_rusted": {
+      "modelAssetId": "122480033246796",
+      "glbFile": "build/tracks/mines/auxlamp2_02_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://127131003164770",
+      "meshSize": [
+        1.548532485961914,
+        0.044988155364990234,
+        1.5485321283340454
+      ],
+      "importFlipY180": true
+    },
+    "AuxLamp2_03_metal_rusted_circle": {
+      "modelAssetId": "90577543282642",
+      "glbFile": "build/tracks/mines/auxlamp2_03_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://100644337674547",
+      "meshSize": [
+        1.548532485961914,
+        0.20810365676879883,
+        1.5485321283340454
+      ],
+      "importFlipY180": true
+    },
+    "AuxLamp2_04_metal_rusted_lamp": {
+      "modelAssetId": "136041786421977",
+      "glbFile": "build/tracks/mines/auxlamp2_04_metal_rusted_lamp.glb",
+      "texture": "metal_rusted_lamp.jpg",
+      "meshId": "rbxassetid://93968532203842",
+      "meshSize": [
+        1.548532485961914,
+        0.1768631935119629,
+        1.5485321283340454
+      ],
+      "importFlipY180": true
+    },
+    "AuxLamp2_05_rope": {
+      "modelAssetId": "93378736563087",
+      "glbFile": "build/tracks/mines/auxlamp2_05_rope.glb",
+      "texture": "rope.png",
+      "meshId": "rbxassetid://88556335590341",
+      "meshSize": [
+        0.08428875356912613,
+        9.587141990661621,
+        0.07345634698867798
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrossbirdge_00_sign_backside": {
+      "modelAssetId": "85886219256026",
+      "glbFile": "build/tracks/mines/auxcrossbirdge_00_sign_backside.glb",
+      "texture": "sign_backside.png",
+      "meshId": "rbxassetid://76740323212653",
+      "meshSize": [
+        20.786693572998047,
+        1.690051794052124,
+        18.41949462890625
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodbridge_00_wood_beam": {
+      "modelAssetId": "85531133139246",
+      "glbFile": "build/tracks/mines/auxwoodbridge_00_wood_beam.glb",
+      "texture": "wood_beam.png",
+      "meshId": "rbxassetid://137476870886590",
+      "meshSize": [
+        20.786693572998047,
+        1.690051794052124,
+        18.41949462890625
+      ],
+      "importFlipY180": true
+    },
+    "AuxRails_00_mine_rail": {
+      "modelAssetId": "106267818527128",
+      "glbFile": "build/tracks/mines/auxrails_00_mine_rail.glb",
+      "texture": "mine_rail.jpg",
+      "meshId": "rbxassetid://115082360940008",
+      "meshSize": [
+        68.97232055664062,
+        0.24101638793945312,
+        4.738072395324707
+      ],
+      "importFlipY180": true
+    },
+    "AuxCart2_00_metal_rusted": {
+      "modelAssetId": "84236418740216",
+      "glbFile": "build/tracks/mines/auxcart2_00_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://81091652451813",
+      "meshSize": [
+        5.213557243347168,
+        3.3821353912353516,
+        3.5299158096313477
+      ],
+      "importFlipY180": true
+    },
+    "AuxCart2_01_metal_rusted_circle": {
+      "modelAssetId": "90553874267867",
+      "glbFile": "build/tracks/mines/auxcart2_01_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://91839475635669",
+      "meshSize": [
+        3.633190631866455,
+        0.9852962493896484,
+        3.5299160480499268
+      ],
+      "importFlipY180": true
+    },
+    "AuxCart2_02_modern_mine_beam": {
+      "modelAssetId": "114266162723359",
+      "glbFile": "build/tracks/mines/auxcart2_02_modern_mine_beam.glb",
+      "texture": "modern_mine_beam.png",
+      "meshId": "rbxassetid://106436543799106",
+      "meshSize": [
+        5.493399143218994,
+        2.656924247741699,
+        3.6344423294067383
+      ],
+      "importFlipY180": true
+    },
+    "AuxCart2_03_wall_wood1": {
+      "modelAssetId": "77399539503836",
+      "glbFile": "build/tracks/mines/auxcart2_03_wall_wood1.glb",
+      "texture": "wall_wood1.jpg",
+      "meshId": "rbxassetid://100668961117891",
+      "meshSize": [
+        5.577397346496582,
+        2.656924247741699,
+        3.5762956142425537
+      ],
+      "importFlipY180": true
+    },
+    "AuxCartHit_00_metal_rusted": {
+      "modelAssetId": "129651996568462",
+      "glbFile": "build/tracks/mines/auxcarthit_00_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://100213159138848",
+      "meshSize": [
+        4.876061916351318,
+        0.9852962493896484,
+        4.857197284698486
+      ],
+      "importFlipY180": true
+    },
+    "AuxCartHit_01_metal_rusted_circle": {
+      "modelAssetId": "70598843923906",
+      "glbFile": "build/tracks/mines/auxcarthit_01_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://98825115701120",
+      "meshSize": [
+        4.876061916351318,
+        0.9852962493896484,
+        4.857197284698486
+      ],
+      "importFlipY180": true
+    },
+    "AuxCartHit_02_modern_mine_beam": {
+      "modelAssetId": "103134670114004",
+      "glbFile": "build/tracks/mines/auxcarthit_02_modern_mine_beam.glb",
+      "texture": "modern_mine_beam.png",
+      "meshId": "rbxassetid://99601267957208",
+      "meshSize": [
+        6.475957870483398,
+        2.656924247741699,
+        5.895667552947998
+      ],
+      "importFlipY180": true
+    },
+    "AuxCartHit_03_wall_wood1": {
+      "modelAssetId": "79660076076056",
+      "glbFile": "build/tracks/mines/auxcarthit_03_wall_wood1.glb",
+      "texture": "wall_wood1.jpg",
+      "meshId": "rbxassetid://90862478378173",
+      "meshSize": [
+        6.475957870483398,
+        2.656924247741699,
+        5.895667552947998
+      ],
+      "importFlipY180": true
+    },
+    "AuxCart2Glow_00_lightHaloR": {
+      "modelAssetId": "94089295524683",
+      "glbFile": "build/tracks/mines/auxcart2glow_00_lightHaloR.glb",
+      "texture": "lightHaloR.png",
+      "meshId": "rbxassetid://129501790573729",
+      "meshSize": [
+        0.062301620841026306,
+        0.35467541217803955,
+        0.3537275791168213
+      ],
+      "importFlipY180": true
+    },
+    "AuxWarningSign_00_gfxGlow_red_a": {
+      "modelAssetId": "94446041720739",
+      "glbFile": "build/tracks/mines/auxwarningsign_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://82029548475082",
+      "meshSize": [
+        0.3546755611896515,
+        0.35467541217803955,
+        0.049476683139801025
+      ],
+      "importFlipY180": true
+    },
+    "AuxRedspot_00_gfxGlow_red_a": {
+      "modelAssetId": "124565826057015",
+      "glbFile": "build/tracks/mines/auxredspot_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://125754188256822",
+      "meshSize": [
+        0.47680187225341797,
+        0.47680187225341797,
+        0.06651339679956436
+      ],
+      "importFlipY180": true
+    },
+    "AuxRedspot_01_metal_rusted": {
+      "modelAssetId": "82395465245157",
+      "glbFile": "build/tracks/mines/auxredspot_01_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://126427796357781",
+      "meshSize": [
+        0.448273241519928,
+        0.44827330112457275,
+        0.9114843606948853
+      ],
+      "importFlipY180": true
+    },
+    "AuxWarningSign2_00_gfxGlow_red_a": {
+      "modelAssetId": "122210055675688",
+      "glbFile": "build/tracks/mines/auxwarningsign2_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://114174989143985",
+      "meshSize": [
+        0.3546755611896515,
+        0.35467541217803955,
+        0.049476683139801025
+      ],
+      "importFlipY180": true
+    },
+    "AuxBucketWheelM_00_metal_rusted_circle": {
+      "modelAssetId": "103953233337013",
+      "glbFile": "build/tracks/mines/auxbucketwheelm_00_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://72733695183196",
+      "meshSize": [
+        1.3254501819610596,
+        13.430585861206055,
+        13.430583000183105
+      ],
+      "importFlipY180": true
+    },
+    "AuxBucketWheel_00_metal_rusted_circle": {
+      "modelAssetId": "104247732914619",
+      "glbFile": "build/tracks/mines/auxbucketwheel_00_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://94974108521754",
+      "meshSize": [
+        1.3254501819610596,
+        13.430585861206055,
+        13.430583000183105
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel1_00_metal_rusted": {
+      "modelAssetId": "132926372262945",
+      "glbFile": "build/tracks/mines/auxcogwheel1_00_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://98368548399608",
+      "meshSize": [
+        5.099148750305176,
+        5.099149703979492,
+        1.383976697921753
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel1_01_metal_rusted_circle": {
+      "modelAssetId": "81853383829679",
+      "glbFile": "build/tracks/mines/auxcogwheel1_01_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://105073463396153",
+      "meshSize": [
+        3.529909133911133,
+        3.52990984916687,
+        0.13376659154891968
+      ],
+      "importFlipY180": true
+    },
+    "AuxPhysBox_00_crate1_diffuse": {
+      "modelAssetId": "100981926158533",
+      "glbFile": "build/tracks/mines/auxphysbox_00_crate1_diffuse.glb",
+      "texture": "crate1_diffuse.jpg",
+      "meshId": "rbxassetid://81045990595458",
+      "meshSize": [
+        2.000000238418579,
+        2,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxPhysBoxTnt_00_crate1_diffuse": {
+      "modelAssetId": "73398828530437",
+      "glbFile": "build/tracks/mines/auxphysboxtnt_00_crate1_diffuse.glb",
+      "texture": "crate1_diffuse.jpg",
+      "meshId": "rbxassetid://99197311097123",
+      "meshSize": [
+        2.000000238418579,
+        2,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxPhysBoxTnt_01_crate_explose": {
+      "modelAssetId": "107824596689119",
+      "glbFile": "build/tracks/mines/auxphysboxtnt_01_crate_explose.glb",
+      "texture": "crate_explose.jpg",
+      "meshId": "rbxassetid://121975032773381",
+      "meshSize": [
+        2.000000238418579,
+        2,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxPhysBoxDark_00_crate2_diffuse": {
+      "modelAssetId": "109756081659822",
+      "glbFile": "build/tracks/mines/auxphysboxdark_00_crate2_diffuse.glb",
+      "texture": "crate2_diffuse.jpg",
+      "meshId": "rbxassetid://81045990595458",
+      "meshSize": [
+        2.000000238418579,
+        2,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxFloatingobject_00_crate1_diffuse": {
+      "modelAssetId": "82805226875035",
+      "glbFile": "build/tracks/mines/auxfloatingobject_00_crate1_diffuse.glb",
+      "texture": "crate1_diffuse.jpg",
+      "meshId": "rbxassetid://99197311097123",
+      "meshSize": [
+        2.000000238418579,
+        2,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxFloatingobject_01_crate_explose": {
+      "modelAssetId": "110565046775390",
+      "glbFile": "build/tracks/mines/auxfloatingobject_01_crate_explose.glb",
+      "texture": "crate_explose.jpg",
+      "meshId": "rbxassetid://121975032773381",
+      "meshSize": [
+        2.000000238418579,
+        2,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel3_00_metal_rusted": {
+      "modelAssetId": "98827787308293",
+      "glbFile": "build/tracks/mines/auxcogwheel3_00_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://124173613994651",
+      "meshSize": [
+        5.099149703979492,
+        5.099150657653809,
+        1.383976697921753
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel3_01_metal_rusted_circle": {
+      "modelAssetId": "85484482245005",
+      "glbFile": "build/tracks/mines/auxcogwheel3_01_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://116235889792768",
+      "meshSize": [
+        3.529909610748291,
+        3.5299105644226074,
+        0.13376659154891968
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel4_00_metal_rusted": {
+      "modelAssetId": "112632267967510",
+      "glbFile": "build/tracks/mines/auxcogwheel4_00_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://107752869586818",
+      "meshSize": [
+        5.099150657653809,
+        5.099148273468018,
+        1.3839771747589111
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel4_01_metal_rusted_circle": {
+      "modelAssetId": "81900240068521",
+      "glbFile": "build/tracks/mines/auxcogwheel4_01_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://120013916504152",
+      "meshSize": [
+        3.5299103260040283,
+        3.5299084186553955,
+        0.1337669938802719
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel2_00_metal_rusted": {
+      "modelAssetId": "138307104477298",
+      "glbFile": "build/tracks/mines/auxcogwheel2_00_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://116045510614396",
+      "meshSize": [
+        5.099148750305176,
+        5.099149227142334,
+        1.383976697921753
+      ],
+      "importFlipY180": true
+    },
+    "AuxCogwheel2_01_metal_rusted_circle": {
+      "modelAssetId": "72310375294693",
+      "glbFile": "build/tracks/mines/auxcogwheel2_01_metal_rusted_circle.glb",
+      "texture": "metal_rusted_circle.jpg",
+      "meshId": "rbxassetid://128257815042893",
+      "meshSize": [
+        3.5299088954925537,
+        3.529909372329712,
+        0.13376659154891968
+      ],
+      "importFlipY180": true
+    },
+    "AuxGreenspot_00_gfxGlow_green_a": {
+      "modelAssetId": "121202531806930",
+      "glbFile": "build/tracks/mines/auxgreenspot_00_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://96869901394948",
+      "meshSize": [
+        0.47680187225341797,
+        0.47680187225341797,
+        0.06651321798563004
+      ],
+      "importFlipY180": true
+    },
+    "AuxGreenspot_01_metal_rusted": {
+      "modelAssetId": "84215400055980",
+      "glbFile": "build/tracks/mines/auxgreenspot_01_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://131974455339840",
+      "meshSize": [
+        0.4482727646827698,
+        0.44827330112457275,
+        0.9114840030670166
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterfalls_00_mine_water_reset": {
+      "modelAssetId": "79050362722350",
+      "glbFile": "build/tracks/mines/auxwaterfalls_00_mine_water_reset.glb",
+      "texture": "mine_water_reset.png",
+      "meshId": "rbxassetid://103444367939203",
+      "meshSize": [
+        7.132055282592773,
+        2.486617088317871,
+        5.20879602432251
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrystalGlow_00_chrome": {
+      "modelAssetId": "85034457150040",
+      "glbFile": "build/tracks/mines/auxcrystalglow_00_chrome.glb",
+      "texture": "chrome.png",
+      "meshId": "rbxassetid://132340896312727",
+      "meshSize": [
+        88.3270263671875,
+        20.175579071044922,
+        158.74923706054688
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrystalGlow_01_emerald": {
+      "modelAssetId": "119788508855244",
+      "glbFile": "build/tracks/mines/auxcrystalglow_01_emerald.glb",
+      "texture": "emerald.png",
+      "meshId": "rbxassetid://123029746295575",
+      "meshSize": [
+        88.45452880859375,
+        20.218475341796875,
+        158.8303985595703
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterDistord_00_gfx_distord_AlphaTested": {
+      "modelAssetId": "71239878642332",
+      "glbFile": "build/tracks/mines/auxwaterdistord_00_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://107229886423624",
+      "meshSize": [
+        13.922242164611816,
+        0.7392463088035583,
+        19.970046997070312
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterVisual_00_mine_water_reset": {
+      "modelAssetId": "76275398313633",
+      "glbFile": "build/tracks/mines/auxwatervisual_00_mine_water_reset.glb",
+      "texture": "mine_water_reset.png",
+      "meshId": "rbxassetid://131234392042699",
+      "meshSize": [
+        13.922242164611816,
+        0.7202543616294861,
+        19.970046997070312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mineLantern_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "128170978408456",
+      "glbFile": "build/tracks/mines/lib_stklib_minelantern_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://104621349131434",
+      "meshSize": [
+        0.1673589050769806,
+        0.33222758769989014,
+        0.16735896468162537
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mineLantern_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "138618424840357",
+      "glbFile": "build/tracks/mines/lib_stklib_minelantern_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://126096836694028",
+      "meshSize": [
+        0.3414619565010071,
+        0.38786977529525757,
+        0.3414619565010071
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mineLantern_a_02_stk_generic_ironA": {
+      "modelAssetId": "107513743208554",
+      "glbFile": "build/tracks/mines/lib_stklib_minelantern_a_02_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://132617986638782",
+      "meshSize": [
+        1.1806867122650146,
+        2.114499568939209,
+        1.231916069984436
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mineLantern_a_03_stk_glassPanel_a": {
+      "modelAssetId": "107677627730543",
+      "glbFile": "build/tracks/mines/lib_stklib_minelantern_a_03_stk_glassPanel_a.glb",
+      "texture": "stk_glassPanel_a.png",
+      "meshId": "rbxassetid://125418122218663",
+      "meshSize": [
+        0.642854630947113,
+        0.5996544361114502,
+        0.642854630947113
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_00_stklib_oldLantern_ao_a": {
+      "modelAssetId": "132879848357281",
+      "glbFile": "build/tracks/mines/lib_stklib_oldlantern_a_00_stklib_oldLantern_ao_a.glb",
+      "texture": "stklib_oldLantern_ao_a.png",
+      "meshId": "rbxassetid://76220768314771",
+      "meshSize": [
+        0.726926863193512,
+        1.0583715438842773,
+        0.7269265651702881
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_StklibOldlanternGlowA_00_gfxGlow_yellow_a": {
+      "modelAssetId": "94699538438346",
+      "glbFile": "build/tracks/mines/lib_stklib_oldlantern_a_stkliboldlanternglowa_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://118992190597824",
+      "meshSize": [
+        0.39569202065467834,
+        0.5727113485336304,
+        0.39569202065467834
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLampVerticalSupport_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "124110498370926",
+      "glbFile": "build/tracks/mines/lib_stklib_oldschoollampverticalsupport_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://111135232767699",
+      "meshSize": [
+        0.2083272933959961,
+        0.34672218561172485,
+        0.20832733809947968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLampVerticalSupport_a_01_stk_generic_grid_b": {
+      "modelAssetId": "106067752402137",
+      "glbFile": "build/tracks/mines/lib_stklib_oldschoollampverticalsupport_a_01_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://75437578399384",
+      "meshSize": [
+        0.24917839467525482,
+        0.4543851315975189,
+        0.2491784691810608
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLampVerticalSupport_a_02_stk_goldMetal_a": {
+      "modelAssetId": "92528091386353",
+      "glbFile": "build/tracks/mines/lib_stklib_oldschoollampverticalsupport_a_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://122138138241691",
+      "meshSize": [
+        0.1479782909154892,
+        0.08650967478752136,
+        0.1479783058166504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLampVerticalSupport_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "102685698034497",
+      "glbFile": "build/tracks/mines/lib_stklib_oldschoollampverticalsupport_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://78588901249077",
+      "meshSize": [
+        1.4510314464569092,
+        5.040104389190674,
+        1.4510315656661987
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLampVerticalSupport_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "106327806990106",
+      "glbFile": "build/tracks/mines/lib_stklib_oldschoollampverticalsupport_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://79673636605160",
+      "meshSize": [
+        0.32216405868530273,
+        0.32216405868530273,
+        0.322163850069046
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLampVerticalSupport_a_05_stktex_rope_a": {
+      "modelAssetId": "101943188077654",
+      "glbFile": "build/tracks/mines/lib_stklib_oldschoollampverticalsupport_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://88379388391112",
+      "meshSize": [
+        0.3158731460571289,
+        4.73783016204834,
+        0.23372717201709747
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "86944188464177",
+      "glbFile": "build/tracks/mines/lib_stklib_woodpostlamp_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://127191703573919",
+      "meshSize": [
+        1.6433720588684082,
+        3.3603477478027344,
+        0.4185389280319214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "103363213074000",
+      "glbFile": "build/tracks/mines/lib_stklib_woodpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://98131518682637",
+      "meshSize": [
+        0.6326029300689697,
+        0.4732202887535095,
+        0.6326031684875488
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "city_checker.png": "rbxassetid://84221766999499",
+    "crate1_diffuse.jpg": "rbxassetid://108332297832673",
+    "fence_chain.png": "rbxassetid://80534747628218",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "plants.png": "rbxassetid://120201748662158",
+    "rope.png": "rbxassetid://93224314298516",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_glassPanel_a.png": "rbxassetid://136428203366099",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stklib_oldLantern_ao_a.png": "rbxassetid://85082580878896",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "bulb.png": "rbxassetid://117332595754734",
+    "cavrern-rock.png": "rbxassetid://114286936266376",
+    "chrome_substitute_cc0.png": "rbxassetid://86969240716700",
+    "crate2_diffuse.jpg": "rbxassetid://71232803082564",
+    "crate_explose.jpg": "rbxassetid://102119557438067",
+    "dark-wall-wood.png": "rbxassetid://88502350912993",
+    "dark-wall-wood_nm.jpg": "rbxassetid://110148159345158",
+    "emerald.png": "rbxassetid://104813844064804",
+    "GrassTall.png": "rbxassetid://82481453719460",
+    "lightHaloR.png": "rbxassetid://92710773365088",
+    "metal_rusted.jpg": "rbxassetid://78232041496676",
+    "metal_rusted_circle.jpg": "rbxassetid://88050496375861",
+    "metal_rusted_lamp.jpg": "rbxassetid://103452375061718",
+    "metal_transfo.png": "rbxassetid://120538241247089",
+    "mine_rail.jpg": "rbxassetid://84141988683328",
+    "mine_road.png": "rbxassetid://87420014306750",
+    "mine_rock.png": "rbxassetid://74223899169780",
+    "mine_water_reset.png": "rbxassetid://108735834042556",
+    "modern_mine_beam.png": "rbxassetid://132905032596589",
+    "roller.png": "rbxassetid://101879296260152",
+    "sign_backside.png": "rbxassetid://83748315554659",
+    "sshot-mines.jpg": "rbxassetid://124496297396700",
+    "stop_sign.png": "rbxassetid://131125448703336",
+    "tnt-bomb.png": "rbxassetid://87248012522921",
+    "wall_wood1.jpg": "rbxassetid://127937235898611",
+    "wood_beam.png": "rbxassetid://81977133274440",
+    "wood_beam2.png": "rbxassetid://83641193279390"
+  },
+  "textureDecalIds": {
+    "GrassTall.png": "83364731759475",
+    "bulb.png": "133500061709370",
+    "cavrern-rock.png": "117287377208277",
+    "chrome_substitute_cc0.png": "109449818984486",
+    "city_checker.png": "78351615709700",
+    "crate1_diffuse.jpg": "82827107213751",
+    "crate2_diffuse.jpg": "136843531666457",
+    "crate_explose.jpg": "138456755707627",
+    "dark-wall-wood.png": "120029407760845",
+    "dark-wall-wood_nm.jpg": "138113716617049",
+    "emerald.png": "138064271028964",
+    "fence_chain.png": "129923630544634",
+    "gfxGlow_green_a.png": "128178114151219",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "lightHaloR.png": "95171075926847",
+    "metal_rusted.jpg": "135162788884900",
+    "metal_rusted_circle.jpg": "138031512443021",
+    "metal_rusted_lamp.jpg": "86694206740541",
+    "metal_transfo.png": "118610563378221",
+    "mine_rail.jpg": "111012046098656",
+    "mine_road.png": "92231391300839",
+    "mine_rock.png": "99516638000578",
+    "mine_water_reset.png": "90848877240542",
+    "modern_mine_beam.png": "117959552674992",
+    "plants.png": "118594192426242",
+    "roller.png": "123118589691133",
+    "rope.png": "92417465937744",
+    "sign_backside.png": "77854309038735",
+    "sshot-mines.jpg": "140166381704757",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_glassPanel_a.png": "91131845082563",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stklib_oldLantern_ao_a.png": "117005788505222",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_rope_a.png": "85635238234555",
+    "stop_sign.png": "95767873538917",
+    "tnt-bomb.png": "111036065139110",
+    "wall_wood1.jpg": "115791500325974",
+    "wood_beam.png": "103869082341751",
+    "wood_beam2.png": "100115632123643"
+  }
+}

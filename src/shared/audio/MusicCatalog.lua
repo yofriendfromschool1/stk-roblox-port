@@ -71,6 +71,15 @@ local ENTRIES: { [string]: MusicEntry } = table.freeze({
 		nil,
 		0.5
 	),
+	Boom_boom_boom = entry(
+		"Boom_boom_boom",
+		"rbxassetid://76472517597128",
+		"Boom boom boom",
+		"Keith Baylis aka Vim",
+		nil,
+		1.0
+	),
+	West = entry("West", "rbxassetid://109121681622800", "West", "Chris Leutwyler (Krobonil)", nil, 1.5),
 	celtic = entry(
 		"celtic",
 		"rbxassetid://103699670043107",

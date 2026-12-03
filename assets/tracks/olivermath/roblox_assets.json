@@ -1,0 +1,783 @@
+{
+  "track_id": "olivermath",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "131644866244114",
+      "glbFile": "build/tracks/olivermath/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://136907660787233",
+      "meshSize": [
+        143.34463500976562,
+        42.91272735595703,
+        167.99154663085938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_clouds": {
+      "modelAssetId": "126957086712873",
+      "glbFile": "build/tracks/olivermath/submesh_01_clouds.glb",
+      "texture": "clouds.png",
+      "meshId": "rbxassetid://87466099845694",
+      "meshSize": [
+        1205.10205078125,
+        1118.78955078125,
+        1275.72412109375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_homework": {
+      "modelAssetId": "77102597648482",
+      "glbFile": "build/tracks/olivermath/submesh_02_homework.glb",
+      "texture": "homework.png",
+      "meshId": "rbxassetid://76463728830737",
+      "meshSize": [
+        113.08475494384766,
+        4.719867706298828,
+        147.0912628173828
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_mathclassceiling": {
+      "modelAssetId": "125390429963197",
+      "glbFile": "build/tracks/olivermath/submesh_03_mathclassceiling.glb",
+      "texture": "mathclassceiling.png",
+      "meshId": "rbxassetid://81936573581795",
+      "meshSize": [
+        145.49203491210938,
+        3.0911788940429688,
+        231.13339233398438
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_mathclasseast": {
+      "modelAssetId": "92791894107873",
+      "glbFile": "build/tracks/olivermath/submesh_04_mathclasseast.glb",
+      "texture": "mathclasseast.png",
+      "meshId": "rbxassetid://103669399687300",
+      "meshSize": [
+        6.220244884490967,
+        43.21863555908203,
+        211.39254760742188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_mathclassnorth": {
+      "modelAssetId": "90391742658241",
+      "glbFile": "build/tracks/olivermath/submesh_05_mathclassnorth.glb",
+      "texture": "mathclassnorth.png",
+      "meshId": "rbxassetid://90765102287588",
+      "meshSize": [
+        146.98509216308594,
+        41.89948272705078,
+        280.8758544921875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_mathclasssouth": {
+      "modelAssetId": "131547797309934",
+      "glbFile": "build/tracks/olivermath/submesh_06_mathclasssouth.glb",
+      "texture": "mathclasssouth.png",
+      "meshId": "rbxassetid://110478046907082",
+      "meshSize": [
+        114.6845932006836,
+        40.761009216308594,
+        6.354963779449463
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_mathclasswest": {
+      "modelAssetId": "123658191071511",
+      "glbFile": "build/tracks/olivermath/submesh_07_mathclasswest.glb",
+      "texture": "mathclasswest.png",
+      "meshId": "rbxassetid://126936334000447",
+      "meshSize": [
+        63.03400421142578,
+        40.000003814697266,
+        170.24874877929688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_ruler": {
+      "modelAssetId": "131457169458579",
+      "glbFile": "build/tracks/olivermath/submesh_08_ruler.glb",
+      "texture": "ruler.png",
+      "meshId": "rbxassetid://72275285670928",
+      "meshSize": [
+        117.0665283203125,
+        3.2367193698883057,
+        101.81944274902344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_stk_generic_carpet_a": {
+      "modelAssetId": "86132999338910",
+      "glbFile": "build/tracks/olivermath/submesh_09_stk_generic_carpet_a.glb",
+      "texture": "stk_generic_carpet_a.png",
+      "meshId": "rbxassetid://73569086891077",
+      "meshSize": [
+        144.32948303222656,
+        39.79999923706055,
+        249.72366333007812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_stk_generic_gridA": {
+      "modelAssetId": "108249647447641",
+      "glbFile": "build/tracks/olivermath/submesh_10_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://82199788450619",
+      "meshSize": [
+        20.286191940307617,
+        1.24951171875,
+        16.289323806762695
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_stk_glassOrangeCocktail_a": {
+      "modelAssetId": "139157087001194",
+      "glbFile": "build/tracks/olivermath/submesh_11_stk_glassOrangeCocktail_a.glb",
+      "texture": "stk_glassOrangeCocktail_a.png",
+      "meshId": "rbxassetid://136952048012697",
+      "meshSize": [
+        34.6923828125,
+        10.693485260009766,
+        156.0732421875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_stk_greyMetal_a": {
+      "modelAssetId": "117078799175289",
+      "glbFile": "build/tracks/olivermath/submesh_12_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://126723021628587",
+      "meshSize": [
+        97.928955078125,
+        11.80109977722168,
+        154.1182098388672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_lightGrayMetal_a": {
+      "modelAssetId": "126606033041843",
+      "glbFile": "build/tracks/olivermath/submesh_13_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://107706193703617",
+      "meshSize": [
+        98.55220031738281,
+        17.833515167236328,
+        154.96926879882812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_metalRustedBlue_a": {
+      "modelAssetId": "122286150097337",
+      "glbFile": "build/tracks/olivermath/submesh_14_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://88660363017274",
+      "meshSize": [
+        22.316486358642578,
+        9.034564971923828,
+        8.000001907348633
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "96441321862498",
+      "glbFile": "build/tracks/olivermath/submesh_15_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://89134380655993",
+      "meshSize": [
+        61.17713165283203,
+        11.011375427246094,
+        146.53846740722656
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stkflag_monoTubeAd_a": {
+      "modelAssetId": "99517554911849",
+      "glbFile": "build/tracks/olivermath/submesh_16_stkflag_monoTubeAd_a.glb",
+      "texture": "stkflag_monoTubeAd_a.png",
+      "meshId": "rbxassetid://104035560487025",
+      "meshSize": [
+        102.71965789794922,
+        10.3695650100708,
+        124.53239440917969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stkflag_worldMap_a": {
+      "modelAssetId": "96681708214826",
+      "glbFile": "build/tracks/olivermath/submesh_17_stkflag_worldMap_a.glb",
+      "texture": "stkflag_worldMap_a.png",
+      "meshId": "rbxassetid://88015212320907",
+      "meshSize": [
+        87.290283203125,
+        5.596589088439941,
+        28.796661376953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stktex_beachball_a": {
+      "modelAssetId": "124568910821506",
+      "glbFile": "build/tracks/olivermath/submesh_18_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://121632615725846",
+      "meshSize": [
+        86.47594451904297,
+        6.979158401489258,
+        155.01205444335938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stktex_generic_WoodA": {
+      "modelAssetId": "89151039537440",
+      "glbFile": "build/tracks/olivermath/submesh_19_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://77946678589230",
+      "meshSize": [
+        59.76246643066406,
+        0.8660192489624023,
+        143.9524688720703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stktex_rope_a": {
+      "modelAssetId": "110323955538509",
+      "glbFile": "build/tracks/olivermath/submesh_20_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://135421538037419",
+      "meshSize": [
+        5.887026309967041,
+        12.507622718811035,
+        14.145732879638672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_tv": {
+      "modelAssetId": "135448328174424",
+      "glbFile": "build/tracks/olivermath/submesh_21_tv.glb",
+      "texture": "tv.png",
+      "meshId": "rbxassetid://100203936121177",
+      "meshSize": [
+        11.395782470703125,
+        9.80000114440918,
+        10.600784301757812
+      ],
+      "importFlipY180": true
+    },
+    "AuxNonCtfMesh_00_submesh": {
+      "modelAssetId": "91672008480505",
+      "glbFile": "build/tracks/olivermath/auxnonctfmesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://122165857099614",
+      "meshSize": [
+        114.97566223144531,
+        4.786287307739258,
+        100.22772216796875
+      ],
+      "importFlipY180": true
+    },
+    "AuxNonCtfMesh_01_homework": {
+      "modelAssetId": "79720511439537",
+      "glbFile": "build/tracks/olivermath/auxnonctfmesh_01_homework.glb",
+      "texture": "homework.png",
+      "meshId": "rbxassetid://99894269994478",
+      "meshSize": [
+        114.94538879394531,
+        4.48087739944458,
+        99.56903839111328
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_00_stk_greyMetal_a": {
+      "modelAssetId": "109013900546083",
+      "glbFile": "build/tracks/olivermath/lib_stklib_classchair_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://136640719514257",
+      "meshSize": [
+        7.000123977661133,
+        4.516807556152344,
+        11.645637512207031
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "136806536263548",
+      "glbFile": "build/tracks/olivermath/lib_stklib_classchair_a_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://92115521070333",
+      "meshSize": [
+        7.77000617980957,
+        7.812204837799072,
+        12.004110336303711
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_02_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "130522769931767",
+      "glbFile": "build/tracks/olivermath/lib_stklib_classchair_a_02_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://101941598893443",
+      "meshSize": [
+        7.731040000915527,
+        7.653896808624268,
+        7.807186603546143
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_03_stktex_generic_WoodA": {
+      "modelAssetId": "95577140354388",
+      "glbFile": "build/tracks/olivermath/lib_stklib_classchair_a_03_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://125693384242022",
+      "meshSize": [
+        8.98328971862793,
+        0.24199914932250977,
+        5.7979254722595215
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computerScreenMail_a_00_submesh": {
+      "modelAssetId": "82879160243048",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computerscreenmail_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://72672659288044",
+      "meshSize": [
+        0.07019948959350586,
+        0.07019948959350586,
+        6.137034436193289e-09
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computerScreenMail_a_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "138134559631632",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computerscreenmail_a_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://85549535511154",
+      "meshSize": [
+        3.000000476837158,
+        3.161883592605591,
+        2.921217918395996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computerScreenMail_a_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "86119966091807",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computerscreenmail_a_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://100137648269239",
+      "meshSize": [
+        3.181685447692871,
+        3.280683755874634,
+        2.921217918395996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computerScreenMail_a_03_stk_terminalScreen_a": {
+      "modelAssetId": "96044467131384",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computerscreenmail_a_03_stk_terminalScreen_a.glb",
+      "texture": "stk_terminalScreen_a.png",
+      "meshId": "rbxassetid://73600462013937",
+      "meshSize": [
+        2.760131359100342,
+        0.08790896087884903,
+        1.2351739406585693
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computerScreenMail_a_04_stkflag_computerScreen_a": {
+      "modelAssetId": "133120760851641",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computerscreenmail_a_04_stkflag_computerScreen_a.glb",
+      "texture": "stkflag_computerScreen_a.png",
+      "meshId": "rbxassetid://78245759685765",
+      "meshSize": [
+        2.9695730209350586,
+        2.1383988857269287,
+        2.5960832772398135e-07
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computerScreenMail_a_05_stkflag_computerSpam_a": {
+      "modelAssetId": "132541187514401",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computerscreenmail_a_05_stkflag_computerSpam_a.glb",
+      "texture": "stkflag_computerSpam_a.png",
+      "meshId": "rbxassetid://92727206967011",
+      "meshSize": [
+        1.7693898677825928,
+        1.4429177045822144,
+        1.546849688338625e-07
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_00_stk_blueTurbine_a": {
+      "modelAssetId": "139131996906362",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_00_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://97029861475815",
+      "meshSize": [
+        6.571532935595314e-07,
+        0.5006437301635742,
+        0.664614200592041
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerALed_00_gfxGlow_blue_a": {
+      "modelAssetId": "88847275693189",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeraled_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://72039873457290",
+      "meshSize": [
+        3.733696907204376e-09,
+        0.2013002634048462,
+        0.042708516120910645
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerALed_01_gfxGlow_green_a": {
+      "modelAssetId": "112035846935105",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeraled_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://93211627658600",
+      "meshSize": [
+        2.9660922606922213e-09,
+        0.03392815589904785,
+        0.03392814099788666
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_00_gfxGlow_blue_a": {
+      "modelAssetId": "84384759373721",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://84820842556194",
+      "meshSize": [
+        3.733696907204376e-09,
+        0.042708516120910645,
+        0.042708516120910645
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_01_gfxGlow_green_a": {
+      "modelAssetId": "131973014802983",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://98719514282259",
+      "meshSize": [
+        2.966090262290777e-09,
+        0.03392815589904785,
+        0.03392811864614487
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_02_stk_computerConnexion_a": {
+      "modelAssetId": "135400098252057",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_02_stk_computerConnexion_a.glb",
+      "texture": "stk_computerConnexion_a.png",
+      "meshId": "rbxassetid://98821235921940",
+      "meshSize": [
+        4.2018720591840975e-07,
+        0.2678307890892029,
+        0.6480000615119934
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_03_stk_generic_gridA": {
+      "modelAssetId": "101080952570690",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_03_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://71995236037833",
+      "meshSize": [
+        6.586057565982628e-07,
+        0.488128662109375,
+        0.6480000019073486
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_04_stk_greyMetal_a": {
+      "modelAssetId": "115127834771186",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_04_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://122507586187896",
+      "meshSize": [
+        1.9173719882965088,
+        2.264017105102539,
+        0.9600005149841309
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_05_stk_lightGrayMetal_a": {
+      "modelAssetId": "120688639372438",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_05_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://93375504136176",
+      "meshSize": [
+        2.0843842029571533,
+        2.3414368629455566,
+        0.9600005149841309
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_06_stk_metalRustedBlue_a": {
+      "modelAssetId": "133502879380975",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_06_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://96872415928489",
+      "meshSize": [
+        1.8091847896575928,
+        1.7711668014526367,
+        0.9600001573562622
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_07_stk_warningPanel_a": {
+      "modelAssetId": "104364184048478",
+      "glbFile": "build/tracks/olivermath/lib_stklib_computer_a_stklibcomputeramain_07_stk_warningPanel_a.glb",
+      "texture": "stk_warningPanel_a.png",
+      "meshId": "rbxassetid://113705571648484",
+      "meshSize": [
+        2.084427833557129,
+        2.1640172004699707,
+        0.8646054863929749
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPineTree_a_00_stklib_conifer_a_low": {
+      "modelAssetId": "93881201562476",
+      "glbFile": "build/tracks/olivermath/lib_stklib_lowpinetree_a_00_stklib_conifer_a_low.glb",
+      "texture": "stklib_conifer_a_low.png",
+      "meshId": "rbxassetid://117334163494092",
+      "meshSize": [
+        8.390352249145508,
+        11,
+        8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_luggage_a_00_stk_generic_paper_a": {
+      "modelAssetId": "90556865804464",
+      "glbFile": "build/tracks/olivermath/lib_stklib_luggage_a_00_stk_generic_paper_a.glb",
+      "texture": "stk_generic_paper_a.png",
+      "meshId": "rbxassetid://72134146003425",
+      "meshSize": [
+        0.4621697664260864,
+        1.0639342069625854,
+        1.371180534362793
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_luggage_a_01_stk_goldMetal_a": {
+      "modelAssetId": "131607947288350",
+      "glbFile": "build/tracks/olivermath/lib_stklib_luggage_a_01_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://88043122932396",
+      "meshSize": [
+        0.09453181177377701,
+        0.020454883575439453,
+        0.8378100991249084
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_luggage_a_02_stkt_rustedMetal_a": {
+      "modelAssetId": "135910563124484",
+      "glbFile": "build/tracks/olivermath/lib_stklib_luggage_a_02_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://75872897010427",
+      "meshSize": [
+        0.21555759012699127,
+        0.020455121994018555,
+        0.8680581450462341
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pencilPaint_a_00_submesh": {
+      "modelAssetId": "85137529382148",
+      "glbFile": "build/tracks/olivermath/lib_stklib_pencilpaint_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://76605901420080",
+      "meshSize": [
+        20.389516830444336,
+        1.4319462776184082,
+        1.5056376457214355
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pencilPaint_a_01_stk_goldMetal_a": {
+      "modelAssetId": "72269689115077",
+      "glbFile": "build/tracks/olivermath/lib_stklib_pencilpaint_a_01_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://135046022504121",
+      "meshSize": [
+        2.254840135574341,
+        1.5317516326904297,
+        1.6311911344528198
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pencilPaint_a_02_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "92539603897381",
+      "glbFile": "build/tracks/olivermath/lib_stklib_pencilpaint_a_02_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://78514274285456",
+      "meshSize": [
+        15.160381317138672,
+        1.3509998321533203,
+        1.5600014925003052
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pencilPaint_a_03_stktex_generic_WoodA": {
+      "modelAssetId": "115897664385032",
+      "glbFile": "build/tracks/olivermath/lib_stklib_pencilpaint_a_03_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://100103547416666",
+      "meshSize": [
+        2.0974388122558594,
+        1.3509998321533203,
+        1.5600001811981201
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_smartphone_a_00_submesh": {
+      "modelAssetId": "136476511470131",
+      "glbFile": "build/tracks/olivermath/lib_stklib_smartphone_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://86410621214918",
+      "meshSize": [
+        0.8956339359283447,
+        0,
+        0.27360016107559204
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_smartphone_a_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "105557923877403",
+      "glbFile": "build/tracks/olivermath/lib_stklib_smartphone_a_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://99128884039395",
+      "meshSize": [
+        3.594315528869629,
+        0.1462947577238083,
+        7.603071212768555
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_smartphone_a_02_stkflag_smartphoneLandscape_a": {
+      "modelAssetId": "138860344478757",
+      "glbFile": "build/tracks/olivermath/lib_stklib_smartphone_a_02_stkflag_smartphoneLandscape_a.glb",
+      "texture": "stkflag_smartphoneLandscape_a.png",
+      "meshId": "rbxassetid://130449983672989",
+      "meshSize": [
+        2.9761195182800293,
+        0.012515254318714142,
+        6.984402656555176
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_smartphone_a_03_stkkart_wheel_c": {
+      "modelAssetId": "136446974991994",
+      "glbFile": "build/tracks/olivermath/lib_stklib_smartphone_a_03_stkkart_wheel_c.glb",
+      "texture": "stkkart_wheel_c.png",
+      "meshId": "rbxassetid://107919920053574",
+      "meshSize": [
+        3.5505294799804688,
+        0.20899251103401184,
+        7.550528049468994
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "108540097865004",
+      "glbFile": "build/tracks/olivermath/lib_stklib_stkvertical_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://88174609819151",
+      "meshSize": [
+        2,
+        9.992947578430176,
+        0.10000026226043701
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "stk_generic_gridA.png": "rbxassetid://94672099274949",
+    "stk_generic_paper_a.png": "rbxassetid://129840150540561",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stklib_conifer_a_low.png": "rbxassetid://84540373978242",
+    "stkt_rustedMetal_a.png": "rbxassetid://140724136725021",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "beachball_substitute_cc0.png": "rbxassetid://77108158156661",
+    "classroom_east_substitute_cc0.png": "rbxassetid://83791412040347",
+    "clouds.png": "rbxassetid://84004847343400",
+    "desktop_screen_substitute_cc0.png": "rbxassetid://113387526632922",
+    "homework.png": "rbxassetid://76381778603309",
+    "mail_page_substitute_cc0.png": "rbxassetid://75708890923923",
+    "mathclassceiling.png": "rbxassetid://131475783625511",
+    "mathclassnorth.png": "rbxassetid://116382689419862",
+    "mathclasssouth.png": "rbxassetid://84274111909642",
+    "mathclasswest.png": "rbxassetid://113022065788530",
+    "monotube_ad_substitute_cc0.png": "rbxassetid://82620466321881",
+    "phone_screen_substitute_cc0.png": "rbxassetid://83270807285688",
+    "ruler.png": "rbxassetid://104944853681358",
+    "sshot-olivermath.jpg": "rbxassetid://117590486329908",
+    "stkflag_latexBluePinkPattern_a.png": "rbxassetid://96174874667088",
+    "stkflag_worldMap_a.png": "rbxassetid://77628546385163",
+    "stkkart_wheel_c.png": "rbxassetid://133814433480053",
+    "stk_blueTurbine_a.png": "rbxassetid://137345723936255",
+    "stk_computerConnexion_a.png": "rbxassetid://125640020821140",
+    "stk_generic_carpet_a.png": "rbxassetid://112758050438050",
+    "stk_glassOrangeCocktail_a.png": "rbxassetid://72057439287623",
+    "stk_terminalScreen_a.png": "rbxassetid://75329550167109",
+    "stk_warningPanel_a.png": "rbxassetid://96781397213161",
+    "tv.png": "rbxassetid://114686190572648"
+  },
+  "textureDecalIds": {
+    "beachball_substitute_cc0.png": "114510529759566",
+    "classroom_east_substitute_cc0.png": "128987973976306",
+    "clouds.png": "136666077666291",
+    "desktop_screen_substitute_cc0.png": "82195430290411",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "gfxGlow_green_a.png": "128178114151219",
+    "homework.png": "78849551603148",
+    "mail_page_substitute_cc0.png": "129959944530502",
+    "mathclassceiling.png": "74864766655397",
+    "mathclassnorth.png": "106216193348008",
+    "mathclasssouth.png": "130317985837647",
+    "mathclasswest.png": "79886264631116",
+    "monotube_ad_substitute_cc0.png": "73622892733390",
+    "phone_screen_substitute_cc0.png": "86228548748735",
+    "ruler.png": "122798148464504",
+    "sshot-olivermath.jpg": "125836694399645",
+    "stk_blueTurbine_a.png": "71593901035296",
+    "stk_computerConnexion_a.png": "133556020979067",
+    "stk_generic_carpet_a.png": "130498204194448",
+    "stk_generic_gridA.png": "99371355877873",
+    "stk_generic_paper_a.png": "90973291478081",
+    "stk_glassOrangeCocktail_a.png": "132232861390236",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_terminalScreen_a.png": "80645943179559",
+    "stk_warningPanel_a.png": "127009827990886",
+    "stkflag_latexBluePinkPattern_a.png": "133270759239103",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stkflag_worldMap_a.png": "94371012400101",
+    "stkkart_wheel_c.png": "132898189942005",
+    "stklib_conifer_a_low.png": "138827352308160",
+    "stkt_rustedMetal_a.png": "84761689681417",
+    "stktex_rope_a.png": "85635238234555",
+    "tv.png": "125847945668334"
+  }
+}

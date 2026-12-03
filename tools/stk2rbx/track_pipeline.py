@@ -66,6 +66,19 @@ def _recipes(track_id: str) -> dict[str, Any]:
         return {
             "logs_substitute_cc0.png": lambda: (128, 128, sub.log_bark(128, 33)),
         }
+    if track_id == "mines":
+        return {
+            "chrome_substitute_cc0.png": lambda: (64, 64, sub.tiled_noise(64, 71, (64, 176, 72), 26, cells=4)),
+        }
+    if track_id == "olivermath":
+        return {
+            "monotube_ad_substitute_cc0.png": lambda: (512, 1024, sub.plain_poster(512, 1024)),
+            "phone_screen_substitute_cc0.png": lambda: (755, 377, sub.plain_screen(755, 377)),
+            "mail_page_substitute_cc0.png": lambda: (256, 1024, sub.plain_screen(256, 1024, 64)),
+            "desktop_screen_substitute_cc0.png": lambda: (1024, 1024, sub.desktop_screen(1024)),
+            "beachball_substitute_cc0.png": lambda: (512, 512, sub.beach_quads(512)),
+            "classroom_east_substitute_cc0.png": lambda: (512, 256, sub.classroom_wall(512, 256, 65, True)),
+        }
     if track_id == "snowmountain":
         return {
             "concrete_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 21, (145, 145, 150), 32)),
@@ -95,7 +108,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)

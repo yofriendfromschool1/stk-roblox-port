@@ -331,6 +331,26 @@
       "assetId": "137952926154494",
       "moderationState": "Approved"
     },
+    "Boom_boom_boom": {
+      "file": "Boom_boom_boom.ogg",
+      "musicFile": "Boom_boom_boom.music",
+      "title": "Boom boom boom",
+      "composer": "Keith Baylis aka Vim",
+      "license": "CC-BY-SA 4.0",
+      "gain": 1.0,
+      "assetId": "76472517597128",
+      "moderationState": "Approved"
+    },
+    "West": {
+      "file": "West.ogg",
+      "musicFile": "West.music",
+      "title": "West",
+      "composer": "Chris Leutwyler (Krobonil)",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.5,
+      "assetId": "109121681622800",
+      "moderationState": "Approved"
+    },
     "celtic": {
       "file": "celtic.ogg",
       "musicFile": "celtic.music",

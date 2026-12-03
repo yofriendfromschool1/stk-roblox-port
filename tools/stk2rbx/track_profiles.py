@@ -283,6 +283,49 @@ SNOWTUXPEAK_PROFILE = TrackProfile(
     display_name="Snow Peak",
 )
 
+OLIVERMATH_PROFILE = TrackProfile(
+    track_id="olivermath",
+    texture_aliases={
+        # Off-platform references and scam text (AGENTS.md ToS gate): replaced by self-authored CC0 files.
+        "stkflag_monotubead_a.png": "monotube_ad_substitute_cc0.png",
+        "stkflag_smartphonelandscape_a.png": "phone_screen_substitute_cc0.png",
+        "stkflag_computerspam_a.png": "mail_page_substitute_cc0.png",
+        "stkflag_computerscreen_a.png": "desktop_screen_substitute_cc0.png",
+        # Project mascots / a national flag on a poster: third-party marks, replaced.
+        "stktex_beachball_a.png": "beachball_substitute_cc0.png",
+        "mathclasseast.png": "classroom_east_substitute_cc0.png",
+        # No upstream license stanza for this texture (see ravenbridge_mansion).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "monotube_ad_substitute_cc0.png",
+            "phone_screen_substitute_cc0.png",
+            "mail_page_substitute_cc0.png",
+            "desktop_screen_substitute_cc0.png",
+            "beachball_substitute_cc0.png",
+            "classroom_east_substitute_cc0.png",
+            "wood_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Oliver's Math Class",
+)
+
+MINES_PROFILE = TrackProfile(
+    track_id="mines",
+    texture_aliases={
+        # No upstream license stanza for these two shared textures (see ravenbridge_mansion / olivermath).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+        "chrome.png": "chrome_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"wood_substitute_cc0.png", "chrome_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Old Mine",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
     "sandtrack": SANDTRACK_PROFILE,
     "zengarden": ZENGARDEN_PROFILE,
@@ -293,6 +336,8 @@ _PROFILES: dict[str, TrackProfile] = {
     "scotland": SCOTLAND_PROFILE,
     "ravenbridge_mansion": RAVENBRIDGE_MANSION_PROFILE,
     "snowtuxpeak": SNOWTUXPEAK_PROFILE,
+    "olivermath": OLIVERMATH_PROFILE,
+    "mines": MINES_PROFILE,
 }
 
 

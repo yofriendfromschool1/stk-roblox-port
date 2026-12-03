@@ -994,6 +994,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "scotland",
                 "ravenbridge_mansion",
                 "snowtuxpeak",
+                "olivermath",
+                "mines",
             ],
         )
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
@@ -1187,8 +1189,11 @@ class TestTrackAudit(unittest.TestCase):
         self.assertEqual(classify(["particle-emitter", "lightshaft", "displace", "decorative-animation"])[0], 1)
         self.assertEqual(classify(["weather"])[0], 2)
         self.assertEqual(classify(["billboard", "sfx-emitter", "has-gravity", "zipper"])[0], 2)
-        for blocker in ("cannon", "movable-physics", "moving-obstacle", "check-sphere"):
+        for blocker in ("library-movable-physics", "library-moving-obstacle", "check-sphere"):
             self.assertEqual(classify(["weather", blocker])[0], 3, blocker)
+        # Ported by CheckCannon / CannonAnimation / TrackObjectWorld: no longer blockers.
+        for ported in ("cannon", "movable-physics", "moving-obstacle", "explode-object", "flatten-object"):
+            self.assertEqual(classify(["weather", ported])[0], 2, ported)
 
     def test_race_track_filter(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1241,7 +1246,7 @@ class TestTrackAudit(unittest.TestCase):
         self.assertEqual(audits["sandtrack"].tier, 1)
         self.assertEqual(audits["zengarden"].tier, 1)
         self.assertEqual(audits["lighthouse"].tier, 2)
-        self.assertEqual(audits["olivermath"].tier, 3)
+        self.assertEqual(audits["olivermath"].tier, 1)  # only a cannon, now ported
 
 
 SANDTRACK_ASSETS = Path(r"C:\dev\stk-assets\tracks\sandtrack\sandtrack_track.spm")
@@ -1782,6 +1787,250 @@ class ZipperHasGravityAndToSGateTests(unittest.TestCase):
             bad.write_bytes(b"dummy")
             with self.assertRaises(RuntimeError):
                 check_image_tos_gate(bad, tos_verified=True)
+
+
+class TestCannonEmit(unittest.TestCase):
+    """Cannons live in <checks> next to check lines (check_manager.cpp:L40-L67)."""
+
+    SCENE = """<scene>
+  <checks>
+    <check-lap kind="lap" other-ids="1" same-group="0" p1="0 0 0" p2="10 0 0" min-height="0"/>
+    <cannon p1="-3 0 5" p2="3 0 5" target-p1="-3 10 45" target-p2="3 10 45">
+      <curve channel="LocXYZ" speed="20.00" interpolation="bezier" extend="const">
+        <point c="0 0 5" h1="0 0 0" h2="0 2.5 15"/>
+        <point c="0 10 45" h1="0 7.5 35" h2="0 10 50"/>
+      </curve>
+    </cannon>
+    <check-line kind="activate" other-ids="0" same-group="2" p1="0 0 60" p2="10 0 60" min-height="0"/>
+  </checks>
+</scene>"""
+
+    def _quads(self) -> list:
+        # One road quad under the start line, tilted 45 degrees about X: normal (0, .707, -.707) or its flip.
+        return [[(-5.0, 0.0, 0.0), (5.0, 0.0, 0.0), (5.0, 0.0, 10.0), (-5.0, 0.0, 10.0)]]
+
+    def test_check_lines_keep_their_check_index_and_skip_cannons(self) -> None:
+        from tools.stk2rbx.track_emit import parse_scene_checkpoints
+
+        root = ET.fromstring(self.SCENE)
+        checks = parse_scene_checkpoints(root, [])
+        self.assertEqual([c["id"] for c in checks], [0, 2])
+        self.assertEqual([c["kind"] for c in checks], ["lap", "activate"])
+
+    def test_cannon_geometry_curve_and_index(self) -> None:
+        from tools.stk2rbx.track_emit import parse_scene_cannons
+
+        root = ET.fromstring(self.SCENE)
+        cannons = parse_scene_cannons(root, self._quads())
+        self.assertEqual(len(cannons), 1)
+        cn = cannons[0]
+        self.assertEqual(cn["id"], 1)
+        self.assertEqual(cn["p1"], [-3.0, 0.0, 5.0])
+        self.assertEqual(cn["target2"], [3.0, 10.0, 45.0])
+        self.assertEqual(cn["curve"]["speed"], 20.0)
+        self.assertEqual(cn["curve"]["interpolation"], "bezier")
+        self.assertEqual(cn["curve"]["extend"], "const")
+        self.assertEqual(len(cn["curve"]["points"]), 2)
+        self.assertEqual(cn["curve"]["points"][0], [0.0, 0.0, 5.0, 0.0, 0.0, 0.0, 0.0, 2.5, 15.0])
+        # Flat road quad under the start line -> up; nothing under the target line -> default up.
+        self.assertEqual(cn["normal"], [0.0, 1.0, 0.0])
+        self.assertEqual(cn["targetNormal"], [0.0, 1.0, 0.0])
+
+    def test_cannon_plane_normal_follows_a_tilted_road_quad(self) -> None:
+        from tools.stk2rbx.track_emit import _road_normal_at
+
+        quad = [[(-5.0, 0.0, 0.0), (5.0, 0.0, 0.0), (5.0, 5.0, 10.0), (-5.0, 5.0, 10.0)]]
+        n = _road_normal_at((0.0, 2.5, 5.0), quad)
+        self.assertGreater(n[1], 0.0)
+        self.assertAlmostEqual(math.hypot(n[1], n[2]), 1.0, places=5)
+        self.assertLess(n[2], 0.0)  # leans back against the climb direction
+
+    def test_cannon_without_curve_or_target_is_rejected(self) -> None:
+        from tools.stk2rbx.track_emit import parse_scene_cannons
+
+        no_curve = ET.fromstring(
+            '<scene><checks><cannon p1="0 0 0" p2="1 0 0" target-p1="0 1 9" target-p2="1 1 9"/></checks></scene>'
+        )
+        with self.assertRaises(ValueError):
+            parse_scene_cannons(no_curve, [])
+        no_target = ET.fromstring(
+            '<scene><checks><cannon p1="0 0 0" p2="1 0 0"><curve channel="LocXYZ"/></cannon></checks></scene>'
+        )
+        with self.assertRaises(ValueError):
+            parse_scene_cannons(no_target, [])
+
+    def test_data_module_emits_cannons_only_when_present(self) -> None:
+        from tools.stk2rbx.track_emit import emit_track_data_lua, parse_scene_cannons
+
+        root = ET.fromstring(self.SCENE)
+        report = {
+            "track_id": "cannontest",
+            "startTransforms": [{"slot": 0, "posStk": [0, 0, 0], "yawStkRad": 0.0}],
+            "minimapBounds": {"minX": 0, "maxX": 1, "minZ": 0, "maxZ": 1, "range": 1},
+            "drivelineQuadCenters": [{"x": 0, "y": 0, "z": 0}],
+            "drivelineBranches": [],
+            "checkpoints": [],
+            "items": [],
+            "voidResetYMeters": -50.0,
+            "submeshes": [],
+            "auxMeshes": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = Path(tmp) / "PlainData.lua"
+            emit_track_data_lua(report, plain, "18627")
+            self.assertNotIn(".cannons", plain.read_text(encoding="utf-8"))
+            report["cannons"] = parse_scene_cannons(root, [])
+            withc = Path(tmp) / "CannontestData.lua"
+            emit_track_data_lua(report, withc, "18627")
+            text = withc.read_text(encoding="utf-8")
+            self.assertIn("CannontestData.cannons = table.freeze({", text)
+            self.assertIn("id = 1,", text)
+            self.assertIn('channel = "LocXYZ",', text)
+            self.assertIn("speed = 20.0,", text)
+            self.assertIn("table.freeze({ 0.0, 0.0, 5.0, 0.0, 0.0, 0.0, 0.0, 2.5, 15.0 })", text)
+
+
+class TestTrackObjectEmit(unittest.TestCase):
+    """Movers, movables and explode objects (track_object.cpp:L312-L375, physical_object.cpp:L72-L130)."""
+
+    SCENE = """<scene>
+  <track model="t.spm"/>
+  <object id="cart.001" type="animation" xyz="50 -4 -196" hpr="0 33.6 0" scale="1 1 1"
+          interaction="explode" shape="box" model="cart_hit.spm" explode="y" skeletal-animation="false">
+    <curve channel="LocX" interpolation="bezier" extend="cyclic">
+      <p c="1.000 -1.931" h1="-20.160 -1.931" h2="22.160 -1.931"/>
+      <p c="55.535 -8.025" h1="36.200 -8.025" h2="76.453 -8.025"/>
+    </curve>
+  </object>
+  <object type="movable" id="Cube.005" xyz="-4 -2 -74" hpr="0 0 0" scale="2 2 2" shape="box" mass="50.0"
+          model="phys_box_tnt.spm"/>
+  <object type="movable" id="ball" xyz="1 0 1" hpr="0 0 0" shape="sphere" mass="15" model="ball.spm" if="isNotNetworking"/>
+  <object id="rail" type="animation" xyz="0 0 0" interaction="ghost" model="cloud.spm">
+    <curve channel="LocY" interpolation="linear" extend="cyclic"><p c="1 0"/><p c="10 1"/></curve>
+  </object>
+  <object id="wall" xyz="0 0 0" interaction="static" shape="exact" model="wall.spm"/>
+  <object id="spike" xyz="0 0 0" interaction="reset" shape="box" model="spike.spm" reset="y"/>
+  <object id="rev" xyz="0 0 0" interaction="static" shape="box" model="rev.spm" if="isTrackReverse"/>
+</scene>"""
+
+    BOUNDS = {
+        "cart_hit.spm": ((-1.0, 0.0, -2.0), (1.0, 2.0, 2.0)),
+        "phys_box_tnt.spm": ((-0.5, 0.0, -0.5), (0.5, 1.0, 0.5)),
+        "ball.spm": ((-0.4, 0.0, -0.4), (0.4, 0.8, 0.4)),
+        "spike.spm": ((-1.0, 0.0, -1.0), (1.0, 1.0, 1.0)),
+    }
+
+    def _bounds(self, path: Path):  # type: ignore[no-untyped-def]
+        return self.BOUNDS.get(path.name)
+
+    def test_classification_follows_interaction_type_curve_and_flags(self) -> None:
+        from tools.stk2rbx.track_scene import classify_track_object, stk_bool
+
+        root = ET.fromstring(self.SCENE)
+        kinds = {el.get("id"): classify_track_object(el) for el in root.findall("object")}
+        self.assertEqual(kinds["cart.001"], "mover")
+        self.assertEqual(kinds["Cube.005"], "movable")
+        self.assertEqual(kinds["ball"], "movable")
+        self.assertEqual(kinds["rail"], "")  # ghost animation stays decorative
+        self.assertEqual(kinds["wall"], "")  # plain static collision
+        self.assertEqual(kinds["spike"], "mover")  # reset flag => static kart-effect body
+        self.assertEqual(kinds["rev"], "")
+        # xml_node.cpp:L432
+        self.assertTrue(all(stk_bool(v) for v in ("y", "Y", "true", "True", "t", "1", "yes")))
+        self.assertFalse(any(stk_bool(v) for v in ("n", "false", "0", "", None, "off")))
+
+    def test_objects_are_resolved_with_bounds_scale_curves_and_conditions(self) -> None:
+        from tools.stk2rbx.track_emit import mesh_bounds  # noqa: F401  (module-level helper exists)
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        root = ET.fromstring(self.SCENE)
+        objs, notes = resolve_track_objects(Path("."), root, self._bounds)
+        by_id = {o["id"]: o for o in objs}
+        self.assertEqual(sorted(by_id), ["Cube.005", "ball", "cart.001", "spike"])
+        cart = by_id["cart.001"]
+        self.assertEqual(cart["kind"], "mover")
+        self.assertEqual(cart["half"], [1.0, 1.0, 2.0])
+        self.assertEqual(cart["center"], [0.0, 1.0, 0.0])
+        self.assertTrue(cart["explode"])
+        self.assertEqual(cart["fps"], 25.0)
+        self.assertEqual(cart["curves"][0]["channel"], "LocX")
+        self.assertEqual(cart["curves"][0]["points"][0], [1.0, -1.931, -1.931, -1.931])
+        self.assertEqual(cart["curves"][0]["points"][1], [55.535, -8.025, -8.025, -8.025])
+        crate = by_id["Cube.005"]
+        self.assertEqual(crate["mass"], 50.0)
+        self.assertEqual(crate["half"], [1.0, 1.0, 1.0])  # mesh extent * scale 2 / 2
+        self.assertEqual(crate["center"], [0.0, 1.0, 0.0])
+        self.assertNotIn("explode", crate)
+        ball = by_id["ball"]
+        self.assertEqual(ball["shape"], "sphere")
+        self.assertAlmostEqual(ball["half"][0], 0.4)  # half the largest extent
+        self.assertEqual(ball["ifCond"], "isNotNetworking")
+        self.assertTrue(by_id["spike"]["reset"])
+        self.assertEqual(notes, [])
+
+    def test_unknown_shapes_fall_back_to_a_box_and_missing_meshes_are_reported(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        root = ET.fromstring(
+            '<scene><object id="c" type="movable" shape="cylinderY" mass="5" model="a.spm" xyz="0 0 0"/>'
+            '<object id="m" type="movable" shape="box" mass="5" model="missing.spm" xyz="0 0 0"/></scene>'
+        )
+        objs, notes = resolve_track_objects(
+            Path("."), root, lambda p: ((0.0, 0.0, 0.0), (1.0, 2.0, 1.0)) if p.name == "a.spm" else None
+        )
+        self.assertEqual([o["id"] for o in objs], ["c"])
+        self.assertEqual(objs[0]["shape"], "box")
+        self.assertTrue(any("cylinderY" in n for n in notes))
+        self.assertTrue(any("missing.spm" in n for n in notes))
+
+    def test_track_objects_are_not_baked_into_track_collision_but_keep_their_visuals(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_track_models
+
+        root = ET.fromstring(self.SCENE)
+        placed = {p.model: p for p in resolve_track_models(Path("."), root)}
+        self.assertEqual(placed["cart_hit.spm"].collide, "none")
+        self.assertEqual(placed["cart_hit.spm"].object_id, "cart.001")
+        self.assertEqual(placed["phys_box_tnt.spm"].object_id, "Cube.005")
+        self.assertTrue(placed["cart_hit.spm"].visual)
+        # A reverse-only static prop is still dropped for the forward track; a reverse-only *movable* is kept.
+        self.assertNotIn("rev.spm", placed)
+        self.assertIn("ball.spm", placed)  # if=isNotNetworking is resolved at runtime
+        self.assertEqual(placed["wall.spm"].collide, "exact")
+        self.assertEqual(placed["wall.spm"].object_id, "")
+
+    def test_data_module_emits_track_objects_only_when_present(self) -> None:
+        from tools.stk2rbx.track_emit import emit_track_data_lua
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        root = ET.fromstring(self.SCENE)
+        objs, _ = resolve_track_objects(Path("."), root, self._bounds)
+        report = {
+            "track_id": "objtest",
+            "startTransforms": [{"slot": 0, "posStk": [0, 0, 0], "yawStkRad": 0.0}],
+            "minimapBounds": {"minX": 0, "maxX": 1, "minZ": 0, "maxZ": 1, "range": 1},
+            "drivelineQuadCenters": [{"x": 0, "y": 0, "z": 0}],
+            "drivelineBranches": [],
+            "checkpoints": [],
+            "items": [],
+            "voidResetYMeters": -50.0,
+            "submeshes": [],
+            "auxMeshes": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = Path(tmp) / "PlainData.lua"
+            emit_track_data_lua(report, plain, "18627")
+            self.assertNotIn("trackObjects", plain.read_text(encoding="utf-8"))
+            report["trackObjects"] = objs
+            out = Path(tmp) / "ObjtestData.lua"
+            emit_track_data_lua(report, out, "18627")
+            text = out.read_text(encoding="utf-8")
+            self.assertIn("ObjtestData.trackObjects = table.freeze({", text)
+            self.assertIn('id = "cart.001",', text)
+            self.assertIn("explode = true,", text)
+            self.assertIn("mass = 50.0,", text)
+            self.assertIn('ifCond = "isNotNetworking",', text)
+            self.assertIn('channel = "LocX",', text)
+            self.assertIn("table.freeze({ 1.0, -1.931, -1.931, -1.931 })", text)
 
 
 if __name__ == "__main__":

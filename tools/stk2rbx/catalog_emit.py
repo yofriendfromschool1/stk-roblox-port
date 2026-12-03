@@ -62,6 +62,18 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 3,
         "screenshotAssetKey": "sshot-snowtuxpeak.jpg",
     },
+    "olivermath": {
+        "name": "Oliver's Math Class",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-olivermath.jpg",
+    },
+    "mines": {
+        "name": "Old Mine",
+        "designer": "Jean-Manuel Clémençon & Ivar Ten Cate",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-mines.jpg",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {
