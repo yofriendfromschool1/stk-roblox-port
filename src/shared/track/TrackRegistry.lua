@@ -6,6 +6,7 @@
 -- fast music live on that catalog entry, as they do in the .music file.
 
 local CheckCannon = require("../race/CheckCannon")
+local CheckTrigger = require("../race/CheckTrigger")
 local GreyboxArenaData = require("./GreyboxArenaData")
 local Math3D = require("../sim/Math3D")
 local SurfaceMaterials = require("./SurfaceMaterials")
@@ -40,6 +41,30 @@ export type TrackEnvironment = {
 	lightshaft: { color: { number }, opacity: number }?,
 }
 
+export type SfxEmitterSpec = {
+	id: string,
+	sound: string,
+	pos: { number },
+	rolloff: number,
+	volume: number,
+	maxDist: number,
+	playWhenNear: boolean,
+	distance: number,
+	conditions: string?,
+}
+
+export type BillboardSpec = {
+	id: string,
+	texture: string,
+	imageId: string,
+	pos: { number },
+	width: number,
+	height: number,
+	fadeout: boolean,
+	fadeStart: number,
+	fadeEnd: number,
+}
+
 export type TrackConfig = {
 	trackId: string,
 	name: string,
@@ -60,6 +85,9 @@ export type TrackConfig = {
 	cannons: { CheckCannon.Cannon },
 	-- Emitted movers / movables (TrackObjectWorld.ObjectSpec); `if=` conditions resolve against `reversed`.
 	trackObjects: { any },
+	actionTriggers: { CheckTrigger.TriggerSpec },
+	sfxEmitters: { SfxEmitterSpec },
+	billboards: { BillboardSpec },
 	reversed: boolean,
 	minimapBounds: { minX: number, maxX: number, minZ: number, maxZ: number, range: number },
 	items: { GreyboxArenaData.ArenaItemSpec },
@@ -97,6 +125,9 @@ local function configFromData(data: any): TrackConfig
 		cannonData = data.cannons or {},
 		cannons = CheckCannon.buildAll(data.cannons, false),
 		trackObjects = data.trackObjects or {},
+		actionTriggers = data.actionTriggers or {},
+		sfxEmitters = data.sfxEmitters or {},
+		billboards = data.billboards or {},
 		reversed = false,
 		minimapBounds = data.minimapBounds,
 		items = data.items,
@@ -151,6 +182,9 @@ local TRACKS: { [string]: TrackConfig } = {
 		cannonData = {},
 		cannons = {},
 		trackObjects = {},
+		actionTriggers = {},
+		sfxEmitters = {},
+		billboards = {},
 		reversed = false,
 		minimapBounds = GreyboxArenaData.minimapBounds,
 		items = GreyboxArenaData.items,
@@ -280,6 +314,9 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 		cannonData = base.cannonData,
 		cannons = CheckCannon.buildAll(base.cannonData, true),
 		trackObjects = base.trackObjects,
+		actionTriggers = base.actionTriggers,
+		sfxEmitters = base.sfxEmitters,
+		billboards = base.billboards,
 		reversed = true,
 		minimapBounds = base.minimapBounds,
 		items = base.items,

@@ -60,6 +60,7 @@ export type AIContext = {
 	applySpeedCap: boolean?,
 	itemWorld: any?,
 	lapsRemaining: number?,
+	hazards: { { pos: Vec3, radius: number, kind: string } }?,
 }
 
 export type AIState = {
@@ -1147,6 +1148,53 @@ local function decideItemFire(
 	return fire, lookBack
 end
 
+local function applyHazardAvoidance(
+	kartState: KartSolver.KartState,
+	aimPoint: Vec3,
+	hazards: { { pos: Vec3, radius: number, kind: string } }?
+): Vec3
+	if hazards == nil or #hazards == 0 then
+		return aimPoint
+	end
+	local dx = aimPoint.x - kartState.pos.x
+	local dz = aimPoint.z - kartState.pos.z
+	local segLen = math.sqrt(dx * dx + dz * dz)
+	if segLen < 0.5 then
+		return aimPoint
+	end
+	local fwdX, fwdZ = dx / segLen, dz / segLen
+	-- Right vector in STK XZ plane (forward = +Z, right = -X or +X perpendicular).
+	local rightX, rightZ = fwdZ, -fwdX
+	local bestDist = 22.0
+	local bestSide = 0.0
+	local bestClearance = 0.0
+	for _, h in hazards do
+		if math.abs(h.pos.y - kartState.pos.y) <= 4.0 then
+			local hx = h.pos.x - kartState.pos.x
+			local hz = h.pos.z - kartState.pos.z
+			local along = hx * fwdX + hz * fwdZ
+			if along > 0.5 and along < bestDist then
+				local lateral = hx * rightX + hz * rightZ
+				local clearance = h.radius + 1.5
+				if math.abs(lateral) < clearance then
+					bestDist = along
+					-- Dodge away from the hazard's lateral side (if dead-center, dodge right).
+					bestSide = if lateral >= 0.0 then -1.0 else 1.0
+					bestClearance = math.min(clearance + 0.5, KartTuning.ai.maxMainLateralOffsetM)
+				end
+			end
+		end
+	end
+	if bestSide == 0.0 then
+		return aimPoint
+	end
+	return {
+		x = aimPoint.x + rightX * bestSide * bestClearance,
+		y = aimPoint.y,
+		z = aimPoint.z + rightZ * bestSide * bestClearance,
+	}
+end
+
 -- Ported from SkiddingAI::handleSteering + handleAccelerationAndBraking + setSteering
 -- (skidding_ai.cpp:L330-L500, L1989-L2068, L3029-L3120).
 function AIController.computeInput(
@@ -1186,6 +1234,7 @@ function AIController.computeInput(
 	AIController.updateProgress(ai, kartState.pos, points, branches, normDiff, kartState)
 	local angleToTrack = updateTrackCurve(ai, kartState, points, branches)
 	local aimPoint = AIController.selectLookaheadPoint(ai, kartState, points, branches, ctx)
+	aimPoint = applyHazardAvoidance(kartState, aimPoint, ctx.hazards)
 	local rawAngle = AIController.steerToPoint(kartState, aimPoint, props.skiddingThreshold, ai.prevSteer)
 
 	local maxSteer = math.max(1e-4, KartSolver.getMaxSteerAngle(kartState.profile, math.abs(kartState.speed)))

@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AIController = require(Shared.ai.AIController)
 local CheckManager = require(Shared.race.CheckManager)
+local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
 local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
@@ -611,6 +612,7 @@ function GreyboxKartServer.start()
 	local itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
 	local flyableWorld = Flyable.createWorld()
 	local trackObjectWorld = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	local trackTriggerWorld = CheckTrigger.create(activeTrack.actionTriggers)
 	local dummyEnabled = true
 	local dummyState =
 		TestDummyKart.create(profile, nil, activeTrack.dummyStartPos, activeTrack.dummyStartYawRad, 10007)
@@ -708,6 +710,7 @@ function GreyboxKartServer.start()
 		itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
 		flyableWorld = Flyable.createWorld()
 		trackObjectWorld = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+		trackTriggerWorld = CheckTrigger.create(activeTrack.actionTriggers)
 		extraAIs = {}
 		localP2State = nil
 		localP2AI = nil
@@ -1807,6 +1810,7 @@ function GreyboxKartServer.start()
 			ItemWorld.tick(itemWorld)
 			-- IPO movers are a pure function of the ticks since GO (three_d_animation.cpp:L86-L92).
 			TrackObjectWorld.setMoverTick(trackObjectWorld, TrackObjectWorld.ticksSinceGo(raceTick))
+			local activeHazards = TrackObjectWorld.getActiveHazardPositions(trackObjectWorld)
 			local rankById, preProxies = computeStandingsAndProxies()
 
 			local function buildAIContext(
@@ -1871,6 +1875,7 @@ function GreyboxKartServer.start()
 					aheadHasShield = aheadHasShield,
 					itemWorld = itemWorld,
 					lapsRemaining = math.max(1, raceClock.totalLaps - math.max(0, ks.race.lap)),
+					hazards = activeHazards,
 				}
 			end
 
@@ -2019,6 +2024,13 @@ function GreyboxKartServer.start()
 					)
 					KartSolver.stepCannons(dummyState, activeTrack.cannons)
 					TrackObjectWorld.collideKart(trackObjectWorld, dummyState, itemWorld.elapsedTicks)
+					CheckTrigger.stepKart(
+						trackTriggerWorld,
+						TestDummyKart.DUMMY_STRING_ID,
+						KartSolver.getCheckPrevPos(dummyState),
+						dummyState.pos,
+						raceTick
+					)
 					recordLapCompletion(
 						TestDummyKart.DUMMY_STRING_ID,
 						formatAiDisplayName(dummyState.profile.kartId),
@@ -2129,6 +2141,13 @@ function GreyboxKartServer.start()
 					)
 					KartSolver.stepCannons(extra.state, activeTrack.cannons)
 					TrackObjectWorld.collideKart(trackObjectWorld, extra.state, itemWorld.elapsedTicks)
+					CheckTrigger.stepKart(
+						trackTriggerWorld,
+						extra.sid,
+						KartSolver.getCheckPrevPos(extra.state),
+						extra.state.pos,
+						raceTick
+					)
 					recordLapCompletion(extra.sid, formatAiDisplayName(extra.state.profile.kartId), eLapTicks)
 					local eBrIdx, eQIdx = AIController.getCurrentBranchAndNode(
 						extra.ai,
@@ -2212,6 +2231,13 @@ function GreyboxKartServer.start()
 					)
 					KartSolver.stepCannons(localP2State, activeTrack.cannons)
 					TrackObjectWorld.collideKart(trackObjectWorld, localP2State, itemWorld.elapsedTicks)
+					CheckTrigger.stepKart(
+						trackTriggerWorld,
+						"local_p2",
+						KartSolver.getCheckPrevPos(localP2State),
+						localP2State.pos,
+						raceTick
+					)
 					recordLapCompletion(LOCAL_P2_STRING_ID, "Player 2", p2LapTicks)
 					local p2BrIdx, p2QIdx = AIController.getCurrentBranchAndNode(
 						localP2AI,
@@ -2321,6 +2347,13 @@ function GreyboxKartServer.start()
 					)
 					KartSolver.stepCannons(entry.state, activeTrack.cannons)
 					TrackObjectWorld.collideKart(trackObjectWorld, entry.state, itemWorld.elapsedTicks)
+					CheckTrigger.stepKart(
+						trackTriggerWorld,
+						tostring(kartId),
+						KartSolver.getCheckPrevPos(entry.state),
+						entry.state.pos,
+						raceTick
+					)
 					chkChanged = stepChanged
 					local holder = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
 					recordLapCompletion(tostring(kartId), holder, pLapTicks)

@@ -30,7 +30,17 @@ from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
 from .substitute_textures import write_png
 from .track_profiles import ChunkRules, TrackProfile, get_profile
-from .track_scene import PlacedModel, _skip_for_forward_track, camel_prefix, resolve_scene, resolve_track_objects, stk_bool
+from .track_scene import (
+    PlacedModel,
+    _skip_for_forward_track,
+    camel_prefix,
+    resolve_action_triggers,
+    resolve_billboards,
+    resolve_scene,
+    resolve_sfx_emitters,
+    resolve_track_objects,
+    stk_bool,
+)
 from .xml_parser import parse_materials_xml
 
 Vec3 = tuple[float, float, float]
@@ -856,9 +866,16 @@ def mesh_bounds(path: Path) -> Optional[tuple[Vec3, Vec3]]:
     )
 
 
-def parse_scene_track_objects(track_dir: Path, scene_root: ET.Element) -> tuple[list[dict[str, Any]], list[str]]:
+def parse_scene_track_objects(
+    track_dir: Path,
+    scene_root: ET.Element,
+    library_root: Optional[Path] = None,
+    ignored_libraries: frozenset[str] = frozenset(),
+) -> tuple[list[dict[str, Any]], list[str]]:
     """Movers and movables for the TrackObjectWorld (see track_scene.resolve_track_objects)."""
-    return resolve_track_objects(track_dir, scene_root, mesh_bounds)
+    return resolve_track_objects(
+        track_dir, scene_root, mesh_bounds, library_root=library_root, ignored_libraries=ignored_libraries
+    )
 
 
 def _instance_record(placed: PlacedModel) -> dict[str, Any]:
@@ -979,6 +996,7 @@ def export_track_glbs(
                         "childPosStk": list(child.pos_stk),
                         "childHprDeg": list(child.hpr_deg),
                         "childScale": list(child.scale),
+                        "objectId": f"Lib_{node['index']:03d}_{child.object_id}" if child.object_id else "",
                         **lod,
                     }
                 )
@@ -1018,7 +1036,28 @@ def export_track_glbs(
     items = parse_scene_items(scene_root, track_tris=track_tris, strict=track_id == "sandtrack")
     checkpoints = parse_scene_checkpoints(scene_root, quads)
     cannons = parse_scene_cannons(scene_root, quads)
-    track_objects, object_notes = parse_scene_track_objects(track_dir, scene_root)
+    track_objects, object_notes = parse_scene_track_objects(
+        track_dir, scene_root, library_root=library_root, ignored_libraries=profile.ignored_libraries
+    )
+    action_triggers = resolve_action_triggers(
+        track_dir, scene_root, library_root=library_root, ignored_libraries=profile.ignored_libraries
+    )
+    sfx_emitters = resolve_sfx_emitters(
+        track_dir, scene_root, library_root=library_root, ignored_libraries=profile.ignored_libraries
+    )
+    billboards = resolve_billboards(
+        track_dir, scene_root, library_root=library_root, ignored_libraries=profile.ignored_libraries
+    )
+    # Checkpoint lines can extend past the padded driveline box (e.g. volcano_island's lap line); grow the
+    # square only when needed so bounds of tracks whose checkpoints already fit stay unchanged.
+    half = 0.5 * span
+    lo_x, hi_x, lo_z, hi_z = mid_x - half, mid_x + half, mid_z - half, mid_z + half
+    for chk in checkpoints:
+        for p in (chk["p1"], chk["p2"]):
+            lo_x, hi_x = min(lo_x, p[0]), max(hi_x, p[0])
+            lo_z, hi_z = min(lo_z, p[2]), max(hi_z, p[2])
+    span = max(hi_x - lo_x, hi_z - lo_z)
+    mid_x, mid_z = 0.5 * (lo_x + hi_x), 0.5 * (lo_z + hi_z)
     lowest_y = min((min(t[0][1], t[1][1], t[2][1]) for t in track_tris), default=0.0)
     void_reset = profile.void_reset_y_m if profile.void_reset_y_m is not None else math.floor(lowest_y) - 50.0
 
@@ -1035,6 +1074,9 @@ def export_track_glbs(
         "checkpoints": checkpoints,
         "cannons": cannons,
         "trackObjects": track_objects,
+        "actionTriggers": action_triggers,
+        "sfxEmitters": sfx_emitters,
+        "billboards": billboards,
         "minimapBounds": {
             "minX": round(mid_x - span * 0.5, 4),
             "maxX": round(mid_x + span * 0.5, 4),
@@ -1818,6 +1860,9 @@ def emit_track_data_lua(
             lines.append(f'\t\tshape = "{obj["shape"]}",')
             for key in ("half", "center", "pos", "hpr", "scale"):
                 lines.append(f"\t\t{key} = {fnums(obj[key])},")
+            for key in ("parentPos", "parentHpr", "parentScale"):
+                if key in obj:
+                    lines.append(f"\t\t{key} = {fnums(obj[key])},")
             if "fps" in obj:
                 lines.append(f"\t\tfps = {float(obj['fps'])},")
             for flag in ("explode", "flatten", "reset"):
@@ -1844,6 +1889,66 @@ def emit_track_data_lua(
             lines.append("\t}),")
         # Movers and movables differ in shape; Luau would infer the first entry's shape for the whole array.
         lines.append("} :: { any })")
+        lines.append("")
+
+    action_triggers = report.get("actionTriggers", [])
+    if action_triggers:
+        lines.append("SandtrackData.actionTriggers = table.freeze({")
+        for trig in action_triggers:
+            p = trig["pos"]
+            lines.append("\ttable.freeze({")
+            lines.append(f'\t\tid = "{trig["id"]}",')
+            lines.append(f'\t\ttriggerType = "{trig["triggerType"]}",')
+            lines.append(f"\t\tpos = table.freeze({{ {float(p[0])}, {float(p[1])}, {float(p[2])} }}),")
+            lines.append(f'\t\taction = "{trig["action"]}",')
+            lines.append(f'\t\treenableTimeoutSec = {float(trig["reenableTimeoutSec"])},')
+            for key in ("distance", "radius", "height"):
+                if key in trig:
+                    lines.append(f"\t\t{key} = {float(trig[key])},")
+            for key in ("libraryId", "libraryName", "triggeredObject"):
+                if trig.get(key):
+                    lines.append(f'\t\t{key} = "{trig[key]}",')
+            lines.append("\t}),")
+        lines.append("} :: { any })")
+        lines.append("")
+
+    sfx_emitters = report.get("sfxEmitters", [])
+    if sfx_emitters:
+        lines.append("SandtrackData.sfxEmitters = table.freeze({")
+        for em in sfx_emitters:
+            p = em["pos"]
+            lines.append("\ttable.freeze({")
+            lines.append(f'\t\tid = "{em["id"]}",')
+            lines.append(f'\t\tsound = "{em["sound"]}",')
+            lines.append(f"\t\tpos = table.freeze({{ {float(p[0])}, {float(p[1])}, {float(p[2])} }}),")
+            lines.append(f'\t\trolloff = {float(em["rolloff"])},')
+            lines.append(f'\t\tvolume = {float(em["volume"])},')
+            lines.append(f'\t\tmaxDist = {float(em["maxDist"])},')
+            lines.append(f'\t\tplayWhenNear = {"true" if em.get("playWhenNear") else "false"},')
+            lines.append(f'\t\tdistance = {float(em["distance"])},')
+            if em.get("conditions"):
+                lines.append(f'\t\tconditions = "{em["conditions"]}",')
+            lines.append("\t}),")
+        lines.append("})")
+        lines.append("")
+
+    billboards = report.get("billboards", [])
+    if billboards:
+        lines.append("SandtrackData.billboards = table.freeze({")
+        for bb in billboards:
+            p = bb["pos"]
+            lines.append("\ttable.freeze({")
+            lines.append(f'\t\tid = "{bb["id"]}",')
+            lines.append(f'\t\ttexture = "{bb["texture"]}",')
+            lines.append(f'\t\timageId = "{bb.get("imageId", "")}",')
+            lines.append(f"\t\tpos = table.freeze({{ {float(p[0])}, {float(p[1])}, {float(p[2])} }}),")
+            lines.append(f'\t\twidth = {float(bb["width"])},')
+            lines.append(f'\t\theight = {float(bb["height"])},')
+            lines.append(f'\t\tfadeout = {"true" if bb.get("fadeout") else "false"},')
+            lines.append(f'\t\tfadeStart = {float(bb["fadeStart"])},')
+            lines.append(f'\t\tfadeEnd = {float(bb["fadeEnd"])},')
+            lines.append("\t}),")
+        lines.append("})")
         lines.append("")
 
     lines.append("SandtrackData.items = table.freeze({")
@@ -2155,7 +2260,17 @@ def emit_track_rbxmx(
             inst_name = f"Prop_{proxy['index']:03d}_{lname}_{sp['submesh_index']}"
             if len({m for (ln, m) in lib_by_key if ln == lname}) > 1:
                 inst_name = f"Prop_{proxy['index']:03d}_{lname}_{camel_prefix(proxy['model'])}_{sp['submesh_index']}"
-            append_mesh_part(prop_lines, inst_name, sp, wpos, worient, sz, init_sz)
+            obj_id = proxy.get("objectId", "")
+            append_mesh_part(
+                prop_lines,
+                inst_name,
+                sp,
+                wpos,
+                worient,
+                sz,
+                init_sz,
+                extra_attrs={"TrackObjectId": obj_id} if obj_id else None,
+            )
 
     lines: list[str] = [
         '<roblox version="4">',

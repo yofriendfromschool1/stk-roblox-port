@@ -25,7 +25,7 @@ type Quat = Math3D.Quat
 
 export type ObjectSpec = {
 	id: string,
-	kind: string, -- "mover" | "movable"
+	kind: string, -- "mover" | "movable" | "visual"
 	shape: string, -- "box" | "sphere"
 	-- Box half extents, or { radius, radius, radius } for a sphere (scaled, STK metres).
 	half: { number },
@@ -34,6 +34,10 @@ export type ObjectSpec = {
 	pos: { number }, -- node origin
 	hpr: { number }, -- Irrlicht XYZ degrees
 	scale: { number }?,
+	-- Optional parent library transform in STK space (track_object.cpp:L160-L168, L320-L326) for library movers.
+	parentPos: { number }?,
+	parentHpr: { number }?,
+	parentScale: { number }?,
 	fps: number?,
 	curves: { Ipo.CurveSpec }?,
 	explode: boolean?,
@@ -68,6 +72,11 @@ export type Body = {
 	-- Node (mesh origin) pose from the scene file, which the converter placed the visuals at.
 	basePos: Vec3,
 	baseRot: Quat,
+	baseScale: Vec3,
+	-- Optional parent library transform for library-nested movers.
+	parentPos: Vec3?,
+	parentRot: Quat?,
+	parentScale: Vec3?,
 	-- Mover animation
 	anim: ThreeDAnimation.Animation?,
 	-- Movable state
@@ -171,14 +180,33 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): Wo
 		end
 		local nodeRot = ThreeDAnimation.quatFromHprDegrees(hprRad.x, hprRad.y, hprRad.z)
 		local nodePos = vec(spec.pos)
+		local parentPos: Vec3? = nil
+		local parentRot: Quat? = nil
+		local parentScale: Vec3? = nil
+		if spec.parentPos ~= nil then
+			parentPos = vec(spec.parentPos)
+			local phpr = vec(spec.parentHpr)
+			parentRot = ThreeDAnimation.quatFromHprDegrees(phpr.x, phpr.y, phpr.z)
+			parentScale = vec(spec.parentScale, 1)
+		end
 		local anim: ThreeDAnimation.Animation? = nil
 		if spec.curves ~= nil and #spec.curves > 0 and not dynamic then
 			anim = ThreeDAnimation.new(spec.curves, spec.fps, nodePos, hprRad, scale)
 		end
-		local bodyPos = Math3D.add(nodePos, Math3D.quatRotateVec(nodeRot, center))
+		local worldNodePos = nodePos
+		local worldNodeRot = nodeRot
+		local worldNodeScale = scale
+		if parentPos ~= nil and parentRot ~= nil and parentScale ~= nil then
+			local scaled =
+				{ x = nodePos.x * parentScale.x, y = nodePos.y * parentScale.y, z = nodePos.z * parentScale.z }
+			worldNodePos = Math3D.add(parentPos, Math3D.quatRotateVec(parentRot, scaled))
+			worldNodeRot = Math3D.quatMul(parentRot, nodeRot)
+			worldNodeScale = { x = scale.x * parentScale.x, y = scale.y * parentScale.y, z = scale.z * parentScale.z }
+		end
+		local bodyPos = Math3D.add(worldNodePos, Math3D.quatRotateVec(worldNodeRot, center))
 		if dynamic then
 			-- Dynamic bodies spawn half their height above the object origin (physical_object.cpp:L561-L565).
-			bodyPos = Math3D.add(nodePos, { x = 0, y = half.y, z = 0 })
+			bodyPos = Math3D.add(worldNodePos, { x = 0, y = half.y, z = 0 })
 		end
 		local body: Body = {
 			index = i,
@@ -192,11 +220,15 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): Wo
 			flatten = spec.flatten == true,
 			reset = spec.reset == true,
 			pos = bodyPos,
-			rot = nodeRot,
+			rot = worldNodeRot,
 			linVel = { x = 0, y = 0, z = 0 },
 			angVel = { x = 0, y = 0, z = 0 },
-			basePos = nodePos,
-			baseRot = nodeRot,
+			basePos = worldNodePos,
+			baseRot = worldNodeRot,
+			baseScale = worldNodeScale,
+			parentPos = parentPos,
+			parentRot = parentRot,
+			parentScale = parentScale,
 			anim = anim,
 			mass = if dynamic then mass else 0,
 			invMass = if dynamic then 1 / mass else 0,
@@ -222,11 +254,24 @@ function TrackObjectWorld.isDynamic(body: Body): boolean
 	return body.invMass > 0
 end
 
+local function composeMoverNodePose(body: Body, timeSec: number): (Vec3, Quat, Vec3)
+	local anim = body.anim :: ThreeDAnimation.Animation
+	local pose = ThreeDAnimation.poseAtTime(anim, math.max(0, timeSec))
+	if body.parentPos ~= nil and body.parentRot ~= nil and body.parentScale ~= nil then
+		local ps = body.parentScale
+		local scaled = { x = pose.pos.x * ps.x, y = pose.pos.y * ps.y, z = pose.pos.z * ps.z }
+		local wPos = Math3D.add(body.parentPos, Math3D.quatRotateVec(body.parentRot, scaled))
+		local wRot = Math3D.quatMul(body.parentRot, pose.rot)
+		local wScale = { x = pose.scale.x * ps.x, y = pose.scale.y * ps.y, z = pose.scale.z * ps.z }
+		return wPos, wRot, wScale
+	end
+	return pose.pos, pose.rot, pose.scale
+end
+
 -- Node (mesh origin) pose of an animated mover at `timeSec`.
 local function moverBodyPose(body: Body, timeSec: number): (Vec3, Quat)
-	local anim = body.anim :: ThreeDAnimation.Animation
-	local pose = ThreeDAnimation.poseAtTime(anim, timeSec)
-	return Math3D.add(pose.pos, Math3D.quatRotateVec(pose.rot, body.center)), pose.rot
+	local nodePos, nodeRot = composeMoverNodePose(body, timeSec)
+	return Math3D.add(nodePos, Math3D.quatRotateVec(nodeRot, body.center)), nodeRot
 end
 
 --- Poses every mover for `ticksSinceGo` (World::getTicksSinceStart: 0 until GO) and derives its velocity from the
@@ -271,13 +316,12 @@ function TrackObjectWorld.getNodePose(body: Body): (Vec3, Quat)
 	return Math3D.sub(body.pos, Math3D.quatRotateVec(body.rot, body.center)), body.rot
 end
 
---- Mover node pose at a continuous time (rendering between physics ticks).
-function TrackObjectWorld.getMoverNodePoseAtTime(body: Body, timeSec: number): (Vec3?, Quat?)
+--- Mover node pose and scale at a continuous time (rendering between physics ticks).
+function TrackObjectWorld.getMoverNodePoseAtTime(body: Body, timeSec: number): (Vec3?, Quat?, Vec3?)
 	if body.anim == nil then
-		return nil
+		return nil, nil, nil
 	end
-	local pose = ThreeDAnimation.poseAtTime(body.anim, math.max(0, timeSec))
-	return pose.pos, pose.rot
+	return composeMoverNodePose(body, timeSec)
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -456,7 +500,7 @@ end
 
 --- Horizontal contact between one kart and one body: depth > 0 and the normal pointing at the kart.
 function TrackObjectWorld.testContact(body: Body, state: KartSolver.KartState): (number?, number?, number?)
-	if not body.enabled then
+	if not body.enabled or body.kind == "visual" then
 		return nil
 	end
 	local outline, minY, maxY = bodyOutline(body)
@@ -497,7 +541,7 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		return events
 	end
 	for _, body in world.bodies do
-		if not body.enabled then
+		if not body.enabled or body.kind == "visual" then
 			continue
 		end
 		local depth, nx, nz = TrackObjectWorld.testContact(body, state)
@@ -689,6 +733,29 @@ function TrackObjectWorld.applySync(world: World, entries: { SyncEntry })
 			body.restTicks = 0
 		end
 	end
+end
+
+export type HazardInfo = {
+	pos: Vec3,
+	radius: number,
+	kind: string, -- "explode" | "reset" | "flatten"
+}
+
+--- Active hazard bodies (explode / reset / flatten) in world STK metres for AI lateral avoidance.
+function TrackObjectWorld.getActiveHazardPositions(world: World): { HazardInfo }
+	local out: { HazardInfo } = {}
+	for _, body in world.bodies do
+		if body.enabled and (body.explode or body.reset or body.flatten) then
+			local kind = if body.explode then "explode" elseif body.reset then "reset" else "flatten"
+			local radius = math.max(body.half.x, body.half.z)
+			table.insert(out, {
+				pos = { x = body.pos.x, y = body.pos.y, z = body.pos.z },
+				radius = radius,
+				kind = kind,
+			})
+		end
+	end
+	return out
 end
 
 --- Number of enabled bodies (HUD/debug and tests).

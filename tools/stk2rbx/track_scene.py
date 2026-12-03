@@ -15,6 +15,7 @@ Rules ported from STK 1.5:
 
 from __future__ import annotations
 
+import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -22,6 +23,60 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 Vec3 = tuple[float, float, float]
+
+
+def irr_rotate_vect(hpr_deg: Vec3, v: Vec3) -> Vec3:
+    """Irrlicht ``CMatrix4::setRotationDegrees`` + ``rotateVect`` (lib/irrlicht matrix4.h:L828-L855, L1104-L1110)."""
+    if hpr_deg == (0.0, 0.0, 0.0):
+        return v
+    rx, ry, rz = (math.radians(a) for a in hpr_deg)
+    cr, sr = math.cos(rx), math.sin(rx)
+    cp, sp = math.cos(ry), math.sin(ry)
+    cy, sy = math.cos(rz), math.sin(rz)
+    m0, m1, m2 = cp * cy, cp * sy, -sp
+    m4, m5, m6 = sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, sr * cp
+    m8, m9, m10 = cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp
+    return (
+        v[0] * m0 + v[1] * m4 + v[2] * m8,
+        v[0] * m1 + v[1] * m5 + v[2] * m9,
+        v[0] * m2 + v[1] * m6 + v[2] * m10,
+    )
+
+
+def compose_stk_transforms(
+    parent: tuple[Vec3, Vec3, Vec3], child: tuple[Vec3, Vec3, Vec3]
+) -> tuple[Vec3, Vec3, Vec3]:
+    """(pos, hpr, scale) of ``child`` placed inside ``parent`` as one STK transform."""
+    p_pos, p_hpr, p_scl = parent
+    c_pos, c_hpr, c_scl = child
+    if c_pos == (0.0, 0.0, 0.0) and c_hpr == (0.0, 0.0, 0.0) and c_scl == (1.0, 1.0, 1.0):
+        return parent
+    scaled = (c_pos[0] * p_scl[0], c_pos[1] * p_scl[1], c_pos[2] * p_scl[2])
+    rot = irr_rotate_vect(p_hpr, scaled)
+    pos = (p_pos[0] + rot[0], p_pos[1] + rot[1], p_pos[2] + rot[2])
+    if c_hpr == (0.0, 0.0, 0.0):
+        hpr = p_hpr
+    elif p_hpr == (0.0, 0.0, 0.0):
+        hpr = c_hpr
+    else:
+        cols = [
+            irr_rotate_vect(p_hpr, irr_rotate_vect(c_hpr, e))
+            for e in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+        ]
+        m0, m1, m2 = cols[0]
+        m6 = cols[1][2]
+        m10 = cols[2][2]
+        ry = -math.asin(max(-1.0, min(1.0, m2)))
+        c = math.cos(ry)
+        if abs(c) > 1e-6:
+            rx = math.atan2(m6 / c, m10 / c)
+            rz = math.atan2(m1 / c, m0 / c)
+        else:
+            rx = 0.0
+            rz = math.atan2(-cols[1][0], cols[1][1])
+        hpr = (math.degrees(rx), math.degrees(ry), math.degrees(rz))
+    scl = (p_scl[0] * c_scl[0], p_scl[1] * c_scl[1], p_scl[2] * c_scl[2])
+    return pos, hpr, scl
 
 _TRUE = ("true", "1", "yes", "y")
 
@@ -129,21 +184,22 @@ def _resolve_model(elem: ET.Element, groups: dict[str, list[tuple[str, float]]])
 
 
 def classify_track_object(el: ET.Element) -> str:
-    """"movable", "mover" or "" for a top-level ``<object>``.
+    """"movable", "mover", "visual" or "" for a top-level ``<object>``.
 
     A physics body exists unless ``interaction`` is ghost/none (track_object.cpp:L312-L318, default static,
     L123-L124); only ``type="movable"`` is dynamic (L315), everything else is kinematic. The kart effects come
     from the ``explode`` / ``flatten`` / ``reset`` booleans, not from ``interaction``
-    (physical_object.cpp:L84-L86). Objects with a ``<curve>`` are animated (track_object.cpp:L363-L375).
+    (physical_object.cpp:L84-L86). Objects with a ``<curve>`` are animated (track_object.cpp:L363-L375);
+    ghost/none animated objects are emitted as ``"visual"`` so their IPO curves still play without physics.
     """
-    interaction = (el.get("interaction") or "static").strip().lower()
-    if interaction in ("ghost", "none"):
-        return ""
     if el.get("lod_distance") is not None:
         return ""
+    interaction = (el.get("interaction") or "static").strip().lower()
+    has_curve = el.find("curve") is not None
+    if interaction in ("ghost", "none"):
+        return "visual" if has_curve else ""
     if (el.get("type") or "").strip() == "movable":
         return "movable"
-    has_curve = el.find("curve") is not None
     flagged = stk_bool(el.get("explode")) or stk_bool(el.get("flatten")) or stk_bool(el.get("reset"))
     if has_curve or flagged:
         return "mover"
@@ -245,15 +301,19 @@ def resolve_library(library_dir: Path, name: str) -> tuple[list[PlacedModel], li
     groups = parse_lod_groups(root)
     children: list[PlacedModel] = []
     nested: list[str] = []
+    obj_index = 0
     for el in root:
         if el.tag == "library":
             nested.append(el.get("name", ""))
             continue
         if el.tag != "object":
             continue
+        cur_index = obj_index
+        obj_index += 1
         obj_type = (el.get("type") or "").strip()
-        if obj_type in ("sfx-emitter", "billboard", "action-trigger", "movable"):
+        if obj_type in ("sfx-emitter", "billboard", "action-trigger"):
             continue
+        kind = classify_track_object(el)
         model, group = _resolve_model(el, groups)
         if not model:
             continue
@@ -266,10 +326,11 @@ def resolve_library(library_dir: Path, name: str) -> tuple[list[PlacedModel], li
                 hpr_deg=_hpr(el),
                 scale=_vec3(el.get("scale"), (1.0, 1.0, 1.0)),
                 interaction=interaction,
-                collide=_collision_for(interaction, (el.get("shape") or "").strip()),
+                collide="none" if kind else _collision_for(interaction, (el.get("shape") or "").strip()),
                 visual=interaction != "physicsonly",
                 lod_group=group,
                 library=name,
+                object_id=track_object_id(el, cur_index) if kind else "",
             )
         )
     return children, nested
@@ -341,17 +402,136 @@ def _parse_curve(curve: ET.Element) -> dict[str, Any]:
     }
 
 
+def _build_track_object_entry(
+    el: ET.Element,
+    obj_id: str,
+    kind: str,
+    model_dir: Path,
+    groups: dict[str, list[tuple[float, str]]],
+    bounds_of: Callable[[Path], Optional[tuple[Vec3, Vec3]]],
+    notes: list[str],
+    parent_transform: Optional[tuple[Vec3, Vec3, Vec3]] = None,
+) -> Optional[dict[str, Any]]:
+    model, _ = _resolve_model(el, groups)
+    bounds = bounds_of(model_dir / model) if model else None
+    if bounds is None:
+        notes.append(f"object {obj_id}: no mesh bounds for {model!r}; skipped")
+        return None
+    pos = _xyz(el)
+    hpr = _hpr(el)
+    scale = _vec3(el.get("scale"), (1.0, 1.0, 1.0))
+    if parent_transform is not None and kind == "movable":
+        # track_object.cpp:L268-L305: unparent movables from parent library via absolute transform.
+        pos, hpr, scale = compose_stk_transforms(parent_transform, (pos, hpr, scale))
+    eff_scale = scale
+    if parent_transform is not None and kind != "movable":
+        eff_scale = (
+            scale[0] * parent_transform[2][0],
+            scale[1] * parent_transform[2][1],
+            scale[2] * parent_transform[2][2],
+        )
+    lo = [bounds[0][i] * eff_scale[i] for i in range(3)]
+    hi = [bounds[1][i] * eff_scale[i] for i in range(3)]
+    # A negative scale flips min and max.
+    lo, hi = [min(a, b) for a, b in zip(lo, hi)], [max(a, b) for a, b in zip(lo, hi)]
+    extend = [hi[i] - lo[i] for i in range(3)]
+    center = [0.5 * (hi[i] + lo[i]) for i in range(3)]
+    shape = (el.get("shape") or "").strip()
+    if shape == "sphere":
+        radius = float(el.get("radius", "-1"))
+        if radius <= 0.0:
+            radius = 0.5 * max(extend)
+        half = [radius, radius, radius]
+        out_shape = "sphere"
+    else:
+        half = [0.5 * e for e in extend]
+        out_shape = "box"
+        if shape not in ("box", ""):
+            notes.append(f"object {obj_id}: shape {shape!r} approximated by its bounding box")
+    entry: dict[str, Any] = {
+        "id": obj_id,
+        "kind": kind,
+        "shape": out_shape,
+        "half": [round(v, 5) for v in half],
+        "center": [round(v, 5) for v in center],
+        "pos": [round(v, 5) for v in pos],
+        "hpr": [round(v, 5) for v in hpr],
+        "scale": [round(v, 5) for v in scale],
+    }
+    if parent_transform is not None and kind != "movable":
+        entry["parentPos"] = [round(v, 5) for v in parent_transform[0]]
+        entry["parentHpr"] = [round(v, 5) for v in parent_transform[1]]
+        entry["parentScale"] = [round(v, 5) for v in parent_transform[2]]
+    curves = [_parse_curve(c) for c in el.findall("curve")]
+    if curves:
+        entry["curves"] = curves
+        entry["fps"] = float(el.get("fps", "25"))
+    for flag in ("explode", "flatten", "reset"):
+        if stk_bool(el.get(flag)):
+            entry[flag] = True
+    if kind == "movable":
+        entry["mass"] = float(el.get("mass", "0"))
+    for attr, key in (
+        ("friction", "friction"),
+        ("restitution", "restitution"),
+        ("linear-damping", "linearDamping"),
+        ("angular-damping", "angularDamping"),
+        ("reset-when-below", "resetWhenBelow"),
+    ):
+        if el.get(attr) is not None:
+            entry[key] = float(el.get(attr, "0"))
+    cond = (el.get("if") or "").strip()
+    if cond:
+        entry["ifCond"] = cond
+    return entry
+
+
+def _iter_library_nodes(
+    track_dir: Path,
+    scene_root: ET.Element,
+    library_root: Optional[Path],
+    ignored_libraries: frozenset[str],
+) -> list[tuple[int, str, str, Path, ET.Element, tuple[Vec3, Vec3, Vec3]]]:
+    if library_root is None:
+        return []
+    nodes: list[tuple[int, str, str, Path, ET.Element, tuple[Vec3, Vec3, Vec3]]] = []
+    cache: dict[str, Optional[tuple[Path, ET.Element]]] = {}
+    for lib_idx, lib_el in enumerate(scene_root.findall("library"), 1):
+        name = lib_el.get("name", "")
+        if not name or name in ignored_libraries:
+            continue
+        if name not in cache:
+            lib_dir = library_root / name
+            if not (lib_dir / "node.xml").is_file():
+                lib_dir = track_dir / name
+            if (lib_dir / "node.xml").is_file():
+                cache[name] = (lib_dir, ET.parse(lib_dir / "node.xml").getroot())
+            else:
+                cache[name] = None
+        loaded = cache[name]
+        if loaded is None:
+            continue
+        lib_dir, lib_root = loaded
+        lib_id = lib_el.get("id", f"{name}_{lib_idx}")
+        parent_tf = (_xyz(lib_el), _hpr(lib_el), _vec3(lib_el.get("scale"), (1.0, 1.0, 1.0)))
+        nodes.append((lib_idx, name, lib_id, lib_dir, lib_root, parent_tf))
+    return nodes
+
+
 def resolve_track_objects(
     track_dir: Path,
     scene_root: ET.Element,
     bounds_of: Callable[[Path], Optional[tuple[Vec3, Vec3]]],
+    library_root: Optional[Path] = None,
+    ignored_libraries: frozenset[str] = frozenset(),
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Movers and movables of the track's own ``<object>`` nodes, in STK metres, plus unsupported-shape notes.
+    """Movers and movables of the track's ``<object>`` and ``<library>`` nodes, in STK metres, plus notes.
 
     ``bounds_of(mesh_path)`` returns the mesh's (min, max) bounding box. Sizes follow
     physical_object.cpp:L288-L302: extend = (max - min) * scale, box half = extend / 2, sphere radius = the
     ``radius`` attribute or half the largest extent (L351-L359), and the body is centred on the mesh's bounding
     box centre. Cones, cylinders and exact meshes fall back to their bounding box (docs/divergences.md).
+    Library-nested movables are unparented via ``parent * child`` (track_object.cpp:L268-L305).
     """
     groups = parse_lod_groups(scene_root)
     out: list[dict[str, Any]] = []
@@ -360,61 +540,171 @@ def resolve_track_objects(
         kind = classify_track_object(el)
         if not kind:
             continue
-        model, _ = _resolve_model(el, groups)
-        obj_id = track_object_id(el, index)
-        bounds = bounds_of(track_dir / model) if model else None
-        if bounds is None:
-            notes.append(f"object {obj_id}: no mesh bounds for {model!r}; skipped")
-            continue
-        scale = _vec3(el.get("scale"), (1.0, 1.0, 1.0))
-        lo = [bounds[0][i] * scale[i] for i in range(3)]
-        hi = [bounds[1][i] * scale[i] for i in range(3)]
-        # A negative scale flips min and max.
-        lo, hi = [min(a, b) for a, b in zip(lo, hi)], [max(a, b) for a, b in zip(lo, hi)]
-        extend = [hi[i] - lo[i] for i in range(3)]
-        center = [0.5 * (hi[i] + lo[i]) for i in range(3)]
-        shape = (el.get("shape") or "").strip()
-        if shape == "sphere":
-            radius = float(el.get("radius", "-1"))
-            if radius <= 0.0:
-                radius = 0.5 * max(extend)
-            half = [radius, radius, radius]
-            out_shape = "sphere"
-        else:
-            half = [0.5 * e for e in extend]
-            out_shape = "box"
-            if shape not in ("box", ""):
-                notes.append(f"object {obj_id}: shape {shape!r} approximated by its bounding box")
-        entry: dict[str, Any] = {
-            "id": obj_id,
-            "kind": kind,
-            "shape": out_shape,
-            "half": [round(v, 5) for v in half],
-            "center": [round(v, 5) for v in center],
-            "pos": [round(v, 5) for v in _xyz(el)],
-            "hpr": [round(v, 5) for v in _hpr(el)],
-            "scale": [round(v, 5) for v in scale],
-        }
-        curves = [_parse_curve(c) for c in el.findall("curve")]
-        if curves:
-            entry["curves"] = curves
-            entry["fps"] = float(el.get("fps", "25"))
-        for flag in ("explode", "flatten", "reset"):
-            if stk_bool(el.get(flag)):
-                entry[flag] = True
-        if kind == "movable":
-            entry["mass"] = float(el.get("mass", "0"))
-        for attr, key in (
-            ("friction", "friction"),
-            ("restitution", "restitution"),
-            ("linear-damping", "linearDamping"),
-            ("angular-damping", "angularDamping"),
-            ("reset-when-below", "resetWhenBelow"),
-        ):
-            if el.get(attr) is not None:
-                entry[key] = float(el.get(attr, "0"))
-        cond = (el.get("if") or "").strip()
-        if cond:
-            entry["ifCond"] = cond
-        out.append(entry)
+        entry = _build_track_object_entry(el, track_object_id(el, index), kind, track_dir, groups, bounds_of, notes)
+        if entry is not None:
+            out.append(entry)
+
+    for lib_idx, _lname, _lib_id, lib_dir, lib_root, parent_tf in _iter_library_nodes(
+        track_dir, scene_root, library_root, ignored_libraries
+    ):
+        lib_groups = parse_lod_groups(lib_root)
+        for child_idx, el in enumerate(lib_root.findall("object")):
+            kind = classify_track_object(el)
+            if not kind:
+                continue
+            obj_id = f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}"
+            entry = _build_track_object_entry(
+                el, obj_id, kind, lib_dir, lib_groups, bounds_of, notes, parent_transform=parent_tf
+            )
+            if entry is not None:
+                out.append(entry)
     return out, notes
+
+
+def resolve_action_triggers(
+    track_dir: Path,
+    scene_root: ET.Element,
+    library_root: Optional[Path] = None,
+    ignored_libraries: frozenset[str] = frozenset(),
+) -> list[dict[str, Any]]:
+    """Parse ``type="action-trigger"`` nodes (track_object_presentation.cpp:L1103-L1174)."""
+    out: list[dict[str, Any]] = []
+
+    def _parse(
+        el: ET.Element,
+        trig_id: str,
+        parent_tf: Optional[tuple[Vec3, Vec3, Vec3]] = None,
+        lib_id: str = "",
+        lib_name: str = "",
+    ) -> None:
+        action = (el.get("action") or "").strip()
+        if not action:
+            return
+        raw_type = (el.get("trigger-type") or "").strip().lower()
+        trig_type = "cylinder" if raw_type == "cylinder" else "point"
+        pos = _xyz(el)
+        triggered_object = (el.get("triggered-object") or "").strip()
+        if parent_tf is not None and lib_id and triggered_object and lib_name:
+            # track_object_presentation.cpp:L1136-L1155: abs_trans.transformVect(m_init_xyz)
+            pos, _, _ = compose_stk_transforms(parent_tf, (pos, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))
+        entry: dict[str, Any] = {
+            "id": trig_id,
+            "triggerType": trig_type,
+            "pos": [round(v, 5) for v in pos],
+            "action": action,
+            "reenableTimeoutSec": float(el.get("reenable-timeout", "999999.9")),
+        }
+        if trig_type == "cylinder":
+            entry["radius"] = float(el.get("radius", "1.0"))
+            entry["height"] = float(el.get("height", "0.0"))
+        else:
+            entry["distance"] = float(el.get("distance", "1.0"))
+        if lib_id:
+            entry["libraryId"] = lib_id
+        if lib_name:
+            entry["libraryName"] = lib_name
+        if triggered_object:
+            entry["triggeredObject"] = triggered_object
+        out.append(entry)
+
+    for idx, el in enumerate(scene_root.findall("object")):
+        if (el.get("type") or "").strip() == "action-trigger":
+            _parse(el, track_object_id(el, idx))
+
+    for lib_idx, lname, lib_id, _lib_dir, lib_root, parent_tf in _iter_library_nodes(
+        track_dir, scene_root, library_root, ignored_libraries
+    ):
+        for child_idx, el in enumerate(lib_root.findall("object")):
+            if (el.get("type") or "").strip() == "action-trigger":
+                _parse(el, f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}", parent_tf, lib_id, lname)
+    return out
+
+
+def resolve_sfx_emitters(
+    track_dir: Path,
+    scene_root: ET.Element,
+    library_root: Optional[Path] = None,
+    ignored_libraries: frozenset[str] = frozenset(),
+) -> list[dict[str, Any]]:
+    """Parse ``type="sfx-emitter"`` nodes (track_object_presentation.cpp:L658-L727)."""
+    out: list[dict[str, Any]] = []
+
+    def _parse(el: ET.Element, emitter_id: str, parent_tf: Optional[tuple[Vec3, Vec3, Vec3]] = None) -> None:
+        sound = (el.get("sound") or "").strip()
+        if not sound:
+            return
+        pos = _xyz(el)
+        if parent_tf is not None:
+            pos, _, _ = compose_stk_transforms(parent_tf, (pos, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))
+        entry: dict[str, Any] = {
+            "id": emitter_id,
+            "sound": sound,
+            "pos": [round(v, 5) for v in pos],
+            "rolloff": float(el.get("rolloff", "0.5")),
+            "volume": float(el.get("volume", "1.0")),
+            "maxDist": float(el.get("max_dist", "390.0")),
+            "playWhenNear": stk_bool(el.get("play-when-near")),
+            "distance": float(el.get("distance", "1.0")),
+        }
+        cond = (el.get("conditions") or "").strip()
+        if cond:
+            entry["conditions"] = cond
+        out.append(entry)
+
+    for idx, el in enumerate(scene_root.findall("object")):
+        if (el.get("type") or "").strip() == "sfx-emitter":
+            _parse(el, track_object_id(el, idx))
+
+    for lib_idx, _lname, _lib_id, _lib_dir, lib_root, parent_tf in _iter_library_nodes(
+        track_dir, scene_root, library_root, ignored_libraries
+    ):
+        for child_idx, el in enumerate(lib_root.findall("object")):
+            if (el.get("type") or "").strip() == "sfx-emitter":
+                _parse(el, f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}", parent_tf)
+    return out
+
+
+def resolve_billboards(
+    track_dir: Path,
+    scene_root: ET.Element,
+    library_root: Optional[Path] = None,
+    ignored_libraries: frozenset[str] = frozenset(),
+) -> list[dict[str, Any]]:
+    """Parse ``type="billboard"`` nodes (track_object_presentation.cpp:L802-L828)."""
+    out: list[dict[str, Any]] = []
+
+    def _parse(el: ET.Element, bb_id: str, parent_tf: Optional[tuple[Vec3, Vec3, Vec3]] = None) -> None:
+        tex = (el.get("texture") or "").strip()
+        if not tex:
+            return
+        pos = _xyz(el)
+        w = float(el.get("width", "1.0"))
+        h = float(el.get("height", "1.0"))
+        if parent_tf is not None:
+            pos, _, scl = compose_stk_transforms(parent_tf, (pos, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))
+            w *= abs(scl[0])
+            h *= abs(scl[1])
+        fadeout = stk_bool(el.get("fadeout"))
+        entry: dict[str, Any] = {
+            "id": bb_id,
+            "texture": tex,
+            "pos": [round(v, 5) for v in pos],
+            "width": round(w, 5),
+            "height": round(h, 5),
+            "fadeout": fadeout,
+            "fadeStart": float(el.get("start", "50.0")),
+            "fadeEnd": float(el.get("end", "150.0")),
+        }
+        out.append(entry)
+
+    for idx, el in enumerate(scene_root.findall("object")):
+        if (el.get("type") or "").strip() == "billboard":
+            _parse(el, track_object_id(el, idx))
+
+    for lib_idx, _lname, _lib_id, _lib_dir, lib_root, parent_tf in _iter_library_nodes(
+        track_dir, scene_root, library_root, ignored_libraries
+    ):
+        for child_idx, el in enumerate(lib_root.findall("object")):
+            if (el.get("type") or "").strip() == "billboard":
+                _parse(el, f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}", parent_tf)
+    return out

@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AIController = require(Shared.ai.AIController)
 local CameraNormal = require(Shared.camera.CameraNormal)
 local CheckManager = require(Shared.race.CheckManager)
+local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
@@ -54,8 +55,10 @@ local Standings = require(Shared.race.Standings)
 local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
 local TouchControls = require("./TouchControls")
 local TrackEnvironment = require("./TrackEnvironment")
+local BillboardPresenter = require("./track/BillboardPresenter")
 local TrackObjectPresenter = require("./track/TrackObjectPresenter")
 local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
+local TrackSfxPresenter = require("./track/TrackSfxPresenter")
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local Units = require(Shared.Units)
 
@@ -214,7 +217,12 @@ local activeTrack = TrackRegistry.get(
 local localItemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, "NORMAL_RACE")
 local localFlyableWorld = Flyable.createWorld()
 local localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+local localTrackTriggers = CheckTrigger.create(activeTrack.actionTriggers)
 local trackObjectVisuals = TrackObjectPresenter.create()
+local trackSfxVisuals = TrackSfxPresenter.create()
+local trackBillboardVisuals = BillboardPresenter.create()
+TrackSfxPresenter.mount(trackSfxVisuals, activeTrack.sfxEmitters)
+BillboardPresenter.mount(trackBillboardVisuals, activeTrack.billboards)
 local itemVisuals = ItemPresentation.create()
 local flyableVisuals = FlyablePresentation.create()
 local flyableHitFx = FlyableHitFx.create()
@@ -362,7 +370,10 @@ local function reloadOrientedTrack()
 		ItemWorld.fromArenaSpec(activeTrack :: any, ClientSessionState.get().config.raceType or "NORMAL_RACE")
 	localFlyableWorld = Flyable.createWorld()
 	localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	localTrackTriggers = CheckTrigger.create(activeTrack.actionTriggers)
 	TrackObjectPresenter.reset(trackObjectVisuals)
+	TrackSfxPresenter.mount(trackSfxVisuals, activeTrack.sfxEmitters)
+	BillboardPresenter.mount(trackBillboardVisuals, activeTrack.billboards)
 	localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
 	local p = CheckManager.initKartProgress(activeTrack.checkpoints, activeTrack.startPos, activeTrack.startYawRad)
 	localState.race.lap = p.lap
@@ -524,7 +535,10 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	ItemPresentation.clear(itemVisuals)
 	localFlyableWorld = Flyable.createWorld()
 	localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	localTrackTriggers = CheckTrigger.create(activeTrack.actionTriggers)
 	TrackObjectPresenter.reset(trackObjectVisuals)
+	TrackSfxPresenter.mount(trackSfxVisuals, activeTrack.sfxEmitters)
+	BillboardPresenter.mount(trackBillboardVisuals, activeTrack.billboards)
 	SfxPlayer.clearMatchSounds(sfxPlayer)
 	for _, child in game:GetService("SoundService"):GetChildren() do
 		if
@@ -996,6 +1010,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 							)
 							KartSolver.stepCannons(localState, activeTrack.cannons)
 							TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
+							CheckTrigger.stepKart(
+								localTrackTriggers,
+								"local",
+								KartSolver.getCheckPrevPos(localState),
+								localState.pos,
+								localRaceTick
+							)
 							KartSolver.updateLastRescuePose(
 								localState,
 								activeTrack.checkpoints,
@@ -1232,6 +1253,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				)
 				KartSolver.stepCannons(localState, activeTrack.cannons)
 				TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
+				local checkPrev = KartSolver.getCheckPrevPos(localState)
+				CheckTrigger.stepKart(localTrackTriggers, "local", checkPrev, localState.pos, localRaceTick)
+				TrackSfxPresenter.stepLocalKart(trackSfxVisuals, checkPrev, localState.pos, localRaceTick)
 				KartSolver.updateLastRescuePose(
 					localState,
 					activeTrack.checkpoints,
@@ -1289,6 +1313,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local simMs = (os.clock() - simStart) * 1000
 
 	TrackObjectPresenter.update(trackObjectVisuals, localTrackObjects, localRaceTick + localStepper:getAlpha())
+	if Workspace.CurrentCamera ~= nil then
+		BillboardPresenter.update(trackBillboardVisuals, Workspace.CurrentCamera.CFrame.Position)
+	end
 	ItemPresentation.sync(itemVisuals, localItemWorld, now)
 
 	-- Sync remote karts (including TestDummyKart) and Flyable projectiles

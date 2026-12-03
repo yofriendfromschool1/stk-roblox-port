@@ -996,6 +996,10 @@ class TestStk2Rbx(unittest.TestCase):
                 "snowtuxpeak",
                 "olivermath",
                 "mines",
+                "fortmagma",
+                "minigolf",
+                "stk_enterprise",
+                "volcano_island",
             ],
         )
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
@@ -2397,6 +2401,83 @@ class TestTrackObjectEmit(unittest.TestCase):
                 for m in re.findall(r'<BinaryString name="AttributesSerialize">([^<]+)</BinaryString>', xml_text)
             ]
             self.assertTrue(any(b"ExpectedMeshSizeX" in b for b in blobs))
+
+    def test_tier2_tier3_library_movables_movers_triggers_sfx_billboards(self) -> None:
+        import xml.etree.ElementTree as ET
+        from tools.stk2rbx.track_scene import (
+            resolve_action_triggers,
+            resolve_billboards,
+            resolve_sfx_emitters,
+            resolve_track_objects,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root_dir = Path(tmp)
+            track_dir = root_dir / "track"
+            lib_root = root_dir / "library"
+            track_dir.mkdir()
+            (lib_root / "stklib_vase").mkdir(parents=True)
+            (lib_root / "stklib_flame").mkdir(parents=True)
+            (lib_root / "stklib_monkey").mkdir(parents=True)
+
+            (lib_root / "stklib_vase" / "node.xml").write_text(
+                """<scene>
+                  <object type="movable" id="vase_main" xyz="1 0 0" hpr="0 0 0" scale="1 1 1" shape="cylinderY" mass="50.0" model="vase.spm"/>
+                  <object type="movable" id="vase_shard" xyz="0 1 0" hpr="0 0 0" scale="1 1 1" shape="box" mass="10.0" model="vase.spm" if="false"/>
+                </scene>""",
+                encoding="utf-8",
+            )
+            (lib_root / "stklib_flame" / "node.xml").write_text(
+                """<scene>
+                  <object type="animation" id="flame_anim" xyz="0 2 0" hpr="0 0 0" scale="1 1 1" interaction="static" shape="box" model="flame.spm">
+                    <curve channel="LocY" interpolation="linear" extend="const"><p c="1 2"/><p c="26 5"/></curve>
+                  </object>
+                  <object type="billboard" id="bb_lib" texture="glow.png" xyz="0 3 0" width="4.0" height="4.0" fadeout="true" start="10" end="50"/>
+                </scene>""",
+                encoding="utf-8",
+            )
+            (lib_root / "stklib_monkey" / "node.xml").write_text(
+                """<scene>
+                  <object type="action-trigger" trigger-type="point" id="banana_trig" action="throwBanana" distance="25.0" reenable-timeout="5.0" triggered-object="monkey_main" xyz="0 0 5"/>
+                </scene>""",
+                encoding="utf-8",
+            )
+            scene_root = ET.fromstring(
+                """<scene>
+                  <library name="stklib_vase" id="vase_inst" xyz="10 0 20" hpr="0 0 0" scale="2 2 2"/>
+                  <library name="stklib_flame" id="flame_inst" xyz="30 5 -10" hpr="0 0 0" scale="1 1 1"/>
+                  <library name="stklib_monkey" id="monkey_inst" xyz="5 0 10" hpr="0 0 0" scale="1 1 1"/>
+                  <object type="sfx-emitter" id="sfx1" sound="river_loop.ogg" rolloff="0.1" volume="0.8" max_dist="100" xyz="1 2 3" play-when-near="true" distance="12"/>
+                  <object type="billboard" id="bb1" texture="halo.png" xyz="4 5 6" width="3.0" height="3.0"/>
+                </scene>"""
+            )
+            fake_bounds = lambda _p: ((-0.5, -0.5, -0.5), (0.5, 0.5, 0.5))
+            objs, _notes = resolve_track_objects(track_dir, scene_root, fake_bounds, library_root=lib_root)
+            by_id = {o["id"]: o for o in objs}
+            self.assertIn("Lib_001_vase_main", by_id)
+            self.assertEqual(by_id["Lib_001_vase_main"]["pos"], [12.0, 0.0, 20.0])
+            self.assertEqual(by_id["Lib_001_vase_main"]["scale"], [2.0, 2.0, 2.0])
+            self.assertEqual(by_id["Lib_001_vase_shard"]["ifCond"], "false")
+            self.assertIn("Lib_002_flame_anim", by_id)
+            self.assertEqual(by_id["Lib_002_flame_anim"]["parentPos"], [30.0, 5.0, -10.0])
+
+            triggers = resolve_action_triggers(track_dir, scene_root, library_root=lib_root)
+            self.assertEqual(len(triggers), 1)
+            self.assertEqual(triggers[0]["pos"], [5.0, 0.0, 15.0])
+            self.assertEqual(triggers[0]["action"], "throwBanana")
+            self.assertEqual(triggers[0]["reenableTimeoutSec"], 5.0)
+
+            emitters = resolve_sfx_emitters(track_dir, scene_root, library_root=lib_root)
+            self.assertEqual(len(emitters), 1)
+            self.assertEqual(emitters[0]["sound"], "river_loop.ogg")
+            self.assertTrue(emitters[0]["playWhenNear"])
+            self.assertEqual(emitters[0]["distance"], 12.0)
+
+            bbs = resolve_billboards(track_dir, scene_root, library_root=lib_root)
+            self.assertEqual(len(bbs), 2)
+            bb_by_id = {b["id"]: b for b in bbs}
+            self.assertEqual(bb_by_id["Lib_002_bb_lib"]["pos"], [30.0, 8.0, -10.0])
+            self.assertTrue(bb_by_id["Lib_002_bb_lib"]["fadeout"])
 
 
 if __name__ == "__main__":
