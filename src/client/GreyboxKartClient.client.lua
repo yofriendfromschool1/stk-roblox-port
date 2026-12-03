@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local localPlayer = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AIController = require(Shared.ai.AIController)
+local AssetPreloader = require("./AssetPreloader")
 local CameraNormal = require(Shared.camera.CameraNormal)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
@@ -33,6 +34,7 @@ local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemPresentation = require("./items/ItemPresentation")
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
+local LoadingScreen = require("./menu/LoadingScreen")
 local KartPresentation = require("./kart/KartPresentation")
 local KartEffects = require("./kart/KartEffects")
 local RefereePresentation = require("./kart/RefereePresentation")
@@ -41,6 +43,7 @@ local KartTuning = require(Shared.KartTuning)
 local Math3D = require(Shared.sim.Math3D)
 local Nitro = require(Shared.kart.Nitro)
 local RaceHudMath = require(Shared.hud.RaceHudMath)
+local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
 local RemoteInterp = require(Shared.net.RemoteInterp)
 local RemoteKartPrediction = require(Shared.net.RemoteKartPrediction)
@@ -453,6 +456,10 @@ end
 local activeCameraPreset: SettingsSchema.CameraPreset = "Standard"
 local sessionCommandRemote = remotesFolder:WaitForChild("SessionCommand", 10) :: RemoteEvent?
 local sessionStateRemote = remotesFolder:WaitForChild("SessionState", 10) :: RemoteEvent?
+local clientAssetsLoadedRemote =
+	remotesFolder:WaitForChild(GreyboxProtocol.CLIENT_ASSETS_LOADED_REMOTE, 10) :: RemoteEvent?
+
+AssetPreloader.warmupSharedAssetsAsync()
 local localP2InputRemote = remotesFolder:WaitForChild("LocalP2Input", 10) :: RemoteEvent?
 local fastestLapRemote = remotesFolder:WaitForChild("FastestLap", 10) :: RemoteEvent?
 local lastP2SentTime = 0.0
@@ -563,15 +570,141 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	HudState.setFastestLap(nil)
 end
 
+local activeLoadSeq = 0
+local preparedForLoadSeq = -1
+
+local function prepareMatchWorldForRace(cfg: any)
+	-- Keep input/render suppressed while hydrating and rebuilding models (prevents re-entrant yield/Parent-locked errors)
+	inputMapper.setSuppressed(true)
+	teardownClientMatch(true)
+	reloadOrientedTrack()
+	localItemWorld =
+		ItemWorld.fromArenaSpec(activeTrack :: any, if cfg and cfg.raceType then cfg.raceType else "NORMAL_RACE")
+	localTotalLaps = if cfg and type(cfg.laps) == "number" then cfg.laps else KartTuning.race.DEFAULT_LAPS
+	local selectedKartId = if cfg and type(cfg.kartId) == "string" then cfg.kartId else "tux"
+	local selectedDiff = if cfg and cfg.difficulty then cfg.difficulty else "intermediate"
+	local assetsFolder = ReplicatedStorage:FindFirstChild("Assets")
+	local kartsFolder = if assetsFolder then assetsFolder:FindFirstChild("Karts") else nil
+	local existingTemplate = if kartsFolder then kartsFolder:FindFirstChild(selectedKartId) else nil
+	local hasMesh = false
+	if existingTemplate then
+		for _, d in existingTemplate:GetDescendants() do
+			if d:IsA("MeshPart") then
+				hasMesh = true
+				break
+			end
+		end
+	end
+	if not hasMesh and hydrateKartRemote then
+		pcall(function()
+			hydrateKartRemote:InvokeServer(selectedKartId)
+		end)
+	end
+	profile = KartTuning.buildProfileForKart(selectedKartId, selectedDiff)
+	remotePrediction.difficulty = selectedDiff
+	SfxPlayer.applyAudioSettings(sfxPlayer, ClientSettingsState.get().audio)
+	visuals =
+		KartPresentation.create(localPlayer, profile, selectedKartId, nil, ClientSettingsState.get().ui.skinVariant)
+	KartPresentation.applyVisualSettings(visuals, ClientSettingsState.get().graphics)
+	visuals.model.Parent = Workspace
+	localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
+	local defPowerup, defCount =
+		ItemTuning.getDefaultCollectibles(if cfg then cfg.raceType else "NORMAL_RACE", localTotalLaps)
+	if defCount > 0 then
+		KartSolver.setPowerup(localState, defPowerup, defCount)
+	end
+	localProgress = AIController.createState(activeTrack.drivelineQuadCenters, localState.pos)
+	RaceHudMath.resetWrongWayState(wrongWayState)
+	prevPose = capturePose(localState)
+	currPose = capturePose(localState)
+	SfxEvents.resetTracker(localAudioTracker)
+	matchAudioReady = true
+	raceStateSynced = false
+end
+
 if sessionStateRemote then
 	sessionStateRemote.OnClientEvent:Connect(function(payload: any)
 		if type(payload) ~= "table" then
 			return
 		end
-		local phase = if payload.phase == "RACING" then "RACING" elseif payload.phase == "LOBBY" then "LOBBY" else "MENU"
+		local phase = if payload.phase == "RACING"
+			then "RACING"
+			elseif payload.phase == "LOADING" then "LOADING"
+			elseif payload.phase == "LOBBY" then "LOBBY"
+			else "MENU"
 		local cfg = payload.config
-		MusicPlayer.setSession(phase)
-		if phase ~= "RACING" then
+		local loadSeq = if type(payload.loadSeq) == "number" then payload.loadSeq else 0
+
+		if phase == "LOADING" then
+			activeLoadSeq = loadSeq
+			localPlayer:SetAttribute("OpenKartSessionPhase", "LOADING")
+			local trackId = if cfg and type(cfg.trackId) == "string"
+				then cfg.trackId
+				else TrackRegistry.DEFAULT_TRACK_ID
+			LoadingScreen.show(trackId)
+			ClientSessionState.set({
+				phase = "LOADING",
+				config = cfg,
+				localP2Active = payload.localP2Active == true,
+				inLobbySession = payload.inLobbySession == true,
+			})
+			prepareMatchWorldForRace(cfg)
+			preparedForLoadSeq = loadSeq
+			local trackDisplayName = LoadingScreen.getTrackInfo(trackId)
+			task.spawn(function()
+				local res = AssetPreloader.preloadForRace(
+					trackId,
+					trackDisplayName,
+					function(_loaded: number, _total: number, frac: number, statusText: string)
+						if activeLoadSeq == loadSeq and ClientSessionState.get().phase == "LOADING" then
+							LoadingScreen.setProgress(frac, statusText)
+						end
+					end,
+					RaceLoadState.DEFAULT_PRELOAD_TIMEOUT_SEC,
+					function()
+						return activeLoadSeq ~= loadSeq or ClientSessionState.get().phase ~= "LOADING"
+					end
+				)
+				if not res.cancelled and activeLoadSeq == loadSeq and ClientSessionState.get().phase == "LOADING" then
+					local loadingGui = localPlayer:FindFirstChild("PlayerGui")
+						and localPlayer.PlayerGui:FindFirstChild("OpenKartLoadingGui")
+					if loadingGui then
+						loadingGui:SetAttribute("CachedAssetCount", AssetPreloader.getCachedCount())
+						loadingGui:SetAttribute("LastTotalAssets", res.totalCount)
+						loadingGui:SetAttribute("LastLoadedAssets", res.loadedCount)
+						loadingGui:SetAttribute("LastPreloadSec", res.elapsedSec)
+					end
+					if clientAssetsLoadedRemote then
+						clientAssetsLoadedRemote:FireServer(loadSeq)
+					end
+				end
+			end)
+		elseif phase == "RACING" then
+			localPlayer:SetAttribute("OpenKartSessionPhase", "RACING")
+			MusicPlayer.setSession("RACING")
+			if preparedForLoadSeq ~= loadSeq then
+				prepareMatchWorldForRace(cfg)
+				preparedForLoadSeq = loadSeq
+			else
+				SfxEvents.resetTracker(localAudioTracker)
+				matchAudioReady = true
+				raceStateSynced = false
+			end
+			ClientSessionState.set({
+				phase = "RACING",
+				config = cfg,
+				localP2Active = payload.localP2Active == true,
+				inLobbySession = payload.inLobbySession == true,
+			})
+			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
+			inputMapper.setSuppressed(false)
+			LoadingScreen.hide()
+		else
+			activeLoadSeq += 1
+			preparedForLoadSeq = -1
+			localPlayer:SetAttribute("OpenKartSessionPhase", phase)
+			LoadingScreen.hideImmediate()
+			MusicPlayer.setSession(phase :: any)
 			ClientSessionState.set({
 				phase = phase :: any,
 				config = cfg,
@@ -582,68 +715,6 @@ if sessionStateRemote then
 			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
 			teardownClientMatch(false)
 			HudState.get().ready = false
-		else
-			-- Keep input/render suppressed while hydrating and rebuilding models (prevents re-entrant yield/Parent-locked errors)
-			inputMapper.setSuppressed(true)
-			teardownClientMatch(true)
-			localItemWorld = ItemWorld.fromArenaSpec(
-				activeTrack :: any,
-				if cfg and cfg.raceType then cfg.raceType else "NORMAL_RACE"
-			)
-			localTotalLaps = if cfg and type(cfg.laps) == "number" then cfg.laps else KartTuning.race.DEFAULT_LAPS
-			local selectedKartId = if cfg and type(cfg.kartId) == "string" then cfg.kartId else "tux"
-			local selectedDiff = if cfg and cfg.difficulty then cfg.difficulty else "intermediate"
-			local assetsFolder = ReplicatedStorage:FindFirstChild("Assets")
-			local kartsFolder = if assetsFolder then assetsFolder:FindFirstChild("Karts") else nil
-			local existingTemplate = if kartsFolder then kartsFolder:FindFirstChild(selectedKartId) else nil
-			local hasMesh = false
-			if existingTemplate then
-				for _, d in existingTemplate:GetDescendants() do
-					if d:IsA("MeshPart") then
-						hasMesh = true
-						break
-					end
-				end
-			end
-			if not hasMesh and hydrateKartRemote then
-				pcall(function()
-					hydrateKartRemote:InvokeServer(selectedKartId)
-				end)
-			end
-			profile = KartTuning.buildProfileForKart(selectedKartId, selectedDiff)
-			remotePrediction.difficulty = selectedDiff
-			SfxPlayer.applyAudioSettings(sfxPlayer, ClientSettingsState.get().audio)
-			visuals = KartPresentation.create(
-				localPlayer,
-				profile,
-				selectedKartId,
-				nil,
-				ClientSettingsState.get().ui.skinVariant
-			)
-			KartPresentation.applyVisualSettings(visuals, ClientSettingsState.get().graphics)
-			visuals.model.Parent = Workspace
-			localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
-			local defPowerup, defCount =
-				ItemTuning.getDefaultCollectibles(if cfg then cfg.raceType else "NORMAL_RACE", localTotalLaps)
-			if defCount > 0 then
-				KartSolver.setPowerup(localState, defPowerup, defCount)
-			end
-			localProgress = AIController.createState(activeTrack.drivelineQuadCenters, localState.pos)
-			RaceHudMath.resetWrongWayState(wrongWayState)
-			prevPose = capturePose(localState)
-			currPose = capturePose(localState)
-			-- Frames that ran while the kart was hydrating may have stepped the old race's phase
-			SfxEvents.resetTracker(localAudioTracker)
-			matchAudioReady = true
-			raceStateSynced = false
-			ClientSessionState.set({
-				phase = phase :: any,
-				config = cfg,
-				localP2Active = payload.localP2Active == true,
-				inLobbySession = payload.inLobbySession == true,
-			})
-			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
-			inputMapper.setSuppressed(false)
 		end
 	end)
 end

@@ -61,6 +61,7 @@ local suites = {
 	{ name = "TrackObjectReload", tests = require("./TrackObjectReload.spec") },
 	{ name = "CannonAI", tests = require("./CannonAI.spec") },
 	{ name = "CheckTrigger", tests = require("./CheckTrigger.spec") },
+	{ name = "RaceLoadState", tests = require("./RaceLoadState.spec") },
 }
 
 local passed = 0

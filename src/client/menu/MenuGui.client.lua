@@ -430,7 +430,8 @@ local modeDiffButtons: { [string]: TextButton } = {}
 
 local function renderScreen()
 	updateSafeInsets()
-	local isRacing = ClientSessionState.get().phase == "RACING"
+	local phase = ClientSessionState.get().phase
+	local isRacing = phase == "RACING" or phase == "LOADING"
 	gui.Enabled = not isRacing
 
 	if isRacing then

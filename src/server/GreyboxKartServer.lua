@@ -31,6 +31,7 @@ local LobbyState = require(Shared.net.LobbyState)
 local Math3D = require(Shared.sim.Math3D)
 local MenuFlow = require(Shared.menu.MenuFlow)
 local PowerupManager = require(Shared.items.PowerupManager)
+local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
 local ReservedLobbyService = require("./ReservedLobbyService")
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
@@ -539,6 +540,10 @@ function GreyboxKartServer.start()
 	sessionStateRemote.Name = "SessionState"
 	sessionStateRemote.Parent = remotesFolder
 
+	local clientAssetsLoadedRemote = Instance.new("RemoteEvent")
+	clientAssetsLoadedRemote.Name = GreyboxProtocol.CLIENT_ASSETS_LOADED_REMOTE
+	clientAssetsLoadedRemote.Parent = remotesFolder
+
 	local localP2InputRemote = Instance.new("RemoteEvent")
 	localP2InputRemote.Name = "LocalP2Input"
 	localP2InputRemote.Parent = remotesFolder
@@ -577,9 +582,11 @@ function GreyboxKartServer.start()
 		best = 3,
 	}
 
-	local sessionPhase: "MENU" | "LOBBY" | "RACING" = "MENU"
+	local sessionPhase: "MENU" | "LOBBY" | "LOADING" | "RACING" = "MENU"
 	local inLobbySession = false
 	local lobbyFinishReturnAt: number? = nil
+	local raceLoadSeq = 0
+	local raceLoadGate: RaceLoadState.ServerLoadGate? = nil
 	local lobby = LobbyState.create({
 		serverName = "OpenKart Lobby",
 		trackId = activeTrack.trackId,
@@ -672,12 +679,23 @@ function GreyboxKartServer.start()
 			config = sessionConfig,
 			localP2Active = localP2State ~= nil,
 			inLobbySession = inLobbySession,
+			loadSeq = raceLoadSeq,
 		}
 		if targetPlayer ~= nil then
 			sessionStateRemote:FireClient(targetPlayer, payload)
 		else
 			sessionStateRemote:FireAllClients(payload)
 		end
+	end
+
+	local function beginRaceFromLoading()
+		if sessionPhase ~= "LOADING" then
+			return
+		end
+		raceLoadGate = nil
+		sessionPhase = "RACING"
+		Workspace:SetAttribute("OpenKartRaceStartTime", Workspace:GetServerTimeNow())
+		broadcastSessionState(nil)
 	end
 
 	local function broadcastLobbyState(targetPlayer: Player?)
@@ -871,8 +889,18 @@ function GreyboxKartServer.start()
 			entry.resetSeq += 1
 			entry.forceSnapshot = true
 		end
-		sessionPhase = "RACING"
+		local loadingPlayers: { Player } = {}
+		for _, entry in entries do
+			table.insert(loadingPlayers, entry.player)
+		end
+		raceLoadSeq += 1
+		raceLoadGate =
+			RaceLoadState.createGate(loadingPlayers, os.clock(), RaceLoadState.DEFAULT_CLIENT_LOAD_TIMEOUT_SEC)
+		sessionPhase = "LOADING"
 		broadcastSessionState(nil)
+		if raceLoadGate ~= nil and raceLoadGate.completed then
+			beginRaceFromLoading()
+		end
 	end
 
 	local function resetFullRace()
@@ -895,13 +923,27 @@ function GreyboxKartServer.start()
 				broadcastLobbyState(nil)
 			end
 			inLobbySession = false
+			raceLoadGate = nil
 			teardownMatchWorld()
 			sessionPhase = "MENU"
 			broadcastSessionState(nil)
 		end
 	end)
 
+	clientAssetsLoadedRemote.OnServerEvent:Connect(function(player: Player, seq: any)
+		if sessionPhase ~= "LOADING" or raceLoadGate == nil then
+			return
+		end
+		if type(seq) == "number" and seq ~= raceLoadSeq then
+			return
+		end
+		if RaceLoadState.markPlayerReady(raceLoadGate, player) then
+			beginRaceFromLoading()
+		end
+	end)
+
 	local function handleReturnToLobby()
+		raceLoadGate = nil
 		LobbyState.returnToLobby(lobby)
 		teardownMatchWorld()
 		sessionPhase = "LOBBY"
@@ -1663,6 +1705,11 @@ function GreyboxKartServer.start()
 		entries[player] = nil
 		LobbyState.removePlayer(lobby, getLobbyUserId(player))
 		broadcastLobbyState(nil)
+		if sessionPhase == "LOADING" and raceLoadGate ~= nil then
+			if RaceLoadState.removePlayer(raceLoadGate, player) then
+				beginRaceFromLoading()
+			end
+		end
 	end
 
 	Players.PlayerAdded:Connect(spawnForPlayer)
@@ -1784,6 +1831,18 @@ function GreyboxKartServer.start()
 	local voteSnapshotAccum = 0.0
 	RunService.Heartbeat:Connect(function(dt: number)
 		if geometryLoading then
+			return
+		end
+		if sessionPhase == "LOADING" then
+			if raceLoadGate ~= nil then
+				local done, timedOut = RaceLoadState.tickGate(raceLoadGate, os.clock())
+				if done then
+					if timedOut then
+						warn("[OpenKart] Client asset load timeout; starting race")
+					end
+					beginRaceFromLoading()
+				end
+			end
 			return
 		end
 		if sessionPhase ~= "RACING" then

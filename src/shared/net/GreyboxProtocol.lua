@@ -216,6 +216,7 @@ local GreyboxProtocol = {}
 GreyboxProtocol.REMOTES_FOLDER = "OpenKartRemotes"
 GreyboxProtocol.INPUT_REMOTE = "KartInput"
 GreyboxProtocol.TELEMETRY_REMOTE = "KartTelemetry"
+GreyboxProtocol.CLIENT_ASSETS_LOADED_REMOTE = "ClientAssetsLoaded"
 GreyboxProtocol.ARENA_NAME = "GreyboxArena"
 GreyboxProtocol.LOCAL_KARTS_FOLDER = "LocalGreyboxKarts"
 GreyboxProtocol.PLANE_NAME = "GreyboxPlane"
