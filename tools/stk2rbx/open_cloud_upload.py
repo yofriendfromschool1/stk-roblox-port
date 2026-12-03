@@ -28,8 +28,20 @@ TOS_HARD_BLOCKED_FILENAMES: frozenset[str] = frozenset({
     "stkflag_computerspam_a.png",
     "stkflag_computerscreen_a.png",
     "stktex_beachball_a.png",
+    "welcome_back.jpg",
+    "terminal_text.png",
+    "battle_for_wesnoth.png",
+    "stkflag_valverdepresident_a.png",
 })
 TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
+    # Raw upstream stk-assets/textures/stkflag_valverdePresident_a.png (head-of-state portrait propaganda poster)
+    "81de0ffac9f52625be7ff6255330b06dbcffc8c4a95ef9cdfb9d8c9811da1f77",
+    # Raw upstream volcano_island/welcome_back.jpg (e-mail address printed on the banner)
+    "089de35e33515423f3c2fe67354ba937f0db9fd6937f9301818638e49c79ed54",
+    # Raw upstream stk_enterprise/terminal_text.png (shell prompt with a user handle)
+    "cf8bb6a1d43c070966b456b31cea4f2d3267299aa1a85adadbd600f28969e4cc",
+    # Raw upstream fortmagma/Battle_for_Wesnoth.png (another game's emblem)
+    "076a1b0859df903a647b66e8f0cf8fe2b30cd0eafc1e79bb2719afc4e18329fe",
     # Raw upstream stk-assets/tracks/abyss/stkflag_pinkStartingLine_a.png ("Donate.supertuxkart.net")
     "1f3949b883ace4c1178e1ceeba39e0085af0cd80d5b71315516625aa1a826b67",
     # Raw upstream scotland/tux_inn.png ("Sailor's bar" + beer tankard icon)

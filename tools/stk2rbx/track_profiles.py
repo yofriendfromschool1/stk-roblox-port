@@ -414,7 +414,35 @@ STK_ENTERPRISE_PROFILE = TrackProfile(
     display_name="STK Enterprise",
 )
 
+BLACK_FOREST_PROFILE = TrackProfile(
+    track_id="black_forest",
+    texture_aliases={
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"wood_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Black Forest",
+)
+
+HACIENDA_PROFILE = TrackProfile(
+    track_id="hacienda",
+    texture_aliases={
+        # Fictional head-of-state portrait poster: neutral replacement (ToS gate, political imagery).
+        "stkflag_valverdepresident_a.png": "valverde_poster_substitute_cc0.png",
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"valverde_poster_substitute_cc0.png", "wood_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Hacienda",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "black_forest": BLACK_FOREST_PROFILE,
+    "hacienda": HACIENDA_PROFILE,
     "fortmagma": FORTMAGMA_PROFILE,
     "volcano_island": VOLCANO_ISLAND_PROFILE,
     "minigolf": MINIGOLF_PROFILE,

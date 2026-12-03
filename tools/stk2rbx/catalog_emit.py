@@ -98,6 +98,18 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 2,
         "screenshotAssetKey": "sshot-volcano_island.png",
     },
+    "black_forest": {
+        "name": "Black Forest",
+        "designer": "Sven Andreas Belting",
+        "defaultLaps": 2,
+        "screenshotAssetKey": "sshot-black_forest.jpg",
+    },
+    "hacienda": {
+        "name": "Hacienda",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-hacienda.jpg",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

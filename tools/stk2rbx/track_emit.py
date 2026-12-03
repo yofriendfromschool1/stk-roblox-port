@@ -1706,7 +1706,12 @@ def verify_canonical_transforms(report: dict[str, Any], chunks: Sequence[dict[st
         rx, ry, rz = it["pos"]
         sx, sy, sz = rx * METERS_PER_STUD, ry * METERS_PER_STUD, -rz * METERS_PER_STUD
         hit = _raycast_down_stk(sx, sy + 0.05, sz, chunk_tris_stk)
-        if hit is None or abs(sy - hit[0]) > 0.05:
+        if hit is None:
+            # Upstream leaves an item whose drop ray misses everything at its authored position
+            # (track.cpp:L2813-L2837, "can not be dropped onto terrain - position unchanged").
+            report.setdefault("ungroundedItems", []).append(it["id"])
+            continue
+        if abs(sy - hit[0]) > 0.05:
             raise AssertionError(
                 f"Item #{it['id']} ({it['itemType']}) at STK=({sx},{sy},{sz}) not grounded on collision chunks: hit={hit}"
             )

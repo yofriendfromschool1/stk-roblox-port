@@ -1,0 +1,1036 @@
+{
+  "track_id": "hacienda",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "84976138111036",
+      "glbFile": "build/tracks/hacienda/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://115568836577934",
+      "meshSize": [
+        253.8954315185547,
+        20.372814178466797,
+        182.90621948242188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_bigFork": {
+      "modelAssetId": "129189013247653",
+      "glbFile": "build/tracks/hacienda/submesh_01_bigFork.glb",
+      "texture": "bigFork.png",
+      "meshId": "rbxassetid://128597557865336",
+      "meshSize": [
+        81.88514709472656,
+        5.254398345947266,
+        33.94207000732422
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_cactus": {
+      "modelAssetId": "114226168577445",
+      "glbFile": "build/tracks/hacienda/submesh_02_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://103420500204138",
+      "meshSize": [
+        363.42816162109375,
+        18.871807098388672,
+        311.348388671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_canyon": {
+      "modelAssetId": "95556368801474",
+      "glbFile": "build/tracks/hacienda/submesh_03_canyon.glb",
+      "texture": "canyon.jpg",
+      "meshId": "rbxassetid://131157121914316",
+      "meshSize": [
+        529.2976684570312,
+        124.10456848144531,
+        495.9697570800781
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_city_checker": {
+      "modelAssetId": "87865055771909",
+      "glbFile": "build/tracks/hacienda/submesh_04_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://122843460822016",
+      "meshSize": [
+        10.004005432128906,
+        0.20079541206359863,
+        1.2242916822433472
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_crate": {
+      "modelAssetId": "94070599353986",
+      "glbFile": "build/tracks/hacienda/submesh_05_crate.glb",
+      "texture": "crate.png",
+      "meshId": "rbxassetid://96342569172589",
+      "meshSize": [
+        21.246183395385742,
+        8.007084846496582,
+        30.529342651367188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_crate1_diffuse": {
+      "modelAssetId": "112373875334584",
+      "glbFile": "build/tracks/hacienda/submesh_06_crate1_diffuse.glb",
+      "texture": "crate1_diffuse.jpg",
+      "meshId": "rbxassetid://103982665531109",
+      "meshSize": [
+        89.73689270019531,
+        20.507423400878906,
+        58.20745086669922
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_crate1_diffuseBIS": {
+      "modelAssetId": "119418431055883",
+      "glbFile": "build/tracks/hacienda/submesh_07_crate1_diffuseBIS.glb",
+      "texture": "crate1_diffuseBIS.jpg",
+      "meshId": "rbxassetid://109117286413966",
+      "meshSize": [
+        125.58096313476562,
+        20.74835968017578,
+        131.7947998046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_crate2_diffuse": {
+      "modelAssetId": "97388981008642",
+      "glbFile": "build/tracks/hacienda/submesh_08_crate2_diffuse.glb",
+      "texture": "crate2_diffuse.jpg",
+      "meshId": "rbxassetid://137159848174068",
+      "meshSize": [
+        95.71733093261719,
+        16.594030380249023,
+        62.86952209472656
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_crate_msg": {
+      "modelAssetId": "85124016042020",
+      "glbFile": "build/tracks/hacienda/submesh_09_crate_msg.glb",
+      "texture": "crate_msg.png",
+      "meshId": "rbxassetid://74972139694923",
+      "meshSize": [
+        1.4661558866500854,
+        2.275686264038086,
+        1.7665420770645142
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_electroPost": {
+      "modelAssetId": "136757706588236",
+      "glbFile": "build/tracks/hacienda/submesh_10_electroPost.glb",
+      "texture": "electroPost.png",
+      "meshId": "rbxassetid://124554419515612",
+      "meshSize": [
+        248.57672119140625,
+        36.63997268676758,
+        258.9688415527344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_grass": {
+      "modelAssetId": "134245291103611",
+      "glbFile": "build/tracks/hacienda/submesh_11_grass.glb",
+      "texture": "grass.png",
+      "meshId": "rbxassetid://78994921787348",
+      "meshSize": [
+        13.163576126098633,
+        6.228437423706055,
+        90.15155792236328
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_hacienda_ground": {
+      "modelAssetId": "70463624555870",
+      "glbFile": "build/tracks/hacienda/submesh_12_hacienda_ground.glb",
+      "texture": "hacienda_ground.jpg",
+      "meshId": "rbxassetid://130688903218109",
+      "meshSize": [
+        64.03256225585938,
+        1.0,
+        16.793439865112305
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_hacienda_groundTodark": {
+      "modelAssetId": "109126951875807",
+      "glbFile": "build/tracks/hacienda/submesh_13_hacienda_groundTodark.glb",
+      "texture": "hacienda_groundTodark.jpg",
+      "meshId": "rbxassetid://122150896001141",
+      "meshSize": [
+        274.1845397949219,
+        20.818878173828125,
+        197.33990478515625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_hacienda_ground_dark": {
+      "modelAssetId": "84662347096028",
+      "glbFile": "build/tracks/hacienda/submesh_14_hacienda_ground_dark.glb",
+      "texture": "hacienda_ground_dark.jpg",
+      "meshId": "rbxassetid://103577109652799",
+      "meshSize": [
+        274.02825927734375,
+        20.77798843383789,
+        196.54888916015625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_hacienda_roof": {
+      "modelAssetId": "121686424463867",
+      "glbFile": "build/tracks/hacienda/submesh_15_hacienda_roof.glb",
+      "texture": "hacienda_roof.jpg",
+      "meshId": "rbxassetid://111312260985047",
+      "meshSize": [
+        46.0,
+        7.078534126281738,
+        14.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_l_lampsglass0_lit": {
+      "modelAssetId": "119810738531067",
+      "glbFile": "build/tracks/hacienda/submesh_16_l_lampsglass0_lit.glb",
+      "texture": "l_lampsglass0_lit.png",
+      "meshId": "rbxassetid://102698787189484",
+      "meshSize": [
+        1.0037689208984375,
+        1.1000003814697266,
+        1.0037689208984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_l_lampstruct0": {
+      "modelAssetId": "129620199780983",
+      "glbFile": "build/tracks/hacienda/submesh_17_l_lampstruct0.glb",
+      "texture": "l_lampstruct0.png",
+      "meshId": "rbxassetid://112385644108455",
+      "meshSize": [
+        1.7687684297561646,
+        1.9674310684204102,
+        1.7687684297561646
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_mars_eye": {
+      "modelAssetId": "77305091763450",
+      "glbFile": "build/tracks/hacienda/submesh_18_mars_eye.glb",
+      "texture": "mars_eye.png",
+      "meshId": "rbxassetid://81203617682201",
+      "meshSize": [
+        0.2068939357995987,
+        0.15168190002441406,
+        0.2407212108373642
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_mars_nose": {
+      "modelAssetId": "81339855830461",
+      "glbFile": "build/tracks/hacienda/submesh_19_mars_nose.glb",
+      "texture": "mars_nose.jpg",
+      "meshId": "rbxassetid://125689362600494",
+      "meshSize": [
+        1.1046142578125,
+        1.8634824752807617,
+        1.134007453918457
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_metal_transfo": {
+      "modelAssetId": "78395839281847",
+      "glbFile": "build/tracks/hacienda/submesh_20_metal_transfo.glb",
+      "texture": "metal_transfo.png",
+      "meshId": "rbxassetid://138744363512801",
+      "meshSize": [
+        4.297102451324463,
+        6.997241020202637,
+        117.97383880615234
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stkflag_valverdePresident_a": {
+      "modelAssetId": "80607246727572",
+      "glbFile": "build/tracks/hacienda/submesh_21_stkflag_valverdePresident_a.glb",
+      "texture": "stkflag_valverdePresident_a.png",
+      "meshId": "rbxassetid://128499215304766",
+      "meshSize": [
+        5.673435907738167e-07,
+        3.244826316833496,
+        6.489654541015625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stktex_generic_concreteA": {
+      "modelAssetId": "129956040485000",
+      "glbFile": "build/tracks/hacienda/submesh_22_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://70442083910509",
+      "meshSize": [
+        0.25983482599258423,
+        1.1345539093017578,
+        6.0319366455078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_traildust": {
+      "modelAssetId": "87481092762511",
+      "glbFile": "build/tracks/hacienda/submesh_23_traildust.glb",
+      "texture": "traildust.jpg",
+      "meshId": "rbxassetid://72682074948677",
+      "meshSize": [
+        312.7965087890625,
+        29.574554443359375,
+        324.92144775390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_trailrock": {
+      "modelAssetId": "132667833891957",
+      "glbFile": "build/tracks/hacienda/submesh_24_trailrock.glb",
+      "texture": "trailrock.jpg",
+      "meshId": "rbxassetid://118203889376161",
+      "meshSize": [
+        76.32411193847656,
+        0.8453986644744873,
+        68.01398468017578
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_trailrock2dust": {
+      "modelAssetId": "82695490743461",
+      "glbFile": "build/tracks/hacienda/submesh_25_trailrock2dust.glb",
+      "texture": "trailrock2dust.jpg",
+      "meshId": "rbxassetid://136245151986911",
+      "meshSize": [
+        17.789512634277344,
+        0.7293013334274292,
+        18.79883575439453
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_transparence": {
+      "modelAssetId": "107606794856783",
+      "glbFile": "build/tracks/hacienda/submesh_26_transparence.glb",
+      "texture": "transparence.png",
+      "meshId": "rbxassetid://83525803494955",
+      "meshSize": [
+        71.35934448242188,
+        19.758502960205078,
+        104.71940612792969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_wall": {
+      "modelAssetId": "92449543711776",
+      "glbFile": "build/tracks/hacienda/submesh_27_wall.glb",
+      "texture": "wall.jpg",
+      "meshId": "rbxassetid://82532979413037",
+      "meshSize": [
+        489.88970947265625,
+        36.338191986083984,
+        453.77410888671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_wallDark": {
+      "modelAssetId": "96530822867898",
+      "glbFile": "build/tracks/hacienda/submesh_28_wallDark.glb",
+      "texture": "wallDark.jpg",
+      "meshId": "rbxassetid://77855188320653",
+      "meshSize": [
+        48.600006103515625,
+        16.032711029052734,
+        26.89999771118164
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_well_O": {
+      "modelAssetId": "120549392114526",
+      "glbFile": "build/tracks/hacienda/submesh_29_well_O.glb",
+      "texture": "well.O.jpg",
+      "meshId": "rbxassetid://134873359374677",
+      "meshSize": [
+        5.262332916259766,
+        6.154512882232666,
+        5.28314208984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_wind_mill": {
+      "modelAssetId": "104631657700528",
+      "glbFile": "build/tracks/hacienda/submesh_30_wind_mill.glb",
+      "texture": "wind_mill.png",
+      "meshId": "rbxassetid://127233347222051",
+      "meshSize": [
+        4.242549419403076,
+        5.443231582641602,
+        117.6052474975586
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_wire": {
+      "modelAssetId": "83575590641383",
+      "glbFile": "build/tracks/hacienda/submesh_31_wire.glb",
+      "texture": "wire.png",
+      "meshId": "rbxassetid://76600323605131",
+      "meshSize": [
+        234.9034423828125,
+        18.320552825927734,
+        268.5157470703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_woodBridge": {
+      "modelAssetId": "77083209745765",
+      "glbFile": "build/tracks/hacienda/submesh_32_woodBridge.glb",
+      "texture": "woodBridge.jpg",
+      "meshId": "rbxassetid://108802843030649",
+      "meshSize": [
+        11.996554374694824,
+        1.5654487609863281,
+        34.1614990234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_wood_i": {
+      "modelAssetId": "100831841254700",
+      "glbFile": "build/tracks/hacienda/submesh_33_wood_i.glb",
+      "texture": "wood_i.png",
+      "meshId": "rbxassetid://131823489855710",
+      "meshSize": [
+        3.4799540042877197,
+        6.667932033538818,
+        5.025627136230469
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_wood_l": {
+      "modelAssetId": "85481946816038",
+      "glbFile": "build/tracks/hacienda/submesh_34_wood_l.glb",
+      "texture": "wood_l.png",
+      "meshId": "rbxassetid://117914966330758",
+      "meshSize": [
+        197.0955810546875,
+        7.057979106903076,
+        23.249267578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_yellow_dirt": {
+      "modelAssetId": "90351862041647",
+      "glbFile": "build/tracks/hacienda/submesh_35_yellow_dirt.glb",
+      "texture": "yellow_dirt.jpg",
+      "meshId": "rbxassetid://123738088172484",
+      "meshSize": [
+        543.97509765625,
+        63.82662582397461,
+        522.4765014648438
+      ],
+      "importFlipY180": true
+    },
+    "AuxMesh_00_electroPost": {
+      "modelAssetId": "122329720157121",
+      "glbFile": "build/tracks/hacienda/auxmesh_00_electroPost.glb",
+      "texture": "electroPost.png",
+      "meshId": "rbxassetid://108065630653918",
+      "meshSize": [
+        1.4136534929275513,
+        0.2963855266571045,
+        0.42879563570022583
+      ],
+      "importFlipY180": true
+    },
+    "AuxMesh_01_l_lampsglass0": {
+      "modelAssetId": "96297553567351",
+      "glbFile": "build/tracks/hacienda/auxmesh_01_l_lampsglass0.glb",
+      "texture": "l_lampsglass0.png",
+      "meshId": "rbxassetid://129487461761946",
+      "meshSize": [
+        0.8599998950958252,
+        0.8600000143051147,
+        1.1000001430511475
+      ],
+      "importFlipY180": true
+    },
+    "AuxMesh_02_l_lampstruct0": {
+      "modelAssetId": "86962592433321",
+      "glbFile": "build/tracks/hacienda/auxmesh_02_l_lampstruct0.glb",
+      "texture": "l_lampstruct0.png",
+      "meshId": "rbxassetid://111744652561838",
+      "meshSize": [
+        1.4835221767425537,
+        1.4835220575332642,
+        1.9674309492111206
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrow_00_zipper": {
+      "modelAssetId": "122947480950651",
+      "glbFile": "build/tracks/hacienda/auxarrow_00_zipper.glb",
+      "texture": "zipper.png",
+      "meshId": "rbxassetid://107627295478890",
+      "meshSize": [
+        1.5775783595017856e-06,
+        4.0,
+        16.0
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrow2_00_zipper_effect": {
+      "modelAssetId": "89993375325296",
+      "glbFile": "build/tracks/hacienda/auxarrow2_00_zipper_effect.glb",
+      "texture": "zipper-effect.png",
+      "meshId": "rbxassetid://118625633199562",
+      "meshSize": [
+        1.5775783595017856e-06,
+        4.488131523132324,
+        16.0
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane021_00_tail": {
+      "modelAssetId": "104723463345525",
+      "glbFile": "build/tracks/hacienda/auxplane021_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://118430287356451",
+      "meshSize": [
+        0.56617271900177,
+        0.002727361861616373,
+        1.9460546970367432
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane023_00_tail": {
+      "modelAssetId": "106139129693583",
+      "glbFile": "build/tracks/hacienda/auxplane023_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://118430287356451",
+      "meshSize": [
+        0.56617271900177,
+        0.002727361861616373,
+        1.9460546970367432
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane024_00_tail": {
+      "modelAssetId": "112644834466087",
+      "glbFile": "build/tracks/hacienda/auxplane024_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://118430287356451",
+      "meshSize": [
+        0.56617271900177,
+        0.002727361861616373,
+        1.9460546970367432
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane025_00_tail": {
+      "modelAssetId": "124225926863503",
+      "glbFile": "build/tracks/hacienda/auxplane025_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://118430287356451",
+      "meshSize": [
+        0.56617271900177,
+        0.002727361861616373,
+        1.9460546970367432
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane026_00_tail": {
+      "modelAssetId": "103044799857026",
+      "glbFile": "build/tracks/hacienda/auxplane026_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://118430287356451",
+      "meshSize": [
+        0.56617271900177,
+        0.002727361861616373,
+        1.9460546970367432
+      ],
+      "importFlipY180": true
+    },
+    "AuxBoostArrows_00_zipper": {
+      "modelAssetId": "82315224626861",
+      "glbFile": "build/tracks/hacienda/auxboostarrows_00_zipper.glb",
+      "texture": "zipper.png",
+      "meshId": "rbxassetid://76057621881255",
+      "meshSize": [
+        10.161581993103027,
+        3.10440731048584,
+        2.656304121017456
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane043_00_cactus": {
+      "modelAssetId": "129807364055456",
+      "glbFile": "build/tracks/hacienda/auxplane043_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://73290001793016",
+      "meshSize": [
+        3.3997459411621094,
+        3.3997464179992676,
+        3.3997461795806885
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane044_00_cactus": {
+      "modelAssetId": "103710154179657",
+      "glbFile": "build/tracks/hacienda/auxplane044_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://73290001793016",
+      "meshSize": [
+        3.3997459411621094,
+        3.3997464179992676,
+        3.3997461795806885
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane045_00_cactus": {
+      "modelAssetId": "99239224632909",
+      "glbFile": "build/tracks/hacienda/auxplane045_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://73290001793016",
+      "meshSize": [
+        3.3997459411621094,
+        3.3997464179992676,
+        3.3997461795806885
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane046_00_cactus": {
+      "modelAssetId": "89954262754949",
+      "glbFile": "build/tracks/hacienda/auxplane046_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://73290001793016",
+      "meshSize": [
+        3.3997459411621094,
+        3.3997464179992676,
+        3.3997461795806885
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane047_00_cactus": {
+      "modelAssetId": "94570111680147",
+      "glbFile": "build/tracks/hacienda/auxplane047_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://73290001793016",
+      "meshSize": [
+        3.3997459411621094,
+        3.3997464179992676,
+        3.3997461795806885
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane050_00_sageBrush": {
+      "modelAssetId": "134393951466500",
+      "glbFile": "build/tracks/hacienda/auxplane050_00_sageBrush.glb",
+      "texture": "sageBrush.jpg",
+      "meshId": "rbxassetid://110701038758420",
+      "meshSize": [
+        15.61750602722168,
+        15.084957122802734,
+        4.31422233581543
+      ],
+      "importFlipY180": true
+    },
+    "AuxMiniPillar_00_electroPost": {
+      "modelAssetId": "120506408300433",
+      "glbFile": "build/tracks/hacienda/auxminipillar_00_electroPost.glb",
+      "texture": "electroPost.png",
+      "meshId": "rbxassetid://105420641059527",
+      "meshSize": [
+        0.8084173798561096,
+        4.988761901855469,
+        0.9705644845962524
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_accacia_a_00_stk_accacia_a": {
+      "modelAssetId": "76694475949206",
+      "glbFile": "build/tracks/hacienda/lib_stklib_accacia_a_00_stk_accacia_a.glb",
+      "texture": "stk_accacia_a.png",
+      "meshId": "rbxassetid://108055460223500",
+      "meshSize": [
+        3.6489,
+        5.1545,
+        4.8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_agave_a_00_stktex_agave_a": {
+      "modelAssetId": "134410796644800",
+      "glbFile": "build/tracks/hacienda/lib_stklib_agave_a_00_stktex_agave_a.glb",
+      "texture": "stktex_agave_a.png",
+      "meshId": "rbxassetid://118611578263604",
+      "meshSize": [
+        3.2628,
+        1.5793,
+        3.1618
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekVase_a_00_stk_generic_blackCeramic_a": {
+      "modelAssetId": "85101520961288",
+      "glbFile": "build/tracks/hacienda/lib_stklib_aztekvase_a_00_stk_generic_blackCeramic_a.glb",
+      "texture": "stk_generic_blackCeramic_a.png",
+      "meshId": "rbxassetid://92448602990829",
+      "meshSize": [
+        1.8001352548599243,
+        0.8217124938964844,
+        1.8001352548599243
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekVase_a_01_stk_generic_pinkCeramic_a": {
+      "modelAssetId": "78254839264597",
+      "glbFile": "build/tracks/hacienda/lib_stklib_aztekvase_a_01_stk_generic_pinkCeramic_a.glb",
+      "texture": "stk_generic_pinkCeramic_a.png",
+      "meshId": "rbxassetid://114831248006513",
+      "meshSize": [
+        1.6662534475326538,
+        2.014679193496704,
+        1.6662534475326538
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekVase_a_02_stk_generic_redCeramic_a": {
+      "modelAssetId": "88627759348992",
+      "glbFile": "build/tracks/hacienda/lib_stklib_aztekvase_a_02_stk_generic_redCeramic_a.glb",
+      "texture": "stk_generic_redCeramic_a.png",
+      "meshId": "rbxassetid://75313041730505",
+      "meshSize": [
+        1.3706343173980713,
+        0.4588158130645752,
+        1.3706350326538086
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrierEndPost_a_00_stk_endLog_a": {
+      "modelAssetId": "104305569716436",
+      "glbFile": "build/tracks/hacienda/lib_stklib_logbarrierendpost_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://111400555107222",
+      "meshSize": [
+        0.55425626039505,
+        0.03650856018066406,
+        0.6399999856948853
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrierEndPost_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "110029782746776",
+      "glbFile": "build/tracks/hacienda/lib_stklib_logbarrierendpost_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://72027728653402",
+      "meshSize": [
+        0.630500316619873,
+        4.130000114440918,
+        0.743678092956543
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_00_stk_endLog_a": {
+      "modelAssetId": "137688026881399",
+      "glbFile": "build/tracks/hacienda/lib_stklib_logbarrier_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://91717735714377",
+      "meshSize": [
+        18.303916931152344,
+        2.556490421295166,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "120092915794734",
+      "glbFile": "build/tracks/hacienda/lib_stklib_logbarrier_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://83804055877254",
+      "meshSize": [
+        18.303916931152344,
+        4.177240371704102,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_00_stktex_palmLeafDry_a": {
+      "modelAssetId": "137934255078480",
+      "glbFile": "build/tracks/hacienda/lib_stklib_palmtree_a_00_stktex_palmLeafDry_a.glb",
+      "texture": "stktex_palmLeafDry_a.png",
+      "meshId": "rbxassetid://102118030358661",
+      "meshSize": [
+        8.5658,
+        14.7275,
+        8.3016
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_01_stktex_palmLeaf_a": {
+      "modelAssetId": "100137676787633",
+      "glbFile": "build/tracks/hacienda/lib_stklib_palmtree_a_01_stktex_palmLeaf_a.glb",
+      "texture": "stktex_palmLeaf_a.png",
+      "meshId": "rbxassetid://86136166628298",
+      "meshSize": [
+        19.9656,
+        14.2786,
+        17.1968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "114996636416368",
+      "glbFile": "build/tracks/hacienda/lib_stklib_palmtree_a_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://117135721855854",
+      "meshSize": [
+        5.693,
+        29.9458,
+        4.026
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "93420375894497",
+      "glbFile": "build/tracks/hacienda/lib_stklib_sagebrush_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://81558850272090",
+      "meshSize": [
+        0.9159108400344849,
+        4.212584495544434,
+        3.5623090267181396
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a": {
+      "modelAssetId": "91119917628171",
+      "glbFile": "build/tracks/hacienda/lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a.glb",
+      "texture": "stktex_bushSageBrush_diff_a.png",
+      "meshId": "rbxassetid://82809320900776",
+      "meshSize": [
+        0.9187279343605042,
+        2.07135009765625,
+        3.272027015686035
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a": {
+      "modelAssetId": "101927249067298",
+      "glbFile": "build/tracks/hacienda/lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a.glb",
+      "texture": "stktex_flowerSageBrush_diff_a.png",
+      "meshId": "rbxassetid://140244270483198",
+      "meshSize": [
+        2.360816478729248,
+        3.393968105316162,
+        3.060659646987915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "108540097865004",
+      "glbFile": "build/tracks/hacienda/lib_stklib_stkvertical_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://88174609819151",
+      "meshSize": [
+        2,
+        9.992947578430176,
+        0.10000026226043701
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_windpump_a_00_stk_generic_ironA": {
+      "modelAssetId": "136078315630673",
+      "glbFile": "build/tracks/hacienda/lib_stklib_windpump_a_00_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://133365761209414",
+      "meshSize": [
+        5.222574710845947,
+        20.35332489013672,
+        5.154592990875244
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_windpump_a_01_stk_greyMetal_a": {
+      "modelAssetId": "94232586410161",
+      "glbFile": "build/tracks/hacienda/lib_stklib_windpump_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://126937147823176",
+      "meshSize": [
+        5.493780612945557,
+        19.460784912109375,
+        5.493780612945557
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_windpump_a_02_stktex_generic_WoodA": {
+      "modelAssetId": "115168905310299",
+      "glbFile": "build/tracks/hacienda/lib_stklib_windpump_a_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://128600234499895",
+      "meshSize": [
+        3.7694849967956543,
+        3.302501678466797,
+        3.742990255355835
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_windpump_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "118957158870473",
+      "glbFile": "build/tracks/hacienda/lib_stklib_windpump_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://83390635890716",
+      "meshSize": [
+        6.000000476837158,
+        21.032960891723633,
+        6.000000476837158
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_windpump_a_StklibWindpumpAMill_00_stk_generic_ironA": {
+      "modelAssetId": "133326263428744",
+      "glbFile": "build/tracks/hacienda/lib_stklib_windpump_a_stklibwindpumpamill_00_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://97247529399208",
+      "meshSize": [
+        0.2798679769039154,
+        6.483438491821289,
+        6.483442306518555
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "city_checker.png": "rbxassetid://84221766999499",
+    "crate1_diffuse.jpg": "rbxassetid://108332297832673",
+    "crate2_diffuse.jpg": "rbxassetid://71232803082564",
+    "hacienda_ground_dark.jpg": "rbxassetid://93529991461848",
+    "mars_eye.png": "rbxassetid://120122507346357",
+    "mars_nose.jpg": "rbxassetid://138798844174783",
+    "metal_transfo.png": "rbxassetid://120538241247089",
+    "stk_accacia_a.png": "rbxassetid://129702783931299",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stktex_agave_a.png": "rbxassetid://138031266468585",
+    "stktex_branches_diff_a.png": "rbxassetid://113058669511856",
+    "stktex_bushSageBrush_diff_a.png": "rbxassetid://117239901388469",
+    "stktex_flowerSageBrush_diff_a.png": "rbxassetid://93732540677694",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_palmLeafDry_a.png": "rbxassetid://110113130487984",
+    "stktex_palmLeaf_a.png": "rbxassetid://114102830983324",
+    "stktex_palmTreeBark_a.png": "rbxassetid://74615528267773",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "bigFork.png": "rbxassetid://120641204356075",
+    "blue_sky_east.jpg": "rbxassetid://93566159981489",
+    "blue_sky_north.jpg": "rbxassetid://125353876414819",
+    "blue_sky_south.jpg": "rbxassetid://77328314214192",
+    "blue_sky_top.jpg": "rbxassetid://122440358595467",
+    "blue_sky_west.jpg": "rbxassetid://107268884460107",
+    "cactus.png": "rbxassetid://90750183282258",
+    "canyon.jpg": "rbxassetid://113207752027442",
+    "crate.png": "rbxassetid://103597137852615",
+    "crate1_diffuseBIS.jpg": "rbxassetid://128112933520334",
+    "crate_msg.png": "rbxassetid://116491346633546",
+    "electroPost.png": "rbxassetid://120663081250617",
+    "grass.png": "rbxassetid://127077880468386",
+    "hacienda_ground.jpg": "rbxassetid://83703773819822",
+    "hacienda_groundTodark.jpg": "rbxassetid://104194644915915",
+    "hacienda_roof.jpg": "rbxassetid://139359707336755",
+    "l_lampsglass0.png": "rbxassetid://110382544709521",
+    "l_lampsglass0_lit.png": "rbxassetid://87509198480206",
+    "l_lampstruct0.png": "rbxassetid://97062234587692",
+    "sageBrush.jpg": "rbxassetid://124425662116996",
+    "sshot-hacienda.jpg": "rbxassetid://107713327944981",
+    "stk_generic_blackCeramic_a.png": "rbxassetid://75149022101461",
+    "stk_generic_pinkCeramic_a.png": "rbxassetid://84642313189394",
+    "stk_generic_redCeramic_a.png": "rbxassetid://90395404192820",
+    "tail.png": "rbxassetid://84122655641764",
+    "traildust.jpg": "rbxassetid://123519048805948",
+    "trailrock.jpg": "rbxassetid://87651128275554",
+    "trailrock2dust.jpg": "rbxassetid://140114180640738",
+    "transparence.png": "rbxassetid://109839352435020",
+    "valverde_poster_substitute_cc0.png": "rbxassetid://116209611514390",
+    "wall.jpg": "rbxassetid://127016501975298",
+    "wallDark.jpg": "rbxassetid://78716573973210",
+    "well.O.jpg": "rbxassetid://119005420434936",
+    "wind_mill.png": "rbxassetid://74284299729594",
+    "wire.png": "rbxassetid://140078451268912",
+    "woodBridge.jpg": "rbxassetid://93304812644328",
+    "wood_i.png": "rbxassetid://138860752772442",
+    "wood_l.png": "rbxassetid://113933504797114",
+    "yellow_dirt.jpg": "rbxassetid://135479241638278",
+    "zipper-effect.png": "rbxassetid://91778149622070",
+    "zipper.png": "rbxassetid://121028227855791"
+  },
+  "textureDecalIds": {
+    "bigFork.png": "102914204806474",
+    "blue_sky_east.jpg": "107718783115850",
+    "blue_sky_north.jpg": "113776452918452",
+    "blue_sky_south.jpg": "98472145666738",
+    "blue_sky_top.jpg": "81047567601700",
+    "blue_sky_west.jpg": "129651819147652",
+    "cactus.png": "100137924899174",
+    "canyon.jpg": "92766748191426",
+    "city_checker.png": "78351615709700",
+    "crate.png": "122552856730434",
+    "crate1_diffuse.jpg": "82827107213751",
+    "crate1_diffuseBIS.jpg": "90389004968593",
+    "crate2_diffuse.jpg": "136843531666457",
+    "crate_msg.png": "74860237013426",
+    "electroPost.png": "73505756857275",
+    "grass.png": "82388296273937",
+    "hacienda_ground.jpg": "108382845971504",
+    "hacienda_groundTodark.jpg": "90149465367205",
+    "hacienda_ground_dark.jpg": "88130337281780",
+    "hacienda_roof.jpg": "77315899141751",
+    "l_lampsglass0.png": "128234307581917",
+    "l_lampsglass0_lit.png": "100505394484942",
+    "l_lampstruct0.png": "120877346399908",
+    "mars_eye.png": "93176366373034",
+    "mars_nose.jpg": "76353255194047",
+    "metal_transfo.png": "118610563378221",
+    "sageBrush.jpg": "71112776267531",
+    "sshot-hacienda.jpg": "113009691068630",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_generic_blackCeramic_a.png": "138994814620089",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_pinkCeramic_a.png": "113863262368434",
+    "stk_generic_redCeramic_a.png": "114694017135750",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stktex_branches_diff_a.png": "100256156807654",
+    "stktex_bushSageBrush_diff_a.png": "103381369552081",
+    "stktex_flowerSageBrush_diff_a.png": "85075304977852",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "tail.png": "104632648903376",
+    "traildust.jpg": "109212194615854",
+    "trailrock.jpg": "137919966622517",
+    "trailrock2dust.jpg": "77802366355128",
+    "transparence.png": "85666126972479",
+    "valverde_poster_substitute_cc0.png": "101418647773735",
+    "wall.jpg": "91862927923392",
+    "wallDark.jpg": "70542102276953",
+    "well.O.jpg": "90795771790950",
+    "wind_mill.png": "92180062146616",
+    "wire.png": "98366922315745",
+    "woodBridge.jpg": "111040043879712",
+    "wood_i.png": "139437506864739",
+    "wood_l.png": "128779040146781",
+    "yellow_dirt.jpg": "108108595090842",
+    "zipper-effect.png": "124750026675335",
+    "zipper.png": "117625464895827"
+  }
+}

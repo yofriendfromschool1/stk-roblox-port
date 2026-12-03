@@ -141,6 +141,22 @@ local CatalogData = {
 			screenshotId = "rbxassetid://110832406247626",
 			playable = true,
 		},
+		{
+			id = "black_forest",
+			name = "Black Forest",
+			designer = "Sven Andreas Belting",
+			defaultLaps = 2,
+			screenshotId = "rbxassetid://95381116151376",
+			playable = true,
+		},
+		{
+			id = "hacienda",
+			name = "Hacienda",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://107713327944981",
+			playable = true,
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

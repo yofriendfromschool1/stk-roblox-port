@@ -381,6 +381,26 @@
       "gain": 1.0,
       "assetId": "129985558966182",
       "moderationState": "Approved"
+    },
+    "valley": {
+      "file": "valley.ogg",
+      "musicFile": "valley.music",
+      "title": "Valley",
+      "composer": "DJ Helium",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "131282630493381",
+      "moderationState": "Approved"
+    },
+    "hacienda": {
+      "file": "hacienda.ogg",
+      "musicFile": "hacienda.music",
+      "title": "Hacienda",
+      "composer": "Claude Werner",
+      "license": "CC-BY-SA 3.0",
+      "gain": 0.9,
+      "assetId": "82009251657849",
+      "moderationState": "Approved"
     }
   }
 }

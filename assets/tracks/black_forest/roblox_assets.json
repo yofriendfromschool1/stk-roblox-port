@@ -1,0 +1,5332 @@
+{
+  "track_id": "black_forest",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "95281675862333",
+      "glbFile": "build/tracks/black_forest/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://72673177936882",
+      "meshSize": [
+        254.242919921875,
+        22.973651885986328,
+        168.33628845214844
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_brick_wall_06": {
+      "modelAssetId": "77638868998016",
+      "glbFile": "build/tracks/black_forest/submesh_01_brick_wall_06.glb",
+      "texture": "brick_wall_06.jpg",
+      "meshId": "rbxassetid://100420926065412",
+      "meshSize": [
+        72.88728332519531,
+        45.30778884887695,
+        54.210147857666016
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_canyon_water": {
+      "modelAssetId": "76159579853667",
+      "glbFile": "build/tracks/black_forest/submesh_02_canyon_water.glb",
+      "texture": "canyon_water.png",
+      "meshId": "rbxassetid://80269662586178",
+      "meshSize": [
+        1.8428202867507935,
+        1.5695304870605469,
+        1.9743565320968628
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_castelwall": {
+      "modelAssetId": "136639997848374",
+      "glbFile": "build/tracks/black_forest/submesh_03_castelwall.glb",
+      "texture": "castelwall.jpg",
+      "meshId": "rbxassetid://81163036931083",
+      "meshSize": [
+        478.73956298828125,
+        60.980499267578125,
+        148.64846801757812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_city_checker": {
+      "modelAssetId": "117794947443888",
+      "glbFile": "build/tracks/black_forest/submesh_04_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://118218363110611",
+      "meshSize": [
+        9.54892635345459,
+        0.02505350112915039,
+        8.98698902130127
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_dark_wall_wood": {
+      "modelAssetId": "116438898191523",
+      "glbFile": "build/tracks/black_forest/submesh_05_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://116859480106883",
+      "meshSize": [
+        497.48779296875,
+        60.58148193359375,
+        328.37567138671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_dirt_alpha": {
+      "modelAssetId": "71914663541351",
+      "glbFile": "build/tracks/black_forest/submesh_06_dirt_alpha.glb",
+      "texture": "dirt_alpha.png",
+      "meshId": "rbxassetid://120722743935196",
+      "meshSize": [
+        45.97651290893555,
+        0.0,
+        61.3294677734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_forest_floor": {
+      "modelAssetId": "77103385087351",
+      "glbFile": "build/tracks/black_forest/submesh_07_forest_floor.glb",
+      "texture": "forest_floor.jpg",
+      "meshId": "rbxassetid://128005820199626",
+      "meshSize": [
+        738.6712646484375,
+        148.43426513671875,
+        590.0587158203125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_forest_startFlag": {
+      "modelAssetId": "123252945087388",
+      "glbFile": "build/tracks/black_forest/submesh_08_forest_startFlag.glb",
+      "texture": "forest_startFlag.jpg",
+      "meshId": "rbxassetid://123463187409793",
+      "meshSize": [
+        8.570487022399902,
+        2.904355049133301,
+        7.724377632141113
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees": {
+      "modelAssetId": "91255436002277",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://103751449907854",
+      "meshSize": [
+        1948.6387939453125,
+        488.1885986328125,
+        2048.0
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_gfxGlow_red_a": {
+      "modelAssetId": "71369305865577",
+      "glbFile": "build/tracks/black_forest/submesh_10_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://123682046750121",
+      "meshSize": [
+        185.57803344726562,
+        20.235048294067383,
+        36.88697814941406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_gfx_booster_AlphaTest": {
+      "modelAssetId": "114524625452685",
+      "glbFile": "build/tracks/black_forest/submesh_11_gfx_booster_AlphaTest.glb",
+      "texture": "gfx_booster_AlphaTest.png",
+      "meshId": "rbxassetid://76868637324218",
+      "meshSize": [
+        95.35903930664062,
+        61.84906768798828,
+        310.9517822265625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_gfx_resetWaterSplash_AlphaTested": {
+      "modelAssetId": "120313065467010",
+      "glbFile": "build/tracks/black_forest/submesh_12_gfx_resetWaterSplash_AlphaTested.glb",
+      "texture": "gfx_resetWaterSplash_AlphaTested.png",
+      "meshId": "rbxassetid://92671052474096",
+      "meshSize": [
+        67.43331909179688,
+        8.465229988098145,
+        245.8723907470703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_grass_border": {
+      "modelAssetId": "121084805527719",
+      "glbFile": "build/tracks/black_forest/submesh_13_grass_border.glb",
+      "texture": "grass-border.png",
+      "meshId": "rbxassetid://107511243770783",
+      "meshSize": [
+        618.798095703125,
+        70.6581802368164,
+        620.6651611328125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_grass2": {
+      "modelAssetId": "75488965848495",
+      "glbFile": "build/tracks/black_forest/submesh_14_grass2.glb",
+      "texture": "grass2.jpg",
+      "meshId": "rbxassetid://118975988121642",
+      "meshSize": [
+        1137.740478515625,
+        208.09567260742188,
+        1395.947265625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_grass_forestFloor_big": {
+      "modelAssetId": "124965901258292",
+      "glbFile": "build/tracks/black_forest/submesh_15_grass_forestFloor_big.glb",
+      "texture": "grass_forestFloor_big.jpg",
+      "meshId": "rbxassetid://107343836947948",
+      "meshSize": [
+        673.99658203125,
+        115.24018859863281,
+        547.7329711914062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_hacienda_ground": {
+      "modelAssetId": "73017052908113",
+      "glbFile": "build/tracks/black_forest/submesh_16_hacienda_ground.glb",
+      "texture": "hacienda_ground.jpg",
+      "meshId": "rbxassetid://97000778694923",
+      "meshSize": [
+        541.4363403320312,
+        76.90156555175781,
+        798.6064453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_half_timbered_house": {
+      "modelAssetId": "82452322553330",
+      "glbFile": "build/tracks/black_forest/submesh_17_half_timbered_house.glb",
+      "texture": "half-timbered_house.jpg",
+      "meshId": "rbxassetid://83701480519407",
+      "meshSize": [
+        544.7710571289062,
+        83.73643493652344,
+        811.9775390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_invisible": {
+      "modelAssetId": "120744727314173",
+      "glbFile": "build/tracks/black_forest/submesh_18_invisible.glb",
+      "texture": "invisible.png",
+      "meshId": "rbxassetid://100446472996780",
+      "meshSize": [
+        75.32606506347656,
+        17.512611389160156,
+        421.416748046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_invisible_slow": {
+      "modelAssetId": "117425200110875",
+      "glbFile": "build/tracks/black_forest/submesh_19_invisible_slow.glb",
+      "texture": "invisible_slow.png",
+      "meshId": "rbxassetid://99599648145022",
+      "meshSize": [
+        239.82440185546875,
+        70.09923553466797,
+        341.2323913574219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_metal_rusted": {
+      "modelAssetId": "84860420958887",
+      "glbFile": "build/tracks/black_forest/submesh_20_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://96559532113871",
+      "meshSize": [
+        2.021415948867798,
+        1.2242546081542969,
+        3.8448941707611084
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_reset": {
+      "modelAssetId": "101594862534171",
+      "glbFile": "build/tracks/black_forest/submesh_21_reset.glb",
+      "texture": "reset.png",
+      "meshId": "rbxassetid://71951939475548",
+      "meshSize": [
+        186.07717895507812,
+        28.539794921875,
+        211.6877899169922
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_road_forestFloor": {
+      "modelAssetId": "89043430627207",
+      "glbFile": "build/tracks/black_forest/submesh_22_road_forestFloor.glb",
+      "texture": "road_forestFloor.jpg",
+      "meshId": "rbxassetid://99168086047994",
+      "meshSize": [
+        635.251953125,
+        61.34278869628906,
+        556.6668701171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_road_forestFloor_full": {
+      "modelAssetId": "83229885022929",
+      "glbFile": "build/tracks/black_forest/submesh_23_road_forestFloor_full.glb",
+      "texture": "road_forestFloor_full.jpg",
+      "meshId": "rbxassetid://133877359427842",
+      "meshSize": [
+        318.96893310546875,
+        22.96466827392578,
+        428.1197509765625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_road_forestFloor_overlaping": {
+      "modelAssetId": "121626800477816",
+      "glbFile": "build/tracks/black_forest/submesh_24_road_forestFloor_overlaping.glb",
+      "texture": "road_forestFloor_overlaping.jpg",
+      "meshId": "rbxassetid://78517298022640",
+      "meshSize": [
+        645.67822265625,
+        61.391029357910156,
+        500.747314453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_road_grass_dirt": {
+      "modelAssetId": "85044542625697",
+      "glbFile": "build/tracks/black_forest/submesh_25_road_grass_dirt.glb",
+      "texture": "road_grass_dirt.png",
+      "meshId": "rbxassetid://128831332039507",
+      "meshSize": [
+        669.3555908203125,
+        65.94383239746094,
+        464.7831726074219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_road_grass_wood": {
+      "modelAssetId": "117895103872505",
+      "glbFile": "build/tracks/black_forest/submesh_26_road_grass_wood.glb",
+      "texture": "road_grass_wood.jpg",
+      "meshId": "rbxassetid://128226002834361",
+      "meshSize": [
+        85.38436126708984,
+        8.646295547485352,
+        36.24108123779297
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_road_sign": {
+      "modelAssetId": "113432698658756",
+      "glbFile": "build/tracks/black_forest/submesh_27_road_sign.glb",
+      "texture": "road_sign.jpg",
+      "meshId": "rbxassetid://138981765153843",
+      "meshSize": [
+        188.49737548828125,
+        21.21286392211914,
+        36.88697814941406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_roadtoground": {
+      "modelAssetId": "76965759198578",
+      "glbFile": "build/tracks/black_forest/submesh_28_roadtoground.glb",
+      "texture": "roadtoground.png",
+      "meshId": "rbxassetid://136087597610432",
+      "meshSize": [
+        156.74229431152344,
+        16.490089416503906,
+        46.9610710144043
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_roof": {
+      "modelAssetId": "118970041375211",
+      "glbFile": "build/tracks/black_forest/submesh_29_roof.glb",
+      "texture": "roof.png",
+      "meshId": "rbxassetid://125664107681104",
+      "meshSize": [
+        546.2849731445312,
+        76.8060531616211,
+        813.6876220703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_roof_2": {
+      "modelAssetId": "102997644221601",
+      "glbFile": "build/tracks/black_forest/submesh_30_roof_2.glb",
+      "texture": "roof_2.png",
+      "meshId": "rbxassetid://128589201853280",
+      "meshSize": [
+        67.8165283203125,
+        42.72165298461914,
+        53.08426284790039
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_roof_3": {
+      "modelAssetId": "119375645265272",
+      "glbFile": "build/tracks/black_forest/submesh_31_roof_3.glb",
+      "texture": "roof_3.jpg",
+      "meshId": "rbxassetid://123893944631972",
+      "meshSize": [
+        61.684749603271484,
+        17.347335815429688,
+        79.59344482421875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_sign": {
+      "modelAssetId": "72988762273412",
+      "glbFile": "build/tracks/black_forest/submesh_32_sign.glb",
+      "texture": "sign.png",
+      "meshId": "rbxassetid://87313979568475",
+      "meshSize": [
+        131.2669677734375,
+        4.319903373718262,
+        48.24225997924805
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_slight_slowdown": {
+      "modelAssetId": "137842733061289",
+      "glbFile": "build/tracks/black_forest/submesh_33_slight_slowdown.glb",
+      "texture": "slight_slowdown.png",
+      "meshId": "rbxassetid://121844680397016",
+      "meshSize": [
+        136.33843994140625,
+        33.245086669921875,
+        221.76510620117188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_stk_darkGrayMetal_a": {
+      "modelAssetId": "100519530456169",
+      "glbFile": "build/tracks/black_forest/submesh_34_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://80591628066729",
+      "meshSize": [
+        664.537841796875,
+        128.74969482421875,
+        774.7476806640625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_stk_endLog_a": {
+      "modelAssetId": "88255295487898",
+      "glbFile": "build/tracks/black_forest/submesh_35_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://135287218327849",
+      "meshSize": [
+        663.805419921875,
+        128.074951171875,
+        774.1666870117188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_36_stk_genericMineRoad_a": {
+      "modelAssetId": "118336284466216",
+      "glbFile": "build/tracks/black_forest/submesh_36_stk_genericMineRoad_a.glb",
+      "texture": "stk_genericMineRoad_a.png",
+      "meshId": "rbxassetid://124677638123738",
+      "meshSize": [
+        477.3748779296875,
+        28.78008270263672,
+        124.74723052978516
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_37_stk_generic_FieldA": {
+      "modelAssetId": "82013357011771",
+      "glbFile": "build/tracks/black_forest/submesh_37_stk_generic_FieldA.glb",
+      "texture": "stk_generic_FieldA.png",
+      "meshId": "rbxassetid://78171621999555",
+      "meshSize": [
+        98.3598861694336,
+        16.592010498046875,
+        143.19741821289062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_38_stk_generic_FieldB": {
+      "modelAssetId": "109124252150014",
+      "glbFile": "build/tracks/black_forest/submesh_38_stk_generic_FieldB.glb",
+      "texture": "stk_generic_FieldB.png",
+      "meshId": "rbxassetid://91260135679146",
+      "meshSize": [
+        106.91146850585938,
+        44.435333251953125,
+        116.68084716796875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_39_stk_generic_ironA": {
+      "modelAssetId": "123709127006690",
+      "glbFile": "build/tracks/black_forest/submesh_39_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://126708772805802",
+      "meshSize": [
+        188.14344787597656,
+        23.093923568725586,
+        37.07856750488281
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_40_stk_grassAlpha": {
+      "modelAssetId": "137176700839171",
+      "glbFile": "build/tracks/black_forest/submesh_40_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://138054471294874",
+      "meshSize": [
+        95.70425415039062,
+        13.132905960083008,
+        16.70484161376953
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stk_karstRock_a": {
+      "modelAssetId": "98033992427536",
+      "glbFile": "build/tracks/black_forest/submesh_41_stk_karstRock_a.glb",
+      "texture": "stk_karstRock_a.png",
+      "meshId": "rbxassetid://97594219875805",
+      "meshSize": [
+        107.53239440917969,
+        35.75669860839844,
+        45.08416748046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_42_stkflag_greenCheckBorard_a": {
+      "modelAssetId": "120789605133354",
+      "glbFile": "build/tracks/black_forest/submesh_42_stkflag_greenCheckBorard_a.glb",
+      "texture": "stkflag_greenCheckBorard_a.png",
+      "meshId": "rbxassetid://137391438168649",
+      "meshSize": [
+        95.09526062011719,
+        61.68513870239258,
+        310.397705078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_43_stkflag_orangeBooster_a": {
+      "modelAssetId": "80043949842407",
+      "glbFile": "build/tracks/black_forest/submesh_43_stkflag_orangeBooster_a.glb",
+      "texture": "stkflag_orangeBooster_a.png",
+      "meshId": "rbxassetid://107788685055619",
+      "meshSize": [
+        31.361976623535156,
+        20.629188537597656,
+        94.80841064453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_44_stklama_gravelSide_a": {
+      "modelAssetId": "123960094814611",
+      "glbFile": "build/tracks/black_forest/submesh_44_stklama_gravelSide_a.glb",
+      "texture": "stklama_gravelSide_a.png",
+      "meshId": "rbxassetid://138101765044429",
+      "meshSize": [
+        338.166015625,
+        27.58818244934082,
+        67.27471160888672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_45_stkt_rustedMetal_a": {
+      "modelAssetId": "120690254218753",
+      "glbFile": "build/tracks/black_forest/submesh_45_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://107966824696632",
+      "meshSize": [
+        187.64718627929688,
+        25.433589935302734,
+        36.34968566894531
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_46_stktex_churchRosetteGlass_b": {
+      "modelAssetId": "81798297902275",
+      "glbFile": "build/tracks/black_forest/submesh_46_stktex_churchRosetteGlass_b.glb",
+      "texture": "stktex_churchRosetteGlass_b.png",
+      "meshId": "rbxassetid://131185178060612",
+      "meshSize": [
+        62.99524688720703,
+        38.390235900878906,
+        53.176029205322266
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_47_stktex_generic_WoodA__unlit": {
+      "modelAssetId": "87175858515690",
+      "glbFile": "build/tracks/black_forest/submesh_47_stktex_generic_WoodA__unlit.glb",
+      "texture": "stktex_generic_WoodA._unlit.jpg",
+      "meshId": "rbxassetid://76321931467735",
+      "meshSize": [
+        256.20257568359375,
+        10.45077896118164,
+        387.536376953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_48_stktex_generic_WoodA": {
+      "modelAssetId": "125877154948728",
+      "glbFile": "build/tracks/black_forest/submesh_48_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://70887634254521",
+      "meshSize": [
+        695.0558471679688,
+        128.47958374023438,
+        817.810302734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_49_stktex_generic_WoodC": {
+      "modelAssetId": "116901862525428",
+      "glbFile": "build/tracks/black_forest/submesh_49_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://85002362638300",
+      "meshSize": [
+        664.4512939453125,
+        143.27828979492188,
+        774.8826293945312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_50_stktex_generic_WoodH": {
+      "modelAssetId": "85250487266229",
+      "glbFile": "build/tracks/black_forest/submesh_50_stktex_generic_WoodH.glb",
+      "texture": "stktex_generic_WoodH.png",
+      "meshId": "rbxassetid://125306556153630",
+      "meshSize": [
+        40.58579635620117,
+        13.524639129638672,
+        53.85589599609375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_51_stktex_generic_cobbleStoneA": {
+      "modelAssetId": "120006535225665",
+      "glbFile": "build/tracks/black_forest/submesh_51_stktex_generic_cobbleStoneA.glb",
+      "texture": "stktex_generic_cobbleStoneA.png",
+      "meshId": "rbxassetid://75451418900857",
+      "meshSize": [
+        85.98981475830078,
+        9.688596725463867,
+        84.42174530029297
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_52_stktex_generic_concreteA": {
+      "modelAssetId": "111235496306252",
+      "glbFile": "build/tracks/black_forest/submesh_52_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://87484956469238",
+      "meshSize": [
+        189.256591796875,
+        23.97195053100586,
+        37.74604797363281
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_53_stktex_generic_rockA": {
+      "modelAssetId": "91125238458476",
+      "glbFile": "build/tracks/black_forest/submesh_53_stktex_generic_rockA.glb",
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://101189625496613",
+      "meshSize": [
+        834.6505737304688,
+        116.83668518066406,
+        716.8790893554688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_54_stktex_pupleCarpet_a": {
+      "modelAssetId": "100272705217030",
+      "glbFile": "build/tracks/black_forest/submesh_54_stktex_pupleCarpet_a.glb",
+      "texture": "stktex_pupleCarpet_a.png",
+      "meshId": "rbxassetid://98401113814209",
+      "meshSize": [
+        12.08734130859375,
+        0.0,
+        9.166502952575684
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_55_stktex_roadTrail_a": {
+      "modelAssetId": "77305558953228",
+      "glbFile": "build/tracks/black_forest/submesh_55_stktex_roadTrail_a.glb",
+      "texture": "stktex_roadTrail_a.png",
+      "meshId": "rbxassetid://87055896584109",
+      "meshSize": [
+        103.42228698730469,
+        24.58869743347168,
+        48.901676177978516
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_56_stktex_rope_a": {
+      "modelAssetId": "83261073126713",
+      "glbFile": "build/tracks/black_forest/submesh_56_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://75291872243790",
+      "meshSize": [
+        705.2435302734375,
+        130.3477020263672,
+        774.6116333007812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_57_stop_sign": {
+      "modelAssetId": "113722729969917",
+      "glbFile": "build/tracks/black_forest/submesh_57_stop_sign.glb",
+      "texture": "stop_sign.png",
+      "meshId": "rbxassetid://108253991180518",
+      "meshSize": [
+        387.445556640625,
+        30.228572845458984,
+        34.090999603271484
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_58_tapis": {
+      "modelAssetId": "130493016356897",
+      "glbFile": "build/tracks/black_forest/submesh_58_tapis.glb",
+      "texture": "tapis.png",
+      "meshId": "rbxassetid://97370084275201",
+      "meshSize": [
+        16.81365966796875,
+        0.10626983642578125,
+        13.005125999450684
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_59_trees_bark_001_col": {
+      "modelAssetId": "73763148627066",
+      "glbFile": "build/tracks/black_forest/submesh_59_trees_bark_001_col.glb",
+      "texture": "trees_bark_001_col.jpg",
+      "meshId": "rbxassetid://119506268612167",
+      "meshSize": [
+        4.393356800079346,
+        1.6737728118896484,
+        7.13470458984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_60_water_dtones": {
+      "modelAssetId": "133359697727123",
+      "glbFile": "build/tracks/black_forest/submesh_60_water_dtones.glb",
+      "texture": "water_dtones.jpg",
+      "meshId": "rbxassetid://82945231419579",
+      "meshSize": [
+        64.38352966308594,
+        54.99806594848633,
+        305.95733642578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_61_water_grass": {
+      "modelAssetId": "131197499315571",
+      "glbFile": "build/tracks/black_forest/submesh_61_water_grass.glb",
+      "texture": "water_grass.jpg",
+      "meshId": "rbxassetid://119147524630016",
+      "meshSize": [
+        318.390869140625,
+        51.20867156982422,
+        307.9052429199219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_62_window": {
+      "modelAssetId": "91126340785259",
+      "glbFile": "build/tracks/black_forest/submesh_62_window.glb",
+      "texture": "window.png",
+      "meshId": "rbxassetid://116604624015825",
+      "meshSize": [
+        40.1864128112793,
+        13.116039276123047,
+        53.508056640625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_63_wood_planks1": {
+      "modelAssetId": "77675559989391",
+      "glbFile": "build/tracks/black_forest/submesh_63_wood_planks1.glb",
+      "texture": "wood_planks1.jpg",
+      "meshId": "rbxassetid://138558804775954",
+      "meshSize": [
+        18.01153564453125,
+        10.026561737060547,
+        12.80010986328125
+      ],
+      "importFlipY180": true
+    },
+    "AuxBenchLodA_00_stktex_generic_WoodA": {
+      "modelAssetId": "114117639408017",
+      "glbFile": "build/tracks/black_forest/auxbenchloda_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://117007635583414",
+      "meshSize": [
+        12.025243759155273,
+        40.013954162597656,
+        2.0000224113464355
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookshelfB_00_stk_books_a": {
+      "modelAssetId": "107233107733165",
+      "glbFile": "build/tracks/black_forest/auxbookshelfb_00_stk_books_a.glb",
+      "texture": "stk_books_a.png",
+      "meshId": "rbxassetid://90905238103292",
+      "meshSize": [
+        12.354434967041016,
+        10.7891845703125,
+        1.994492530822754
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookshelfB_01_stk_generic_FieldB": {
+      "modelAssetId": "119745365016939",
+      "glbFile": "build/tracks/black_forest/auxbookshelfb_01_stk_generic_FieldB.glb",
+      "texture": "stk_generic_FieldB.png",
+      "meshId": "rbxassetid://106665330880665",
+      "meshSize": [
+        7.724377632141113,
+        6.4773454666137695,
+        0.8157263994216919
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookshelfB_02_stktex_generic_WoodA": {
+      "modelAssetId": "93822173462365",
+      "glbFile": "build/tracks/black_forest/auxbookshelfb_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://110748726372616",
+      "meshSize": [
+        17.11757469177246,
+        13.225364685058594,
+        2.606785774230957
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookA_00_stk_books_a": {
+      "modelAssetId": "131860460392891",
+      "glbFile": "build/tracks/black_forest/auxbooka_00_stk_books_a.glb",
+      "texture": "stk_books_a.png",
+      "meshId": "rbxassetid://116912116572972",
+      "meshSize": [
+        2.186764717102051,
+        1.4545637369155884,
+        5.783245086669922
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookA_01_stk_generic_stkBook_a": {
+      "modelAssetId": "92558854394247",
+      "glbFile": "build/tracks/black_forest/auxbooka_01_stk_generic_stkBook_a.glb",
+      "texture": "stk_generic_stkBook_a.jpg",
+      "meshId": "rbxassetid://105051155519123",
+      "meshSize": [
+        2.095789670944214,
+        1.4383772611618042,
+        5.745616436004639
+      ],
+      "importFlipY180": true
+    },
+    "AuxBooksA_00_stk_books_a": {
+      "modelAssetId": "122936706357038",
+      "glbFile": "build/tracks/black_forest/auxbooksa_00_stk_books_a.glb",
+      "texture": "stk_books_a.png",
+      "meshId": "rbxassetid://99621329528991",
+      "meshSize": [
+        7.787606239318848,
+        3.9689173698425293,
+        2.206577777862549
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookshelfA_00_stk_books_a": {
+      "modelAssetId": "108318773541815",
+      "glbFile": "build/tracks/black_forest/auxbookshelfa_00_stk_books_a.glb",
+      "texture": "stk_books_a.png",
+      "meshId": "rbxassetid://90905238103292",
+      "meshSize": [
+        12.354434967041016,
+        10.7891845703125,
+        1.994492530822754
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookshelfA_01_stk_generic_FieldB": {
+      "modelAssetId": "93238048446433",
+      "glbFile": "build/tracks/black_forest/auxbookshelfa_01_stk_generic_FieldB.glb",
+      "texture": "stk_generic_FieldB.png",
+      "meshId": "rbxassetid://106665330880665",
+      "meshSize": [
+        7.724377632141113,
+        6.4773454666137695,
+        0.8157263994216919
+      ],
+      "importFlipY180": true
+    },
+    "AuxBookshelfA_02_stktex_generic_WoodA": {
+      "modelAssetId": "87127072619882",
+      "glbFile": "build/tracks/black_forest/auxbookshelfa_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://110748726372616",
+      "meshSize": [
+        17.11757469177246,
+        13.225364685058594,
+        2.606785774230957
+      ],
+      "importFlipY180": true
+    },
+    "AuxBushA_00_bush": {
+      "modelAssetId": "81862586813047",
+      "glbFile": "build/tracks/black_forest/auxbusha_00_bush.glb",
+      "texture": "bush.png",
+      "meshId": "rbxassetid://126769484411513",
+      "meshSize": [
+        25.158594131469727,
+        9.85744857788086,
+        32.18633270263672
+      ],
+      "importFlipY180": true
+    },
+    "AuxBushBrownLeafB_00_bush": {
+      "modelAssetId": "107999144529589",
+      "glbFile": "build/tracks/black_forest/auxbushbrownleafb_00_bush.glb",
+      "texture": "bush.png",
+      "meshId": "rbxassetid://70736129799683",
+      "meshSize": [
+        42.72734069824219,
+        23.058101654052734,
+        43.896263122558594
+      ],
+      "importFlipY180": true
+    },
+    "AuxBushBrownLeafA_00_bush": {
+      "modelAssetId": "126778752520621",
+      "glbFile": "build/tracks/black_forest/auxbushbrownleafa_00_bush.glb",
+      "texture": "bush.png",
+      "meshId": "rbxassetid://100053179813750",
+      "meshSize": [
+        31.626544952392578,
+        31.137968063354492,
+        26.461959838867188
+      ],
+      "importFlipY180": true
+    },
+    "AuxBed_00_stk_generic_colorfabricA": {
+      "modelAssetId": "87767526546731",
+      "glbFile": "build/tracks/black_forest/auxbed_00_stk_generic_colorfabricA.glb",
+      "texture": "stk_generic_colorfabricA.png",
+      "meshId": "rbxassetid://71310371991404",
+      "meshSize": [
+        2.155695676803589,
+        1.3025622367858887,
+        2.420057535171509
+      ],
+      "importFlipY180": true
+    },
+    "AuxBed_01_stktex_generic_WoodA": {
+      "modelAssetId": "132380920959169",
+      "glbFile": "build/tracks/black_forest/auxbed_01_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://112780417846219",
+      "meshSize": [
+        2.33449387550354,
+        3.1652395725250244,
+        2.5051491260528564
+      ],
+      "importFlipY180": true
+    },
+    "AuxBed_02_whiteTowel": {
+      "modelAssetId": "97218503506612",
+      "glbFile": "build/tracks/black_forest/auxbed_02_whiteTowel.glb",
+      "texture": "whiteTowel.jpg",
+      "meshId": "rbxassetid://135389280752738",
+      "meshSize": [
+        1.808645248413086,
+        1.0323513746261597,
+        0.49714285135269165
+      ],
+      "importFlipY180": true
+    },
+    "AuxSmallTableA_00_stktex_generic_WoodA": {
+      "modelAssetId": "114437389345943",
+      "glbFile": "build/tracks/black_forest/auxsmalltablea_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://98001835118463",
+      "meshSize": [
+        2.000000238418579,
+        12.911970138549805,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxTrackB_00_stktex_generic_WoodA": {
+      "modelAssetId": "90620625867534",
+      "glbFile": "build/tracks/black_forest/auxtrackb_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://129308135715444",
+      "meshSize": [
+        60.39154815673828,
+        5.066068649291992,
+        115.17264556884766
+      ],
+      "importFlipY180": true
+    },
+    "AuxDoorA_00_door": {
+      "modelAssetId": "135888066581298",
+      "glbFile": "build/tracks/black_forest/auxdoora_00_door.glb",
+      "texture": "door.jpg",
+      "meshId": "rbxassetid://96311022440700",
+      "meshSize": [
+        3.173501968383789,
+        7.136221408843994,
+        0.4691268503665924
+      ],
+      "importFlipY180": true
+    },
+    "AuxDoorA_01_stk_darkGrayMetal_a": {
+      "modelAssetId": "104176724682921",
+      "glbFile": "build/tracks/black_forest/auxdoora_01_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://99462375529250",
+      "meshSize": [
+        0.48476749658584595,
+        0.28429919481277466,
+        1.1113462448120117
+      ],
+      "importFlipY180": true
+    },
+    "AuxDoorB_00_door": {
+      "modelAssetId": "113836758712876",
+      "glbFile": "build/tracks/black_forest/auxdoorb_00_door.glb",
+      "texture": "door.jpg",
+      "meshId": "rbxassetid://75289276336905",
+      "meshSize": [
+        3.173501968383789,
+        7.136221408843994,
+        0.4691268503665924
+      ],
+      "importFlipY180": true
+    },
+    "AuxDoorB_01_stktex_generic_WoodA": {
+      "modelAssetId": "135910686625560",
+      "glbFile": "build/tracks/black_forest/auxdoorb_01_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://79487943296166",
+      "meshSize": [
+        0.2556816041469574,
+        0.26225677132606506,
+        1.5414280891418457
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesB_00_city_rock": {
+      "modelAssetId": "123066985979150",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesb_00_city_rock.glb",
+      "texture": "city_rock.jpg",
+      "meshId": "rbxassetid://89200135364731",
+      "meshSize": [
+        17.75670623779297,
+        1.6270344257354736,
+        6.717023849487305
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesB_01_rock_gray": {
+      "modelAssetId": "102369562650503",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesb_01_rock_gray.glb",
+      "texture": "rock_gray.jpg",
+      "meshId": "rbxassetid://81832338735373",
+      "meshSize": [
+        14.418453216552734,
+        1.8589723110198975,
+        6.056723594665527
+      ],
+      "importFlipY180": true
+    },
+    "AuxSmallTableC_00_stktex_generic_WoodA": {
+      "modelAssetId": "129457446992952",
+      "glbFile": "build/tracks/black_forest/auxsmalltablec_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://98001835118463",
+      "meshSize": [
+        2.000000238418579,
+        12.911970138549805,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxDoorA9_00_door": {
+      "modelAssetId": "108307555682468",
+      "glbFile": "build/tracks/black_forest/auxdoora9_00_door.glb",
+      "texture": "door.jpg",
+      "meshId": "rbxassetid://88826994987373",
+      "meshSize": [
+        3.173501968383789,
+        7.136221408843994,
+        0.4691268503665924
+      ],
+      "importFlipY180": true
+    },
+    "AuxDoorA9_01_stk_darkGrayMetal_a": {
+      "modelAssetId": "87161079051095",
+      "glbFile": "build/tracks/black_forest/auxdoora9_01_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://99462375529250",
+      "meshSize": [
+        0.48476749658584595,
+        0.28429919481277466,
+        1.1113462448120117
+      ],
+      "importFlipY180": true
+    },
+    "AuxDoorA9_02_window": {
+      "modelAssetId": "117827367102727",
+      "glbFile": "build/tracks/black_forest/auxdoora9_02_window.glb",
+      "texture": "window.png",
+      "meshId": "rbxassetid://97634302318946",
+      "meshSize": [
+        1.850765347480774,
+        2.249925136566162,
+        1.6179905060198507e-07
+      ],
+      "importFlipY180": true
+    },
+    "AuxSmallTableB_00_stktex_generic_WoodA": {
+      "modelAssetId": "117464420013642",
+      "glbFile": "build/tracks/black_forest/auxsmalltableb_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://98001835118463",
+      "meshSize": [
+        2.000000238418579,
+        12.911970138549805,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesC_00_city_rock": {
+      "modelAssetId": "114357592108633",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesc_00_city_rock.glb",
+      "texture": "city_rock.jpg",
+      "meshId": "rbxassetid://89397333851587",
+      "meshSize": [
+        17.264808654785156,
+        7.807825088500977,
+        14.901327133178711
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesC_01_rock_gray": {
+      "modelAssetId": "137240151612660",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesc_01_rock_gray.glb",
+      "texture": "rock_gray.jpg",
+      "meshId": "rbxassetid://135494395497502",
+      "meshSize": [
+        23.118745803833008,
+        9.276278495788574,
+        24.59721565246582
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesD_00_city_rock": {
+      "modelAssetId": "139151752703677",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesd_00_city_rock.glb",
+      "texture": "city_rock.jpg",
+      "meshId": "rbxassetid://84975618587465",
+      "meshSize": [
+        3.4448013305664062,
+        0.3999999761581421,
+        9.347419738769531
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesD_01_rock_gray": {
+      "modelAssetId": "115767197373864",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesd_01_rock_gray.glb",
+      "texture": "rock_gray.jpg",
+      "meshId": "rbxassetid://91364547860885",
+      "meshSize": [
+        5.242619514465332,
+        0.4594986140727997,
+        8.478835105895996
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesA_00_city_rock": {
+      "modelAssetId": "116823186392269",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesa_00_city_rock.glb",
+      "texture": "city_rock.jpg",
+      "meshId": "rbxassetid://125815487671773",
+      "meshSize": [
+        18.126176834106445,
+        3.4943795204162598,
+        5.870976448059082
+      ],
+      "importFlipY180": true
+    },
+    "AuxGradenStonesA_01_rock_gray": {
+      "modelAssetId": "83062215753072",
+      "glbFile": "build/tracks/black_forest/auxgradenstonesa_01_rock_gray.glb",
+      "texture": "rock_gray.jpg",
+      "meshId": "rbxassetid://76363196290990",
+      "meshSize": [
+        15.923330307006836,
+        3.3474435806274414,
+        7.58798360824585
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonesteryWallA_00_brick_wall_06": {
+      "modelAssetId": "98723090351340",
+      "glbFile": "build/tracks/black_forest/auxmonesterywalla_00_brick_wall_06.glb",
+      "texture": "brick_wall_06.jpg",
+      "meshId": "rbxassetid://125864514374007",
+      "meshSize": [
+        15.784542083740234,
+        6.346758842468262,
+        132.60604858398438
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonesteryWallA_01_city_ground": {
+      "modelAssetId": "127623829740586",
+      "glbFile": "build/tracks/black_forest/auxmonesterywalla_01_city_ground.glb",
+      "texture": "city_ground.jpg",
+      "meshId": "rbxassetid://114404604311431",
+      "meshSize": [
+        15.568450927734375,
+        4.798547744750977,
+        130.57159423828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonesteryWallA_02_stktex_generic_WoodA": {
+      "modelAssetId": "93640493590366",
+      "glbFile": "build/tracks/black_forest/auxmonesterywalla_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://99110931027112",
+      "meshSize": [
+        15.72891616821289,
+        4.487089157104492,
+        132.87342834472656
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonesteryWallB_00_brick_wall_06": {
+      "modelAssetId": "109701605629221",
+      "glbFile": "build/tracks/black_forest/auxmonesterywallb_00_brick_wall_06.glb",
+      "texture": "brick_wall_06.jpg",
+      "meshId": "rbxassetid://95632801404108",
+      "meshSize": [
+        4.681761741638184,
+        2.455648899078369,
+        43.21275329589844
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonesteryWallB_01_city_ground": {
+      "modelAssetId": "100966557794894",
+      "glbFile": "build/tracks/black_forest/auxmonesterywallb_01_city_ground.glb",
+      "texture": "city_ground.jpg",
+      "meshId": "rbxassetid://118272779626888",
+      "meshSize": [
+        4.519281387329102,
+        0.9068450927734375,
+        41.19859313964844
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonesteryWallB_02_stktex_generic_WoodA": {
+      "modelAssetId": "108904946006611",
+      "glbFile": "build/tracks/black_forest/auxmonesterywallb_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://76024530537393",
+      "meshSize": [
+        4.707938194274902,
+        0.5947871208190918,
+        42.85011291503906
+      ],
+      "importFlipY180": true
+    },
+    "AuxStairsFence_00_stktex_generic_WoodA": {
+      "modelAssetId": "93984446804523",
+      "glbFile": "build/tracks/black_forest/auxstairsfence_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://111682627561095",
+      "meshSize": [
+        16.78240203857422,
+        12.34223747253418,
+        13.330299377441406
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonestaryWallBrokenB_00_brick_wall_06": {
+      "modelAssetId": "76442273035058",
+      "glbFile": "build/tracks/black_forest/auxmonestarywallbrokenb_00_brick_wall_06.glb",
+      "texture": "brick_wall_06.jpg",
+      "meshId": "rbxassetid://108031117234244",
+      "meshSize": [
+        67.132568359375,
+        22.294174194335938,
+        3.7522835731506348
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonestaryWallBrokenA_00_brick_wall_06": {
+      "modelAssetId": "123600348783003",
+      "glbFile": "build/tracks/black_forest/auxmonestarywallbrokena_00_brick_wall_06.glb",
+      "texture": "brick_wall_06.jpg",
+      "meshId": "rbxassetid://128178348378582",
+      "meshSize": [
+        68.53047180175781,
+        14.473837852478027,
+        1.845036506652832
+      ],
+      "importFlipY180": true
+    },
+    "AuxBridgeFenceA_00_dark_wall_wood": {
+      "modelAssetId": "136202104801232",
+      "glbFile": "build/tracks/black_forest/auxbridgefencea_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://82181629895134",
+      "meshSize": [
+        83.37244415283203,
+        12.075132369995117,
+        31.583839416503906
+      ],
+      "importFlipY180": true
+    },
+    "AuxBridgeFenceB_00_dark_wall_wood": {
+      "modelAssetId": "109846695352121",
+      "glbFile": "build/tracks/black_forest/auxbridgefenceb_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://77485659014570",
+      "meshSize": [
+        80.12503814697266,
+        11.970947265625,
+        29.63996124267578
+      ],
+      "importFlipY180": true
+    },
+    "AuxPencilB_00_submesh": {
+      "modelAssetId": "84274510485170",
+      "glbFile": "build/tracks/black_forest/auxpencilb_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://108363042938834",
+      "meshSize": [
+        85.04805755615234,
+        2.583961248397827,
+        59.96268844604492
+      ],
+      "importFlipY180": true
+    },
+    "AuxPencilB_01_stktex_generic_WoodA": {
+      "modelAssetId": "89315177623793",
+      "glbFile": "build/tracks/black_forest/auxpencilb_01_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://137932597423026",
+      "meshSize": [
+        86.209228515625,
+        2.6469898223876953,
+        61.03855514526367
+      ],
+      "importFlipY180": true
+    },
+    "AuxPencilB_02_wood_planks1": {
+      "modelAssetId": "90548056389117",
+      "glbFile": "build/tracks/black_forest/auxpencilb_02_wood_planks1.glb",
+      "texture": "wood_planks1.jpg",
+      "meshId": "rbxassetid://110511866068964",
+      "meshSize": [
+        20.094484329223633,
+        1.2605582475662231,
+        33.370574951171875
+      ],
+      "importFlipY180": true
+    },
+    "AuxHatAHigh_00_blackTowel": {
+      "modelAssetId": "100364908343887",
+      "glbFile": "build/tracks/black_forest/auxhatahigh_00_blackTowel.glb",
+      "texture": "blackTowel.jpg",
+      "meshId": "rbxassetid://85911473741076",
+      "meshSize": [
+        2.265516519546509,
+        0.8528056144714355,
+        2.2310984134674072
+      ],
+      "importFlipY180": true
+    },
+    "AuxDeskA_00_stktex_generic_WoodA": {
+      "modelAssetId": "120302968423976",
+      "glbFile": "build/tracks/black_forest/auxdeska_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://79511719026575",
+      "meshSize": [
+        5.57755184173584,
+        4.333520412445068,
+        2.770595073699951
+      ],
+      "importFlipY180": true
+    },
+    "AuxEkasiaTreeHigh_00_ekasia": {
+      "modelAssetId": "136147456131606",
+      "glbFile": "build/tracks/black_forest/auxekasiatreehigh_00_ekasia.glb",
+      "texture": "ekasia.png",
+      "meshId": "rbxassetid://83570969960199",
+      "meshSize": [
+        13.109003067016602,
+        14.875675201416016,
+        12.08780288696289
+      ],
+      "importFlipY180": true
+    },
+    "AuxEkasiaTreeHigh_01_stktex_generic_WoodB": {
+      "modelAssetId": "130040364510905",
+      "glbFile": "build/tracks/black_forest/auxekasiatreehigh_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://112354461153750",
+      "meshSize": [
+        0.882660984992981,
+        15.640218734741211,
+        2.340994358062744
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassB_00_BlackEyedSusan": {
+      "modelAssetId": "70759204095033",
+      "glbFile": "build/tracks/black_forest/auxflowergrassb_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://130611795354993",
+      "meshSize": [
+        12.096264839172363,
+        3.609043836593628,
+        65.15432739257812
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassB_01_Flower3": {
+      "modelAssetId": "77201410506490",
+      "glbFile": "build/tracks/black_forest/auxflowergrassb_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://81167953167696",
+      "meshSize": [
+        30.453327178955078,
+        7.0348920822143555,
+        113.04226684570312
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassB_02_Flower3F": {
+      "modelAssetId": "115300488999350",
+      "glbFile": "build/tracks/black_forest/auxflowergrassb_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://132036000121016",
+      "meshSize": [
+        29.992660522460938,
+        5.6919097900390625,
+        112.68020629882812
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassB_03_Flower5": {
+      "modelAssetId": "115506033478429",
+      "glbFile": "build/tracks/black_forest/auxflowergrassb_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://101960828700506",
+      "meshSize": [
+        9.247020721435547,
+        2.8504388332366943,
+        66.62979125976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassB_04_Flower5F": {
+      "modelAssetId": "116340248974102",
+      "glbFile": "build/tracks/black_forest/auxflowergrassb_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://107672584949256",
+      "meshSize": [
+        8.75448226928711,
+        0.5758016109466553,
+        66.15727996826172
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassB_05_stk_grassAlpha": {
+      "modelAssetId": "71508872309657",
+      "glbFile": "build/tracks/black_forest/auxflowergrassb_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://107670592908859",
+      "meshSize": [
+        12.881192207336426,
+        2.293686866760254,
+        79.65254974365234
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassA_00_BlackEyedSusan": {
+      "modelAssetId": "120810292548678",
+      "glbFile": "build/tracks/black_forest/auxflowergrassa_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://99858801404488",
+      "meshSize": [
+        86.2938232421875,
+        13.961761474609375,
+        91.07488250732422
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassA_01_Flower3": {
+      "modelAssetId": "81058298008276",
+      "glbFile": "build/tracks/black_forest/auxflowergrassa_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://112412363009324",
+      "meshSize": [
+        86.34837341308594,
+        13.43890380859375,
+        90.39044952392578
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassA_02_Flower3F": {
+      "modelAssetId": "126341942683845",
+      "glbFile": "build/tracks/black_forest/auxflowergrassa_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://85931788139387",
+      "meshSize": [
+        85.9616470336914,
+        12.206772804260254,
+        89.99478149414062
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassA_03_Flower5": {
+      "modelAssetId": "76541349110375",
+      "glbFile": "build/tracks/black_forest/auxflowergrassa_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://107876049705265",
+      "meshSize": [
+        77.58265686035156,
+        12.866687774658203,
+        86.06119537353516
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassA_04_Flower5F": {
+      "modelAssetId": "119773980170257",
+      "glbFile": "build/tracks/black_forest/auxflowergrassa_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://71293388423003",
+      "meshSize": [
+        77.13709259033203,
+        10.564905166625977,
+        85.54778289794922
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowerGrassA_05_stk_grassAlpha": {
+      "modelAssetId": "76995838100981",
+      "glbFile": "build/tracks/black_forest/auxflowergrassa_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://137407347608765",
+      "meshSize": [
+        86.48909759521484,
+        12.735514640808105,
+        89.50223541259766
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldG_00_stk_grassAlpha": {
+      "modelAssetId": "116537350674518",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldg_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://87206572874887",
+      "meshSize": [
+        140.08689880371094,
+        48.017921447753906,
+        213.4342041015625
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldE_00_stk_grassAlpha": {
+      "modelAssetId": "78182662353069",
+      "glbFile": "build/tracks/black_forest/auxgrassfielde_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://136218296587325",
+      "meshSize": [
+        214.84371948242188,
+        49.43011474609375,
+        210.06820678710938
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldY_00_BlackEyedSusan": {
+      "modelAssetId": "127132010986705",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldy_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://112285041517533",
+      "meshSize": [
+        52.459075927734375,
+        9.283304214477539,
+        38.34444046020508
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldY_01_Flower3": {
+      "modelAssetId": "111655134734930",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldy_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://115040892129891",
+      "meshSize": [
+        25.046091079711914,
+        4.495744228363037,
+        46.27341842651367
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldY_02_Flower3F": {
+      "modelAssetId": "102286703892074",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldy_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://116120731832925",
+      "meshSize": [
+        24.493043899536133,
+        2.6570491790771484,
+        46.02088165283203
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldY_03_Flower5": {
+      "modelAssetId": "86530770271745",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldy_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://71403582783336",
+      "meshSize": [
+        32.952430725097656,
+        4.428211688995361,
+        29.85561180114746
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldY_04_Flower5F": {
+      "modelAssetId": "111951503355945",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldy_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://77916096434425",
+      "meshSize": [
+        31.776212692260742,
+        1.3477462530136108,
+        28.934532165527344
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldY_05_stk_grassAlpha": {
+      "modelAssetId": "102485698479251",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldy_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://81060660309564",
+      "meshSize": [
+        42.020782470703125,
+        5.51551628112793,
+        49.72118377685547
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldF_00_stk_grassAlpha": {
+      "modelAssetId": "95519254737341",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldf_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://118556620419533",
+      "meshSize": [
+        67.027099609375,
+        13.152711868286133,
+        265.96478271484375
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowersGrassC_00_BlackEyedSusan": {
+      "modelAssetId": "101585577723680",
+      "glbFile": "build/tracks/black_forest/auxflowersgrassc_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://70921366945896",
+      "meshSize": [
+        145.10287475585938,
+        15.461614608764648,
+        137.3664093017578
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowersGrassC_01_Flower3": {
+      "modelAssetId": "127939713316460",
+      "glbFile": "build/tracks/black_forest/auxflowersgrassc_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://97273002828187",
+      "meshSize": [
+        144.06509399414062,
+        14.006041526794434,
+        133.57891845703125
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowersGrassC_02_Flower3F": {
+      "modelAssetId": "117275864264837",
+      "glbFile": "build/tracks/black_forest/auxflowersgrassc_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://101661624567712",
+      "meshSize": [
+        142.87095642089844,
+        12.50987434387207,
+        132.33375549316406
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowersGrassC_03_Flower5": {
+      "modelAssetId": "102196469801456",
+      "glbFile": "build/tracks/black_forest/auxflowersgrassc_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://83688577781151",
+      "meshSize": [
+        133.5098419189453,
+        13.276206016540527,
+        133.8070068359375
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowersGrassC_04_Flower5F": {
+      "modelAssetId": "87997726384981",
+      "glbFile": "build/tracks/black_forest/auxflowersgrassc_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://76221689541469",
+      "meshSize": [
+        132.40419006347656,
+        10.743817329406738,
+        132.7086639404297
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlowersGrassC_05_stk_grassAlpha": {
+      "modelAssetId": "124329216418164",
+      "glbFile": "build/tracks/black_forest/auxflowersgrassc_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://105755536654836",
+      "meshSize": [
+        154.62252807617188,
+        15.963340759277344,
+        153.4926300048828
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldA_00_stk_grassAlpha": {
+      "modelAssetId": "106002915033754",
+      "glbFile": "build/tracks/black_forest/auxgrassfielda_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://96137365319073",
+      "meshSize": [
+        163.94955444335938,
+        60.366127014160156,
+        162.934326171875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldD_00_stk_grassAlpha": {
+      "modelAssetId": "103313506762739",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldd_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://135121488344843",
+      "meshSize": [
+        119.45596313476562,
+        24.186452865600586,
+        73.88043975830078
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldB_00_stk_grassAlpha": {
+      "modelAssetId": "127381112254842",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldb_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://118390643066775",
+      "meshSize": [
+        170.15939331054688,
+        41.85205841064453,
+        177.84201049804688
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldC_00_stk_grassAlpha": {
+      "modelAssetId": "129787947202017",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldc_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://123790346527074",
+      "meshSize": [
+        225.5359649658203,
+        35.992706298828125,
+        138.30545043945312
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldZ_00_BlackEyedSusan": {
+      "modelAssetId": "120083955978342",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldz_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://84283114534605",
+      "meshSize": [
+        239.9974365234375,
+        34.80120849609375,
+        39.38401794433594
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldZ_01_Flower3": {
+      "modelAssetId": "79576914770581",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldz_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://102655659845166",
+      "meshSize": [
+        196.06044006347656,
+        17.838571548461914,
+        37.34637451171875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldZ_02_Flower3F": {
+      "modelAssetId": "134079357421309",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldz_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://71658319345265",
+      "meshSize": [
+        195.8562469482422,
+        16.48818016052246,
+        35.00611877441406
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldZ_03_Flower5": {
+      "modelAssetId": "101632738478368",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldz_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://117297442966263",
+      "meshSize": [
+        270.8380126953125,
+        62.704811096191406,
+        46.893123626708984
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldZ_04_Flower5F": {
+      "modelAssetId": "90875222849986",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldz_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://113911009396353",
+      "meshSize": [
+        269.9018859863281,
+        60.05191421508789,
+        43.69928741455078
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldZ_05_stk_grassAlpha": {
+      "modelAssetId": "122920051934608",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldz_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://82877834576948",
+      "meshSize": [
+        272.74420166015625,
+        61.960609436035156,
+        53.77670669555664
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldT_00_BlackEyedSusan": {
+      "modelAssetId": "115226951895234",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldt_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://130106389565097",
+      "meshSize": [
+        142.71725463867188,
+        84.37609100341797,
+        264.3912048339844
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldT_01_Flower3": {
+      "modelAssetId": "122243140707425",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldt_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://71926473188441",
+      "meshSize": [
+        144.83140563964844,
+        85.663818359375,
+        229.7821044921875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldT_02_Flower3F": {
+      "modelAssetId": "126353972448898",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldt_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://131172282672006",
+      "meshSize": [
+        143.25135803222656,
+        83.46668243408203,
+        229.125732421875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldT_03_Flower5": {
+      "modelAssetId": "124901630556213",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldt_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://97062689291915",
+      "meshSize": [
+        134.8878173828125,
+        83.59445190429688,
+        265.78973388671875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldT_04_Flower5F": {
+      "modelAssetId": "132940918462939",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldt_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://87863274947605",
+      "meshSize": [
+        132.51394653320312,
+        80.96913146972656,
+        264.7600402832031
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldT_05_stk_grassAlpha": {
+      "modelAssetId": "99168994585975",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldt_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://90539392221046",
+      "meshSize": [
+        138.23741149902344,
+        86.90373992919922,
+        268.606201171875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldP_00_BlackEyedSusan": {
+      "modelAssetId": "133605713064459",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldp_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://114612289984853",
+      "meshSize": [
+        53.243064880371094,
+        74.81319427490234,
+        135.66256713867188
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldP_01_Flower3": {
+      "modelAssetId": "70390067215624",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldp_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://115603552443571",
+      "meshSize": [
+        41.4194221496582,
+        62.512611389160156,
+        112.4974136352539
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldP_02_Flower3F": {
+      "modelAssetId": "71455458849991",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldp_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://120232746185640",
+      "meshSize": [
+        40.58899688720703,
+        60.79897689819336,
+        111.13435363769531
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldP_03_Flower5": {
+      "modelAssetId": "139572920013311",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldp_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://96681379425381",
+      "meshSize": [
+        49.594566345214844,
+        74.15508270263672,
+        137.060791015625
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldP_04_Flower5F": {
+      "modelAssetId": "129212489013825",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldp_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://82786428691543",
+      "meshSize": [
+        48.598480224609375,
+        70.92859649658203,
+        135.08731079101562
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFieldP_05_stk_grassAlpha": {
+      "modelAssetId": "91497638606210",
+      "glbFile": "build/tracks/black_forest/auxgrassfieldp_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://125962937127699",
+      "meshSize": [
+        277.13067626953125,
+        79.67318725585938,
+        139.90213012695312
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass9_00_BlackEyedSusan": {
+      "modelAssetId": "76312252791964",
+      "glbFile": "build/tracks/black_forest/auxgrass9_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://120847001367092",
+      "meshSize": [
+        78.46070861816406,
+        60.682891845703125,
+        203.551513671875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass9_01_Flower3": {
+      "modelAssetId": "83516677119616",
+      "glbFile": "build/tracks/black_forest/auxgrass9_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://134726087081150",
+      "meshSize": [
+        72.92134094238281,
+        54.3082275390625,
+        190.52957153320312
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass9_02_Flower3F": {
+      "modelAssetId": "92769288237308",
+      "glbFile": "build/tracks/black_forest/auxgrass9_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://121294670996456",
+      "meshSize": [
+        71.46308898925781,
+        52.34410858154297,
+        189.76165771484375
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass9_03_Flower5": {
+      "modelAssetId": "127331422536999",
+      "glbFile": "build/tracks/black_forest/auxgrass9_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://127140291762767",
+      "meshSize": [
+        78.89012145996094,
+        59.372047424316406,
+        208.5333709716797
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass9_04_Flower5F": {
+      "modelAssetId": "95397620373307",
+      "glbFile": "build/tracks/black_forest/auxgrass9_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://117437492187399",
+      "meshSize": [
+        77.24197387695312,
+        56.21162414550781,
+        207.688232421875
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass9_05_stk_grassAlpha": {
+      "modelAssetId": "127771473961548",
+      "glbFile": "build/tracks/black_forest/auxgrass9_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://90364528950212",
+      "meshSize": [
+        79.54986572265625,
+        59.48777770996094,
+        210.55917358398438
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass5_00_stk_grassAlpha": {
+      "modelAssetId": "71432638527901",
+      "glbFile": "build/tracks/black_forest/auxgrass5_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://100652537613524",
+      "meshSize": [
+        10.841312408447266,
+        10.712478637695312,
+        22.108428955078125
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassAndFlowers1_00_BlackEyedSusan": {
+      "modelAssetId": "104102599033013",
+      "glbFile": "build/tracks/black_forest/auxgrassandflowers1_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://102340026191191",
+      "meshSize": [
+        67.53385925292969,
+        32.77670669555664,
+        311.661865234375
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassAndFlowers1_01_Flower3": {
+      "modelAssetId": "110513390078933",
+      "glbFile": "build/tracks/black_forest/auxgrassandflowers1_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://122999096406645",
+      "meshSize": [
+        65.24917602539062,
+        33.026893615722656,
+        312.55078125
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassAndFlowers1_02_Flower3F": {
+      "modelAssetId": "85819038667252",
+      "glbFile": "build/tracks/black_forest/auxgrassandflowers1_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://107781317827495",
+      "meshSize": [
+        64.2121810913086,
+        31.35358238220215,
+        312.0518798828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassAndFlowers1_03_Flower5": {
+      "modelAssetId": "105410955097585",
+      "glbFile": "build/tracks/black_forest/auxgrassandflowers1_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://126982444385416",
+      "meshSize": [
+        66.29338836669922,
+        27.195674896240234,
+        314.6031494140625
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassAndFlowers1_04_Flower5F": {
+      "modelAssetId": "86735803965611",
+      "glbFile": "build/tracks/black_forest/auxgrassandflowers1_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://85969723007926",
+      "meshSize": [
+        64.46200561523438,
+        23.833393096923828,
+        313.4652404785156
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassAndFlowers1_05_stk_grassAlpha": {
+      "modelAssetId": "117894154496956",
+      "glbFile": "build/tracks/black_forest/auxgrassandflowers1_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://88284047769102",
+      "meshSize": [
+        75.76402282714844,
+        32.9465446472168,
+        316.9918212890625
+      ],
+      "importFlipY180": true
+    },
+    "AuxMonestaryStones_00_stk_karstRock_a": {
+      "modelAssetId": "100801069490082",
+      "glbFile": "build/tracks/black_forest/auxmonestarystones_00_stk_karstRock_a.glb",
+      "texture": "stk_karstRock_a.png",
+      "meshId": "rbxassetid://91370797602095",
+      "meshSize": [
+        27.6898193359375,
+        6.830082416534424,
+        40.424591064453125
+      ],
+      "importFlipY180": true
+    },
+    "AuxRailwayStones_00_stk_generic_rock_b": {
+      "modelAssetId": "96965285985574",
+      "glbFile": "build/tracks/black_forest/auxrailwaystones_00_stk_generic_rock_b.glb",
+      "texture": "stk_generic_rock_b.png",
+      "meshId": "rbxassetid://137210496933166",
+      "meshSize": [
+        34.337867736816406,
+        9.74217414855957,
+        66.24002075195312
+      ],
+      "importFlipY180": true
+    },
+    "AuxLianaB_00_stktex_jungleVines_a": {
+      "modelAssetId": "94760219394008",
+      "glbFile": "build/tracks/black_forest/auxlianab_00_stktex_jungleVines_a.glb",
+      "texture": "stktex_jungleVines_a.png",
+      "meshId": "rbxassetid://77442934015244",
+      "meshSize": [
+        27.42717170715332,
+        11.690492630004883,
+        10.288358688354492
+      ],
+      "importFlipY180": true
+    },
+    "AuxLiana_00_stktex_jungleVines_a": {
+      "modelAssetId": "77378536549425",
+      "glbFile": "build/tracks/black_forest/auxliana_00_stktex_jungleVines_a.glb",
+      "texture": "stktex_jungleVines_a.png",
+      "meshId": "rbxassetid://92649428329065",
+      "meshSize": [
+        27.42717170715332,
+        11.690492630004883,
+        10.288358688354492
+      ],
+      "importFlipY180": true
+    },
+    "AuxLogBigA_00_trees_log_mossy": {
+      "modelAssetId": "128914599073333",
+      "glbFile": "build/tracks/black_forest/auxlogbiga_00_trees_log_mossy.glb",
+      "texture": "trees_log_mossy.png",
+      "meshId": "rbxassetid://76670460115870",
+      "meshSize": [
+        4.888169288635254,
+        2.2296762466430664,
+        15.490070343017578
+      ],
+      "importFlipY180": true
+    },
+    "AuxLogSmall001LodModelA_00_tree_stumps": {
+      "modelAssetId": "129988703427859",
+      "glbFile": "build/tracks/black_forest/auxlogsmall001lodmodela_00_tree_stumps.glb",
+      "texture": "tree_stumps.jpg",
+      "meshId": "rbxassetid://87212129695590",
+      "meshSize": [
+        0.4510248303413391,
+        2.922853469848633,
+        0.4094220995903015
+      ],
+      "importFlipY180": true
+    },
+    "AuxLogSmall001LodModelA_01_trees_log_mossy": {
+      "modelAssetId": "139352430685977",
+      "glbFile": "build/tracks/black_forest/auxlogsmall001lodmodela_01_trees_log_mossy.glb",
+      "texture": "trees_log_mossy.png",
+      "meshId": "rbxassetid://117808196787166",
+      "meshSize": [
+        0.5604084134101868,
+        3.00079345703125,
+        0.5106521844863892
+      ],
+      "importFlipY180": true
+    },
+    "AuxWood_00_tree_zen": {
+      "modelAssetId": "92929296435495",
+      "glbFile": "build/tracks/black_forest/auxwood_00_tree_zen.glb",
+      "texture": "tree_zen.jpg",
+      "meshId": "rbxassetid://79595275361223",
+      "meshSize": [
+        2.4429690837860107,
+        1.4928715229034424,
+        2.789083480834961
+      ],
+      "importFlipY180": true
+    },
+    "AuxWood_01_woodBridge": {
+      "modelAssetId": "98791862316939",
+      "glbFile": "build/tracks/black_forest/auxwood_01_woodBridge.glb",
+      "texture": "woodBridge.jpg",
+      "meshId": "rbxassetid://102020659013540",
+      "meshSize": [
+        2.4429690837860107,
+        1.4928715229034424,
+        2.789083480834961
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersB_00_BlackEyedSusan": {
+      "modelAssetId": "133815361071785",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersb_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://70491438988388",
+      "meshSize": [
+        137.32986450195312,
+        36.3445930480957,
+        34.61796188354492
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersB_01_Flower3": {
+      "modelAssetId": "116230814785033",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersb_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://129759283979630",
+      "meshSize": [
+        132.18490600585938,
+        30.572036743164062,
+        30.221654891967773
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersB_02_Flower3F": {
+      "modelAssetId": "77248757173105",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersb_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://133027225356956",
+      "meshSize": [
+        131.6795654296875,
+        29.6246337890625,
+        29.716323852539062
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersB_03_Flower5": {
+      "modelAssetId": "78542669800198",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersb_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://108968998088082",
+      "meshSize": [
+        134.26654052734375,
+        29.3553466796875,
+        30.338603973388672
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersB_04_Flower5F": {
+      "modelAssetId": "121490553838997",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersb_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://137939937585436",
+      "meshSize": [
+        133.8742218017578,
+        27.61676788330078,
+        29.932296752929688
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersB_05_stk_grassAlpha": {
+      "modelAssetId": "78016913122641",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersb_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://123584913878517",
+      "meshSize": [
+        143.1502685546875,
+        35.71297836303711,
+        37.046512603759766
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlower3_00_Flower3": {
+      "modelAssetId": "104290734521486",
+      "glbFile": "build/tracks/black_forest/auxflower3_00_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://75164748248310",
+      "meshSize": [
+        1.1491694450378418,
+        2.080000162124634,
+        1.1491694450378418
+      ],
+      "importFlipY180": true
+    },
+    "AuxFlower3_01_Flower3F": {
+      "modelAssetId": "110907206021646",
+      "glbFile": "build/tracks/black_forest/auxflower3_01_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://78893736717329",
+      "meshSize": [
+        0.6438359022140503,
+        1.124528408050537,
+        0.6438359022140503
+      ],
+      "importFlipY180": true
+    },
+    "AuxCornField_00_stklib_cornField_a": {
+      "modelAssetId": "110913957584882",
+      "glbFile": "build/tracks/black_forest/auxcornfield_00_stklib_cornField_a.glb",
+      "texture": "stklib_cornField_a.png",
+      "meshId": "rbxassetid://96521891103720",
+      "meshSize": [
+        6.018995761871338,
+        21.151533126831055,
+        17.686317443847656
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaintingA_00_Painting2": {
+      "modelAssetId": "119348553926443",
+      "glbFile": "build/tracks/black_forest/auxpaintinga_00_Painting2.glb",
+      "texture": "Painting2.jpg",
+      "meshId": "rbxassetid://99619282320905",
+      "meshSize": [
+        10.70691204071045,
+        3.5826125144958496,
+        13.834753036499023
+      ],
+      "importFlipY180": true
+    },
+    "AuxPaintingA_01_painting1": {
+      "modelAssetId": "87900994486680",
+      "glbFile": "build/tracks/black_forest/auxpaintinga_01_painting1.glb",
+      "texture": "painting1.jpg",
+      "meshId": "rbxassetid://101028805915729",
+      "meshSize": [
+        12.055727005004883,
+        0.22009515762329102,
+        22.660018920898438
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceA_00_stktex_generic_WoodA": {
+      "modelAssetId": "107629725039803",
+      "glbFile": "build/tracks/black_forest/auxfencea_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://109918509968387",
+      "meshSize": [
+        18.116641998291016,
+        3.1184639930725098,
+        4.3776679039001465
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceHouseB_00_stktex_generic_WoodA": {
+      "modelAssetId": "71030022720983",
+      "glbFile": "build/tracks/black_forest/auxfencehouseb_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://103771119857181",
+      "meshSize": [
+        0.06969927251338959,
+        0.37258416414260864,
+        2.6206750869750977
+      ],
+      "importFlipY180": true
+    },
+    "AuxHousePillarA_00_dark_wall_wood": {
+      "modelAssetId": "123305794211585",
+      "glbFile": "build/tracks/black_forest/auxhousepillara_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://127314692226936",
+      "meshSize": [
+        19.163108825683594,
+        5.692483901977539,
+        4.335043907165527
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceHouseA_00_stktex_generic_WoodA": {
+      "modelAssetId": "119827484398303",
+      "glbFile": "build/tracks/black_forest/auxfencehousea_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://106165863899283",
+      "meshSize": [
+        4.4746785163879395,
+        0.37258416414260864,
+        0.01936974748969078
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceHouseC_00_stktex_generic_WoodA__unlit": {
+      "modelAssetId": "88856562266698",
+      "glbFile": "build/tracks/black_forest/auxfencehousec_00_stktex_generic_WoodA__unlit.glb",
+      "texture": "stktex_generic_WoodA._unlit.jpg",
+      "meshId": "rbxassetid://76875985145158",
+      "meshSize": [
+        0.06969892978668213,
+        0.37258416414260864,
+        0.01936936378479004
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceHouseC_01_stktex_generic_WoodA": {
+      "modelAssetId": "121584056557735",
+      "glbFile": "build/tracks/black_forest/auxfencehousec_01_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://83479860213007",
+      "meshSize": [
+        4.4746785163879395,
+        0.37258416414260864,
+        0.01936974748969078
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrainField_00_stk_wheatA": {
+      "modelAssetId": "79012390875142",
+      "glbFile": "build/tracks/black_forest/auxgrainfield_00_stk_wheatA.glb",
+      "texture": "stk_wheatA.png",
+      "meshId": "rbxassetid://91507404715554",
+      "meshSize": [
+        108.5888671875,
+        12.67918872833252,
+        102.00633239746094
+      ],
+      "importFlipY180": true
+    },
+    "AuxRailroadCrossing_00_stktex_generic_WoodA": {
+      "modelAssetId": "140678928684583",
+      "glbFile": "build/tracks/black_forest/auxrailroadcrossing_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://139033990308786",
+      "meshSize": [
+        4.269071102142334,
+        1.456467628479004,
+        8.021892547607422
+      ],
+      "importFlipY180": true
+    },
+    "AuxRailroadCrossing2_00_stktex_generic_WoodA": {
+      "modelAssetId": "113612164191936",
+      "glbFile": "build/tracks/black_forest/auxrailroadcrossing2_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://140279625345478",
+      "meshSize": [
+        5.650841236114502,
+        2.6329305171966553,
+        16.579025268554688
+      ],
+      "importFlipY180": true
+    },
+    "AuxHousePillarB_00_dark_wall_wood": {
+      "modelAssetId": "111644755982038",
+      "glbFile": "build/tracks/black_forest/auxhousepillarb_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://135830600124344",
+      "meshSize": [
+        6.655073165893555,
+        5.692483901977539,
+        4.335026741027832
+      ],
+      "importFlipY180": true
+    },
+    "AuxBrick_00_hacienda_ground": {
+      "modelAssetId": "133447700727701",
+      "glbFile": "build/tracks/black_forest/auxbrick_00_hacienda_ground.glb",
+      "texture": "hacienda_ground.jpg",
+      "meshId": "rbxassetid://110984294297720",
+      "meshSize": [
+        157.16683959960938,
+        26.167282104492188,
+        6.869271755218506
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose3_00_s1": {
+      "modelAssetId": "100628034019914",
+      "glbFile": "build/tracks/black_forest/auxroadclose3_00_s1.glb",
+      "texture": "s1.jpg",
+      "meshId": "rbxassetid://119920803031532",
+      "meshSize": [
+        5.1666717529296875,
+        1.658371925354004,
+        3.7201485633850098
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose3_01_s3": {
+      "modelAssetId": "109239903742628",
+      "glbFile": "build/tracks/black_forest/auxroadclose3_01_s3.glb",
+      "texture": "s3.png",
+      "meshId": "rbxassetid://137200278607239",
+      "meshSize": [
+        3.8995659351348877,
+        0.9583582878112793,
+        2.7196414470672607
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose2_00_s1": {
+      "modelAssetId": "83343388157425",
+      "glbFile": "build/tracks/black_forest/auxroadclose2_00_s1.glb",
+      "texture": "s1.jpg",
+      "meshId": "rbxassetid://89940120874069",
+      "meshSize": [
+        5.400212287902832,
+        1.2650816440582275,
+        1.2386879920959473
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose2_01_s3": {
+      "modelAssetId": "136742191934112",
+      "glbFile": "build/tracks/black_forest/auxroadclose2_01_s3.glb",
+      "texture": "s3.png",
+      "meshId": "rbxassetid://99700501775303",
+      "meshSize": [
+        4.1674089431762695,
+        0.7047612071037292,
+        0.7775976061820984
+      ],
+      "importFlipY180": true
+    },
+    "AuxRiverStonesA_00_mossy_stone_a": {
+      "modelAssetId": "125909115352550",
+      "glbFile": "build/tracks/black_forest/auxriverstonesa_00_mossy_stone_a.glb",
+      "texture": "mossy_stone_a.jpg",
+      "meshId": "rbxassetid://138849772726649",
+      "meshSize": [
+        3.3448286056518555,
+        3.443270683288574,
+        4.2286224365234375
+      ],
+      "importFlipY180": true
+    },
+    "AuxRiverStonesA_01_mossy_stone_b": {
+      "modelAssetId": "71129751157247",
+      "glbFile": "build/tracks/black_forest/auxriverstonesa_01_mossy_stone_b.glb",
+      "texture": "mossy_stone_b.jpg",
+      "meshId": "rbxassetid://103595446053869",
+      "meshSize": [
+        8.973047256469727,
+        6.317045211791992,
+        6.448458671569824
+      ],
+      "importFlipY180": true
+    },
+    "AuxStones01_00_mossy_stone_a": {
+      "modelAssetId": "116622518597643",
+      "glbFile": "build/tracks/black_forest/auxstones01_00_mossy_stone_a.glb",
+      "texture": "mossy_stone_a.jpg",
+      "meshId": "rbxassetid://115558000639300",
+      "meshSize": [
+        40.918365478515625,
+        11.664999008178711,
+        19.974031448364258
+      ],
+      "importFlipY180": true
+    },
+    "AuxRiverStonesD_00_mossy_stone_b": {
+      "modelAssetId": "107903158246244",
+      "glbFile": "build/tracks/black_forest/auxriverstonesd_00_mossy_stone_b.glb",
+      "texture": "mossy_stone_b.jpg",
+      "meshId": "rbxassetid://103925158932433",
+      "meshSize": [
+        40.378910064697266,
+        17.5166072845459,
+        8.399139404296875
+      ],
+      "importFlipY180": true
+    },
+    "AuxStones02_00_mossy_stone_a": {
+      "modelAssetId": "90557092657818",
+      "glbFile": "build/tracks/black_forest/auxstones02_00_mossy_stone_a.glb",
+      "texture": "mossy_stone_a.jpg",
+      "meshId": "rbxassetid://139218900428599",
+      "meshSize": [
+        82.29183959960938,
+        20.76675033569336,
+        49.62883758544922
+      ],
+      "importFlipY180": true
+    },
+    "AuxRiverStonesB_00_mossy_stone_b": {
+      "modelAssetId": "116328062625404",
+      "glbFile": "build/tracks/black_forest/auxriverstonesb_00_mossy_stone_b.glb",
+      "texture": "mossy_stone_b.jpg",
+      "meshId": "rbxassetid://105079416557921",
+      "meshSize": [
+        8.036133766174316,
+        4.781583786010742,
+        8.399253845214844
+      ],
+      "importFlipY180": true
+    },
+    "AuxRiverStonesC_00_mossy_stone_b": {
+      "modelAssetId": "129826491455147",
+      "glbFile": "build/tracks/black_forest/auxriverstonesc_00_mossy_stone_b.glb",
+      "texture": "mossy_stone_b.jpg",
+      "meshId": "rbxassetid://137275008945485",
+      "meshSize": [
+        24.22905731201172,
+        55.351707458496094,
+        54.983978271484375
+      ],
+      "importFlipY180": true
+    },
+    "AuxBranch_00_trees_bark_001_col": {
+      "modelAssetId": "137759833179131",
+      "glbFile": "build/tracks/black_forest/auxbranch_00_trees_bark_001_col.glb",
+      "texture": "trees_bark_001_col.jpg",
+      "meshId": "rbxassetid://108238469057373",
+      "meshSize": [
+        254.69317626953125,
+        78.90870666503906,
+        572.5237426757812
+      ],
+      "importFlipY180": true
+    },
+    "AuxBranchB_00_trees_bark_001_col": {
+      "modelAssetId": "99285320800575",
+      "glbFile": "build/tracks/black_forest/auxbranchb_00_trees_bark_001_col.glb",
+      "texture": "trees_bark_001_col.jpg",
+      "meshId": "rbxassetid://96560551442531",
+      "meshSize": [
+        134.35401916503906,
+        50.66697692871094,
+        104.94903564453125
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceB_00_stktex_generic_WoodA": {
+      "modelAssetId": "128689932030261",
+      "glbFile": "build/tracks/black_forest/auxfenceb_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://94156823740899",
+      "meshSize": [
+        2.9952597618103027,
+        5.119298934936523,
+        25.809598922729492
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceF_00_stktex_generic_WoodA": {
+      "modelAssetId": "104848030067355",
+      "glbFile": "build/tracks/black_forest/auxfencef_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://116077323042891",
+      "meshSize": [
+        4.132798194885254,
+        4.968906402587891,
+        26.034854888916016
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceG_00_stktex_generic_WoodA": {
+      "modelAssetId": "94527679844989",
+      "glbFile": "build/tracks/black_forest/auxfenceg_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://97497820262672",
+      "meshSize": [
+        39.7593994140625,
+        7.041153907775879,
+        10.509805679321289
+      ],
+      "importFlipY180": true
+    },
+    "AuxFenceC_00_stktex_generic_WoodA": {
+      "modelAssetId": "127704003026603",
+      "glbFile": "build/tracks/black_forest/auxfencec_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://138060034458201",
+      "meshSize": [
+        6.1225433349609375,
+        5.324106216430664,
+        41.76774597167969
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibLogbarrier_00_stk_endLog_a": {
+      "modelAssetId": "94778598246826",
+      "glbFile": "build/tracks/black_forest/auxstkliblogbarrier_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://105728680425419",
+      "meshSize": [
+        79.48282623291016,
+        19.313812255859375,
+        131.77745056152344
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibLogbarrier_01_stktex_generic_WoodB": {
+      "modelAssetId": "135298991995263",
+      "glbFile": "build/tracks/black_forest/auxstkliblogbarrier_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://106216653080845",
+      "meshSize": [
+        79.6119613647461,
+        20.930078506469727,
+        131.84375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLogbarrier_00_stk_endLog_a": {
+      "modelAssetId": "120995831217738",
+      "glbFile": "build/tracks/black_forest/auxlogbarrier_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://113372355773668",
+      "meshSize": [
+        1.4863417148590088,
+        2.5190558433532715,
+        0.7331093549728394
+      ],
+      "importFlipY180": true
+    },
+    "AuxLogbarrier_01_stktex_generic_WoodB": {
+      "modelAssetId": "116165948336841",
+      "glbFile": "build/tracks/black_forest/auxlogbarrier_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://124936624633041",
+      "meshSize": [
+        9.774303436279297,
+        4.445451259613037,
+        0.7331093549728394
+      ],
+      "importFlipY180": true
+    },
+    "AuxLogbarrierB_00_stk_endLog_a": {
+      "modelAssetId": "132871428465543",
+      "glbFile": "build/tracks/black_forest/auxlogbarrierb_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://95314495609197",
+      "meshSize": [
+        0.6598228216171265,
+        0.0,
+        0.7331093549728394
+      ],
+      "importFlipY180": true
+    },
+    "AuxLogbarrierB_01_stktex_generic_WoodB": {
+      "modelAssetId": "74462220549712",
+      "glbFile": "build/tracks/black_forest/auxlogbarrierb_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://99381911706872",
+      "meshSize": [
+        0.6598228216171265,
+        4.445451259613037,
+        0.7331093549728394
+      ],
+      "importFlipY180": true
+    },
+    "AuxFirTreeA_00_fir_bark": {
+      "modelAssetId": "117514154636947",
+      "glbFile": "build/tracks/black_forest/auxfirtreea_00_fir_bark.glb",
+      "texture": "fir_bark.png",
+      "meshId": "rbxassetid://123923640401071",
+      "meshSize": [
+        1.1897330284118652,
+        11.758837699890137,
+        1.1897329092025757
+      ],
+      "importFlipY180": true
+    },
+    "AuxFirTreeA_01_fir_branch": {
+      "modelAssetId": "92640076897028",
+      "glbFile": "build/tracks/black_forest/auxfirtreea_01_fir_branch.glb",
+      "texture": "fir_branch.png",
+      "meshId": "rbxassetid://81991569807722",
+      "meshSize": [
+        5.010124206542969,
+        8.663431167602539,
+        5.03304386138916
+      ],
+      "importFlipY180": true
+    },
+    "AuxStonesB_00_stktex_generic_rockA": {
+      "modelAssetId": "77883973577762",
+      "glbFile": "build/tracks/black_forest/auxstonesb_00_stktex_generic_rockA.glb",
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://137719123331551",
+      "meshSize": [
+        28.072805404663086,
+        30.576295852661133,
+        22.03478240966797
+      ],
+      "importFlipY180": true
+    },
+    "AuxStoneB_00_stktex_generic_rockA": {
+      "modelAssetId": "140498639135512",
+      "glbFile": "build/tracks/black_forest/auxstoneb_00_stktex_generic_rockA.glb",
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://122449352043883",
+      "meshSize": [
+        3.000382900238037,
+        2.0671067237854004,
+        4.217913627624512
+      ],
+      "importFlipY180": true
+    },
+    "AuxStones09_00_stktex_generic_rockA": {
+      "modelAssetId": "93667635346099",
+      "glbFile": "build/tracks/black_forest/auxstones09_00_stktex_generic_rockA.glb",
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://83164692972970",
+      "meshSize": [
+        23.364171981811523,
+        53.837806701660156,
+        13.363449096679688
+      ],
+      "importFlipY180": true
+    },
+    "AuxStoneC_00_stktex_generic_rockA": {
+      "modelAssetId": "104521617062038",
+      "glbFile": "build/tracks/black_forest/auxstonec_00_stktex_generic_rockA.glb",
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://137870600103227",
+      "meshSize": [
+        47.89997863769531,
+        20.268796920776367,
+        33.54343032836914
+      ],
+      "importFlipY180": true
+    },
+    "AuxStonesA_00_stktex_generic_rockA": {
+      "modelAssetId": "124235288056821",
+      "glbFile": "build/tracks/black_forest/auxstonesa_00_stktex_generic_rockA.glb",
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://80944406861709",
+      "meshSize": [
+        62.739967346191406,
+        16.412824630737305,
+        37.790409088134766
+      ],
+      "importFlipY180": true
+    },
+    "AuxStump01_00_tree_stumps": {
+      "modelAssetId": "86124081507750",
+      "glbFile": "build/tracks/black_forest/auxstump01_00_tree_stumps.glb",
+      "texture": "tree_stumps.jpg",
+      "meshId": "rbxassetid://79424486728198",
+      "meshSize": [
+        43.56008529663086,
+        14.613914489746094,
+        24.412063598632812
+      ],
+      "importFlipY180": true
+    },
+    "AuxCow_00_cow": {
+      "modelAssetId": "112297629294433",
+      "glbFile": "build/tracks/black_forest/auxcow_00_cow.glb",
+      "texture": "cow.jpg",
+      "meshId": "rbxassetid://135294175754045",
+      "meshSize": [
+        43.05292510986328,
+        22.891239166259766,
+        95.58509826660156
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodpile_00_Woodpile": {
+      "modelAssetId": "78725526186486",
+      "glbFile": "build/tracks/black_forest/auxwoodpile_00_Woodpile.glb",
+      "texture": "Woodpile.jpg",
+      "meshId": "rbxassetid://84174546694734",
+      "meshSize": [
+        2.261110782623291,
+        2.440673351287842,
+        4.427215099334717
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodpileLow_00_Woodpile": {
+      "modelAssetId": "91204313050150",
+      "glbFile": "build/tracks/black_forest/auxwoodpilelow_00_Woodpile.glb",
+      "texture": "Woodpile.jpg",
+      "meshId": "rbxassetid://80903705678380",
+      "meshSize": [
+        2.0500268936157227,
+        2.440673589706421,
+        4.427217483520508
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodpileLowB_00_Woodpile": {
+      "modelAssetId": "73083304133946",
+      "glbFile": "build/tracks/black_forest/auxwoodpilelowb_00_Woodpile.glb",
+      "texture": "Woodpile.jpg",
+      "meshId": "rbxassetid://80903705678380",
+      "meshSize": [
+        2.0500268936157227,
+        2.440673589706421,
+        4.427217483520508
+      ],
+      "importFlipY180": true
+    },
+    "AuxAntlersHigh_00_deer_antlers": {
+      "modelAssetId": "79570293107952",
+      "glbFile": "build/tracks/black_forest/auxantlershigh_00_deer_antlers.glb",
+      "texture": "deer-antlers.jpg",
+      "meshId": "rbxassetid://80613606389821",
+      "meshSize": [
+        3.2807555198669434,
+        2.216482639312744,
+        3.1773083209991455
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartFlagB_00_stkflag_orangeStartingLine_a": {
+      "modelAssetId": "73170347727804",
+      "glbFile": "build/tracks/black_forest/auxstartflagb_00_stkflag_orangeStartingLine_a.glb",
+      "texture": "stkflag_orangeStartingLine_a.png",
+      "meshId": "rbxassetid://75562200527474",
+      "meshSize": [
+        2.0000009536743164,
+        11.158515930175781,
+        0.010005002841353416
+      ],
+      "importFlipY180": true
+    },
+    "AuxChairA_00_stktex_generic_WoodA": {
+      "modelAssetId": "75214611451317",
+      "glbFile": "build/tracks/black_forest/auxchaira_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://133115525612781",
+      "meshSize": [
+        6.153265953063965,
+        10.043136596679688,
+        6.447876930236816
+      ],
+      "importFlipY180": true
+    },
+    "AuxHouseTable_00_dark_wall_wood": {
+      "modelAssetId": "115809783129655",
+      "glbFile": "build/tracks/black_forest/auxhousetable_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://102949990674402",
+      "meshSize": [
+        6.18986177444458,
+        2.6736159324645996,
+        8.282825469970703
+      ],
+      "importFlipY180": true
+    },
+    "AuxTrainTrackB_00_stktex_generic_concreteA": {
+      "modelAssetId": "139178683982892",
+      "glbFile": "build/tracks/black_forest/auxtraintrackb_00_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://71242508457991",
+      "meshSize": [
+        68.98967742919922,
+        5.042804718017578,
+        121.03402709960938
+      ],
+      "importFlipY180": true
+    },
+    "AuxStairsA_00_dark_wall_wood": {
+      "modelAssetId": "90782543860304",
+      "glbFile": "build/tracks/black_forest/auxstairsa_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://80512492760724",
+      "meshSize": [
+        21.19070053100586,
+        11.666000366210938,
+        17.648666381835938
+      ],
+      "importFlipY180": true
+    },
+    "AuxStairsA_01_stktex_generic_WoodA": {
+      "modelAssetId": "100596420238208",
+      "glbFile": "build/tracks/black_forest/auxstairsa_01_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://106261042449621",
+      "meshSize": [
+        14.404317855834961,
+        12.064815521240234,
+        11.47463607788086
+      ],
+      "importFlipY180": true
+    },
+    "AuxStairBoard_00_dark_wall_wood": {
+      "modelAssetId": "82184219990992",
+      "glbFile": "build/tracks/black_forest/auxstairboard_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://134912028317710",
+      "meshSize": [
+        2.000000238418579,
+        0.7775523662567139,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartFlagA_00_stkflag_orangeStartingLine_a": {
+      "modelAssetId": "130113288668552",
+      "glbFile": "build/tracks/black_forest/auxstartflaga_00_stkflag_orangeStartingLine_a.glb",
+      "texture": "stkflag_orangeStartingLine_a.png",
+      "meshId": "rbxassetid://75562200527474",
+      "meshSize": [
+        2.0000009536743164,
+        11.158515930175781,
+        0.010005002841353416
+      ],
+      "importFlipY180": true
+    },
+    "AuxTeller_00_submesh": {
+      "modelAssetId": "103684752063074",
+      "glbFile": "build/tracks/black_forest/auxteller_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://117398107053313",
+      "meshSize": [
+        0.9839646816253662,
+        0.1839766800403595,
+        1.0346016883850098
+      ],
+      "importFlipY180": true
+    },
+    "AuxTopf_00_stk_metalDoor_a": {
+      "modelAssetId": "114705036970982",
+      "glbFile": "build/tracks/black_forest/auxtopf_00_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://140606620866149",
+      "meshSize": [
+        1.0104258060455322,
+        0.7331955432891846,
+        1.3655064105987549
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersStk_00_BlackEyedSusan": {
+      "modelAssetId": "86237648029680",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersstk_00_BlackEyedSusan.glb",
+      "texture": "BlackEyedSusan.png",
+      "meshId": "rbxassetid://99180930373855",
+      "meshSize": [
+        57.073455810546875,
+        6.692241668701172,
+        16.178112030029297
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersStk_01_Flower3": {
+      "modelAssetId": "109267873360593",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersstk_01_Flower3.glb",
+      "texture": "Flower3.png",
+      "meshId": "rbxassetid://81007469458114",
+      "meshSize": [
+        59.727256774902344,
+        7.554694175720215,
+        12.560934066772461
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersStk_02_Flower3F": {
+      "modelAssetId": "105572530140840",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersstk_02_Flower3F.glb",
+      "texture": "Flower3F.png",
+      "meshId": "rbxassetid://91201622537468",
+      "meshSize": [
+        59.105995178222656,
+        5.970815181732178,
+        12.083074569702148
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersStk_03_Flower5": {
+      "modelAssetId": "122693378513125",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersstk_03_Flower5.glb",
+      "texture": "Flower5.png",
+      "meshId": "rbxassetid://89796468738027",
+      "meshSize": [
+        32.967803955078125,
+        6.00902795791626,
+        10.290631294250488
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersStk_04_Flower5F": {
+      "modelAssetId": "119092622426152",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersstk_04_Flower5F.glb",
+      "texture": "Flower5F.png",
+      "meshId": "rbxassetid://139024029884071",
+      "meshSize": [
+        31.92169761657715,
+        2.1801600456237793,
+        9.520977973937988
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrassFlowersStk_05_stk_grassAlpha": {
+      "modelAssetId": "124516521873556",
+      "glbFile": "build/tracks/black_forest/auxgrassflowersstk_05_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://122048530320277",
+      "meshSize": [
+        66.39311218261719,
+        7.709296226501465,
+        17.218063354492188
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees2_00_birch_tree": {
+      "modelAssetId": "84602423328402",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees2_00_birch_tree.glb",
+      "texture": "birch_tree.png",
+      "meshId": "rbxassetid://94614666849115",
+      "meshSize": [
+        341.2596435546875,
+        75.61479187011719,
+        249.39739990234375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees2_01_fir_tree": {
+      "modelAssetId": "112102126410607",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees2_01_fir_tree.glb",
+      "texture": "fir_tree.png",
+      "meshId": "rbxassetid://84616044697366",
+      "meshSize": [
+        384.01849365234375,
+        95.17675018310547,
+        281.11236572265625
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees2_02_tree_b": {
+      "modelAssetId": "94203220290633",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees2_02_tree_b.glb",
+      "texture": "tree_b.png",
+      "meshId": "rbxassetid://125829518495975",
+      "meshSize": [
+        238.9716796875,
+        72.04576110839844,
+        214.86814880371094
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees2_03_tree_c": {
+      "modelAssetId": "72955741905944",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees2_03_tree_c.glb",
+      "texture": "tree_c.png",
+      "meshId": "rbxassetid://76852135483910",
+      "meshSize": [
+        363.7177734375,
+        78.88282775878906,
+        263.0248107910156
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees2_04_tree_d": {
+      "modelAssetId": "90975001254384",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees2_04_tree_d.glb",
+      "texture": "tree_d.png",
+      "meshId": "rbxassetid://72737117007949",
+      "meshSize": [
+        367.3594665527344,
+        63.89444351196289,
+        219.00189208984375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees2A_00_fir_tree": {
+      "modelAssetId": "100293168211203",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees2a_00_fir_tree.glb",
+      "texture": "fir_tree.png",
+      "meshId": "rbxassetid://123493383266881",
+      "meshSize": [
+        73.01570892333984,
+        38.91651153564453,
+        40.81098937988281
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4_00_birch_tree": {
+      "modelAssetId": "86277192646010",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4_00_birch_tree.glb",
+      "texture": "birch_tree.png",
+      "meshId": "rbxassetid://73839166686525",
+      "meshSize": [
+        182.6402130126953,
+        54.328224182128906,
+        165.68994140625
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4_01_fir_tree": {
+      "modelAssetId": "89530933810191",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4_01_fir_tree.glb",
+      "texture": "fir_tree.png",
+      "meshId": "rbxassetid://89888714335418",
+      "meshSize": [
+        427.35870361328125,
+        156.72227478027344,
+        433.89031982421875
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4_02_tree_b": {
+      "modelAssetId": "97474353174464",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4_02_tree_b.glb",
+      "texture": "tree_b.png",
+      "meshId": "rbxassetid://87994653259874",
+      "meshSize": [
+        381.8109130859375,
+        91.31802368164062,
+        155.30267333984375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4_03_tree_c": {
+      "modelAssetId": "107427456930894",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4_03_tree_c.glb",
+      "texture": "tree_c.png",
+      "meshId": "rbxassetid://82129049142113",
+      "meshSize": [
+        422.8404541015625,
+        145.4099578857422,
+        436.68194580078125
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4_04_tree_d": {
+      "modelAssetId": "79060418150948",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4_04_tree_d.glb",
+      "texture": "tree_d.png",
+      "meshId": "rbxassetid://72919565543082",
+      "meshSize": [
+        409.51080322265625,
+        135.5341339111328,
+        394.6781005859375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4_05_willow_tree": {
+      "modelAssetId": "135865397293895",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4_05_willow_tree.glb",
+      "texture": "willow_tree.png",
+      "meshId": "rbxassetid://95093575455188",
+      "meshSize": [
+        274.687744140625,
+        83.30461120605469,
+        143.38299560546875
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4A_00_fir_tree": {
+      "modelAssetId": "109545263627017",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4a_00_fir_tree.glb",
+      "texture": "fir_tree.png",
+      "meshId": "rbxassetid://92158193924887",
+      "meshSize": [
+        505.57867431640625,
+        79.81342315673828,
+        267.70721435546875
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4A_01_tree_b": {
+      "modelAssetId": "86984910308771",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4a_01_tree_b.glb",
+      "texture": "tree_b.png",
+      "meshId": "rbxassetid://100750092049932",
+      "meshSize": [
+        130.8657684326172,
+        28.96210289001465,
+        81.75350189208984
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4A_02_tree_c": {
+      "modelAssetId": "91155859358507",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4a_02_tree_c.glb",
+      "texture": "tree_c.png",
+      "meshId": "rbxassetid://110060336692668",
+      "meshSize": [
+        507.0376281738281,
+        72.42727661132812,
+        247.00184631347656
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees4A_03_tree_d": {
+      "modelAssetId": "134430795048225",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees4a_03_tree_d.glb",
+      "texture": "tree_d.png",
+      "meshId": "rbxassetid://139688656429591",
+      "meshSize": [
+        503.02099609375,
+        70.92988586425781,
+        262.2086181640625
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees5_00_birch_tree": {
+      "modelAssetId": "88744504680137",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees5_00_birch_tree.glb",
+      "texture": "birch_tree.png",
+      "meshId": "rbxassetid://117384582793383",
+      "meshSize": [
+        454.02581787109375,
+        106.44378662109375,
+        647.236083984375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees5_01_fir_tree": {
+      "modelAssetId": "127005387053787",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees5_01_fir_tree.glb",
+      "texture": "fir_tree.png",
+      "meshId": "rbxassetid://70619352087667",
+      "meshSize": [
+        571.5469970703125,
+        106.61904907226562,
+        699.7338256835938
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees5_02_tree_b": {
+      "modelAssetId": "71353971041131",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees5_02_tree_b.glb",
+      "texture": "tree_b.png",
+      "meshId": "rbxassetid://134767138720649",
+      "meshSize": [
+        395.9247741699219,
+        100.15385437011719,
+        662.0855712890625
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees5_03_tree_c": {
+      "modelAssetId": "103709920378698",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees5_03_tree_c.glb",
+      "texture": "tree_c.png",
+      "meshId": "rbxassetid://110854525498296",
+      "meshSize": [
+        489.1988830566406,
+        93.45365905761719,
+        687.41845703125
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees5_04_tree_d": {
+      "modelAssetId": "95794878335048",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees5_04_tree_d.glb",
+      "texture": "tree_d.png",
+      "meshId": "rbxassetid://1064183",
+      "meshSize": [
+        494.689208984375,
+        100.21342468261719,
+        672.506103515625
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees5_05_willow_tree": {
+      "modelAssetId": "80322680542267",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees5_05_willow_tree.glb",
+      "texture": "willow_tree.png",
+      "meshId": "rbxassetid://111996058821381",
+      "meshSize": [
+        302.91839599609375,
+        76.5386962890625,
+        397.4303283691406
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees7_00_fir_tree": {
+      "modelAssetId": "137190391803664",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees7_00_fir_tree.glb",
+      "texture": "fir_tree.png",
+      "meshId": "rbxassetid://86844114951529",
+      "meshSize": [
+        173.0938720703125,
+        78.97303771972656,
+        285.01019287109375
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees9_00_birch_tree": {
+      "modelAssetId": "113544101607410",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees9_00_birch_tree.glb",
+      "texture": "birch_tree.png",
+      "meshId": "rbxassetid://133075046664872",
+      "meshSize": [
+        15.283812522888184,
+        43.22943115234375,
+        15.283692359924316
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees9_01_fir_tree": {
+      "modelAssetId": "140521300475459",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees9_01_fir_tree.glb",
+      "texture": "fir_tree.png",
+      "meshId": "rbxassetid://135538865716748",
+      "meshSize": [
+        678.5447998046875,
+        157.03363037109375,
+        309.564453125
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees9_02_tree_c": {
+      "modelAssetId": "76071019061928",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees9_02_tree_c.glb",
+      "texture": "tree_c.png",
+      "meshId": "rbxassetid://113699321993160",
+      "meshSize": [
+        638.328125,
+        140.25161743164062,
+        251.89364624023438
+      ],
+      "importFlipY180": true
+    },
+    "AuxLowpolyTrees9_03_tree_d": {
+      "modelAssetId": "104100619802714",
+      "glbFile": "build/tracks/black_forest/auxlowpolytrees9_03_tree_d.glb",
+      "texture": "tree_d.png",
+      "meshId": "rbxassetid://138838225780243",
+      "meshSize": [
+        621.208740234375,
+        139.43328857421875,
+        323.1284484863281
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrows3_00_stkflag_orangeBooster_a": {
+      "modelAssetId": "84753004492700",
+      "glbFile": "build/tracks/black_forest/auxarrows3_00_stkflag_orangeBooster_a.glb",
+      "texture": "stkflag_orangeBooster_a.png",
+      "meshId": "rbxassetid://74963983254396",
+      "meshSize": [
+        193.81459045410156,
+        34.68243408203125,
+        193.9514617919922
+      ],
+      "importFlipY180": true
+    },
+    "AuxWater23_00_stktex_waterfall_a": {
+      "modelAssetId": "117256198846495",
+      "glbFile": "build/tracks/black_forest/auxwater23_00_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://114587910793225",
+      "meshSize": [
+        35.24941635131836,
+        3.781390905380249,
+        9.452986717224121
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterRef_00_gfx_distord_AlphaTested": {
+      "modelAssetId": "103203252737458",
+      "glbFile": "build/tracks/black_forest/auxwaterref_00_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://71105121180159",
+      "meshSize": [
+        35.24941635131836,
+        3.781390905380249,
+        9.7162446975708
+      ],
+      "importFlipY180": true
+    },
+    "AuxSmallClouds1_00_gfx_cloudAnimated_a": {
+      "modelAssetId": "78861199779531",
+      "glbFile": "build/tracks/black_forest/auxsmallclouds1_00_gfx_cloudAnimated_a.glb",
+      "texture": "gfx_cloudAnimated_a.png",
+      "meshId": "rbxassetid://138470729778098",
+      "meshSize": [
+        345.927490234375,
+        149.6820831298828,
+        773.3525390625
+      ],
+      "importFlipY180": true
+    },
+    "AuxSmallClouds2_00_gfx_cloudAnimated_a": {
+      "modelAssetId": "129262448809173",
+      "glbFile": "build/tracks/black_forest/auxsmallclouds2_00_gfx_cloudAnimated_a.glb",
+      "texture": "gfx_cloudAnimated_a.png",
+      "meshId": "rbxassetid://140735612677748",
+      "meshSize": [
+        2048.0,
+        499.572021484375,
+        1605.455078125
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterA_00_jungleWater": {
+      "modelAssetId": "107976114953324",
+      "glbFile": "build/tracks/black_forest/auxwatera_00_jungleWater.glb",
+      "texture": "jungleWater.png",
+      "meshId": "rbxassetid://88426069653889",
+      "meshSize": [
+        44.95554733276367,
+        8.348944664001465,
+        37.82651901245117
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterA_01_stktex_waterfall_a": {
+      "modelAssetId": "98271701991042",
+      "glbFile": "build/tracks/black_forest/auxwatera_01_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://106325156618741",
+      "meshSize": [
+        37.93049240112305,
+        8.040389060974121,
+        30.238004684448242
+      ],
+      "importFlipY180": true
+    },
+    "AuxTrainRail_00_stktex_generic_concreteA": {
+      "modelAssetId": "132085887720082",
+      "glbFile": "build/tracks/black_forest/auxtrainrail_00_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://129242890783554",
+      "meshSize": [
+        431.30828857421875,
+        28.84249496459961,
+        78.96311950683594
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodPlanks_00_dark_wall_wood": {
+      "modelAssetId": "75121342599939",
+      "glbFile": "build/tracks/black_forest/auxwoodplanks_00_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://107621698211041",
+      "meshSize": [
+        20.869544982910156,
+        14.565570831298828,
+        38.997314453125
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterRefraction11_00_gfx_distord_AlphaTested": {
+      "modelAssetId": "129956343754418",
+      "glbFile": "build/tracks/black_forest/auxwaterrefraction11_00_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://119410509113277",
+      "meshSize": [
+        41.922481536865234,
+        50.37615203857422,
+        42.547401428222656
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterB_00_stktex_waterfall_a": {
+      "modelAssetId": "73478402798135",
+      "glbFile": "build/tracks/black_forest/auxwaterb_00_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://123036461725503",
+      "meshSize": [
+        18.744428634643555,
+        42.761802673339844,
+        10.284979820251465
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose1_00_s1": {
+      "modelAssetId": "115274195496599",
+      "glbFile": "build/tracks/black_forest/auxroadclose1_00_s1.glb",
+      "texture": "s1.jpg",
+      "meshId": "rbxassetid://118823316013425",
+      "meshSize": [
+        1.1258503198623657,
+        1.2934956550598145,
+        2.0545644760131836
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose1_01_s3": {
+      "modelAssetId": "129843431561104",
+      "glbFile": "build/tracks/black_forest/auxroadclose1_01_s3.glb",
+      "texture": "s3.png",
+      "meshId": "rbxassetid://108920615388979",
+      "meshSize": [
+        0.29026883840560913,
+        0.6964976191520691,
+        0.6412410736083984
+      ],
+      "importFlipY180": true
+    },
+    "AuxRailcrossinggate_00_stkt_rustedMetal_a": {
+      "modelAssetId": "103586894454105",
+      "glbFile": "build/tracks/black_forest/auxrailcrossinggate_00_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://109698886967599",
+      "meshSize": [
+        0.1367046982049942,
+        5.998505592346191,
+        0.1367044746875763
+      ],
+      "importFlipY180": true
+    },
+    "AuxRailcrossinggate_01_stktex_generic_concreteA": {
+      "modelAssetId": "72315040669221",
+      "glbFile": "build/tracks/black_forest/auxrailcrossinggate_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://114855867599612",
+      "meshSize": [
+        0.7959648370742798,
+        1.5404882431030273,
+        0.705513060092926
+      ],
+      "importFlipY180": true
+    },
+    "AuxGreenlight_00_gfxGlow_green_a": {
+      "modelAssetId": "131728957197283",
+      "glbFile": "build/tracks/black_forest/auxgreenlight_00_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://135868118670298",
+      "meshSize": [
+        0.3925820589065552,
+        0.41278505325317383,
+        0.10035254061222076
+      ],
+      "importFlipY180": true
+    },
+    "AuxRedLight_00_gfxGlow_red_a": {
+      "modelAssetId": "83233231112694",
+      "glbFile": "build/tracks/black_forest/auxredlight_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://111422667600641",
+      "meshSize": [
+        0.3925820589065552,
+        0.41278505325317383,
+        0.10035254061222076
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibAnimgrassAMain_00_stk_grassAlpha": {
+      "modelAssetId": "130074060256408",
+      "glbFile": "build/tracks/black_forest/auxstklibanimgrassamain_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://92103524314420",
+      "meshSize": [
+        67.8834228515625,
+        27.82794761657715,
+        132.61968994140625
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibAnimgrassAMainB_00_stk_grassAlpha": {
+      "modelAssetId": "102277980757887",
+      "glbFile": "build/tracks/black_forest/auxstklibanimgrassamainb_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://121631256129677",
+      "meshSize": [
+        107.1725082397461,
+        5.127952575683594,
+        32.356056213378906
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibAnimgrassAMainC_00_stk_grassAlpha": {
+      "modelAssetId": "104530647650162",
+      "glbFile": "build/tracks/black_forest/auxstklibanimgrassamainc_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://122073423995172",
+      "meshSize": [
+        38.622257232666016,
+        26.990806579589844,
+        48.341739654541016
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibAnimgrassAMain09_00_stk_grassAlpha": {
+      "modelAssetId": "87223158811553",
+      "glbFile": "build/tracks/black_forest/auxstklibanimgrassamain09_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://77663949296693",
+      "meshSize": [
+        52.167640686035156,
+        26.193925857543945,
+        117.00049591064453
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibOldschoollampAMain_00_gfxGlow_yellow_a": {
+      "modelAssetId": "91951951717222",
+      "glbFile": "build/tracks/black_forest/auxstkliboldschoollampamain_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://110562086329974",
+      "meshSize": [
+        0.2083272933959961,
+        0.34672218561172485,
+        0.20832733809947968
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibOldschoollampAMain_01_stk_generic_grid_b": {
+      "modelAssetId": "79708692945631",
+      "glbFile": "build/tracks/black_forest/auxstkliboldschoollampamain_01_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://123227501383762",
+      "meshSize": [
+        0.24917839467525482,
+        0.4543851315975189,
+        0.2491784691810608
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibOldschoollampAMain_02_stk_goldMetal_a": {
+      "modelAssetId": "80597747813988",
+      "glbFile": "build/tracks/black_forest/auxstkliboldschoollampamain_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://135140587641912",
+      "meshSize": [
+        0.1479782909154892,
+        0.08650967478752136,
+        0.1479783058166504
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibOldschoollampAMain_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "125887637122504",
+      "glbFile": "build/tracks/black_forest/auxstkliboldschoollampamain_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://89705439262170",
+      "meshSize": [
+        1.4510314464569092,
+        0.7973188757896423,
+        1.4510315656661987
+      ],
+      "importFlipY180": true
+    },
+    "AuxStklibSteamengine_00_stklib_steamLocomotive_a": {
+      "modelAssetId": "122026991265279",
+      "glbFile": "build/tracks/black_forest/auxstklibsteamengine_00_stklib_steamLocomotive_a.glb",
+      "texture": "stklib_steamLocomotive_a.png",
+      "meshId": "rbxassetid://116882607352204",
+      "meshSize": [
+        5.709764003753662,
+        3.539447069168091,
+        2.217526912689209
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodlodge_00_door": {
+      "modelAssetId": "77783654937917",
+      "glbFile": "build/tracks/black_forest/auxwoodlodge_00_door.glb",
+      "texture": "door.jpg",
+      "meshId": "rbxassetid://95714787003492",
+      "meshSize": [
+        8.192900224912592e-08,
+        1.526585340499878,
+        0.9371585249900818
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodlodge_01_hacienda_ground": {
+      "modelAssetId": "97375022069041",
+      "glbFile": "build/tracks/black_forest/auxwoodlodge_01_hacienda_ground.glb",
+      "texture": "hacienda_ground.jpg",
+      "meshId": "rbxassetid://125179505234501",
+      "meshSize": [
+        2.000000238418579,
+        3.708223819732666,
+        2.000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodlodge_02_roof_3": {
+      "modelAssetId": "87470004633284",
+      "glbFile": "build/tracks/black_forest/auxwoodlodge_02_roof_3.glb",
+      "texture": "roof_3.jpg",
+      "meshId": "rbxassetid://113117160914679",
+      "meshSize": [
+        9.692036628723145,
+        4.088984489440918,
+        11.863409042358398
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodlodge_03_stk_woodWindowA": {
+      "modelAssetId": "79800572969134",
+      "glbFile": "build/tracks/black_forest/auxwoodlodge_03_stk_woodWindowA.glb",
+      "texture": "stk_woodWindowA.png",
+      "meshId": "rbxassetid://85396849922962",
+      "meshSize": [
+        5.998829806230788e-07,
+        2.8618617057800293,
+        6.861861705780029
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodlodge_04_stktex_generic_WoodA": {
+      "modelAssetId": "87466582342573",
+      "glbFile": "build/tracks/black_forest/auxwoodlodge_04_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://110287600253928",
+      "meshSize": [
+        8.819036483764648,
+        6.6112565994262695,
+        10.861639022827148
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "132800049740252",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://92968115837774",
+      "meshSize": [
+        10.0,
+        0.2321256697177887,
+        1.7359427213668823
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_01_stk_redMetal_a": {
+      "modelAssetId": "122205711403921",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_01_stk_redMetal_a.glb",
+      "texture": "stk_redMetal_a.png",
+      "meshId": "rbxassetid://91307509509058",
+      "meshSize": [
+        1.8878296613693237,
+        0.32667648792266846,
+        1.2007828950881958
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAGear_00_stk_emptyPanel_b": {
+      "modelAssetId": "72564354648643",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteragear_00_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://128113678025888",
+      "meshSize": [
+        0.03609095886349678,
+        1.2227973937988281,
+        1.2227976322174072
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAMain_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "123914229037755",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteramain_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://96904330447985",
+      "meshSize": [
+        11.192900657653809,
+        6.497071266174316,
+        16.221683502197266
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAMain_01_stk_emptyPanel_b": {
+      "modelAssetId": "87031772590799",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteramain_01_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://92199432793605",
+      "meshSize": [
+        3.4649109840393066,
+        1.8961267471313477,
+        7.134840965270996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAMain_02_stk_grainElevatorLogoA": {
+      "modelAssetId": "105087153633482",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteramain_02_stk_grainElevatorLogoA.glb",
+      "texture": "stk_grainElevatorLogoA.png",
+      "meshId": "rbxassetid://112168607678923",
+      "meshSize": [
+        7.864559650421143,
+        3.470411777496338,
+        11.468006134033203
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAMain_03_stk_redMetal_a": {
+      "modelAssetId": "102927842425047",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteramain_03_stk_redMetal_a.glb",
+      "texture": "stk_redMetal_a.png",
+      "meshId": "rbxassetid://80538323638766",
+      "meshSize": [
+        18.186126708984375,
+        8.818338394165039,
+        16.941463470458984
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAMain_04_stkflag_leatherPatern_a": {
+      "modelAssetId": "79954244068449",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteramain_04_stkflag_leatherPatern_a.glb",
+      "texture": "stkflag_leatherPatern_a.png",
+      "meshId": "rbxassetid://131986958332761",
+      "meshSize": [
+        16.457931518554688,
+        8.601327896118164,
+        9.68549919128418
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAMain_05_stkt_rustedMetal_a": {
+      "modelAssetId": "127091823452323",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteramain_05_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://99477812854857",
+      "meshSize": [
+        11.388566970825195,
+        7.060763835906982,
+        14.60968017578125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAMain_06_stktex_warning_a": {
+      "modelAssetId": "93390028497854",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesteramain_06_stktex_warning_a.glb",
+      "texture": "stktex_warning_a.png",
+      "meshId": "rbxassetid://116300983249540",
+      "meshSize": [
+        11.756216049194336,
+        3.3224947452545166,
+        16.883060455322266
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAWheat_00_stk_wheatA_anim": {
+      "modelAssetId": "133670274328969",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterawheat_00_stk_wheatA_anim.glb",
+      "texture": "stk_wheatA_anim.png",
+      "meshId": "rbxassetid://131037218003136",
+      "meshSize": [
+        10.84406852722168,
+        7.900732517242432,
+        17.47469711303711
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterARotor_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "82253673672329",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterarotor_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://107376441767564",
+      "meshSize": [
+        11.195291519165039,
+        0.49952027201652527,
+        0.5767970085144043
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterARotor_01_stk_redMetal_a": {
+      "modelAssetId": "96376050555810",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterarotor_01_stk_redMetal_a.glb",
+      "texture": "stk_redMetal_a.png",
+      "meshId": "rbxassetid://117641881133432",
+      "meshSize": [
+        9.178153038024902,
+        2.7500243186950684,
+        3.175455093383789
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterARotor_02_stktex_generic_WoodA": {
+      "modelAssetId": "88261560029385",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterarotor_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://82530636295372",
+      "meshSize": [
+        10.111551284790039,
+        3.1817941665649414,
+        3.641525983810425
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAScrew_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "127481243746684",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterascrew_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://88328771825680",
+      "meshSize": [
+        10.806737899780273,
+        1.0014522075653076,
+        1.0238516330718994
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAScrew_01_stk_greyMetal_a": {
+      "modelAssetId": "101113103686573",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterascrew_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://79209136866808",
+      "meshSize": [
+        10.6589994430542,
+        1.4952813386917114,
+        1.5287258625030518
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAScrew_02_stk_redMetal_a": {
+      "modelAssetId": "104703201261628",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterascrew_02_stk_redMetal_a.glb",
+      "texture": "stk_redMetal_a.png",
+      "meshId": "rbxassetid://111266117128811",
+      "meshSize": [
+        2.7970433235168457,
+        1.0184382200241089,
+        0.9824545383453369
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stk_combineHarvester_a_StkCombineharvesterAScrew_03_stk_wheatA_anim": {
+      "modelAssetId": "128435020390693",
+      "glbFile": "build/tracks/black_forest/lib_stk_combineharvester_a_stkcombineharvesterascrew_03_stk_wheatA_anim.glb",
+      "texture": "stk_wheatA_anim.png",
+      "meshId": "rbxassetid://112556266290919",
+      "meshSize": [
+        8.060922622680664,
+        1.7385708093643188,
+        1.6783931255340576
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_00_submesh": {
+      "modelAssetId": "89593138657163",
+      "glbFile": "build/tracks/black_forest/lib_stklib_armchair_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://139521783784972",
+      "meshSize": [
+        0.734271764755249,
+        0.08708776533603668,
+        0.8298531770706177
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_01_stk_generic_wickerA": {
+      "modelAssetId": "132766647987090",
+      "glbFile": "build/tracks/black_forest/lib_stklib_armchair_a_01_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://97937895951205",
+      "meshSize": [
+        0.9398552179336548,
+        1.2722160816192627,
+        1.1039042472839355
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnBirch_a_00_birch_a": {
+      "modelAssetId": "130794310987097",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumnbirch_a_00_birch_a.glb",
+      "texture": "birch_a.png",
+      "meshId": "rbxassetid://131436041057229",
+      "meshSize": [
+        7.183990478515625,
+        11.499245643615723,
+        5.522730827331543
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnBirch_a_01_birch_b": {
+      "modelAssetId": "92567541491031",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumnbirch_a_01_birch_b.glb",
+      "texture": "birch_b.png",
+      "meshId": "rbxassetid://99544275728996",
+      "meshSize": [
+        2.457961082458496,
+        12.586427688598633,
+        3.727853298187256
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_b_00_stktex_autumnLeaf_a": {
+      "modelAssetId": "127796115194436",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_b_00_stktex_autumnLeaf_a.glb",
+      "texture": "stktex_autumnLeaf_a.png",
+      "meshId": "rbxassetid://82979512061755",
+      "meshSize": [
+        12.04829216003418,
+        9.16367244720459,
+        9.887142181396484
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_b_01_stktex_generic_WoodB": {
+      "modelAssetId": "102490890648631",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_b_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://126272035406737",
+      "meshSize": [
+        6.926745414733887,
+        12.07737922668457,
+        6.129245281219482
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_c_00_leaf_a": {
+      "modelAssetId": "72564380353914",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_c_00_leaf_a.glb",
+      "texture": "leaf_a.png",
+      "meshId": "rbxassetid://89092620319235",
+      "meshSize": [
+        11.239847183227539,
+        11.492237091064453,
+        13.312265396118164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_c_01_stktex_treeBark_a": {
+      "modelAssetId": "95700923329616",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_c_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://135955850433311",
+      "meshSize": [
+        9.3629150390625,
+        15.125844955444336,
+        7.998290061950684
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_d_00_stk_autumnSmallBush_a": {
+      "modelAssetId": "134482912776621",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_d_00_stk_autumnSmallBush_a.glb",
+      "texture": "stk_autumnSmallBush_a.png",
+      "meshId": "rbxassetid://123735381596353",
+      "meshSize": [
+        11.878616333007812,
+        10.98849105834961,
+        13.607809066772461
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_d_01_stktex_generic_WoodB": {
+      "modelAssetId": "127345957242551",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_d_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://95807776757962",
+      "meshSize": [
+        5.914032936096191,
+        12.235363006591797,
+        7.26434326171875
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_e_00_stktex_autumnLeaf_b": {
+      "modelAssetId": "74753852321179",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_e_00_stktex_autumnLeaf_b.glb",
+      "texture": "stktex_autumnLeaf_b.png",
+      "meshId": "rbxassetid://137974925433568",
+      "meshSize": [
+        24.46087074279785,
+        9.609796524047852,
+        11.036598205566406
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_e_01_stktex_treeBark_a": {
+      "modelAssetId": "100496758810313",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_e_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://74255479706666",
+      "meshSize": [
+        14.330179214477539,
+        13.671055793762207,
+        8.063394546508789
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_f_00_stktex_autumnLeaf_b": {
+      "modelAssetId": "111553480167496",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_f_00_stktex_autumnLeaf_b.glb",
+      "texture": "stktex_autumnLeaf_b.png",
+      "meshId": "rbxassetid://105655858166695",
+      "meshSize": [
+        21.989582061767578,
+        13.869001388549805,
+        21.878646850585938
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_f_01_stktex_generic_WoodB": {
+      "modelAssetId": "88902835576116",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_f_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://97439646490153",
+      "meshSize": [
+        11.210700988769531,
+        15.413311958312988,
+        11.161590576171875
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_g_00_stktex_autumnLeaf_b": {
+      "modelAssetId": "71103776156370",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_g_00_stktex_autumnLeaf_b.glb",
+      "texture": "stktex_autumnLeaf_b.png",
+      "meshId": "rbxassetid://127391526489328",
+      "meshSize": [
+        20.822101593017578,
+        11.698646545410156,
+        20.987266540527344
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_g_01_stktex_generic_WoodB": {
+      "modelAssetId": "76480370896323",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumntree_g_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://80346357067435",
+      "meshSize": [
+        11.164709091186523,
+        14.134902000427246,
+        10.420455932617188
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnWillow_a_00_willow_a": {
+      "modelAssetId": "114989393032418",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumnwillow_a_00_willow_a.glb",
+      "texture": "willow_a.png",
+      "meshId": "rbxassetid://95735835794912",
+      "meshSize": [
+        8.237910270690918,
+        14.958136558532715,
+        8.285440444946289
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnWillow_a_01_willow_b": {
+      "modelAssetId": "118195185162768",
+      "glbFile": "build/tracks/black_forest/lib_stklib_autumnwillow_a_01_willow_b.glb",
+      "texture": "willow_b.png",
+      "meshId": "rbxassetid://116578007872049",
+      "meshSize": [
+        5.615429878234863,
+        13.362248420715332,
+        3.634274482727051
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_00_stk_generic_wickerA": {
+      "modelAssetId": "82626670897986",
+      "glbFile": "build/tracks/black_forest/lib_stklib_bambootorch_a_00_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://104863824481924",
+      "meshSize": [
+        0.7432100772857666,
+        1.522749900817871,
+        0.7432100176811218
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_01_stktex_animatedFire_a": {
+      "modelAssetId": "106314552435654",
+      "glbFile": "build/tracks/black_forest/lib_stklib_bambootorch_a_01_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://109955496276975",
+      "meshSize": [
+        0.7732009887695312,
+        0.7732009887695312,
+        0.7732009887695312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_02_stktex_generic_bambooB": {
+      "modelAssetId": "122256254809837",
+      "glbFile": "build/tracks/black_forest/lib_stklib_bambootorch_a_02_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://94448994999455",
+      "meshSize": [
+        0.5936018228530884,
+        6.733172416687012,
+        0.5988767743110657
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_03_stktex_rope_a": {
+      "modelAssetId": "99699968157801",
+      "glbFile": "build/tracks/black_forest/lib_stklib_bambootorch_a_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://102738028853108",
+      "meshSize": [
+        0.2595426142215729,
+        0.24741172790527344,
+        0.2595426142215729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bird_a_00_stklib_bird_a": {
+      "modelAssetId": "132609039212404",
+      "glbFile": "build/tracks/black_forest/lib_stklib_bird_a_00_stklib_bird_a.glb",
+      "texture": "stklib_bird_a.jpg",
+      "meshId": "rbxassetid://94129654212472",
+      "meshSize": [
+        3.5311927795410156,
+        1.7444634437561035,
+        3.487372875213623
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cattail_a_00_stktex_cattail_diff_a": {
+      "modelAssetId": "92129347565238",
+      "glbFile": "build/tracks/black_forest/lib_stklib_cattail_a_00_stktex_cattail_diff_a.glb",
+      "texture": "stktex_cattail_diff_a.png",
+      "meshId": "rbxassetid://84823559042034",
+      "meshSize": [
+        5.257827281951904,
+        7.3421630859375,
+        4.536755561828613
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cornPlant_a_00_stktex_cornPlant_a": {
+      "modelAssetId": "117768645021895",
+      "glbFile": "build/tracks/black_forest/lib_stklib_cornplant_a_00_stktex_cornPlant_a.glb",
+      "texture": "stktex_cornPlant_a.png",
+      "meshId": "rbxassetid://83501224638929",
+      "meshSize": [
+        3.736070156097412,
+        7.139101982116699,
+        1.992448329925537
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_deadBranch_a_00_trees_bark_001_col": {
+      "modelAssetId": "121783888037884",
+      "glbFile": "build/tracks/black_forest/lib_stklib_deadbranch_a_00_trees_bark_001_col.glb",
+      "texture": "trees_bark_001_col.jpg",
+      "meshId": "rbxassetid://133653747063980",
+      "meshSize": [
+        134.35401916503906,
+        88.22186279296875,
+        104.94903564453125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fern_a_00_stktex_fern_diff_a": {
+      "modelAssetId": "88895878874662",
+      "glbFile": "build/tracks/black_forest/lib_stklib_fern_a_00_stktex_fern_diff_a.glb",
+      "texture": "stktex_fern_diff_a.png",
+      "meshId": "rbxassetid://72827777582236",
+      "meshSize": [
+        4.783243179321289,
+        2.2124338150024414,
+        4.165684700012207
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_gramophone_a_00_stk_gramaphone_a": {
+      "modelAssetId": "116497619241462",
+      "glbFile": "build/tracks/black_forest/lib_stklib_gramophone_a_00_stk_gramaphone_a.glb",
+      "texture": "stk_gramaphone_a.png",
+      "meshId": "rbxassetid://131728448882095",
+      "meshSize": [
+        6.3375043869018555,
+        7.082154273986816,
+        4.661743640899658
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hayBall_a_00_stklib_hayBall_diff_a": {
+      "modelAssetId": "84970529984020",
+      "glbFile": "build/tracks/black_forest/lib_stklib_hayball_a_00_stklib_hayBall_diff_a.glb",
+      "texture": "stklib_hayBall_diff_a.png",
+      "meshId": "rbxassetid://125825696853078",
+      "meshSize": [
+        5.297355651855469,
+        5.297355651855469,
+        3.3735668659210205
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_00_stk_endLog_a": {
+      "modelAssetId": "137688026881399",
+      "glbFile": "build/tracks/black_forest/lib_stklib_logbarrier_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://91717735714377",
+      "meshSize": [
+        18.303916931152344,
+        2.556490421295166,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "120092915794734",
+      "glbFile": "build/tracks/black_forest/lib_stklib_logbarrier_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://83804055877254",
+      "meshSize": [
+        18.303916931152344,
+        4.177240371704102,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowRockBarrier_a_00_stk_generic_grassB": {
+      "modelAssetId": "85487810719109",
+      "glbFile": "build/tracks/black_forest/lib_stklib_lowrockbarrier_a_00_stk_generic_grassB.glb",
+      "texture": "stk_generic_grassB.png",
+      "meshId": "rbxassetid://119305678311459",
+      "meshSize": [
+        185.36349487304688,
+        30.68587875366211,
+        75.27738952636719
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowRockBarrier_a_01_stktex_generic_earth_a": {
+      "modelAssetId": "75247218292108",
+      "glbFile": "build/tracks/black_forest/lib_stklib_lowrockbarrier_a_01_stktex_generic_earth_a.glb",
+      "texture": "stktex_generic_earth_a.png",
+      "meshId": "rbxassetid://110652085380673",
+      "meshSize": [
+        185.36349487304688,
+        32.068111419677734,
+        75.27738952636719
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowRockBarrier_a_02_stktex_generic_rockA": {
+      "modelAssetId": "124457776090085",
+      "glbFile": "build/tracks/black_forest/lib_stklib_lowrockbarrier_a_02_stktex_generic_rockA.glb",
+      "texture": "stktex_generic_rockA.png",
+      "meshId": "rbxassetid://124334227528110",
+      "meshSize": [
+        172.58404541015625,
+        48.34773254394531,
+        57.64380645751953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mushroom_a_00_stk_mushroom_a": {
+      "modelAssetId": "125107211735296",
+      "glbFile": "build/tracks/black_forest/lib_stklib_mushroom_a_00_stk_mushroom_a.glb",
+      "texture": "stk_mushroom_a.png",
+      "meshId": "rbxassetid://129382625830148",
+      "meshSize": [
+        3.347242593765259,
+        0.6544690728187561,
+        2.046888828277588
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_mushroom_b_00_stk_mushroom_b": {
+      "modelAssetId": "109076309084001",
+      "glbFile": "build/tracks/black_forest/lib_stklib_mushroom_b_00_stk_mushroom_b.glb",
+      "texture": "stk_mushroom_b.png",
+      "meshId": "rbxassetid://99042561148262",
+      "meshSize": [
+        1.6728928089141846,
+        2.822648286819458,
+        1.5008244514465332
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_00_stklib_oldLantern_ao_a": {
+      "modelAssetId": "132879848357281",
+      "glbFile": "build/tracks/black_forest/lib_stklib_oldlantern_a_00_stklib_oldLantern_ao_a.glb",
+      "texture": "stklib_oldLantern_ao_a.png",
+      "meshId": "rbxassetid://76220768314771",
+      "meshSize": [
+        0.726926863193512,
+        1.0583715438842773,
+        0.7269265651702881
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_StklibOldlanternGlowA_00_gfxGlow_yellow_a": {
+      "modelAssetId": "94699538438346",
+      "glbFile": "build/tracks/black_forest/lib_stklib_oldlantern_a_stkliboldlanternglowa_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://118992190597824",
+      "meshSize": [
+        0.39569202065467834,
+        0.5727113485336304,
+        0.39569202065467834
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_00_stk_goldMetal_a": {
+      "modelAssetId": "133674023966804",
+      "glbFile": "build/tracks/black_forest/lib_stklib_oldlibrarylamp_a_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://89991275009333",
+      "meshSize": [
+        0.35409948229789734,
+        0.05443517863750458,
+        0.408878892660141
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_01_stkflag_asianPaperLantern_a": {
+      "modelAssetId": "136543632228743",
+      "glbFile": "build/tracks/black_forest/lib_stklib_oldlibrarylamp_a_01_stkflag_asianPaperLantern_a.glb",
+      "texture": "stkflag_asianPaperLantern_a.png",
+      "meshId": "rbxassetid://94584101338307",
+      "meshSize": [
+        1.351941704750061,
+        1.2059135437011719,
+        1.4215154647827148
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_02_stktex_generic_WoodA": {
+      "modelAssetId": "121241949477249",
+      "glbFile": "build/tracks/black_forest/lib_stklib_oldlibrarylamp_a_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://73729234468147",
+      "meshSize": [
+        1.4069517850875854,
+        2.240039587020874,
+        1.4793567657470703
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_00_submesh": {
+      "modelAssetId": "106825171760449",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://107222057612455",
+      "meshSize": [
+        0.03380740061402321,
+        0.0,
+        0.03380775824189186
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_01_dark_wall_wood": {
+      "modelAssetId": "104116399312868",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_01_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://103023653551650",
+      "meshSize": [
+        1.1956517696380615,
+        2.5792622566223145,
+        0.2272230088710785
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_02_door": {
+      "modelAssetId": "119030166946762",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_02_door.glb",
+      "texture": "door.jpg",
+      "meshId": "rbxassetid://94376571066069",
+      "meshSize": [
+        0.8718026280403137,
+        1.9675116539001465,
+        7.621540731861387e-08
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_03_roof_3": {
+      "modelAssetId": "72179144462643",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_03_roof_3.glb",
+      "texture": "roof_3.jpg",
+      "meshId": "rbxassetid://131932197866327",
+      "meshSize": [
+        6.550955772399902,
+        3.492452383041382,
+        10.129888534545898
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_04_stk_generic_ironA": {
+      "modelAssetId": "120343027214364",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_04_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://91286454690422",
+      "meshSize": [
+        1.223244309425354,
+        1.3873982429504395,
+        1.282804250717163
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_05_stktex_generic_WoodA": {
+      "modelAssetId": "91861067396608",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_05_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://76209824331754",
+      "meshSize": [
+        6.550955772399902,
+        5.744307041168213,
+        10.718130111694336
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_06_stktex_generic_stoneWallA": {
+      "modelAssetId": "101191954250578",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_06_stktex_generic_stoneWallA.glb",
+      "texture": "stktex_generic_stoneWallA.png",
+      "meshId": "rbxassetid://134599371253924",
+      "meshSize": [
+        5.463603496551514,
+        5.930492401123047,
+        8.99912166595459
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_old_house_a_07_stktex_windowsSet_a": {
+      "modelAssetId": "100765759630180",
+      "glbFile": "build/tracks/black_forest/lib_stklib_old_house_a_07_stktex_windowsSet_a.glb",
+      "texture": "stktex_windowsSet_a.png",
+      "meshId": "rbxassetid://93048667543435",
+      "meshSize": [
+        5.371161937713623,
+        3.5604095458984375,
+        8.849273681640625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pallet_a_00_stktex_generic_WoodG": {
+      "modelAssetId": "70662835914150",
+      "glbFile": "build/tracks/black_forest/lib_stklib_pallet_a_00_stktex_generic_WoodG.glb",
+      "texture": "stktex_generic_WoodG.png",
+      "meshId": "rbxassetid://125499331906682",
+      "meshSize": [
+        2.5840017795562744,
+        0.35534805059432983,
+        3.0400021076202393
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_00_stk_pineBranch_a": {
+      "modelAssetId": "78548210293326",
+      "glbFile": "build/tracks/black_forest/lib_stklib_pinetree_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://126679250698186",
+      "meshSize": [
+        13.68326187133789,
+        14.537571907043457,
+        13.518630027770996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_01_stktex_treeBark_a": {
+      "modelAssetId": "120638886788773",
+      "glbFile": "build/tracks/black_forest/lib_stklib_pinetree_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://123689757826248",
+      "meshSize": [
+        1.5895686149597168,
+        16.049583435058594,
+        1.615762710571289
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_b_00_fir_bark": {
+      "modelAssetId": "118860469396836",
+      "glbFile": "build/tracks/black_forest/lib_stklib_pinetree_b_00_fir_bark.glb",
+      "texture": "fir_bark.png",
+      "meshId": "rbxassetid://96142385336137",
+      "meshSize": [
+        3.7666373252868652,
+        11.879470825195312,
+        4.026334762573242
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_b_01_fir_branch": {
+      "modelAssetId": "127672888846206",
+      "glbFile": "build/tracks/black_forest/lib_stklib_pinetree_b_01_fir_branch.glb",
+      "texture": "fir_branch.png",
+      "meshId": "rbxassetid://99601098188589",
+      "meshSize": [
+        5.997209548950195,
+        9.85598087310791,
+        5.505465030670166
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "114902561679243",
+      "glbFile": "build/tracks/black_forest/lib_stklib_redflowerbush_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://81558850272090",
+      "meshSize": [
+        0.9159108400344849,
+        4.212584495544434,
+        3.5623090267181396
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_01_stktex_greenBrush_a": {
+      "modelAssetId": "85574840130455",
+      "glbFile": "build/tracks/black_forest/lib_stklib_redflowerbush_a_01_stktex_greenBrush_a.glb",
+      "texture": "stktex_greenBrush_a.png",
+      "meshId": "rbxassetid://82809320900776",
+      "meshSize": [
+        0.9187279343605042,
+        2.07135009765625,
+        3.272027015686035
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_02_stktex_redFlower_a": {
+      "modelAssetId": "78519074994328",
+      "glbFile": "build/tracks/black_forest/lib_stklib_redflowerbush_a_02_stktex_redFlower_a.glb",
+      "texture": "stktex_redFlower_a.png",
+      "meshId": "rbxassetid://140244270483198",
+      "meshSize": [
+        2.360816478729248,
+        3.393968105316162,
+        3.060659646987915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "93420375894497",
+      "glbFile": "build/tracks/black_forest/lib_stklib_sagebrush_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://81558850272090",
+      "meshSize": [
+        0.9159108400344849,
+        4.212584495544434,
+        3.5623090267181396
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a": {
+      "modelAssetId": "91119917628171",
+      "glbFile": "build/tracks/black_forest/lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a.glb",
+      "texture": "stktex_bushSageBrush_diff_a.png",
+      "meshId": "rbxassetid://82809320900776",
+      "meshSize": [
+        0.9187279343605042,
+        2.07135009765625,
+        3.272027015686035
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a": {
+      "modelAssetId": "101927249067298",
+      "glbFile": "build/tracks/black_forest/lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a.glb",
+      "texture": "stktex_flowerSageBrush_diff_a.png",
+      "meshId": "rbxassetid://140244270483198",
+      "meshSize": [
+        2.360816478729248,
+        3.393968105316162,
+        3.060659646987915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "108540097865004",
+      "glbFile": "build/tracks/black_forest/lib_stklib_stkvertical_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://88174609819151",
+      "meshSize": [
+        2,
+        9.992947578430176,
+        0.10000026226043701
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trainSemaphore_a_00_submesh": {
+      "modelAssetId": "111665341893636",
+      "glbFile": "build/tracks/black_forest/lib_stklib_trainsemaphore_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://101200415731685",
+      "meshSize": [
+        0.5716671943664551,
+        0.6078958511352539,
+        0.022043675184249878
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trainSemaphore_a_01_gfxGlow_red_a": {
+      "modelAssetId": "77065468873344",
+      "glbFile": "build/tracks/black_forest/lib_stklib_trainsemaphore_a_01_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://71833203736071",
+      "meshSize": [
+        0.571671187877655,
+        0.6078925132751465,
+        0.022043675184249878
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trainSemaphore_a_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "85619388764810",
+      "glbFile": "build/tracks/black_forest/lib_stklib_trainsemaphore_a_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://94522278323341",
+      "meshSize": [
+        1.2472374439239502,
+        1.2472381591796875,
+        0.4804922938346863
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trainSemaphore_a_03_stk_grainElevatorLogoA": {
+      "modelAssetId": "134789491461958",
+      "glbFile": "build/tracks/black_forest/lib_stklib_trainsemaphore_a_03_stk_grainElevatorLogoA.glb",
+      "texture": "stk_grainElevatorLogoA.png",
+      "meshId": "rbxassetid://88630400631422",
+      "meshSize": [
+        0.7497350573539734,
+        0.29668474197387695,
+        9.53462446773301e-08
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trainSemaphore_a_04_stkt_rustedMetal_a": {
+      "modelAssetId": "138437683403989",
+      "glbFile": "build/tracks/black_forest/lib_stklib_trainsemaphore_a_04_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://117212107666858",
+      "meshSize": [
+        1.368947982788086,
+        6.198848724365234,
+        0.22720545530319214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trainSemaphore_a_05_stktex_generic_WoodA": {
+      "modelAssetId": "75565135054766",
+      "glbFile": "build/tracks/black_forest/lib_stklib_trainsemaphore_a_05_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://107295413502469",
+      "meshSize": [
+        1.5748627185821533,
+        0.054944515228271484,
+        0.47245901823043823
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trainSemaphore_a_06_stktex_generic_concreteA": {
+      "modelAssetId": "134791343458630",
+      "glbFile": "build/tracks/black_forest/lib_stklib_trainsemaphore_a_06_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://122940125481370",
+      "meshSize": [
+        0.7200000286102295,
+        0.8099947571754456,
+        0.7200000286102295
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_treeStump_a_00_tree_stumps": {
+      "modelAssetId": "113008353825165",
+      "glbFile": "build/tracks/black_forest/lib_stklib_treestump_a_00_tree_stumps.glb",
+      "texture": "tree_stumps.jpg",
+      "meshId": "rbxassetid://124285604523937",
+      "meshSize": [
+        2.4284915924072266,
+        0.9194033741950989,
+        2.0079078674316406
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_waterLily_a_00_stktex_waterLily_a": {
+      "modelAssetId": "89576213388426",
+      "glbFile": "build/tracks/black_forest/lib_stklib_waterlily_a_00_stktex_waterLily_a.glb",
+      "texture": "stktex_waterLily_a.png",
+      "meshId": "rbxassetid://115560392567712",
+      "meshSize": [
+        9.905909538269043,
+        17.174713134765625,
+        9.00253677368164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "86944188464177",
+      "glbFile": "build/tracks/black_forest/lib_stklib_woodpostlamp_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://127191703573919",
+      "meshSize": [
+        1.6433720588684082,
+        3.3603477478027344,
+        0.4185389280319214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "103363213074000",
+      "glbFile": "build/tracks/black_forest/lib_stklib_woodpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://98131518682637",
+      "meshSize": [
+        0.6326029300689697,
+        0.4732202887535095,
+        0.6326031684875488
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "castelwall.jpg": "rbxassetid://93529991461848",
+    "city_checker.png": "rbxassetid://84221766999499",
+    "dark-wall-wood_nm.jpg": "rbxassetid://110148159345158",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_booster_AlphaTest.png": "rbxassetid://127877806551093",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "gfx_resetWaterSplash_AlphaTested.png": "rbxassetid://127877806551093",
+    "rock_gray.jpg": "rbxassetid://72884620253168",
+    "roof.png": "rbxassetid://100478389926057",
+    "s1.jpg": "rbxassetid://101882645998750",
+    "s3.png": "rbxassetid://126392701315643",
+    "stk_books_a.png": "rbxassetid://107403185377438",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_emptyPanel_b.png": "rbxassetid://109650420341570",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_wickerA.png": "rbxassetid://133260575603227",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_gramaphone_a.png": "rbxassetid://123541165155648",
+    "stk_grassAlpha.png": "rbxassetid://80997198026785",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_metalDoor_a.png": "rbxassetid://98428687671157",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_mushroom_a.png": "rbxassetid://123121923059826",
+    "stk_mushroom_b.png": "rbxassetid://107677389119191",
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "stkflag_asianPaperLantern_a.png": "rbxassetid://116100222345593",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stklib_oldLantern_ao_a.png": "rbxassetid://85082580878896",
+    "stkt_rustedMetal_a.png": "rbxassetid://140724136725021",
+    "stktex_animatedFire_a.png": "rbxassetid://107555308787970",
+    "stktex_branches_diff_a.png": "rbxassetid://113058669511856",
+    "stktex_bushSageBrush_diff_a.png": "rbxassetid://117239901388469",
+    "stktex_cattail_diff_a.png": "rbxassetid://120434242395402",
+    "stktex_flowerSageBrush_diff_a.png": "rbxassetid://93732540677694",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_WoodC.png": "rbxassetid://91044775014425",
+    "stktex_generic_WoodG.png": "rbxassetid://91846938864672",
+    "stktex_generic_bambooB.png": "rbxassetid://134727241260450",
+    "stktex_generic_cobbleStoneA.png": "rbxassetid://83145038510116",
+    "stktex_generic_cobbleStoneA_Normal.png": "rbxassetid://73543381394483",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_rockA.png": "rbxassetid://108409661550084",
+    "stktex_generic_rockA_Normal.png": "rbxassetid://79250209072084",
+    "stktex_pupleCarpet_a.png": "rbxassetid://137897975223833",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "stktex_waterLily_a.png": "rbxassetid://87513586718792",
+    "stktex_waterfall_a.png": "rbxassetid://104874926666325",
+    "stktex_windowsSet_a.png": "rbxassetid://114593009114354",
+    "stktex_windowsSet_a_Normal.png": "rbxassetid://108367668464347",
+    "tree_zen.jpg": "rbxassetid://73443856953320",
+    "woodBridge.jpg": "rbxassetid://82918119203034",
+    "wood_planks1.jpg": "rbxassetid://91050302189247",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "birch_a.png": "rbxassetid://117545565309958",
+    "birch_b.png": "rbxassetid://75628622110882",
+    "birch_nm.jpg": "rbxassetid://78188453973327",
+    "birch_tree.png": "rbxassetid://111053117519952",
+    "BlackEyedSusan.png": "rbxassetid://110946037454283",
+    "blackTowel.jpg": "rbxassetid://82004520687239",
+    "blue_sky_east.jpg": "rbxassetid://93566159981489",
+    "blue_sky_north.jpg": "rbxassetid://125353876414819",
+    "blue_sky_south.jpg": "rbxassetid://77328314214192",
+    "blue_sky_top.jpg": "rbxassetid://122440358595467",
+    "blue_sky_west.jpg": "rbxassetid://107268884460107",
+    "brick_wall_06.jpg": "rbxassetid://72704130713836",
+    "brick_wall_06_nm.jpg": "rbxassetid://113151137600238",
+    "bush.png": "rbxassetid://130911972552940",
+    "canyon_water.png": "rbxassetid://93547669157336",
+    "city_ground.jpg": "rbxassetid://105164860384692",
+    "city_rock.jpg": "rbxassetid://92102435355240",
+    "cow.jpg": "rbxassetid://135535600400554",
+    "dark-wall-wood.png": "rbxassetid://87680775094116",
+    "deer-antlers.jpg": "rbxassetid://110993047769857",
+    "dirt_alpha.png": "rbxassetid://136033822901040",
+    "door.jpg": "rbxassetid://109475416974918",
+    "door_nm.jpg": "rbxassetid://87533224392937",
+    "ekasia.png": "rbxassetid://84098464665214",
+    "fir_bark.png": "rbxassetid://71544752312377",
+    "fir_bark_nm.png": "rbxassetid://100153844906901",
+    "fir_branch.png": "rbxassetid://83722308745242",
+    "fir_tree.png": "rbxassetid://80160462001230",
+    "Flower3.png": "rbxassetid://136962571999183",
+    "Flower3F.png": "rbxassetid://97038984598116",
+    "Flower5.png": "rbxassetid://71725427593290",
+    "Flower5F.png": "rbxassetid://113776318272511",
+    "forest_floor.jpg": "rbxassetid://79578445340747",
+    "forest_floor_nm.jpg": "rbxassetid://98660826886592",
+    "forest_startFlag.jpg": "rbxassetid://90474408891708",
+    "forest_trees.jpg": "rbxassetid://84689990420530",
+    "forest_trees_nm.jpg": "rbxassetid://76731527719586",
+    "gfx_cloudAnimated_a.png": "rbxassetid://98894365183374",
+    "grass-border.png": "rbxassetid://127628810875878",
+    "grass2.jpg": "rbxassetid://115201969289622",
+    "grass2_nm.jpg": "rbxassetid://125939847589802",
+    "grass_forestFloor_big.jpg": "rbxassetid://125934328592361",
+    "grass_forestFloor_big_nm.jpg": "rbxassetid://137245091905507",
+    "hacienda_ground.jpg": "rbxassetid://83703773819822",
+    "half-timbered_house.jpg": "rbxassetid://100247260724920",
+    "half-timbered_house_nm.jpg": "rbxassetid://78889312285101",
+    "invisible.png": "rbxassetid://79555750448005",
+    "invisible_slow.png": "rbxassetid://91982824465068",
+    "jungleWater.png": "rbxassetid://120712445789936",
+    "leaf_a.png": "rbxassetid://102761743364720",
+    "metal_rusted.jpg": "rbxassetid://99318907910802",
+    "mossy_stone_a.jpg": "rbxassetid://81768132882274",
+    "mossy_stone_b.jpg": "rbxassetid://102860401731795",
+    "painting1.jpg": "rbxassetid://107027041003619",
+    "painting1_nm.jpg": "rbxassetid://92332667490433",
+    "Painting2.jpg": "rbxassetid://85234488207220",
+    "Painting2_nm.jpg": "rbxassetid://76490886375614",
+    "reset.png": "rbxassetid://119828656424330",
+    "roadtoground.png": "rbxassetid://111626442113714",
+    "roadtoground_nm.jpg": "rbxassetid://109870805646122",
+    "road_forestFloor.jpg": "rbxassetid://84513770723153",
+    "road_forestFloor_full.jpg": "rbxassetid://113022094910701",
+    "road_forestFloor_full_nm.jpg": "rbxassetid://126677153185227",
+    "road_forestFloor_nm.jpg": "rbxassetid://131811677576248",
+    "road_forestFloor_overlaping.jpg": "rbxassetid://91096424298224",
+    "road_forestFloor_overlaping_nm.jpg": "rbxassetid://79914498489952",
+    "road_grass_dirt.png": "rbxassetid://93519028074397",
+    "road_grass_dirt_nm.jpg": "rbxassetid://113516606698263",
+    "road_grass_wood.jpg": "rbxassetid://73625716470825",
+    "road_grass_wood_nm.jpg": "rbxassetid://98700081915265",
+    "road_sign.jpg": "rbxassetid://98722755949352",
+    "roof_2.png": "rbxassetid://113631898848011",
+    "roof_2_nm.png": "rbxassetid://73436608211262",
+    "roof_3.jpg": "rbxassetid://108714328029313",
+    "roof_3_nm.jpg": "rbxassetid://73518955356336",
+    "sign.png": "rbxassetid://73625871209087",
+    "slight_slowdown.png": "rbxassetid://84956065271875",
+    "sshot-black_forest.jpg": "rbxassetid://95381116151376",
+    "stkflag_greenCheckBorard_a.png": "rbxassetid://71083678045530",
+    "stkflag_leatherPatern_a.png": "rbxassetid://71295496574046",
+    "stkflag_orangeBooster_a.png": "rbxassetid://120063844377354",
+    "stkflag_orangeStartingLine_a.png": "rbxassetid://70423318905947",
+    "stklama_gravelSide_a.png": "rbxassetid://134127312357675",
+    "stklama_gravelSide_a_nm.jpg": "rbxassetid://132368970250611",
+    "stklib_bird_a.jpg": "rbxassetid://98499542775460",
+    "stklib_bird_a_nm.jpg": "rbxassetid://128660032838705",
+    "stklib_cornField_a.png": "rbxassetid://110750710783513",
+    "stklib_hayBall_diff_a.png": "rbxassetid://107528837840636",
+    "stklib_steamLocomotive_a.png": "rbxassetid://90614759915772",
+    "stktex_autumnLeaf_a.png": "rbxassetid://129676902200534",
+    "stktex_autumnLeaf_b.png": "rbxassetid://119919077243941",
+    "stktex_churchRosetteGlass_b.png": "rbxassetid://137755647088680",
+    "stktex_cornPlant_a.png": "rbxassetid://107239447462861",
+    "stktex_fern_diff_a.png": "rbxassetid://107897423722826",
+    "stktex_generic_earth_a.png": "rbxassetid://73218273690509",
+    "stktex_generic_stoneWallA.png": "rbxassetid://99170607275548",
+    "stktex_generic_WoodA._unlit.jpg": "rbxassetid://88497977382479",
+    "stktex_generic_WoodA_nm.jpg": "rbxassetid://85440216029756",
+    "stktex_generic_WoodH.png": "rbxassetid://104613118322930",
+    "stktex_greenBrush_a.png": "rbxassetid://87544672343016",
+    "stktex_jungleVines_a.png": "rbxassetid://93857931550233",
+    "stktex_redFlower_a.png": "rbxassetid://80951656273639",
+    "stktex_roadTrail_a.png": "rbxassetid://101938631409197",
+    "stktex_warning_a.png": "rbxassetid://138606431043579",
+    "stk_autumnSmallBush_a.png": "rbxassetid://131845824312701",
+    "stk_genericMineRoad_a.png": "rbxassetid://116937862627697",
+    "stk_generic_colorfabricA.png": "rbxassetid://80350292015235",
+    "stk_generic_FieldA.png": "rbxassetid://125448558852808",
+    "stk_generic_FieldB.png": "rbxassetid://105277059968346",
+    "stk_generic_grassB.png": "rbxassetid://132942063023186",
+    "stk_generic_grassB_Normal.png": "rbxassetid://90765358774109",
+    "stk_generic_rock_b.png": "rbxassetid://86083285410485",
+    "stk_generic_stkBook_a.jpg": "rbxassetid://82351351582192",
+    "stk_grainElevatorLogoA.png": "rbxassetid://73511135734616",
+    "stk_karstRock_a.png": "rbxassetid://99523852227523",
+    "stk_karstRock_a_nm.jpg": "rbxassetid://113839197241992",
+    "stk_redMetal_a.png": "rbxassetid://97358396928399",
+    "stk_wheatA.png": "rbxassetid://105630082822976",
+    "stk_wheatA_anim.png": "rbxassetid://114495835960510",
+    "stk_woodWindowA.png": "rbxassetid://134008206062359",
+    "stop_sign.png": "rbxassetid://74552102320367",
+    "stop_sign_nm.png": "rbxassetid://124708078957817",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://102980702708628",
+    "tapis.png": "rbxassetid://112483607259150",
+    "trees_bark_001_col.jpg": "rbxassetid://82648898804895",
+    "trees_log_mossy.png": "rbxassetid://110780068818929",
+    "tree_b.png": "rbxassetid://113444023488634",
+    "tree_c.png": "rbxassetid://130314322929816",
+    "tree_d.png": "rbxassetid://137408893867545",
+    "tree_stumps.jpg": "rbxassetid://99212641781990",
+    "water_dtones.jpg": "rbxassetid://106085426035379",
+    "water_grass.jpg": "rbxassetid://118887408564982",
+    "water_stones_nm.jpg": "rbxassetid://74463488528729",
+    "whiteTowel.jpg": "rbxassetid://73345694922384",
+    "willow_a.png": "rbxassetid://79990415798220",
+    "willow_b.png": "rbxassetid://113031390392182",
+    "willow_b_nm.jpg": "rbxassetid://136855891850603",
+    "willow_tree.png": "rbxassetid://71206230123114",
+    "window.png": "rbxassetid://89757590432258",
+    "Woodpile.jpg": "rbxassetid://109395608286026",
+    "Woodpile_nm.jpg": "rbxassetid://133913421502488"
+  },
+  "textureDecalIds": {
+    "BlackEyedSusan.png": "135762376001792",
+    "Flower3.png": "97360568942370",
+    "Flower3F.png": "131549075839400",
+    "Flower5.png": "113128018916423",
+    "Flower5F.png": "127163549525099",
+    "Painting2.jpg": "86734778020836",
+    "Painting2_nm.jpg": "115132633497595",
+    "Woodpile.jpg": "116505111933421",
+    "Woodpile_nm.jpg": "85214060301808",
+    "birch_a.png": "84180327760883",
+    "birch_b.png": "124745242955213",
+    "birch_nm.jpg": "93032402299129",
+    "birch_tree.png": "73289403523987",
+    "blackTowel.jpg": "124559817275117",
+    "blue_sky_east.jpg": "107718783115850",
+    "blue_sky_north.jpg": "113776452918452",
+    "blue_sky_south.jpg": "98472145666738",
+    "blue_sky_top.jpg": "81047567601700",
+    "blue_sky_west.jpg": "129651819147652",
+    "brick_wall_06.jpg": "79316719053582",
+    "brick_wall_06_nm.jpg": "140139274862602",
+    "bush.png": "129553056187590",
+    "canyon_water.png": "130589584767878",
+    "castelwall.jpg": "88130337281780",
+    "city_checker.png": "78351615709700",
+    "city_ground.jpg": "118976889442661",
+    "city_rock.jpg": "70835346171813",
+    "cow.jpg": "78510166439848",
+    "dark-wall-wood.png": "92556841862295",
+    "dark-wall-wood_nm.jpg": "138113716617049",
+    "deer-antlers.jpg": "126936459297655",
+    "dirt_alpha.png": "104196317956979",
+    "door.jpg": "110204693544153",
+    "door_nm.jpg": "85814676111249",
+    "ekasia.png": "126459013177462",
+    "fir_bark.png": "99138118219472",
+    "fir_bark_nm.png": "118230523773499",
+    "fir_branch.png": "130131598403635",
+    "fir_tree.png": "122566108411991",
+    "forest_floor.jpg": "132873472224335",
+    "forest_floor_nm.jpg": "92792135184119",
+    "forest_startFlag.jpg": "78586722117148",
+    "forest_trees.jpg": "84868460824615",
+    "forest_trees_nm.jpg": "103023036663679",
+    "gfxGlow_green_a.png": "128178114151219",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_booster_AlphaTest.png": "125741060032585",
+    "gfx_cloudAnimated_a.png": "129874500379198",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "gfx_resetWaterSplash_AlphaTested.png": "125741060032585",
+    "grass-border.png": "112495139755281",
+    "grass2.jpg": "79425417227053",
+    "grass2_nm.jpg": "98122434394375",
+    "grass_forestFloor_big.jpg": "130374111413435",
+    "grass_forestFloor_big_nm.jpg": "111060946226989",
+    "hacienda_ground.jpg": "108382845971504",
+    "half-timbered_house.jpg": "104646246862381",
+    "half-timbered_house_nm.jpg": "125477772310440",
+    "invisible.png": "73076744370002",
+    "invisible_slow.png": "110341398884948",
+    "jungleWater.png": "118537737805918",
+    "leaf_a.png": "81278266519422",
+    "metal_rusted.jpg": "98043516767495",
+    "mossy_stone_a.jpg": "85641348611693",
+    "mossy_stone_b.jpg": "85376083865324",
+    "painting1.jpg": "117190643374536",
+    "painting1_nm.jpg": "109383970332096",
+    "reset.png": "72796371907836",
+    "road_forestFloor.jpg": "71745294065992",
+    "road_forestFloor_full.jpg": "93566819953178",
+    "road_forestFloor_full_nm.jpg": "137349799758334",
+    "road_forestFloor_nm.jpg": "121667119881816",
+    "road_forestFloor_overlaping.jpg": "74623714668035",
+    "road_forestFloor_overlaping_nm.jpg": "112000782044625",
+    "road_grass_dirt.png": "125182692992914",
+    "road_grass_dirt_nm.jpg": "101466356246060",
+    "road_grass_wood.jpg": "114815593100988",
+    "road_grass_wood_nm.jpg": "70847360432767",
+    "road_sign.jpg": "85693083957632",
+    "roadtoground.png": "135347100935300",
+    "roadtoground_nm.jpg": "82656438752685",
+    "rock_gray.jpg": "81873543374326",
+    "roof.png": "74466036787583",
+    "roof_2.png": "90437427313777",
+    "roof_2_nm.png": "93739453954637",
+    "roof_3.jpg": "108858469387150",
+    "roof_3_nm.jpg": "116925974933236",
+    "s1.jpg": "74232872583592",
+    "s3.png": "76705821262370",
+    "sign.png": "134567328620432",
+    "slight_slowdown.png": "113450685993617",
+    "sshot-black_forest.jpg": "71566980250045",
+    "stk_autumnSmallBush_a.png": "95749061111395",
+    "stk_books_a.png": "115580752678422",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_emptyPanel_b.png": "111608427269603",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_genericMineRoad_a.png": "72417941991428",
+    "stk_generic_FieldA.png": "93486961877637",
+    "stk_generic_FieldB.png": "80884226735600",
+    "stk_generic_colorfabricA.png": "133613373201437",
+    "stk_generic_grassB.png": "98153609567459",
+    "stk_generic_grassB_Normal.png": "85930650943045",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_rock_b.png": "76279167274583",
+    "stk_generic_stkBook_a.jpg": "129393632214688",
+    "stk_generic_wickerA.png": "133237410756579",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_grainElevatorLogoA.png": "78001932297694",
+    "stk_gramaphone_a.png": "82956456538683",
+    "stk_grassAlpha.png": "135834150767550",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_karstRock_a.png": "82522350763498",
+    "stk_karstRock_a_nm.jpg": "76668581215391",
+    "stk_metalDoor_a.png": "91661723347793",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_mushroom_a.png": "136893093626989",
+    "stk_mushroom_b.png": "71370383171440",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stk_redMetal_a.png": "129913355344326",
+    "stk_wheatA.png": "140024537209010",
+    "stk_wheatA_anim.png": "108517259841990",
+    "stk_woodWindowA.png": "88188337591572",
+    "stkflag_asianPaperLantern_a.png": "90382898119809",
+    "stkflag_greenCheckBorard_a.png": "124489846460623",
+    "stkflag_leatherPatern_a.png": "105501956653044",
+    "stkflag_orangeBooster_a.png": "105075732228311",
+    "stkflag_orangeStartingLine_a.png": "110800350097190",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stklama_gravelSide_a.png": "135225988519191",
+    "stklama_gravelSide_a_nm.jpg": "92042897042510",
+    "stklib_bird_a.jpg": "131622652900776",
+    "stklib_bird_a_nm.jpg": "119808963152018",
+    "stklib_cornField_a.png": "99246914838847",
+    "stklib_hayBall_diff_a.png": "116039763877823",
+    "stklib_oldLantern_ao_a.png": "117005788505222",
+    "stklib_steamLocomotive_a.png": "136073935756604",
+    "stkt_rustedMetal_a.png": "84761689681417",
+    "stktex_animatedFire_a.png": "92431654671447",
+    "stktex_autumnLeaf_a.png": "83271627232178",
+    "stktex_autumnLeaf_b.png": "95416166990666",
+    "stktex_branches_diff_a.png": "100256156807654",
+    "stktex_bushSageBrush_diff_a.png": "103381369552081",
+    "stktex_cattail_diff_a.png": "117316290200000",
+    "stktex_churchRosetteGlass_b.png": "116322892643869",
+    "stktex_cornPlant_a.png": "114401095298774",
+    "stktex_fern_diff_a.png": "117670086091797",
+    "stktex_flowerSageBrush_diff_a.png": "85075304977852",
+    "stktex_generic_WoodA._unlit.jpg": "118507753129605",
+    "stktex_generic_WoodA_nm.jpg": "91617896788209",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_WoodC.png": "110469929728512",
+    "stktex_generic_WoodG.png": "133996499939549",
+    "stktex_generic_WoodH.png": "92357126215152",
+    "stktex_generic_bambooB.png": "113806465135979",
+    "stktex_generic_cobbleStoneA.png": "92763949631596",
+    "stktex_generic_cobbleStoneA_Normal.png": "80289593113241",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_earth_a.png": "119611883511382",
+    "stktex_generic_rockA.png": "96526068716005",
+    "stktex_generic_rockA_Normal.png": "77788018296554",
+    "stktex_generic_stoneWallA.png": "134769298224678",
+    "stktex_greenBrush_a.png": "82895243001516",
+    "stktex_jungleVines_a.png": "88840149332595",
+    "stktex_pupleCarpet_a.png": "110291061307541",
+    "stktex_redFlower_a.png": "124309801033046",
+    "stktex_roadTrail_a.png": "111963713406924",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_treeBark_a.png": "106378861135502",
+    "stktex_warning_a.png": "120839162372365",
+    "stktex_waterLily_a.png": "74350896001941",
+    "stktex_waterfall_a.png": "126864886031242",
+    "stktex_windowsSet_a.png": "83129230835720",
+    "stktex_windowsSet_a_Normal.png": "139876934515546",
+    "stop_sign.png": "137272397934004",
+    "stop_sign_nm.png": "113360203178277",
+    "submesh_00_submesh_vcol_cc0.png": "119270866049406",
+    "tapis.png": "71369191256529",
+    "tree_b.png": "108485369270111",
+    "tree_c.png": "107126741640206",
+    "tree_d.png": "86294357695458",
+    "tree_stumps.jpg": "136735380766111",
+    "tree_zen.jpg": "116224026367580",
+    "trees_bark_001_col.jpg": "97884289390694",
+    "trees_log_mossy.png": "71454573577520",
+    "water_dtones.jpg": "87886020098156",
+    "water_grass.jpg": "75316036854296",
+    "water_stones_nm.jpg": "107465738399293",
+    "whiteTowel.jpg": "113616535058545",
+    "willow_a.png": "122004478154591",
+    "willow_b.png": "107408211918285",
+    "willow_b_nm.jpg": "136844084225249",
+    "willow_tree.png": "122202429479721",
+    "window.png": "104825027939955",
+    "woodBridge.jpg": "110750181037564"
+  }
+}

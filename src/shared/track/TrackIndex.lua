@@ -20,6 +20,8 @@ return table.freeze({
 		"minigolf",
 		"stk_enterprise",
 		"volcano_island",
+		"black_forest",
+		"hacienda",
 	}),
 	data = table.freeze({
 		sandtrack = require("./SandtrackData") :: any,
@@ -37,5 +39,7 @@ return table.freeze({
 		minigolf = require("./MinigolfData") :: any,
 		stk_enterprise = require("./StkEnterpriseData") :: any,
 		volcano_island = require("./VolcanoIslandData") :: any,
+		black_forest = require("./BlackForestData") :: any,
+		hacienda = require("./HaciendaData") :: any,
 	}),
 })

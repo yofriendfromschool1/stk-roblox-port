@@ -108,6 +108,14 @@ CreditsData.MUSIC = {
 		license = "CC-BY-SA 3.0",
 	},
 	{
+		id = "hacienda",
+		title = "Hacienda",
+		composer = "Claude Werner",
+		file = "music/hacienda.ogg",
+		attribution = "Claude Werner (bollen)",
+		license = "CC-BY-SA 3.0",
+	},
+	{
 		id = "klabauter_dance",
 		title = "Klabauter Dance",
 		composer = "Krobonil",
@@ -161,6 +169,14 @@ CreditsData.MUSIC = {
 		composer = "Claude Werner",
 		file = "music/subsea.ogg",
 		attribution = "Claude Werner (bollen)",
+		license = "CC-BY-SA 3.0",
+	},
+	{
+		id = "valley",
+		title = "Valley",
+		composer = "DJ Helium",
+		file = "music/valley.ogg",
+		attribution = "DJ Helium",
 		license = "CC-BY-SA 3.0",
 	},
 } :: { MusicCredit }
@@ -903,6 +919,54 @@ CreditsData.LEDGER = {
 		author = "OpenKart contributors",
 		license = "CC0, CC-BY-SA 4.0",
 		scope = "self-authored / modified",
+	},
+	{
+		asset = "black_forest main geometry, props, local textures and collision (64 track meshes, 256 placed, 90 library meshes)",
+		author = "Sven Andreas Belting, Marianne Gagnon, CDmir",
+		license = "CC-BY-SA 4.0, CC0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "black_forest shared/library textures (textures/*, library/stklib_*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/tracks/black_forest/textures/{wood_substitute_cc0,submesh_00_submesh_vcol_cc0}.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.valley (Black Forest music, "Valley")',
+		author = "DJ Helium",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "hacienda main geometry, props, local textures and collision (36 track meshes, 18 placed, 21 library meshes)",
+		author = "Jean-Manuel Clémençon, Vertt",
+		license = "CC-BY-SA 3.0, Public Domain",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "hacienda shared/library textures (textures/*, library/stklib_*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/tracks/hacienda/textures/{wood_substitute_cc0,valverde_poster_substitute_cc0}.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "assets/audio/roblox_assets.json music.hacienda (Hacienda music)",
+		author = "Claude Werner (bollen)",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
 	},
 } :: { LedgerCredit }
 

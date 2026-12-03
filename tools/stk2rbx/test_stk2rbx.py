@@ -1000,6 +1000,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "minigolf",
                 "stk_enterprise",
                 "volcano_island",
+                "black_forest",
+                "hacienda",
             ],
         )
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
