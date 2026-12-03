@@ -94,7 +94,7 @@ flowchart TD
 Sourced from `src/karts/kart.cpp:L659-L799`, `src/karts/kart_properties.cpp:L363-L377`, `data/stk_config.xml:L478-L481`, and `data/official_karts.xml`:
 
 - **Effective collision height:** `h = math.min(modelHeight, 0.6 * length)` (prevents tall characters from tipping).
-- **Wheelbase:** `wheelBase = length` (e.g., `1.437 m` for `tux`).
+- **Wheelbase:** `wheelBase = length / 1.425` (e.g., `1.008 m` for `tux`; `kart_properties.hpp:L203-L211`). The divisor cancels STK's axle spacing (wheels at ±0.35·length) so the XML turn radii hold for any kart length.
 - **Bevelled hull:** `bevel = (0.5, 0.0, 0.3)` (`X`, `Y`, `Z` bevel fractions). With `physicalWheelPosition = 0`, the 4 wheel attachment hardpoints sit at the widest bevel corners on the bottom face of the hull:
   - Front-Left (`i = 0`), Front-Right (`i = 1`), Rear-Left (`i = 2`), Rear-Right (`i = 3`).
   - `x_i = ±0.5 * width`, `z_i = ±0.5 * length * (1 - bevel.Z)` (or XML fallback `(±0.38, 0, ±0.6)` when no model extents are loaded).
@@ -414,7 +414,7 @@ Every metric is intended to be asserted in automated headless Lune tests (`lune 
 | **Parking** | Coasting hold below `5 m/s` | Stops cleanly `< 0.5 s` on `5°` grade | `5.00 studs/s` threshold | `|v| < 0.2 m/s` steady | Release throttle on `5°` ramp |
 | **Steering** | Full-lock ramp (`0 → 1`) / return (`1 → 0`) | `0.225 s` / `0.100 s` | `27` / `12` ticks (`120 Hz`) | Exact (`±1 tick`) | Step steer input test |
 | **Steering** | Straight-line yaw stability (`25 m/s`, 5 s) | `|Δyaw| < 0.1°` | Lateral drift `< 0.05 studs` | Zero bias | Zero-steer straight run |
-| **Cornering** | Steady-state turn radius at `5 m/s` | `5.46 m` | `5.46 studs` | `±8%` | Constant speed, full steer, no drift |
+| **Cornering** | Steady-state turn radius at `5 m/s` | `3.66 m` | `3.66 studs` | `±8%` | Constant speed, full steer, no drift |
 | **Cornering** | Steady-state turn radius at `10 m/s` | `8.625 m` | `8.625 studs` | `±8%` | Constant speed, full steer, no drift |
 | **Cornering** | Steady-state turn radius at `25 m/s` | `17.25 m` | `17.25 studs` | `±8%` | Constant speed, full steer, no drift |
 | **Drift** | Minimum entry speed | `10.0 m/s` | `10.00 studs/s` | Exact (`9.9` rejected, `10.1` enters) | Press drift + left across speeds |

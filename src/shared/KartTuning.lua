@@ -191,6 +191,8 @@ KartTuning.stability = {
 -- Chassis bounds, bevel, and reference tux geometry
 KartTuning.chassis = {
 	maxHeightToLengthRatio = 0.6, -- src/karts/kart.cpp:L668
+	-- wheel_base = kart_length / 1.425 so the XML turn radii hold for any kart length (kart_properties.hpp:L203-L211)
+	wheelBaseLengthDivisor = 1.425, -- src/karts/kart_properties.hpp:L210
 	bevelFactor = { x = 0.5, y = 0.0, z = 0.3 }, -- data/stk_config.xml:L480
 	tux = {
 		width = 0.821, -- data/official_karts.xml:L18
@@ -422,6 +424,10 @@ KartTuning.ai = {
 	roadSectorMinHeightM = -1.0, -- MIN_HEIGHT_TESTING (src/tracks/graph.cpp:L44)
 	roadSectorMaxHeightM = 5.0, -- MAX_HEIGHT_TESTING (src/tracks/graph.cpp:L45)
 	behindSteerDeadbandM = 0.5, -- m, target-behind sign hold (docs/divergences.md)
+	maxTurnSpeedFactor = 1.5, -- max_turn_speed = getSpeedForTurnRadius(curve radius) * 1.5 (skidding_ai.cpp:L2005-L2006)
+	curveBrakeSteerThreshold = 0.95, -- |steer| must exceed this to brake for a curve (skidding_ai.cpp:L2110)
+	skidCancelSteer = 0.2, -- steering against the active skid beyond this drops the skid (skidding_ai.cpp:L3102-L3103)
+	skidOversteerCancel = 1.8, -- |getSteeringWhenSkidding| above this drops the skid (skidding_ai.cpp:L3120-L3129)
 }
 
 export type AIPropsPreset = {
@@ -753,7 +759,7 @@ function KartTuning.buildProfile(
 		height = d.height,
 		collisionHeight = collisionHeight,
 		length = d.length,
-		wheelBase = d.length,
+		wheelBase = math.abs(d.length / KartTuning.chassis.wheelBaseLengthDivisor), -- kart_properties.hpp:L210
 		-- kart_characteristics.xml:L301 (radius="6") scaled per class (L374/L387/L399)
 		explosionRadius = KartTuning.explosion.RADIUS_BASE * cls.explosionRadiusMult,
 		invInertia = {

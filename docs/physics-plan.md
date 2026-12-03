@@ -79,7 +79,7 @@ The document will contain eight tightly scoped technical sections:
 #### 2. 4-Wheel Raycast Suspension & Chassis Geometry
 - **Chassis bounds & CoG shift** (`kart.cpp:L663-L735`, `kart_properties.cpp:L363-L377`, `official_karts.xml`):
   - Height cap `h = min(modelHeight, 0.6 * length)`.
-  - Bevelled hull (`bevel-factor = (0.5, 0.0, 0.3)`), `wheelBase = length`, CoG shifted down (`gravity-shift.y = h / 2`).
+  - Bevelled hull (`bevel-factor = (0.5, 0.0, 0.3)`), `wheelBase = length / 1.425` (`kart_properties.hpp:L210`), CoG shifted down (`gravity-shift.y = h / 2`).
   - Default wheel hardpoints at bottom corners (`x = ±width / 2`, `y = 0` relative to shifted CoG, `z = ±0.5 * length * (1 - bevelZ)`) plus XML defaults `(±0.38, 0, ±0.6)`.
 - **Raycast geometry** (`btKart.cpp:L227-L359`):
   - Cast from `hardPointWS` along chassis local `-Y` for `rayLen = rest + travel + 0.5` (`0.3 + 0.29 + 0.5 = 1.09 m`).

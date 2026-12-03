@@ -9,6 +9,7 @@ local ItemTuning = require("../src/shared/ItemTuning")
 local KartSolver = require("../src/shared/sim/KartSolver")
 local KartTuning = require("../src/shared/KartTuning")
 local MaxSpeed = require("../src/shared/kart/MaxSpeed")
+local Skidding = require("../src/shared/kart/Skidding")
 local SandtrackData = require("../src/shared/track/SandtrackData")
 
 local EAST = math.pi * 0.5 -- yaw heading +X
@@ -395,6 +396,78 @@ return {
 			local aiEasy = AIController.createState(pts, ksEasy.pos, 13)
 			local inpEasy = AIController.computeInput(aiEasy, ksEasy, pts, 1 / 120, nil, { difficulty = "novice" })
 			assertTrue(inpEasy.nitro == false, "novice AI must not activate nitro")
+		end,
+	},
+	{
+		name = "AI brakes for a tight curve only when above 1.5x its speed limit at full lock (skidding_ai.cpp:L2005-L2121)",
+		fn = function()
+			-- Straight along +Z, a 180 degree right-hand hairpin (radius 7 m), then straight back along -Z
+			local pts: { AIController.DrivelinePoint } = {}
+			for i = 0, 15 do
+				table.insert(pts, { x = 0, y = 0, z = i * 4 })
+			end
+			local radius, steps = 7.0, 14
+			for k = 1, steps do
+				local a = math.pi * k / steps
+				table.insert(pts, { x = radius - radius * math.cos(a), y = 0, z = 60 + radius * math.sin(a) })
+			end
+			for i = 1, 15 do
+				table.insert(pts, { x = 2 * radius, y = 0, z = 60 - i * 4 })
+			end
+			local r = AIWorld.racer(pts, 0.0, 20.0, 0.0, 25.0)
+			local curveBrakes, firstCurveBrake = 0, -1
+			for i = 1, 400 do
+				local speedBefore = r.kart.speed
+				local input = AIWorld.step(r)
+				if input.brake and r.ai.curveDir ~= 0 then
+					-- A brake inside a recognised curve must satisfy the STK condition exactly
+					local limit = KartSolver.getSpeedForTurnRadius(r.kart.profile, r.ai.curveRadius)
+						* KartTuning.ai.maxTurnSpeedFactor
+					assertTrue(speedBefore > KartTuning.ai.brakeMinSpeedMps, "curve brake needs speed above MIN_SPEED")
+					assertTrue(
+						math.abs(input.steer) > KartTuning.ai.curveBrakeSteerThreshold,
+						"curve brake needs full lock"
+					)
+					assertTrue(speedBefore > limit, "curve brake needs speed above 1.5x the curve speed limit")
+					curveBrakes += 1
+					if firstCurveBrake < 0 then
+						firstCurveBrake = i
+					end
+				end
+				if i <= 100 then
+					assertTrue(not input.brake, "no braking on the straight approach (tick " .. i .. ")")
+				end
+			end
+			assertTrue(curveBrakes > 0, "AI must brake for the hairpin")
+			assertTrue(firstCurveBrake > 100, "curve braking starts in the curve, not on the straight")
+		end,
+	},
+	{
+		name = "getSteeringWhenSkidding is unclamped so the AI can detect unreachable steering (skidding.cpp:L233-L256)",
+		fn = function()
+			local s = Skidding.new()
+			s.state = "SKID_ACCUMULATE_RIGHT"
+			-- (1 - 0.2) / 0.6 * 2 - 1 = 1.667; (-1 - 0.2) / 0.6 * 2 - 1 = -5
+			assertTrue(math.abs(Skidding.getSteeringWhenSkidding(s, 1.0) - (0.8 / 0.6 * 2.0 - 1.0)) < 1e-9, "right, +1")
+			assertTrue(
+				math.abs(Skidding.getSteeringWhenSkidding(s, -1.0) - (-1.2 / 0.6 * 2.0 - 1.0)) < 1e-9,
+				"right, -1"
+			)
+			s.state = "SKID_ACCUMULATE_LEFT"
+			assertTrue(
+				math.abs(Skidding.getSteeringWhenSkidding(s, -1.0) - (-0.8 / 0.6 * 2.0 + 1.0)) < 1e-9,
+				"left, -1"
+			)
+			assertTrue(
+				math.abs(Skidding.getSteeringWhenSkidding(s, -0.2) - 1.0) < 1e-9,
+				"left, -0.2 (reduce-turn-min) maps to +1"
+			)
+			assertTrue(
+				math.abs(Skidding.getSteeringWhenSkidding(s, -0.8) + 1.0) < 1e-9,
+				"left, -0.8 (reduce-turn-max) maps to -1"
+			)
+			s.state = "SKID_NONE"
+			assertTrue(Skidding.getSteeringWhenSkidding(s, 0.7) == 0.7, "not skidding: unchanged")
 		end,
 	},
 }

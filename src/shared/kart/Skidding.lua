@@ -141,16 +141,17 @@ local function updateSteering(s: SkidState, steer: number, dt: number): number
 	return steerResult
 end
 
--- Inverse steering remap during active skid (src/karts/skidding.cpp:L231-L249)
+-- Inverse steering remap during active skid (src/karts/skidding.cpp:L224-L256). Like upstream, the result is NOT
+-- clamped: it can leave [-1, 1] when the wanted steering is unreachable while skidding (the AI uses that).
 function Skidding.getSteeringWhenSkidding(s: SkidState, steer: number): number
 	local cfg = KartTuning.skid
 	local delta = cfg.reduceTurnMax - cfg.reduceTurnMin
 	if s.state == "SKID_ACCUMULATE_RIGHT" then
 		local f = (steer - cfg.reduceTurnMin) / delta
-		return math.clamp(f * 2.0 - 1.0, -1.0, 1.0)
+		return f * 2.0 - 1.0
 	elseif s.state == "SKID_ACCUMULATE_LEFT" then
 		local f = (steer + cfg.reduceTurnMin) / delta
-		return math.clamp(f * 2.0 + 1.0, -1.0, 1.0)
+		return f * 2.0 + 1.0
 	end
 	return steer
 end

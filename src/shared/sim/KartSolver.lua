@@ -1313,23 +1313,26 @@ local function updateSmoothedSteer(state: KartState, input: KartInput, dt: numbe
 		return
 	end
 
+	-- The reset rate applies only when steering back through centre (no input, or target on the other side of
+	-- zero); a same-side decrease uses the full-steer rate (player_controller.cpp:L284-L287).
 	local cur = state.steer
-	local returningToCenter = (target == 0)
-		or (target < 0 and cur > 0)
-		or (target > 0 and cur < 0)
-		or (math.abs(target) < math.abs(cur) and target * cur > 0)
-
-	local rateTime = if returningToCenter
+	local resetRate = (target == 0) or (target * cur < 0)
+	local rateTime = if resetRate
 		then KartTuning.turn.timeResetSteer
 		else Math3D.evalPiecewiseLinear(KartTuning.turn.timeFullSteer, math.abs(cur))
-	local maxDelta = dt / rateTime
+	local change = dt / rateTime
 
-	local diff = target - cur
-	if math.abs(diff) <= maxDelta then
-		state.steer = target
+	if target > 0 then
+		-- Step towards +1, then clamp to the target: a smaller same-side analog value snaps (L288-L292)
+		state.steer = math.min(cur + change, target)
+	elseif target < 0 then
+		state.steer = math.max(cur - change, target) -- L293-L297
+	elseif cur > 0 then
+		state.steer = math.max(cur - change, 0.0) -- L300-L303
 	else
-		state.steer = math.clamp(cur + Math3D.sign(diff) * maxDelta, -1.0, 1.0)
+		state.steer = math.min(cur + change, 0.0) -- L305-L309
 	end
+	state.steer = math.clamp(state.steer, -1.0, 1.0)
 end
 
 -- Latch SC_NO_DIRECTION -> SC_LEFT / SC_RIGHT when drift button is held (player_controller.cpp:L152-L174)
@@ -1387,6 +1390,43 @@ local function getMaxSteerAngle(profile: KartTuning.KartProfile, speedAbs: numbe
 		end
 	end
 	return entryAngle(n)
+end
+
+-- Maximum speed for a given curve radius (src/karts/kart.cpp:L896-L905, InterpolationArray::getReverse,
+-- src/utils/interpolation_array.hpp:L124-L154). Table radii become sin(1/R) with no wheel-base factor.
+local function getSpeedForTurnRadius(profile: KartTuning.KartProfile, radius: number): number
+	local tbl = profile.turnRadius
+	local n = #tbl
+	if n == 0 then
+		return 0
+	end
+	if n == 1 then
+		return tbl[1][1]
+	end
+	local function ang(idx: number): number
+		return math.sin(1.0 / tbl[idx][2])
+	end
+	local y = math.sin(1.0 / radius)
+	if ang(2) < ang(1) then -- decreasing (the normal case: wider turns at speed)
+		if y > ang(1) then
+			return tbl[1][1]
+		end
+		for i = 2, n do
+			if y >= ang(i) then
+				return tbl[i - 1][1] + (y - ang(i - 1)) / ((ang(i) - ang(i - 1)) / (tbl[i][1] - tbl[i - 1][1]))
+			end
+		end
+		return tbl[n][1]
+	end
+	if y < ang(1) then
+		return tbl[1][1]
+	end
+	for i = 2, n do
+		if y <= ang(i) then
+			return tbl[i - 1][1] + (y - ang(i - 1)) / ((ang(i) - ang(i - 1)) / (tbl[i][1] - tbl[i - 1][1]))
+		end
+	end
+	return tbl[n][1]
 end
 
 -- Gear force lookup (src/karts/kart.cpp:L1216-L1235)
@@ -3481,6 +3521,7 @@ end
 
 KartSolver.evalWallRestitution = evalWallRestitution
 KartSolver.getMaxSteerAngle = getMaxSteerAngle
+KartSolver.getSpeedForTurnRadius = getSpeedForTurnRadius
 
 function KartSolver.stepRaceInput(
 	state: KartState,

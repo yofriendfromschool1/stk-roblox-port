@@ -298,6 +298,76 @@ local function extractYaw(q: Math3D.Quat): number
 	return math.atan2(fwd.x, fwd.z)
 end
 
+-- Expected STK 1.5 steady-state radius (m) for a steering fraction at a speed, computed independently of
+-- KartProfile.wheelBase: wheel base = length / 1.425 (kart_properties.hpp:L210), steer angle =
+-- interp_v(sin(1 / R_k) * wheelBase) * fraction (kart.cpp:L912-L924), kinematic radius = axle spacing / tan(angle)
+-- with the front/rear wheels at +-0.35 * length (kart.cpp:L676-L710, bevel z = 0.3 from stk_config.xml:L480-L481).
+local function stkExpectedRadius(profile: KartTuning.KartProfile, speed: number, fraction: number): number
+	local wheelBase = profile.length / 1.425
+	local pts: { { number } } = {}
+	for _, entry in profile.turnRadius do
+		table.insert(pts, { entry[1], math.sin(1.0 / entry[2]) * wheelBase })
+	end
+	local angle = Math3D.evalPiecewiseLinear(pts, speed) * fraction
+	return 0.7 * profile.length / math.tan(angle)
+end
+
+type TurnMeasurement = {
+	radius: number,
+	yawRate: number, -- signed, rad/s (positive = turning right)
+	state: KartSolver.KartState,
+}
+
+-- Holds the horizontal speed at `speed` (so only steering geometry is measured), runs `ticks` fixed ticks
+-- and returns the radius from the yaw rate averaged over the last 0.5 s.
+local function measureTurn(
+	profile: KartTuning.KartProfile,
+	speed: number,
+	steer: number,
+	skidControl: KartSolver.SkidControl?,
+	ticks: number
+): TurnMeasurement
+	local world = makeFlatPlaneWorld(0)
+	local s = KartSolver.createState(profile, { x = 0, y = 0.291, z = 0 }, 0)
+	for _ = 1, 60 do
+		KartSolver.step(s, { accel = 0, brake = false, steer = 0, drift = false }, world, FixedStep.FIXED_DT)
+	end
+	s.linVel = { x = 0, y = s.linVel.y, z = speed }
+	s.speed = speed
+	local input: KartInput = {
+		accel = 0,
+		brake = false,
+		steer = steer,
+		drift = skidControl ~= nil,
+		skidControl = skidControl,
+		instantSteer = true,
+	}
+	local window = 60
+	local unwrapped, atWindowStart, prevYaw = 0.0, 0.0, extractYaw(s.rot)
+	for i = 1, ticks do
+		KartSolver.step(s, input, world, FixedStep.FIXED_DT)
+		local h = math.sqrt(s.linVel.x * s.linVel.x + s.linVel.z * s.linVel.z)
+		if h > 1e-6 then
+			s.linVel.x *= speed / h
+			s.linVel.z *= speed / h
+		end
+		local yaw = extractYaw(s.rot)
+		unwrapped += (yaw - prevYaw + math.pi) % (2 * math.pi) - math.pi
+		prevYaw = yaw
+		if i == ticks - window then
+			atWindowStart = unwrapped
+		end
+	end
+	local yawRate = (unwrapped - atWindowStart) / (window * FixedStep.FIXED_DT)
+	return { radius = speed / math.abs(yawRate), yawRate = yawRate, state = s }
+end
+
+local function assertWithinFraction(actual: number, expected: number, fraction: number, label: string)
+	if actual ~= actual or math.abs(actual - expected) > expected * fraction then
+		error(string.format("%s: expected %.3f (+/-%.1f%%), got %.3f", label, expected, fraction * 100, actual))
+	end
+end
+
 local tests: { TestCase } = {
 	{
 		name = "zero-velocity slip floor prevents NaN and steering at rest does not rotate chassis",
@@ -642,8 +712,8 @@ local tests: { TestCase } = {
 			assert(yawRate > 0.5, "kart turns cleanly under full steer at 25 m/s")
 			local measuredRadius = math.abs(sTurn.speed) / yawRate
 			assert(
-				measuredRadius > 12.0 and measuredRadius < 22.0,
-				"steady turn radius at 25 m/s reasonable: " .. tostring(measuredRadius)
+				math.abs(measuredRadius - 17.25) < 17.25 * 0.06,
+				"steady turn radius at 25 m/s tracks STK R(25) = 17.25 m: " .. tostring(measuredRadius)
 			)
 			assert(sTurn.numWheelsOnGround == 4, "4 wheels stay grounded during high-speed cornering")
 		end,
@@ -1466,6 +1536,199 @@ local tests: { TestCase } = {
 					normalSpeed
 				)
 			)
+		end,
+	},
+	{
+		name = "full-steer turn radius matches the STK 1.5 turn_radius table at 10 m/s, 20 m/s and top speed",
+		fn = function()
+			-- Wheel base is kart length / 1.425 (kart_properties.hpp:L210), not the raw length
+			local medium = KartTuning.buildProfile("medium", "best")
+			assertNear(medium.wheelBase, medium.length / 1.425, 1e-9, "wheel base")
+
+			-- Medium class (kart_characteristics.xml:L380): R(10) = 8.625, R(25) = 17.25
+			for _, v in { 10.0, 20.0, 25.0 } do
+				local m = measureTurn(medium, v, 1.0, nil, 300)
+				assertWithinFraction(m.radius, stkExpectedRadius(medium, v, 1.0), 0.03, "medium R(" .. v .. ")")
+			end
+			assertWithinFraction(measureTurn(medium, 10.0, 1.0, nil, 300).radius, 8.625, 0.03, "medium R(10) table")
+			assertWithinFraction(measureTurn(medium, 25.0, 1.0, nil, 300).radius, 17.25, 0.03, "medium R(25) table")
+
+			-- Light (xml:L367) and heavy (xml:L392) classes keep their own tables
+			local light = KartTuning.buildProfile("light", "best")
+			local heavy = KartTuning.buildProfile("heavy", "best")
+			assertWithinFraction(measureTurn(light, 10.0, 1.0, nil, 300).radius, 7.5, 0.03, "light R(10)")
+			assertWithinFraction(measureTurn(heavy, 10.0, 1.0, nil, 300).radius, 9.75, 0.03, "heavy R(10)")
+			assertWithinFraction(measureTurn(light, 25.0, 1.0, nil, 300).radius, 15.0, 0.03, "light R(25)")
+			assertWithinFraction(measureTurn(heavy, 25.0, 1.0, nil, 300).radius, 19.5, 0.03, "heavy R(25)")
+		end,
+	},
+	{
+		name = "drift turn radius follows reduce-turn-min/max and cannot reverse direction while skidding",
+		fn = function()
+			local profile = KartTuning.buildProfile("medium", "best")
+			local cfg = KartTuning.skid
+			for _, v in { 12.0, 20.0, 25.0 } do
+				-- Steering into the drift maps to reduce-turn-max (0.8), away from it to reduce-turn-min (0.2)
+				-- (skidding.cpp:L184-L196); the skid factor adds nothing to the physical steering
+				local into = measureTurn(profile, v, 1.0, "RIGHT", 300)
+				local away = measureTurn(profile, v, -1.0, "RIGHT", 300)
+				local label = string.format("%.0f m/s", v)
+				assert(into.state.skid.state == "SKID_ACCUMULATE_RIGHT", "skid active (into) at " .. label)
+				assert(away.state.skid.state == "SKID_ACCUMULATE_RIGHT", "skid active (away) at " .. label)
+				assert(into.state.skid.skidFactor > 1.0, "skid factor has built up at " .. label)
+				assertNear(into.state.skid.steeringFraction, cfg.reduceTurnMax, 1e-6, "into fraction " .. label)
+				assertNear(away.state.skid.steeringFraction, cfg.reduceTurnMin, 1e-6, "away fraction " .. label)
+				assertWithinFraction(
+					into.radius,
+					stkExpectedRadius(profile, v, cfg.reduceTurnMax),
+					0.04,
+					"tight drift radius " .. label
+				)
+				assertWithinFraction(
+					away.radius,
+					stkExpectedRadius(profile, v, cfg.reduceTurnMin),
+					0.05,
+					"wide drift radius " .. label
+				)
+				-- Steering fully away only widens the arc: the kart keeps turning into the drift
+				assert(into.yawRate > 0 and away.yawRate > 0, "right drift never turns left at " .. label)
+				assert(away.radius > 3.5 * into.radius, "wide drift is far wider than tight drift at " .. label)
+				-- Full normal steering cannot stack on top of the drift: tight drift is wider than normal steering
+				local normal = measureTurn(profile, v, 1.0, nil, 300)
+				assert(into.radius > normal.radius * 1.2, "drift never turns tighter than normal steer at " .. label)
+			end
+		end,
+	},
+	{
+		name = "releasing a drift rotates the chassis gradually and velocity follows without snapping",
+		fn = function()
+			local world = makeFlatPlaneWorld(0)
+			local profile = KartTuning.buildProfile("medium", "best")
+			local s = KartSolver.createState(profile, { x = 0, y = 0.291, z = 0 }, 0)
+			for _ = 1, 60 do
+				KartSolver.step(s, { accel = 0, brake = false, steer = 0, drift = false }, world, FixedStep.FIXED_DT)
+			end
+			s.linVel = { x = 0, y = s.linVel.y, z = 20.0 }
+			s.speed = 20.0
+			local function step(skidControl: KartSolver.SkidControl, steer: number)
+				local input: KartInput = {
+					accel = 1,
+					brake = false,
+					steer = steer,
+					drift = skidControl ~= "NONE",
+					skidControl = skidControl,
+					instantSteer = true,
+				}
+				KartSolver.step(s, input, world, FixedStep.FIXED_DT)
+			end
+			local function lateralSpeed(): number
+				local right, _, _ = Math3D.quatBasis(s.rot)
+				return s.linVel.x * right.x + s.linVel.z * right.z
+			end
+
+			for _ = 1, 240 do
+				step("RIGHT", 1.0)
+			end
+			assert(s.skid.state == "SKID_ACCUMULATE_RIGHT", "drift is active before release")
+			local visual = s.skid.visualRotation
+			assert(visual > 0.9 and visual <= 1.0, "visual skid yaw reaches ~1.25 * 0.8 rad: " .. tostring(visual))
+
+			-- Release: STK queues setTimedRotation(min(skidTime, 0.7 s), visual * post-skid-rotate-factor)
+			local yawBefore = extractYaw(s.rot)
+			step("NONE", 0.0)
+			assert(s.timedRotationTicks > 0, "timed rotation started on release")
+			assertNear(
+				FixedStep.ticksToTime(s.timedRotationTicks + 1),
+				KartTuning.skid.revertVisualTime,
+				0.02,
+				"rotation lasts min(skid time, revert-visual-time)"
+			)
+			local unwrapped = (extractYaw(s.rot) - yawBefore + math.pi) % (2 * math.pi) - math.pi
+			assert(unwrapped < visual * 0.05, "rotation is spread over many ticks, not applied in one")
+			local maxLateral = math.abs(lateralSpeed())
+			local prev = extractYaw(s.rot)
+			local ticksLeft = s.timedRotationTicks
+			for _ = 1, ticksLeft do
+				step("NONE", 0.0)
+				local yaw = extractYaw(s.rot)
+				unwrapped += (yaw - prev + math.pi) % (2 * math.pi) - math.pi
+				prev = yaw
+				maxLateral = math.max(maxLateral, math.abs(lateralSpeed()))
+			end
+			assertNear(
+				unwrapped,
+				visual * KartTuning.skid.postSkidRotateFactor,
+				0.08,
+				"total post-skid chassis rotation"
+			)
+			assert(maxLateral > 0.1, "velocity lags the rotating chassis (not instant): " .. tostring(maxLateral))
+			for _ = 1, 30 do -- 0.25 s after the rotation ended
+				step("NONE", 0.0)
+			end
+			assert(math.abs(lateralSpeed()) < 0.05 * s.speed, "lateral velocity is gone after the rotation")
+		end,
+	},
+	{
+		name = "digital steering ramps 0 -> 1 in time-full-steer and 1 -> 0 in time-reset-steer",
+		fn = function()
+			local world = makeFlatPlaneWorld(0)
+			local profile = KartTuning.buildProfile("medium", "best")
+			local s = KartSolver.createState(profile, { x = 0, y = 0.291, z = 0 }, 0)
+			local function step(steer: number)
+				KartSolver.step(
+					s,
+					{ accel = 0, brake = false, steer = steer, drift = false },
+					world,
+					FixedStep.FIXED_DT
+				)
+			end
+			for _ = 1, 60 do
+				step(0)
+			end
+			assertNear(s.steer, 0.0, 1e-9, "starts centred")
+
+			-- time-full-steer: 0.17 s for 0 -> 0.5, then 0.28 s for 0.5 -> 1 (xml:L83): 0.085 s + 0.14 s = 0.225 s
+			local ticks = 0
+			while s.steer < 1.0 and ticks < 200 do
+				step(1.0)
+				ticks += 1
+			end
+			assertNear(FixedStep.ticksToTime(ticks), 0.225, FixedStep.FIXED_DT * 1.5, "0 -> 1 ramp time")
+
+			-- time-reset-steer: 0.1 s from full lock back to centre (xml:L84)
+			ticks = 0
+			while s.steer > 0.0 and ticks < 200 do
+				step(0.0)
+				ticks += 1
+			end
+			assertNear(FixedStep.ticksToTime(ticks), 0.1, FixedStep.FIXED_DT * 1.5, "1 -> 0 reset time")
+
+			-- Crossing centre uses the reset rate (opposite side), a same-side analog decrease snaps to the target
+			for _ = 1, 60 do
+				step(1.0)
+			end
+			step(-1.0)
+			assert(s.steer < 1.0 and s.steer > 0.9, "reversing starts at the reset rate: " .. tostring(s.steer))
+			for _ = 1, 60 do
+				step(1.0)
+			end
+			step(0.5)
+			assertNear(s.steer, 0.5, 1e-9, "analog decrease on the same side snaps (player_controller.cpp:L288-L292)")
+		end,
+	},
+	{
+		name = "getSpeedForTurnRadius inverts the turn_radius table (kart.cpp:L896-L905)",
+		fn = function()
+			local medium = KartTuning.buildProfile("medium", "best")
+			-- sin(1 / R) is the same quantity the steering angle interpolates, so table radii map back to their speeds
+			assertNear(KartSolver.getSpeedForTurnRadius(medium, 8.625), 10.0, 1e-6, "R(10)")
+			assertNear(KartSolver.getSpeedForTurnRadius(medium, 17.25), 25.0, 1e-6, "R(25)")
+			assertNear(KartSolver.getSpeedForTurnRadius(medium, 2.3), 0.0, 1e-6, "R(0)")
+			-- Tighter than the tightest radius -> speed 0, wider than the widest -> the last table speed
+			assertNear(KartSolver.getSpeedForTurnRadius(medium, 1.0), 0.0, 1e-6, "tighter than R(0)")
+			assertNear(KartSolver.getSpeedForTurnRadius(medium, 1000.0), 45.0, 1e-6, "wider than R(45)")
+			local mid = KartSolver.getSpeedForTurnRadius(medium, 12.0)
+			assert(mid > 10.0 and mid < 25.0, "interpolates between table speeds: " .. tostring(mid))
 		end,
 	},
 }

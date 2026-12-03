@@ -1216,16 +1216,22 @@ function AIController.computeInput(
 		steerFraction = math.clamp(steerFraction, -cap, cap)
 	end
 
-	-- Cancel skid if steering opposes active skid direction (skidding_ai.cpp:L3101-L3120)
+	-- Cancel skid if steering opposes active skid direction (skidding_ai.cpp:L3101-L3112)
 	local ss = kartState.skid.state
+	local skidCancel = KartTuning.ai.skidCancelSteer
 	if
-		(ss == "SKID_ACCUMULATE_LEFT" and steerFraction > 0.35)
-		or (ss == "SKID_ACCUMULATE_RIGHT" and steerFraction < -0.35)
+		(ss == "SKID_ACCUMULATE_LEFT" and steerFraction > skidCancel)
+		or (ss == "SKID_ACCUMULATE_RIGHT" and steerFraction < -skidCancel)
 	then
 		skidCtrl = "NONE"
 	end
 	if skidCtrl ~= "NONE" and (ss == "SKID_ACCUMULATE_LEFT" or ss == "SKID_ACCUMULATE_RIGHT") then
-		steerFraction = math.clamp(Skidding.getSteeringWhenSkidding(kartState.skid, steerFraction), -1.0, 1.0)
+		steerFraction = Skidding.getSteeringWhenSkidding(kartState.skid, steerFraction)
+		-- Steering the skid cannot reach the wanted direction: stop skidding (skidding_ai.cpp:L3120-L3129)
+		if math.abs(steerFraction) > KartTuning.ai.skidOversteerCancel then
+			skidCtrl = "NONE"
+		end
+		steerFraction = math.clamp(steerFraction, -1.0, 1.0)
 	end
 
 	local maxChange = dt / math.max(0.01, props.timeFullSteer)
@@ -1242,7 +1248,14 @@ function AIController.computeInput(
 	local brake = false
 	-- Brake to re-align only while driving forwards faster than MIN_SPEED: the speed is signed, because brake
 	-- at or below zero speed is reverse thrust (skidding_ai.cpp:L2009-L2015, L2092-L2095).
-	if kartState.speed > KartTuning.ai.brakeMinSpeedMps and angleToTrack > KartTuning.ai.notAlignedAngleRad then
+	local drivingForward = kartState.speed > KartTuning.ai.brakeMinSpeedMps
+	local notAligned = angleToTrack > KartTuning.ai.notAlignedAngleRad
+	-- Too fast for the curve while at full lock (skidding_ai.cpp:L2005-L2006, L2105-L2121)
+	local tooFastForCurve = ai.curveDir ~= 0
+		and math.abs(nextSteer) > KartTuning.ai.curveBrakeSteerThreshold
+		and kartState.speed
+			> KartSolver.getSpeedForTurnRadius(kartState.profile, ai.curveRadius) * KartTuning.ai.maxTurnSpeedFactor
+	if drivingForward and (notAligned or tooFastForCurve) then
 		brake = true
 		accel = 0.0
 	elseif targetSpeedMps ~= nil and kartState.speed > targetSpeedMps then
