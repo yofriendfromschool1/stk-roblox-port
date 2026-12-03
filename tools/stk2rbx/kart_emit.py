@@ -205,6 +205,7 @@ class SpmSubmeshGeom:
     bbox_min_stk: Vec3
     bbox_max_stk: Vec3
     vcolors_srgb: Optional[list[tuple[int, int, int]]] = None
+    uv2: Optional[list[Vec2]] = None
 
 
 @dataclass
@@ -385,6 +386,7 @@ def read_spm_mesh(spm_path: Path) -> SpmMeshData:
             positions: list[Vec3] = []
             normals: list[Vec3] = []
             uv1_list: list[Vec2] = []
+            uv2_list: list[Vec2] = []
             vcolors: list[tuple[int, int, int]] = []
 
             for _ in range(v_count):
@@ -420,7 +422,9 @@ def read_spm_mesh(spm_path: Path) -> SpmMeshData:
                     off += 4
                     uv1_list.append((_sanitize_float(u), _sanitize_float(v)))
                     if uv_two:
+                        u2, v2 = struct.unpack_from("<ee", data, off)
                         off += 4
+                        uv2_list.append((_sanitize_float(u2), _sanitize_float(v2)))
                     if read_tangent:
                         off += 4
                 else:
@@ -449,6 +453,7 @@ def read_spm_mesh(spm_path: Path) -> SpmMeshData:
                     bbox_min_stk=s_min,
                     bbox_max_stk=s_max,
                     vcolors_srgb=vcolors if read_vcolor else None,
+                    uv2=uv2_list if (uv_one and uv_two) else None,
                 )
             )
 

@@ -218,6 +218,11 @@ class MaterialData:
     backface_culling: Optional[bool] = None
     normal_map: str = ""
     gloss_map: str = ""
+    uv_two_tex: str = ""
+    tex_layer_2: str = ""
+    tex_layer_3: str = ""
+    tex_layer_4: str = ""
+    tex_layer_5: str = ""
     has_gravity: bool = False
     is_zipper: bool = False
     zipper_duration: float = 3.5
@@ -300,6 +305,11 @@ def parse_materials_xml(path: Path) -> list[MaterialData]:
                 else None,
                 normal_map=(child.get("normal-map") or "").strip(),
                 gloss_map=(child.get("gloss-map") or "").strip(),
+                uv_two_tex=(child.get("uv-two-tex") or child.get("uv-two-texture") or "").strip(),
+                tex_layer_2=(child.get("tex-layer-2") or child.get("splatting-texture-1") or "").strip(),
+                tex_layer_3=(child.get("tex-layer-3") or child.get("splatting-texture-2") or "").strip(),
+                tex_layer_4=(child.get("tex-layer-4") or child.get("splatting-texture-3") or "").strip(),
+                tex_layer_5=(child.get("tex-layer-5") or child.get("splatting-texture-4") or "").strip(),
                 has_gravity=has_gravity,
                 is_zipper=is_zipper,
                 zipper_duration=zip_dur,

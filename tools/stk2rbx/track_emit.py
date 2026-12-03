@@ -28,6 +28,7 @@ from .kart_emit import (
 )
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
+from .splat_baker import bake_decal_submesh, bake_splatting_submesh
 from .substitute_textures import write_png
 from .track_profiles import ChunkRules, TrackProfile, get_profile
 from .track_scene import (
@@ -769,6 +770,20 @@ def _uniform_vcolor_tint(sub: SpmSubmeshGeom) -> Optional[list[int]]:
     return [avg_r, avg_g, avg_b]
 
 
+def _find_tex_in_dirs(name: str, search_dirs: Sequence[Path]) -> Optional[Path]:
+    low = name.lower()
+    for folder in search_dirs:
+        if not folder.is_dir():
+            continue
+        direct = folder / name
+        if direct.is_file():
+            return direct
+        for f in folder.iterdir():
+            if f.is_file() and f.name.lower() == low:
+                return f
+    return None
+
+
 def _export_spm_submeshes(
     spm_path: Path,
     out_glb_dir: Path,
@@ -776,6 +791,8 @@ def _export_spm_submeshes(
     only_textures: Optional[Sequence[str]] = None,
     skip_textures: Optional[Sequence[str]] = None,
     vcolor_tex_dir: Optional[Path] = None,
+    mats: Optional[dict[str, Any]] = None,
+    tex_search_dirs: Optional[Sequence[Path]] = None,
 ) -> list[dict[str, Any]]:
     mesh = read_spm_mesh(spm_path)
     only_set = {t.lower() for t in only_textures} if only_textures is not None else None
@@ -789,6 +806,27 @@ def _export_spm_submeshes(
         stem = sanitize_tex_stem(sub.texture_1)
         part_name = f"{prefix}_{sub.submesh_index:02d}_{stem}"
         baked_sub, uniform_rgb, baked_tex = _bake_untextured_vcolor_submesh(sub, part_name, vcolor_tex_dir)
+        if baked_tex is None and vcolor_tex_dir is not None and mats is not None and tex_search_dirs is not None:
+            mat = mats.get(tl)
+            if mat is not None and mat.shader == "splatting":
+                mask_name = mat.uv_two_tex or sub.texture_2
+                mask_path = _find_tex_in_dirs(mask_name, tex_search_dirs) if mask_name else None
+                layer_names = [
+                    mat.tex_layer_2 or sub.texture_1,
+                    mat.tex_layer_3 or sub.texture_1,
+                    mat.tex_layer_4 or sub.texture_1,
+                    mat.tex_layer_5 or sub.texture_1,
+                ]
+                layer_paths = [_find_tex_in_dirs(n, tex_search_dirs) for n in layer_names]
+                if mask_path is not None and all(p is not None for p in layer_paths):
+                    baked_sub, baked_tex = bake_splatting_submesh(
+                        sub, part_name, mask_path, [p for p in layer_paths if p is not None], vcolor_tex_dir
+                    )
+            elif mat is not None and mat.shader == "decal" and mat.uv_two_tex and sub.uv2 is not None:
+                base_path = _find_tex_in_dirs(sub.texture_1, tex_search_dirs) if sub.texture_1 else None
+                decal_path = _find_tex_in_dirs(mat.uv_two_tex, tex_search_dirs)
+                if base_path is not None and decal_path is not None:
+                    baked_sub, baked_tex = bake_decal_submesh(sub, part_name, base_path, decal_path, vcolor_tex_dir)
         tint_rgb = _uniform_vcolor_tint(sub) if baked_tex is None and uniform_rgb is None else None
         sub_rbx = convert_submesh_to_rbx(baked_sub)
         verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=0.15)
@@ -912,6 +950,12 @@ def export_track_glbs(
         library_root = assets_root / "library"
     scene_root = ET.parse(track_dir / "scene.xml").getroot()
     main_name = _main_mesh_name(track_dir, scene_root)
+    mats = load_material_flags(track_dir, assets_root)
+    tex_search_dirs: list[Path] = [track_dir]
+    if vcolor_tex_dir is not None:
+        tex_search_dirs.insert(0, vcolor_tex_dir)
+    if assets_root is not None:
+        tex_search_dirs.append(assets_root / "textures")
     skip_tex = sorted(profile.invisible_textures) if only_textures is None else []
     sub_reports = _export_spm_submeshes(
         track_dir / main_name,
@@ -920,6 +964,8 @@ def export_track_glbs(
         only_textures=only_textures,
         skip_textures=skip_tex,
         vcolor_tex_dir=vcolor_tex_dir,
+        mats=mats,
+        tex_search_dirs=tex_search_dirs,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
@@ -950,7 +996,10 @@ def export_track_glbs(
         for aux_spm, aux_prefix in aux_specs:
             p = track_dir / aux_spm
             if p.exists():
-                parts = _export_spm_submeshes(p, out_glb_dir, prefix=aux_prefix, vcolor_tex_dir=vcolor_tex_dir)
+                parts = _export_spm_submeshes(
+                    p, out_glb_dir, prefix=aux_prefix, vcolor_tex_dir=vcolor_tex_dir,
+                    mats=mats, tex_search_dirs=tex_search_dirs,
+                )
                 for sp in parts:
                     sp["model"] = aux_spm
                     sp["prefix"] = aux_prefix
@@ -973,6 +1022,8 @@ def export_track_glbs(
                     out_glb_dir,
                     prefix=prefix,
                     vcolor_tex_dir=vcolor_tex_dir,
+                    mats=mats,
+                    tex_search_dirs=tex_search_dirs,
                 )
                 for sp in parts:
                     sp["library_name"] = lname

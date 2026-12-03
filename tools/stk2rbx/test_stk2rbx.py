@@ -2498,5 +2498,107 @@ class TestTrackObjectEmit(unittest.TestCase):
             self.assertTrue(bb_by_id["Lib_002_bb_lib"]["fadeout"])
 
 
+class TestSplatBaker(unittest.TestCase):
+    def test_splatting_bakes_detail_layers_per_frag_weights_and_outputs_uv2(self) -> None:
+        from tools.stk2rbx.kart_emit import SpmSubmeshGeom
+        from tools.stk2rbx.splat_baker import bake_splatting_submesh, decode_image_rgba
+        from tools.stk2rbx.substitute_textures import write_png
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            # 16x16 RGBA splat mask: top-left=R(1,0,0), top-right=G(0,1,0), bottom-left=B(0,0,1), bottom-right=(0,0,0)->layer3
+            mask_px = []
+            for y in range(16):
+                for x in range(16):
+                    if y < 8 and x < 8:
+                        mask_px.append((255, 0, 0, 255))
+                    elif y < 8 and x >= 8:
+                        mask_px.append((0, 255, 0, 255))
+                    elif y >= 8 and x < 8:
+                        mask_px.append((0, 0, 255, 255))
+                    else:
+                        mask_px.append((0, 0, 0, 255))
+            mask_path = tdir / "splat.png"
+            write_png(mask_path, 16, 16, mask_px)
+
+            layer_colors = [
+                (180, 120, 90, 255),   # detail0 (R)
+                (70, 150, 60, 255),    # detail1 (G)
+                (110, 110, 130, 255),  # detail2 (B)
+                (210, 190, 140, 255),  # detail3 (1 - R - G - B)
+            ]
+            layer_paths = []
+            for idx, col in enumerate(layer_colors):
+                lp = tdir / f"layer{idx}.png"
+                write_png(lp, 4, 4, [col] * 16)
+                layer_paths.append(lp)
+
+            sub = SpmSubmeshGeom(
+                submesh_index=0,
+                material_id=0,
+                texture_1="dirt.jpg",
+                texture_2="splat.png",
+                positions_stk=[(0.0, 0.0, 0.0), (10.0, 0.0, 0.0), (10.0, 0.0, 10.0), (0.0, 0.0, 10.0)],
+                normals_stk=[(0.0, 1.0, 0.0)] * 4,
+                uv1=[(0.0, 0.0), (8.0, 0.0), (8.0, 8.0), (0.0, 8.0)],
+                uv2=[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
+                indices_stk=[0, 1, 2, 0, 2, 3],
+                bbox_min_stk=(0.0, 0.0, 0.0),
+                bbox_max_stk=(10.0, 0.0, 10.0),
+            )
+            out_dir = tdir / "out"
+            baked_sub, baked_name = bake_splatting_submesh(sub, "Submesh_00_dirt", mask_path, layer_paths, out_dir, out_size=32)
+
+            self.assertTrue(baked_name.startswith("submesh_00_dirt_splat_"))
+            self.assertEqual(baked_sub.texture_1, baked_name)
+            self.assertEqual(baked_sub.uv1, sub.uv2)
+
+            img = decode_image_rgba(out_dir / baked_name)
+            def px(x: int, y: int) -> tuple[int, int, int]:
+                i = (y * img.width + x) * 4
+                return (img.rgba[i], img.rgba[i + 1], img.rgba[i + 2])
+
+            # Sample well inside each quadrant (away from 50/50 bilinear boundary at x=16,y=16)
+            for coord, expected in [((4, 4), (180, 120, 90)), ((27, 4), (70, 150, 60)), ((4, 27), (110, 110, 130)), ((27, 27), (210, 190, 140))]:
+                actual = px(*coord)
+                for a, e in zip(actual, expected):
+                    self.assertLessEqual(abs(a - e), 2, f"pixel {coord}: got {actual}, expected {expected}")
+
+    def test_decal_bakes_uv2_overlay_over_base(self) -> None:
+        from tools.stk2rbx.kart_emit import SpmSubmeshGeom
+        from tools.stk2rbx.splat_baker import bake_decal_submesh, decode_image_rgba
+        from tools.stk2rbx.substitute_textures import write_png
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            base_path = tdir / "base.png"
+            decal_path = tdir / "decal.png"
+            write_png(base_path, 4, 4, [(100, 150, 200, 255)] * 16)
+            # Left half transparent, right half opaque red decal
+            decal_px = [(0, 0, 0, 0) if x < 8 else (220, 40, 40, 255) for y in range(16) for x in range(16)]
+            write_png(decal_path, 16, 16, decal_px)
+
+            sub = SpmSubmeshGeom(
+                submesh_index=1,
+                material_id=1,
+                texture_1="wood.png",
+                texture_2="",
+                positions_stk=[(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, 1.0), (0.0, 0.0, 1.0)],
+                normals_stk=[(0.0, 1.0, 0.0)] * 4,
+                uv1=[(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)],
+                uv2=[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
+                indices_stk=[0, 1, 2, 0, 2, 3],
+                bbox_min_stk=(0.0, 0.0, 0.0),
+                bbox_max_stk=(1.0, 0.0, 1.0),
+            )
+            baked_sub, baked_name = bake_decal_submesh(sub, "Submesh_01_wood", base_path, decal_path, tdir / "out", out_size=32)
+            self.assertEqual(baked_sub.uv1, sub.uv2)
+            img = decode_image_rgba(tdir / "out" / baked_name)
+            i_left = (8 * img.width + 4) * 4
+            i_right = (8 * img.width + 27) * 4
+            self.assertLessEqual(abs(img.rgba[i_left] - 100), 2)
+            self.assertLessEqual(abs(img.rgba[i_right] - 220), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
