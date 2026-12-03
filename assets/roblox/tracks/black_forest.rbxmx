@@ -10118,7 +10118,7 @@
           <bool name="DoubleSided">false</bool>
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
-          <Content name="MeshId"><url>rbxassetid://1064183</url></Content>
+          <Content name="MeshId"><url>rbxassetid://106418306417895</url></Content>
           <Content name="TextureID"><url>rbxassetid://137408893867545</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
@@ -10126,7 +10126,7 @@
           <Vector3 name="InitialSize"><X>494.6892</X><Y>100.2134</Y><Z>672.5061</Z></Vector3>
           <Vector3 name="size"><X>494.6892</X><Y>100.2134</Y><Z>672.5061</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>14.71553</X><Y>7.88628</Y><Z>-394.18112</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIUAAAAcmJ4YXNzZXRpZDovLzEwNjQxODMNAAAAVHJpYW5nbGVDb3VudAYAAAAAACCOQAsAAABWZXJ0ZXhDb3VudAYAAAAAAMCdQAsAAABTb3VyY2VUcmFjawIMAAAAYmxhY2tfZm9yZXN0DgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNjQxODMwNjQxNzg5NQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAII5ACwAAAFZlcnRleENvdW50BgAAAAAAwJ1ACwAAAFNvdXJjZVRyYWNrAgwAAABibGFja19mb3Jlc3QOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX672">
           <Properties>

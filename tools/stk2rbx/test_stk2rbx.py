@@ -2600,5 +2600,17 @@ class TestSplatBaker(unittest.TestCase):
             self.assertLessEqual(abs(img.rgba[i_right] - 220), 2)
 
 
+class TestCommittedMeshIds(unittest.TestCase):
+    def test_every_committed_mesh_id_is_an_uploaded_mesh(self) -> None:
+        """A short id (e.g. 1064183) is a stock Roblox mesh and renders as a giant stretched blotch."""
+        root = Path(__file__).resolve().parents[2]
+        for manifest in sorted((root / "assets" / "tracks").glob("*/roblox_assets.json")):
+            doc = json.loads(manifest.read_text(encoding="utf-8"))
+            for part, meta in doc.get("submeshes", {}).items():
+                mesh_id = str(meta.get("meshId", ""))
+                if mesh_id:
+                    self.assertRegex(mesh_id, r"^rbxassetid://\d{12,}$", f"{manifest.parent.name}/{part}")
+
+
 if __name__ == "__main__":
     unittest.main()
