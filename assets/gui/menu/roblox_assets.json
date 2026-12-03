@@ -27,7 +27,11 @@
     "power.png": "rbxassetid://75003417981493",
     "nitro.png": "rbxassetid://90535008544816",
     "random_kart.png": "rbxassetid://139486669216604",
-    "notes.png": "rbxassetid://87377841047563"
+    "notes.png": "rbxassetid://87377841047563",
+    "main_quit.png": "rbxassetid://70537566749193",
+    "main_race.png": "rbxassetid://128991839858816",
+    "main_help.png": "rbxassetid://134344956405994",
+    "restart.png": "rbxassetid://104418238410948"
   },
   "decalIds": {
     "mass.png": "136941237290957",
@@ -35,6 +39,10 @@
     "power.png": "97627267928860",
     "nitro.png": "73897754832132",
     "random_kart.png": "72255301796068",
-    "notes.png": "138168655950580"
+    "notes.png": "138168655950580",
+    "main_quit.png": "87042302279451",
+    "main_race.png": "120773315149984",
+    "main_help.png": "139878922722506",
+    "restart.png": "74524538126423"
   }
 }

@@ -122,6 +122,7 @@ local currentState: InterpolatedHudState = {
 
 local HudState = {}
 local pauseHandler: (() -> ())? = nil
+local pausedListeners: { (paused: boolean) -> () } = {}
 
 function HudState.setFastestLap(record: FastestLapRecord?)
 	currentState.fastestLap = record
@@ -129,6 +130,19 @@ end
 
 function HudState.setPaused(paused: boolean)
 	currentState.isPaused = paused
+	for _, cb in ipairs(pausedListeners) do
+		cb(paused)
+	end
+end
+
+function HudState.onPausedChanged(cb: (paused: boolean) -> ()): () -> ()
+	table.insert(pausedListeners, cb)
+	return function()
+		local idx = table.find(pausedListeners, cb)
+		if idx then
+			table.remove(pausedListeners, idx)
+		end
+	end
 end
 
 function HudState.setBasketballs(balls: { RaceHudMath.Point2D })

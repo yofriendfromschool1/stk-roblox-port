@@ -480,6 +480,12 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			GuiService.SelectedObject = nil
 			lastActiveSlot = inputObj.UserInputType
 			setGamepadButton(inputObj.UserInputType, inputObj.KeyCode, true)
+			if inputObj.KeyCode == Enum.KeyCode.ButtonStart then
+				if options.onPause then
+					options.onPause()
+				end
+				return
+			end
 			local rescueBtn = resolveKeyCode(currentBindings.gamepad.rescue)
 			if
 				not suppressed

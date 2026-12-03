@@ -333,6 +333,14 @@ def upload_vfx(manifest: Path, repo_root: Path, dry_run: bool, limit: int, tos_v
 GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/icons/notes.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/cartoon/notes.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/icons/main_quit.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/icons/main_race.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/icons/main_help.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/icons/restart.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/cartoon/main_quit.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/main_race.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/main_help.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/restart.png", "assets/gui/cartoon/roblox_assets.json"),
 ]
 
 

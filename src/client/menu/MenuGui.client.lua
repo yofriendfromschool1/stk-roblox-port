@@ -1212,7 +1212,12 @@ ClientSessionState.subscribe(function(session)
 		MenuFlow.openLobby(menuState)
 		_lobbyHandle.refresh()
 	elseif session.phase == "MENU" and (menuState.screen == "RACING" or menuState.screen == "LOADING") then
-		MenuFlow.returnToMenu(menuState)
+		local pending = ClientSessionState.consumePendingMenuScreen()
+		if pending == "MODE" then
+			MenuFlow.selectPlayMode(menuState, menuState.config.playMode)
+		else
+			MenuFlow.returnToMenu(menuState)
+		end
 	end
 	renderScreen()
 end)

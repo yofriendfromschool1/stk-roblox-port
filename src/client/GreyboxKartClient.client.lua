@@ -401,16 +401,17 @@ local function triggerPauseMenu()
 	if ClientSessionState.get().phase ~= "RACING" then
 		return
 	end
-	local paused = not HudState.get().isPaused
-	HudState.setPaused(paused)
+	HudState.requestPause()
+end
+
+HudState.onPausedChanged(function(paused: boolean)
 	if inputMapper ~= nil then
-		inputMapper.setSuppressed(paused)
+		inputMapper.setSuppressed(paused or ClientSessionState.get().phase ~= "RACING")
 	end
 	if touchControls ~= nil then
-		touchControls.reset()
+		touchControls.setPaused(paused)
 	end
-end
-HudState.setPauseHandler(triggerPauseMenu)
+end)
 
 local touch = TouchControls.create({
 	onPause = triggerPauseMenu,
@@ -561,6 +562,7 @@ if sessionStateRemote then
 				phase = phase :: any,
 				config = cfg,
 				localP2Active = payload.localP2Active == true,
+				inLobbySession = payload.inLobbySession == true,
 			})
 			inputMapper.setSuppressed(true)
 			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
@@ -624,6 +626,7 @@ if sessionStateRemote then
 				phase = phase :: any,
 				config = cfg,
 				localP2Active = payload.localP2Active == true,
+				inLobbySession = payload.inLobbySession == true,
 			})
 			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
 			inputMapper.setSuppressed(false)
@@ -1101,6 +1104,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				isRescuing = KartSolver.isRescuing(localState),
 				hasItemAnimation = ItemEffectState.isDriverInputSuppressed(localState.itemEffect),
 				worldQuery = worldQuery,
+				drivelineQuadCenters = activeTrack.drivelineQuadCenters,
+				drivelineBranches = activeTrack.drivelineBranches,
+				activeBranchIdx = localState.lastRescueBranchIdx,
+				hintQuadIdx = localState.lastRescueQuadIdx,
 			})
 			localState.airborneDescentTicks = nextDescentTicks
 			if

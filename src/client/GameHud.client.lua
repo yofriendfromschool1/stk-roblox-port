@@ -24,6 +24,7 @@ local HudState = require("./HudState")
 local ItemTuning = require(Shared.ItemTuning)
 local MusicCreditPopup = require("./MusicCreditPopup")
 local RaceHudMath = require(Shared.hud.RaceHudMath)
+local RacePausedDialog = require("./menu/RacePausedDialog")
 local RaceState = require(Shared.sim.RaceState)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
@@ -408,68 +409,42 @@ fastestLapBanner.Visible = false
 fastestLapBanner.ZIndex = 18
 fastestLapBanner.Parent = hudSafeRoot
 
--- Unified In-Race Pause Modal (mobile Pause / keyboard P / gamepad ButtonStart / desktop Menu)
+-- STK 1.5 RacePausedDialog (replaces legacy pauseModal)
 local noopConn = function(_c: RBXScriptConnection) end
-local pauseModal =
-	ClassicSkin.makeGlassBox(hudSafeRoot, "PauseModal", UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(320, 224), 30)
-pauseModal.AnchorPoint = Vector2.new(0.5, 0.5)
-pauseModal.Visible = false
+local pauseDialog = RacePausedDialog.create({
+	onExitRace = function()
+		if ClientSessionState.get().inLobbySession then
+			local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
+			local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
+			if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
+				lobbyCmd:FireServer("LEAVE_LOBBY")
+			end
+		end
+		sendReturnToMenu()
+	end,
+	onBackToLobby = function()
+		local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
+		local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
+		if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
+			lobbyCmd:FireServer("RETURN_TO_LOBBY")
+		else
+			sendReturnToMenu()
+		end
+	end,
+	onSetupNewRace = function()
+		ClientSessionState.setPendingMenuScreen("MODE")
+		sendReturnToMenu()
+	end,
+	onRestartRace = sendRestartRace,
+})
 
-local pauseTitle = Instance.new("TextLabel")
-pauseTitle.Name = "PauseTitle"
-pauseTitle.BackgroundTransparency = 1
-pauseTitle.Position = UDim2.fromOffset(16, 12)
-pauseTitle.Size = UDim2.new(1, -32, 0, 38)
-pauseTitle.TextScaled = true
-pauseTitle.Text = "Paused"
-pauseTitle.ZIndex = 31
-ClassicSkin.applyHeaderGradient(pauseTitle)
-pauseTitle.Parent = pauseModal
-
-local pauseResumeBtn = ClassicSkin.makeGlassButton(
-	pauseModal,
-	"ResumeBtn",
-	"Resume",
-	UDim2.new(0.5, -120, 0, 62),
-	UDim2.fromOffset(240, 42),
-	noopConn
-)
-pauseResumeBtn.ZIndex = 32
-pauseResumeBtn.Activated:Connect(function()
-	HudState.requestPause()
-end)
-
-local pauseRestartBtn = ClassicSkin.makeGlassButton(
-	pauseModal,
-	"RestartBtn",
-	"Restart Race",
-	UDim2.new(0.5, -120, 0, 112),
-	UDim2.fromOffset(240, 42),
-	noopConn
-)
-pauseRestartBtn.ZIndex = 32
-pauseRestartBtn.Activated:Connect(function()
-	if HudState.get().isPaused then
-		HudState.requestPause()
+HudState.setPauseHandler(function()
+	if ClientSessionState.get().phase ~= "RACING" or HudState.get().raceFinished then
+		return
 	end
-	sendRestartRace()
+	pauseDialog.toggle()
 end)
-
-local pauseMenuBtn = ClassicSkin.makeGlassButton(
-	pauseModal,
-	"BackToMenuBtn",
-	"Back to the menu",
-	UDim2.new(0.5, -120, 0, 162),
-	UDim2.fromOffset(240, 42),
-	noopConn
-)
-pauseMenuBtn.ZIndex = 32
-pauseMenuBtn.Activated:Connect(function()
-	if HudState.get().isPaused then
-		HudState.requestPause()
-	end
-	sendReturnToMenu()
-end)
+local lastPauseResetSeq = -1
 
 -- 1:1 STK Race Results Screen (data/gui/screens/race_result.stkgui + src/states_screens/race_result_gui.cpp)
 local finishCard = Instance.new("Frame")
@@ -1473,12 +1448,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	local themeKey = userSettings.ui.skin .. "/" .. userSettings.ui.skinVariant
 	if themeKey ~= lastThemeKey then
 		lastThemeKey = themeKey
-		for _, panel in { pauseModal :: Instance, finishCard :: Instance } do
-			ClassicSkin.applyTheme(panel, activeSkin, userSettings.ui.skinVariant, 1)
-		end
-		-- applyTheme restyles descendants only; the pause box is itself a skinned section
-		ClassicSkin.applyChrome(pauseModal, "section")
-		pauseModal.ImageColor3 = ClassicSkin.getPalette(userSettings.ui.skinVariant).boxTint
+		ClassicSkin.applyTheme(finishCard, activeSkin, userSettings.ui.skinVariant, 1)
 		applyWrongWayTheme(activeSkin, userSettings.ui.skinVariant)
 	end
 
@@ -1487,6 +1457,8 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		gui.Enabled = inRacing
 	end
 	if not inRacing then
+		pauseDialog.forceClose()
+		lastPauseResetSeq = -1
 		syncBasketballMarkers({}, "")
 		HudNotifications.reset(notifState, nil)
 		MusicCreditPopup.hide(musicCredit)
@@ -1678,7 +1650,15 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 
 	wrongWayLabel.Visible = renderHud.wrongWay and not renderHud.raceFinished and not renderHud.isPaused
 
-	pauseModal.Visible = renderHud.isPaused and not renderHud.raceFinished
+	if lastPauseResetSeq == -1 then
+		lastPauseResetSeq = renderHud.resetSeq
+	elseif renderHud.resetSeq ~= lastPauseResetSeq then
+		lastPauseResetSeq = renderHud.resetSeq
+		pauseDialog.forceClose()
+	end
+	if renderHud.raceFinished and pauseDialog.isOpen() then
+		pauseDialog.forceClose()
+	end
 
 	local fl = renderHud.fastestLap
 	if fl ~= nil and fl.timeTicks > 0 and (nowSec - fl.receivedAtSec) < 4.0 and not renderHud.raceFinished then

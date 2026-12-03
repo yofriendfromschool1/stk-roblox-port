@@ -13,6 +13,7 @@ export type ReplicatedSessionState = {
 	phase: SessionPhase,
 	config: MenuFlow.SessionConfig,
 	localP2Active: boolean,
+	inLobbySession: boolean,
 }
 
 local ClientSessionState = {}
@@ -21,9 +22,21 @@ local current: ReplicatedSessionState = {
 	phase = "MENU",
 	config = MenuFlow.sanitizeSessionConfig(nil),
 	localP2Active = false,
+	inLobbySession = false,
 }
 
+local pendingMenuScreen: MenuFlow.Screen? = nil
 local listeners: { (state: ReplicatedSessionState) -> () } = {}
+
+function ClientSessionState.setPendingMenuScreen(screen: MenuFlow.Screen?)
+	pendingMenuScreen = screen
+end
+
+function ClientSessionState.consumePendingMenuScreen(): MenuFlow.Screen?
+	local s: MenuFlow.Screen? = pendingMenuScreen
+	pendingMenuScreen = nil
+	return s :: any
+end
 
 function ClientSessionState.get(): ReplicatedSessionState
 	return current

@@ -563,6 +563,18 @@ CreditsData.LEDGER = {
 		scope = "wildcard (skin package)",
 	},
 	{
+		asset = "assets/gui/icons/{main_quit,main_race,main_help,restart}.png (Classic pause menu icons)",
+		author = "yeKcim (Anthony Carré, main_*.png) & SuperTuxKart dev team (onyum / Bart Kelsey, restart.png)",
+		license = "CC-BY-SA 3.0 / CC-BY-SA 3.0+",
+		scope = "directory-wildcard",
+	},
+	{
+		asset = "assets/gui/cartoon/{main_quit,main_race,main_help,restart}.png (Cartoon pause menu icons)",
+		author = "LCP & QwertyChouskie (Copyright 2018-2020)",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
 		asset = "zengarden main geometry, props and collision (26 track meshes, 23 placed, 13 library meshes, 8 stklib_* packages)",
 		author = 'Jean-Manuel "Samuncle" Clémençon, tweaks by QwertyChouskie and others (Files: *.spm *.blend)',
 		license = "CC-BY-SA 3.0",

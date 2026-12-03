@@ -41,7 +41,11 @@
     "power.png": "rbxassetid://108762846649734",
     "nitro.png": "rbxassetid://114833176408350",
     "random_kart.png": "rbxassetid://127924971247771",
-    "notes.png": "rbxassetid://92326727486256"
+    "notes.png": "rbxassetid://92326727486256",
+    "main_quit.png": "rbxassetid://76857417887368",
+    "main_race.png": "rbxassetid://90542484572159",
+    "main_help.png": "rbxassetid://124195306558363",
+    "restart.png": "rbxassetid://97784309370799"
   },
   "skin": {
     "button.png": "rbxassetid://96734492229780",
@@ -59,6 +63,10 @@
     "background.jpg": "rbxassetid://105681632866071"
   },
   "decalIds": {
-    "notes.png": "94232966211226"
+    "notes.png": "94232966211226",
+    "main_quit.png": "139248354411978",
+    "main_race.png": "137234736791091",
+    "main_help.png": "133708403490884",
+    "restart.png": "78113836497944"
   }
 }

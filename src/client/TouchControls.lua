@@ -65,6 +65,7 @@ export type Controller = {
 	getState: () -> InputMapper.TouchState?,
 	setMode: (mode: Mode) -> (),
 	getMode: () -> Mode,
+	setPaused: (paused: boolean) -> (),
 	reset: () -> (),
 	destroy: () -> (),
 }
@@ -94,6 +95,7 @@ function TouchControls.create(options: Options?): Controller
 
 	local requestedMode: Mode = "steering_wheel"
 	local activeMode: Mode = "steering_wheel"
+	local isPaused = false
 	local touchModel = TouchControlsMath.new(TouchControlsMath.buttonsForMode(activeMode))
 	local fingers: { [InputObject]: number } = {}
 	local resetPulse = false
@@ -444,7 +446,7 @@ function TouchControls.create(options: Options?): Controller
 
 	local function updateVisibility()
 		local hasGamepad = #UserInputService:GetConnectedGamepads() > 0
-		gui.Enabled = isForcePreview() or (UserInputService.TouchEnabled and not hasGamepad)
+		gui.Enabled = (not isPaused) and (isForcePreview() or (UserInputService.TouchEnabled and not hasGamepad))
 		if not gui.Enabled then
 			reset()
 		end
@@ -609,6 +611,11 @@ function TouchControls.create(options: Options?): Controller
 		return activeMode
 	end
 
+	local function setPaused(paused: boolean)
+		isPaused = paused == true
+		updateVisibility()
+	end
+
 	local function destroy()
 		reset()
 		disconnectSensors()
@@ -623,6 +630,7 @@ function TouchControls.create(options: Options?): Controller
 		getState = getState,
 		setMode = setMode,
 		getMode = getMode,
+		setPaused = setPaused,
 		reset = reset,
 		destroy = destroy,
 	}
