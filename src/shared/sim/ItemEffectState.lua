@@ -6,6 +6,8 @@
 -- src/karts/kart.cpp:L1160-L1180, L1500-L1501, L1862-L1882, L2791-L2798 (STK 1.5)
 -- Unified kart item-hit effect state machine (explosion stop/arc, squash slowdown, floor bubblegum stall).
 
+local CannonAnimation = require("./CannonAnimation")
+local CheckCannon = require("../race/CheckCannon")
 local FixedStep = require("./FixedStep")
 local ItemTuning = require("../ItemTuning")
 local Math3D = require("./Math3D")
@@ -20,6 +22,8 @@ ItemEffectState.EFFECT_EXPLOSION = 1
 ItemEffectState.EFFECT_SQUASH = 2
 ItemEffectState.EFFECT_BUBBLEGUM_SLOW = 3
 ItemEffectState.EFFECT_RESCUE = 4
+-- Cannon flight (cannon_animation.cpp). Effect types must stay below 8 on the wire (GreyboxProtocol).
+ItemEffectState.EFFECT_CANNON = 5
 
 ItemEffectState.RESCUE_DURATION_SEC = 1.2 -- data/kart_characteristics.xml:L292
 ItemEffectState.RESCUE_HEIGHT_M = 2.0 -- data/kart_characteristics.xml:L292
@@ -31,7 +35,22 @@ ItemEffectState.EFFECT_NAMES = table.freeze({
 	[2] = "SQUASH",
 	[3] = "BUBBLEGUM_SLOW",
 	[4] = "RESCUE",
+	[5] = "CANNON",
 })
+
+-- Cannons of the active track (set per match, like SurfaceMaterials.setActive); net restore looks them up by id.
+local activeCannons: { [number]: CheckCannon.Cannon } = {}
+
+function ItemEffectState.setActiveCannons(cannons: { CheckCannon.Cannon })
+	activeCannons = {}
+	for _, c in cannons do
+		activeCannons[c.id] = c
+	end
+end
+
+function ItemEffectState.getCannon(id: number): CheckCannon.Cannon?
+	return activeCannons[id]
+end
 
 export type State = {
 	effectType: number,
@@ -61,6 +80,17 @@ export type State = {
 	rescueTargetPos: Vec3,
 	rescueTargetRot: Quat,
 	rescueHeight: number,
+	-- Live cannon flight (only while effectType == EFFECT_CANNON).
+	cannon: CannonAnimation.Anim?,
+}
+
+-- Serialised cannon flight; everything else is re-derived from the created transform (restoreData).
+export type NetCannonState = {
+	cannonId: number,
+	skidRot: number,
+	fraction: number,
+	width: number,
+	rot: { number },
 }
 
 export type NetEffectState = {
@@ -90,6 +120,7 @@ export type NetEffectState = {
 	rescueTargetPos: { number }?,
 	rescueTargetRot: { number }?,
 	rescueHeight: number?,
+	cannon: NetCannonState?,
 }
 
 export type StepResult = {
@@ -99,6 +130,10 @@ export type StepResult = {
 	finishedExplosion: boolean,
 	bubblegumTorqueY: number,
 	externalPullAccel: Vec3?,
+	-- Set with `finishedExplosion` when the finished animation was a cannon flight.
+	finishedCannon: boolean?,
+	-- Launch point of a finished cannon flight: the stale "previous position" for the check lines.
+	cannonOrigin: Vec3?,
 }
 
 local function cloneVec3(v: Vec3): Vec3
@@ -137,6 +172,7 @@ function ItemEffectState.create(): State
 		rescueTargetPos = { x = 0, y = 0, z = 0 },
 		rescueTargetRot = Math3D.quatIdentity(),
 		rescueHeight = ItemEffectState.RESCUE_HEIGHT_M,
+		cannon = nil,
 	}
 end
 
@@ -173,8 +209,22 @@ end
 
 -- True when kart animation (explosion or rescue) overrides full driver control & physics integration.
 function ItemEffectState.isDriverInputSuppressed(eff: State): boolean
+	return (
+		eff.effectType == ItemEffectState.EFFECT_EXPLOSION
+		or eff.effectType == ItemEffectState.EFFECT_RESCUE
+		or eff.effectType == ItemEffectState.EFFECT_CANNON
+	) and eff.ticksRemaining > 0
+end
+
+-- Explosion/rescue stop item pickups and firing; a cannon flight does not (kart.cpp:L1740: checkItemHit is not
+-- gated by the animation).
+function ItemEffectState.isItemUseSuppressed(eff: State): boolean
 	return (eff.effectType == ItemEffectState.EFFECT_EXPLOSION or eff.effectType == ItemEffectState.EFFECT_RESCUE)
 		and eff.ticksRemaining > 0
+end
+
+function ItemEffectState.isCannon(eff: State): boolean
+	return eff.effectType == ItemEffectState.EFFECT_CANNON and eff.ticksRemaining > 0
 end
 
 -- True when forward throttle / engine drive force is forced to zero (explosion OR floor bubblegum).
@@ -188,10 +238,7 @@ end
 
 -- Re-trigger & invulnerability gate (explosion_animation.cpp:L50, L81; kart.cpp:L1864; item.cpp:L149).
 function ItemEffectState.canTrigger(eff: State, targetType: number): boolean
-	if
-		(eff.effectType == ItemEffectState.EFFECT_EXPLOSION or eff.effectType == ItemEffectState.EFFECT_RESCUE)
-		and eff.ticksRemaining > 0
-	then
+	if ItemEffectState.isDriverInputSuppressed(eff) then
 		return false
 	end
 	if targetType == ItemEffectState.EFFECT_EXPLOSION then
@@ -224,7 +271,10 @@ function ItemEffectState.triggerRescue(
 	durationSec: number?,
 	height: number?
 ): boolean
-	if eff.effectType == ItemEffectState.EFFECT_RESCUE and eff.ticksRemaining > 0 then
+	if
+		(eff.effectType == ItemEffectState.EFFECT_RESCUE or eff.effectType == ItemEffectState.EFFECT_CANNON)
+		and eff.ticksRemaining > 0
+	then
 		return false
 	end
 	local timer = durationSec or ItemEffectState.RESCUE_DURATION_SEC
@@ -337,7 +387,30 @@ function ItemEffectState.triggerBubblegumSlow(eff: State, worldTicks: number?, f
 	return true
 end
 
+-- Start a cannon flight (abstract_kart_animation.cpp:L41-L78, check_cannon.cpp:L151-L152). Squash, slowdown and
+-- gum stalls end; kart skidding/slipstream are reset by KartSolver.triggerCannon.
+function ItemEffectState.triggerCannon(eff: State, anim: CannonAnimation.Anim): boolean
+	if ItemEffectState.isDriverInputSuppressed(eff) then
+		return false
+	end
+	eff.effectType = ItemEffectState.EFFECT_CANNON
+	eff.ticksRemaining = anim.totalTicks
+	eff.totalTicks = anim.totalTicks
+	eff.suppressThrottle = true
+	eff.suppressSteer = true
+	eff.suppressDrift = true
+	eff.suppressFire = false
+	eff.originPos = cloneVec3(anim.createdPos)
+	eff.originRot = cloneQuat(anim.createdRot)
+	eff.torqueSign = false
+	eff.slowdownFraction = 1.0
+	eff.bubblegumNolok = false
+	eff.cannon = anim
+	return true
+end
+
 local function clearActiveEffect(eff: State)
+	eff.cannon = nil
 	eff.effectType = ItemEffectState.EFFECT_NONE
 	eff.ticksRemaining = 0
 	eff.totalTicks = 0
@@ -354,7 +427,8 @@ function ItemEffectState.clear(eff: State)
 end
 
 -- Advance active effect & invulnerability by 1 fixed 120 Hz tick.
-function ItemEffectState.tick(eff: State): StepResult
+-- `steer` is the raw steer control, which moves a cannon flight sideways (cannon_animation.cpp:L327-L329).
+function ItemEffectState.tick(eff: State, steer: number?): StepResult
 	if eff.invulnerableTicks > 0 then
 		eff.invulnerableTicks -= 1
 	end
@@ -418,6 +492,37 @@ function ItemEffectState.tick(eff: State): StepResult
 			explosionPos = nextPos,
 			explosionRot = nextRot,
 			finishedExplosion = false,
+			bubblegumTorqueY = 0.0,
+			externalPullAccel = nil,
+		}
+	elseif activeType == ItemEffectState.EFFECT_CANNON then
+		local anim = eff.cannon
+		eff.ticksRemaining -= 1
+		if anim == nil then
+			clearActiveEffect(eff)
+			return {
+				activeType = ItemEffectState.EFFECT_NONE,
+				explosionPos = nil,
+				explosionRot = nil,
+				finishedExplosion = false,
+				bubblegumTorqueY = 0.0,
+				externalPullAccel = nil,
+			}
+		end
+		-- remaining = endTicks - now after this tick's advance (abstract_kart_animation.cpp:L128-L133).
+		local pos, rot = CannonAnimation.step(anim, eff.ticksRemaining, steer or 0.0, FixedStep.FIXED_DT)
+		local finished = eff.ticksRemaining <= 0
+		local origin = if finished then cloneVec3(anim.createdPos) else nil
+		if finished then
+			clearActiveEffect(eff)
+		end
+		return {
+			activeType = activeType,
+			explosionPos = pos,
+			explosionRot = cloneQuat(rot),
+			finishedExplosion = finished,
+			finishedCannon = finished,
+			cannonOrigin = origin,
 			bubblegumTorqueY = 0.0,
 			externalPullAccel = nil,
 		}
@@ -525,6 +630,15 @@ function ItemEffectState.captureNet(eff: State): NetEffectState
 			eff.rescueTargetRot.z,
 		},
 		rescueHeight = eff.rescueHeight,
+		cannon = if eff.cannon ~= nil
+			then {
+				cannonId = eff.cannon.cannon.id,
+				skidRot = eff.cannon.skidRot,
+				fraction = eff.cannon.fraction,
+				width = eff.cannon.width,
+				rot = { eff.cannon.rot.w, eff.cannon.rot.x, eff.cannon.rot.y, eff.cannon.rot.z },
+			}
+			else nil,
 	}
 end
 
@@ -580,6 +694,30 @@ function ItemEffectState.applyNet(eff: State, snap: NetEffectState)
 		eff.rescueTargetRot = Math3D.quatIdentity()
 	end
 	eff.rescueHeight = snap.rescueHeight or ItemEffectState.RESCUE_HEIGHT_M
+	eff.cannon = nil
+	if snap.effectType == ItemEffectState.EFFECT_CANNON and snap.cannon ~= nil then
+		-- Re-derive the flight from the created transform, then overwrite the running fields
+		-- (cannon_animation.cpp:L428-L436). An unknown cannon id ends the flight (L386-L415).
+		local cannon = activeCannons[snap.cannon.cannonId]
+		if cannon ~= nil then
+			local c = snap.cannon
+			eff.cannon = CannonAnimation.restore(
+				cannon,
+				eff.originPos,
+				eff.originRot,
+				c.width,
+				c.skidRot,
+				c.fraction,
+				{ w = c.rot[1], x = c.rot[2], y = c.rot[3], z = c.rot[4] },
+				true,
+				nil,
+				nil
+			)
+		else
+			eff.effectType = ItemEffectState.EFFECT_NONE
+			eff.ticksRemaining = 0
+		end
+	end
 end
 
 return table.freeze(ItemEffectState)

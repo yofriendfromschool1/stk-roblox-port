@@ -3,11 +3,13 @@
 
 Source: `stk-assets` SVN revision **18627** (`stk2rbx fetch-meta`). Included: every `tracks/*` directory whose `track.xml` is not `arena`, `soccer`, `internal` or `cutscene`.
 
-**21 tracks** — Tier 1: 3, Tier 2: 6, Tier 3: 12.
+**21 tracks** — Tier 1: 6, Tier 2: 10, Tier 3: 5.
 
 - **Tier 1:** drop-in ready with the current engine and converter.
 - **Tier 2:** needs minor material, sky or library/asset support.
 - **Tier 3:** needs new simulation mechanics.
+
+Cannons, IPO-animated obstacles, movable physics objects and explode / flatten objects placed by the track's own `scene.xml` are ported (`CheckCannon`, `CannonAnimation`, `TrackObjectWorld`) and listed under *Ported scene mechanics*. The same objects inside `library/` nodes are not placed yet and stay Tier 3 as `library-*`.
 
 Visual-only effects (particles, light shafts, point lights, animated textures, ghost animations, water displacement) never raise a tier: they are omitted or placed static, as already logged for Shifting Sands in `divergences.md`.
 
@@ -16,24 +18,24 @@ Visual-only effects (particles, light shafts, point lights, animated textures, g
 | Track ID | Display name | Laps | Time | Music | Music license | Tier |
 |---|---|---:|---|---|---|---:|
 | `abyss` | Antediluvian Abyss | 3 | night | `subsea.music` “Subsea” (Claude Werner) | CC-BY-SA 3.0 | 1 |
-| `black_forest` | Black Forest | 2 | day | `valley.music` “Valley” (DJ Helium) | CC-BY-SA 3.0 | 3 |
+| `black_forest` | Black Forest | 2 | day | `valley.music` “Valley” (DJ Helium) | CC-BY-SA 3.0 | 2 |
 | `candela_city` | Candela City | 3 | night | `theGreatFair.music` “The Great Fair” (Chris Leutwyler & Max Freeman) | NOT FOUND | 3 |
 | `cocoa_temple` | Cocoa Temple | 3 | day | `cocoa_river.music` “Cocoa River” (Ozoneone) | NOT FOUND | 3 |
 | `cornfield_crossing` | Cornfield Crossing | 3 | day | `farm.music` “Golden Fields” (Krobonil & OzoneOne) | CC-BY-SA v3.0 | 3 |
-| `fortmagma` | Fort Magma | 3 | night | `lava.music` “Lava” (Kalsan) | CC-BY-SA 3.0 | 3 |
+| `fortmagma` | Fort Magma | 3 | night | `lava.music` “Lava” (Kalsan) | CC-BY-SA 3.0 | 1 |
 | `gran_paradiso_island` | Gran Paradiso Island | 3 | day | `landing_in_gran_paradiso.music` “Landing in gran paradiso” (Ozoneone & Krobonil) | CC-BY-SA 3.0 | 3 |
 | `hacienda` | Hacienda | 3 | day | `hacienda.music` “Hacienda” (Claude Werner) | CC-BY-SA 3.0 | 3 |
 | `lighthouse` | Around the Lighthouse | 4 | night | `klabauter_dance.music` “Klabauter Dance” (Krobonil) | GPL | 2 |
-| `mines` | Old Mine | 3 | day | `West.music` “West” (Chris Leutwyler (Krobonil)) | CC-BY-SA 3.0 | 3 |
-| `minigolf` | Minigolf | 4 | day | `bay.music` “Bay” (0zone0ne) | CC-SA v3.0 | 3 |
-| `olivermath` | Oliver's Math Class | 6 | day | `Boom_boom_boom.music` “Boom boom boom” (Keith Baylis aka Vim) | CC-BY-SA v4.0 | 3 |
+| `mines` | Old Mine | 3 | day | `West.music` “West” (Chris Leutwyler (Krobonil)) | CC-BY-SA 3.0 | 2 |
+| `minigolf` | Minigolf | 4 | day | `bay.music` “Bay” (0zone0ne) | CC-SA v3.0 | 2 |
+| `olivermath` | Oliver's Math Class | 6 | day | `Boom_boom_boom.music` “Boom boom boom” (Keith Baylis aka Vim) | CC-BY-SA v4.0 | 1 |
 | `ravenbridge_mansion` | Ravenbridge Mansion | 3 | night | `ravenbridge_mansion.music` “Ravenbridge Mansion” (Krobonil & OzoneOne) | CC-BY-SA 3.0 | 2 |
 | `sandtrack` | Shifting Sands | 3 | day | `egypt.music` “Egypt” (0zone0ne) | CC-SA v3.0 | 1 |
 | `scotland` | Nessie's Pond | 3 | day | `celtic.music` “Scottish bagpipes” (Ozoneone and Krobonil) | CC-BY-SA v3.0 | 2 |
 | `snowmountain` | Northern Resort | 3 | night | `Snowy.music` “Snowy” (Chris Leutwyler) | CC-SA. (Creative Commons - Share Alike) | 2 |
 | `snowtuxpeak` | Snow Peak | 3 | day | `snowmountain.music` “Snow” (0zone0ne) | CC-SA v3.0 (listed as Snowmountain.ogg) | 2 |
-| `stk_enterprise` | STK Enterprise | 3 | night | `xeon.music` “xeon” (http://opengameart.org, from bart) | CC-BY-SA 3.0 | 3 |
-| `volcano_island` | Volcan Island | 2 | day | `jumping_to_the_stars_remake.music` “Jumping To The Stars (Remake by Heuchi1)” (Geek Penguin) | CC BY-SA 3.0 GeekPenguinBR, Heuchi1 | 3 |
+| `stk_enterprise` | STK Enterprise | 3 | night | `xeon.music` “xeon” (http://opengameart.org, from bart) | CC-BY-SA 3.0 | 2 |
+| `volcano_island` | Volcan Island | 2 | day | `jumping_to_the_stars_remake.music` “Jumping To The Stars (Remake by Heuchi1)” (Geek Penguin) | CC BY-SA 3.0 GeekPenguinBR, Heuchi1 | 1 |
 | `xr591` | XR591 | 3 | day | `SkyVibe-HighFrequency.music` “Sky Vibe - High Frequency” (Speedsound) | CC-BY-SA v3.0 | 2 |
 | `zengarden` | Zen Garden | 4 | night | `garden.music` “Secret Garden” (DJ Helium) | CC-BY-SA 3.0 | 1 |
 
@@ -41,29 +43,29 @@ Visual-only effects (particles, light shafts, point lights, animated textures, g
 
 Counts include referenced `library/` nodes (once per instance).
 
-| Track ID | Tier | Unsupported material flags | Handled material flags | Tier 3 mechanics | Tier 2 mechanics | Cosmetic only |
-|---|---:|---|---|---|---|---|
-| `abyss` | 1 | — | reset×1, ignore×2 | — | — | particle-emitter×9, lightshaft×1, light×42, animated-texture×10, decorative-animation×282, displace×1 |
-| `black_forest` | 3 | — | reset×2, falling-effect×1, ignore×29, slowdown×3, high-adhesion×6, has-gravity×1 | cannon×2, moving-obstacle×5, movable-physics×13, explode-object×3 | sfx-emitter×17 | particle-emitter×64, lightshaft×1, light×204, animated-texture×18, decorative-animation×1500 |
-| `candela_city` | 3 | — | ignore×1 | moving-obstacle×2 | sfx-emitter×1, billboard×12 | particle-emitter×64, lightshaft×1, light×94, animated-texture×16, decorative-animation×776 |
-| `cocoa_temple` | 3 | — | ignore×1, zipper×1 | cannon×1, movable-physics×200 | sfx-emitter×9, action-trigger×11 | particle-emitter×63, lightshaft×1, light×83, animated-texture×56, decorative-animation×1101 |
-| `cornfield_crossing` | 3 | — | ignore×4, slowdown×1, has-gravity×1, named: mudwater.png | cannon×1, movable-physics×126 | — | particle-emitter×21, lightshaft×1, light×16, animated-texture×5, decorative-animation×212, displace×1 |
-| `fortmagma` | 3 | — | reset×1, ignore×4, high-adhesion×2, has-gravity×2 | moving-obstacle×1, movable-physics×3, explode-object×1 | — | particle-emitter×14, light×3, animated-texture×12, decorative-animation×11 |
-| `gran_paradiso_island` | 3 | — | ignore×5, zipper×1 | cannon×1, moving-obstacle×1, movable-physics×157 | sfx-emitter×2, action-trigger×4 | particle-emitter×35, lightshaft×1, light×23, animated-texture×17, decorative-animation×764, displace×1 |
-| `hacienda` | 3 | — | reset×1, ignore×11, slowdown×1, zipper×1 | movable-physics×4 | billboard×1 | light×7, animated-texture×7, decorative-animation×63 |
-| `lighthouse` | 2 | — | reset×1, ignore×6, slowdown×2 | — | weather×1 | light×7, animated-texture×2, decorative-animation×52 |
-| `mines` | 3 | — | reset×1, falling-effect×1, high-adhesion×1 | moving-obstacle×3, movable-physics×15, explode-object×1 | billboard×66, spheremap×1 | particle-emitter×1, light×74, animated-texture×6, decorative-animation×78 |
-| `minigolf` | 3 | — | reset×1, falling-effect×1, ignore×10, surface×1, slowdown×4 | moving-obstacle×1, movable-physics×8, explode-object×1 | water-node×4 | animated-texture×1, decorative-animation×4 |
-| `olivermath` | 3 | — | — | cannon×1 | — | lightshaft×1, light×2, animated-texture×1, decorative-animation×36 |
-| `ravenbridge_mansion` | 2 | — | reset×1, surface×1, slowdown×1, zipper×1, named: stk_mudpot_a.png | — | weather×1, billboard×43, scripted-events×1 | particle-emitter×19, lightshaft×1, light×82, animated-texture×25, decorative-animation×464, displace×1 |
-| `sandtrack` | 1 | — | reset×2, falling-effect×1, ignore×1, surface×1, slowdown×1, high-adhesion×1 | — | — | particle-emitter×8, lightshaft×1, animated-texture×11, decorative-animation×96, displace×1 |
-| `scotland` | 2 | — | reset×1, falling-effect×1, ignore×2, surface×1, zipper×1 | — | water-node×1, sfx-emitter×1 | decorative-animation×50 |
-| `snowmountain` | 2 | — | reset×1 | — | weather×1 | particle-emitter×9, lightshaft×1, light×24, animated-texture×11, decorative-animation×46 |
-| `snowtuxpeak` | 2 | — | reset×1, falling-effect×1, high-adhesion×1, has-gravity×1, named: icepic.png | — | weather×1 | particle-emitter×2, animated-texture×10, decorative-animation×1 |
-| `stk_enterprise` | 3 | — | reset×2, falling-effect×1, zipper×1 | movable-physics×6 | sfx-emitter×3, billboard×64 | light×89, animated-texture×27, decorative-animation×43 |
-| `volcano_island` | 3 | — | reset×4, falling-effect×1, ignore×4, slowdown×8, high-adhesion×1, zipper×1, has-gravity×1 | movable-physics×28 | — | particle-emitter×12, lightshaft×1, light×43, animated-texture×9, decorative-animation×136 |
-| `xr591` | 2 | — | reset×3, falling-effect×2, ignore×4, surface×1, push×1 | — | billboard×12 | lightshaft×1, light×12, animated-texture×9, decorative-animation×13 |
-| `zengarden` | 1 | — | reset×3, falling-effect×3, ignore×6, surface×1, slowdown×1 | — | — | particle-emitter×1, lightshaft×1, light×23, animated-texture×8, decorative-animation×228, displace×1 |
+| Track ID | Tier | Unsupported material flags | Handled material flags | Ported scene mechanics | Tier 3 mechanics | Tier 2 mechanics | Cosmetic only |
+|---|---:|---|---|---|---|---|---|
+| `abyss` | 1 | — | reset×1, ignore×2 | — | — | — | particle-emitter×9, lightshaft×1, light×42, animated-texture×10, decorative-animation×282, displace×1 |
+| `black_forest` | 2 | — | reset×2, falling-effect×1, ignore×29, slowdown×3, high-adhesion×6, has-gravity×1 | cannon×2, moving-obstacle×5, movable-physics×13, explode-object×3 | — | sfx-emitter×17 | particle-emitter×64, lightshaft×1, light×204, animated-texture×18, decorative-animation×1500 |
+| `candela_city` | 3 | — | ignore×1 | — | library-moving-obstacle×2 | sfx-emitter×1, billboard×12 | particle-emitter×64, lightshaft×1, light×94, animated-texture×16, decorative-animation×776 |
+| `cocoa_temple` | 3 | — | ignore×1, zipper×1 | cannon×1 | library-movable-physics×200 | sfx-emitter×9, action-trigger×11 | particle-emitter×63, lightshaft×1, light×83, animated-texture×56, decorative-animation×1101 |
+| `cornfield_crossing` | 3 | — | ignore×4, slowdown×1, has-gravity×1, named: mudwater.png | cannon×1 | library-movable-physics×126 | — | particle-emitter×21, lightshaft×1, light×16, animated-texture×5, decorative-animation×212, displace×1 |
+| `fortmagma` | 1 | — | reset×1, ignore×4, high-adhesion×2, has-gravity×2 | moving-obstacle×1, movable-physics×3, explode-object×1 | — | — | particle-emitter×14, light×3, animated-texture×12, decorative-animation×11 |
+| `gran_paradiso_island` | 3 | — | ignore×5, zipper×1 | cannon×1, moving-obstacle×1, movable-physics×8 | library-movable-physics×149 | sfx-emitter×2, action-trigger×4 | particle-emitter×35, lightshaft×1, light×23, animated-texture×17, decorative-animation×764, displace×1 |
+| `hacienda` | 3 | — | reset×1, ignore×11, slowdown×1, zipper×1 | — | library-movable-physics×4 | billboard×1 | light×7, animated-texture×7, decorative-animation×63 |
+| `lighthouse` | 2 | — | reset×1, ignore×6, slowdown×2 | — | — | weather×1 | light×7, animated-texture×2, decorative-animation×52 |
+| `mines` | 2 | — | reset×1, falling-effect×1, high-adhesion×1 | moving-obstacle×3, movable-physics×15, explode-object×1 | — | billboard×66, spheremap×1 | particle-emitter×1, light×74, animated-texture×6, decorative-animation×78 |
+| `minigolf` | 2 | — | reset×1, falling-effect×1, ignore×10, surface×1, slowdown×4 | moving-obstacle×1, movable-physics×8, explode-object×1 | — | water-node×4 | animated-texture×1, decorative-animation×4 |
+| `olivermath` | 1 | — | — | cannon×1 | — | — | lightshaft×1, light×2, animated-texture×1, decorative-animation×36 |
+| `ravenbridge_mansion` | 2 | — | reset×1, surface×1, slowdown×1, zipper×1, named: stk_mudpot_a.png | — | — | weather×1, billboard×43, scripted-events×1 | particle-emitter×19, lightshaft×1, light×82, animated-texture×25, decorative-animation×464, displace×1 |
+| `sandtrack` | 1 | — | reset×2, falling-effect×1, ignore×1, surface×1, slowdown×1, high-adhesion×1 | — | — | — | particle-emitter×8, lightshaft×1, animated-texture×11, decorative-animation×96, displace×1 |
+| `scotland` | 2 | — | reset×1, falling-effect×1, ignore×2, surface×1, zipper×1 | — | — | water-node×1, sfx-emitter×1 | decorative-animation×50 |
+| `snowmountain` | 2 | — | reset×1 | — | — | weather×1 | particle-emitter×9, lightshaft×1, light×24, animated-texture×11, decorative-animation×46 |
+| `snowtuxpeak` | 2 | — | reset×1, falling-effect×1, high-adhesion×1, has-gravity×1, named: icepic.png | — | — | weather×1 | particle-emitter×2, animated-texture×10, decorative-animation×1 |
+| `stk_enterprise` | 2 | — | reset×2, falling-effect×1, zipper×1 | movable-physics×6 | — | sfx-emitter×3, billboard×64 | light×89, animated-texture×27, decorative-animation×43 |
+| `volcano_island` | 1 | — | reset×4, falling-effect×1, ignore×4, slowdown×8, high-adhesion×1, zipper×1, has-gravity×1 | movable-physics×28 | — | — | particle-emitter×12, lightshaft×1, light×43, animated-texture×9, decorative-animation×136 |
+| `xr591` | 2 | — | reset×3, falling-effect×2, ignore×4, surface×1, push×1 | — | — | billboard×12 | lightshaft×1, light×12, animated-texture×9, decorative-animation×13 |
+| `zengarden` | 1 | — | reset×3, falling-effect×3, ignore×6, surface×1, slowdown×1 | — | — | — | particle-emitter×1, lightshaft×1, light×23, animated-texture×8, decorative-animation×228, displace×1 |
 
 ## Library dependencies
 

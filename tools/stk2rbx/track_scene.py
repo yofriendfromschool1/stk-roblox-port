@@ -19,7 +19,7 @@ import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Any, Callable, Optional
 
 Vec3 = tuple[float, float, float]
 
@@ -28,6 +28,12 @@ _TRUE = ("true", "1", "yes", "y")
 
 def _truthy(raw: Optional[str]) -> bool:
     return (raw or "").strip().lower() in _TRUE
+
+
+def stk_bool(raw: Optional[str]) -> bool:
+    """XMLNode bool parsing: true when the value starts with t/T/y/Y or is "1" (src/io/xml_node.cpp:L432)."""
+    value = (raw or "").strip()
+    return value[:1] in ("t", "T", "y", "Y") or value == "1"
 
 
 def _vec3(raw: Optional[str], default: Vec3) -> Vec3:
@@ -71,6 +77,7 @@ class PlacedModel:
     lod_group: str = ""
     library: str = ""  # owning library name, "" for the track itself
     library_index: int = 0  # 1-based index of the <library> node in scene.xml
+    object_id: str = ""  # TrackObjectWorld id when the object is a mover / movable, else ""
 
 
 @dataclass
@@ -121,9 +128,41 @@ def _resolve_model(elem: ET.Element, groups: dict[str, list[tuple[str, float]]])
     return model, group
 
 
+def classify_track_object(el: ET.Element) -> str:
+    """"movable", "mover" or "" for a top-level ``<object>``.
+
+    A physics body exists unless ``interaction`` is ghost/none (track_object.cpp:L312-L318, default static,
+    L123-L124); only ``type="movable"`` is dynamic (L315), everything else is kinematic. The kart effects come
+    from the ``explode`` / ``flatten`` / ``reset`` booleans, not from ``interaction``
+    (physical_object.cpp:L84-L86). Objects with a ``<curve>`` are animated (track_object.cpp:L363-L375).
+    """
+    interaction = (el.get("interaction") or "static").strip().lower()
+    if interaction in ("ghost", "none"):
+        return ""
+    if el.get("lod_distance") is not None:
+        return ""
+    if (el.get("type") or "").strip() == "movable":
+        return "movable"
+    has_curve = el.find("curve") is not None
+    flagged = stk_bool(el.get("explode")) or stk_bool(el.get("flatten")) or stk_bool(el.get("reset"))
+    if has_curve or flagged:
+        return "mover"
+    return ""
+
+
+def track_object_id(el: ET.Element, index: int) -> str:
+    return el.get("id") or f"object_{index}"
+
+
+# `if=` predicates that are false in a forward, networked, non-CTF OpenKart race (scripting.as of the shipped
+# tracks; mirrors TrackObjectWorld.evalCondition): reverse-only objects, easter eggs, CTF-only and
+# single-player-only objects, and the literal "false".
+_FALSE_IN_FORWARD_RACE = frozenset({"istrackreverse", "isreverse", "iseasteregg", "isctf", "isnotnetworking", "false"})
+
+
 def _skip_for_forward_track(elem: ET.Element) -> bool:
     cond = (elem.get("if") or "").strip().lower()
-    return cond in ("istrackreverse", "isreverse")
+    return cond in _FALSE_IN_FORWARD_RACE
 
 
 def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[PlacedModel]:
@@ -152,9 +191,13 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
                     lod_group=group,
                 )
             )
-    for el in scene_root.findall("object"):
-        if _skip_for_forward_track(el):
-            continue
+    for obj_index, el in enumerate(scene_root.findall("object")):
+        kind = classify_track_object(el)
+        # Movers and movables are bodies of the TrackObjectWorld, not baked track collision, and carry
+        # their `if=` condition to runtime instead of being dropped for one orientation.
+        if kind == "":
+            if _skip_for_forward_track(el):
+                continue
         model, group = _resolve_model(el, groups)
         if not model:
             continue
@@ -167,9 +210,10 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
                 hpr_deg=_hpr(el),
                 scale=_vec3(el.get("scale"), (1.0, 1.0, 1.0)),
                 interaction=interaction,
-                collide=_collision_for(interaction, (el.get("shape") or "").strip()),
+                collide="none" if kind else _collision_for(interaction, (el.get("shape") or "").strip()),
                 visual=interaction != "physicsonly",
                 lod_group=group,
+                object_id=track_object_id(el, obj_index) if kind else "",
             )
         )
     for el in scene_root.findall("water"):
@@ -276,3 +320,101 @@ def camel_prefix(model_file: str) -> str:
     """``bridge_LOD50.spm`` -> ``BridgeLod50`` (valid, readable Roblox instance-name stem)."""
     stem = Path(model_file).stem
     return "".join(part[:1].upper() + part[1:].lower() for part in re.split(r"[^A-Za-z0-9]+", stem) if part)
+
+
+def _parse_curve(curve: ET.Element) -> dict[str, Any]:
+    """One object ``<curve>``: scalar channel with ``<p c="frame value" h1="f v" h2="f v">`` keys (ipo.cpp:L95-L133)."""
+    points: list[list[float]] = []
+    for key in curve:
+        c = [float(v) for v in (key.get("c") or "").split()]
+        if len(c) < 2:
+            continue
+        h1 = [float(v) for v in (key.get("h1") or "").split()]
+        h2 = [float(v) for v in (key.get("h2") or "").split()]
+        # Only the handle *value* is used; its frame is ignored (ipo.cpp:L123-L127).
+        points.append([c[0], c[1], h1[1] if len(h1) >= 2 else c[1], h2[1] if len(h2) >= 2 else c[1]])
+    return {
+        "channel": curve.get("channel", ""),
+        "interpolation": curve.get("interpolation", "bezier"),
+        "extend": curve.get("extend", "const"),
+        "points": points,
+    }
+
+
+def resolve_track_objects(
+    track_dir: Path,
+    scene_root: ET.Element,
+    bounds_of: Callable[[Path], Optional[tuple[Vec3, Vec3]]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Movers and movables of the track's own ``<object>`` nodes, in STK metres, plus unsupported-shape notes.
+
+    ``bounds_of(mesh_path)`` returns the mesh's (min, max) bounding box. Sizes follow
+    physical_object.cpp:L288-L302: extend = (max - min) * scale, box half = extend / 2, sphere radius = the
+    ``radius`` attribute or half the largest extent (L351-L359), and the body is centred on the mesh's bounding
+    box centre. Cones, cylinders and exact meshes fall back to their bounding box (docs/divergences.md).
+    """
+    groups = parse_lod_groups(scene_root)
+    out: list[dict[str, Any]] = []
+    notes: list[str] = []
+    for index, el in enumerate(scene_root.findall("object")):
+        kind = classify_track_object(el)
+        if not kind:
+            continue
+        model, _ = _resolve_model(el, groups)
+        obj_id = track_object_id(el, index)
+        bounds = bounds_of(track_dir / model) if model else None
+        if bounds is None:
+            notes.append(f"object {obj_id}: no mesh bounds for {model!r}; skipped")
+            continue
+        scale = _vec3(el.get("scale"), (1.0, 1.0, 1.0))
+        lo = [bounds[0][i] * scale[i] for i in range(3)]
+        hi = [bounds[1][i] * scale[i] for i in range(3)]
+        # A negative scale flips min and max.
+        lo, hi = [min(a, b) for a, b in zip(lo, hi)], [max(a, b) for a, b in zip(lo, hi)]
+        extend = [hi[i] - lo[i] for i in range(3)]
+        center = [0.5 * (hi[i] + lo[i]) for i in range(3)]
+        shape = (el.get("shape") or "").strip()
+        if shape == "sphere":
+            radius = float(el.get("radius", "-1"))
+            if radius <= 0.0:
+                radius = 0.5 * max(extend)
+            half = [radius, radius, radius]
+            out_shape = "sphere"
+        else:
+            half = [0.5 * e for e in extend]
+            out_shape = "box"
+            if shape not in ("box", ""):
+                notes.append(f"object {obj_id}: shape {shape!r} approximated by its bounding box")
+        entry: dict[str, Any] = {
+            "id": obj_id,
+            "kind": kind,
+            "shape": out_shape,
+            "half": [round(v, 5) for v in half],
+            "center": [round(v, 5) for v in center],
+            "pos": [round(v, 5) for v in _xyz(el)],
+            "hpr": [round(v, 5) for v in _hpr(el)],
+            "scale": [round(v, 5) for v in scale],
+        }
+        curves = [_parse_curve(c) for c in el.findall("curve")]
+        if curves:
+            entry["curves"] = curves
+            entry["fps"] = float(el.get("fps", "25"))
+        for flag in ("explode", "flatten", "reset"):
+            if stk_bool(el.get(flag)):
+                entry[flag] = True
+        if kind == "movable":
+            entry["mass"] = float(el.get("mass", "0"))
+        for attr, key in (
+            ("friction", "friction"),
+            ("restitution", "restitution"),
+            ("linear-damping", "linearDamping"),
+            ("angular-damping", "angularDamping"),
+            ("reset-when-below", "resetWhenBelow"),
+        ):
+            if el.get(attr) is not None:
+                entry[key] = float(el.get(attr, "0"))
+        cond = (el.get("if") or "").strip()
+        if cond:
+            entry["ifCond"] = cond
+        out.append(entry)
+    return out, notes

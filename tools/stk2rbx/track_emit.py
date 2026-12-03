@@ -29,7 +29,7 @@ from .kart_emit import (
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
 from .track_profiles import ChunkRules, TrackProfile, get_profile
-from .track_scene import PlacedModel, camel_prefix, resolve_scene
+from .track_scene import PlacedModel, camel_prefix, resolve_scene, resolve_track_objects
 from .xml_parser import parse_materials_xml
 
 Vec3 = tuple[float, float, float]
@@ -208,6 +208,112 @@ def _parse_graph_branches(graph_path: Path, quads: list[list[Vec3]]) -> list[dic
     return branches
 
 
+# Check structures that are not lines (check_manager.cpp:L40-L67); see parse_scene_cannons.
+NON_LINE_CHECK_TAGS = frozenset({"cannon", "check-sphere", "check-cylinder", "goal"})
+
+
+def _floats(raw: str, count: int) -> list[float]:
+    vals = [float(v) for v in raw.replace(",", " ").split()]
+    if len(vals) < count:
+        raise ValueError(f"expected {count} numbers, got {raw!r}")
+    return [round(v, 6) for v in vals[:count]]
+
+
+def _road_normal_at(center: Vec3, quads: list[list[Vec3]]) -> list[float]:
+    """Unit normal of the road quad under ``center`` (Graph::findRoadSector, check_line.cpp:L77-L81).
+
+    Uses STK's height window around the quad (Graph::MIN/MAX_HEIGHT_TESTING = -1 / 5 m,
+    graph.cpp:L44-L45); (0, 1, 0) when no quad matches.
+    """
+    best: Optional[list[float]] = None
+    best_dy = float("inf")
+    for q in quads:
+        min_h = min(p[1] for p in q)
+        max_h = max(p[1] for p in q)
+        if center[1] - max_h > 5.0 or center[1] - min_h < -1.0:
+            continue
+        inside = True
+        sign = 0.0
+        for i in range(4):
+            a, b = q[i], q[(i + 1) % 4]
+            cross = (b[0] - a[0]) * (center[2] - a[2]) - (b[2] - a[2]) * (center[0] - a[0])
+            if abs(cross) < 1e-9:
+                continue
+            if sign == 0.0:
+                sign = cross
+            elif cross * sign < 0.0:
+                inside = False
+                break
+        if not inside:
+            continue
+        u = _sub(q[1], q[0])
+        v = _sub(q[3], q[0])
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        n, length = _norm_len(n)
+        if length < 1e-9:
+            continue
+        if n[1] < 0.0:
+            n = (-n[0], -n[1], -n[2])
+        dy = abs(center[1] - 0.5 * (min_h + max_h))
+        if dy < best_dy:
+            best_dy = dy
+            best = [round(n[0], 6), round(n[1], 6), round(n[2], 6)]
+    return best if best is not None else [0.0, 1.0, 0.0]
+
+
+def parse_scene_cannons(scene_root: ET.Element, quads: list[list[Vec3]]) -> list[dict[str, Any]]:
+    """Extract ``<cannon>`` check structures in canonical STK meters (check_cannon.cpp:L42-L57).
+
+    ``id`` is the child's index inside ``<checks>``, i.e. the check structure index that networked cannon
+    animations refer to. Start and target lines are kept in file order; reverse mode swaps them at runtime
+    (CheckCannon.build). The curve keeps the Blender handles (``h1``/``h2``) for ipo.cpp:L147-L214.
+    """
+    checks_el = scene_root.find("checks")
+    if checks_el is None:
+        return []
+    out: list[dict[str, Any]] = []
+    for idx, el in enumerate(checks_el):
+        if el.tag != "cannon":
+            continue
+        curve_el = el.find("curve")
+        if curve_el is None:
+            raise ValueError(f"<cannon> {idx} has no <curve> (check_cannon.cpp:L55-L57)")
+        for key in ("p1", "p2", "target-p1", "target-p2"):
+            if key not in el.attrib:
+                raise ValueError(f"<cannon> {idx} is missing {key} (check_cannon.cpp:L51-L53)")
+        p1 = _floats(el.attrib["p1"], 3)
+        p2 = _floats(el.attrib["p2"], 3)
+        t1 = _floats(el.attrib["target-p1"], 3)
+        t2 = _floats(el.attrib["target-p2"], 3)
+        points: list[list[float]] = []
+        for pt in curve_el:
+            c = _floats(pt.attrib["c"], 3)
+            h1 = _floats(pt.attrib.get("h1", pt.attrib["c"]), 3)
+            h2 = _floats(pt.attrib.get("h2", pt.attrib["c"]), 3)
+            points.append(c + h1 + h2)
+        mid_a = ((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2)
+        mid_b = ((t1[0] + t2[0]) / 2, (t1[1] + t2[1]) / 2, (t1[2] + t2[2]) / 2)
+        out.append(
+            {
+                "id": idx,
+                "p1": p1,
+                "p2": p2,
+                "target1": t1,
+                "target2": t2,
+                "normal": _road_normal_at(mid_a, quads),
+                "targetNormal": _road_normal_at(mid_b, quads),
+                "curve": {
+                    "channel": curve_el.attrib.get("channel", "LocXYZ"),
+                    "interpolation": curve_el.attrib.get("interpolation", "bezier"),
+                    "extend": curve_el.attrib.get("extend", "const"),
+                    "speed": round(float(curve_el.attrib.get("speed", "30")), 4),
+                    "points": points,
+                },
+            }
+        )
+    return out
+
+
 def parse_scene_checkpoints(scene_root: ET.Element, quads: list[list[Vec3]]) -> list[dict[str, Any]]:
     """Extract <checks> checkpoint lines in canonical STK meters."""
     checks_el = scene_root.find("checks")
@@ -215,6 +321,10 @@ def parse_scene_checkpoints(scene_root: ET.Element, quads: list[list[Vec3]]) -> 
         return []
     out: list[dict[str, Any]] = []
     for idx, el in enumerate(checks_el):
+        # Cannons, check-spheres and goals share the check index space but are not check lines
+        # (check_manager.cpp:L40-L67); the index of every later line must still match STK's.
+        if el.tag in NON_LINE_CHECK_TAGS:
+            continue
         kind = el.attrib.get("kind", "activate")
         other_ids = [int(v) for v in el.attrib.get("other-ids", "").split() if v]
         same_group = [int(v) for v in el.attrib.get("same-group", "").split() if v]
@@ -597,6 +707,29 @@ def _parse_vec3_attr(raw: str, default: tuple[float, float, float]) -> tuple[flo
     return default
 
 
+def mesh_bounds(path: Path) -> Optional[tuple[Vec3, Vec3]]:
+    """Bounding box of an .spm (physical_object.cpp:L288-L298 uses the mesh's own bounding box)."""
+    if not path.is_file():
+        return None
+    mesh = read_spm_mesh(path)
+    lo, hi = mesh.header_bbox_min_stk, mesh.header_bbox_max_stk
+    if all(h > l for l, h in zip(lo, hi)):
+        return tuple(lo), tuple(hi)  # type: ignore[return-value]
+    if not mesh.submeshes:
+        return None
+    los = [sub.bbox_min_stk for sub in mesh.submeshes]
+    his = [sub.bbox_max_stk for sub in mesh.submeshes]
+    return (
+        (min(v[0] for v in los), min(v[1] for v in los), min(v[2] for v in los)),
+        (max(v[0] for v in his), max(v[1] for v in his), max(v[2] for v in his)),
+    )
+
+
+def parse_scene_track_objects(track_dir: Path, scene_root: ET.Element) -> tuple[list[dict[str, Any]], list[str]]:
+    """Movers and movables for the TrackObjectWorld (see track_scene.resolve_track_objects)."""
+    return resolve_track_objects(track_dir, scene_root, mesh_bounds)
+
+
 def _instance_record(placed: PlacedModel) -> dict[str, Any]:
     return {
         "model": placed.model,
@@ -606,6 +739,7 @@ def _instance_record(placed: PlacedModel) -> dict[str, Any]:
         "scale": list(placed.scale),
         "visual": placed.visual,
         "lodGroup": placed.lod_group,
+        "objectId": placed.object_id,
     }
 
 
@@ -745,6 +879,8 @@ def export_track_glbs(
     track_tris = _collect_track_collision_tris_stk(track_dir, scene_root, profile, assets_root)
     items = parse_scene_items(scene_root, track_tris=track_tris, strict=track_id == "sandtrack")
     checkpoints = parse_scene_checkpoints(scene_root, quads)
+    cannons = parse_scene_cannons(scene_root, quads)
+    track_objects, object_notes = parse_scene_track_objects(track_dir, scene_root)
     lowest_y = min((min(t[0][1], t[1][1], t[2][1]) for t in track_tris), default=0.0)
     void_reset = profile.void_reset_y_m if profile.void_reset_y_m is not None else math.floor(lowest_y) - 50.0
 
@@ -759,6 +895,8 @@ def export_track_glbs(
         "drivelineQuadCenters": driveline_centers,
         "drivelineBranches": driveline_branches,
         "checkpoints": checkpoints,
+        "cannons": cannons,
+        "trackObjects": track_objects,
         "minimapBounds": {
             "minX": round(mid_x - span * 0.5, 4),
             "maxX": round(mid_x + span * 0.5, 4),
@@ -768,7 +906,9 @@ def export_track_glbs(
         },
         "items": items,
         "voidResetYMeters": void_reset,
-        "unsupported": scene.unsupported + [f"nested library {n}" for n in scene.nested_libraries],
+        "unsupported": scene.unsupported
+        + [f"nested library {n}" for n in scene.nested_libraries]
+        + object_notes,
     }
 
 
@@ -1263,6 +1403,75 @@ def emit_track_data_lua(
     lines.append("})")
     lines.append("")
 
+    cannons = report.get("cannons", [])
+    if cannons:
+        # Emitted only for tracks that have cannons so committed data of other tracks stays byte-identical.
+        def nums(vals: Sequence[float]) -> str:
+            return "table.freeze({ " + ", ".join(repr(float(v)) for v in vals) + " })"
+
+        lines.append("SandtrackData.cannons = table.freeze({")
+        for cn in cannons:
+            cv = cn["curve"]
+            lines.append("\ttable.freeze({")
+            lines.append(f'\t\tid = {cn["id"]},')
+            for key in ("p1", "p2", "target1", "target2", "normal", "targetNormal"):
+                lines.append(f"\t\t{key} = {nums(cn[key])},")
+            lines.append("\t\tcurve = table.freeze({")
+            lines.append(f'\t\t\tchannel = "{cv["channel"]}",')
+            lines.append(f'\t\t\tinterpolation = "{cv["interpolation"]}",')
+            lines.append(f'\t\t\textend = "{cv["extend"]}",')
+            lines.append(f'\t\t\tspeed = {float(cv["speed"])},')
+            lines.append("\t\t\tpoints = table.freeze({")
+            for pt in cv["points"]:
+                lines.append(f"\t\t\t\t{nums(pt)},")
+            lines.append("\t\t\t}),")
+            lines.append("\t\t}),")
+            lines.append("\t}),")
+        lines.append("})")
+        lines.append("")
+
+    track_objects = report.get("trackObjects", [])
+    if track_objects:
+        # Only emitted for tracks with movers / movables so other tracks' data stays byte-identical.
+        def fnums(vals: Sequence[float]) -> str:
+            return "table.freeze({ " + ", ".join(repr(float(v)) for v in vals) + " })"
+
+        lines.append("SandtrackData.trackObjects = table.freeze({")
+        for obj in track_objects:
+            lines.append("\ttable.freeze({")
+            lines.append(f'\t\tid = "{obj["id"]}",')
+            lines.append(f'\t\tkind = "{obj["kind"]}",')
+            lines.append(f'\t\tshape = "{obj["shape"]}",')
+            for key in ("half", "center", "pos", "hpr", "scale"):
+                lines.append(f"\t\t{key} = {fnums(obj[key])},")
+            if "fps" in obj:
+                lines.append(f"\t\tfps = {float(obj['fps'])},")
+            for flag in ("explode", "flatten", "reset"):
+                if obj.get(flag):
+                    lines.append(f"\t\t{flag} = true,")
+            for key in ("mass", "friction", "restitution", "linearDamping", "angularDamping", "resetWhenBelow"):
+                if key in obj:
+                    lines.append(f"\t\t{key} = {float(obj[key])},")
+            if obj.get("ifCond"):
+                lines.append(f'\t\tifCond = "{obj["ifCond"]}",')
+            if obj.get("curves"):
+                lines.append("\t\tcurves = table.freeze({")
+                for cv in obj["curves"]:
+                    lines.append("\t\t\ttable.freeze({")
+                    lines.append(f'\t\t\t\tchannel = "{cv["channel"]}",')
+                    lines.append(f'\t\t\t\tinterpolation = "{cv["interpolation"]}",')
+                    lines.append(f'\t\t\t\textend = "{cv["extend"]}",')
+                    lines.append("\t\t\t\tpoints = table.freeze({")
+                    for pt in cv["points"]:
+                        lines.append(f"\t\t\t\t\t{fnums(pt)},")
+                    lines.append("\t\t\t\t}),")
+                    lines.append("\t\t\t}),")
+                lines.append("\t\t}),")
+            lines.append("\t}),")
+        # Movers and movables differ in shape; Luau would infer the first entry's shape for the whole array.
+        lines.append("} :: { any })")
+        lines.append("")
+
     lines.append("SandtrackData.items = table.freeze({")
     for it in report["items"]:
         p = it["pos"]
@@ -1371,6 +1580,7 @@ def emit_track_rbxmx(
         pos_studs: list[float],
         orient: list[list[float]],
         size_studs: list[float],
+        extra_attrs: Optional[dict[str, Any]] = None,
     ) -> None:
         pname = sp["part_name"]
         meta = sub_meta.get(pname, {})
@@ -1404,6 +1614,8 @@ def emit_track_rbxmx(
             "ImportFlipY180": bool(meta.get("importFlipY180", False)),
             "DesiredCollisionFidelity": "Box",
         }
+        if extra_attrs:
+            attrs.update(extra_attrs)
 
         props_lines = [
             f'      <Item class="MeshPart" referent="{next_ref()}">',
@@ -1508,7 +1720,8 @@ def emit_track_rbxmx(
                 min_studs=0.05,
             )
             part_name = base if len(subs) == 1 else f"{base}_{sp['submesh_index']:02d}"
-            append_mesh_part(visual_lines, part_name, sp, wpos, worient, sz)
+            object_attrs = {"TrackObjectId": inst["objectId"]} if inst.get("objectId") else None
+            append_mesh_part(visual_lines, part_name, sp, wpos, worient, sz, object_attrs)
 
     # Library props (Props)
     lib_by_key: dict[tuple[str, str], list[dict[str, Any]]] = {}

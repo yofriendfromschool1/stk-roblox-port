@@ -32,6 +32,8 @@ export type RemoteKartState = {
 	timedImpulseTicks: number?,
 	isSquashed: boolean,
 	isExploding: boolean?,
+	-- Kart is flying through a cannon (kinematic like a rescue; pose comes from the snapshot).
+	isCannon: boolean?,
 	-- Floor bubblegum stuck to the tyres (forces pink / Nolok green skid marks, kart.cpp:L3375-L3386).
 	bubblegumStuck: boolean?,
 	bubblegumNolok: boolean?,
@@ -134,6 +136,8 @@ local CORE_HEADER_BYTES = 306
 local ITEM_EFFECT_BASE_BYTES = 12
 local ITEM_EFFECT_EXPLOSION_BYTES = 88
 local ITEM_EFFECT_RESCUE_BYTES = 116
+-- origin pos f64x3 + origin rot f64x4, cannon id u8, skidRot/fraction/width f32, running rot f32x4
+local ITEM_EFFECT_CANNON_BYTES = 85
 local ITEM_EFFECT_PULL_BYTES = 16
 local SWATTER_STATE_BYTES = 11
 local REMOTE_SWATTER_BYTES = 5
@@ -181,6 +185,8 @@ local function computeItemEffectBytes(eff: ItemEffectState.NetEffectState): numb
 		size += ITEM_EFFECT_EXPLOSION_BYTES
 	elseif eff.effectType == ItemEffectState.EFFECT_RESCUE then
 		size += ITEM_EFFECT_RESCUE_BYTES
+	elseif eff.effectType == ItemEffectState.EFFECT_CANNON then
+		size += ITEM_EFFECT_CANNON_BYTES
 	end
 	if eff.slowdownFraction ~= 1.0 or eff.externalPullTicks > 0 then
 		size += ITEM_EFFECT_PULL_BYTES
@@ -574,6 +580,25 @@ function GreyboxProtocol.packSnapshot(
 			buffer.writef64(buf, off + 104, rtr[4] or 0)
 			buffer.writef32(buf, off + 112, eff.rescueHeight or ItemEffectState.RESCUE_HEIGHT_M)
 			off += ITEM_EFFECT_RESCUE_BYTES
+		elseif eff.effectType == ItemEffectState.EFFECT_CANNON then
+			local c = eff.cannon
+			local crot = if c ~= nil then c.rot else { 1, 0, 0, 0 }
+			buffer.writef64(buf, off, eff.originPos[1])
+			buffer.writef64(buf, off + 8, eff.originPos[2])
+			buffer.writef64(buf, off + 16, eff.originPos[3])
+			buffer.writef64(buf, off + 24, eff.originRot[1])
+			buffer.writef64(buf, off + 32, eff.originRot[2])
+			buffer.writef64(buf, off + 40, eff.originRot[3])
+			buffer.writef64(buf, off + 48, eff.originRot[4])
+			buffer.writeu8(buf, off + 56, if c ~= nil then clampU8(c.cannonId) else 255)
+			buffer.writef32(buf, off + 57, if c ~= nil then c.skidRot else 0)
+			buffer.writef32(buf, off + 61, if c ~= nil then c.fraction else 0)
+			buffer.writef32(buf, off + 65, if c ~= nil then c.width else 0)
+			buffer.writef32(buf, off + 69, crot[1])
+			buffer.writef32(buf, off + 73, crot[2])
+			buffer.writef32(buf, off + 77, crot[3])
+			buffer.writef32(buf, off + 81, crot[4])
+			off += ITEM_EFFECT_CANNON_BYTES
 		end
 		if hasPull then
 			buffer.writef32(buf, off, eff.slowdownFraction)
@@ -769,8 +794,10 @@ function GreyboxProtocol.packSnapshot(
 			buffer.writeu8(buf, rOff + 67, kartIdxByte + varBits)
 			buffer.writei32(buf, rOff + 68, clampI32(rk.bestLapTicks or -1))
 			buffer.writeu16(buf, rOff + 72, clampU16(rk.rescueTicks or 0))
-			-- Bits 0-4 held powerup (ids <= 10), bit 5 gum from Nolok, bit 6 gum stuck, bit 7 exploding.
-			local hpByte = bit32.band(clampU8(rk.heldPowerup or 0), 31)
+			-- Bits 0-3 held powerup (ids <= 10), bit 4 in a cannon, bit 5 gum from Nolok, bit 6 gum stuck,
+			-- bit 7 exploding.
+			local hpByte = bit32.band(clampU8(rk.heldPowerup or 0), 15)
+				+ (if rk.isCannon then 16 else 0)
 				+ (if rk.bubblegumNolok then 32 else 0)
 				+ (if rk.bubblegumStuck then 64 else 0)
 				+ (if rk.isExploding then 128 else 0)
@@ -987,6 +1014,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		local rescueTargetPos = { 0, 0, 0 }
 		local rescueTargetRot = { 1, 0, 0, 0 }
 		local rescueHeight = ItemEffectState.RESCUE_HEIGHT_M
+		local cannonState: ItemEffectState.NetCannonState? = nil
 		if bit32.btest(effFlags, 64) then
 			if off + ITEM_EFFECT_EXPLOSION_BYTES > bufLen then
 				return nil
@@ -1041,6 +1069,37 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			}
 			rescueHeight = buffer.readf32(buf, off + 112)
 			off += ITEM_EFFECT_RESCUE_BYTES
+		elseif effType == ItemEffectState.EFFECT_CANNON then
+			if off + ITEM_EFFECT_CANNON_BYTES > bufLen then
+				return nil
+			end
+			originPos = {
+				buffer.readf64(buf, off),
+				buffer.readf64(buf, off + 8),
+				buffer.readf64(buf, off + 16),
+			}
+			originRot = {
+				buffer.readf64(buf, off + 24),
+				buffer.readf64(buf, off + 32),
+				buffer.readf64(buf, off + 40),
+				buffer.readf64(buf, off + 48),
+			}
+			local cannonId = buffer.readu8(buf, off + 56)
+			if cannonId ~= 255 then
+				cannonState = {
+					cannonId = cannonId,
+					skidRot = buffer.readf32(buf, off + 57),
+					fraction = buffer.readf32(buf, off + 61),
+					width = buffer.readf32(buf, off + 65),
+					rot = {
+						buffer.readf32(buf, off + 69),
+						buffer.readf32(buf, off + 73),
+						buffer.readf32(buf, off + 77),
+						buffer.readf32(buf, off + 81),
+					},
+				}
+			end
+			off += ITEM_EFFECT_CANNON_BYTES
 		end
 
 		local slowdownFraction = 1.0
@@ -1085,6 +1144,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			rescueTargetPos = rescueTargetPos,
 			rescueTargetRot = rescueTargetRot,
 			rescueHeight = rescueHeight,
+			cannon = cannonState,
 		}
 	else
 		itemEffect = {
@@ -1437,7 +1497,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				kartId = KartTuning.KART_ORDER[bit32.band(buffer.readu8(buf, rOff + 67), 31)] or "tux",
 				bestLapTicks = buffer.readi32(buf, rOff + 68),
 				rescueTicks = buffer.readu16(buf, rOff + 72),
-				heldPowerup = bit32.band(buffer.readu8(buf, rOff + 74), 31),
+				heldPowerup = bit32.band(buffer.readu8(buf, rOff + 74), 15),
+				isCannon = bit32.btest(buffer.readu8(buf, rOff + 74), 16),
 				heldPowerupCount = buffer.readu8(buf, rOff + 75),
 				lapStartTick = buffer.readi32(buf, rOff + 76),
 				isExploding = bit32.btest(buffer.readu8(buf, rOff + 74), 128),

@@ -170,6 +170,10 @@ function RemoteKartPrediction.sync(store: Store, remotes: { GreyboxProtocol.Remo
 		if rk.isExploding then
 			state.itemEffect.effectType = ItemEffectState.EFFECT_EXPLOSION
 			state.itemEffect.ticksRemaining = math.max(1, state.itemEffect.ticksRemaining)
+		elseif rk.isCannon then
+			-- Kinematic cannon flight: only the "in animation" gate matters, the pose comes from the snapshot.
+			state.itemEffect.effectType = ItemEffectState.EFFECT_CANNON
+			state.itemEffect.ticksRemaining = math.max(1, state.itemEffect.ticksRemaining)
 		elseif (rk.rescueTicks or 0) > 0 then
 			state.itemEffect.effectType = ItemEffectState.EFFECT_RESCUE
 			state.itemEffect.ticksRemaining = rk.rescueTicks :: number
@@ -252,7 +256,7 @@ function RemoteKartPrediction.advance(store: Store, dt: number, localPos: Vec3, 
 	for id, rs in store.states do
 		store.prevRot[id] = copyQuat(rs.rot)
 		if ItemEffectState.isDriverInputSuppressed(rs.itemEffect) then
-			-- Rescue and explosion animations are server-authored; hold the snapshot pose
+			-- Rescue, explosion and cannon animations are server-authored; hold the snapshot pose
 			rs.prevPos = copyVec(rs.pos)
 		elseif worldQuery ~= nil and simulated[id] and store.held[id] ~= nil then
 			KartSolver.step(rs, store.held[id], worldQuery, dt)

@@ -5,6 +5,9 @@
 -- src/karts/kart.cpp:L912-L924, L1216-L1245, L1513-L1529, L2610-L2958 (STK 1.5)
 -- Pure-math Luau raycast kart physics solver (zero Roblox API dependencies).
 
+local CannonAnimation = require("./CannonAnimation")
+local TrackObjectTuning = require("../track/TrackObjectTuning")
+local CheckCannon = require("../race/CheckCannon")
 local CheckManager = require("../race/CheckManager")
 local FixedStep = require("./FixedStep")
 local Flyable = require("./Flyable")
@@ -156,6 +159,10 @@ export type KartState = {
 	lastRescueYawRad: number,
 	rescueTicks: number,
 	airborneDescentTicks: number,
+	-- Where the check lines see the kart "coming from" on the tick a cannon flight ends: STK does not
+	-- update a check structure's previous position while a kart is animated (check_structure.cpp:L117-L131),
+	-- so the first segment after landing starts at the launch point. Cleared at the start of the next step.
+	checkPrevOverride: Vec3?,
 	-- AI stuck watchdog & race-wide fastest lap (deterministic, replicated in NetState)
 	aiStuckTicks: number,
 	fastestLapTicks: number,
@@ -777,8 +784,19 @@ function KartSolver.isDriverInputSuppressed(state: KartState): boolean
 	return ItemEffectState.isDriverInputSuppressed(state.itemEffect)
 end
 
+-- True during a rescue animation or a cannon flight: both bypass check lines, edge rescue and the AI stuck
+-- watchdog while they run (check_structure.cpp:L117-L118).
 function KartSolver.isRescuing(state: KartState): boolean
-	return state.itemEffect.effectType == ItemEffectState.EFFECT_RESCUE and state.itemEffect.ticksRemaining > 0
+	return (
+		state.itemEffect.effectType == ItemEffectState.EFFECT_RESCUE
+		or state.itemEffect.effectType == ItemEffectState.EFFECT_CANNON
+	) and state.itemEffect.ticksRemaining > 0
+end
+
+-- Start of the segment the check structures test this tick: the previous position, or the cannon launch
+-- point on the tick a flight ends (the segment then ends at `state.pos`).
+function KartSolver.getCheckPrevPos(state: KartState): Vec3
+	return state.checkPrevOverride or state.prevPos
 end
 
 function KartSolver.countGroundedWheels(state: KartState): number
@@ -905,6 +923,53 @@ function KartSolver.triggerRescue(state: KartState, targetPos: Vec3, targetYawRa
 		state.rescueTicks = state.itemEffect.ticksRemaining
 	end
 	return ok
+end
+
+-- Per-tick cannon test for a stepped kart (check_cannon.cpp:L129-L156): starts the flight when the segment
+-- front - velocity * dt -> front crosses a cannon start line. Returns true when a flight started.
+function KartSolver.stepCannons(state: KartState, cannons: { CheckCannon.Cannon }): boolean
+	if #cannons == 0 or ItemEffectState.isDriverInputSuppressed(state.itemEffect) then
+		return false
+	end
+	local oldPos, newPos =
+		CheckCannon.kartTriggerSegment(state.pos, state.rot, state.linVel, state.profile.length, FixedStep.FIXED_DT)
+	local cannon = CheckCannon.findTriggered(cannons, oldPos, newPos, false)
+	if cannon == nil then
+		return false
+	end
+	return KartSolver.triggerCannon(state, cannon)
+end
+
+-- Ported from CheckCannon::update + CannonAnimation constructor (check_cannon.cpp:L129-L156,
+-- abstract_kart_animation.cpp:L41-L78): skidding, slipstream and squash end, the kart leaves the physics
+-- world and follows the cannon curve. The caller has already tested the trigger segment.
+function KartSolver.triggerCannon(state: KartState, cannon: CheckCannon.Cannon): boolean
+	if ItemEffectState.isDriverInputSuppressed(state.itemEffect) then
+		return false
+	end
+	local anim =
+		CannonAnimation.create(cannon, state.pos, state.rot, state.profile.width, state.skid.visualRotation, true, nil)
+	if not ItemEffectState.triggerCannon(state.itemEffect, anim) then
+		return false
+	end
+	Skidding.reset(state.skid)
+	Slipstream.reset(state.slipstream, state.profile.width, state.profile.length)
+	state.maxSpeedState.increases["SLIPSTREAM"].active = false
+	state.maxSpeedState.increases["SLIPSTREAM"].maxAddSpeed = 0
+	state.maxSpeedState.increases["SLIPSTREAM"].currentSpeedup = 0
+	state.maxSpeedState.increases["SLIPSTREAM"].engineForce = 0
+	state.maxSpeedState.increases["SLIPSTREAM"].durationTicks = 0
+	state.maxSpeedState.increases["SLIPSTREAM"].fadeOutTicks = 0
+	state.maxSpeedState.decreases["SQUASH"] = nil
+	ItemEffectState.setParachuteDrag(state.itemEffect, false)
+	local noneCtrl: SkidControl = "NONE"
+	state.latchedSkidControl = noneCtrl
+	state.resetTriggered = false
+	state.timedImpulseTicks = 0
+	state.timedRotationTicks = 0
+	state.stuckTicks = 0
+	state.airborneDescentTicks = 0
+	return true
 end
 
 -- Ported from ExplosionAnimation::create & constructor (explosion_animation.cpp:L44-L124).
@@ -1731,11 +1796,25 @@ local function resolveContacts(state: KartState, contacts: { Contact })
 	end
 end
 
+-- Raises a kart that ended a cannon flight below the landing surface so it rests above it
+-- (TrackObjectTuning.cannon.LANDING_*). Bullet's wheel rays do this for free upstream.
+local function liftOutOfSurface(state: KartState, worldQuery: WorldQuery)
+	local cfg = TrackObjectTuning.cannon
+	local origin: Vec3 = { x = state.pos.x, y = state.pos.y + cfg.LANDING_PROBE_UP_M, z = state.pos.z }
+	local hit = worldQuery.raycast(origin, { x = 0, y = -1, z = 0 }, cfg.LANDING_PROBE_UP_M + cfg.LANDING_PROBE_DOWN_M)
+	if hit ~= nil and hit.point.y + cfg.LANDING_CLEARANCE_M > state.pos.y then
+		state.pos = { x = state.pos.x, y = hit.point.y + cfg.LANDING_CLEARANCE_M, z = state.pos.z }
+	end
+	state.lastSafePos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
+	state.lastSafeRot = { w = state.rot.w, x = state.rot.x, y = state.rot.y, z = state.rot.z }
+end
+
 function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQuery, dt: number)
 	state.prevPos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
 	state.wallCrashed = false
+	state.checkPrevOverride = nil
 	if ItemEffectState.isDriverInputSuppressed(state.itemEffect) then
-		local effStep = ItemEffectState.tick(state.itemEffect)
+		local effStep = ItemEffectState.tick(state.itemEffect, input.steer)
 		state.rescueTicks = 0
 		state.rescueTicks = if state.itemEffect.effectType == ItemEffectState.EFFECT_RESCUE
 			then state.itemEffect.ticksRemaining
@@ -1758,6 +1837,15 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 		if effStep.finishedExplosion then
 			state.lastSafePos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
 			state.lastSafeRot = { w = state.rot.w, x = state.rot.x, y = state.rot.y, z = state.rot.z }
+		end
+		if effStep.finishedCannon == true then
+			-- ~CannonAnimation (cannon_animation.cpp:L243-L247): leave at engine max speed along the kart's
+			-- forward axis with no spin; the first check segment starts at the launch point.
+			local maxSpeed = state.profile.maxSpeed
+			state.linVel = CannonAnimation.exitVelocity(state.rot, maxSpeed)
+			state.speed = maxSpeed
+			state.checkPrevOverride = effStep.cannonOrigin
+			liftOutOfSurface(state, worldQuery)
 		end
 		return
 	end
@@ -2488,6 +2576,7 @@ function KartSolver.stepWithItems(
 	end
 
 	local suppressedAtStart = ItemEffectState.isDriverInputSuppressed(state.itemEffect)
+	local itemUseSuppressedAtStart = ItemEffectState.isItemUseSuppressed(state.itemEffect)
 
 	-- Decrement active attachment duration BEFORE physics/fire/hits (attachment.cpp:L462-L567)
 	if state.attachmentType ~= ItemTuning.ATTACHMENT_NONE then
@@ -2508,7 +2597,8 @@ function KartSolver.stepWithItems(
 
 	KartSolver.step(state, input, worldQuery, dt)
 
-	local inputSuppressed = suppressedAtStart or ItemEffectState.isDriverInputSuppressed(state.itemEffect)
+	-- A cannon flight keeps items usable (kart.cpp:L1740); explosion and rescue do not.
+	local inputSuppressed = ItemEffectState.isItemUseSuppressed(state.itemEffect) or itemUseSuppressedAtStart
 	local fireDown = (input.fire == true)
 	local fireClicked = fireDown and not state.fireWasDown and not inputSuppressed
 	state.fireWasDown = fireDown
@@ -3200,6 +3290,40 @@ function KartSolver.resolveKartKartPenetration(
 	end
 
 	return #hitPairs, hitPairs, KartSolver.measureMaxKartPenetration(sorted), passPens
+end
+
+-- Pushes a kart out of a non-kart obstacle along the horizontal contact normal (nx, nz) (pointing from the
+-- obstacle at the kart) and removes the approaching normal speed relative to the obstacle: Bullet contact
+-- with restitution kart * object where a track object's restitution is 0 (btManifoldResult.cpp:L39-L42,
+-- physical_object.cpp default restitution 0). `invMassObstacle` is 0 for a kinematic body. Returns the
+-- normal impulse magnitude the obstacle must absorb (opposite direction), 0 when separating.
+function KartSolver.applyObstacleContact(
+	state: KartState,
+	nx: number,
+	nz: number,
+	depth: number,
+	obstacleVelX: number,
+	obstacleVelZ: number,
+	invMassObstacle: number
+): number
+	local invMassKart = getEffectiveInvMass(state)
+	local invSum = invMassKart + invMassObstacle
+	if invSum <= 0 then
+		return 0.0
+	end
+	local share = invMassKart / invSum
+	state.pos.x += nx * depth * share
+	state.pos.z += nz * depth * share
+	state.lastSafePos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
+	local vRelN = (state.linVel.x - obstacleVelX) * nx + (state.linVel.z - obstacleVelZ) * nz
+	local impulse = 0.0
+	if vRelN < 0.0 then
+		impulse = -vRelN / invSum
+		state.linVel.x += nx * impulse * invMassKart
+		state.linVel.z += nz * impulse * invMassKart
+	end
+	refreshForwardSpeed(state)
+	return impulse
 end
 
 -- Moves a bomb between karts (Attachment::set + clear, src/items/attachment.cpp:L116-L190, L426-L432).

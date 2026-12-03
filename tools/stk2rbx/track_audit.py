@@ -29,12 +29,29 @@ PINNED_REVISION = "18627"
 
 # Mechanics that need new simulation code before the track can be raced faithfully.
 TIER3_MECHANICS: dict[str, str] = {
+    # Library nodes instance their objects per <library>; the converter does not place library movers or
+    # movables yet (TrackObjectWorld covers the track's own <object> nodes).
+    "library-moving-obstacle": "animated obstacle with collision inside a library node",
+    "library-movable-physics": "movable rigid-body objects inside a library node",
+    "library-explode-object": "kart-exploding objects inside a library node",
+    "library-flatten-object": "kart-flattening objects inside a library node",
+    "check-sphere": "check-sphere trigger",
+}
+# Mechanics of the track's own scene.xml that the simulation now reproduces (listed, never tiering):
+# CheckCannon / CannonAnimation and TrackObjectWorld (docs/port-map.md).
+PORTED_MECHANICS: dict[str, str] = {
     "cannon": "cannon (kart launch along a curve)",
     "moving-obstacle": "animated obstacle with collision",
     "movable-physics": "movable rigid-body objects",
     "explode-object": "objects that blow karts up",
     "flatten-object": "objects that flatten karts",
-    "check-sphere": "check-sphere trigger",
+}
+# Library-node variants of the ported mechanics (not ported, see TIER3_MECHANICS).
+_LIBRARY_MECHANIC_ALIASES = {
+    "moving-obstacle": "library-moving-obstacle",
+    "movable-physics": "library-movable-physics",
+    "explode-object": "library-explode-object",
+    "flatten-object": "library-flatten-object",
 }
 # Needs asset / material / sky / library support, but no new kart simulation.
 TIER2_MECHANICS: dict[str, str] = {
@@ -306,7 +323,8 @@ def audit_track(assets_root: Path, track_dir: Path) -> TrackAudit:
         # A library is instanced once per <library> node; count its contents per instance.
         times = max(1, libs.count(lib))
         for _ in range(times):
-            mechanics.update(lib_mech)
+            for key, count in lib_mech.items():
+                mechanics[_LIBRARY_MECHANIC_ALIASES.get(key, key)] += count
         mechanics.update(lib_mat_mech)
         flags.update(lib_flags)
         hazards.extend(lib_hazards)
@@ -420,6 +438,11 @@ def render_markdown(audits: list[TrackAudit], revision: str, problems: Optional[
         "- **Tier 2:** needs minor material, sky or library/asset support.",
         "- **Tier 3:** needs new simulation mechanics.",
         "",
+        "Cannons, IPO-animated obstacles, movable physics objects and explode / flatten objects placed by "
+        "the track's own `scene.xml` are ported (`CheckCannon`, `CannonAnimation`, `TrackObjectWorld`) and "
+        "listed under *Ported scene mechanics*. The same objects inside `library/` nodes are not placed yet "
+        "and stay Tier 3 as `library-*`.",
+        "",
         "Visual-only effects (particles, light shafts, point lights, animated textures, ghost "
         "animations, water displacement) never raise a tier: they are omitted or placed static, as "
         "already logged for Shifting Sands in `divergences.md`.",
@@ -443,14 +466,15 @@ def render_markdown(audits: list[TrackAudit], revision: str, problems: Optional[
         "",
         "Counts include referenced `library/` nodes (once per instance).",
         "",
-        "| Track ID | Tier | Unsupported material flags | Handled material flags | Tier 3 mechanics | "
-        "Tier 2 mechanics | Cosmetic only |",
-        "|---|---:|---|---|---|---|---|",
+        "| Track ID | Tier | Unsupported material flags | Handled material flags | Ported scene mechanics | "
+        "Tier 3 mechanics | Tier 2 mechanics | Cosmetic only |",
+        "|---|---:|---|---|---|---|---|---|",
     ]
     for a in audits:
         unsupported, handled = _flag_cells(a)
         lines.append(
             f"| `{a.track_id}` | {a.tier} | {_cell(unsupported)} | {_cell(handled)} | "
+            f"{_cell(_mechanic_cell(a, PORTED_MECHANICS))} | "
             f"{_cell(_mechanic_cell(a, TIER3_MECHANICS))} | {_cell(_mechanic_cell(a, TIER2_MECHANICS))} | "
             f"{_cell(_mechanic_cell(a, COSMETIC_MECHANICS))} |"
         )

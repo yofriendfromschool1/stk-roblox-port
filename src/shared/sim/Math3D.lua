@@ -202,6 +202,50 @@ function Math3D.quatSlerp(a: Quat, b: Quat, alpha: number): Quat
 	}
 end
 
+-- Quaternion of the rotation matrix whose columns are right/up/fwd (inverse of quatBasis).
+function Math3D.quatFromBasis(right: Vec3, up: Vec3, fwd: Vec3): Quat
+	local m00, m01, m02 = right.x, up.x, fwd.x
+	local m10, m11, m12 = right.y, up.y, fwd.y
+	local m20, m21, m22 = right.z, up.z, fwd.z
+	local trace = m00 + m11 + m22
+	if trace > 0 then
+		local s = math.sqrt(trace + 1.0) * 2
+		return Math3D.quatNormalize({ w = 0.25 * s, x = (m21 - m12) / s, y = (m02 - m20) / s, z = (m10 - m01) / s })
+	elseif m00 > m11 and m00 > m22 then
+		local s = math.sqrt(1.0 + m00 - m11 - m22) * 2
+		return Math3D.quatNormalize({ w = (m21 - m12) / s, x = 0.25 * s, y = (m01 + m10) / s, z = (m02 + m20) / s })
+	elseif m11 > m22 then
+		local s = math.sqrt(1.0 + m11 - m00 - m22) * 2
+		return Math3D.quatNormalize({ w = (m02 - m20) / s, x = (m01 + m10) / s, y = 0.25 * s, z = (m12 + m21) / s })
+	end
+	local s = math.sqrt(1.0 + m22 - m00 - m11) * 2
+	return Math3D.quatNormalize({ w = (m10 - m01) / s, x = (m02 + m20) / s, y = (m12 + m21) / s, z = 0.25 * s })
+end
+
+-- Bullet shortestArcQuat (lib/bullet/src/LinearMath/btQuaternion.h:L398-L414): rotation taking the
+-- unit vector v0 onto the unit vector v1; for antiparallel vectors an arbitrary orthogonal axis.
+function Math3D.quatShortestArc(v0: Vec3, v1: Vec3): Quat
+	local c = Math3D.cross(v0, v1)
+	local d = Math3D.dot(v0, v1)
+	if d < -1.0 + 1.1920929e-7 then
+		-- btPlaneSpace1(v0, n, unused)
+		local n: Vec3
+		if math.abs(v0.z) > 0.7071067811865476 then
+			local a = v0.y * v0.y + v0.z * v0.z
+			local k = 1.0 / math.sqrt(a)
+			n = { x = 0, y = -v0.z * k, z = v0.y * k }
+		else
+			local a = v0.x * v0.x + v0.y * v0.y
+			local k = 1.0 / math.sqrt(a)
+			n = { x = -v0.y * k, y = v0.x * k, z = 0 }
+		end
+		return { w = 0, x = n.x, y = n.y, z = n.z }
+	end
+	local s = math.sqrt((1.0 + d) * 2.0)
+	local rs = 1.0 / s
+	return { w = s * 0.5, x = c.x * rs, y = c.y * rs, z = c.z * rs }
+end
+
 function Math3D.evalPiecewiseLinear(points: { { number } }, x: number): number
 	local n = #points
 	if n == 0 then

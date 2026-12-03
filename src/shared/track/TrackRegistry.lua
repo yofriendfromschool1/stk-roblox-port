@@ -5,6 +5,7 @@
 -- A track names its music with `musicId`, a MusicCatalog id (one per upstream .music file); gain and
 -- fast music live on that catalog entry, as they do in the .music file.
 
+local CheckCannon = require("../race/CheckCannon")
 local GreyboxArenaData = require("./GreyboxArenaData")
 local Math3D = require("../sim/Math3D")
 local SurfaceMaterials = require("./SurfaceMaterials")
@@ -53,6 +54,13 @@ export type TrackConfig = {
 	drivelineQuadCenters: { { x: number, y: number?, z: number } },
 	drivelineBranches: { DrivelineBranch }?,
 	checkpoints: { CheckpointSpec },
+	-- Emitted cannon data (STK metres) and the runtime cannons built for this orientation; a reversed race
+	-- swaps start and target lines and reads each curve backwards (check_cannon.cpp:L42-L57).
+	cannonData: { CheckCannon.CannonData },
+	cannons: { CheckCannon.Cannon },
+	-- Emitted movers / movables (TrackObjectWorld.ObjectSpec); `if=` conditions resolve against `reversed`.
+	trackObjects: { any },
+	reversed: boolean,
 	minimapBounds: { minX: number, maxX: number, minZ: number, maxZ: number, range: number },
 	items: { GreyboxArenaData.ArenaItemSpec },
 }
@@ -86,6 +94,10 @@ local function configFromData(data: any): TrackConfig
 		drivelineQuadCenters = data.drivelineQuadCenters,
 		drivelineBranches = data.drivelineBranches,
 		checkpoints = data.checkpoints,
+		cannonData = data.cannons or {},
+		cannons = CheckCannon.buildAll(data.cannons, false),
+		trackObjects = data.trackObjects or {},
+		reversed = false,
 		minimapBounds = data.minimapBounds,
 		items = data.items,
 	}
@@ -136,6 +148,10 @@ local TRACKS: { [string]: TrackConfig } = {
 				p2 = { x = -100.0, y = 0.0, z = -49.0 },
 			},
 		},
+		cannonData = {},
+		cannons = {},
+		trackObjects = {},
+		reversed = false,
 		minimapBounds = GreyboxArenaData.minimapBounds,
 		items = GreyboxArenaData.items,
 	},
@@ -261,6 +277,10 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 		drivelineQuadCenters = revCenters,
 		drivelineBranches = revBranches,
 		checkpoints = revCheckpoints,
+		cannonData = base.cannonData,
+		cannons = CheckCannon.buildAll(base.cannonData, true),
+		trackObjects = base.trackObjects,
+		reversed = true,
 		minimapBounds = base.minimapBounds,
 		items = base.items,
 	}

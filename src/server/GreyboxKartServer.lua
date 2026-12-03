@@ -38,6 +38,7 @@ local SettingsStore = require("./SettingsStore")
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
 local Standings = require(Shared.race.Standings)
 local TestDummyKart = require(Shared.race.TestDummyKart)
+local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
 local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
 local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
 local TrackRegistry = require(Shared.track.TrackRegistry)
@@ -531,6 +532,11 @@ function GreyboxKartServer.start()
 	fastestLapRemote.Name = "FastestLap"
 	fastestLapRemote.Parent = remotesFolder
 
+	-- Movable track objects (crates, balls): changed bodies only, reliable (docs/decisions.md §26).
+	local trackObjectsRemote = Instance.new("RemoteEvent")
+	trackObjectsRemote.Name = "TrackObjects"
+	trackObjectsRemote.Parent = remotesFolder
+
 	local DIFFICULTY_INDEX: { [string]: number } = {
 		novice = 0,
 		intermediate = 1,
@@ -572,6 +578,7 @@ function GreyboxKartServer.start()
 
 	local itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
 	local flyableWorld = Flyable.createWorld()
+	local trackObjectWorld = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
 	local dummyEnabled = true
 	local dummyState =
 		TestDummyKart.create(profile, nil, activeTrack.dummyStartPos, activeTrack.dummyStartYawRad, 10007)
@@ -667,6 +674,7 @@ function GreyboxKartServer.start()
 		fastestLapHolderName = ""
 		itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
 		flyableWorld = Flyable.createWorld()
+		trackObjectWorld = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
 		extraAIs = {}
 		localP2State = nil
 		localP2AI = nil
@@ -702,6 +710,7 @@ function GreyboxKartServer.start()
 		Workspace:SetAttribute("OpenKartActiveTrack", sessionConfig.trackId)
 		Workspace:SetAttribute("OpenKartActiveTrackReverse", sessionConfig.reverse == true)
 		activeTrack = TrackRegistry.getOriented(sessionConfig.trackId, sessionConfig.reverse)
+		ItemEffectState.setActiveCannons(activeTrack.cannons)
 		teardownMatchWorld()
 		profile = KartTuning.buildProfileForKart(sessionConfig.kartId, sessionConfig.difficulty)
 		KartAssetHydrator.hydrateKart(profile.kartId)
@@ -837,6 +846,7 @@ function GreyboxKartServer.start()
 	sessionCommandRemote.OnServerEvent:Connect(function(player: Player, cmd: any, payload: any)
 		if cmd == "REQUEST_STATE" then
 			broadcastSessionState(player)
+			trackObjectsRemote:FireClient(player, TrackObjectWorld.captureSync(trackObjectWorld, true))
 		elseif cmd == "START_RACE" then
 			applySessionStart(payload, player, false)
 		elseif cmd == "RETURN_TO_MENU" then
@@ -1214,6 +1224,23 @@ function GreyboxKartServer.start()
 					return true
 				end
 				return false
+			elseif op == "getTrackObjects" then
+				-- Studio telemetry: every track-object body's pose and sleep state (sim space).
+				local rows = {}
+				for _, body in trackObjectWorld.bodies do
+					table.insert(rows, {
+						id = body.id,
+						kind = body.kind,
+						enabled = body.enabled,
+						pos = { body.pos.x, body.pos.y, body.pos.z },
+						vel = { body.linVel.x, body.linVel.y, body.linVel.z },
+						init = { body.initPos.x, body.initPos.y, body.initPos.z },
+						asleep = body.asleep,
+						grounded = body.grounded,
+						resetWhenBelow = body.resetWhenBelow,
+					})
+				end
+				return rows
 			elseif op == "getMatchCounts" then
 				local dynCount = 0
 				for _, it in itemWorld.items do
@@ -1715,6 +1742,8 @@ function GreyboxKartServer.start()
 			local racePhase: RaceState.RacePhase = RaceState.step(raceClock) :: RaceState.RacePhase
 			local raceTick = raceClock.raceTick
 			ItemWorld.tick(itemWorld)
+			-- IPO movers are a pure function of the ticks since GO (three_d_animation.cpp:L86-L92).
+			TrackObjectWorld.setMoverTick(trackObjectWorld, TrackObjectWorld.ticksSinceGo(raceTick))
 			local rankById, preProxies = computeStandingsAndProxies()
 
 			local function buildAIContext(
@@ -1916,11 +1945,13 @@ function GreyboxKartServer.start()
 					local _, _, _, dLapTicks = CheckManager.stepKart(
 						dummyState.race,
 						activeTrack.checkpoints,
-						dummyState.prevPos,
+						KartSolver.getCheckPrevPos(dummyState),
 						dummyState.pos,
 						raceTick,
 						raceClock.totalLaps
 					)
+					KartSolver.stepCannons(dummyState, activeTrack.cannons)
+					TrackObjectWorld.collideKart(trackObjectWorld, dummyState, itemWorld.elapsedTicks)
 					recordLapCompletion(
 						TestDummyKart.DUMMY_STRING_ID,
 						formatAiDisplayName(dummyState.profile.kartId),
@@ -2020,11 +2051,13 @@ function GreyboxKartServer.start()
 					local _, _, _, eLapTicks = CheckManager.stepKart(
 						extra.state.race,
 						activeTrack.checkpoints,
-						extra.state.prevPos,
+						KartSolver.getCheckPrevPos(extra.state),
 						extra.state.pos,
 						raceTick,
 						raceClock.totalLaps
 					)
+					KartSolver.stepCannons(extra.state, activeTrack.cannons)
+					TrackObjectWorld.collideKart(trackObjectWorld, extra.state, itemWorld.elapsedTicks)
 					recordLapCompletion(extra.sid, formatAiDisplayName(extra.state.profile.kartId), eLapTicks)
 					local eBrIdx, eQIdx = AIController.getCurrentBranchAndNode(
 						extra.ai,
@@ -2097,11 +2130,13 @@ function GreyboxKartServer.start()
 					local _, _, _, p2LapTicks = CheckManager.stepKart(
 						localP2State.race,
 						activeTrack.checkpoints,
-						localP2State.prevPos,
+						KartSolver.getCheckPrevPos(localP2State),
 						localP2State.pos,
 						raceTick,
 						raceClock.totalLaps
 					)
+					KartSolver.stepCannons(localP2State, activeTrack.cannons)
+					TrackObjectWorld.collideKart(trackObjectWorld, localP2State, itemWorld.elapsedTicks)
 					recordLapCompletion(LOCAL_P2_STRING_ID, "Player 2", p2LapTicks)
 					local p2BrIdx, p2QIdx = AIController.getCurrentBranchAndNode(
 						localP2AI,
@@ -2200,11 +2235,13 @@ function GreyboxKartServer.start()
 					local stepChanged, _, _justFin, pLapTicks = CheckManager.stepKart(
 						entry.state.race,
 						activeTrack.checkpoints,
-						entry.state.prevPos,
+						KartSolver.getCheckPrevPos(entry.state),
 						entry.state.pos,
 						raceTick,
 						raceClock.totalLaps
 					)
+					KartSolver.stepCannons(entry.state, activeTrack.cannons)
+					TrackObjectWorld.collideKart(trackObjectWorld, entry.state, itemWorld.elapsedTicks)
 					chkChanged = stepChanged
 					local holder = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
 					recordLapCompletion(tostring(kartId), holder, pLapTicks)
@@ -2309,6 +2346,13 @@ function GreyboxKartServer.start()
 				itemWorld.elapsedTicks
 			)
 			flyableWorld.cancelEffects = nil -- destruction VFX/SFX are presented by client prediction
+			TrackObjectWorld.stepMovables(trackObjectWorld, worldQuery, fixedDt)
+			if raceTick % 6 == 0 then
+				local moved = TrackObjectWorld.captureSync(trackObjectWorld)
+				if #moved > 0 then
+					trackObjectsRemote:FireAllClients(moved)
+				end
+			end
 			local flyChanged = (#flyableWorld.entries ~= preFlyCount)
 			for player, entry in entries do
 				if flyChanged or entry.state.itemEffect.effectType ~= preEffects[player] then
@@ -2389,6 +2433,7 @@ function GreyboxKartServer.start()
 			heldBrake = heldBrakeOf(dummyState),
 			isSquashed = dummyTel.isSquashed,
 			isExploding = (dummyTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
+			isCannon = (dummyTel.effectType == ItemEffectState.EFFECT_CANNON),
 			skidState = dummyTel.skidState,
 			skidTier = dummyTel.skidTier,
 			nitroActive = dummyTel.nitroActive,
@@ -2476,6 +2521,7 @@ function GreyboxKartServer.start()
 						heldBrake = heldBrakeOf(extra.state),
 						isSquashed = eTel.isSquashed,
 						isExploding = (eTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
+						isCannon = (eTel.effectType == ItemEffectState.EFFECT_CANNON),
 						skidState = eTel.skidState,
 						skidTier = eTel.skidTier,
 						nitroActive = eTel.nitroActive,
@@ -2521,6 +2567,7 @@ function GreyboxKartServer.start()
 						heldBrake = heldBrakeOf(localP2State),
 						isSquashed = p2Tel.isSquashed,
 						isExploding = (p2Tel.effectType == ItemEffectState.EFFECT_EXPLOSION),
+						isCannon = (p2Tel.effectType == ItemEffectState.EFFECT_CANNON),
 						skidState = p2Tel.skidState,
 						skidTier = p2Tel.skidTier,
 						nitroActive = p2Tel.nitroActive,
@@ -2568,6 +2615,7 @@ function GreyboxKartServer.start()
 							heldBrake = heldBrakeOf(other.state),
 							isSquashed = oTel.isSquashed,
 							isExploding = (oTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
+							isCannon = (oTel.effectType == ItemEffectState.EFFECT_CANNON),
 							skidState = oTel.skidState,
 							skidTier = oTel.skidTier,
 							nitroActive = oTel.nitroActive,

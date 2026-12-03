@@ -10,6 +10,7 @@
 
 local FixedStep = require("../sim/FixedStep")
 local ItemTuning = require("../ItemTuning")
+local ItemEffectState = require("../sim/ItemEffectState")
 local KartSolver = require("../sim/KartSolver")
 local KartTuning = require("../KartTuning")
 local Math3D = require("../sim/Math3D")
@@ -62,6 +63,8 @@ export type AIContext = {
 }
 
 export type AIState = {
+	-- Last controls computed outside an animation; replayed while the kart is animated.
+	heldInput: KartSolver.KartInput?,
 	trackNodeIdx: number,
 	lap: number,
 	checkpoint: number,
@@ -1156,6 +1159,22 @@ function AIController.computeInput(
 	branches: { DrivelineBranch }?
 ): KartSolver.KartInput
 	local ctx: AIContext = context or {}
+	-- Do nothing while a kart animation is shown (skidding_ai.cpp:L243-L245): steer, throttle and brake keep their
+	-- last value, so a kart in a cannon keeps shifting along the line with its stale steering
+	-- (cannon_animation.cpp:L327-L329). Nitro, look-back and fire are cleared (L238-L241); progress is not updated.
+	if ItemEffectState.isDriverInputSuppressed(kartState.itemEffect) and ai.heldInput ~= nil then
+		local held = ai.heldInput :: KartSolver.KartInput
+		return {
+			accel = held.accel,
+			brake = held.brake,
+			steer = held.steer,
+			drift = held.drift,
+			skidControl = held.skidControl,
+			nitro = false,
+			fire = false,
+			lookBack = false,
+		}
+	end
 	local normDiff = KartTuning.normalizeDifficulty(ctx.difficulty or kartState.profile.difficulty)
 	local props = KartTuning.aiByDifficulty[normDiff] or KartTuning.aiByDifficulty.best
 
@@ -1288,7 +1307,7 @@ function AIController.computeInput(
 
 	local fire, lookBack = decideItemFire(ai, kartState, dt, props.itemSkill, ctx)
 
-	return {
+	local result: KartSolver.KartInput = {
 		accel = accel,
 		brake = brake,
 		steer = nextSteer,
@@ -1298,6 +1317,8 @@ function AIController.computeInput(
 		fire = fire,
 		lookBack = lookBack,
 	}
+	ai.heldInput = result
+	return result
 end
 
 function AIController.getCurrentBranchAndNode(

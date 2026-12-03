@@ -54,6 +54,8 @@ local Standings = require(Shared.race.Standings)
 local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
 local TouchControls = require("./TouchControls")
 local TrackEnvironment = require("./TrackEnvironment")
+local TrackObjectPresenter = require("./track/TrackObjectPresenter")
+local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local Units = require(Shared.Units)
 
@@ -211,6 +213,8 @@ local activeTrack = TrackRegistry.get(
 )
 local localItemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, "NORMAL_RACE")
 local localFlyableWorld = Flyable.createWorld()
+local localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+local trackObjectVisuals = TrackObjectPresenter.create()
 local itemVisuals = ItemPresentation.create()
 local flyableVisuals = FlyablePresentation.create()
 local flyableHitFx = FlyableHitFx.create()
@@ -348,6 +352,7 @@ local function reloadOrientedTrack()
 	local trackId = if type(rawId) == "string" then rawId else TrackRegistry.DEFAULT_TRACK_ID
 	local isReverse = (revAttr == true) or (ClientSessionState.get().config.reverse == true)
 	activeTrack = TrackRegistry.getOriented(trackId, isReverse)
+	ItemEffectState.setActiveCannons(activeTrack.cannons)
 	SurfaceMaterials.setActive(trackId)
 	if TrackEnvironment.getActiveTrackId() ~= trackId then
 		TrackEnvironment.apply(trackId)
@@ -356,6 +361,8 @@ local function reloadOrientedTrack()
 	localItemWorld =
 		ItemWorld.fromArenaSpec(activeTrack :: any, ClientSessionState.get().config.raceType or "NORMAL_RACE")
 	localFlyableWorld = Flyable.createWorld()
+	localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	TrackObjectPresenter.reset(trackObjectVisuals)
 	localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
 	local p = CheckManager.initKartProgress(activeTrack.checkpoints, activeTrack.startPos, activeTrack.startYawRad)
 	localState.race.lap = p.lap
@@ -437,6 +444,14 @@ local sessionStateRemote = remotesFolder:WaitForChild("SessionState", 10) :: Rem
 local localP2InputRemote = remotesFolder:WaitForChild("LocalP2Input", 10) :: RemoteEvent?
 local fastestLapRemote = remotesFolder:WaitForChild("FastestLap", 10) :: RemoteEvent?
 local lastP2SentTime = 0.0
+local trackObjectsRemote = remotesFolder:WaitForChild("TrackObjects", 10) :: RemoteEvent?
+if trackObjectsRemote then
+	trackObjectsRemote.OnClientEvent:Connect(function(entries: any)
+		if type(entries) == "table" then
+			TrackObjectWorld.applySync(localTrackObjects, entries)
+		end
+	end)
+end
 
 if fastestLapRemote then
 	fastestLapRemote.OnClientEvent:Connect(function(payload: any)
@@ -507,6 +522,8 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	HudState.setBasketballs({})
 	ItemPresentation.clear(itemVisuals)
 	localFlyableWorld = Flyable.createWorld()
+	localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	TrackObjectPresenter.reset(trackObjectVisuals)
 	SfxPlayer.clearMatchSounds(sfxPlayer)
 	for _, child in game:GetService("SoundService"):GetChildren() do
 		if
@@ -737,7 +754,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 				rank = rk.rank,
 				baseMaxSpeed = fbProf.maxSpeed,
 				isInvulnerable = false,
-				isInAnimation = rk.isExploding == true or (rk.rescueTicks or 0) > 0,
+				isInAnimation = rk.isExploding == true or rk.isCannon == true or (rk.rescueTicks or 0) > 0,
 				isShielded = (rk.attachmentType == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD),
 				hasBomb = (rk.attachmentType == ItemTuning.ATTACHMENT_BOMB),
 				onExplode = function() end,
@@ -934,6 +951,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 							prevPose = capturePose(localState)
 						end
 						localRaceTick += 1
+						TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
 						local rPhase: RaceState.RacePhase = RaceState.phaseAtTick(
 							localRaceTick,
 							if localDelayFinishStartTick >= 0 then localDelayFinishStartTick else nil
@@ -968,11 +986,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 							CheckManager.stepKart(
 								localState.race,
 								activeTrack.checkpoints,
-								localState.prevPos,
+								KartSolver.getCheckPrevPos(localState),
 								localState.pos,
 								localRaceTick,
 								localTotalLaps
 							)
+							KartSolver.stepCannons(localState, activeTrack.cannons)
+							TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
 							KartSolver.updateLastRescuePose(
 								localState,
 								activeTrack.checkpoints,
@@ -1014,6 +1034,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 								activeTrack.drivelineQuadCenters,
 								localItemWorld.elapsedTicks
 							)
+							TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, FixedStep.FIXED_DT)
 						end
 					end
 					currPose = capturePose(localState)
@@ -1117,6 +1138,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw)
 			end
 			localRaceTick += 1
+			TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
 			if
 				IS_STUDIO
 				and Workspace:GetAttribute("OpenKartAutopilot") == true
@@ -1196,11 +1218,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				CheckManager.stepKart(
 					localState.race,
 					activeTrack.checkpoints,
-					localState.prevPos,
+					KartSolver.getCheckPrevPos(localState),
 					localState.pos,
 					localRaceTick,
 					localTotalLaps
 				)
+				KartSolver.stepCannons(localState, activeTrack.cannons)
+				TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
 				KartSolver.updateLastRescuePose(
 					localState,
 					activeTrack.checkpoints,
@@ -1240,6 +1264,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				activeTrack.drivelineQuadCenters,
 				localItemWorld.elapsedTicks
 			)
+			TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, fixedDt)
 			currPose = capturePose(localState)
 			if tracing then
 				local fwd = Math3D.quatRotateVec(currPose.rot, { x = 0, y = 0, z = 1 })
@@ -1256,6 +1281,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	end
 	local simMs = (os.clock() - simStart) * 1000
 
+	TrackObjectPresenter.update(trackObjectVisuals, localTrackObjects, localRaceTick + localStepper:getAlpha())
 	ItemPresentation.sync(itemVisuals, localItemWorld, now)
 
 	-- Sync remote karts (including TestDummyKart) and Flyable projectiles

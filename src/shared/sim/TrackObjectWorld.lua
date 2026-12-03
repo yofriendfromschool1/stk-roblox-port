@@ -1,0 +1,705 @@
+--!strict
+-- src/shared/sim/TrackObjectWorld.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- ported from src/tracks/track_object.cpp:L123-L124, L312-L318, L363-L375, src/physics/physical_object.cpp:L72-L130,
+-- L184-L233, L561-L565, L611-L616, L668-L673, L708-L718, src/physics/physics.cpp:L239-L297, L679-L694,
+-- src/tracks/track_object_manager.cpp:L68-L101 (STK 1.5)
+-- Deterministic stand-in for the part of Bullet that track objects need:
+--   * "movers": kinematic bodies animated by IPO curves (trains, gates, rolling cannon balls). Their pose is a pure
+--     function of the race tick, so nothing is networked and server, prediction and replay agree by construction.
+--   * "movables": dynamic bodies (crates, golf balls, vases) pushed by karts, simulated on server and client and
+--     synchronised by `captureSync` / `applySync`.
+-- Karts touching a body get pushed out (KartSolver.applyObstacleContact) and, per the object's `explode`, `flatten`
+-- and `reset` flags, exploded, squashed or rescued (physics.cpp:L239-L297).
+-- See docs/divergences.md: Bullet's 3-D contact solver is replaced by a horizontal footprint test.
+
+local Ipo = require("../track/Ipo")
+local KartSolver = require("./KartSolver")
+local Math3D = require("./Math3D")
+local RaceState = require("./RaceState")
+local ThreeDAnimation = require("../track/ThreeDAnimation")
+local TrackObjectTuning = require("../track/TrackObjectTuning")
+
+type Vec3 = Math3D.Vec3
+type Quat = Math3D.Quat
+
+export type ObjectSpec = {
+	id: string,
+	kind: string, -- "mover" | "movable"
+	shape: string, -- "box" | "sphere"
+	-- Box half extents, or { radius, radius, radius } for a sphere (scaled, STK metres).
+	half: { number },
+	-- Local-space centre of the mesh bounding box (scaled): body centre = node origin + R * center.
+	center: { number },
+	pos: { number }, -- node origin
+	hpr: { number }, -- Irrlicht XYZ degrees
+	scale: { number }?,
+	fps: number?,
+	curves: { Ipo.CurveSpec }?,
+	explode: boolean?,
+	flatten: boolean?,
+	reset: boolean?,
+	mass: number?,
+	friction: number?,
+	restitution: number?,
+	linearDamping: number?,
+	angularDamping: number?,
+	resetWhenBelow: number?,
+	-- Scene `if=` condition (scripting.as predicate name or "false"); resolved by `evalCondition`.
+	ifCond: string?,
+}
+
+export type Body = {
+	index: number,
+	id: string,
+	kind: string,
+	shape: string,
+	half: Vec3,
+	center: Vec3,
+	enabled: boolean,
+	explode: boolean,
+	flatten: boolean,
+	reset: boolean,
+	-- Body centre pose and kinematic velocity (movers: from the animation, movables: simulated).
+	pos: Vec3,
+	rot: Quat,
+	linVel: Vec3,
+	angVel: Vec3,
+	-- Node (mesh origin) pose from the scene file, which the converter placed the visuals at.
+	basePos: Vec3,
+	baseRot: Quat,
+	-- Mover animation
+	anim: ThreeDAnimation.Animation?,
+	-- Movable state
+	mass: number,
+	invMass: number,
+	friction: number,
+	restitution: number,
+	linearDamping: number,
+	angularDamping: number,
+	resetWhenBelow: number?,
+	initPos: Vec3,
+	initRot: Quat,
+	asleep: boolean,
+	restTicks: number,
+	grounded: boolean,
+	-- Last state sent to clients (`captureSync`).
+	sentPos: Vec3?,
+	sentVel: Vec3?,
+	sentRot: Quat?,
+}
+
+export type World = {
+	bodies: { Body },
+	byId: { [string]: Body },
+	moverTick: number,
+	gravity: number,
+}
+
+export type SyncEntry = {
+	index: number,
+	pos: { number },
+	rot: { number },
+	vel: { number },
+	asleep: boolean,
+}
+
+export type ContactEvent = {
+	body: Body,
+	nx: number,
+	nz: number,
+	depth: number,
+	effect: string?, -- "explode" | "flatten" | "reset"
+}
+
+local TrackObjectWorld = {}
+
+local PHYSICS_DT = 1 / ThreeDAnimation.PHYSICS_HZ
+local UP: Vec3 = { x = 0, y = 1, z = 0 }
+
+local function vec(a: { number }?, d: number?): Vec3
+	local v = a or {}
+	local def = d or 0
+	return { x = v[1] or def, y = v[2] or def, z = v[3] or def }
+end
+
+local function clampSpeedDamping(v: number, damping: number, dt: number): number
+	-- Bullet: v *= pow(1 - damping, dt) (btRigidBody::applyDamping).
+	return v * math.pow(math.max(0, 1 - damping), dt)
+end
+
+-- Scene `if=` predicates of the shipped tracks (scripting.as of black_forest, candela_city, cocoa_temple,
+-- cornfield_crossing, gran_paradiso_island, olivermath, volcano_island). OpenKart is always networked and has
+-- no capture-the-flag or easter-egg modes, so those predicates are fixed (docs/divergences.md).
+function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean): boolean
+	if cond == nil or cond == "" then
+		return true
+	end
+	local c = string.lower(cond)
+	if c == "istrackreverse" or c == "isreverse" then
+		return reversed
+	elseif c == "istracknotreverse" or c == "isnotreverse" then
+		return not reversed
+	elseif c == "isnotnetworking" or c == "false" or c == "iseasteregg" or c == "isctf" then
+		return false
+	elseif c == "isnotctf" or c == "isnetworking" or c == "true" then
+		return true
+	end
+	return true
+end
+
+--- Builds the world for one orientation of a track. `specs` is the emitted `trackObjects` list.
+function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): World
+	local world: World = { bodies = {}, byId = {}, moverTick = 0, gravity = TrackObjectTuning.object.GRAVITY }
+	local dynamicCount = 0
+	local list: { ObjectSpec } = specs or {}
+	for i, spec in list do
+		local center = vec(spec.center)
+		local half = vec(spec.half)
+		local scale = vec(spec.scale, 1)
+		local hprRad = vec(spec.hpr)
+		local isMovable = spec.kind == "movable"
+		local mass = spec.mass or TrackObjectTuning.object.DEFAULT_MASS
+		local dynamic = isMovable and mass > 0
+		local enabled = TrackObjectWorld.evalCondition(spec.ifCond, reversed == true)
+		-- Once more than MAX_MOVEABLE_OBJECTS dynamic objects exist, every later object is disabled
+		-- (track_object_manager.cpp:L78-L90).
+		if dynamicCount > TrackObjectTuning.object.MAX_MOVEABLE_OBJECTS then
+			enabled = false
+		elseif dynamic and enabled then
+			dynamicCount += 1
+		end
+		local nodeRot = ThreeDAnimation.quatFromHprDegrees(hprRad.x, hprRad.y, hprRad.z)
+		local nodePos = vec(spec.pos)
+		local anim: ThreeDAnimation.Animation? = nil
+		if spec.curves ~= nil and #spec.curves > 0 and not dynamic then
+			anim = ThreeDAnimation.new(spec.curves, spec.fps, nodePos, hprRad, scale)
+		end
+		local bodyPos = Math3D.add(nodePos, Math3D.quatRotateVec(nodeRot, center))
+		if dynamic then
+			-- Dynamic bodies spawn half their height above the object origin (physical_object.cpp:L561-L565).
+			bodyPos = Math3D.add(nodePos, { x = 0, y = half.y, z = 0 })
+		end
+		local body: Body = {
+			index = i,
+			id = spec.id,
+			kind = spec.kind,
+			shape = spec.shape,
+			half = half,
+			center = center,
+			enabled = enabled,
+			explode = spec.explode == true,
+			flatten = spec.flatten == true,
+			reset = spec.reset == true,
+			pos = bodyPos,
+			rot = nodeRot,
+			linVel = { x = 0, y = 0, z = 0 },
+			angVel = { x = 0, y = 0, z = 0 },
+			basePos = nodePos,
+			baseRot = nodeRot,
+			anim = anim,
+			mass = if dynamic then mass else 0,
+			invMass = if dynamic then 1 / mass else 0,
+			friction = spec.friction or TrackObjectTuning.object.DEFAULT_FRICTION,
+			restitution = spec.restitution or TrackObjectTuning.object.DEFAULT_RESTITUTION,
+			linearDamping = spec.linearDamping or TrackObjectTuning.object.DEFAULT_LINEAR_DAMPING,
+			angularDamping = spec.angularDamping or TrackObjectTuning.object.DEFAULT_ANGULAR_DAMPING,
+			resetWhenBelow = spec.resetWhenBelow,
+			initPos = { x = bodyPos.x, y = bodyPos.y, z = bodyPos.z },
+			initRot = nodeRot,
+			asleep = false,
+			restTicks = 0,
+			grounded = false,
+		}
+		table.insert(world.bodies, body)
+		world.byId[spec.id] = body
+	end
+	TrackObjectWorld.setMoverTick(world, 0)
+	return world
+end
+
+function TrackObjectWorld.isDynamic(body: Body): boolean
+	return body.invMass > 0
+end
+
+-- Node (mesh origin) pose of an animated mover at `timeSec`.
+local function moverBodyPose(body: Body, timeSec: number): (Vec3, Quat)
+	local anim = body.anim :: ThreeDAnimation.Animation
+	local pose = ThreeDAnimation.poseAtTime(anim, timeSec)
+	return Math3D.add(pose.pos, Math3D.quatRotateVec(pose.rot, body.center)), pose.rot
+end
+
+--- Poses every mover for `ticksSinceGo` (World::getTicksSinceStart: 0 until GO) and derives its velocity from the
+--- previous tick, as Bullet does for kinematic bodies (btRigidBody.cpp:L108-L124).
+function TrackObjectWorld.setMoverTick(world: World, ticksSinceGo: number)
+	local tick = math.max(0, ticksSinceGo)
+	world.moverTick = tick
+	for _, body in world.bodies do
+		if body.anim ~= nil and body.enabled then
+			local t = ThreeDAnimation.ticksToTime(tick)
+			local pos, rot = moverBodyPose(body, t)
+			local prevPos, prevRot = pos, rot
+			if tick > 0 then
+				prevPos, prevRot = moverBodyPose(body, ThreeDAnimation.ticksToTime(tick - 1))
+			end
+			body.pos = pos
+			body.rot = rot
+			body.linVel = Math3D.scale(Math3D.sub(pos, prevPos), 1 / PHYSICS_DT)
+			-- Angular velocity from the rotation delta: q * conj(prev) = (cos(a/2), axis * sin(a/2)).
+			local dq = Math3D.quatMul(rot, Math3D.quatConjugate(prevRot))
+			if dq.w < 0 then
+				dq = { w = -dq.w, x = -dq.x, y = -dq.y, z = -dq.z }
+			end
+			local s = math.sqrt(dq.x * dq.x + dq.y * dq.y + dq.z * dq.z)
+			if s > 1e-9 then
+				local angle = 2 * math.atan2(s, dq.w)
+				body.angVel = Math3D.scale({ x = dq.x / s, y = dq.y / s, z = dq.z / s }, angle / PHYSICS_DT)
+			else
+				body.angVel = { x = 0, y = 0, z = 0 }
+			end
+		end
+	end
+end
+
+--- Race tick (from tick 0 of the race clock) -> ticks since GO, the clock IPO animations run on.
+function TrackObjectWorld.ticksSinceGo(raceTick: number): number
+	return math.max(0, raceTick - RaceState.GO_TICK)
+end
+
+--- Pose of the mesh origin of a body (for visuals), given its body-centre pose.
+function TrackObjectWorld.getNodePose(body: Body): (Vec3, Quat)
+	return Math3D.sub(body.pos, Math3D.quatRotateVec(body.rot, body.center)), body.rot
+end
+
+--- Mover node pose at a continuous time (rendering between physics ticks).
+function TrackObjectWorld.getMoverNodePoseAtTime(body: Body, timeSec: number): (Vec3?, Quat?)
+	if body.anim == nil then
+		return nil
+	end
+	local pose = ThreeDAnimation.poseAtTime(body.anim, math.max(0, timeSec))
+	return pose.pos, pose.rot
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Kart contact
+-- ---------------------------------------------------------------------------------------------
+
+type Pt = { x: number, z: number }
+
+local function cross2(o: Pt, a: Pt, b: Pt): number
+	return (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x)
+end
+
+-- Andrew's monotone chain; returns the hull in counter-clockwise order.
+local function convexHull(points: { Pt }): { Pt }
+	local pts = table.clone(points)
+	table.sort(pts, function(a, b)
+		if a.x ~= b.x then
+			return a.x < b.x
+		end
+		return a.z < b.z
+	end)
+	local n = #pts
+	if n < 3 then
+		return pts
+	end
+	local hull: { Pt } = {}
+	for i = 1, n do
+		while #hull >= 2 and cross2(hull[#hull - 1], hull[#hull], pts[i]) <= 0 do
+			table.remove(hull)
+		end
+		table.insert(hull, pts[i])
+	end
+	local lower = #hull + 1
+	for i = n - 1, 1, -1 do
+		while #hull >= lower and cross2(hull[#hull - 1], hull[#hull], pts[i]) <= 0 do
+			table.remove(hull)
+		end
+		table.insert(hull, pts[i])
+	end
+	table.remove(hull)
+	return hull
+end
+
+-- Vertical extent and horizontal outline of a body in world space.
+local function bodyOutline(body: Body): ({ Pt }?, number, number)
+	if body.shape == "sphere" then
+		return nil, body.pos.y - body.half.x, body.pos.y + body.half.x
+	end
+	local right, up, fwd = Math3D.quatBasis(body.rot)
+	local corners: { Pt } = {}
+	local minY, maxY = math.huge, -math.huge
+	for _, sx in { -1, 1 } do
+		for _, sy in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				local c = Math3D.add(
+					body.pos,
+					Math3D.add(
+						Math3D.scale(right, sx * body.half.x),
+						Math3D.add(Math3D.scale(up, sy * body.half.y), Math3D.scale(fwd, sz * body.half.z))
+					)
+				)
+				table.insert(corners, { x = c.x, z = c.z })
+				minY = math.min(minY, c.y)
+				maxY = math.max(maxY, c.y)
+			end
+		end
+	end
+	return convexHull(corners), minY, maxY
+end
+
+local function project(points: { Pt }, ax: number, az: number): (number, number)
+	local lo, hi = math.huge, -math.huge
+	for _, p in points do
+		local d = p.x * ax + p.z * az
+		lo = math.min(lo, d)
+		hi = math.max(hi, d)
+	end
+	return lo, hi
+end
+
+-- SAT between two convex polygons. Returns depth and the normal pointing from `obstacle` toward `kart`.
+local function polygonContact(kart: { Pt }, obstacle: { Pt }): (number?, number?, number?)
+	local bestDepth, bestX, bestZ = math.huge, 0.0, 0.0
+	for _, poly in { kart, obstacle } do
+		local n = #poly
+		for i = 1, n do
+			local a, b = poly[i], poly[i % n + 1]
+			local ex, ez = b.x - a.x, b.z - a.z
+			local len = math.sqrt(ex * ex + ez * ez)
+			if len > 1e-9 then
+				local ax, az = ez / len, -ex / len
+				local k0, k1 = project(kart, ax, az)
+				local o0, o1 = project(obstacle, ax, az)
+				local overlap = math.min(k1, o1) - math.max(k0, o0)
+				if overlap <= 0 then
+					return nil
+				end
+				if overlap < bestDepth then
+					bestDepth, bestX, bestZ = overlap, ax, az
+				end
+			end
+		end
+	end
+	if bestDepth == math.huge then
+		return nil
+	end
+	local kc, oc = { x = 0.0, z = 0.0 }, { x = 0.0, z = 0.0 }
+	for _, p in kart do
+		kc.x += p.x / #kart
+		kc.z += p.z / #kart
+	end
+	for _, p in obstacle do
+		oc.x += p.x / #obstacle
+		oc.z += p.z / #obstacle
+	end
+	if (kc.x - oc.x) * bestX + (kc.z - oc.z) * bestZ < 0 then
+		bestX, bestZ = -bestX, -bestZ
+	end
+	return bestDepth, bestX, bestZ
+end
+
+-- Circle (sphere) against the kart rectangle; normal points from the circle toward the kart.
+local function circleContact(
+	rightX: number,
+	rightZ: number,
+	fwdX: number,
+	fwdZ: number,
+	cx: number,
+	cz: number,
+	kartCx: number,
+	kartCz: number,
+	hw: number,
+	hl: number,
+	radius: number
+): (number?, number?, number?)
+	local dx, dz = cx - kartCx, cz - kartCz
+	local u = dx * rightX + dz * rightZ
+	local w = dx * fwdX + dz * fwdZ
+	local qu, qw = math.clamp(u, -hw, hw), math.clamp(w, -hl, hl)
+	local ex, ez = u - qu, w - qw
+	local dist = math.sqrt(ex * ex + ez * ez)
+	if dist > radius then
+		return nil
+	end
+	if dist > 1e-6 then
+		-- Direction from the circle centre to the closest rectangle point, in world space.
+		local lx, lz = -ex / dist, -ez / dist
+		return radius - dist, lx * rightX + lz * fwdX, lx * rightZ + lz * fwdZ
+	end
+	-- Centre inside the rectangle: leave through the nearest side.
+	local pu, pw = hw - math.abs(u), hl - math.abs(w)
+	if pu < pw then
+		local s = if u >= 0 then -1 else 1
+		return radius + pu, s * rightX, s * rightZ
+	end
+	local s = if w >= 0 then -1 else 1
+	return radius + pw, s * fwdX, s * fwdZ
+end
+
+local function kartFootprint(state: KartSolver.KartState): ({ Pt }, Vec3, Vec3)
+	local right, _, fwd = Math3D.quatBasis(state.rot)
+	local rl = math.sqrt(right.x * right.x + right.z * right.z)
+	local fl = math.sqrt(fwd.x * fwd.x + fwd.z * fwd.z)
+	local r = if rl > 1e-6 then { x = right.x / rl, y = 0, z = right.z / rl } else { x = 1, y = 0, z = 0 }
+	local f = if fl > 1e-6 then { x = fwd.x / fl, y = 0, z = fwd.z / fl } else { x = 0, y = 0, z = 1 }
+	local hw, hl = 0.5 * state.profile.width, 0.5 * state.profile.length
+	local poly: { Pt } = {}
+	for _, p in { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } } do
+		table.insert(poly, {
+			x = state.pos.x + r.x * hw * p[1] + f.x * hl * p[2],
+			z = state.pos.z + r.z * hw * p[1] + f.z * hl * p[2],
+		})
+	end
+	return poly, r, f
+end
+
+--- Horizontal contact between one kart and one body: depth > 0 and the normal pointing at the kart.
+function TrackObjectWorld.testContact(body: Body, state: KartSolver.KartState): (number?, number?, number?)
+	if not body.enabled then
+		return nil
+	end
+	local outline, minY, maxY = bodyOutline(body)
+	local kartBottom = state.pos.y
+	local kartTop = state.pos.y + state.profile.collisionHeight
+	local tuning = TrackObjectTuning.object
+	-- Driving over a low object rather than into it.
+	if kartBottom >= maxY - tuning.STEP_OVER_CLEARANCE_M then
+		return nil
+	end
+	if math.min(kartTop, maxY) - math.max(kartBottom, minY) < tuning.MIN_VERTICAL_OVERLAP_M then
+		return nil
+	end
+	local poly, r, f = kartFootprint(state)
+	if outline == nil then
+		return circleContact(
+			r.x,
+			r.z,
+			f.x,
+			f.z,
+			body.pos.x,
+			body.pos.z,
+			state.pos.x,
+			state.pos.z,
+			0.5 * state.profile.width,
+			0.5 * state.profile.length,
+			body.half.x
+		)
+	end
+	return polygonContact(poly, outline)
+end
+
+--- Resolves one kart against every enabled body (physics.cpp:L239-L297, L679-L694). Call after the kart's step.
+--- Karts in an animation are out of the physics world and skipped (abstract_kart_animation.cpp:L67).
+function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState, worldTicks: number): { ContactEvent }
+	local events: { ContactEvent } = {}
+	if KartSolver.isDriverInputSuppressed(state) then
+		return events
+	end
+	for _, body in world.bodies do
+		if not body.enabled then
+			continue
+		end
+		local depth, nx, nz = TrackObjectWorld.testContact(body, state)
+		if depth == nil then
+			continue
+		end
+		local nxN, nzN = nx :: number, nz :: number
+		local effect: string? = nil
+		-- reset > explode > flatten (physics.cpp:L257-L289).
+		if body.reset then
+			effect = "reset"
+			state.resetTriggered = true
+		elseif body.explode then
+			effect = "explode"
+			KartSolver.triggerExplosion(state, worldTicks, true)
+		elseif body.flatten then
+			effect = "flatten"
+			KartSolver.applySquashHit(state, nil, nil, worldTicks)
+		end
+		-- The kart may have just been exploded (it then leaves physics): no push on this tick.
+		if not KartSolver.isDriverInputSuppressed(state) then
+			local r = Math3D.sub(state.pos, body.pos)
+			local vel = Math3D.add(body.linVel, Math3D.cross(body.angVel, r))
+			local impulse = KartSolver.applyObstacleContact(state, nxN, nzN, depth, vel.x, vel.z, body.invMass)
+			if impulse > 0 and body.invMass > 0 then
+				-- Equal and opposite impulse on the object, which wakes up.
+				body.linVel = {
+					x = body.linVel.x - nxN * impulse * body.invMass,
+					y = body.linVel.y,
+					z = body.linVel.z - nzN * impulse * body.invMass,
+				}
+				body.asleep = false
+				body.restTicks = 0
+			end
+		end
+		table.insert(events, { body = body, nx = nxN, nz = nzN, depth = depth, effect = effect })
+	end
+	return events
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Movable dynamics
+-- ---------------------------------------------------------------------------------------------
+
+local function resetBody(body: Body)
+	body.pos = { x = body.initPos.x, y = body.initPos.y, z = body.initPos.z }
+	body.rot = body.initRot
+	body.linVel = { x = 0, y = 0, z = 0 }
+	body.angVel = { x = 0, y = 0, z = 0 }
+	body.asleep = false
+	body.restTicks = 0
+	body.grounded = false
+end
+
+--- Back to the start-of-race state (PhysicalObject::reset, physical_object.cpp:L708-L718).
+function TrackObjectWorld.reset(world: World)
+	for _, body in world.bodies do
+		if TrackObjectWorld.isDynamic(body) then
+			resetBody(body)
+			body.sentPos, body.sentVel, body.sentRot = nil, nil, nil
+		end
+	end
+	TrackObjectWorld.setMoverTick(world, 0)
+end
+
+--- One physics tick of every awake movable: gravity, damping, ground contact, rolling, sleep and
+--- `reset-when-below` (physical_object.cpp:L668-L673). Boxes keep their orientation (they slide); spheres roll.
+function TrackObjectWorld.stepMovables(world: World, worldQuery: KartSolver.WorldQuery, dt: number)
+	local tuning = TrackObjectTuning.object
+	for _, body in world.bodies do
+		if not body.enabled or body.invMass <= 0 or body.asleep then
+			continue
+		end
+		local isSphere = body.shape == "sphere"
+		local halfY = body.half.y
+		local v = body.linVel
+		v = { x = v.x, y = v.y - world.gravity * dt, z = v.z }
+		v = {
+			x = clampSpeedDamping(v.x, body.linearDamping, dt),
+			y = clampSpeedDamping(v.y, body.linearDamping, dt),
+			z = clampSpeedDamping(v.z, body.linearDamping, dt),
+		}
+		local pos = { x = body.pos.x + v.x * dt, y = body.pos.y + v.y * dt, z = body.pos.z + v.z * dt }
+		body.grounded = false
+		local hit = worldQuery.raycast(
+			{ x = pos.x, y = pos.y + tuning.GROUND_RAY_MARGIN_M, z = pos.z },
+			{ x = 0, y = -1, z = 0 },
+			halfY + 2 * tuning.GROUND_RAY_MARGIN_M
+		)
+		if hit ~= nil and hit.point.y + halfY >= pos.y - 1e-6 and v.y <= 0 then
+			pos.y = hit.point.y + halfY
+			v.y = 0
+			body.grounded = true
+			local speed = math.sqrt(v.x * v.x + v.z * v.z)
+			if speed > 0 then
+				local newSpeed
+				if isSphere then
+					-- Rolling: angular damping slows the roll (physical_object.cpp:L128 comment: "cones stop rolling").
+					newSpeed = clampSpeedDamping(speed, body.angularDamping, dt)
+				else
+					newSpeed = math.max(0, speed - body.friction * world.gravity * dt)
+				end
+				v.x *= newSpeed / speed
+				v.z *= newSpeed / speed
+			end
+		end
+		body.pos = pos
+		body.linVel = v
+		if isSphere and body.grounded then
+			-- Rolling without slipping: w = (up x v) / r.
+			local w = Math3D.scale(Math3D.cross(UP, v), 1 / math.max(body.half.x, 1e-6))
+			body.angVel = w
+		else
+			body.angVel = { x = 0, y = 0, z = 0 }
+		end
+		if isSphere and (body.angVel.x ~= 0 or body.angVel.z ~= 0) then
+			body.rot = Math3D.quatIntegrateAngVel(body.rot, body.angVel, dt)
+		end
+		if body.resetWhenBelow ~= nil and pos.y < body.resetWhenBelow then
+			resetBody(body)
+			continue
+		end
+		local speedSq = v.x * v.x + v.y * v.y + v.z * v.z
+		if body.grounded and speedSq < tuning.LINEAR_SLEEP_SPEED * tuning.LINEAR_SLEEP_SPEED * 0.0625 then
+			body.restTicks += 1
+			if body.restTicks >= tuning.SLEEP_TICKS then
+				body.asleep = true
+				body.linVel = { x = 0, y = 0, z = 0 }
+				body.angVel = { x = 0, y = 0, z = 0 }
+			end
+		else
+			body.restTicks = 0
+		end
+	end
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Network sync (movables only; movers are a function of the tick)
+-- ---------------------------------------------------------------------------------------------
+
+local function changed(a: Vec3?, b: Vec3, eps: number): boolean
+	return a == nil or math.abs(a.x - b.x) > eps or math.abs(a.y - b.y) > eps or math.abs(a.z - b.z) > eps
+end
+
+--- Entries for movables whose position, velocity or orientation changed by more than 0.01 since the last send
+--- (physical_object.cpp:L841-L871). `force` sends every enabled movable (late join / reset).
+function TrackObjectWorld.captureSync(world: World, force: boolean?): { SyncEntry }
+	local out: { SyncEntry } = {}
+	local eps = TrackObjectTuning.object.NET_SEND_EPSILON
+	for _, body in world.bodies do
+		if not body.enabled or body.invMass <= 0 then
+			continue
+		end
+		local rotChanged = body.sentRot == nil
+			or math.abs(body.sentRot.w - body.rot.w) > eps
+			or math.abs(body.sentRot.x - body.rot.x) > eps
+			or math.abs(body.sentRot.y - body.rot.y) > eps
+			or math.abs(body.sentRot.z - body.rot.z) > eps
+		if
+			force == true
+			or changed(body.sentPos, body.pos, eps)
+			or changed(body.sentVel, body.linVel, eps)
+			or rotChanged
+		then
+			table.insert(out, {
+				index = body.index,
+				pos = { body.pos.x, body.pos.y, body.pos.z },
+				rot = { body.rot.w, body.rot.x, body.rot.y, body.rot.z },
+				vel = { body.linVel.x, body.linVel.y, body.linVel.z },
+				asleep = body.asleep,
+			})
+			body.sentPos = { x = body.pos.x, y = body.pos.y, z = body.pos.z }
+			body.sentVel = { x = body.linVel.x, y = body.linVel.y, z = body.linVel.z }
+			body.sentRot = { w = body.rot.w, x = body.rot.x, y = body.rot.y, z = body.rot.z }
+		end
+	end
+	return out
+end
+
+--- Authoritative state from the server. Unknown indices are ignored (different track build).
+function TrackObjectWorld.applySync(world: World, entries: { SyncEntry })
+	for _, e in entries do
+		local body = world.bodies[e.index]
+		if body ~= nil and body.invMass > 0 then
+			body.pos = { x = e.pos[1], y = e.pos[2], z = e.pos[3] }
+			body.rot = Math3D.quatNormalize({ w = e.rot[1], x = e.rot[2], y = e.rot[3], z = e.rot[4] })
+			body.linVel = { x = e.vel[1], y = e.vel[2], z = e.vel[3] }
+			body.asleep = e.asleep
+			body.restTicks = 0
+		end
+	end
+end
+
+--- Number of enabled bodies (HUD/debug and tests).
+function TrackObjectWorld.countEnabled(world: World): number
+	local n = 0
+	for _, body in world.bodies do
+		if body.enabled then
+			n += 1
+		end
+	end
+	return n
+end
+
+return TrackObjectWorld
