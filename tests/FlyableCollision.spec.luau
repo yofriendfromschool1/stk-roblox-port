@@ -71,6 +71,8 @@ local function makeEntry(
 		deleteTicks = -1,
 		drivelineIdx = 1,
 		bouncePhaseSec = 0,
+		trackedGroundY = pos.y,
+		currentMaxHeight = ItemTuning.rubberBall.MAX_HEIGHT,
 		bandState = 0,
 		bandTargetKartId = 0,
 		bandAnchorPos = { x = 0, y = 0, z = 0 },

@@ -885,4 +885,301 @@ return {
 			end
 		end,
 	},
+	{
+		name = "POWERUP_RUBBERBALL stays below low tunnel roof (floorY=0, roofY=3.5..4.5) for entire 5s flight",
+		fn = function()
+			local function makeLowTunnelWorld(tunnelMinZ: number, tunnelMaxZ: number): WorldQuery
+				return {
+					raycast = function(origin: Vec3, dir: Vec3, length: number): KartSolver.RayHit?
+						if math.abs(dir.y) < 1e-9 then
+							return nil
+						end
+						local bestT = length + 1.0
+						local bestHit: KartSolver.RayHit? = nil
+						local function checkPlane(planeY: number, normalY: number, zMin: number?, zMax: number?)
+							local t = (planeY - origin.y) / dir.y
+							if t >= 0.0 and t <= length and t < bestT then
+								local hz = origin.z + dir.z * t
+								if (zMin == nil or hz >= zMin) and (zMax == nil or hz <= zMax) then
+									-- Only hit front-facing surface or solid slab faces
+									if (dir.y > 0 and normalY < 0) or (dir.y < 0 and normalY > 0) then
+										bestT = t
+										bestHit = {
+											distance = t,
+											point = {
+												x = origin.x + dir.x * t,
+												y = planeY,
+												z = hz,
+											},
+											normal = { x = 0, y = normalY, z = 0 },
+											materialName = "road.jpg",
+										}
+									end
+								end
+							end
+						end
+						-- Floor at Y = 0
+						checkPlane(0.0, 1.0, nil, nil)
+						-- Solid roof slab at Y = 3.5 .. 4.5 (bottom normal = -1, top normal = +1)
+						checkPlane(3.5, -1.0, tunnelMinZ, tunnelMaxZ)
+						checkPlane(4.5, 1.0, tunnelMinZ, tunnelMaxZ)
+						return bestHit
+					end,
+				}
+			end
+
+			local profile = KartTuning.buildProfile("medium", "best")
+			local tunnelWorld = makeLowTunnelWorld(-10.0, 400.0)
+			local flyWorld = Flyable.createWorld()
+			local shooter = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 0.0 }, 0.0)
+			local target = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 350.0 }, 0.0)
+			local pShooter = KartSolver.makeFlyableProxy(1, shooter, 2, "best")
+			local pTarget = KartSolver.makeFlyableProxy(2, target, 1, "best")
+
+			local driveline = {}
+			for i = 0, 40 do
+				table.insert(driveline, { x = 0.0, y = 0.0, z = i * 10.0 })
+			end
+
+			Flyable.spawnRubberBall(flyWorld, pShooter, { pTarget, pShooter }, driveline)
+			local maxBallY = -math.huge
+			local minBallY = math.huge
+			for tick = 1, 600 do
+				Flyable.step(flyWorld, { pTarget, pShooter }, tunnelWorld, FixedStep.FIXED_DT, driveline, tick)
+				local active = flyWorld.entries[1]
+				if active == nil then
+					break
+				end
+				maxBallY = math.max(maxBallY, active.pos.y)
+				minBallY = math.min(minBallY, active.pos.y)
+				assert(active.pos.y < 3.5, string.format("tick %d: ball clipped roof! y=%.3f", tick, active.pos.y))
+				assert(
+					active.pos.y + active.radius < 3.5,
+					string.format(
+						"tick %d: ball sphere top clipped roof! topY=%.3f",
+						tick,
+						active.pos.y + active.radius
+					)
+				)
+				assert(active.pos.y >= 0.0, string.format("tick %d: ball below floor y=%.3f", tick, active.pos.y))
+			end
+			assert(maxBallY < 3.5, string.format("expected maxBallY < 3.5, got %.3f", maxBallY))
+			assert(
+				(maxBallY - minBallY) > 1.0,
+				string.format("expected visible bounce inside tunnel, got span %.3f", maxBallY - minBallY)
+			)
+
+			-- Mid-bounce entry from open sky (z < 15) into low tunnel (z >= 15)
+			local entryWorld = makeLowTunnelWorld(15.0, 400.0)
+			local fwEntry = Flyable.createWorld()
+			local sEntry = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 0.0 }, 0.0)
+			local tEntry = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 350.0 }, 0.0)
+			local psEntry = KartSolver.makeFlyableProxy(1, sEntry, 2, "best")
+			local ptEntry = KartSolver.makeFlyableProxy(2, tEntry, 1, "best")
+			local bEntry = Flyable.spawnRubberBall(fwEntry, psEntry, { ptEntry, psEntry }, driveline)
+			bEntry.bouncePhaseSec = 0.35 -- already rising high before hitting z = 15 tunnel mouth
+			for tick = 1, 360 do
+				Flyable.step(fwEntry, { ptEntry, psEntry }, entryWorld, FixedStep.FIXED_DT, driveline, tick)
+				local active = fwEntry.entries[1]
+				if active == nil then
+					break
+				end
+				if active.pos.z >= 15.0 then
+					assert(
+						active.pos.y + active.radius < 3.5,
+						string.format(
+							"mid-bounce tunnel entry tick %d z=%.2f clipped roof: topY=%.3f",
+							tick,
+							active.pos.z,
+							active.pos.y + active.radius
+						)
+					)
+				end
+			end
+		end,
+	},
+	{
+		name = "POWERUP_RUBBERBALL multi-level overpass safety, quad fallback, bowling tunnel, & snapshot parity",
+		fn = function()
+			local profile = KartTuning.buildProfile("medium", "best")
+
+			-- Multi-level world: lower deck at Y=0, upper deck slab Y=5.0..6.0 for z in [0, 120] (with brief gap at z in [45, 55])
+			local function makeOverpassWorld(withUpperGap: boolean): WorldQuery
+				return {
+					raycast = function(origin: Vec3, dir: Vec3, length: number): KartSolver.RayHit?
+						if math.abs(dir.y) < 1e-9 then
+							return nil
+						end
+						local bestT = length + 1.0
+						local bestHit: KartSolver.RayHit? = nil
+						local function checkPlane(planeY: number, normalY: number, hasDeck: boolean)
+							if not hasDeck then
+								return
+							end
+							local t = (planeY - origin.y) / dir.y
+							if t >= 0.0 and t <= length and t < bestT then
+								if (dir.y > 0 and normalY < 0) or (dir.y < 0 and normalY > 0) then
+									bestT = t
+									bestHit = {
+										distance = t,
+										point = { x = origin.x + dir.x * t, y = planeY, z = origin.z + dir.z * t },
+										normal = { x = 0, y = normalY, z = 0 },
+										materialName = "road.jpg",
+									}
+								end
+							end
+						end
+						local inUpperZ = origin.z >= -5.0 and origin.z <= 140.0
+						local inGap = withUpperGap and origin.z >= 45.0 and origin.z <= 55.0
+						checkPlane(0.0, 1.0, true)
+						checkPlane(5.0, -1.0, inUpperZ and not inGap)
+						checkPlane(6.0, 1.0, inUpperZ and not inGap)
+						return bestHit
+					end,
+				}
+			end
+
+			local dualDriveline = {}
+			-- Lower-level quads (Y = 0)
+			for i = 0, 14 do
+				table.insert(dualDriveline, { x = 0.0, y = 0.0, z = i * 10.0 })
+			end
+			-- Upper-level quads (Y = 6.0)
+			for i = 14, 0, -1 do
+				table.insert(dualDriveline, { x = 0.0, y = 6.0, z = i * 10.0 })
+			end
+
+			-- 1) Lower-level ball stays on lower deck (< 5.0) and ignores overhead target > 10m away
+			local fwLow = Flyable.createWorld()
+			local lowShooter = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 0.0 }, 0.0)
+			local overheadTarget = KartSolver.createState(profile, { x = 0.0, y = 12.291, z = 10.0 }, 0.0)
+			local pLowS = KartSolver.makeFlyableProxy(1, lowShooter, 2, "best")
+			local pOverT = KartSolver.makeFlyableProxy(2, overheadTarget, 1, "best")
+			local lowBall = Flyable.spawnRubberBall(fwLow, pLowS, { pOverT, pLowS }, dualDriveline)
+			assertEqual(lowBall.drivelineIdx, 2, "3D driveline lookup picked lower-deck quad")
+
+			local overWorld = makeOverpassWorld(false)
+			for tick = 1, 240 do
+				Flyable.step(fwLow, { pOverT, pLowS }, overWorld, FixedStep.FIXED_DT, dualDriveline, tick)
+				local active = fwLow.entries[1]
+				if active == nil then
+					break
+				end
+				assert(
+					active.pos.y < 5.0,
+					string.format("lower-deck ball climbed onto overpass at tick %d: y=%.3f", tick, active.pos.y)
+				)
+			end
+
+			-- 2) Upper-level ball crossing floor gap smoothly falls back to quad height (never drops to Y=0)
+			local upperDriveline = {}
+			for i = 0, 14 do
+				table.insert(upperDriveline, { x = 0.0, y = 6.0, z = i * 10.0 })
+			end
+			local fwUp = Flyable.createWorld()
+			local upShooter = KartSolver.createState(profile, { x = 0.0, y = 6.291, z = 20.0 }, 0.0)
+			local upTarget = KartSolver.createState(profile, { x = 0.0, y = 6.291, z = 130.0 }, 0.0)
+			local pUpS = KartSolver.makeFlyableProxy(1, upShooter, 2, "best")
+			local pUpT = KartSolver.makeFlyableProxy(2, upTarget, 1, "best")
+			Flyable.spawnRubberBall(fwUp, pUpS, { pUpT, pUpS }, upperDriveline)
+			local gapWorld = makeOverpassWorld(true)
+			for tick = 1, 180 do
+				Flyable.step(fwUp, { pUpT, pUpS }, gapWorld, FixedStep.FIXED_DT, upperDriveline, tick)
+				local active = fwUp.entries[1]
+				if active == nil then
+					break
+				end
+				assert(
+					active.trackedGroundY >= 5.5,
+					string.format(
+						"upper-deck ball dropped through gap at tick %d: groundY=%.3f",
+						tick,
+						active.trackedGroundY
+					)
+				)
+			end
+
+			-- 3) Bowling ball in low 2.0-stud tunnel rebounds downward and never teleports onto roof
+			local lowBowlWorld: WorldQuery = {
+				raycast = function(origin: Vec3, dir: Vec3, length: number): KartSolver.RayHit?
+					if math.abs(dir.y) < 1e-9 then
+						return nil
+					end
+					local bestT = length + 1.0
+					local bestHit: KartSolver.RayHit? = nil
+					local function checkPlane(planeY: number, normalY: number)
+						local t = (planeY - origin.y) / dir.y
+						if t >= 0.0 and t <= length and t < bestT then
+							if (dir.y > 0 and normalY < 0) or (dir.y < 0 and normalY > 0) then
+								bestT = t
+								bestHit = {
+									distance = t,
+									point = { x = origin.x + dir.x * t, y = planeY, z = origin.z + dir.z * t },
+									normal = { x = 0, y = normalY, z = 0 },
+									materialName = "road.jpg",
+								}
+							end
+						end
+					end
+					checkPlane(0.0, 1.0)
+					checkPlane(2.0, -1.0)
+					checkPlane(3.0, 1.0)
+					return bestHit
+				end,
+			}
+			local fwBowl = Flyable.createWorld()
+			local bShooter = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 0.0 }, 0.0)
+			local pbShooter = KartSolver.makeFlyableProxy(1, bShooter, 1, "best")
+			local bowl = Flyable.spawnBowling(fwBowl, pbShooter, false)
+			bowl.vel.y = 18.0
+			for tick = 1, 120 do
+				Flyable.step(fwBowl, { pbShooter }, lowBowlWorld, FixedStep.FIXED_DT, nil, tick)
+				local active = fwBowl.entries[1]
+				if active == nil then
+					break
+				end
+				assert(
+					active.pos.y < 2.0,
+					string.format("bowling ball clipped 2.0m roof at tick %d: y=%.3f", tick, active.pos.y)
+				)
+			end
+
+			-- 4) Mid-tunnel captureNetState -> GreyboxProtocol -> applyNetState replay parity
+			local tunWorld = makeOverpassWorld(false)
+			local srvKart = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 0.0 }, 0.0)
+			local cliKart = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 0.0 }, 0.0)
+			local srvTgt = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 140.0 }, 0.0)
+			local cliTgt = KartSolver.createState(profile, { x = 0.0, y = 0.291, z = 140.0 }, 0.0)
+			local srvItems = ItemWorld.createEmpty("NORMAL_RACE")
+			local cliItems = ItemWorld.createEmpty("NORMAL_RACE")
+			local srvFly = Flyable.createWorld()
+			local cliFly = Flyable.createWorld()
+			local pS = KartSolver.makeFlyableProxy(1, srvKart, 2, "best")
+			local pT = KartSolver.makeFlyableProxy(2, srvTgt, 1, "best")
+			Flyable.spawnRubberBall(srvFly, pS, { pT, pS }, dualDriveline)
+			for tick = 1, 40 do
+				Flyable.step(srvFly, { pT, pS }, tunWorld, FixedStep.FIXED_DT, dualDriveline, tick)
+			end
+			local ns = KartSolver.captureNetState(srvKart, srvItems, srvFly)
+			local buf, notice = GreyboxProtocol.packSnapshot(40, 40, 1, ns, "", nil)
+			local pkt = GreyboxProtocol.unpackSnapshot(buf, notice)
+			assert(pkt ~= nil and pkt.netState.flyableSnapshot ~= nil, "rubber_ball snapshot unpacked")
+			KartSolver.applyNetState(cliKart, (pkt :: GreyboxProtocol.TelemetryPacket).netState, cliItems, cliFly)
+			local pCS = KartSolver.makeFlyableProxy(1, cliKart, 2, "best")
+			local pCT = KartSolver.makeFlyableProxy(2, cliTgt, 1, "best")
+			for tick = 41, 160 do
+				Flyable.step(srvFly, { pT, pS }, tunWorld, FixedStep.FIXED_DT, dualDriveline, tick)
+				Flyable.step(cliFly, { pCT, pCS }, tunWorld, FixedStep.FIXED_DT, dualDriveline, tick)
+			end
+			local srvBall = srvFly.entries[1]
+			local cliBall = cliFly.entries[1]
+			assert(srvBall ~= nil and cliBall ~= nil, "both server and client rubber balls active")
+			if srvBall ~= nil and cliBall ~= nil then
+				assertNear(cliBall.pos.y, srvBall.pos.y, 1e-4, "reconciled rubber_ball Y")
+				assertNear(cliBall.trackedGroundY, srvBall.trackedGroundY, 1e-4, "reconciled trackedGroundY")
+				assertNear(cliBall.currentMaxHeight, srvBall.currentMaxHeight, 1e-4, "reconciled currentMaxHeight")
+				assertNear(cliBall.bouncePhaseSec, srvBall.bouncePhaseSec, 1e-4, "reconciled bouncePhaseSec")
+			end
+		end,
+	},
 }

@@ -276,11 +276,21 @@ ItemTuning.rubberBall = table.freeze({
 	TARGET_DISTANCE = 15.0,
 	TARGET_MAX_ANGLE_RAD = math.rad(90.0),
 	DELETE_TIME_SEC = 5.0,
+	MAX_HEIGHT_DIFFERENCE = 10.0, -- data/powerup.xml:L89, src/items/rubber_ball.cpp:L301, L331, L796, L806
 	SQUASH_SLOWDOWN = 0.5, -- data/powerup.xml:L88 squash-slowdown="0.5"
 	SQUASH_DURATION_SEC = 2.0, -- data/powerup.xml:L88 squash-duration="2"
 	SQUASH_FADE_IN_SEC = 0.1, -- src/karts/kart.cpp:L1879 time2Ticks(0.1f)
 	-- Upstream casts 10000 m (terrain_info.cpp:L103); capped at Roblox's classic 5000 stud ray limit
 	GROUND_RAY_LENGTH = 5000.0,
+	GROUND_RAY_START_OFFSET = 1.5, -- tunnel-safe downward ray start above trackedGroundY (docs/divergences.md)
+	MAX_GROUND_STEP_UP = 1.5, -- max single-tick upward floor step accepted from downward raycast
+	CEILING_PROBE_START_OFFSET = 0.65, -- upward ceiling probe origin above trackedGroundY
+	CEILING_MIN_CLEARANCE = 1.0, -- ignore upward hits below refFloorY + 1.0 so small curbs are not mistaken for roofs
+	CEILING_RAY_LENGTH = 12.0, -- upward probe length (RubberBall::getTunnelHeight, rubber_ball.cpp:L757-L768)
+	CEILING_MARGIN = 0.10, -- clearance between sphere top (pos.y + RADIUS) and ceilingY (rubber_ball.cpp:L461)
+	MAX_QUAD_ABOVE_M = 4.0, -- driveline quad sanity ceiling band (rejects roof/overpass hits above road)
+	MAX_QUAD_BELOW_M = 4.0, -- driveline quad sanity floor band (rejects lower-deck hits through gaps)
+	QUAD_FALLBACK_RATE_MPS = 20.0, -- smooth vertical blend speed toward driveline quad height on ray miss/reject
 	RADIUS = 0.92,
 })
 

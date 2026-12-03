@@ -9,6 +9,7 @@
 local FixedStep = require("./FixedStep")
 local ItemTuning = require("../ItemTuning")
 local Math3D = require("./Math3D")
+local SurfaceMaterials = require("../track/SurfaceMaterials")
 
 type Vec3 = Math3D.Vec3
 type Quat = Math3D.Quat
@@ -70,6 +71,8 @@ export type FlyableEntry = {
 	deleteTicks: number,
 	drivelineIdx: number,
 	bouncePhaseSec: number,
+	trackedGroundY: number,
+	currentMaxHeight: number,
 	-- RubberBand fields (plunger forward mode: 0=none, 1=to_plunger, 2=to_kart, 3=to_track)
 	bandState: number,
 	bandTargetKartId: number,
@@ -113,6 +116,8 @@ export type NetFlyableEntry = {
 	deleteTicks: number,
 	drivelineIdx: number,
 	bouncePhaseSec: number,
+	trackedGroundY: number,
+	currentMaxHeight: number,
 	bandState: number,
 	bandTargetKartId: number,
 	bandAnchorPos: { number },
@@ -284,6 +289,8 @@ local function spawnProjectileBase(
 		deleteTicks = -1,
 		drivelineIdx = 1,
 		bouncePhaseSec = 0.0,
+		trackedGroundY = pos.y,
+		currentMaxHeight = ItemTuning.rubberBall.MAX_HEIGHT,
 		bandState = 0,
 		bandTargetKartId = 0,
 		bandAnchorPos = { x = 0, y = 0, z = 0 },
@@ -491,16 +498,29 @@ local function findNearestDrivelineIdx(pos: Vec3, centers: { DrivelinePoint }?):
 		return 1
 	end
 	local n = #centers
-	local bestIdx = 1
-	local bestDistSq = math.huge
-	for i, c in centers do
-		local dx = c.x - pos.x
-		local dz = c.z - pos.z
-		local d2 = dx * dx + dz * dz
-		if d2 < bestDistSq then
-			bestDistSq = d2
-			bestIdx = i
+	local function search(enforceY: boolean): number
+		local bestIdx = 0
+		local bestDistSq = math.huge
+		for i, c in centers do
+			local dy = if type(c.y) == "number" then (c.y :: number) - pos.y else 0.0
+			if not enforceY or math.abs(dy) <= 6.0 then
+				local dx = c.x - pos.x
+				local dz = c.z - pos.z
+				local d2 = dx * dx + dy * dy + dz * dz
+				if d2 < bestDistSq then
+					bestDistSq = d2
+					bestIdx = i
+				end
+			end
 		end
+		return bestIdx
+	end
+	local bestIdx = search(true)
+	if bestIdx <= 0 then
+		bestIdx = search(false)
+	end
+	if bestIdx <= 0 then
+		bestIdx = 1
 	end
 	-- Advance to the next waypoint along the closed loop when right beside a center
 	return (bestIdx % n) + 1
@@ -540,6 +560,8 @@ function Flyable.spawnRubberBall(
 	entry.targetKartId = if target ~= nil then target.id else 0
 	entry.deleteTicks = delTicks
 	entry.drivelineIdx = findNearestDrivelineIdx(spawnPos, drivelineCenters)
+	entry.trackedGroundY = owner.pos.y - 0.5 * (owner.height or 0.75)
+	entry.currentMaxHeight = cfg.MAX_HEIGHT
 	return entry
 end
 
@@ -694,7 +716,65 @@ local function updateRubberBand(entry: FlyableEntry, karts: { KartProxy })
 	end
 end
 
--- Ported from RubberBall::updatePhysics (rubber_ball.cpp:L415-L830).
+-- Raycast skipping ignore materials and surfaces whose normal.y falls outside [minNormalY, maxNormalY].
+local function raycastSolid(
+	worldQuery: any,
+	origin: Vec3,
+	dir: Vec3,
+	maxLength: number,
+	minNormalY: number?,
+	maxNormalY: number?
+): any?
+	local curOrigin = origin
+	local remaining = maxLength
+	for _ = 1, 4 do
+		if remaining <= 1e-4 then
+			return nil
+		end
+		local hit = worldQuery.raycast(curOrigin, dir, remaining)
+		if hit == nil then
+			return nil
+		end
+		local mat = SurfaceMaterials.get(hit.materialName)
+		local ny = if hit.normal ~= nil then hit.normal.y else 0.0
+		local validNormal = (minNormalY == nil or ny >= minNormalY) and (maxNormalY == nil or ny <= maxNormalY)
+		if not mat.ignore and validNormal then
+			return hit
+		end
+		local dist = hit.distance or Math3D.len(Math3D.sub(hit.point, curOrigin))
+		local stepDist = dist + 0.05
+		curOrigin = Math3D.add(curOrigin, Math3D.scale(dir, stepDist))
+		remaining -= stepDist
+	end
+	return nil
+end
+
+local function sampleDrivelineQuadY(centers: { DrivelinePoint }?, drivelineIdx: number, x: number, z: number): number?
+	if centers == nil or #centers == 0 then
+		return nil
+	end
+	local n = #centers
+	local currIdx = ((drivelineIdx - 1) % n) + 1
+	local prevIdx = ((currIdx - 2) % n) + 1
+	local a = centers[prevIdx]
+	local b = centers[currIdx]
+	local ay = if type(a.y) == "number" then a.y :: number else nil
+	local by = if type(b.y) == "number" then b.y :: number else nil
+	if ay ~= nil and by ~= nil then
+		local segX = b.x - a.x
+		local segZ = b.z - a.z
+		local lenSq = segX * segX + segZ * segZ
+		if lenSq > 1e-6 then
+			local tSeg = math.clamp(((x - a.x) * segX + (z - a.z) * segZ) / lenSq, 0.0, 1.0)
+			return ay + (by - ay) * tSeg
+		end
+		return by
+	end
+	return by or ay
+end
+
+-- Ported from RubberBall::updateAndDelete / updateHeight / getTunnelHeight / updateDistanceToTarget
+-- (src/items/rubber_ball.cpp:L415-L492, L695-L768, L794-L810; src/tracks/terrain_info.cpp:L99-L107).
 local function stepRubberBall(
 	entry: FlyableEntry,
 	karts: { KartProxy },
@@ -705,6 +785,7 @@ local function stepRubberBall(
 	local cfg = ItemTuning.rubberBall
 	local target = findKartById(karts, entry.targetKartId)
 	local distToTarget = if target ~= nil then Math3D.len(Math3D.sub(target.pos, entry.pos)) else 0.0
+	local heightDiff = if target ~= nil then math.abs(target.pos.y - entry.pos.y) else math.huge
 
 	-- Dynamic catch-up speed scaling with target distance (rubber_ball.cpp:L555-L580)
 	local baseMax = if target ~= nil then target.baseMaxSpeed else 25.0
@@ -717,27 +798,36 @@ local function stepRubberBall(
 	local desiredSpeed = baseMax + offset
 	entry.speedScalar = desiredSpeed
 
-	-- Determine steer aim point: direct target homing inside TARGET_DISTANCE (15m), else next driveline quad center
-	local aimPoint: Vec3
-	if target ~= nil and (distToTarget < cfg.TARGET_DISTANCE or drivelineCenters == nil or #drivelineCenters == 0) then
-		aimPoint = target.pos
-	else
-		local centers = drivelineCenters :: { DrivelinePoint }
-		local nCenters = #centers
+	-- Advance driveline index regardless of homing mode so quadFloorY stays on the active track deck
+	if drivelineCenters ~= nil and #drivelineCenters > 0 then
+		local nCenters = #drivelineCenters
 		local currIdx = ((entry.drivelineIdx - 1) % nCenters) + 1
 		local nextIdx = (currIdx % nCenters) + 1
-		local wp = centers[currIdx]
-		local wpNext = centers[nextIdx]
+		local wp = drivelineCenters[currIdx]
+		local wpNext = drivelineCenters[nextIdx]
 		local dxWp = wp.x - entry.pos.x
 		local dzWp = wp.z - entry.pos.z
 		local segX = wpNext.x - wp.x
 		local segZ = wpNext.z - wp.z
 		local passedPlane = ((entry.pos.x - wp.x) * segX + (entry.pos.z - wp.z) * segZ) > 0.0
 		if (dxWp * dxWp + dzWp * dzWp) < (18.0 * 18.0) or passedPlane then
-			currIdx = nextIdx
-			entry.drivelineIdx = currIdx
+			entry.drivelineIdx = nextIdx
+		elseif (dxWp * dxWp + dzWp * dzWp) > (45.0 * 45.0) then
+			entry.drivelineIdx = findNearestDrivelineIdx(entry.pos, drivelineCenters)
 		end
-		wp = centers[currIdx]
+	end
+
+	-- Gate direct homing & fast-ping by MAX_HEIGHT_DIFFERENCE (rubber_ball.cpp:L794-L810)
+	local withinHeightBand = heightDiff < cfg.MAX_HEIGHT_DIFFERENCE
+	local aimingAtTarget = target ~= nil and distToTarget < cfg.TARGET_DISTANCE and withinHeightBand
+	local aimPoint: Vec3
+	if aimingAtTarget or drivelineCenters == nil or #drivelineCenters == 0 then
+		aimPoint = if target ~= nil then target.pos else Math3D.add(entry.pos, entry.vel)
+	else
+		local centers = drivelineCenters :: { DrivelinePoint }
+		local nCenters = #centers
+		local currIdx = ((entry.drivelineIdx - 1) % nCenters) + 1
+		local wp = centers[currIdx]
 		aimPoint = { x = wp.x, y = entry.pos.y, z = wp.z }
 	end
 
@@ -749,34 +839,137 @@ local function stepRubberBall(
 	local maxTurn = cfg.TARGET_MAX_ANGLE_RAD * dt
 	local nextYaw = curYaw + math.clamp(dYaw, -maxTurn, maxTurn)
 
-	-- Parabolic ping-pong height oscillation (rubber_ball.cpp:L710-L745)
-	local fastPing = target ~= nil and distToTarget < cfg.FAST_PING_DISTANCE
-	local heightCap = cfg.MAX_HEIGHT
-	local period = cfg.INTERVAL_SEC
-	if fastPing then
-		heightCap = math.min(cfg.MAX_HEIGHT, 0.5 * math.sqrt(math.max(0.04, distToTarget)))
-		period = math.max(0.1, heightCap / 10.0)
-	end
-	local lastFrac = (entry.bouncePhaseSec % period) / period
-	local lastGroundY = entry.pos.y - entry.radius * 0.5 - heightCap * 4.0 * lastFrac * (1.0 - lastFrac)
-	entry.bouncePhaseSec = (entry.bouncePhaseSec + dt) % period
-	local tNorm = entry.bouncePhaseSec / period
-	local bounceFrac = 4.0 * tNorm * (1.0 - tNorm)
-	local groundY = 0.0
+	local velX = math.sin(nextYaw) * desiredSpeed
+	local velZ = math.cos(nextYaw) * desiredSpeed
+	local nextX = entry.pos.x + velX * dt
+	local nextZ = entry.pos.z + velZ * dt
+
+	-- Sample destination column (nextX, nextZ) for tunnel ceiling and floor height
+	local quadFloorY = sampleDrivelineQuadY(drivelineCenters, entry.drivelineIdx, nextX, nextZ)
+	local refFloorY = entry.trackedGroundY
+	local ceilingY: number? = nil
+	local groundY = refFloorY
+
 	if worldQuery ~= nil and type(worldQuery.raycast) == "function" then
-		local hit = worldQuery.raycast(
-			{ x = entry.pos.x, y = entry.pos.y + 4.0, z = entry.pos.z },
-			{ x = 0, y = -1, z = 0 },
-			cfg.GROUND_RAY_LENGTH
+		local ceilHit = raycastSolid(
+			worldQuery,
+			{ x = nextX, y = refFloorY + cfg.CEILING_PROBE_START_OFFSET, z = nextZ },
+			{ x = 0, y = 1, z = 0 },
+			cfg.CEILING_RAY_LENGTH,
+			nil,
+			-0.1
 		)
-		-- A miss keeps the last terrain hit point (terrain_info.cpp:L99-L107, triangle_mesh.cpp:L383-L407)
-		groundY = if hit ~= nil then hit.point.y else lastGroundY
+		if ceilHit ~= nil and ceilHit.point.y >= refFloorY + cfg.CEILING_MIN_CLEARANCE then
+			ceilingY = ceilHit.point.y
+		end
+
+		local rayStartY = refFloorY + cfg.GROUND_RAY_START_OFFSET
+		if ceilingY ~= nil then
+			rayStartY = math.min(rayStartY, ceilingY - 0.1)
+		end
+
+		local groundHit = raycastSolid(
+			worldQuery,
+			{ x = nextX, y = rayStartY, z = nextZ },
+			{ x = 0, y = -1, z = 0 },
+			cfg.GROUND_RAY_LENGTH,
+			0.25,
+			nil
+		)
+
+		local validGround = false
+		if groundHit ~= nil then
+			local gy = groundHit.point.y
+			local stepUpOk = (gy - refFloorY) <= cfg.MAX_GROUND_STEP_UP
+			local belowCeilOk = ceilingY == nil or gy < (ceilingY - 0.5)
+			local quadBandOk = quadFloorY == nil
+				or (gy <= quadFloorY + cfg.MAX_QUAD_ABOVE_M and gy >= quadFloorY - cfg.MAX_QUAD_BELOW_M)
+			if stepUpOk and belowCeilOk and quadBandOk then
+				validGround = true
+				groundY = gy
+			end
+		end
+
+		if not validGround then
+			if quadFloorY ~= nil then
+				local maxBlend = cfg.QUAD_FALLBACK_RATE_MPS * dt
+				groundY = refFloorY + math.clamp(quadFloorY - refFloorY, -maxBlend, maxBlend)
+			else
+				groundY = refFloorY
+			end
+		end
+
+		-- Downhill tunnel entry re-probe from lowered groundY
+		if ceilingY == nil and groundY < refFloorY - 0.5 then
+			local downCeilHit = raycastSolid(
+				worldQuery,
+				{ x = nextX, y = groundY + cfg.CEILING_PROBE_START_OFFSET, z = nextZ },
+				{ x = 0, y = 1, z = 0 },
+				cfg.CEILING_RAY_LENGTH,
+				nil,
+				-0.1
+			)
+			if downCeilHit ~= nil and downCeilHit.point.y >= groundY + cfg.CEILING_MIN_CLEARANCE then
+				ceilingY = downCeilHit.point.y
+			end
+		end
+	elseif quadFloorY ~= nil then
+		groundY = quadFloorY
 	end
 
-	entry.vel = { x = math.sin(nextYaw) * desiredSpeed, y = 0.0, z = math.cos(nextYaw) * desiredSpeed }
-	entry.pos.x += entry.vel.x * dt
-	entry.pos.z += entry.vel.z * dt
-	entry.pos.y = groundY + entry.radius * 0.5 + heightCap * bounceFrac
+	entry.trackedGroundY = groundY
+
+	-- Parabolic ping-pong height oscillation + low-roof clamping (rubber_ball.cpp:L448-L472, L695-L745)
+	local fastPing = target ~= nil and distToTarget < cfg.FAST_PING_DISTANCE and withinHeightBand
+	local targetMaxHeight = if fastPing
+		then math.min(cfg.MAX_HEIGHT, 0.5 * math.sqrt(math.max(0.04, distToTarget)))
+		else cfg.MAX_HEIGHT
+	if targetMaxHeight < entry.currentMaxHeight then
+		entry.currentMaxHeight = targetMaxHeight
+	end
+	local period = if fastPing then math.max(0.1, entry.currentMaxHeight / 10.0) else cfg.INTERVAL_SEC
+
+	entry.bouncePhaseSec += dt
+	if entry.bouncePhaseSec >= period then
+		entry.bouncePhaseSec = entry.bouncePhaseSec % period
+		entry.currentMaxHeight = targetMaxHeight
+		if fastPing then
+			period = math.max(0.1, entry.currentMaxHeight / 10.0)
+		end
+	end
+
+	local baseCenterY = groundY + entry.radius * 0.5
+	local tNorm = math.clamp(entry.bouncePhaseSec / period, 0.0, 1.0)
+
+	if ceilingY ~= nil then
+		local maxSafeCenterY = ceilingY - entry.radius - cfg.CEILING_MARGIN
+		local maxAllowedBounce = math.max(0.0, maxSafeCenterY - baseCenterY)
+		if entry.currentMaxHeight > maxAllowedBounce then
+			local unclampedY = baseCenterY + entry.currentMaxHeight * 4.0 * tNorm * (1.0 - tNorm)
+			if tNorm < 0.5 and (entry.pos.y >= maxSafeCenterY or unclampedY > maxSafeCenterY) then
+				entry.bouncePhaseSec = period - entry.bouncePhaseSec
+				tNorm = math.clamp(entry.bouncePhaseSec / period, 0.0, 1.0)
+			end
+			entry.currentMaxHeight = maxAllowedBounce
+		end
+	end
+
+	local bounceFrac = 4.0 * tNorm * (1.0 - tNorm)
+	local nextY = baseCenterY + entry.currentMaxHeight * bounceFrac
+
+	if ceilingY ~= nil then
+		local maxSafeCenterY = ceilingY - entry.radius - cfg.CEILING_MARGIN
+		if maxSafeCenterY < groundY then
+			nextY = 0.5 * (groundY + ceilingY)
+		elseif nextY > maxSafeCenterY then
+			nextY = maxSafeCenterY
+		end
+	end
+
+	entry.vel = { x = velX, y = 0.0, z = velZ }
+	entry.pos.x = nextX
+	entry.pos.z = nextZ
+	entry.pos.y = nextY
 end
 
 local function clipSlabAxis(
@@ -1120,18 +1313,50 @@ function Flyable.step(
 
 				entry.pos.y += entry.vel.y * dt
 				if worldQuery ~= nil and type(worldQuery.raycast) == "function" then
+					if entry.vel.y > 0.0 then
+						local ceilHit = raycastSolid(
+							worldQuery,
+							prevBallPos,
+							{ x = 0, y = 1, z = 0 },
+							entry.vel.y * dt + entry.radius + 0.05,
+							nil,
+							-0.1
+						)
+						if ceilHit ~= nil then
+							local maxBowlY = ceilHit.point.y - entry.radius - 0.02
+							if entry.pos.y > maxBowlY then
+								entry.pos.y = maxBowlY
+							end
+							entry.vel.y = -entry.vel.y * entry.restitution
+						end
+					end
+
 					local castTopY = math.max(prevBallPos.y, entry.pos.y) + entry.radius + 0.5
-					local castLen = (castTopY - entry.pos.y) + entry.radius + 0.6
-					local gHit = worldQuery.raycast(
+					local preCeil = raycastSolid(
+						worldQuery,
+						{ x = entry.pos.x, y = prevBallPos.y, z = entry.pos.z },
+						{ x = 0, y = 1, z = 0 },
+						entry.radius + 0.6,
+						nil,
+						-0.1
+					)
+					if preCeil ~= nil then
+						castTopY = math.min(castTopY, preCeil.point.y - 0.05)
+					end
+					local castLen = math.max(0.1, (castTopY - entry.pos.y) + entry.radius + 0.6)
+					local gHit = raycastSolid(
+						worldQuery,
 						{ x = entry.pos.x, y = castTopY, z = entry.pos.z },
 						{ x = 0, y = -1, z = 0 },
-						castLen
+						castLen,
+						0.35,
+						nil
 					)
-					if gHit ~= nil and gHit.materialName ~= "oasis-water.png" then
+					if gHit ~= nil then
 						local floorY = gHit.point.y + entry.radius
-						if entry.pos.y <= floorY + 0.01 then
-							local gMat = gHit.materialName
-							if gMat == "seabed.jpg" or gMat == "transparence2.png" or gMat == "water_light.png" then
+						if entry.pos.y <= floorY + 0.01 and (floorY - prevBallPos.y) <= (entry.radius + 0.6) then
+							local gMat = SurfaceMaterials.get(gHit.materialName)
+							if gMat.reset or gMat.collisionReaction == "reset" then
 								entry.hasHitSomething = true
 							else
 								entry.pos.y = floorY
@@ -1358,6 +1583,8 @@ function Flyable.captureSnapshot(world: FlyableWorldState): FlyableSnapshot
 			deleteTicks = e.deleteTicks,
 			drivelineIdx = e.drivelineIdx,
 			bouncePhaseSec = e.bouncePhaseSec,
+			trackedGroundY = e.trackedGroundY,
+			currentMaxHeight = e.currentMaxHeight,
 			bandState = e.bandState,
 			bandTargetKartId = e.bandTargetKartId,
 			bandAnchorPos = { e.bandAnchorPos.x, e.bandAnchorPos.y, e.bandAnchorPos.z },
@@ -1395,6 +1622,8 @@ function Flyable.applySnapshot(world: FlyableWorldState, snap: FlyableSnapshot)
 			deleteTicks = n.deleteTicks,
 			drivelineIdx = n.drivelineIdx,
 			bouncePhaseSec = n.bouncePhaseSec,
+			trackedGroundY = n.trackedGroundY or n.pos[2],
+			currentMaxHeight = n.currentMaxHeight or ItemTuning.rubberBall.MAX_HEIGHT,
 			bandState = n.bandState,
 			bandTargetKartId = n.bandTargetKartId,
 			bandAnchorPos = { x = n.bandAnchorPos[1], y = n.bandAnchorPos[2], z = n.bandAnchorPos[3] },

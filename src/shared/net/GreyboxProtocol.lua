@@ -147,7 +147,7 @@ local DYNAMIC_ITEM_ENTRY_BYTES = 28
 local FLYABLE_BASE_BYTES = 84
 local FLYABLE_CUSTOM_PHYS_BYTES = 12
 local FLYABLE_TARGET_BYTES = 8
-local FLYABLE_RUBBER_BYTES = 8
+local FLYABLE_RUBBER_BYTES = 16
 local FLYABLE_PLUNGER_BYTES = 23
 local REMOTE_KART_FIXED_BYTES = 80
 local SLIPSTREAM_BYTES = 65
@@ -730,6 +730,8 @@ function GreyboxProtocol.packSnapshot(
 				buffer.writei16(buf, off, clampI16(e.deleteTicks))
 				buffer.writei16(buf, off + 2, clampI16(e.drivelineIdx))
 				buffer.writef32(buf, off + 4, e.bouncePhaseSec)
+				buffer.writef32(buf, off + 8, e.trackedGroundY)
+				buffer.writef32(buf, off + 12, e.currentMaxHeight)
 				off += FLYABLE_RUBBER_BYTES
 			end
 			if hasPlunger then
@@ -1350,6 +1352,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			local deleteTicks = -1
 			local drivelineIdx = 1
 			local bouncePhaseSec = 0.0
+			local trackedGroundY = ePos[2]
+			local currentMaxHeight = ItemTuning.rubberBall.MAX_HEIGHT
 			if bit32.btest(bFlags, 64) then
 				if off + FLYABLE_RUBBER_BYTES > bufLen then
 					return nil
@@ -1357,6 +1361,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				deleteTicks = buffer.readi16(buf, off)
 				drivelineIdx = buffer.readi16(buf, off + 2)
 				bouncePhaseSec = buffer.readf32(buf, off + 4)
+				trackedGroundY = buffer.readf32(buf, off + 8)
+				currentMaxHeight = buffer.readf32(buf, off + 12)
 				off += FLYABLE_RUBBER_BYTES
 			end
 
@@ -1401,6 +1407,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				deleteTicks = deleteTicks,
 				drivelineIdx = drivelineIdx,
 				bouncePhaseSec = bouncePhaseSec,
+				trackedGroundY = trackedGroundY,
+				currentMaxHeight = currentMaxHeight,
 				bandState = bandState,
 				bandTargetKartId = bandTargetKartId,
 				bandAnchorPos = bandAnchorPos,

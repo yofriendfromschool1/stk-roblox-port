@@ -1489,6 +1489,8 @@ function GreyboxKartServer.start()
 							ownerId = fly.ownerId,
 							targetKartId = fly.targetKartId,
 							pos = { fly.pos.x, fly.pos.y, fly.pos.z },
+							trackedGroundY = fly.trackedGroundY,
+							currentMaxHeight = fly.currentMaxHeight,
 							movedToInfinity = fly.movedToInfinity,
 						})
 					end
@@ -1571,6 +1573,11 @@ function GreyboxKartServer.start()
 				KartSolver.addNitro(firstEntry.state, tonumber(a) or 20.0)
 				firstEntry.forceSnapshot = true
 				return true
+			elseif op == "switchTrack" and type(a) == "string" then
+				local nextConfig = table.clone(sessionConfig)
+				nextConfig.trackId = TrackRegistry.get(a).trackId
+				applySessionStart(nextConfig, localP2Owner, inLobbySession)
+				return activeTrack.trackId
 			end
 			return nil
 		end
