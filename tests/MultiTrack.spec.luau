@@ -101,6 +101,9 @@ return {
 			assertEqual(TrackEnvironmentMath.brightnessFromDiffuse({ 255, 0, 0 }), 3, "full diffuse is full brightness")
 			local tint = TrackEnvironmentMath.normalisedTint({ 100, 50, 25 })
 			assertTrue(tint[1] == 255 and tint[2] == 127.5, "tint normalised to the brightest channel")
+			local soft = TrackEnvironmentMath.normalisedTint({ 255, 205, 50 }, 0.35)
+			assertTrue(math.abs(soft[2] - (255 - 0.35 * 255 * (1 - 205 / 255))) < 1e-9, "tint blends toward white")
+			assertTrue(TrackEnvironmentMath.normalisedTint({ 255, 205, 50 }, 0)[3] == 255, "strength 0 is white")
 		end,
 	},
 	{

@@ -218,7 +218,7 @@ local function applyEnvironment(env: TrackRegistry.TrackEnvironment)
 	end
 	if env.sunDiffuse ~= nil then
 		Lighting.Brightness = TrackEnvironmentMath.brightnessFromDiffuse(env.sunDiffuse)
-		Lighting.ColorShift_Top = rgb(TrackEnvironmentMath.normalisedTint(env.sunDiffuse))
+		Lighting.ColorShift_Top = rgb(TrackEnvironmentMath.normalisedTint(env.sunDiffuse, env.sunTintStrength))
 	end
 	if env.exposureCompensation ~= nil then
 		Lighting.ExposureCompensation = env.exposureCompensation

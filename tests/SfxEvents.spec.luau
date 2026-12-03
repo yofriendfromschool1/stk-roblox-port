@@ -347,6 +347,40 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "zipper: local kart plays 2D wee once per boost, deduplicated while it is still playing",
+	fn = function()
+		local tr = SfxEvents.createTracker()
+		local function stepZip(triggered: boolean, isLocal: boolean?, tracker: SfxEvents.AudioTracker?): string
+			local out = SfxEvents.step(tracker or tr, makeSnap({ zipperTriggered = triggered }), DT, isLocal ~= false)
+			local ids = {}
+			for _, e in out.oneShots do
+				assertEqual(e.positional, false, "wee is 2D")
+				table.insert(ids, e.id)
+			end
+			return table.concat(ids, ",")
+		end
+		assertEqual(stepZip(false), "", "no trigger, no sound")
+		assertEqual(stepZip(true), "wee", "pad hit plays wee")
+		-- Adjacent zipper triangles re-trigger within the sound's 0.435 s length: no machine-gun.
+		for _ = 1, 10 do
+			assertEqual(stepZip(true), "", "adjacent pad inside the wee window")
+		end
+		for _ = 1, 30 do
+			stepZip(false)
+		end
+		assertEqual(stepZip(true), "wee", "a later pad plays again once wee has finished")
+		assertEqual(stepZip(true), "", "and is deduplicated again")
+
+		local remote = SfxEvents.createTracker()
+		assertEqual(stepZip(true, false, remote), "", "remote karts never play the zipper sound")
+
+		SfxEvents.resetTracker(tr)
+		stepZip(false) -- the first step after a reset only seeds the previous-state snapshot
+		assertEqual(stepZip(true), "wee", "reset (restart) clears the cooldown")
+	end,
+})
+
 -- Music director ----------------------------------------------------------------------------
 
 type Rig = {

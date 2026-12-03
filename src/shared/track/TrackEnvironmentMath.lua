@@ -32,10 +32,15 @@ function TrackEnvironmentMath.brightnessFromDiffuse(diffuse: Rgb): number
 	return math.clamp(peak / 255 * 3, 0.2, 3)
 end
 
--- Colour of the sun tint: the diffuse colour normalised so its brightest channel is full.
-function TrackEnvironmentMath.normalisedTint(diffuse: Rgb): Rgb
+-- Colour of the sun tint: the diffuse colour normalised so its brightest channel is full. `strength` (default 1)
+-- blends it toward white: Roblox PBR over-saturates strongly coloured STK suns (docs/divergences.md).
+function TrackEnvironmentMath.normalisedTint(diffuse: Rgb, strength: number?): Rgb
 	local peak = math.max(diffuse[1], diffuse[2], diffuse[3], 1)
-	return { diffuse[1] / peak * 255, diffuse[2] / peak * 255, diffuse[3] / peak * 255 }
+	local k = math.clamp(strength or 1, 0, 1)
+	local function channel(c: number): number
+		return 255 + (c / peak * 255 - 255) * k
+	end
+	return { channel(diffuse[1]), channel(diffuse[2]), channel(diffuse[3]) }
 end
 
 return table.freeze(TrackEnvironmentMath)

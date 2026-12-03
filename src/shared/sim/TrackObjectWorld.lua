@@ -107,6 +107,7 @@ export type World = {
 
 export type SyncEntry = {
 	index: number,
+	id: string,
 	pos: { number },
 	rot: { number },
 	vel: { number },
@@ -716,6 +717,7 @@ function TrackObjectWorld.captureSync(world: World, force: boolean?): { SyncEntr
 		then
 			table.insert(out, {
 				index = body.index,
+				id = body.id,
 				pos = { body.pos.x, body.pos.y, body.pos.z },
 				rot = { body.rot.w, body.rot.x, body.rot.y, body.rot.z },
 				vel = { body.linVel.x, body.linVel.y, body.linVel.z },
@@ -729,11 +731,12 @@ function TrackObjectWorld.captureSync(world: World, force: boolean?): { SyncEntr
 	return out
 end
 
---- Authoritative state from the server. Unknown indices are ignored (different track build).
+--- Authoritative state from the server. Entries whose index is unknown, or whose id differs from the body at that
+--- index (a late packet from the previous track), are ignored.
 function TrackObjectWorld.applySync(world: World, entries: { SyncEntry })
 	for _, e in entries do
 		local body = world.bodies[e.index]
-		if body ~= nil and body.invMass > 0 then
+		if body ~= nil and body.id == e.id and body.invMass > 0 then
 			body.pos = { x = e.pos[1], y = e.pos[2], z = e.pos[3] }
 			body.rot = Math3D.quatNormalize({ w = e.rot[1], x = e.rot[2], y = e.rot[3], z = e.rot[4] })
 			body.linVel = { x = e.vel[1], y = e.vel[2], z = e.vel[3] }

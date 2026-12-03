@@ -36,6 +36,8 @@ export type KartAudioSnapshot = {
 	startupBoostFired: boolean?,
 	startupBoostMps: number?,
 	startupPenaltyTicks: number?,
+	-- True on the frame a new zipper boost starts (pad or item); see KartEffects.localInput.
+	zipperTriggered: boolean?,
 }
 
 export type OneShotEvent = {
@@ -64,6 +66,10 @@ export type AudioTracker = {
 	countdownLatch: number, -- highest RaceState.PHASE_TO_ID seen
 	startBoostPlayed: boolean,
 	startPenaltyPlayed: boolean,
+	-- Accumulated step time, and when the last zipper "wee" ends: STK's LocalPlayerController::handleZipper
+	-- does not restart a sound that is still playing (local_player_controller.cpp:L380-L395).
+	clockSec: number,
+	weeEndsAtSec: number,
 }
 
 export type StepOutput = {
@@ -100,8 +106,12 @@ local function cloneSnapshot(s: KartAudioSnapshot): KartAudioSnapshot
 		startupBoostFired = s.startupBoostFired,
 		startupBoostMps = s.startupBoostMps,
 		startupPenaltyTicks = s.startupPenaltyTicks,
+		zipperTriggered = s.zipperTriggered,
 	}
 end
+
+-- Length of wee.ogg (Ogg Vorbis, 4785 samples at 11000 Hz) from the installed STK 1.5 data/sfx/wee.ogg.
+local WEE_DURATION_SEC = 0.435
 
 function SfxEvents.createTracker(): AudioTracker
 	return {
@@ -130,10 +140,14 @@ function SfxEvents.createTracker(): AudioTracker
 		countdownLatch = 0,
 		startBoostPlayed = false,
 		startPenaltyPlayed = false,
+		clockSec = 0.0,
+		weeEndsAtSec = 0.0,
 	}
 end
 
 function SfxEvents.resetTracker(tracker: AudioTracker)
+	tracker.clockSec = 0.0
+	tracker.weeEndsAtSec = 0.0
 	tracker.initialized = false
 	tracker.lastFactorEngineSound = 0.0
 	tracker.engineLoopActive = false
@@ -242,6 +256,7 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 	local nitroActive = curr.nitroActive and curr.isOnGround
 	local bombActive = curr.attachmentType == ItemTuning.ATTACHMENT_BOMB
 
+	tracker.clockSec += dt
 	local oneShots: { OneShotEvent } = {}
 	local loopTransitions: { LoopTransition } = {}
 
@@ -387,6 +402,12 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 		then
 			tracker.startPenaltyPlayed = true
 			table.insert(oneShots, { id = "bzzt", positional = false, volumeScale = 1.0 })
+		end
+		-- Zipper pad / item: only the local player hears "wee" (2D), and not while it is still playing
+		-- (kart.cpp:L2230-L2236, local_player_controller.cpp:L380-L395, powerup.cpp:L285-L286).
+		if curr.zipperTriggered == true and tracker.clockSec >= tracker.weeEndsAtSec then
+			tracker.weeEndsAtSec = tracker.clockSec + WEE_DURATION_SEC
+			table.insert(oneShots, { id = "wee", positional = false, volumeScale = 1.0 })
 		end
 	end
 

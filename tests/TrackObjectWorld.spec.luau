@@ -365,4 +365,86 @@ return {
 			end
 		end,
 	},
+	{
+		name = "visual IPO signal lights (mines redSpot/greenSpot) cycle without kart collision and reset cleanly",
+		fn = function()
+			local redSpec: TrackObjectWorld.ObjectSpec = {
+				id = "Circle.005",
+				kind = "visual",
+				shape = "box",
+				half = { 0.5, 0.5, 0.5 },
+				center = { 0, 0, 0 },
+				pos = { 11.01, 2.0, 0 },
+				hpr = { 0, 0, 0 },
+				fps = 25,
+				curves = {
+					{
+						channel = "LocX",
+						interpolation = "bezier",
+						extend = "cyclic",
+						points = {
+							{ 1, 11.01, 11.01, 11.01 },
+							{ 40.5, 11.01, 11.01, 11.01 },
+							{ 40.5, 16.01, 16.01, 16.01 },
+							{ 99.5, 16.01, 16.01, 16.01 },
+							{ 99.5, 11.01, 11.01, 11.01 },
+							{ 155, 11.01, 11.01, 11.01 },
+						},
+					},
+				},
+			}
+			local greenSpec: TrackObjectWorld.ObjectSpec = {
+				id = "greenSpot",
+				kind = "visual",
+				shape = "box",
+				half = { 0.5, 0.5, 0.5 },
+				center = { 0, 0, 0 },
+				pos = { 16.01, 2.0, 0 },
+				hpr = { 0, 0, 0 },
+				fps = 25,
+				curves = {
+					{
+						channel = "LocX",
+						interpolation = "linear",
+						extend = "cyclic",
+						points = {
+							{ 1, 16.01 },
+							{ 40.5, 16.01 },
+							{ 40.5, 12.01 },
+							{ 99.5, 12.01 },
+							{ 99.5, 16.013 },
+							{ 155, 16.013 },
+						},
+					},
+				},
+			}
+			local world = TrackObjectWorld.create({ redSpec, greenSpec })
+			local redBody, greenBody = world.bodies[1], world.bodies[2]
+
+			-- Frame 1 (tick 0): green visible at 16.01, red hidden at 11.01
+			local rp0 = TrackObjectWorld.getMoverNodePoseAtTime(redBody, 0)
+			local gp0 = TrackObjectWorld.getMoverNodePoseAtTime(greenBody, 0)
+			assertNear((rp0 :: Math3D.Vec3).x, 11.01, 1e-4, "t=0 red hidden")
+			assertNear((gp0 :: Math3D.Vec3).x, 16.01, 1e-4, "t=0 green visible")
+
+			-- Frame 60 (2.36 s): red visible at 16.01, green hidden at 12.01
+			local tRed = (60 - 1) / 25
+			local rp1 = TrackObjectWorld.getMoverNodePoseAtTime(redBody, tRed)
+			local gp1 = TrackObjectWorld.getMoverNodePoseAtTime(greenBody, tRed)
+			assertNear((rp1 :: Math3D.Vec3).x, 16.01, 1e-4, "frame 60 red visible")
+			assertNear((gp1 :: Math3D.Vec3).x, 12.01, 1e-4, "frame 60 green hidden")
+
+			-- Visual bodies never collide with karts
+			local kart = makeKart(16.01, 0, 0, 10)
+			kart.pos.y = 2.0
+			TrackObjectWorld.setMoverTick(world, math.floor(tRed * 120))
+			local events = TrackObjectWorld.collideKart(world, kart, 0)
+			assertNear(#events, 0, 0, "visual IPO object has zero kart collision")
+
+			-- Reset returns moverTick to 0 (green visible again)
+			TrackObjectWorld.reset(world)
+			assertNear(world.moverTick, 0, 0, "moverTick reset to 0")
+			assertNear(greenBody.pos.x, 16.01, 1e-4, "reset restores green visible")
+		end,
+	},
 }

@@ -121,7 +121,7 @@ Ported from the same STK 1.5 install; the five `.ogg` files, their `.music` file
 | Weather thunder | `thunder.ogg` (31,901 B, 1ch) | `src/graphics/weather.cpp:L37` | 2D | No | `1.0` | `1.0` | `CC-BY 3.0` |
 | Track intro fanfare | `track_intro.ogg` (80,707 B, 2ch) | `src/modes/world_status.cpp:L51` | 2D | No | `1.0` | `1.0` | `CC-BY-SA 3.0+` |
 | Off-track / penalty | `ugh.ogg` (5,607 B, 1ch) | `src/karts/controller/local_player_controller.cpp:L90` | 2D | No | `1.0` | `1.0` | `GPL 2.0` |
-| Kart select / CTF flag | `wee.ogg` (5,022 B, 1ch) | `src/karts/controller/local_player_controller.cpp:L88` | 2D | No | `1.0` | `1.0` | `GPL 2.0` |
+| Zipper boost / start boost / kart select | `wee.ogg` (5,022 B, 1ch) | `src/karts/controller/local_player_controller.cpp:L88,L380-L395` (zipper `handleZipper`) | 2D | No | `1.0` | `1.0` | `GPL 2.0` |
 | Unused scream | `WilhelmScream.ogg` (14,438 B, **2ch**) | `sfx.xml:L70` (unused in `src/`) | Positional (`rolloff=0.10`) | No | `1.0` | `1.0` | **UNVERIFIED (dubious PD)** |
 | Wooden bridge terrain | `wooden_bridge.ogg` (10,380 B, 1ch) | `data/tracks/snowtuxpeak/materials.xml:L9`, `src/karts/kart.cpp:L1946` | Positional (`rolloff=0.2`) | Terrain loop | `0.4` | Speed-mapped (`1.00`–`1.70`) | `public-domain` |
 

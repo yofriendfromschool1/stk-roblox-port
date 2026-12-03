@@ -399,6 +399,8 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
             env["ambient"] = list(profile.ambient_override)
         if profile.exposure_compensation is not None:
             env["exposureCompensation"] = profile.exposure_compensation
+        if profile.sun_tint_strength is not None:
+            env["sunTintStrength"] = profile.sun_tint_strength
         if profile.tunnel_light_quads:
             qcenters = report.get("drivelineQuadCenters", [])
             lights = []

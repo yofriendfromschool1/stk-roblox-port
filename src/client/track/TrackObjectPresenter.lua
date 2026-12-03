@@ -14,10 +14,20 @@ local Math3D = require(Shared.sim.Math3D)
 local RaceState = require(Shared.sim.RaceState)
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
 local ThreeDAnimation = require(Shared.track.ThreeDAnimation)
+local TrackObjectRestPose = require(Shared.track.TrackObjectRestPose)
 local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
-type PartEntry = { part: BasePart, relative: CFrame, shown: boolean }
+-- Survives `reset`: keyed weakly by part instance, so a freshly cloned track model captures fresh rest poses.
+local restPoses = TrackObjectRestPose.create()
+
+type PartEntry = {
+	part: BasePart,
+	relative: CFrame,
+	baseSize: Vector3,
+	baseScale: Math3D.Vec3,
+	shown: boolean,
+}
 
 export type State = {
 	model: Instance?,
@@ -54,7 +64,23 @@ local function collect(state: State, world: TrackObjectWorld.World, model: Insta
 					list = {}
 					state.parts[body.id] = list
 				end
-				table.insert(list, { part = d, relative = base:Inverse() * d.CFrame, shown = true })
+				-- Rest data is captured once per part instance: after a same-track restart the model is reused and
+				-- its parts still sit at their last animated pose, which must not be baked in again.
+				local rest = TrackObjectRestPose.remember(restPoses, d, function()
+					return { relative = base:Inverse() * d.CFrame, baseSize = d.Size }
+				end)
+				local baseScale = if d:GetAttribute("BaseScaleUnit") == true
+					then { x = 1, y = 1, z = 1 }
+					else body.baseScale
+				d.Size = rest.baseSize
+				d.LocalTransparencyModifier = 0
+				table.insert(list, {
+					part = d,
+					relative = rest.relative,
+					baseSize = rest.baseSize,
+					baseScale = baseScale,
+					shown = true,
+				})
 			end
 		end
 	end
@@ -79,26 +105,53 @@ function TrackObjectPresenter.update(state: State, world: TrackObjectWorld.World
 			continue
 		end
 		local cf: CFrame? = nil
+		local animScale: Math3D.Vec3? = nil
 		if body.enabled then
 			if body.anim ~= nil then
-				local pos, rot = TrackObjectWorld.getMoverNodePoseAtTime(body, timeSec)
+				local pos, rot, scale = TrackObjectWorld.getMoverNodePoseAtTime(body, timeSec)
 				if pos ~= nil and rot ~= nil then
 					cf = nodeCFrame(pos, rot)
+					animScale = scale
 				end
 			elseif body.invMass > 0 then
 				local pos, rot = TrackObjectWorld.getNodePose(body)
 				cf = nodeCFrame(pos, rot)
 			end
 		end
+		local hiddenByScale = animScale ~= nil
+			and math.min(math.abs(animScale.x), math.abs(animScale.y), math.abs(animScale.z)) <= 1e-3
 		for _, entry in entries do
-			local show = body.enabled
+			local show = body.enabled and not hiddenByScale
 			if show ~= entry.shown then
-				-- Objects disabled by `if=` or the movable cap are hidden (track_object_manager.cpp:L78-L90).
+				-- Objects disabled by `if=`, zero-scale IPO keyframes, or the movable cap are hidden
+				-- (track_object_manager.cpp:L78-L90).
 				entry.part.LocalTransparencyModifier = if show then 0 else 1
 				entry.shown = show
 			end
-			if cf ~= nil then
-				entry.part.CFrame = cf * entry.relative
+			if show and cf ~= nil then
+				if animScale ~= nil then
+					local rx = if math.abs(entry.baseScale.x) > 1e-6 then animScale.x / entry.baseScale.x else 1
+					local ry = if math.abs(entry.baseScale.y) > 1e-6 then animScale.y / entry.baseScale.y else 1
+					local rz = if math.abs(entry.baseScale.z) > 1e-6 then animScale.z / entry.baseScale.z else 1
+					if math.abs(rx - 1) > 1e-4 or math.abs(ry - 1) > 1e-4 or math.abs(rz - 1) > 1e-4 then
+						entry.part.Size = Vector3.new(
+							math.max(0.05, entry.baseSize.X * math.abs(rx)),
+							math.max(0.05, entry.baseSize.Y * math.abs(ry)),
+							math.max(0.05, entry.baseSize.Z * math.abs(rz))
+						)
+						local relPos = entry.relative.Position
+						local scaledRel = CFrame.new(relPos.X * rx, relPos.Y * ry, relPos.Z * rz)
+							* entry.relative.Rotation
+						entry.part.CFrame = cf * scaledRel
+					else
+						if entry.part.Size ~= entry.baseSize then
+							entry.part.Size = entry.baseSize
+						end
+						entry.part.CFrame = cf * entry.relative
+					end
+				else
+					entry.part.CFrame = cf * entry.relative
+				end
 			end
 		end
 	end

@@ -58,6 +58,7 @@ local suites = {
 	{ name = "Ipo", tests = require("./Ipo.spec") },
 	{ name = "CannonAnimation", tests = require("./CannonAnimation.spec") },
 	{ name = "TrackObjectWorld", tests = require("./TrackObjectWorld.spec") },
+	{ name = "TrackObjectReload", tests = require("./TrackObjectReload.spec") },
 	{ name = "CannonAI", tests = require("./CannonAI.spec") },
 	{ name = "CheckTrigger", tests = require("./CheckTrigger.spec") },
 }

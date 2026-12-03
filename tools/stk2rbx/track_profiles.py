@@ -114,6 +114,8 @@ class TrackProfile:
     # Optional Roblox Lighting overrides for tracks whose STK ambient is too dark in Roblox PBR.
     ambient_override: Optional[tuple[int, int, int]] = None
     exposure_compensation: Optional[float] = None
+    # 0..1: how much of the STK sun-diffuse hue Lighting.ColorShift_Top keeps (1 = full tint, 0 = white).
+    sun_tint_strength: Optional[float] = None
     # 1-based driveline quad indices where converter-derived tunnel fill PointLights are placed.
     tunnel_light_quads: tuple[int, ...] = ()
 
@@ -424,6 +426,10 @@ BLACK_FOREST_PROFILE = TrackProfile(
     alpha_from_materials=True,
     chunk_rules=ChunkRules(zone_everything=True),
     display_name="Black Forest",
+    # sun-diffuse 255 205 50 at full ColorShift tint + Brightness 3 blows the hills out neon orange in Roblox PBR,
+    # while ambient 75 90 145 leaves shaded roads near-black (docs/divergences.md).
+    ambient_override=(118, 126, 150),
+    sun_tint_strength=0.35,
 )
 
 HACIENDA_PROFILE = TrackProfile(

@@ -38,12 +38,13 @@ BlackForestData.materials = table.freeze({
 })
 BlackForestData.environment = table.freeze({
 	isDuringDay = true,
-	ambient = { 75, 90, 145 },
+	ambient = { 118, 126, 150 },
 	sunDiffuse = { 255, 205, 50 },
 	sunSpecular = { 255, 204, 50 },
 	sunPosition = { 4.08, 375.58, 312.71 },
 	fog = { color = { 65, 130, 181 }, startM = 70.0, endM = 300.0, maxFraction = 0.699999988079071 },
 	skyColor = { 13, 165, 255 },
+	sunTintStrength = 0.35,
 	skyBox = {
 		top = "rbxassetid://122440358595467",
 		bottom = "rbxassetid://122440358595467",

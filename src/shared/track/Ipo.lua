@@ -299,6 +299,9 @@ function Ipo.get(ipo: Ipo, time: number, index: number?): number
 		return ipo.values[n][axis]
 	end
 	local t0, t1 = ipo.times[n], ipo.times[n + 1]
+	if t1 <= t0 then
+		return ipo.values[n + 1][axis]
+	end
 	if ipo.interpolation == "linear" then
 		return ipo.values[n][axis] + (t - t0) * (ipo.values[n + 1][axis] - ipo.values[n][axis]) / (t1 - t0)
 	end
@@ -336,6 +339,9 @@ function Ipo.getScalarDerivative(ipo: Ipo, time: number): number
 	local t = Ipo.adjustTime(ipo, time)
 	local n = segmentIndex(ipo, t)
 	local t0, t1 = ipo.times[n], ipo.times[n + 1]
+	if t1 <= t0 then
+		return 0
+	end
 	if ipo.interpolation == "linear" then
 		return (ipo.values[n + 1][1] - ipo.values[n][1]) / (t1 - t0)
 	end

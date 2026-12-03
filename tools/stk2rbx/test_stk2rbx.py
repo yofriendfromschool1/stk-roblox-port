@@ -2040,6 +2040,22 @@ class TestTrackObjectEmit(unittest.TestCase):
             self.assertIn('channel = "LocX",', text)
             self.assertIn("table.freeze({ 1.0, -1.931, -1.931, -1.931 })", text)
 
+    def test_black_forest_lighting_overrides_are_emitted(self) -> None:
+        from tools.stk2rbx.track_environment import environment_lua
+        from tools.stk2rbx.track_profiles import BLACK_FOREST_PROFILE
+
+        profile = BLACK_FOREST_PROFILE
+        self.assertEqual(profile.ambient_override, (118, 126, 150))
+        self.assertEqual(profile.sun_tint_strength, 0.35)
+        env = {
+            "isDuringDay": True,
+            "ambient": list(profile.ambient_override),
+            "sunTintStrength": profile.sun_tint_strength,
+        }
+        text = "\n".join(environment_lua(env))
+        self.assertIn("ambient = { 118, 126, 150 },", text)
+        self.assertIn("sunTintStrength = 0.35,", text)
+
     def test_skybox_order_maps_stk_to_roblox_cubemap(self) -> None:
         from tools.stk2rbx.track_environment import parse_environment
 

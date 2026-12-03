@@ -1647,6 +1647,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			startupBoostFired = localState.race.startupBoostFired,
 			startupBoostMps = localState.race.startupBoostMps,
 			startupPenaltyTicks = localState.race.startupPenaltyTicks,
+			zipperTriggered = localEffects.zipperTriggered,
 		}, dt, true)
 		SfxPlayer.applyStep(
 			sfxPlayer,

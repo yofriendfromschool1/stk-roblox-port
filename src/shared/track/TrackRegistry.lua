@@ -45,6 +45,7 @@ export type TrackEnvironment = {
 	fog: { color: { number }, startM: number, endM: number, maxFraction: number }?,
 	skyColor: { number }?,
 	exposureCompensation: number?,
+	sunTintStrength: number?, -- 0..1 share of the sun-diffuse hue kept in ColorShift_Top (nil = 1)
 	skyBox: { top: string, bottom: string, left: string, right: string, front: string, back: string }?,
 	lightshaft: { color: { number }, opacity: number }?,
 	pointLights: { PointLightSpec }?,

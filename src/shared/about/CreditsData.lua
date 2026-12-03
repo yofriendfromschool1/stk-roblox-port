@@ -968,6 +968,12 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 3.0",
 		scope = "per-file",
 	},
+	{
+		asset = "assets/audio/roblox_assets.json sounds.wee (zipper / start-boost sound)",
+		author = "Steve Baker (from original TuxKart)",
+		license = "GPL 2.0",
+		scope = "per-file",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

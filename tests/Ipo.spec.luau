@@ -170,4 +170,25 @@ return {
 			assert(anim == nil, "no animation built")
 		end,
 	},
+	{
+		name = "zero-dt step keyframes return finite values without NaN (mines signal step)",
+		fn = function()
+			local ipo = scalar({
+				{ 1, 11.01, 11.01, 11.01 },
+				{ 40.5, 11.01, 11.01, 11.01 },
+				{ 40.5, 16.01, 16.01, 16.01 },
+				{ 99.5, 16.01, 16.01, 16.01 },
+				{ 155, 11.01, 11.01, 11.01 },
+			}, "linear", "cyclic")
+			local vBefore = Ipo.get(ipo, (30 - 1) / 25)
+			local vStep = Ipo.get(ipo, (40.5 - 1) / 25)
+			local vAfter = Ipo.get(ipo, (60 - 1) / 25)
+			local dStep = Ipo.getScalarDerivative(ipo, (40.5 - 1) / 25)
+			assert(vBefore == vBefore and vStep == vStep and vAfter == vAfter and dStep == dStep, "no NaN")
+			assertNear(vBefore, 11.01, 1e-6, "before step")
+			assertNear(vStep, 16.01, 1e-6, "at step")
+			assertNear(vAfter, 16.01, 1e-6, "after step")
+			assertNear(dStep, 0, 1e-6, "zero-dt derivative")
+		end,
+	},
 }
