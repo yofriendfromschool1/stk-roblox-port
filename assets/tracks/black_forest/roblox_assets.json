@@ -112,18 +112,6 @@
       ],
       "importFlipY180": true
     },
-    "Submesh_09_forest_trees": {
-      "modelAssetId": "91255436002277",
-      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees.glb",
-      "texture": "forest_trees.jpg",
-      "meshId": "rbxassetid://103751449907854",
-      "meshSize": [
-        1948.6387939453125,
-        488.1885986328125,
-        2048.0
-      ],
-      "importFlipY180": true
-    },
     "Submesh_10_gfxGlow_red_a": {
       "modelAssetId": "71369305865577",
       "glbFile": "build/tracks/black_forest/submesh_10_gfxGlow_red_a.glb",
@@ -4921,6 +4909,114 @@
         0.6326029300689697,
         0.4732202887535095,
         0.6326031684875488
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t0_0_0": {
+      "modelAssetId": "89710014797726",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t0_0_0.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://136590335456051",
+      "meshSize": [
+        1383.201171875,
+        679.617919921875,
+        1101.91064453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t0_0_1": {
+      "modelAssetId": "108305167619249",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t0_0_1.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://74141206267723",
+      "meshSize": [
+        1309.203857421875,
+        698.58203125,
+        1453.730712890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t0_0_2": {
+      "modelAssetId": "106494444185880",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t0_0_2.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://87050882776371",
+      "meshSize": [
+        1038.019287109375,
+        449.5923156738281,
+        217.416748046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t1_0_0": {
+      "modelAssetId": "114919778444877",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t1_0_0.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://113621016919213",
+      "meshSize": [
+        1383.201171875,
+        585.4195556640625,
+        1453.730712890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t1_0_1": {
+      "modelAssetId": "112981353769266",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t1_0_1.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://123084799590109",
+      "meshSize": [
+        1383.201171875,
+        683.1576538085938,
+        1453.730712890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t1_0_2": {
+      "modelAssetId": "85281729883582",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t1_0_2.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://81279181683998",
+      "meshSize": [
+        1383.201171875,
+        436.1286926269531,
+        1453.730712890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t2_0_0": {
+      "modelAssetId": "76754748804186",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t2_0_0.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://75458747897628",
+      "meshSize": [
+        1132.4168701171875,
+        628.5960693359375,
+        1306.9302978515625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t2_0_1": {
+      "modelAssetId": "85402811584411",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t2_0_1.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://79500971456028",
+      "meshSize": [
+        1383.201171875,
+        938.64306640625,
+        1453.730712890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_forest_trees_t2_0_2": {
+      "modelAssetId": "84666170847235",
+      "glbFile": "build/tracks/black_forest/submesh_09_forest_trees_t2_0_2.glb",
+      "texture": "forest_trees.jpg",
+      "meshId": "rbxassetid://79124630953393",
+      "meshSize": [
+        770.1507568359375,
+        362.37225341796875,
+        1195.21826171875
       ],
       "importFlipY180": true
     }

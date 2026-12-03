@@ -25,7 +25,9 @@ from tools.stk2rbx.coords import (
     stk_to_rbx_size,
 )
 from tools.stk2rbx.asset_cache import AssetCache
+from tools.stk2rbx.kart_emit import RbxSubmeshGeom
 from tools.stk2rbx.mesh_inspect import audit_mesh
+from tools.stk2rbx.mesh_tiling import TILE_MAX_STUDS, tile_oversized_submesh
 from tools.stk2rbx.substitute_textures import tiled_noise, write_png
 from tools.stk2rbx.track_scene import camel_prefix, parse_lod_groups, resolve_track_models
 from tools.stk2rbx.road_probe import RoadPatch, extract_contiguous_road_patch, write_glb
@@ -2610,6 +2612,68 @@ class TestCommittedMeshIds(unittest.TestCase):
                 mesh_id = str(meta.get("meshId", ""))
                 if mesh_id:
                     self.assertRegex(mesh_id, r"^rbxassetid://\d{12,}$", f"{manifest.parent.name}/{part}")
+
+
+class TestMeshTiling(unittest.TestCase):
+    @staticmethod
+    def _ramp(width: float, depth: float, rise: float) -> RbxSubmeshGeom:
+        """Two triangles spanning a sloped quad; UV runs 0..1 across X, normals tilt with the slope."""
+        norm = (0.0, 1.0, 0.0)
+        pos = [(0.0, 0.0, 0.0), (width, rise, 0.0), (width, rise, depth), (0.0, 0.0, depth)]
+        uv = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        return RbxSubmeshGeom(
+            texture_1="t.jpg",
+            texture_2="",
+            positions_studs=pos,
+            normals_rbx=[norm] * 4,
+            uv1=uv,
+            indices_rbx=[0, 2, 1, 0, 3, 2],
+            bbox_min_studs=(0.0, 0.0, 0.0),
+            bbox_max_studs=(width, rise, depth),
+        )
+
+    @staticmethod
+    def _area(g: RbxSubmeshGeom) -> float:
+        total = 0.0
+        for k in range(0, len(g.indices_rbx), 3):
+            p0, p1, p2 = (g.positions_studs[i] for i in g.indices_rbx[k : k + 3])
+            e1 = [p1[a] - p0[a] for a in range(3)]
+            e2 = [p2[a] - p0[a] for a in range(3)]
+            cx = e1[1] * e2[2] - e1[2] * e2[1]
+            cy = e1[2] * e2[0] - e1[0] * e2[2]
+            cz = e1[0] * e2[1] - e1[1] * e2[0]
+            total += 0.5 * math.sqrt(cx * cx + cy * cy + cz * cz)
+        return total
+
+    def test_fitting_mesh_is_untouched(self) -> None:
+        sub = self._ramp(500.0, 300.0, 40.0)
+        tiles = tile_oversized_submesh(sub)
+        self.assertEqual(len(tiles), 1)
+        self.assertIs(tiles[0][1], sub)
+
+    def test_oversized_mesh_splits_into_exact_tiles(self) -> None:
+        sub = self._ramp(4150.0, 4360.0, 1000.0)
+        tiles = tile_oversized_submesh(sub)
+        self.assertEqual(len(tiles), 9)
+        for _cell, tile in tiles:
+            for a in range(3):
+                self.assertLessEqual(tile.bbox_max_studs[a] - tile.bbox_min_studs[a], TILE_MAX_STUDS + 1e-3)
+        self.assertAlmostEqual(sum(self._area(t) for _, t in tiles), self._area(sub), delta=self._area(sub) * 1e-6)
+        # No stretching: the lowest and highest vertices keep their upstream heights.
+        self.assertAlmostEqual(max(p[1] for _, t in tiles for p in t.positions_studs), 1000.0, places=3)
+        for _cell, tile in tiles:
+            for (px, _py, _pz), (u, _v) in zip(tile.positions_studs, tile.uv1):
+                self.assertAlmostEqual(u, px / 4150.0, places=4)  # UV interpolated at every cut
+
+    def test_committed_manifests_have_no_capped_visual_submesh(self) -> None:
+        """A 2048-capped mesh would be stretched by the per-axis clamp of MeshPart.Size (Black Forest hill)."""
+        root = Path(__file__).resolve().parents[2]
+        for manifest in sorted((root / "assets" / "tracks").glob("*/roblox_assets.json")):
+            doc = json.loads(manifest.read_text(encoding="utf-8"))
+            for part, meta in doc.get("submeshes", {}).items():
+                size = meta.get("meshSize")
+                if part.startswith("Submesh_") and size:
+                    self.assertLess(max(size), 2047.9, f"{manifest.parent.name}/{part}")
 
 
 if __name__ == "__main__":

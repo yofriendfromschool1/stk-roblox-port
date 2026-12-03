@@ -381,6 +381,13 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
                     "texture": sp["texture_1"],
                 }
             )
+    live_parts = {
+        sp["part_name"]
+        for sp in list(report["submeshes"]) + list(report.get("auxMeshes", [])) + list(report.get("libraryMeshes", []))
+        if sp.get("glb_file")
+    }
+    for stale in [name for name in manifest.get("submeshes", {}) if name not in live_parts]:
+        del manifest["submeshes"][stale]  # e.g. a submesh that is now exported as tiles
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     sky_ids = {

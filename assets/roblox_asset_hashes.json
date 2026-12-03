@@ -13,6 +13,19 @@
     "resolvedId": "rbxassetid://126460726586251"
    }
   },
+  "0033e3ea7925175d18f1c4993e459fee0b879a1dfac44700781a76f9002de69c": {
+   "Model": {
+    "assetId": "112981353769266",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t1_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1383.201171875,
+     683.1576538085938,
+     1453.730712890625
+    ],
+    "resolvedId": "rbxassetid://123084799590109"
+   }
+  },
   "0037bdcd8c3aaec437a1cf9459c8b3822788cd57a4482eb3f9691c25bb2a8e99": {
    "Model": {
     "assetId": "116165948336841",
@@ -50,6 +63,19 @@
      773.3525390625
     ],
     "resolvedId": "rbxassetid://138470729778098"
+   }
+  },
+  "008b372d119d429ed80e8535043e4da57db5bdd340542a13187f3e9708a19650": {
+   "Model": {
+    "assetId": "85281729883582",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t1_0_2",
+    "importFlipY180": true,
+    "meshSize": [
+     1383.201171875,
+     436.1286926269531,
+     1453.730712890625
+    ],
+    "resolvedId": "rbxassetid://81279181683998"
    }
   },
   "009116dc877e2a4e98f95a132feab0c9168041645e410933eb6ecaa083b7fef8": {
@@ -986,6 +1012,19 @@
      1357.7200927734375
     ],
     "resolvedId": "rbxassetid://110496518741634"
+   }
+  },
+  "0ae3d5df4a7bf96a2539ac1240992967f844a95f2d07e7c4077c329d6b2c86d9": {
+   "Model": {
+    "assetId": "85402811584411",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t2_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1383.201171875,
+     938.64306640625,
+     1453.730712890625
+    ],
+    "resolvedId": "rbxassetid://79500971456028"
    }
   },
   "0ae98b4f5551337c87715f23a9bdc1b8eacf05fd58dc5b68d7328c1928d50668": {
@@ -3584,6 +3623,19 @@
      5.62443733215332
     ],
     "resolvedId": "rbxassetid://110660056105285"
+   }
+  },
+  "265f2692e67a77ccdd2cadc8158aea0204b7ac77997becb4da8f1447c9853342": {
+   "Model": {
+    "assetId": "84666170847235",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t2_0_2",
+    "importFlipY180": true,
+    "meshSize": [
+     770.1507568359375,
+     362.37225341796875,
+     1195.21826171875
+    ],
+    "resolvedId": "rbxassetid://79124630953393"
    }
   },
   "2666c15dcdfae1983793056b43a5f665fac2dc4e571769dc88d83ace176d7a56": {
@@ -7110,6 +7162,19 @@
     "assetId": "82956456538683",
     "firstUsedBy": "ravenbridge_mansion/stk_gramaphone_a.png",
     "resolvedId": "rbxassetid://123541165155648"
+   }
+  },
+  "4d060e2cca2262d5e07395cc30697d47a372280de6b94308b416cd2684b9dfc6": {
+   "Model": {
+    "assetId": "114919778444877",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1383.201171875,
+     585.4195556640625,
+     1453.730712890625
+    ],
+    "resolvedId": "rbxassetid://113621016919213"
    }
   },
   "4d615f47fe7fa69b2e5aded2aa64812ec7b5e58f4ed26c45a6adc3a6170b7ab7": {
@@ -11394,6 +11459,19 @@
     "resolvedId": "rbxassetid://131697319021234"
    }
   },
+  "791d369999c5bf11b49aca8b3ae159fab36a4df6973c935e9936bde228e01205": {
+   "Model": {
+    "assetId": "106494444185880",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t0_0_2",
+    "importFlipY180": true,
+    "meshSize": [
+     1038.019287109375,
+     449.5923156738281,
+     217.416748046875
+    ],
+    "resolvedId": "rbxassetid://87050882776371"
+   }
+  },
   "794e89da78568a81adb771369c08a32f40d119ec7c3b0f4e20464cd33d810660": {
    "Model": {
     "assetId": "84662347096028",
@@ -12143,6 +12221,19 @@
      130.36767578125
     ],
     "resolvedId": "rbxassetid://97491564302659"
+   }
+  },
+  "821265586a94db52e1e0e744609d20856cf79c5a1b265c430799451e0d8274dc": {
+   "Model": {
+    "assetId": "89710014797726",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1383.201171875,
+     679.617919921875,
+     1101.91064453125
+    ],
+    "resolvedId": "rbxassetid://136590335456051"
    }
   },
   "8221e40819f005028645443495756abd19289bdfcecf8053c2295a95d76f1a07": {
@@ -16436,6 +16527,19 @@
     "resolvedId": "rbxassetid://99299544090144"
    }
   },
+  "b2f8f041ca69985bef2a14c60c6933ec6023015d2aabb4251c68527afa1bb3c8": {
+   "Model": {
+    "assetId": "76754748804186",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t2_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1132.4168701171875,
+     628.5960693359375,
+     1306.9302978515625
+    ],
+    "resolvedId": "rbxassetid://75458747897628"
+   }
+  },
   "b30675aa8dc2dc171afe7ae4c4e75fb9ed22caa92e136e31e1c69730e1ef7945": {
    "Model": {
     "assetId": "74222887731084",
@@ -19127,6 +19231,19 @@
     "assetId": "86023370052588",
     "firstUsedBy": "volcano_island/sky_nord.jpg",
     "resolvedId": "rbxassetid://125034133592033"
+   }
+  },
+  "d4b94bf1c4aa9204642cbfdbc74e60b84f06a82c67ec50127c0f1b3b4466a97c": {
+   "Model": {
+    "assetId": "108305167619249",
+    "firstUsedBy": "black_forest/Submesh_09_forest_trees_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1309.203857421875,
+     698.58203125,
+     1453.730712890625
+    ],
+    "resolvedId": "rbxassetid://74141206267723"
    }
   },
   "d4d9c8c689075d888a80d2111df1f3e62d982f49c757cdc779379ffe9974d5b0": {

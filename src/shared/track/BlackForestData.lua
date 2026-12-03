@@ -3704,9 +3704,41 @@ BlackForestData.expectedBounds = table.freeze({
 	["Submesh_06_dirt_alpha"] = table.freeze({ size = table.freeze({ 45.9765, 0.0, 61.3295 }), tris = 2 }),
 	["Submesh_07_forest_floor"] = table.freeze({ size = table.freeze({ 738.6713, 148.4343, 590.0587 }), tris = 1162 }),
 	["Submesh_08_forest_startFlag"] = table.freeze({ size = table.freeze({ 8.5705, 2.9044, 7.7244 }), tris = 44 }),
-	["Submesh_09_forest_trees"] = table.freeze({
-		size = table.freeze({ 4149.6033, 1039.5919, 4361.1918 }),
-		tris = 3138,
+	["Submesh_09_forest_trees_t0_0_0"] = table.freeze({
+		size = table.freeze({ 1383.2011, 679.6179, 1101.9105 }),
+		tris = 359,
+	}),
+	["Submesh_09_forest_trees_t0_0_1"] = table.freeze({
+		size = table.freeze({ 1309.2038, 698.582, 1453.7306 }),
+		tris = 639,
+	}),
+	["Submesh_09_forest_trees_t0_0_2"] = table.freeze({
+		size = table.freeze({ 1038.0193, 449.5923, 217.4167 }),
+		tris = 54,
+	}),
+	["Submesh_09_forest_trees_t1_0_0"] = table.freeze({
+		size = table.freeze({ 1383.2011, 585.4196, 1453.7306 }),
+		tris = 530,
+	}),
+	["Submesh_09_forest_trees_t1_0_1"] = table.freeze({
+		size = table.freeze({ 1383.2011, 683.1577, 1453.7306 }),
+		tris = 967,
+	}),
+	["Submesh_09_forest_trees_t1_0_2"] = table.freeze({
+		size = table.freeze({ 1383.2011, 436.1287, 1453.7306 }),
+		tris = 471,
+	}),
+	["Submesh_09_forest_trees_t2_0_0"] = table.freeze({
+		size = table.freeze({ 1132.4167, 628.5961, 1306.9303 }),
+		tris = 311,
+	}),
+	["Submesh_09_forest_trees_t2_0_1"] = table.freeze({
+		size = table.freeze({ 1383.2011, 938.6431, 1453.7306 }),
+		tris = 398,
+	}),
+	["Submesh_09_forest_trees_t2_0_2"] = table.freeze({
+		size = table.freeze({ 770.1507, 362.3723, 1195.2181 }),
+		tris = 175,
 	}),
 	["Submesh_10_gfxGlow_red_a"] = table.freeze({ size = table.freeze({ 185.578, 20.235, 36.887 }), tris = 30 }),
 	["Submesh_11_gfx_booster_AlphaTest"] = table.freeze({

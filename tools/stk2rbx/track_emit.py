@@ -26,6 +26,7 @@ from .kart_emit import (
     verify_submesh_outward_winding,
     write_glb_scene,
 )
+from .mesh_tiling import tile_oversized_submesh
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
 from .splat_baker import bake_decal_submesh, bake_splatting_submesh
@@ -793,6 +794,7 @@ def _export_spm_submeshes(
     vcolor_tex_dir: Optional[Path] = None,
     mats: Optional[dict[str, Any]] = None,
     tex_search_dirs: Optional[Sequence[Path]] = None,
+    tile_oversized: bool = False,
 ) -> list[dict[str, Any]]:
     mesh = read_spm_mesh(spm_path)
     only_set = {t.lower() for t in only_textures} if only_textures is not None else None
@@ -831,51 +833,55 @@ def _export_spm_submeshes(
         sub_rbx = convert_submesh_to_rbx(baked_sub)
         verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=0.15)
 
-        bmin = sub_rbx.bbox_min_studs
-        bmax = sub_rbx.bbox_max_studs
-        cx = 0.5 * (bmin[0] + bmax[0])
-        cy = 0.5 * (bmin[1] + bmax[1])
-        cz = 0.5 * (bmin[2] + bmax[2])
-        size_studs = [
-            round(bmax[0] - bmin[0], 4),
-            round(bmax[1] - bmin[1], 4),
-            round(bmax[2] - bmin[2], 4),
-        ]
-        glb_rel = ""
-        if tl not in skip_set:
-            centered_positions = [(p[0] - cx, p[1] - cy, p[2] - cz) for p in sub_rbx.positions_studs]
-            cmin = (bmin[0] - cx, bmin[1] - cy, bmin[2] - cz)
-            cmax = (bmax[0] - cx, bmax[1] - cy, bmax[2] - cz)
-            centered_sub = dataclasses.replace(
-                sub_rbx,
-                positions_studs=centered_positions,
-                bbox_min_studs=cmin,
-                bbox_max_studs=cmax,
-            )
-            glb_name = f"{prefix.lower()}_{sub.submesh_index:02d}_{stem}.glb"
-            glb_path = out_glb_dir / glb_name
-            write_glb_scene(
-                [GlbNodeSpec(name=part_name, translation_studs=(0.0, 0.0, 0.0), submeshes=[centered_sub])],
-                glb_path,
-                root_name=part_name,
-            )
-            glb_rel = f"{out_glb_dir.as_posix().rstrip('/')}/{glb_name}"
+        tiles = tile_oversized_submesh(sub_rbx) if tile_oversized else [((0, 0, 0), sub_rbx)]
+        for cell, tile_rbx in tiles:
+            tile_suffix = f"_t{cell[0]}_{cell[1]}_{cell[2]}" if len(tiles) > 1 else ""
+            tile_name = part_name + tile_suffix
+            bmin = tile_rbx.bbox_min_studs
+            bmax = tile_rbx.bbox_max_studs
+            cx = 0.5 * (bmin[0] + bmax[0])
+            cy = 0.5 * (bmin[1] + bmax[1])
+            cz = 0.5 * (bmin[2] + bmax[2])
+            size_studs = [
+                round(bmax[0] - bmin[0], 4),
+                round(bmax[1] - bmin[1], 4),
+                round(bmax[2] - bmin[2], 4),
+            ]
+            glb_rel = ""
+            if tl not in skip_set:
+                centered_positions = [(p[0] - cx, p[1] - cy, p[2] - cz) for p in tile_rbx.positions_studs]
+                cmin = (bmin[0] - cx, bmin[1] - cy, bmin[2] - cz)
+                cmax = (bmax[0] - cx, bmax[1] - cy, bmax[2] - cz)
+                centered_sub = dataclasses.replace(
+                    tile_rbx,
+                    positions_studs=centered_positions,
+                    bbox_min_studs=cmin,
+                    bbox_max_studs=cmax,
+                )
+                glb_name = f"{prefix.lower()}_{sub.submesh_index:02d}_{stem}{tile_suffix}.glb"
+                glb_path = out_glb_dir / glb_name
+                write_glb_scene(
+                    [GlbNodeSpec(name=tile_name, translation_studs=(0.0, 0.0, 0.0), submeshes=[centered_sub])],
+                    glb_path,
+                    root_name=tile_name,
+                )
+                glb_rel = f"{out_glb_dir.as_posix().rstrip('/')}/{glb_name}"
 
-        entry: dict[str, Any] = {
-            "part_name": part_name,
-            "submesh_index": sub.submesh_index,
-            "texture_1": baked_tex or sub.texture_1,
-            "vertex_count": len(sub_rbx.positions_studs),
-            "triangle_count": len(sub_rbx.indices_rbx) // 3,
-            "world_center_studs": [round(cx, 5), round(cy, 5), round(cz, 5)],
-            "size_studs": size_studs,
-            "glb_file": glb_rel,
-        }
-        if uniform_rgb is not None:
-            entry["vertex_color_rgb"] = uniform_rgb
-        if tint_rgb is not None:
-            entry["vertex_color_tint"] = tint_rgb
-        results.append(entry)
+            entry: dict[str, Any] = {
+                "part_name": tile_name,
+                "submesh_index": sub.submesh_index,
+                "texture_1": baked_tex or sub.texture_1,
+                "vertex_count": len(tile_rbx.positions_studs),
+                "triangle_count": len(tile_rbx.indices_rbx) // 3,
+                "world_center_studs": [round(cx, 5), round(cy, 5), round(cz, 5)],
+                "size_studs": size_studs,
+                "glb_file": glb_rel,
+            }
+            if uniform_rgb is not None:
+                entry["vertex_color_rgb"] = uniform_rgb
+            if tint_rgb is not None:
+                entry["vertex_color_tint"] = tint_rgb
+            results.append(entry)
     return results
 
 
@@ -966,6 +972,7 @@ def export_track_glbs(
         vcolor_tex_dir=vcolor_tex_dir,
         mats=mats,
         tex_search_dirs=tex_search_dirs,
+        tile_oversized=True,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
@@ -2223,7 +2230,10 @@ def emit_track_rbxmx(
 
     for sp in report["submeshes"]:
         pname = sp["part_name"]
-        sz, _, _ = stk_to_rbx_size(*sp["size_studs"], min_studs=0.05)
+        sz, _, exceeds_cap = stk_to_rbx_size(*sp["size_studs"], min_studs=0.05)
+        if exceeds_cap:
+            # Roblox shrinks the mesh uniformly but Size clamps per axis: the part would be stretched.
+            raise ValueError(f"{pname}: size {sp['size_studs']} exceeds the 2048-stud part limit; tile it (mesh_tiling)")
         if sp["texture_1"].lower() in profile.invisible_textures:
             # Reset trigger surface lives in per-material runtime collision chunks (invisible).
             continue
