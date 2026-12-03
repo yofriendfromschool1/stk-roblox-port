@@ -313,6 +313,18 @@ local function fireSnapshotPacket(
 end
 
 local function buildChunkMeshPart(chunk: TrackCollisionRegistry.CollisionChunk): (boolean, MeshPart | string)
+	local minY, maxY = math.huge, -math.huge
+	for i = 2, #chunk.verts, 3 do
+		local y = chunk.verts[i]
+		if y < minY then
+			minY = y
+		end
+		if y > maxY then
+			maxY = y
+		end
+	end
+	local isThinDeck = (maxY - minY) < 0.10
+
 	local function tryCreate(extrudeBackface: boolean, fidelity: Enum.CollisionFidelity): (boolean, any)
 		return pcall(function(): MeshPart
 			local em = AssetService:CreateEditableMesh()
@@ -324,15 +336,35 @@ local function buildChunkMeshPart(chunk: TrackCollisionRegistry.CollisionChunk):
 				em:AddTriangle(vIds[chunk.tris[i]], vIds[chunk.tris[i + 1]], vIds[chunk.tris[i + 2]])
 			end
 			if extrudeBackface then
+				local thickness = if isThinDeck then 0.15 else 0.05
 				local backIds: { number } = table.create(#vIds)
 				for i = 1, #chunk.verts, 3 do
 					table.insert(
 						backIds,
-						em:AddVertex(Vector3.new(chunk.verts[i], chunk.verts[i + 1] - 0.05, chunk.verts[i + 2]))
+						em:AddVertex(Vector3.new(chunk.verts[i], chunk.verts[i + 1] - thickness, chunk.verts[i + 2]))
 					)
 				end
+				local dirEdges: { [number]: { [number]: boolean } } = {}
 				for i = 1, #chunk.tris, 3 do
-					em:AddTriangle(backIds[chunk.tris[i + 2]], backIds[chunk.tris[i + 1]], backIds[chunk.tris[i]])
+					local a, b, c = chunk.tris[i], chunk.tris[i + 1], chunk.tris[i + 2]
+					em:AddTriangle(backIds[c], backIds[b], backIds[a])
+					dirEdges[a] = dirEdges[a] or {}
+					dirEdges[a][b] = true
+					dirEdges[b] = dirEdges[b] or {}
+					dirEdges[b][c] = true
+					dirEdges[c] = dirEdges[c] or {}
+					dirEdges[c][a] = true
+				end
+				for i = 1, #chunk.tris, 3 do
+					local a, b, c = chunk.tris[i], chunk.tris[i + 1], chunk.tris[i + 2]
+					local pairs = { { a, b }, { b, c }, { c, a } }
+					for _, edge in pairs do
+						local u, v = edge[1], edge[2]
+						if not (dirEdges[v] and dirEdges[v][u]) then
+							em:AddTriangle(vIds[u], backIds[u], backIds[v])
+							em:AddTriangle(vIds[u], backIds[v], vIds[v])
+						end
+					end
 				end
 			end
 			return AssetService:CreateMeshPartAsync(Content.fromObject(em), {
@@ -341,8 +373,8 @@ local function buildChunkMeshPart(chunk: TrackCollisionRegistry.CollisionChunk):
 			})
 		end)
 	end
-	local ok, res = tryCreate(false, Enum.CollisionFidelity.PreciseConvexDecomposition)
-	if not ok then
+	local ok, res = tryCreate(isThinDeck, Enum.CollisionFidelity.PreciseConvexDecomposition)
+	if not ok and not isThinDeck then
 		ok, res = tryCreate(true, Enum.CollisionFidelity.PreciseConvexDecomposition)
 	end
 	if not ok then
@@ -637,6 +669,7 @@ function GreyboxKartServer.start()
 			phase = sessionPhase,
 			config = sessionConfig,
 			localP2Active = localP2State ~= nil,
+			inLobbySession = inLobbySession,
 		}
 		if targetPlayer ~= nil then
 			sessionStateRemote:FireClient(targetPlayer, payload)
@@ -843,6 +876,10 @@ function GreyboxKartServer.start()
 		applySessionStart(sessionConfig, localP2Owner, inLobbySession)
 	end
 
+	local function getLobbyUserId(player: Player): number
+		return if player.UserId ~= 0 then player.UserId else 1
+	end
+
 	sessionCommandRemote.OnServerEvent:Connect(function(player: Player, cmd: any, payload: any)
 		if cmd == "REQUEST_STATE" then
 			broadcastSessionState(player)
@@ -850,16 +887,16 @@ function GreyboxKartServer.start()
 		elseif cmd == "START_RACE" then
 			applySessionStart(payload, player, false)
 		elseif cmd == "RETURN_TO_MENU" then
+			if inLobbySession then
+				LobbyState.removePlayer(lobby, getLobbyUserId(player))
+				broadcastLobbyState(nil)
+			end
 			inLobbySession = false
 			teardownMatchWorld()
 			sessionPhase = "MENU"
 			broadcastSessionState(nil)
 		end
 	end)
-
-	local function getLobbyUserId(player: Player): number
-		return if player.UserId ~= 0 then player.UserId else 1
-	end
 
 	local function handleReturnToLobby()
 		LobbyState.returnToLobby(lobby)
@@ -932,8 +969,27 @@ function GreyboxKartServer.start()
 				end
 			end
 		elseif cmd == "RETURN_TO_LOBBY" then
-			if uid == lobby.hostUserId and inLobbySession then
-				handleReturnToLobby()
+			if inLobbySession then
+				if uid == lobby.hostUserId then
+					handleReturnToLobby()
+				else
+					local inRoster = false
+					for _, lp in ipairs(lobby.players) do
+						if lp.userId == uid then
+							inRoster = true
+							break
+						end
+					end
+					if inRoster then
+						sessionStateRemote:FireClient(player, {
+							phase = "LOBBY",
+							config = sessionConfig,
+							localP2Active = false,
+							inLobbySession = true,
+						})
+						broadcastLobbyState(player)
+					end
+				end
 			end
 		elseif cmd == "CREATE_RESERVED_SERVER" then
 			if uid == lobby.hostUserId then
@@ -1877,6 +1933,10 @@ function GreyboxKartServer.start()
 					isRescuing = KartSolver.isRescuing(dummyState),
 					hasItemAnimation = dummyAnimSuppressed,
 					worldQuery = worldQuery,
+					drivelineQuadCenters = activeTrack.drivelineQuadCenters,
+					drivelineBranches = activeTrack.drivelineBranches,
+					activeBranchIdx = dummyState.lastRescueBranchIdx,
+					hintQuadIdx = dummyState.lastRescueQuadIdx,
 				})
 				dummyState.airborneDescentTicks = nextDummyDescent
 				local dummyStuck = AIController.stepStuckWatchdog(
@@ -1985,6 +2045,10 @@ function GreyboxKartServer.start()
 					isRescuing = KartSolver.isRescuing(extra.state),
 					hasItemAnimation = extraAnimSuppressed,
 					worldQuery = worldQuery,
+					drivelineQuadCenters = activeTrack.drivelineQuadCenters,
+					drivelineBranches = activeTrack.drivelineBranches,
+					activeBranchIdx = extra.state.lastRescueBranchIdx,
+					hintQuadIdx = extra.state.lastRescueQuadIdx,
 				})
 				extra.state.airborneDescentTicks = nextExtraDescent
 				local extraStuck = AIController.stepStuckWatchdog(
@@ -2086,6 +2150,10 @@ function GreyboxKartServer.start()
 					isRescuing = KartSolver.isRescuing(localP2State),
 					hasItemAnimation = ItemEffectState.isDriverInputSuppressed(localP2State.itemEffect),
 					worldQuery = worldQuery,
+					drivelineQuadCenters = activeTrack.drivelineQuadCenters,
+					drivelineBranches = activeTrack.drivelineBranches,
+					activeBranchIdx = localP2State.lastRescueBranchIdx,
+					hintQuadIdx = localP2State.lastRescueQuadIdx,
 				})
 				localP2State.airborneDescentTicks = nextP2Descent
 				if
@@ -2182,6 +2250,10 @@ function GreyboxKartServer.start()
 					isRescuing = KartSolver.isRescuing(entry.state),
 					hasItemAnimation = ItemEffectState.isDriverInputSuppressed(entry.state.itemEffect),
 					worldQuery = worldQuery,
+					drivelineQuadCenters = activeTrack.drivelineQuadCenters,
+					drivelineBranches = activeTrack.drivelineBranches,
+					activeBranchIdx = entry.state.lastRescueBranchIdx,
+					hintQuadIdx = entry.state.lastRescueQuadIdx,
 				})
 				entry.state.airborneDescentTicks = nextPDescent
 				if
