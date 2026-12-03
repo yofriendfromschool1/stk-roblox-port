@@ -5,10 +5,10 @@
   "creator_user_id": "7225229891",
   "submeshes": {
     "Submesh_00_submesh": {
-      "modelAssetId": "131644866244114",
+      "modelAssetId": "87841965225614",
       "glbFile": "build/tracks/olivermath/submesh_00_submesh.glb",
-      "texture": "",
-      "meshId": "rbxassetid://136907660787233",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://80495152799542",
       "meshSize": [
         143.34463500976562,
         42.91272735595703,
@@ -269,10 +269,10 @@
       "importFlipY180": true
     },
     "AuxNonCtfMesh_00_submesh": {
-      "modelAssetId": "91672008480505",
+      "modelAssetId": "125903786123943",
       "glbFile": "build/tracks/olivermath/auxnonctfmesh_00_submesh.glb",
-      "texture": "",
-      "meshId": "rbxassetid://122165857099614",
+      "texture": "auxnonctfmesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://89445658062216",
       "meshSize": [
         114.97566223144531,
         4.786287307739258,
@@ -593,10 +593,10 @@
       "importFlipY180": true
     },
     "Lib_stklib_pencilPaint_a_00_submesh": {
-      "modelAssetId": "85137529382148",
+      "modelAssetId": "137218983282425",
       "glbFile": "build/tracks/olivermath/lib_stklib_pencilpaint_a_00_submesh.glb",
-      "texture": "",
-      "meshId": "rbxassetid://76605901420080",
+      "texture": "lib_stklib_pencilpaint_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://100873463839953",
       "meshSize": [
         20.389516830444336,
         1.4319462776184082,
@@ -739,7 +739,10 @@
     "stk_glassOrangeCocktail_a.png": "rbxassetid://72057439287623",
     "stk_terminalScreen_a.png": "rbxassetid://75329550167109",
     "stk_warningPanel_a.png": "rbxassetid://96781397213161",
-    "tv.png": "rbxassetid://114686190572648"
+    "tv.png": "rbxassetid://114686190572648",
+    "auxnonctfmesh_00_submesh_vcol_cc0.png": "rbxassetid://114019590499977",
+    "lib_stklib_pencilpaint_a_00_submesh_vcol_cc0.png": "rbxassetid://76868612102572",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://87023805232229"
   },
   "textureDecalIds": {
     "beachball_substitute_cc0.png": "114510529759566",
@@ -778,6 +781,9 @@
     "stklib_conifer_a_low.png": "138827352308160",
     "stkt_rustedMetal_a.png": "84761689681417",
     "stktex_rope_a.png": "85635238234555",
-    "tv.png": "125847945668334"
+    "tv.png": "125847945668334",
+    "auxnonctfmesh_00_submesh_vcol_cc0.png": "139344222599416",
+    "lib_stklib_pencilpaint_a_00_submesh_vcol_cc0.png": "128894657492658",
+    "submesh_00_submesh_vcol_cc0.png": "92909565047534"
   }
 }

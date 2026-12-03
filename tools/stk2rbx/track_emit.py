@@ -28,8 +28,9 @@ from .kart_emit import (
 )
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
+from .substitute_textures import write_png
 from .track_profiles import ChunkRules, TrackProfile, get_profile
-from .track_scene import PlacedModel, camel_prefix, resolve_scene, resolve_track_objects
+from .track_scene import PlacedModel, _skip_for_forward_track, camel_prefix, resolve_scene, resolve_track_objects, stk_bool
 from .xml_parser import parse_materials_xml
 
 Vec3 = tuple[float, float, float]
@@ -588,8 +589,9 @@ def parse_scene_items(
     scene_root: ET.Element,
     track_tris: Optional[Sequence[tuple[Vec3, Vec3, Vec3, str]]] = None,
     strict: bool = True,
+    is_ctf: bool = False,
 ) -> list[dict[str, Any]]:
-    """Extract track items from scene.xml with STK Track::itemCommand ground drop -> Roblox studs."""
+    """Extract track items from scene.xml (src/tracks/track.cpp:L2333-L2344, L2751-L2838; xml_node.cpp:L432)."""
     tag_map = {
         "item": "item",
         "banana": "banana",
@@ -602,14 +604,26 @@ def parse_scene_items(
     items: list[dict[str, Any]] = []
     idx = 0
     for el in scene_root:
+        # Easter eggs are only spawned in Easter Egg Hunt mode (track.cpp:L2782-L2787).
+        if el.tag == "easter-egg":
+            continue
         item_type = tag_map.get(el.tag)
         if not item_type:
             continue
+        if _skip_for_forward_track(el):
+            continue
+        ctf = stk_bool(el.attrib.get("ctf"))
+        if (is_ctf and not ctf) or (not is_ctf and ctf):
+            continue
         idx += 1
-        sx = float(el.attrib.get("x", "0"))
-        sy = float(el.attrib.get("y", "0"))
-        sz = float(el.attrib.get("z", "0"))
-        drop = el.attrib.get("drop", "true").lower() not in ("false", "0", "n")
+        if "xyz" in el.attrib:
+            sx, sy, sz = _floats(el.attrib["xyz"], 3)
+        else:
+            sx = float(el.attrib.get("x", "0"))
+            # Default Y=1000 when omitted so drop raycast lands on track (track.cpp:L2771).
+            sy = float(el.attrib.get("y", "1000"))
+            sz = float(el.attrib.get("z", "0"))
+        drop = stk_bool(el.attrib["drop"]) if "drop" in el.attrib else True
         if drop and track_tris is not None:
             hit = _raycast_down_stk(sx, sy + 0.1, sz, track_tris)
             if hit is None:
@@ -634,12 +648,124 @@ def sanitize_tex_stem(tex: str) -> str:
     return re.sub(r"[^A-Za-z0-9_]+", "_", stem).strip("_") or "submesh"
 
 
+def _bake_untextured_vcolor_submesh(
+    sub: SpmSubmeshGeom,
+    part_name: str,
+    vcolor_tex_dir: Optional[Path],
+) -> tuple[SpmSubmeshGeom, Optional[list[int]], Optional[str]]:
+    """Bake SPM vertex colors of an untextured submesh into either uniform RGB or a CC0 palette PNG."""
+    if sub.texture_1 or not sub.vcolors_srgb:
+        return sub, None, None
+    vcols = sub.vcolors_srgb
+    if all(c == (255, 255, 255) for c in vcols):
+        return sub, None, None
+
+    tri_colors: list[tuple[int, int, int]] = []
+    idxs = sub.indices_stk
+    for k in range(0, len(idxs) - 2, 3):
+        c0 = vcols[idxs[k]]
+        c1 = vcols[idxs[k + 1]]
+        c2 = vcols[idxs[k + 2]]
+        if c0 == c1 == c2:
+            tri_colors.append(c0)
+        else:
+            tri_colors.append(
+                (
+                    (c0[0] + c1[0] + c2[0] + 1) // 3,
+                    (c0[1] + c1[1] + c2[1] + 1) // 3,
+                    (c0[2] + c1[2] + c2[2] + 1) // 3,
+                )
+            )
+    if not tri_colors:
+        return sub, None, None
+
+    palette = sorted(set(tri_colors))
+    if len(palette) == 1:
+        return sub, list(palette[0]), None
+    if vcolor_tex_dir is None:
+        return sub, None, None
+
+    cols = 1
+    while cols * cols < len(palette):
+        cols *= 2
+    swatch = 8
+    img_size = cols * swatch
+    pixels: list[tuple[int, int, int, int]] = [(255, 255, 255, 255)] * (img_size * img_size)
+    color_to_idx: dict[tuple[int, int, int], int] = {}
+    for ci, (r, g, b) in enumerate(palette):
+        color_to_idx[(r, g, b)] = ci
+        row, col = ci // cols, ci % cols
+        rgba = (r, g, b, 255)
+        for py in range(row * swatch, (row + 1) * swatch):
+            base = py * img_size + col * swatch
+            for px_off in range(swatch):
+                pixels[base + px_off] = rgba
+
+    tex_name = f"{part_name.lower()}_vcol_cc0.png"
+    vcolor_tex_dir.mkdir(parents=True, exist_ok=True)
+    write_png(vcolor_tex_dir / tex_name, img_size, img_size, pixels)
+
+    uv_by_ci = [
+        ((ci % cols * swatch + 4.0) / img_size, (ci // cols * swatch + 4.0) / img_size)
+        for ci in range(len(palette))
+    ]
+    new_pos: list[Vec3] = []
+    new_norm: list[Vec3] = []
+    new_uv: list[tuple[float, float]] = []
+    new_idx: list[int] = []
+    remap: dict[tuple[int, int], int] = {}
+    for t_idx, col_rgb in enumerate(tri_colors):
+        ci = color_to_idx[col_rgb]
+        uv = uv_by_ci[ci]
+        base = t_idx * 3
+        for j in range(3):
+            orig_v = idxs[base + j]
+            key = (orig_v, ci)
+            nv = remap.get(key)
+            if nv is None:
+                nv = len(new_pos)
+                remap[key] = nv
+                new_pos.append(sub.positions_stk[orig_v])
+                new_norm.append(sub.normals_stk[orig_v])
+                new_uv.append(uv)
+            new_idx.append(nv)
+
+    remapped = dataclasses.replace(
+        sub,
+        positions_stk=new_pos,
+        normals_stk=new_norm,
+        uv1=new_uv,
+        indices_stk=new_idx,
+    )
+    return remapped, None, tex_name
+
+
+def _uniform_vcolor_tint(sub: SpmSubmeshGeom) -> Optional[list[int]]:
+    """Return [r, g, b] when a textured submesh carries a near-uniform non-white vertex-color tint."""
+    if not sub.texture_1 or not sub.vcolors_srgb:
+        return None
+    vcols = sub.vcolors_srgb
+    rs = [c[0] for c in vcols]
+    gs = [c[1] for c in vcols]
+    bs = [c[2] for c in vcols]
+    if max(rs) - min(rs) > 8 or max(gs) - min(gs) > 8 or max(bs) - min(bs) > 8:
+        return None
+    n = len(vcols)
+    avg_r = round(sum(rs) / n)
+    avg_g = round(sum(gs) / n)
+    avg_b = round(sum(bs) / n)
+    if max(255 - avg_r, 255 - avg_g, 255 - avg_b) < 12:
+        return None
+    return [avg_r, avg_g, avg_b]
+
+
 def _export_spm_submeshes(
     spm_path: Path,
     out_glb_dir: Path,
     prefix: str,
     only_textures: Optional[Sequence[str]] = None,
     skip_textures: Optional[Sequence[str]] = None,
+    vcolor_tex_dir: Optional[Path] = None,
 ) -> list[dict[str, Any]]:
     mesh = read_spm_mesh(spm_path)
     only_set = {t.lower() for t in only_textures} if only_textures is not None else None
@@ -650,7 +776,11 @@ def _export_spm_submeshes(
         tl = sub.texture_1.lower()
         if only_set is not None and tl not in only_set:
             continue
-        sub_rbx = convert_submesh_to_rbx(sub)
+        stem = sanitize_tex_stem(sub.texture_1)
+        part_name = f"{prefix}_{sub.submesh_index:02d}_{stem}"
+        baked_sub, uniform_rgb, baked_tex = _bake_untextured_vcolor_submesh(sub, part_name, vcolor_tex_dir)
+        tint_rgb = _uniform_vcolor_tint(sub) if baked_tex is None and uniform_rgb is None else None
+        sub_rbx = convert_submesh_to_rbx(baked_sub)
         verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=0.15)
 
         bmin = sub_rbx.bbox_min_studs
@@ -663,8 +793,6 @@ def _export_spm_submeshes(
             round(bmax[1] - bmin[1], 4),
             round(bmax[2] - bmin[2], 4),
         ]
-        stem = sanitize_tex_stem(sub.texture_1)
-        part_name = f"{prefix}_{sub.submesh_index:02d}_{stem}"
         glb_rel = ""
         if tl not in skip_set:
             centered_positions = [(p[0] - cx, p[1] - cy, p[2] - cz) for p in sub_rbx.positions_studs]
@@ -685,18 +813,21 @@ def _export_spm_submeshes(
             )
             glb_rel = f"{out_glb_dir.as_posix().rstrip('/')}/{glb_name}"
 
-        results.append(
-            {
-                "part_name": part_name,
-                "submesh_index": sub.submesh_index,
-                "texture_1": sub.texture_1,
-                "vertex_count": len(sub_rbx.positions_studs),
-                "triangle_count": len(sub_rbx.indices_rbx) // 3,
-                "world_center_studs": [round(cx, 5), round(cy, 5), round(cz, 5)],
-                "size_studs": size_studs,
-                "glb_file": glb_rel,
-            }
-        )
+        entry: dict[str, Any] = {
+            "part_name": part_name,
+            "submesh_index": sub.submesh_index,
+            "texture_1": baked_tex or sub.texture_1,
+            "vertex_count": len(sub_rbx.positions_studs),
+            "triangle_count": len(sub_rbx.indices_rbx) // 3,
+            "world_center_studs": [round(cx, 5), round(cy, 5), round(cz, 5)],
+            "size_studs": size_studs,
+            "glb_file": glb_rel,
+        }
+        if uniform_rgb is not None:
+            entry["vertex_color_rgb"] = uniform_rgb
+        if tint_rgb is not None:
+            entry["vertex_color_tint"] = tint_rgb
+        results.append(entry)
     return results
 
 
@@ -751,6 +882,7 @@ def export_track_glbs(
     library_root: Optional[Path] = None,
     profile: Optional[TrackProfile] = None,
     assets_root: Optional[Path] = None,
+    vcolor_tex_dir: Optional[Path] = None,
 ) -> dict[str, Any]:
     """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
 
@@ -770,6 +902,7 @@ def export_track_glbs(
         prefix="Submesh",
         only_textures=only_textures,
         skip_textures=skip_tex,
+        vcolor_tex_dir=vcolor_tex_dir,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
@@ -800,7 +933,7 @@ def export_track_glbs(
         for aux_spm, aux_prefix in aux_specs:
             p = track_dir / aux_spm
             if p.exists():
-                parts = _export_spm_submeshes(p, out_glb_dir, prefix=aux_prefix)
+                parts = _export_spm_submeshes(p, out_glb_dir, prefix=aux_prefix, vcolor_tex_dir=vcolor_tex_dir)
                 for sp in parts:
                     sp["model"] = aux_spm
                     sp["prefix"] = aux_prefix
@@ -818,7 +951,12 @@ def export_track_glbs(
                     continue
                 prefix = f"Lib_{lname}" if first_visual else f"Lib_{lname}_{camel_prefix(child.model)}"
                 first_visual = False
-                parts = _export_spm_submeshes(child.source_dir / child.model, out_glb_dir, prefix=prefix)
+                parts = _export_spm_submeshes(
+                    child.source_dir / child.model,
+                    out_glb_dir,
+                    prefix=prefix,
+                    vcolor_tex_dir=vcolor_tex_dir,
+                )
                 for sp in parts:
                     sp["library_name"] = lname
                     sp["model"] = child.model
@@ -1087,10 +1225,194 @@ def _split_connected_components(
     return components
 
 
+def _is_tri_road_near_stk(
+    p0: Vec3,
+    p1: Vec3,
+    p2: Vec3,
+    quad_centers_stk: Sequence[tuple[float, ...]],
+    road_dist_m: float,
+    road_dist_sq: float,
+    y_pad_m: float = 3.0,
+) -> bool:
+    """True if triangle bbox (in Roblox studs) overlaps any driveline quad within ``road_dist_m``."""
+    min_x = min(p0[0], p1[0], p2[0]) * METERS_PER_STUD
+    max_x = max(p0[0], p1[0], p2[0]) * METERS_PER_STUD
+    min_y = min(p0[1], p1[1], p2[1]) * METERS_PER_STUD - y_pad_m
+    max_y = max(p0[1], p1[1], p2[1]) * METERS_PER_STUD + y_pad_m
+    min_z = min(-p0[2], -p1[2], -p2[2]) * METERS_PER_STUD
+    max_z = max(-p0[2], -p1[2], -p2[2]) * METERS_PER_STUD
+    for q in quad_centers_stk:
+        qx = q[0]
+        qz = q[-1]
+        if qx < min_x - road_dist_m or qx > max_x + road_dist_m:
+            continue
+        if qz < min_z - road_dist_m or qz > max_z + road_dist_m:
+            continue
+        if len(q) >= 3 and (q[1] < min_y or q[1] > max_y):
+            continue
+        cx = min(max(qx, min_x), max_x)
+        cz = min(max(qz, min_z), max_z)
+        if (qx - cx) ** 2 + (qz - cz) ** 2 <= road_dist_sq:
+            return True
+    return False
+
+
+def _subdivide_near_driveline_tris(
+    pos: list[Vec3],
+    idxs: Sequence[int],
+    quad_centers_stk: Sequence[tuple[float, ...]],
+    road_dist_m: float = 14.0,
+    max_edge_studs: float = 16.0,
+    max_depth: int = 3,
+) -> list[tuple[int, int, int]]:
+    """Midpoint-subdivide oversized triangles overlapping the driveline corridor."""
+    road_dist_sq = road_dist_m * road_dist_m
+    edge_mid: dict[tuple[int, int], int] = {}
+    out: list[tuple[int, int, int]] = []
+
+    def get_mid(a: int, b: int) -> int:
+        key = (a, b) if a < b else (b, a)
+        existing = edge_mid.get(key)
+        if existing is not None:
+            return existing
+        pa, pb = pos[a], pos[b]
+        idx = len(pos)
+        pos.append((0.5 * (pa[0] + pb[0]), 0.5 * (pa[1] + pb[1]), 0.5 * (pa[2] + pb[2])))
+        edge_mid[key] = idx
+        return idx
+
+    def process(i0: int, i1: int, i2: int, depth: int) -> None:
+        p0, p1, p2 = pos[i0], pos[i1], pos[i2]
+        if depth < max_depth:
+            longest = max(math.dist(p0, p1), math.dist(p1, p2), math.dist(p2, p0))
+            if longest > max_edge_studs and _is_tri_road_near_stk(
+                p0, p1, p2, quad_centers_stk, road_dist_m, road_dist_sq
+            ):
+                a = get_mid(i0, i1)
+                b = get_mid(i1, i2)
+                c = get_mid(i2, i0)
+                process(i0, a, c, depth + 1)
+                process(a, i1, b, depth + 1)
+                process(c, b, i2, depth + 1)
+                process(a, b, c, depth + 1)
+                return
+        out.append((i0, i1, i2))
+
+    for k in range(0, len(idxs) - 2, 3):
+        process(idxs[k], idxs[k + 1], idxs[k + 2], 0)
+    return out
+
+
+def _split_large_floor_group(
+    tri_list: list[tuple[int, int, int]],
+    pos: Sequence[Vec3],
+    max_tris: int = 24,
+) -> list[list[tuple[int, int, int]]]:
+    """Recursively bisect large floor patches along their widest XZ axis for compact V-HACD chunks."""
+    if len(tri_list) <= max_tris:
+        return [tri_list]
+    xs = [(pos[i0][0] + pos[i1][0] + pos[i2][0]) / 3.0 for i0, i1, i2 in tri_list]
+    zs = [(pos[i0][2] + pos[i1][2] + pos[i2][2]) / 3.0 for i0, i1, i2 in tri_list]
+    span_x = max(xs) - min(xs)
+    span_z = max(zs) - min(zs)
+    key_fn = (
+        (lambda idx: (pos[tri_list[idx][0]][0] + pos[tri_list[idx][1]][0] + pos[tri_list[idx][2]][0]) / 3.0)
+        if span_x >= span_z
+        else (lambda idx: (pos[tri_list[idx][0]][2] + pos[tri_list[idx][1]][2] + pos[tri_list[idx][2]][2]) / 3.0)
+    )
+    order = sorted(range(len(tri_list)), key=key_fn)
+    mid = len(order) // 2
+    left = [tri_list[i] for i in order[:mid]]
+    right = [tri_list[i] for i in order[mid:]]
+    return _split_large_floor_group(left, pos, max_tris) + _split_large_floor_group(right, pos, max_tris)
+
+
+def _extrude_floor_chunk_studs(
+    local_world: Sequence[Vec3],
+    chunk_tris: Sequence[int],
+    thickness: float,
+) -> tuple[list[Vec3], list[int]]:
+    """Extrude an upward-facing floor patch downward into a watertight closed solid."""
+    if thickness <= 0.0 or not chunk_tris:
+        return list(local_world), list(chunk_tris)
+
+    weld_map: dict[tuple[float, float, float], int] = {}
+    welded_verts: list[Vec3] = []
+    vert_remap: list[int] = []
+    for v in local_world:
+        key = (round(v[0], 4), round(v[1], 4), round(v[2], 4))
+        idx = weld_map.get(key)
+        if idx is None:
+            idx = len(welded_verts)
+            weld_map[key] = idx
+            welded_verts.append(v)
+        vert_remap.append(idx)
+
+    welded_tris: list[tuple[int, int, int]] = []
+    edge_counts: dict[tuple[int, int], int] = defaultdict(int)
+    for k in range(0, len(chunk_tris) - 2, 3):
+        a = vert_remap[chunk_tris[k] - 1]
+        b = vert_remap[chunk_tris[k + 1] - 1]
+        c = vert_remap[chunk_tris[k + 2] - 1]
+        if a == b or b == c or c == a:
+            continue
+        welded_tris.append((a, b, c))
+        edge_counts[(a, b)] += 1
+        edge_counts[(b, c)] += 1
+        edge_counts[(c, a)] += 1
+
+    if not welded_tris:
+        return list(local_world), list(chunk_tris)
+
+    is_manifold = all(cnt == 1 for cnt in edge_counts.values())
+    if is_manifold:
+        n = len(welded_verts)
+        out_verts = list(welded_verts) + [(v[0], v[1] - thickness, v[2]) for v in welded_verts]
+        out_tris: list[int] = []
+        for a, b, c in welded_tris:
+            out_tris.extend((a + 1, b + 1, c + 1))
+            out_tris.extend((c + 1 + n, b + 1 + n, a + 1 + n))
+        for u, v in edge_counts:
+            if (v, u) not in edge_counts:
+                out_tris.extend((u + 1, u + 1 + n, v + 1 + n))
+                out_tris.extend((u + 1, v + 1 + n, v + 1))
+        return out_verts, out_tris
+
+    # Non-manifold fallback (overlapping planks): extrude each triangle into an isolated 6-vert prism.
+    out_verts = []
+    out_tris = []
+    for a, b, c in welded_tris:
+        base = len(out_verts)
+        p0, p1, p2 = welded_verts[a], welded_verts[b], welded_verts[c]
+        out_verts.extend(
+            [
+                p0,
+                p1,
+                p2,
+                (p0[0], p0[1] - thickness, p0[2]),
+                (p1[0], p1[1] - thickness, p1[2]),
+                (p2[0], p2[1] - thickness, p2[2]),
+            ]
+        )
+        out_tris.extend(
+            [
+                base + 1, base + 2, base + 3,
+                base + 6, base + 5, base + 4,
+                base + 1, base + 4, base + 5,
+                base + 1, base + 5, base + 2,
+                base + 2, base + 5, base + 6,
+                base + 2, base + 6, base + 3,
+                base + 3, base + 6, base + 4,
+                base + 3, base + 4, base + 1,
+            ]
+        )
+    return out_verts, out_tris
+
+
 def _chunk_submesh_per_material(
     sub_rbx: SpmSubmeshGeom,
     material_name: str,
-    all_quad_centers_stk: Sequence[tuple[float, float]],
+    all_quad_centers_stk: Sequence[tuple[float, ...]],
     rules: Optional[ChunkRules] = None,
     is_slowdown: bool = False,
 ) -> list[dict[str, Any]]:
@@ -1106,12 +1428,20 @@ def _chunk_submesh_per_material(
     if is_slowdown and rules.split_slowdown_components and zoned is not None:
         zoned = (min(zoned[0], 12.0), min(zoned[1] or 4.0, 4.0), zoned[2], zoned[3])
     near_dist_sq = rules.near_dist_m * rules.near_dist_m
+    road_dist_m = 10.0
+    road_dist_sq = road_dist_m * road_dist_m
     cells: dict[tuple[int, int, int, int, int, int], list[tuple[int, int, int]]] = defaultdict(list)
+    fine_floor_keys: set[tuple[int, int, int, int, int, int]] = set()
 
-    pos = sub_rbx.positions_studs
-    idxs = sub_rbx.indices_rbx
-    for k in range(0, len(idxs) - 2, 3):
-        i0, i1, i2 = idxs[k], idxs[k + 1], idxs[k + 2]
+    pos = list(sub_rbx.positions_studs)
+    orig_vert_count = len(pos)
+    if rules.zone_everything and not single_chunk and all_quad_centers_stk:
+        tri_iter = _subdivide_near_driveline_tris(pos, sub_rbx.indices_rbx, all_quad_centers_stk)
+    else:
+        idxs = sub_rbx.indices_rbx
+        tri_iter = [(idxs[k], idxs[k + 1], idxs[k + 2]) for k in range(0, len(idxs) - 2, 3)]
+
+    for i0, i1, i2 in tri_iter:
         p0, p1, p2 = pos[i0], pos[i1], pos[i2]
         e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
         e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
@@ -1128,7 +1458,15 @@ def _chunk_submesh_per_material(
         if nlen < 1e-3 or (max_edge > 1e-6 and (nlen / max_edge) < rules.min_altitude_studs):
             continue
         nny = ny / nlen
-        band = (0 if nny > 0.35 else (1 if nny >= -0.35 else 2)) if split_bands else 0
+        was_sub = i0 >= orig_vert_count or i1 >= orig_vert_count or i2 >= orig_vert_count
+        road_near = (
+            rules.zone_everything
+            and not single_chunk
+            and zoned is not None
+            and _is_tri_road_near_stk(p0, p1, p2, all_quad_centers_stk, road_dist_m, road_dist_sq)
+        )
+        floor_thresh = 0.55 if (road_near or was_sub) else 0.35
+        band = (0 if nny > floor_thresh else (1 if nny >= -0.35 else 2)) if split_bands else 0
         # Split opposing walls (left vs right tunnel wall) into separate normal quadrants
         wdir = (int((math.atan2(nz, nx) + math.pi) / (math.pi * 0.5)) % 4) if band == 1 else 0
 
@@ -1139,18 +1477,44 @@ def _chunk_submesh_per_material(
             key = (0, band, wdir, 0, 0, 0)
         elif zoned is not None:
             near_xz, near_y, far_xz, far_y = zoned
-            cx_m = cx_studs * METERS_PER_STUD
-            cz_m = -cz_studs * METERS_PER_STUD
-            near = any((cx_m - qx) ** 2 + (cz_m - qz) ** 2 <= near_dist_sq for qx, qz in all_quad_centers_stk)
-            cell_xz, cell_y = (near_xz, near_y) if near else (far_xz, far_y)
-            key = (
-                0 if near else 1,
-                band,
-                wdir,
-                math.floor(cx_studs / cell_xz),
-                math.floor(cy_studs / cell_y) if cell_y else 0,
-                math.floor(cz_studs / cell_xz),
-            )
+            if rules.zone_everything and was_sub and band != 0:
+                cell_xz = min(near_xz, 8.0)
+                cell_y = min(near_y or 4.0, 4.0)
+                key = (
+                    -1,
+                    band,
+                    wdir,
+                    math.floor(cx_studs / cell_xz),
+                    math.floor(cy_studs / cell_y),
+                    math.floor(cz_studs / cell_xz),
+                )
+            elif rules.zone_everything and band == 0 and (road_near or was_sub):
+                cell_xz = min(near_xz, 12.0)
+                cell_y = min(near_y or 4.0, 4.0)
+                key = (
+                    -1,
+                    band,
+                    wdir,
+                    math.floor(cx_studs / cell_xz),
+                    math.floor(cy_studs / cell_y),
+                    math.floor(cz_studs / cell_xz),
+                )
+                fine_floor_keys.add(key)
+            else:
+                cx_m = cx_studs * METERS_PER_STUD
+                cz_m = -cz_studs * METERS_PER_STUD
+                near = any(
+                    (cx_m - q[0]) ** 2 + (cz_m - q[-1]) ** 2 <= near_dist_sq for q in all_quad_centers_stk
+                )
+                cell_xz, cell_y = (near_xz, near_y) if near else (far_xz, far_y)
+                key = (
+                    0 if near else 1,
+                    band,
+                    wdir,
+                    math.floor(cx_studs / cell_xz),
+                    math.floor(cy_studs / cell_y) if cell_y else 0,
+                    math.floor(cz_studs / cell_xz),
+                )
         else:
             cell = rules.cell_by_material.get(mat_lower, rules.default_cell)
             key = (0, band, wdir, math.floor(cx_studs / cell), 0, math.floor(cz_studs / cell))
@@ -1159,7 +1523,11 @@ def _chunk_submesh_per_material(
     chunks: list[dict[str, Any]] = []
     for key in sorted(cells.keys()):
         raw_tris = cells[key]
-        groups = _split_connected_components(raw_tris, pos) if (is_slowdown and rules.split_slowdown_components) else [raw_tris]
+        is_fine_floor = key in fine_floor_keys
+        should_split = (is_slowdown and rules.split_slowdown_components) or (is_fine_floor and len(raw_tris) > 1)
+        groups = _split_connected_components(raw_tris, pos) if should_split else [raw_tris]
+        if is_fine_floor:
+            groups = [sub_grp for grp in groups for sub_grp in _split_large_floor_group(grp, pos, max_tris=24)]
         for tri_list in groups:
             remap: dict[int, int] = {}
             local_world: list[Vec3] = []
@@ -1170,6 +1538,10 @@ def _chunk_submesh_per_material(
                         remap[orig] = len(local_world) + 1
                         local_world.append(pos[orig])
                     chunk_tris.append(remap[orig])
+            if is_fine_floor and rules.extrude_floor_thickness_studs > 0.0:
+                local_world, chunk_tris = _extrude_floor_chunk_studs(
+                    local_world, chunk_tris, rules.extrude_floor_thickness_studs
+                )
             xs = [v[0] for v in local_world]
             ys = [v[1] for v in local_world]
             zs = [v[2] for v in local_world]
@@ -1199,7 +1571,9 @@ def build_track_collision_chunks(
     """Build strictly per-material collision chunks for every physical surface of the track."""
     profile = profile or get_profile(track_dir.name)
     quads = _parse_quads(track_dir / "quads.xml")
-    all_quad_centers = [(0.25 * sum(p[0] for p in q), 0.25 * sum(p[2] for p in q)) for q in quads]
+    all_quad_centers = [
+        (0.25 * sum(p[0] for p in q), 0.25 * sum(p[1] for p in q), 0.25 * sum(p[2] for p in q)) for q in quads
+    ]
     scene_root = ET.parse(track_dir / "scene.xml").getroot()
     library_root = assets_root / "library" if assets_root is not None else None
     scene = resolve_scene(track_dir, scene_root, library_root, profile.ignored_libraries)
@@ -1580,6 +1954,7 @@ def emit_track_rbxmx(
         pos_studs: list[float],
         orient: list[list[float]],
         size_studs: list[float],
+        initial_size_studs: Optional[list[float]] = None,
         extra_attrs: Optional[dict[str, Any]] = None,
     ) -> None:
         pname = sp["part_name"]
@@ -1614,8 +1989,18 @@ def emit_track_rbxmx(
             "ImportFlipY180": bool(meta.get("importFlipY180", False)),
             "DesiredCollisionFidelity": "Box",
         }
+        if initial_size_studs is not None and any(
+            abs(float(a) - float(b)) > 0.02 for a, b in zip(initial_size_studs, size_studs)
+        ):
+            attrs["ExpectedMeshSizeX"] = round(float(initial_size_studs[0]), 4)
+            attrs["ExpectedMeshSizeY"] = round(float(initial_size_studs[1]), 4)
+            attrs["ExpectedMeshSizeZ"] = round(float(initial_size_studs[2]), 4)
         if extra_attrs:
             attrs.update(extra_attrs)
+
+        vcol_rgb = sp.get("vertex_color_rgb") if (profile.material_culling and not tex_id) else None
+        vcol_tint = sp.get("vertex_color_tint") if (profile.material_culling and tex_id and shader != "grass") else None
+        mat_token = 256 if vcol_rgb is not None else 816
 
         props_lines = [
             f'      <Item class="MeshPart" referent="{next_ref()}">',
@@ -1629,15 +2014,18 @@ def emit_track_rbxmx(
         ]
         if cast_shadow is not None:
             props_lines.append(f'          <bool name="CastShadow">{"true" if cast_shadow else "false"}</bool>')
+        if vcol_rgb is not None:
+            packed = 0xFF000000 | (int(vcol_rgb[0]) << 16) | (int(vcol_rgb[1]) << 8) | int(vcol_rgb[2])
+            props_lines.append(f'          <Color3uint8 name="Color3uint8">{packed}</Color3uint8>')
         props_lines.extend(
             [
                 '          <float name="Transparency">0.0</float>',
                 f'          <Content name="MeshId"><url>{_xml_escape(mesh_id)}</url></Content>',
                 f'          <Content name="TextureID"><url>{_xml_escape(tex_id)}</url></Content>',
-                '          <token name="Material">816</token>',
+                f'          <token name="Material">{mat_token}</token>',
                 '          <token name="RenderFidelity">1</token>',
                 '          <token name="CollisionFidelity">2</token>',
-                f'          {xml_vec3("InitialSize", size_studs)}',
+                f'          {xml_vec3("InitialSize", initial_size_studs if initial_size_studs is not None else size_studs)}',
                 f'          {xml_vec3("size", size_studs)}',
                 f'          {_xml_cf("CFrame", pos_studs, orient)}',
                 f'          <BinaryString name="AttributesSerialize">{_encode_rbx_attrs_binary(attrs)}</BinaryString>',
@@ -1646,12 +2034,18 @@ def emit_track_rbxmx(
         )
         target_lines.extend(props_lines)
         if tex_id:
-            target_lines.extend(
+            sa_lines = [
+                f'        <Item class="SurfaceAppearance" referent="{next_ref()}">',
+                "          <Properties>",
+                '            <string name="Name">SurfaceAppearance</string>',
+                f'            <token name="AlphaMode">{alpha_mode}</token>',
+            ]
+            if vcol_tint is not None:
+                sa_lines.append(
+                    f'            <Color3 name="Color"><R>{vcol_tint[0] / 255.0:.6f}</R><G>{vcol_tint[1] / 255.0:.6f}</G><B>{vcol_tint[2] / 255.0:.6f}</B></Color3>'
+                )
+            sa_lines.extend(
                 [
-                    f'        <Item class="SurfaceAppearance" referent="{next_ref()}">',
-                    "          <Properties>",
-                    '            <string name="Name">SurfaceAppearance</string>',
-                    f'            <token name="AlphaMode">{alpha_mode}</token>',
                     f'            <Content name="ColorMap"><url>{_xml_escape(tex_id)}</url></Content>',
                     f'            <Content name="NormalMap"><url>{_xml_escape(nm_id)}</url></Content>',
                     f'            <Content name="RoughnessMap"><url>{_xml_escape(rough_id)}</url></Content>',
@@ -1659,6 +2053,7 @@ def emit_track_rbxmx(
                     "        </Item>",
                 ]
             )
+            target_lines.extend(sa_lines)
         target_lines.append("      </Item>")
 
     surface_lines: list[str] = []
@@ -1707,21 +2102,28 @@ def emit_track_rbxmx(
         if visual_count[mname] > 1:
             base = f"{base}_{seen_count[mname]}"
         scl = inst["scale"]
+        has_zero_scale = bool(inst.get("objectId")) and any(abs(s) <= 1e-4 for s in scl)
+        eff_scl = [1.0, 1.0, 1.0] if has_zero_scale else scl
         for sp in subs:
             pname = sp["part_name"]
             flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
             wpos, worient = _transform_local_center(
-                inst["posStk"], inst["hprDeg"], scl, sp["world_center_studs"], flip_y180
+                inst["posStk"], inst["hprDeg"], eff_scl, sp["world_center_studs"], flip_y180
             )
+            init_sz, _, _ = stk_to_rbx_size(*sp["size_studs"], min_studs=0.05)
             sz, _, _ = stk_to_rbx_size(
-                sp["size_studs"][0] * scl[0],
-                sp["size_studs"][1] * scl[1],
-                sp["size_studs"][2] * scl[2],
+                sp["size_studs"][0] * eff_scl[0],
+                sp["size_studs"][1] * eff_scl[1],
+                sp["size_studs"][2] * eff_scl[2],
                 min_studs=0.05,
             )
             part_name = base if len(subs) == 1 else f"{base}_{sp['submesh_index']:02d}"
-            object_attrs = {"TrackObjectId": inst["objectId"]} if inst.get("objectId") else None
-            append_mesh_part(visual_lines, part_name, sp, wpos, worient, sz, object_attrs)
+            object_attrs: Optional[dict[str, Any]] = None
+            if inst.get("objectId"):
+                object_attrs = {"TrackObjectId": inst["objectId"]}
+                if has_zero_scale:
+                    object_attrs["BaseScaleUnit"] = True
+            append_mesh_part(visual_lines, part_name, sp, wpos, worient, sz, init_sz, object_attrs)
 
     # Library props (Props)
     lib_by_key: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -1743,6 +2145,7 @@ def emit_track_rbxmx(
             pname = sp["part_name"]
             flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
             wpos, worient = _transform_local_center(pos_stk, hpr_deg, scl, sp["world_center_studs"], flip_y180)
+            init_sz, _, _ = stk_to_rbx_size(*sp["size_studs"], min_studs=0.05)
             sz, _, _ = stk_to_rbx_size(
                 sp["size_studs"][0] * scl[0],
                 sp["size_studs"][1] * scl[1],
@@ -1752,7 +2155,7 @@ def emit_track_rbxmx(
             inst_name = f"Prop_{proxy['index']:03d}_{lname}_{sp['submesh_index']}"
             if len({m for (ln, m) in lib_by_key if ln == lname}) > 1:
                 inst_name = f"Prop_{proxy['index']:03d}_{lname}_{camel_prefix(proxy['model'])}_{sp['submesh_index']}"
-            append_mesh_part(prop_lines, inst_name, sp, wpos, worient, sz)
+            append_mesh_part(prop_lines, inst_name, sp, wpos, worient, sz, init_sz)
 
     lines: list[str] = [
         '<roblox version="4">',

@@ -4,6 +4,7 @@
 -- Multi-track plumbing: registry, catalog, per-track materials, environment mapping, Random Track.
 
 local CatalogData = require("../src/shared/menu/CatalogData")
+local ItemWorld = require("../src/shared/items/ItemWorld")
 local LobbyState = require("../src/shared/net/LobbyState")
 local MenuFlow = require("../src/shared/menu/MenuFlow")
 local SandtrackData = require("../src/shared/track/SandtrackData")
@@ -205,12 +206,14 @@ return {
 			local reversed = TrackRegistry.getOriented("olivermath", true)
 			assertTrue(reversed.reversed and #reversed.cannons == 1, "reversed cannons are built")
 			local mines = TrackRegistry.get("mines")
-			local movables, movers, explode = 0, 0, 0
+			local movables, movers, visuals, explode = 0, 0, 0, 0
 			for _, o in mines.trackObjects or {} do
 				if o.kind == "movable" then
 					movables += 1
-				else
+				elseif o.kind == "mover" then
 					movers += 1
+				elseif o.kind == "visual" then
+					visuals += 1
 				end
 				if o.explode == true then
 					explode += 1
@@ -218,11 +221,31 @@ return {
 			end
 			assertEqual(movables, 15, "mines movable crates (network cap)")
 			assertEqual(movers, 3, "mines movers (cart + two wheels)")
+			assertEqual(visuals, 11, "mines visual IPO objects (signal lights, warning signs, carts/gears)")
 			assertEqual(explode, 1, "mines explode objects (the cart)")
 			local oc = TrackCollisionRegistry.load("olivermath")
 			local mc = TrackCollisionRegistry.load("mines")
 			assertTrue(oc ~= nil and #oc > 1000, "olivermath collision chunks load")
 			assertTrue(mc ~= nil and #mc > 1000, "mines collision chunks load")
+
+			local iw = ItemWorld.fromArenaSpec(oliver :: any, "NORMAL_RACE")
+			assertEqual(#iw.items, 33, "olivermath normal-race item count")
+			local counts: { [string]: number } = {}
+			local bananaPos: { number }? = nil
+			for _, it in oliver.items do
+				counts[it.itemType] = (counts[it.itemType] or 0) + 1
+				if it.itemType == "banana" then
+					bananaPos = it.pos
+				end
+			end
+			assertEqual(counts["banana"], 1, "olivermath banana count")
+			assertEqual(counts["item"], 11, "olivermath bonus box count")
+			assertEqual(counts["small-nitro"], 17, "olivermath small-nitro count")
+			assertEqual(counts["big-nitro"], 4, "olivermath big-nitro count")
+			assertTrue(
+				bananaPos ~= nil and math.abs(bananaPos[1] - 12.63) < 0.01 and math.abs(bananaPos[3] - -59.79) < 0.01,
+				"olivermath single banana at STK (12.63, -59.79)"
+			)
 		end,
 	},
 }

@@ -1918,6 +1918,7 @@ class TestTrackObjectEmit(unittest.TestCase):
         "phys_box_tnt.spm": ((-0.5, 0.0, -0.5), (0.5, 1.0, 0.5)),
         "ball.spm": ((-0.4, 0.0, -0.4), (0.4, 0.8, 0.4)),
         "spike.spm": ((-1.0, 0.0, -1.0), (1.0, 1.0, 1.0)),
+        "cloud.spm": ((-1.0, 0.0, -1.0), (1.0, 1.0, 1.0)),
     }
 
     def _bounds(self, path: Path):  # type: ignore[no-untyped-def]
@@ -1931,7 +1932,7 @@ class TestTrackObjectEmit(unittest.TestCase):
         self.assertEqual(kinds["cart.001"], "mover")
         self.assertEqual(kinds["Cube.005"], "movable")
         self.assertEqual(kinds["ball"], "movable")
-        self.assertEqual(kinds["rail"], "")  # ghost animation stays decorative
+        self.assertEqual(kinds["rail"], "visual")  # ghost animation emits visual-only IPO
         self.assertEqual(kinds["wall"], "")  # plain static collision
         self.assertEqual(kinds["spike"], "mover")  # reset flag => static kart-effect body
         self.assertEqual(kinds["rev"], "")
@@ -1946,7 +1947,8 @@ class TestTrackObjectEmit(unittest.TestCase):
         root = ET.fromstring(self.SCENE)
         objs, notes = resolve_track_objects(Path("."), root, self._bounds)
         by_id = {o["id"]: o for o in objs}
-        self.assertEqual(sorted(by_id), ["Cube.005", "ball", "cart.001", "spike"])
+        self.assertEqual(sorted(by_id), ["Cube.005", "ball", "cart.001", "rail", "spike"])
+        self.assertEqual(by_id["rail"]["kind"], "visual")
         cart = by_id["cart.001"]
         self.assertEqual(cart["kind"], "mover")
         self.assertEqual(cart["half"], [1.0, 1.0, 2.0])
@@ -2031,6 +2033,370 @@ class TestTrackObjectEmit(unittest.TestCase):
             self.assertIn('ifCond = "isNotNetworking",', text)
             self.assertIn('channel = "LocX",', text)
             self.assertIn("table.freeze({ 1.0, -1.931, -1.931, -1.931 })", text)
+
+    def test_skybox_order_maps_stk_to_roblox_cubemap(self) -> None:
+        from tools.stk2rbx.track_environment import parse_environment
+
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = Path(tmp) / "scene.xml"
+            scene.write_text(
+                '<scene><sky-box texture="up.jpg dn.jpg east.jpg west.jpg south.jpg north.jpg"/></scene>',
+                encoding="utf-8",
+            )
+            env = parse_environment(scene, True)
+            self.assertEqual(
+                env["skyBoxFiles"],
+                {
+                    "top": "up.jpg",
+                    "bottom": "dn.jpg",
+                    "back": "east.jpg",
+                    "front": "west.jpg",
+                    "right": "south.jpg",
+                    "left": "north.jpg",
+                },
+            )
+
+    def test_emit_rbxmx_preserves_unscaled_initial_size(self) -> None:
+        from tools.stk2rbx.track_emit import emit_track_rbxmx
+
+        report = {
+            "track_id": "scotland",
+            "submeshes": [],
+            "auxMeshes": [
+                {
+                    "part_name": "AuxNessy_00",
+                    "model": "nessy.spm",
+                    "prefix": "AuxNessy",
+                    "submesh_index": 0,
+                    "texture_1": "grass.png",
+                    "triangle_count": 2,
+                    "vertex_count": 3,
+                    "world_center_studs": [0.0, 10.0, 0.0],
+                    "size_studs": [20.0, 40.0, 60.0],
+                }
+            ],
+            "auxInstances": [
+                {
+                    "model": "nessy.spm",
+                    "posStk": [0.0, 0.0, 0.0],
+                    "hprDeg": [0.0, 0.0, 0.0],
+                    "scale": [0.13, 0.13, 0.13],
+                    "visual": True,
+                }
+            ],
+            "libraryMeshes": [],
+            "libraryProxies": [],
+        }
+        manifest = {
+            "textures": {"grass.png": "rbxassetid://1"},
+            "submeshes": {"AuxNessy_00": {"meshId": "rbxassetid://2"}},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "scotland.rbxmx"
+            emit_track_rbxmx(report, manifest, out)
+            xml_text = out.read_text(encoding="utf-8")
+            self.assertIn('<Vector3 name="InitialSize"><X>20.0</X><Y>40.0</Y><Z>60.0</Z></Vector3>', xml_text)
+            self.assertIn('<Vector3 name="size"><X>2.6</X><Y>5.2</Y><Z>7.8</Z></Vector3>', xml_text)
+
+    def test_near_driveline_subdivision_and_floor_wall_split(self) -> None:
+        from tools.stk2rbx.kart_emit import SpmSubmeshGeom
+        from tools.stk2rbx.track_emit import _chunk_submesh_per_material
+        from tools.stk2rbx.track_profiles import ChunkRules
+
+        # 40-stud floor quad + 40-stud vertical wall sharing an edge near driveline (0, 0, 0)
+        sub = SpmSubmeshGeom(
+            submesh_index=0,
+            texture_1="wood_planks1.jpg",
+            texture_2="",
+            material_id=0,
+            positions_stk=[
+                (-20.0, 0.0, -2.0),
+                (20.0, 0.0, -2.0),
+                (20.0, 0.0, 2.0),
+                (-20.0, 0.0, 2.0),
+                (-20.0, 10.0, -2.0),
+                (20.0, 10.0, -2.0),
+            ],
+            normals_stk=[(0.0, 1.0, 0.0)] * 6,
+            uv1=[(0.0, 0.0)] * 6,
+            indices_stk=[0, 2, 1, 0, 3, 2, 0, 1, 5, 0, 5, 4],
+            bbox_min_stk=(-20.0, 0.0, -2.0),
+            bbox_max_stk=(20.0, 10.0, 2.0),
+        )
+        from tools.stk2rbx.kart_emit import convert_submesh_to_rbx
+
+        chunks = _chunk_submesh_per_material(
+            convert_submesh_to_rbx(sub),
+            "wood_planks1.jpg",
+            [(0.0, 0.0, 0.0)],
+            ChunkRules(zone_everything=True),
+        )
+        # Subdivided into multiple <=12-stud chunks and wall separated from floor
+        self.assertGreaterEqual(len(chunks), 4)
+        floor_chunks = 0
+        for ch in chunks:
+            ys = ch["verts"][1::3]
+            cy = ch["center"][1]
+            # Floor chunks are extruded downward by 0.5 studs, keeping exact top Y=0 without mixing y=10 wall vertices
+            if all(cy + y < 0.05 for y in ys):
+                floor_chunks += 1
+                self.assertAlmostEqual(cy + max(ys), 0.0, places=3)
+                self.assertAlmostEqual(max(ys) - min(ys), 0.5, places=3)
+                # Verify watertight closed solid (every welded directed edge has its opposite)
+                v = ch["verts"]
+                t = ch["tris"]
+                edge_counts: dict[tuple[int, int], int] = {}
+                for k in range(0, len(t), 3):
+                    a, b, c = t[k] - 1, t[k + 1] - 1, t[k + 2] - 1
+                    for e in ((a, b), (b, c), (c, a)):
+                        edge_counts[e] = edge_counts.get(e, 0) + 1
+                for u, w in edge_counts:
+                    self.assertEqual(edge_counts.get((w, u), 0), edge_counts[(u, w)])
+        self.assertGreaterEqual(floor_chunks, 3)
+
+    def test_extrude_floor_chunk_watertight_welded_split_uvs(self) -> None:
+        from tools.stk2rbx.track_emit import _extrude_floor_chunk_studs
+
+        # 2 triangles forming a flat quad, but with 6 unshared vertex indices (mimicking split UVs/normals)
+        verts = [
+            (0.0, 2.0, 0.0),
+            (4.0, 2.0, -4.0),
+            (4.0, 2.0, 0.0),
+            (0.0, 2.0, 0.0),
+            (0.0, 2.0, -4.0),
+            (4.0, 2.0, -4.0),
+        ]
+        tris = [1, 2, 3, 4, 5, 6]
+        out_verts, out_tris = _extrude_floor_chunk_studs(verts, tris, 0.5)
+        self.assertEqual(len(out_verts), 8)
+        self.assertEqual(len(out_tris) // 3, 12)
+        self.assertAlmostEqual(max(v[1] for v in out_verts), 2.0, places=4)
+        self.assertAlmostEqual(min(v[1] for v in out_verts), 1.5, places=4)
+        edge_counts: dict[tuple[int, int], int] = {}
+        for k in range(0, len(out_tris), 3):
+            a, b, c = out_tris[k] - 1, out_tris[k + 1] - 1, out_tris[k + 2] - 1
+            for e in ((a, b), (b, c), (c, a)):
+                edge_counts[e] = edge_counts.get(e, 0) + 1
+        for u, w in edge_counts:
+            self.assertEqual(edge_counts.get((w, u), 0), edge_counts[(u, w)])
+
+    def test_extrude_floor_chunk_nonmanifold_fallback(self) -> None:
+        from tools.stk2rbx.track_emit import _extrude_floor_chunk_studs
+
+        # Two overlapping triangles sharing a directed edge (non-manifold)
+        verts = [(0.0, 1.0, 0.0), (2.0, 1.0, -2.0), (2.0, 1.0, 0.0), (1.0, 1.0, -3.0)]
+        tris = [1, 2, 3, 1, 2, 4]
+        out_verts, out_tris = _extrude_floor_chunk_studs(verts, tris, 0.5)
+        self.assertEqual(len(out_verts), 12)
+        self.assertEqual(len(out_tris) // 3, 16)
+        edge_counts: dict[tuple[int, int], int] = {}
+        for k in range(0, len(out_tris), 3):
+            a, b, c = out_tris[k] - 1, out_tris[k + 1] - 1, out_tris[k + 2] - 1
+            for e in ((a, b), (b, c), (c, a)):
+                edge_counts[e] = edge_counts.get(e, 0) + 1
+        for u, w in edge_counts:
+            self.assertEqual(edge_counts.get((w, u), 0), edge_counts[(u, w)])
+
+    def test_emit_rbxmx_emits_expected_mesh_size_attrs_for_scaled_parts(self) -> None:
+        from tools.stk2rbx.track_emit import emit_track_rbxmx
+
+        report = {
+            "track_id": "scotland",
+            "submeshes": [
+                {
+                    "part_name": "Submesh_00_road",
+                    "submesh_index": 0,
+                    "texture_1": "grass.png",
+                    "triangle_count": 2,
+                    "vertex_count": 3,
+                    "world_center_studs": [0.0, 0.0, 0.0],
+                    "size_studs": [10.0, 1.0, 10.0],
+                }
+            ],
+            "auxMeshes": [
+                {
+                    "part_name": "AuxNessy_00",
+                    "model": "nessy.spm",
+                    "prefix": "AuxNessy",
+                    "submesh_index": 0,
+                    "texture_1": "grass.png",
+                    "triangle_count": 2,
+                    "vertex_count": 3,
+                    "world_center_studs": [0.0, 10.0, 0.0],
+                    "size_studs": [20.0, 40.0, 60.0],
+                }
+            ],
+            "auxInstances": [
+                {
+                    "model": "nessy.spm",
+                    "posStk": [0.0, 0.0, 0.0],
+                    "hprDeg": [0.0, 0.0, 0.0],
+                    "scale": [0.13, 0.13, 0.13],
+                    "visual": True,
+                }
+            ],
+            "libraryMeshes": [],
+            "libraryProxies": [],
+        }
+        manifest = {
+            "textures": {"grass.png": "rbxassetid://1"},
+            "submeshes": {
+                "Submesh_00_road": {"meshId": "rbxassetid://3"},
+                "AuxNessy_00": {"meshId": "rbxassetid://2"},
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "scotland.rbxmx"
+            emit_track_rbxmx(report, manifest, out)
+            xml_text = out.read_text(encoding="utf-8")
+            import base64
+            import re
+
+            blobs = [base64.b64decode(m) for m in re.findall(r'<BinaryString name="AttributesSerialize">([^<]+)</BinaryString>', xml_text)]
+            hits = sum(1 for b in blobs if b"ExpectedMeshSizeX" in b)
+            # Only the scaled AuxNessy_00 part gets ExpectedMeshSizeX, not unscaled Submesh_00_road
+            self.assertEqual(hits, 1)
+
+    def test_parse_scene_items_filters_ctf_if_easter_and_drop(self) -> None:
+        import xml.etree.ElementTree as ET
+        from tools.stk2rbx.track_emit import parse_scene_items
+
+        scene_xml = """<scene>
+          <banana id="b_norm" x="12.63" y="1.0" z="59.79" ctf="false"/>
+          <banana id="b_ctf" x="10.0" y="1.0" z="13.0" ctf="true"/>
+          <item id="i_rev" x="1.0" y="1.0" z="2.0" if="isTrackReverse"/>
+          <easter-egg id="e1" x="3.0" y="1.0" z="4.0"/>
+          <big-nitro id="n_nodrop" x="5.0" y="4.5" z="6.0" drop="false"/>
+          <small-nitro id="n_drop" x="5.0" z="6.0"/>
+        </scene>"""
+        tris = [((-50.0, 0.25, -50.0), (50.0, 0.25, -50.0), (0.0, 0.25, 200.0), "road.jpg")]
+        normal_items = parse_scene_items(ET.fromstring(scene_xml), track_tris=tris, strict=True, is_ctf=False)
+        self.assertEqual([it["itemType"] for it in normal_items], ["banana", "big-nitro", "small-nitro"])
+        self.assertEqual(normal_items[0]["pos"], [12.63, 0.25, -59.79])
+        self.assertEqual(normal_items[1]["pos"], [5.0, 4.5, -6.0])
+        self.assertFalse(normal_items[1]["drop"])
+        self.assertEqual(normal_items[2]["pos"], [5.0, 0.25, -6.0])
+
+        ctf_items = parse_scene_items(ET.fromstring(scene_xml), track_tris=tris, strict=True, is_ctf=True)
+        self.assertEqual([it["itemType"] for it in ctf_items], ["banana"])
+        self.assertEqual(ctf_items[0]["pos"], [10.0, 0.25, -13.0])
+
+    def test_olivermath_scene_items_exact_stk_counts(self) -> None:
+        import xml.etree.ElementTree as ET
+        from collections import Counter
+        from tools.stk2rbx.track_emit import parse_scene_items
+
+        scene_path = Path(r"C:\dev\stk-assets\tracks\olivermath\scene.xml")
+        if not scene_path.is_file():
+            self.skipTest("stk-assets olivermath/scene.xml not present")
+        items = parse_scene_items(ET.parse(scene_path).getroot(), track_tris=None, strict=False)
+        counts = Counter(it["itemType"] for it in items)
+        self.assertEqual(len(items), 33)
+        self.assertEqual(counts["banana"], 1)
+        self.assertEqual(counts["item"], 11)
+        self.assertEqual(counts["small-nitro"], 17)
+        self.assertEqual(counts["big-nitro"], 4)
+
+    def test_spm_vcolor_bake_and_emit_rbxmx(self) -> None:
+        from tools.stk2rbx.kart_emit import SpmSubmeshGeom, read_spm_mesh
+        from tools.stk2rbx.track_emit import _bake_untextured_vcolor_submesh, emit_track_rbxmx
+
+        om_spm = Path(r"C:\dev\stk-assets\tracks\olivermath\olivermath_track.spm")
+        if om_spm.is_file():
+            mesh = read_spm_mesh(om_spm)
+            vcols = mesh.submeshes[0].vcolors_srgb
+            self.assertIsNotNone(vcols)
+            assert vcols is not None
+            self.assertTrue(any(c != (255, 255, 255) for c in vcols))
+
+        sub = SpmSubmeshGeom(
+            submesh_index=0,
+            material_id=0,
+            texture_1="",
+            texture_2="",
+            positions_stk=[(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (1.0, 1.0, 0.0)],
+            normals_stk=[(0.0, 0.0, 1.0)] * 4,
+            uv1=[(0.0, 0.0)] * 4,
+            indices_stk=[0, 1, 2, 1, 3, 2],
+            bbox_min_stk=(0.0, 0.0, 0.0),
+            bbox_max_stk=(1.0, 1.0, 0.0),
+            vcolors_srgb=[(255, 0, 0), (255, 0, 0), (255, 0, 0), (0, 255, 0)],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tex_dir = Path(tmp) / "textures"
+            baked, uniform_rgb, baked_tex = _bake_untextured_vcolor_submesh(sub, "Submesh_00_submesh", tex_dir)
+            self.assertIsNone(uniform_rgb)
+            self.assertEqual(baked_tex, "submesh_00_submesh_vcol_cc0.png")
+            self.assertTrue((tex_dir / "submesh_00_submesh_vcol_cc0.png").is_file())
+            self.assertEqual(len(baked.uv1), 6)
+
+            report = {
+                "track_id": "test",
+                "submeshes": [
+                    {
+                        "part_name": "Submesh_00_submesh",
+                        "submesh_index": 0,
+                        "texture_1": "",
+                        "vertex_count": 3,
+                        "triangle_count": 1,
+                        "world_center_studs": [0.0, 0.0, 0.0],
+                        "size_studs": [2.0, 2.0, 2.0],
+                        "vertex_color_rgb": [17, 144, 195],
+                    }
+                ],
+                "auxMeshes": [],
+                "auxInstances": [],
+                "libraryMeshes": [
+                    {
+                        "part_name": "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a",
+                        "library_name": "stklib_stkVertical_a",
+                        "model": "stklib_stkVertical_a_main.spm",
+                        "submesh_index": 0,
+                        "texture_1": "stkflag_stkVertical_a.png",
+                        "vertex_count": 4,
+                        "triangle_count": 2,
+                        "world_center_studs": [0.0, -4.5, 0.0],
+                        "size_studs": [2.0, 9.9929, 0.1],
+                        "vertex_color_tint": [100, 100, 100],
+                    }
+                ],
+                "libraryProxies": [
+                    {
+                        "index": 33,
+                        "library_name": "stklib_stkVertical_a",
+                        "id": "stklib_stkVertical_a_main_proxy",
+                        "model": "stklib_stkVertical_a_main.spm",
+                        "posStk": [45.89, 32.03, 51.64],
+                        "hprDeg": [0.0, 0.0, 0.0],
+                        "scale": [3.0, 3.0, 3.0],
+                    }
+                ],
+            }
+            manifest = {
+                "textures": {"stkflag_stkVertical_a.png": "rbxassetid://9"},
+                "submeshes": {
+                    "Submesh_00_submesh": {"meshId": "rbxassetid://1"},
+                    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {"meshId": "rbxassetid://2"},
+                },
+            }
+            out_rbxmx = Path(tmp) / "test.rbxmx"
+            emit_track_rbxmx(
+                report,
+                manifest,
+                out_rbxmx,
+                materials_meta={"stkflag_stkvertical_a.png": {"shader": "grass"}},
+            )
+            xml_text = out_rbxmx.read_text(encoding="utf-8")
+            import base64
+            import re
+
+            self.assertIn('<Color3uint8 name="Color3uint8">', xml_text)
+            self.assertNotIn('<Color3 name="Color">', xml_text)
+            blobs = [
+                base64.b64decode(m)
+                for m in re.findall(r'<BinaryString name="AttributesSerialize">([^<]+)</BinaryString>', xml_text)
+            ]
+            self.assertTrue(any(b"ExpectedMeshSizeX" in b for b in blobs))
 
 
 if __name__ == "__main__":

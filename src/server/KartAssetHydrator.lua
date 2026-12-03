@@ -15,6 +15,8 @@ local KartBoundsData = require(Shared.kart.KartBoundsData)
 local KartAssetHydrator = {}
 local hydratedKartCache: { [string]: boolean } = {}
 local inFlightKarts: { [string]: boolean } = {}
+local meshTemplateCache: { [string]: MeshPart } = {}
+local meshTemplatePending: { [string]: boolean } = {}
 
 local function getTargetCollisionFidelity(placeholder: MeshPart): Enum.CollisionFidelity
 	if placeholder:GetAttribute("DesiredCollisionFidelity") == "PreciseConvexDecomposition" then
@@ -27,15 +29,45 @@ local function needsHydration(placeholder: MeshPart): boolean
 	if placeholder.MeshId == "" or placeholder.MeshSize.Magnitude <= 1e-4 then
 		return true
 	end
+	local expX = placeholder:GetAttribute("ExpectedMeshSizeX")
+	local expY = placeholder:GetAttribute("ExpectedMeshSizeY")
+	local expZ = placeholder:GetAttribute("ExpectedMeshSizeZ")
+	if type(expX) == "number" and type(expY) == "number" and type(expZ) == "number" then
+		local ms = placeholder.MeshSize
+		if math.abs(ms.X - expX) > 0.05 or math.abs(ms.Y - expY) > 0.05 or math.abs(ms.Z - expZ) > 0.05 then
+			return true
+		end
+	end
 	if placeholder:GetAttribute("DesiredCollisionFidelity") == "PreciseConvexDecomposition" then
 		return placeholder.CollisionFidelity ~= Enum.CollisionFidelity.PreciseConvexDecomposition
 	end
 	return false
 end
 
+local function getOrFetchMeshTemplate(rawAssetId: string, targetFidelity: Enum.CollisionFidelity): (boolean, any)
+	local cacheKey = rawAssetId .. "|" .. targetFidelity.Name
+	while meshTemplatePending[cacheKey] do
+		task.wait()
+	end
+	local cached = meshTemplateCache[cacheKey]
+	if cached then
+		return true, cached:Clone()
+	end
+	meshTemplatePending[cacheKey] = true
+	local ok, createdOrErr = pcall(function(): MeshPart
+		return InsertService:CreateMeshPartAsync(rawAssetId, targetFidelity, Enum.RenderFidelity.Precise)
+	end)
+	meshTemplatePending[cacheKey] = nil
+	if ok then
+		meshTemplateCache[cacheKey] = createdOrErr :: MeshPart
+		return true, (createdOrErr :: MeshPart):Clone()
+	end
+	return false, createdOrErr
+end
+
 local function hydrateMeshPart(placeholder: MeshPart): MeshPart?
 	local targetFidelity = getTargetCollisionFidelity(placeholder)
-	-- Rojo .model.json writes MeshId without MeshSize; zero MeshSize causes Roblox to distort Size.
+	-- Rojo .model.json writes MeshId without MeshSize; zero MeshSize or stale ExpectedMeshSize distorts Size.
 	if not needsHydration(placeholder) then
 		return placeholder
 	end
@@ -48,9 +80,7 @@ local function hydrateMeshPart(placeholder: MeshPart): MeshPart?
 		return nil
 	end
 
-	local ok, createdOrErr = pcall(function(): MeshPart
-		return InsertService:CreateMeshPartAsync(rawAssetId, targetFidelity, Enum.RenderFidelity.Precise)
-	end)
+	local ok, createdOrErr = getOrFetchMeshTemplate(rawAssetId, targetFidelity)
 	if not ok then
 		warn(
 			string.format(

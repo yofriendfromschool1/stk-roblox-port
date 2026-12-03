@@ -785,6 +785,12 @@ CreditsData.LEDGER = {
 		scope = "self-authored",
 	},
 	{
+		asset = "assets/tracks/olivermath/textures/{submesh_00_submesh,auxnonctfmesh_00_submesh,lib_stklib_pencilpaint_a_00_submesh}_vcol_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
 		asset = 'assets/audio/roblox_assets.json music.Boom_boom_boom (Oliver\'s Math Class music, "Boom boom boom")',
 		author = "Keith Baylis aka Vim",
 		license = "CC-BY-SA 4.0",

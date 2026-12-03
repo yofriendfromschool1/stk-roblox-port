@@ -520,6 +520,13 @@
     "resolvedId": "rbxassetid://79880179030574"
    }
   },
+  "0c6ee62375ed4a04cf7ba9c1a914c2e0bc4119cfdfe369db0d16ac9e3f33a7bd": {
+   "Decal": {
+    "assetId": "92909565047534",
+    "firstUsedBy": "olivermath/submesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://87023805232229"
+   }
+  },
   "0ca1093aeb0fee5fa204475a73ed6798ac56117c092227b0bd3432afa736a6ca": {
    "Decal": {
     "assetId": "133871701873722",
@@ -638,6 +645,13 @@
     "assetId": "111012046098656",
     "firstUsedBy": "mines/mine_rail.jpg",
     "resolvedId": "rbxassetid://84141988683328"
+   }
+  },
+  "0fa207ea818684847214fc3f4505207973c8bd4519e1a9bdba58250cea136db1": {
+   "Decal": {
+    "assetId": "128894657492658",
+    "firstUsedBy": "olivermath/lib_stklib_pencilpaint_a_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://76868612102572"
    }
   },
   "0fb19a367736f70ca2e2d319796cc272a3b757c48b252c0066770f76e91ee821": {
@@ -1013,6 +1027,13 @@
      361.24151611328125
     ],
     "resolvedId": "rbxassetid://126738124511623"
+   }
+  },
+  "198817f17f3333fe941c29b91a4f36a5f3d1bc4dc7ace64b67f9e6e31f700ec4": {
+   "Decal": {
+    "assetId": "123843925172969",
+    "firstUsedBy": "scotland/chess_substitute_cc0.png",
+    "resolvedId": "rbxassetid://125153217704003"
    }
   },
   "19a9c1460607ea12d0eb53feda35d8186c95208125a83c7aebde5530fab3b387": {
@@ -2137,6 +2158,13 @@
     "assetId": "70792363399740",
     "firstUsedBy": "ravenbridge_mansion/stktex_mansionLocationAtlas_a.png",
     "resolvedId": "rbxassetid://105061041646619"
+   }
+  },
+  "321e5707dda04e9f24bc6c3eff04d387d6ae2219b526ba882119a5bdeb8e147f": {
+   "Decal": {
+    "assetId": "139344222599416",
+    "firstUsedBy": "olivermath/auxnonctfmesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://114019590499977"
    }
   },
   "3223d0c9ecbb0b1444a70b9085ee714fb0e64a257298a847bb13d45615624e9d": {
@@ -5644,6 +5672,19 @@
      2.6356372833251953
     ],
     "resolvedId": "rbxassetid://121267249878167"
+   }
+  },
+  "7a060495bc1521a54f9a9b33299438c1c9bbceef5921cc2a668021fc6d0b0688": {
+   "Model": {
+    "assetId": "87841965225614",
+    "firstUsedBy": "olivermath/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     143.34463500976562,
+     42.91272735595703,
+     167.99154663085938
+    ],
+    "resolvedId": "rbxassetid://80495152799542"
    }
   },
   "7a8059eab6fcc19cb737e0b3bfabc34850a447fd377b92ccbc8209d3cdfe4f7e": {
@@ -9985,6 +10026,19 @@
     "resolvedId": "rbxassetid://135237866214930"
    }
   },
+  "e060421b8deec3059d3b05f7378490c41c1603e22e7b3797ff27f7ca583ff7bd": {
+   "Model": {
+    "assetId": "125903786123943",
+    "firstUsedBy": "olivermath/AuxNonCtfMesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     114.97566223144531,
+     4.786287307739258,
+     100.22772216796875
+    ],
+    "resolvedId": "rbxassetid://89445658062216"
+   }
+  },
   "e0c993af4f16bb7078faa5a1111987fc9cd0682fa1bd5a780f46870ff6923d93": {
    "Decal": {
     "assetId": "101312464563637",
@@ -10407,6 +10461,19 @@
     "assetId": "139380003858531",
     "firstUsedBy": "lighthouse/stk_generic_grid_b.png",
     "resolvedId": "rbxassetid://119225833607202"
+   }
+  },
+  "e8f5349df678b011de1319ef6da938ff8f976d4798a9c025f2f02c025cf7aa7c": {
+   "Model": {
+    "assetId": "137218983282425",
+    "firstUsedBy": "olivermath/Lib_stklib_pencilPaint_a_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     20.389516830444336,
+     1.4319462776184082,
+     1.5056376457214355
+    ],
+    "resolvedId": "rbxassetid://100873463839953"
    }
   },
   "e908e8df106d94d72d66a34c52637ff3b155d695a523a2e468a86532101b295d": {

@@ -57,7 +57,7 @@ def _recipes(track_id: str) -> dict[str, Any]:
         return {
             "tux_inn_sanitized_cc0.png": lambda: (128, 128, sub.inn_sign(128)),
             "redwhite_substitute_cc0.png": lambda: (128, 128, sub.striped_barrier(128, 22, (205, 38, 38), (238, 238, 240), 4)),
-            "chess_substitute_cc0.png": lambda: (128, 128, sub.checkerboard(128, 31)),
+            "chess_substitute_cc0.png": lambda: (128, 128, sub.checkerboard(128, 31, (28, 30, 34), (232, 232, 236), tiles=2)),
             "bricks_substitute_cc0.png": lambda: (128, 128, sub.brick_wall(128, 32)),
             "tiles_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 34, (152, 114, 92), 24)),
             "seabed_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 35, (48, 74, 72), 34)),
@@ -229,7 +229,14 @@ def run_export(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, A
     track_dir = assets_root / "tracks" / track_id
     generate_substitutes(track_id, repo_root)
     glb_dir = Path("build") / "tracks" / track_id
-    report = export_track_glbs(track_dir, glb_dir, include_aux=True, assets_root=assets_root, profile=profile)
+    report = export_track_glbs(
+        track_dir,
+        glb_dir,
+        include_aux=True,
+        assets_root=assets_root,
+        profile=profile,
+        vcolor_tex_dir=repo_root / "assets" / "tracks" / track_id / "textures",
+    )
     chunks = build_track_collision_chunks(track_dir, profile=profile, assets_root=assets_root)
     verify_canonical_transforms(report, chunks)
     emit_track_collision_lua(chunks, repo_root / COLLISION_DIR / f"{track_module_name(track_id)}CollisionData.lua", REVISION, track_id, COLLISION_DIR)
