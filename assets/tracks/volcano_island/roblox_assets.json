@@ -1,0 +1,1186 @@
+{
+  "track_id": "volcano_island",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "137281167758333",
+      "glbFile": "build/tracks/volcano_island/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://80252703662043",
+      "meshSize": [
+        174.27334594726562,
+        0.9667243957519531,
+        181.20802307128906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_chess": {
+      "modelAssetId": "91641219935029",
+      "glbFile": "build/tracks/volcano_island/submesh_01_chess.glb",
+      "texture": "chess.png",
+      "meshId": "rbxassetid://93301635820444",
+      "meshSize": [
+        2.113856315612793,
+        3.814697265625e-06,
+        11.869003295898438
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_chess2": {
+      "modelAssetId": "128549151526894",
+      "glbFile": "build/tracks/volcano_island/submesh_02_chess2.glb",
+      "texture": "chess2.png",
+      "meshId": "rbxassetid://105777232799263",
+      "meshSize": [
+        120.72425079345703,
+        18.31869125366211,
+        256.0498962402344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_cross": {
+      "modelAssetId": "103476808370300",
+      "glbFile": "build/tracks/volcano_island/submesh_03_cross.glb",
+      "texture": "cross.jpg",
+      "meshId": "rbxassetid://118622055021961",
+      "meshSize": [
+        29.987525939941406,
+        0.16461563110351562,
+        186.359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_cross2": {
+      "modelAssetId": "135249374897685",
+      "glbFile": "build/tracks/volcano_island/submesh_04_cross2.glb",
+      "texture": "cross2.jpg",
+      "meshId": "rbxassetid://91347419518552",
+      "meshSize": [
+        31.59967041015625,
+        0.013675689697265625,
+        28.48676872253418
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_danger": {
+      "modelAssetId": "80662722362041",
+      "glbFile": "build/tracks/volcano_island/submesh_05_danger.glb",
+      "texture": "danger.jpg",
+      "meshId": "rbxassetid://110860985441784",
+      "meshSize": [
+        7.6931610107421875,
+        1.7749710083007812,
+        1.2355659008026123
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_danger1": {
+      "modelAssetId": "130047297823144",
+      "glbFile": "build/tracks/volcano_island/submesh_06_danger1.glb",
+      "texture": "danger1.jpg",
+      "meshId": "rbxassetid://81792477951859",
+      "meshSize": [
+        0.1459542214870453,
+        1.1194257736206055,
+        1.055572509765625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_grass": {
+      "modelAssetId": "108794736898134",
+      "glbFile": "build/tracks/volcano_island/submesh_07_grass.glb",
+      "texture": "grass.jpg",
+      "meshId": "rbxassetid://123815977300335",
+      "meshSize": [
+        222.62173461914062,
+        7.594598770141602,
+        271.0621337890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_hut1": {
+      "modelAssetId": "133206511965093",
+      "glbFile": "build/tracks/volcano_island/submesh_08_hut1.glb",
+      "texture": "hut1.jpg",
+      "meshId": "rbxassetid://121779510750811",
+      "meshSize": [
+        197.8227996826172,
+        7.662686347961426,
+        181.84255981445312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_hut2": {
+      "modelAssetId": "80065804290686",
+      "glbFile": "build/tracks/volcano_island/submesh_09_hut2.glb",
+      "texture": "hut2.jpg",
+      "meshId": "rbxassetid://137486386535565",
+      "meshSize": [
+        192.57025146484375,
+        7.229592323303223,
+        179.17535400390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_hut3": {
+      "modelAssetId": "98472875142380",
+      "glbFile": "build/tracks/volcano_island/submesh_10_hut3.glb",
+      "texture": "hut3.jpg",
+      "meshId": "rbxassetid://138828968936848",
+      "meshSize": [
+        199.5706024169922,
+        7.4541215896606445,
+        163.0789337158203
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_light": {
+      "modelAssetId": "84049514004042",
+      "glbFile": "build/tracks/volcano_island/submesh_11_light.glb",
+      "texture": "light.jpg",
+      "meshId": "rbxassetid://102148011535021",
+      "meshSize": [
+        79.14009094238281,
+        12.53369140625,
+        149.03253173828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_magma": {
+      "modelAssetId": "100619095482175",
+      "glbFile": "build/tracks/volcano_island/submesh_12_magma.glb",
+      "texture": "magma.jpg",
+      "meshId": "rbxassetid://79520078499962",
+      "meshSize": [
+        78.66557312011719,
+        0,
+        195.08932495117188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_palmtree3": {
+      "modelAssetId": "135909154085378",
+      "glbFile": "build/tracks/volcano_island/submesh_13_palmtree3.glb",
+      "texture": "palmtree3.jpg",
+      "meshId": "rbxassetid://80413091655718",
+      "meshSize": [
+        294.8642883300781,
+        32.75843048095703,
+        329.8765869140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_road1": {
+      "modelAssetId": "109454887752602",
+      "glbFile": "build/tracks/volcano_island/submesh_14_road1.glb",
+      "texture": "road1.jpg",
+      "meshId": "rbxassetid://92768427049598",
+      "meshSize": [
+        246.20086669921875,
+        22.94118881225586,
+        294.6728515625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_road2": {
+      "modelAssetId": "130526828073463",
+      "glbFile": "build/tracks/volcano_island/submesh_15_road2.glb",
+      "texture": "road2.jpg",
+      "meshId": "rbxassetid://87269742945268",
+      "meshSize": [
+        92.32867431640625,
+        1.818145751953125,
+        245.28225708007812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_road3": {
+      "modelAssetId": "102531623309574",
+      "glbFile": "build/tracks/volcano_island/submesh_16_road3.glb",
+      "texture": "road3.jpg",
+      "meshId": "rbxassetid://108517239627302",
+      "meshSize": [
+        264.4095764160156,
+        0.6721343994140625,
+        160.49313354492188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_road4": {
+      "modelAssetId": "116098979214079",
+      "glbFile": "build/tracks/volcano_island/submesh_17_road4.glb",
+      "texture": "road4.jpg",
+      "meshId": "rbxassetid://83456961183454",
+      "meshSize": [
+        87.42675018310547,
+        9.533465385437012,
+        37.990665435791016
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_road_change": {
+      "modelAssetId": "102342771425730",
+      "glbFile": "build/tracks/volcano_island/submesh_18_road_change.glb",
+      "texture": "road_change.jpg",
+      "meshId": "rbxassetid://126163972113017",
+      "meshSize": [
+        13.742218017578125,
+        0,
+        254.48330688476562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_road_change2": {
+      "modelAssetId": "115372627470178",
+      "glbFile": "build/tracks/volcano_island/submesh_19_road_change2.glb",
+      "texture": "road_change2.jpg",
+      "meshId": "rbxassetid://96309379108947",
+      "meshSize": [
+        246.20086669921875,
+        0.24197769165039062,
+        209.38352966308594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_road_change3": {
+      "modelAssetId": "104372974146944",
+      "glbFile": "build/tracks/volcano_island/submesh_20_road_change3.glb",
+      "texture": "road_change3.jpg",
+      "meshId": "rbxassetid://86622104470554",
+      "meshSize": [
+        24.525501251220703,
+        4.1891021728515625,
+        52.583961486816406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_rock02": {
+      "modelAssetId": "136755681834009",
+      "glbFile": "build/tracks/volcano_island/submesh_21_rock02.glb",
+      "texture": "rock02.jpg",
+      "meshId": "rbxassetid://138572716810724",
+      "meshSize": [
+        220.10824584960938,
+        41.82281494140625,
+        272.54248046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_rock1": {
+      "modelAssetId": "128146400316148",
+      "glbFile": "build/tracks/volcano_island/submesh_22_rock1.glb",
+      "texture": "rock1.jpg",
+      "meshId": "rbxassetid://72043375074208",
+      "meshSize": [
+        257.42437744140625,
+        30.128467559814453,
+        294.83795166015625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_s1": {
+      "modelAssetId": "138745171181894",
+      "glbFile": "build/tracks/volcano_island/submesh_23_s1.glb",
+      "texture": "s1.jpg",
+      "meshId": "rbxassetid://79056990822139",
+      "meshSize": [
+        177.40228271484375,
+        8.073546409606934,
+        284.44671630859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_sand": {
+      "modelAssetId": "94952688130945",
+      "glbFile": "build/tracks/volcano_island/submesh_24_sand.glb",
+      "texture": "sand.jpg",
+      "meshId": "rbxassetid://85624849450252",
+      "meshSize": [
+        427.6348876953125,
+        13.722567558288574,
+        474.15313720703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_sea": {
+      "modelAssetId": "104332458106357",
+      "glbFile": "build/tracks/volcano_island/submesh_25_sea.glb",
+      "texture": "sea.png",
+      "meshId": "rbxassetid://95098502451627",
+      "meshSize": [
+        750.0531005859375,
+        0,
+        750.0531005859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_seabed": {
+      "modelAssetId": "112973066807368",
+      "glbFile": "build/tracks/volcano_island/submesh_26_seabed.glb",
+      "texture": "seabed.jpg",
+      "meshId": "rbxassetid://73639302439227",
+      "meshSize": [
+        750.0531005859375,
+        6.271675109863281,
+        750.0531005859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_stk": {
+      "modelAssetId": "94406728952418",
+      "glbFile": "build/tracks/volcano_island/submesh_27_stk.glb",
+      "texture": "stk.jpg",
+      "meshId": "rbxassetid://139981275872762",
+      "meshSize": [
+        65.61930847167969,
+        5.629396438598633,
+        49.91511917114258
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_tagghi": {
+      "modelAssetId": "99252451692158",
+      "glbFile": "build/tracks/volcano_island/submesh_28_tagghi.glb",
+      "texture": "tagghi.jpg",
+      "meshId": "rbxassetid://108342480348536",
+      "meshSize": [
+        3.413177967071533,
+        5.888481140136719,
+        4.120643615722656
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_tourist": {
+      "modelAssetId": "116643498011703",
+      "glbFile": "build/tracks/volcano_island/submesh_29_tourist.glb",
+      "texture": "tourist.jpg",
+      "meshId": "rbxassetid://136188097790807",
+      "meshSize": [
+        1.244171142578125,
+        0.3549938201904297,
+        0.0019684925209730864
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_wall0": {
+      "modelAssetId": "91644811229198",
+      "glbFile": "build/tracks/volcano_island/submesh_30_wall0.glb",
+      "texture": "wall0.jpg",
+      "meshId": "rbxassetid://78005622068440",
+      "meshSize": [
+        83.38230895996094,
+        8.888668060302734,
+        64.83590698242188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_wall1": {
+      "modelAssetId": "72432610609522",
+      "glbFile": "build/tracks/volcano_island/submesh_31_wall1.glb",
+      "texture": "wall1.jpg",
+      "meshId": "rbxassetid://95321545685401",
+      "meshSize": [
+        94.80070495605469,
+        18.463455200195312,
+        256.3616943359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_wall2": {
+      "modelAssetId": "80358174011984",
+      "glbFile": "build/tracks/volcano_island/submesh_32_wall2.glb",
+      "texture": "wall2.jpg",
+      "meshId": "rbxassetid://110130650898324",
+      "meshSize": [
+        89.27459716796875,
+        18.463455200195312,
+        256.3616943359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_welcome": {
+      "modelAssetId": "76497304213797",
+      "glbFile": "build/tracks/volcano_island/submesh_33_welcome.glb",
+      "texture": "welcome.jpg",
+      "meshId": "rbxassetid://138627868541592",
+      "meshSize": [
+        10.98077392578125,
+        2.5742616653442383,
+        0.015000349842011929
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_welcome_back": {
+      "modelAssetId": "85404376918200",
+      "glbFile": "build/tracks/volcano_island/submesh_34_welcome_back.glb",
+      "texture": "welcome_back.jpg",
+      "meshId": "rbxassetid://102158030145001",
+      "meshSize": [
+        10.98077392578125,
+        2.5742616653442383,
+        9.599697250450845e-07
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_wood": {
+      "modelAssetId": "73717413622916",
+      "glbFile": "build/tracks/volcano_island/submesh_35_wood.glb",
+      "texture": "wood.jpg",
+      "meshId": "rbxassetid://129177216847782",
+      "meshSize": [
+        29.055150985717773,
+        1.2253761291503906,
+        26.725675582885742
+      ],
+      "importFlipY180": true
+    },
+    "AuxCoconut_00_coconut": {
+      "modelAssetId": "96441061584649",
+      "glbFile": "build/tracks/volcano_island/auxcoconut_00_coconut.glb",
+      "texture": "coconut.jpg",
+      "meshId": "rbxassetid://94083302385683",
+      "meshSize": [
+        0.23356685042381287,
+        0.2406308352947235,
+        0.222468763589859
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose1_00_s1": {
+      "modelAssetId": "115206884269095",
+      "glbFile": "build/tracks/volcano_island/auxroadclose1_00_s1.glb",
+      "texture": "s1.jpg",
+      "meshId": "rbxassetid://78130629818201",
+      "meshSize": [
+        2.135087490081787,
+        1.2934956550598145,
+        0.5916784405708313
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose1_01_s3": {
+      "modelAssetId": "101147820873196",
+      "glbFile": "build/tracks/volcano_island/auxroadclose1_01_s3.glb",
+      "texture": "s3.png",
+      "meshId": "rbxassetid://90744703795285",
+      "meshSize": [
+        0.6910293102264404,
+        0.6964976191520691,
+        0.10737691819667816
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose2_00_s1": {
+      "modelAssetId": "92593412609163",
+      "glbFile": "build/tracks/volcano_island/auxroadclose2_00_s1.glb",
+      "texture": "s1.jpg",
+      "meshId": "rbxassetid://70742531993527",
+      "meshSize": [
+        2.1359150409698486,
+        1.2934956550598145,
+        0.5873894095420837
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadClose2_01_s2": {
+      "modelAssetId": "84430608021877",
+      "glbFile": "build/tracks/volcano_island/auxroadclose2_01_s2.glb",
+      "texture": "s2.jpg",
+      "meshId": "rbxassetid://119585687236159",
+      "meshSize": [
+        0.986587643623352,
+        0.6964977979660034,
+        0.14917327463626862
+      ],
+      "importFlipY180": true
+    },
+    "AuxTablePart1_00_wood": {
+      "modelAssetId": "92079663045243",
+      "glbFile": "build/tracks/volcano_island/auxtablepart1_00_wood.glb",
+      "texture": "wood.jpg",
+      "meshId": "rbxassetid://76682885915186",
+      "meshSize": [
+        0.23101642727851868,
+        0.6217440962791443,
+        1.0500752925872803
+      ],
+      "importFlipY180": true
+    },
+    "AuxTablePart2_00_wood": {
+      "modelAssetId": "92615985831971",
+      "glbFile": "build/tracks/volcano_island/auxtablepart2_00_wood.glb",
+      "texture": "wood.jpg",
+      "meshId": "rbxassetid://105808435557109",
+      "meshSize": [
+        2.9593732357025146,
+        0.11960747092962265,
+        1.1172429323196411
+      ],
+      "importFlipY180": true
+    },
+    "AuxTablePart3_00_wood": {
+      "modelAssetId": "112093250873662",
+      "glbFile": "build/tracks/volcano_island/auxtablepart3_00_wood.glb",
+      "texture": "wood.jpg",
+      "meshId": "rbxassetid://77406612859292",
+      "meshSize": [
+        0.09292656928300858,
+        0.3275473117828369,
+        0.9115821719169617
+      ],
+      "importFlipY180": true
+    },
+    "AuxTablePart4_00_wood": {
+      "modelAssetId": "117424986211950",
+      "glbFile": "build/tracks/volcano_island/auxtablepart4_00_wood.glb",
+      "texture": "wood.jpg",
+      "meshId": "rbxassetid://87507329395297",
+      "meshSize": [
+        2.5235233306884766,
+        0.3243498206138611,
+        0.09538283944129944
+      ],
+      "importFlipY180": true
+    },
+    "AuxTablePart5_00_wood": {
+      "modelAssetId": "97433123408234",
+      "glbFile": "build/tracks/volcano_island/auxtablepart5_00_wood.glb",
+      "texture": "wood.jpg",
+      "meshId": "rbxassetid://93567174842429",
+      "meshSize": [
+        0.48016706109046936,
+        0.5460005402565002,
+        0.28259754180908203
+      ],
+      "importFlipY180": true
+    },
+    "AuxTablePart5_01_wood1": {
+      "modelAssetId": "134835273562613",
+      "glbFile": "build/tracks/volcano_island/auxtablepart5_01_wood1.glb",
+      "texture": "wood1.jpg",
+      "meshId": "rbxassetid://93770787750322",
+      "meshSize": [
+        0.4800339639186859,
+        0.5460005402565002,
+        0.13954360783100128
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ReedBoat_a_00_stk_generic_rockStrata_a": {
+      "modelAssetId": "128934343843994",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_reedboat_a_00_stk_generic_rockStrata_a.glb",
+      "texture": "stk_generic_rockStrata_a.png",
+      "meshId": "rbxassetid://106647405847195",
+      "meshSize": [
+        11.370949745178223,
+        4.4308695793151855,
+        1.564441204071045
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ReedBoat_a_01_stk_generic_thatch_a": {
+      "modelAssetId": "72502756890574",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_reedboat_a_01_stk_generic_thatch_a.glb",
+      "texture": "stk_generic_thatch_a.png",
+      "meshId": "rbxassetid://76069629284467",
+      "meshSize": [
+        7.989651679992676,
+        2.6222610473632812,
+        1.8805049657821655
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_accacia_a_00_stk_accacia_a": {
+      "modelAssetId": "76694475949206",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_accacia_a_00_stk_accacia_a.glb",
+      "texture": "stk_accacia_a.png",
+      "meshId": "rbxassetid://108055460223500",
+      "meshSize": [
+        3.6489,
+        5.1545,
+        4.8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_agave_a_00_stktex_agave_a": {
+      "modelAssetId": "134410796644800",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_agave_a_00_stktex_agave_a.glb",
+      "texture": "stktex_agave_a.png",
+      "meshId": "rbxassetid://118611578263604",
+      "meshSize": [
+        3.2628,
+        1.5793,
+        3.1618
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_animGrass_a_00_stk_grassAlpha": {
+      "modelAssetId": "121398512937141",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_animgrass_a_00_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://98310629756675",
+      "meshSize": [
+        2.144526243209839,
+        1.5129623413085938,
+        4.976795196533203
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianLantern_a_00_stkflag_asianPaperLantern_a": {
+      "modelAssetId": "71341490327064",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_asianlantern_a_00_stkflag_asianPaperLantern_a.glb",
+      "texture": "stkflag_asianPaperLantern_a.png",
+      "meshId": "rbxassetid://74996814625250",
+      "meshSize": [
+        1.0949398279190063,
+        1.5414060354232788,
+        1.1199705600738525
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztecHut_a_00_stk_generic_thatch_a": {
+      "modelAssetId": "118424437161532",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_aztechut_a_00_stk_generic_thatch_a.glb",
+      "texture": "stk_generic_thatch_a.png",
+      "meshId": "rbxassetid://134225778595255",
+      "meshSize": [
+        7.807745933532715,
+        2.341078042984009,
+        6.208911895751953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztecHut_a_01_stktex_generic_bambooB": {
+      "modelAssetId": "140471765211189",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_aztechut_a_01_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://125037292170898",
+      "meshSize": [
+        5.200000762939453,
+        3.9000003337860107,
+        3.90000057220459
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztecHut_a_02_stktex_hayFiber_a": {
+      "modelAssetId": "119887502386114",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_aztechut_a_02_stktex_hayFiber_a.glb",
+      "texture": "stktex_hayFiber_a.png",
+      "meshId": "rbxassetid://74676062692900",
+      "meshSize": [
+        8.338827133178711,
+        0.8631207942962646,
+        6.606912612915039
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_00_stk_generic_wickerA": {
+      "modelAssetId": "82626670897986",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_bambootorch_a_00_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://104863824481924",
+      "meshSize": [
+        0.7432100772857666,
+        1.522749900817871,
+        0.7432100176811218
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_01_stktex_animatedFire_a": {
+      "modelAssetId": "106314552435654",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_bambootorch_a_01_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://109955496276975",
+      "meshSize": [
+        0.7732009887695312,
+        0.7732009887695312,
+        0.7732009887695312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_02_stktex_generic_bambooB": {
+      "modelAssetId": "122256254809837",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_bambootorch_a_02_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://94448994999455",
+      "meshSize": [
+        0.5936018228530884,
+        6.733172416687012,
+        0.5988767743110657
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_03_stktex_rope_a": {
+      "modelAssetId": "99699968157801",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_bambootorch_a_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://102738028853108",
+      "meshSize": [
+        0.2595426142215729,
+        0.24741172790527344,
+        0.2595426142215729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "79105341264760",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_candle_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://94955329570922",
+      "meshSize": [
+        0.5835894346237183,
+        0.46081873774528503,
+        0.5057345628738403
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "132289061446395",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_candle_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://118863036569822",
+      "meshSize": [
+        0.6215667724609375,
+        0.6233470439910889,
+        0.5565387010574341
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_02_stktex_candle_a": {
+      "modelAssetId": "125352741118025",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_candle_a_02_stktex_candle_a.glb",
+      "texture": "stktex_candle_a.png",
+      "meshId": "rbxassetid://117638146230647",
+      "meshSize": [
+        1.0513474941253662,
+        0.7545061111450195,
+        1.016857385635376
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_00_stk_endLog_a": {
+      "modelAssetId": "137688026881399",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_logbarrier_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://91717735714377",
+      "meshSize": [
+        18.303916931152344,
+        2.556490421295166,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "120092915794734",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_logbarrier_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://83804055877254",
+      "meshSize": [
+        18.303916931152344,
+        4.177240371704102,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_partyFlags_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "101342581052227",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_partyflags_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://81301943855006",
+      "meshSize": [
+        13.329109191894531,
+        1.690087080001831,
+        1.1913459729839815e-06
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_partyFlags_a_01_stktex_rope_a": {
+      "modelAssetId": "132526490737011",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_partyflags_a_01_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://126460726586251",
+      "meshSize": [
+        15.608774185180664,
+        1.3275058269500732,
+        0.025884464383125305
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_piranha_a_00_submesh": {
+      "modelAssetId": "126927491857721",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_piranha_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://134913539090889",
+      "meshSize": [
+        2.0727663040161133,
+        4.044901371002197,
+        6.760235786437988
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_piranha_a_01_stktex_piranhaScales_a": {
+      "modelAssetId": "117980224694147",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_piranha_a_01_stktex_piranhaScales_a.glb",
+      "texture": "stktex_piranhaScales_a.png",
+      "meshId": "rbxassetid://100365218371188",
+      "meshSize": [
+        2.2382116317749023,
+        3.0792622566223145,
+        4.88833475112915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redCrab_a_00_stk_redCrab_a": {
+      "modelAssetId": "110585158717576",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_redcrab_a_00_stk_redCrab_a.glb",
+      "texture": "stk_redCrab_a.png",
+      "meshId": "rbxassetid://88193871807746",
+      "meshSize": [
+        5.293482780456543,
+        2.9240570068359375,
+        4.2633161544799805
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redParrot_a_00_stktex_redParrot_a": {
+      "modelAssetId": "71667287488082",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_redparrot_a_00_stktex_redParrot_a.glb",
+      "texture": "stktex_redParrot_a.png",
+      "meshId": "rbxassetid://112693892348396",
+      "meshSize": [
+        0.18852755427360535,
+        0.4831151068210602,
+        0.3049098253250122
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redSeaweed_a_00_stktex_seaFlower_a": {
+      "modelAssetId": "80326132191608",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_redseaweed_a_00_stktex_seaFlower_a.glb",
+      "texture": "stktex_seaFlower_a.png",
+      "meshId": "rbxassetid://130810380231085",
+      "meshSize": [
+        15.540488243103027,
+        10.780675888061523,
+        5.556266784667969
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redShell_a_00_stk_redshell_a": {
+      "modelAssetId": "102161257370821",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_redshell_a_00_stk_redshell_a.glb",
+      "texture": "stk_redshell_a.png",
+      "meshId": "rbxassetid://84351079876322",
+      "meshSize": [
+        9.734405517578125,
+        1.4239964485168457,
+        8.967551231384277
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "93420375894497",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_sagebrush_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://81558850272090",
+      "meshSize": [
+        0.9159108400344849,
+        4.212584495544434,
+        3.5623090267181396
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a": {
+      "modelAssetId": "91119917628171",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a.glb",
+      "texture": "stktex_bushSageBrush_diff_a.png",
+      "meshId": "rbxassetid://82809320900776",
+      "meshSize": [
+        0.9187279343605042,
+        2.07135009765625,
+        3.272027015686035
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a": {
+      "modelAssetId": "101927249067298",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a.glb",
+      "texture": "stktex_flowerSageBrush_diff_a.png",
+      "meshId": "rbxassetid://140244270483198",
+      "meshSize": [
+        2.360816478729248,
+        3.393968105316162,
+        3.060659646987915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaweed_a_00_stktex_seaweed_a": {
+      "modelAssetId": "96891938538698",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_seaweed_a_00_stktex_seaweed_a.glb",
+      "texture": "stktex_seaweed_a.png",
+      "meshId": "rbxassetid://109899625057276",
+      "meshSize": [
+        8.009989738464355,
+        32.019996643066406,
+        6.945526599884033
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_spiralBlueShell_a_00_stk_spiralBlueShell_a": {
+      "modelAssetId": "136383008184984",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_spiralblueshell_a_00_stk_spiralBlueShell_a.glb",
+      "texture": "stk_spiralBlueShell_a.png",
+      "meshId": "rbxassetid://102317351124559",
+      "meshSize": [
+        2.7855072021484375,
+        2.785287380218506,
+        8.344902038574219
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_tropicalPlant_a_00_stktex_tropicalPlant_a": {
+      "modelAssetId": "79468343350973",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_tropicalplant_a_00_stktex_tropicalPlant_a.glb",
+      "texture": "stktex_tropicalPlant_a.png",
+      "meshId": "rbxassetid://125707901822756",
+      "meshSize": [
+        6.085473537445068,
+        4.208318710327148,
+        5.180091857910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_00_stk_generic_thatch_a": {
+      "modelAssetId": "135212893482477",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_umbrellabeach_a_00_stk_generic_thatch_a.glb",
+      "texture": "stk_generic_thatch_a.png",
+      "meshId": "rbxassetid://78968875170196",
+      "meshSize": [
+        4.896531581878662,
+        1.7174451351165771,
+        4.89653205871582
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_01_stktex_hayFiber_a": {
+      "modelAssetId": "82122484302453",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_umbrellabeach_a_01_stktex_hayFiber_a.glb",
+      "texture": "stktex_hayFiber_a.png",
+      "meshId": "rbxassetid://129349775520062",
+      "meshSize": [
+        5.272809982299805,
+        1.6546165943145752,
+        5.272809982299805
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "84551694386097",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_umbrellabeach_a_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://83044237256655",
+      "meshSize": [
+        0.3352856934070587,
+        4.449432849884033,
+        0.33528566360473633
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_waterLily_a_00_stktex_waterLily_a": {
+      "modelAssetId": "89576213388426",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_waterlily_a_00_stktex_waterLily_a.glb",
+      "texture": "stktex_waterLily_a.png",
+      "meshId": "rbxassetid://115560392567712",
+      "meshSize": [
+        9.905909538269043,
+        17.174713134765625,
+        9.00253677368164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "86944188464177",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_woodpostlamp_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://127191703573919",
+      "meshSize": [
+        1.6433720588684082,
+        3.3603477478027344,
+        0.4185389280319214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "103363213074000",
+      "glbFile": "build/tracks/volcano_island/lib_stklib_woodpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://98131518682637",
+      "meshSize": [
+        0.6326029300689697,
+        0.4732202887535095,
+        0.6326031684875488
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "sky_bottom.jpg": "rbxassetid://110618877417596",
+    "stk_accacia_a.png": "rbxassetid://129702783931299",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_generic_wickerA.png": "rbxassetid://133260575603227",
+    "stk_grassAlpha.png": "rbxassetid://80997198026785",
+    "stk_redCrab_a.png": "rbxassetid://115578518054865",
+    "stk_redshell_a.png": "rbxassetid://130024191373613",
+    "stk_spiralBlueShell_a.png": "rbxassetid://75695314017484",
+    "stkflag_asianPaperLantern_a.png": "rbxassetid://116100222345593",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stktex_agave_a.png": "rbxassetid://138031266468585",
+    "stktex_branches_diff_a.png": "rbxassetid://113058669511856",
+    "stktex_candle_a.png": "rbxassetid://98714309189199",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_palmTreeBark_a.png": "rbxassetid://74615528267773",
+    "stktex_piranhaScales_a.png": "rbxassetid://133757287692709",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_seaFlower_a.png": "rbxassetid://121781105585907",
+    "stktex_seaweed_a.png": "rbxassetid://138470940752690",
+    "stktex_waterLily_a.png": "rbxassetid://87513586718792",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "chess.png": "rbxassetid://120133779191533",
+    "chess2.png": "rbxassetid://107577037072826",
+    "coconut.jpg": "rbxassetid://74983414975634",
+    "cross.jpg": "rbxassetid://114598719024460",
+    "cross2.jpg": "rbxassetid://118893311272373",
+    "danger.jpg": "rbxassetid://101890069538591",
+    "danger1.jpg": "rbxassetid://93995529316829",
+    "grass.jpg": "rbxassetid://105998647275658",
+    "hut1.jpg": "rbxassetid://125501353899852",
+    "hut2.jpg": "rbxassetid://92238057916609",
+    "hut3.jpg": "rbxassetid://80283067667726",
+    "light.jpg": "rbxassetid://94929099199442",
+    "magma.jpg": "rbxassetid://139169886901277",
+    "palmtree3.jpg": "rbxassetid://85097614285820",
+    "road1.jpg": "rbxassetid://95282618666598",
+    "road2.jpg": "rbxassetid://106833552409214",
+    "road3.jpg": "rbxassetid://95900399129101",
+    "road4.jpg": "rbxassetid://82372621451072",
+    "road_change.jpg": "rbxassetid://118986460875833",
+    "road_change2.jpg": "rbxassetid://120616045541776",
+    "road_change3.jpg": "rbxassetid://91468521171268",
+    "rock02.jpg": "rbxassetid://106633185164253",
+    "rock1.jpg": "rbxassetid://71291010264712",
+    "s1.jpg": "rbxassetid://101882645998750",
+    "s2.jpg": "rbxassetid://85797815159155",
+    "s3.png": "rbxassetid://126392701315643",
+    "sand.jpg": "rbxassetid://95587650727669",
+    "sea.png": "rbxassetid://96050017407568",
+    "seabed.jpg": "rbxassetid://115699463500109",
+    "sky_est.jpg": "rbxassetid://106843426520914",
+    "sky_nord.jpg": "rbxassetid://125034133592033",
+    "sky_ovest.jpg": "rbxassetid://96425730642245",
+    "sky_sud.jpg": "rbxassetid://78085364733496",
+    "sky_top.jpg": "rbxassetid://127040060403030",
+    "sshot-volcano_island.png": "rbxassetid://110832406247626",
+    "stk.jpg": "rbxassetid://118923214735240",
+    "stktex_animatedFire_a.png": "rbxassetid://107555308787970",
+    "stktex_bushSageBrush_diff_a.png": "rbxassetid://117239901388469",
+    "stktex_flowerSageBrush_diff_a.png": "rbxassetid://93732540677694",
+    "stktex_generic_bambooB.png": "rbxassetid://134727241260450",
+    "stktex_hayFiber_a.png": "rbxassetid://110766100107164",
+    "stktex_redParrot_a.png": "rbxassetid://132458944077714",
+    "stktex_tropicalPlant_a.png": "rbxassetid://107433941835473",
+    "stk_generic_rockStrata_a.png": "rbxassetid://76474091434187",
+    "stk_generic_thatch_a.png": "rbxassetid://120604953003157",
+    "tagghi.jpg": "rbxassetid://123464123184937",
+    "tourist.jpg": "rbxassetid://111825644877545",
+    "wall0.jpg": "rbxassetid://75857457046292",
+    "wall1.jpg": "rbxassetid://113413660950554",
+    "wall2.jpg": "rbxassetid://75663889045757",
+    "welcome.jpg": "rbxassetid://80394606488464",
+    "welcome_back_sanitized.png": "rbxassetid://97698773718320",
+    "wood.jpg": "rbxassetid://133350193555604",
+    "wood1.jpg": "rbxassetid://124919449678198"
+  },
+  "textureDecalIds": {
+    "chess.png": "102305711465664",
+    "chess2.png": "98899422123703",
+    "coconut.jpg": "81043323703968",
+    "cross.jpg": "125802950692153",
+    "cross2.jpg": "117195280950162",
+    "danger.jpg": "132691353049305",
+    "danger1.jpg": "138488473443307",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "grass.jpg": "124285203140715",
+    "hut1.jpg": "83156625578135",
+    "hut2.jpg": "97804375651628",
+    "hut3.jpg": "87932174098676",
+    "light.jpg": "97171168598870",
+    "magma.jpg": "72940525884202",
+    "palmtree3.jpg": "110730869625901",
+    "road1.jpg": "82557383890341",
+    "road2.jpg": "79092632947849",
+    "road3.jpg": "83548906152134",
+    "road4.jpg": "116908087396802",
+    "road_change.jpg": "124531675110608",
+    "road_change2.jpg": "109106680930819",
+    "road_change3.jpg": "135368773790432",
+    "rock02.jpg": "96488565817972",
+    "rock1.jpg": "139417606351929",
+    "s1.jpg": "74232872583592",
+    "s2.jpg": "95259086829310",
+    "s3.png": "76705821262370",
+    "sand.jpg": "102299858814415",
+    "sea.png": "112063110526180",
+    "seabed.jpg": "88027891458676",
+    "sky_bottom.jpg": "74711447373926",
+    "sky_est.jpg": "102104428374803",
+    "sky_nord.jpg": "86023370052588",
+    "sky_ovest.jpg": "98102185345968",
+    "sky_sud.jpg": "75390477758864",
+    "sky_top.jpg": "83422723681936",
+    "sshot-volcano_island.png": "119021536658815",
+    "stk.jpg": "91511209350190",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_generic_rockStrata_a.png": "135344848442359",
+    "stk_generic_thatch_a.png": "93114783922850",
+    "stk_generic_wickerA.png": "133237410756579",
+    "stk_grassAlpha.png": "135834150767550",
+    "stk_redCrab_a.png": "131122746979541",
+    "stk_redshell_a.png": "122289483106006",
+    "stk_spiralBlueShell_a.png": "100880247491584",
+    "stkflag_asianPaperLantern_a.png": "90382898119809",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stktex_animatedFire_a.png": "92431654671447",
+    "stktex_branches_diff_a.png": "100256156807654",
+    "stktex_bushSageBrush_diff_a.png": "103381369552081",
+    "stktex_candle_a.png": "75470259135192",
+    "stktex_flowerSageBrush_diff_a.png": "85075304977852",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_bambooB.png": "113806465135979",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_hayFiber_a.png": "70384823570013",
+    "stktex_piranhaScales_a.png": "109618096528831",
+    "stktex_redParrot_a.png": "76203856574706",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_seaFlower_a.png": "112741335429820",
+    "stktex_seaweed_a.png": "89401122563788",
+    "stktex_tropicalPlant_a.png": "88984903783892",
+    "stktex_waterLily_a.png": "74350896001941",
+    "tagghi.jpg": "85426156624458",
+    "tourist.jpg": "113830195031197",
+    "wall0.jpg": "117625357078182",
+    "wall1.jpg": "109418863321882",
+    "wall2.jpg": "84106297646237",
+    "welcome.jpg": "128515314372958",
+    "welcome_back_sanitized.png": "134327720992766",
+    "wood.jpg": "132568637106511",
+    "wood1.jpg": "90619742240531"
+  }
+}

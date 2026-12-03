@@ -109,6 +109,38 @@ local CatalogData = {
 			screenshotId = "rbxassetid://124496297396700",
 			playable = true,
 		},
+		{
+			id = "fortmagma",
+			name = "Fort Magma",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://121254789125962",
+			playable = true,
+		},
+		{
+			id = "minigolf",
+			name = "Minigolf",
+			designer = "Mac & rubberduck",
+			defaultLaps = 4,
+			screenshotId = "rbxassetid://95692817652407",
+			playable = true,
+		},
+		{
+			id = "stk_enterprise",
+			name = "STK Enterprise",
+			designer = "rubberduck & Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://76072589684275",
+			playable = true,
+		},
+		{
+			id = "volcano_island",
+			name = "Volcan Island",
+			designer = "Fabio Ponzi",
+			defaultLaps = 2,
+			screenshotId = "rbxassetid://110832406247626",
+			playable = true,
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

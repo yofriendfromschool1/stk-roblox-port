@@ -1,0 +1,816 @@
+{
+  "track_id": "fortmagma",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "86118462059845",
+      "glbFile": "build/tracks/fortmagma/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://103319489936805",
+      "meshSize": [
+        133.58599853515625,
+        17.002838134765625,
+        65.86473083496094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_Battle_for_Wesnoth": {
+      "modelAssetId": "72845545997035",
+      "glbFile": "build/tracks/fortmagma/submesh_01_Battle_for_Wesnoth.glb",
+      "texture": "Battle_for_Wesnoth.png",
+      "meshId": "rbxassetid://91929184922510",
+      "meshSize": [
+        4.1841968823064235e-07,
+        4.786163330078125,
+        4.786163330078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_Rubis_subsea": {
+      "modelAssetId": "99776572690250",
+      "glbFile": "build/tracks/fortmagma/submesh_02_Rubis_subsea.glb",
+      "texture": "Rubis-subsea.png",
+      "meshId": "rbxassetid://136857328116078",
+      "meshSize": [
+        6.375038146972656,
+        5.962240219116211,
+        1.396069049835205
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_blackrock": {
+      "modelAssetId": "131984255317895",
+      "glbFile": "build/tracks/fortmagma/submesh_03_blackrock.glb",
+      "texture": "blackrock.jpg",
+      "meshId": "rbxassetid://121626044597209",
+      "meshSize": [
+        1203.9918212890625,
+        217.80572509765625,
+        1129.4288330078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_blackrock_lava": {
+      "modelAssetId": "101118720725362",
+      "glbFile": "build/tracks/fortmagma/submesh_04_blackrock_lava.glb",
+      "texture": "blackrock_lava.jpg",
+      "meshId": "rbxassetid://109698628921701",
+      "meshSize": [
+        574.02392578125,
+        175.19654846191406,
+        457.04998779296875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_books": {
+      "modelAssetId": "131265792920132",
+      "glbFile": "build/tracks/fortmagma/submesh_05_books.glb",
+      "texture": "books.png",
+      "meshId": "rbxassetid://99409478120973",
+      "meshSize": [
+        77.40750885009766,
+        42.03986358642578,
+        33.771453857421875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_bronze_subsea": {
+      "modelAssetId": "86412606520946",
+      "glbFile": "build/tracks/fortmagma/submesh_06_bronze_subsea.glb",
+      "texture": "bronze-subsea.jpg",
+      "meshId": "rbxassetid://137017732313497",
+      "meshSize": [
+        22.600826263427734,
+        36.684295654296875,
+        6.989459991455078
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_cannonBall": {
+      "modelAssetId": "71192696550853",
+      "glbFile": "build/tracks/fortmagma/submesh_07_cannonBall.glb",
+      "texture": "cannonBall.jpg",
+      "meshId": "rbxassetid://85836350530261",
+      "meshSize": [
+        6.214194297790527,
+        0,
+        6.214203357696533
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_carpet": {
+      "modelAssetId": "113649901499008",
+      "glbFile": "build/tracks/fortmagma/submesh_08_carpet.glb",
+      "texture": "carpet.png",
+      "meshId": "rbxassetid://82627220316428",
+      "meshSize": [
+        46.19425964355469,
+        31.164630889892578,
+        85.70808410644531
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_castelwall": {
+      "modelAssetId": "74946452862426",
+      "glbFile": "build/tracks/fortmagma/submesh_09_castelwall.glb",
+      "texture": "castelwall.jpg",
+      "meshId": "rbxassetid://105115009421522",
+      "meshSize": [
+        547.2841796875,
+        96.33024597167969,
+        728.8403930664062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_castelwall": {
+      "modelAssetId": "91152139356738",
+      "glbFile": "build/tracks/fortmagma/submesh_10_castelwall.glb",
+      "texture": "castelwall.png",
+      "meshId": "rbxassetid://111999329169395",
+      "meshSize": [
+        457.3263854980469,
+        183.02218627929688,
+        159.39971923828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_chain": {
+      "modelAssetId": "111728308241639",
+      "glbFile": "build/tracks/fortmagma/submesh_11_chain.glb",
+      "texture": "chain.png",
+      "meshId": "rbxassetid://136745665408586",
+      "meshSize": [
+        374.8324890136719,
+        73.7490234375,
+        234.1381378173828
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_dynamiclight": {
+      "modelAssetId": "107769511816306",
+      "glbFile": "build/tracks/fortmagma/submesh_12_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://106316715605368",
+      "meshSize": [
+        14.150665283203125,
+        6.125555038452148,
+        10.525113105773926
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_iron_fence": {
+      "modelAssetId": "123390977475698",
+      "glbFile": "build/tracks/fortmagma/submesh_13_iron_fence.glb",
+      "texture": "iron-fence.png",
+      "meshId": "rbxassetid://74178855311046",
+      "meshSize": [
+        20.536895751953125,
+        38.979896545410156,
+        37.591033935546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_lava": {
+      "modelAssetId": "83643934064214",
+      "glbFile": "build/tracks/fortmagma/submesh_14_lava.glb",
+      "texture": "lava.png",
+      "meshId": "rbxassetid://77333139874062",
+      "meshSize": [
+        454.54803466796875,
+        106.3108139038086,
+        372.9180908203125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_lightHaloY": {
+      "modelAssetId": "93402197223614",
+      "glbFile": "build/tracks/fortmagma/submesh_15_lightHaloY.glb",
+      "texture": "lightHaloY.png",
+      "meshId": "rbxassetid://139280030572387",
+      "meshSize": [
+        27.141632080078125,
+        15.918599128723145,
+        4.39558219909668
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_metal_plates": {
+      "modelAssetId": "73825640566142",
+      "glbFile": "build/tracks/fortmagma/submesh_16_metal_plates.glb",
+      "texture": "metal_plates.png",
+      "meshId": "rbxassetid://74227671674955",
+      "meshSize": [
+        70.39720916748047,
+        24.92513084411621,
+        50.66561508178711
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_metal_rusted": {
+      "modelAssetId": "122857235017810",
+      "glbFile": "build/tracks/fortmagma/submesh_17_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://98270345588717",
+      "meshSize": [
+        22.904733657836914,
+        37.44309616088867,
+        15.370576858520508
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_pix": {
+      "modelAssetId": "93047969922671",
+      "glbFile": "build/tracks/fortmagma/submesh_18_pix.glb",
+      "texture": "pix.png",
+      "meshId": "rbxassetid://100770590035152",
+      "meshSize": [
+        570.1558837890625,
+        196.7373809814453,
+        683.3065185546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_postTooth": {
+      "modelAssetId": "102944684730762",
+      "glbFile": "build/tracks/fortmagma/submesh_19_postTooth.glb",
+      "texture": "postTooth.jpg",
+      "meshId": "rbxassetid://137954976904612",
+      "meshSize": [
+        250.64651489257812,
+        59.94029998779297,
+        240.7837677001953
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_roof": {
+      "modelAssetId": "85239424036855",
+      "glbFile": "build/tracks/fortmagma/submesh_20_roof.glb",
+      "texture": "roof.jpg",
+      "meshId": "rbxassetid://109571682270822",
+      "meshSize": [
+        555.5470581054688,
+        90.52040100097656,
+        711.6739501953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_torch": {
+      "modelAssetId": "115499704982156",
+      "glbFile": "build/tracks/fortmagma/submesh_21_torch.glb",
+      "texture": "torch.png",
+      "meshId": "rbxassetid://127183757625349",
+      "meshSize": [
+        75.78193664550781,
+        40.98175048828125,
+        81.2099609375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_track_01": {
+      "modelAssetId": "126056706927867",
+      "glbFile": "build/tracks/fortmagma/submesh_22_track_01.glb",
+      "texture": "track_01.jpg",
+      "meshId": "rbxassetid://90756488141097",
+      "meshSize": [
+        270.6027526855469,
+        42.47477340698242,
+        229.91539001464844
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_wallpaper_mansion": {
+      "modelAssetId": "140549913305358",
+      "glbFile": "build/tracks/fortmagma/submesh_23_wallpaper_mansion.glb",
+      "texture": "wallpaper_mansion.png",
+      "meshId": "rbxassetid://125885121103744",
+      "meshSize": [
+        83.54130554199219,
+        36.084720611572266,
+        82.18666076660156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_woodBridge_subsea": {
+      "modelAssetId": "97886932773058",
+      "glbFile": "build/tracks/fortmagma/submesh_24_woodBridge_subsea.glb",
+      "texture": "woodBridge-subsea.jpg",
+      "meshId": "rbxassetid://95103493625873",
+      "meshSize": [
+        22.381195068359375,
+        36.94409942626953,
+        6.771478176116943
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_wood_planks1": {
+      "modelAssetId": "125886246126991",
+      "glbFile": "build/tracks/fortmagma/submesh_25_wood_planks1.glb",
+      "texture": "wood_planks1.jpg",
+      "meshId": "rbxassetid://137083777948111",
+      "meshSize": [
+        151.85830688476562,
+        65.19218444824219,
+        167.46713256835938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_zipper": {
+      "modelAssetId": "139796109356196",
+      "glbFile": "build/tracks/fortmagma/submesh_26_zipper.glb",
+      "texture": "zipper.png",
+      "meshId": "rbxassetid://99124105671479",
+      "meshSize": [
+        7.36247444152832,
+        8.43697738647461,
+        27.211151123046875
+      ],
+      "importFlipY180": true
+    },
+    "AuxLavaspike002_00_blackrock_lava": {
+      "modelAssetId": "119386628479061",
+      "glbFile": "build/tracks/fortmagma/auxlavaspike002_00_blackrock_lava.glb",
+      "texture": "blackrock_lava.jpg",
+      "meshId": "rbxassetid://75669690906232",
+      "meshSize": [
+        2.997215747833252,
+        5.24648904800415,
+        2.3607230186462402
+      ],
+      "importFlipY180": true
+    },
+    "AuxCastel_00_castelwall": {
+      "modelAssetId": "138135500057271",
+      "glbFile": "build/tracks/fortmagma/auxcastel_00_castelwall.glb",
+      "texture": "castelwall.png",
+      "meshId": "rbxassetid://135621344367754",
+      "meshSize": [
+        108.41458129882812,
+        92.65882873535156,
+        133.1123046875
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane011_00_zipper": {
+      "modelAssetId": "108908373490331",
+      "glbFile": "build/tracks/fortmagma/auxplane011_00_zipper.glb",
+      "texture": "zipper.png",
+      "meshId": "rbxassetid://122425157824312",
+      "meshSize": [
+        1.6371830042771762e-06,
+        4,
+        16
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane012_00_zipper_effect": {
+      "modelAssetId": "110886595844186",
+      "glbFile": "build/tracks/fortmagma/auxplane012_00_zipper_effect.glb",
+      "texture": "zipper_effect.png",
+      "meshId": "rbxassetid://127000106295683",
+      "meshSize": [
+        1.6371830042771762e-06,
+        4,
+        16
+      ],
+      "importFlipY180": true
+    },
+    "AuxWindows_00_mansion_windows": {
+      "modelAssetId": "125672744798560",
+      "glbFile": "build/tracks/fortmagma/auxwindows_00_mansion_windows.glb",
+      "texture": "mansion_windows.png",
+      "meshId": "rbxassetid://96994297818220",
+      "meshSize": [
+        3.586648972486728e-06,
+        18.48115348815918,
+        18.481157302856445
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane034_00_dynamiclight": {
+      "modelAssetId": "82925047305601",
+      "glbFile": "build/tracks/fortmagma/auxplane034_00_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://123724171370077",
+      "meshSize": [
+        25.187965393066406,
+        24.904512405395508,
+        4.775876045227051
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane035_00_dynamiclight": {
+      "modelAssetId": "118764836970148",
+      "glbFile": "build/tracks/fortmagma/auxplane035_00_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://70819784576847",
+      "meshSize": [
+        19.86986541748047,
+        19.844833374023438,
+        1.2913920879364014
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane036_00_dynamiclight": {
+      "modelAssetId": "75112659742296",
+      "glbFile": "build/tracks/fortmagma/auxplane036_00_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://74736270269625",
+      "meshSize": [
+        24.95525360107422,
+        24.954219818115234,
+        1.5409414768218994
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane037_00_dynamiclight": {
+      "modelAssetId": "97132464482702",
+      "glbFile": "build/tracks/fortmagma/auxplane037_00_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://121545302949245",
+      "meshSize": [
+        18.863121032714844,
+        26.323110580444336,
+        18.432174682617188
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane038_00_dynamiclight": {
+      "modelAssetId": "120100435316277",
+      "glbFile": "build/tracks/fortmagma/auxplane038_00_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://95115137319838",
+      "meshSize": [
+        81.63721466064453,
+        58.90087127685547,
+        232.81040954589844
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane039_00_dynamiclight": {
+      "modelAssetId": "95232126780512",
+      "glbFile": "build/tracks/fortmagma/auxplane039_00_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://131810305515877",
+      "meshSize": [
+        79.32852172851562,
+        58.90087127685547,
+        133.99801635742188
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackroom_00_back_text": {
+      "modelAssetId": "120727220305953",
+      "glbFile": "build/tracks/fortmagma/auxbackroom_00_back_text.glb",
+      "texture": "back-text.jpg",
+      "meshId": "rbxassetid://84434573355234",
+      "meshSize": [
+        161.86056518554688,
+        37.35248565673828,
+        33.69572448730469
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackroom_01_backeffect": {
+      "modelAssetId": "77991122526103",
+      "glbFile": "build/tracks/fortmagma/auxbackroom_01_backeffect.glb",
+      "texture": "backeffect.jpg",
+      "meshId": "rbxassetid://119190647985453",
+      "meshSize": [
+        163.06776428222656,
+        37.41088104248047,
+        66.07374572753906
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackroom_02_castelwall": {
+      "modelAssetId": "130088034459942",
+      "glbFile": "build/tracks/fortmagma/auxbackroom_02_castelwall.glb",
+      "texture": "castelwall.png",
+      "meshId": "rbxassetid://136492196183223",
+      "meshSize": [
+        213.29287719726562,
+        6.581886291503906,
+        213.29287719726562
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackroom_03_xx_18": {
+      "modelAssetId": "78473275657065",
+      "glbFile": "build/tracks/fortmagma/auxbackroom_03_xx_18.glb",
+      "texture": "xx-18.jpg",
+      "meshId": "rbxassetid://101631202373835",
+      "meshSize": [
+        200.80581665039062,
+        0,
+        218.13658142089844
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackroom_04_xx_45": {
+      "modelAssetId": "94689019059314",
+      "glbFile": "build/tracks/fortmagma/auxbackroom_04_xx_45.glb",
+      "texture": "xx-45.jpg",
+      "meshId": "rbxassetid://140703716815851",
+      "meshSize": [
+        204.91738891601562,
+        28.514556884765625,
+        143.1894073486328
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackroom_05_xx_61": {
+      "modelAssetId": "97549128727368",
+      "glbFile": "build/tracks/fortmagma/auxbackroom_05_xx_61.glb",
+      "texture": "xx-61.jpg",
+      "meshId": "rbxassetid://88788768444888",
+      "meshSize": [
+        191.00001525878906,
+        33.705078125,
+        207.48448181152344
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackroom_06_xx_70": {
+      "modelAssetId": "133484348981405",
+      "glbFile": "build/tracks/fortmagma/auxbackroom_06_xx_70.glb",
+      "texture": "xx-70.jpg",
+      "meshId": "rbxassetid://120283818284077",
+      "meshSize": [
+        213.29287719726562,
+        0,
+        213.29287719726562
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane047_00_zipper_effect": {
+      "modelAssetId": "98118189909493",
+      "glbFile": "build/tracks/fortmagma/auxplane047_00_zipper_effect.glb",
+      "texture": "zipper_effect.png",
+      "meshId": "rbxassetid://96076642046666",
+      "meshSize": [
+        1.6371830042771762e-06,
+        4,
+        16
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane048_00_zipper": {
+      "modelAssetId": "99702060914275",
+      "glbFile": "build/tracks/fortmagma/auxplane048_00_zipper.glb",
+      "texture": "zipper.png",
+      "meshId": "rbxassetid://122425157824312",
+      "meshSize": [
+        1.6371830042771762e-06,
+        4,
+        16
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane062_00_dynamiclight": {
+      "modelAssetId": "130900831628015",
+      "glbFile": "build/tracks/fortmagma/auxplane062_00_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://111692978511592",
+      "meshSize": [
+        35.62277603149414,
+        35.577903747558594,
+        2.3152129650115967
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadpart_00_blackrock_lava": {
+      "modelAssetId": "99114096301195",
+      "glbFile": "build/tracks/fortmagma/auxroadpart_00_blackrock_lava.glb",
+      "texture": "blackrock_lava.jpg",
+      "meshId": "rbxassetid://79302961104106",
+      "meshSize": [
+        18.40548324584961,
+        19.784900665283203,
+        17.929040908813477
+      ],
+      "importFlipY180": true
+    },
+    "AuxRoadpart_01_castelwall": {
+      "modelAssetId": "82416004674507",
+      "glbFile": "build/tracks/fortmagma/auxroadpart_01_castelwall.glb",
+      "texture": "castelwall.jpg",
+      "meshId": "rbxassetid://97293645229995",
+      "meshSize": [
+        20.759780883789062,
+        3.82480525970459,
+        23.719070434570312
+      ],
+      "importFlipY180": true
+    },
+    "AuxCannonanim_00_metal_rusted": {
+      "modelAssetId": "106533648891099",
+      "glbFile": "build/tracks/fortmagma/auxcannonanim_00_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://97063067053395",
+      "meshSize": [
+        16.812753677368164,
+        15.075361251831055,
+        16.25558853149414
+      ],
+      "importFlipY180": true
+    },
+    "AuxTunneldisplace_00_gfx_distord_AlphaTested": {
+      "modelAssetId": "109120755067577",
+      "glbFile": "build/tracks/fortmagma/auxtunneldisplace_00_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://115636055011915",
+      "meshSize": [
+        188.63558959960938,
+        62.44891357421875,
+        147.18429565429688
+      ],
+      "importFlipY180": true
+    },
+    "AuxDiamond_00_Rubis_subsea": {
+      "modelAssetId": "139715126614519",
+      "glbFile": "build/tracks/fortmagma/auxdiamond_00_Rubis_subsea.glb",
+      "texture": "Rubis-subsea.png",
+      "meshId": "rbxassetid://113376054765854",
+      "meshSize": [
+        1.16932213306427,
+        0.967531144618988,
+        0.858232319355011
+      ],
+      "importFlipY180": true
+    },
+    "AuxCanonball_00_cannonBall": {
+      "modelAssetId": "99558340009551",
+      "glbFile": "build/tracks/fortmagma/auxcanonball_00_cannonBall.glb",
+      "texture": "cannonBall.jpg",
+      "meshId": "rbxassetid://79750465872455",
+      "meshSize": [
+        8.733369827270508,
+        8.733369827270508,
+        8.733368873596191
+      ],
+      "importFlipY180": true
+    },
+    "AuxLava_00_blackrock": {
+      "modelAssetId": "123020410178510",
+      "glbFile": "build/tracks/fortmagma/auxlava_00_blackrock.glb",
+      "texture": "blackrock.jpg",
+      "meshId": "rbxassetid://139200478862540",
+      "meshSize": [
+        14.133546829223633,
+        42.563968658447266,
+        15.23204231262207
+      ],
+      "importFlipY180": true
+    },
+    "AuxLava_01_blackrock_lava": {
+      "modelAssetId": "82797357472159",
+      "glbFile": "build/tracks/fortmagma/auxlava_01_blackrock_lava.glb",
+      "texture": "blackrock_lava.jpg",
+      "meshId": "rbxassetid://111197532772773",
+      "meshSize": [
+        5.401298999786377,
+        12.647995948791504,
+        4.219294548034668
+      ],
+      "importFlipY180": true
+    },
+    "AuxLava_02_dynamiclight": {
+      "modelAssetId": "79453079382792",
+      "glbFile": "build/tracks/fortmagma/auxlava_02_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://92011933482530",
+      "meshSize": [
+        5.329109191894531,
+        13.738496780395508,
+        4.51292610168457
+      ],
+      "importFlipY180": true
+    },
+    "AuxLava_03_lava": {
+      "modelAssetId": "137353482175914",
+      "glbFile": "build/tracks/fortmagma/auxlava_03_lava.glb",
+      "texture": "lava.png",
+      "meshId": "rbxassetid://94063103181505",
+      "meshSize": [
+        7.300108909606934,
+        14.66855239868164,
+        2.193852424621582
+      ],
+      "importFlipY180": true
+    },
+    "AuxWinframe_00_castelwall": {
+      "modelAssetId": "98721205003449",
+      "glbFile": "build/tracks/fortmagma/auxwinframe_00_castelwall.glb",
+      "texture": "castelwall.png",
+      "meshId": "rbxassetid://118088634506582",
+      "meshSize": [
+        4.498251438140869,
+        18.348419189453125,
+        25.169628143310547
+      ],
+      "importFlipY180": true
+    },
+    "AuxSteelFence_00_iron_fence": {
+      "modelAssetId": "113887062593353",
+      "glbFile": "build/tracks/fortmagma/auxsteelfence_00_iron_fence.glb",
+      "texture": "iron-fence.png",
+      "meshId": "rbxassetid://89572372434271",
+      "meshSize": [
+        82.538818359375,
+        119.20497131347656,
+        28.65825080871582
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "metal_rusted.jpg": "rbxassetid://78232041496676",
+    "back-text.jpg": "rbxassetid://94184800522403",
+    "backeffect.jpg": "rbxassetid://79075859888701",
+    "blackrock.jpg": "rbxassetid://114109927850334",
+    "blackrock_lava.jpg": "rbxassetid://73213668263736",
+    "books.png": "rbxassetid://108696183808610",
+    "bronze-subsea.jpg": "rbxassetid://89454853364012",
+    "cannonBall.jpg": "rbxassetid://130281153823625",
+    "carpet.png": "rbxassetid://96445172010901",
+    "castelwall.jpg": "rbxassetid://93529991461848",
+    "castelwall.png": "rbxassetid://121225304787096",
+    "chain.png": "rbxassetid://96848509723465",
+    "dynamiclight.png": "rbxassetid://121085684039790",
+    "iron-fence.png": "rbxassetid://114025068916631",
+    "lava.png": "rbxassetid://118142937665362",
+    "lightHaloY.png": "rbxassetid://120463048739067",
+    "magma_sky_bottom.jpg": "rbxassetid://109464190357209",
+    "magma_sky_e.jpg": "rbxassetid://70851288645530",
+    "magma_sky_n.jpg": "rbxassetid://102774970942647",
+    "magma_sky_s.jpg": "rbxassetid://104097884505329",
+    "magma_sky_t.jpg": "rbxassetid://89594390827591",
+    "magma_sky_w.jpg": "rbxassetid://107025548603395",
+    "mansion_windows.png": "rbxassetid://128437737785980",
+    "metal_plates.png": "rbxassetid://100549755721388",
+    "pix.png": "rbxassetid://139223929539477",
+    "postTooth.jpg": "rbxassetid://88977379946349",
+    "roof.jpg": "rbxassetid://75930789019269",
+    "Rubis-subsea.png": "rbxassetid://139908448828204",
+    "sshot-fortmagma.jpg": "rbxassetid://121254789125962",
+    "torch.png": "rbxassetid://74324540117506",
+    "track_01.jpg": "rbxassetid://72800347154425",
+    "wallpaper_mansion.png": "rbxassetid://99572761794639",
+    "wesnoth_shield_substitute_cc0.png": "rbxassetid://93886325870492",
+    "woodBridge-subsea.jpg": "rbxassetid://82918119203034",
+    "wood_planks1.jpg": "rbxassetid://93792357314686",
+    "xx-18.jpg": "rbxassetid://112332530121924",
+    "xx-45.jpg": "rbxassetid://71004796629367",
+    "xx-61.jpg": "rbxassetid://135303684496138",
+    "xx-70.jpg": "rbxassetid://128990816328913",
+    "zipper.png": "rbxassetid://133353029201180",
+    "zipper_effect.png": "rbxassetid://99738510035227"
+  },
+  "textureDecalIds": {
+    "Rubis-subsea.png": "131623241956928",
+    "back-text.jpg": "128049104709696",
+    "backeffect.jpg": "117962937332470",
+    "blackrock.jpg": "99053866421176",
+    "blackrock_lava.jpg": "94787913447062",
+    "books.png": "106726232678400",
+    "bronze-subsea.jpg": "113679055801344",
+    "cannonBall.jpg": "88464282440580",
+    "carpet.png": "107378736571699",
+    "castelwall.jpg": "88130337281780",
+    "castelwall.png": "77306925890285",
+    "chain.png": "127179032024381",
+    "dynamiclight.png": "136666859573564",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "iron-fence.png": "113336990403058",
+    "lava.png": "132588530887681",
+    "lightHaloY.png": "98417342115217",
+    "magma_sky_bottom.jpg": "138276169095292",
+    "magma_sky_e.jpg": "129547523068669",
+    "magma_sky_n.jpg": "93539341150524",
+    "magma_sky_s.jpg": "105505995156775",
+    "magma_sky_t.jpg": "93710201559284",
+    "magma_sky_w.jpg": "102687904651884",
+    "mansion_windows.png": "96957368382634",
+    "metal_plates.png": "71929073373911",
+    "metal_rusted.jpg": "135162788884900",
+    "pix.png": "116905460111066",
+    "postTooth.jpg": "122827419834427",
+    "roof.jpg": "92774299176519",
+    "sshot-fortmagma.jpg": "80503218289690",
+    "torch.png": "90671634559760",
+    "track_01.jpg": "87702154044377",
+    "wallpaper_mansion.png": "82806730909881",
+    "wesnoth_shield_substitute_cc0.png": "82928257867477",
+    "woodBridge-subsea.jpg": "110750181037564",
+    "wood_planks1.jpg": "89884067975543",
+    "xx-18.jpg": "75083154206952",
+    "xx-45.jpg": "99593709179350",
+    "xx-61.jpg": "71391399646931",
+    "xx-70.jpg": "108192569962379",
+    "zipper.png": "93504578498035",
+    "zipper_effect.png": "124444961016507"
+  }
+}

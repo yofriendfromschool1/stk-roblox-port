@@ -1,0 +1,2648 @@
+<roblox version="4">
+  <Item class="Model" referent="RBX175">
+    <Properties>
+      <string name="Name">minigolf</string>
+      <BinaryString name="AttributesSerialize">AgAAAAcAAABUcmFja0lkAggAAABtaW5pZ29sZggAAABSZXZpc2lvbgIFAAAAMTg2Mjc=</BinaryString>
+    </Properties>
+    <Item class="Folder" referent="RBX176">
+      <Properties><string name="Name">Surfaces</string></Properties>
+    </Item>
+    <Item class="Folder" referent="RBX177">
+      <Properties><string name="Name">Visuals</string></Properties>
+      <Item class="MeshPart" referent="RBX0">
+        <Properties>
+          <string name="Name">Submesh_00_submesh</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://106592157243236</url></Content>
+          <Content name="TextureID"><url></url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>243.525</X><Y>245.0398</Y><Z>411.3126</Z></Vector3>
+          <Vector3 name="size"><X>243.525</X><Y>245.0398</Y><Z>411.3126</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>9.13367</X><Y>-127.11185</Y><Z>-219.96482</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNjU5MjE1NzI0MzIzNg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="RBX1">
+        <Properties>
+          <string name="Name">Submesh_01_BurdockLeaf</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://136537467914770</url></Content>
+          <Content name="TextureID"><url>rbxassetid://111210827387697</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>228.2446</X><Y>12.5626</Y><Z>77.6347</Z></Vector3>
+          <Vector3 name="size"><X>228.2446</X><Y>12.5626</Y><Z>77.6347</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-1.67395</X><Y>-4.43456</Y><Z>-9.50136</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjUzNzQ2NzkxNDc3MA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAwFdACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX2">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://111210827387697</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX3">
+        <Properties>
+          <string name="Name">Submesh_02_FieldPlant2</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://132008271157249</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124619365903857</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>92.4899</X><Y>9.9328</Y><Z>35.8481</Z></Vector3>
+          <Vector3 name="size"><X>92.4899</X><Y>9.9328</Y><Z>35.8481</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-38.74057</X><Y>-8.05604</Y><Z>-30.66075</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMjAwODI3MTE1NzI0OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFFACwAAAFZlcnRleENvdW50BgAAAAAAAGFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX4">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://124619365903857</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX5">
+        <Properties>
+          <string name="Name">Submesh_03_GrassTall</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://90577050792052</url></Content>
+          <Content name="TextureID"><url>rbxassetid://82481453719460</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>212.354</X><Y>26.2241</Y><Z>100.8746</Z></Vector3>
+          <Vector3 name="size"><X>212.354</X><Y>26.2241</Y><Z>100.8746</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>8.70923</X><Y>-0.68753</Y><Z>-60.96741</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkwNTc3MDUwNzkyMDUyDQAAAFRyaWFuZ2xlQ291bnQGAAAAAADAZUALAAAAVmVydGV4Q291bnQGAAAAAADAdUALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX6">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://82481453719460</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX7">
+        <Properties>
+          <string name="Name">Submesh_04_HortonRockWall2</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://123106817622964</url></Content>
+          <Content name="TextureID"><url>rbxassetid://114802200147292</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>237.5274</X><Y>36.6303</Y><Z>130.0532</Z></Vector3>
+          <Vector3 name="size"><X>237.5274</X><Y>36.6303</Y><Z>130.0532</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-23.3091</X><Y>6.11311</Y><Z>-17.07554</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzEwNjgxNzYyMjk2NA0AAABUcmlhbmdsZUNvdW50BgAAAAAAYHZACwAAAFZlcnRleENvdW50BgAAAAAAkHhACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX8">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://114802200147292</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX9">
+        <Properties>
+          <string name="Name">Submesh_05_Mint</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">true</bool>
+          <bool name="CastShadow">false</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://70889956047990</url></Content>
+          <Content name="TextureID"><url>rbxassetid://73016868877326</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>104.3862</X><Y>8.9235</Y><Z>41.2234</Z></Vector3>
+          <Vector3 name="size"><X>104.3862</X><Y>8.9235</Y><Z>41.2234</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-27.67924</X><Y>-7.13664</Y><Z>-32.35485</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcwODg5OTU2MDQ3OTkwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAARkALAAAAVmVydGV4Q291bnQGAAAAAAAAVkALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX10">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://73016868877326</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX11">
+        <Properties>
+          <string name="Name">Submesh_06_StreamPlant</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://95057437484580</url></Content>
+          <Content name="TextureID"><url>rbxassetid://90563373149515</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>225.6609</X><Y>7.1613</Y><Z>70.6063</Z></Vector3>
+          <Vector3 name="size"><X>225.6609</X><Y>7.1613</Y><Z>70.6063</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-1.7517</X><Y>-2.29369</Y><Z>-7.65964</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk1MDU3NDM3NDg0NTgwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAMEALAAAAVmVydGV4Q291bnQGAAAAAAAAQEALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX12">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://90563373149515</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX13">
+        <Properties>
+          <string name="Name">Submesh_07_WhiteFlowerLeaves</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://71338258534349</url></Content>
+          <Content name="TextureID"><url>rbxassetid://137297818553742</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>3.5796</X><Y>1.3087</Y><Z>3.5196</Z></Vector3>
+          <Vector3 name="size"><X>3.5796</X><Y>1.3087</Y><Z>3.5196</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>82.96366</X><Y>1.03228</Y><Z>39.79655</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcxMzM4MjU4NTM0MzQ5DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAOEALAAAAVmVydGV4Q291bnQGAAAAAAAAPkALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX14">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://137297818553742</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX15">
+        <Properties>
+          <string name="Name">Submesh_08_WhiteFlowerSkin</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">true</bool>
+          <bool name="CastShadow">false</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131876735377879</url></Content>
+          <Content name="TextureID"><url>rbxassetid://105209576646207</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.9924</X><Y>4.0541</Y><Z>1.8082</Z></Vector3>
+          <Vector3 name="size"><X>1.9924</X><Y>4.0541</Y><Z>1.8082</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>83.05484</X><Y>2.36092</Y><Z>39.7447</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTg3NjczNTM3Nzg3OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAADZACwAAAFZlcnRleENvdW50BgAAAAAAgERACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX16">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://105209576646207</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX17">
+        <Properties>
+          <string name="Name">Submesh_09_Woodpile</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://125456414462999</url></Content>
+          <Content name="TextureID"><url>rbxassetid://134717516718810</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>30.0408</X><Y>4.4126</Y><Z>35.9765</Z></Vector3>
+          <Vector3 name="size"><X>30.0408</X><Y>4.4126</Y><Z>35.9765</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>81.07235</X><Y>1.71885</Y><Z>-45.12406</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTQ1NjQxNDQ2Mjk5OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAGJACwAAAFZlcnRleENvdW50BgAAAAAAAGtACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX18">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://134717516718810</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX19">
+        <Properties>
+          <string name="Name">Submesh_10_astro_turf</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://77758692818632</url></Content>
+          <Content name="TextureID"><url>rbxassetid://115172026303804</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>195.3952</X><Y>12.5613</Y><Z>147.4007</Z></Vector3>
+          <Vector3 name="size"><X>195.3952</X><Y>12.5613</Y><Z>147.4007</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>12.51918</X><Y>-2.89827</Y><Z>-15.49209</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc3NzU4NjkyODE4NjMyDQAAAFRyaWFuZ2xlQ291bnQGAAAAAABggEALAAAAVmVydGV4Q291bnQGAAAAAABAekALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX20">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://115172026303804</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX21">
+        <Properties>
+          <string name="Name">Submesh_11_bow_tile</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://86088224936949</url></Content>
+          <Content name="TextureID"><url>rbxassetid://101500469386699</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>260.2814</X><Y>15.4892</Y><Z>181.1882</Z></Vector3>
+          <Vector3 name="size"><X>260.2814</X><Y>15.4892</Y><Z>181.1882</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>6.71413</X><Y>-2.44702</Y><Z>-0.75842</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg2MDg4MjI0OTM2OTQ5DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAd0ALAAAAVmVydGV4Q291bnQGAAAAAABweEALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX22">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://101500469386699</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX23">
+        <Properties>
+          <string name="Name">Submesh_12_city_checker</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://129217595896254</url></Content>
+          <Content name="TextureID"><url>rbxassetid://84221766999499</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.5612</X><Y>0.05</Y><Z>16.6758</Z></Vector3>
+          <Vector3 name="size"><X>1.5612</X><Y>0.05</Y><Z>16.6758</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>6.11741</X><Y>0.07965</Y><Z>40.32801</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyOTIxNzU5NTg5NjI1NA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAABACwAAAFZlcnRleENvdW50BgAAAAAAABBACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX24">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://84221766999499</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX25">
+        <Properties>
+          <string name="Name">Submesh_13_city_grass</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://122672043693590</url></Content>
+          <Content name="TextureID"><url>rbxassetid://96000805887410</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>233.4396</X><Y>25.0585</Y><Z>179.6266</Z></Vector3>
+          <Vector3 name="size"><X>233.4396</X><Y>25.0585</Y><Z>179.6266</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>12.09892</X><Y>1.70871</Y><Z>-17.84348</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMjY3MjA0MzY5MzU5MA0AAABUcmlhbmdsZUNvdW50BgAAAAAAsI9ACwAAAFZlcnRleENvdW50BgAAAAAAdqdACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX26">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://96000805887410</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX27">
+        <Properties>
+          <string name="Name">Submesh_14_foliage</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://122825365344555</url></Content>
+          <Content name="TextureID"><url>rbxassetid://109638741306565</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>341.8207</X><Y>59.4071</Y><Z>256.1374</Z></Vector3>
+          <Vector3 name="size"><X>341.8207</X><Y>59.4071</Y><Z>256.1374</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-15.51456</X><Y>15.35525</Y><Z>-5.39092</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMjgyNTM2NTM0NDU1NQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAE9ACwAAAFZlcnRleENvdW50BgAAAAAAAFFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX28">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://109638741306565</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX29">
+        <Properties>
+          <string name="Name">Submesh_15_golfbal_face</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://87883058587192</url></Content>
+          <Content name="TextureID"><url>rbxassetid://128826377645989</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>7.6615</X><Y>7.6578</Y><Z>7.5385</Z></Vector3>
+          <Vector3 name="size"><X>7.6615</X><Y>7.6578</Y><Z>7.5385</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-37.46458</X><Y>8.26264</Y><Z>36.84553</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg3ODgzMDU4NTg3MTkyDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAVEALAAAAVmVydGV4Q291bnQGAAAAAAAASkALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX30">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://128826377645989</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX31">
+        <Properties>
+          <string name="Name">Submesh_16_racetrack_blend_dark</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://122527860116721</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124381099443796</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>264.5003</X><Y>19.5025</Y><Z>187.6764</Z></Vector3>
+          <Vector3 name="size"><X>264.5003</X><Y>19.5025</Y><Z>187.6764</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>6.02852</X><Y>0.9027</Y><Z>-4.00251</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMjUyNzg2MDExNjcyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgG1ACwAAAFZlcnRleENvdW50BgAAAAAAIHdACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX32">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://124381099443796</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX33">
+        <Properties>
+          <string name="Name">Submesh_17_racetrack_grass_dark</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://74329419101223</url></Content>
+          <Content name="TextureID"><url>rbxassetid://102131343610266</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>306.2065</X><Y>34.4115</Y><Z>248.658</Z></Vector3>
+          <Vector3 name="size"><X>306.2065</X><Y>34.4115</Y><Z>248.658</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>14.71581</X><Y>9.912</Y><Z>-13.62363</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc0MzI5NDE5MTAxMjIzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAABAe0ALAAAAVmVydGV4Q291bnQGAAAAAAAQikALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX34">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://102131343610266</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX35">
+        <Properties>
+          <string name="Name">Submesh_18_ribbed_steel</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://89065637830522</url></Content>
+          <Content name="TextureID"><url>rbxassetid://127133672395828</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>242.3977</X><Y>50.8463</Y><Z>145.8834</Z></Vector3>
+          <Vector3 name="size"><X>242.3977</X><Y>50.8463</Y><Z>145.8834</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-11.26982</X><Y>7.43921</Y><Z>3.83879</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg5MDY1NjM3ODMwNTIyDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAgjUALAAAAVmVydGV4Q291bnQGAAAAAABwk0ALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX36">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://127133672395828</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX37">
+        <Properties>
+          <string name="Name">Submesh_19_rock_brown</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://100530064401419</url></Content>
+          <Content name="TextureID"><url>rbxassetid://76127195060955</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>264.5003</X><Y>42.7744</Y><Z>197.2513</Z></Vector3>
+          <Vector3 name="size"><X>264.5003</X><Y>42.7744</Y><Z>197.2513</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>6.0285</X><Y>6.45095</Y><Z>14.70765</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDUzMDA2NDQwMTQxOQ0AAABUcmlhbmdsZUNvdW50BgAAAAAA6IZACwAAAFZlcnRleENvdW50BgAAAAAAGIhACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX38">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://76127195060955</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX39">
+        <Properties>
+          <string name="Name">Submesh_20_rock_grey</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://120539049634814</url></Content>
+          <Content name="TextureID"><url>rbxassetid://95788748532445</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>213.4604</X><Y>20.95</Y><Z>141.8153</Z></Vector3>
+          <Vector3 name="size"><X>213.4604</X><Y>20.95</Y><Z>141.8153</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>3.85777</X><Y>0.17895</Y><Z>-27.28772</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMDUzOTA0OTYzNDgxNA0AAABUcmlhbmdsZUNvdW50BgAAAAAAFqBACwAAAFZlcnRleENvdW50BgAAAAAAnJlACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX40">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://95788748532445</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX41">
+        <Properties>
+          <string name="Name">Submesh_21_sand</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://73144418269336</url></Content>
+          <Content name="TextureID"><url>rbxassetid://126667557879709</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>142.2205</X><Y>3.5376</Y><Z>57.7267</Z></Vector3>
+          <Vector3 name="size"><X>142.2205</X><Y>3.5376</Y><Z>57.7267</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-27.15244</X><Y>-9.64717</Y><Z>-39.87679</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzczMTQ0NDE4MjY5MzM2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAADAXkALAAAAVmVydGV4Q291bnQGAAAAAABgYUALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX42">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://126667557879709</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX43">
+        <Properties>
+          <string name="Name">Submesh_22_seabed</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://91735030106778</url></Content>
+          <Content name="TextureID"><url>rbxassetid://76928895437949</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>194.0793</X><Y>9.4473</Y><Z>105.6507</Z></Vector3>
+          <Vector3 name="size"><X>194.0793</X><Y>9.4473</Y><Z>105.6507</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-9.41307</X><Y>-9.46295</Y><Z>-10.35215</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkxNzM1MDMwMTA2Nzc4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAUUALAAAAVmVydGV4Q291bnQGAAAAAACASkALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX44">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://76928895437949</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX45">
+        <Properties>
+          <string name="Name">Submesh_23_stone</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://138937069660391</url></Content>
+          <Content name="TextureID"><url>rbxassetid://92415185824174</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>202.8826</X><Y>4.7292</Y><Z>70.9541</Z></Vector3>
+          <Vector3 name="size"><X>202.8826</X><Y>4.7292</Y><Z>70.9541</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>10.29466</X><Y>2.0951</Y><Z>22.73119</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzODkzNzA2OTY2MDM5MQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAwG5ACwAAAFZlcnRleENvdW50BgAAAAAAwHFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX46">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://92415185824174</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX47">
+        <Properties>
+          <string name="Name">Submesh_24_tarmac</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://124543410204802</url></Content>
+          <Content name="TextureID"><url>rbxassetid://139681854541917</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>315.6464</X><Y>53.1693</Y><Z>195.2846</Z></Vector3>
+          <Vector3 name="size"><X>315.6464</X><Y>53.1693</Y><Z>195.2846</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-33.92611</X><Y>6.24866</Y><Z>16.21093</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNDU0MzQxMDIwNDgwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAIJxACwAAAFZlcnRleENvdW50BgAAAAAA9qJACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX48">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://139681854541917</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX49">
+        <Properties>
+          <string name="Name">Submesh_25_tree_zen</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://128664832349394</url></Content>
+          <Content name="TextureID"><url>rbxassetid://73443856953320</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>30.0408</X><Y>5.4021</Y><Z>35.9765</Z></Vector3>
+          <Vector3 name="size"><X>30.0408</X><Y>5.4021</Y><Z>35.9765</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>81.07235</X><Y>1.2241</Y><Z>-45.12406</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyODY2NDgzMjM0OTM5NA0AAABUcmlhbmdsZUNvdW50BgAAAAAAwIJACwAAAFZlcnRleENvdW50BgAAAAAAgH9ACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX50">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://73443856953320</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX51">
+        <Properties>
+          <string name="Name">Submesh_26_trunk_bark</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://123850141146882</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8489</X><Y>0.05</Y><Z>4.8489</Z></Vector3>
+          <Vector3 name="size"><X>4.8489</X><Y>0.05</Y><Z>4.8489</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-40.03478</X><Y>-14.66863</Y><Z>-26.21328</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzg1MDE0MTE0Njg4Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAACpACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX52">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX53">
+        <Properties>
+          <string name="Name">Submesh_27_windmill_wall</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://71062255215510</url></Content>
+          <Content name="TextureID"><url>rbxassetid://93650914367191</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>154.4469</X><Y>25.9662</Y><Z>30.6609</Z></Vector3>
+          <Vector3 name="size"><X>154.4469</X><Y>25.9662</Y><Z>30.6609</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>33.92231</X><Y>12.76691</Y><Z>27.36767</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcxMDYyMjU1MjE1NTEwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAADAdUALAAAAVmVydGV4Q291bnQGAAAAAACgdUALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX54">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://93650914367191</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX55">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_1_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>13.6343</X><Y>26.4772</Y><Z>14.9112</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>77.798</X><Y>16.70617</Y><Z>31.09314</Z><R00>-0.252069</R00><R01>0.0</R01><R02>-0.967709</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.967709</R20><R21>0.0</R21><R22>-0.252069</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX56">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX57">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_1_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>12.2531</X><Y>29.9727</Y><Z>9.5503</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>77.88829</X><Y>14.7888</Y><Z>31.55993</Z><R00>-0.252069</R00><R01>0.0</R01><R02>-0.967709</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.967709</R20><R21>0.0</R21><R22>-0.252069</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX58">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX59">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_2_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>14.5034</X><Y>28.165</Y><Z>15.8617</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-62.29201</X><Y>24.59153</Y><Z>48.17892</Z><R00>0.83072</R00><R01>0.011437</R01><R02>0.556573</R02><R10>-0.082917</R10><R11>0.991179</R11><R12>0.103391</R12><R20>-0.550481</R20><R21>-0.132038</R21><R22>0.82434</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX60">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX61">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_2_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>13.0341</X><Y>31.8833</Y><Z>10.1591</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-62.05767</X><Y>22.50955</Y><Z>48.01724</Z><R00>0.83072</R00><R01>0.011437</R01><R02>0.556573</R02><R10>-0.082917</R10><R11>0.991179</R11><R12>0.103391</R12><R20>-0.550481</R20><R21>-0.132038</R21><R22>0.82434</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX62">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX63">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_3_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>9.2887</X><Y>18.0383</Y><Z>10.1586</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-86.80022</X><Y>19.63398</Y><Z>44.33102</Z><R00>0.938328</R00><R01>0.113696</R01><R02>-0.326518</R02><R10>-0.083744</R10><R11>0.991001</R11><R12>0.104418</R12><R20>0.335452</R20><R21>-0.070634</R21><R22>0.939406</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX64">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX65">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_3_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>8.3477</X><Y>20.4196</Y><Z>6.5064</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-86.6289</X><Y>18.30043</Y><Z>44.39009</Z><R00>0.938328</R00><R01>0.113696</R01><R02>-0.326518</R02><R10>-0.083744</R10><R11>0.991001</R11><R12>0.104418</R12><R20>0.335452</R20><R21>-0.070634</R21><R22>0.939406</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX66">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX67">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_4_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>12.9282</X><Y>25.1059</Y><Z>14.1389</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-149.37685</X><Y>25.48174</Y><Z>17.68036</Z><R00>0.938328</R00><R01>0.113696</R01><R02>-0.326518</R02><R10>-0.083744</R10><R11>0.991001</R11><R12>0.104418</R12><R20>0.335452</R20><R21>-0.070634</R21><R22>0.939406</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX68">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX69">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_4_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>11.6184</X><Y>28.4203</Y><Z>9.0557</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-149.13842</X><Y>23.62568</Y><Z>17.76258</Z><R00>0.938328</R00><R01>0.113696</R01><R02>-0.326518</R02><R10>-0.083744</R10><R11>0.991001</R11><R12>0.104418</R12><R20>0.335452</R20><R21>-0.070634</R21><R22>0.939406</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX70">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX71">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_5_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>17.8713</X><Y>41.2454</Y><Z>19.5449</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-150.92734</X><Y>31.25935</Y><Z>-3.59006</Z><R00>0.24864</R00><R01>0.121778</R01><R02>-0.96091</R02><R10>-0.083194</R10><R11>0.991084</R11><R12>0.104075</R12><R20>0.965016</R20><R21>0.054065</R21><R22>0.256554</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX72">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX73">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_5_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>16.0608</X><Y>46.6905</Y><Z>12.5181</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-150.89301</X><Y>28.22442</Y><Z>-3.2779</Z><R00>0.24864</R00><R01>0.121778</R01><R02>-0.96091</R02><R10>-0.083194</R10><R11>0.991084</R11><R12>0.104075</R12><R20>0.965016</R20><R21>0.054065</R21><R22>0.256554</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX74">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX75">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_6_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>7.3875</X><Y>19.937</Y><Z>8.0794</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-25.9139</X><Y>18.30603</Y><Z>54.53559</Z><R00>0.043987</R00><R01>-0.05782</R01><R02>-0.997357</R02><R10>-0.064969</R10><R11>0.996045</R11><R12>-0.06061</R12><R20>0.996917</R20><R21>0.067463</R21><R22>0.040057</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX76">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX77">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_6_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>6.6391</X><Y>22.5691</Y><Z>5.1747</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-25.70939</X><Y>16.85962</Y><Z>54.66545</Z><R00>0.043987</R00><R01>-0.05782</R01><R02>-0.997357</R02><R10>-0.064969</R10><R11>0.996045</R11><R12>-0.06061</R12><R20>0.996917</R20><R21>0.067463</R21><R22>0.040057</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX78">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX79">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_7_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>10.1035</X><Y>21.9413</Y><Z>11.0497</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>115.72808</X><Y>12.93144</Y><Z>48.11924</Z><R00>-0.918741</R00><R01>-0.036264</R01><R02>-0.393191</R02><R10>-0.083612</R10><R11>0.99106</R11><R12>0.103965</R12><R20>0.385906</R20><R21>0.128392</R21><R22>-0.91356</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX80">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX81">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_7_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>9.08</X><Y>24.8379</Y><Z>7.0771</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>115.5534</X><Y>11.31438</Y><Z>48.17671</Z><R00>-0.918741</R00><R01>-0.036264</R01><R02>-0.393191</R02><R10>-0.083612</R10><R11>0.99106</R11><R12>0.103965</R12><R20>0.385906</R20><R21>0.128392</R21><R22>-0.91356</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX82">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX83">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_8_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>7.3875</X><Y>19.937</Y><Z>8.0794</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-51.37014</X><Y>17.77683</Y><Z>48.57203</Z><R00>-0.8475</R00><R01>-0.085967</R01><R02>-0.523787</R02><R10>-0.063724</R10><R11>0.996139</R11><R12>-0.060385</R12><R20>0.526956</R20><R21>-0.017799</R21><R22>-0.849706</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX84">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX85">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_8_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>6.6391</X><Y>22.5691</Y><Z>5.1747</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-51.38481</X><Y>16.33055</Y><Z>48.81461</Z><R00>-0.8475</R00><R01>-0.085967</R01><R02>-0.523787</R02><R10>-0.063724</R10><R11>0.996139</R11><R12>-0.060385</R12><R20>0.526956</R20><R21>-0.017799</R21><R22>-0.849706</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX86">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX87">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_9_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>9.506</X><Y>22.3632</Y><Z>10.3962</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>103.30108</X><Y>13.65591</Y><Z>63.58325</Z><R00>-0.950609</R00><R01>-0.11026</R01><R02>0.290146</R02><R10>-0.083168</R10><R11>0.991079</R11><R12>0.104143</R12><R20>-0.299041</R20><R21>0.074869</R21><R22>-0.951299</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX88">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX89">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_9_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>8.543</X><Y>25.3156</Y><Z>6.6586</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>103.15386</X><Y>12.01115</Y><Z>63.50857</Z><R00>-0.950609</R00><R01>-0.11026</R01><R02>0.290146</R02><R10>-0.083168</R10><R11>0.991079</R11><R12>0.104143</R12><R20>-0.299041</R20><R21>0.074869</R21><R22>-0.951299</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX90">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX91">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_10_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>8.5282</X><Y>23.2071</Y><Z>9.3863</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-152.27977</X><Y>17.72647</Y><Z>-24.73313</Z><R00>-0.845855</R00><R01>-0.109516</R01><R02>-0.52205</R02><R10>-0.114364</R10><R11>0.993171</R11><R12>-0.023049</R12><R20>0.52101</R20><R21>0.040208</R21><R22>-0.852603</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX92">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX93">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_10_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>7.6643</X><Y>26.2709</Y><Z>6.0117</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-152.25529</X><Y>16.02968</Y><Z>-24.55087</Z><R00>-0.845855</R00><R01>-0.109516</R01><R02>-0.52205</R02><R10>-0.114364</R10><R11>0.993171</R11><R12>-0.023049</R12><R20>0.52101</R20><R21>0.040208</R21><R22>-0.852603</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX94">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX95">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_11_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>9.3974</X><Y>22.1523</Y><Z>10.3368</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>68.40136</X><Y>19.8237</Y><Z>83.60879</Z><R00>0.737352</R00><R01>0.131185</R01><R02>-0.662648</R02><R10>-0.082707</R10><R11>0.991114</R11><R12>0.10418</R12><R20>0.670427</R20><R21>-0.022012</R21><R22>0.741649</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX96">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX97">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_11_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>8.4453</X><Y>25.0767</Y><Z>6.6205</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>68.50311</X><Y>18.19452</Y><Z>83.73689</Z><R00>0.737352</R00><R01>0.131185</R01><R02>-0.662648</R02><R10>-0.082707</R10><R11>0.991114</R11><R12>0.10418</R12><R20>0.670427</R20><R21>-0.022012</R21><R22>0.741649</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX98">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX99">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_12_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>8.5282</X><Y>20.0425</Y><Z>9.3269</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>54.38589</X><Y>21.47761</Y><Z>79.5996</Z><R00>0.759329</R00><R01>0.130328</R01><R02>-0.637522</R02><R10>-0.082489</R10><R11>0.991113</R11><R12>0.104362</R12><R20>0.645458</R20><R21>-0.026656</R21><R22>0.763331</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX100">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX101">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_12_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>7.6643</X><Y>22.6885</Y><Z>5.9737</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>54.48224</X><Y>20.0036</Y><Z>79.71357</Z><R00>0.759329</R00><R01>0.130328</R01><R02>-0.637522</R02><R10>-0.082489</R10><R11>0.991113</R11><R12>0.104362</R12><R20>0.645458</R20><R21>-0.026656</R21><R22>0.763331</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX102">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX103">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_13_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>8.5282</X><Y>20.0425</Y><Z>9.3269</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>98.85716</X><Y>19.89757</Y><Z>91.50669</Z><R00>0.762239</R00><R01>0.087037</R01><R02>0.641418</R02><R10>-0.064007</R10><R11>0.996197</R11><R12>-0.059116</R12><R20>-0.644124</R20><R21>0.004005</R21><R22>0.764911</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX104">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX105">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_13_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>7.6643</X><Y>22.6885</Y><Z>5.9737</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>98.85309</X><Y>18.4421</Y><Z>91.22995</Z><R00>0.762239</R00><R01>0.087037</R01><R02>0.641418</R02><R10>-0.064007</R10><R11>0.996197</R11><R12>-0.059116</R12><R20>-0.644124</R20><R21>0.004005</R21><R22>0.764911</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX106">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX107">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_14_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>8.5282</X><Y>15.8231</Y><Z>9.3269</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>139.93129</X><Y>19.35132</Y><Z>65.58222</Z><R00>0.702152</R00><R01>-0.067744</R01><R02>-0.708797</R02><R10>-0.001225</R10><R11>0.995347</R11><R12>-0.096346</R12><R20>0.712026</R20><R21>0.068518</R21><R22>0.698802</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX108">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX109">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_14_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>7.6643</X><Y>17.912</Y><Z>5.9737</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>140.28822</X><Y>18.22285</Y><Z>65.60513</Z><R00>0.702152</R00><R01>-0.067744</R01><R02>-0.708797</R02><R10>-0.001225</R10><R11>0.995347</R11><R12>-0.096346</R12><R20>0.712026</R20><R21>0.068518</R21><R22>0.698802</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX110">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX111">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_15_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>8.5282</X><Y>23.2071</Y><Z>9.3863</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-11.72864</X><Y>18.29069</Y><Z>65.53905</Z><R00>0.716492</R00><R01>0.003909</R01><R02>-0.697584</R02><R10>-0.063945</R10><R11>0.996142</R11><R12>-0.060096</R12><R20>0.694658</R20><R21>0.087665</R21><R22>0.713978</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX112">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX113">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_15_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>7.6643</X><Y>26.2709</Y><Z>6.0117</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-11.45293</X><Y>16.60722</Y><Z>65.48595</Z><R00>0.716492</R00><R01>0.003909</R01><R02>-0.697584</R02><R10>-0.063945</R10><R11>0.996142</R11><R12>-0.060096</R12><R20>0.694658</R20><R21>0.087665</R21><R22>0.713978</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX114">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX115">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_16_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>17.8713</X><Y>41.2454</Y><Z>19.5449</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>144.90675</X><Y>30.68018</Y><Z>14.40786</Z><R00>0.773241</R00><R01>-0.044242</R01><R02>0.632567</R02><R10>-0.051359</R10><R11>0.989916</R11><R12>0.132016</R12><R20>-0.632029</R20><R21>-0.134568</R21><R22>0.763171</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX116">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX117">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_16_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>16.0608</X><Y>46.6905</Y><Z>12.5181</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>145.30365</X><Y>27.65913</Y><Z>14.24931</Z><R00>0.773241</R00><R01>-0.044242</R01><R02>0.632567</R02><R10>-0.051359</R10><R11>0.989916</R11><R12>0.132016</R12><R20>-0.632029</R20><R21>-0.134568</R21><R22>0.763171</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX118">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX119">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_17_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>12.8195</X><Y>29.6418</Y><Z>14.0201</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>146.08111</X><Y>25.18373</Y><Z>41.47911</Z><R00>0.637269</R00><R01>0.041483</R01><R02>-0.769524</R02><R10>0.06024</R10><R11>0.992813</R11><R12>0.103407</R12><R20>0.768284</R20><R21>-0.112254</R21><R22>0.63019</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX120">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX121">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_17_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>11.5208</X><Y>33.5551</Y><Z>8.9796</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>146.39744</X><Y>23.05699</Y><Z>41.90844</Z><R00>0.637269</R00><R01>0.041483</R01><R02>-0.769524</R02><R10>0.06024</R10><R11>0.992813</R11><R12>0.103407</R12><R20>0.768284</R20><R21>-0.112254</R21><R22>0.63019</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX122">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX123">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_18_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>9.7233</X><Y>28.587</Y><Z>10.6933</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>114.80627</X><Y>14.56373</Y><Z>-67.01834</Z><R00>0.130759</R00><R01>0.115857</R01><R02>0.984621</R02><R10>-0.029228</R10><R11>0.993167</R11><R12>-0.112981</R12><R20>-0.990983</R20><R21>-0.014005</R21><R22>0.133252</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX124">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX125">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_18_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>8.7382</X><Y>32.3609</Y><Z>6.8488</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>114.46164</X><Y>12.51541</Y><Z>-67.31209</Z><R00>0.130759</R00><R01>0.115857</R01><R02>0.984621</R02><R10>-0.029228</R10><R11>0.993167</R11><R12>-0.112981</R12><R20>-0.990983</R20><R21>-0.014005</R21><R22>0.133252</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX126">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX127">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_19_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>8.5826</X><Y>25.2114</Y><Z>9.3863</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>85.06487</X><Y>17.85185</Y><Z>-116.19293</Z><R00>-0.953246</R00><R01>-0.062655</R01><R02>-0.295628</R02><R10>-0.029957</R10><R11>0.993044</R11><R12>-0.113871</R12><R20>0.300706</R20><R21>-0.099691</R21><R22>-0.948492</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX128">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX129">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_19_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>7.7131</X><Y>28.5397</Y><Z>6.0117</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>84.96002</X><Y>16.04546</Y><Z>-115.8073</Z><R00>-0.953246</R00><R01>-0.062655</R01><R02>-0.295628</R02><R10>-0.029957</R10><R11>0.993044</R11><R12>-0.113871</R12><R20>0.300706</R20><R21>-0.099691</R21><R22>-0.948492</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX130">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX131">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_20_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>7.7134</X><Y>22.6797</Y><Z>8.4952</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>98.2105</X><Y>13.99148</Y><Z>-102.34611</Z><R00>-0.736683</R00><R01>0.055383</R01><R02>0.673966</R02><R10>-0.029588</R10><R11>0.993046</R11><R12>-0.113946</R12><R20>-0.67559</R20><R21>-0.103883</R21><R22>-0.729922</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX132">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX133">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_20_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>6.932</X><Y>25.6738</Y><Z>5.441</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>97.86203</X><Y>12.36667</Y><Z>-102.25418</Z><R00>-0.736683</R00><R01>0.055383</R01><R02>0.673966</R02><R10>-0.029588</R10><R11>0.993046</R11><R12>-0.113946</R12><R20>-0.67559</R20><R21>-0.103883</R21><R22>-0.729922</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX134">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX135">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_21_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131500841511118</url></Content>
+          <Content name="TextureID"><url>rbxassetid://77760713503180</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>5.432</X><Y>10.5487</Y><Z>5.9407</Z></Vector3>
+          <Vector3 name="size"><X>9.7776</X><Y>28.6925</Y><Z>10.6933</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>56.46878</X><Y>19.84608</Y><Z>-104.9328</Z><R00>-0.749558</R00><R01>-0.095836</R01><R02>-0.654964</R02><R10>-0.028795</R10><R11>0.993248</R11><R12>-0.112381</R12><R20>0.661312</R20><R21>-0.065376</R21><R22>-0.747257</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTUwMDg0MTUxMTExOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGZACwAAAFZlcnRleENvdW50BgAAAAAAgHZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBu58PzVeuhVAEQAAAEV4cGVjdGVkTWVzaFNpemVZBmKh1jTvGCVAEQAAAEV4cGVjdGVkTWVzaFNpemVaBohjXdxGwxdA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX136">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://77760713503180</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX137">
+        <Properties>
+          <string name="Name">AuxPineTreeLodHight_21_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://131305435828102</url></Content>
+          <Content name="TextureID"><url>rbxassetid://123165860986309</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.8817</X><Y>11.9413</Y><Z>3.8049</Z></Vector3>
+          <Vector3 name="size"><X>8.7871</X><Y>32.4803</Y><Z>6.8488</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>56.53363</X><Y>17.79</Y><Z>-104.48365</Z><R00>-0.749558</R00><R01>-0.095836</R01><R02>-0.654964</R02><R10>-0.028795</R10><R11>0.993248</R11><R12>-0.112381</R12><R20>0.661312</R20><R21>-0.065376</R21><R22>-0.747257</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMTMwNTQzNTgyODEwMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAuJtACwAAAFZlcnRleENvdW50BgAAAAAASJFACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBmaIY13chhNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBhlz1xLy4SdAEQAAAEV4cGVjdGVkTWVzaFNpemVaBjhnRGlvcA5A</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX138">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://123165860986309</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX139">
+        <Properties>
+          <string name="Name">AuxGolfballCannon</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://82808452192709</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>4.067</X><Y>4.0504</Y><Z>4.0504</Z></Vector3>
+          <Vector3 name="size"><X>4.067</X><Y>4.0504</Y><Z>4.0504</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-16.34</X><Y>-5.55</Y><Z>-66.6</Z><R00>-0.1503</R00><R01>-0.376354</R01><R02>-0.914203</R02><R10>0.28507</R10><R11>-0.90193</R11><R12>0.324434</R12><R20>-0.946649</R20><R21>-0.211849</R21><R22>0.242848</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgyODA4NDUyMTkyNzA5DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAdEALAAAAVmVydGV4Q291bnQGAAAAAADAZkALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gNAAAAVHJhY2tPYmplY3RJZAILAAAAY2Fubm9uX2JhbGw=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX140">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX141">
+        <Properties>
+          <string name="Name">AuxWindmillArm1_00</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://122327558913911</url></Content>
+          <Content name="TextureID"><url>rbxassetid://127133672395828</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>2.444</X><Y>2.444</Y><Z>4.3518</Z></Vector3>
+          <Vector3 name="size"><X>2.2485</X><Y>2.2485</Y><Z>4.0037</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>101.51316</X><Y>19.80833</Y><Z>11.53149</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMjMyNzU1ODkxMzkxMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAEBACwAAAFZlcnRleENvdW50BgAAAAAAADVACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBlpkO99PjQNAEQAAAEV4cGVjdGVkTWVzaFNpemVZBlpkO99PjQNAEQAAAEV4cGVjdGVkTWVzaFNpemVaBmPuWkI+aBFADQAAAFRyYWNrT2JqZWN0SWQCCAAAAEN1YmUuMDA2</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX142">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://127133672395828</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX143">
+        <Properties>
+          <string name="Name">AuxWindmillArm1_01</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://125587760227317</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124163203178073</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>37.8158</X><Y>37.8158</Y><Z>0.4</Z></Vector3>
+          <Vector3 name="size"><X>34.7905</X><Y>34.7905</Y><Z>0.368</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>101.51</X><Y>19.81</Y><Z>11.42717</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTU4Nzc2MDIyNzMxNw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFhACwAAAFZlcnRleENvdW50BgAAAAAAAFBACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBtUJaCJs6EJAEQAAAEV4cGVjdGVkTWVzaFNpemVZBtUJaCJs6EJAEQAAAEV4cGVjdGVkTWVzaFNpemVaBpqZmZmZmdk/DQAAAFRyYWNrT2JqZWN0SWQCCAAAAEN1YmUuMDA2</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX144">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://124163203178073</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX145">
+        <Properties>
+          <string name="Name">AuxGolfball_1</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>75.9</X><Y>0.08</Y><Z>52.99</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDE=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX146">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX147">
+        <Properties>
+          <string name="Name">AuxGolfball_2</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>77.97</X><Y>0.07</Y><Z>51.38</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDI=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX148">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX149">
+        <Properties>
+          <string name="Name">AuxGolfball_3</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>79.0</X><Y>0.03</Y><Z>54.68</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDM=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX150">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX151">
+        <Properties>
+          <string name="Name">AuxGolfball_4</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>73.2</X><Y>0.06</Y><Z>51.19</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDQ=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX152">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX153">
+        <Properties>
+          <string name="Name">AuxGolfball_5</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>102.95</X><Y>1.38</Y><Z>25.08</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDU=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX154">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX155">
+        <Properties>
+          <string name="Name">AuxGolfball_6</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-64.4</X><Y>-8.25</Y><Z>-30.72</Z><R00>-0.710799</R00><R01>0.0</R01><R02>-0.703395</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.703395</R20><R21>0.0</R21><R22>-0.710799</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDY=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX156">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX157">
+        <Properties>
+          <string name="Name">AuxGolfball_7</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-65.0</X><Y>-8.32</Y><Z>-27.41</Z><R00>0.990509</R00><R01>0.0</R01><R02>-0.137445</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.137445</R20><R21>-0.0</R21><R22>0.990509</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDc=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX158">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX159">
+        <Properties>
+          <string name="Name">AuxGolfball_8</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
+          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>1.8605</X><Y>1.853</Y><Z>1.853</Z></Vector3>
+          <Vector3 name="size"><X>2.1582</X><Y>2.1495</Y><Z>2.1495</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>153.0</X><Y>1.1</Y><Z>110.0</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODgwMDkzMjU1NTA3OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHRACwAAAFZlcnRleENvdW50BgAAAAAAwGZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBvhT46WbxP0/EQAAAEV4cGVjdGVkTWVzaFNpemVZBtnO91Pjpf0/EQAAAEV4cGVjdGVkTWVzaFNpemVaBtnO91Pjpf0/DQAAAFRyYWNrT2JqZWN0SWQCDQAAAEljb3NwaGVyZS4wMDg=</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX160">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX161">
+        <Properties>
+          <string name="Name">AuxDuck2</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://132874497549228</url></Content>
+          <Content name="TextureID"><url>rbxassetid://94541430327208</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>16.4433</X><Y>8.4705</Y><Z>7.0425</Z></Vector3>
+          <Vector3 name="size"><X>16.4433</X><Y>8.4705</Y><Z>7.0425</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>15.3451</X><Y>-7.30991</Y><Z>3.86253</Z><R00>-0.740805</R00><R01>0.0</R01><R02>-0.671721</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.671721</R20><R21>0.0</R21><R22>-0.740805</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMjg3NDQ5NzU0OTIyOA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAGJACwAAAFZlcnRleENvdW50BgAAAAAAgFJACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94DQAAAFRyYWNrT2JqZWN0SWQCCQAAAFBsYW5lLjAyMQ==</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX162">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://94541430327208</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX163">
+        <Properties>
+          <string name="Name">AuxDuck3</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://98918096327588</url></Content>
+          <Content name="TextureID"><url>rbxassetid://94541430327208</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>16.4433</X><Y>8.4705</Y><Z>7.0425</Z></Vector3>
+          <Vector3 name="size"><X>16.4433</X><Y>8.4705</Y><Z>7.0425</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>59.09465</X><Y>-7.30991</Y><Z>6.73133</Z><R00>0.78152</R00><R01>0.0</R01><R02>-0.62388</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.62388</R20><R21>-0.0</R21><R22>0.78152</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk4OTE4MDk2MzI3NTg4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAYkALAAAAVmVydGV4Q291bnQGAAAAAACAUkALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gNAAAAVHJhY2tPYmplY3RJZAIJAAAAUGxhbmUuMDIy</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX164">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://94541430327208</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX165">
+        <Properties>
+          <string name="Name">AuxDuck</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://72081592489114</url></Content>
+          <Content name="TextureID"><url>rbxassetid://94541430327208</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>16.4433</X><Y>8.4705</Y><Z>7.0425</Z></Vector3>
+          <Vector3 name="size"><X>16.4433</X><Y>8.4705</Y><Z>7.0425</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-45.96258</X><Y>-7.30991</Y><Z>-18.29694</Z><R00>0.439939</R00><R01>0.0</R01><R02>-0.898028</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.898028</R20><R21>-0.0</R21><R22>0.439939</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcyMDgxNTkyNDg5MTE0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAYkALAAAAVmVydGV4Q291bnQGAAAAAACAUkALAAAAU291cmNlVHJhY2sCCAAAAG1pbmlnb2xmDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gNAAAAVHJhY2tPYmplY3RJZAIJAAAAUGxhbmUuMDIz</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX166">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://94541430327208</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX167">
+        <Properties>
+          <string name="Name">AuxVlag_1</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://127790299848149</url></Content>
+          <Content name="TextureID"><url>rbxassetid://132319285791498</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>2.3128</X><Y>33.3631</Y><Z>12.7267</Z></Vector3>
+          <Vector3 name="size"><X>2.3128</X><Y>33.3631</Y><Z>12.7267</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>42.7304</X><Y>12.93434</Y><Z>36.57499</Z><R00>-0.93482</R00><R01>0.057164</R01><R02>-0.350491</R02><R10>0.003263</R10><R11>0.9883</R11><R12>0.152485</R12><R20>0.355107</R20><R21>0.141402</R21><R22>-0.924069</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNzc5MDI5OTg0ODE0OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgE9ACwAAAFZlcnRleENvdW50BgAAAAAAAEhACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX168">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://132319285791498</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX169">
+        <Properties>
+          <string name="Name">AuxVlag_2</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://127790299848149</url></Content>
+          <Content name="TextureID"><url>rbxassetid://132319285791498</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>2.3128</X><Y>33.3631</Y><Z>12.7267</Z></Vector3>
+          <Vector3 name="size"><X>2.3128</X><Y>41.0366</Y><Z>12.854</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-59.06938</X><Y>14.55555</Y><Z>71.45921</Z><R00>-0.916357</R00><R01>-0.057798</R01><R02>0.396168</R02><R10>0.003199</R10><R11>0.988436</R11><R12>0.151604</R12><R20>-0.400349</R20><R21>0.140191</R21><R22>-0.905576</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNzc5MDI5OTg0ODE0OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgE9ACwAAAFZlcnRleENvdW50BgAAAAAAAEhACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqqCUUmdgAJAEQAAAEV4cGVjdGVkTWVzaFNpemVZBryWkA96rkBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBqMBvAUSdClA</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX170">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://132319285791498</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX171">
+        <Properties>
+          <string name="Name">AuxVlag_3</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://127790299848149</url></Content>
+          <Content name="TextureID"><url>rbxassetid://132319285791498</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>2.3128</X><Y>33.3631</Y><Z>12.7267</Z></Vector3>
+          <Vector3 name="size"><X>2.3128</X><Y>33.3631</Y><Z>12.7267</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-138.42334</X><Y>12.93198</Y><Z>-57.12682</Z><R00>0.320589</R00><R01>0.14264</R01><R02>-0.936417</R02><R10>0.003917</R10><R11>0.988389</R11><R12>0.151897</R12><R20>0.94721</R20><R21>-0.052364</R21><R22>0.316308</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNzc5MDI5OTg0ODE0OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgE9ACwAAAFZlcnRleENvdW50BgAAAAAAAEhACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX172">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://132319285791498</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX173">
+        <Properties>
+          <string name="Name">AuxWater</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">true</bool>
+          <bool name="CastShadow">false</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://123728013853924</url></Content>
+          <Content name="TextureID"><url>rbxassetid://94622160299149</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>200.4075</X><Y>0.05</Y><Z>95.1824</Z></Vector3>
+          <Vector3 name="size"><X>200.4075</X><Y>0.05</Y><Z>95.1824</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-3.11551</X><Y>-9.82954</Y><Z>-18.86633</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzcyODAxMzg1MzkyNA0AAABUcmlhbmdsZUNvdW50BgAAAAAAVJRACwAAAFZlcnRleENvdW50BgAAAAAA8IZACwAAAFNvdXJjZVRyYWNrAggAAABtaW5pZ29sZg4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX174">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">1</token>
+            <Content name="ColorMap"><url>rbxassetid://94622160299149</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Folder" referent="RBX178">
+      <Properties><string name="Name">Props</string></Properties>
+    </Item>
+  </Item>
+</roblox>

@@ -832,6 +832,78 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 3.0",
 		scope = "per-file",
 	},
+	{
+		asset = "fortmagma main geometry, props, local textures and collision (28 track meshes, 32 placed)",
+		author = "Jean-Manuel Clémençon, Benau, Marianne Gagnon, Dakal",
+		license = "CC-BY-SA 3.0, Public Domain",
+		scope = "package-level (License: CC-BY-SA 3.0) / per-file",
+	},
+	{
+		asset = "fortmagma shared textures (textures/*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/fortmagma/textures/wesnoth_shield_substitute_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "minigolf main geometry, props, local textures and collision (22 track meshes, 17 placed)",
+		author = "Mac_DMH, rubberduck",
+		license = "CC-BY-SA 3.0",
+		scope = "package-level (CC-BY-SA 3.0)",
+	},
+	{
+		asset = "minigolf shared textures (textures/*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/minigolf/textures/{duck,flag,foliage,golfball_baked,golfball_face,sand,seabed,stone,water,windmill_arm,windmill_wall}_substitute_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "stk_enterprise main geometry, props, local textures and collision (47 track meshes, 32 placed, 2 library meshes, stklib_bigBlueFutureLight_a)",
+		author = 'rubberduck, Jean-Manuel Clémençon, Georges "TRaK" Grondin',
+		license = "CC-BY-SA 3.0, GPL",
+		scope = "package-level (License: CC-BY-SA 3.0) / per-file (GPL)",
+	},
+	{
+		asset = "stk_enterprise shared/library textures (textures/*, library/stklib_*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/stk_enterprise/textures/{solar_panel_substitute_cc0,submesh_00_submesh_vcol_cc0,terminal_text_sanitized}.png",
+		author = "OpenKart contributors",
+		license = "CC0, GPL",
+		scope = "self-authored / modified",
+	},
+	{
+		asset = "volcano_island main geometry, props, local textures and collision (36 track meshes, 16 placed, 33 library meshes, 22 stklib_* packages)",
+		author = "Fabio Ponzi, Johannes Sjolund, Jean-Manuel Clémençon",
+		license = "CC-BY-SA 4.0, CC-BY-SA 3.0, GPL",
+		scope = "package-level (Files: *) / per-file",
+	},
+	{
+		asset = "volcano_island shared/library textures (textures/*, library/stklib_*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/volcano_island/textures/{wood_substitute_cc0,welcome_back_sanitized}.png",
+		author = "OpenKart contributors",
+		license = "CC0, CC-BY-SA 4.0",
+		scope = "self-authored / modified",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

@@ -1,0 +1,562 @@
+{
+  "track_id": "minigolf",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "94128346994427",
+      "glbFile": "build/tracks/minigolf/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://106592157243236",
+      "meshSize": [
+        243.52493286132812,
+        245.039794921875,
+        411.3125915527344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_BurdockLeaf": {
+      "modelAssetId": "138960628469774",
+      "glbFile": "build/tracks/minigolf/submesh_01_BurdockLeaf.glb",
+      "texture": "BurdockLeaf.png",
+      "meshId": "rbxassetid://136537467914770",
+      "meshSize": [
+        228.24456787109375,
+        12.562583923339844,
+        77.63471221923828
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_FieldPlant2": {
+      "modelAssetId": "86731963917163",
+      "glbFile": "build/tracks/minigolf/submesh_02_FieldPlant2.glb",
+      "texture": "FieldPlant2.png",
+      "meshId": "rbxassetid://132008271157249",
+      "meshSize": [
+        92.48988342285156,
+        9.93278694152832,
+        35.84809875488281
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_GrassTall": {
+      "modelAssetId": "136413377076191",
+      "glbFile": "build/tracks/minigolf/submesh_03_GrassTall.glb",
+      "texture": "GrassTall.png",
+      "meshId": "rbxassetid://90577050792052",
+      "meshSize": [
+        212.35397338867188,
+        26.224050521850586,
+        100.8746337890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_HortonRockWall2": {
+      "modelAssetId": "97274312961839",
+      "glbFile": "build/tracks/minigolf/submesh_04_HortonRockWall2.glb",
+      "texture": "HortonRockWall2.jpg",
+      "meshId": "rbxassetid://123106817622964",
+      "meshSize": [
+        237.52743530273438,
+        36.63030242919922,
+        130.05323791503906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_Mint": {
+      "modelAssetId": "82054349584331",
+      "glbFile": "build/tracks/minigolf/submesh_05_Mint.glb",
+      "texture": "Mint.png",
+      "meshId": "rbxassetid://70889956047990",
+      "meshSize": [
+        104.38617706298828,
+        8.92354965209961,
+        41.223365783691406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_StreamPlant": {
+      "modelAssetId": "113833817298626",
+      "glbFile": "build/tracks/minigolf/submesh_06_StreamPlant.glb",
+      "texture": "StreamPlant.png",
+      "meshId": "rbxassetid://95057437484580",
+      "meshSize": [
+        225.660888671875,
+        7.161263465881348,
+        70.60626983642578
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_WhiteFlowerLeaves": {
+      "modelAssetId": "102289884417412",
+      "glbFile": "build/tracks/minigolf/submesh_07_WhiteFlowerLeaves.glb",
+      "texture": "WhiteFlowerLeaves.png",
+      "meshId": "rbxassetid://71338258534349",
+      "meshSize": [
+        3.579559326171875,
+        1.308670997619629,
+        3.5196075439453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_WhiteFlowerSkin": {
+      "modelAssetId": "86914338126633",
+      "glbFile": "build/tracks/minigolf/submesh_08_WhiteFlowerSkin.glb",
+      "texture": "WhiteFlowerSkin.png",
+      "meshId": "rbxassetid://131876735377879",
+      "meshSize": [
+        1.9924392700195312,
+        4.054060459136963,
+        1.8081588745117188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_Woodpile": {
+      "modelAssetId": "94830301569788",
+      "glbFile": "build/tracks/minigolf/submesh_09_Woodpile.glb",
+      "texture": "Woodpile.png",
+      "meshId": "rbxassetid://125456414462999",
+      "meshSize": [
+        30.040834426879883,
+        4.412578105926514,
+        35.97647476196289
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_astro_turf": {
+      "modelAssetId": "78038476205022",
+      "glbFile": "build/tracks/minigolf/submesh_10_astro_turf.glb",
+      "texture": "astro_turf.jpg",
+      "meshId": "rbxassetid://77758692818632",
+      "meshSize": [
+        195.39520263671875,
+        12.561288833618164,
+        147.4006805419922
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_bow_tile": {
+      "modelAssetId": "138943135627994",
+      "glbFile": "build/tracks/minigolf/submesh_11_bow_tile.glb",
+      "texture": "bow_tile.jpg",
+      "meshId": "rbxassetid://86088224936949",
+      "meshSize": [
+        260.2814025878906,
+        15.489237785339355,
+        181.18820190429688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_city_checker": {
+      "modelAssetId": "98288306560274",
+      "glbFile": "build/tracks/minigolf/submesh_12_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://129217595896254",
+      "meshSize": [
+        1.5612449645996094,
+        0,
+        16.675832748413086
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_city_grass": {
+      "modelAssetId": "101407223544704",
+      "glbFile": "build/tracks/minigolf/submesh_13_city_grass.glb",
+      "texture": "city_grass.png",
+      "meshId": "rbxassetid://122672043693590",
+      "meshSize": [
+        233.43955993652344,
+        25.058536529541016,
+        179.62664794921875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_foliage": {
+      "modelAssetId": "100337484111012",
+      "glbFile": "build/tracks/minigolf/submesh_14_foliage.glb",
+      "texture": "foliage.png",
+      "meshId": "rbxassetid://122825365344555",
+      "meshSize": [
+        341.8206787109375,
+        59.40715026855469,
+        256.137451171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_golfbal_face": {
+      "modelAssetId": "83603102453997",
+      "glbFile": "build/tracks/minigolf/submesh_15_golfbal_face.glb",
+      "texture": "golfbal_face.jpg",
+      "meshId": "rbxassetid://87883058587192",
+      "meshSize": [
+        7.661506652832031,
+        7.6578216552734375,
+        7.5384521484375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_racetrack_blend_dark": {
+      "modelAssetId": "79316773459833",
+      "glbFile": "build/tracks/minigolf/submesh_16_racetrack_blend_dark.glb",
+      "texture": "racetrack_blend-dark.png",
+      "meshId": "rbxassetid://122527860116721",
+      "meshSize": [
+        264.5002746582031,
+        19.502477645874023,
+        187.67642211914062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_racetrack_grass_dark": {
+      "modelAssetId": "96297982289618",
+      "glbFile": "build/tracks/minigolf/submesh_17_racetrack_grass_dark.glb",
+      "texture": "racetrack_grass-dark.jpg",
+      "meshId": "rbxassetid://74329419101223",
+      "meshSize": [
+        306.2064514160156,
+        34.41154479980469,
+        248.6580047607422
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_ribbed_steel": {
+      "modelAssetId": "78752022584389",
+      "glbFile": "build/tracks/minigolf/submesh_18_ribbed_steel.glb",
+      "texture": "ribbed_steel.jpg",
+      "meshId": "rbxassetid://89065637830522",
+      "meshSize": [
+        242.39767456054688,
+        50.84633255004883,
+        145.8833770751953
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_rock_brown": {
+      "modelAssetId": "90086424852748",
+      "glbFile": "build/tracks/minigolf/submesh_19_rock_brown.glb",
+      "texture": "rock_brown.jpg",
+      "meshId": "rbxassetid://100530064401419",
+      "meshSize": [
+        264.50030517578125,
+        42.774391174316406,
+        197.2512664794922
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_rock_grey": {
+      "modelAssetId": "106500427835994",
+      "glbFile": "build/tracks/minigolf/submesh_20_rock_grey.glb",
+      "texture": "rock_grey.jpg",
+      "meshId": "rbxassetid://120539049634814",
+      "meshSize": [
+        213.46035766601562,
+        20.949983596801758,
+        141.81527709960938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_sand": {
+      "modelAssetId": "86372329267887",
+      "glbFile": "build/tracks/minigolf/submesh_21_sand.glb",
+      "texture": "sand.jpg",
+      "meshId": "rbxassetid://73144418269336",
+      "meshSize": [
+        142.22048950195312,
+        3.5375943183898926,
+        57.72673034667969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_seabed": {
+      "modelAssetId": "110547304998717",
+      "glbFile": "build/tracks/minigolf/submesh_22_seabed.glb",
+      "texture": "seabed.jpg",
+      "meshId": "rbxassetid://91735030106778",
+      "meshSize": [
+        194.07925415039062,
+        9.447265625,
+        105.65074157714844
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stone": {
+      "modelAssetId": "132128437157226",
+      "glbFile": "build/tracks/minigolf/submesh_23_stone.glb",
+      "texture": "stone.jpg",
+      "meshId": "rbxassetid://138937069660391",
+      "meshSize": [
+        202.882568359375,
+        4.729165554046631,
+        70.95411682128906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_tarmac": {
+      "modelAssetId": "112078585002538",
+      "glbFile": "build/tracks/minigolf/submesh_24_tarmac.glb",
+      "texture": "tarmac.jpg",
+      "meshId": "rbxassetid://124543410204802",
+      "meshSize": [
+        315.64642333984375,
+        53.169273376464844,
+        195.28460693359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_tree_zen": {
+      "modelAssetId": "122861654409335",
+      "glbFile": "build/tracks/minigolf/submesh_25_tree_zen.glb",
+      "texture": "tree_zen.jpg",
+      "meshId": "rbxassetid://128664832349394",
+      "meshSize": [
+        30.040834426879883,
+        5.4020891189575195,
+        35.97647476196289
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_trunk_bark": {
+      "modelAssetId": "97088137742870",
+      "glbFile": "build/tracks/minigolf/submesh_26_trunk_bark.glb",
+      "texture": "trunk_bark.png",
+      "meshId": "rbxassetid://123850141146882",
+      "meshSize": [
+        4.848876953125,
+        0,
+        4.848876953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_windmill_wall": {
+      "modelAssetId": "101126503154171",
+      "glbFile": "build/tracks/minigolf/submesh_27_windmill_wall.glb",
+      "texture": "windmill_wall.jpg",
+      "meshId": "rbxassetid://71062255215510",
+      "meshSize": [
+        154.44692993164062,
+        25.96619415283203,
+        30.660865783691406
+      ],
+      "importFlipY180": true
+    },
+    "AuxPineTreeLodHight_00_tree_1": {
+      "modelAssetId": "134685168365473",
+      "glbFile": "build/tracks/minigolf/auxpinetreelodhight_00_tree_1.glb",
+      "texture": "tree_1.png",
+      "meshId": "rbxassetid://131500841511118",
+      "meshSize": [
+        5.431980133056641,
+        10.548714637756348,
+        5.940718650817871
+      ],
+      "importFlipY180": true
+    },
+    "AuxPineTreeLodHight_01_trunk_bark": {
+      "modelAssetId": "108151635164976",
+      "glbFile": "build/tracks/minigolf/auxpinetreelodhight_01_trunk_bark.glb",
+      "texture": "trunk_bark.png",
+      "meshId": "rbxassetid://131305435828102",
+      "meshSize": [
+        4.881661415100098,
+        11.941313743591309,
+        3.804912567138672
+      ],
+      "importFlipY180": true
+    },
+    "AuxGolfballCannon_00_golfball_baked": {
+      "modelAssetId": "115520695047583",
+      "glbFile": "build/tracks/minigolf/auxgolfballcannon_00_golfball_baked.glb",
+      "texture": "golfball_baked.jpg",
+      "meshId": "rbxassetid://82808452192709",
+      "meshSize": [
+        4.066961765289307,
+        4.050390243530273,
+        4.050389766693115
+      ],
+      "importFlipY180": true
+    },
+    "AuxWindmillArm1_00_ribbed_steel": {
+      "modelAssetId": "138007896300542",
+      "glbFile": "build/tracks/minigolf/auxwindmillarm1_00_ribbed_steel.glb",
+      "texture": "ribbed_steel.jpg",
+      "meshId": "rbxassetid://122327558913911",
+      "meshSize": [
+        2.444011688232422,
+        2.4440114498138428,
+        4.351833343505859
+      ],
+      "importFlipY180": true
+    },
+    "AuxWindmillArm1_01_windmill_arm": {
+      "modelAssetId": "102299780887061",
+      "glbFile": "build/tracks/minigolf/auxwindmillarm1_01_windmill_arm.glb",
+      "texture": "windmill_arm.jpg",
+      "meshId": "rbxassetid://125587760227317",
+      "meshSize": [
+        37.81578063964844,
+        37.81578063964844,
+        0.40000900626182556
+      ],
+      "importFlipY180": true
+    },
+    "AuxGolfball_00_golfball_baked": {
+      "modelAssetId": "123505540066700",
+      "glbFile": "build/tracks/minigolf/auxgolfball_00_golfball_baked.glb",
+      "texture": "golfball_baked.jpg",
+      "meshId": "rbxassetid://118800932555078",
+      "meshSize": [
+        1.8605453968048096,
+        1.8529642820358276,
+        1.8529640436172485
+      ],
+      "importFlipY180": true
+    },
+    "AuxDuck2_00_duck": {
+      "modelAssetId": "124390642904866",
+      "glbFile": "build/tracks/minigolf/auxduck2_00_duck.glb",
+      "texture": "duck.jpg",
+      "meshId": "rbxassetid://132874497549228",
+      "meshSize": [
+        16.443344116210938,
+        8.470458984375,
+        7.042549133300781
+      ],
+      "importFlipY180": true
+    },
+    "AuxDuck3_00_duck": {
+      "modelAssetId": "102494245168789",
+      "glbFile": "build/tracks/minigolf/auxduck3_00_duck.glb",
+      "texture": "duck.jpg",
+      "meshId": "rbxassetid://98918096327588",
+      "meshSize": [
+        16.443344116210938,
+        8.470458984375,
+        7.042549133300781
+      ],
+      "importFlipY180": true
+    },
+    "AuxDuck_00_duck": {
+      "modelAssetId": "101253050164261",
+      "glbFile": "build/tracks/minigolf/auxduck_00_duck.glb",
+      "texture": "duck.jpg",
+      "meshId": "rbxassetid://72081592489114",
+      "meshSize": [
+        16.44334602355957,
+        8.470458984375,
+        7.042548179626465
+      ],
+      "importFlipY180": true
+    },
+    "AuxVlag_00_flag": {
+      "modelAssetId": "87199001044934",
+      "glbFile": "build/tracks/minigolf/auxvlag_00_flag.glb",
+      "texture": "flag.jpg",
+      "meshId": "rbxassetid://127790299848149",
+      "meshSize": [
+        2.3128480911254883,
+        33.36311721801758,
+        12.726677894592285
+      ],
+      "importFlipY180": true
+    },
+    "AuxWater_00_water": {
+      "modelAssetId": "82757278006706",
+      "glbFile": "build/tracks/minigolf/auxwater_00_water.glb",
+      "texture": "water.png",
+      "meshId": "rbxassetid://123728013853924",
+      "meshSize": [
+        200.40748596191406,
+        0,
+        95.18238830566406
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "GrassTall.png": "rbxassetid://82481453719460",
+    "HortonRockWall2.jpg": "rbxassetid://114802200147292",
+    "Woodpile.png": "rbxassetid://134717516718810",
+    "city_checker.png": "rbxassetid://84221766999499",
+    "genericskybox_bottom.jpg": "rbxassetid://110618877417596",
+    "genericskybox_east.jpg": "rbxassetid://74271616815149",
+    "genericskybox_north.jpg": "rbxassetid://117044909931404",
+    "genericskybox_south.jpg": "rbxassetid://112056169033490",
+    "genericskybox_top.jpg": "rbxassetid://129070682195866",
+    "genericskybox_west.jpg": "rbxassetid://133853570793007",
+    "tree_1.png": "rbxassetid://77760713503180",
+    "astro_turf.jpg": "rbxassetid://115172026303804",
+    "bow_tile.jpg": "rbxassetid://101500469386699",
+    "BurdockLeaf.png": "rbxassetid://111210827387697",
+    "city_grass.png": "rbxassetid://96000805887410",
+    "duck_substitute_cc0.png": "rbxassetid://94541430327208",
+    "FieldPlant2.png": "rbxassetid://124619365903857",
+    "flag_substitute_cc0.png": "rbxassetid://132319285791498",
+    "foliage_substitute_cc0.png": "rbxassetid://109638741306565",
+    "golfball_baked_normal.png": "rbxassetid://92717947179979",
+    "golfball_baked_substitute_cc0.png": "rbxassetid://98923613702808",
+    "golfball_face_substitute_cc0.png": "rbxassetid://128826377645989",
+    "Mint.png": "rbxassetid://73016868877326",
+    "racetrack_blend-dark.png": "rbxassetid://124381099443796",
+    "racetrack_grass-dark.jpg": "rbxassetid://102131343610266",
+    "ribbed_steel.jpg": "rbxassetid://127133672395828",
+    "rock_brown.jpg": "rbxassetid://76127195060955",
+    "rock_grey.jpg": "rbxassetid://95788748532445",
+    "sand_substitute_cc0.png": "rbxassetid://126667557879709",
+    "seabed_substitute_cc0.png": "rbxassetid://76928895437949",
+    "sshot-minigolf.jpg": "rbxassetid://95692817652407",
+    "stone_substitute_cc0.png": "rbxassetid://92415185824174",
+    "StreamPlant.png": "rbxassetid://90563373149515",
+    "tarmac.jpg": "rbxassetid://139681854541917",
+    "tree_zen.jpg": "rbxassetid://73443856953320",
+    "trunk_bark.png": "rbxassetid://123165860986309",
+    "water_substitute_cc0.png": "rbxassetid://94622160299149",
+    "WhiteFlowerLeaves.png": "rbxassetid://137297818553742",
+    "WhiteFlowerSkin.png": "rbxassetid://105209576646207",
+    "windmill_arm_substitute_cc0.png": "rbxassetid://124163203178073",
+    "windmill_wall_substitute_cc0.png": "rbxassetid://93650914367191"
+  },
+  "textureDecalIds": {
+    "BurdockLeaf.png": "87914606891259",
+    "FieldPlant2.png": "138880558328692",
+    "GrassTall.png": "83364731759475",
+    "HortonRockWall2.jpg": "103236865327535",
+    "Mint.png": "116755993396974",
+    "StreamPlant.png": "118891087535151",
+    "WhiteFlowerLeaves.png": "124274067849046",
+    "WhiteFlowerSkin.png": "78963272825547",
+    "Woodpile.png": "93587667792829",
+    "astro_turf.jpg": "122143103666763",
+    "bow_tile.jpg": "130622622604922",
+    "city_checker.png": "78351615709700",
+    "city_grass.png": "132912078153555",
+    "duck_substitute_cc0.png": "114957876678639",
+    "flag_substitute_cc0.png": "106762857350980",
+    "foliage_substitute_cc0.png": "119176465797290",
+    "genericskybox_bottom.jpg": "74711447373926",
+    "genericskybox_east.jpg": "115850303408077",
+    "genericskybox_north.jpg": "77828596529376",
+    "genericskybox_south.jpg": "93738758149484",
+    "genericskybox_top.jpg": "107617180472737",
+    "genericskybox_west.jpg": "122530668431540",
+    "golfball_baked_normal.png": "131706646643801",
+    "golfball_baked_substitute_cc0.png": "102468576777946",
+    "golfball_face_substitute_cc0.png": "89230781818230",
+    "racetrack_blend-dark.png": "132207683779162",
+    "racetrack_grass-dark.jpg": "81812684237606",
+    "ribbed_steel.jpg": "92781295347001",
+    "rock_brown.jpg": "72561538955453",
+    "rock_grey.jpg": "135710911783857",
+    "sand_substitute_cc0.png": "127024866602042",
+    "seabed_substitute_cc0.png": "84122816678013",
+    "sshot-minigolf.jpg": "140035488020057",
+    "stone_substitute_cc0.png": "83988636815940",
+    "tarmac.jpg": "79691619106865",
+    "tree_1.png": "102139504264258",
+    "tree_zen.jpg": "116224026367580",
+    "trunk_bark.png": "71785115507950",
+    "water_substitute_cc0.png": "74692954398479",
+    "windmill_arm_substitute_cc0.png": "91244584422536",
+    "windmill_wall_substitute_cc0.png": "108107091386337"
+  }
+}

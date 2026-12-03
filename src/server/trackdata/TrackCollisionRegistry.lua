@@ -47,6 +47,18 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 	mines = function()
 		return require("./MinesCollisionData")
 	end,
+	fortmagma = function()
+		return require("./FortmagmaCollisionData")
+	end,
+	minigolf = function()
+		return require("./MinigolfCollisionData")
+	end,
+	stk_enterprise = function()
+		return require("./StkEnterpriseCollisionData")
+	end,
+	volcano_island = function()
+		return require("./VolcanoIslandCollisionData")
+	end,
 }
 
 local TrackCollisionRegistry = {}

@@ -74,6 +74,30 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 3,
         "screenshotAssetKey": "sshot-mines.jpg",
     },
+    "fortmagma": {
+        "name": "Fort Magma",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-fortmagma.jpg",
+    },
+    "minigolf": {
+        "name": "Minigolf",
+        "designer": "Mac & rubberduck",
+        "defaultLaps": 4,
+        "screenshotAssetKey": "sshot-minigolf.jpg",
+    },
+    "stk_enterprise": {
+        "name": "STK Enterprise",
+        "designer": "rubberduck & Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-stk_enterprise.png",
+    },
+    "volcano_island": {
+        "name": "Volcan Island",
+        "designer": "Fabio Ponzi",
+        "defaultLaps": 2,
+        "screenshotAssetKey": "sshot-volcano_island.png",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

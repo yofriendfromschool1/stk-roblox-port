@@ -1,0 +1,1128 @@
+{
+  "track_id": "stk_enterprise",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "135842493046871",
+      "glbFile": "build/tracks/stk_enterprise/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://136290018873795",
+      "meshSize": [
+        606.720458984375,
+        47.26777648925781,
+        445.98248291015625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_ab_crate_a": {
+      "modelAssetId": "95009339719278",
+      "glbFile": "build/tracks/stk_enterprise/submesh_01_ab_crate_a.glb",
+      "texture": "ab_crate_a.png",
+      "meshId": "rbxassetid://106035806245930",
+      "meshSize": [
+        6.7639851570129395,
+        0,
+        6.763977527618408
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_arc1": {
+      "modelAssetId": "96804604251029",
+      "glbFile": "build/tracks/stk_enterprise/submesh_02_arc1.glb",
+      "texture": "arc1.png",
+      "meshId": "rbxassetid://94674039626189",
+      "meshSize": [
+        159.68150329589844,
+        472.603515625,
+        171.1629638671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_arc2": {
+      "modelAssetId": "76024014740786",
+      "glbFile": "build/tracks/stk_enterprise/submesh_03_arc2.glb",
+      "texture": "arc2.png",
+      "meshId": "rbxassetid://105466237960504",
+      "meshSize": [
+        160.28594970703125,
+        241.7858123779297,
+        171.84210205078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_babel_trim11c": {
+      "modelAssetId": "130907748693808",
+      "glbFile": "build/tracks/stk_enterprise/submesh_04_babel_trim11c.glb",
+      "texture": "babel-trim11c.jpg",
+      "meshId": "rbxassetid://104184390128451",
+      "meshSize": [
+        381.4161682128906,
+        35.362728118896484,
+        472.04345703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_base1c": {
+      "modelAssetId": "124589089526328",
+      "glbFile": "build/tracks/stk_enterprise/submesh_05_base1c.glb",
+      "texture": "base1c.jpg",
+      "meshId": "rbxassetid://122652171088143",
+      "meshSize": [
+        405.9161376953125,
+        218.15423583984375,
+        454.811279296875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_basictrim1a": {
+      "modelAssetId": "99335290532689",
+      "glbFile": "build/tracks/stk_enterprise/submesh_06_basictrim1a.glb",
+      "texture": "basictrim1a.jpg",
+      "meshId": "rbxassetid://126549116742851",
+      "meshSize": [
+        400.6053466796875,
+        26.48508071899414,
+        428.2196960449219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_bomber_metal1b": {
+      "modelAssetId": "136585345631572",
+      "glbFile": "build/tracks/stk_enterprise/submesh_07_bomber_metal1b.glb",
+      "texture": "bomber_metal1b.jpg",
+      "meshId": "rbxassetid://73890182598808",
+      "meshSize": [
+        381.4098205566406,
+        29.487335205078125,
+        401.9971923828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_brushedbarrel": {
+      "modelAssetId": "136799957507693",
+      "glbFile": "build/tracks/stk_enterprise/submesh_08_brushedbarrel.glb",
+      "texture": "brushedbarrel.jpg",
+      "meshId": "rbxassetid://132922779968541",
+      "meshSize": [
+        386.952880859375,
+        215.74789428710938,
+        416.540283203125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_ceil1_outer": {
+      "modelAssetId": "105557308068529",
+      "glbFile": "build/tracks/stk_enterprise/submesh_09_ceil1_outer.glb",
+      "texture": "ceil1_outer.png",
+      "meshId": "rbxassetid://133492514469109",
+      "meshSize": [
+        231.3330841064453,
+        14.87425708770752,
+        418.01580810546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_city_checker": {
+      "modelAssetId": "121028781589614",
+      "glbFile": "build/tracks/stk_enterprise/submesh_10_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://95316302817696",
+      "meshSize": [
+        27.000001907348633,
+        0,
+        2.1053948402404785
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_comp1a": {
+      "modelAssetId": "78453635174763",
+      "glbFile": "build/tracks/stk_enterprise/submesh_11_comp1a.glb",
+      "texture": "comp1a.jpg",
+      "meshId": "rbxassetid://131697319021234",
+      "meshSize": [
+        395.5689697265625,
+        18.107690811157227,
+        383.504638671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_concrete_plain": {
+      "modelAssetId": "138453882951094",
+      "glbFile": "build/tracks/stk_enterprise/submesh_12_concrete_plain.glb",
+      "texture": "concrete_plain.png",
+      "meshId": "rbxassetid://131220708262978",
+      "meshSize": [
+        243.1158447265625,
+        169.3722686767578,
+        226.43865966796875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_concrete_plain_dark": {
+      "modelAssetId": "127184767815853",
+      "glbFile": "build/tracks/stk_enterprise/submesh_13_concrete_plain_dark.glb",
+      "texture": "concrete_plain_dark.png",
+      "meshId": "rbxassetid://85861980941621",
+      "meshSize": [
+        89.13847351074219,
+        6.000000953674316,
+        145.0019989013672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_cromwatertower2": {
+      "modelAssetId": "78389963037035",
+      "glbFile": "build/tracks/stk_enterprise/submesh_14_cromwatertower2.glb",
+      "texture": "cromwatertower2.jpg",
+      "meshId": "rbxassetid://93133231600523",
+      "meshSize": [
+        375.98736572265625,
+        29.495683670043945,
+        362.93890380859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_earthHalo": {
+      "modelAssetId": "71962606581219",
+      "glbFile": "build/tracks/stk_enterprise/submesh_15_earthHalo.glb",
+      "texture": "earthHalo.png",
+      "meshId": "rbxassetid://135840617376812",
+      "meshSize": [
+        182.89834594726562,
+        182.89834594726562,
+        1.5989480743883178e-05
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_glassWindows": {
+      "modelAssetId": "117951438961412",
+      "glbFile": "build/tracks/stk_enterprise/submesh_16_glassWindows.glb",
+      "texture": "glassWindows.png",
+      "meshId": "rbxassetid://138479855807418",
+      "meshSize": [
+        337.6182861328125,
+        50.08592987060547,
+        137.93338012695312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_grate1a": {
+      "modelAssetId": "122107377459038",
+      "glbFile": "build/tracks/stk_enterprise/submesh_17_grate1a.glb",
+      "texture": "grate1a.jpg",
+      "meshId": "rbxassetid://83542558519399",
+      "meshSize": [
+        270.88836669921875,
+        60.18896484375,
+        433.5565185546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_img_0572": {
+      "modelAssetId": "129680813034127",
+      "glbFile": "build/tracks/stk_enterprise/submesh_18_img_0572.glb",
+      "texture": "img_0572.png",
+      "meshId": "rbxassetid://115267644973784",
+      "meshSize": [
+        379.00006103515625,
+        11.000000953674316,
+        252.50001525878906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_marsrobot5": {
+      "modelAssetId": "100847556596138",
+      "glbFile": "build/tracks/stk_enterprise/submesh_19_marsrobot5.glb",
+      "texture": "marsrobot5.jpg",
+      "meshId": "rbxassetid://85682840250577",
+      "meshSize": [
+        389.0364074707031,
+        186.64634704589844,
+        433.2891845703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_metal_plates": {
+      "modelAssetId": "94933459399432",
+      "glbFile": "build/tracks/stk_enterprise/submesh_20_metal_plates.glb",
+      "texture": "metal_plates.png",
+      "meshId": "rbxassetid://98071365904024",
+      "meshSize": [
+        33.65210723876953,
+        1.7645797729492188,
+        9.6311674118042
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_metal_rusted": {
+      "modelAssetId": "84063264568571",
+      "glbFile": "build/tracks/stk_enterprise/submesh_21_metal_rusted.glb",
+      "texture": "metal_rusted.jpg",
+      "meshId": "rbxassetid://129541238977452",
+      "meshSize": [
+        385.18505859375,
+        186.6462860107422,
+        457.11016845703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_metaloverlap": {
+      "modelAssetId": "70440712450858",
+      "glbFile": "build/tracks/stk_enterprise/submesh_22_metaloverlap.glb",
+      "texture": "metaloverlap.png",
+      "meshId": "rbxassetid://122323838426967",
+      "meshSize": [
+        387.92254638671875,
+        296.00665283203125,
+        435.1600341796875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_modern_mine_beam": {
+      "modelAssetId": "92771434615731",
+      "glbFile": "build/tracks/stk_enterprise/submesh_23_modern_mine_beam.glb",
+      "texture": "modern_mine_beam.png",
+      "meshId": "rbxassetid://77405945788428",
+      "meshSize": [
+        391.49078369140625,
+        196.06101989746094,
+        446.3161315917969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_moonHalo": {
+      "modelAssetId": "79769063245048",
+      "glbFile": "build/tracks/stk_enterprise/submesh_24_moonHalo.glb",
+      "texture": "moonHalo.png",
+      "meshId": "rbxassetid://122870364184075",
+      "meshSize": [
+        40.98431396484375,
+        40.98431396484375,
+        3.5829625630867667e-06
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_pipe1a": {
+      "modelAssetId": "138665752212501",
+      "glbFile": "build/tracks/stk_enterprise/submesh_25_pipe1a.glb",
+      "texture": "pipe1a.jpg",
+      "meshId": "rbxassetid://87936853505598",
+      "meshSize": [
+        35.93373107910156,
+        24.307788848876953,
+        43.35655212402344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_pipe1c": {
+      "modelAssetId": "98194577151960",
+      "glbFile": "build/tracks/stk_enterprise/submesh_26_pipe1c.glb",
+      "texture": "pipe1c.jpg",
+      "meshId": "rbxassetid://122242517324560",
+      "meshSize": [
+        280.38824462890625,
+        20.47458839416504,
+        341.7796325683594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_pipez1a": {
+      "modelAssetId": "121047136623345",
+      "glbFile": "build/tracks/stk_enterprise/submesh_27_pipez1a.glb",
+      "texture": "pipez1a.jpg",
+      "meshId": "rbxassetid://74195874909271",
+      "meshSize": [
+        392.533935546875,
+        27.482839584350586,
+        437.60003662109375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_reset": {
+      "modelAssetId": "135076746729374",
+      "glbFile": "build/tracks/stk_enterprise/submesh_28_reset.glb",
+      "texture": "reset.png",
+      "meshId": "rbxassetid://80946841521002",
+      "meshSize": [
+        252.0072021484375,
+        0,
+        207.08262634277344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_ribs1a": {
+      "modelAssetId": "124860437531043",
+      "glbFile": "build/tracks/stk_enterprise/submesh_29_ribs1a.glb",
+      "texture": "ribs1a.jpg",
+      "meshId": "rbxassetid://98150898662100",
+      "meshSize": [
+        385.8746643066406,
+        37.07073974609375,
+        433.322998046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_stk_solarPanel_a": {
+      "modelAssetId": "89273380004332",
+      "glbFile": "build/tracks/stk_enterprise/submesh_30_stk_solarPanel_a.glb",
+      "texture": "stk_solarPanel_a.png",
+      "meshId": "rbxassetid://108728119949068",
+      "meshSize": [
+        7.136067867279053,
+        12.359992980957031,
+        234.50881958007812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_stkflag_blueCheckBorard_a": {
+      "modelAssetId": "105832442299188",
+      "glbFile": "build/tracks/stk_enterprise/submesh_31_stkflag_blueCheckBorard_a.glb",
+      "texture": "stkflag_blueCheckBorard_a.png",
+      "meshId": "rbxassetid://110708915697215",
+      "meshSize": [
+        17.22210693359375,
+        2.5717878341674805,
+        0.07296712696552277
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_stktex_generic_concreteA": {
+      "modelAssetId": "86062822181475",
+      "glbFile": "build/tracks/stk_enterprise/submesh_32_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://99084668988993",
+      "meshSize": [
+        18.605411529541016,
+        3.3132715225219727,
+        2.12312650680542
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_stone": {
+      "modelAssetId": "112436543197199",
+      "glbFile": "build/tracks/stk_enterprise/submesh_33_stone.glb",
+      "texture": "stone.jpg",
+      "meshId": "rbxassetid://89865377443417",
+      "meshSize": [
+        385.8683166503906,
+        38.77247619628906,
+        407.0123291015625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_supp1k": {
+      "modelAssetId": "99941741683607",
+      "glbFile": "build/tracks/stk_enterprise/submesh_34_supp1k.glb",
+      "texture": "supp1k.png",
+      "meshId": "rbxassetid://82105464676909",
+      "meshSize": [
+        46.837589263916016,
+        0,
+        46.837589263916016
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_thing": {
+      "modelAssetId": "123683445172190",
+      "glbFile": "build/tracks/stk_enterprise/submesh_35_thing.glb",
+      "texture": "thing.png",
+      "meshId": "rbxassetid://137799747843813",
+      "meshSize": [
+        56.00559997558594,
+        0,
+        46.069339752197266
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_36_tile3b": {
+      "modelAssetId": "95284040966321",
+      "glbFile": "build/tracks/stk_enterprise/submesh_36_tile3b.glb",
+      "texture": "tile3b.jpg",
+      "meshId": "rbxassetid://71808813054893",
+      "meshSize": [
+        433.40850830078125,
+        258.83831787109375,
+        466.43572998046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_37_trak2_holes1a": {
+      "modelAssetId": "90116835589389",
+      "glbFile": "build/tracks/stk_enterprise/submesh_37_trak2_holes1a.glb",
+      "texture": "trak2_holes1a.png",
+      "meshId": "rbxassetid://74831286397154",
+      "meshSize": [
+        106.00776672363281,
+        16.3555850982666,
+        106.00769805908203
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_38_trak3_base1_2": {
+      "modelAssetId": "106100550122193",
+      "glbFile": "build/tracks/stk_enterprise/submesh_38_trak3_base1_2.glb",
+      "texture": "trak3_base1-2.png",
+      "meshId": "rbxassetid://123831465192555",
+      "meshSize": [
+        73.53952026367188,
+        1.618605613708496,
+        73.53950500488281
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_39_trak3_base1": {
+      "modelAssetId": "135496885034073",
+      "glbFile": "build/tracks/stk_enterprise/submesh_39_trak3_base1.glb",
+      "texture": "trak3_base1.png",
+      "meshId": "rbxassetid://130143497067342",
+      "meshSize": [
+        399.540771484375,
+        223.4991455078125,
+        442.577880859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_40_trak3_corrug1a": {
+      "modelAssetId": "79657445771022",
+      "glbFile": "build/tracks/stk_enterprise/submesh_40_trak3_corrug1a.glb",
+      "texture": "trak3_corrug1a.png",
+      "meshId": "rbxassetid://93027682401555",
+      "meshSize": [
+        380.87469482421875,
+        30.74016571044922,
+        431.0362243652344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_trak3_light1a": {
+      "modelAssetId": "72192212099377",
+      "glbFile": "build/tracks/stk_enterprise/submesh_41_trak3_light1a.glb",
+      "texture": "trak3_light1a.png",
+      "meshId": "rbxassetid://104070645901555",
+      "meshSize": [
+        379.97052001953125,
+        27.279129028320312,
+        385.5110168457031
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_42_trak3_light1b": {
+      "modelAssetId": "120299919475567",
+      "glbFile": "build/tracks/stk_enterprise/submesh_42_trak3_light1b.glb",
+      "texture": "trak3_light1b.png",
+      "meshId": "rbxassetid://88123109644027",
+      "meshSize": [
+        6.887085437774658,
+        0,
+        6.887077808380127
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_43_trak3_panel3d": {
+      "modelAssetId": "72479314672276",
+      "glbFile": "build/tracks/stk_enterprise/submesh_43_trak3_panel3d.glb",
+      "texture": "trak3_panel3d.png",
+      "meshId": "rbxassetid://130175248864128",
+      "meshSize": [
+        384.7353515625,
+        68.86161804199219,
+        426.48675537109375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_44_trak3_plate1": {
+      "modelAssetId": "94641656742676",
+      "glbFile": "build/tracks/stk_enterprise/submesh_44_trak3_plate1.glb",
+      "texture": "trak3_plate1.png",
+      "meshId": "rbxassetid://90444282637068",
+      "meshSize": [
+        98.50669860839844,
+        0,
+        157.3589324951172
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_45_trim1a": {
+      "modelAssetId": "71041125375967",
+      "glbFile": "build/tracks/stk_enterprise/submesh_45_trim1a.glb",
+      "texture": "trim1a.jpg",
+      "meshId": "rbxassetid://134505768230579",
+      "meshSize": [
+        376.60870361328125,
+        295.90667724609375,
+        359.21435546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_46_trim4b": {
+      "modelAssetId": "91931019608082",
+      "glbFile": "build/tracks/stk_enterprise/submesh_46_trim4b.glb",
+      "texture": "trim4b.jpg",
+      "meshId": "rbxassetid://103463756014204",
+      "meshSize": [
+        166.0904083251953,
+        6.2726287841796875,
+        236.11386108398438
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_47_trim6e": {
+      "modelAssetId": "74282140711207",
+      "glbFile": "build/tracks/stk_enterprise/submesh_47_trim6e.glb",
+      "texture": "trim6e.jpg",
+      "meshId": "rbxassetid://128369575943653",
+      "meshSize": [
+        278.3297119140625,
+        27.139686584472656,
+        349.936279296875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_48_trim8b": {
+      "modelAssetId": "82396163914416",
+      "glbFile": "build/tracks/stk_enterprise/submesh_48_trim8b.glb",
+      "texture": "trim8b.jpg",
+      "meshId": "rbxassetid://73357766476660",
+      "meshSize": [
+        381.51837158203125,
+        22.082897186279297,
+        400.146484375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_49_vert_vending_panel": {
+      "modelAssetId": "86676664057090",
+      "glbFile": "build/tracks/stk_enterprise/submesh_49_vert_vending_panel.glb",
+      "texture": "vert_vending_panel.png",
+      "meshId": "rbxassetid://88982583958404",
+      "meshSize": [
+        116.697265625,
+        10.47842025756836,
+        5.651800632476807
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_50_vertpanel1b": {
+      "modelAssetId": "76712514643576",
+      "glbFile": "build/tracks/stk_enterprise/submesh_50_vertpanel1b.glb",
+      "texture": "vertpanel1b.jpg",
+      "meshId": "rbxassetid://104071388339367",
+      "meshSize": [
+        381.4089050292969,
+        188.24053955078125,
+        330.63873291015625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_51_vertpanel2b": {
+      "modelAssetId": "80912654587085",
+      "glbFile": "build/tracks/stk_enterprise/submesh_51_vertpanel2b.glb",
+      "texture": "vertpanel2b.jpg",
+      "meshId": "rbxassetid://85535912660349",
+      "meshSize": [
+        382,
+        19.345951080322266,
+        385.41632080078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_52_wall1b": {
+      "modelAssetId": "76243919550817",
+      "glbFile": "build/tracks/stk_enterprise/submesh_52_wall1b.glb",
+      "texture": "wall1b.jpg",
+      "meshId": "rbxassetid://99815438276212",
+      "meshSize": [
+        374.2987060546875,
+        27.91272735595703,
+        472.04345703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_53_wall3b": {
+      "modelAssetId": "80010587957266",
+      "glbFile": "build/tracks/stk_enterprise/submesh_53_wall3b.glb",
+      "texture": "wall3b.jpg",
+      "meshId": "rbxassetid://76870748872820",
+      "meshSize": [
+        276.19329833984375,
+        117.34237670898438,
+        460.54876708984375
+      ],
+      "importFlipY180": true
+    },
+    "AuxWindowDoors_00_glassWindows": {
+      "modelAssetId": "80252559225400",
+      "glbFile": "build/tracks/stk_enterprise/auxwindowdoors_00_glassWindows.glb",
+      "texture": "glassWindows.png",
+      "meshId": "rbxassetid://81991544731003",
+      "meshSize": [
+        12.634793281555176,
+        15.843345642089844,
+        1.1045686960642342e-06
+      ],
+      "importFlipY180": true
+    },
+    "AuxWindowDoors_01_trak3_corrug1a": {
+      "modelAssetId": "123616778857923",
+      "glbFile": "build/tracks/stk_enterprise/auxwindowdoors_01_trak3_corrug1a.glb",
+      "texture": "trak3_corrug1a.png",
+      "meshId": "rbxassetid://90458022220893",
+      "meshSize": [
+        0.1540924310684204,
+        15.843345642089844,
+        1.3471188609059936e-08
+      ],
+      "importFlipY180": true
+    },
+    "AuxRamp_00_blueZipper": {
+      "modelAssetId": "97754961973848",
+      "glbFile": "build/tracks/stk_enterprise/auxramp_00_blueZipper.glb",
+      "texture": "blueZipper.png",
+      "meshId": "rbxassetid://99299544090144",
+      "meshSize": [
+        7.150773048400879,
+        2.3958816528320312,
+        13.150773048400879
+      ],
+      "importFlipY180": true
+    },
+    "AuxRamp_01_wall1b": {
+      "modelAssetId": "136451233399926",
+      "glbFile": "build/tracks/stk_enterprise/auxramp_01_wall1b.glb",
+      "texture": "wall1b.jpg",
+      "meshId": "rbxassetid://76320884566254",
+      "meshSize": [
+        7.150773048400879,
+        5.546653747558594,
+        13.150773048400879
+      ],
+      "importFlipY180": true
+    },
+    "AuxWindowDor_00_glassWindows": {
+      "modelAssetId": "103093234092538",
+      "glbFile": "build/tracks/stk_enterprise/auxwindowdor_00_glassWindows.glb",
+      "texture": "glassWindows.png",
+      "meshId": "rbxassetid://81991544731003",
+      "meshSize": [
+        12.634793281555176,
+        15.843345642089844,
+        1.1045686960642342e-06
+      ],
+      "importFlipY180": true
+    },
+    "AuxWindowDor_01_trak3_corrug1a": {
+      "modelAssetId": "94796947235395",
+      "glbFile": "build/tracks/stk_enterprise/auxwindowdor_01_trak3_corrug1a.glb",
+      "texture": "trak3_corrug1a.png",
+      "meshId": "rbxassetid://90458022220893",
+      "meshSize": [
+        0.1540924310684204,
+        15.843345642089844,
+        1.3471188609059936e-08
+      ],
+      "importFlipY180": true
+    },
+    "AuxEarth_00_planet_earth1": {
+      "modelAssetId": "102979514100942",
+      "glbFile": "build/tracks/stk_enterprise/auxearth_00_planet_earth1.glb",
+      "texture": "planet_earth1.jpg",
+      "meshId": "rbxassetid://97491564302659",
+      "meshSize": [
+        130.36770629882812,
+        131.49757385253906,
+        130.36767578125
+      ],
+      "importFlipY180": true
+    },
+    "AuxBox_00_ab_crate_a": {
+      "modelAssetId": "125303210731875",
+      "glbFile": "build/tracks/stk_enterprise/auxbox_00_ab_crate_a.glb",
+      "texture": "ab_crate_a.png",
+      "meshId": "rbxassetid://115573493705924",
+      "meshSize": [
+        2.0000007152557373,
+        2,
+        2.0000007152557373
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrows_00_supp1k": {
+      "modelAssetId": "90889701622193",
+      "glbFile": "build/tracks/stk_enterprise/auxarrows_00_supp1k.glb",
+      "texture": "supp1k.png",
+      "meshId": "rbxassetid://87424028232839",
+      "meshSize": [
+        8.235877402285041e-08,
+        0.1715652346611023,
+        0.9420745968818665
+      ],
+      "importFlipY180": true
+    },
+    "AuxScreenHalo_00_lightHaloG": {
+      "modelAssetId": "73052681404835",
+      "glbFile": "build/tracks/stk_enterprise/auxscreenhalo_00_lightHaloG.glb",
+      "texture": "lightHaloG.png",
+      "meshId": "rbxassetid://92463125691246",
+      "meshSize": [
+        2.387509539403254e-06,
+        4.070427894592285,
+        7.32721471786499
+      ],
+      "importFlipY180": true
+    },
+    "AuxRotating_00_ceil1_inner": {
+      "modelAssetId": "98699658052673",
+      "glbFile": "build/tracks/stk_enterprise/auxrotating_00_ceil1_inner.glb",
+      "texture": "ceil1_inner.png",
+      "meshId": "rbxassetid://135197767709818",
+      "meshSize": [
+        6.231583595275879,
+        8.795636177062988,
+        8.795639991760254
+      ],
+      "importFlipY180": true
+    },
+    "AuxMoon_00_moon": {
+      "modelAssetId": "125845038490917",
+      "glbFile": "build/tracks/stk_enterprise/auxmoon_00_moon.glb",
+      "texture": "moon.jpg",
+      "meshId": "rbxassetid://126860811793239",
+      "meshSize": [
+        28.90593719482422,
+        28.90593719482422,
+        28.905933380126953
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal_00_grate1a": {
+      "modelAssetId": "100111926424783",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal_00_grate1a.glb",
+      "texture": "grate1a.jpg",
+      "meshId": "rbxassetid://83148078338808",
+      "meshSize": [
+        2.0102035999298096,
+        8.92081069946289,
+        20.667755126953125
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal_01_terminal_graphic": {
+      "modelAssetId": "134683400275760",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal_01_terminal_graphic.glb",
+      "texture": "terminal_graphic.png",
+      "meshId": "rbxassetid://118172479704075",
+      "meshSize": [
+        0.8424125909805298,
+        1.8065571784973145,
+        17.96612548828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal_02_terminal_text": {
+      "modelAssetId": "105717288860118",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal_02_terminal_text.glb",
+      "texture": "terminal_text.png",
+      "meshId": "rbxassetid://108831096317353",
+      "meshSize": [
+        0.8424113988876343,
+        1.8065571784973145,
+        3.96612548828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal_03_trak3_base1": {
+      "modelAssetId": "136467157721236",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal_03_trak3_base1.glb",
+      "texture": "trak3_base1.png",
+      "meshId": "rbxassetid://97532957776604",
+      "meshSize": [
+        6.038893699645996,
+        10.799419403076172,
+        20.667755126953125
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal_04_trak3_screen": {
+      "modelAssetId": "131718925189961",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal_04_trak3_screen.glb",
+      "texture": "trak3_screen.png",
+      "meshId": "rbxassetid://114851773646462",
+      "meshSize": [
+        1.1648283004760742,
+        7.179159641265869,
+        18.667449951171875
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal1_00_grate1a": {
+      "modelAssetId": "114372680779556",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal1_00_grate1a.glb",
+      "texture": "grate1a.jpg",
+      "meshId": "rbxassetid://77800974026297",
+      "meshSize": [
+        1.2382023442114587e-06,
+        4.739279747009277,
+        14.163383483886719
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal1_01_terminal_graphic": {
+      "modelAssetId": "116660546111824",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal1_01_terminal_graphic.glb",
+      "texture": "terminal_graphic.png",
+      "meshId": "rbxassetid://127994138898630",
+      "meshSize": [
+        3.467297062798025e-07,
+        1.9933152198791504,
+        3.96612548828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal1_02_terminal_text": {
+      "modelAssetId": "91608008608097",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal1_02_terminal_text.glb",
+      "texture": "terminal_text.png",
+      "meshId": "rbxassetid://127994138898630",
+      "meshSize": [
+        3.467297062798025e-07,
+        1.9933152198791504,
+        3.96612548828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal1_03_trak3_base1": {
+      "modelAssetId": "86398758830364",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal1_03_trak3_base1.glb",
+      "texture": "trak3_base1.png",
+      "meshId": "rbxassetid://76204845975766",
+      "meshSize": [
+        4.445168972015381,
+        4.739279747009277,
+        14.163383483886719
+      ],
+      "importFlipY180": true
+    },
+    "AuxTerminal1_04_trak3_screen": {
+      "modelAssetId": "70583674935007",
+      "glbFile": "build/tracks/stk_enterprise/auxterminal1_04_trak3_screen.glb",
+      "texture": "trak3_screen.png",
+      "meshId": "rbxassetid://113489994645690",
+      "meshSize": [
+        1.063330046235933e-06,
+        2.738950729370117,
+        12.163078308105469
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartText_00_stkflag_blueStartingLine_a": {
+      "modelAssetId": "82491606505141",
+      "glbFile": "build/tracks/stk_enterprise/auxstarttext_00_stkflag_blueStartingLine_a.glb",
+      "texture": "stkflag_blueStartingLine_a.png",
+      "meshId": "rbxassetid://116778920688975",
+      "meshSize": [
+        0.20000076293945312,
+        2.0000007152557373,
+        7.000002384185791
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_00_gfxGlow_blue_a": {
+      "modelAssetId": "96730609807153",
+      "glbFile": "build/tracks/stk_enterprise/lib_stklib_bigbluefuturelight_a_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://118910547185272",
+      "meshSize": [
+        0.45016777515411377,
+        0.46366631984710693,
+        5.402008056640625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_01_stk_blueFutureSquareLight_a": {
+      "modelAssetId": "85301143309962",
+      "glbFile": "build/tracks/stk_enterprise/lib_stklib_bigbluefuturelight_a_01_stk_blueFutureSquareLight_a.glb",
+      "texture": "stk_blueFutureSquareLight_a.png",
+      "meshId": "rbxassetid://100250830747293",
+      "meshSize": [
+        6.88590669631958,
+        0.5971547365188599,
+        6.8859076499938965
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_02_stk_emptyPanel_a": {
+      "modelAssetId": "122774368736866",
+      "glbFile": "build/tracks/stk_enterprise/lib_stklib_bigbluefuturelight_a_02_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://135295507929133",
+      "meshSize": [
+        6.1973161697387695,
+        0.3999999761581421,
+        6.197316646575928
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_03_stk_greyMetal_a": {
+      "modelAssetId": "87172597864117",
+      "glbFile": "build/tracks/stk_enterprise/lib_stklib_bigbluefuturelight_a_03_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://77519228988571",
+      "meshSize": [
+        6.885908603668213,
+        2.7389612197875977,
+        6.885909557342529
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "ab_crate_a.png": "rbxassetid://112470871196260",
+    "arc2.png": "rbxassetid://126553867365246",
+    "city_checker.png": "rbxassetid://84221766999499",
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stkflag_blueCheckBorard_a.png": "rbxassetid://100443941695067",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "trak3_base1.png": "rbxassetid://127351306293860",
+    "arc1.png": "rbxassetid://117153741757463",
+    "babel-trim11c.jpg": "rbxassetid://107837220774462",
+    "base1c.jpg": "rbxassetid://88263365256261",
+    "basictrim1a.jpg": "rbxassetid://132620368458809",
+    "blueZipper.png": "rbxassetid://111059846248478",
+    "bomber_metal1b.jpg": "rbxassetid://120314032240917",
+    "brushedbarrel.jpg": "rbxassetid://128863527915609",
+    "ceil1_inner.png": "rbxassetid://108115530593085",
+    "ceil1_outer.png": "rbxassetid://108078227277300",
+    "comp1a.jpg": "rbxassetid://88499983749565",
+    "concrete_plain.png": "rbxassetid://125919971323813",
+    "concrete_plain_dark.png": "rbxassetid://138164656690603",
+    "cromwatertower2.jpg": "rbxassetid://116934346709712",
+    "earthHalo.png": "rbxassetid://74977751175278",
+    "glassWindows.png": "rbxassetid://117788997892771",
+    "grate1a.jpg": "rbxassetid://128624203022384",
+    "img_0572.png": "rbxassetid://115583157524457",
+    "lightHaloG.png": "rbxassetid://119015738793302",
+    "marsrobot5.jpg": "rbxassetid://134199123402667",
+    "metaloverlap.png": "rbxassetid://76656263113322",
+    "metal_plates.png": "rbxassetid://131777413012604",
+    "metal_rusted.jpg": "rbxassetid://132068780019054",
+    "modern_mine_beam.png": "rbxassetid://129411884147552",
+    "moon.jpg": "rbxassetid://100258347886351",
+    "moonHalo.png": "rbxassetid://99864362785834",
+    "pipe1a.jpg": "rbxassetid://111476535817762",
+    "pipe1c.jpg": "rbxassetid://71103754427039",
+    "pipez1a.jpg": "rbxassetid://107223962197636",
+    "planet_earth1.jpg": "rbxassetid://86318185243627",
+    "reset.png": "rbxassetid://133150885648424",
+    "ribs1a.jpg": "rbxassetid://130803779506485",
+    "sky.jpg": "rbxassetid://118012229571593",
+    "solar_panel_substitute_cc0.png": "rbxassetid://81400344871033",
+    "sshot-stk_enterprise.png": "rbxassetid://76072589684275",
+    "star-back.png": "rbxassetid://117767970704460",
+    "stkflag_blueStartingLine_a.png": "rbxassetid://130057388774006",
+    "stk_blueFutureSquareLight_a.png": "rbxassetid://82056617506614",
+    "stk_solarPanel_a_Normal.png": "rbxassetid://118098425419435",
+    "stone.jpg": "rbxassetid://72947850137160",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://108543139062953",
+    "supp1k.png": "rbxassetid://100633593603076",
+    "terminal_graphic.png": "rbxassetid://106024578765812",
+    "terminal_text_sanitized.png": "rbxassetid://125753628105728",
+    "thing.png": "rbxassetid://101748272139037",
+    "tile3b.jpg": "rbxassetid://115932294331378",
+    "trak2_holes1a.png": "rbxassetid://125895068988371",
+    "trak3_base1-2.png": "rbxassetid://136485451860097",
+    "trak3_corrug1a.png": "rbxassetid://82709100904934",
+    "trak3_light1a.png": "rbxassetid://95487484912869",
+    "trak3_light1b.png": "rbxassetid://82056617506614",
+    "trak3_panel3d.png": "rbxassetid://123253959893470",
+    "trak3_plate1.png": "rbxassetid://131412824534719",
+    "trak3_screen.png": "rbxassetid://116350435805650",
+    "trim1a.jpg": "rbxassetid://82911864264084",
+    "trim4b.jpg": "rbxassetid://131628451316500",
+    "trim6e.jpg": "rbxassetid://71389073320644",
+    "trim8b.jpg": "rbxassetid://102583990850977",
+    "vertpanel1b.jpg": "rbxassetid://129881542292840",
+    "vertpanel2b.jpg": "rbxassetid://75063093149233",
+    "vert_vending_panel.png": "rbxassetid://93283149060552",
+    "wall1b.jpg": "rbxassetid://109992445289433",
+    "wall3b.jpg": "rbxassetid://93049331771635"
+  },
+  "textureDecalIds": {
+    "ab_crate_a.png": "129784557765354",
+    "arc1.png": "116690857669530",
+    "arc2.png": "104953568473078",
+    "babel-trim11c.jpg": "115705816258717",
+    "base1c.jpg": "93872059504905",
+    "basictrim1a.jpg": "105426552232333",
+    "blueZipper.png": "85810852945618",
+    "bomber_metal1b.jpg": "110417357524078",
+    "brushedbarrel.jpg": "77644968741875",
+    "ceil1_inner.png": "122457397591889",
+    "ceil1_outer.png": "71807406707384",
+    "city_checker.png": "78351615709700",
+    "comp1a.jpg": "129305963180401",
+    "concrete_plain.png": "81901319517869",
+    "concrete_plain_dark.png": "76338876586579",
+    "cromwatertower2.jpg": "121676977415507",
+    "earthHalo.png": "110664320818889",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "glassWindows.png": "115482260937453",
+    "grate1a.jpg": "93503223623036",
+    "img_0572.png": "108086828260178",
+    "lightHaloG.png": "107964562862912",
+    "marsrobot5.jpg": "109262963025194",
+    "metal_plates.png": "74951356361006",
+    "metal_rusted.jpg": "84291765572068",
+    "metaloverlap.png": "94419170119384",
+    "modern_mine_beam.png": "120398494658931",
+    "moon.jpg": "132664882273967",
+    "moonHalo.png": "74721695015033",
+    "pipe1a.jpg": "119011923534875",
+    "pipe1c.jpg": "76145268185965",
+    "pipez1a.jpg": "99349157066484",
+    "planet_earth1.jpg": "128119485983389",
+    "reset.png": "115286395899141",
+    "ribs1a.jpg": "74154146361304",
+    "sky.jpg": "126902523612453",
+    "solar_panel_substitute_cc0.png": "130619734748420",
+    "sshot-stk_enterprise.png": "78270876663939",
+    "star-back.png": "86102963981272",
+    "stk_blueFutureSquareLight_a.png": "83550495459455",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_solarPanel_a_Normal.png": "86702760295936",
+    "stkflag_blueCheckBorard_a.png": "82774434257464",
+    "stkflag_blueStartingLine_a.png": "140516908334862",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stone.jpg": "105779609967245",
+    "submesh_00_submesh_vcol_cc0.png": "117689395969895",
+    "supp1k.png": "124199442654948",
+    "terminal_graphic.png": "116696529806335",
+    "terminal_text_sanitized.png": "92847520927834",
+    "thing.png": "74784106414298",
+    "tile3b.jpg": "93353059307001",
+    "trak2_holes1a.png": "111925134714157",
+    "trak3_base1-2.png": "134183581623391",
+    "trak3_base1.png": "125244549353644",
+    "trak3_corrug1a.png": "129385662581796",
+    "trak3_light1a.png": "134191435169562",
+    "trak3_light1b.png": "83550495459455",
+    "trak3_panel3d.png": "135780977047127",
+    "trak3_plate1.png": "113474081093459",
+    "trak3_screen.png": "113641261962147",
+    "trim1a.jpg": "109265971279267",
+    "trim4b.jpg": "80379923796397",
+    "trim6e.jpg": "100487494164900",
+    "trim8b.jpg": "92514045279136",
+    "vert_vending_panel.png": "135765694346798",
+    "vertpanel1b.jpg": "106813291460302",
+    "vertpanel2b.jpg": "135853930385079",
+    "wall1b.jpg": "91431815046478",
+    "wall3b.jpg": "85581438479322"
+  }
+}

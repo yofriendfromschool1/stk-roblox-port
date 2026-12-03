@@ -19,9 +19,9 @@ end
 
 return {
 	{
-		name = "catalog contains all 11 playable tracks and all 18 official karts",
+		name = "catalog contains all 15 playable tracks and all 18 official karts",
 		fn = function()
-			assertEqual(#CatalogData.tracks, 11, "track count")
+			assertEqual(#CatalogData.tracks, 15, "track count")
 			local expectedTracks = {
 				"sandtrack",
 				"zengarden",
@@ -34,6 +34,10 @@ return {
 				"snowtuxpeak",
 				"olivermath",
 				"mines",
+				"fortmagma",
+				"minigolf",
+				"stk_enterprise",
+				"volcano_island",
 			}
 			for i, expectedId in ipairs(expectedTracks) do
 				assertEqual(CatalogData.tracks[i].id, expectedId, "track order " .. i)
