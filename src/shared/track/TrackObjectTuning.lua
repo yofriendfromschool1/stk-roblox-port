@@ -81,6 +81,15 @@ TrackObjectTuning.object = table.freeze({
 	CONTACT_TOLERANCE_M = 0.0,
 	-- Ray margin above/below the resting height used for the movable ground test.
 	GROUND_RAY_MARGIN_M = 0.25,
+	-- OpenKart-only damping (docs/divergences.md, engine limit): Bullet dissipates a hit movable's energy through
+	-- tumbling and 3-D contact friction. This solver keeps boxes upright and spheres rolling without slip, so an
+	-- untuned hit would skate or roll tens of metres (volcano_island road_close signs, minigolf golf balls).
+	-- Horizontal speed a kart impact may give a movable (m/s).
+	MAX_IMPACT_SPEED_MPS = 9.0,
+	-- Boxes: ground drag = friction * this * g (stand-in for tumbling losses).
+	BOX_DRAG_FRICTION_MULT = 3.0,
+	-- Spheres: extra constant rolling-resistance deceleration on top of angular damping (m/s^2).
+	SPHERE_ROLL_DECEL_MPS2 = 2.0,
 })
 
 return table.freeze(TrackObjectTuning)

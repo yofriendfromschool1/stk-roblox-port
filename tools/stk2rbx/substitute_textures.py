@@ -422,3 +422,35 @@ def classroom_wall(width: int, height: int, seed: int, window: bool) -> list[Pix
         _fill_rect(px, width, int(width * 0.74), int(height * 0.05), int(width * 0.95), int(height * 0.72), (150, 186, 214, 255))
     _fill_rect(px, width, 0, int(height * 0.96), width, height, (36, 56, 52, 255))
     return px
+
+def dimpled_ball(size: int, seed: int, base: tuple[int, int, int], cols: int = 8, depth: float = 70.0) -> list[Pixel]:
+    """Opaque tileable golf-ball dimples: a hex grid of soft shaded pits on an off-white shell (CC0, no text)."""
+    rng = random.Random(seed)
+    cell = size / cols
+    radius = 0.46 * cell
+    jitter = [[(rng.random() - 0.5) * 0.06 * cell for _ in range(cols)] for _ in range(cols)]
+    px: list[Pixel] = []
+    for y in range(size):
+        for x in range(size):
+            best = 1e9
+            hx = hy = 0.0
+            r0 = int(y // cell)
+            for dr in (-1, 0, 1):
+                r = r0 + dr
+                off = 0.5 * cell if r % 2 else 0.0
+                for dc in (-1, 0, 1, 2):
+                    c = int(x // cell) + dc
+                    cx = (c + 0.5) * cell + off + jitter[r % cols][c % cols]
+                    cy = (r + 0.5) * cell
+                    d = math.hypot(x - cx, y - cy)
+                    if d < best:
+                        best, hx, hy = d, x - cx, y - cy
+            if best < radius:
+                t = best / radius
+                shade = -depth * (1.0 - t * t) ** 1.5
+                # Light from the upper left: the far wall of a pit is lit, the near wall is shadowed.
+                shade += 22.0 * (-(hx + hy) / (radius * 1.414)) * (1.0 - (1.0 - t) ** 2) * t
+            else:
+                shade = 0.0
+            px.append((_clamp(base[0] + shade), _clamp(base[1] + shade), _clamp(base[2] + shade), 255))
+    return px

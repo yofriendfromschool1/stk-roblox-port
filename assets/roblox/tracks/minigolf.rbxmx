@@ -461,7 +461,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://87883058587192</url></Content>
-          <Content name="TextureID"><url>rbxassetid://128826377645989</url></Content>
+          <Content name="TextureID"><url>rbxassetid://76016195597023</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -474,7 +474,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://128826377645989</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://76016195597023</url></Content>
             <Content name="NormalMap"><url></url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2111,7 +2111,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://82808452192709</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2124,7 +2124,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2201,7 +2201,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2214,7 +2214,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2231,7 +2231,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2244,7 +2244,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2261,7 +2261,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2274,7 +2274,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2291,7 +2291,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2304,7 +2304,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2321,7 +2321,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2334,7 +2334,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2351,7 +2351,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2364,7 +2364,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2381,7 +2381,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2394,7 +2394,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -2411,7 +2411,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://118800932555078</url></Content>
-          <Content name="TextureID"><url>rbxassetid://98923613702808</url></Content>
+          <Content name="TextureID"><url>rbxassetid://124584627509282</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -2424,7 +2424,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://98923613702808</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://124584627509282</url></Content>
             <Content name="NormalMap"><url>rbxassetid://92717947179979</url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>

@@ -573,6 +573,13 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 					y = body.linVel.y,
 					z = body.linVel.z - nzN * impulse * body.invMass,
 				}
+				-- Cap the speed a kart hit can impart (OpenKart divergence, see TrackObjectTuning.object).
+				local maxSpeed = TrackObjectTuning.object.MAX_IMPACT_SPEED_MPS
+				local hSpeed = math.sqrt(body.linVel.x * body.linVel.x + body.linVel.z * body.linVel.z)
+				if hSpeed > maxSpeed then
+					local k = maxSpeed / hSpeed
+					body.linVel = { x = body.linVel.x * k, y = body.linVel.y, z = body.linVel.z * k }
+				end
 				body.asleep = false
 				body.restTicks = 0
 			end
@@ -641,8 +648,9 @@ function TrackObjectWorld.stepMovables(world: World, worldQuery: KartSolver.Worl
 				if isSphere then
 					-- Rolling: angular damping slows the roll (physical_object.cpp:L128 comment: "cones stop rolling").
 					newSpeed = clampSpeedDamping(speed, body.angularDamping, dt)
+					newSpeed = math.max(0, newSpeed - tuning.SPHERE_ROLL_DECEL_MPS2 * dt)
 				else
-					newSpeed = math.max(0, speed - body.friction * world.gravity * dt)
+					newSpeed = math.max(0, speed - body.friction * tuning.BOX_DRAG_FRICTION_MULT * world.gravity * dt)
 				end
 				v.x *= newSpeed / speed
 				v.z *= newSpeed / speed

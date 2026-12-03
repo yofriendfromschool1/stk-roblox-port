@@ -13,6 +13,7 @@ can stop after any stage and resume later. Outputs written for the game:
 from __future__ import annotations
 
 import json
+import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Optional
@@ -62,6 +63,29 @@ def _recipes(track_id: str) -> dict[str, Any]:
             "tiles_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 34, (152, 114, 92), 24)),
             "seabed_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 35, (48, 74, 72), 34)),
         }
+    if track_id == "fortmagma":
+        return {
+            "wesnoth_shield_substitute_cc0.png": lambda: (256, 256, sub.tiled_noise(256, 81, (150, 118, 52), 20)),
+        }
+    if track_id == "stk_enterprise":
+        return {
+            "solar_panel_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 82, (38, 58, 108), 16, cells=16)),
+        }
+    if track_id == "minigolf":
+        return {
+            "duck_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 91, (232, 228, 214), 12)),
+            "windmill_arm_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 92, (196, 186, 164), 18)),
+            "windmill_wall_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 93, (170, 62, 52), 22)),
+            "golfball_face_substitute_cc0.png": lambda: (128, 128, sub.dimpled_ball(128, 94, (240, 240, 238))),
+            "golfball_baked_substitute_cc0.png": lambda: (128, 128, sub.dimpled_ball(128, 95, (240, 240, 238))),
+            "golfball_baked_normal.png": lambda: (64, 64, sub.solid(64, (128, 128, 255, 255))),
+            "flag_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 96, (226, 170, 30), 14)),
+            "foliage_substitute_cc0.png": lambda: (128, 128, sub.leaf_cards(128, 97, (60, 132, 52), 7)),
+            "water_substitute_cc0.png": lambda: (128, 128, sub.water_surface(128, 98, (40, 140, 190), 150)),
+            "stone_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 99, (122, 120, 114), 34)),
+            "sand_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 100, (214, 190, 140), 18)),
+            "seabed_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 101, (58, 84, 82), 30)),
+        }
     if track_id == "snowtuxpeak":
         return {
             "logs_substitute_cc0.png": lambda: (128, 128, sub.log_bark(128, 33)),
@@ -108,10 +132,40 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)
+    return written
+
+
+# ToS-gate repaints of upstream textures: track -> (source file in the track dir, sanitized output name,
+# x, y, w, h, mode). The raw upstream bytes are hard-blocked by hash in open_cloud_upload.py.
+SANITIZE_JOBS: dict[str, list[tuple[str, str, int, int, int, int, str]]] = {
+    # E-mail address printed on the banner (upstream track dir, 875x270).
+    "volcano_island": [("welcome_back.jpg", "welcome_back_sanitized.png", 300, 42, 295, 38, "fill:206,198,190")],
+    # Shell-prompt line with a user handle at the bottom of the scrolling terminal (128x128).
+    "stk_enterprise": [("terminal_text.png", "terminal_text_sanitized.png", 0, 104, 128, 24, "clear")],
+}
+
+
+def sanitize_derived_textures(track_id: str, assets_root: Path, repo_root: Path) -> list[Path]:
+    out_dir = repo_root / "assets" / "tracks" / track_id / "textures"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    script = Path(__file__).with_name("sanitize_texture.ps1")
+    for src_name, out_name, x, y, w, h, mode in SANITIZE_JOBS.get(track_id, []):
+        src = assets_root / "tracks" / track_id / src_name
+        out = out_dir / out_name
+        subprocess.run(
+            [
+                "powershell", "-NoProfile", "-File", str(script),
+                "-Src", str(src), "-Out", str(out),
+                "-X", str(x), "-Y", str(y), "-W", str(w), "-H", str(h), "-Mode", mode,
+            ],
+            check=True,
+        )
+        written.append(out)
     return written
 
 
@@ -228,6 +282,7 @@ def run_export(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, A
     profile = get_profile(track_id)
     track_dir = assets_root / "tracks" / track_id
     generate_substitutes(track_id, repo_root)
+    sanitize_derived_textures(track_id, assets_root, repo_root)
     glb_dir = Path("build") / "tracks" / track_id
     report = export_track_glbs(
         track_dir,
@@ -335,6 +390,26 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
         *_material_lines([{"material": m} for m in chunk_materials], track_dir_mats),
     ]
     if track_id != "sandtrack":
+        if profile.ambient_override is not None:
+            env["ambient"] = list(profile.ambient_override)
+        if profile.exposure_compensation is not None:
+            env["exposureCompensation"] = profile.exposure_compensation
+        if profile.tunnel_light_quads:
+            qcenters = report.get("drivelineQuadCenters", [])
+            lights = []
+            for qidx in profile.tunnel_light_quads:
+                if 1 <= qidx <= len(qcenters):
+                    pt = qcenters[qidx - 1]
+                    lights.append(
+                        {
+                            "pos": [round(float(pt["x"]), 2), round(float(pt["y"]) + 3.5, 2), round(float(pt["z"]), 2)],
+                            "color": [255, 240, 210],
+                            "brightness": 2.5,
+                            "range": 36.0,
+                        }
+                    )
+            if lights:
+                env["pointLights"] = lights
         extra += environment_lua(env, sky_ids)
     emit_track_data_lua(
         report,

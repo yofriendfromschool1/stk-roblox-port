@@ -21,12 +21,13 @@ MinigolfData.materials = table.freeze({
 })
 MinigolfData.environment = table.freeze({
 	isDuringDay = true,
-	ambient = { 45, 58, 87 },
+	ambient = { 128, 138, 155 },
 	sunDiffuse = { 238, 255, 151 },
 	sunSpecular = { 255, 255, 255 },
 	sunPosition = { 4.58, 16.67, -6.29 },
 	fog = { color = { 93, 118, 153 }, startM = 75.0, endM = 300.0, maxFraction = 0.6000000238418579 },
 	skyColor = { 93, 118, 153 },
+	exposureCompensation = 0.3,
 	skyBox = {
 		top = "rbxassetid://129070682195866",
 		bottom = "rbxassetid://110618877417596",
@@ -34,6 +35,17 @@ MinigolfData.environment = table.freeze({
 		right = "rbxassetid://112056169033490",
 		front = "rbxassetid://133853570793007",
 		back = "rbxassetid://74271616815149",
+	},
+	pointLights = {
+		{ pos = { -60.42, -3.63, 52.57 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { -16.9, -3.26, 28.86 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { 2.78, -2.76, 24.4 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { 20.13, -4.42, 30.21 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { 30.91, -3.5, 35.1 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { 43.07, -2.67, 30.81 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { 57.81, -3.26, 30.84 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { 71.15, -3.04, 38.92 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
+		{ pos = { 88.18, -2.95, 50.24 }, color = { 255, 240, 210 }, brightness = 2.5, range = 36.0 },
 	},
 })
 

@@ -7,16 +7,19 @@
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TrackEnvironmentMath = require(Shared.track.TrackEnvironmentMath)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
 local SKY_NAME = "OpenKartTrackSky"
+local LIGHTS_FOLDER_NAME = "OpenKartTrackLights"
 local LIGHTING_PROPS = {
 	"Ambient",
 	"OutdoorAmbient",
 	"Brightness",
+	"ExposureCompensation",
 	"ClockTime",
 	"GeographicLatitude",
 	"ColorShift_Top",
@@ -83,6 +86,13 @@ local function destroyTrackSky()
 	end
 end
 
+local function destroyTrackLights()
+	local existing = Workspace:FindFirstChild(LIGHTS_FOLDER_NAME)
+	if existing ~= nil then
+		existing:Destroy()
+	end
+end
+
 -- Back to exactly what the place authored: Lighting fields, Atmosphere fields, and its own Sky instances.
 local function restoreBaseline()
 	local snap = baseline
@@ -90,6 +100,7 @@ local function restoreBaseline()
 		return
 	end
 	destroyTrackSky()
+	destroyTrackLights()
 	for prop, value in snap.lighting do
 		(Lighting :: any)[prop] = value
 	end
@@ -170,6 +181,36 @@ local function applyAtmosphere(env: TrackRegistry.TrackEnvironment)
 	end
 end
 
+local function applyPointLights(env: TrackRegistry.TrackEnvironment)
+	destroyTrackLights()
+	local lights = env.pointLights
+	if lights == nil or #lights == 0 then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = LIGHTS_FOLDER_NAME
+	for i, spec in lights do
+		local holder = Instance.new("Part")
+		holder.Name = "TunnelLight_" .. tostring(i)
+		holder.Size = Vector3.new(0.2, 0.2, 0.2)
+		holder.Position = Vector3.new(spec.pos[1], spec.pos[2], spec.pos[3])
+		holder.Anchored = true
+		holder.CanCollide = false
+		holder.CanQuery = false
+		holder.CanTouch = false
+		holder.CastShadow = false
+		holder.Transparency = 1
+		local pl = Instance.new("PointLight")
+		pl.Color = rgb(spec.color)
+		pl.Brightness = spec.brightness
+		pl.Range = spec.range
+		pl.Shadows = false
+		pl.Parent = holder
+		holder.Parent = folder
+	end
+	folder.Parent = Workspace
+end
+
 local function applyEnvironment(env: TrackRegistry.TrackEnvironment)
 	if env.ambient ~= nil then
 		Lighting.Ambient = rgb(env.ambient)
@@ -178,6 +219,9 @@ local function applyEnvironment(env: TrackRegistry.TrackEnvironment)
 	if env.sunDiffuse ~= nil then
 		Lighting.Brightness = TrackEnvironmentMath.brightnessFromDiffuse(env.sunDiffuse)
 		Lighting.ColorShift_Top = rgb(TrackEnvironmentMath.normalisedTint(env.sunDiffuse))
+	end
+	if env.exposureCompensation ~= nil then
+		Lighting.ExposureCompensation = env.exposureCompensation
 	end
 	if env.sunPosition ~= nil then
 		local dx, dy, dz = TrackEnvironmentMath.sunDirection(env.sunPosition)
@@ -190,6 +234,7 @@ local function applyEnvironment(env: TrackRegistry.TrackEnvironment)
 	end
 	applySky(env)
 	applyAtmosphere(env)
+	applyPointLights(env)
 end
 
 -- Applies `trackId`'s environment, or the place's authored lighting when the track defines none.

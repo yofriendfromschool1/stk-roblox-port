@@ -39,6 +39,7 @@ class ChunkRules:
     min_altitude_studs: float = 0.01
     excise_buried_slowdown: bool = True
     split_slowdown_components: bool = True
+    extrude_floor_thickness_studs: float = 0.5
 
 
 SANDTRACK_CHUNK_RULES = ChunkRules(
@@ -72,6 +73,7 @@ SANDTRACK_CHUNK_RULES = ChunkRules(
     },
     excise_buried_slowdown=False,
     split_slowdown_components=False,
+    extrude_floor_thickness_studs=0.0,
 )
 
 
@@ -109,6 +111,11 @@ class TrackProfile:
     substitute_textures: frozenset[str] = frozenset()
     # Library nodes skipped during export (e.g. script-gated lightning flashes).
     ignored_libraries: frozenset[str] = frozenset()
+    # Optional Roblox Lighting overrides for tracks whose STK ambient is too dark in Roblox PBR.
+    ambient_override: Optional[tuple[int, int, int]] = None
+    exposure_compensation: Optional[float] = None
+    # 1-based driveline quad indices where converter-derived tunnel fill PointLights are placed.
+    tunnel_light_quads: tuple[int, ...] = ()
 
 
 SANDTRACK_PROFILE = TrackProfile(
@@ -326,7 +333,92 @@ MINES_PROFILE = TrackProfile(
     display_name="Old Mine",
 )
 
+FORTMAGMA_PROFILE = TrackProfile(
+    track_id="fortmagma",
+    texture_aliases={
+        # Another game's emblem (third-party mark, AGENTS.md ToS gate): replaced by a self-authored CC0 file.
+        "battle_for_wesnoth.png": "wesnoth_shield_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"wesnoth_shield_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Fort Magma",
+)
+
+VOLCANO_ISLAND_PROFILE = TrackProfile(
+    track_id="volcano_island",
+    texture_aliases={
+        # Banner carries an e-mail address (ToS gate): repainted copy, raw bytes hash-blocked.
+        "welcome_back.jpg": "welcome_back_sanitized.png",
+        # No upstream license stanza (see ravenbridge_mansion / olivermath).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"welcome_back_sanitized.png", "wood_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Volcan Island",
+)
+
+MINIGOLF_PROFILE = TrackProfile(
+    track_id="minigolf",
+    texture_aliases={
+        # The track's legacy license.txt marks these as "(?)": provenance unverified, so self-authored CC0 stand-ins.
+        "duck.jpg": "duck_substitute_cc0.png",
+        "windmill_arm.jpg": "windmill_arm_substitute_cc0.png",
+        "windmill_wall.jpg": "windmill_wall_substitute_cc0.png",
+        "golfbal_face.jpg": "golfball_face_substitute_cc0.png",
+        "golfball_baked.jpg": "golfball_baked_substitute_cc0.png",
+        "flag.jpg": "flag_substitute_cc0.png",
+        "foliage.png": "foliage_substitute_cc0.png",
+        "water.png": "water_substitute_cc0.png",
+        "stone.jpg": "stone_substitute_cc0.png",
+        "sand.jpg": "sand_substitute_cc0.png",
+        "seabed.jpg": "seabed_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "duck_substitute_cc0.png",
+            "windmill_arm_substitute_cc0.png",
+            "windmill_wall_substitute_cc0.png",
+            "golfball_face_substitute_cc0.png",
+            "golfball_baked_substitute_cc0.png",
+            "flag_substitute_cc0.png",
+            "foliage_substitute_cc0.png",
+            "water_substitute_cc0.png",
+            "stone_substitute_cc0.png",
+            "sand_substitute_cc0.png",
+            "seabed_substitute_cc0.png",
+            # Same-name flat normal map for golfball_baked_normal.png (normal maps have no alias hop).
+            "golfball_baked_normal.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Minigolf",
+    ambient_override=(128, 138, 155),
+    exposure_compensation=0.3,
+    tunnel_light_quads=(67, 91, 97, 109, 117, 129, 133, 139, 144),
+)
+
+STK_ENTERPRISE_PROFILE = TrackProfile(
+    track_id="stk_enterprise",
+    texture_aliases={
+        # Terminal scroll ends in a shell prompt with a user handle (ToS gate): repainted copy.
+        "terminal_text.png": "terminal_text_sanitized.png",
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stk_solarpanel_a.png": "solar_panel_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"terminal_text_sanitized.png", "solar_panel_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="STK Enterprise",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "fortmagma": FORTMAGMA_PROFILE,
+    "volcano_island": VOLCANO_ISLAND_PROFILE,
+    "minigolf": MINIGOLF_PROFILE,
+    "stk_enterprise": STK_ENTERPRISE_PROFILE,
     "sandtrack": SANDTRACK_PROFILE,
     "zengarden": ZENGARDEN_PROFILE,
     "abyss": ABYSS_PROFILE,

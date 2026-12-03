@@ -27,6 +27,13 @@ export type CheckpointSpec = {
 	p2: { x: number, y: number, z: number },
 }
 
+export type PointLightSpec = {
+	pos: { number },
+	color: { number },
+	brightness: number,
+	range: number,
+}
+
 -- Lighting, fog and sky from the track's scene.xml `<sun>` / `<sky-box>` (src/tracks/track.cpp:L2419-L2550, STK 1.5).
 -- Colours are 0-255 RGB triples; positions are Roblox studs (STK +Z flipped); sky faces are rbxassetid:// image ids.
 export type TrackEnvironment = {
@@ -37,8 +44,10 @@ export type TrackEnvironment = {
 	sunPosition: { number }?,
 	fog: { color: { number }, startM: number, endM: number, maxFraction: number }?,
 	skyColor: { number }?,
+	exposureCompensation: number?,
 	skyBox: { top: string, bottom: string, left: string, right: string, front: string, back: string }?,
 	lightshaft: { color: { number }, opacity: number }?,
+	pointLights: { PointLightSpec }?,
 }
 
 export type SfxEmitterSpec = {

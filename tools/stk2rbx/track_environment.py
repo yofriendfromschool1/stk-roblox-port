@@ -15,6 +15,10 @@ from pathlib import Path
 from typing import Any, Optional, Sequence
 
 SKY_FACES = ("top", "bottom", "left", "right", "front", "back")
+# STK <sky-box texture="top bottom east west south north"> wraps horizontally east -> south -> west -> north
+# with top.B <-> east.T. Roblox Sky cubemap unfold wraps Lf -> Bk -> Rt -> Ft with Up.B <-> Bk.T,
+# so STK slots map to Roblox (top, bottom, back=east, front=west, right=south, left=north).
+STK_SKYBOX_ORDER = ("top", "bottom", "back", "front", "right", "left")
 
 
 def _ints(raw: Optional[str], default: Sequence[int]) -> list[int]:
@@ -55,7 +59,7 @@ def parse_environment(scene_path: Path, is_during_day: bool) -> dict[str, Any]:
     if box is not None:
         names = (box.get("texture") or "").split()
         if len(names) == 6:
-            env["skyBoxFiles"] = dict(zip(SKY_FACES, names))
+            env["skyBoxFiles"] = dict(zip(STK_SKYBOX_ORDER, names))
     shaft = root.find("lightshaft")
     if shaft is not None:
         env["lightshaft"] = {
@@ -94,6 +98,8 @@ def environment_lua(env: dict[str, Any], sky_ids: Optional[dict[str, str]] = Non
         )
     if "skyColor" in env:
         lines.append(f"\tskyColor = {_rgb(env['skyColor'])},")
+    if "exposureCompensation" in env:
+        lines.append(f"\texposureCompensation = {float(env['exposureCompensation'])},")
     files = env.get("skyBoxFiles")
     if files and sky_ids:
         faces = ", ".join(f'{face} = "{sky_ids.get(files[face], "")}"' for face in SKY_FACES)
@@ -101,6 +107,17 @@ def environment_lua(env: dict[str, Any], sky_ids: Optional[dict[str, str]] = Non
     shaft = env.get("lightshaft")
     if shaft:
         lines.append(f"\tlightshaft = {{ color = {_rgb(shaft['color'])}, opacity = {shaft['opacity']} }},")
+    point_lights = env.get("pointLights")
+    if point_lights:
+        lines.append("\tpointLights = {")
+        for pl in point_lights:
+            p = pl["pos"]
+            c = pl["color"]
+            lines.append(
+                f"\t\t{{ pos = {{ {p[0]}, {p[1]}, {p[2]} }}, color = {_rgb(c)}, "
+                f"brightness = {pl['brightness']}, range = {pl['range']} }},"
+            )
+        lines.append("\t},")
     lines.append("})")
     return lines
 

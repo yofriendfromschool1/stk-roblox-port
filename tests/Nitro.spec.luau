@@ -134,4 +134,33 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "solver: holding nitro reaches baseMaxSpeed + nitroMaxSpeedIncrease and sustains it without sagging",
+	fn = function()
+		local kart = World.makeKart(0, 0, 0, 0.0)
+		local targetSpeed = kart.profile.maxSpeed + kart.profile.nitro.maxSpeedIncrease
+		KartSolver.addNitro(kart, 20.0)
+		-- Reach base maxSpeed first
+		for _ = 1, 120 * 6 do
+			step(kart, 1.0, false, false)
+		end
+		assert(math.abs(kart.speed - kart.profile.maxSpeed) < 0.05, "reached base maxSpeed: " .. kart.speed)
+		-- Hold nitro for 5 seconds: climb to targetSpeed and sustain without sagging
+		for tick = 1, 120 * 5 do
+			step(kart, 1.0, false, true)
+			assert(kart.nitro.active, "nitro remains active at tick " .. tick)
+			if tick >= 120 * 2 then
+				assert(
+					math.abs(kart.speed - targetSpeed) < 0.05,
+					string.format("sustains full boosted cap %.2f at tick %d (got %.2f)", targetSpeed, tick, kart.speed)
+				)
+			end
+		end
+		-- Release nitro: fade-out begins only after release
+		local speedAtRelease = kart.speed
+		step(kart, 1.0, false, false)
+		assert(speedAtRelease >= targetSpeed - 0.05, "still at boosted cap on release")
+	end,
+})
+
 return tests

@@ -84,11 +84,28 @@ function CheckManager.crossesCheckLine(
 	return false
 end
 
+-- STK activates EVERY check structure in `other-ids` and deactivates the whole `same-group` on a crossing
+-- (check_structure.cpp:L63-L70, L228-L246). Parallel branches therefore share one group, keyed by the smallest
+-- id in the structure's same-group list. Keying by raw id left only the first branch armed (fortmagma: line 4
+-- was never active on the main route, so laps never counted).
+local function groupKey(chk: TrackRegistry.CheckpointSpec): number
+	if chk.kind == "lap" then
+		return 0
+	end
+	local key = chk.id
+	for _, id in chk.sameGroup do
+		if id > 0 and id < key then
+			key = id
+		end
+	end
+	return key
+end
+
 function CheckManager.buildGraph(checkpoints: { TrackRegistry.CheckpointSpec }): CheckpointGraph
 	local byGroup: { [number]: { TrackRegistry.CheckpointSpec } } = {}
 	local maxActivateGroup = 0
 	for _, chk in checkpoints do
-		local groupId = if chk.kind == "lap" then 0 else chk.id
+		local groupId = groupKey(chk)
 		local list = byGroup[groupId]
 		if list == nil then
 			list = {}
@@ -154,7 +171,7 @@ local function resolveNextGroup(
 	for _, targetId in chk.otherIds do
 		for _, candidate in checkpoints do
 			if candidate.id == targetId then
-				return if candidate.kind == "lap" then 0 else candidate.id
+				return groupKey(candidate)
 			end
 		end
 	end
@@ -251,7 +268,7 @@ function CheckManager.getMonotonicCheckpoint(
 					local targetGroup = 0
 					for _, c in checkpoints do
 						if c.id == targetId then
-							targetGroup = if c.kind == "lap" then 0 else c.id
+							targetGroup = groupKey(c)
 							break
 						end
 					end
@@ -618,13 +635,32 @@ function CheckManager.findNearestQuadOnGraph(
 		end
 	end
 	if bestIdx <= 0 then
-		bestIdx = CheckManager.findNearestQuadIndex(
+		bestIdx, bestD2 = CheckManager.findNearestQuadIndex(
 			drivelinePoints,
 			pos.x,
 			pos.z,
 			if activeBranch == 0 then hintQuadIdx else nil
 		)
 		bestBranch = 0
+		if branches ~= nil then
+			for bIdx, br in ipairs(branches) do
+				if #br.points >= 2 then
+					local bQuad, bD2 = CheckManager.findNearestQuadIndex(
+						br.points,
+						pos.x,
+						pos.z,
+						if activeBranch == bIdx then hintQuadIdx else nil
+					)
+					if
+						bQuad > 0 and (bD2 < bestD2 or (activeBranch == bIdx and bD2 <= 144.0 and bQuad < #br.points))
+					then
+						bestIdx = bQuad
+						bestBranch = bIdx
+						bestD2 = bD2
+					end
+				end
+			end
+		end
 	end
 	return bestIdx, bestBranch
 end

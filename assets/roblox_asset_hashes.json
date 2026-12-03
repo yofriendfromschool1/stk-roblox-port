@@ -2320,6 +2320,13 @@
     "resolvedId": "rbxassetid://106436543799106"
    }
   },
+  "23e4244de989d84ed7fde054a778895094383c96cd095cbec8efc5514b37e606": {
+   "Decal": {
+    "assetId": "131895985515127",
+    "firstUsedBy": "minigolf/golfball_baked_substitute_cc0.png",
+    "resolvedId": "rbxassetid://124584627509282"
+   }
+  },
   "2400a57406d216b34e6649cadff2325b0091362dd86a57b6526c34e1fd8783c7": {
    "Model": {
     "assetId": "85239424036855",
@@ -5184,6 +5191,13 @@
     "assetId": "100482591754064",
     "firstUsedBy": "snowmountain/winter_sky_4.jpg",
     "resolvedId": "rbxassetid://115912769855550"
+   }
+  },
+  "4fb0581bea701aaa760f40d3642516faecdf712bab61ce62f1a8e0c2eaee1847": {
+   "Decal": {
+    "assetId": "84419145260532",
+    "firstUsedBy": "minigolf/golfball_face_substitute_cc0.png",
+    "resolvedId": "rbxassetid://76016195597023"
    }
   },
   "4fed4a271ae3450eba8726117be7b52f8a4687293b9811abf9da7e89fee9958b": {
