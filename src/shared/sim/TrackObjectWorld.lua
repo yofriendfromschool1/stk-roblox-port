@@ -60,6 +60,9 @@ export type Body = {
 	shape: string,
 	half: Vec3,
 	center: Vec3,
+	-- Radius of the horizontal circle around `pos` that contains the body at any orientation (a sphere's radius,
+	-- a box's half diagonal). Derived from `half`; used to reject far-away kart/body pairs exactly.
+	boundRadius: number,
 	enabled: boolean,
 	explode: boolean,
 	flatten: boolean,
@@ -103,6 +106,12 @@ export type World = {
 	byId: { [string]: Body },
 	moverTick: number,
 	gravity: number,
+	-- Per-tick work lists, built once by `create` from the bodies that are enabled at load (in `bodies` order).
+	-- Objects disabled by `if=false` or by the networking cap (hundreds on a library-heavy track such as
+	-- cocoa_temple) cost nothing per tick. Nothing enables a body after `create`.
+	collidable: { Body }, -- enabled, not "visual": kart contact
+	dynamic: { Body }, -- enabled movables with mass: stepped, synced, reset
+	animated: { Body }, -- enabled IPO movers: posed from the race tick
 }
 
 export type SyncEntry = {
@@ -160,7 +169,15 @@ end
 
 --- Builds the world for one orientation of a track. `specs` is the emitted `trackObjects` list.
 function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): World
-	local world: World = { bodies = {}, byId = {}, moverTick = 0, gravity = TrackObjectTuning.object.GRAVITY }
+	local world: World = {
+		bodies = {},
+		byId = {},
+		moverTick = 0,
+		gravity = TrackObjectTuning.object.GRAVITY,
+		collidable = {},
+		dynamic = {},
+		animated = {},
+	}
 	local dynamicCount = 0
 	local list: { ObjectSpec } = specs or {}
 	for i, spec in list do
@@ -216,6 +233,9 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): Wo
 			shape = spec.shape,
 			half = half,
 			center = center,
+			boundRadius = if spec.shape == "sphere"
+				then half.x
+				else math.sqrt(half.x * half.x + half.y * half.y + half.z * half.z),
 			enabled = enabled,
 			explode = spec.explode == true,
 			flatten = spec.flatten == true,
@@ -246,6 +266,17 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): Wo
 		}
 		table.insert(world.bodies, body)
 		world.byId[spec.id] = body
+		if enabled then
+			if spec.kind ~= "visual" then
+				table.insert(world.collidable, body)
+			end
+			if dynamic then
+				table.insert(world.dynamic, body)
+			end
+			if anim ~= nil then
+				table.insert(world.animated, body)
+			end
+		end
 	end
 	TrackObjectWorld.setMoverTick(world, 0)
 	return world
@@ -280,7 +311,7 @@ end
 function TrackObjectWorld.setMoverTick(world: World, ticksSinceGo: number)
 	local tick = math.max(0, ticksSinceGo)
 	world.moverTick = tick
-	for _, body in world.bodies do
+	for _, body in world.animated do
 		if body.anim ~= nil and body.enabled then
 			local t = ThreeDAnimation.ticksToTime(tick)
 			local pos, rot = moverBodyPose(body, t)
@@ -541,8 +572,20 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 	if KartSolver.isDriverInputSuppressed(state) then
 		return events
 	end
-	for _, body in world.bodies do
+	-- Exact horizontal pre-reject: the kart footprint is a rectangle centred on `state.pos` (circumradius
+	-- reach) and the body's outline lies within `boundRadius` of `body.pos`, so shapes that overlap have centres
+	-- no further apart than the sum. Pairs beyond it skip `testContact` (and its per-call outline / hull
+	-- allocation) without changing any result.
+	local kartX, kartZ = state.pos.x, state.pos.z
+	local halfW, halfL = 0.5 * state.profile.width, 0.5 * state.profile.length
+	local reach = math.sqrt(halfW * halfW + halfL * halfL)
+	for _, body in world.collidable do
 		if not body.enabled or body.kind == "visual" then
+			continue
+		end
+		local dx, dz = body.pos.x - kartX, body.pos.z - kartZ
+		local maxDist = reach + body.boundRadius
+		if dx * dx + dz * dz > maxDist * maxDist then
 			continue
 		end
 		local depth, nx, nz = TrackObjectWorld.testContact(body, state)
@@ -606,7 +649,7 @@ end
 
 --- Back to the start-of-race state (PhysicalObject::reset, physical_object.cpp:L708-L718).
 function TrackObjectWorld.reset(world: World)
-	for _, body in world.bodies do
+	for _, body in world.dynamic do
 		if TrackObjectWorld.isDynamic(body) then
 			resetBody(body)
 			body.sentPos, body.sentVel, body.sentRot = nil, nil, nil
@@ -619,7 +662,7 @@ end
 --- `reset-when-below` (physical_object.cpp:L668-L673). Boxes keep their orientation (they slide); spheres roll.
 function TrackObjectWorld.stepMovables(world: World, worldQuery: KartSolver.WorldQuery, dt: number)
 	local tuning = TrackObjectTuning.object
-	for _, body in world.bodies do
+	for _, body in world.dynamic do
 		if not body.enabled or body.invMass <= 0 or body.asleep then
 			continue
 		end
@@ -674,7 +717,10 @@ function TrackObjectWorld.stepMovables(world: World, worldQuery: KartSolver.Worl
 			continue
 		end
 		local speedSq = v.x * v.x + v.y * v.y + v.z * v.z
-		if body.grounded and speedSq < tuning.LINEAR_SLEEP_SPEED * tuning.LINEAR_SLEEP_SPEED * 0.0625 then
+		if
+			body.grounded
+			and speedSq < tuning.LINEAR_SLEEP_SPEED * tuning.LINEAR_SLEEP_SPEED * tuning.SLEEP_SPEED_SQ_FACTOR
+		then
 			body.restTicks += 1
 			if body.restTicks >= tuning.SLEEP_TICKS then
 				body.asleep = true
@@ -700,7 +746,7 @@ end
 function TrackObjectWorld.captureSync(world: World, force: boolean?): { SyncEntry }
 	local out: { SyncEntry } = {}
 	local eps = TrackObjectTuning.object.NET_SEND_EPSILON
-	for _, body in world.bodies do
+	for _, body in world.dynamic do
 		if not body.enabled or body.invMass <= 0 then
 			continue
 		end
@@ -755,7 +801,7 @@ export type HazardInfo = {
 --- Active hazard bodies (explode / reset / flatten) in world STK metres for AI lateral avoidance.
 function TrackObjectWorld.getActiveHazardPositions(world: World): { HazardInfo }
 	local out: { HazardInfo } = {}
-	for _, body in world.bodies do
+	for _, body in world.collidable do
 		if body.enabled and (body.explode or body.reset or body.flatten) then
 			local kind = if body.explode then "explode" elseif body.reset then "reset" else "flatten"
 			local radius = math.max(body.half.x, body.half.z)

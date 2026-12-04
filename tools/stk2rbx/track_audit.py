@@ -29,27 +29,28 @@ PINNED_REVISION = "18627"
 
 # Mechanics that need new simulation code before the track can be raced faithfully.
 TIER3_MECHANICS: dict[str, str] = {
-    # Library nodes instance their objects per <library>; the converter does not place library movers or
-    # movables yet (TrackObjectWorld covers the track's own <object> nodes).
-    "library-moving-obstacle": "animated obstacle with collision inside a library node",
-    "library-movable-physics": "movable rigid-body objects inside a library node",
-    "library-explode-object": "kart-exploding objects inside a library node",
-    "library-flatten-object": "kart-flattening objects inside a library node",
     "check-sphere": "check-sphere trigger",
 }
-# Mechanics of the track's own scene.xml that the simulation now reproduces (listed, never tiering):
-# CheckCannon / CannonAnimation and TrackObjectWorld (docs/port-map.md).
+# Mechanics the simulation reproduces (listed, never tiering): CheckCannon / CannonAnimation and TrackObjectWorld
+# (docs/port-map.md). The `library-*` variants are the same objects instanced from a `library/` node
+# (`track_scene.resolve_track_objects` expands libraries recursively in upstream load order).
 PORTED_MECHANICS: dict[str, str] = {
     "cannon": "cannon (kart launch along a curve)",
     "moving-obstacle": "animated obstacle with collision",
     "movable-physics": "movable rigid-body objects",
     "explode-object": "objects that blow karts up",
     "flatten-object": "objects that flatten karts",
+    "library-moving-obstacle": "animated obstacle with collision inside a library node",
+    "library-movable-physics": "movable rigid-body objects inside a library node",
+    "library-explode-object": "kart-exploding objects inside a library node",
+    "library-flatten-object": "kart-flattening objects inside a library node",
 }
-# Library-node variants of the ported mechanics (not ported, see TIER3_MECHANICS).
+# Library-node variants of the ported mechanics. The `-disabled` markers count objects whose literal `if="false"`
+# keeps them out of the race (track_object.cpp:L141-L148); they are shown next to the total, not as a mechanic.
 _LIBRARY_MECHANIC_ALIASES = {
     "moving-obstacle": "library-moving-obstacle",
     "movable-physics": "library-movable-physics",
+    "movable-physics-disabled": "library-movable-physics-disabled",
     "explode-object": "library-explode-object",
     "flatten-object": "library-flatten-object",
 }
@@ -195,6 +196,8 @@ def _object_mechanics(elem: ET.Element) -> list[str]:
         return []
     if obj_type == "movable" or interaction in ("move", "movable"):
         found.append("movable-physics")
+        if (elem.get("if") or "").strip().lower() == "false":
+            found.append("movable-physics-disabled")
     if interaction == "explode":
         found.append("explode-object")
     elif interaction == "flatten":
@@ -401,13 +404,42 @@ def _flag_cells(audit: TrackAudit) -> tuple[str, str]:
 
 
 def _mechanic_cell(audit: TrackAudit, table: dict[str, str]) -> str:
-    return ", ".join(f"{k}×{audit.mechanics[k]}" for k in table if audit.mechanics[k])
+    cells = []
+    for key in table:
+        count = audit.mechanics[key]
+        if not count:
+            continue
+        text = f"{key}×{count}"
+        hidden = audit.mechanics[f"{key}-disabled"]
+        if hidden:
+            text += f" ({hidden} disabled by `if=false`)"
+        cells.append(text)
+    return ", ".join(cells)
 
+
+_FITCH_BARREL_NOTE = (
+    "Every `stklib_fitchBarrel_a` debris part is `if=\"false\"` (`library/stklib_fitchBarrel_a/node.xml:L4-L17`) and "
+    "could only be enabled by the barrel's `on-kart-collision=\"onFitchBarrelCollision\"` callback; no script in "
+    "`stk-assets` or `stk-code` at rev 18627 defines that function, so upstream never shows the debris and the "
+    "converter keeps `ifCond=\"false\"`. The live library movables are the `stklib_aztekVase_a` instances."
+)
 
 # Facts a reader needs that the counts alone do not show. Keep each one checkable upstream.
 TRACK_NOTES: dict[str, str] = {
-    "candela_city": "Its only moving obstacle is `gfx_fireworkTubeBlue_a_flame.spm` (library flame effect with the "
-    "default `static` interaction), probably decorative; confirm in-game before building a mover for it.",
+    "candela_city": "Its 2 library moving obstacles are the kinematic `Circle` flame box of "
+    "`gfx_fireworkTubeBlueSparks_a` (`library/gfx_fireworkTubeBlueSparks_a/node.xml:L12-L42`: default `static` "
+    "interaction, Loc/Scale curves), ported as library movers. Upstream moves only the body's position and rotation "
+    "(`track_object.cpp:L592-L626`), so the hitbox size stays constant while the visual scale animates.",
+    "cocoa_temple": _FITCH_BARREL_NOTE,
+    "cornfield_crossing": _FITCH_BARREL_NOTE + " No library movable is live on this track.",
+    "gran_paradiso_island": _FITCH_BARREL_NOTE,
+}
+
+# Tracks whose music has no license stanza: an already-uploaded track with a verified per-file grant
+# (`assets/CREDITS.md`, `src/shared/audio/MusicCatalog.lua`) to use instead of uploading the unverified audio.
+UNVERIFIED_MUSIC_FALLBACKS: dict[str, str] = {
+    "theGreatFair.music": "`SkyVibe-HighFrequency` (Speedsound, CC-BY-SA 3.0, `music/licenses.txt:L86-L88`)",
+    "cocoa_river.music": "`hacienda` (Claude Werner, CC-BY-SA 3.0, `music/licenses.txt` hacienda.ogg stanza)",
 }
 
 
@@ -416,9 +448,13 @@ def _notes(audits: list[TrackAudit]) -> list[str]:
     for a in audits:
         for m in a.music:
             if not m.license:
+                fallback = UNVERIFIED_MUSIC_FALLBACKS.get(m.file)
                 notes.append(
-                    f"- `{a.track_id}`: no license stanza for `{m.file}`'s audio in `music/licenses.txt`. "
-                    "Do not upload it until a grant is found."
+                    f"- `{a.track_id}`: no license stanza for `{m.file}`'s audio in `music/licenses.txt` (only the "
+                    "`*.music` description files are covered, as `NA`), none in the root `licenses.txt`, and the "
+                    "track's own `licenses.txt` wildcard (`Files: *`, Jean-Manuel Clémençon) is scoped to the track "
+                    "directory, not `music/`. Do not upload it until a grant is found."
+                    + (f" Use {fallback} instead." if fallback else "")
                 )
     return notes
 
@@ -439,9 +475,9 @@ def render_markdown(audits: list[TrackAudit], revision: str, problems: Optional[
         "- **Tier 3:** needs new simulation mechanics.",
         "",
         "Cannons, IPO-animated obstacles, movable physics objects and explode / flatten objects placed by "
-        "the track's own `scene.xml` are ported (`CheckCannon`, `CannonAnimation`, `TrackObjectWorld`) and "
-        "listed under *Ported scene mechanics*. The same objects inside `library/` nodes are not placed yet "
-        "and stay Tier 3 as `library-*`.",
+        "the track's own `scene.xml` or by `library/` nodes (expanded recursively, in upstream load order) are "
+        "ported (`CheckCannon`, `CannonAnimation`, `TrackObjectWorld`) and listed under *Ported scene mechanics* "
+        "(`library-*` for the library variants).",
         "",
         "Visual-only effects (particles, light shafts, point lights, animated textures, ghost "
         "animations, water displacement) never raise a tier: they are omitted or placed static, as "

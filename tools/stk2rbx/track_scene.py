@@ -20,7 +20,7 @@ import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterator, Optional
 
 Vec3 = tuple[float, float, float]
 
@@ -486,36 +486,103 @@ def _build_track_object_entry(
     return entry
 
 
+# Maximum `<library>` nesting followed (STK has no explicit limit; this only guards a malformed cycle).
+_MAX_LIBRARY_DEPTH = 8
+
+
+@dataclass
+class LibraryNode:
+    """One expanded ``<library>`` instance.
+
+    ``tag`` is the zero-padded index path used in object ids: ``"001"`` for the first ``<library>`` of the scene,
+    ``"001_002"`` for the second ``<library>`` nested in it. ``parent_tf`` is the library's transform composed with
+    every enclosing library, i.e. what Irrlicht's parent scene-node chain yields as the absolute transform
+    (track_object_presentation.cpp:L281-L290 parents the children to the library node; nested libraries are
+    re-parented the same way, track.cpp:L2177-L2188). The composition assumes a uniform scale per library.
+    """
+
+    tag: str
+    name: str
+    lib_id: str
+    lib_dir: Path
+    root: ET.Element
+    parent_tf: tuple[Vec3, Vec3, Vec3]
+
+
+def _walk_scene(
+    track_dir: Path,
+    scene_root: ET.Element,
+    library_root: Optional[Path],
+    ignored_libraries: frozenset[str],
+) -> Iterator[tuple[Optional[LibraryNode], int, ET.Element]]:
+    """Every ``<object>`` of the scene and of its (nested) libraries, in upstream load order.
+
+    Yields ``(owner, index, element)``. ``owner`` is ``None`` for the track's own objects and the
+    :class:`LibraryNode` otherwise; ``index`` counts the ``<object>`` children of that container. A
+    ``<library>`` element yields ``(node, -1, <library element>)`` before its children. Upstream's
+    ``Track::loadObjects`` visits the children of a scene node in document order and expands a library in place
+    (track.cpp:L2422-L2501, track_object_presentation.cpp:L288-L290), so ``TrackObjectManager::init`` sees the
+    objects in exactly this order (track_object_manager.cpp:L48-L55, L71-L102) and its networking cap disables
+    whichever come last.
+    """
+    cache: dict[str, Optional[tuple[Path, ET.Element]]] = {}
+
+    def load(name: str) -> Optional[tuple[Path, ET.Element]]:
+        if name not in cache:
+            lib_dir = (library_root / name) if library_root is not None else track_dir / name
+            if not (lib_dir / "node.xml").is_file():
+                lib_dir = track_dir / name
+            cache[name] = (
+                (lib_dir, ET.parse(lib_dir / "node.xml").getroot()) if (lib_dir / "node.xml").is_file() else None
+            )
+        return cache[name]
+
+    def walk(
+        container: ET.Element,
+        owner: Optional[LibraryNode],
+        tag_prefix: str,
+        outer_tf: Optional[tuple[Vec3, Vec3, Vec3]],
+        chain: tuple[str, ...],
+    ) -> Iterator[tuple[Optional[LibraryNode], int, ET.Element]]:
+        obj_index = 0
+        lib_index = 0
+        for el in container:
+            if el.tag == "object":
+                yield owner, obj_index, el
+                obj_index += 1
+            elif el.tag == "library" and library_root is not None:
+                lib_index += 1  # ignored / unresolved libraries still consume an index
+                name = el.get("name", "")
+                if not name or name in ignored_libraries or name in chain or len(chain) >= _MAX_LIBRARY_DEPTH:
+                    continue
+                loaded = load(name)
+                if loaded is None:
+                    continue
+                lib_dir, lib_root_el = loaded
+                local_tf = (_xyz(el), _hpr(el), _vec3(el.get("scale"), (1.0, 1.0, 1.0)))
+                parent_tf = local_tf if outer_tf is None else compose_stk_transforms(outer_tf, local_tf)
+                tag = f"{tag_prefix}{lib_index:03d}"
+                node = LibraryNode(tag, name, el.get("id", f"{name}_{lib_index}"), lib_dir, lib_root_el, parent_tf)
+                yield node, -1, el
+                yield from walk(lib_root_el, node, tag + "_", parent_tf, chain + (name,))
+
+    yield from walk(scene_root, None, "", None, ())
+
+
 def _iter_library_nodes(
     track_dir: Path,
     scene_root: ET.Element,
     library_root: Optional[Path],
     ignored_libraries: frozenset[str],
-) -> list[tuple[int, str, str, Path, ET.Element, tuple[Vec3, Vec3, Vec3]]]:
+) -> list[tuple[str, str, str, Path, ET.Element, tuple[Vec3, Vec3, Vec3]]]:
+    """Expanded library instances (nested ones included) as ``(tag, name, id, dir, node.xml root, parent_tf)``."""
     if library_root is None:
         return []
-    nodes: list[tuple[int, str, str, Path, ET.Element, tuple[Vec3, Vec3, Vec3]]] = []
-    cache: dict[str, Optional[tuple[Path, ET.Element]]] = {}
-    for lib_idx, lib_el in enumerate(scene_root.findall("library"), 1):
-        name = lib_el.get("name", "")
-        if not name or name in ignored_libraries:
-            continue
-        if name not in cache:
-            lib_dir = library_root / name
-            if not (lib_dir / "node.xml").is_file():
-                lib_dir = track_dir / name
-            if (lib_dir / "node.xml").is_file():
-                cache[name] = (lib_dir, ET.parse(lib_dir / "node.xml").getroot())
-            else:
-                cache[name] = None
-        loaded = cache[name]
-        if loaded is None:
-            continue
-        lib_dir, lib_root = loaded
-        lib_id = lib_el.get("id", f"{name}_{lib_idx}")
-        parent_tf = (_xyz(lib_el), _hpr(lib_el), _vec3(lib_el.get("scale"), (1.0, 1.0, 1.0)))
-        nodes.append((lib_idx, name, lib_id, lib_dir, lib_root, parent_tf))
-    return nodes
+    return [
+        (node.tag, node.name, node.lib_id, node.lib_dir, node.root, node.parent_tf)
+        for node, index, _el in _walk_scene(track_dir, scene_root, library_root, ignored_libraries)
+        if node is not None and index == -1
+    ]
 
 
 def resolve_track_objects(
@@ -531,33 +598,41 @@ def resolve_track_objects(
     physical_object.cpp:L288-L302: extend = (max - min) * scale, box half = extend / 2, sphere radius = the
     ``radius`` attribute or half the largest extent (L351-L359), and the body is centred on the mesh's bounding
     box centre. Cones, cylinders and exact meshes fall back to their bounding box (docs/divergences.md).
-    Library-nested movables are unparented via ``parent * child`` (track_object.cpp:L268-L305).
+    Objects come out in upstream load order (see :func:`_walk_scene`), libraries expanded in place, recursively.
+    Library-nested movables are unparented via ``parent * child`` (track_object.cpp:L268-L305); their body takes
+    the parent library's rotation composed with its own (physical_object.cpp:L568-L584) and sits half its height
+    above the composed origin (L561-L565). Library-nested movers keep their local IPO pose and carry the composed
+    parent transform (``parentPos`` / ``parentHpr`` / ``parentScale``), which the runtime applies each tick like
+    Irrlicht's parent chain does (track_object.cpp:L592-L626).
     """
-    groups = parse_lod_groups(scene_root)
+    scene_groups = parse_lod_groups(scene_root)
+    lib_groups: dict[int, dict[str, list[tuple[float, str]]]] = {}
     out: list[dict[str, Any]] = []
     notes: list[str] = []
-    for index, el in enumerate(scene_root.findall("object")):
+    for owner, index, el in _walk_scene(track_dir, scene_root, library_root, ignored_libraries):
+        if el.tag != "object":
+            continue
         kind = classify_track_object(el)
         if not kind:
             continue
-        entry = _build_track_object_entry(el, track_object_id(el, index), kind, track_dir, groups, bounds_of, notes)
+        if owner is None:
+            entry = _build_track_object_entry(
+                el, track_object_id(el, index), kind, track_dir, scene_groups, bounds_of, notes
+            )
+        else:
+            groups = lib_groups.setdefault(id(owner.root), parse_lod_groups(owner.root))
+            entry = _build_track_object_entry(
+                el,
+                f"Lib_{owner.tag}_{track_object_id(el, index)}",
+                kind,
+                owner.lib_dir,
+                groups,
+                bounds_of,
+                notes,
+                parent_transform=owner.parent_tf,
+            )
         if entry is not None:
             out.append(entry)
-
-    for lib_idx, _lname, _lib_id, lib_dir, lib_root, parent_tf in _iter_library_nodes(
-        track_dir, scene_root, library_root, ignored_libraries
-    ):
-        lib_groups = parse_lod_groups(lib_root)
-        for child_idx, el in enumerate(lib_root.findall("object")):
-            kind = classify_track_object(el)
-            if not kind:
-                continue
-            obj_id = f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}"
-            entry = _build_track_object_entry(
-                el, obj_id, kind, lib_dir, lib_groups, bounds_of, notes, parent_transform=parent_tf
-            )
-            if entry is not None:
-                out.append(entry)
     return out, notes
 
 
@@ -616,7 +691,7 @@ def resolve_action_triggers(
     ):
         for child_idx, el in enumerate(lib_root.findall("object")):
             if (el.get("type") or "").strip() == "action-trigger":
-                _parse(el, f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}", parent_tf, lib_id, lname)
+                _parse(el, f"Lib_{lib_idx}_{track_object_id(el, child_idx)}", parent_tf, lib_id, lname)
     return out
 
 
@@ -660,7 +735,7 @@ def resolve_sfx_emitters(
     ):
         for child_idx, el in enumerate(lib_root.findall("object")):
             if (el.get("type") or "").strip() == "sfx-emitter":
-                _parse(el, f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}", parent_tf)
+                _parse(el, f"Lib_{lib_idx}_{track_object_id(el, child_idx)}", parent_tf)
     return out
 
 
@@ -706,5 +781,5 @@ def resolve_billboards(
     ):
         for child_idx, el in enumerate(lib_root.findall("object")):
             if (el.get("type") or "").strip() == "billboard":
-                _parse(el, f"Lib_{lib_idx:03d}_{track_object_id(el, child_idx)}", parent_tf)
+                _parse(el, f"Lib_{lib_idx}_{track_object_id(el, child_idx)}", parent_tf)
     return out

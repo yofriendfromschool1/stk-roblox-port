@@ -69,6 +69,10 @@ TrackObjectTuning.object = table.freeze({
 	-- (btRigidBody.cpp:L25): a body slower than both for 2 s falls asleep.
 	LINEAR_SLEEP_SPEED = 0.8,
 	SLEEP_TICKS = 240,
+	-- OpenKart-only (no upstream value, docs/divergences.md): a movable only starts its 2 s rest timer below
+	-- sqrt(0.0625) = 0.25 x the Bullet threshold, i.e. 0.2 m/s, compared as speed^2 against
+	-- LINEAR_SLEEP_SPEED^2 * this. Carried over unchanged from the first port of `TrackObjectWorld`.
+	SLEEP_SPEED_SQ_FACTOR = 0.0625,
 	-- A movable is sent to clients only when position, velocity or spin changed by more than this
 	-- (physical_object.cpp:L841-L871).
 	NET_SEND_EPSILON = 0.01,

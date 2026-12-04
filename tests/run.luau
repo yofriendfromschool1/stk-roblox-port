@@ -62,6 +62,7 @@ local suites = {
 	{ name = "CannonAI", tests = require("./CannonAI.spec") },
 	{ name = "CheckTrigger", tests = require("./CheckTrigger.spec") },
 	{ name = "RaceLoadState", tests = require("./RaceLoadState.spec") },
+	{ name = "LibraryTrackObjects", tests = require("./LibraryTrackObjects.spec") },
 }
 
 local passed = 0

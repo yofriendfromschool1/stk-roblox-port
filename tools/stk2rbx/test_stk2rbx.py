@@ -1197,11 +1197,58 @@ class TestTrackAudit(unittest.TestCase):
         self.assertEqual(classify(["particle-emitter", "lightshaft", "displace", "decorative-animation"])[0], 1)
         self.assertEqual(classify(["weather"])[0], 2)
         self.assertEqual(classify(["billboard", "sfx-emitter", "has-gravity", "zipper"])[0], 2)
-        for blocker in ("library-movable-physics", "library-moving-obstacle", "check-sphere"):
-            self.assertEqual(classify(["weather", blocker])[0], 3, blocker)
-        # Ported by CheckCannon / CannonAnimation / TrackObjectWorld: no longer blockers.
-        for ported in ("cannon", "movable-physics", "moving-obstacle", "explode-object", "flatten-object"):
+        self.assertEqual(classify(["weather", "check-sphere"])[0], 3)
+        # Ported by CheckCannon / CannonAnimation / TrackObjectWorld (library variants via the recursive
+        # `track_scene.resolve_track_objects`): no longer blockers.
+        for ported in (
+            "cannon",
+            "movable-physics",
+            "moving-obstacle",
+            "explode-object",
+            "flatten-object",
+            "library-movable-physics",
+            "library-moving-obstacle",
+            "library-explode-object",
+            "library-flatten-object",
+        ):
             self.assertEqual(classify(["weather", ported])[0], 2, ported)
+            self.assertEqual(classify([ported])[0], 1, ported)
+
+    def test_disabled_library_movables_are_counted_next_to_the_total(self) -> None:
+        from collections import Counter
+
+        from tools.stk2rbx.track_audit import PORTED_MECHANICS, TrackAudit, _mechanic_cell
+
+        scene = (
+            "<scene>"
+            '<object type="movable" id="a" model="a.spm" shape="box" mass="1"/>'
+            '<object type="movable" id="b" model="b.spm" shape="box" mass="1" if="false"/>'
+            '<object type="movable" id="c" model="c.spm" shape="box" mass="1" if="isEasterEgg"/>'
+            "</scene>"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scene.xml"
+            path.write_text(scene, encoding="utf-8")
+            mechanics = scan_scene(path)[0]
+        self.assertEqual(mechanics["movable-physics"], 3)
+        self.assertEqual(mechanics["movable-physics-disabled"], 1)  # only the literal `false`
+        audit = TrackAudit(track_id="t", name="T", laps=3, is_during_day=True, mechanics=Counter(mechanics))
+        self.assertEqual(_mechanic_cell(audit, PORTED_MECHANICS), "movable-physics×3 (1 disabled by `if=false`)")
+
+    def test_unverified_music_gets_a_verified_fallback_note(self) -> None:
+        from tools.stk2rbx.track_audit import MusicInfo, TrackAudit, _notes
+
+        audits = [
+            TrackAudit(track_id="candela_city", name="C", laps=3, is_during_day=False, music=[MusicInfo("theGreatFair.music")]),
+            TrackAudit(track_id="cocoa_temple", name="T", laps=3, is_during_day=True, music=[MusicInfo("cocoa_river.music")]),
+            TrackAudit(track_id="zengarden", name="Z", laps=4, is_during_day=False, music=[MusicInfo("garden.music", license="CC-BY-SA 3.0")]),
+        ]
+        text = "\n".join(_notes(audits))
+        self.assertIn("`theGreatFair.music`", text)
+        self.assertIn("`SkyVibe-HighFrequency`", text)
+        self.assertIn("`cocoa_river.music`", text)
+        self.assertIn("`hacienda`", text)
+        self.assertNotIn("garden.music", text)
 
     def test_race_track_filter(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1255,6 +1302,17 @@ class TestTrackAudit(unittest.TestCase):
         self.assertEqual(audits["zengarden"].tier, 1)
         self.assertEqual(audits["lighthouse"].tier, 2)
         self.assertEqual(audits["olivermath"].tier, 1)  # only a cannon, now ported
+        # Library movables / movers are ported: the last Tier 3 tracks keep only their Tier 2 mechanics.
+        self.assertEqual(audits["cornfield_crossing"].tier, 1)
+        for track_id in ("candela_city", "cocoa_temple", "gran_paradiso_island", "hacienda"):
+            self.assertEqual(audits[track_id].tier, 2, track_id)
+        cocoa = audits["cocoa_temple"].mechanics
+        self.assertEqual(cocoa["library-movable-physics"], 200)
+        self.assertEqual(cocoa["library-movable-physics-disabled"], 189)
+        self.assertEqual(audits["candela_city"].mechanics["library-moving-obstacle"], 2)
+        self.assertEqual(sum(1 for a in audits.values() if a.tier == 3), 0)
+        for track_id, music_file in (("candela_city", "theGreatFair.music"), ("cocoa_temple", "cocoa_river.music")):
+            self.assertEqual([m.license for m in audits[track_id].music], [""], music_file)  # still unverified
 
 
 SANDTRACK_ASSETS = Path(r"C:\dev\stk-assets\tracks\sandtrack\sandtrack_track.spm")
@@ -2498,6 +2556,245 @@ class TestTrackObjectEmit(unittest.TestCase):
             bb_by_id = {b["id"]: b for b in bbs}
             self.assertEqual(bb_by_id["Lib_002_bb_lib"]["pos"], [30.0, 8.0, -10.0])
             self.assertTrue(bb_by_id["Lib_002_bb_lib"]["fadeout"])
+
+
+_STK_ASSETS_ROOT = Path(r"C:\dev\stk-assets")
+
+
+def _mat3_mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _mat3_vec(m, v):
+    return [sum(m[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+class TestLibraryTrackObjectExtraction(unittest.TestCase):
+    """`<library>` movables and moving obstacles: recursion, transform composition, ordering and real counts."""
+
+    @staticmethod
+    def _bounds(_path):
+        return ((-0.5, -0.5, -0.5), (0.5, 0.5, 0.5))
+
+    def _scene(self, tmp: str, libs: dict[str, str], scene_xml: str):
+        import xml.etree.ElementTree as ET
+
+        root_dir = Path(tmp)
+        track_dir = root_dir / "track"
+        lib_root = root_dir / "library"
+        track_dir.mkdir()
+        for name, xml in libs.items():
+            (lib_root / name).mkdir(parents=True)
+            (lib_root / name / "node.xml").write_text(xml, encoding="utf-8")
+        return track_dir, lib_root, ET.fromstring(scene_xml)
+
+    def _assert_pose_matches_rbx_composition(self, entry, chain) -> None:
+        """`chain` is [(pos, hpr, scale), ...] outermost first. Compose it in Roblox space (each pose conjugated by
+        S = diag(1, 1, -1) separately: S*(Pp + Rp*sp*Pc) == S*Pp + (S*Rp*S)*sp*(S*Pc)) and compare with the
+        emitted STK-space pose passed through the same S."""
+        from tools.stk2rbx.coords import STUDS_PER_METER, stk_hpr_to_rbx_matrix
+
+        pos = [0.0, 0.0, 0.0]
+        rot = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        scale = 1.0
+        for p, hpr, s in chain:
+            local = [p[0], p[1], -p[2]]  # S * child position (metres)
+            scaled = [c * scale for c in local]
+            moved = _mat3_vec(rot, scaled)
+            pos = [pos[i] + moved[i] for i in range(3)]
+            rot = _mat3_mul(rot, stk_hpr_to_rbx_matrix(*hpr))
+            scale *= s[0]
+        epos = entry["pos"]
+        emitted_pos = [epos[0], epos[1], -epos[2]]
+        for i in range(3):
+            self.assertAlmostEqual(emitted_pos[i], pos[i], delta=2e-4, msg=f"pos[{i}]")
+        emitted_rot = stk_hpr_to_rbx_matrix(*entry["hpr"])
+        for i in range(3):
+            for j in range(3):
+                self.assertAlmostEqual(emitted_rot[i][j], rot[i][j], delta=2e-4, msg=f"rot[{i}][{j}]")
+        self.assertAlmostEqual(entry["scale"][0], scale, delta=1e-4)
+        self.assertGreater(STUDS_PER_METER, 0)
+
+    def test_library_movable_composition_matches_rbx_space_under_S(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        parent = ((12.0, 3.0, -7.0), (5.0, 40.0, 15.0), (1.6, 1.6, 1.6))
+        child = ((1.5, 0.5, -2.0), (10.0, 30.0, -20.0), (1.0, 1.0, 1.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            track_dir, lib_root, scene = self._scene(
+                tmp,
+                {
+                    "stklib_vase": (
+                        '<scene><object type="movable" id="vase" xyz="1.5 0.5 -2" hpr="10 30 -20" scale="1 1 1" '
+                        'shape="cylinderY" mass="100.0" model="vase.spm"/></scene>'
+                    )
+                },
+                '<scene><library name="stklib_vase" id="v" xyz="12 3 -7" hpr="5 40 15" scale="1.6 1.6 1.6"/></scene>',
+            )
+            objs, _ = resolve_track_objects(track_dir, scene, self._bounds, library_root=lib_root)
+        self.assertEqual([o["id"] for o in objs], ["Lib_001_vase"])
+        self.assertEqual(objs[0]["kind"], "movable")
+        self.assertEqual(objs[0]["mass"], 100.0)
+        self.assertNotIn("parentPos", objs[0])  # unparented: the absolute pose is baked (track_object.cpp:L268-L305)
+        self._assert_pose_matches_rbx_composition(objs[0], [parent, child])
+
+    def test_library_mover_keeps_local_ipo_pose_and_carries_parent_transform(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        flame = (
+            '<scene><object id="Circle" type="animation" xyz="0 1.6 0" hpr="0 0 0" scale="1 1 1" '
+            'interaction="static" shape="box" model="flame.spm">'
+            + "".join(
+                f'<curve channel="{ch}" interpolation="bezier" extend="cyclic">'
+                '<p c="1 0" h1="-3 0" h2="5 0"/><p c="13 1" h1="8 1" h2="14 1"/></curve>'
+                for ch in ("LocX", "LocZ", "LocY", "ScaleX", "ScaleZ", "ScaleY")
+            )
+            + "</object></scene>"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            track_dir, lib_root, scene = self._scene(
+                tmp,
+                {"gfx_flame": flame},
+                '<scene><library name="gfx_flame" id="f" xyz="-259 -11 1" hpr="0 30 0" scale="2 2 2"/>'
+                '<library name="gfx_flame" id="g" xyz="-259 -11 -1" hpr="0 0 0" scale="1 1 1"/></scene>',
+            )
+            objs, _ = resolve_track_objects(track_dir, scene, self._bounds, library_root=lib_root)
+        self.assertEqual([o["id"] for o in objs], ["Lib_001_Circle", "Lib_002_Circle"])
+        first = objs[0]
+        self.assertEqual(first["kind"], "mover")
+        self.assertEqual(first["pos"], [0.0, 1.6, 0.0])  # local; the runtime composes the parent each tick
+        self.assertEqual(first["parentPos"], [-259.0, -11.0, 1.0])
+        self.assertEqual(first["parentHpr"], [0.0, 30.0, 0.0])
+        self.assertEqual(first["parentScale"], [2.0, 2.0, 2.0])
+        self.assertEqual(len(first["curves"]), 6)
+        self.assertEqual(first["half"], [1.0, 1.0, 1.0])  # 0.5 * parent scale 2
+        self.assertEqual(objs[1]["parentPos"], [-259.0, -11.0, -1.0])
+
+    def test_nested_library_recursion_composes_every_level_and_guards_cycles(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        outer = ((4.0, 0.0, 9.0), (0.0, 25.0, 0.0), (2.0, 2.0, 2.0))
+        mid = ((1.0, 2.0, -3.0), (10.0, 0.0, 5.0), (1.5, 1.5, 1.5))
+        leaf = ((0.5, 0.25, 0.75), (0.0, 15.0, 0.0), (1.0, 1.0, 1.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            track_dir, lib_root, scene = self._scene(
+                tmp,
+                {
+                    "outer": '<scene><library name="mid" id="m" xyz="1 2 -3" hpr="10 0 5" scale="1.5 1.5 1.5"/></scene>',
+                    "mid": (
+                        '<scene><object type="movable" id="box" xyz="0.5 0.25 0.75" hpr="0 15 0" scale="1 1 1" '
+                        'shape="box" mass="5" model="b.spm"/>'
+                        '<library name="loop" id="l" xyz="0 0 0" hpr="0 0 0" scale="1 1 1"/></scene>'
+                    ),
+                    "loop": '<scene><library name="loop" id="l2" xyz="0 0 0" hpr="0 0 0" scale="1 1 1"/>'
+                    '<object type="movable" id="spin" xyz="0 0 0" hpr="0 0 0" scale="1 1 1" shape="box" mass="1" '
+                    'model="b.spm"/></scene>',
+                },
+                '<scene><library name="outer" id="o" xyz="4 0 9" hpr="0 25 0" scale="2 2 2"/></scene>',
+            )
+            objs, _ = resolve_track_objects(track_dir, scene, self._bounds, library_root=lib_root)
+        by_id = {o["id"]: o for o in objs}
+        self.assertIn("Lib_001_001_box", by_id)
+        # `loop` references itself: expanded once, never recursed into again.
+        self.assertIn("Lib_001_001_001_spin", by_id)
+        self.assertEqual(len([o for o in objs if o["id"].endswith("_spin")]), 1)
+        self._assert_pose_matches_rbx_composition(by_id["Lib_001_001_box"], [outer, mid, leaf])
+
+    def test_objects_come_out_in_upstream_load_order_and_keep_if_false(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        with tempfile.TemporaryDirectory() as tmp:
+            track_dir, lib_root, scene = self._scene(
+                tmp,
+                {
+                    "stklib_vase": (
+                        '<scene><object type="movable" id="main" xyz="0 0 0" hpr="0 0 0" scale="1 1 1" '
+                        'shape="box" mass="50" model="v.spm"/>'
+                        '<object type="movable" id="shard" xyz="0 1 0" hpr="0 0 0" scale="1 1 1" shape="box" '
+                        'mass="10" model="v.spm" if="false"/></scene>'
+                    )
+                },
+                '<scene>'
+                '<object type="movable" id="first" xyz="0 0 0" shape="box" mass="1" model="c.spm"/>'
+                '<library name="stklib_vase" id="a" xyz="5 0 5" hpr="0 0 0" scale="1 1 1"/>'
+                '<object type="movable" id="second" xyz="1 0 0" shape="box" mass="1" model="c.spm"/>'
+                '<library name="stklib_vase" id="b" xyz="9 0 5" hpr="0 0 0" scale="1 1 1"/>'
+                '</scene>',
+            )
+            objs, _ = resolve_track_objects(track_dir, scene, self._bounds, library_root=lib_root)
+        self.assertEqual(
+            [o["id"] for o in objs],
+            ["first", "Lib_001_main", "Lib_001_shard", "second", "Lib_002_main", "Lib_002_shard"],
+        )
+        by_id = {o["id"]: o for o in objs}
+        self.assertEqual(by_id["Lib_002_shard"]["ifCond"], "false")
+        self.assertNotIn("ifCond", by_id["Lib_001_main"])
+
+    def test_ignored_library_still_consumes_its_index(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_track_objects
+
+        node = (
+            '<scene><object type="movable" id="m" xyz="0 0 0" hpr="0 0 0" scale="1 1 1" shape="box" mass="1" '
+            'model="v.spm"/></scene>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            track_dir, lib_root, scene = self._scene(
+                tmp,
+                {"skipme": node, "keepme": node},
+                '<scene><library name="skipme" id="a" xyz="0 0 0"/><library name="keepme" id="b" xyz="1 0 0"/></scene>',
+            )
+            objs, _ = resolve_track_objects(
+                track_dir, scene, self._bounds, library_root=lib_root, ignored_libraries=frozenset({"skipme"})
+            )
+        self.assertEqual([o["id"] for o in objs], ["Lib_002_m"])
+
+    @unittest.skipUnless(_STK_ASSETS_ROOT.exists(), "stk-assets not available")
+    def test_real_tracks_dry_run_library_object_counts(self) -> None:
+        import xml.etree.ElementTree as ET
+        from tools.stk2rbx.track_scene import (
+            _FALSE_IN_FORWARD_RACE,
+            _resolve_model,
+            _walk_scene,
+            classify_track_object,
+            parse_lod_groups,
+            resolve_track_objects,
+        )
+
+        def live(o) -> bool:
+            return (o.get("ifCond") or "").strip().lower() not in _FALSE_IN_FORWARD_RACE
+
+        # track -> (library movables, of which live, library movers, distinct (library, mesh) movable pairs)
+        expected = {
+            "cornfield_crossing": (126, 0, 0, 7),
+            "gran_paradiso_island": (149, 2, 0, 8),
+            "cocoa_temple": (200, 11, 0, 8),
+            "candela_city": (0, 0, 2, 0),
+            "hacienda": (4, 4, 0, 1),
+        }
+        for track_id, (n_movable, n_live, n_mover, n_pairs) in expected.items():
+            with self.subTest(track=track_id):
+                track_dir = _STK_ASSETS_ROOT / "tracks" / track_id
+                scene = ET.parse(track_dir / "scene.xml").getroot()
+                library_root = _STK_ASSETS_ROOT / "library"
+                objs, _ = resolve_track_objects(track_dir, scene, self._bounds, library_root=library_root)
+                lib = [o for o in objs if o["id"].startswith("Lib_")]
+                movables = [o for o in lib if o["kind"] == "movable"]
+                self.assertEqual(len(movables), n_movable)
+                self.assertEqual(len([o for o in movables if live(o)]), n_live)
+                self.assertEqual(len([o for o in lib if o["kind"] == "mover"]), n_mover)
+                # STK disables every dynamic object past the 15th when networked (track_object_manager.cpp:L71-L102).
+                dynamic_live = [o for o in objs if o["kind"] == "movable" and o.get("mass", 0) > 0 and live(o)]
+                self.assertLessEqual(len(dynamic_live), 15)
+                pairs = set()
+                for owner, _idx, el in _walk_scene(track_dir, scene, library_root, frozenset()):
+                    if owner is not None and el.tag == "object" and classify_track_object(el) == "movable":
+                        pairs.add((owner.name, _resolve_model(el, parse_lod_groups(owner.root))[0]))
+                # Mesh dedup: hundreds of instances share these few library meshes, exported/uploaded once each.
+                self.assertEqual(len(pairs), n_pairs)
+                if track_id == "candela_city":
+                    movers = sorted((o for o in lib if o["kind"] == "mover"), key=lambda o: o["parentPos"][2])
+                    self.assertEqual([m["parentPos"] for m in movers], [[-259.0, -11.0, -1.0], [-259.0, -11.0, 1.0]])
+                    self.assertTrue(all(len(m["curves"]) == 6 for m in movers))
 
 
 class TestSplatBaker(unittest.TestCase):

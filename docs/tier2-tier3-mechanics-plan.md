@@ -1,5 +1,7 @@
 # Implementation Plan: Remaining Tier 2 & Tier 3 STK 1.5 Track Mechanics
 
+> **Status (library objects):** library movables and library moving obstacles are ported and tested (`tools/stk2rbx/track_scene.py`, `TrackObjectWorld`, `tests/LibraryTrackObjects.spec.luau`); the five tracks below no longer carry Tier 3 mechanics in `docs/track-audit.md`. Their tier counts below are the original audit. Porting and uploading `candela_city`, `cocoa_temple`, `cornfield_crossing` and `gran_paradiso_island` is still to do, and the music for `candela_city` and `cocoa_temple` is unlicensed upstream (see the audit notes for the fallbacks).
+
 ## Goal Description
 Implement the shared simulation, converter (`tools/stk2rbx`), AI, and server/client presentation mechanics required to unblock the final 6 unported SuperTuxKart 1.5 (SVN rev 18627) tracks in `docs/track-audit.md`:
 - `black_forest` (Tier 2): `sfx-emitter×17`
