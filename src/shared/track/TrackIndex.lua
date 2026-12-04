@@ -22,6 +22,8 @@ return table.freeze({
 		"volcano_island",
 		"black_forest",
 		"hacienda",
+		"cornfield_crossing",
+		"gran_paradiso_island",
 	}),
 	data = table.freeze({
 		sandtrack = require("./SandtrackData") :: any,
@@ -41,5 +43,7 @@ return table.freeze({
 		volcano_island = require("./VolcanoIslandData") :: any,
 		black_forest = require("./BlackForestData") :: any,
 		hacienda = require("./HaciendaData") :: any,
+		cornfield_crossing = require("./CornfieldCrossingData") :: any,
+		gran_paradiso_island = require("./GranParadisoIslandData") :: any,
 	}),
 })

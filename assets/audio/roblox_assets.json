@@ -401,6 +401,26 @@
       "gain": 0.9,
       "assetId": "82009251657849",
       "moderationState": "Approved"
+    },
+    "farm": {
+      "file": "farm.ogg",
+      "musicFile": "farm.music",
+      "title": "Golden Fields",
+      "composer": "Krobonil & OzoneOne",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "97655031738354",
+      "moderationState": "Approved"
+    },
+    "landing_in_gran_paradiso": {
+      "file": "landing_in_gran_paradiso.ogg",
+      "musicFile": "landing_in_gran_paradiso.music",
+      "title": "Landing in gran paradiso",
+      "composer": "Ozoneone & Krobonil",
+      "license": "CC-BY-SA 3.0",
+      "gain": 0.7,
+      "assetId": "119291985493908",
+      "moderationState": "Approved"
     }
   }
 }

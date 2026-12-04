@@ -48,6 +48,20 @@ local IMPORTED: { [string]: string } = {
 <music title    = "Valley"
        composer = "DJ Helium"
        file     = "valley.ogg" />]],
+	farm = [[<?xml version="1.0"?>
+<music title    = "Golden Fields"
+       composer = "Krobonil &amp; OzoneOne"
+       file	= "farm.ogg"
+       fast	= "true"
+       fast-filename = "farm_f.ogg"
+       gain	= "1"/>]],
+	landing_in_gran_paradiso = [[<?xml version="1.0"?>
+<music title    = "Landing in gran paradiso"
+       composer = "Ozoneone &amp; Krobonil"
+       file     = "landing_in_gran_paradiso.ogg"
+       fast     = "true"
+       fast-filename = "landing_in_gran_paradiso_fast.ogg"
+       gain     = "0.7"/>]],
 	hacienda = [[<?xml version="1.0"?>
 <music title    = "Hacienda"
        composer = "Claude Werner"
@@ -125,7 +139,7 @@ table.insert(tests, {
 			assertEqual(entry.fastLoopEnd, fields.fastLoopEnd, id .. " fast-loop-end")
 			assertEqual(fields.file, id .. ".ogg", id .. " file")
 		end
-		assertEqual(count, 17, "imported tracks")
+		assertEqual(count, 19, "imported tracks")
 	end,
 })
 

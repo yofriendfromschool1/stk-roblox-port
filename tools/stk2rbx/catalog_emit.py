@@ -110,6 +110,18 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 3,
         "screenshotAssetKey": "sshot-hacienda.jpg",
     },
+    "cornfield_crossing": {
+        "name": "Cornfield Crossing",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-cornfield_crossing.jpg",
+    },
+    "gran_paradiso_island": {
+        "name": "Gran Paradiso Island",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-gran_paradiso_island.png",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

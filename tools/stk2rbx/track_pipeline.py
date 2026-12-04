@@ -91,6 +91,14 @@ def _recipes(track_id: str) -> dict[str, Any]:
             # Fictional head-of-state portrait poster: replaced by a neutral poster (ToS gate, divergences.md).
             "valverde_poster_substitute_cc0.png": lambda: (1024, 512, sub.plain_poster(1024, 512, 71)),
         }
+    if track_id == "gran_paradiso_island":
+        return {
+            # Raw stktex_beachball_a.png is hard-blocked in open_cloud_upload.py (ToS gate).
+            "beachball_substitute_cc0.png": lambda: (512, 512, sub.beach_quads(512)),
+            # Donor list of names and handles with a "thank you for your support" line (ToS gate: usernames,
+            # donation prompt): a neutral text-free panel of the same 512x256 size.
+            "japimpact_donator_substitute_cc0.png": lambda: (512, 256, sub.plain_poster(512, 256, 72)),
+        }
     if track_id == "snowtuxpeak":
         return {
             "logs_substitute_cc0.png": lambda: (128, 128, sub.log_bark(128, 33)),
@@ -137,7 +145,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)
@@ -151,6 +159,24 @@ SANITIZE_JOBS: dict[str, list[tuple[str, str, int, int, int, int, str]]] = {
     "volcano_island": [("welcome_back.jpg", "welcome_back_sanitized.png", 300, 42, 295, 38, "fill:206,198,190")],
     # Shell-prompt line with a user handle at the bottom of the scrolling terminal (128x128).
     "stk_enterprise": [("terminal_text.png", "terminal_text_sanitized.png", 0, 104, 128, 24, "clear")],
+    # Telephone number in the "Tel:" field of the antenna notice (shared textures/ dir, 1024x512): painted over with
+    # the same black redaction bar as the location and antenna-ID fields above it.
+    "cornfield_crossing": [
+        ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32")
+    ],
+    "gran_paradiso_island": [
+        ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32"),
+        # "Call 1-331-555-0101" in the Oceanic Airlines banner (shared textures/ dir, 1024x512).
+        (
+            "textures/stkflag_oceanicAirlinesAD_a.png",
+            "stkflag_oceanicAirlinesAD_a_sanitized.png",
+            398,
+            98,
+            364,
+            44,
+            "fill:29,78,158",
+        ),
+    ],
 }
 
 
@@ -160,7 +186,7 @@ def sanitize_derived_textures(track_id: str, assets_root: Path, repo_root: Path)
     written: list[Path] = []
     script = Path(__file__).with_name("sanitize_texture.ps1")
     for src_name, out_name, x, y, w, h, mode in SANITIZE_JOBS.get(track_id, []):
-        src = assets_root / "tracks" / track_id / src_name
+        src = assets_root / src_name if src_name.startswith("textures/") else assets_root / "tracks" / track_id / src_name
         out = out_dir / out_name
         subprocess.run(
             [

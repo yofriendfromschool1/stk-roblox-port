@@ -1004,6 +1004,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "volcano_island",
                 "black_forest",
                 "hacienda",
+                "cornfield_crossing",
+                "gran_paradiso_island",
             ],
         )
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
@@ -2795,6 +2797,41 @@ class TestLibraryTrackObjectExtraction(unittest.TestCase):
                     movers = sorted((o for o in lib if o["kind"] == "mover"), key=lambda o: o["parentPos"][2])
                     self.assertEqual([m["parentPos"] for m in movers], [[-259.0, -11.0, -1.0], [-259.0, -11.0, 1.0]])
                     self.assertTrue(all(len(m["curves"]) == 6 for m in movers))
+
+
+class TestCornfieldGranParadisoToSGate(unittest.TestCase):
+    """The ToS-gate textures of the two tracks are aliased away and their stand-ins are generated."""
+
+    def test_offending_textures_are_aliased_and_never_staged_raw(self) -> None:
+        from tools.stk2rbx.open_cloud_upload import TOS_HARD_BLOCKED_FILENAMES
+        from tools.stk2rbx.track_profiles import get_profile
+
+        expected = {
+            "cornfield_crossing": {"stk_antennasign_a.png", "stktex_generic_wooda.png"},
+            "gran_paradiso_island": {
+                "stk_antennasign_a.png",
+                "stkflag_oceanicairlinesad_a.png",
+                "stkspon_japimpactdonator_a.png",
+                "stktex_beachball_a.png",
+                "stktex_generic_wooda.png",
+            },
+        }
+        for track_id, names in expected.items():
+            profile = get_profile(track_id)
+            self.assertTrue(names <= set(profile.texture_aliases), track_id)
+            for name in names:
+                self.assertIn(profile.texture_aliases[name], profile.substitute_textures)
+        self.assertIn("stktex_beachball_a.png", TOS_HARD_BLOCKED_FILENAMES)
+
+    def test_substitutes_and_repaints_cover_every_alias(self) -> None:
+        from tools.stk2rbx.track_pipeline import SANITIZE_JOBS, _recipes
+        from tools.stk2rbx.track_profiles import get_profile
+
+        for track_id in ("cornfield_crossing", "gran_paradiso_island"):
+            profile = get_profile(track_id)
+            produced = set(_recipes(track_id)) | {job[1] for job in SANITIZE_JOBS.get(track_id, [])}
+            produced.add("wood_substitute_cc0.png")  # shared sandtrack stand-in, copied by generate_substitutes
+            self.assertTrue(set(profile.substitute_textures) <= produced, track_id)
 
 
 class TestSplatBaker(unittest.TestCase):

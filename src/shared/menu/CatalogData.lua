@@ -157,6 +157,22 @@ local CatalogData = {
 			screenshotId = "rbxassetid://107713327944981",
 			playable = true,
 		},
+		{
+			id = "cornfield_crossing",
+			name = "Cornfield Crossing",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://87469643788705",
+			playable = true,
+		},
+		{
+			id = "gran_paradiso_island",
+			name = "Gran Paradiso Island",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://118839567796351",
+			playable = true,
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

@@ -446,7 +446,49 @@ HACIENDA_PROFILE = TrackProfile(
     display_name="Hacienda",
 )
 
+CORNFIELD_CROSSING_PROFILE = TrackProfile(
+    track_id="cornfield_crossing",
+    texture_aliases={
+        # Telephone number in the notice's "Tel:" field (ToS gate): repainted copy.
+        "stk_antennasign_a.png": "stk_antennaSign_a_sanitized.png",
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"stk_antennaSign_a_sanitized.png", "wood_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Cornfield Crossing",
+)
+
+GRAN_PARADISO_ISLAND_PROFILE = TrackProfile(
+    track_id="gran_paradiso_island",
+    texture_aliases={
+        # Telephone numbers (ToS gate): repainted copies.
+        "stk_antennasign_a.png": "stk_antennaSign_a_sanitized.png",
+        "stkflag_oceanicairlinesad_a.png": "stkflag_oceanicAirlinesAD_a_sanitized.png",
+        # Hard-blocked upstream beach ball and the donor-list banner (ToS gate): self-authored stand-ins.
+        "stktex_beachball_a.png": "beachball_substitute_cc0.png",
+        "stkspon_japimpactdonator_a.png": "japimpact_donator_substitute_cc0.png",
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "stk_antennaSign_a_sanitized.png",
+            "stkflag_oceanicAirlinesAD_a_sanitized.png",
+            "beachball_substitute_cc0.png",
+            "japimpact_donator_substitute_cc0.png",
+            "wood_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Gran Paradiso Island",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "cornfield_crossing": CORNFIELD_CROSSING_PROFILE,
+    "gran_paradiso_island": GRAN_PARADISO_ISLAND_PROFILE,
     "black_forest": BLACK_FOREST_PROFILE,
     "hacienda": HACIENDA_PROFILE,
     "fortmagma": FORTMAGMA_PROFILE,

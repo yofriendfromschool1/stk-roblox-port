@@ -1,0 +1,3144 @@
+{
+  "track_id": "gran_paradiso_island",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "135151149829935",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://71354407361217",
+      "meshSize": [
+        267.07177734375,
+        17.016239166259766,
+        677.6466064453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_gfxGlow_White_a": {
+      "modelAssetId": "122975475341904",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_01_gfxGlow_White_a.glb",
+      "texture": "gfxGlow_White_a.png",
+      "meshId": "rbxassetid://125333614681539",
+      "meshSize": [
+        72.83381652832031,
+        3.0060296058654785,
+        360.31866455078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_gfxGlow_green_a": {
+      "modelAssetId": "70506265242017",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_02_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://93666198910609",
+      "meshSize": [
+        32.30284881591797,
+        0.40993261337280273,
+        0.3496999144554138
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_gfxGlow_red_a": {
+      "modelAssetId": "83162278089315",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_03_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://97998009014852",
+      "meshSize": [
+        51.23381042480469,
+        3.0481276512145996,
+        84.86485290527344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_island_water": {
+      "modelAssetId": "114765751605782",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_04_island_water.glb",
+      "texture": "island_water.png",
+      "meshId": "rbxassetid://92580392695542",
+      "meshSize": [
+        1009.5401611328125,
+        11.900196075439453,
+        1113.5211181640625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_stk_antennaSign_a": {
+      "modelAssetId": "135680263433931",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_05_stk_antennaSign_a.glb",
+      "texture": "stk_antennaSign_a.png",
+      "meshId": "rbxassetid://98969793882934",
+      "meshSize": [
+        63.7286262512207,
+        1.147021770477295,
+        154.3153076171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_stk_darkGrayMetal_a": {
+      "modelAssetId": "100379432896488",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_06_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://84123315765180",
+      "meshSize": [
+        113.91395568847656,
+        13.809993743896484,
+        174.7513427734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_stk_emptyPanel_a": {
+      "modelAssetId": "85282759539320",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_07_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://124623114595043",
+      "meshSize": [
+        113.91395568847656,
+        13.809993743896484,
+        174.7513427734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_stk_emptyPanel_b": {
+      "modelAssetId": "135896106710774",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_08_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://110816867924310",
+      "meshSize": [
+        65.95418548583984,
+        10.022700309753418,
+        181.16485595703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_stk_generic_borderDarkGreenA": {
+      "modelAssetId": "126027701913122",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_09_stk_generic_borderDarkGreenA.glb",
+      "texture": "stk_generic_borderDarkGreenA.png",
+      "meshId": "rbxassetid://119342758397680",
+      "meshSize": [
+        319.16754150390625,
+        20.853071212768555,
+        172.63284301757812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_stk_generic_brickA": {
+      "modelAssetId": "122958543730970",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_10_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://79067137001589",
+      "meshSize": [
+        148.4923095703125,
+        27.39853286743164,
+        227.77163696289062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_stk_generic_colorfabricA": {
+      "modelAssetId": "116714260928343",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_11_stk_generic_colorfabricA.glb",
+      "texture": "stk_generic_colorfabricA.png",
+      "meshId": "rbxassetid://76047389513589",
+      "meshSize": [
+        185.65850830078125,
+        6.030550956726074,
+        56.376708984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_stk_generic_dirtRoad_a": {
+      "modelAssetId": "124457921243587",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_12_stk_generic_dirtRoad_a.glb",
+      "texture": "stk_generic_dirtRoad_a.png",
+      "meshId": "rbxassetid://77994237249264",
+      "meshSize": [
+        350.77197265625,
+        36.34522247314453,
+        209.75051879882812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_generic_grassA": {
+      "modelAssetId": "95599878659336",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_13_stk_generic_grassA.glb",
+      "texture": "stk_generic_grassA.png",
+      "meshId": "rbxassetid://102317505269202",
+      "meshSize": [
+        948.913330078125,
+        38.85709762573242,
+        1000.0006103515625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_generic_greyWall_a": {
+      "modelAssetId": "112708755069732",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_14_stk_generic_greyWall_a.glb",
+      "texture": "stk_generic_greyWall_a.png",
+      "meshId": "rbxassetid://80595779333878",
+      "meshSize": [
+        81.30046081542969,
+        19.787965774536133,
+        117.41651916503906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stk_generic_grid_b": {
+      "modelAssetId": "121729299437005",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_15_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://120429390428251",
+      "meshSize": [
+        111.5843734741211,
+        23.121627807617188,
+        147.9690704345703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stk_generic_ironA": {
+      "modelAssetId": "103015781203817",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_16_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://81805287094036",
+      "meshSize": [
+        77.86827087402344,
+        14.708427429199219,
+        50.370933532714844
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_generic_rock_a": {
+      "modelAssetId": "71081198817893",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_17_stk_generic_rock_a.glb",
+      "texture": "stk_generic_rock_a.png",
+      "meshId": "rbxassetid://78470214895502",
+      "meshSize": [
+        1058.74951171875,
+        185.21978759765625,
+        885.8158569335938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_generic_runway_a": {
+      "modelAssetId": "88728994382587",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_18_stk_generic_runway_a.glb",
+      "texture": "stk_generic_runway_a.png",
+      "meshId": "rbxassetid://95203488472426",
+      "meshSize": [
+        101.68000030517578,
+        8.31080436706543,
+        727.65966796875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_generic_sandRoad_a": {
+      "modelAssetId": "113205936347934",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_19_stk_generic_sandRoad_a.glb",
+      "texture": "stk_generic_sandRoad_a.png",
+      "meshId": "rbxassetid://124385772143876",
+      "meshSize": [
+        307.80633544921875,
+        19.916696548461914,
+        158.19290161132812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stk_generic_sand_a": {
+      "modelAssetId": "122524534789163",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_20_stk_generic_sand_a.glb",
+      "texture": "stk_generic_sand_a.png",
+      "meshId": "rbxassetid://97199497521159",
+      "meshSize": [
+        1006.1577758789062,
+        51.125389099121094,
+        669.4312744140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stk_generic_thatch_a": {
+      "modelAssetId": "131790399725884",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_21_stk_generic_thatch_a.glb",
+      "texture": "stk_generic_thatch_a.png",
+      "meshId": "rbxassetid://111644763733627",
+      "meshSize": [
+        134.50619506835938,
+        31.701705932617188,
+        156.08349609375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stk_grassAlpha": {
+      "modelAssetId": "127376005407967",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_22_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://94664663187635",
+      "meshSize": [
+        394.4476013183594,
+        36.037940979003906,
+        301.8516845703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stk_greyMetal_a": {
+      "modelAssetId": "89409975331616",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_23_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://85213951130843",
+      "meshSize": [
+        176.6387939453125,
+        28.18423843383789,
+        573.882568359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stk_lightGrayMetal_a": {
+      "modelAssetId": "85422517799052",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_24_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://75697244059203",
+      "meshSize": [
+        111.5843734741211,
+        4.287939548492432,
+        573.919921875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stk_metalRustedBlue_a": {
+      "modelAssetId": "70387157421183",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_25_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://106110176193815",
+      "meshSize": [
+        197.27001953125,
+        24.616539001464844,
+        203.78952026367188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_stk_metaloverlap_a": {
+      "modelAssetId": "101185894395635",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_26_stk_metaloverlap_a.glb",
+      "texture": "stk_metaloverlap_a.png",
+      "meshId": "rbxassetid://73780970760538",
+      "meshSize": [
+        66.1107177734375,
+        0.3710503578186035,
+        12.921832084655762
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_stkcrowd_lowPoly_a": {
+      "modelAssetId": "82378965327983",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_27_stkcrowd_lowPoly_a.glb",
+      "texture": "stkcrowd_lowPoly_a.png",
+      "meshId": "rbxassetid://119107588046136",
+      "meshSize": [
+        15.674711227416992,
+        2.608125686645508,
+        57.66228485107422
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_stkflag_beachBarMenuLogo_a": {
+      "modelAssetId": "96163327662091",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_28_stkflag_beachBarMenuLogo_a.glb",
+      "texture": "stkflag_beachBarMenuLogo_a.png",
+      "meshId": "rbxassetid://118127086565886",
+      "meshSize": [
+        147.50021362304688,
+        10.519588470458984,
+        24.215091705322266
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_stkflag_greenCheckBorard_a": {
+      "modelAssetId": "117431750069643",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_29_stkflag_greenCheckBorard_a.glb",
+      "texture": "stkflag_greenCheckBorard_a.png",
+      "meshId": "rbxassetid://80405121774796",
+      "meshSize": [
+        132.08761596679688,
+        2.65810489654541,
+        18.403297424316406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_stkflag_oceanicAirlinesAD_a": {
+      "modelAssetId": "129139126502092",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_30_stkflag_oceanicAirlinesAD_a.glb",
+      "texture": "stkflag_oceanicAirlinesAD_a.png",
+      "meshId": "rbxassetid://124131239560075",
+      "meshSize": [
+        3.0288023948669434,
+        17.22569465637207,
+        15.39410400390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_stkflag_orangeBooster_a": {
+      "modelAssetId": "116773329136552",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_31_stkflag_orangeBooster_a.glb",
+      "texture": "stkflag_orangeBooster_a.png",
+      "meshId": "rbxassetid://127952224853116",
+      "meshSize": [
+        132.08761596679688,
+        2.5707836151123047,
+        18.403297424316406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_stkflag_transContPostAD_a": {
+      "modelAssetId": "100881469088219",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_32_stkflag_transContPostAD_a.glb",
+      "texture": "stkflag_transContPostAD_a.png",
+      "meshId": "rbxassetid://96805099947822",
+      "meshSize": [
+        3.028801918029785,
+        5.625694274902344,
+        10.394100189208984
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_stkkart_wheel_b": {
+      "modelAssetId": "123325327241646",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_33_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://74015173328434",
+      "meshSize": [
+        27.625789642333984,
+        2.094088554382324,
+        70.61563110351562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_stkspon_japimpactDonator_a": {
+      "modelAssetId": "131428243716970",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_34_stkspon_japimpactDonator_a.glb",
+      "texture": "stkspon_japimpactDonator_a.png",
+      "meshId": "rbxassetid://76678893214678",
+      "meshSize": [
+        13.644336700439453,
+        8.31080436706543,
+        2.5863125324249268
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_stktex_generic_WoodA": {
+      "modelAssetId": "95555405235447",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_35_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://112285974455273",
+      "meshSize": [
+        390.71148681640625,
+        74.35980224609375,
+        307.4136962890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_36_stktex_generic_WoodD": {
+      "modelAssetId": "84976168129373",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_36_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://129961516065262",
+      "meshSize": [
+        195.23504638671875,
+        31.254161834716797,
+        229.87278747558594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_37_stktex_generic_bambooB": {
+      "modelAssetId": "117266867444272",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_37_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://108378253048877",
+      "meshSize": [
+        381.1304626464844,
+        84.08805084228516,
+        364.1213684082031
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_38_stktex_generic_concreteA": {
+      "modelAssetId": "112668043085690",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_38_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://134841285579564",
+      "meshSize": [
+        388.0697326660156,
+        92.23392486572266,
+        756.4924926757812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_39_stktex_generic_earth_a": {
+      "modelAssetId": "136054499104202",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_39_stktex_generic_earth_a.glb",
+      "texture": "stktex_generic_earth_a.png",
+      "meshId": "rbxassetid://129244679779609",
+      "meshSize": [
+        948.913330078125,
+        50.35881423950195,
+        598.4917602539062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_40_stktex_generic_waterConcreteA": {
+      "modelAssetId": "72270588066497",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_40_stktex_generic_waterConcreteA.glb",
+      "texture": "stktex_generic_waterConcreteA.png",
+      "meshId": "rbxassetid://116148891290523",
+      "meshSize": [
+        380.47528076171875,
+        63.71761703491211,
+        704.84326171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_granParadisoLocation_a": {
+      "modelAssetId": "128821640134344",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_41_stktex_granParadisoLocation_a.glb",
+      "texture": "stktex_granParadisoLocation_a.png",
+      "meshId": "rbxassetid://138474235306284",
+      "meshSize": [
+        267.74212646484375,
+        32.67335891723633,
+        334.105712890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_42_stktex_itemBannedAirport_a": {
+      "modelAssetId": "87052444676022",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_42_stktex_itemBannedAirport_a.glb",
+      "texture": "stktex_itemBannedAirport_a.png",
+      "meshId": "rbxassetid://122231846214751",
+      "meshSize": [
+        36.31336212158203,
+        4.762534141540527,
+        2.4407854080200195
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_43_stktex_jetBlast_a": {
+      "modelAssetId": "115971900336716",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_43_stktex_jetBlast_a.glb",
+      "texture": "stktex_jetBlast_a.png",
+      "meshId": "rbxassetid://101958369959552",
+      "meshSize": [
+        0.036613766103982925,
+        3.9748716354370117,
+        3.4707794189453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_44_stktex_jungleLiana_b": {
+      "modelAssetId": "101610936360816",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_44_stktex_jungleLiana_b.glb",
+      "texture": "stktex_jungleLiana_b.png",
+      "meshId": "rbxassetid://123174789922277",
+      "meshSize": [
+        580.0853271484375,
+        30.933944702148438,
+        247.5938262939453
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_45_stktex_palmTreeBark_a": {
+      "modelAssetId": "123326058748517",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_45_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://134333642893688",
+      "meshSize": [
+        366.597412109375,
+        86.57073974609375,
+        310.30596923828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_46_transparence": {
+      "modelAssetId": "83535328339802",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_46_transparence.glb",
+      "texture": "transparence.png",
+      "meshId": "rbxassetid://104291300298535",
+      "meshSize": [
+        1.9061299562454224,
+        0.3250584602355957,
+        12.216632843017578
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_47_windows": {
+      "modelAssetId": "111631812076507",
+      "glbFile": "build/tracks/gran_paradiso_island/submesh_47_windows.glb",
+      "texture": "windows.png",
+      "meshId": "rbxassetid://120272645991500",
+      "meshSize": [
+        80.6197280883789,
+        67.5093765258789,
+        78.10223388671875
+      ],
+      "importFlipY180": true
+    },
+    "AuxBaggageBelt_00_stk_generic_grassA": {
+      "modelAssetId": "104377218343282",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbaggagebelt_00_stk_generic_grassA.glb",
+      "texture": "stk_generic_grassA.png",
+      "meshId": "rbxassetid://110541520913268",
+      "meshSize": [
+        3.7160873413085938,
+        0.8462996482849121,
+        21.15471649169922
+      ],
+      "importFlipY180": true
+    },
+    "AuxBaggageBelt_01_stk_greyMetal_a": {
+      "modelAssetId": "80861245672473",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbaggagebelt_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://77421232931088",
+      "meshSize": [
+        8.965095520019531,
+        2.807035446166992,
+        24.723432540893555
+      ],
+      "importFlipY180": true
+    },
+    "AuxBaggageBelt_02_stktex_generic_bambooB": {
+      "modelAssetId": "71505083984678",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbaggagebelt_02_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://120289006021036",
+      "meshSize": [
+        7.629010200500488,
+        0.4502086043357849,
+        23.72796058654785
+      ],
+      "importFlipY180": true
+    },
+    "AuxBaggageBelt_03_stktex_generic_concreteA": {
+      "modelAssetId": "125058594724160",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbaggagebelt_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://136497743027860",
+      "meshSize": [
+        7.7909698486328125,
+        2,
+        22.48934555053711
+      ],
+      "importFlipY180": true
+    },
+    "AuxBaggageBelt_04_stktex_generic_earth_a": {
+      "modelAssetId": "99324757973296",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbaggagebelt_04_stktex_generic_earth_a.glb",
+      "texture": "stktex_generic_earth_a.png",
+      "meshId": "rbxassetid://134392993063891",
+      "meshSize": [
+        4.168306350708008,
+        1.0680091381072998,
+        21.908348083496094
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartSign_00_stkflag_greenCheckBorard_a": {
+      "modelAssetId": "116855640664126",
+      "glbFile": "build/tracks/gran_paradiso_island/auxstartsign_00_stkflag_greenCheckBorard_a.glb",
+      "texture": "stkflag_greenCheckBorard_a.png",
+      "meshId": "rbxassetid://135686882663090",
+      "meshSize": [
+        21.14041519165039,
+        3.5672836303710938,
+        1.6246362974925432e-06
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartSign_01_stkflag_orangeStartingLine_a": {
+      "modelAssetId": "80371882143557",
+      "glbFile": "build/tracks/gran_paradiso_island/auxstartsign_01_stkflag_orangeStartingLine_a.glb",
+      "texture": "stkflag_orangeStartingLine_a.png",
+      "meshId": "rbxassetid://134832242212067",
+      "meshSize": [
+        9.83853530883789,
+        2.400273323059082,
+        2.938679131148092e-07
+      ],
+      "importFlipY180": true
+    },
+    "AuxBeachballPlayableB_00_stktex_beachball_a": {
+      "modelAssetId": "88432604575104",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbeachballplayableb_00_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://91706822953187",
+      "meshSize": [
+        1.7180144786834717,
+        1.7369931936264038,
+        1.7274775505065918
+      ],
+      "importFlipY180": true
+    },
+    "AuxBeachballPlayableA_00_stktex_beachball_a": {
+      "modelAssetId": "83793105506916",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbeachballplayablea_00_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://121883499079399",
+      "meshSize": [
+        1.7180144786834717,
+        1.7369931936264038,
+        1.7274775505065918
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_00_submesh": {
+      "modelAssetId": "79289370483202",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://136126610020339",
+      "meshSize": [
+        18.05899429321289,
+        8.889898300170898,
+        29.317455291748047
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_01_gfxGlow_green_a": {
+      "modelAssetId": "100496086038873",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://90500330764542",
+      "meshSize": [
+        0.17077061533927917,
+        0.1270301342010498,
+        1.0677480697631836
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_02_gfxGlow_red_a": {
+      "modelAssetId": "99713719302397",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_02_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://73196519549799",
+      "meshSize": [
+        25.53569221496582,
+        6.442131042480469,
+        25.073291778564453
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_03_gfxGlow_yellow_a": {
+      "modelAssetId": "71877082743985",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_03_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://126275954969361",
+      "meshSize": [
+        5.982961177825928,
+        0.44181132316589355,
+        0.8452305793762207
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_04_gfx_lightBlinker_b": {
+      "modelAssetId": "74955448355138",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_04_gfx_lightBlinker_b.glb",
+      "texture": "gfx_lightBlinker_b.png",
+      "meshId": "rbxassetid://71038974334876",
+      "meshSize": [
+        0.6413109302520752,
+        6.556575775146484,
+        2.9511547088623047
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_05_stk_blueTurbine_a": {
+      "modelAssetId": "125311317303424",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_05_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://72646933225814",
+      "meshSize": [
+        18.666608810424805,
+        10.074931144714355,
+        24.57680892944336
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_06_stk_emptyPanel_b": {
+      "modelAssetId": "115931727025189",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_06_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://72842409547801",
+      "meshSize": [
+        46.164276123046875,
+        5.12294864654541,
+        40.02471923828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_07_stk_greyMetal_a": {
+      "modelAssetId": "132828008913306",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_07_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://111621208403549",
+      "meshSize": [
+        46.164276123046875,
+        11.550233840942383,
+        54.47572326660156
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_08_stk_lightGrayMetal_a": {
+      "modelAssetId": "108554213641675",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_08_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://88497401623734",
+      "meshSize": [
+        46.15184783935547,
+        12.09261417388916,
+        53.600791931152344
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_09_stk_metaloverlap_a": {
+      "modelAssetId": "92967693280586",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_09_stk_metaloverlap_a.glb",
+      "texture": "stk_metaloverlap_a.png",
+      "meshId": "rbxassetid://140390865494010",
+      "meshSize": [
+        49.51570510864258,
+        3.4051384925842285,
+        19.677400588989258
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_10_stkflag_TCPLogo_a": {
+      "modelAssetId": "104268766493776",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_10_stkflag_TCPLogo_a.glb",
+      "texture": "stkflag_TCPLogo_a.png",
+      "meshId": "rbxassetid://126956527483755",
+      "meshSize": [
+        19.847061157226562,
+        9.179458618164062,
+        50.06435012817383
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_11_stkkart_wheel_b": {
+      "modelAssetId": "84679203917408",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_11_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://137043037257772",
+      "meshSize": [
+        8.230360984802246,
+        2.4213666915893555,
+        24.612071990966797
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbing512_12_stktex_trijetTCPlivery_a": {
+      "modelAssetId": "75656265800701",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbing512_12_stktex_trijetTCPlivery_a.glb",
+      "texture": "stktex_trijetTCPlivery_a.png",
+      "meshId": "rbxassetid://89798463425768",
+      "meshSize": [
+        50.52420425415039,
+        15.378173828125,
+        60.83763122558594
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirplaneMiniiContrail_00_clouds": {
+      "modelAssetId": "97887808346355",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairplaneminiicontrail_00_clouds.glb",
+      "texture": "clouds.png",
+      "meshId": "rbxassetid://74611643250577",
+      "meshSize": [
+        58.01470947265625,
+        7.937618255615234,
+        581.49267578125
+      ],
+      "importFlipY180": true
+    },
+    "AuxBeachballPlayableC_00_stktex_beachball_a": {
+      "modelAssetId": "106562311297030",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbeachballplayablec_00_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://122331974446143",
+      "meshSize": [
+        1.7180144786834717,
+        1.7369931936264038,
+        1.7274775505065918
+      ],
+      "importFlipY180": true
+    },
+    "AuxBeachballPlay2_00_stktex_beachball_a": {
+      "modelAssetId": "110535097787541",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbeachballplay2_00_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://94487121306401",
+      "meshSize": [
+        4.346196174621582,
+        4.390481948852539,
+        4.366275310516357
+      ],
+      "importFlipY180": true
+    },
+    "AuxBlastObject_00_gfx_distord_AlphaTested": {
+      "modelAssetId": "139613382644363",
+      "glbFile": "build/tracks/gran_paradiso_island/auxblastobject_00_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://123314570841647",
+      "meshSize": [
+        59.7240104675293,
+        13.200000762939453,
+        10.817505836486816
+      ],
+      "importFlipY180": true
+    },
+    "AuxBagageCarrousel1A_00_submesh": {
+      "modelAssetId": "113965811833266",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbagagecarrousel1a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://71665882191790",
+      "meshSize": [
+        3.832437038421631,
+        3.9409265518188477,
+        5.741909980773926
+      ],
+      "importFlipY180": true
+    },
+    "AuxBagageCarrousel1A_01_stk_generic_blackCeramic_a": {
+      "modelAssetId": "115142544677580",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbagagecarrousel1a_01_stk_generic_blackCeramic_a.glb",
+      "texture": "stk_generic_blackCeramic_a.png",
+      "meshId": "rbxassetid://108335467344002",
+      "meshSize": [
+        0.776775598526001,
+        0.3709282875061035,
+        0.7770135998725891
+      ],
+      "importFlipY180": true
+    },
+    "AuxBagageCarrousel1A_02_stk_generic_paper_a": {
+      "modelAssetId": "100169620174185",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbagagecarrousel1a_02_stk_generic_paper_a.glb",
+      "texture": "stk_generic_paper_a.png",
+      "meshId": "rbxassetid://128004782904920",
+      "meshSize": [
+        4.217768669128418,
+        4.831318378448486,
+        6.651800155639648
+      ],
+      "importFlipY180": true
+    },
+    "AuxBagageCarrousel1A_03_stk_generic_pinkCeramic_a": {
+      "modelAssetId": "84285306553700",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbagagecarrousel1a_03_stk_generic_pinkCeramic_a.glb",
+      "texture": "stk_generic_pinkCeramic_a.png",
+      "meshId": "rbxassetid://86298185870250",
+      "meshSize": [
+        0.7190039157867432,
+        0.8842179775238037,
+        0.7192245721817017
+      ],
+      "importFlipY180": true
+    },
+    "AuxBagageCarrousel1A_04_stk_generic_redCeramic_a": {
+      "modelAssetId": "128169858370667",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbagagecarrousel1a_04_stk_generic_redCeramic_a.glb",
+      "texture": "stk_generic_redCeramic_a.png",
+      "meshId": "rbxassetid://80828766976079",
+      "meshSize": [
+        0.5914418697357178,
+        0.21117496490478516,
+        0.5916233658790588
+      ],
+      "importFlipY180": true
+    },
+    "AuxBagageCarrousel1A_05_stk_goldMetal_a": {
+      "modelAssetId": "134389047126090",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbagagecarrousel1a_05_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://74193251471103",
+      "meshSize": [
+        3.29433536529541,
+        4.215384483337402,
+        6.302009582519531
+      ],
+      "importFlipY180": true
+    },
+    "AuxBagageCarrousel1A_06_stktex_beachball_a": {
+      "modelAssetId": "113417068972702",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbagagecarrousel1a_06_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://102333777210679",
+      "meshSize": [
+        2.3879191875457764,
+        2.8056020736694336,
+        5.833540439605713
+      ],
+      "importFlipY180": true
+    },
+    "AuxLandingfieldFenceGhost_00_stk_generic_grid_b": {
+      "modelAssetId": "83872233117730",
+      "glbFile": "build/tracks/gran_paradiso_island/auxlandingfieldfenceghost_00_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://110355294890682",
+      "meshSize": [
+        124.17168426513672,
+        3.8266868591308594,
+        9.18449592590332
+      ],
+      "importFlipY180": true
+    },
+    "AuxLandingfieldFenceGhost_01_stk_greyMetal_a": {
+      "modelAssetId": "129258111700287",
+      "glbFile": "build/tracks/gran_paradiso_island/auxlandingfieldfenceghost_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://139360289665306",
+      "meshSize": [
+        124.17168426513672,
+        0.15373098850250244,
+        9.259136199951172
+      ],
+      "importFlipY180": true
+    },
+    "AuxLandingfieldFenceGhost_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "119426133700511",
+      "glbFile": "build/tracks/gran_paradiso_island/auxlandingfieldfenceghost_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://90837487637384",
+      "meshSize": [
+        124.17168426513672,
+        1.94464111328125,
+        9.259136199951172
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_00_submesh": {
+      "modelAssetId": "106471865982488",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://113940270414595",
+      "meshSize": [
+        48.61273956298828,
+        43.032989501953125,
+        8.78651237487793
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_01_gfxGlow_green_a": {
+      "modelAssetId": "129852343310962",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://100109388760577",
+      "meshSize": [
+        0.42432403564453125,
+        0.9181480407714844,
+        0.1582508087158203
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_02_gfxGlow_red_a": {
+      "modelAssetId": "115484483342328",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_02_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://114577829448410",
+      "meshSize": [
+        39.9054069519043,
+        11.515445709228516,
+        9.163204193115234
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_03_gfxGlow_yellow_a": {
+      "modelAssetId": "114560684726972",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_03_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://90596397596586",
+      "meshSize": [
+        7.75018835067749,
+        3.7699813842773438,
+        0.8901084661483765
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_04_gfx_lightBlinker_b": {
+      "modelAssetId": "77971635512892",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_04_gfx_lightBlinker_b.glb",
+      "texture": "gfx_lightBlinker_b.png",
+      "meshId": "rbxassetid://91452147321949",
+      "meshSize": [
+        3.0891964435577393,
+        6.573459625244141,
+        9.341438293457031
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_05_stk_blueTurbine_a": {
+      "modelAssetId": "103738342688682",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_05_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://135807033328012",
+      "meshSize": [
+        47.12236785888672,
+        27.595563888549805,
+        5.571000099182129
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_06_stk_emptyPanel_b": {
+      "modelAssetId": "92500628468656",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_06_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://126996904526929",
+      "meshSize": [
+        53.11306381225586,
+        51.30122375488281,
+        5.938498497009277
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_07_stk_greyMetal_a": {
+      "modelAssetId": "90901311620033",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_07_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://70807938004979",
+      "meshSize": [
+        52.517059326171875,
+        52.010719299316406,
+        7.194808006286621
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_08_stk_lightGrayMetal_a": {
+      "modelAssetId": "108872392573466",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_08_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://119072512961375",
+      "meshSize": [
+        54.961647033691406,
+        52.47563171386719,
+        7.944948196411133
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_09_stk_metaloverlap_a": {
+      "modelAssetId": "96527834851758",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_09_stk_metaloverlap_a.glb",
+      "texture": "stk_metaloverlap_a.png",
+      "meshId": "rbxassetid://107978848139146",
+      "meshSize": [
+        60.19146728515625,
+        39.31241226196289,
+        4.576205253601074
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_10_stkflag_cupcakeAirwayLogo_a": {
+      "modelAssetId": "72026451223670",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_10_stkflag_cupcakeAirwayLogo_a.glb",
+      "texture": "stkflag_cupcakeAirwayLogo_a.png",
+      "meshId": "rbxassetid://108245849886545",
+      "meshSize": [
+        9.87254524230957,
+        13.119672775268555,
+        6.597848892211914
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_11_stkkart_wheel_b": {
+      "modelAssetId": "101684458040020",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_11_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://79068689902301",
+      "meshSize": [
+        15.44732666015625,
+        29.034332275390625,
+        2.7604386806488037
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirbingBehemoth_12_stktex_hexaJetRCAlivery_a": {
+      "modelAssetId": "119734747811871",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairbingbehemoth_12_stktex_hexaJetRCAlivery_a.glb",
+      "texture": "stktex_hexaJetRCAlivery_a.png",
+      "meshId": "rbxassetid://100297010908543",
+      "meshSize": [
+        61.45700454711914,
+        71.2013931274414,
+        16.693939208984375
+      ],
+      "importFlipY180": true
+    },
+    "AuxRunwayMark_00_stk_antennaSign_a": {
+      "modelAssetId": "101824036174404",
+      "glbFile": "build/tracks/gran_paradiso_island/auxrunwaymark_00_stk_antennaSign_a.glb",
+      "texture": "stk_antennaSign_a.png",
+      "meshId": "rbxassetid://91375223121536",
+      "meshSize": [
+        48.73835754394531,
+        0.2785811424255371,
+        170.9224853515625
+      ],
+      "importFlipY180": true
+    },
+    "AuxAirplaneContrail_00_clouds": {
+      "modelAssetId": "88504694043219",
+      "glbFile": "build/tracks/gran_paradiso_island/auxairplanecontrail_00_clouds.glb",
+      "texture": "clouds.png",
+      "meshId": "rbxassetid://111083801746113",
+      "meshSize": [
+        74.01470947265625,
+        7.937618255615234,
+        599.7095947265625
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterfallLagoon_00_stktex_waterfall_a": {
+      "modelAssetId": "127787213745024",
+      "glbFile": "build/tracks/gran_paradiso_island/auxwaterfalllagoon_00_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://97974568284875",
+      "meshSize": [
+        3.858264923095703,
+        20.34385871887207,
+        4.58296012878418
+      ],
+      "importFlipY180": true
+    },
+    "AuxRunwaySkidway_00_stk_darkSkidMark_a": {
+      "modelAssetId": "75809286923397",
+      "glbFile": "build/tracks/gran_paradiso_island/auxrunwayskidway_00_stk_darkSkidMark_a.glb",
+      "texture": "stk_darkSkidMark_a.png",
+      "meshId": "rbxassetid://124515521516849",
+      "meshSize": [
+        27.008291244506836,
+        0.01166832447052002,
+        166.289794921875
+      ],
+      "importFlipY180": true
+    },
+    "AuxBeachballPlay_00_stktex_beachball_a": {
+      "modelAssetId": "122217150391119",
+      "glbFile": "build/tracks/gran_paradiso_island/auxbeachballplay_00_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://82659982378164",
+      "meshSize": [
+        1.7180144786834717,
+        1.7369931936264038,
+        1.7274775505065918
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_accacia_a_00_stk_accacia_a": {
+      "modelAssetId": "76694475949206",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_accacia_a_00_stk_accacia_a.glb",
+      "texture": "stk_accacia_a.png",
+      "meshId": "rbxassetid://108055460223500",
+      "meshSize": [
+        3.6489,
+        5.1545,
+        4.8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_agave_a_00_stktex_agave_a": {
+      "modelAssetId": "134410796644800",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_agave_a_00_stktex_agave_a.glb",
+      "texture": "stktex_agave_a.png",
+      "meshId": "rbxassetid://118611578263604",
+      "meshSize": [
+        3.2628,
+        1.5793,
+        3.1618
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_00_submesh": {
+      "modelAssetId": "89593138657163",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_armchair_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://139521783784972",
+      "meshSize": [
+        0.734271764755249,
+        0.08708776533603668,
+        0.8298531770706177
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_01_stk_generic_wickerA": {
+      "modelAssetId": "132766647987090",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_armchair_a_01_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://97937895951205",
+      "meshSize": [
+        0.9398552179336548,
+        1.2722160816192627,
+        1.1039042472839355
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekGirlCheering_a_00_submesh": {
+      "modelAssetId": "131205545989211",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_aztekgirlcheering_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://90173251580907",
+      "meshSize": [
+        0.3341439366340637,
+        0.36818861961364746,
+        0.34510359168052673
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekGirlCheering_a_01_stktex_aztekGirlBody_a": {
+      "modelAssetId": "91565090448649",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_aztekgirlcheering_a_01_stktex_aztekGirlBody_a.glb",
+      "texture": "stktex_aztekGirlBody_a.png",
+      "meshId": "rbxassetid://118330652029390",
+      "meshSize": [
+        0.4526218771934509,
+        1.3400578498840332,
+        0.5214122533798218
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekGirlCheering_a_02_stktex_aztekGirlFace_a": {
+      "modelAssetId": "80674088497031",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_aztekgirlcheering_a_02_stktex_aztekGirlFace_a.glb",
+      "texture": "stktex_aztekGirlFace_a.png",
+      "meshId": "rbxassetid://82516119961188",
+      "meshSize": [
+        0.4093801975250244,
+        0.7369868755340576,
+        0.3830951452255249
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekVase_a_00_stk_generic_blackCeramic_a": {
+      "modelAssetId": "85101520961288",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_aztekvase_a_00_stk_generic_blackCeramic_a.glb",
+      "texture": "stk_generic_blackCeramic_a.png",
+      "meshId": "rbxassetid://92448602990829",
+      "meshSize": [
+        1.8001352548599243,
+        0.8217124938964844,
+        1.8001352548599243
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekVase_a_01_stk_generic_pinkCeramic_a": {
+      "modelAssetId": "78254839264597",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_aztekvase_a_01_stk_generic_pinkCeramic_a.glb",
+      "texture": "stk_generic_pinkCeramic_a.png",
+      "meshId": "rbxassetid://114831248006513",
+      "meshSize": [
+        1.6662534475326538,
+        2.014679193496704,
+        1.6662534475326538
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekVase_a_02_stk_generic_redCeramic_a": {
+      "modelAssetId": "88627759348992",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_aztekvase_a_02_stk_generic_redCeramic_a.glb",
+      "texture": "stk_generic_redCeramic_a.png",
+      "meshId": "rbxassetid://75313041730505",
+      "meshSize": [
+        1.3706343173980713,
+        0.4588158130645752,
+        1.3706350326538086
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_00_stk_generic_wickerA": {
+      "modelAssetId": "82626670897986",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_bambootorch_a_00_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://104863824481924",
+      "meshSize": [
+        0.7432100772857666,
+        1.522749900817871,
+        0.7432100176811218
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_01_stktex_animatedFire_a": {
+      "modelAssetId": "106314552435654",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_bambootorch_a_01_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://109955496276975",
+      "meshSize": [
+        0.7732009887695312,
+        0.7732009887695312,
+        0.7732009887695312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_02_stktex_generic_bambooB": {
+      "modelAssetId": "122256254809837",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_bambootorch_a_02_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://94448994999455",
+      "meshSize": [
+        0.5936018228530884,
+        6.733172416687012,
+        0.5988767743110657
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_03_stktex_rope_a": {
+      "modelAssetId": "99699968157801",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_bambootorch_a_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://102738028853108",
+      "meshSize": [
+        0.2595426142215729,
+        0.24741172790527344,
+        0.2595426142215729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_beachBarMenu_a_00_stkflag_beachBarMenuLogo_a": {
+      "modelAssetId": "82948057791199",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_beachbarmenu_a_00_stkflag_beachBarMenuLogo_a.glb",
+      "texture": "stkflag_beachBarMenuLogo_a.png",
+      "meshId": "rbxassetid://79204951113230",
+      "meshSize": [
+        0.532589316368103,
+        2.0736637115478516,
+        1.197234869003296
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_beachBarMenu_a_01_stktex_generic_WoodD": {
+      "modelAssetId": "99911184229630",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_beachbarmenu_a_01_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://103250606243817",
+      "meshSize": [
+        0.6575098037719727,
+        1.7544667720794678,
+        1.4000005722045898
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_beachGuy_a_00_stktex_beachGuySwimshort_a": {
+      "modelAssetId": "134460488133928",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_beachguy_a_00_stktex_beachGuySwimshort_a.glb",
+      "texture": "stktex_beachGuySwimshort_a.png",
+      "meshId": "rbxassetid://72366338336236",
+      "meshSize": [
+        0.7374752759933472,
+        1.7695695161819458,
+        0.4815031886100769
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_beachWomen_a_00_submesh": {
+      "modelAssetId": "133416480236404",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_beachwomen_a_00_submesh.glb",
+      "texture": "lib_stklib_beachwomen_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://121030828640691",
+      "meshSize": [
+        0.36956849694252014,
+        0.4692211151123047,
+        0.37101835012435913
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_beachWomen_a_01_stktex_beachWomenBody_a": {
+      "modelAssetId": "105067175520788",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_beachwomen_a_01_stktex_beachWomenBody_a.glb",
+      "texture": "stktex_beachWomenBody_a.png",
+      "meshId": "rbxassetid://115622902389662",
+      "meshSize": [
+        0.5324259996414185,
+        1.4980053901672363,
+        0.760725736618042
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_beachWomen_a_02_stktex_beachwomenEye_a": {
+      "modelAssetId": "98313238594042",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_beachwomen_a_02_stktex_beachwomenEye_a.glb",
+      "texture": "stktex_beachwomenEye_a.png",
+      "meshId": "rbxassetid://124646756794056",
+      "meshSize": [
+        0.1945931762456894,
+        0.08156514167785645,
+        0.041752900928258896
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFenceGate_a_00_stk_generic_grid_b": {
+      "modelAssetId": "133275231426455",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencegate_a_00_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://102072151991761",
+      "meshSize": [
+        2.84466887023882e-06,
+        4.335725784301758,
+        32.53921890258789
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFenceGate_a_01_stk_generic_ironA": {
+      "modelAssetId": "138749113501308",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencegate_a_01_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://118073203639987",
+      "meshSize": [
+        0.16047395765781403,
+        5.730801582336426,
+        32.82125473022461
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFenceGate_a_02_stk_greyMetal_a": {
+      "modelAssetId": "95048910373917",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencegate_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://109053282103041",
+      "meshSize": [
+        1.2759616374969482,
+        6.745386123657227,
+        15.075961112976074
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFenceGate_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "98130378704660",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencegate_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://74720375127970",
+      "meshSize": [
+        1.04214608669281,
+        1.1401898860931396,
+        34.042144775390625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFenceGate_a_04_stktex_generic_waterConcreteA": {
+      "modelAssetId": "123480885989519",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencegate_a_04_stktex_generic_waterConcreteA.glb",
+      "texture": "stktex_generic_waterConcreteA.png",
+      "meshId": "rbxassetid://126146541955311",
+      "meshSize": [
+        0.3473840355873108,
+        0.07708978652954102,
+        34.042144775390625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_00_submesh": {
+      "modelAssetId": "110144097173138",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencepost_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://96906630718088",
+      "meshSize": [
+        1.1570124626159668,
+        3.4399752616882324,
+        0.9360004663467407
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_01_stk_greyMetal_a": {
+      "modelAssetId": "88511491207464",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencepost_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://96054275710419",
+      "meshSize": [
+        0.7488004565238953,
+        3.4320006370544434,
+        0.7488002181053162
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "120032140196153",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencepost_a_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://130537169627492",
+      "meshSize": [
+        0.8380316495895386,
+        0.5999999046325684,
+        0.820526659488678
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "95512660501749",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencepost_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://135490139287575",
+      "meshSize": [
+        1.2308472394943237,
+        2.5208640098571777,
+        1.2308472394943237
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_04_stktex_rope_a": {
+      "modelAssetId": "88752705905557",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfencepost_a_04_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://111139178520138",
+      "meshSize": [
+        0.11605554819107056,
+        2.5824642181396484,
+        0.04992002248764038
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_00_submesh": {
+      "modelAssetId": "81634526684130",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfence_a_00_submesh.glb",
+      "texture": "lib_stklib_electricalfence_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://125649788654214",
+      "meshSize": [
+        1.1570124626159668,
+        5.065407752990723,
+        1.5701751708984375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_01_gfxGlow_yellow_a": {
+      "modelAssetId": "103203079228743",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfence_a_01_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://130647045098110",
+      "meshSize": [
+        0.3325125575065613,
+        0.6352627277374268,
+        0.24147173762321472
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_02_stk_greyMetal_a": {
+      "modelAssetId": "97841953379766",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfence_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://118532267554509",
+      "meshSize": [
+        1.1120469570159912,
+        4.310665607452393,
+        0.7488001585006714
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "81506022997229",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfence_a_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://79152782585903",
+      "meshSize": [
+        0.9847398996353149,
+        0.9299280643463135,
+        0.820526659488678
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "93582799878465",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfence_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://81519075027774",
+      "meshSize": [
+        1.2308472394943237,
+        0.5208638906478882,
+        1.2308472394943237
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_05_stktex_rope_a": {
+      "modelAssetId": "123829103118387",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_electricalfence_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://100349419165123",
+      "meshSize": [
+        1.016006350517273,
+        3.722487688064575,
+        0.16145294904708862
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fern_a_00_stktex_fern_diff_a": {
+      "modelAssetId": "88895878874662",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fern_a_00_stktex_fern_diff_a.glb",
+      "texture": "stktex_fern_diff_a.png",
+      "meshId": "rbxassetid://72827777582236",
+      "meshSize": [
+        4.783243179321289,
+        2.2124338150024414,
+        4.165684700012207
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "70664315296159",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://99867401186704",
+      "meshSize": [
+        0.47449854016304016,
+        0.5440810322761536,
+        0.47470322251319885
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_StklibFitchbarrelABodypartb_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "110604748718362",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_stklibfitchbarrelabodypartb_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://116367348612019",
+      "meshSize": [
+        0.19083964824676514,
+        0.4039495289325714,
+        0.7716076970100403
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_StklibFitchbarrelABodypartc_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "104751625986674",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_stklibfitchbarrelabodypartc_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://114830224252868",
+      "meshSize": [
+        0.339819073677063,
+        0.5395079851150513,
+        1.0578522682189941
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_StklibFitchbarrelABodypartd_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "117983957836303",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_stklibfitchbarrelabodypartd_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://84371262610209",
+      "meshSize": [
+        0.17915809154510498,
+        0.5099742412567139,
+        0.9599373936653137
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_StklibFitchbarrelABodyparte_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "111743183898023",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_stklibfitchbarrelabodyparte_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://94353753031738",
+      "meshSize": [
+        0.6582767963409424,
+        0.5932080149650574,
+        0.6588072180747986
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_StklibFitchbarrelABottom_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "120688179813308",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_stklibfitchbarrelabottom_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://94617157312767",
+      "meshSize": [
+        1.3180091381072998,
+        0.05105200409889221,
+        1.4264061450958252
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_StklibFitchbarrelACover_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "112448392699603",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_stklibfitchbarrelacover_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://96575562745672",
+      "meshSize": [
+        1.3920331001281738,
+        0.1262878179550171,
+        1.3920332193374634
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fitchBarrel_a_StklibFitchbarrelAMain_00_stklib_fitchBarrel_ao_a": {
+      "modelAssetId": "130884205771567",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_fitchbarrel_a_stklibfitchbarrelamain_00_stklib_fitchBarrel_ao_a.glb",
+      "texture": "stklib_fitchBarrel_ao_a.png",
+      "meshId": "rbxassetid://137913032253605",
+      "meshSize": [
+        1.4262770414352417,
+        1.4299437999725342,
+        1.4262771606445312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_gnuMeditation_a_00_stktex_gnuMeditation_a": {
+      "modelAssetId": "84309825857838",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_gnumeditation_a_00_stktex_gnuMeditation_a.glb",
+      "texture": "stktex_gnuMeditation_a.png",
+      "meshId": "rbxassetid://136369857920111",
+      "meshSize": [
+        2.19929838180542,
+        1.4188014268875122,
+        0.817022979259491
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_gnuMeditation_a_01_stktex_gnuMeditation_fur": {
+      "modelAssetId": "102486209140426",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_gnumeditation_a_01_stktex_gnuMeditation_fur.glb",
+      "texture": "stktex_gnuMeditation_fur.png",
+      "meshId": "rbxassetid://128459859089631",
+      "meshSize": [
+        0.4111916422843933,
+        0.42976951599121094,
+        0.3793770670890808
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_00_submesh": {
+      "modelAssetId": "117186909735983",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_00_submesh.glb",
+      "texture": "lib_stklib_greenradiotower_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://133942336726111",
+      "meshSize": [
+        2.9830689430236816,
+        54.68736267089844,
+        6.006866455078125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_01_gfxGlow_red_a": {
+      "modelAssetId": "90608180140144",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_01_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://104281951033072",
+      "meshSize": [
+        0.3143187463283539,
+        0.4972381591796875,
+        0.3143187165260315
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_02_stk_antennaSign_a": {
+      "modelAssetId": "74909879635795",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_02_stk_antennaSign_a.glb",
+      "texture": "stk_antennaSign_a.png",
+      "meshId": "rbxassetid://140364279184304",
+      "meshSize": [
+        1.736257217999082e-07,
+        1.1393942832946777,
+        1.9860467910766602
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_03_stk_emptyPanel_a": {
+      "modelAssetId": "129148422265855",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_03_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://99423696962613",
+      "meshSize": [
+        1.8178821802139282,
+        2.606673002243042,
+        3.9313910007476807
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_04_stk_generic_grid_b": {
+      "modelAssetId": "130635453759705",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_04_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://82532310828774",
+      "meshSize": [
+        3.5197553634643555,
+        2.0623793601989746,
+        5.785032749176025
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_05_stk_generic_ironA": {
+      "modelAssetId": "87881555914851",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_05_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://128401993307305",
+      "meshSize": [
+        3.567941427230835,
+        57.03664779663086,
+        5.851480960845947
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_06_stk_metalDoor_a": {
+      "modelAssetId": "122612883871593",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_06_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://84344872727750",
+      "meshSize": [
+        0.11473239958286285,
+        1.8115949630737305,
+        1.3465825319290161
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_07_stktex_generic_concreteA": {
+      "modelAssetId": "129366455112357",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_07_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://88590424824220",
+      "meshSize": [
+        3.915445327758789,
+        59.300628662109375,
+        6.40079927444458
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_greenRadioTower_a_08_stktex_rope_a": {
+      "modelAssetId": "109780388367328",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_greenradiotower_a_08_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://102453353629247",
+      "meshSize": [
+        0.6420440673828125,
+        50.57322311401367,
+        3.550503730773926
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_00_submesh": {
+      "modelAssetId": "75646620173389",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://115377879680513",
+      "meshSize": [
+        48.99971008300781,
+        8.840608596801758,
+        46.16164016723633
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_01_gfxGlow_yellow_a": {
+      "modelAssetId": "88223894494128",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_01_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://97214011918634",
+      "meshSize": [
+        8.324984550476074,
+        0.8729671239852905,
+        1.059380292892456
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_02_stk_blueTurbine_a": {
+      "modelAssetId": "87319937390372",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_02_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://135401852952072",
+      "meshSize": [
+        50.66661071777344,
+        5.374813079833984,
+        16.000003814697266
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_03_stk_emptyPanel_b": {
+      "modelAssetId": "110549677167668",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_03_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://140338865540743",
+      "meshSize": [
+        56.55547332763672,
+        5.728945255279541,
+        43.31886291503906
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_04_stk_greyMetal_a": {
+      "modelAssetId": "76113423616656",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_04_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://77110679026614",
+      "meshSize": [
+        56.55547332763672,
+        7.535452842712402,
+        45.02808380126953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_05_stk_lightGrayMetal_a": {
+      "modelAssetId": "118443636075497",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_05_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://82589148927929",
+      "meshSize": [
+        56.55547332763672,
+        7.449540138244629,
+        45.546363830566406
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_06_stk_metaloverlap_a": {
+      "modelAssetId": "92103203003229",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_06_stk_metaloverlap_a.glb",
+      "texture": "stk_metaloverlap_a.png",
+      "meshId": "rbxassetid://103529862296705",
+      "meshSize": [
+        63.42792892456055,
+        4.324883460998535,
+        28.202587127685547
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_07_stkflag_cupcakeAirwayLogo_a": {
+      "modelAssetId": "102740939249635",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_07_stkflag_cupcakeAirwayLogo_a.glb",
+      "texture": "stkflag_cupcakeAirwayLogo_a.png",
+      "meshId": "rbxassetid://116150656083548",
+      "meshSize": [
+        6.911922454833984,
+        6.57466983795166,
+        11.73529052734375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_08_stkkart_wheel_b": {
+      "modelAssetId": "128785045476129",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_08_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://77024565394399",
+      "meshSize": [
+        4.492588043212891,
+        5.42156982421875,
+        29.31229019165039
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_hexajet_a_09_stktex_hexaJetRCAlivery_a": {
+      "modelAssetId": "80469005308948",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_hexajet_a_09_stktex_hexaJetRCAlivery_a.glb",
+      "texture": "stktex_hexaJetRCAlivery_a.png",
+      "meshId": "rbxassetid://91202649451191",
+      "meshSize": [
+        65.43829345703125,
+        16.25589942932129,
+        70.91497802734375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jetBlast_a_00_submesh": {
+      "modelAssetId": "95825307752775",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_jetblast_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://125070212561085",
+      "meshSize": [
+        5.026390075683594,
+        2.747713565826416,
+        0.26925432682037354
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jetBlast_a_01_stktex_jetBlast_a": {
+      "modelAssetId": "128476626499817",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_jetblast_a_01_stktex_jetBlast_a.glb",
+      "texture": "stktex_jetBlast_a.png",
+      "meshId": "rbxassetid://80748068301959",
+      "meshSize": [
+        5.026390075683594,
+        5.594788551330566,
+        0.26925432682037354
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_00_stktex_jungleLeaf_a": {
+      "modelAssetId": "122321510880451",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_jungletree_a_00_stktex_jungleLeaf_a.glb",
+      "texture": "stktex_jungleLeaf_a.png",
+      "meshId": "rbxassetid://114166317351708",
+      "meshSize": [
+        41.323333740234375,
+        23.99594497680664,
+        33.33636474609375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_StklibJungletreeA_00_stktex_generic_WoodB": {
+      "modelAssetId": "96208144437176",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_jungletree_a_stklibjungletreea_00_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://129822272765777",
+      "meshSize": [
+        31.955036163330078,
+        33.845027923583984,
+        28.019451141357422
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_b_00_stktex_jungleLeaf_b": {
+      "modelAssetId": "88363013855619",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_jungletree_b_00_stktex_jungleLeaf_b.glb",
+      "texture": "stktex_jungleLeaf_b.png",
+      "meshId": "rbxassetid://96573343982435",
+      "meshSize": [
+        4.883770942687988,
+        4.930203437805176,
+        5.919568061828613
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_b_01_stktex_treeBark_a": {
+      "modelAssetId": "121076949784123",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_jungletree_b_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://107507373487235",
+      "meshSize": [
+        3.6155099868774414,
+        5.3581085205078125,
+        3.367957592010498
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_00_stk_goldMetal_a": {
+      "modelAssetId": "136150547938557",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_loudspeaker_a_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://73401436591944",
+      "meshSize": [
+        0.7554998397827148,
+        0.13676071166992188,
+        1.7810765504837036
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_01_stk_greyMetal_a": {
+      "modelAssetId": "106423461910531",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_loudspeaker_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://126762759678630",
+      "meshSize": [
+        0.36197522282600403,
+        7.955841541290283,
+        0.3619752526283264
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "139555454569847",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_loudspeaker_a_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://97828198470387",
+      "meshSize": [
+        2.0701022148132324,
+        1.9381155967712402,
+        4.2602081298828125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "139482754892328",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_loudspeaker_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://113786007263406",
+      "meshSize": [
+        2.1204633712768555,
+        0.7969999313354492,
+        3.115722179412842
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "121460444625302",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_loudspeaker_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://119441642698906",
+      "meshSize": [
+        1.349265217781067,
+        0.9953519701957703,
+        1.3492650985717773
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_05_stktex_rope_a": {
+      "modelAssetId": "80098608396799",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_loudspeaker_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://94327927635134",
+      "meshSize": [
+        1.0109663009643555,
+        7.520524978637695,
+        0.8582979440689087
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPalmTree_a_00_stktex_lowPalmLeaf_a": {
+      "modelAssetId": "108156101805252",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_lowpalmtree_a_00_stktex_lowPalmLeaf_a.glb",
+      "texture": "stktex_lowPalmLeaf_a.png",
+      "meshId": "rbxassetid://104006046571891",
+      "meshSize": [
+        12.2802,
+        12.2811,
+        10.6449
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPalmTree_a_01_stktex_lowPalmTree_a": {
+      "modelAssetId": "110237642915039",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_lowpalmtree_a_01_stktex_lowPalmTree_a.glb",
+      "texture": "stktex_lowPalmTree_a.png",
+      "meshId": "rbxassetid://73167185969682",
+      "meshSize": [
+        3.9433,
+        15.6355,
+        3.9433
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_luggage_a_00_stk_generic_paper_a": {
+      "modelAssetId": "90556865804464",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_luggage_a_00_stk_generic_paper_a.glb",
+      "texture": "stk_generic_paper_a.png",
+      "meshId": "rbxassetid://72134146003425",
+      "meshSize": [
+        0.4621697664260864,
+        1.0639342069625854,
+        1.371180534362793
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_luggage_a_01_stk_goldMetal_a": {
+      "modelAssetId": "131607947288350",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_luggage_a_01_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://88043122932396",
+      "meshSize": [
+        0.09453181177377701,
+        0.020454883575439453,
+        0.8378100991249084
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_luggage_a_02_stkt_rustedMetal_a": {
+      "modelAssetId": "135910563124484",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_luggage_a_02_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://75872897010427",
+      "meshSize": [
+        0.21555759012699127,
+        0.020455121994018555,
+        0.8680581450462341
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_monkeyCheering_a_00_submesh": {
+      "modelAssetId": "128058126546213",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_monkeycheering_a_00_submesh.glb",
+      "texture": "lib_stklib_monkeycheering_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://136818499038854",
+      "meshSize": [
+        0.009154587984085083,
+        0.04094226658344269,
+        0.006982725579291582
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_monkeyCheering_a_01_stktex_monkey_a": {
+      "modelAssetId": "88388689188855",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_monkeycheering_a_01_stktex_monkey_a.glb",
+      "texture": "stktex_monkey_a.png",
+      "meshId": "rbxassetid://96447299986428",
+      "meshSize": [
+        0.7959253787994385,
+        0.7024691104888916,
+        0.36456793546676636
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "112300338449405",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_oldschoollamp_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://111135232767699",
+      "meshSize": [
+        0.2083272933959961,
+        0.34672218561172485,
+        0.20832733809947968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_01_stk_generic_grid_b": {
+      "modelAssetId": "124719213117859",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_oldschoollamp_a_01_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://75437578399384",
+      "meshSize": [
+        0.24917839467525482,
+        0.4543851315975189,
+        0.2491784691810608
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_02_stk_goldMetal_a": {
+      "modelAssetId": "122557012656481",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_oldschoollamp_a_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://122138138241691",
+      "meshSize": [
+        0.1479782909154892,
+        0.08650967478752136,
+        0.1479783058166504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "83182148120322",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_oldschoollamp_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://74596803246189",
+      "meshSize": [
+        1.9255156517028809,
+        0.9807777404785156,
+        1.4510315656661987
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "81333768621430",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_oldschoollamp_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://84225546668208",
+      "meshSize": [
+        0.3221640884876251,
+        0.32216399908065796,
+        0.322163850069046
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_05_stktex_rope_a": {
+      "modelAssetId": "128076607194466",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_oldschoollamp_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://75926479649478",
+      "meshSize": [
+        1.408888339996338,
+        0.7574966549873352,
+        0.22617894411087036
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_00_stk_glassOrangeCocktail_a": {
+      "modelAssetId": "118147552602043",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_orangecocktail_a_00_stk_glassOrangeCocktail_a.glb",
+      "texture": "stk_glassOrangeCocktail_a.png",
+      "meshId": "rbxassetid://72268206633150",
+      "meshSize": [
+        0.13716819882392883,
+        0.08195607364177704,
+        0.18034905195236206
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_StklibOrangecocktailAMain_00_stk_glassOrangeCocktail_a": {
+      "modelAssetId": "75811862669602",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_orangecocktail_a_stkliborangecocktailamain_00_stk_glassOrangeCocktail_a.glb",
+      "texture": "stk_glassOrangeCocktail_a.png",
+      "meshId": "rbxassetid://128561254852893",
+      "meshSize": [
+        0.27216005325317383,
+        0.33186882734298706,
+        0.27216005325317383
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_StklibOrangecocktailAMain_01_stk_orangeFruit_a": {
+      "modelAssetId": "128827798237603",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_orangecocktail_a_stkliborangecocktailamain_01_stk_orangeFruit_a.glb",
+      "texture": "stk_orangeFruit_a.png",
+      "meshId": "rbxassetid://111977303653729",
+      "meshSize": [
+        0.011479806154966354,
+        0.20000004768371582,
+        0.20000004768371582
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_StklibOrangecocktailAMain_02_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "98951218065580",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_orangecocktail_a_stkliborangecocktailamain_02_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://80194709833624",
+      "meshSize": [
+        0.08890844881534576,
+        0.35807305574417114,
+        0.2006409466266632
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_00_stktex_palmLeafDry_a": {
+      "modelAssetId": "137934255078480",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_palmtree_a_00_stktex_palmLeafDry_a.glb",
+      "texture": "stktex_palmLeafDry_a.png",
+      "meshId": "rbxassetid://102118030358661",
+      "meshSize": [
+        8.5658,
+        14.7275,
+        8.3016
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_01_stktex_palmLeaf_a": {
+      "modelAssetId": "100137676787633",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_palmtree_a_01_stktex_palmLeaf_a.glb",
+      "texture": "stktex_palmLeaf_a.png",
+      "meshId": "rbxassetid://86136166628298",
+      "meshSize": [
+        19.9656,
+        14.2786,
+        17.1968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "114996636416368",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_palmtree_a_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://117135721855854",
+      "meshSize": [
+        5.693,
+        29.9458,
+        4.026
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_princessSaraDepartureAirport_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "107397644512707",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_princesssaradepartureairport_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://100828984107975",
+      "meshSize": [
+        0.6851511001586914,
+        2.822890281677246,
+        14.716452598571777
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_princessSaraDepartureAirport_a_01_stk_emptyPanel_a": {
+      "modelAssetId": "110300192201857",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_princesssaradepartureairport_a_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://79949471234689",
+      "meshSize": [
+        1.3192020654678345,
+        7.481784343719482,
+        15.000000953674316
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_princessSaraDepartureAirport_a_02_stk_emptyPanel_b": {
+      "modelAssetId": "109173254082970",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_princesssaradepartureairport_a_02_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://106271624613212",
+      "meshSize": [
+        1.4184420108795166,
+        7.531783580780029,
+        15.000000953674316
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_princessSaraDepartureAirport_a_03_stktex_flightList_a": {
+      "modelAssetId": "122374853613569",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_princesssaradepartureairport_a_03_stktex_flightList_a.glb",
+      "texture": "stktex_flightList_a.png",
+      "meshId": "rbxassetid://88042409614879",
+      "meshSize": [
+        0.921896755695343,
+        5.558722496032715,
+        14.000000953674316
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_princessSaraDepartureAirport_a_04_stktex_screenDepartureBack_a": {
+      "modelAssetId": "93322278555971",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_princesssaradepartureairport_a_04_stktex_screenDepartureBack_a.glb",
+      "texture": "stktex_screenDepartureBack_a.png",
+      "meshId": "rbxassetid://95547337004062",
+      "meshSize": [
+        1.3192009925842285,
+        7.481783866882324,
+        14.000000953674316
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redCrab_a_00_stk_redCrab_a": {
+      "modelAssetId": "110585158717576",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_redcrab_a_00_stk_redCrab_a.glb",
+      "texture": "stk_redCrab_a.png",
+      "meshId": "rbxassetid://88193871807746",
+      "meshSize": [
+        5.293482780456543,
+        2.9240570068359375,
+        4.2633161544799805
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "114902561679243",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_redflowerbush_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://81558850272090",
+      "meshSize": [
+        0.9159108400344849,
+        4.212584495544434,
+        3.5623090267181396
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_01_stktex_greenBrush_a": {
+      "modelAssetId": "85574840130455",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_redflowerbush_a_01_stktex_greenBrush_a.glb",
+      "texture": "stktex_greenBrush_a.png",
+      "meshId": "rbxassetid://82809320900776",
+      "meshSize": [
+        0.9187279343605042,
+        2.07135009765625,
+        3.272027015686035
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_02_stktex_redFlower_a": {
+      "modelAssetId": "78519074994328",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_redflowerbush_a_02_stktex_redFlower_a.glb",
+      "texture": "stktex_redFlower_a.png",
+      "meshId": "rbxassetid://140244270483198",
+      "meshSize": [
+        2.360816478729248,
+        3.393968105316162,
+        3.060659646987915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redParrot_a_00_stktex_redParrot_a": {
+      "modelAssetId": "71667287488082",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_redparrot_a_00_stktex_redParrot_a.glb",
+      "texture": "stktex_redParrot_a.png",
+      "meshId": "rbxassetid://112693892348396",
+      "meshSize": [
+        0.18852755427360535,
+        0.4831151068210602,
+        0.3049098253250122
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redSeaweed_a_00_stktex_seaFlower_a": {
+      "modelAssetId": "80326132191608",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_redseaweed_a_00_stktex_seaFlower_a.glb",
+      "texture": "stktex_seaFlower_a.png",
+      "meshId": "rbxassetid://130810380231085",
+      "meshSize": [
+        15.540488243103027,
+        10.780675888061523,
+        5.556266784667969
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_reef_a_00_stktex_coralBump_a": {
+      "modelAssetId": "132112442080152",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_reef_a_00_stktex_coralBump_a.glb",
+      "texture": "stktex_coralBump_a.png",
+      "meshId": "rbxassetid://96178541145424",
+      "meshSize": [
+        4.817285060882568,
+        4.090808868408203,
+        5.857359409332275
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_reef_a_01_stktex_coralDisk_a": {
+      "modelAssetId": "110321602412746",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_reef_a_01_stktex_coralDisk_a.glb",
+      "texture": "stktex_coralDisk_a.png",
+      "meshId": "rbxassetid://88461210714573",
+      "meshSize": [
+        7.682656764984131,
+        4.103490352630615,
+        8.549805641174316
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_reef_a_StklibReefAMain_00_stktex_stonePurple_a": {
+      "modelAssetId": "88183475180808",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_reef_a_stklibreefamain_00_stktex_stonePurple_a.glb",
+      "texture": "stktex_stonePurple_a.png",
+      "meshId": "rbxassetid://127246667138203",
+      "meshSize": [
+        4.015813827514648,
+        3.8525583744049072,
+        3.999999761581421
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_runwayBeacon_a_00_stk_antennaSign_a": {
+      "modelAssetId": "71359379837967",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_runwaybeacon_a_00_stk_antennaSign_a.glb",
+      "texture": "stk_antennaSign_a.png",
+      "meshId": "rbxassetid://124618122445896",
+      "meshSize": [
+        0.7286224961280823,
+        0.3449537754058838,
+        0.8413405418395996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_runwayBeacon_a_01_stk_darkGrayMetal_a": {
+      "modelAssetId": "70697768680609",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_runwaybeacon_a_01_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://110667132937384",
+      "meshSize": [
+        0.45614299178123474,
+        0.45763111114501953,
+        0.49775493144989014
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_runwayBeacon_a_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "114072557594616",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_runwaybeacon_a_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://101070188167336",
+      "meshSize": [
+        0.6453836560249329,
+        0.4837467670440674,
+        0.74522465467453
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_runwayBeacon_a_03_stktex_generic_waterConcreteA": {
+      "modelAssetId": "121269709266934",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_runwaybeacon_a_03_stktex_generic_waterConcreteA.glb",
+      "texture": "stktex_generic_waterConcreteA.png",
+      "meshId": "rbxassetid://109642523165092",
+      "meshSize": [
+        2.213179111480713,
+        0.8247713446617126,
+        1.6200006008148193
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_runwayBeacon_a_04_stktex_rope_a": {
+      "modelAssetId": "104370776778072",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_runwaybeacon_a_04_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://137161749190269",
+      "meshSize": [
+        1.051901936531067,
+        0.5736249685287476,
+        0.046369969844818115
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "93420375894497",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_sagebrush_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://81558850272090",
+      "meshSize": [
+        0.9159108400344849,
+        4.212584495544434,
+        3.5623090267181396
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a": {
+      "modelAssetId": "91119917628171",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_sagebrush_a_01_stktex_bushSageBrush_diff_a.glb",
+      "texture": "stktex_bushSageBrush_diff_a.png",
+      "meshId": "rbxassetid://82809320900776",
+      "meshSize": [
+        0.9187279343605042,
+        2.07135009765625,
+        3.272027015686035
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a": {
+      "modelAssetId": "101927249067298",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_sagebrush_a_02_stktex_flowerSageBrush_diff_a.glb",
+      "texture": "stktex_flowerSageBrush_diff_a.png",
+      "meshId": "rbxassetid://140244270483198",
+      "meshSize": [
+        2.360816478729248,
+        3.393968105316162,
+        3.060659646987915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_sandCastle_a_00_stk_generic_sand_a": {
+      "modelAssetId": "94159112715175",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_sandcastle_a_00_stk_generic_sand_a.glb",
+      "texture": "stk_generic_sand_a.png",
+      "meshId": "rbxassetid://108328727234428",
+      "meshSize": [
+        4.697420120239258,
+        2.4621424674987793,
+        5.521974563598633
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_saraVertical_a_00_stkflag_saraVertical_a": {
+      "modelAssetId": "105754118986066",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_saravertical_a_00_stkflag_saraVertical_a.glb",
+      "texture": "stkflag_saraVertical_a.png",
+      "meshId": "rbxassetid://116620738518028",
+      "meshSize": [
+        0.010000210255384445,
+        9.992947578430176,
+        2
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_spiralBlueShell_a_00_stk_spiralBlueShell_a": {
+      "modelAssetId": "136383008184984",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_spiralblueshell_a_00_stk_spiralBlueShell_a.glb",
+      "texture": "stk_spiralBlueShell_a.png",
+      "meshId": "rbxassetid://102317351124559",
+      "meshSize": [
+        2.7855072021484375,
+        2.785287380218506,
+        8.344902038574219
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "108540097865004",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_stkvertical_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://88174609819151",
+      "meshSize": [
+        2,
+        9.992947578430176,
+        0.10000026226043701
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_tetrapodUnderwater_a_00_stktex_generic_waterConcreteA": {
+      "modelAssetId": "120635449756089",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_tetrapodunderwater_a_00_stktex_generic_waterConcreteA.glb",
+      "texture": "stktex_generic_waterConcreteA.png",
+      "meshId": "rbxassetid://133182047721118",
+      "meshSize": [
+        24.056663513183594,
+        20.214427947998047,
+        21.432876586914062
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_00_submesh": {
+      "modelAssetId": "123200221507430",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://102352849627102",
+      "meshSize": [
+        18.05899429321289,
+        8.889898300170898,
+        29.317459106445312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_01_gfxGlow_yellow_a": {
+      "modelAssetId": "108718111033959",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_01_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://78587998674516",
+      "meshSize": [
+        5.982961177825928,
+        0.44181132316589355,
+        0.8452286720275879
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_02_stk_blueTurbine_a": {
+      "modelAssetId": "106014997830228",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_02_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://94302322255151",
+      "meshSize": [
+        18.666608810424805,
+        10.074931144714355,
+        24.57680892944336
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_03_stk_emptyPanel_b": {
+      "modelAssetId": "85460493327617",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_03_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://115092333462078",
+      "meshSize": [
+        46.164276123046875,
+        4.388286113739014,
+        40.02471923828125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_04_stk_greyMetal_a": {
+      "modelAssetId": "82892086310604",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_04_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://103812211673252",
+      "meshSize": [
+        46.164276123046875,
+        8.889898300170898,
+        31.396400451660156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_05_stk_lightGrayMetal_a": {
+      "modelAssetId": "84771943803252",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_05_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://119392364981714",
+      "meshSize": [
+        46.15184783935547,
+        10.759157180786133,
+        35.98199462890625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_06_stk_metaloverlap_a": {
+      "modelAssetId": "73881093293334",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_06_stk_metaloverlap_a.glb",
+      "texture": "stk_metaloverlap_a.png",
+      "meshId": "rbxassetid://79681892905050",
+      "meshSize": [
+        49.51570510864258,
+        3.4051384925842285,
+        19.677404403686523
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_07_stkflag_TCPLogo_a": {
+      "modelAssetId": "117850371652205",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_07_stkflag_TCPLogo_a.glb",
+      "texture": "stkflag_TCPLogo_a.png",
+      "meshId": "rbxassetid://86840269703722",
+      "meshSize": [
+        19.847061157226562,
+        9.179458618164062,
+        50.064353942871094
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_trijet_a_08_stktex_trijetTCPlivery_a": {
+      "modelAssetId": "116868547066781",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_trijet_a_08_stktex_trijetTCPlivery_a.glb",
+      "texture": "stktex_trijetTCPlivery_a.png",
+      "meshId": "rbxassetid://126522341790318",
+      "meshSize": [
+        50.52420425415039,
+        15.378173828125,
+        60.83763885498047
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_tropicalPlant_a_00_stktex_tropicalPlant_a": {
+      "modelAssetId": "79468343350973",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_tropicalplant_a_00_stktex_tropicalPlant_a.glb",
+      "texture": "stktex_tropicalPlant_a.png",
+      "meshId": "rbxassetid://125707901822756",
+      "meshSize": [
+        6.085473537445068,
+        4.208318710327148,
+        5.180091857910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_00_stk_generic_thatch_a": {
+      "modelAssetId": "135212893482477",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_umbrellabeach_a_00_stk_generic_thatch_a.glb",
+      "texture": "stk_generic_thatch_a.png",
+      "meshId": "rbxassetid://78968875170196",
+      "meshSize": [
+        4.896531581878662,
+        1.7174451351165771,
+        4.89653205871582
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_01_stktex_hayFiber_a": {
+      "modelAssetId": "82122484302453",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_umbrellabeach_a_01_stktex_hayFiber_a.glb",
+      "texture": "stktex_hayFiber_a.png",
+      "meshId": "rbxassetid://129349775520062",
+      "meshSize": [
+        5.272809982299805,
+        1.6546165943145752,
+        5.272809982299805
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "84551694386097",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_umbrellabeach_a_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://83044237256655",
+      "meshSize": [
+        0.3352856934070587,
+        4.449432849884033,
+        0.33528566360473633
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodLittleBridge_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "114487857251748",
+      "glbFile": "build/tracks/gran_paradiso_island/lib_stklib_woodlittlebridge_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://129717189104862",
+      "meshSize": [
+        15.314656257629395,
+        0.39558881521224976,
+        8.589029312133789
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "beachball_substitute_cc0.png": "rbxassetid://77108158156661",
+    "gfxGlow_White_a.png": "rbxassetid://124607483706796",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "stk_accacia_a.png": "rbxassetid://129702783931299",
+    "stk_blueTurbine_a.png": "rbxassetid://137345723936255",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_emptyPanel_b.png": "rbxassetid://109650420341570",
+    "stk_generic_blackCeramic_a.png": "rbxassetid://75149022101461",
+    "stk_generic_brickA.png": "rbxassetid://113246862250991",
+    "stk_generic_brickA_Normal.png": "rbxassetid://117552075295783",
+    "stk_generic_colorfabricA.png": "rbxassetid://80350292015235",
+    "stk_generic_grassA.png": "rbxassetid://111017937802632",
+    "stk_generic_greyWall_a.png": "rbxassetid://117735507516081",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_paper_a.png": "rbxassetid://129840150540561",
+    "stk_generic_pinkCeramic_a.png": "rbxassetid://84642313189394",
+    "stk_generic_redCeramic_a.png": "rbxassetid://90395404192820",
+    "stk_generic_sand_a.png": "rbxassetid://99023165843049",
+    "stk_generic_thatch_a.png": "rbxassetid://120604953003157",
+    "stk_generic_wickerA.png": "rbxassetid://133260575603227",
+    "stk_glassOrangeCocktail_a.png": "rbxassetid://72057439287623",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_grassAlpha.png": "rbxassetid://80997198026785",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_metalDoor_a.png": "rbxassetid://98428687671157",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_metaloverlap_a.png": "rbxassetid://76656263113322",
+    "stk_redCrab_a.png": "rbxassetid://115578518054865",
+    "stk_spiralBlueShell_a.png": "rbxassetid://75695314017484",
+    "stkflag_greenCheckBorard_a.png": "rbxassetid://71083678045530",
+    "stkflag_latexBluePinkPattern_a.png": "rbxassetid://96174874667088",
+    "stkflag_orangeBooster_a.png": "rbxassetid://120063844377354",
+    "stkflag_orangeStartingLine_a.png": "rbxassetid://70423318905947",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stkt_rustedMetal_a.png": "rbxassetid://140724136725021",
+    "stktex_agave_a.png": "rbxassetid://138031266468585",
+    "stktex_animatedFire_a.png": "rbxassetid://107555308787970",
+    "stktex_branches_diff_a.png": "rbxassetid://113058669511856",
+    "stktex_bushSageBrush_diff_a.png": "rbxassetid://117239901388469",
+    "stktex_coralBump_a.png": "rbxassetid://92667655157989",
+    "stktex_coralDisk_a.png": "rbxassetid://82537725850365",
+    "stktex_fern_diff_a.png": "rbxassetid://107897423722826",
+    "stktex_flowerSageBrush_diff_a.png": "rbxassetid://93732540677694",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_WoodD.png": "rbxassetid://70750905598090",
+    "stktex_generic_bambooB.png": "rbxassetid://134727241260450",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_earth_a.png": "rbxassetid://73218273690509",
+    "stktex_generic_waterConcreteA.png": "rbxassetid://135546163273479",
+    "stktex_greenBrush_a.png": "rbxassetid://87544672343016",
+    "stktex_hayFiber_a.png": "rbxassetid://110766100107164",
+    "stktex_jungleLeaf_a.png": "rbxassetid://90968824073017",
+    "stktex_lowPalmLeaf_a.png": "rbxassetid://111717421149209",
+    "stktex_lowPalmTree_a.png": "rbxassetid://84058243666350",
+    "stktex_palmLeafDry_a.png": "rbxassetid://110113130487984",
+    "stktex_palmLeaf_a.png": "rbxassetid://114102830983324",
+    "stktex_palmTreeBark_a.png": "rbxassetid://74615528267773",
+    "stktex_redFlower_a.png": "rbxassetid://80951656273639",
+    "stktex_redParrot_a.png": "rbxassetid://132458944077714",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_seaFlower_a.png": "rbxassetid://121781105585907",
+    "stktex_stonePurple_a.png": "rbxassetid://97513619569820",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "stktex_tropicalPlant_a.png": "rbxassetid://107433941835473",
+    "stktex_waterfall_a.png": "rbxassetid://104874926666325",
+    "transparence.png": "rbxassetid://109839352435020",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "clouds.png": "rbxassetid://88017438945589",
+    "gfx_lightBlinker_b.png": "rbxassetid://89411451856005",
+    "island_water.png": "rbxassetid://80691068343293",
+    "japimpact_donator_substitute_cc0.png": "rbxassetid://89601990644204",
+    "lib_stklib_beachwomen_a_00_submesh_vcol_cc0.png": "rbxassetid://107164111654547",
+    "lib_stklib_electricalfence_a_00_submesh_vcol_cc0.png": "rbxassetid://114274719167266",
+    "lib_stklib_greenradiotower_a_00_submesh_vcol_cc0.png": "rbxassetid://120565108935510",
+    "lib_stklib_monkeycheering_a_00_submesh_vcol_cc0.png": "rbxassetid://70952780317014",
+    "skybox-top.png": "rbxassetid://112806192213529",
+    "skybox_side.png": "rbxassetid://133319960636778",
+    "sshot-gran_paradiso_island.png": "rbxassetid://118839567796351",
+    "stk_antennaSign_a_sanitized.png": "rbxassetid://82034773728676",
+    "stk_darkSkidMark_a.png": "rbxassetid://94957212740245",
+    "stk_generic_borderDarkGreenA.png": "rbxassetid://84678260286696",
+    "stk_generic_dirtRoad_a.png": "rbxassetid://116353811433017",
+    "stk_generic_dirtRoad_a_Normal.png": "rbxassetid://81593884324378",
+    "stk_generic_rock_a.png": "rbxassetid://128816474060287",
+    "stk_generic_rock_a_Normal.png": "rbxassetid://136821237756765",
+    "stk_generic_runway_a.png": "rbxassetid://130285462237213",
+    "stk_generic_sandRoad_a.png": "rbxassetid://128248490876811",
+    "stk_orangeFruit_a.png": "rbxassetid://95449225867126",
+    "stkcrowd_lowPoly_a.png": "rbxassetid://113539031863725",
+    "stkflag_TCPLogo_a.png": "rbxassetid://129125430568793",
+    "stkflag_beachBarMenuLogo_a.png": "rbxassetid://130970861870933",
+    "stkflag_cupcakeAirwayLogo_a.png": "rbxassetid://113502532600855",
+    "stkflag_oceanicAirlinesAD_a_sanitized.png": "rbxassetid://77684522870035",
+    "stkflag_saraVertical_a.png": "rbxassetid://92653697009364",
+    "stkflag_transContPostAD_a.png": "rbxassetid://138508608762691",
+    "stkkart_wheel_b.png": "rbxassetid://73040822936434",
+    "stklib_fitchBarrel_ao_a.png": "rbxassetid://78313385710722",
+    "stktex_aztekGirlBody_a.png": "rbxassetid://104711380719360",
+    "stktex_aztekGirlFace_a.png": "rbxassetid://119604801429518",
+    "stktex_beachGuySwimshort_a.png": "rbxassetid://138987122360459",
+    "stktex_beachWomenBody_a.png": "rbxassetid://121744312760908",
+    "stktex_beachwomenEye_a.png": "rbxassetid://128255793525548",
+    "stktex_flightList_a.png": "rbxassetid://97897585315571",
+    "stktex_gnuMeditation_a.png": "rbxassetid://122603833218841",
+    "stktex_gnuMeditation_fur.png": "rbxassetid://76467902285914",
+    "stktex_granParadisoLocation_a.png": "rbxassetid://124243533774990",
+    "stktex_hexaJetRCAlivery_a.png": "rbxassetid://132477269928394",
+    "stktex_itemBannedAirport_a.png": "rbxassetid://130270276433220",
+    "stktex_jetBlast_a.png": "rbxassetid://95857452917534",
+    "stktex_jungleLeaf_b.png": "rbxassetid://129295207685823",
+    "stktex_jungleLiana_b.png": "rbxassetid://91202323755470",
+    "stktex_monkey_a.png": "rbxassetid://77973374340161",
+    "stktex_screenDepartureBack_a.png": "rbxassetid://137161765152060",
+    "stktex_trijetTCPlivery_a.png": "rbxassetid://84653284742788",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://125960382575943",
+    "windows.png": "rbxassetid://104478070025187"
+  },
+  "textureDecalIds": {
+    "beachball_substitute_cc0.png": "114510529759566",
+    "clouds.png": "81261700848669",
+    "gfxGlow_White_a.png": "71259625573094",
+    "gfxGlow_green_a.png": "128178114151219",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "gfx_lightBlinker_b.png": "130525065138697",
+    "island_water.png": "72487836057551",
+    "japimpact_donator_substitute_cc0.png": "132138238232047",
+    "lib_stklib_beachwomen_a_00_submesh_vcol_cc0.png": "103791439508946",
+    "lib_stklib_electricalfence_a_00_submesh_vcol_cc0.png": "85452066913575",
+    "lib_stklib_greenradiotower_a_00_submesh_vcol_cc0.png": "113396169183830",
+    "lib_stklib_monkeycheering_a_00_submesh_vcol_cc0.png": "83027130590286",
+    "skybox-top.png": "139275318011208",
+    "skybox_side.png": "123756434282941",
+    "sshot-gran_paradiso_island.png": "112181365131336",
+    "stk_antennaSign_a_sanitized.png": "79879812796721",
+    "stk_blueTurbine_a.png": "71593901035296",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_darkSkidMark_a.png": "84273153980336",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_emptyPanel_b.png": "111608427269603",
+    "stk_generic_blackCeramic_a.png": "138994814620089",
+    "stk_generic_borderDarkGreenA.png": "99008313090043",
+    "stk_generic_brickA.png": "81190043850874",
+    "stk_generic_brickA_Normal.png": "93399063841475",
+    "stk_generic_colorfabricA.png": "133613373201437",
+    "stk_generic_dirtRoad_a.png": "88535876435093",
+    "stk_generic_dirtRoad_a_Normal.png": "116406461873602",
+    "stk_generic_grassA.png": "83409486120837",
+    "stk_generic_greyWall_a.png": "113275699333706",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_paper_a.png": "90973291478081",
+    "stk_generic_pinkCeramic_a.png": "113863262368434",
+    "stk_generic_redCeramic_a.png": "114694017135750",
+    "stk_generic_rock_a.png": "77468663696844",
+    "stk_generic_rock_a_Normal.png": "120380147549180",
+    "stk_generic_runway_a.png": "138455985849053",
+    "stk_generic_sandRoad_a.png": "103206040407531",
+    "stk_generic_sand_a.png": "124529924765133",
+    "stk_generic_thatch_a.png": "93114783922850",
+    "stk_generic_wickerA.png": "133237410756579",
+    "stk_glassOrangeCocktail_a.png": "132232861390236",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_grassAlpha.png": "135834150767550",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_metalDoor_a.png": "91661723347793",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_metaloverlap_a.png": "94419170119384",
+    "stk_orangeFruit_a.png": "87737471006582",
+    "stk_redCrab_a.png": "131122746979541",
+    "stk_spiralBlueShell_a.png": "100880247491584",
+    "stkcrowd_lowPoly_a.png": "85018157095964",
+    "stkflag_TCPLogo_a.png": "76929720251463",
+    "stkflag_beachBarMenuLogo_a.png": "82732714777864",
+    "stkflag_cupcakeAirwayLogo_a.png": "104225784635400",
+    "stkflag_greenCheckBorard_a.png": "124489846460623",
+    "stkflag_latexBluePinkPattern_a.png": "133270759239103",
+    "stkflag_oceanicAirlinesAD_a_sanitized.png": "129371130037686",
+    "stkflag_orangeBooster_a.png": "105075732228311",
+    "stkflag_orangeStartingLine_a.png": "110800350097190",
+    "stkflag_saraVertical_a.png": "99486499794432",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stkflag_transContPostAD_a.png": "92702994149503",
+    "stkkart_wheel_b.png": "129199168965320",
+    "stklib_fitchBarrel_ao_a.png": "94217516808688",
+    "stkt_rustedMetal_a.png": "84761689681417",
+    "stktex_animatedFire_a.png": "92431654671447",
+    "stktex_aztekGirlBody_a.png": "133887114860837",
+    "stktex_aztekGirlFace_a.png": "94137730923404",
+    "stktex_beachGuySwimshort_a.png": "101438284105682",
+    "stktex_beachWomenBody_a.png": "109606324416616",
+    "stktex_beachwomenEye_a.png": "74034449831969",
+    "stktex_branches_diff_a.png": "100256156807654",
+    "stktex_bushSageBrush_diff_a.png": "103381369552081",
+    "stktex_coralBump_a.png": "103380460944444",
+    "stktex_coralDisk_a.png": "109365226299620",
+    "stktex_fern_diff_a.png": "117670086091797",
+    "stktex_flightList_a.png": "114198201093877",
+    "stktex_flowerSageBrush_diff_a.png": "85075304977852",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_WoodD.png": "123534595187982",
+    "stktex_generic_bambooB.png": "113806465135979",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_earth_a.png": "119611883511382",
+    "stktex_generic_waterConcreteA.png": "114506888297554",
+    "stktex_gnuMeditation_a.png": "107883626091118",
+    "stktex_gnuMeditation_fur.png": "97262370080328",
+    "stktex_granParadisoLocation_a.png": "78254129017003",
+    "stktex_greenBrush_a.png": "82895243001516",
+    "stktex_hayFiber_a.png": "70384823570013",
+    "stktex_hexaJetRCAlivery_a.png": "72644301672324",
+    "stktex_itemBannedAirport_a.png": "138245394374852",
+    "stktex_jetBlast_a.png": "136982001698947",
+    "stktex_jungleLeaf_a.png": "84445239718375",
+    "stktex_jungleLeaf_b.png": "113114983724233",
+    "stktex_jungleLiana_b.png": "138056191023892",
+    "stktex_monkey_a.png": "92647578748104",
+    "stktex_redFlower_a.png": "124309801033046",
+    "stktex_redParrot_a.png": "76203856574706",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_screenDepartureBack_a.png": "137186392187560",
+    "stktex_seaFlower_a.png": "112741335429820",
+    "stktex_stonePurple_a.png": "111810510368463",
+    "stktex_treeBark_a.png": "106378861135502",
+    "stktex_trijetTCPlivery_a.png": "104192139915635",
+    "stktex_tropicalPlant_a.png": "88984903783892",
+    "stktex_waterfall_a.png": "126864886031242",
+    "submesh_00_submesh_vcol_cc0.png": "84551297733898",
+    "transparence.png": "85666126972479",
+    "windows.png": "95049839559537"
+  }
+}

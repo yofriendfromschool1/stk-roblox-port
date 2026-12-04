@@ -100,6 +100,14 @@ CreditsData.MUSIC = {
 		license = "CC-BY-SA 3.0",
 	},
 	{
+		id = "farm",
+		title = "Golden Fields",
+		composer = "Krobonil & OzoneOne",
+		file = "music/farm.ogg",
+		attribution = "Krobonil & OzoneOne (stanza: 0zone0ne and Krobonil)",
+		license = "CC-BY-SA 3.0 (listed as CC-BY-SA v3.0)",
+	},
+	{
 		id = "garden",
 		title = "Secret Garden",
 		composer = "DJ Helium",
@@ -122,6 +130,14 @@ CreditsData.MUSIC = {
 		file = "music/klabauter_dance.ogg",
 		attribution = "Chris Leutwyler (Krobonil)",
 		license = "GPL",
+	},
+	{
+		id = "landing_in_gran_paradiso",
+		title = "Landing in gran paradiso",
+		composer = "Ozoneone & Krobonil",
+		file = "music/landing_in_gran_paradiso.ogg",
+		attribution = "Ozoneone & Krobonil",
+		license = "CC-BY-SA 3.0",
 	},
 	{
 		id = "lose_theme",
@@ -965,6 +981,48 @@ CreditsData.LEDGER = {
 	{
 		asset = "assets/audio/roblox_assets.json music.hacienda (Hacienda music)",
 		author = "Claude Werner (bollen)",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "cornfield_crossing main geometry, props, local textures and collision (40 track meshes, 16 placed, 131 library meshes)",
+		author = "Jean-Manuel Clémençon",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "gran_paradiso_island main geometry, props, local textures and collision (48 track meshes, 54 placed, 139 library meshes)",
+		author = "Jean-Manuel Clémençon",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "cornfield_crossing / gran_paradiso_island shared/library textures (textures/*, library/stklib_*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/tracks/{cornfield_crossing,gran_paradiso_island}/textures/{wood_substitute_cc0,submesh_*_vcol_cc0,lib_*_vcol_cc0}.png, assets/tracks/gran_paradiso_island/textures/{beachball_substitute_cc0,japimpact_donator_substitute_cc0}.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "assets/tracks/{cornfield_crossing,gran_paradiso_island}/textures/stk_antennaSign_a_sanitized.png, assets/tracks/gran_paradiso_island/textures/stkflag_oceanicAirlinesAD_a_sanitized.png",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0 (package default)",
+		scope = "package-level / modified",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.farm (Cornfield Crossing music, "Golden Fields")',
+		author = "Krobonil & OzoneOne (stanza: 0zone0ne and Krobonil)",
+		license = "CC-BY-SA 3.0 (listed as CC-BY-SA v3.0)",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/audio/roblox_assets.json music.landing_in_gran_paradiso (Gran Paradiso Island music)",
+		author = "Ozoneone & Krobonil",
 		license = "CC-BY-SA 3.0",
 		scope = "per-file",
 	},
