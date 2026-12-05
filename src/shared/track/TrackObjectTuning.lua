@@ -90,6 +90,11 @@ TrackObjectTuning.object = table.freeze({
 	-- untuned hit would skate or roll tens of metres (volcano_island road_close signs, minigolf golf balls).
 	-- Horizontal speed a kart impact may give a movable (m/s).
 	MAX_IMPACT_SPEED_MPS = 9.0,
+	-- OpenKart-only: bodies at or below this mass (kg) skip the cap above. The kart-vs-prop impulse already follows the
+	-- mass ratio (`KartSolver.applyObstacleContact`); clamping a light body (gran_paradiso beach balls, mass 5.0,
+	-- scene.xml) after the kart gave up its share left the ball slower than the kart, so the kart re-collided every
+	-- tick, bled from 22 to ~5 m/s and drove through the ball. Heavier bodies (crates, signs, 15 kg golf balls) keep it.
+	LIGHT_BODY_MAX_MASS_KG = 8.0,
 	-- Boxes: ground drag = friction * this * g (stand-in for tumbling losses).
 	BOX_DRAG_FRICTION_MULT = 3.0,
 	-- Spheres: extra constant rolling-resistance deceleration on top of angular damping (m/s^2).

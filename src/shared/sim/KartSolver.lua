@@ -323,6 +323,22 @@ local STUCK_ESCAPE_TICKS = 60
 local DEFAULT_RNG_SEED = 135792468
 local KartSolver = {}
 
+-- Debug-only recorder for single-tick horizontal speed drops and rescues. Off by default; the server debug harness
+-- (`OpenKartDebugHarness` ops `dropLog*`) switches it on. Never read by the simulation.
+KartSolver.debugDrop = { enabled = false, thresholdMps = 10.0, reason = "", log = {} :: { any } }
+local dbgFlags: { stuck: boolean, slide: boolean, contact: boolean, normal: any, material: string, overlap: any } =
+	{ stuck = false, slide = false, contact = false, normal = nil, material = "", overlap = nil }
+
+local lastStepEndVel: { [any]: { x: number, y: number, z: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function pushDebugRecord(record: any)
+	local log = KartSolver.debugDrop.log
+	table.insert(log, record)
+	if #log > 200 then
+		table.remove(log, 1)
+	end
+end
+
 local function coerceSeed(seed: number?): number
 	if type(seed) ~= "number" or seed ~= seed then
 		return DEFAULT_RNG_SEED
@@ -888,6 +904,19 @@ end
 function KartSolver.triggerRescue(state: KartState, targetPos: Vec3, targetYawRad: number): boolean
 	if KartSolver.isRescuing(state) then
 		return false
+	end
+	if KartSolver.debugDrop.enabled then
+		pushDebugRecord({
+			kind = "rescue",
+			reason = KartSolver.debugDrop.reason,
+			kartId = state.profile.kartId,
+			tick = state.race.raceTick,
+			pos = { state.pos.x, state.pos.y, state.pos.z },
+			velBefore = { state.linVel.x, state.linVel.y, state.linVel.z },
+			groundedWheels = state.numWheelsOnGround,
+			material = state.activeMaterialName,
+			resetTriggered = state.resetTriggered,
+		})
 	end
 	state.attachmentType = ItemTuning.ATTACHMENT_NONE
 	state.attachmentTicksLeft = 0
@@ -1696,6 +1725,8 @@ end
 -- Bullet reports kart-vs-terrain hits to Kart::crashed (src/physics/physics.cpp:L667); here a chassis
 -- contact steeper than a drivable surface stands in for that terrain hit.
 local function noteWallCrash(state: KartState, normal: Vec3)
+	dbgFlags.contact = true
+	dbgFlags.normal = normal
 	if normal.y <= KartTuning.collision.drivableNormalMinY then
 		state.wallCrashed = true
 	end
@@ -1838,6 +1869,30 @@ end
 
 -- Raises a kart that ended a cannon flight below the landing surface so it rests above it
 -- (TrackObjectTuning.cannon.LANDING_*). Bullet's wheel rays do this for free upstream.
+-- A grounded chassis that still overlaps the surface after contact resolution (a hard landing that bottoms out the
+-- suspension, a road seam) is lifted out along the ground normal, and loses only its into-surface velocity: Bullet
+-- applies a normal contact impulse only, so tangential speed survives a landing (btKart.cpp suspension rays keep the
+-- wheels on the surface; Kart::crashed zeroes the terrain impulse, kart.cpp:L2376). Returns true when the chassis is free.
+local function liftOutAlongNormal(state: KartState, worldQuery: WorldQuery, halfExtents: Vec3, normal: Vec3): boolean
+	local colCfg = KartTuning.collision
+	local overlapFn = worldQuery.checkChassisOverlap
+	if overlapFn == nil then
+		return false
+	end
+	for i = 1, colCfg.stuckLiftMaxSteps do
+		local lifted = Math3D.add(state.pos, Math3D.scale(normal, colCfg.stuckLiftStepM * i))
+		if not overlapFn(computeBoxCenter(lifted, state.rot, halfExtents), state.rot, halfExtents) then
+			state.pos = lifted
+			local vn = Math3D.dot(state.linVel, normal)
+			if vn < 0.0 then
+				state.linVel = Math3D.sub(state.linVel, Math3D.scale(normal, vn))
+			end
+			return true
+		end
+	end
+	return false
+end
+
 local function liftOutOfSurface(state: KartState, worldQuery: WorldQuery)
 	local cfg = TrackObjectTuning.cannon
 	local origin: Vec3 = { x = state.pos.x, y = state.pos.y + cfg.LANDING_PROBE_UP_M, z = state.pos.z }
@@ -1849,7 +1904,7 @@ local function liftOutOfSurface(state: KartState, worldQuery: WorldQuery)
 	state.lastSafeRot = { w = state.rot.w, x = state.rot.x, y = state.rot.y, z = state.rot.z }
 end
 
-function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQuery, dt: number)
+local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQuery, dt: number)
 	state.prevPos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
 	state.wallCrashed = false
 	state.checkPrevOverride = nil
@@ -2460,6 +2515,8 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 			end
 
 			local hitNormal = Math3D.normalize(sweepHit.normal, { x = 0, y = 1, z = 0 })
+			dbgFlags.slide = true
+			dbgFlags.material = sweepHit.materialName or ""
 			noteWallCrash(state, hitNormal)
 			local skinFrac = colCfg.sweepSkinWidth / deltaDist
 			local frac = math.clamp(sweepHit.fraction, 0.0, 1.0)
@@ -2506,10 +2563,28 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 				break
 			end
 		end
-		if
+		local overlapped =
 			worldQuery.checkChassisOverlap(computeBoxCenter(state.pos, state.rot, halfExtents), state.rot, halfExtents)
-		then
+		local liftNormal = groundNormal
+		for _, wheel in state.wheels do
+			if wheel.isInContact then
+				liftNormal = wheel.contactNormalWS
+				break
+			end
+		end
+		if overlapped and numGrounded > 0 and liftNormal.y > colCfg.drivableNormalMinY then
+			dbgFlags.stuck = true
+			if KartSolver.debugDrop.enabled and (worldQuery :: any).debugOverlap ~= nil then
+				dbgFlags.overlap = (worldQuery :: any).debugOverlap()
+			end
+			overlapped = not liftOutAlongNormal(state, worldQuery, halfExtents, liftNormal)
+		end
+		if overlapped then
 			state.stuckTicks += 1
+			dbgFlags.stuck = true
+			if KartSolver.debugDrop.enabled and (worldQuery :: any).debugOverlap ~= nil then
+				dbgFlags.overlap = (worldQuery :: any).debugOverlap()
+			end
 			local lastSafeOverlaps = worldQuery.checkChassisOverlap(
 				computeBoxCenter(state.lastSafePos, state.lastSafeRot, halfExtents),
 				state.lastSafeRot,
@@ -2526,10 +2601,30 @@ function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQu
 				local blockedDelta = Math3D.sub(state.pos, state.lastSafePos)
 				local blockedLen = Math3D.len(blockedDelta)
 				if blockedLen > 1e-6 then
-					local blockedDir = Math3D.scale(blockedDelta, 1.0 / blockedLen)
-					local vBlocked = Math3D.dot(state.linVel, blockedDir)
-					if vBlocked > 0.0 then
-						state.linVel = Math3D.sub(state.linVel, Math3D.scale(blockedDir, vBlocked))
+					-- Prefer the real surface normal (swept from the last non-overlapping pose) so only the into-surface
+					-- component is removed and tangential speed survives; without one, remove the speed along the blocked
+					-- travel direction.
+					local slideNormal: Vec3? = nil
+					if worldQuery.sweepChassis ~= nil then
+						local safeHit = worldQuery.sweepChassis(
+							computeBoxCenter(state.lastSafePos, state.lastSafeRot, halfExtents),
+							state.lastSafeRot,
+							halfExtents,
+							blockedDelta
+						)
+						if safeHit ~= nil then
+							slideNormal = Math3D.normalize(safeHit.normal, { x = 0, y = 1, z = 0 })
+						end
+					end
+					local vSlide = if slideNormal ~= nil then Math3D.dot(state.linVel, slideNormal) else 0.0
+					if slideNormal ~= nil and vSlide < 0.0 then
+						state.linVel = Math3D.sub(state.linVel, Math3D.scale(slideNormal, vSlide))
+					else
+						local blockedDir = Math3D.scale(blockedDelta, 1.0 / blockedLen)
+						local vBlocked = Math3D.dot(state.linVel, blockedDir)
+						if vBlocked > 0.0 then
+							state.linVel = Math3D.sub(state.linVel, Math3D.scale(blockedDir, vBlocked))
+						end
 					end
 				end
 				state.angVel = { x = 0, y = 0, z = 0 }
@@ -2595,6 +2690,73 @@ local function finalizeExpiredAttachment(
 	state.attachmentInitialSpeed = 0.0
 	clearSwatterState(state)
 	ItemEffectState.setParachuteDrag(state.itemEffect, false)
+end
+
+function KartSolver.step(state: KartState, input: KartInput, worldQuery: WorldQuery, dt: number)
+	local dbg = KartSolver.debugDrop
+	if not dbg.enabled then
+		stepImpl(state, input, worldQuery, dt)
+		return
+	end
+	local vb = state.linVel
+	local velBefore = { x = vb.x, y = vb.y, z = vb.z }
+	local posBefore = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
+	-- Velocity removed between two solver steps (item hit, explosion, rescue, teleport) never shows inside `step`.
+	local lastEnd = lastStepEndVel[state]
+	if lastEnd ~= nil then
+		local hsLast = math.sqrt(lastEnd.x * lastEnd.x + lastEnd.z * lastEnd.z)
+		local hsNow = math.sqrt(vb.x * vb.x + vb.z * vb.z)
+		if hsLast - hsNow > dbg.thresholdMps then
+			pushDebugRecord({
+				kind = "external",
+				kartId = state.profile.kartId,
+				tick = state.race.raceTick,
+				pos = { posBefore.x, posBefore.y, posBefore.z },
+				velBefore = { lastEnd.x, lastEnd.y, lastEnd.z },
+				velAfter = { vb.x, vb.y, vb.z },
+				effectType = state.itemEffect.effectType,
+				isRescue = KartSolver.isRescuing(state),
+				groundedWheels = state.numWheelsOnGround,
+				material = state.activeMaterialName,
+				attachment = state.attachmentType,
+				resetTriggered = state.resetTriggered,
+			})
+		end
+	end
+	local rescuingBefore = KartSolver.isRescuing(state)
+	dbgFlags.stuck, dbgFlags.slide, dbgFlags.contact, dbgFlags.normal, dbgFlags.material = false, false, false, nil, ""
+	dbgFlags.overlap = nil
+	stepImpl(state, input, worldQuery, dt)
+	local hsBefore = math.sqrt(velBefore.x * velBefore.x + velBefore.z * velBefore.z)
+	local va = state.linVel
+	lastStepEndVel[state] = { x = va.x, y = va.y, z = va.z }
+	local hsAfter = math.sqrt(va.x * va.x + va.z * va.z)
+	if hsBefore - hsAfter > dbg.thresholdMps then
+		local _, _, fwd = Math3D.quatBasis(state.rot)
+		local n = dbgFlags.normal
+		pushDebugRecord({
+			kind = "drop",
+			kartId = state.profile.kartId,
+			tick = state.race.raceTick,
+			pos = { posBefore.x, posBefore.y, posBefore.z },
+			posAfter = { state.pos.x, state.pos.y, state.pos.z },
+			velBefore = { velBefore.x, velBefore.y, velBefore.z },
+			velAfter = { va.x, va.y, va.z },
+			groundedWheels = state.numWheelsOnGround,
+			material = state.activeMaterialName,
+			isRescue = rescuingBefore or KartSolver.isRescuing(state),
+			stuckBranch = dbgFlags.stuck,
+			overlap = dbgFlags.overlap,
+			slideHit = dbgFlags.slide,
+			slideMaterial = dbgFlags.material,
+			contactHit = dbgFlags.contact,
+			wallCrashFired = state.wallCrashed,
+			resetTriggered = state.resetTriggered,
+			stuckTicks = state.stuckTicks,
+			lastHitNormal = if n ~= nil then { n.x, n.y, n.z } else nil,
+			fwdY = fwd.y,
+		})
+	end
 end
 
 function KartSolver.stepWithItems(

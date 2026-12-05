@@ -392,6 +392,10 @@ KartTuning.collision = {
 	maxContactResolvePasses = 3, -- positional/velocity manifold resolution iterations per tick
 	-- Replaces Bullet's m_restingContactRestitutionThreshold = 2 ticks (btContactSolverInfo.h:L82)
 	-- because OpenKart's stateless swept/overlap manifold does not track persistent contact lifetimes.
+	-- OpenKart-only (docs/divergences.md): a grounded chassis still overlapping the surface after contact resolution is lifted
+	-- along the ground normal in steps of this size, up to maxSteps, instead of freezing the kart (see stuck guard).
+	stuckLiftStepM = 0.03,
+	stuckLiftMaxSteps = 8,
 	restContactBounceVel = 2.0, -- m/s normal-speed threshold below which wall contact has 0 restitution
 	-- Kart-kart collision impulse constants (src/physics/physics.cpp:L438-L558, data/stk_config.xml:L479)
 	kartImpulse = 3000.0, -- N, collision="3000" (data/stk_config.xml:L479)

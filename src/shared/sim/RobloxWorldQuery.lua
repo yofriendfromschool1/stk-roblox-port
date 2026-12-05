@@ -78,13 +78,21 @@ function RobloxWorldQuery.create(surfacesFolder: Instance): KartSolver.WorldQuer
 
 	local probePart = getOrCreateOverlapProbe()
 
+	-- Debug only (KartSolver.debugDrop): the first part of the latest positive overlap test.
+	local lastOverlap: { name: string, material: any, count: number }? = nil
+
 	local function hasExactOverlap(rbxCf: CFrame, rbxSize: Vector3): boolean
 		if #Workspace:GetPartBoundsInBox(rbxCf, rbxSize, overlapParams) == 0 then
 			return false
 		end
 		probePart.Size = rbxSize
 		probePart.CFrame = rbxCf
-		return #Workspace:GetPartsInPart(probePart, overlapParams) > 0
+		local parts = Workspace:GetPartsInPart(probePart, overlapParams)
+		if #parts > 0 then
+			lastOverlap = { name = parts[1].Name, material = parts[1]:GetAttribute("SurfaceMaterial"), count = #parts }
+			return true
+		end
+		return false
 	end
 
 	local function toSweepHit(result: RaycastResult, frac: number): KartSolver.SweepHit
@@ -201,6 +209,10 @@ function RobloxWorldQuery.create(surfacesFolder: Instance): KartSolver.WorldQuer
 				return toSweepHit(rayRes, 0.0)
 			end
 			return nil
+		end,
+
+		debugOverlap = function(): any
+			return lastOverlap
 		end,
 
 		checkChassisOverlap = function(center: Math3D.Vec3, rot: Math3D.Quat, halfExtents: Math3D.Vec3): boolean

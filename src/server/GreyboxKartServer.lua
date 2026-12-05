@@ -1336,6 +1336,16 @@ function GreyboxKartServer.start()
 					return true
 				end
 				return false
+			elseif op == "dropLogEnable" then
+				KartSolver.debugDrop.enabled = a == true
+				KartSolver.debugDrop.thresholdMps = tonumber(b) or 10.0
+				return KartSolver.debugDrop.enabled
+			elseif op == "dropLogGet" then
+				local copy = table.clone(KartSolver.debugDrop.log)
+				if a == "clear" then
+					table.clear(KartSolver.debugDrop.log)
+				end
+				return copy
 			elseif op == "getTrackObjects" then
 				-- Studio telemetry: every track-object body's pose and sleep state (sim space).
 				local rows = {}
@@ -1949,7 +1959,38 @@ function GreyboxKartServer.start()
 				}
 			end
 
-			local function triggerKartRescue(kState: KartSolver.KartState, prof: KartTuning.KartProfile): boolean
+			-- Debug label for the rescue log (KartSolver.debugDrop): which trigger fired.
+			local function rescueReason(
+				kState: KartSolver.KartState,
+				stuck: boolean,
+				edge: boolean,
+				requested: boolean
+			): string
+				local parts: { string } = {}
+				if requested then
+					table.insert(parts, "requested")
+				end
+				if kState.pos.y < activeTrack.voidResetYMeters then
+					table.insert(parts, "void")
+				end
+				if kState.resetTriggered then
+					table.insert(parts, "reset:" .. kState.activeMaterialName)
+				end
+				if stuck then
+					table.insert(parts, "stuck")
+				end
+				if edge then
+					table.insert(parts, "edge")
+				end
+				return table.concat(parts, "+")
+			end
+
+			local function triggerKartRescue(
+				kState: KartSolver.KartState,
+				prof: KartTuning.KartProfile,
+				reason: string?
+			): boolean
+				KartSolver.debugDrop.reason = reason or ""
 				local targetPos, targetYawRad, _, targetBranch = CheckManager.resolveClampedRescuePose(
 					kState.lastRescueQuadIdx,
 					kState.lastRescuePos,
@@ -2036,7 +2077,13 @@ function GreyboxKartServer.start()
 						or dummyEdgeRescue
 					) and not KartSolver.isRescuing(dummyState)
 				then
-					if triggerKartRescue(dummyState, dummyState.profile) and aiDebug ~= nil then
+					if
+						triggerKartRescue(
+							dummyState,
+							dummyState.profile,
+							rescueReason(dummyState, dummyStuck, dummyEdgeRescue, false)
+						) and aiDebug ~= nil
+					then
 						local racer = { sid = TestDummyKart.DUMMY_STRING_ID, state = dummyState, ai = dummyAI }
 						AiDebugStats.noteRescue(aiDebug, racer, dummyStuck)
 					end
@@ -2155,7 +2202,13 @@ function GreyboxKartServer.start()
 						or extraEdgeRescue
 					) and not KartSolver.isRescuing(extra.state)
 				then
-					if triggerKartRescue(extra.state, extra.state.profile) and aiDebug ~= nil then
+					if
+						triggerKartRescue(
+							extra.state,
+							extra.state.profile,
+							rescueReason(extra.state, extraStuck, extraEdgeRescue, false)
+						) and aiDebug ~= nil
+					then
 						AiDebugStats.noteRescue(aiDebug, extra, extraStuck)
 					end
 				end
@@ -2256,7 +2309,11 @@ function GreyboxKartServer.start()
 					(localP2State.pos.y < activeTrack.voidResetYMeters or localP2State.resetTriggered or p2EdgeRescue)
 					and not KartSolver.isRescuing(localP2State)
 				then
-					triggerKartRescue(localP2State, localP2State.profile)
+					triggerKartRescue(
+						localP2State,
+						localP2State.profile,
+						rescueReason(localP2State, false, p2EdgeRescue, false)
+					)
 				end
 				local p2Raw = if localP2State.race.raceFinished
 					then AIController.computeCoastInput(
@@ -2371,7 +2428,11 @@ function GreyboxKartServer.start()
 						entry.resetNoticeText = "RESET (" .. entry.state.activeMaterialName .. ")"
 						entry.resetNoticeExpirySec = os.clock() + 1.5
 					end
-					triggerKartRescue(entry.state, profile)
+					triggerKartRescue(
+						entry.state,
+						profile,
+						rescueReason(entry.state, false, pEdgeRescue, entry.resetRequested)
+					)
 					entry.resetRequested = false
 					entry.forceSnapshot = true
 				end

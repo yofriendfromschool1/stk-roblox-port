@@ -608,7 +608,12 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		-- The kart may have just been exploded (it then leaves physics): no push on this tick.
 		if not KartSolver.isDriverInputSuppressed(state) then
 			local r = Math3D.sub(state.pos, body.pos)
-			local vel = Math3D.add(body.linVel, Math3D.cross(body.angVel, r))
+			-- A rolling dynamic sphere's spin (w = up x v / r) cancels its linear speed at ground height, so the
+			-- surface velocity at the kart origin read as zero and every tick re-applied the full impulse
+			-- (ball speed ~2x the kart's). Its contact velocity is its linear velocity; spin matters only for movers.
+			local vel = if body.shape == "sphere" and body.invMass > 0
+				then body.linVel
+				else Math3D.add(body.linVel, Math3D.cross(body.angVel, r))
 			local impulse = KartSolver.applyObstacleContact(state, nxN, nzN, depth, vel.x, vel.z, body.invMass)
 			if impulse > 0 and body.invMass > 0 then
 				-- Equal and opposite impulse on the object, which wakes up.
@@ -620,7 +625,9 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 				-- Cap the speed a kart hit can impart (OpenKart divergence, see TrackObjectTuning.object).
 				local maxSpeed = TrackObjectTuning.object.MAX_IMPACT_SPEED_MPS
 				local hSpeed = math.sqrt(body.linVel.x * body.linVel.x + body.linVel.z * body.linVel.z)
-				if hSpeed > maxSpeed then
+				-- Light bodies (mass <= LIGHT_BODY_MAX_MASS_KG) take the full mass-ratio impulse, uncapped.
+				local isLight = body.invMass * TrackObjectTuning.object.LIGHT_BODY_MAX_MASS_KG >= 1.0
+				if not isLight and hSpeed > maxSpeed then
 					local k = maxSpeed / hSpeed
 					body.linVel = { x = body.linVel.x * k, y = body.linVel.y, z = body.linVel.z * k }
 				end
