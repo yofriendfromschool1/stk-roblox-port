@@ -38,6 +38,8 @@ CreateServerScreen.DIFFICULTIES = {
 CreateServerScreen.MODES = {
 	{ id = "NORMAL_RACE", label = "Normal Race", icon = MenuIcons.ModeNormal },
 	{ id = "TIME_TRIAL", label = "Time Trial", icon = MenuIcons.ModeTimeTrial },
+	-- Follow the Leader runs online with an AI leader; Easter Egg Hunt and Grand Prix are offline-only (docs/divergences.md)
+	{ id = "FOLLOW_THE_LEADER", label = "Follow the Leader", icon = MenuIcons.ModeNormal },
 } :: { OnlineWidgets.RibbonEntry }
 
 function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel: () -> ()): Handle
@@ -93,10 +95,15 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 
 	local function refreshSpinners()
 		local _, aiMax = OnlineLayoutMath.aiRange(maxPlayers)
-		aiCount = math.clamp(aiCount, 0, aiMax)
+		-- FTL needs the leader plus at least one more AI (race_setup_screen.cpp:L225-L227)
+		aiCount = math.clamp(
+			aiCount,
+			if raceType == "FOLLOW_THE_LEADER" then 2 else 0,
+			if raceType == "FOLLOW_THE_LEADER" then math.max(2, aiMax) else aiMax
+		)
 		maxSpinner.setText(tostring(maxPlayers))
 		aiSpinner.setText(tostring(aiCount))
-		local isRace = raceType == "NORMAL_RACE"
+		local isRace = raceType ~= "TIME_TRIAL"
 		aiSpinner.root.Visible = isRace
 		aiCaption.Visible = isRace
 	end

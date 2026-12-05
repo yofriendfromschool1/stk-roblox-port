@@ -144,4 +144,68 @@ return {
 			assertEqual(sanitized.aiCount, 0, "time trial forces 0 AI")
 		end,
 	},
+	{
+		name = "Follow the Leader needs at least 3 karts and Easter Egg Hunt has no AI",
+		fn = function()
+			local ftl = MenuFlow.sanitizeSessionConfig({ raceType = "FOLLOW_THE_LEADER", aiCount = 0 })
+			assertEqual(ftl.raceType, "FOLLOW_THE_LEADER", "FTL accepted")
+			assertEqual(ftl.aiCount, 2, "FTL needs the leader plus one more AI (>= 3 karts with the player)")
+			local egg = MenuFlow.sanitizeSessionConfig({
+				raceType = "EASTER_EGG_HUNT",
+				trackId = "black_forest",
+				aiCount = 5,
+				playMode = "LOCAL_2P",
+			})
+			assertEqual(egg.aiCount, 0, "egg hunt has no AI (easter_egg_hunt.cpp:L53-L57)")
+			assertEqual(egg.playMode, "SINGLEPLAYER", "egg hunt is single seat")
+			assertEqual(egg.trackId, "black_forest", "black_forest has eggs")
+		end,
+	},
+	{
+		name = "Easter Egg Hunt falls back to a track with eggs",
+		fn = function()
+			assertTrue(not MenuFlow.trackHasEasterEggs("abyss"), "abyss file is empty")
+			assertTrue(not MenuFlow.trackHasEasterEggs("candela_city"), "candela has no easter_eggs.xml")
+			assertTrue(MenuFlow.trackHasEasterEggs("gran_paradiso_island"), "gran paradiso has eggs")
+			local egg = MenuFlow.sanitizeSessionConfig({ raceType = "EASTER_EGG_HUNT", trackId = "abyss" })
+			assertTrue(MenuFlow.trackHasEasterEggs(egg.trackId), "fell back to an egg track: " .. egg.trackId)
+		end,
+	},
+	{
+		name = "Grand Prix config takes its first race from the cup and is offline-only",
+		fn = function()
+			local gp = MenuFlow.sanitizeSessionConfig({ gpId = "penguinplayground", trackId = "hacienda", laps = 9 })
+			assertEqual(gp.gpId, "penguinplayground", "cup kept")
+			assertEqual(gp.trackId, "sandtrack", "first track of Penguin Playground")
+			assertEqual(gp.laps, 3, "laps from the cup")
+			local bad = MenuFlow.sanitizeSessionConfig({ gpId = "nope" })
+			assertTrue(bad.gpId == nil, "unknown cup dropped")
+			local online = MenuFlow.sanitizeSessionConfig({ gpId = "penguinplayground", playMode = "ONLINE" })
+			assertTrue(online.gpId == nil, "no online Grand Prix")
+			local egg = MenuFlow.sanitizeSessionConfig({ gpId = "penguinplayground", raceType = "EASTER_EGG_HUNT" })
+			assertTrue(egg.gpId == nil, "no Grand Prix egg hunt")
+		end,
+	},
+	{
+		name = "menu flow: Grand Prix cup selection reaches the kart screen",
+		fn = function()
+			local state = MenuFlow.create(nil)
+			MenuFlow.selectPlayMode(state, "SINGLEPLAYER")
+			MenuFlow.selectGrandPrixMode(state)
+			assertEqual(state.screen, "TRACK", "cup list lives on the TRACK screen")
+			assertEqual(state.config.gpId, "", "cup not chosen yet")
+			assertTrue(not MenuFlow.selectGrandPrixCup(state, "nope"), "unknown cup rejected")
+			assertTrue(MenuFlow.selectGrandPrixCup(state, "atworldsend"), "known cup accepted")
+			assertEqual(state.screen, "KART", "next is kart selection")
+			assertEqual(state.config.trackId, "minigolf", "first track of At World's End")
+			MenuFlow.back(state)
+			assertEqual(state.screen, "TRACK", "back from KART returns to the cup list")
+			assertEqual(state.config.gpId, "", "cup list is shown again")
+			MenuFlow.back(state)
+			assertEqual(state.screen, "MODE", "back from the cup list returns to the mode screen")
+			assertTrue(state.config.gpId == nil, "leaving the cup list leaves Grand Prix")
+			MenuFlow.selectRaceType(state, "TIME_TRIAL")
+			assertTrue(state.config.gpId == nil, "choosing a plain race type leaves Grand Prix")
+		end,
+	},
 }

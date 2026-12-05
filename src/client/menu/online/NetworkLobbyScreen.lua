@@ -36,6 +36,7 @@ local DIFFICULTY_LABELS: { [string]: string } = {
 local MODE_LABELS: { [string]: string } = {
 	NORMAL_RACE = "Normal Race",
 	TIME_TRIAL = "Time Trial",
+	FOLLOW_THE_LEADER = "Follow the Leader",
 }
 
 local ROW_HEIGHT = 38

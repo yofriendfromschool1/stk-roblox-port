@@ -97,4 +97,22 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "Follow the Leader is allowed online with at least 2 AI; egg hunt and Grand Prix are not",
+	fn = function()
+		local lobby = LobbyState.create()
+		LobbyState.addPlayer(lobby, 101, "Alice")
+		assertTrue(
+			LobbyState.updateSettings(lobby, 101, { raceType = "FOLLOW_THE_LEADER", aiCount = 0 }),
+			"FTL accepted"
+		)
+		assertTrue(lobby.settings.raceType == "FOLLOW_THE_LEADER", "FTL stored")
+		assertTrue(lobby.settings.aiCount >= 2, "FTL forces leader + 1 AI, got " .. tostring(lobby.settings.aiCount))
+		LobbyState.updateSettings(lobby, 101, { raceType = "EASTER_EGG_HUNT" })
+		assertTrue(lobby.settings.raceType == "FOLLOW_THE_LEADER", "egg hunt is not an online race type")
+		LobbyState.updateSettings(lobby, 101, { raceType = "NORMAL_RACE" })
+		assertTrue(lobby.settings.raceType == "NORMAL_RACE", "back to a normal race")
+	end,
+})
+
 return tests

@@ -171,3 +171,12 @@ Consequences:
 - **Per-player kart:** the kart each player picked in the window is used for their kart and sent to their own client (`broadcastSessionState`); before this every human drove the default kart.
 - **Why a separate pure module:** the picker needs deterministic tests (`tests/LobbyVoting.spec.luau`, injected `rng` and clock); `findMajorityValue` takes `rng(n)` in `[0, n-1]`.
 - **Wire detail:** RemoteEvents turn non-sequential numeric keys into strings, so the client (`OnlineFlow.normalizeSnapshot`) converts `voting.votes` keys back to numbers.
+
+## 31. Race Modes: Follow the Leader, Easter Egg Hunt, Grand Prix (`src/shared/race/modes/*`, `ModeDirector`, `ModeState` remote)
+- **Decision:** `SessionConfig.raceType` gains `FOLLOW_THE_LEADER` and `EASTER_EGG_HUNT`; `SessionConfig.gpId` is STK's major mode (`""` = still choosing a cup). Rules live in pure modules (`FollowTheLeader`, `EasterEggHunt`, `GrandPrix`, constants in `RaceModeTuning` with upstream `file:line`); `ModeDirector` glues them to the server loop and is covered by Lune tests.
+- **Wire:** a reliable `ModeState` RemoteEvent (event driven plus a `0.5 s` refresh while the FTL clock runs) carries FTL time/eliminations, egg progress and Grand Prix standings; the 30 Hz kart snapshot format is unchanged. Clients extrapolate clocks from `sentAt` while `running`.
+- **Eliminated karts:** removed from standings, flyable targets, collision and stepping (`ModeDirector.isEliminated`); clients drop them from the remote list, and the local kart is hidden with input suppressed. They are marked finished so the existing "all players finished" path ends the race.
+- **Egg hunt laps:** `raceClock.totalLaps = 99999` (as FTL) so `CheckManager` never finishes a kart; the hunt ends through `ModeDirector`.
+- **FTL end delay:** `FTL_END_DELAY = 2.0` (`follow_the_leader.cpp:L92`, set in `reset()`); the constructor value `5.0` (`:L49`) is replaced by every race start.
+- **Grand Prix grid:** later races sort karts by score ascending (lowest first), ties by larger total time first (`race_manager.hpp:L357-L361`), FTL leader fixed at slot 1.
+- **Mode items:** `ItemTuning.modes` gets `FOLLOW_THE_LEADER` (ftl weights) and `EASTER_EGG_HUNT` (soccer weights, bonus boxes on), per `powerup_manager.cpp:L528-L547`.

@@ -15,6 +15,7 @@ local KartSolver = require("../sim/KartSolver")
 local KartTuning = require("../KartTuning")
 local Math3D = require("../sim/Math3D")
 local MaxSpeed = require("../kart/MaxSpeed")
+local RaceModeTuning = require("../race/modes/RaceModeTuning")
 local Skidding = require("../kart/Skidding")
 
 type Vec3 = Math3D.Vec3
@@ -61,6 +62,12 @@ export type AIContext = {
 	itemWorld: any?,
 	lapsRemaining: number?,
 	hazards: { { pos: Vec3, radius: number, kind: string } }?,
+	-- Follow the Leader (src/modes/follow_the_leader.cpp, skidding_ai.cpp). ftlMode caps the nitro reserve;
+	-- ftlLeader forces the best driving; ftlDistanceLeader/ftlInitialPosition drive the "too close" brake.
+	ftlMode: boolean?,
+	ftlLeader: boolean?,
+	ftlDistanceLeader: number?,
+	ftlInitialPosition: number?,
 }
 
 export type AIState = {
@@ -1227,7 +1234,12 @@ function AIController.computeInput(
 	local props = KartTuning.aiByDifficulty[normDiff] or KartTuning.aiByDifficulty.best
 
 	if ctx.applySpeedCap ~= false and targetSpeedMps == nil then
-		local speedCap = AIController.computeSpeedCap(normDiff, ctx.distToPlayer or 0.0, ctx.aiPos or 1, ctx.numAi or 1)
+		-- FTL leader: target distance 999999.9 (skidding_ai.cpp:L1945-L1948) and boosted-AI position 1 (L335-L337).
+		local capDist = if ctx.ftlLeader == true
+			then RaceModeTuning.FTL_LEADER_TARGET_DISTANCE
+			else (ctx.distToPlayer or 0.0)
+		local capPos = if ctx.ftlLeader == true then 1 else (ctx.aiPos or 1)
+		local speedCap = AIController.computeSpeedCap(normDiff, capDist, capPos, ctx.numAi or 1)
 		MaxSpeed.setSlowdown(kartState.maxSpeedState, "AI", speedCap, 0, -1)
 	end
 
@@ -1304,7 +1316,13 @@ function AIController.computeInput(
 		and math.abs(nextSteer) > KartTuning.ai.curveBrakeSteerThreshold
 		and kartState.speed
 			> KartSolver.getSpeedForTurnRadius(kartState.profile, ai.curveRadius) * KartTuning.ai.maxTurnSpeedFactor
-	if drivingForward and (notAligned or tooFastForCurve) then
+	-- FTL: brake when too close to / ahead of the leader unless this kart started in front (skidding_ai.cpp:L2077-L2083)
+	local tooCloseToLeader = ctx.ftlDistanceLeader ~= nil
+		and ctx.ftlLeader ~= true
+		and ctx.ftlDistanceLeader < RaceModeTuning.FTL_BRAKE_LEADER_DISTANCE
+		and (ctx.ftlInitialPosition or 1) > 1
+		and ai.totalDistance > 0
+	if tooCloseToLeader or (drivingForward and (notAligned or tooFastForCurve)) then
 		brake = true
 		accel = 0.0
 	elseif targetSpeedMps ~= nil and kartState.speed > targetSpeedMps then
@@ -1335,6 +1353,10 @@ function AIController.computeInput(
 			local aiPos = ctx.aiPos or 1
 			if nSkill >= 2 and numAi > 1 and aiPos >= numAi then
 				reserve = math.min(reserve, 2.0)
+			end
+			-- No point building a big nitro reserve in FTL (skidding_ai.cpp:L2232-L2236)
+			if ctx.ftlMode == true then
+				reserve = math.min(RaceModeTuning.FTL_NITRO_RESERVE_CAP, reserve)
 			end
 			-- Near-finish reserve drain (skidding_ai.cpp:L2296-L2318)
 			if nSkill >= 2 and reserve > 0.0 then

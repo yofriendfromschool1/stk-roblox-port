@@ -8,6 +8,7 @@
 
 local CatalogData = require("../menu/CatalogData")
 local MenuFlow = require("../menu/MenuFlow")
+local RaceModeTuning = require("../race/modes/RaceModeTuning")
 local VoteResolver = require("./VoteResolver")
 
 export type LobbyPhase = "LOBBY" | "VOTING" | "RACING"
@@ -91,6 +92,7 @@ local MAX_LOG_ENTRIES = 40
 local VALID_RACE_TYPES: { [string]: boolean } = {
 	NORMAL_RACE = true,
 	TIME_TRIAL = true,
+	FOLLOW_THE_LEADER = true, -- Egg Hunt and Grand Prix are offline-only (easter_egg_hunt.cpp:L53-L57)
 }
 
 local VALID_DIFFICULTIES: { [string]: boolean } = {
@@ -217,7 +219,10 @@ function LobbyState.create(initial: { [string]: any }?): Lobby
 	local maxPlayers =
 		math.clamp(if type(src.maxPlayers) == "number" then math.floor(src.maxPlayers + 0.5) else 8, 2, 20)
 	local aiRaw = if type(src.aiCount) == "number" then math.floor(src.aiCount + 0.5) else 3
-	local aiCount = if raceType == "TIME_TRIAL" then 0 else math.clamp(aiRaw, 0, 11)
+	local aiCount = if raceType == "TIME_TRIAL"
+		then 0
+		elseif raceType == "FOLLOW_THE_LEADER" then math.clamp(aiRaw, RaceModeTuning.FTL_MIN_KARTS - 1, 11)
+		else math.clamp(aiRaw, 0, 11)
 
 	return {
 		phase = "LOBBY",
@@ -413,6 +418,15 @@ local function applyPatch(state: Lobby, patch: { [string]: any }): (boolean, boo
 	end
 	if state.settings.raceType == "TIME_TRIAL" then
 		state.settings.aiCount = 0
+	elseif state.settings.raceType == "FOLLOW_THE_LEADER" then
+		-- Leader + at least one more AI so the field is >= 3 karts even with one human (race_setup_screen.cpp:L225-L227)
+		local floorAi = RaceModeTuning.FTL_MIN_KARTS - 1
+		local ftlCap = math.max(floorAi, maxAiFor(state.settings.maxPlayers))
+		local clamped = math.clamp(state.settings.aiCount, floorAi, ftlCap)
+		if clamped ~= state.settings.aiCount then
+			state.settings.aiCount = clamped
+			raceSettingsChanged = true
+		end
 	else
 		local cap = maxAiFor(state.settings.maxPlayers)
 		if state.settings.aiCount > cap then

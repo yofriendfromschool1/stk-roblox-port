@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local localPlayer = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ClassicSkin = require("./menu/ClassicSkin")
+local ClientModeState = require("./ClientModeState")
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
 local FixedStep = require(Shared.sim.FixedStep)
@@ -24,6 +25,7 @@ local HudState = require("./HudState")
 local ItemTuning = require(Shared.ItemTuning)
 local MusicCreditPopup = require("./MusicCreditPopup")
 local RaceHudMath = require(Shared.hud.RaceHudMath)
+local RaceModeTuning = require(Shared.race.modes.RaceModeTuning)
 local ResponsiveUI = require("./ui/ResponsiveUI")
 local RacePausedDialog = require("./menu/RacePausedDialog")
 local RaceState = require(Shared.sim.RaceState)
@@ -302,6 +304,29 @@ lapLabel.Text = "Lap 1 / 5"
 lapLabel.Visible = false
 lapLabel.ZIndex = 4
 lapLabel.Parent = hudSafeRoot
+
+-- Mode banner under the timer: "Follow the leader!" at GO, elimination notice, egg hunt result (HUD text only,
+-- no off-site references; strings from follow_the_leader.cpp / race_gui_base.cpp:L771).
+local modeMessageLabel = Instance.new("TextLabel")
+modeMessageLabel.Name = "ModeMessage"
+modeMessageLabel.BackgroundTransparency = 1
+modeMessageLabel.BorderSizePixel = 0
+modeMessageLabel.Font = Enum.Font.GothamBlack
+modeMessageLabel.TextScaled = true
+modeMessageLabel.TextColor3 = Color3.fromRGB(255, 232, 130)
+modeMessageLabel.TextStrokeColor3 = Color3.fromRGB(10, 12, 16)
+modeMessageLabel.TextStrokeTransparency = 0.0
+modeMessageLabel.AnchorPoint = Vector2.new(0.5, 0)
+modeMessageLabel.Position = UDim2.fromScale(0.5, 0.16)
+modeMessageLabel.Size = UDim2.fromScale(0.6, 0.07)
+modeMessageLabel.Text = ""
+modeMessageLabel.Visible = false
+modeMessageLabel.ZIndex = 21
+modeMessageLabel.Parent = hudSafeRoot
+local modeMessageLimit = Instance.new("UITextSizeConstraint")
+modeMessageLimit.MaxTextSize = 44
+modeMessageLimit.MinTextSize = 12
+modeMessageLimit.Parent = modeMessageLabel
 
 -- Ready/Set/Go + Start Boost / Lap Toast Banner (race_gui_base.cpp:L734-L779, linear_world.cpp:L414-L461)
 local countdownLabel = Instance.new("TextLabel")
@@ -1507,6 +1532,13 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		isMultitouch = isMultitouch,
 	})
 	vis.showMiniMap = vis.showMiniMap and (userSettings.ui.minimapDisplay ~= 2)
+	local cfgRaceType = ClientSessionState.get().config.raceType
+	local modeFtl = cfgRaceType == "FOLLOW_THE_LEADER"
+	local modeEgg = cfgRaceType == "EASTER_EGG_HUNT"
+	local modeSnap = ClientModeState.get()
+	if modeEgg then
+		vis.showLaps = true -- the lap slot carries the egg counter in this mode
+	end
 
 	local currentTouchLayout = getIsTouchLayout()
 	local camera = Workspace.CurrentCamera
@@ -1612,6 +1644,25 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		if timerUpdateAccum >= 0.05 then
 			timerUpdateAccum %= 0.05
 			local elapsedSec = renderHud.finishTimeSec or renderHud.raceElapsedSec
+			local timerColor = Color3.fromRGB(255, 255, 255)
+			if modeFtl then
+				-- FTL shows the countdown to the next elimination (CLOCK_COUNTDOWN); orange <= 3 s, yellow <= 8 s
+				local left = ClientModeState.ftlTimeLeft()
+				if left ~= nil then
+					elapsedSec = left
+					if left <= RaceModeTuning.FTL_TIMER_ORANGE_SEC then
+						timerColor = Color3.fromRGB(255, 140, 30)
+					elseif left <= RaceModeTuning.FTL_TIMER_YELLOW_SEC then
+						timerColor = Color3.fromRGB(255, 230, 60)
+					end
+				end
+			elseif modeEgg then
+				local chrono = ClientModeState.eggElapsed()
+				if chrono ~= nil then
+					elapsedSec = chrono
+				end
+			end
+			timerLabel.TextColor3 = timerColor
 			local nextText = RaceHudMath.formatRaceTime(elapsedSec)
 			if nextText ~= lastTimerText then
 				lastTimerText = nextText
@@ -1620,7 +1671,36 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		end
 	end
 	if vis.showLaps then
-		lapLabel.Text = RaceHudMath.formatLapText(renderHud.lap, renderHud.totalLaps)
+		if modeEgg then
+			local egg = if modeSnap ~= nil then modeSnap.egg else nil
+			lapLabel.Text = if egg ~= nil then string.format("Eggs: %d / %d", egg.found, egg.total) else "Eggs: 0 / 0"
+		else
+			lapLabel.Text = RaceHudMath.formatLapText(renderHud.lap, renderHud.totalLaps)
+		end
+	end
+
+	-- Mode banner
+	local modeMessage = ""
+	local modeMessageColor = Color3.fromRGB(255, 232, 130)
+	if modeFtl and modeSnap ~= nil and modeSnap.ftl ~= nil then
+		if ClientModeState.isEliminated(tostring(renderHud.localKartId)) then
+			modeMessage = "You were eliminated!"
+			modeMessageColor = Color3.fromRGB(255, 120, 100)
+		elseif inRacePhase and renderHud.raceElapsedSec < 4 then
+			modeMessage = "Follow the leader!"
+		end
+	elseif modeEgg and modeSnap ~= nil and modeSnap.egg ~= nil and modeSnap.egg.complete then
+		modeMessage = "All eggs found! " .. RaceHudMath.formatStkTime(modeSnap.egg.finishTime)
+		if modeSnap.egg.newBest == true then
+			modeMessage ..= "  New best!"
+		elseif modeSnap.egg.best ~= nil then
+			modeMessage ..= "  Best " .. RaceHudMath.formatStkTime(modeSnap.egg.best)
+		end
+	end
+	modeMessageLabel.Visible = modeMessage ~= ""
+	if modeMessage ~= "" then
+		modeMessageLabel.Text = modeMessage
+		modeMessageLabel.TextColor3 = modeMessageColor
 	end
 
 	-- Edge-triggered lap & false-start notifications (start boost is VFX-only, no text toast)
@@ -1731,8 +1811,11 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			row.nameLabel.Font = if isCartoonSkin then Enum.Font.Cartoon else ClassicSkin.FONT_BODY
 			local displayName = r.entry.displayName or (if isLocal then "You" else r.id)
 			row.nameLabel.Text = if holdsFastest then ("★ " .. displayName) else displayName
-			row.timeLabel.Text = if r.entry.finished == true and r.entry.finishTime ~= nil
-				then RaceHudMath.formatStkTime(r.entry.finishTime)
+			row.timeLabel.Text = if modeFtl
+				then ""
+				elseif r.entry.finished == true and r.entry.finishTime ~= nil then RaceHudMath.formatStkTime(
+					r.entry.finishTime
+				)
 				else string.format(
 					"Lap %d/%d",
 					math.clamp(r.entry.lap + 1, 1, renderHud.totalLaps),
@@ -1893,7 +1976,18 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				seenRemoteMm[rp.id] = true
 				local marker = getOrCreateRemoteMinimapMarker(rp.id)
 				marker.Visible = true
-				marker.Size = UDim2.fromOffset(cachedMinimapLayout.aiIconSize, cachedMinimapLayout.aiIconSize)
+				-- FTL leader: larger gold-backed marker (follow_the_leader.cpp:L64 "Leader")
+				local isLeaderMarker = modeFtl
+					and modeSnap ~= nil
+					and modeSnap.ftl ~= nil
+					and modeSnap.ftl.leaderId == rp.id
+				local markerSize = if isLeaderMarker
+					then cachedMinimapLayout.aiIconSize * 1.5
+					else cachedMinimapLayout.aiIconSize
+				marker.Size = UDim2.fromOffset(markerSize, markerSize)
+				marker.BackgroundColor3 = if isLeaderMarker
+					then Color3.fromRGB(255, 205, 40)
+					else Color3.fromRGB(115, 195, 255)
 				local rIcon = marker:FindFirstChild("KartIcon")
 				if rIcon and rIcon:IsA("ImageLabel") then
 					rIcon.Image = SkinIconResolver.getKartIcon(rp.kartId, activeSkin)

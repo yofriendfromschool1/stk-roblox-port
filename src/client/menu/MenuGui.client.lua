@@ -17,6 +17,7 @@ local KartSelectMath = require(Shared.menu.KartSelectMath)
 local KartTuning = require(Shared.KartTuning)
 local OnlineFlow = require("./online/OnlineFlow")
 local MenuBackdrop = require("./MenuBackdrop")
+local GrandPrixData = require(Shared.race.modes.GrandPrixData)
 local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OptionsPanel = require("./OptionsPanel")
@@ -448,7 +449,10 @@ local authorLbl: TextLabel
 local lapsSpinner: SkinWidgets.Spinner
 local aiSpinner: SkinWidgets.Spinner
 local aiRowFrame: Frame
+local lapsRowFrame: Frame
+local reverseRowLabel: TextLabel
 local reverseToggleBtn: TextButton
+local refreshTrackGrid: () -> () = function() end
 local modeDiffButtons: { [string]: TextButton } = {}
 
 local onlineFlow: OnlineFlow.Handle? = nil
@@ -480,6 +484,7 @@ local function renderScreen()
 	end
 
 	local cfg = menuState.config
+	refreshTrackGrid()
 	for diffId, btn in pairs(modeDiffButtons) do
 		ClassicSkin.setButtonSelected(btn, cfg.difficulty == diffId)
 	end
@@ -505,7 +510,13 @@ local function renderScreen()
 		)
 		lapsSpinner.setText(tostring(cfg.laps))
 		aiSpinner.setText(tostring(cfg.aiCount))
-		aiRowFrame.Visible = (cfg.raceType == "NORMAL_RACE")
+		aiRowFrame.Visible = (cfg.raceType == "NORMAL_RACE" or cfg.raceType == "FOLLOW_THE_LEADER")
+		-- FTL (follow_the_leader.cpp:L41) and egg hunts have no laps; a Grand Prix takes laps/direction from the cup
+		local isGpConfig = cfg.gpId ~= nil and cfg.gpId ~= ""
+		local noLaps = cfg.raceType == "FOLLOW_THE_LEADER" or cfg.raceType == "EASTER_EGG_HUNT"
+		lapsRowFrame.Visible = not noLaps and not isGpConfig
+		reverseRowLabel.Visible = not isGpConfig and cfg.raceType ~= "EASTER_EGG_HUNT"
+		reverseToggleBtn.Visible = reverseRowLabel.Visible
 		if reverseToggleBtn then
 			ClassicSkin.setButtonText(reverseToggleBtn, if cfg.reverse then "On" else "Off")
 			ClassicSkin.setButtonSelected(reverseToggleBtn, cfg.reverse == true)
@@ -643,11 +654,16 @@ for idx, d in ipairs(diffs) do
 end
 
 -- race_setup.stkgui:L27-L30 -> 70 % game mode grid, 96 px icons with labels below
-local modeGrid = Instance.new("Frame")
+local modeGrid = Instance.new("ScrollingFrame")
 modeGrid.Name = "ModeGrid"
-modeGrid.Position = UDim2.fromScale(0.15, 0.025)
-modeGrid.Size = UDim2.fromScale(0.70, 0.95)
+modeGrid.Position = UDim2.fromScale(0.02, 0.025)
+modeGrid.Size = UDim2.fromScale(0.96, 0.95)
 modeGrid.BackgroundTransparency = 1
+modeGrid.BorderSizePixel = 0
+modeGrid.ScrollBarThickness = 6
+modeGrid.ScrollingDirection = Enum.ScrollingDirection.X
+modeGrid.AutomaticCanvasSize = Enum.AutomaticSize.X
+modeGrid.CanvasSize = UDim2.fromOffset(0, 0)
 modeGrid.ZIndex = 9
 modeGrid.Parent = gameModeBox
 local modeLayout = Instance.new("UIListLayout")
@@ -675,6 +691,30 @@ local function makeModeCard(name: string, title: string, iconKey: string, order:
 end
 makeModeCard("NormalRaceBtn", "Normal Race", "ModeNormal", 1, "NORMAL_RACE")
 makeModeCard("TimeTrialBtn", "Time Trial", "ModeTimeTrial", 2, "TIME_TRIAL")
+-- Follow the Leader / Easter Egg Hunt / Grand Prix (race_setup.stkgui game-mode list). The dedicated STK mode icons
+-- are not uploaded yet (docs/divergences.md), so these reuse the two existing mode icons.
+makeModeCard("FollowLeaderBtn", "Follow the Leader", "ModeNormal", 3, "FOLLOW_THE_LEADER")
+makeModeCard("EggHuntBtn", "Easter Egg Hunt", "ModeTimeTrial", 4, "EASTER_EGG_HUNT")
+do
+	local gpBtn = ClassicSkin.makeGlassButton(
+		modeGrid,
+		"GrandPrixBtn",
+		"",
+		UDim2.fromScale(0, 0),
+		UDim2.fromScale(1.1, 0.9),
+		trackConn
+	)
+	gpBtn.LayoutOrder = 5
+	gpBtn.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	local gpLimit = Instance.new("UISizeConstraint")
+	gpLimit.MaxSize = Vector2.new(180, 150)
+	gpLimit.Parent = gpBtn
+	fillRibbonButton(gpBtn, "ModeNormal", "Grand Prix")
+	trackConn(gpBtn.Activated:Connect(function()
+		MenuFlow.selectGrandPrixMode(menuState)
+		renderScreen()
+	end))
+end
 
 -- Populate tracks_and_gp.stkgui (176x132 track cards strictly from playable CatalogData.tracks) in a scrolling
 -- grid, with a Random Track card first, so any number of tracks stays reachable.
@@ -761,21 +801,68 @@ local function makeTrackCard(
 	meta.Parent = card
 
 	trackConn(card.Activated:Connect(function()
-		MenuFlow.selectTrack(menuState, trackId)
+		local cupId = card:GetAttribute("OpenKartCup")
+		if type(cupId) == "string" then
+			MenuFlow.selectGrandPrixCup(menuState, cupId)
+		else
+			MenuFlow.selectTrack(menuState, trackId)
+		end
 		renderScreen()
 	end))
 	return card
 end
 
-makeTrackCard(MenuFlow.RANDOM_TRACK_ID, "Random Track", "The server picks one", "", 0)
+local randomTrackCard = makeTrackCard(MenuFlow.RANDOM_TRACK_ID, "Random Track", "The server picks one", "", 0)
+local trackCards: { [string]: TextButton } = {}
 for idx, track in ipairs(CatalogData.tracks) do
-	makeTrackCard(
+	trackCards[track.id] = makeTrackCard(
 		track.id,
 		track.name,
 		string.format("By %s | %d Laps", track.designer, track.defaultLaps),
 		track.screenshotId,
 		idx
 	)
+end
+
+-- Grand Prix cups (grandprix.stkgui): one card per official cup, shown instead of tracks while choosing a cup.
+local cupCards: { [string]: TextButton } = {}
+for cupIdx, cup in ipairs(GrandPrixData) do
+	local firstTrack: CatalogData.TrackEntry? = nil
+	local lines: { string } = {}
+	for _, t in ipairs(cup.tracks) do
+		for _, entry in ipairs(CatalogData.tracks) do
+			if entry.id == t.trackId then
+				if firstTrack == nil then
+					firstTrack = entry
+				end
+				table.insert(lines, entry.name)
+			end
+		end
+	end
+	local card = makeTrackCard(
+		"cup_" .. cup.id,
+		cup.name,
+		string.format("%d races: %s", #cup.tracks, table.concat(lines, ", ")),
+		if firstTrack ~= nil then firstTrack.screenshotId else "",
+		1000 + cupIdx
+	)
+	card:SetAttribute("OpenKartCup", cup.id)
+	cupCards[cup.id] = card
+end
+
+refreshTrackGrid = function()
+	local cfg = menuState.config
+	local choosingCup = cfg.gpId ~= nil and cfg.gpId ~= ""
+	local choosingCupPending = cfg.gpId == ""
+	local eggMode = cfg.raceType == "EASTER_EGG_HUNT"
+	randomTrackCard.Visible = not choosingCupPending and not eggMode
+	for trackId, card in pairs(trackCards) do
+		card.Visible = not choosingCupPending and (not eggMode or MenuFlow.trackHasEasterEggs(trackId))
+	end
+	for _, card in pairs(cupCards) do
+		card.Visible = choosingCupPending
+	end
+	local _ = choosingCup
 end
 
 -- Populate karts.stkgui: 4-bar KartStatsWidget + Class Filter (All/Light/Medium/Heavy) + Search + 2D Icon Grid + Random
@@ -1167,11 +1254,12 @@ local function makeSpinnerRow(
 	return row, spinner
 end
 
-local _, lapsWidget = makeSpinnerRow("LapsRow", "Number of laps", 0.22, function(delta)
+local lapsRow, lapsWidget = makeSpinnerRow("LapsRow", "Number of laps", 0.22, function(delta)
 	MenuFlow.setConfig(menuState, { laps = menuState.config.laps + delta })
 	renderScreen()
 end)
 lapsSpinner = lapsWidget
+lapsRowFrame = lapsRow
 
 local aiRow, aiWidget = makeSpinnerRow("AiRow", "Number of AI karts", 0.42, function(delta)
 	MenuFlow.setConfig(menuState, { aiCount = menuState.config.aiCount + delta })
@@ -1193,6 +1281,7 @@ revRowLbl.ZIndex = 12
 revRowLbl:SetAttribute("OpenKartSkinRole", "BodyText")
 revRowLbl:SetAttribute("OpenKartBaseTextSize", 18)
 revRowLbl.Parent = configCard
+reverseRowLabel = revRowLbl
 
 reverseToggleBtn = ClassicSkin.makeGlassButton(
 	configCard,

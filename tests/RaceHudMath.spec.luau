@@ -293,6 +293,18 @@ local tests: { TestCase } = {
 			local tutorial = RaceHudMath.getModeVisibility("TUTORIAL", { isRacePhase = true })
 			assert(not tutorial.showTimer and not tutorial.showLaps and not tutorial.showPlayerIcons, "tutorial")
 
+			local ftl = RaceHudMath.getModeVisibility("FOLLOW_THE_LEADER", { isRacePhase = true, numKarts = 6 })
+			assert(
+				ftl.showTimer and ftl.showRankDigit and not ftl.showLaps and ftl.showMiniMap,
+				"FTL: timer + rank, no laps"
+			)
+
+			local egg = RaceHudMath.getModeVisibility("EASTER_EGG_HUNT", { isRacePhase = true, numKarts = 1 })
+			assert(
+				egg.showTimer and not egg.showRankDigit and not egg.showLaps,
+				"egg hunt: timer, no rank (m_display_rank)"
+			)
+
 			local countdown = RaceHudMath.getModeVisibility("TIME_TRIAL", { isRacePhase = false })
 			assert(not countdown.showTimer and countdown.showMiniMap and not countdown.showSpeedAndEnergy, "countdown")
 		end,

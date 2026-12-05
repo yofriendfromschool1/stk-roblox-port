@@ -342,6 +342,11 @@ ItemTuning.modes = table.freeze({
 	FOLLOW_LEADER = { weightClass = "ftl", haveBonusBoxes = true, isBattle = false, isFollowLeader = true },
 	BATTLE = { weightClass = "battle", haveBonusBoxes = true, isBattle = true, isFollowLeader = false },
 	SOCCER = { weightClass = "soccer", haveBonusBoxes = true, isBattle = false, isFollowLeader = false },
+	-- OpenKart race-type names for the ported modes. Follow the Leader uses ftl-weight-list; Easter Egg Hunt falls into the
+	-- EASTER_EGG/OVERWORLD/CUTSCENE/SOCCER branch -> soccer-weight-list (powerup_manager.cpp:L528-L547) and inherits
+	-- LinearWorld's bonus boxes.
+	FOLLOW_THE_LEADER = { weightClass = "ftl", haveBonusBoxes = true, isBattle = false, isFollowLeader = true },
+	EASTER_EGG_HUNT = { weightClass = "soccer", haveBonusBoxes = true, isBattle = false, isFollowLeader = false },
 	TUTORIAL = { weightClass = "tutorial", haveBonusBoxes = true, isBattle = false, isFollowLeader = false },
 })
 

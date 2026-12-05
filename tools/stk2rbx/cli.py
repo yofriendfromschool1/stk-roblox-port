@@ -514,6 +514,21 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_ci.add_argument("--out-swatter-anim-lua", type=Path, default=None, help="Optional SwatterAnimData.lua output path")
     p_ci.add_argument("--out-referee-anim-lua", type=Path, default=None, help="Optional RefereeAnimData.lua output path")
 
+    p_egg = sub.add_parser(
+        "emit-easter-eggs",
+        help="Export easter_eggs.xml egg positions (S = diag(1,1,-1), track-dropped) to src/shared/track/EasterEggData.lua",
+    )
+    p_egg.add_argument("track_ids", nargs="*", help="Track ids (default with --all: every id in TrackIndex.lua)")
+    p_egg.add_argument("--all", action="store_true", help="Export every ported track in TrackIndex.lua")
+    p_egg.add_argument("--assets-root", type=Path, default=Path(r"C:\dev\stk-assets"))
+    p_egg.add_argument("--repo-root", type=Path, default=Path("."))
+    p_egg.add_argument("--out", type=Path, default=None, help="Output path (default src/shared/track/EasterEggData.lua)")
+
+    p_gp = sub.add_parser("emit-grandprix", help="Export data/grandprix/*.grandprix to src/shared/race/modes/GrandPrixData.lua")
+    p_gp.add_argument("--grandprix-dir", type=Path, default=Path(r"C:\dev\stk-code\data\grandprix"))
+    p_gp.add_argument("--repo-root", type=Path, default=Path("."))
+    p_gp.add_argument("--out", type=Path, default=None, help="Output path (default src/shared/race/modes/GrandPrixData.lua)")
+
     args = parser.parse_args(argv)
     if args.cmd == "fetch":
         rev, files, libs = fetch_track(
@@ -548,6 +563,41 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(tp.run_merge(args.track_id, repo, args.resolved))
         else:
             print(tp.run_emit(args.track_id, repo, args.assets_root))
+        return 0
+
+    if args.cmd == "emit-easter-eggs":
+        from . import easter_egg_emit as ee
+
+        repo = args.repo_root.resolve()
+        ids = list(args.track_ids)
+        if args.all:
+            index_text = (repo / "src" / "shared" / "track" / "TrackIndex.lua").read_text(encoding="utf-8")
+            ids = re.findall(r'"([a-z0-9_]+)"', index_text)
+        if not ids:
+            parser.error("give track ids or --all")
+        tracks = {}
+        for tid in ids:
+            eggs = ee.collect_track_eggs(tid, args.assets_root)
+            if eggs is None:
+                print(f"  {tid}: no eggs")
+                continue
+            tracks[tid] = eggs
+            print(f"  {tid}: " + ", ".join(f"{d}={len(v)}" for d, v in eggs.items()))
+        out = args.out or (repo / "src" / "shared" / "track" / "EasterEggData.lua")
+        with open(out, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(ee.emit_easter_egg_lua(tracks))
+        print(f"Wrote {out} ({len(tracks)} tracks with eggs)")
+        return 0
+
+    if args.cmd == "emit-grandprix":
+        from . import grandprix_emit as gp
+
+        repo = args.repo_root.resolve()
+        cups = gp.load_cups(args.grandprix_dir)
+        out = args.out or (repo / "src" / "shared" / "race" / "modes" / "GrandPrixData.lua")
+        with open(out, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(gp.emit_grandprix_lua(cups))
+        print(f"Wrote {out} ({len(cups)} cups)")
         return 0
 
     if args.cmd == "fetch-meta":

@@ -3075,5 +3075,106 @@ class TestQuadNormalsForRescue(unittest.TestCase):
             self.assertEqual(again, patched)
 
 
+class TestEasterEggAndGrandPrixExport(unittest.TestCase):
+    """easter_eggs.xml / .grandprix export (easter_egg_hunt.cpp:L78-L132, grand_prix_data.cpp:L324-L351)."""
+
+    EGG_XML = (
+        '<?xml version="1.0"?><EasterEggHunt>'
+        '<easy><easter-egg x="1.5" y="2" z="10" h="0"/><easter-egg x="3" y="4" z="-6" h="0"/></easy>'
+        "<medium></medium>"
+        '<hard><easter-egg x="5" y="6" z="7" h="0"/><bogus/></hard>'
+        "</EasterEggHunt>"
+    )
+
+    def _write(self, td: str, name: str, text: str) -> Path:
+        path = Path(td) / name
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_parse_keeps_empty_sets_and_ignores_unknown_nodes(self) -> None:
+        from tools.stk2rbx.easter_egg_emit import has_eggs, parse_easter_eggs
+
+        with tempfile.TemporaryDirectory() as td:
+            sets = parse_easter_eggs(self._write(td, "easter_eggs.xml", self.EGG_XML))
+        self.assertEqual(sorted(sets), ["easy", "hard", "medium"])
+        self.assertEqual(len(sets["easy"]), 2)
+        self.assertEqual(sets["medium"], [])
+        self.assertEqual(sets["hard"], [(5.0, 6.0, 7.0)])
+        self.assertTrue(has_eggs(sets))
+
+    def test_empty_file_has_no_eggs(self) -> None:
+        from tools.stk2rbx.easter_egg_emit import has_eggs, parse_easter_eggs
+
+        xml = "<EasterEggHunt><easy></easy><medium></medium><hard></hard></EasterEggHunt>"
+        with tempfile.TemporaryDirectory() as td:
+            sets = parse_easter_eggs(self._write(td, "easter_eggs.xml", xml))
+        self.assertFalse(has_eggs(sets))
+
+    def test_wrong_root_is_rejected(self) -> None:
+        from tools.stk2rbx.easter_egg_emit import parse_easter_eggs
+
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaises(ValueError):
+                parse_easter_eggs(self._write(td, "easter_eggs.xml", "<Other/>"))
+
+    def test_drop_and_z_negation(self) -> None:
+        from tools.stk2rbx.easter_egg_emit import drop_and_transform
+
+        sets = {"easy": [(1.5, 2.0, 10.0), (3.0, 4.0, -6.0)]}
+        calls: list[tuple[float, float, float]] = []
+
+        def raycast(x: float, y: float, z: float, _tris: object):
+            calls.append((x, y, z))
+            return (0.5, "m") if x < 2 else None  # second egg misses and keeps its file height
+
+        out = drop_and_transform(sets, [((0, 0, 0), (1, 0, 0), (0, 0, 1), "m")], raycast)
+        self.assertAlmostEqual(calls[0][1], 2.1)  # ray starts 0.1 above the file position (track.cpp:L2813)
+        self.assertEqual(out["easy"][0], [1.5, 0.5, -10.0])  # S = diag(1, 1, -1)
+        self.assertEqual(out["easy"][1], [3.0, 4.0, 6.0])
+
+    def test_lua_output_is_compact_and_only_lists_given_tracks(self) -> None:
+        from tools.stk2rbx.easter_egg_emit import emit_easter_egg_lua
+
+        lua = emit_easter_egg_lua({"toy": {"easy": [[1.0, 2.5, -3.0]], "medium": []}})
+        self.assertIn("	toy = {", lua)
+        self.assertIn("easy = { { 1, 2.5, -3 } },", lua)
+        self.assertIn("medium = {},", lua)
+        self.assertNotIn("black_forest", lua)
+
+    def test_parse_grandprix(self) -> None:
+        from tools.stk2rbx.grandprix_emit import emit_grandprix_lua, parse_grandprix
+
+        xml = (
+            '<supertuxkart_grand_prix name="Toy Cup">'
+            '<track id="a" laps="3" reverse="false"/><track id="b" laps="2" reverse="true"/>'
+            "</supertuxkart_grand_prix>"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            cup = parse_grandprix(self._write(td, "9_toycup.grandprix", xml))
+        self.assertEqual(cup["id"], "toycup")
+        self.assertEqual(cup["name"], "Toy Cup")
+        self.assertEqual([(t["trackId"], t["laps"], t["reverse"]) for t in cup["tracks"]], [("a", 3, False), ("b", 2, True)])
+        self.assertIn('{ trackId = "b", laps = 2, reverse = true },', emit_grandprix_lua([cup]))
+
+    def test_grandprix_requires_laps(self) -> None:
+        from tools.stk2rbx.grandprix_emit import parse_grandprix
+
+        xml = '<supertuxkart_grand_prix name="X"><track id="a" reverse="false"/></supertuxkart_grand_prix>'
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaises(ValueError):
+                parse_grandprix(self._write(td, "1_x.grandprix", xml))
+
+    def test_official_cups_if_checkout_present(self) -> None:
+        from tools.stk2rbx.grandprix_emit import load_cups
+
+        gp_dir = Path(r"C:\dev\stk-code\data\grandprix")
+        if not gp_dir.is_dir():
+            self.skipTest("stk-code checkout not present")
+        cups = load_cups(gp_dir)
+        self.assertEqual([c["name"] for c in cups], ["Penguin Playground", "Off the Beaten Track", "To the Moon and Back", "At World's End"])
+        self.assertTrue(all(len(c["tracks"]) == 5 for c in cups))
+        self.assertEqual([t["laps"] for t in cups[0]["tracks"]], [3, 3, 3, 2, 3])
+
+
 if __name__ == "__main__":
     unittest.main()

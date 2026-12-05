@@ -94,6 +94,7 @@ export type RaceMode =
 	| "TIME_TRIAL"
 	| "LAP_TRIAL"
 	| "FOLLOW_THE_LEADER"
+	| "EASTER_EGG_HUNT"
 	| "THREE_STRIKES"
 	| "FREE_FOR_ALL"
 	| "CAPTURE_THE_FLAG"
@@ -234,7 +235,8 @@ function RaceHudMath.getModeVisibility(mode: RaceMode, opts: ModeVisibilityOptio
 	end
 
 	local hasTimer = not isOverworld and not isTutorial
-	local showRankDigit = (mode ~= "SOCCER" and not isOverworld)
+	-- EasterEggHunt::init sets m_display_rank = false (easter_egg_hunt.cpp:L47); no lap counter in FTL (raceHasLaps false)
+	local showRankDigit = (mode ~= "SOCCER" and mode ~= "EASTER_EGG_HUNT" and not isOverworld)
 	local showLaps = isLinear and not isTutorial
 	local showLapsTarget = (mode == "NORMAL_RACE" or mode == "TIME_TRIAL")
 	local numKarts = o.numKarts or 1

@@ -30,6 +30,14 @@ local KartTuning = require(Shared.KartTuning)
 local LobbyState = require(Shared.net.LobbyState)
 local Math3D = require(Shared.sim.Math3D)
 local MenuFlow = require(Shared.menu.MenuFlow)
+local EasterEggData = require(Shared.track.EasterEggData)
+local EasterEggHunt = require(Shared.race.modes.EasterEggHunt)
+local EggHuntRecords = require("./EggHuntRecords")
+local FollowTheLeader = require(Shared.race.modes.FollowTheLeader)
+local GrandPrix = require(Shared.race.modes.GrandPrix)
+local ModeDirector = require(Shared.race.modes.ModeDirector)
+local RaceModeTuning = require(Shared.race.modes.RaceModeTuning)
+local Units = require(Shared.Units)
 local OnlineLayoutMath = require(Shared.ui.OnlineLayoutMath)
 local PowerupManager = require(Shared.items.PowerupManager)
 local RaceLoadState = require(Shared.race.RaceLoadState)
@@ -578,6 +586,11 @@ function GreyboxKartServer.start()
 	trackObjectsRemote.Name = "TrackObjects"
 	trackObjectsRemote.Parent = remotesFolder
 
+	-- Follow the Leader / Easter Egg Hunt / Grand Prix state for HUDs (reliable, event-driven + 2 Hz clock refresh).
+	local modeStateRemote = Instance.new("RemoteEvent")
+	modeStateRemote.Name = "ModeState"
+	modeStateRemote.Parent = remotesFolder
+
 	local DIFFICULTY_INDEX: { [string]: number } = {
 		novice = 0,
 		intermediate = 1,
@@ -655,9 +668,19 @@ function GreyboxKartServer.start()
 		ItemTuning.IMPLEMENTED_POWERUPS
 	)
 	local rollCounter = 0
+	local modeDirector = ModeDirector.new()
+	local ftlLeaderHitLatched = false
+	local modeLastFinish: { order: { string }, times: { [string]: number } }? = nil
+	local eggBestTime: number? = nil
+	local eggNewBest = false
+	local modeBroadcastAccum = 0.0
 	local entries: { [Player]: PlayerKartEntry } = {}
 	local totalDroppedDebt = 0.0
 	local snapshotAccum = 0.0
+
+	local function modeAiName(kId: string): string
+		return string.upper(string.sub(kId, 1, 1)) .. string.sub(kId, 2) .. " (AI)"
+	end
 
 	local function gridOffsetPos(
 		basePos: { x: number, y: number, z: number },
@@ -744,6 +767,21 @@ function GreyboxKartServer.start()
 		end
 	end
 
+	local function broadcastModeState(targetPlayer: Player?)
+		local snap = ModeDirector.snapshot(modeDirector, Workspace:GetServerTimeNow())
+		snap.seq = raceLoadSeq
+		if snap.egg ~= nil then
+			snap.egg.best = eggBestTime
+			snap.egg.newBest = eggNewBest
+		end
+		modeBroadcastAccum = 0.0
+		if targetPlayer ~= nil then
+			modeStateRemote:FireClient(targetPlayer, snap)
+		else
+			modeStateRemote:FireAllClients(snap)
+		end
+	end
+
 	local function beginRaceFromLoading()
 		if sessionPhase ~= "LOADING" then
 			return
@@ -752,6 +790,7 @@ function GreyboxKartServer.start()
 		sessionPhase = "RACING"
 		Workspace:SetAttribute("OpenKartRaceStartTime", Workspace:GetServerTimeNow())
 		broadcastSessionState(nil)
+		broadcastModeState(nil)
 	end
 
 	local function broadcastLobbyState(targetPlayer: Player?)
@@ -812,9 +851,23 @@ function GreyboxKartServer.start()
 		end
 	end
 
-	local function applySessionStart(rawConfig: any, requestingPlayer: Player?, fromLobby: boolean?)
+	local function applySessionStart(
+		rawConfig: any,
+		requestingPlayer: Player?,
+		fromLobby: boolean?,
+		gpContinue: boolean?
+	)
 		inLobbySession = (fromLobby == true)
 		sessionConfig = MenuFlow.sanitizeSessionConfig(rawConfig)
+		-- Later Grand Prix races come from the cup (grand_prix_data.cpp:L324-L351), not from the menu config.
+		if gpContinue == true and modeDirector.gp ~= nil then
+			local nextTrack = GrandPrix.currentTrack(modeDirector.gp)
+			if nextTrack ~= nil then
+				sessionConfig.trackId = nextTrack.trackId
+				sessionConfig.laps = nextTrack.laps
+				sessionConfig.reverse = nextTrack.reverse
+			end
+		end
 		ensureTrackLoaded(sessionConfig.trackId)
 		SurfaceMaterials.setActive(sessionConfig.trackId)
 		Workspace:SetAttribute("OpenKartActiveTrack", sessionConfig.trackId)
@@ -824,7 +877,12 @@ function GreyboxKartServer.start()
 		teardownMatchWorld()
 		profile = KartTuning.buildProfileForKart(sessionConfig.kartId, sessionConfig.difficulty)
 		KartAssetHydrator.hydrateKart(profile.kartId)
-		raceClock = RaceState.create(sessionConfig.laps)
+		local rt = sessionConfig.raceType
+		local hasAI = (rt == "NORMAL_RACE" or rt == "FOLLOW_THE_LEADER")
+		-- FTL and egg hunts have no laps (follow_the_leader.cpp:L41 setNumLaps(99999); easter_egg_hunt.hpp:L61)
+		raceClock = RaceState.create(
+			if rt == "FOLLOW_THE_LEADER" or rt == "EASTER_EGG_HUNT" then RaceModeTuning.FTL_LAPS else sessionConfig.laps
+		)
 		local playerTotal = 0
 		for _ in entries do
 			playerTotal += 1
@@ -832,7 +890,7 @@ function GreyboxKartServer.start()
 		local totalRacers = math.max(
 			1,
 			playerTotal
-				+ (if sessionConfig.raceType == "NORMAL_RACE" then sessionConfig.aiCount else 0)
+				+ (if hasAI then sessionConfig.aiCount else 0)
 				+ (if sessionConfig.playMode == "LOCAL_2P" then 1 else 0)
 		)
 		powerupMgr = PowerupManager.new(
@@ -841,16 +899,104 @@ function GreyboxKartServer.start()
 			ItemTuning.IMPLEMENTED_POWERUPS,
 			sessionConfig.difficulty
 		)
-		dummyEnabled = (sessionConfig.raceType == "NORMAL_RACE" and sessionConfig.aiCount >= 1)
+		dummyEnabled = (hasAI and sessionConfig.aiCount >= 1)
+
+		-- Mode bookkeeping (FTL / egg hunt / Grand Prix): racer ids in world order, AI first, humans last
+		-- (race_manager.cpp:L478-L507), so the FTL leader is the first AI.
+		local modeRacers: { string } = {}
+		local modeNames: { [string]: string } = {}
+		if dummyEnabled then
+			table.insert(modeRacers, TestDummyKart.DUMMY_STRING_ID)
+			modeNames[TestDummyKart.DUMMY_STRING_ID] = modeAiName(pickAIKartId(1, profile.kartId))
+		end
+		if hasAI then
+			for i = 2, sessionConfig.aiCount do
+				local sid = "ai_" .. tostring(i)
+				table.insert(modeRacers, sid)
+				modeNames[sid] = modeAiName(pickAIKartId(i, profile.kartId))
+			end
+		end
+		if sessionConfig.playMode == "LOCAL_2P" then
+			table.insert(modeRacers, LOCAL_P2_STRING_ID)
+			modeNames[LOCAL_P2_STRING_ID] = "Player 2"
+		end
+		local aiRacerCount = #modeRacers
+		local modeHumans: { string } = {}
+		local humanIdx = aiRacerCount
+		for _, entry in entries do
+			humanIdx += 1
+			local sid = tostring(if entry.player.UserId ~= 0 then entry.player.UserId else humanIdx)
+			table.insert(modeRacers, sid)
+			table.insert(modeHumans, sid)
+			modeNames[sid] = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+		end
+		local eggPositions: { { number } }? = nil
+		local eggSetName: string? = nil
+		if rt == "EASTER_EGG_HUNT" then
+			local sets = (EasterEggData :: any)[sessionConfig.trackId]
+			if sets ~= nil then
+				local chosen, chosenName = EasterEggHunt.selectSet(sets, sessionConfig.difficulty)
+				eggSetName = chosenName
+				if chosen ~= nil then
+					-- Roblox studs (S = diag(1, 1, -1)) -> STK meters, as ItemWorld.fromArenaSpec does for track items
+					eggPositions = {}
+					for _, p in chosen do
+						table.insert(eggPositions :: { { number } }, {
+							p[1] / Units.STUDS_PER_METER,
+							p[2] / Units.STUDS_PER_METER,
+							-p[3] / Units.STUDS_PER_METER,
+						})
+					end
+				end
+			end
+		end
+		ModeDirector.begin(modeDirector, {
+			raceType = rt,
+			gpId = sessionConfig.gpId,
+			cup = if sessionConfig.gpId ~= nil and sessionConfig.gpId ~= ""
+				then MenuFlow.getGrandPrix(sessionConfig.gpId)
+				else nil,
+			gpContinue = gpContinue,
+			racers = modeRacers,
+			humans = modeHumans,
+			names = modeNames,
+			eggPositions = eggPositions,
+			eggSet = eggSetName,
+		})
+		ftlLeaderHitLatched = false
+		modeLastFinish = nil
+		eggNewBest = false
+		eggBestTime = nil
+		if rt == "EASTER_EGG_HUNT" and requestingPlayer ~= nil then
+			eggBestTime =
+				EggHuntRecords.getBest(requestingPlayer.UserId, sessionConfig.trackId, sessionConfig.difficulty)
+		end
+		-- Start slots: FTL leader at slot 0, followers at the rear of the 20-slot grid (follow_the_leader.cpp:L111-L120);
+		-- a Grand Prix grid is the score-sorted order (race_manager.cpp:L590-L597).
+		local function modeSlotFor(sid: string, defaultIdx0: number): number?
+			local gi = ModeDirector.gridIndex(modeDirector, sid)
+			local idx0 = if gi ~= nil then gi else defaultIdx0
+			if rt == "FOLLOW_THE_LEADER" then
+				return FollowTheLeader.startSlotFor(idx0, #modeRacers)
+			end
+			return gi
+		end
+		local function modeGridPos(slot: number): { x: number, y: number, z: number }
+			local row = math.floor(slot / 2)
+			local side = if slot % 2 == 0 then -2.4 else 2.4
+			return gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, side, row * 3.5)
+		end
 		local dummyProf = if dummyEnabled
 			then KartTuning.buildProfileForKart(pickAIKartId(1, profile.kartId), sessionConfig.difficulty)
 			else profile
 		if dummyEnabled then
 			KartAssetHydrator.hydrateKart(dummyProf.kartId)
 		end
-		dummyState =
-			TestDummyKart.create(dummyProf, nil, activeTrack.dummyStartPos, activeTrack.dummyStartYawRad, 10007 + 7919)
-		initRaceProgress(dummyState, activeTrack.dummyStartPos, activeTrack.dummyStartYawRad)
+		local dummySlot = modeSlotFor(TestDummyKart.DUMMY_STRING_ID, 0)
+		local dummySpawn = if dummySlot ~= nil then modeGridPos(dummySlot) else activeTrack.dummyStartPos
+		local dummyYaw = if dummySlot ~= nil then activeTrack.startYawRad else activeTrack.dummyStartYawRad
+		dummyState = TestDummyKart.create(dummyProf, nil, dummySpawn, dummyYaw, 10007 + 7919)
+		initRaceProgress(dummyState, dummySpawn, dummyYaw)
 		dummyAI = TestDummyKart.createAIState(
 			dummyState,
 			activeTrack.drivelineQuadCenters,
@@ -859,11 +1005,14 @@ function GreyboxKartServer.start()
 		)
 
 		extraAIs = {}
-		if sessionConfig.raceType == "NORMAL_RACE" and sessionConfig.aiCount >= 2 then
+		if hasAI and sessionConfig.aiCount >= 2 then
 			for i = 2, sessionConfig.aiCount do
 				local row = math.floor((i + playerTotal - 1) / 2)
 				local side = if ((i + playerTotal) % 2) == 0 then -2.4 else 2.4
-				local spawnPos = gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, side, row * 3.5)
+				local extraSlot = modeSlotFor("ai_" .. tostring(i), i - 1)
+				local spawnPos = if extraSlot ~= nil
+					then modeGridPos(extraSlot)
+					else gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, side, row * 3.5)
 				local seed = 10007 + i * 7919
 				local aiProf = KartTuning.buildProfileForKart(pickAIKartId(i, profile.kartId), sessionConfig.difficulty)
 				KartAssetHydrator.hydrateKart(aiProf.kartId)
@@ -922,8 +1071,11 @@ function GreyboxKartServer.start()
 			slotIdx += 1
 			local pRow = math.floor((slotIdx - 1) / 2)
 			local pSide = if slotIdx == 1 then 0.0 elseif (slotIdx % 2) == 0 then 2.4 else -2.4
-			local pSpawn = if slotIdx == 1
-				then activeTrack.startPos
+			local pSid = tostring(if entry.player.UserId ~= 0 then entry.player.UserId else aiRacerCount + slotIdx)
+			local pSlot = modeSlotFor(pSid, aiRacerCount + slotIdx - 1)
+			local pSpawn = if pSlot ~= nil
+				then modeGridPos(pSlot)
+				elseif slotIdx == 1 then activeTrack.startPos
 				else gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, pSide, pRow * 3.5)
 			entry.player.ReplicationFocus = arenaPrimaryPart
 			local entryProfile = profile
@@ -966,6 +1118,7 @@ function GreyboxKartServer.start()
 			RaceLoadState.createGate(loadingPlayers, os.clock(), RaceLoadState.DEFAULT_CLIENT_LOAD_TIMEOUT_SEC)
 		sessionPhase = "LOADING"
 		broadcastSessionState(nil)
+		broadcastModeState(nil)
 		if raceLoadGate ~= nil and raceLoadGate.completed then
 			beginRaceFromLoading()
 		end
@@ -978,9 +1131,16 @@ function GreyboxKartServer.start()
 	sessionCommandRemote.OnServerEvent:Connect(function(player: Player, cmd: any, payload: any)
 		if cmd == "REQUEST_STATE" then
 			broadcastSessionState(player)
+			broadcastModeState(player)
 			trackObjectsRemote:FireClient(player, TrackObjectWorld.captureSync(trackObjectWorld, true))
 		elseif cmd == "START_RACE" then
+			modeDirector.gp = nil
 			applySessionStart(payload, player, false)
+		elseif cmd == "GP_NEXT" then
+			-- Grand Prix: continue with the next race of the cup once the standings screen is dismissed.
+			if modeDirector.gp ~= nil and modeDirector.gpPhase == "STANDINGS" and sessionPhase == "RACING" then
+				applySessionStart(sessionConfig, player, false, true)
+			end
 		elseif cmd == "RETURN_TO_MENU" then
 			if inLobbySession then
 				LobbyState.removePlayer(lobby, getLobbyUserId(player))
@@ -989,6 +1149,7 @@ function GreyboxKartServer.start()
 			inLobbySession = false
 			raceLoadGate = nil
 			teardownMatchWorld()
+			modeDirector = ModeDirector.new()
 			sessionPhase = "MENU"
 			broadcastSessionState(nil)
 		end
@@ -1996,12 +2157,15 @@ function GreyboxKartServer.start()
 		end
 		for _, extra in extraAIs do
 			idx += 1
-			table.insert(racers, {
-				id = extra.sid,
-				state = extra.state,
-				initialPosition = idx,
-				aiState = extra.ai,
-			})
+			-- An eliminated FTL kart is out of the world: no rank, no target for items (follow_the_leader.cpp:L155)
+			if not ModeDirector.isEliminated(modeDirector, extra.sid) then
+				table.insert(racers, {
+					id = extra.sid,
+					state = extra.state,
+					initialPosition = idx,
+					aiState = extra.ai,
+				})
+			end
 		end
 		if localP2State ~= nil and localP2AI ~= nil then
 			idx += 1
@@ -2015,12 +2179,14 @@ function GreyboxKartServer.start()
 		for _, entry in entries do
 			idx += 1
 			local sid = tostring(if entry.player.UserId ~= 0 then entry.player.UserId else idx)
-			table.insert(racers, {
-				id = sid,
-				state = entry.state,
-				initialPosition = idx,
-				aiState = entry.progress,
-			})
+			if not ModeDirector.isEliminated(modeDirector, sid) then
+				table.insert(racers, {
+					id = sid,
+					state = entry.state,
+					initialPosition = idx,
+					aiState = entry.progress,
+				})
+			end
 		end
 		local ranked = Standings.compute(
 			TestDummyKart.buildStandingsEntries(racers, activeTrack.drivelineQuadCenters, activeTrack.checkpoints)
@@ -2042,10 +2208,17 @@ function GreyboxKartServer.start()
 			)
 		end
 		for _, extra in extraAIs do
-			table.insert(
-				proxies,
-				KartSolver.makeFlyableProxy(extra.id, extra.state, rankById[extra.sid] or 1, sessionConfig.difficulty)
-			)
+			if not ModeDirector.isEliminated(modeDirector, extra.sid) then
+				table.insert(
+					proxies,
+					KartSolver.makeFlyableProxy(
+						extra.id,
+						extra.state,
+						rankById[extra.sid] or 1,
+						sessionConfig.difficulty
+					)
+				)
+			end
 		end
 		if localP2State ~= nil then
 			table.insert(
@@ -2063,10 +2236,12 @@ function GreyboxKartServer.start()
 			pIdx += 1
 			local numId = if entry.player.UserId ~= 0 then entry.player.UserId else pIdx
 			local sid = tostring(numId)
-			table.insert(
-				proxies,
-				KartSolver.makeFlyableProxy(numId, entry.state, rankById[sid] or 2, sessionConfig.difficulty)
-			)
+			if not ModeDirector.isEliminated(modeDirector, sid) then
+				table.insert(
+					proxies,
+					KartSolver.makeFlyableProxy(numId, entry.state, rankById[sid] or 2, sessionConfig.difficulty)
+				)
+			end
 		end
 		return rankById, proxies
 	end
@@ -2114,6 +2289,96 @@ function GreyboxKartServer.start()
 			TrackObjectWorld.setMoverTick(trackObjectWorld, TrackObjectWorld.ticksSinceGo(raceTick))
 			local activeHazards = TrackObjectWorld.getActiveHazardPositions(trackObjectWorld)
 			local rankById, preProxies = computeStandingsAndProxies()
+
+			-- Follow the Leader / Easter Egg Hunt / Grand Prix: advance the mode and apply its events.
+			if modeDirector.ftl ~= nil or modeDirector.egg ~= nil then
+				local ranking: { string } = {}
+				for sid in rankById do
+					table.insert(ranking, sid)
+				end
+				table.sort(ranking, function(a, b)
+					return (rankById[a] or 0) < (rankById[b] or 0)
+				end)
+				local positions: { [string]: { number } } = {}
+				if modeDirector.egg ~= nil then
+					local pIdx = #modeDirector.humans
+					for _, entry in entries do
+						pIdx += 1
+						local sid = tostring(if entry.player.UserId ~= 0 then entry.player.UserId else pIdx)
+						positions[sid] = { entry.state.pos.x, entry.state.pos.y, entry.state.pos.z }
+					end
+				end
+				-- Leader hit: explosion or rescue start (follow_the_leader.cpp:L230-L236; explosion_animation.cpp:L64-L69)
+				if modeDirector.ftl ~= nil and dummyEnabled then
+					local hitNow = dummyState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION
+						or KartSolver.isRescuing(dummyState)
+					if hitNow and not ftlLeaderHitLatched then
+						ModeDirector.leaderHit(modeDirector)
+					end
+					ftlLeaderHitLatched = hitNow
+				end
+				local function stateForSid(sid: string): KartSolver.KartState?
+					if sid == TestDummyKart.DUMMY_STRING_ID then
+						return dummyState
+					end
+					for _, extra in extraAIs do
+						if extra.sid == sid then
+							return extra.state
+						end
+					end
+					local fallback = #extraAIs + (if dummyEnabled then 1 else 0)
+					for _, entry in entries do
+						fallback += 1
+						if tostring(if entry.player.UserId ~= 0 then entry.player.UserId else fallback) == sid then
+							return entry.state
+						end
+					end
+					return nil
+				end
+				for _, ev in
+					ModeDirector.step(modeDirector, fixedDt, RaceState.isActiveRacePhase(racePhase), ranking, positions)
+				do
+					if ev.kind == "eliminate" and ev.id ~= nil then
+						local st = stateForSid(ev.id)
+						if st ~= nil then
+							st.race.raceFinished = true
+							st.race.finishTick = raceTick
+						end
+						for _, e in entries do
+							e.forceSnapshot = true
+						end
+					elseif ev.kind == "finishAll" and ev.order ~= nil then
+						-- Everybody finishes in the final order (follow_the_leader.cpp:L244-L283 terminateRace).
+						for i, sid in ev.order do
+							local st = stateForSid(sid)
+							if st ~= nil then
+								st.race.raceFinished = true
+								st.race.finishTick = raceTick + i
+							end
+						end
+						modeLastFinish = { order = ev.order, times = ev.times or {} }
+						if modeDirector.egg ~= nil then
+							local egg = modeDirector.egg
+							for _, entry in entries do
+								local best, isNew = EggHuntRecords.submit(
+									entry.player.UserId,
+									sessionConfig.trackId,
+									sessionConfig.difficulty,
+									egg.finishTime
+								)
+								eggBestTime = best
+								eggNewBest = isNew
+							end
+						end
+						for _, e in entries do
+							e.forceSnapshot = true
+						end
+					end
+				end
+				if modeDirector.dirty then
+					broadcastModeState(nil)
+				end
+			end
 
 			local function buildAIContext(
 				aiState: AIController.AIState,
@@ -2178,6 +2443,12 @@ function GreyboxKartServer.start()
 					itemWorld = itemWorld,
 					lapsRemaining = math.max(1, raceClock.totalLaps - math.max(0, ks.race.lap)),
 					hazards = activeHazards,
+					ftlMode = if modeDirector.ftl ~= nil then true else nil,
+					ftlLeader = if modeDirector.ftl ~= nil and aiState == dummyAI then true else nil,
+					ftlDistanceLeader = if modeDirector.ftl ~= nil
+						then dummyAI.totalDistance - aiState.totalDistance
+						else nil,
+					ftlInitialPosition = aiPosIdx,
 				}
 			end
 
@@ -2400,6 +2671,9 @@ function GreyboxKartServer.start()
 			end
 
 			for aiIdx, extra in extraAIs do
+				if ModeDirector.isEliminated(modeDirector, extra.sid) then
+					continue
+				end
 				local extraAnimSuppressed = ItemEffectState.isDriverInputSuppressed(extra.state.itemEffect)
 				local extraEdgeRescue, nextExtraDescent = EdgeRescue.evaluate({
 					numWheelsGrounded = KartSolver.countGroundedWheels(extra.state),
@@ -2618,7 +2892,9 @@ function GreyboxKartServer.start()
 				table.insert(collisionParticipants, { id = TestDummyKart.DUMMY_KART_ID, state = dummyState })
 			end
 			for _, extra in extraAIs do
-				table.insert(collisionParticipants, { id = extra.id, state = extra.state })
+				if not ModeDirector.isEliminated(modeDirector, extra.sid) then
+					table.insert(collisionParticipants, { id = extra.id, state = extra.state })
+				end
 			end
 			if localP2State ~= nil then
 				table.insert(collisionParticipants, { id = LOCAL_P2_KART_ID, state = localP2State })
@@ -2630,6 +2906,16 @@ function GreyboxKartServer.start()
 			for _, entry in entries do
 				playerCount += 1
 				playerFallbackIdx += 1
+				if
+					ModeDirector.isEliminated(
+						modeDirector,
+						tostring(if entry.player.UserId ~= 0 then entry.player.UserId else playerFallbackIdx)
+					)
+				then
+					entry.state.race.raceFinished = true
+					finishedPlayerCount += 1
+					continue
+				end
 				local pEdgeRescue, nextPDescent = EdgeRescue.evaluate({
 					numWheelsGrounded = KartSolver.countGroundedWheels(entry.state),
 					pos = entry.state.pos,
@@ -2743,6 +3029,41 @@ function GreyboxKartServer.start()
 			end
 
 			if playerCount > 0 and finishedPlayerCount == playerCount and raceClock.delayFinishStartTick < 0 then
+				if modeDirector.gp ~= nil and not modeDirector.raceRecorded then
+					local order: { string }
+					local times: { [string]: number } = {}
+					if modeLastFinish ~= nil then
+						order = modeLastFinish.order
+						times = modeLastFinish.times
+					else
+						-- Normal race: final order = current ranks (finished karts first); unfinished karts get an
+						-- extrapolated time just behind the last finisher (RaceManager::kartFinishedRace, race_manager.cpp:L1055).
+						order = {}
+						for sid in rankById do
+							table.insert(order, sid)
+						end
+						table.sort(order, function(a, b)
+							return (rankById[a] or 0) < (rankById[b] or 0)
+						end)
+						local lastTime = 0
+						for _, entryP in entries do
+							if entryP.state.race.finishTick >= 0 then
+								lastTime = math.max(lastTime, RaceState.getRaceElapsedSec(entryP.state.race.finishTick))
+							end
+						end
+						for i, sid in order do
+							times[sid] = lastTime + i
+						end
+						for _, entryP in entries do
+							local psid = tostring(entryP.player.UserId)
+							if entryP.state.race.finishTick >= 0 then
+								times[psid] = RaceState.getRaceElapsedSec(entryP.state.race.finishTick)
+							end
+						end
+					end
+					ModeDirector.recordRace(modeDirector, order, times)
+					broadcastModeState(nil)
+				end
 				RaceState.enterDelayFinish(raceClock)
 				for _, entry in entries do
 					entry.state.race.phase = raceClock.phase
@@ -2851,6 +3172,13 @@ function GreyboxKartServer.start()
 			end
 		end)
 		debug.profileend()
+
+		if modeDirector.ftl ~= nil then
+			modeBroadcastAccum += dt
+			if modeBroadcastAccum >= 0.5 then
+				broadcastModeState(nil)
+			end
+		end
 
 		local now = os.clock()
 		local currentTick = stepper:getTick()

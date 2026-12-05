@@ -76,9 +76,13 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 	local aiCaption: TextLabel
 	local function refreshAi()
 		local _, aiMax = OnlineLayoutMath.aiRange(maxPlayers)
-		aiCount = math.clamp(aiCount, 0, aiMax)
+		aiCount = math.clamp(
+			aiCount,
+			if raceType == "FOLLOW_THE_LEADER" then 2 else 0,
+			if raceType == "FOLLOW_THE_LEADER" then math.max(2, aiMax) else aiMax
+		)
 		aiSpinner.setText(tostring(aiCount))
-		local isRace = raceType == "NORMAL_RACE"
+		local isRace = raceType ~= "TIME_TRIAL"
 		aiSpinner.root.Visible = isRace
 		aiCaption.Visible = isRace
 	end

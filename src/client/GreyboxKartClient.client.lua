@@ -19,6 +19,7 @@ local CameraNormal = require(Shared.camera.CameraNormal)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
+local ClientModeState = require("./ClientModeState")
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
 local CorrectionSpring = require(Shared.net.CorrectionSpring)
@@ -31,6 +32,7 @@ local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local HudState = require("./HudState")
 local InputMapper = require("./InputMapper")
 local ItemEffectState = require(Shared.sim.ItemEffectState)
+local EasterEggPresenter = require("./items/EasterEggPresenter")
 local ItemPresentation = require("./items/ItemPresentation")
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
@@ -231,6 +233,7 @@ local trackBillboardVisuals = BillboardPresenter.create()
 TrackSfxPresenter.mount(trackSfxVisuals, activeTrack.sfxEmitters)
 BillboardPresenter.mount(trackBillboardVisuals, activeTrack.billboards)
 local itemVisuals = ItemPresentation.create()
+local eggVisuals = EasterEggPresenter.create()
 local flyableVisuals = FlyablePresentation.create()
 local flyableHitFx = FlyableHitFx.create()
 local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
@@ -422,9 +425,32 @@ local function triggerPauseMenu()
 	HudState.requestPause()
 end
 
+-- Follow the Leader: an eliminated kart leaves the world (follow_the_leader.cpp:L155). The server stops simulating
+-- it, so the local kart is hidden and driving input is switched off.
+local localEliminated = false
+local localModelParent: Instance? = nil
+local function applyLocalElimination()
+	local eliminated = ClientModeState.isEliminated(tostring(localKartId))
+	if eliminated == localEliminated then
+		return
+	end
+	localEliminated = eliminated
+	if eliminated then
+		localModelParent = visuals.model.Parent
+		visuals.model.Parent = nil
+	elseif localModelParent ~= nil then
+		visuals.model.Parent = localModelParent
+	end
+	if inputMapper ~= nil then
+		inputMapper.setSuppressed(eliminated or HudState.get().isPaused or ClientSessionState.get().phase ~= "RACING")
+	end
+end
+ClientModeState.init()
+ClientModeState.subscribe(applyLocalElimination)
+
 HudState.onPausedChanged(function(paused: boolean)
 	if inputMapper ~= nil then
-		inputMapper.setSuppressed(paused or ClientSessionState.get().phase ~= "RACING")
+		inputMapper.setSuppressed(paused or localEliminated or ClientSessionState.get().phase ~= "RACING")
 	end
 	if touchControls ~= nil then
 		touchControls.setPaused(paused)
@@ -544,6 +570,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	FlyableHitFx.clear(flyableHitFx)
 	HudState.setBasketballs({})
 	ItemPresentation.clear(itemVisuals)
+	EasterEggPresenter.clear(eggVisuals)
 	localFlyableWorld = Flyable.createWorld()
 	localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
 	localTrackTriggers = CheckTrigger.create(activeTrack.actionTriggers)
@@ -956,7 +983,16 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		raceStateSynced = true
 		if snapshot.tick > lastAppliedServerTick then
 			lastAppliedServerTick = snapshot.tick
-			latestRemoteKarts = snapshot.remoteKarts or {}
+			-- Eliminated Follow-the-Leader karts leave the world (follow_the_leader.cpp:L155 eliminateKart)
+			local rawRemoteKarts: { GreyboxProtocol.RemoteKartState } = if snapshot.remoteKarts ~= nil
+				then snapshot.remoteKarts
+				else {}
+			latestRemoteKarts = {}
+			for _, rk in rawRemoteKarts do
+				if not ClientModeState.isEliminated(rk.id) then
+					table.insert(latestRemoteKarts, rk)
+				end
+			end
 			local remoteAlpha = localStepper:getAlpha()
 			local remotesBefore = RemoteKartPrediction.captureRendered(remotePrediction, remoteAlpha)
 			RemoteKartPrediction.sync(remotePrediction, latestRemoteKarts)
@@ -1411,6 +1447,12 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		BillboardPresenter.update(trackBillboardVisuals, Workspace.CurrentCamera.CFrame.Position)
 	end
 	ItemPresentation.sync(itemVisuals, localItemWorld, now)
+	do
+		local sessionCfg = ClientSessionState.get().config
+		EasterEggPresenter.sync(eggVisuals, ClientModeState.get() :: any, sessionCfg :: any, now, function()
+			SfxPlayer.playOneShot(sfxPlayer, "grab_collectable", nil, 0.9)
+		end)
+	end
 
 	-- Sync remote karts (including TestDummyKart) and Flyable projectiles
 	local kartPositionsById: { [number]: Vector3 } = {}
@@ -1424,6 +1466,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	}
 	local remoteRenderTime = Workspace:GetServerTimeNow() - RemoteInterp.DEFAULT_INTERP_DELAY_SEC
 	local function resolveRemoteNametag(remoteId: string): string
+		local modeSnap = ClientModeState.get()
+		if modeSnap ~= nil and modeSnap.ftl ~= nil and modeSnap.ftl.leaderId == remoteId then
+			return "Leader" -- follow_the_leader.cpp:L64 setOnScreenText(_("Leader"))
+		end
 		if remoteId == "dummy" then
 			return "Bot 1"
 		elseif remoteId == "local_p2" then
@@ -1806,6 +1852,11 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		isInAnimation = isInAnim,
 		isPaused = HudState.get().isPaused,
 	})
+	local cfgRaceType = ClientSessionState.get().config.raceType
+	local hudRaceMode: RaceHudMath.RaceMode = if cfgRaceType == "FOLLOW_THE_LEADER"
+			or cfgRaceType == "EASTER_EGG_HUNT"
+		then cfgRaceType
+		else "NORMAL_RACE"
 	HudState.publish(
 		finalPos.x,
 		finalPos.z,
@@ -1814,7 +1865,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		interpNitroEnergy,
 		profile.nitro.max,
 		tel.nitroActive,
-		"NORMAL_RACE",
+		hudRaceMode,
 		raceStartServerTime,
 		localState.race.lap,
 		CheckManager.getMonotonicCheckpoint(
