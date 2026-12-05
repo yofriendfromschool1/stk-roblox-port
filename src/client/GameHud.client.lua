@@ -24,6 +24,7 @@ local HudState = require("./HudState")
 local ItemTuning = require(Shared.ItemTuning)
 local MusicCreditPopup = require("./MusicCreditPopup")
 local RaceHudMath = require(Shared.hud.RaceHudMath)
+local ResponsiveUI = require("./ui/ResponsiveUI")
 local RacePausedDialog = require("./menu/RacePausedDialog")
 local RaceState = require(Shared.sim.RaceState)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
@@ -156,28 +157,29 @@ local function setLineSegment(line: Frame, x0: number, y0: number, x1: number, y
 end
 
 local playerGui = localPlayer:WaitForChild("PlayerGui")
-local gui = Instance.new("ScreenGui")
-gui.Name = "OpenKartGameHud"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.DisplayOrder = 6 -- above the touch controls (5): STK draws the nitro meter over its button
+-- CoreUISafeInsets layer: the engine keeps the HUD clear of the Roblox top bar and device cutouts.
+local gui = ResponsiveUI.createContentGui("OpenKartGameHud", 6) -- above the touch controls (5): STK draws the nitro meter over its button
 gui.Parent = playerGui
 
--- Global GuiService:GetGuiInset() safe-area container so no HUD element sits under the Roblox topbar.
 local hudSafeRoot = Instance.new("Frame")
 hudSafeRoot.Name = "HudSafeRoot"
 hudSafeRoot.BackgroundTransparency = 1
 hudSafeRoot.BorderSizePixel = 0
+hudSafeRoot.Size = UDim2.fromScale(1, 1)
 hudSafeRoot.Parent = gui
 
-local function updateSafeRootBounds(): (number, number)
-	local insetTL, insetBR = GuiService:GetGuiInset()
-	hudSafeRoot.Position = UDim2.fromOffset(insetTL.X, insetTL.Y)
-	hudSafeRoot.Size = UDim2.new(1, -(insetTL.X + insetBR.X), 1, -(insetTL.Y + insetBR.Y))
-	return insetTL.X + insetBR.X, insetTL.Y + insetBR.Y
+-- Usable HUD area (width, height) plus the top-bar height that sits above it. Falls back to the
+-- legacy inset maths before the gui has been laid out.
+local function getSafeArea(safeGui: ScreenGui): (number, number, number)
+	local topBar = GuiService:GetGuiInset().Y
+	local size = if safeGui.Enabled then safeGui.AbsoluteSize else Vector2.zero
+	if size.X > 0 and size.Y > 0 then
+		return size.X, size.Y, topBar
+	end
+	local camera = Workspace.CurrentCamera
+	local vp = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	return vp.X, vp.Y - topBar, topBar
 end
-updateSafeRootBounds()
 
 -- RaceGUIBase::drawPlungerInFace overlay (race_gui_base.cpp:L1263-L1335)
 local plungerFaceOverlay = Instance.new("ImageLabel")
@@ -501,10 +503,16 @@ makeHeaderCell("NameCol", "Kart", 0.18, 0.36, Enum.TextXAlignment.Left)
 makeHeaderCell("TimeCol", "Finish Time", 0.54, 0.24, Enum.TextXAlignment.Right)
 makeHeaderCell("BestCol", "Best Lap", 0.78, 0.22, Enum.TextXAlignment.Right)
 
-local resultsRowsArea = Instance.new("Frame")
+-- Scrolls so a full grid of racers stays reachable on short phone screens (rows are 38 px apart).
+local resultsRowsArea = Instance.new("ScrollingFrame")
 resultsRowsArea.Name = "RowsArea"
 resultsRowsArea.BackgroundTransparency = 1
+resultsRowsArea.BorderSizePixel = 0
 resultsRowsArea.ClipsDescendants = true
+resultsRowsArea.ScrollingDirection = Enum.ScrollingDirection.Y
+resultsRowsArea.ScrollBarThickness = 6
+resultsRowsArea.ElasticBehavior = Enum.ElasticBehavior.Never
+resultsRowsArea.CanvasSize = UDim2.fromOffset(0, 0)
 resultsRowsArea.Position = UDim2.fromOffset(10, 38)
 resultsRowsArea.Size = UDim2.new(1, -20, 1, -48)
 resultsRowsArea.ZIndex = 26
@@ -733,12 +741,7 @@ raceMenuBtn.Activated:Connect(function()
 end)
 
 -- Global Display FPS overlay (engine.cpp:L1424, irr_driver.cpp:L1892-L1907)
-local fpsGui = Instance.new("ScreenGui")
-fpsGui.Name = "OpenKartFpsGui"
-fpsGui.ResetOnSpawn = false
-fpsGui.IgnoreGuiInset = true
-fpsGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-fpsGui.DisplayOrder = 35
+local fpsGui = ResponsiveUI.createContentGui("OpenKartFpsGui", 35)
 fpsGui.Parent = playerGui
 
 local fpsLabel = Instance.new("TextLabel")
@@ -746,8 +749,8 @@ fpsLabel.Name = "FpsCounter"
 fpsLabel.BackgroundColor3 = Color3.fromRGB(16, 22, 36)
 fpsLabel.BackgroundTransparency = 0.35
 fpsLabel.BorderSizePixel = 0
-fpsLabel.AnchorPoint = Vector2.new(0.5, 0)
-fpsLabel.Position = UDim2.new(0.5, 0, 0, 44)
+fpsLabel.AnchorPoint = Vector2.new(0, 0)
+fpsLabel.Position = UDim2.fromOffset(0, 6)
 fpsLabel.Size = UDim2.fromOffset(88, 26)
 fpsLabel.Font = Enum.Font.Code
 fpsLabel.TextSize = 13
@@ -1329,11 +1332,16 @@ local function layoutStaticElements(vw: number, vh: number, minimapVisible: bool
 	subBannerLabel.Size = UDim2.fromOffset(cdRect.width, math.max(24, math.floor(cdRect.height * 0.36)))
 	local fontScale = SettingsSchema.getFontSizeScale(ClientSettingsState.get().ui.fontSize)
 	applyRect(wrongWayLabel, RaceHudMath.computeWrongWayRect(vw, vh, fontScale))
+	-- Results card: nearly the whole safe area on short phone screens (rows scroll inside it)
+	finishCard.Size = if vh < 420 then UDim2.fromScale(0.96, 0.96) else UDim2.fromScale(0.86, 0.80)
 
 	local isTouchMode = getIsTouchLayout()
 	lastTouchLayout = isTouchMode
 	local mmMode = ClientSettingsState.get().ui.minimapDisplay
-	local insetTL, insetBR = GuiService:GetGuiInset()
+	-- The safe area is the full viewport minus the top bar (device side insets apply equally to the
+	-- touch gui, so widths match).
+	local insetTL = Vector2.new(0, GuiService:GetGuiInset().Y)
+	local insetBR = Vector2.zero
 	if isTouchMode then
 		-- Touch rects are full-viewport coordinates; shift them into the safe root
 		local meter = RaceHudMath.computeTouchEnergyMeterRect(vw + insetTL.X + insetBR.X, vh + insetTL.Y + insetBR.Y)
@@ -1420,8 +1428,18 @@ end
 
 RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value + 2, function(dt: number)
 	local userSettings = ClientSettingsState.get()
-	local insetTL = GuiService:GetGuiInset()
-	fpsLabel.Position = UDim2.new(0.5, 0, 0, insetTL.Y + 6)
+	do
+		local safeW, safeH, topBar = getSafeArea(fpsGui)
+		local phase = ClientSessionState.get().phase
+		local menuGui = playerGui:FindFirstChild("OpenKartMenuGui")
+		local context: RaceHudMath.FpsPillContext = if phase ~= "RACING" and phase ~= "LOADING"
+			then (if menuGui ~= nil and menuGui:GetAttribute("MenuScreen") == "MENU" then "menuMain" else "menu")
+			elseif getIsTouchLayout() then "touchRace"
+			else "race"
+		local pill = RaceHudMath.computeFpsPillRect(safeW, safeH, context, topBar)
+		fpsLabel.Position = UDim2.fromOffset(pill.x, pill.y)
+		fpsLabel.Size = UDim2.fromOffset(pill.width, pill.height)
+	end
 	fpsLabel.Visible = userSettings.ui.showFps
 	if userSettings.ui.showFps and dt > 0 then
 		fpsSampleAccum += dt
@@ -1502,10 +1520,9 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			fontScale = SettingsSchema.getFontSizeScale(userSettings.ui.fontSize),
 			viewport = camera.ViewportSize,
 		})
-		local padX, padY = updateSafeRootBounds()
-		local vp = camera.ViewportSize
-		local vw = math.max(1, math.floor(vp.X - padX))
-		local vh = math.max(1, math.floor(vp.Y - padY))
+		local safeW, safeH = getSafeArea(gui)
+		local vw = math.max(1, math.floor(safeW))
+		local vh = math.max(1, math.floor(safeH))
 		local mmFlag = if vis.showMiniMap then userSettings.ui.minimapDisplay else 2
 		if
 			vw > 0
@@ -1738,6 +1755,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		for idx = #sortedFinish + 1, #resultRows do
 			resultRows[idx].container.Visible = false
 		end
+		resultsRowsArea.CanvasSize = UDim2.fromOffset(0, #sortedFinish * 38)
 	else
 		finishShownAtSec = nil
 		finishCard.Visible = false

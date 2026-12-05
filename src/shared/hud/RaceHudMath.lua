@@ -414,6 +414,42 @@ function RaceHudMath.computeTouchControlRects(fullW: number, fullH: number, mode
 	return rects
 end
 
+-- Bounding box of the Pause and Reset buttons in safe-area coordinates (the viewport minus the
+-- top bar). Their rects come from computeTouchControlRects (race_gui_multitouch.cpp:L203-L271).
+function RaceHudMath.computeTouchTopRowBounds(viewportW: number, fullH: number, insetTop: number?): HudRect
+	local small = 0.75 * TOUCH_BTN * fullH
+	local left = 0.30 * viewportW
+	local right = (0.30 + 0.75 * TOUCH_COL) * viewportW + small
+	local top = 0.75 * TOUCH_MARGIN * fullH - (insetTop or 0)
+	return { x = left, y = top, width = right - left, height = small }
+end
+
+export type FpsPillContext = "menu" | "menuMain" | "race" | "touchRace"
+
+-- FPS pill rect in safe-area coordinates. OpenKart-original (STK's counter is a plain text line,
+-- irr_driver.cpp:L1892-L1907). Menus: top-right in the margin beside the (centred, 70 % wide) screen
+-- title; the main menu has no back button but a player-name bar top-right, so top-left. Desktop race:
+-- top centre. Touch race: under the Pause button, out of the Reset button's way.
+function RaceHudMath.computeFpsPillRect(
+	viewportW: number,
+	viewportH: number,
+	context: FpsPillContext,
+	insetTop: number?
+): HudRect
+	local w, h, margin = 88, 26, 8
+	if context == "menu" then
+		return { x = viewportW - w - margin, y = 4, width = w, height = h }
+	elseif context == "menuMain" then
+		return { x = margin, y = 4, width = w, height = h }
+	elseif context == "touchRace" then
+		local row = RaceHudMath.computeTouchTopRowBounds(viewportW, viewportH + (insetTop or 0), insetTop)
+		-- The Pause button draws a halo ~1.4x its hit rect (src/client/TouchControls.lua), so leave
+		-- room for it as well as the button.
+		return { x = row.x, y = row.y + row.height + 12, width = w, height = h }
+	end
+	return { x = math.floor((viewportW - w) / 2), y = 6, width = w, height = h }
+end
+
 -- Minimap screen rect & icon sizes (race_gui.cpp:L194-L265, L584-L588). `insetTop` is the height
 -- removed from the top of the viewport before `viewportH` (the Roblox top bar).
 function RaceHudMath.computeMinimapLayout(
@@ -445,11 +481,24 @@ function RaceHudMath.computeMinimapLayout(
 		local shrink = fitted / math.max(1, mapWidth)
 		mapWidth = fitted
 		mapHeight = fitted
-		playerIconSize = math.floor(playerIconSize * shrink)
-		aiIconSize = math.floor(aiIconSize * shrink)
 		local lapRect = RaceHudMath.computeLapRect(viewportW, viewportH)
 		local timerRect = RaceHudMath.computeTimerRect(viewportW, viewportH)
-		mapLeft = math.floor(math.min(lapRect.x, timerRect.x) - mapWidth - 8)
+		local rightEdge = math.floor(math.min(lapRect.x, timerRect.x) - 8)
+		-- Keep the map clear of the Pause/Reset buttons: on tablets the map's left edge would
+		-- otherwise land on the Reset button (docs/divergences.md, "Touch HUD Mini-Map Placement").
+		local row = RaceHudMath.computeTouchTopRowBounds(viewportW, fullH, inset)
+		if topMargin < row.y + row.height and topMargin + mapHeight > row.y then
+			local room = rightEdge - (row.x + row.width + 8)
+			local clamped = math.max(math.floor(0.15 * fullH), math.min(mapWidth, math.floor(room)))
+			if clamped < mapWidth then
+				shrink = shrink * clamped / mapWidth
+				mapWidth = clamped
+				mapHeight = clamped
+			end
+		end
+		playerIconSize = math.floor(playerIconSize * shrink)
+		aiIconSize = math.floor(aiIconSize * shrink)
+		mapLeft = rightEdge - mapWidth
 		mapBottom = math.floor(viewportH - topMargin - mapHeight)
 	elseif mode == 1 then
 		mapLeft = math.floor(viewportW - mapWidth - RaceHudMath.MINIMAP_MARGIN * scaling)

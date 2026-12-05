@@ -2,7 +2,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Ported 1:1 from data/gui/screens/{main_menu,race_setup,tracks_and_gp,karts,track_info}.stkgui (STK 1.5).
 
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,18 +20,18 @@ local MenuBackdrop = require("./MenuBackdrop")
 local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OptionsPanel = require("./OptionsPanel")
+local ResponsiveMath = require(Shared.ui.ResponsiveMath)
+local ResponsiveUI = require("../ui/ResponsiveUI")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinWidgets = require("./SkinWidgets")
 
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "OpenKartMenuGui"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.DisplayOrder = 20
+-- Two layers: full-bleed art (ScreenInsets=None) below, interactive content (CoreUISafeInsets) above.
+local backdropGui = ResponsiveUI.createBackdropGui("OpenKartMenuBackdropGui", 19)
+backdropGui.Parent = playerGui
+local gui = ResponsiveUI.createContentGui("OpenKartMenuGui", 20)
 gui.Parent = playerGui
 
 local connections: { RBXScriptConnection } = {}
@@ -42,9 +41,10 @@ local function trackConn(conn: RBXScriptConnection)
 end
 
 local menuState = MenuFlow.create()
-local backdrop = MenuBackdrop.create(gui)
+local backdrop = MenuBackdrop.create(backdropGui)
 
--- Global GuiService:GetGuiInset() safe container for all interactive menu widgets
+-- Container for all interactive menu widgets. The engine applies the device/top-bar insets to
+-- `gui`; bindScaledRoot adds a clamped UIScale and tracks rotation/resize live.
 local menuSafeRoot = Instance.new("Frame")
 menuSafeRoot.Name = "MenuSafeRoot"
 menuSafeRoot.BackgroundTransparency = 1
@@ -52,19 +52,32 @@ menuSafeRoot.BorderSizePixel = 0
 menuSafeRoot.ZIndex = 5
 menuSafeRoot.Parent = gui
 
-local function updateSafeInsets()
-	local insetTL, insetBR = GuiService:GetGuiInset()
-	menuSafeRoot.Position = UDim2.fromOffset(insetTL.X, insetTL.Y)
-	menuSafeRoot.Size = UDim2.new(1, -(insetTL.X + insetBR.X), 1, -(insetTL.Y + insetBR.Y))
+-- Touch targets are 44 *screen* px minimum; UIScale shrinks them on phones, so the constraint is
+-- expressed in unscaled units (44 / scale) and refreshed whenever the scale changes.
+local minTargetConstraints: { UISizeConstraint } = {}
+local function minTargetUnits(scale: number): Vector2
+	local px = ResponsiveMath.MIN_TOUCH_TARGET / scale
+	return Vector2.new(px, px)
 end
-updateSafeInsets()
+local responsive = ResponsiveUI.bindScaledRoot(menuSafeRoot, gui, function(info)
+	for _, constraint in minTargetConstraints do
+		constraint.MinSize = minTargetUnits(info.scale)
+	end
+end)
+local function enforceMinTarget(btn: GuiObject)
+	local constraint = Instance.new("UISizeConstraint")
+	constraint.MinSize = minTargetUnits(responsive.info().scale)
+	constraint.Parent = btn
+	table.insert(minTargetConstraints, constraint)
+end
 
 local function makeHeader(parent: Instance, titleText: string): TextLabel
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = "Header"
 	lbl.BackgroundTransparency = 1
-	lbl.Position = UDim2.fromScale(0.10, 0.01)
-	lbl.Size = UDim2.fromScale(0.80, 0.08)
+	-- 15 % side margins: the back button sits in the left one, the FPS pill in the right one
+	lbl.Position = UDim2.fromScale(0.15, 0.01)
+	lbl.Size = UDim2.fromScale(0.70, 0.08)
 	lbl.TextScaled = true
 	lbl.TextXAlignment = Enum.TextXAlignment.Center
 	lbl.Text = titleText
@@ -98,6 +111,7 @@ local function makeBackButton(parent: Instance, onBack: () -> ()): ImageButton
 	btn.ScaleType = Enum.ScaleType.Fit
 	btn.ZIndex = 16
 	btn.Parent = parent
+	enforceMinTarget(btn)
 	trackConn(btn.Activated:Connect(onBack))
 	return btn
 end
@@ -429,10 +443,12 @@ local reverseToggleBtn: TextButton
 local modeDiffButtons: { [string]: TextButton } = {}
 
 local function renderScreen()
-	updateSafeInsets()
 	local phase = ClientSessionState.get().phase
 	local isRacing = phase == "RACING" or phase == "LOADING"
 	gui.Enabled = not isRacing
+	backdropGui.Enabled = not isRacing
+	-- Read by GameHud to park the FPS pill where this screen has room
+	gui:SetAttribute("MenuScreen", menuState.screen)
 
 	if isRacing then
 		backdrop.setActive(false, false)

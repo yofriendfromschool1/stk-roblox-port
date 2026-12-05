@@ -5,7 +5,6 @@
 -- data/gui/dialogs/{race_paused_dialog,online/network_ingame_dialog}.stkgui (STK 1.5)
 -- Faithful STK 1.5 in-race pause dialog (omitting chat box and emoji picker).
 
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,6 +20,7 @@ local HudState = require("../HudState")
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OptionsPanel = require("./OptionsPanel")
 local PauseMenuState = require(Shared.menu.PauseMenuState)
+local ResponsiveUI = require("../ui/ResponsiveUI")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SfxCatalog = require(Shared.audio.SfxCatalog)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
@@ -55,12 +55,12 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 	local localPlayer = Players.LocalPlayer
 	local playerGui = localPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "OpenKartPauseGui"
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.DisplayOrder = 30
+	-- Dimmer is non-interactive art (full-bleed layer); the modal and its buttons live on the
+	-- safe-area layer so notches and the top bar never cover them.
+	local dimGui = ResponsiveUI.createBackdropGui("OpenKartPauseDimGui", 29)
+	dimGui.Enabled = false
+	dimGui.Parent = playerGui
+	local gui = ResponsiveUI.createContentGui("OpenKartPauseGui", 30)
 	gui.Enabled = false
 	gui.Parent = playerGui
 
@@ -93,11 +93,20 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 	end
 
 	-- Full-screen dim backdrop (stkskin.xml:L260 dialog_background a=120/255)
+	local dimFrame = Instance.new("Frame")
+	dimFrame.Name = "DimFrame"
+	dimFrame.Size = UDim2.fromScale(1, 1)
+	dimFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	dimFrame.BackgroundTransparency = 0.53
+	dimFrame.BorderSizePixel = 0
+	dimFrame.Active = false
+	dimFrame.Parent = dimGui
+
+	-- Input sink: invisible, modal, covers the safe area so nothing underneath gets the tap.
 	local backdropBtn = Instance.new("TextButton")
 	backdropBtn.Name = "BackdropBtn"
 	backdropBtn.Size = UDim2.fromScale(1, 1)
-	backdropBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	backdropBtn.BackgroundTransparency = 0.53
+	backdropBtn.BackgroundTransparency = 1
 	backdropBtn.BorderSizePixel = 0
 	backdropBtn.Text = ""
 	backdropBtn.AutoButtonColor = false
@@ -180,12 +189,8 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 	subPanelRoot.ZIndex = 15
 	subPanelRoot.Parent = gui
 
-	local function updateSubPanelBounds()
-		local insetTL, insetBR = GuiService:GetGuiInset()
-		subPanelRoot.Position = UDim2.fromOffset(insetTL.X, insetTL.Y)
-		subPanelRoot.Size = UDim2.new(1, -(insetTL.X + insetBR.X), 1, -(insetTL.Y + insetBR.Y))
-	end
-	updateSubPanelBounds()
+	-- Engine applies the safe-area inset to `gui`; this adds the clamped UIScale and live resize.
+	local subPanelBinding = ResponsiveUI.bindScaledRoot(subPanelRoot, gui, nil)
 
 	local subBg = Instance.new("Frame")
 	subBg.Name = "SubPanelBackdrop"
@@ -454,9 +459,9 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 	end
 
 	applyView = function()
-		updateSubPanelBounds()
 		local open = PauseMenuState.isOpen(state)
 		gui.Enabled = open
+		dimGui.Enabled = open
 		if not open then
 			modalPanel.Visible = false
 			subPanelRoot.Visible = false
@@ -624,6 +629,8 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 			optionsPanel.destroy()
 			helpPanel.destroy()
 			uiSound:Destroy()
+			subPanelBinding.destroy()
+			dimGui:Destroy()
 			gui:Destroy()
 		end,
 	}

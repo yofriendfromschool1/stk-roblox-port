@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
 local HudState = require("./HudState")
 local InputMapper = require("./InputMapper")
@@ -86,10 +87,13 @@ function TouchControls.create(options: Options?): Controller
 	local localPlayer = Players.LocalPlayer
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 
+	-- Full-height gui (the layout is in STK screen-height units) that still keeps the controls out
+	-- from under device cutouts and home indicators: DeviceSafeInsets, no top-bar inset.
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "OpenKartTouchControls"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	gui.DisplayOrder = 5
 	gui.Parent = playerGui
 
@@ -446,7 +450,12 @@ function TouchControls.create(options: Options?): Controller
 
 	local function updateVisibility()
 		local hasGamepad = #UserInputService:GetConnectedGamepads() > 0
-		gui.Enabled = (not isPaused) and (isForcePreview() or (UserInputService.TouchEnabled and not hasGamepad))
+		-- Only while racing: in menus and on results the controls would sit under the menu and a tap
+		-- on an empty menu gap would steer the kart.
+		local racing = ClientSessionState.get().phase == "RACING"
+		gui.Enabled = racing
+			and not isPaused
+			and (isForcePreview() or (UserInputService.TouchEnabled and not hasGamepad))
 		if not gui.Enabled then
 			reset()
 		end
@@ -575,6 +584,9 @@ function TouchControls.create(options: Options?): Controller
 	)
 
 	updateVisibility()
+	local unsubscribeSession = ClientSessionState.subscribe(function()
+		updateVisibility()
+	end)
 
 	local function getState(): InputMapper.TouchState?
 		if not gui.Enabled then
@@ -622,6 +634,7 @@ function TouchControls.create(options: Options?): Controller
 		for _, conn in connections do
 			conn:Disconnect()
 		end
+		unsubscribeSession()
 		gui:Destroy()
 	end
 

@@ -103,7 +103,11 @@ local function createDebugHud()
 	local panel = Instance.new("Frame")
 	panel.Name = "TelemetryPanel"
 	panel.Position = UDim2.fromOffset(16, 56)
-	panel.Size = UDim2.fromOffset(680, 344)
+	-- Capped at the original 680x344 but never larger than the screen (phones are ~667x375)
+	panel.Size = UDim2.new(1, -32, 1, -64)
+	local panelCap = Instance.new("UISizeConstraint")
+	panelCap.MaxSize = Vector2.new(680, 344)
+	panelCap.Parent = panel
 	panel.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
 	panel.BackgroundTransparency = 0.2
 	panel.BorderSizePixel = 0

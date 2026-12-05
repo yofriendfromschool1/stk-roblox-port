@@ -37,6 +37,28 @@ local function makeRowLabel(parent: Instance, text: string, x: number, y: number
 	return lbl
 end
 
+-- Height reserved at the bottom of a box for its pinned primary-action bar (unscaled units).
+local ACTION_BAR_HEIGHT = 56
+
+-- Box children are placed with fixed offsets that exceed a phone's safe height, so each box gets
+-- a scrolling body: desktop looks identical (everything fits), phones scroll instead of clipping.
+local function makeScrollBody(box: GuiObject, bottomReserve: number): ScrollingFrame
+	local body = Instance.new("ScrollingFrame")
+	body.Name = "ScrollBody"
+	body.BackgroundTransparency = 1
+	body.BorderSizePixel = 0
+	body.Position = UDim2.fromOffset(0, 4)
+	body.Size = UDim2.new(1, 0, 1, -(bottomReserve + 8))
+	body.CanvasSize = UDim2.fromOffset(0, 0)
+	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	body.ScrollingDirection = Enum.ScrollingDirection.Y
+	body.ScrollBarThickness = 6
+	body.ElasticBehavior = Enum.ElasticBehavior.Never
+	body.ZIndex = box.ZIndex
+	body.Parent = box
+	return body
+end
+
 local function makeValueBox(parent: Instance, name: string, x: number, y: number, w: number): TextLabel
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = name
@@ -71,7 +93,7 @@ function LobbyPanel.build(
 	backBtn.BackgroundTransparency = 1
 	backBtn.BorderSizePixel = 0
 	backBtn.Position = UDim2.fromScale(0.01, 0.005)
-	backBtn.Size = UDim2.fromOffset(56, 56)
+	backBtn.Size = UDim2.fromOffset(64, 64) -- >= 44 screen px even at the phone UIScale floor
 	ClassicSkin.setMenuIcon(backBtn, "Back")
 	backBtn.ScaleType = Enum.ScaleType.Fit
 	backBtn.ZIndex = 14
@@ -84,8 +106,8 @@ function LobbyPanel.build(
 	local headerLbl = Instance.new("TextLabel")
 	headerLbl.Name = "LobbyHeader"
 	headerLbl.BackgroundTransparency = 1
-	headerLbl.Position = UDim2.fromScale(0.1, 0.005)
-	headerLbl.Size = UDim2.fromScale(0.8, 0.085)
+	headerLbl.Position = UDim2.fromScale(0.15, 0.005)
+	headerLbl.Size = UDim2.fromScale(0.70, 0.085)
 	headerLbl.Font = Enum.Font.FredokaOne
 	headerLbl.TextScaled = true
 	headerLbl.Text = "Online Lobby"
@@ -106,20 +128,22 @@ function LobbyPanel.build(
 	statusBanner.ZIndex = 12
 	statusBanner.Parent = parent
 
-	local settingsBox = ClassicSkin.makeGlassBox(
+	local settingsFrame = ClassicSkin.makeGlassBox(
 		parent,
 		"LobbySettingsBox",
 		UDim2.fromScale(0.03, 0.145),
 		UDim2.fromScale(0.51, 0.81),
 		10
 	)
-	local rosterBox = ClassicSkin.makeGlassBox(
+	local rosterFrame = ClassicSkin.makeGlassBox(
 		parent,
 		"LobbyRosterBox",
 		UDim2.fromScale(0.56, 0.145),
 		UDim2.fromScale(0.41, 0.81),
 		10
 	)
+	local settingsBox = makeScrollBody(settingsFrame, 0)
+	local rosterBox = makeScrollBody(rosterFrame, ACTION_BAR_HEIGHT)
 
 	-- Settings controls (Left box)
 	makeRowLabel(settingsBox, "Track:", 16, 14, 110)
@@ -279,8 +303,14 @@ function LobbyPanel.build(
 	local rosterTitle = makeRowLabel(rosterBox, "Players in Lobby:", 16, 12, 240)
 	rosterTitle.TextSize = 17
 
-	local rosterList = Instance.new("Frame")
+	local rosterList = Instance.new("ScrollingFrame")
 	rosterList.Name = "LobbyRosterList"
+	rosterList.CanvasSize = UDim2.fromOffset(0, 0)
+	rosterList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	rosterList.ScrollingDirection = Enum.ScrollingDirection.Y
+	rosterList.ScrollBarThickness = 6
+	rosterList.ElasticBehavior = Enum.ElasticBehavior.Never
+	rosterList.BorderSizePixel = 1
 	rosterList.BackgroundColor3 = Color3.fromRGB(235, 240, 248)
 	rosterList.BackgroundTransparency = 0.25
 	rosterList.BorderColor3 = Color3.fromRGB(110, 120, 140)
@@ -298,19 +328,19 @@ function LobbyPanel.build(
 	kartLbl.Name = "LobbyKartLbl"
 
 	local readyBtn = ClassicSkin.makeGlassButton(
-		rosterBox,
+		rosterFrame,
 		"LobbyReadyBtn",
 		"Ready",
-		UDim2.fromOffset(16, 304),
-		UDim2.fromOffset(150, 40),
+		UDim2.new(0, 16, 1, -50),
+		UDim2.fromOffset(150, 44),
 		trackConn
 	)
 	local startBtn = ClassicSkin.makeGlassButton(
-		rosterBox,
+		rosterFrame,
 		"LobbyStartBtn",
 		"Start Race",
-		UDim2.fromOffset(178, 304),
-		UDim2.fromOffset(170, 40),
+		UDim2.new(0, 178, 1, -50),
+		UDim2.fromOffset(170, 44),
 		trackConn
 	)
 
@@ -318,8 +348,8 @@ function LobbyPanel.build(
 	local pwGate = ClassicSkin.makeGlassBox(
 		parent,
 		"LobbyPasswordGate",
-		UDim2.fromScale(0.28, 0.30),
-		UDim2.fromScale(0.44, 0.36),
+		UDim2.fromScale(0.22, 0.18),
+		UDim2.fromScale(0.56, 0.62),
 		20
 	)
 	pwGate.Visible = false
@@ -359,9 +389,10 @@ function LobbyPanel.build(
 	pwErrLbl.ZIndex = 21
 
 	-- Server-authoritative Voting Overlay (track + laps + reverse, matching All Tracks voting)
-	local votingBox =
+	local votingFrame =
 		ClassicSkin.makeGlassBox(parent, "LobbyVotingBox", UDim2.fromScale(0.06, 0.14), UDim2.fromScale(0.88, 0.80), 18)
-	votingBox.Visible = false
+	votingFrame.Visible = false
+	local votingBox = makeScrollBody(votingFrame, ACTION_BAR_HEIGHT)
 
 	local voteTitle = makeRowLabel(votingBox, "Vote: Track, Laps & Reverse", 20, 14, 380)
 	voteTitle.TextSize = 20
@@ -521,14 +552,15 @@ function LobbyPanel.build(
 		trackConn
 	)
 	local vCastBtn = ClassicSkin.makeGlassButton(
-		votingBox,
+		votingFrame,
 		"VoteCastBtn",
 		"Cast Vote",
-		UDim2.fromOffset(20, 400),
-		UDim2.fromOffset(180, 40),
+		UDim2.new(0, 20, 1, -50),
+		UDim2.fromOffset(180, 44),
 		trackConn
 	)
-	local voteTallyLbl = makeRowLabel(votingBox, "Votes: 0", 20, 454, 500)
+	local voteTallyLbl = makeRowLabel(votingFrame, "Votes: 0", 212, 0, 420)
+	voteTallyLbl.Position = UDim2.new(0, 212, 1, -42)
 	voteTallyLbl.Name = "VoteTallyLbl"
 	voteTallyLbl.ZIndex = 19
 
@@ -608,9 +640,9 @@ function LobbyPanel.build(
 		local needsPw = (me ~= nil and not me.admitted and s.hasPassword)
 		local isVoting = (snap.phase == "VOTING" and snap.voting ~= nil and snap.voting.active)
 		pwGate.Visible = needsPw
-		votingBox.Visible = (not needsPw) and isVoting
-		settingsBox.Visible = (not needsPw) and not isVoting
-		rosterBox.Visible = (not needsPw) and not isVoting
+		votingFrame.Visible = (not needsPw) and isVoting
+		settingsFrame.Visible = (not needsPw) and not isVoting
+		rosterFrame.Visible = (not needsPw) and not isVoting
 		if isVoting and snap.voting ~= nil then
 			voteTimerLbl.Text = string.format("Remaining time: %d", snap.voting.remainingSec)
 			local tallyCount = 0

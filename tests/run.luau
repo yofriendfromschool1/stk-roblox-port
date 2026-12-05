@@ -69,6 +69,7 @@ local suites = {
 	{ name = "RaceLoadState", tests = require("./RaceLoadState.spec") },
 	{ name = "LibraryTrackObjects", tests = require("./LibraryTrackObjects.spec") },
 	{ name = "ZipperRescueBowlingParity", tests = require("./ZipperRescueBowlingParity.spec") },
+	{ name = "ResponsiveMath", tests = require("./ResponsiveMath.spec") },
 }
 
 local passed = 0

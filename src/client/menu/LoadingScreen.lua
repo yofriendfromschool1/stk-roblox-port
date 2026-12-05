@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CatalogData = require(Shared.menu.CatalogData)
 local ClassicSkin = require("./ClassicSkin")
+local ResponsiveUI = require("../ui/ResponsiveUI")
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
 local LoadingScreen = {}
@@ -17,12 +18,8 @@ local LoadingScreen = {}
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "OpenKartLoadingGui"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.DisplayOrder = 45
+-- Opaque and non-interactive, so it uses the full-bleed layer (ScreenInsets = None).
+local gui = ResponsiveUI.createBackdropGui("OpenKartLoadingGui", 45)
 gui.Enabled = false
 gui.Parent = playerGui
 

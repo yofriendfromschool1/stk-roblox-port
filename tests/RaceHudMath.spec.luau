@@ -105,7 +105,22 @@ local tests: { TestCase } = {
 		name = "touch HUD never overlaps the on-screen controls on phone and tablet screens",
 		fn = function()
 			-- { viewport width, viewport height, top bar inset }
-			local screens = { { 874, 402, 58 }, { 750, 362, 58 }, { 640, 360, 36 }, { 1180, 820, 58 } }
+			local screens = {
+				{ 874, 402, 58 },
+				{ 750, 362, 58 },
+				{ 640, 360, 36 },
+				{ 1180, 820, 58 },
+				{ 667, 375, 36 },
+				{ 667, 375, 58 },
+				{ 844, 390, 36 },
+				{ 844, 390, 58 },
+				{ 932, 430, 36 },
+				{ 932, 430, 58 },
+				{ 1024, 768, 36 },
+				{ 1024, 768, 58 },
+				{ 1920, 1080, 58 },
+				{ 2560, 1440, 58 },
+			}
 			for _, screen in screens do
 				local fullW, fullH, inset = screen[1], screen[2], screen[3]
 				local safeH = fullH - inset
@@ -124,12 +139,35 @@ local tests: { TestCase } = {
 				local first = RaceHudMath.computePlayerIconRect(fullW, safeH, 8, margin, 1, true)
 				local list = { x = first.x, y = first.y + inset, width = playerW, height = rows * (playerW + 2) - 2 }
 
+				-- FPS pill (touch race) sits under Pause, clear of every control, the map and the HUD text
+				local pill = RaceHudMath.computeFpsPillRect(fullW, safeH, "touchRace", inset)
+				local pillRect = { x = pill.x, y = pill.y + inset, width = pill.width, height = pill.height }
+				assert(not intersects(pillRect, mapRect), label .. " fps pill under the minimap")
+				assert(not intersects(pillRect, list), label .. " fps pill under the player list")
+				assert(
+					not intersects(
+						pillRect,
+						{ x = timer.x, y = timer.y + inset, width = timer.width, height = timer.height }
+					),
+					label .. " fps pill under timer"
+				)
+				assert(
+					not intersects(pillRect, { x = lap.x, y = lap.y + inset, width = lap.width, height = lap.height }),
+					label .. " fps pill under lap"
+				)
+				assert(
+					pillRect.x + pillRect.width <= fullW and pillRect.y + pillRect.height <= fullH,
+					label .. " fps pill on screen"
+				)
 				local meter = RaceHudMath.computeTouchEnergyMeterRect(fullW, fullH)
 				assert(meter.x + meter.width <= fullW and meter.y + meter.height <= fullH, label .. " meter on screen")
 				for _, mode in { "steering_wheel", "accelerometer", "gyroscope", "buttons" } do
 					local controls = RaceHudMath.computeTouchControlRects(fullW, fullH, mode)
 					for index, control in controls do
 						local where = string.format("%s %s control %d", label, mode, index)
+						assert(not intersects(pillRect, control), where .. " under the fps pill")
+						-- STK's Pause/Reset are 0.75 of a button (42 px at 375 high): accepted, never smaller
+						assert(math.min(control.width, control.height) >= 40, where .. " is a usable touch target")
 						assert(not intersects(mapRect, control), where .. " under the minimap")
 						assert(not intersects(list, control), where .. " under the player list")
 						-- The meter wraps the nitro button (the 4th rect) and touches nothing else
@@ -138,6 +176,26 @@ local tests: { TestCase } = {
 						end
 					end
 				end
+			end
+		end,
+	},
+	{
+		name = "menu FPS pill stays out of the screen title, back button and name bar",
+		fn = function()
+			for _, size in { { 667, 339 }, { 750, 323 }, { 844, 354 }, { 932, 394 }, { 1024, 732 }, { 1920, 1022 } } do
+				local w, h = size[1], size[2]
+				local label = string.format("%dx%d", w, h)
+				-- Screen titles are 70 % wide, centred (MenuGui makeHeader, LobbyPanel header)
+				local header = { x = 0.15 * w, y = 0.005 * h, width = 0.70 * w, height = 0.085 * h }
+				local back = { x = 0, y = 0, width = 64, height = 64 }
+				local nameBar = { x = w - 12 - 230, y = 6, width = 230, height = 34 }
+				local menu = RaceHudMath.computeFpsPillRect(w, h, "menu", 36)
+				assert(not intersects(menu, header), label .. " pill over the title")
+				assert(not intersects(menu, back), label .. " pill over the back button")
+				assert(menu.x + menu.width <= w and menu.y >= 0, label .. " pill on screen")
+				local main = RaceHudMath.computeFpsPillRect(w, h, "menuMain", 36)
+				assert(not intersects(main, nameBar), label .. " main-menu pill over the name bar")
+				assert(main.x >= 0 and main.y >= 0, label .. " main-menu pill on screen")
 			end
 		end,
 	},
