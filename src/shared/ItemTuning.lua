@@ -294,6 +294,12 @@ ItemTuning.rubberBall = table.freeze({
 	MAX_QUAD_ABOVE_M = 4.0, -- driveline quad sanity ceiling band (rejects roof/overpass hits above road)
 	MAX_QUAD_BELOW_M = 4.0, -- driveline quad sanity floor band (rejects lower-deck hits through gaps)
 	QUAD_FALLBACK_RATE_MPS = 20.0, -- smooth vertical blend speed toward driveline quad height on ray miss/reject
+	-- Surface-normal frame (rubber_ball.cpp:L128-L130, L413-L415, L446, L489, L519, L761-L762: all height, raycast
+	-- and steering math runs along the driveline node's normal). OpenKart derives the normal from the surface ray hit.
+	SURFACE_TILT_MAX_COS = 0.985, -- surface normal.y below this (about 10 deg of bank) switches the ball to the normal frame
+	SURFACE_PROBE_LIFT = 0.5, -- probe origin lift along the current up so a ball resting on the surface starts clear of it
+	SURFACE_PROBE_LENGTH = 12.0, -- probe length along -up (m)
+	SURFACE_MIN_NORMAL_DOT = 0.05, -- ignore ceilings: probe hits must face the frame's up
 	RADIUS = 0.92,
 })
 

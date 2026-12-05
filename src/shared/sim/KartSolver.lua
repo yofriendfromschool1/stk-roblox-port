@@ -1211,6 +1211,7 @@ function KartSolver.refreshFlyableProxy(proxy: Flyable.KartProxy, state: KartSta
 	proxy.speed = state.speed
 	proxy.isInvulnerable = ItemEffectState.isInvulnerable(state.itemEffect)
 	proxy.isInAnimation = ItemEffectState.isDriverInputSuppressed(state.itemEffect)
+	proxy.finished = state.race.raceFinished == true
 	proxy.isShielded = KartSolver.isShielded(state)
 	proxy.explosionRadius = state.profile.explosionRadius
 	proxy.hasBomb = (state.attachmentType == ItemTuning.ATTACHMENT_BOMB and state.attachmentTicksLeft > 0)
@@ -1234,6 +1235,7 @@ function KartSolver.makeFlyableProxy(id: number, state: KartState, rank: number,
 		length = state.profile.length,
 		explosionRadius = state.profile.explosionRadius,
 		rank = rank,
+		finished = state.race.raceFinished == true,
 		baseMaxSpeed = state.profile.maxSpeed,
 		isInvulnerable = ItemEffectState.isInvulnerable(state.itemEffect),
 		isInAnimation = ItemEffectState.isDriverInputSuppressed(state.itemEffect),
@@ -2735,7 +2737,8 @@ local function finalizeExpiredAttachment(
 	end
 	if state.attachmentType == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD and itemWorld ~= nil then
 		-- Bubblegum shield drops ITEM_BUBBLEGUM at kart ground position on pop or expiry (attachment.cpp:L545-L560)
-		ItemWorld.dropBubblegum(itemWorld, state.pos, kartId, worldQuery, state.profile.kartId == "nolok")
+		local _, kartUp = Math3D.quatBasis(state.rot)
+		ItemWorld.dropBubblegum(itemWorld, state.pos, kartId, worldQuery, state.profile.kartId == "nolok", kartUp)
 	elseif state.attachmentType == ItemTuning.ATTACHMENT_BOMB then
 		KartSolver.triggerExplosion(state, worldTicks, true)
 		return
@@ -2894,7 +2897,15 @@ function KartSolver.stepWithItems(
 		elseif firedPowerup == ItemTuning.POWERUP_BUBBLEGUM then
 			-- Look-back + fire drops ITEM_BUBBLEGUM; forward fire activates/extends shield (powerup.cpp:L318-L386)
 			if input.lookBack == true then
-				ItemWorld.dropBubblegum(itemWorld, state.pos, kartId, worldQuery, state.profile.kartId == "nolok")
+				local _, kartUp = Math3D.quatBasis(state.rot)
+				ItemWorld.dropBubblegum(
+					itemWorld,
+					state.pos,
+					kartId,
+					worldQuery,
+					state.profile.kartId == "nolok",
+					kartUp
+				)
 			else
 				ItemEffectState.setParachuteDrag(state.itemEffect, false)
 				local shieldTicks = FixedStep.timeToTicks(ItemTuning.bubblegum.SHIELD_DURATION_SEC)

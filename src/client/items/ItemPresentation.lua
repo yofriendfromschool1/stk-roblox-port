@@ -197,7 +197,18 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 		-- STK ItemState::rotating() = (type != ITEM_BUBBLEGUM) at 120/40 = 3.0 rad/s (item.hpp:L415, item.cpp:L492-L504)
 		local spinAngle = if entry.itemType ~= "bubblegum" then ((nowSec * 3.0) % (2.0 * math.pi)) else 0.0
 		local spinRot = if spinAngle ~= 0.0 then CFrame.Angles(0, spinAngle, 0) else CFrame.identity
-		local originCf = CFrame.new(originPos) * spinRot
+		-- Dropped items lie flush on banked road: rotate world +Y onto the terrain normal (item_manager.cpp:L305-L322
+		-- passes the hit normal to the Item ctor); STK z maps to Roblox -z.
+		local en = entry.normal
+		local tiltCf = CFrame.identity
+		if en ~= nil then
+			local up = Vector3.new(en.x, en.y, -en.z)
+			local axis = Vector3.new(0, 1, 0):Cross(up)
+			if axis.Magnitude > 1e-4 then
+				tiltCf = CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(up.Y, -1, 1)))
+			end
+		end
+		local originCf = CFrame.new(originPos) * tiltCf * spinRot
 
 		-- STK Item::updateGraphics 1.0 s elastic squash-and-stretch appear animation (item.cpp:L464-L485)
 		local isAvailable = entry.ticksTillReturn <= 0

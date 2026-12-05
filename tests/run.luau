@@ -53,6 +53,7 @@ local suites = {
 	{ name = "CorrectionSpring", tests = require("./CorrectionSpring.spec") },
 	{ name = "TouchControls", tests = require("./TouchControls.spec") },
 	{ name = "Nitro", tests = require("./Nitro.spec") },
+	{ name = "BankedWallItems", tests = require("./BankedWallItems.spec") },
 	{ name = "KartGfx", tests = require("./KartGfx.spec") },
 	{ name = "SkidMarks", tests = require("./SkidMarks.spec") },
 	{ name = "VfxAssets", tests = require("./VfxAssets.spec") },

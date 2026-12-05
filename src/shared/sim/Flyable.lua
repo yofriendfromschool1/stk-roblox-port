@@ -36,6 +36,8 @@ export type KartProxy = {
 	height: number?,
 	length: number,
 	rank: number,
+	-- rubber_ball.cpp:L201 skips karts that finished the race (hasFinishedRace) when choosing a target
+	finished: boolean?,
 	baseMaxSpeed: number,
 	isInvulnerable: boolean,
 	isInAnimation: boolean,
@@ -77,7 +79,7 @@ export type FlyableEntry = {
 	bandState: number,
 	bandTargetKartId: number,
 	bandAnchorPos: Vec3,
-	-- Unit "up" of the gravity frame (gravity = -g * gravUp). nil = world +Y. Bowling only: set to the owner's kart
+	-- Unit "up" of the gravity frame (gravity = -g * gravUp). nil = world +Y. Bowling (re-probed each tick) and cake (fixed at fire) and rubber ball (surface frame): set to the owner's kart
 	-- normal at fire (bowling.cpp:L224-L229) and to the surface normal under the ball on has-gravity materials
 	-- (flyable.cpp:L481-L503).
 	gravUp: Vec3?,
@@ -414,6 +416,9 @@ function Flyable.spawnCake(
 		false
 	)
 	entry.targetKartId = targetId
+	-- Cake::onFireFlyable (cake.cpp:L82-L87): terrain info is off and gravity is the owner's down axis rotated by
+	-- its transform, fixed for the whole flight, so a cake fired on a banked wall falls back onto that wall.
+	entry.gravUp = if up.y > 1.0 - 1e-6 then nil else Math3D.normalize(up, { x = 0, y = 1, z = 0 })
 	return entry
 end
 
@@ -787,6 +792,221 @@ local function sampleDrivelineQuadY(centers: { DrivelinePoint }?, drivelineIdx: 
 	return by or ay
 end
 
+-- Parabolic ping-pong height oscillation + low-roof clamping (rubber_ball.cpp:L448-L472, L695-L745), expressed in
+-- an arbitrary 1-D height axis: `groundY`/`ceilingY`/`curY` are measured along the frame's up (world Y on flat road,
+-- the surface normal on banked road where groundY = 0). Returns the new centre height on that axis.
+local function rubberBallBounceHeight(
+	entry: FlyableEntry,
+	cfg: any,
+	dt: number,
+	groundY: number,
+	ceilingY: number?,
+	curY: number,
+	target: KartProxy?,
+	distToTarget: number,
+	withinHeightBand: boolean
+): number
+	local fastPing = target ~= nil and distToTarget < cfg.FAST_PING_DISTANCE and withinHeightBand
+	local targetMaxHeight = if fastPing
+		then math.min(cfg.MAX_HEIGHT, 0.5 * math.sqrt(math.max(0.04, distToTarget)))
+		else cfg.MAX_HEIGHT
+	if targetMaxHeight < entry.currentMaxHeight then
+		entry.currentMaxHeight = targetMaxHeight
+	end
+	local period = if fastPing then math.max(0.1, entry.currentMaxHeight / 10.0) else cfg.INTERVAL_SEC
+
+	entry.bouncePhaseSec += dt
+	if entry.bouncePhaseSec >= period then
+		entry.bouncePhaseSec = entry.bouncePhaseSec % period
+		entry.currentMaxHeight = targetMaxHeight
+		if fastPing then
+			period = math.max(0.1, entry.currentMaxHeight / 10.0)
+		end
+	end
+
+	local baseCenterY = groundY + entry.radius * 0.5
+	local tNorm = math.clamp(entry.bouncePhaseSec / period, 0.0, 1.0)
+
+	if ceilingY ~= nil then
+		local maxSafeCenterY = ceilingY - entry.radius - cfg.CEILING_MARGIN
+		local maxAllowedBounce = math.max(0.0, maxSafeCenterY - baseCenterY)
+		if entry.currentMaxHeight > maxAllowedBounce then
+			local unclampedY = baseCenterY + entry.currentMaxHeight * 4.0 * tNorm * (1.0 - tNorm)
+			if tNorm < 0.5 and (curY >= maxSafeCenterY or unclampedY > maxSafeCenterY) then
+				entry.bouncePhaseSec = period - entry.bouncePhaseSec
+				tNorm = math.clamp(entry.bouncePhaseSec / period, 0.0, 1.0)
+			end
+			entry.currentMaxHeight = maxAllowedBounce
+		end
+	end
+
+	local bounceFrac = 4.0 * tNorm * (1.0 - tNorm)
+	local nextY = baseCenterY + entry.currentMaxHeight * bounceFrac
+
+	if ceilingY ~= nil then
+		local maxSafeCenterY = ceilingY - entry.radius - cfg.CEILING_MARGIN
+		if maxSafeCenterY < groundY then
+			nextY = 0.5 * (groundY + ceilingY)
+		elseif nextY > maxSafeCenterY then
+			nextY = maxSafeCenterY
+		end
+	end
+	return nextY
+end
+
+local RB_WORLD_UP: Vec3 = table.freeze({ x = 0, y = 1, z = 0 }) :: any
+
+-- Ported from RubberBall::computeTarget (rubber_ball.cpp:L186-L226): re-run every tick, the target is the best-ranked
+-- kart that has not finished the race; with none left the ball aims at its owner and starts the delete timer.
+local function retargetRubberBall(entry: FlyableEntry, karts: { KartProxy }): KartProxy?
+	local deleteTicks = FixedStep.timeToTicks(ItemTuning.rubberBall.DELETE_TIME_SEC)
+	local best: KartProxy? = nil
+	for _, k in karts do
+		if k.finished ~= true and (best == nil or k.rank < (best :: KartProxy).rank) then
+			best = k
+		end
+	end
+	if best ~= nil then
+		if best.id == entry.ownerId and entry.deleteTicks < 0 then
+			entry.deleteTicks = deleteTicks
+		end
+		entry.targetKartId = best.id
+		return best
+	end
+	if entry.deleteTicks < 0 then
+		entry.deleteTicks = deleteTicks
+	end
+	local owner = findKartById(karts, entry.ownerId)
+	if owner ~= nil then
+		entry.targetKartId = owner.id
+		return owner
+	end
+	return findKartById(karts, entry.targetKartId)
+end
+
+-- Unit tangent of `v` in the plane perpendicular to `up` (rubber_ball.cpp:L519 `diff - diff.dot(normal)*normal`).
+local function tangentDir(v: Vec3, up: Vec3, fallback: Vec3?): Vec3?
+	local t = Math3D.sub(v, Math3D.scale(up, Math3D.dot(v, up)))
+	if Math3D.lenSq(t) < 1e-8 then
+		return fallback
+	end
+	return Math3D.scale(t, 1.0 / Math3D.len(t))
+end
+
+-- Finds the surface under the ball and returns its normal when it is banked beyond SURFACE_TILT_MAX_COS, else nil
+-- (flat road keeps the world-Y path unchanged). The first probe follows the last known frame (world -Y when none);
+-- when that finds a banked face it is re-probed along -normal so the foot point is the true perpendicular one.
+local function probeRubberBallSurface(entry: FlyableEntry, worldQuery: any?): (Vec3?, Vec3?)
+	if worldQuery == nil or type(worldQuery.raycast) ~= "function" then
+		return nil, nil
+	end
+	local cfg = ItemTuning.rubberBall
+	local up = entry.gravUp or RB_WORLD_UP
+	local function probe(frameUp: Vec3)
+		return raycastSolid(
+			worldQuery,
+			Math3D.add(entry.pos, Math3D.scale(frameUp, cfg.SURFACE_PROBE_LIFT)),
+			Math3D.scale(frameUp, -1.0),
+			cfg.SURFACE_PROBE_LIFT + cfg.SURFACE_PROBE_LENGTH,
+			cfg.SURFACE_MIN_NORMAL_DOT,
+			nil,
+			frameUp
+		)
+	end
+	local hit = probe(up)
+	if hit == nil or hit.normal == nil then
+		entry.gravUp = nil
+		return nil, nil
+	end
+	local n = Math3D.normalize(hit.normal, RB_WORLD_UP)
+	if n.y > cfg.SURFACE_TILT_MAX_COS then
+		entry.gravUp = nil
+		return nil, nil
+	end
+	if Math3D.dot(n, up) < 0.9999 then
+		local hit2 = probe(n)
+		if hit2 ~= nil and hit2.normal ~= nil then
+			hit = hit2
+			n = Math3D.normalize(hit2.normal, n)
+		end
+	end
+	entry.gravUp = n
+	return n, hit.point
+end
+
+-- Banked-road rubber ball step: the same RubberBall::updateAndDelete (rubber_ball.cpp:L415-L492) with every world-Y
+-- axis replaced by the surface normal `up`: steering is projected onto the tangent plane (L519), the next foot point
+-- is the previous foot point plus speed * dt along the tangent (L522-L527), the surface is re-probed along -normal
+-- from `vertical_offset` above (L446), the tunnel ceiling is probed along +normal (L761-L762), and the final
+-- position is hit point + normal * height (L489). No gravity acts on the ball, so it cannot slide down-slope.
+local function stepRubberBallOnSurface(
+	entry: FlyableEntry,
+	worldQuery: any,
+	up: Vec3,
+	footPoint: Vec3,
+	target: KartProxy?,
+	aimPoint: Vec3,
+	desiredSpeed: number,
+	dt: number,
+	distToTarget: number,
+	withinHeightBand: boolean
+)
+	local cfg = ItemTuning.rubberBall
+	local seed = if Math3D.lenSq(entry.vel) > 1e-8 then entry.vel else { x = 0, y = 0, z = 1 }
+	local cur = tangentDir(seed, up, nil) or tangentDir({ x = 0, y = 0, z = 1 }, up, nil) or { x = 1, y = 0, z = 0 }
+	local des = tangentDir(Math3D.sub(aimPoint, entry.pos), up, cur) :: Vec3
+	local sinA = Math3D.dot(up, Math3D.cross(cur, des))
+	local cosA = Math3D.dot(cur, des)
+	local ang = math.clamp(math.atan2(sinA, cosA), -cfg.TARGET_MAX_ANGLE_RAD * dt, cfg.TARGET_MAX_ANGLE_RAD * dt)
+	local dir = Math3D.add(Math3D.scale(cur, math.cos(ang)), Math3D.scale(Math3D.cross(up, cur), math.sin(ang)))
+	dir = Math3D.normalize(dir, cur)
+
+	local prevHeight = math.max(0.0, Math3D.dot(Math3D.sub(entry.pos, footPoint), up))
+	local nextFoot = Math3D.add(footPoint, Math3D.scale(dir, desiredSpeed * dt))
+	local closeToGround = 2.0 * prevHeight < entry.currentMaxHeight
+	local verticalOffset = if closeToGround then 4.0 else 2.0
+
+	local newFoot = nextFoot
+	local newUp = up
+	local hit = raycastSolid(
+		worldQuery,
+		Math3D.add(nextFoot, Math3D.scale(up, verticalOffset)),
+		Math3D.scale(up, -1.0),
+		verticalOffset + cfg.SURFACE_PROBE_LENGTH,
+		cfg.SURFACE_MIN_NORMAL_DOT,
+		nil,
+		up
+	)
+	if hit ~= nil and hit.normal ~= nil then
+		newFoot = hit.point
+		newUp = Math3D.normalize(hit.normal, up)
+	end
+
+	local ceilingH: number? = nil
+	local ceilHit = raycastSolid(
+		worldQuery,
+		Math3D.add(newFoot, Math3D.scale(newUp, cfg.CEILING_PROBE_START_OFFSET)),
+		newUp,
+		cfg.CEILING_RAY_LENGTH,
+		nil,
+		-cfg.SURFACE_MIN_NORMAL_DOT,
+		newUp
+	)
+	if ceilHit ~= nil then
+		local h = Math3D.dot(Math3D.sub(ceilHit.point, newFoot), newUp)
+		if h >= cfg.CEILING_MIN_CLEARANCE then
+			ceilingH = h
+		end
+	end
+
+	local height =
+		rubberBallBounceHeight(entry, cfg, dt, 0.0, ceilingH, prevHeight, target, distToTarget, withinHeightBand)
+	entry.pos = Math3D.add(newFoot, Math3D.scale(newUp, height))
+	entry.vel = Math3D.scale(tangentDir(dir, newUp, dir) :: Vec3, desiredSpeed)
+	entry.gravUp = if newUp.y > cfg.SURFACE_TILT_MAX_COS then nil else newUp
+	entry.trackedGroundY = newFoot.y
+end
+
 -- Ported from RubberBall::updateAndDelete / updateHeight / getTunnelHeight / updateDistanceToTarget
 -- (src/items/rubber_ball.cpp:L415-L492, L695-L768, L794-L810; src/tracks/terrain_info.cpp:L99-L107).
 local function stepRubberBall(
@@ -797,7 +1017,7 @@ local function stepRubberBall(
 	drivelineCenters: { DrivelinePoint }?
 )
 	local cfg = ItemTuning.rubberBall
-	local target = findKartById(karts, entry.targetKartId)
+	local target = retargetRubberBall(entry, karts)
 	local distToTarget = if target ~= nil then Math3D.len(Math3D.sub(target.pos, entry.pos)) else 0.0
 	local heightDiff = if target ~= nil then math.abs(target.pos.y - entry.pos.y) else math.huge
 
@@ -843,6 +1063,30 @@ local function stepRubberBall(
 		local currIdx = ((entry.drivelineIdx - 1) % nCenters) + 1
 		local wp = centers[currIdx]
 		aimPoint = { x = wp.x, y = entry.pos.y, z = wp.z }
+	end
+
+	-- Banked road: switch to the surface-normal frame (rubber_ball.cpp:L413-L415, L446, L489, L519)
+	local surfUp, surfFoot = probeRubberBallSurface(entry, worldQuery)
+	if surfUp ~= nil and surfFoot ~= nil then
+		local tiltedAim = aimPoint
+		if not aimingAtTarget and drivelineCenters ~= nil and #drivelineCenters > 0 then
+			local centers = drivelineCenters :: { DrivelinePoint }
+			local wp = centers[((entry.drivelineIdx - 1) % #centers) + 1]
+			tiltedAim = { x = wp.x, y = if type(wp.y) == "number" then wp.y :: number else entry.pos.y, z = wp.z }
+		end
+		stepRubberBallOnSurface(
+			entry,
+			worldQuery,
+			surfUp,
+			surfFoot,
+			target,
+			tiltedAim,
+			desiredSpeed,
+			dt,
+			distToTarget,
+			withinHeightBand
+		)
+		return
 	end
 
 	local flatCur = Math3D.normalize({ x = entry.vel.x, y = 0, z = entry.vel.z }, { x = 0, y = 0, z = 1 })
@@ -933,52 +1177,8 @@ local function stepRubberBall(
 
 	entry.trackedGroundY = groundY
 
-	-- Parabolic ping-pong height oscillation + low-roof clamping (rubber_ball.cpp:L448-L472, L695-L745)
-	local fastPing = target ~= nil and distToTarget < cfg.FAST_PING_DISTANCE and withinHeightBand
-	local targetMaxHeight = if fastPing
-		then math.min(cfg.MAX_HEIGHT, 0.5 * math.sqrt(math.max(0.04, distToTarget)))
-		else cfg.MAX_HEIGHT
-	if targetMaxHeight < entry.currentMaxHeight then
-		entry.currentMaxHeight = targetMaxHeight
-	end
-	local period = if fastPing then math.max(0.1, entry.currentMaxHeight / 10.0) else cfg.INTERVAL_SEC
-
-	entry.bouncePhaseSec += dt
-	if entry.bouncePhaseSec >= period then
-		entry.bouncePhaseSec = entry.bouncePhaseSec % period
-		entry.currentMaxHeight = targetMaxHeight
-		if fastPing then
-			period = math.max(0.1, entry.currentMaxHeight / 10.0)
-		end
-	end
-
-	local baseCenterY = groundY + entry.radius * 0.5
-	local tNorm = math.clamp(entry.bouncePhaseSec / period, 0.0, 1.0)
-
-	if ceilingY ~= nil then
-		local maxSafeCenterY = ceilingY - entry.radius - cfg.CEILING_MARGIN
-		local maxAllowedBounce = math.max(0.0, maxSafeCenterY - baseCenterY)
-		if entry.currentMaxHeight > maxAllowedBounce then
-			local unclampedY = baseCenterY + entry.currentMaxHeight * 4.0 * tNorm * (1.0 - tNorm)
-			if tNorm < 0.5 and (entry.pos.y >= maxSafeCenterY or unclampedY > maxSafeCenterY) then
-				entry.bouncePhaseSec = period - entry.bouncePhaseSec
-				tNorm = math.clamp(entry.bouncePhaseSec / period, 0.0, 1.0)
-			end
-			entry.currentMaxHeight = maxAllowedBounce
-		end
-	end
-
-	local bounceFrac = 4.0 * tNorm * (1.0 - tNorm)
-	local nextY = baseCenterY + entry.currentMaxHeight * bounceFrac
-
-	if ceilingY ~= nil then
-		local maxSafeCenterY = ceilingY - entry.radius - cfg.CEILING_MARGIN
-		if maxSafeCenterY < groundY then
-			nextY = 0.5 * (groundY + ceilingY)
-		elseif nextY > maxSafeCenterY then
-			nextY = maxSafeCenterY
-		end
-	end
+	local nextY =
+		rubberBallBounceHeight(entry, cfg, dt, groundY, ceilingY, entry.pos.y, target, distToTarget, withinHeightBand)
 
 	entry.vel = { x = velX, y = 0.0, z = velZ }
 	entry.pos.x = nextX

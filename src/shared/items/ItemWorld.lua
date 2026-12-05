@@ -26,6 +26,8 @@ export type ItemEntry = {
 	ownerId: number,
 	-- Dropped by Nolok: the gum leaves green skid marks (kart.cpp:L1161-L1163).
 	fromNolok: boolean?,
+	-- Terrain normal under a dropped item (item_manager.cpp:L296-L305); nil = world +Y (flat ground).
+	normal: Math3D.Vec3?,
 	original: boolean,
 }
 
@@ -65,6 +67,7 @@ export type NetDynamicItem = {
 	disappearCounter: number,
 	ownerId: number,
 	fromNolok: boolean?,
+	normal: Math3D.Vec3?,
 }
 
 export type ItemWorldSnapshot = {
@@ -192,30 +195,39 @@ end
 
 -- Ported from ItemManager::dropNewItem (src/items/item_manager.cpp:L281-L335)
 -- & ItemState::ItemState owner immunity (src/items/item.cpp:L61-L62: 1.5s = 180 ticks).
+-- `kartUp` is the dropping kart's up axis: upstream casts along basis * (0, -10000, 0) (L294), keeps the hit normal
+-- (L305) and offsets by basis * (0, -0.05, 0) (L306) so the item lies flush on banked or slanted road.
 function ItemWorld.dropNewItem(
 	world: ItemWorldState,
 	itemType: ItemType,
 	stkPos: Math3D.Vec3,
 	ownerId: number?,
 	worldQuery: any?,
-	fromNolok: boolean?
+	fromNolok: boolean?,
+	kartUp: Math3D.Vec3?
 ): ItemEntry
 	local dropPos = cloneVec3(stkPos)
+	local dropNormal: Math3D.Vec3? = nil
+	local up = Math3D.normalize(kartUp or { x = 0, y = 1, z = 0 }, { x = 0, y = 1, z = 0 })
 	if worldQuery ~= nil and type(worldQuery.raycast) == "function" then
+		local lift = ItemTuning.geometry.DROP_RAY_HEIGHT
 		local rayOrigin: Math3D.Vec3 = {
-			x = dropPos.x,
-			y = dropPos.y + ItemTuning.geometry.DROP_RAY_HEIGHT,
-			z = dropPos.z,
+			x = dropPos.x + up.x * lift,
+			y = dropPos.y + up.y * lift,
+			z = dropPos.z + up.z * lift,
 		}
-		local hit = worldQuery.raycast(rayOrigin, { x = 0, y = -1, z = 0 }, ItemTuning.geometry.DROP_RAY_MAX_DIST)
+		local hit = worldQuery.raycast(rayOrigin, Math3D.scale(up, -1.0), ItemTuning.geometry.DROP_RAY_MAX_DIST)
 		if hit ~= nil and hit.materialName ~= "oasis-water.png" then
-			local n = hit.normal or { x = 0, y = 1, z = 0 }
-			-- STK ItemManager::dropNewItem places at hit_point + up * -0.05 (item_manager.cpp:L306)
+			local n = Math3D.normalize(hit.normal or { x = 0, y = 1, z = 0 }, { x = 0, y = 1, z = 0 })
+			local off = ItemTuning.geometry.DROP_OFFSET_NORMAL
 			dropPos = {
-				x = hit.point.x + n.x * ItemTuning.geometry.DROP_OFFSET_NORMAL,
-				y = hit.point.y + n.y * ItemTuning.geometry.DROP_OFFSET_NORMAL,
-				z = hit.point.z + n.z * ItemTuning.geometry.DROP_OFFSET_NORMAL,
+				x = hit.point.x + up.x * off,
+				y = hit.point.y + up.y * off,
+				z = hit.point.z + up.z * off,
 			}
+			if n.y < 1.0 - 1e-4 then
+				dropNormal = n
+			end
 		end
 	end
 
@@ -234,6 +246,7 @@ function ItemWorld.dropNewItem(
 		disappearCounter = disappearCounter,
 		ownerId = resolvedOwner,
 		fromNolok = fromNolok == true,
+		normal = dropNormal,
 		original = false,
 	}
 	table.insert(world.items, entry)
@@ -245,9 +258,10 @@ function ItemWorld.dropBubblegum(
 	stkPos: Math3D.Vec3,
 	ownerId: number?,
 	worldQuery: any?,
-	fromNolok: boolean?
+	fromNolok: boolean?,
+	kartUp: Math3D.Vec3?
 ): ItemEntry
-	return ItemWorld.dropNewItem(world, "bubblegum", stkPos, ownerId, worldQuery, fromNolok)
+	return ItemWorld.dropNewItem(world, "bubblegum", stkPos, ownerId, worldQuery, fromNolok, kartUp)
 end
 
 function ItemWorld.dropBanana(world: ItemWorldState, stkPos: Math3D.Vec3, ownerId: number?, worldQuery: any?): ItemEntry
@@ -413,6 +427,7 @@ function ItemWorld.captureSnapshot(world: ItemWorldState): ItemWorldSnapshot
 				disappearCounter = entry.disappearCounter,
 				ownerId = entry.ownerId,
 				fromNolok = entry.fromNolok == true,
+				normal = if entry.normal ~= nil then cloneVec3(entry.normal) else nil,
 			})
 		end
 	end
@@ -468,6 +483,7 @@ function ItemWorld.applySnapshot(world: ItemWorldState, snap: ItemWorldSnapshot)
 			disappearCounter = dyn.disappearCounter,
 			ownerId = dyn.ownerId,
 			fromNolok = dyn.fromNolok == true,
+			normal = if dyn.normal ~= nil then cloneVec3(dyn.normal) else nil,
 			original = false,
 		})
 	end

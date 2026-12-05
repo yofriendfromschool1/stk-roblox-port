@@ -143,7 +143,8 @@ local SWATTER_STATE_BYTES = 11
 local REMOTE_SWATTER_BYTES = 5
 local INCREASE_ENTRY_BYTES = 17
 local COOLDOWN_ENTRY_BYTES = 6
-local DYNAMIC_ITEM_ENTRY_BYTES = 28
+-- +2: terrain normal x/z as i8 (y rebuilt >= 0), so dropped gum/banana lie flush on banked road
+local DYNAMIC_ITEM_ENTRY_BYTES = 30
 local FLYABLE_BASE_BYTES = 84
 local FLYABLE_CUSTOM_PHYS_BYTES = 12
 local FLYABLE_TARGET_BYTES = 8
@@ -677,6 +678,9 @@ function GreyboxProtocol.packSnapshot(
 			buffer.writei16(buf, off + 16, clampI16(dyn.deactiveTicks))
 			buffer.writei16(buf, off + 18, clampI16(dyn.disappearCounter))
 			buffer.writef64(buf, off + 20, dyn.ownerId)
+			local dn = dyn.normal
+			buffer.writei8(buf, off + 28, if dn ~= nil then math.round(math.clamp(dn.x, -1, 1) * 127) else 0)
+			buffer.writei8(buf, off + 29, if dn ~= nil then math.round(math.clamp(dn.z, -1, 1) * 127) else 0)
 			off += DYNAMIC_ITEM_ENTRY_BYTES
 		end
 	end
@@ -1261,6 +1265,14 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			local typeId = buffer.readu8(buf, off + 2)
 			local origByte = buffer.readu8(buf, off + 3)
 			local origId = bit32.band(origByte, 127)
+			local nxq = buffer.readi8(buf, off + 28)
+			local nzq = buffer.readi8(buf, off + 29)
+			local dynNormal: { x: number, y: number, z: number }? = nil
+			if nxq ~= 0 or nzq ~= 0 then
+				local nx, nz = nxq / 127, nzq / 127
+				local ny = math.sqrt(math.max(0.0, 1.0 - nx * nx - nz * nz))
+				dynNormal = { x = nx, y = ny, z = nz }
+			end
 			local origType: ItemWorld.ItemType? = if origId > 0 then ITEM_TYPES[origId] :: ItemWorld.ItemType? else nil
 			table.insert(dynamics, {
 				id = buffer.readu16(buf, off),
@@ -1275,6 +1287,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				disappearCounter = buffer.readi16(buf, off + 18),
 				ownerId = buffer.readf64(buf, off + 20),
 				fromNolok = bit32.btest(origByte, 128),
+				normal = dynNormal,
 			})
 			off += DYNAMIC_ITEM_ENTRY_BYTES
 		end
