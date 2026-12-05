@@ -413,6 +413,7 @@ local function buildCollisionChunks(trackId: string, surfaces: Folder)
 				mp.CanCollide = true
 				mp.CanTouch = false
 				mp.CanQuery = true
+				mp.CastShadow = false -- invisible collision proxy: never part of the shadow map (8k-14k chunks per track)
 				mp.DoubleSided = true
 				mp.Transparency = 1
 				mp.CFrame = CFrame.new(chunk.center[1], chunk.center[2], chunk.center[3])

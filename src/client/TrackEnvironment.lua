@@ -43,6 +43,8 @@ local baseline: Snapshot? = nil
 local activeEnvironment: TrackRegistry.TrackEnvironment? = nil
 local activeTrackId: string? = nil
 local lightScatterEnabled = true
+-- Bloom / SunRays values as SettingsApplier wrote them, captured the first time a track overrides them.
+local postFxOriginals: { [string]: number }? = nil
 
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(math.clamp(c[1], 0, 255), math.clamp(c[2], 0, 255), math.clamp(c[3], 0, 255))
@@ -93,8 +95,61 @@ local function destroyTrackLights()
 	end
 end
 
+local function restorePostFx()
+	local saved = postFxOriginals
+	if saved == nil then
+		return
+	end
+	postFxOriginals = nil
+	local bloom = Lighting:FindFirstChildWhichIsA("BloomEffect")
+	local rays = Lighting:FindFirstChildWhichIsA("SunRaysEffect")
+	if bloom ~= nil then
+		bloom.Intensity = saved.bloomIntensity
+		bloom.Threshold = saved.bloomThreshold
+	end
+	if rays ~= nil then
+		rays.Intensity = saved.sunRaysIntensity
+		rays.Spread = saved.sunRaysSpread
+	end
+end
+
+-- Caps the global bloom / sun-rays of tracks whose horizon glare blinds the road (never raises a value).
+local function applyPostFx(env: TrackRegistry.TrackEnvironment)
+	local fx = env.postFx
+	if fx == nil then
+		return
+	end
+	local bloom = Lighting:FindFirstChildWhichIsA("BloomEffect")
+	local rays = Lighting:FindFirstChildWhichIsA("SunRaysEffect")
+	if postFxOriginals == nil then
+		postFxOriginals = {
+			bloomIntensity = if bloom ~= nil then bloom.Intensity else 0,
+			bloomThreshold = if bloom ~= nil then bloom.Threshold else 0.95,
+			sunRaysIntensity = if rays ~= nil then rays.Intensity else 0,
+			sunRaysSpread = if rays ~= nil then rays.Spread else 0.65,
+		}
+	end
+	if bloom ~= nil then
+		if fx.bloomIntensity ~= nil then
+			bloom.Intensity = math.min(bloom.Intensity, fx.bloomIntensity)
+		end
+		if fx.bloomThreshold ~= nil then
+			bloom.Threshold = math.max(bloom.Threshold, fx.bloomThreshold)
+		end
+	end
+	if rays ~= nil then
+		if fx.sunRaysIntensity ~= nil then
+			rays.Intensity = math.min(rays.Intensity, fx.sunRaysIntensity)
+		end
+		if fx.sunRaysSpread ~= nil then
+			rays.Spread = math.min(rays.Spread, fx.sunRaysSpread)
+		end
+	end
+end
+
 -- Back to exactly what the place authored: Lighting fields, Atmosphere fields, and its own Sky instances.
 local function restoreBaseline()
+	restorePostFx()
 	local snap = baseline
 	if snap == nil then
 		return
@@ -235,6 +290,7 @@ local function applyEnvironment(env: TrackRegistry.TrackEnvironment)
 	applySky(env)
 	applyAtmosphere(env)
 	applyPointLights(env)
+	applyPostFx(env)
 end
 
 -- Applies `trackId`'s environment, or the place's authored lighting when the track defines none.
@@ -255,6 +311,16 @@ function TrackEnvironment.setLightScatter(enabled: boolean)
 	local env = activeEnvironment
 	if env ~= nil then
 		applyAtmosphere(env)
+	end
+end
+
+-- SettingsApplier calls this right after it rewrote Bloom / SunRays for the graphics level: those writes replaced
+-- the captured values, so the track's caps are captured and applied again.
+function TrackEnvironment.refreshPostFx()
+	postFxOriginals = nil
+	local env = activeEnvironment
+	if env ~= nil then
+		applyPostFx(env)
 	end
 end
 

@@ -173,6 +173,22 @@ local CatalogData = {
 			screenshotId = "rbxassetid://118839567796351",
 			playable = true,
 		},
+		{
+			id = "candela_city",
+			name = "Candela City",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://98846182136406",
+			playable = true,
+		},
+		{
+			id = "cocoa_temple",
+			name = "Cocoa Temple",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 3,
+			screenshotId = "rbxassetid://132772283231401",
+			playable = true,
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

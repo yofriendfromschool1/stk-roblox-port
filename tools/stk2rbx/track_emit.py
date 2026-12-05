@@ -1364,8 +1364,10 @@ def _subdivide_near_driveline_tris(
     road_dist_m: float = 14.0,
     max_edge_studs: float = 16.0,
     max_depth: int = 3,
+    hard_edge_studs: float = 1500.0,
+    hard_max_depth: int = 8,
 ) -> list[tuple[int, int, int]]:
-    """Midpoint-subdivide oversized triangles overlapping the driveline corridor."""
+    """Midpoint-subdivide oversized triangles overlapping the driveline corridor (and any edge over 1500 studs)."""
     road_dist_sq = road_dist_m * road_dist_m
     edge_mid: dict[tuple[int, int], int] = {}
     out: list[tuple[int, int, int]] = []
@@ -1383,8 +1385,18 @@ def _subdivide_near_driveline_tris(
 
     def process(i0: int, i1: int, i2: int, depth: int) -> None:
         p0, p1, p2 = pos[i0], pos[i1], pos[i2]
+        longest = max(math.dist(p0, p1), math.dist(p1, p2), math.dist(p2, p0))
+        # Roblox rejects an EditableMesh larger than 2048 studs on any axis: always split such huge ground triangles.
+        if longest > hard_edge_studs and depth < hard_max_depth:
+            a = get_mid(i0, i1)
+            b = get_mid(i1, i2)
+            c = get_mid(i2, i0)
+            process(i0, a, c, depth + 1)
+            process(a, i1, b, depth + 1)
+            process(c, b, i2, depth + 1)
+            process(a, b, c, depth + 1)
+            return
         if depth < max_depth:
-            longest = max(math.dist(p0, p1), math.dist(p1, p2), math.dist(p2, p0))
             if longest > max_edge_studs and _is_tri_road_near_stk(
                 p0, p1, p2, quad_centers_stk, road_dist_m, road_dist_sq
             ):

@@ -103,6 +103,8 @@ class TrackProfile:
     chunk_rules: ChunkRules = ChunkRules()
     # Display name; ``None`` reads track.xml.
     display_name: Optional[str] = None
+    # MusicCatalog id used instead of the track's own `.music` stem (upstream audio has no license grant).
+    music_override: Optional[str] = None
     # Mark SurfaceAppearance AlphaMode from the material shader (alphatest / alphablend) as well.
     alpha_from_materials: bool = True
     # Apply STK 1.5 backface-culling / transparent CastShadow / default matte RoughnessMap rules.
@@ -116,6 +118,9 @@ class TrackProfile:
     exposure_compensation: Optional[float] = None
     # 0..1: how much of the STK sun-diffuse hue Lighting.ColorShift_Top keeps (1 = full tint, 0 = white).
     sun_tint_strength: Optional[float] = None
+    # Per-track caps on the global bloom / sun-rays post effects (keys: sunRaysIntensity, sunRaysSpread,
+    # bloomIntensity, bloomThreshold); emitted as `environment.postFx` and applied by TrackEnvironment.
+    post_fx: Optional[dict[str, float]] = None
     # 1-based driveline quad indices where converter-derived tunnel fill PointLights are placed.
     tunnel_light_quads: tuple[int, ...] = ()
 
@@ -486,7 +491,59 @@ GRAN_PARADISO_ISLAND_PROFILE = TrackProfile(
     display_name="Gran Paradiso Island",
 )
 
+CANDELA_CITY_PROFILE = TrackProfile(
+    track_id="candela_city",
+    texture_aliases={
+        # Donation URL (hard-blocked raw file): shared clean START banner.
+        "stkflag_pinkstartingline_a.png": "stkflag_pinkStartingLine_sanitized_cc0.png",
+        # Alcohol menu, third-party franchise posters and brand ticker (ToS gate): self-authored stand-ins.
+        "stkflag_lenautilemenulogo_a.png": "leNautile_menu_substitute_cc0.png",
+        "stkflag_leregentposterlogo_a.png": "leRegent_poster_substitute_cc0.png",
+        "stktex_lasdunassponsors_a.png": "lasDunasSponsors_substitute_cc0.png",
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "stkflag_pinkStartingLine_sanitized_cc0.png",
+            "leNautile_menu_substitute_cc0.png",
+            "leRegent_poster_substitute_cc0.png",
+            "lasDunasSponsors_substitute_cc0.png",
+            "wood_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Candela City",
+    # Horizon sun straight down the main road: the orange sky glow plus the default bloom (0.65 @ 0.95) and sun
+    # rays (0.25 / 0.65) blinded the road (docs/divergences.md).
+    exposure_compensation=-0.3,
+    post_fx={"sunRaysIntensity": 0.02, "sunRaysSpread": 0.3, "bloomIntensity": 0.15, "bloomThreshold": 1.6},
+    music_override="SkyVibe-HighFrequency",
+)
+
+COCOA_TEMPLE_PROFILE = TrackProfile(
+    track_id="cocoa_temple",
+    texture_aliases={
+        # Telephone number in the notice's "Tel:" field (ToS gate): repainted copy.
+        "stk_antennasign_a.png": "stk_antennaSign_a_sanitized.png",
+        # Fictional head-of-state portrait poster: neutral replacement (ToS gate, political imagery).
+        "stkflag_valverdepresident_a.png": "valverde_poster_substitute_cc0.png",
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {"stk_antennaSign_a_sanitized.png", "valverde_poster_substitute_cc0.png", "wood_substitute_cc0.png"}
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Cocoa Temple",
+    music_override="hacienda",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "candela_city": CANDELA_CITY_PROFILE,
+    "cocoa_temple": COCOA_TEMPLE_PROFILE,
     "cornfield_crossing": CORNFIELD_CROSSING_PROFILE,
     "gran_paradiso_island": GRAN_PARADISO_ISLAND_PROFILE,
     "black_forest": BLACK_FOREST_PROFILE,

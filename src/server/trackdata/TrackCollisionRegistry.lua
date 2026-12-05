@@ -71,6 +71,12 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 	gran_paradiso_island = function()
 		return require("./GranParadisoIslandCollisionData")
 	end,
+	candela_city = function()
+		return require("./CandelaCityCollisionData")
+	end,
+	cocoa_temple = function()
+		return require("./CocoaTempleCollisionData")
+	end,
 }
 
 local TrackCollisionRegistry = {}

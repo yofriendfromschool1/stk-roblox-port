@@ -237,4 +237,78 @@ return {
 			end
 		end,
 	},
+	{
+		name = "EdgeRescue & CheckManager: mansion Branch 2 boost drop does not false-rescue while off-corridor void rescues",
+		fn = function()
+			-- Main loop overhead at Y=23; Branch 2 ramp at Y=12 dropping onto grid at Y=-0.5
+			local mainLoop = {
+				{ x = 0, y = 23, z = 280 },
+				{ x = 52, y = 23, z = 280 },
+				{ x = 100, y = 23, z = 280 },
+			}
+			-- Mid-jump >6 m from both ramp (Y=14) and landing (Y=-0.3): fallback still preserves Branch 2
+			local branches = {
+				{
+					fromQuad = 1,
+					toQuad = 3,
+					points = {
+						{ x = 40, y = 14, z = 280 },
+						{ x = 52, y = -0.3, z = 280 },
+						{ x = 66, y = -1.2, z = 280 },
+					},
+				},
+			}
+			local jumpPos = { x = 52, y = 6.5, z = 280 }
+			local qIdx, brIdx = CheckManager.findNearestQuadOnGraph(mainLoop, branches, jumpPos, 1, 1)
+			assertEqual(brIdx, 1, "mid-jump preserves active branch")
+			assertEqual(qIdx, 2, "mid-jump picks Branch 2 landing quad")
+
+			local deepGridQuery = {
+				raycast = function(_origin: any, _dir: any, length: number)
+					-- Landing deck is 12.5 m below jumpPos (within RESCUE_PROBE_DEPTH_M=30, beyond old 8 m)
+					if length >= 12.5 then
+						return { materialName = "stk_generic_gridA.png" }
+					end
+					return nil
+				end,
+			}
+			local rJump, _ = EdgeRescue.evaluate({
+				numWheelsGrounded = 0,
+				pos = jumpPos,
+				linVelY = -8.0,
+				airborneDescentTicks = 60,
+				racePhase = "RACE_PHASE",
+				isRescuing = false,
+				hasItemAnimation = false,
+				worldQuery = deepGridQuery,
+				drivelineQuadCenters = mainLoop,
+				drivelineBranches = branches,
+				activeBranchIdx = 1,
+				hintQuadIdx = 2,
+			})
+			assertEqual(rJump, false, "lower-route boost jump never false-rescues")
+
+			-- Off-corridor void fall (>15 m from corridor, void below) still rescues
+			local voidQuery = {
+				raycast = function()
+					return nil
+				end,
+			}
+			local rOff, _ = EdgeRescue.evaluate({
+				numWheelsGrounded = 0,
+				pos = { x = 52, y = -5.0, z = 320 },
+				linVelY = -8.0,
+				airborneDescentTicks = EdgeRescue.AIRBORNE_GRACE_TICKS,
+				racePhase = "RACE_PHASE",
+				isRescuing = false,
+				hasItemAnimation = false,
+				worldQuery = voidQuery,
+				drivelineQuadCenters = mainLoop,
+				drivelineBranches = branches,
+				activeBranchIdx = 1,
+				hintQuadIdx = 2,
+			})
+			assertEqual(rOff, true, "off-corridor void fall still rescues")
+		end,
+	},
 }

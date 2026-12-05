@@ -1006,6 +1006,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "hacienda",
                 "cornfield_crossing",
                 "gran_paradiso_island",
+                "candela_city",
+                "cocoa_temple",
             ],
         )
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))

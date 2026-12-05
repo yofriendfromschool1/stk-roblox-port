@@ -424,15 +424,15 @@ _FITCH_BARREL_NOTE = (
     "converter keeps `ifCond=\"false\"`. The live library movables are the `stklib_aztekVase_a` instances."
 )
 
-_PORTED_NOTE = "**Ported** (`convert-track`, `TrackIndex`, menu catalog, music uploaded). "
+_PORTED_NOTE = "**Ported** (`convert-track`, `TrackIndex`, menu catalog, music uploaded or fallback). "
 
 # Facts a reader needs that the counts alone do not show. Keep each one checkable upstream.
 TRACK_NOTES: dict[str, str] = {
-    "candela_city": "Its 2 library moving obstacles are the kinematic `Circle` flame box of "
+    "candela_city": _PORTED_NOTE + "Its 2 library moving obstacles are the kinematic `Circle` flame box of "
     "`gfx_fireworkTubeBlueSparks_a` (`library/gfx_fireworkTubeBlueSparks_a/node.xml:L12-L42`: default `static` "
     "interaction, Loc/Scale curves), ported as library movers. Upstream moves only the body's position and rotation "
     "(`track_object.cpp:L592-L626`), so the hitbox size stays constant while the visual scale animates.",
-    "cocoa_temple": _FITCH_BARREL_NOTE,
+    "cocoa_temple": _PORTED_NOTE + _FITCH_BARREL_NOTE,
     "cornfield_crossing": _PORTED_NOTE + _FITCH_BARREL_NOTE + " No library movable is live on this track.",
     "gran_paradiso_island": _PORTED_NOTE + _FITCH_BARREL_NOTE,
 }

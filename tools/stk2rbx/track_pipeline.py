@@ -54,6 +54,22 @@ def _recipes(track_id: str) -> dict[str, Any]:
         return {
             "stkflag_pinkStartingLine_sanitized_cc0.png": lambda: (1024, 512, sub.start_banner(1024, 512)),
         }
+    if track_id == "candela_city":
+        return {
+            # Raw stkflag_pinkStartingLine_a.png is hard-blocked in open_cloud_upload.py (donation URL).
+            "stkflag_pinkStartingLine_sanitized_cc0.png": lambda: (1024, 512, sub.start_banner(1024, 512)),
+            # Restaurant menu listing wine, spirits and cocktails with an alcohol age notice (ToS gate).
+            "leNautile_menu_substitute_cc0.png": lambda: (1024, 1024, sub.plain_poster(1024, 1024, 73)),
+            # Cinema posters / listings naming third-party franchises (ToS gate): neutral text-free poster.
+            "leRegent_poster_substitute_cc0.png": lambda: (1024, 1024, sub.plain_poster(1024, 1024, 74)),
+            # LED ticker naming third-party brands and software (ToS gate): text-free dark LED strip.
+            "lasDunasSponsors_substitute_cc0.png": lambda: (2048, 64, sub.led_strip(2048, 64, 75)),
+        }
+    if track_id == "cocoa_temple":
+        return {
+            # Fictional head-of-state portrait poster: neutral replacement (ToS gate, political imagery).
+            "valverde_poster_substitute_cc0.png": lambda: (1024, 512, sub.plain_poster(1024, 512, 71)),
+        }
     if track_id == "scotland":
         return {
             "tux_inn_sanitized_cc0.png": lambda: (128, 128, sub.inn_sign(128)),
@@ -145,7 +161,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "cocoa_temple") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)
@@ -161,6 +177,9 @@ SANITIZE_JOBS: dict[str, list[tuple[str, str, int, int, int, int, str]]] = {
     "stk_enterprise": [("terminal_text.png", "terminal_text_sanitized.png", 0, 104, 128, 24, "clear")],
     # Telephone number in the "Tel:" field of the antenna notice (shared textures/ dir, 1024x512): painted over with
     # the same black redaction bar as the location and antenna-ID fields above it.
+    "cocoa_temple": [
+        ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32")
+    ],
     "cornfield_crossing": [
         ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32")
     ],
@@ -424,7 +443,7 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
     chunk_materials = json.loads((repo_root / "build" / "tracks" / track_id / "chunks_materials.json").read_text(encoding="utf-8"))
     extra = [
         f"SandtrackData.defaultLaps = {info.default_laps}",
-        f'SandtrackData.musicId = "{music_id(info.music)}"',
+        f'SandtrackData.musicId = "{profile.music_override or music_id(info.music)}"',
         *_material_lines([{"material": m} for m in chunk_materials], track_dir_mats),
     ]
     if track_id != "sandtrack":
@@ -434,6 +453,8 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
             env["exposureCompensation"] = profile.exposure_compensation
         if profile.sun_tint_strength is not None:
             env["sunTintStrength"] = profile.sun_tint_strength
+        if profile.post_fx:
+            env["postFx"] = dict(profile.post_fx)
         if profile.tunnel_light_quads:
             qcenters = report.get("drivelineQuadCenters", [])
             lights = []

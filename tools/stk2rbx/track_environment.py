@@ -102,6 +102,10 @@ def environment_lua(env: dict[str, Any], sky_ids: Optional[dict[str, str]] = Non
         lines.append(f"\texposureCompensation = {float(env['exposureCompensation'])},")
     if "sunTintStrength" in env:
         lines.append(f"\tsunTintStrength = {float(env['sunTintStrength'])},")
+    post_fx = env.get("postFx")
+    if post_fx:
+        fields = ", ".join(f"{k} = {float(post_fx[k])}" for k in sorted(post_fx))
+        lines.append(f"	postFx = {{ {fields} }},")
     files = env.get("skyBoxFiles")
     if files and sky_ids:
         faces = ", ".join(f'{face} = "{sky_ids.get(files[face], "")}"' for face in SKY_FACES)

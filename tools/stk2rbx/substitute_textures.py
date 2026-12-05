@@ -336,6 +336,22 @@ def plain_poster(width: int, height: int, seed: int = 61) -> list[Pixel]:
     return px
 
 
+def led_strip(width: int, height: int, seed: int = 75) -> list[Pixel]:
+    """Text-free LED ticker: near-black panel with a dotted dim-amber row.
+
+    Self-authored CC0 stand-in for candela_city/stktex_lasDunasSponsors_a.png (third-party brand names).
+    """
+    n = _noise_grid(max(width, height), seed, 6)
+    px: list[Pixel] = []
+    for y in range(height):
+        for x in range(width):
+            j = (n(x / width, y / height) - 0.5) * 6.0
+            lit = height * 0.28 <= y < height * 0.72 and (x // 6) % 2 == 0 and (y // 6) % 2 == 0 and (x // 90) % 3 != 2
+            col = (150, 70, 30) if lit else (10, 14, 10)
+            px.append((_clamp(col[0] + j), _clamp(col[1] + j), _clamp(col[2] + j), 255))
+    return px
+
+
 def plain_screen(width: int, height: int, seed: int = 62) -> list[Pixel]:
     """Text-free device screen: dark status bar, light body with grey placeholder lines, dark footer.
 

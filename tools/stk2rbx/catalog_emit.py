@@ -122,6 +122,18 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 3,
         "screenshotAssetKey": "sshot-gran_paradiso_island.png",
     },
+    "candela_city": {
+        "name": "Candela City",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-candela_city.jpg",
+    },
+    "cocoa_temple": {
+        "name": "Cocoa Temple",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 3,
+        "screenshotAssetKey": "sshot-cocoa_temple.png",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

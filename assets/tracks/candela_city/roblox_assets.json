@@ -1,0 +1,3327 @@
+{
+  "track_id": "candela_city",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "140082171339732",
+      "glbFile": "build/tracks/candela_city/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://91543981937271",
+      "meshSize": [
+        345.649963,
+        23.904175,
+        207.480911
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_gfxGlow_blue_a": {
+      "modelAssetId": "75798031168167",
+      "glbFile": "build/tracks/candela_city/submesh_01_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://128720547824933",
+      "meshSize": [
+        13.48764,
+        2.220904,
+        11.021018
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_gfxGlow_red_a": {
+      "modelAssetId": "121048142488515",
+      "glbFile": "build/tracks/candela_city/submesh_02_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://116922188173530",
+      "meshSize": [
+        115.31263,
+        6.852993,
+        203.296753
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_gfxGlow_yellow_a": {
+      "modelAssetId": "70556568749386",
+      "glbFile": "build/tracks/candela_city/submesh_03_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://116336656782152",
+      "meshSize": [
+        508.369171,
+        12.878717,
+        236.559784
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_gfx_lightBlinker_a": {
+      "modelAssetId": "134417034297932",
+      "glbFile": "build/tracks/candela_city/submesh_04_gfx_lightBlinker_a.glb",
+      "texture": "gfx_lightBlinker_a.png",
+      "meshId": "rbxassetid://126988371738610",
+      "meshSize": [
+        157.370514,
+        11.48162,
+        77.795769
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_gfx_resetWaterSplash_AlphaTested": {
+      "modelAssetId": "94493189007563",
+      "glbFile": "build/tracks/candela_city/submesh_05_gfx_resetWaterSplash_AlphaTested.glb",
+      "texture": "gfx_resetWaterSplash_AlphaTested.png",
+      "meshId": "rbxassetid://99655239830731",
+      "meshSize": [
+        462.644287,
+        3.818898,
+        234.76152
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_oceanicWater_t0_0_0": {
+      "modelAssetId": "114590956799398",
+      "glbFile": "build/tracks/candela_city/submesh_06_oceanicWater_t0_0_0.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://140080320314242",
+      "meshSize": [
+        1473.647827,
+        0.0,
+        1546.890503
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_oceanicWater_t0_0_1": {
+      "modelAssetId": "130991810321666",
+      "glbFile": "build/tracks/candela_city/submesh_06_oceanicWater_t0_0_1.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://125635709613591",
+      "meshSize": [
+        1473.647827,
+        0.0,
+        1546.890503
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_oceanicWater_t1_0_0": {
+      "modelAssetId": "102493468269476",
+      "glbFile": "build/tracks/candela_city/submesh_06_oceanicWater_t1_0_0.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://75752420886025",
+      "meshSize": [
+        1473.647827,
+        41.211388,
+        1546.890381
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_oceanicWater_t1_0_1": {
+      "modelAssetId": "78533809998099",
+      "glbFile": "build/tracks/candela_city/submesh_06_oceanicWater_t1_0_1.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://122221913156276",
+      "meshSize": [
+        1473.647705,
+        0.0,
+        1546.890503
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_stk_corrugMetal_a": {
+      "modelAssetId": "116559483984096",
+      "glbFile": "build/tracks/candela_city/submesh_07_stk_corrugMetal_a.glb",
+      "texture": "stk_corrugMetal_a.png",
+      "meshId": "rbxassetid://98562204153334",
+      "meshSize": [
+        286.88916,
+        6.730603,
+        182.150543
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_stk_darkGrayMetal_a": {
+      "modelAssetId": "90769425002787",
+      "glbFile": "build/tracks/candela_city/submesh_08_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://92925914226138",
+      "meshSize": [
+        717.183472,
+        131.523117,
+        190.34787
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_stk_emptyPanel_a": {
+      "modelAssetId": "77697382486788",
+      "glbFile": "build/tracks/candela_city/submesh_09_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://81084267500275",
+      "meshSize": [
+        251.333282,
+        8.005003,
+        303.332916
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_stk_endLog_a": {
+      "modelAssetId": "103948838255172",
+      "glbFile": "build/tracks/candela_city/submesh_10_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://81661125230576",
+      "meshSize": [
+        75.57312,
+        0.093836,
+        40.671829
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_stk_futureBox_a": {
+      "modelAssetId": "74396250657500",
+      "glbFile": "build/tracks/candela_city/submesh_11_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://79088433154668",
+      "meshSize": [
+        0.339432,
+        0.339424,
+        0.339417
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_stk_generic_Stucco_a": {
+      "modelAssetId": "82411738633609",
+      "glbFile": "build/tracks/candela_city/submesh_12_stk_generic_Stucco_a.glb",
+      "texture": "stk_generic_Stucco_a.png",
+      "meshId": "rbxassetid://81165656265427",
+      "meshSize": [
+        357.286224,
+        83.545135,
+        318.661987
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_generic_Stucco_b": {
+      "modelAssetId": "80614402233758",
+      "glbFile": "build/tracks/candela_city/submesh_13_stk_generic_Stucco_b.glb",
+      "texture": "stk_generic_Stucco_b.png",
+      "meshId": "rbxassetid://102505130793645",
+      "meshSize": [
+        617.035095,
+        49.7192,
+        419.629517
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_generic_Stucco_c": {
+      "modelAssetId": "104366298605871",
+      "glbFile": "build/tracks/candela_city/submesh_14_stk_generic_Stucco_c.glb",
+      "texture": "stk_generic_Stucco_c.png",
+      "meshId": "rbxassetid://71420349642769",
+      "meshSize": [
+        605.159058,
+        29.181446,
+        295.111633
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stk_generic_asianRoof_a": {
+      "modelAssetId": "85918991111775",
+      "glbFile": "build/tracks/candela_city/submesh_15_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://84200399420713",
+      "meshSize": [
+        656.618408,
+        34.945171,
+        417.929626
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stk_generic_asianRoof_b": {
+      "modelAssetId": "131757471991494",
+      "glbFile": "build/tracks/candela_city/submesh_16_stk_generic_asianRoof_b.glb",
+      "texture": "stk_generic_asianRoof_b.png",
+      "meshId": "rbxassetid://126554809710946",
+      "meshSize": [
+        83.917046,
+        20.528992,
+        79.569588
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_generic_brickA": {
+      "modelAssetId": "120123482251478",
+      "glbFile": "build/tracks/candela_city/submesh_17_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://113407192042761",
+      "meshSize": [
+        265.65625,
+        40.422676,
+        303.332916
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_generic_brickRoad_a": {
+      "modelAssetId": "127650976407812",
+      "glbFile": "build/tracks/candela_city/submesh_18_stk_generic_brickRoad_a.glb",
+      "texture": "stk_generic_brickRoad_a.png",
+      "meshId": "rbxassetid://93125384483116",
+      "meshSize": [
+        1119.38208,
+        54.981388,
+        584.691284
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_generic_grassC": {
+      "modelAssetId": "100715594560681",
+      "glbFile": "build/tracks/candela_city/submesh_19_stk_generic_grassC.glb",
+      "texture": "stk_generic_grassC.png",
+      "meshId": "rbxassetid://107471030164370",
+      "meshSize": [
+        994.423096,
+        29.582874,
+        1325.946289
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stk_generic_greyWall_a": {
+      "modelAssetId": "131749072810968",
+      "glbFile": "build/tracks/candela_city/submesh_20_stk_generic_greyWall_a.glb",
+      "texture": "stk_generic_greyWall_a.png",
+      "meshId": "rbxassetid://119924882720722",
+      "meshSize": [
+        391.507538,
+        54.873856,
+        213.375381
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stk_generic_gridA": {
+      "modelAssetId": "137041887982766",
+      "glbFile": "build/tracks/candela_city/submesh_21_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://73613344911109",
+      "meshSize": [
+        397.219482,
+        0.001678,
+        199.67981
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stk_generic_ironA": {
+      "modelAssetId": "98485249482554",
+      "glbFile": "build/tracks/candela_city/submesh_22_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://120793948655587",
+      "meshSize": [
+        339.766205,
+        286.739624,
+        367.885132
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stk_generic_paper_a": {
+      "modelAssetId": "81617951598021",
+      "glbFile": "build/tracks/candela_city/submesh_23_stk_generic_paper_a.glb",
+      "texture": "stk_generic_paper_a.png",
+      "meshId": "rbxassetid://88640568731850",
+      "meshSize": [
+        207.796204,
+        10.17621,
+        157.515259
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stk_generic_runway_a": {
+      "modelAssetId": "102607449226491",
+      "glbFile": "build/tracks/candela_city/submesh_24_stk_generic_runway_a.glb",
+      "texture": "stk_generic_runway_a.png",
+      "meshId": "rbxassetid://124049114225119",
+      "meshSize": [
+        602.258301,
+        36.991543,
+        393.99353
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stk_generic_sand_a_t0_0_0": {
+      "modelAssetId": "117734096449737",
+      "glbFile": "build/tracks/candela_city/submesh_25_stk_generic_sand_a_t0_0_0.glb",
+      "texture": "stk_generic_sand_a.png",
+      "meshId": "rbxassetid://94212420311185",
+      "meshSize": [
+        1355.606201,
+        511.056732,
+        1443.261719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stk_generic_sand_a_t0_0_1": {
+      "modelAssetId": "71800651269675",
+      "glbFile": "build/tracks/candela_city/submesh_25_stk_generic_sand_a_t0_0_1.glb",
+      "texture": "stk_generic_sand_a.png",
+      "meshId": "rbxassetid://130184156215919",
+      "meshSize": [
+        1386.051758,
+        522.594116,
+        1443.261841
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stk_generic_sand_a_t1_0_0": {
+      "modelAssetId": "104684422735404",
+      "glbFile": "build/tracks/candela_city/submesh_25_stk_generic_sand_a_t1_0_0.glb",
+      "texture": "stk_generic_sand_a.png",
+      "meshId": "rbxassetid://118259507423551",
+      "meshSize": [
+        1386.051758,
+        155.20961,
+        1443.261719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stk_generic_sand_a_t1_0_1": {
+      "modelAssetId": "131791595583048",
+      "glbFile": "build/tracks/candela_city/submesh_25_stk_generic_sand_a_t1_0_1.glb",
+      "texture": "stk_generic_sand_a.png",
+      "meshId": "rbxassetid://88562115944327",
+      "meshSize": [
+        1386.051514,
+        134.521881,
+        1149.167969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_stk_glassPanel_a": {
+      "modelAssetId": "91562670702836",
+      "glbFile": "build/tracks/candela_city/submesh_26_stk_glassPanel_a.glb",
+      "texture": "stk_glassPanel_a.png",
+      "meshId": "rbxassetid://113462210276333",
+      "meshSize": [
+        313.243866,
+        8.818678,
+        224.679779
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_stk_goldMetal_a": {
+      "modelAssetId": "84423576348006",
+      "glbFile": "build/tracks/candela_city/submesh_27_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://75570046591688",
+      "meshSize": [
+        209.136963,
+        20.943462,
+        146.204941
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_stk_greyMetal_a": {
+      "modelAssetId": "86377826198286",
+      "glbFile": "build/tracks/candela_city/submesh_28_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://83679783411610",
+      "meshSize": [
+        314.221375,
+        28.699993,
+        223.979706
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_stk_lightGrayMetal_a": {
+      "modelAssetId": "104317036848126",
+      "glbFile": "build/tracks/candela_city/submesh_29_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://133547683781115",
+      "meshSize": [
+        322.623901,
+        4.873014,
+        182.634155
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_stk_lowPolyBuilding_a": {
+      "modelAssetId": "97861785593421",
+      "glbFile": "build/tracks/candela_city/submesh_30_stk_lowPolyBuilding_a.glb",
+      "texture": "stk_lowPolyBuilding_a.png",
+      "meshId": "rbxassetid://92721880453680",
+      "meshSize": [
+        852.574585,
+        124.826927,
+        773.733826
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_stk_metalDoor_a": {
+      "modelAssetId": "127482433125753",
+      "glbFile": "build/tracks/candela_city/submesh_31_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://90024698666263",
+      "meshSize": [
+        109.108543,
+        14.378414,
+        38.248272
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_stk_metalGlobe_a": {
+      "modelAssetId": "106848008943004",
+      "glbFile": "build/tracks/candela_city/submesh_32_stk_metalGlobe_a.glb",
+      "texture": "stk_metalGlobe_a.png",
+      "meshId": "rbxassetid://131875065941005",
+      "meshSize": [
+        42.807617,
+        42.807632,
+        42.807636
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_stk_metalRustedBlue_a": {
+      "modelAssetId": "80490525323102",
+      "glbFile": "build/tracks/candela_city/submesh_33_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://112396057155593",
+      "meshSize": [
+        432.425354,
+        58.828224,
+        238.35759
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_stk_metaloverlap_a": {
+      "modelAssetId": "78266267757916",
+      "glbFile": "build/tracks/candela_city/submesh_34_stk_metaloverlap_a.glb",
+      "texture": "stk_metaloverlap_a.png",
+      "meshId": "rbxassetid://81966531214622",
+      "meshSize": [
+        201.40686,
+        0.0,
+        3.890024
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_stkflag_asianPaperLantern_a": {
+      "modelAssetId": "95905931259005",
+      "glbFile": "build/tracks/candela_city/submesh_35_stkflag_asianPaperLantern_a.glb",
+      "texture": "stkflag_asianPaperLantern_a.png",
+      "meshId": "rbxassetid://81165585703423",
+      "meshSize": [
+        591.700684,
+        34.746437,
+        294.113525
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_36_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "132238309563532",
+      "glbFile": "build/tracks/candela_city/submesh_36_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://93116109226751",
+      "meshSize": [
+        1.870506,
+        0.913214,
+        2.504044
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_37_stkflag_leNautileMenuLogo_a": {
+      "modelAssetId": "76451134744291",
+      "glbFile": "build/tracks/candela_city/submesh_37_stkflag_leNautileMenuLogo_a.glb",
+      "texture": "stkflag_leNautileMenuLogo_a.png",
+      "meshId": "rbxassetid://84915759506837",
+      "meshSize": [
+        31.212173,
+        15.740551,
+        25.466549
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_38_stkflag_leRegentPosterLogo_a": {
+      "modelAssetId": "111171332336037",
+      "glbFile": "build/tracks/candela_city/submesh_38_stkflag_leRegentPosterLogo_a.glb",
+      "texture": "stkflag_leRegentPosterLogo_a.png",
+      "meshId": "rbxassetid://121563159548220",
+      "meshSize": [
+        24.52018,
+        17.420166,
+        22.883636
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_39_stkflag_leatherPatern_a": {
+      "modelAssetId": "84473061916054",
+      "glbFile": "build/tracks/candela_city/submesh_39_stkflag_leatherPatern_a.glb",
+      "texture": "stkflag_leatherPatern_a.png",
+      "meshId": "rbxassetid://102414339427982",
+      "meshSize": [
+        12.580598,
+        1.430804,
+        15.938087
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_40_stklib_conifer_a_low": {
+      "modelAssetId": "92351235202287",
+      "glbFile": "build/tracks/candela_city/submesh_40_stklib_conifer_a_low.glb",
+      "texture": "stklib_conifer_a_low.png",
+      "meshId": "rbxassetid://82250161329997",
+      "meshSize": [
+        198.634583,
+        80.576691,
+        148.343506
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_churchRosetteGlass_a": {
+      "modelAssetId": "89718560364096",
+      "glbFile": "build/tracks/candela_city/submesh_41_stktex_churchRosetteGlass_a.glb",
+      "texture": "stktex_churchRosetteGlass_a.png",
+      "meshId": "rbxassetid://82184640872615",
+      "meshSize": [
+        43.504669,
+        18.116304,
+        13.658478
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_42_stktex_churchRosette_a": {
+      "modelAssetId": "98010321836501",
+      "glbFile": "build/tracks/candela_city/submesh_42_stktex_churchRosette_a.glb",
+      "texture": "stktex_churchRosette_a.png",
+      "meshId": "rbxassetid://71432455281325",
+      "meshSize": [
+        43.57692,
+        18.116304,
+        13.713547
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_43_stktex_directionPattern_a": {
+      "modelAssetId": "103770881018665",
+      "glbFile": "build/tracks/candela_city/submesh_43_stktex_directionPattern_a.glb",
+      "texture": "stktex_directionPattern_a.png",
+      "meshId": "rbxassetid://100003195219508",
+      "meshSize": [
+        36.584324,
+        0.601321,
+        57.849812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_44_stktex_directionSign_a": {
+      "modelAssetId": "92604136427211",
+      "glbFile": "build/tracks/candela_city/submesh_44_stktex_directionSign_a.glb",
+      "texture": "stktex_directionSign_a.png",
+      "meshId": "rbxassetid://116984966074090",
+      "meshSize": [
+        36.030796,
+        1.873137,
+        50.773048
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_45_stktex_generic_WoodA": {
+      "modelAssetId": "137327249708178",
+      "glbFile": "build/tracks/candela_city/submesh_45_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://113732223226063",
+      "meshSize": [
+        678.453308,
+        85.501801,
+        328.559479
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_46_stktex_generic_WoodD": {
+      "modelAssetId": "111068930409715",
+      "glbFile": "build/tracks/candela_city/submesh_46_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://104478051288634",
+      "meshSize": [
+        651.661377,
+        37.439026,
+        415.571045
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_47_stktex_generic_cobbleStoneA": {
+      "modelAssetId": "115288769258112",
+      "glbFile": "build/tracks/candela_city/submesh_47_stktex_generic_cobbleStoneA.glb",
+      "texture": "stktex_generic_cobbleStoneA.png",
+      "meshId": "rbxassetid://125489840116825",
+      "meshSize": [
+        1098.374756,
+        42.464184,
+        576.380615
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_48_stktex_generic_concreteA": {
+      "modelAssetId": "131536572574552",
+      "glbFile": "build/tracks/candela_city/submesh_48_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://79833834181100",
+      "meshSize": [
+        1117.798584,
+        68.45945,
+        573.574341
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_49_stktex_generic_earth_a": {
+      "modelAssetId": "93559670061177",
+      "glbFile": "build/tracks/candela_city/submesh_49_stktex_generic_earth_a.glb",
+      "texture": "stktex_generic_earth_a.png",
+      "meshId": "rbxassetid://103217863662014",
+      "meshSize": [
+        752.57373,
+        12.653151,
+        1325.946289
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_50_stktex_generic_gravelA": {
+      "modelAssetId": "81431395596924",
+      "glbFile": "build/tracks/candela_city/submesh_50_stktex_generic_gravelA.glb",
+      "texture": "stktex_generic_gravelA.png",
+      "meshId": "rbxassetid://88780074675664",
+      "meshSize": [
+        210.930817,
+        6.927738,
+        146.631592
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_51_stktex_generic_tilesA": {
+      "modelAssetId": "131911552410518",
+      "glbFile": "build/tracks/candela_city/submesh_51_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://131458379190971",
+      "meshSize": [
+        433.657532,
+        86.764709,
+        426.806152
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_52_stktex_generic_tilesB": {
+      "modelAssetId": "140368659034803",
+      "glbFile": "build/tracks/candela_city/submesh_52_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://85470096131685",
+      "meshSize": [
+        658.740845,
+        97.271355,
+        546.025879
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_53_stktex_generic_underwaterRock_a": {
+      "modelAssetId": "70577689605378",
+      "glbFile": "build/tracks/candela_city/submesh_53_stktex_generic_underwaterRock_a.glb",
+      "texture": "stktex_generic_underwaterRock_a.png",
+      "meshId": "rbxassetid://95871734024172",
+      "meshSize": [
+        1152.481445,
+        96.346245,
+        1335.821289
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_54_stktex_generic_waterConcreteA": {
+      "modelAssetId": "98785751485109",
+      "glbFile": "build/tracks/candela_city/submesh_54_stktex_generic_waterConcreteA.glb",
+      "texture": "stktex_generic_waterConcreteA.png",
+      "meshId": "rbxassetid://136460201091772",
+      "meshSize": [
+        440.244873,
+        18.064501,
+        116.138878
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_55_stktex_ivyVines_a": {
+      "modelAssetId": "111189521599267",
+      "glbFile": "build/tracks/candela_city/submesh_55_stktex_ivyVines_a.glb",
+      "texture": "stktex_ivyVines_a.png",
+      "meshId": "rbxassetid://97773229150246",
+      "meshSize": [
+        347.928833,
+        28.666161,
+        191.680283
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_56_stktex_rope_a": {
+      "modelAssetId": "116245714738708",
+      "glbFile": "build/tracks/candela_city/submesh_56_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://104430351973422",
+      "meshSize": [
+        124.680603,
+        15.329002,
+        58.680328
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_57_stktex_silviaLocationAtlas_a": {
+      "modelAssetId": "76681340029218",
+      "glbFile": "build/tracks/candela_city/submesh_57_stktex_silviaLocationAtlas_a.glb",
+      "texture": "stktex_silviaLocationAtlas_a.png",
+      "meshId": "rbxassetid://101932017485211",
+      "meshSize": [
+        807.268311,
+        44.742352,
+        297.006409
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_58_stktex_stopPattern_a": {
+      "modelAssetId": "118179720408984",
+      "glbFile": "build/tracks/candela_city/submesh_58_stktex_stopPattern_a.glb",
+      "texture": "stktex_stopPattern_a.png",
+      "meshId": "rbxassetid://77906751736479",
+      "meshSize": [
+        285.80127,
+        1.091395,
+        203.889191
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_59_stktex_stopSign_a": {
+      "modelAssetId": "87815332891015",
+      "glbFile": "build/tracks/candela_city/submesh_59_stktex_stopSign_a.glb",
+      "texture": "stktex_stopSign_a.png",
+      "meshId": "rbxassetid://110745960104932",
+      "meshSize": [
+        282.342499,
+        1.852013,
+        182.502014
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_60_stktex_treeBark_a": {
+      "modelAssetId": "87858363324226",
+      "glbFile": "build/tracks/candela_city/submesh_60_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://76611260274172",
+      "meshSize": [
+        75.728149,
+        0.387119,
+        40.840786
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_61_stktex_windowsSet_a": {
+      "modelAssetId": "128737721960961",
+      "glbFile": "build/tracks/candela_city/submesh_61_stktex_windowsSet_a.glb",
+      "texture": "stktex_windowsSet_a.png",
+      "meshId": "rbxassetid://81555769228536",
+      "meshSize": [
+        60.991894,
+        18.374802,
+        47.53117
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA1_00_stk_futureBox_a": {
+      "modelAssetId": "88314585458919",
+      "glbFile": "build/tracks/candela_city/auxelevatora1_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://71494966598562",
+      "meshSize": [
+        4.062499,
+        4.062498,
+        4.062499
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA1_01_stk_glassPanel_a": {
+      "modelAssetId": "82028158427227",
+      "glbFile": "build/tracks/candela_city/auxelevatora1_01_stk_glassPanel_a.glb",
+      "texture": "stk_glassPanel_a.png",
+      "meshId": "rbxassetid://115202230690724",
+      "meshSize": [
+        4.062499,
+        3.385415,
+        3.899999
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA1_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "85684138563051",
+      "glbFile": "build/tracks/candela_city/auxelevatora1_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://73574599588925",
+      "meshSize": [
+        4.062499,
+        4.062498,
+        4.062499
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA1_03_stkcrowd_lowPoly_a": {
+      "modelAssetId": "128325767125707",
+      "glbFile": "build/tracks/candela_city/auxelevatora1_03_stkcrowd_lowPoly_a.glb",
+      "texture": "stkcrowd_lowPoly_a.png",
+      "meshId": "rbxassetid://103633364277134",
+      "meshSize": [
+        0.295349,
+        1.924208,
+        2.890543
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA2_00_stk_futureBox_a": {
+      "modelAssetId": "73659402589200",
+      "glbFile": "build/tracks/candela_city/auxelevatora2_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://118880625042338",
+      "meshSize": [
+        4.062499,
+        4.062498,
+        4.062499
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA2_01_stk_glassPanel_a": {
+      "modelAssetId": "109724544619768",
+      "glbFile": "build/tracks/candela_city/auxelevatora2_01_stk_glassPanel_a.glb",
+      "texture": "stk_glassPanel_a.png",
+      "meshId": "rbxassetid://123529199482822",
+      "meshSize": [
+        4.062499,
+        3.385415,
+        3.9
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA2_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "121951781142979",
+      "glbFile": "build/tracks/candela_city/auxelevatora2_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://99866782049521",
+      "meshSize": [
+        4.062499,
+        4.062498,
+        4.062499
+      ],
+      "importFlipY180": true
+    },
+    "AuxElevatorA2_03_stkcrowd_lowPoly_a": {
+      "modelAssetId": "138362559993894",
+      "glbFile": "build/tracks/candela_city/auxelevatora2_03_stkcrowd_lowPoly_a.glb",
+      "texture": "stkcrowd_lowPoly_a.png",
+      "meshId": "rbxassetid://115015354755201",
+      "meshSize": [
+        0.295351,
+        1.924208,
+        2.890543
+      ],
+      "importFlipY180": true
+    },
+    "AuxGondola_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "136183355886791",
+      "glbFile": "build/tracks/candela_city/auxgondola_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://110291189063554",
+      "meshSize": [
+        2.563265,
+        2.098229,
+        17.4678
+      ],
+      "importFlipY180": true
+    },
+    "AuxGondola_01_stk_generic_paper_a": {
+      "modelAssetId": "129660627078144",
+      "glbFile": "build/tracks/candela_city/auxgondola_01_stk_generic_paper_a.glb",
+      "texture": "stk_generic_paper_a.png",
+      "meshId": "rbxassetid://103524798642718",
+      "meshSize": [
+        2.667299,
+        1.194195,
+        2.9093
+      ],
+      "importFlipY180": true
+    },
+    "AuxGondola_02_stk_goldMetal_a": {
+      "modelAssetId": "71401081965139",
+      "glbFile": "build/tracks/candela_city/auxgondola_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://71086334146784",
+      "meshSize": [
+        2.563265,
+        3.37072,
+        17.816727
+      ],
+      "importFlipY180": true
+    },
+    "AuxGondola_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "131015125207488",
+      "glbFile": "build/tracks/candela_city/auxgondola_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://93232401729385",
+      "meshSize": [
+        2.563265,
+        1.252238,
+        17.4678
+      ],
+      "importFlipY180": true
+    },
+    "AuxGondola_04_stktex_generic_WoodA": {
+      "modelAssetId": "126011893389955",
+      "glbFile": "build/tracks/candela_city/auxgondola_04_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://124921184757258",
+      "meshSize": [
+        1.535963,
+        0.31529,
+        5.591652
+      ],
+      "importFlipY180": true
+    },
+    "AuxGondola_05_stktex_waterfall_a": {
+      "modelAssetId": "122633020870794",
+      "glbFile": "build/tracks/candela_city/auxgondola_05_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://115707635091216",
+      "meshSize": [
+        5.122652,
+        2.10393,
+        5.150879
+      ],
+      "importFlipY180": true
+    },
+    "AuxToyTrain_00_submesh": {
+      "modelAssetId": "116001049138657",
+      "glbFile": "build/tracks/candela_city/auxtoytrain_00_submesh.glb",
+      "texture": "auxtoytrain_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://100533204831295",
+      "meshSize": [
+        1.500576,
+        0.418862,
+        5.2216
+      ],
+      "importFlipY180": true
+    },
+    "AuxCaracallaWaterfall_00_stktex_waterfall_a": {
+      "modelAssetId": "75720601344144",
+      "glbFile": "build/tracks/candela_city/auxcaracallawaterfall_00_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://113056832575182",
+      "meshSize": [
+        7.927045,
+        6.121854,
+        24.008121
+      ],
+      "importFlipY180": true
+    },
+    "AuxClockworkA_00_stk_goldMetal_a": {
+      "modelAssetId": "118863560139383",
+      "glbFile": "build/tracks/candela_city/auxclockworka_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://71412707664215",
+      "meshSize": [
+        123.282143,
+        0.40003,
+        123.28212
+      ],
+      "importFlipY180": true
+    },
+    "AuxClockworkB_00_stk_goldMetal_a": {
+      "modelAssetId": "86896126769903",
+      "glbFile": "build/tracks/candela_city/auxclockworkb_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://103064137437247",
+      "meshSize": [
+        84.94754,
+        3.601401,
+        84.947517
+      ],
+      "importFlipY180": true
+    },
+    "AuxClockworkB_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "112274427898660",
+      "glbFile": "build/tracks/candela_city/auxclockworkb_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://135983917724516",
+      "meshSize": [
+        79.009628,
+        23.013573,
+        79.009644
+      ],
+      "importFlipY180": true
+    },
+    "AuxClockworkB_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "70589322153866",
+      "glbFile": "build/tracks/candela_city/auxclockworkb_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://104385762664936",
+      "meshSize": [
+        83.027374,
+        36.403786,
+        83.027382
+      ],
+      "importFlipY180": true
+    },
+    "AuxCarTraffic_00_stk_lowPolyCars_a": {
+      "modelAssetId": "112893223321106",
+      "glbFile": "build/tracks/candela_city/auxcartraffic_00_stk_lowPolyCars_a.glb",
+      "texture": "stk_lowPolyCars_a.png",
+      "meshId": "rbxassetid://109284493246604",
+      "meshSize": [
+        874.32782,
+        51.573074,
+        501.09668
+      ],
+      "importFlipY180": true
+    },
+    "AuxWaterCanal_00_oceanicWater": {
+      "modelAssetId": "126647760365558",
+      "glbFile": "build/tracks/candela_city/auxwatercanal_00_oceanicWater.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://94123895047608",
+      "meshSize": [
+        213.736969,
+        0.007761,
+        148.071838
+      ],
+      "importFlipY180": true
+    },
+    "AuxVolcanoStatic_00_sky": {
+      "modelAssetId": "110769758152243",
+      "glbFile": "build/tracks/candela_city/auxvolcanostatic_00_sky.glb",
+      "texture": "sky.png",
+      "meshId": "rbxassetid://109439886424927",
+      "meshSize": [
+        537.392944,
+        270.426361,
+        487.093994
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartSignPattern_00_stkflag_blueCheckBorard_a": {
+      "modelAssetId": "97302487021199",
+      "glbFile": "build/tracks/candela_city/auxstartsignpattern_00_stkflag_blueCheckBorard_a.glb",
+      "texture": "stkflag_blueCheckBorard_a.png",
+      "meshId": "rbxassetid://100406944955948",
+      "meshSize": [
+        2e-06,
+        2.554644,
+        22.062302
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartSign_00_stkflag_pinkStartingLine_a": {
+      "modelAssetId": "103325642956969",
+      "glbFile": "build/tracks/candela_city/auxstartsign_00_stkflag_pinkStartingLine_a.glb",
+      "texture": "stkflag_pinkStartingLine_a.png",
+      "meshId": "rbxassetid://113099286144690",
+      "meshSize": [
+        1e-06,
+        2.0,
+        5.8
+      ],
+      "importFlipY180": true
+    },
+    "AuxStartSignReverse_00_stkflag_pinkStartingLine_a": {
+      "modelAssetId": "103052201775099",
+      "glbFile": "build/tracks/candela_city/auxstartsignreverse_00_stkflag_pinkStartingLine_a.glb",
+      "texture": "stkflag_pinkStartingLine_a.png",
+      "meshId": "rbxassetid://113099286144690",
+      "meshSize": [
+        1e-06,
+        2.0,
+        5.8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_00_gfxGlow_red_a": {
+      "modelAssetId": "110738671630146",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworkexplosion_a_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://120525333748726",
+      "meshSize": [
+        0.10620713233947754,
+        0.11874349415302277,
+        0.10100796073675156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_GfxFireworkexplosionA1_00_gfxGlow_red_a": {
+      "modelAssetId": "80494197126817",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworkexplosion_a_gfxfireworkexplosiona1_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://120525333748726",
+      "meshSize": [
+        0.10620713233947754,
+        0.11874349415302277,
+        0.10100796073675156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_GfxFireworkexplosionA2_00_gfxGlow_red_a": {
+      "modelAssetId": "105892026013778",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworkexplosion_a_gfxfireworkexplosiona2_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://120525333748726",
+      "meshSize": [
+        0.10620713233947754,
+        0.11874349415302277,
+        0.10100796073675156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkExplosion_a_FireworkRocket_00_gfxGlow_yellow_a": {
+      "modelAssetId": "136577596311902",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworkexplosion_a_fireworkrocket_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://140463304325776",
+      "meshSize": [
+        0.10354328155517578,
+        0.11576521396636963,
+        0.09847450256347656
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_00_gfxGlow_blue_a": {
+      "modelAssetId": "106949810479274",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworktubebluesparks_a_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://107772499659562",
+      "meshSize": [
+        0.149518,
+        0.167167,
+        0.142199
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubeblueAFlame2_00_gfxGlow_blue_a": {
+      "modelAssetId": "123645690520731",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworktubebluesparks_a_gfxfireworktubeblueaflame2_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://79152520557900",
+      "meshSize": [
+        0.089711,
+        0.1003,
+        0.085319
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubebluesparksAMain_00_submesh": {
+      "modelAssetId": "88729309117652",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworktubebluesparks_a_gfxfireworktubebluesparksamain_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://95999619603618",
+      "meshSize": [
+        0.35498,
+        1.987338,
+        0.373248
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubebluesparksAMain_01_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "140192833124013",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworktubebluesparks_a_gfxfireworktubebluesparksamain_01_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://108261437954796",
+      "meshSize": [
+        0.344708,
+        2.0,
+        0.362448
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTube_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "117830665602216",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworktube_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://113033298331189",
+      "meshSize": [
+        0.299036,
+        0.334334,
+        0.284398
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTube_a_GfxFireworktubeAFlame2_00_gfxGlow_yellow_a": {
+      "modelAssetId": "111795210633924",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworktube_a_gfxfireworktubeaflame2_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://113033298331189",
+      "meshSize": [
+        0.299036,
+        0.334334,
+        0.284398
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTube_a_GfxFireworktubeAMain_00_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "89316154522617",
+      "glbFile": "build/tracks/candela_city/lib_gfx_fireworktube_a_gfxfireworktubeamain_00_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://108261437954796",
+      "meshSize": [
+        0.344708,
+        2.0,
+        0.362448
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_meteorit_a_00_stktex_generic_lavaA": {
+      "modelAssetId": "89524521342089",
+      "glbFile": "build/tracks/candela_city/lib_gfx_meteorit_a_00_stktex_generic_lavaA.glb",
+      "texture": "stktex_generic_lavaA.png",
+      "meshId": "rbxassetid://114511814699822",
+      "meshSize": [
+        2.050496,
+        2.050497,
+        2.050496
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_meteorit_a_GfxMeteoritAMeteor2_00_stktex_generic_lavaA": {
+      "modelAssetId": "84919634575867",
+      "glbFile": "build/tracks/candela_city/lib_gfx_meteorit_a_gfxmeteoritameteor2_00_stktex_generic_lavaA.glb",
+      "texture": "stktex_generic_lavaA.png",
+      "meshId": "rbxassetid://133069740769971",
+      "meshSize": [
+        4.238677,
+        4.238678,
+        4.238677
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_00_stk_greyMetal_a": {
+      "modelAssetId": "133123043344350",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128156450687257",
+      "meshSize": [
+        0.03369308263063431,
+        0.29805803298950195,
+        0.3441677689552307
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_01_stk_metalRustedBlue_a": {
+      "modelAssetId": "78871808705349",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_01_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://131773256062707",
+      "meshSize": [
+        0.6543046236038208,
+        1.1322362422943115,
+        1.0039658546447754
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_00_stk_futureBox_a": {
+      "modelAssetId": "101073766324778",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_stklibairconditioneramain_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://132845115546088",
+      "meshSize": [
+        0.24393920600414276,
+        0.22186636924743652,
+        0.22186638414859772
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_01_stk_generic_gridA": {
+      "modelAssetId": "134257986056120",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_stklibairconditioneramain_01_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://134336363054212",
+      "meshSize": [
+        0.13529612123966217,
+        1.2213701009750366,
+        1.3842191696166992
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_02_stk_greyMetal_a": {
+      "modelAssetId": "86708477597778",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_stklibairconditioneramain_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128266477703369",
+      "meshSize": [
+        1.4223875999450684,
+        1.5042248964309692,
+        2.247391700744629
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_03_stk_metalDoor_a": {
+      "modelAssetId": "137745924440276",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_stklibairconditioneramain_03_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://121250756080192",
+      "meshSize": [
+        0.9000003337860107,
+        1.5,
+        2.5000009536743164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_04_stk_pipe_a": {
+      "modelAssetId": "137199942281988",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_stklibairconditioneramain_04_stk_pipe_a.glb",
+      "texture": "stk_pipe_a.png",
+      "meshId": "rbxassetid://99951951172267",
+      "meshSize": [
+        0.5429140329360962,
+        1.3547048568725586,
+        1.3547048568725586
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_05_stktex_generic_concreteA": {
+      "modelAssetId": "74549669115154",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_stklibairconditioneramain_05_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://112742737219218",
+      "meshSize": [
+        0.4301631450653076,
+        0.41872477531433105,
+        0.41872480511665344
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_06_stktex_rope_a": {
+      "modelAssetId": "105069931329450",
+      "glbFile": "build/tracks/candela_city/lib_stklib_airconditioner_a_stklibairconditioneramain_06_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://126578613735046",
+      "meshSize": [
+        0.09867626428604126,
+        1.0129053592681885,
+        0.24533289670944214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_00_submesh": {
+      "modelAssetId": "89593138657163",
+      "glbFile": "build/tracks/candela_city/lib_stklib_armchair_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://139521783784972",
+      "meshSize": [
+        0.734271764755249,
+        0.08708776533603668,
+        0.8298531770706177
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_01_stk_generic_wickerA": {
+      "modelAssetId": "132766647987090",
+      "glbFile": "build/tracks/candela_city/lib_stklib_armchair_a_01_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://97937895951205",
+      "meshSize": [
+        0.9398552179336548,
+        1.2722160816192627,
+        1.1039042472839355
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bench_a_00_stk_metalRustedBlue_a": {
+      "modelAssetId": "111793306030091",
+      "glbFile": "build/tracks/candela_city/lib_stklib_bench_a_00_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://135447701453918",
+      "meshSize": [
+        4.579116,
+        1.805945,
+        1.360351
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bench_a_01_stktex_generic_WoodA": {
+      "modelAssetId": "108249302354728",
+      "glbFile": "build/tracks/candela_city/lib_stklib_bench_a_01_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://73914329790784",
+      "meshSize": [
+        5.466027,
+        1.02422,
+        1.066067
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "79105341264760",
+      "glbFile": "build/tracks/candela_city/lib_stklib_candle_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://94955329570922",
+      "meshSize": [
+        0.5835894346237183,
+        0.46081873774528503,
+        0.5057345628738403
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "132289061446395",
+      "glbFile": "build/tracks/candela_city/lib_stklib_candle_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://118863036569822",
+      "meshSize": [
+        0.6215667724609375,
+        0.6233470439910889,
+        0.5565387010574341
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_02_stktex_candle_a": {
+      "modelAssetId": "125352741118025",
+      "glbFile": "build/tracks/candela_city/lib_stklib_candle_a_02_stktex_candle_a.glb",
+      "texture": "stktex_candle_a.png",
+      "meshId": "rbxassetid://117638146230647",
+      "meshSize": [
+        1.0513474941253662,
+        0.7545061111450195,
+        1.016857385635376
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_00_stk_generic_brickA": {
+      "modelAssetId": "85587038333302",
+      "glbFile": "build/tracks/candela_city/lib_stklib_chimney_a_00_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://105473191342591",
+      "meshSize": [
+        2.0000009536743164,
+        3.1183724403381348,
+        0.8000002503395081
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "129507552520793",
+      "glbFile": "build/tracks/candela_city/lib_stklib_chimney_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://80434333366241",
+      "meshSize": [
+        2.3563475608825684,
+        0.7519988417625427,
+        1.1563470363616943
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_a_02_stktex_generic_tilesB": {
+      "modelAssetId": "87031245093293",
+      "glbFile": "build/tracks/candela_city/lib_stklib_chimney_a_02_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://75210197732954",
+      "meshSize": [
+        2.3563475608825684,
+        0.2544630169868469,
+        1.1563470363616943
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_00_stk_generic_brickA": {
+      "modelAssetId": "78762843845242",
+      "glbFile": "build/tracks/candela_city/lib_stklib_chimney_b_00_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://80500431017093",
+      "meshSize": [
+        1.5000007152557373,
+        2.5966405868530273,
+        0.8000001311302185
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_01_stk_generic_ironA": {
+      "modelAssetId": "109998999846597",
+      "glbFile": "build/tracks/candela_city/lib_stklib_chimney_b_01_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://134621933458650",
+      "meshSize": [
+        1.6088863611221313,
+        1.3890385627746582,
+        0.6971685290336609
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_chimney_b_02_stktex_generic_concreteA": {
+      "modelAssetId": "84537512360280",
+      "glbFile": "build/tracks/candela_city/lib_stklib_chimney_b_02_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://95394648129215",
+      "meshSize": [
+        1.641422152519226,
+        0.5348272323608398,
+        0.941421627998352
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cypress_a_00_stk_pineBranch_a": {
+      "modelAssetId": "127461735583348",
+      "glbFile": "build/tracks/candela_city/lib_stklib_cypress_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://124233693642044",
+      "meshSize": [
+        4.2870988845825195,
+        11.123366355895996,
+        4.135425567626953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cypress_a_01_stktex_treeBark_a": {
+      "modelAssetId": "82775207756906",
+      "glbFile": "build/tracks/candela_city/lib_stklib_cypress_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://133976364483525",
+      "meshSize": [
+        1.174100399017334,
+        12.447966575622559,
+        0.961234450340271
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_00_stktex_jungleLeaf_a": {
+      "modelAssetId": "122321510880451",
+      "glbFile": "build/tracks/candela_city/lib_stklib_jungletree_a_00_stktex_jungleLeaf_a.glb",
+      "texture": "stktex_jungleLeaf_a.png",
+      "meshId": "rbxassetid://114166317351708",
+      "meshSize": [
+        41.323333740234375,
+        23.99594497680664,
+        33.33636474609375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_StklibJungletreeA_00_stktex_generic_WoodB": {
+      "modelAssetId": "96208144437176",
+      "glbFile": "build/tracks/candela_city/lib_stklib_jungletree_a_stklibjungletreea_00_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://129822272765777",
+      "meshSize": [
+        31.955036163330078,
+        33.845027923583984,
+        28.019451141357422
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_b_00_stktex_jungleLeaf_b": {
+      "modelAssetId": "88363013855619",
+      "glbFile": "build/tracks/candela_city/lib_stklib_jungletree_b_00_stktex_jungleLeaf_b.glb",
+      "texture": "stktex_jungleLeaf_b.png",
+      "meshId": "rbxassetid://96573343982435",
+      "meshSize": [
+        4.883770942687988,
+        4.930203437805176,
+        5.919568061828613
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_b_01_stktex_treeBark_a": {
+      "modelAssetId": "121076949784123",
+      "glbFile": "build/tracks/candela_city/lib_stklib_jungletree_b_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://107507373487235",
+      "meshSize": [
+        3.6155099868774414,
+        5.3581085205078125,
+        3.367957592010498
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lamponeFlag_a_00_stkflag_lamponeCouture_a": {
+      "modelAssetId": "117351981909718",
+      "glbFile": "build/tracks/candela_city/lib_stklib_lamponeflag_a_00_stkflag_lamponeCouture_a.glb",
+      "texture": "stkflag_lamponeCouture_a.png",
+      "meshId": "rbxassetid://120575863659220",
+      "meshSize": [
+        2.0,
+        9.992948,
+        0.1
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_lowPineTree_a_00_stklib_conifer_a_low": {
+      "modelAssetId": "93881201562476",
+      "glbFile": "build/tracks/candela_city/lib_stklib_lowpinetree_a_00_stklib_conifer_a_low.glb",
+      "texture": "stklib_conifer_a_low.png",
+      "meshId": "rbxassetid://117334163494092",
+      "meshSize": [
+        8.390352249145508,
+        11,
+        8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "113353348216360",
+      "glbFile": "build/tracks/candela_city/lib_stklib_metalpostlamp_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://100068080839379",
+      "meshSize": [
+        1.4705532789230347,
+        4.831669330596924,
+        0.6000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "117616752930902",
+      "glbFile": "build/tracks/candela_city/lib_stklib_metalpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://126612051466823",
+      "meshSize": [
+        0.8476627469062805,
+        0.48575618863105774,
+        0.8476628065109253
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_00_stklib_oldLantern_ao_a": {
+      "modelAssetId": "132879848357281",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldlantern_a_00_stklib_oldLantern_ao_a.glb",
+      "texture": "stklib_oldLantern_ao_a.png",
+      "meshId": "rbxassetid://76220768314771",
+      "meshSize": [
+        0.726926863193512,
+        1.0583715438842773,
+        0.7269265651702881
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_StklibOldlanternGlowA_00_gfxGlow_yellow_a": {
+      "modelAssetId": "94699538438346",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldlantern_a_stkliboldlanternglowa_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://118992190597824",
+      "meshSize": [
+        0.39569202065467834,
+        0.5727113485336304,
+        0.39569202065467834
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLightBulbGroup_00_gfxGlow_yellow_a": {
+      "modelAssetId": "126014679410025",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldlightbulbgroup_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://130546955462721",
+      "meshSize": [
+        2.220745,
+        2.84764,
+        0.413794
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLightBulbGroup_01_stk_glassOrangeCocktail_a": {
+      "modelAssetId": "98197054783145",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldlightbulbgroup_01_stk_glassOrangeCocktail_a.glb",
+      "texture": "stk_glassOrangeCocktail_a.png",
+      "meshId": "rbxassetid://83018066323467",
+      "meshSize": [
+        2.725467,
+        3.044425,
+        0.866025
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLightBulbGroup_02_stk_greyMetal_a": {
+      "modelAssetId": "123798531795913",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldlightbulbgroup_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://81021353950108",
+      "meshSize": [
+        2.107331,
+        2.107331,
+        0.107331
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLightBulbGroup_03_stktex_rope_a": {
+      "modelAssetId": "91434616904635",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldlightbulbgroup_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://112743629696940",
+      "meshSize": [
+        2.091074,
+        10.650968,
+        0.091074
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "112300338449405",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldschoollamp_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://111135232767699",
+      "meshSize": [
+        0.2083272933959961,
+        0.34672218561172485,
+        0.20832733809947968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_01_stk_generic_grid_b": {
+      "modelAssetId": "124719213117859",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldschoollamp_a_01_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://75437578399384",
+      "meshSize": [
+        0.24917839467525482,
+        0.4543851315975189,
+        0.2491784691810608
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_02_stk_goldMetal_a": {
+      "modelAssetId": "122557012656481",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldschoollamp_a_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://122138138241691",
+      "meshSize": [
+        0.1479782909154892,
+        0.08650967478752136,
+        0.1479783058166504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "83182148120322",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldschoollamp_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://74596803246189",
+      "meshSize": [
+        1.9255156517028809,
+        0.9807777404785156,
+        1.4510315656661987
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "81333768621430",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldschoollamp_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://84225546668208",
+      "meshSize": [
+        0.3221640884876251,
+        0.32216399908065796,
+        0.322163850069046
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_05_stktex_rope_a": {
+      "modelAssetId": "128076607194466",
+      "glbFile": "build/tracks/candela_city/lib_stklib_oldschoollamp_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://75926479649478",
+      "meshSize": [
+        1.408888339996338,
+        0.7574966549873352,
+        0.22617894411087036
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_00_stk_glassOrangeCocktail_a": {
+      "modelAssetId": "118147552602043",
+      "glbFile": "build/tracks/candela_city/lib_stklib_orangecocktail_a_00_stk_glassOrangeCocktail_a.glb",
+      "texture": "stk_glassOrangeCocktail_a.png",
+      "meshId": "rbxassetid://72268206633150",
+      "meshSize": [
+        0.13716819882392883,
+        0.08195607364177704,
+        0.18034905195236206
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_StklibOrangecocktailAMain_00_stk_glassOrangeCocktail_a": {
+      "modelAssetId": "75811862669602",
+      "glbFile": "build/tracks/candela_city/lib_stklib_orangecocktail_a_stkliborangecocktailamain_00_stk_glassOrangeCocktail_a.glb",
+      "texture": "stk_glassOrangeCocktail_a.png",
+      "meshId": "rbxassetid://128561254852893",
+      "meshSize": [
+        0.27216005325317383,
+        0.33186882734298706,
+        0.27216005325317383
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_StklibOrangecocktailAMain_01_stk_orangeFruit_a": {
+      "modelAssetId": "128827798237603",
+      "glbFile": "build/tracks/candela_city/lib_stklib_orangecocktail_a_stkliborangecocktailamain_01_stk_orangeFruit_a.glb",
+      "texture": "stk_orangeFruit_a.png",
+      "meshId": "rbxassetid://111977303653729",
+      "meshSize": [
+        0.011479806154966354,
+        0.20000004768371582,
+        0.20000004768371582
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_orangeCocktail_a_StklibOrangecocktailAMain_02_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "98951218065580",
+      "glbFile": "build/tracks/candela_city/lib_stklib_orangecocktail_a_stkliborangecocktailamain_02_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://80194709833624",
+      "meshSize": [
+        0.08890844881534576,
+        0.35807305574417114,
+        0.2006409466266632
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinkRibbon_a_00_submesh": {
+      "modelAssetId": "135125500636393",
+      "glbFile": "build/tracks/candela_city/lib_stklib_pinkribbon_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://94151782118539",
+      "meshSize": [
+        15.193726,
+        0.520406,
+        2.588723
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinkRibbon_a_01_stktex_pinkRibbonFabric_diff_a": {
+      "modelAssetId": "124245583249701",
+      "glbFile": "build/tracks/candela_city/lib_stklib_pinkribbon_a_01_stktex_pinkRibbonFabric_diff_a.glb",
+      "texture": "stktex_pinkRibbonFabric_diff_a.png",
+      "meshId": "rbxassetid://108426607058317",
+      "meshSize": [
+        15.193726,
+        0.948209,
+        5.015556
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_poseidon_a_00_submesh": {
+      "modelAssetId": "78446851311815",
+      "glbFile": "build/tracks/candela_city/lib_stklib_poseidon_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://113265316636697",
+      "meshSize": [
+        0.09108154475688934,
+        0.000998854637145996,
+        0.010450415313243866
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_poseidon_a_01_stk_goldMetal_a": {
+      "modelAssetId": "124589177518009",
+      "glbFile": "build/tracks/candela_city/lib_stklib_poseidon_a_01_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://130556863263395",
+      "meshSize": [
+        0.3591662645339966,
+        2.7042012214660645,
+        2.301337718963623
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_poseidon_a_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "128831894744652",
+      "glbFile": "build/tracks/candela_city/lib_stklib_poseidon_a_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://117317898943785",
+      "meshSize": [
+        2.3773086071014404,
+        3.306657552719116,
+        0.8719180822372437
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_poseidon_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "123599189251941",
+      "glbFile": "build/tracks/candela_city/lib_stklib_poseidon_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://102673040947972",
+      "meshSize": [
+        0.9083023071289062,
+        2.9648077487945557,
+        0.685448408126831
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "114902561679243",
+      "glbFile": "build/tracks/candela_city/lib_stklib_redflowerbush_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://81558850272090",
+      "meshSize": [
+        0.9159108400344849,
+        4.212584495544434,
+        3.5623090267181396
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_01_stktex_greenBrush_a": {
+      "modelAssetId": "85574840130455",
+      "glbFile": "build/tracks/candela_city/lib_stklib_redflowerbush_a_01_stktex_greenBrush_a.glb",
+      "texture": "stktex_greenBrush_a.png",
+      "meshId": "rbxassetid://82809320900776",
+      "meshSize": [
+        0.9187279343605042,
+        2.07135009765625,
+        3.272027015686035
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redFlowerBush_a_02_stktex_redFlower_a": {
+      "modelAssetId": "78519074994328",
+      "glbFile": "build/tracks/candela_city/lib_stklib_redflowerbush_a_02_stktex_redFlower_a.glb",
+      "texture": "stktex_redFlower_a.png",
+      "meshId": "rbxassetid://140244270483198",
+      "meshSize": [
+        2.360816478729248,
+        3.393968105316162,
+        3.060659646987915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaLantern_a_00_submesh": {
+      "modelAssetId": "75854950103697",
+      "glbFile": "build/tracks/candela_city/lib_stklib_sealantern_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://114884513251920",
+      "meshSize": [
+        0.14539740979671478,
+        1.804170846939087,
+        1.8041706085205078
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaLantern_a_01_gfxGlow_blue_a": {
+      "modelAssetId": "127879273218237",
+      "glbFile": "build/tracks/candela_city/lib_stklib_sealantern_a_01_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://72895887017689",
+      "meshSize": [
+        0.1453973948955536,
+        1.804170846939087,
+        1.8041706085205078
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaLantern_a_02_stk_generic_ironA": {
+      "modelAssetId": "126890927417833",
+      "glbFile": "build/tracks/candela_city/lib_stklib_sealantern_a_02_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://76508547694210",
+      "meshSize": [
+        0.3922406733036041,
+        4.065930366516113,
+        4.011737823486328
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianClock_a_00_stk_generic_Stucco_b": {
+      "modelAssetId": "113397954485017",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianclock_a_00_stk_generic_Stucco_b.glb",
+      "texture": "stk_generic_Stucco_b.png",
+      "meshId": "rbxassetid://114881739957497",
+      "meshSize": [
+        11.527687,
+        63.672302,
+        11.527687
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianClock_a_01_stk_generic_asianRoof_a": {
+      "modelAssetId": "125031885424201",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianclock_a_01_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://79818421810358",
+      "meshSize": [
+        8.036285,
+        8.188068,
+        8.036285
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianClock_a_02_stk_generic_brickA": {
+      "modelAssetId": "111718750893589",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianclock_a_02_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://78565598750180",
+      "meshSize": [
+        10.240455,
+        54.963081,
+        10.240453
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianClock_a_03_stk_generic_runway_a": {
+      "modelAssetId": "83901753874130",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianclock_a_03_stk_generic_runway_a.glb",
+      "texture": "stk_generic_runway_a.png",
+      "meshId": "rbxassetid://100749272550964",
+      "meshSize": [
+        9.461687,
+        43.293091,
+        9.4617
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianClock_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "126355320705489",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianclock_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://100601365442643",
+      "meshSize": [
+        12.721054,
+        2.30418,
+        12.721054
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianClock_a_05_stktex_generic_tilesB": {
+      "modelAssetId": "133318348019149",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianclock_a_05_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://127311700246073",
+      "meshSize": [
+        11.527687,
+        59.550846,
+        11.527687
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianFence_a_00_stk_goldMetal_a": {
+      "modelAssetId": "72944954472370",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianfence_a_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://138541854857782",
+      "meshSize": [
+        3.432756185531616,
+        1.5798006057739258,
+        6.577289468623349e-07
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianFence_a_01_stk_greyMetal_a": {
+      "modelAssetId": "113975254509480",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianfence_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://94594087993680",
+      "meshSize": [
+        3.910104751586914,
+        2.1828904151916504,
+        0.4411579966545105
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianFence_a_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "103108200306606",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianfence_a_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://140655345703776",
+      "meshSize": [
+        1.4793394804000854,
+        1.889958143234253,
+        0.012054156512022018
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianGirl_a_00_submesh": {
+      "modelAssetId": "107752456476103",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviangirl_a_00_submesh.glb",
+      "texture": "lib_stklib_silviangirl_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://120286427213766",
+      "meshSize": [
+        0.334144,
+        0.412071,
+        0.345104
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianGirl_a_01_stk_generic_paper_a": {
+      "modelAssetId": "109319459661624",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviangirl_a_01_stk_generic_paper_a.glb",
+      "texture": "stk_generic_paper_a.png",
+      "meshId": "rbxassetid://139654787471425",
+      "meshSize": [
+        0.456166,
+        1.312484,
+        0.408549
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianGirl_a_02_stk_goldMetal_a": {
+      "modelAssetId": "98313085508947",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviangirl_a_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://122506141401221",
+      "meshSize": [
+        0.037683,
+        0.031759,
+        0.045915
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianGirl_a_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "113939645963149",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviangirl_a_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://92930001715127",
+      "meshSize": [
+        0.056855,
+        0.165677,
+        0.202065
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianGirl_a_04_stkflag_leatherPatern_a": {
+      "modelAssetId": "104945584991402",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviangirl_a_04_stkflag_leatherPatern_a.glb",
+      "texture": "stkflag_leatherPatern_a.png",
+      "meshId": "rbxassetid://78358824645975",
+      "meshSize": [
+        0.397582,
+        0.95401,
+        0.266212
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianGirl_a_05_stktex_silvianGirlBody_a": {
+      "modelAssetId": "85270137529157",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviangirl_a_05_stktex_silvianGirlBody_a.glb",
+      "texture": "stktex_silvianGirlBody_a.png",
+      "meshId": "rbxassetid://78381372299913",
+      "meshSize": [
+        0.452622,
+        1.336931,
+        0.494216
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianGirl_a_06_stktex_silvianGirlFace_a": {
+      "modelAssetId": "71591670635503",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviangirl_a_06_stktex_silvianGirlFace_a.glb",
+      "texture": "stktex_silvianGirlFace_a.png",
+      "meshId": "rbxassetid://123613722781713",
+      "meshSize": [
+        0.292399,
+        0.287228,
+        0.232496
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_00_stk_futureBox_a": {
+      "modelAssetId": "89006460082395",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://107831569392044",
+      "meshSize": [
+        40.562935,
+        1.082011,
+        0.300626
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_01_stk_generic_Stucco_a": {
+      "modelAssetId": "84331017365689",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_01_stk_generic_Stucco_a.glb",
+      "texture": "stk_generic_Stucco_a.png",
+      "meshId": "rbxassetid://82292094013593",
+      "meshSize": [
+        46.253708,
+        16.42453,
+        17.71974
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_02_stk_generic_asianRoof_b": {
+      "modelAssetId": "80089801497802",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_02_stk_generic_asianRoof_b.glb",
+      "texture": "stk_generic_asianRoof_b.png",
+      "meshId": "rbxassetid://77573603137112",
+      "meshSize": [
+        46.556736,
+        7.68,
+        18.039837
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_03_stk_generic_ironA": {
+      "modelAssetId": "110775348329795",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_03_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://82045534213792",
+      "meshSize": [
+        46.974636,
+        7.68,
+        18.45953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_04_stk_generic_runway_a": {
+      "modelAssetId": "123473910054538",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_04_stk_generic_runway_a.glb",
+      "texture": "stk_generic_runway_a.png",
+      "meshId": "rbxassetid://96523477589969",
+      "meshSize": [
+        2.947277,
+        4.231005,
+        0.0
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_05_stk_greyMetal_a": {
+      "modelAssetId": "102275353103040",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_05_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://82631794588566",
+      "meshSize": [
+        45.194069,
+        1.524933,
+        20.130493
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_06_stk_metalDoor_a": {
+      "modelAssetId": "120201569424399",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_06_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://107445471553250",
+      "meshSize": [
+        26.218443,
+        5.750376,
+        18.02947
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_07_stk_metalRustedBlue_a": {
+      "modelAssetId": "119179144964997",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_07_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://91329376001205",
+      "meshSize": [
+        44.552734,
+        16.810778,
+        22.630007
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_08_stktex_generic_WoodA": {
+      "modelAssetId": "79091725470413",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_08_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://101640236462228",
+      "meshSize": [
+        39.656963,
+        11.231005,
+        18.148653
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_09_stktex_generic_WoodD": {
+      "modelAssetId": "110755283287947",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_09_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://92284199320346",
+      "meshSize": [
+        39.956066,
+        0.461985,
+        11.439165
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_10_stktex_generic_concreteA": {
+      "modelAssetId": "114040671846900",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_10_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://80565795405908",
+      "meshSize": [
+        47.501595,
+        1.705925,
+        18.672281
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_11_stktex_generic_tilesA": {
+      "modelAssetId": "117457623100517",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_11_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://78885008713452",
+      "meshSize": [
+        47.501595,
+        0.43272,
+        18.672281
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_12_stktex_generic_tilesB": {
+      "modelAssetId": "109980997310418",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_12_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://112361174427846",
+      "meshSize": [
+        47.757378,
+        17.060627,
+        22.634609
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_13_stktex_rope_a": {
+      "modelAssetId": "81861361956221",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_13_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://74507898970667",
+      "meshSize": [
+        40.323429,
+        15.258677,
+        0.083043
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_a_14_stktex_windowsSet_a": {
+      "modelAssetId": "93231624319514",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_a_14_stktex_windowsSet_a.glb",
+      "texture": "stktex_windowsSet_a.png",
+      "meshId": "rbxassetid://129433559913517",
+      "meshSize": [
+        46.513142,
+        11.615501,
+        18.029476
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_00_stk_futureBox_a": {
+      "modelAssetId": "95748655911776",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://112950436304257",
+      "meshSize": [
+        0.300625,
+        0.597503,
+        0.300623
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_01_stk_generic_Stucco_b": {
+      "modelAssetId": "98161128994029",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_01_stk_generic_Stucco_b.glb",
+      "texture": "stk_generic_Stucco_b.png",
+      "meshId": "rbxassetid://135167546694416",
+      "meshSize": [
+        24.482533,
+        23.351723,
+        17.719738
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_02_stk_generic_asianRoof_b": {
+      "modelAssetId": "106964527403828",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_02_stk_generic_asianRoof_b.glb",
+      "texture": "stk_generic_asianRoof_b.png",
+      "meshId": "rbxassetid://71981852936948",
+      "meshSize": [
+        24.785561,
+        7.68,
+        18.039835
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_03_stk_generic_brickA": {
+      "modelAssetId": "87875311098714",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_03_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://134534001883548",
+      "meshSize": [
+        0.791683,
+        28.957327,
+        2.770877
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_04_stk_generic_ironA": {
+      "modelAssetId": "78375809367625",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_04_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://103642329096108",
+      "meshSize": [
+        25.203461,
+        7.68,
+        18.459528
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_05_stk_greyMetal_a": {
+      "modelAssetId": "131309381161348",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_05_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://113996089613070",
+      "meshSize": [
+        23.521839,
+        15.345581,
+        22.630007
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_06_stk_metalDoor_a": {
+      "modelAssetId": "122988771403176",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_06_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://79437300113254",
+      "meshSize": [
+        2.947278,
+        5.750376,
+        0.0
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_07_stk_metalRustedBlue_a": {
+      "modelAssetId": "117712617608440",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_07_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://94174070428156",
+      "meshSize": [
+        24.959476,
+        23.629635,
+        19.953274
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_08_stktex_generic_WoodA": {
+      "modelAssetId": "120092332129457",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_08_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://79952359359223",
+      "meshSize": [
+        21.424088,
+        19.796783,
+        18.172081
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_09_stktex_generic_WoodD": {
+      "modelAssetId": "103444156555649",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_09_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://107844823163831",
+      "meshSize": [
+        18.184891,
+        0.461983,
+        11.439163
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_10_stktex_generic_concreteA": {
+      "modelAssetId": "74343476888793",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_10_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://71587691871591",
+      "meshSize": [
+        25.730419,
+        1.705925,
+        18.672279
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_11_stktex_generic_tilesA": {
+      "modelAssetId": "93998612070774",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_11_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://139931621709019",
+      "meshSize": [
+        25.730419,
+        7.854713,
+        18.672279
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_12_stktex_generic_tilesB": {
+      "modelAssetId": "88311692013451",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_12_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://104470068499119",
+      "meshSize": [
+        25.986202,
+        23.98782,
+        22.634609
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_13_stktex_rope_a": {
+      "modelAssetId": "124696362169352",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_13_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://116823668933625",
+      "meshSize": [
+        8.484266,
+        21.943815,
+        0.083043
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_b_14_stktex_windowsSet_a": {
+      "modelAssetId": "135564638978237",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_b_14_stktex_windowsSet_a.glb",
+      "texture": "stktex_windowsSet_a.png",
+      "meshId": "rbxassetid://139528646560765",
+      "meshSize": [
+        19.548115,
+        20.206764,
+        18.054192
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_00_stk_futureBox_a": {
+      "modelAssetId": "109257208466676",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://112950436304257",
+      "meshSize": [
+        0.300625,
+        0.597503,
+        0.300623
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_01_stk_generic_Stucco_c": {
+      "modelAssetId": "71600429831582",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_01_stk_generic_Stucco_c.glb",
+      "texture": "stk_generic_Stucco_c.png",
+      "meshId": "rbxassetid://86992481105270",
+      "meshSize": [
+        35.368118,
+        23.351723,
+        17.719738
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_02_stk_generic_asianRoof_b": {
+      "modelAssetId": "114853601217062",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_02_stk_generic_asianRoof_b.glb",
+      "texture": "stk_generic_asianRoof_b.png",
+      "meshId": "rbxassetid://128805119519062",
+      "meshSize": [
+        35.671146,
+        7.68,
+        18.039837
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_03_stk_generic_brickA": {
+      "modelAssetId": "88699034654381",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_03_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://87429689589333",
+      "meshSize": [
+        37.352703,
+        37.244415,
+        12.666869
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_04_stk_generic_ironA": {
+      "modelAssetId": "72287853760912",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_04_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://102486962438209",
+      "meshSize": [
+        36.089046,
+        7.68,
+        18.45953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_05_stk_greyMetal_a": {
+      "modelAssetId": "138100829161561",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_05_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://127458261955898",
+      "meshSize": [
+        38.287766,
+        15.345581,
+        22.630007
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_06_stk_metalDoor_a": {
+      "modelAssetId": "110117321671226",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_06_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://118901490764586",
+      "meshSize": [
+        19.009428,
+        5.856823,
+        17.975555
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_07_stk_metalRustedBlue_a": {
+      "modelAssetId": "92041112883099",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_07_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://92089687528319",
+      "meshSize": [
+        37.557941,
+        23.629635,
+        19.953278
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_08_stktex_generic_WoodA": {
+      "modelAssetId": "104521009585239",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_08_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://72958351794563",
+      "meshSize": [
+        32.309677,
+        19.796783,
+        18.172081
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_09_stktex_generic_WoodD": {
+      "modelAssetId": "77595535252948",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_09_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://108951092784907",
+      "meshSize": [
+        29.070478,
+        0.461983,
+        11.439164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_10_stktex_generic_concreteA": {
+      "modelAssetId": "100730262996476",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_10_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://137572962367664",
+      "meshSize": [
+        36.616005,
+        1.705925,
+        18.672281
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_11_stktex_generic_tilesA": {
+      "modelAssetId": "72791885991536",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_11_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://110160473011393",
+      "meshSize": [
+        36.616005,
+        7.854713,
+        18.672281
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_12_stktex_generic_tilesB": {
+      "modelAssetId": "133964155296264",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_12_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://76761631819234",
+      "meshSize": [
+        39.2854,
+        23.98782,
+        22.634609
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_13_stktex_rope_a": {
+      "modelAssetId": "74696712208953",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_13_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://137472235155317",
+      "meshSize": [
+        3.536271,
+        21.943815,
+        0.083042
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianHouse_c_14_stktex_windowsSet_a": {
+      "modelAssetId": "137118503168682",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silvianhouse_c_14_stktex_windowsSet_a.glb",
+      "texture": "stktex_windowsSet_a.png",
+      "meshId": "rbxassetid://84620877831886",
+      "meshSize": [
+        30.433704,
+        20.206764,
+        18.054192
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "91490161095136",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviankiosk_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://111204907238407",
+      "meshSize": [
+        3.730988,
+        3.887184,
+        3.730988
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_01_stk_emptyPanel_a": {
+      "modelAssetId": "122173946909836",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviankiosk_a_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://123034327974825",
+      "meshSize": [
+        2.86999,
+        7.112434,
+        2.86999
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_02_stk_greyMetal_a": {
+      "modelAssetId": "117286842740450",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviankiosk_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://83765706594240",
+      "meshSize": [
+        3.048007,
+        1.281579,
+        3.048007
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_03_stkflag_stkVertical_a": {
+      "modelAssetId": "100403136908784",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviankiosk_a_03_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://105762245830629",
+      "meshSize": [
+        2.923097,
+        4.168855,
+        2.699747
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "93939761360555",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviankiosk_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://118908495580559",
+      "meshSize": [
+        3.6,
+        0.361098,
+        3.6
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_05_stktex_lasDunasSponsors_a": {
+      "modelAssetId": "74466838032536",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviankiosk_a_05_stktex_lasDunasSponsors_a.glb",
+      "texture": "stktex_lasDunasSponsors_a.png",
+      "meshId": "rbxassetid://76707817402713",
+      "meshSize": [
+        3.548515,
+        0.894834,
+        3.548515
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_00_stk_generic_Stucco_a": {
+      "modelAssetId": "130963182065779",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_00_stk_generic_Stucco_a.glb",
+      "texture": "stk_generic_Stucco_a.png",
+      "meshId": "rbxassetid://91315300775972",
+      "meshSize": [
+        118.546303,
+        71.976479,
+        28.531807
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_01_stk_generic_asianRoof_a": {
+      "modelAssetId": "133210481837233",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_01_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://100411058264642",
+      "meshSize": [
+        33.531788,
+        2.823816,
+        29.531807
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_02_stk_generic_ironA": {
+      "modelAssetId": "89064655715291",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_02_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://123346137017183",
+      "meshSize": [
+        99.761398,
+        266.551331,
+        29.531807
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "95405242989030",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://117592726789022",
+      "meshSize": [
+        16.725128,
+        10.753807,
+        19.668495
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_04_stk_metalTriangleStructure_a": {
+      "modelAssetId": "137678998691266",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_04_stk_metalTriangleStructure_a.glb",
+      "texture": "stk_metalTriangleStructure_a.png",
+      "meshId": "rbxassetid://101191296919652",
+      "meshSize": [
+        84.764854,
+        265.951324,
+        17.488096
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_05_stktex_generic_WoodD": {
+      "modelAssetId": "127896753388036",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_05_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://90088140605509",
+      "meshSize": [
+        27.531778,
+        0.339458,
+        23.531801
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_06_stktex_generic_concreteA": {
+      "modelAssetId": "89714617412587",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_06_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://117732840131348",
+      "meshSize": [
+        119.046303,
+        80.379036,
+        29.531807
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianTower_a_07_stktex_generic_tilesA": {
+      "modelAssetId": "81674717611059",
+      "glbFile": "build/tracks/candela_city/lib_stklib_silviantower_a_07_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://100194445704642",
+      "meshSize": [
+        119.046303,
+        74.800293,
+        29.000008
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "83750340121322",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://125004389083694",
+      "meshSize": [
+        1.411397933959961,
+        0.5964825749397278,
+        1.279160976409912
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_01_gfx_yellowBeam_a": {
+      "modelAssetId": "74085899345065",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://120930785811829",
+      "meshSize": [
+        2.9224305152893066,
+        134.65562438964844,
+        64.1788330078125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "71114900963604",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://83698675411907",
+      "meshSize": [
+        1.6011722087860107,
+        1.5967637300491333,
+        1.764497995376587
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "131841739221431",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://116526378916945",
+      "meshSize": [
+        1.9118531942367554,
+        0.76285719871521,
+        1.4511549472808838
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "71298546441536",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_stklibskybeamamain_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://139071427859514",
+      "meshSize": [
+        1.7732430696487427,
+        1.2777354717254639,
+        0.8053672313690186
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_01_stk_emptyPanel_a": {
+      "modelAssetId": "74702096395935",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_stklibskybeamamain_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://131201027168394",
+      "meshSize": [
+        2.0225164890289307,
+        0.3311411142349243,
+        1.57466721534729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_02_stk_emptyPanel_b": {
+      "modelAssetId": "91509666523770",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_stklibskybeamamain_02_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://106799420618830",
+      "meshSize": [
+        2.0225164890289307,
+        0.3311411142349243,
+        1.57466721534729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_03_stktex_rope_a": {
+      "modelAssetId": "85131988776003",
+      "glbFile": "build/tracks/candela_city/lib_stklib_skybeam_a_stklibskybeamamain_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://72815851365752",
+      "meshSize": [
+        0.3130826950073242,
+        1.1501405239105225,
+        0.052761055529117584
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_00_oceanicWater": {
+      "modelAssetId": "77071849979729",
+      "glbFile": "build/tracks/candela_city/lib_stklib_slivianfountain_a_00_oceanicWater.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://123730790983682",
+      "meshSize": [
+        6.685365,
+        0.0,
+        7.029408
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_01_stk_greyMetal_a": {
+      "modelAssetId": "99071996500934",
+      "glbFile": "build/tracks/candela_city/lib_stklib_slivianfountain_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://105023946779694",
+      "meshSize": [
+        1.721294,
+        0.370499,
+        1.927875
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "123549604417267",
+      "glbFile": "build/tracks/candela_city/lib_stklib_slivianfountain_a_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://104473363741936",
+      "meshSize": [
+        1.428108,
+        0.424264,
+        1.544695
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "88971595611068",
+      "glbFile": "build/tracks/candela_city/lib_stklib_slivianfountain_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://72115840133820",
+      "meshSize": [
+        7.923552,
+        4.948248,
+        8.331316
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_04_stktex_generic_tilesA": {
+      "modelAssetId": "74421486154260",
+      "glbFile": "build/tracks/candela_city/lib_stklib_slivianfountain_a_04_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://112232938047809",
+      "meshSize": [
+        7.415792,
+        1.085702,
+        7.797425
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_05_stktex_waterfall_a": {
+      "modelAssetId": "72655516380753",
+      "glbFile": "build/tracks/candela_city/lib_stklib_slivianfountain_a_05_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://105969118903989",
+      "meshSize": [
+        1.795634,
+        1.782028,
+        1.917546
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_spiralBlueShell_a_00_stk_spiralBlueShell_a": {
+      "modelAssetId": "136383008184984",
+      "glbFile": "build/tracks/candela_city/lib_stklib_spiralblueshell_a_00_stk_spiralBlueShell_a.glb",
+      "texture": "stk_spiralBlueShell_a.png",
+      "meshId": "rbxassetid://102317351124559",
+      "meshSize": [
+        2.7855072021484375,
+        2.785287380218506,
+        8.344902038574219
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "108540097865004",
+      "glbFile": "build/tracks/candela_city/lib_stklib_stkvertical_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://88174609819151",
+      "meshSize": [
+        2,
+        9.992947578430176,
+        0.10000026226043701
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodLittleBridge_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "114487857251748",
+      "glbFile": "build/tracks/candela_city/lib_stklib_woodlittlebridge_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://129717189104862",
+      "meshSize": [
+        15.314656257629395,
+        0.39558881521224976,
+        8.589029312133789
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "gfx_resetWaterSplash_AlphaTested.png": "rbxassetid://127877806551093",
+    "gfx_yellowBeam_a.png": "rbxassetid://114390610400845",
+    "oceanicWater.png": "rbxassetid://136428203366099",
+    "stk_corrugMetal_a.png": "rbxassetid://82709100904934",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_emptyPanel_b.png": "rbxassetid://109650420341570",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_futureBox_a.png": "rbxassetid://112470871196260",
+    "stk_generic_asianRoof_a.png": "rbxassetid://125459164642319",
+    "stk_generic_brickA.png": "rbxassetid://113246862250991",
+    "stk_generic_brickA_Normal.png": "rbxassetid://117552075295783",
+    "stk_generic_grassC.png": "rbxassetid://91486222874086",
+    "stk_generic_greyWall_a.png": "rbxassetid://117735507516081",
+    "stk_generic_gridA.png": "rbxassetid://94672099274949",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_paper_a.png": "rbxassetid://129840150540561",
+    "stk_generic_runway_a.png": "rbxassetid://130285462237213",
+    "stk_generic_sand_a.png": "rbxassetid://99023165843049",
+    "stk_generic_wickerA.png": "rbxassetid://133260575603227",
+    "stk_glassOrangeCocktail_a.png": "rbxassetid://72057439287623",
+    "stk_glassPanel_a.png": "rbxassetid://136428203366099",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_metalDoor_a.png": "rbxassetid://98428687671157",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_metaloverlap_a.png": "rbxassetid://76656263113322",
+    "stk_orangeFruit_a.png": "rbxassetid://95449225867126",
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "stk_pipe_a.png": "rbxassetid://137234165607351",
+    "stk_spiralBlueShell_a.png": "rbxassetid://75695314017484",
+    "stkcrowd_lowPoly_a.png": "rbxassetid://113539031863725",
+    "stkflag_asianPaperLantern_a.png": "rbxassetid://116100222345593",
+    "stkflag_blueCheckBorard_a.png": "rbxassetid://100443941695067",
+    "stkflag_latexBluePinkPattern_a.png": "rbxassetid://96174874667088",
+    "stkflag_leatherPatern_a.png": "rbxassetid://71295496574046",
+    "stkflag_pinkStartingLine_sanitized_cc0.png": "rbxassetid://72183725634466",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stklib_conifer_a_low.png": "rbxassetid://84540373978242",
+    "stklib_oldLantern_ao_a.png": "rbxassetid://85082580878896",
+    "stktex_branches_diff_a.png": "rbxassetid://113058669511856",
+    "stktex_candle_a.png": "rbxassetid://98714309189199",
+    "stktex_churchRosette_a.png": "rbxassetid://102629562607889",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_WoodD.png": "rbxassetid://70750905598090",
+    "stktex_generic_cobbleStoneA.png": "rbxassetid://83145038510116",
+    "stktex_generic_cobbleStoneA_Normal.png": "rbxassetid://73543381394483",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_earth_a.png": "rbxassetid://73218273690509",
+    "stktex_generic_tilesA.png": "rbxassetid://126665229923144",
+    "stktex_generic_tilesB.png": "rbxassetid://117867162187237",
+    "stktex_generic_underwaterRock_a.png": "rbxassetid://102078031396628",
+    "stktex_generic_waterConcreteA.png": "rbxassetid://135546163273479",
+    "stktex_greenBrush_a.png": "rbxassetid://87544672343016",
+    "stktex_ivyVines_a.png": "rbxassetid://106104877775025",
+    "stktex_jungleLeaf_a.png": "rbxassetid://90968824073017",
+    "stktex_jungleLeaf_b.png": "rbxassetid://129295207685823",
+    "stktex_redFlower_a.png": "rbxassetid://80951656273639",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "stktex_waterfall_a.png": "rbxassetid://104874926666325",
+    "stktex_windowsSet_a.png": "rbxassetid://114593009114354",
+    "stktex_windowsSet_a_Normal.png": "rbxassetid://108367668464347",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "auxtoytrain_00_submesh_vcol_cc0.png": "rbxassetid://125283697590183",
+    "gfx_lightBlinker_a.png": "rbxassetid://106514275707812",
+    "lasDunasSponsors_substitute_cc0.png": "rbxassetid://83678371459266",
+    "leNautile_menu_substitute_cc0.png": "rbxassetid://81741694051649",
+    "leRegent_poster_substitute_cc0.png": "rbxassetid://76783888969021",
+    "lib_stklib_silviangirl_a_00_submesh_vcol_cc0.png": "rbxassetid://95095979031852",
+    "sky-side.png": "rbxassetid://101648904770917",
+    "sky-top.png": "rbxassetid://130293648892599",
+    "sky.png": "rbxassetid://103658073342158",
+    "sshot-candela_city.jpg": "rbxassetid://98846182136406",
+    "stkflag_lamponeCouture_a.png": "rbxassetid://73358351525168",
+    "stktex_churchRosetteGlass_a.png": "rbxassetid://127525682417728",
+    "stktex_directionPattern_a.png": "rbxassetid://121695836432840",
+    "stktex_directionSign_a.png": "rbxassetid://103937586528769",
+    "stktex_generic_gravelA.png": "rbxassetid://115605070520020",
+    "stktex_generic_lavaA.png": "rbxassetid://73941397671283",
+    "stktex_pinkRibbonFabric_diff_a.png": "rbxassetid://86985995480003",
+    "stktex_silviaLocationAtlas_a.png": "rbxassetid://72620537324040",
+    "stktex_silvianGirlBody_a.png": "rbxassetid://75503007071869",
+    "stktex_silvianGirlFace_a.png": "rbxassetid://102460445434918",
+    "stktex_stopPattern_a.png": "rbxassetid://139527434145956",
+    "stktex_stopSign_a.png": "rbxassetid://127189201327240",
+    "stk_generic_asianRoof_b.png": "rbxassetid://129665732322315",
+    "stk_generic_brickRoad_a.png": "rbxassetid://134045434484680",
+    "stk_generic_Stucco_a.png": "rbxassetid://74998565923748",
+    "stk_generic_Stucco_b.png": "rbxassetid://116669863712165",
+    "stk_generic_Stucco_c.png": "rbxassetid://93328594589149",
+    "stk_lowPolyBuilding_a.png": "rbxassetid://128495393111089",
+    "stk_lowPolyCars_a.png": "rbxassetid://112296506831440",
+    "stk_metalGlobe_a.png": "rbxassetid://78360323195626",
+    "stk_metalTriangleStructure_a.png": "rbxassetid://72235746749690",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://110873123871184"
+  },
+  "textureDecalIds": {
+    "auxtoytrain_00_submesh_vcol_cc0.png": "124572015589504",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "gfx_lightBlinker_a.png": "78483922310860",
+    "gfx_resetWaterSplash_AlphaTested.png": "125741060032585",
+    "gfx_yellowBeam_a.png": "125307799476084",
+    "lasDunasSponsors_substitute_cc0.png": "95563685387933",
+    "leNautile_menu_substitute_cc0.png": "127950287155757",
+    "leRegent_poster_substitute_cc0.png": "129620711159235",
+    "lib_stklib_silviangirl_a_00_submesh_vcol_cc0.png": "74499900415049",
+    "oceanicWater.png": "91131845082563",
+    "sky-side.png": "116532413328984",
+    "sky-top.png": "87942358957625",
+    "sky.png": "89911999383366",
+    "sshot-candela_city.jpg": "70475231791895",
+    "stk_corrugMetal_a.png": "129385662581796",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_emptyPanel_b.png": "111608427269603",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_futureBox_a.png": "129784557765354",
+    "stk_generic_Stucco_a.png": "112384917382753",
+    "stk_generic_Stucco_b.png": "105741992555566",
+    "stk_generic_Stucco_c.png": "115217741958778",
+    "stk_generic_asianRoof_a.png": "122607746291293",
+    "stk_generic_asianRoof_b.png": "116295592210145",
+    "stk_generic_brickA.png": "81190043850874",
+    "stk_generic_brickA_Normal.png": "93399063841475",
+    "stk_generic_brickRoad_a.png": "81145993055816",
+    "stk_generic_grassC.png": "140144413767544",
+    "stk_generic_greyWall_a.png": "113275699333706",
+    "stk_generic_gridA.png": "99371355877873",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_paper_a.png": "90973291478081",
+    "stk_generic_runway_a.png": "138455985849053",
+    "stk_generic_sand_a.png": "124529924765133",
+    "stk_generic_wickerA.png": "133237410756579",
+    "stk_glassOrangeCocktail_a.png": "132232861390236",
+    "stk_glassPanel_a.png": "91131845082563",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_lowPolyBuilding_a.png": "72925130630538",
+    "stk_lowPolyCars_a.png": "133546040584043",
+    "stk_metalDoor_a.png": "91661723347793",
+    "stk_metalGlobe_a.png": "114426469956565",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_metalTriangleStructure_a.png": "111306757441263",
+    "stk_metaloverlap_a.png": "94419170119384",
+    "stk_orangeFruit_a.png": "87737471006582",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stk_pipe_a.png": "117669975470643",
+    "stk_spiralBlueShell_a.png": "100880247491584",
+    "stkcrowd_lowPoly_a.png": "85018157095964",
+    "stkflag_asianPaperLantern_a.png": "90382898119809",
+    "stkflag_blueCheckBorard_a.png": "82774434257464",
+    "stkflag_lamponeCouture_a.png": "83022690503716",
+    "stkflag_latexBluePinkPattern_a.png": "133270759239103",
+    "stkflag_leatherPatern_a.png": "105501956653044",
+    "stkflag_pinkStartingLine_sanitized_cc0.png": "81687480451666",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stklib_conifer_a_low.png": "138827352308160",
+    "stklib_oldLantern_ao_a.png": "117005788505222",
+    "stktex_branches_diff_a.png": "100256156807654",
+    "stktex_candle_a.png": "75470259135192",
+    "stktex_churchRosetteGlass_a.png": "116059242455678",
+    "stktex_churchRosette_a.png": "100740795661945",
+    "stktex_directionPattern_a.png": "89235931429304",
+    "stktex_directionSign_a.png": "109061516230320",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_WoodD.png": "123534595187982",
+    "stktex_generic_cobbleStoneA.png": "92763949631596",
+    "stktex_generic_cobbleStoneA_Normal.png": "80289593113241",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_earth_a.png": "119611883511382",
+    "stktex_generic_gravelA.png": "80240101599884",
+    "stktex_generic_lavaA.png": "81506067814654",
+    "stktex_generic_tilesA.png": "78307252000867",
+    "stktex_generic_tilesB.png": "71886333386791",
+    "stktex_generic_underwaterRock_a.png": "86676016313795",
+    "stktex_generic_waterConcreteA.png": "114506888297554",
+    "stktex_greenBrush_a.png": "82895243001516",
+    "stktex_ivyVines_a.png": "140583418927325",
+    "stktex_jungleLeaf_a.png": "84445239718375",
+    "stktex_jungleLeaf_b.png": "113114983724233",
+    "stktex_pinkRibbonFabric_diff_a.png": "90341993480351",
+    "stktex_redFlower_a.png": "124309801033046",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_silviaLocationAtlas_a.png": "117473521519191",
+    "stktex_silvianGirlBody_a.png": "134103203785958",
+    "stktex_silvianGirlFace_a.png": "133855284231357",
+    "stktex_stopPattern_a.png": "83578486280347",
+    "stktex_stopSign_a.png": "130624944343462",
+    "stktex_treeBark_a.png": "106378861135502",
+    "stktex_waterfall_a.png": "126864886031242",
+    "stktex_windowsSet_a.png": "83129230835720",
+    "stktex_windowsSet_a_Normal.png": "139876934515546",
+    "submesh_00_submesh_vcol_cc0.png": "112633598837550"
+  }
+}

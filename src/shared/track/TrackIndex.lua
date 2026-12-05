@@ -24,6 +24,8 @@ return table.freeze({
 		"hacienda",
 		"cornfield_crossing",
 		"gran_paradiso_island",
+		"candela_city",
+		"cocoa_temple",
 	}),
 	data = table.freeze({
 		sandtrack = require("./SandtrackData") :: any,
@@ -45,5 +47,7 @@ return table.freeze({
 		hacienda = require("./HaciendaData") :: any,
 		cornfield_crossing = require("./CornfieldCrossingData") :: any,
 		gran_paradiso_island = require("./GranParadisoIslandData") :: any,
+		candela_city = require("./CandelaCityData") :: any,
+		cocoa_temple = require("./CocoaTempleData") :: any,
 	}),
 })

@@ -71,6 +71,7 @@ function SettingsApplier.applyLighting(graphics: SettingsSchema.GraphicsSettings
 	sunRays.Intensity = 0.25
 	sunRays.Spread = 0.65
 	sunRays.Enabled = graphics.lightShaft
+	TrackEnvironment.refreshPostFx()
 
 	local dof = adoptLightingChild("DepthOfFieldEffect", "DepthOfField") :: DepthOfFieldEffect
 	dof.FocusDistance = 28

@@ -1027,6 +1027,42 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "candela_city main geometry, props, local textures and collision (68 track meshes, 26 placed, 165 library meshes)",
+		author = "Jean-Manuel Clémençon",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "cocoa_temple main geometry, props, local textures and collision (38 track meshes, 25 placed, 79 library meshes)",
+		author = "Jean-Manuel Clémençon",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "candela_city / cocoa_temple shared/library textures (textures/*, library/stklib_*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/tracks/candela_city/textures/{wood_substitute_cc0,leNautile_menu_substitute_cc0,leRegent_poster_substitute_cc0,lasDunasSponsors_substitute_cc0,stkflag_pinkStartingLine_sanitized_cc0,submesh_*_vcol_cc0,auxtoytrain_*_vcol_cc0,lib_*_vcol_cc0}.png, assets/tracks/cocoa_temple/textures/{wood_substitute_cc0,valverde_poster_substitute_cc0,submesh_*_vcol_cc0,lib_*_vcol_cc0}.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "assets/tracks/cocoa_temple/textures/stk_antennaSign_a_sanitized.png",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0 (package default)",
+		scope = "package-level / modified",
+	},
+	{
+		asset = "candela_city / cocoa_temple music (fallback)",
+		author = "Speedsound; Claude Werner",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
 		asset = "assets/audio/roblox_assets.json sounds.wee (zipper / start-boost sound)",
 		author = "Steve Baker (from original TuxKart)",
 		license = "GPL 2.0",

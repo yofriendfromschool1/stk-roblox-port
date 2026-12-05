@@ -42,6 +42,7 @@ local suites = {
 	{ name = "CameraProjectileAnim", tests = require("./CameraProjectileAnim.spec") },
 	{ name = "HudAndProtocol", tests = require("./HudAndProtocol.spec") },
 	{ name = "EdgeRescueVoteAndGaps", tests = require("./EdgeRescueVoteAndGaps.spec") },
+	{ name = "CocoaCannonRescue", tests = require("./CocoaCannonRescue.spec") },
 	{ name = "NametagAndCartoonSkin", tests = require("./NametagAndCartoonSkin.spec") },
 	{ name = "MatchLifecycleAndBomb", tests = require("./MatchLifecycleAndBomb.spec") },
 	{ name = "CollisionAndBowling", tests = require("./CollisionAndBowling.spec") },

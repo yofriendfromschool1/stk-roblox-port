@@ -48,6 +48,8 @@ export type TrackEnvironment = {
 	sunTintStrength: number?, -- 0..1 share of the sun-diffuse hue kept in ColorShift_Top (nil = 1)
 	skyBox: { top: string, bottom: string, left: string, right: string, front: string, back: string }?,
 	lightshaft: { color: { number }, opacity: number }?,
+	-- Per-track caps on the global post effects (TrackEnvironment.applyPostFx).
+	postFx: { sunRaysIntensity: number?, sunRaysSpread: number?, bloomIntensity: number?, bloomThreshold: number? }?,
 	pointLights: { PointLightSpec }?,
 }
 

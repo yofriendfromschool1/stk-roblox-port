@@ -111,6 +111,13 @@
     "resolvedId": "rbxassetid://124381099443796"
    }
   },
+  "00beceb74329a845a1f2511543d85e8fb27af320dddc3bb97c7a61159bf7706c": {
+   "Decal": {
+    "assetId": "106522858094754",
+    "firstUsedBy": "cocoa_temple/stktex_ants_a.png",
+    "resolvedId": "rbxassetid://122864955590177"
+   }
+  },
   "010d28b11158c237091c62bc6e7b26d12aedc07507f15619930f1d2d2af007d7": {
    "Model": {
     "assetId": "80326132191608",
@@ -163,6 +170,19 @@
     "resolvedId": "rbxassetid://115081673778950"
    }
   },
+  "014eaea2dd8e8830ed448618e0d6ac1e25b5e1951d25ca9c6a610be740ea8a8e": {
+   "Model": {
+    "assetId": "109319459661624",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianGirl_a_01_stk_generic_paper_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.456166,
+     1.312484,
+     0.408549
+    ],
+    "resolvedId": "rbxassetid://139654787471425"
+   }
+  },
   "0152499c9acf8390fa1ccd5b2828b3ed310e0c610d3d07019278f794f0768f9d": {
    "Model": {
     "assetId": "104100619802714",
@@ -187,6 +207,13 @@
      0.6480000615119934
     ],
     "resolvedId": "rbxassetid://98821235921940"
+   }
+  },
+  "016d933dc40a41d2b225849caaf8f95bd890340cf34c85ba391fb1ee3af27210": {
+   "Decal": {
+    "assetId": "94583514615187",
+    "firstUsedBy": "cocoa_temple/stktex_cocoaTreeLeaf_a.png",
+    "resolvedId": "rbxassetid://105930969974492"
    }
   },
   "018e9c9ca58f97b29be1b2f496197d2714bdf4542ca3fc8fe01233c9aa22d61d": {
@@ -512,6 +539,19 @@
     "resolvedId": "rbxassetid://111682627561095"
    }
   },
+  "048765a0757f5a393e39a78feaa128d80f4b734998ffa44c5cc62fde57d5944b": {
+   "Model": {
+    "assetId": "102607449226491",
+    "firstUsedBy": "candela_city/Submesh_24_stk_generic_runway_a",
+    "importFlipY180": true,
+    "meshSize": [
+     602.258301,
+     36.991543,
+     393.99353
+    ],
+    "resolvedId": "rbxassetid://124049114225119"
+   }
+  },
   "0489aa1bd23abea0bddb8d5b4cbecd5139d635f5b924a1209bbc65b907e20eaf": {
    "Model": {
     "assetId": "89463741747361",
@@ -564,6 +604,19 @@
     "resolvedId": "rbxassetid://96559532113871"
    }
   },
+  "04d9fd254c94b0b9b29a2de64242e0a0a8704f50d44b9562eaff3f2ca9bbd61c": {
+   "Model": {
+    "assetId": "86377826198286",
+    "firstUsedBy": "candela_city/Submesh_28_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     314.221375,
+     28.699993,
+     223.979706
+    ],
+    "resolvedId": "rbxassetid://83679783411610"
+   }
+  },
   "04e4554d9b423e6afbefef5c5f785f476799226478516114cf5293cd841dfd1b": {
    "Model": {
     "assetId": "110886595844186",
@@ -590,6 +643,32 @@
     "resolvedId": "rbxassetid://120289006021036"
    }
   },
+  "0504c121eae7fa4a414b51a67efd2870ddfb885ec6d9874ad9e57ceb66decda3": {
+   "Model": {
+    "assetId": "111795210633924",
+    "firstUsedBy": "candela_city/Lib_gfx_fireworkTube_a_GfxFireworktubeAFlame2_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.299036,
+     0.334334,
+     0.284398
+    ],
+    "resolvedId": "rbxassetid://113033298331189"
+   }
+  },
+  "0518a0408726d83b47960e584804fb34ed1e3d5c77efe7eca68f6443cccf6d29": {
+   "Model": {
+    "assetId": "107118580545502",
+    "firstUsedBy": "cocoa_temple/Submesh_32_stktex_valVerdeLocationAtlas_a",
+    "importFlipY180": true,
+    "meshSize": [
+     360.602081,
+     26.872166,
+     331.236572
+    ],
+    "resolvedId": "rbxassetid://119575268364818"
+   }
+  },
   "052596dcbb7e7404cc458581c5bb35d2967a1a85f5aef19d7e8d6a6df5dd32e3": {
    "Decal": {
     "assetId": "125244549353644",
@@ -608,6 +687,19 @@
      26.9755859375
     ],
     "resolvedId": "rbxassetid://86393774056530"
+   }
+  },
+  "05475a91d3b25f38d1057c9866242e2dd5842a3f853d6af12704d458ae0f6bcd": {
+   "Model": {
+    "assetId": "131536572574552",
+    "firstUsedBy": "candela_city/Submesh_48_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     1117.798584,
+     68.45945,
+     573.574341
+    ],
+    "resolvedId": "rbxassetid://79833834181100"
    }
   },
   "055035ae229914cd5a0dfec52fe5e117b231b8826be53489688a59e48c182cf9": {
@@ -736,6 +828,32 @@
     "resolvedId": "rbxassetid://83044237256655"
    }
   },
+  "061de8f833dc89d0f16c669f1abf7a49b8ce0fe47f8114fb0aacb2ca6cabcb95": {
+   "Model": {
+    "assetId": "140082171339732",
+    "firstUsedBy": "candela_city/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     345.649963,
+     23.904175,
+     207.480911
+    ],
+    "resolvedId": "rbxassetid://91543981937271"
+   }
+  },
+  "0629cb423fb7f35d8d3f7b452bc03eda705caec33fd5eba47f50bbd39ff6ab6b": {
+   "Model": {
+    "assetId": "75720601344144",
+    "firstUsedBy": "candela_city/AuxCaracallaWaterfall_00_stktex_waterfall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     7.927045,
+     6.121854,
+     24.008121
+    ],
+    "resolvedId": "rbxassetid://113056832575182"
+   }
+  },
   "066b2d81ac7480edb4e4f00d4f1f9459786976e9451c54005e7f3a6273284f36": {
    "Decal": {
     "assetId": "139275318011208",
@@ -767,6 +885,19 @@
      0.6000000238418579
     ],
     "resolvedId": "rbxassetid://100068080839379"
+   }
+  },
+  "06a9ded2d401eb0a4eb73f4efc04c1e99b613ef622e0572edb21d3f619d5709f": {
+   "Model": {
+    "assetId": "126146193536514",
+    "firstUsedBy": "cocoa_temple/AuxNitroPlatformZipper_00_zipper_jungle",
+    "importFlipY180": true,
+    "meshSize": [
+     3.740839,
+     1.15752,
+     4.643799
+    ],
+    "resolvedId": "rbxassetid://126098339674425"
    }
   },
   "06bc966d2b66a20d19bf0d588bdbf5b745cff641debde502530f9b8866ceb8dd": {
@@ -959,6 +1090,19 @@
     "assetId": "102468576777946",
     "firstUsedBy": "minigolf/golfball_baked_substitute_cc0.png",
     "resolvedId": "rbxassetid://98923613702808"
+   }
+  },
+  "088e5abb357f935bb38efe57efc4da6827af509705dd054ba35fd418a62d0504": {
+   "Model": {
+    "assetId": "110775348329795",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_03_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     46.974636,
+     7.68,
+     18.45953
+    ],
+    "resolvedId": "rbxassetid://82045534213792"
    }
   },
   "08b6ddafec441f12214567842e8da6100533b7fb28e4f4c7e953492e50afdf42": {
@@ -1172,6 +1316,19 @@
     "resolvedId": "rbxassetid://108921282222133"
    }
   },
+  "0a44b64f3caeb5e7fdc9c251339210e4d207e31d7200cf80933986fe5867dbf3": {
+   "Model": {
+    "assetId": "122988771403176",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_06_stk_metalDoor_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.947278,
+     5.750376,
+     0.0
+    ],
+    "resolvedId": "rbxassetid://79437300113254"
+   }
+  },
   "0a47817980d520ba0279b918a37267b946eb93d9447e88e5dd0c766c77f4b0c9": {
    "Model": {
     "assetId": "104631657700528",
@@ -1302,6 +1459,19 @@
     "assetId": "85581438479322",
     "firstUsedBy": "stk_enterprise/wall3b.jpg",
     "resolvedId": "rbxassetid://93049331771635"
+   }
+  },
+  "0b31e373640bf8276c002e1e531afd64f24c40e7f64678795d5c55ffacc016aa": {
+   "Model": {
+    "assetId": "82028158427227",
+    "firstUsedBy": "candela_city/AuxElevatorA1_01_stk_glassPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.062499,
+     3.385415,
+     3.899999
+    ],
+    "resolvedId": "rbxassetid://115202230690724"
    }
   },
   "0b332594f233f6f24a601ac42f5bbe160e28e3056c11099c0ae7388673fcb3dd": {
@@ -1478,6 +1648,19 @@
     "resolvedId": "rbxassetid://113143377835824"
    }
   },
+  "0cbeffbf5a714361384d6aab18c91d46e647252d9ab765384626e9fccc7096af": {
+   "Model": {
+    "assetId": "118179720408984",
+    "firstUsedBy": "candela_city/Submesh_58_stktex_stopPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     285.80127,
+     1.091395,
+     203.889191
+    ],
+    "resolvedId": "rbxassetid://77906751736479"
+   }
+  },
   "0cc1992091e7dbf1a10fa9cd243999b46303f34ace3643e8c81cd0a8e02d2803": {
    "Model": {
     "assetId": "134389047126090",
@@ -1489,6 +1672,32 @@
      6.302009582519531
     ],
     "resolvedId": "rbxassetid://74193251471103"
+   }
+  },
+  "0ccd365dd0e5f23e49d8073857f7a93616cf53ef392bf0a7de5d0e4f540728f5": {
+   "Model": {
+    "assetId": "137678998691266",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_04_stk_metalTriangleStructure_a",
+    "importFlipY180": true,
+    "meshSize": [
+     84.764854,
+     265.951324,
+     17.488096
+    ],
+    "resolvedId": "rbxassetid://101191296919652"
+   }
+  },
+  "0cd762ad844475b221f1bc698e91a37a2e0a6e328675b638ab6fb513743436ab": {
+   "Model": {
+    "assetId": "103052201775099",
+    "firstUsedBy": "candela_city/AuxStartSignReverse_00_stkflag_pinkStartingLine_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1e-06,
+     2.0,
+     5.8
+    ],
+    "resolvedId": "rbxassetid://113099286144690"
    }
   },
   "0cdff1b44d8bb522647a167df923c923da02824352ec2a7d9fc22021f1e2be86": {
@@ -1591,6 +1800,19 @@
     "resolvedId": "rbxassetid://116578007872049"
    }
   },
+  "0da2fe2e92585e2b3c8d8a90e27bb7287f18d389ddd0a2fd27a9649af3e231a4": {
+   "Model": {
+    "assetId": "135564638978237",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_14_stktex_windowsSet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     19.548115,
+     20.206764,
+     18.054192
+    ],
+    "resolvedId": "rbxassetid://139528646560765"
+   }
+  },
   "0db989cb7c6763eded7df404d107f8899f87b47f2f29fe6f93724dec08efa78e": {
    "Model": {
     "assetId": "129787947202017",
@@ -1667,6 +1889,13 @@
      1.6662534475326538
     ],
     "resolvedId": "rbxassetid://114831248006513"
+   }
+  },
+  "0ed0fbd24ec1b6270d87349bf7737f6988bf4acc362a274e4ca0183e2b46c003": {
+   "Decal": {
+    "assetId": "133546040584043",
+    "firstUsedBy": "candela_city/stk_lowPolyCars_a.png",
+    "resolvedId": "rbxassetid://112296506831440"
    }
   },
   "0ed60997e48edab0a9f19ec674d38c8410b31c910c725d81d28ea9d3de92bcb9": {
@@ -1761,6 +1990,32 @@
     "resolvedId": "rbxassetid://75669690906232"
    }
   },
+  "0f3b1f0978837f2e5199234f8abb5970ab69f74bd32309c928764122458b4090": {
+   "Model": {
+    "assetId": "95905931259005",
+    "firstUsedBy": "candela_city/Submesh_35_stkflag_asianPaperLantern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     591.700684,
+     34.746437,
+     294.113525
+    ],
+    "resolvedId": "rbxassetid://81165585703423"
+   }
+  },
+  "0f3d9f644b009c9f5905bb9b797568fa3266fbf1d2765ef97958d6b31130b9bb": {
+   "Model": {
+    "assetId": "98772359582401",
+    "firstUsedBy": "cocoa_temple/Submesh_02_gfx_distord_AlphaTested",
+    "importFlipY180": true,
+    "meshSize": [
+     39.845253,
+     36.794991,
+     130.482132
+    ],
+    "resolvedId": "rbxassetid://88346770047404"
+   }
+  },
   "0f48d6a46ddbdda6c3bfdd5d1c02d174f2bcb9188591b4ed2745a683e7d4283a": {
    "Decal": {
     "assetId": "111012046098656",
@@ -1792,6 +2047,13 @@
      0.49714285135269165
     ],
     "resolvedId": "rbxassetid://135389280752738"
+   }
+  },
+  "0f929178c520556308aee79fcbb6e03961e63a876c81209b4d3a8f260cf1616e": {
+   "Decal": {
+    "assetId": "81506067814654",
+    "firstUsedBy": "candela_city/stktex_generic_lavaA.png",
+    "resolvedId": "rbxassetid://73941397671283"
    }
   },
   "0fa207ea818684847214fc3f4505207973c8bd4519e1a9bdba58250cea136db1": {
@@ -1828,11 +2090,31 @@
     "resolvedId": "rbxassetid://99084668988993"
    }
   },
+  "0fd47e56e422d493ffef1e06a3d90825b170b14696e187d4b07b18291377ad5c": {
+   "Model": {
+    "assetId": "88699034654381",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_03_stk_generic_brickA",
+    "importFlipY180": true,
+    "meshSize": [
+     37.352703,
+     37.244415,
+     12.666869
+    ],
+    "resolvedId": "rbxassetid://87429689589333"
+   }
+  },
   "100a2c06dd604f12184ecbfc916b1ae9b12af4361257da40bf5d5ac385a8a493": {
    "Decal": {
     "assetId": "92766748191426",
     "firstUsedBy": "hacienda/canyon.jpg",
     "resolvedId": "rbxassetid://113207752027442"
+   }
+  },
+  "103105af7faf9466e340475669427fb3774e5f6e66529e1e050507561cefb036": {
+   "Decal": {
+    "assetId": "116532413328984",
+    "firstUsedBy": "candela_city/sky-side.png",
+    "resolvedId": "rbxassetid://101648904770917"
    }
   },
   "1036e6d6b09a412a4294a9d0ab34bcb3c01e92779bd0ade6dcec7ea76c58ee80": {
@@ -1922,6 +2204,19 @@
     "resolvedId": "rbxassetid://115579901862190"
    }
   },
+  "10be115aad6a64918cbe4e710369b5a930c89c1fe9b50c36ceb8c99d9517e26d": {
+   "Model": {
+    "assetId": "79091725470413",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_08_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     39.656963,
+     11.231005,
+     18.148653
+    ],
+    "resolvedId": "rbxassetid://101640236462228"
+   }
+  },
   "10d51711a306deda5450581720511e12f0fd39a6ac46087447b5f9ff3dec8dbc": {
    "Model": {
     "assetId": "98261438836212",
@@ -1933,6 +2228,19 @@
      484.3251037597656
     ],
     "resolvedId": "rbxassetid://79945082784124"
+   }
+  },
+  "10f3267f5a9e5e786e589ff359c2adc25174cfed308665ad63dd4a399de7ede3": {
+   "Model": {
+    "assetId": "127449194728072",
+    "firstUsedBy": "cocoa_temple/Submesh_21_stktex_generic_aztekWall_a_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1207.947144,
+     295.608917,
+     1275.466309
+    ],
+    "resolvedId": "rbxassetid://130531288864848"
    }
   },
   "10f94b06aed40a7f22fea87bf7e8f6a1699849f02e7079208aeb3aaa7c199a5f": {
@@ -2027,6 +2335,19 @@
     "resolvedId": "rbxassetid://125271450513548"
    }
   },
+  "121ad6d7ab8b03aa10218e45abbbd73fe32bf2d547580bdfff1fb4290f73417d": {
+   "Model": {
+    "assetId": "81674717611059",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_07_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     119.046303,
+     74.800293,
+     29.000008
+    ],
+    "resolvedId": "rbxassetid://100194445704642"
+   }
+  },
   "121c15c200c58b8abb4f0e01df04604dc2a0f488195519cf1b2f7c8463e3fbcb": {
    "Model": {
     "assetId": "108148024641133",
@@ -2071,6 +2392,32 @@
      101.81944274902344
     ],
     "resolvedId": "rbxassetid://72275285670928"
+   }
+  },
+  "1271b184b571f4a94ac7ce5a84776514759197d0bcf80128fc5810732e206c09": {
+   "Model": {
+    "assetId": "127482433125753",
+    "firstUsedBy": "candela_city/Submesh_31_stk_metalDoor_a",
+    "importFlipY180": true,
+    "meshSize": [
+     109.108543,
+     14.378414,
+     38.248272
+    ],
+    "resolvedId": "rbxassetid://90024698666263"
+   }
+  },
+  "1278cf518e47524212dc0bb623cc5106b813ae16126657d4f57cf2f287d593e4": {
+   "Model": {
+    "assetId": "77071849979729",
+    "firstUsedBy": "candela_city/Lib_stklib_slivianFountain_a_00_oceanicWater",
+    "importFlipY180": true,
+    "meshSize": [
+     6.685365,
+     0.0,
+     7.029408
+    ],
+    "resolvedId": "rbxassetid://123730790983682"
    }
   },
   "12798b003a8ffad983c410962284c5560960ebc56c62e8fc0b7eded9f9bba643": {
@@ -2179,11 +2526,31 @@
     "resolvedId": "rbxassetid://126275954969361"
    }
   },
+  "13445bce7a81c629a82b35b1fc7111ae8284c06688977c282cc52e609c042b1a": {
+   "Model": {
+    "assetId": "89064655715291",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_02_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     99.761398,
+     266.551331,
+     29.531807
+    ],
+    "resolvedId": "rbxassetid://123346137017183"
+   }
+  },
   "1367cd7de4f5db52ea76602031990ccbea7b1b4a8312b0a7eb653597af393c3c": {
    "Decal": {
     "assetId": "93503223623036",
     "firstUsedBy": "stk_enterprise/grate1a.jpg",
     "resolvedId": "rbxassetid://128624203022384"
+   }
+  },
+  "13895d26a6c8c5a0eaf0ac772b7de3e7d60168fcc319271e3c4578086c4c3d1d": {
+   "Decal": {
+    "assetId": "124572015589504",
+    "firstUsedBy": "candela_city/auxtoytrain_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://125283697590183"
    }
   },
   "1396284afd5eea25f53891a1b7dd0d3ffdad0c9e2ff6b3d6e9fc1c7948cdc71e": {
@@ -2243,6 +2610,19 @@
     "assetId": "80965075528541",
     "firstUsedBy": "abyss/stk_longEmptyPanel_a.png",
     "resolvedId": "rbxassetid://124974596728481"
+   }
+  },
+  "13cb99dfb44c346c4cddd3fb9598c0073dc3334ca0a398f0b300d2735c7d573e": {
+   "Model": {
+    "assetId": "137118503168682",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_14_stktex_windowsSet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     30.433704,
+     20.206764,
+     18.054192
+    ],
+    "resolvedId": "rbxassetid://84620877831886"
    }
   },
   "13d3760a27662b313f0efe4518750044f66674ecebb8b2f983dfad9206a3b3ae": {
@@ -2311,6 +2691,13 @@
     "resolvedId": "rbxassetid://75063093149233"
    }
   },
+  "14c38f859a950be2a1e6f90e8ba26e1a26919bb5cea046c07b8ee25ddf9ebe41": {
+   "Decal": {
+    "assetId": "112259053801504",
+    "firstUsedBy": "cocoa_temple/stktex_generic_aztekWall_a.png",
+    "resolvedId": "rbxassetid://71299176132630"
+   }
+  },
   "14e5b634a86b5abbcc04efd7d875e36024ccf2fccbc4cb5db198dfeaff3ccee2": {
    "Model": {
     "assetId": "78066931394053",
@@ -2322,6 +2709,19 @@
      33.97698974609375
     ],
     "resolvedId": "rbxassetid://104432541563312"
+   }
+  },
+  "14f6600501d7b104bbf30ef21f37b56b0fa74db831de7a3bf1d7aee247027f0b": {
+   "Model": {
+    "assetId": "126647760365558",
+    "firstUsedBy": "candela_city/AuxWaterCanal_00_oceanicWater",
+    "importFlipY180": true,
+    "meshSize": [
+     213.736969,
+     0.007761,
+     148.071838
+    ],
+    "resolvedId": "rbxassetid://94123895047608"
    }
   },
   "153ead2e065a698a5f76bfdfe5d0ae86cfe75952388447be2aae3d8b1a6b6e00": {
@@ -2396,6 +2796,13 @@
     "resolvedId": "rbxassetid://106418306417895"
    }
   },
+  "157c81d65534b45d1fafd22afe2cd3a9380f30fe8470109f2e1f2f474443e21b": {
+   "Decal": {
+    "assetId": "90341993480351",
+    "firstUsedBy": "candela_city/stktex_pinkRibbonFabric_diff_a.png",
+    "resolvedId": "rbxassetid://86985995480003"
+   }
+  },
   "15862381ad7d5464bc0d095c92952d1878df6dc11d424cf46126de02efdcafa8": {
    "Model": {
     "assetId": "123658191071511",
@@ -2462,11 +2869,31 @@
     "resolvedId": "rbxassetid://84956065271875"
    }
   },
+  "1642b57a1a3f77926326b4f2f58840cbbd55d5d46771eee797a9d7c5f4132799": {
+   "Model": {
+    "assetId": "91562670702836",
+    "firstUsedBy": "candela_city/Submesh_26_stk_glassPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     313.243866,
+     8.818678,
+     224.679779
+    ],
+    "resolvedId": "rbxassetid://113462210276333"
+   }
+  },
   "16461b8e545849ddc27e26af7519b12f4ee0cbd09250443abede23ba854c3488": {
    "Decal": {
     "assetId": "81812684237606",
     "firstUsedBy": "minigolf/racetrack_grass-dark.jpg",
     "resolvedId": "rbxassetid://102131343610266"
+   }
+  },
+  "1658f86ac076c09b5dd2ff93f353120a3d57e2ba303d52efd05145529f971db5": {
+   "Decal": {
+    "assetId": "95563685387933",
+    "firstUsedBy": "candela_city/lasDunasSponsors_substitute_cc0.png",
+    "resolvedId": "rbxassetid://83678371459266"
    }
   },
   "166a0081b63f1f97dd236d62203839ddc473fa842a0e4a0da300298534202a7a": {
@@ -2547,6 +2974,19 @@
      392.3402099609375
     ],
     "resolvedId": "rbxassetid://106954368157520"
+   }
+  },
+  "1775b4d850ce636fef231380d40212d85454945f2b23bc377e62e19130eee88a": {
+   "Model": {
+    "assetId": "92604136427211",
+    "firstUsedBy": "candela_city/Submesh_44_stktex_directionSign_a",
+    "importFlipY180": true,
+    "meshSize": [
+     36.030796,
+     1.873137,
+     50.773048
+    ],
+    "resolvedId": "rbxassetid://116984966074090"
    }
   },
   "177bbd6ab8127b26f79adffcc9bc89ba4c28d128ffad3da24cc08ae360af0512": {
@@ -2818,6 +3258,19 @@
     "resolvedId": "rbxassetid://125153217704003"
    }
   },
+  "19949b6beed823395f5e760d641436eab424f18076f46751710d34a19d746c9a": {
+   "Model": {
+    "assetId": "84919634575867",
+    "firstUsedBy": "candela_city/Lib_gfx_meteorit_a_GfxMeteoritAMeteor2_00_stktex_generic_lavaA",
+    "importFlipY180": true,
+    "meshSize": [
+     4.238677,
+     4.238678,
+     4.238677
+    ],
+    "resolvedId": "rbxassetid://133069740769971"
+   }
+  },
   "19a9c1460607ea12d0eb53feda35d8186c95208125a83c7aebde5530fab3b387": {
    "Decal": {
     "assetId": "91005644749151",
@@ -2877,6 +3330,19 @@
     "resolvedId": "rbxassetid://92768427049598"
    }
   },
+  "19ee6ca09ff118a375993ccbdc59ee9ae04caf235c892791e5868449d6d65dc4": {
+   "Model": {
+    "assetId": "111068930409715",
+    "firstUsedBy": "candela_city/Submesh_46_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     651.661377,
+     37.439026,
+     415.571045
+    ],
+    "resolvedId": "rbxassetid://104478051288634"
+   }
+  },
   "1a6c7e3758744efe76ad0c24cefe779560ad5b286670bbf3a0f224069fa918de": {
    "Decal": {
     "assetId": "116755993396974",
@@ -2889,6 +3355,19 @@
     "assetId": "87932174098676",
     "firstUsedBy": "volcano_island/hut3.jpg",
     "resolvedId": "rbxassetid://80283067667726"
+   }
+  },
+  "1a72efa64528ea01709a592dda634139c9ee1ebe546db4af5ef62ebee1b67b70": {
+   "Model": {
+    "assetId": "80614402233758",
+    "firstUsedBy": "candela_city/Submesh_13_stk_generic_Stucco_b",
+    "importFlipY180": true,
+    "meshSize": [
+     617.035095,
+     49.7192,
+     419.629517
+    ],
+    "resolvedId": "rbxassetid://102505130793645"
    }
   },
   "1a8bc31b5f4c2c7422141cd6bcc2e7ac2dd9d480ae4d3147531241c3251ef58e": {
@@ -2955,6 +3434,19 @@
      7.26434326171875
     ],
     "resolvedId": "rbxassetid://95807776757962"
+   }
+  },
+  "1adadad086e7760a0fd119cd2c3ffb6fb61281bd53d01c7ea47aa70298bb4afc": {
+   "Model": {
+    "assetId": "80453107337213",
+    "firstUsedBy": "cocoa_temple/Submesh_27_stktex_generic_stoneWallA",
+    "importFlipY180": true,
+    "meshSize": [
+     425.101685,
+     25.213203,
+     189.361298
+    ],
+    "resolvedId": "rbxassetid://140470764880632"
    }
   },
   "1aeb6a253df17dda2888bf59419c59f20bd67ca15de52347901c41f1c84ebab5": {
@@ -3060,6 +3552,19 @@
      2.000000238418579
     ],
     "resolvedId": "rbxassetid://98001835118463"
+   }
+  },
+  "1baea2bfe056dec0b2e7d88c70a98a80c7e8c60d063dedd8931440f249837fc1": {
+   "Model": {
+    "assetId": "102701822061385",
+    "firstUsedBy": "cocoa_temple/Submesh_08_stk_generic_grassB_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1322.033447,
+     91.679184,
+     1422.286011
+    ],
+    "resolvedId": "rbxassetid://95982313229664"
    }
   },
   "1bc249e6a8a4368bc683cdcbb9ca22d0f1d64beea3c28dc3549e33e57efcd350": {
@@ -3200,6 +3705,19 @@
     "assetId": "124489846460623",
     "firstUsedBy": "black_forest/stkflag_greenCheckBorard_a.png",
     "resolvedId": "rbxassetid://71083678045530"
+   }
+  },
+  "1ccee446ca2349e621213b4e13d5d4a5765f05bd63ad37ff38e81e7774d54f8e": {
+   "Model": {
+    "assetId": "123798531795913",
+    "firstUsedBy": "candela_city/Lib_stklib_oldLightBulbGroup_02_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.107331,
+     2.107331,
+     0.107331
+    ],
+    "resolvedId": "rbxassetid://81021353950108"
    }
   },
   "1cd9e062c28deed806a7c9cd9b0984a7df18774d1792dc827a1f58a9597186ac": {
@@ -3542,6 +4060,19 @@
     "resolvedId": "rbxassetid://84434573355234"
    }
   },
+  "201625acd8665c75aaea46d41ef1695aeb732384e0ebb1bcce2ba8d9f719f7e2": {
+   "Model": {
+    "assetId": "79427128879990",
+    "firstUsedBy": "cocoa_temple/Submesh_13_stkflag_valverdePresident_a",
+    "importFlipY180": true,
+    "meshSize": [
+     70.997345,
+     2.328184,
+     26.566931
+    ],
+    "resolvedId": "rbxassetid://107285474291633"
+   }
+  },
   "201b124f616dee4b612ff76428af13583eba364ccbb15c48641b2881cb4a91f0": {
    "Decal": {
     "assetId": "82774434257464",
@@ -3707,6 +4238,32 @@
     "resolvedId": "rbxassetid://115092333462078"
    }
   },
+  "21d0457f63df789a0a84ef3f3ee7e8610516481f680beb16503ef97b16410292": {
+   "Model": {
+    "assetId": "122173946909836",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianKiosk_a_01_stk_emptyPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.86999,
+     7.112434,
+     2.86999
+    ],
+    "resolvedId": "rbxassetid://123034327974825"
+   }
+  },
+  "21d6ddbaf24d04fb7dd67f78f16e7022868ab31db89152365c72cc16741260b5": {
+   "Model": {
+    "assetId": "79593093938389",
+    "firstUsedBy": "cocoa_temple/AuxCocoaShredder_01_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.225445,
+     37.533821,
+     37.533821
+    ],
+    "resolvedId": "rbxassetid://140584561532351"
+   }
+  },
   "220f0ec829f6713af972947d4cd024daee1f833bb41ec79d855beedb4dce5ee2": {
    "Decal": {
     "assetId": "100137924899174",
@@ -3778,6 +4335,19 @@
      2.606785774230957
     ],
     "resolvedId": "rbxassetid://110748726372616"
+   }
+  },
+  "226355a575b3aedf6385df0818e2e692f72ec0640edb303ced41903eb823615d": {
+   "Model": {
+    "assetId": "97861785593421",
+    "firstUsedBy": "candela_city/Submesh_30_stk_lowPolyBuilding_a",
+    "importFlipY180": true,
+    "meshSize": [
+     852.574585,
+     124.826927,
+     773.733826
+    ],
+    "resolvedId": "rbxassetid://92721880453680"
    }
   },
   "226fbcaf2eaef426e85834dc3db9ae7dd84aefb07fc0bbc606219d08087f469b": {
@@ -3911,6 +4481,19 @@
     "resolvedId": "rbxassetid://77562898179073"
    }
   },
+  "2338e53b78e41cd85781ead1e1df014e9b355791250802142c2c9cde9cc0450f": {
+   "Model": {
+    "assetId": "82411738633609",
+    "firstUsedBy": "candela_city/Submesh_12_stk_generic_Stucco_a",
+    "importFlipY180": true,
+    "meshSize": [
+     357.286224,
+     83.545135,
+     318.661987
+    ],
+    "resolvedId": "rbxassetid://81165656265427"
+   }
+  },
   "23450d7019b7b80cde5b81c25755ac63c3b3fb43a2369a319ebf70f45cb134b9": {
    "Model": {
     "assetId": "133206511965093",
@@ -3922,6 +4505,32 @@
      181.84255981445312
     ],
     "resolvedId": "rbxassetid://121779510750811"
+   }
+  },
+  "2387927d1a178f4ca1b943cc9f065dce11c45656d12cacb36ce67181c49c9d6d": {
+   "Model": {
+    "assetId": "110755283287947",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_09_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     39.956066,
+     0.461985,
+     11.439165
+    ],
+    "resolvedId": "rbxassetid://92284199320346"
+   }
+  },
+  "23927edb0f700e66dda6c13807c069319262479703b1236cad77ac0fbfac25ef": {
+   "Model": {
+    "assetId": "100715594560681",
+    "firstUsedBy": "candela_city/Submesh_19_stk_generic_grassC",
+    "importFlipY180": true,
+    "meshSize": [
+     994.423096,
+     29.582874,
+     1325.946289
+    ],
+    "resolvedId": "rbxassetid://107471030164370"
    }
   },
   "2393185b3a2b75914906488fdba955af2c8484f1147abe5b0fa6e6eed9f625b3": {
@@ -4035,6 +4644,19 @@
      321.42132568359375
     ],
     "resolvedId": "rbxassetid://76102211828470"
+   }
+  },
+  "2478b68b2a50f110f9cd4469ad9d135f5b1a629ab445d4fac56be8628d52c03b": {
+   "Model": {
+    "assetId": "117734096449737",
+    "firstUsedBy": "candela_city/Submesh_25_stk_generic_sand_a_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1355.606201,
+     511.056732,
+     1443.261719
+    ],
+    "resolvedId": "rbxassetid://94212420311185"
    }
   },
   "2479b5e43fb1e2a1dc131061a0aa607d0ae11adab2f290134629369d7c20ef0a": {
@@ -4161,6 +4783,13 @@
      0.7775976061820984
     ],
     "resolvedId": "rbxassetid://99700501775303"
+   }
+  },
+  "257d35c0545671127914e3598a32a422fa7ef87e8ee7ee3db25269914b55b878": {
+   "Decal": {
+    "assetId": "125150645191688",
+    "firstUsedBy": "cocoa_temple/stklib_liana_diff_a.png",
+    "resolvedId": "rbxassetid://78515352411947"
    }
   },
   "2599fd213b949a6febb13a77d2f9409aac3aff3eaf1d490b648fa4664c7a7f4a": {
@@ -4309,6 +4938,32 @@
     "resolvedId": "rbxassetid://134912028317710"
    }
   },
+  "26d11ab620ca45f69090a67196e83a97e46229092c9ebe542957af5ed4e8b45a": {
+   "Model": {
+    "assetId": "85958904826903",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_b_01_stktex_generic_aztekWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.561785,
+     4.095861,
+     6.382965
+    ],
+    "resolvedId": "rbxassetid://125498235774576"
+   }
+  },
+  "26e8d8e28fed7bfde648642a8474b7f6857b52350fc1fe6f0244a8116e214dc3": {
+   "Model": {
+    "assetId": "103444156555649",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_09_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     18.184891,
+     0.461983,
+     11.439163
+    ],
+    "resolvedId": "rbxassetid://107844823163831"
+   }
+  },
   "279b5936937ccbbbc118cc228d861475f5d5cd9b11b890de7d38b5692541d218": {
    "Model": {
     "assetId": "114976188489712",
@@ -4408,6 +5063,26 @@
     "resolvedId": "rbxassetid://92238057916609"
    }
   },
+  "283ca3706f19fd7b516fd9726ce2cc0bbcbe21bda2464f00a6daff9f1274680e": {
+   "Decal": {
+    "assetId": "96291371526990",
+    "firstUsedBy": "cocoa_temple/sshot-cocoa_temple.png",
+    "resolvedId": "rbxassetid://132772283231401"
+   }
+  },
+  "2860d2d6055117c09199785645aab9cb1d93d07e0fbe44cff1155ef4fa7e82dc": {
+   "Model": {
+    "assetId": "71600429831582",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_01_stk_generic_Stucco_c",
+    "importFlipY180": true,
+    "meshSize": [
+     35.368118,
+     23.351723,
+     17.719738
+    ],
+    "resolvedId": "rbxassetid://86992481105270"
+   }
+  },
   "28708fdcabe29a2e7a4d885dd57f522213cd8630c8582ead91a420edc34f8ef6": {
    "Model": {
     "assetId": "75854950103697",
@@ -4419,6 +5094,19 @@
      1.8041706085205078
     ],
     "resolvedId": "rbxassetid://114884513251920"
+   }
+  },
+  "287a8b27aa44fd3b7a8cef2f7036e2a9b6d4063b8c5395b18451b10f45f43aa2": {
+   "Model": {
+    "assetId": "112274427898660",
+    "firstUsedBy": "candela_city/AuxClockworkB_01_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     79.009628,
+     23.013573,
+     79.009644
+    ],
+    "resolvedId": "rbxassetid://135983917724516"
    }
   },
   "28b998ded34516ee9831df87919a32296cc95c3d8c020a6254db7b32f31203a2": {
@@ -4863,6 +5551,32 @@
     "resolvedId": "rbxassetid://83688577781151"
    }
   },
+  "2c3e2ec97c554f78a10ca13a61404c9f929017c8e5bee1d58697e395833e8d6b": {
+   "Model": {
+    "assetId": "72791885991536",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_11_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     36.616005,
+     7.854713,
+     18.672281
+    ],
+    "resolvedId": "rbxassetid://110160473011393"
+   }
+  },
+  "2c4b72d58b86eacc4be37db511743dfa477352577fa43085df784e50b7f7ff5f": {
+   "Model": {
+    "assetId": "93939761360555",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianKiosk_a_04_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     3.6,
+     0.361098,
+     3.6
+    ],
+    "resolvedId": "rbxassetid://118908495580559"
+   }
+  },
   "2c58fd7d020998d68101b3919efafcf937d01659e70a2884407d1b5a01b90017": {
    "Model": {
     "assetId": "74549669115154",
@@ -4928,6 +5642,19 @@
     "resolvedId": "rbxassetid://129961516065262"
    }
   },
+  "2c8609ac562c2955fe394fccd1ea3b46351aec37ac5b9ace905c45777364cf03": {
+   "Model": {
+    "assetId": "104117487829327",
+    "firstUsedBy": "cocoa_temple/Submesh_08_stk_generic_grassB_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1322.033447,
+     112.513123,
+     1422.286011
+    ],
+    "resolvedId": "rbxassetid://108668692642637"
+   }
+  },
   "2c9d89e0186e479c3368e232c5333b6f32edb616cb19e14019e6c03d78cc41c9": {
    "Decal": {
     "assetId": "79683335830500",
@@ -4952,6 +5679,19 @@
      12.01530647277832
     ],
     "resolvedId": "rbxassetid://93102569125549"
+   }
+  },
+  "2cd52fe2061a1e8de9ae7adf4f2ad6dd3d7b8a9810d7e07f85472928c5d5f6a7": {
+   "Model": {
+    "assetId": "71384220004526",
+    "firstUsedBy": "cocoa_temple/Submesh_25_stktex_generic_earth_a",
+    "importFlipY180": true,
+    "meshSize": [
+     566.764038,
+     194.686539,
+     556.974487
+    ],
+    "resolvedId": "rbxassetid://126538623197537"
    }
   },
   "2cec187b6cd34382e714f64dfcb628a39e8416e373ad0d8094f30d476487a655": {
@@ -5067,6 +5807,19 @@
     "resolvedId": "rbxassetid://120847001367092"
    }
   },
+  "2e29777564de62e8dc448c2b044c94acfe1e5d7fe325523cd3f1c64a8aa46a75": {
+   "Model": {
+    "assetId": "117712617608440",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_07_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     24.959476,
+     23.629635,
+     19.953274
+    ],
+    "resolvedId": "rbxassetid://94174070428156"
+   }
+  },
   "2e2ab397dbb87775c76686c70c3a36b277112e0b5892fe9040b8378abec47eca": {
    "Model": {
     "assetId": "124568910821506",
@@ -5093,6 +5846,19 @@
     "resolvedId": "rbxassetid://137391438168649"
    }
   },
+  "2e7d2f7e0da357554369983cecfc8f78c93522b9b04741948feaf7c83bc6c6da": {
+   "Model": {
+    "assetId": "123645690520731",
+    "firstUsedBy": "candela_city/Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubeblueAFlame2_00_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.089711,
+     0.1003,
+     0.085319
+    ],
+    "resolvedId": "rbxassetid://79152520557900"
+   }
+  },
   "2e7ff23a0c597466913f9d3722b8e678701dc52ea21d702e5753874d07355f26": {
    "Decal": {
     "assetId": "130842466833959",
@@ -5111,6 +5877,19 @@
      1.1563470363616943
     ],
     "resolvedId": "rbxassetid://75210197732954"
+   }
+  },
+  "2e95b36a85d40a596b9e4173e3b69d36c028398440c084fa6516d24fa04db39e": {
+   "Model": {
+    "assetId": "114467476548850",
+    "firstUsedBy": "cocoa_temple/AuxCocoaShredder_02_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     6.917158,
+     30.435324,
+     30.435396
+    ],
+    "resolvedId": "rbxassetid://113264775719648"
    }
   },
   "2ea5cdaf39892eb117b36447887ae57b178c8a0bcc5227894ed173064fc7c0e9": {
@@ -5185,6 +5964,19 @@
     "resolvedId": "rbxassetid://108592417377540"
    }
   },
+  "2f2721c7563561189113390907fa9187d3a786ea41a4297e3eb8a2cc5bdc5c41": {
+   "Model": {
+    "assetId": "112893223321106",
+    "firstUsedBy": "candela_city/AuxCarTraffic_00_stk_lowPolyCars_a",
+    "importFlipY180": true,
+    "meshSize": [
+     874.32782,
+     51.573074,
+     501.09668
+    ],
+    "resolvedId": "rbxassetid://109284493246604"
+   }
+  },
   "2f3548e2342b7e0612df2e285348d4aa759cf6603a5a56a0c556a28a69f8f7d5": {
    "Model": {
     "assetId": "108908373490331",
@@ -5222,6 +6014,19 @@
      4.577719688415527
     ],
     "resolvedId": "rbxassetid://138687498563236"
+   }
+  },
+  "2f55d73cd2707e895d42afa2b83b515f0fae498134d241680f994e24e6a3f0b4": {
+   "Model": {
+    "assetId": "95422354596788",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_b_03_stktex_generic_stoneWallA",
+    "importFlipY180": true,
+    "meshSize": [
+     5.117604,
+     3.719634,
+     6.014993
+    ],
+    "resolvedId": "rbxassetid://123394693326408"
    }
   },
   "2f61d2ee3a3cfa4cb79bb86ed7c10202cf03ebb8a327a9542d9135b3d9aba199": {
@@ -5297,6 +6102,26 @@
     "resolvedId": "rbxassetid://93224314298516"
    }
   },
+  "2fcc086a417eff5283eeac9b1378083569bf347401b625cdd35042f98dc2502c": {
+   "Decal": {
+    "assetId": "112633598837550",
+    "firstUsedBy": "candela_city/submesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://110873123871184"
+   }
+  },
+  "2fda8e698c3238fc6fa799322a683655501eeffa7d329db93983ea2761bad3a2": {
+   "Model": {
+    "assetId": "107148968763603",
+    "firstUsedBy": "cocoa_temple/AuxCocoaSnake_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     0.116338,
+     0.0,
+     0.116338
+    ],
+    "resolvedId": "rbxassetid://77605501586751"
+   }
+  },
   "2fefbbb875aeffe8ebc45b4fb95a70d5bd6483ac170504ca6b6a4ad74d65f990": {
    "Model": {
     "assetId": "89315177623793",
@@ -5334,6 +6159,19 @@
      0.010005002841353416
     ],
     "resolvedId": "rbxassetid://75562200527474"
+   }
+  },
+  "304f73c4b8802acbc8a26c755546fc54339968dd5be88e52efca397a2b2a3c82": {
+   "Model": {
+    "assetId": "120201569424399",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_06_stk_metalDoor_a",
+    "importFlipY180": true,
+    "meshSize": [
+     26.218443,
+     5.750376,
+     18.02947
+    ],
+    "resolvedId": "rbxassetid://107445471553250"
    }
   },
   "308cd8be456befcaf29803ec2f0000696796729c73d28e0c392d1a2cd0d08447": {
@@ -5387,6 +6225,19 @@
      18.187782287597656
     ],
     "resolvedId": "rbxassetid://92745280823426"
+   }
+  },
+  "315f6131d8e334af0c54891365235d5f5dbcbefc7c795b74983711504b317f0c": {
+   "Model": {
+    "assetId": "120092332129457",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_08_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     21.424088,
+     19.796783,
+     18.172081
+    ],
+    "resolvedId": "rbxassetid://79952359359223"
    }
   },
   "316b7fcfab8309459539d5d8daf032f0e5765c1042683ae49bf855e0c50493f3": {
@@ -5827,6 +6678,26 @@
     "resolvedId": "rbxassetid://91202323755470"
    }
   },
+  "357411258125f4b1e12e0703561ec7aca0e75a53dd9da726b45c2080ee21ddf0": {
+   "Decal": {
+    "assetId": "92255039221190",
+    "firstUsedBy": "cocoa_temple/SKY0006.png",
+    "resolvedId": "rbxassetid://123824991193315"
+   }
+  },
+  "357954b3c4f00243cd05be29a81772959503da7d93def1e7b4974055b53c47cf": {
+   "Model": {
+    "assetId": "126355320705489",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianClock_a_04_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     12.721054,
+     2.30418,
+     12.721054
+    ],
+    "resolvedId": "rbxassetid://100601365442643"
+   }
+  },
   "357ff1676dd6d1e9269ce492cdec6d6a4f4f4dc4dc46a8465a8a8f7828aabdda": {
    "Model": {
     "assetId": "129905695232249",
@@ -5866,6 +6737,32 @@
     "resolvedId": "rbxassetid://94417732438579"
    }
   },
+  "35a3e33f5fe61ad1df43d28797f79674b720376315d8f06c5124c1c33fa64e82": {
+   "Model": {
+    "assetId": "78533809998099",
+    "firstUsedBy": "candela_city/Submesh_06_oceanicWater_t1_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1473.647705,
+     0.0,
+     1546.890503
+    ],
+    "resolvedId": "rbxassetid://122221913156276"
+   }
+  },
+  "35a7cfbb989e80ee2bd5958c404128b66b70af14214655b053e60b848f2d299d": {
+   "Model": {
+    "assetId": "110117321671226",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_06_stk_metalDoor_a",
+    "importFlipY180": true,
+    "meshSize": [
+     19.009428,
+     5.856823,
+     17.975555
+    ],
+    "resolvedId": "rbxassetid://118901490764586"
+   }
+  },
   "35de5d8bf34ae6863fd7eb7bf11647bbd8d0900b42091a015615fa6a48e10b35": {
    "Model": {
     "assetId": "97388981008642",
@@ -5890,6 +6787,19 @@
      50.064353942871094
     ],
     "resolvedId": "rbxassetid://86840269703722"
+   }
+  },
+  "35ffc435e41f4794b12f05e848e0d9b25e5f9a26904560e743dfb7d488e39ccc": {
+   "Model": {
+    "assetId": "101530965330001",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_b_02_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     5.979834,
+     5.660587,
+     6.308862
+    ],
+    "resolvedId": "rbxassetid://99886039505545"
    }
   },
   "3613d67bc9441d3630ed742318670385dcd4b3cc48dd5dbd6b23abbce5864dc6": {
@@ -5958,6 +6868,13 @@
     "resolvedId": "rbxassetid://82809320900776"
    }
   },
+  "36abfb843268c6aad31def073f06cb6cdc1c02d2cb0b0113f49775fb9b4c2708": {
+   "Decal": {
+    "assetId": "130624944343462",
+    "firstUsedBy": "candela_city/stktex_stopSign_a.png",
+    "resolvedId": "rbxassetid://127189201327240"
+   }
+  },
   "36aedeaa154d2fc4af182b44f374432fdec53c2416cd88476bba4db0687df779": {
    "Model": {
     "assetId": "133878538376143",
@@ -5969,6 +6886,32 @@
      24.466598510742188
     ],
     "resolvedId": "rbxassetid://127185222083478"
+   }
+  },
+  "36b672f4bb04121c078a6580c3242dc919b6582945b32056cfd559b940c3ec22": {
+   "Model": {
+    "assetId": "85253384046970",
+    "firstUsedBy": "cocoa_temple/AuxBigJumpPad_03_stktex_generic_cobbleStoneA",
+    "importFlipY180": true,
+    "meshSize": [
+     22.067444,
+     2.189196,
+     15.973512
+    ],
+    "resolvedId": "rbxassetid://135325564020367"
+   }
+  },
+  "36d47e1a14212e5b7e0196a7459e26e11711aec2622b2687b6b8bf2b21213692": {
+   "Model": {
+    "assetId": "127896753388036",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_05_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     27.531778,
+     0.339458,
+     23.531801
+    ],
+    "resolvedId": "rbxassetid://90088140605509"
    }
   },
   "36d6a34d089cab66a3d4602505f462107ccd4414d988c6b7d3c6e6cf3f0c3d76": {
@@ -6017,6 +6960,45 @@
     "resolvedId": "rbxassetid://105669499125099"
    }
   },
+  "3748f4ed1c1a80e51f079924b3a4ef34fe3dfd84292c3d299c446b8e6ce27776": {
+   "Model": {
+    "assetId": "140368659034803",
+    "firstUsedBy": "candela_city/Submesh_52_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     658.740845,
+     97.271355,
+     546.025879
+    ],
+    "resolvedId": "rbxassetid://85470096131685"
+   }
+  },
+  "374c1dfe3092eecb7ab3584dc60bb4d3dfc8d9741590e8b16f054188e9119e4d": {
+   "Model": {
+    "assetId": "113758111059169",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztekTorch_a_01_gfx_distord_AlphaTested",
+    "importFlipY180": true,
+    "meshSize": [
+     1.675466,
+     1.716555,
+     1.675466
+    ],
+    "resolvedId": "rbxassetid://71421623981918"
+   }
+  },
+  "374f7849ad71d7ca5c067c94c7fcae9083f59e84481d5dc41857b0ee62d6b8fd": {
+   "Model": {
+    "assetId": "113939645963149",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianGirl_a_03_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.056855,
+     0.165677,
+     0.202065
+    ],
+    "resolvedId": "rbxassetid://92930001715127"
+   }
+  },
   "3750b0082b8739a2a2bf8238f12537da070967083b57bf715868da38e57c46af": {
    "Model": {
     "assetId": "129385764155977",
@@ -6028,6 +7010,19 @@
      237.8668212890625
     ],
     "resolvedId": "rbxassetid://120179808895284"
+   }
+  },
+  "3773dade392dd66778cfdf5bfb8d9be988c4467a4fa0cd592514f5b17ef19ee6": {
+   "Model": {
+    "assetId": "94646009459827",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_a_04_stktex_hayFiber_a",
+    "importFlipY180": true,
+    "meshSize": [
+     11.514485,
+     1.673353,
+     8.310322
+    ],
+    "resolvedId": "rbxassetid://81512739207715"
    }
   },
   "377c9670425384b579b57c56e0f8a48c125308acfb8b6a5f5e23428a5c885f26": {
@@ -6088,6 +7083,19 @@
     "assetId": "134191435169562",
     "firstUsedBy": "stk_enterprise/trak3_light1a.png",
     "resolvedId": "rbxassetid://95487484912869"
+   }
+  },
+  "38237577918d2ca178bd05dffd56381a19907a8e7e024b3d58f4b32ba0d73b8f": {
+   "Model": {
+    "assetId": "113397954485017",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianClock_a_00_stk_generic_Stucco_b",
+    "importFlipY180": true,
+    "meshSize": [
+     11.527687,
+     63.672302,
+     11.527687
+    ],
+    "resolvedId": "rbxassetid://114881739957497"
    }
   },
   "382c455b9a9ccfdceb05058c891dd66c05e31d8b6477c41643fc53cc608d5d4b": {
@@ -6163,6 +7171,19 @@
     "resolvedId": "rbxassetid://82877834576948"
    }
   },
+  "3898498b157d0ef097fb679d2242828c209d901cfbe99faa54daac06b8d6ec36": {
+   "Model": {
+    "assetId": "83901753874130",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianClock_a_03_stk_generic_runway_a",
+    "importFlipY180": true,
+    "meshSize": [
+     9.461687,
+     43.293091,
+     9.4617
+    ],
+    "resolvedId": "rbxassetid://100749272550964"
+   }
+  },
   "38a7086e57fa518e6f6e0cbec05a2ca4d2633472ee78c134483e3a995e34eeae": {
    "Model": {
     "assetId": "124110498370926",
@@ -6200,6 +7221,19 @@
      0.09538283944129944
     ],
     "resolvedId": "rbxassetid://87507329395297"
+   }
+  },
+  "38dc36cb86d4bc4e0d304180a5fcb50589b4a6f50d5d94a01f4c2b20d03066e1": {
+   "Model": {
+    "assetId": "89316154522617",
+    "firstUsedBy": "candela_city/Lib_gfx_fireworkTube_a_GfxFireworktubeAMain_00_stkflag_latexBluePinkPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.344708,
+     2.0,
+     0.362448
+    ],
+    "resolvedId": "rbxassetid://108261437954796"
    }
   },
   "38de7430912055d6efd06e5fcb4a640381d414ca252b46dc6f7308af8bfa4473": {
@@ -6392,6 +7426,19 @@
      36.34968566894531
     ],
     "resolvedId": "rbxassetid://107966824696632"
+   }
+  },
+  "3a35ec9c9e59750c7b13b27073258e44233378d378ef6fd99a67bf0a3082219f": {
+   "Model": {
+    "assetId": "113693806552504",
+    "firstUsedBy": "cocoa_temple/Submesh_04_stk_generic_borderDarkGreenA",
+    "importFlipY180": true,
+    "meshSize": [
+     369.956604,
+     26.371464,
+     257.742584
+    ],
+    "resolvedId": "rbxassetid://134442482896272"
    }
   },
   "3a36851ad328d980971f7dc5b9180998c137e9eb6e9b36e985857b55556d6005": {
@@ -6679,6 +7726,19 @@
     "resolvedId": "rbxassetid://124163203178073"
    }
   },
+  "3ce4180fe278dfb64cc11aa090e155780ca2f645dd115d7cb70ef1bbe972cb89": {
+   "Model": {
+    "assetId": "89714617412587",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_06_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     119.046303,
+     80.379036,
+     29.531807
+    ],
+    "resolvedId": "rbxassetid://117732840131348"
+   }
+  },
   "3cf8ee6a2354154b96fe071e5b1b37e3ef0b4041f97fc08eff419da2c3704ac5": {
    "Model": {
     "assetId": "139990409900729",
@@ -6830,6 +7890,19 @@
     "resolvedId": "rbxassetid://132368970250611"
    }
   },
+  "3e20338a6365b2799e0dd06a80906a0387e6c681c05638363cfb301730f86a65": {
+   "Model": {
+    "assetId": "78404065329130",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_liana_a_00_stklib_liana_diff_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.569586,
+     4.62925,
+     24.876148
+    ],
+    "resolvedId": "rbxassetid://131815906595218"
+   }
+  },
   "3e3e018ad95ab89326593f5520330ddd63c2a0981b26f75bb50944ddd5ea2223": {
    "Model": {
     "assetId": "125311317303424",
@@ -6946,6 +8019,19 @@
      0.9420745968818665
     ],
     "resolvedId": "rbxassetid://87424028232839"
+   }
+  },
+  "3f4f2ea11e96b036b9e87a2067925a1472c33adbd5bb6819247ead5e00dc01bc": {
+   "Model": {
+    "assetId": "111793306030091",
+    "firstUsedBy": "candela_city/Lib_stklib_bench_a_00_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.579116,
+     1.805945,
+     1.360351
+    ],
+    "resolvedId": "rbxassetid://135447701453918"
    }
   },
   "3f75df9e3179f78ad6a954f1cea464b59c2c5f1e6ab6f2c031d6484cbe3a7583": {
@@ -7145,6 +8231,19 @@
     "resolvedId": "rbxassetid://130106389565097"
    }
   },
+  "40f36e87b2dfbc248b363e87491b99ffa363837e72908bbae29619e1271016fe": {
+   "Model": {
+    "assetId": "97401896648467",
+    "firstUsedBy": "cocoa_temple/AuxZipperAnimation_00_stkflag_orangeBooster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     324.386658,
+     22.105381,
+     305.571411
+    ],
+    "resolvedId": "rbxassetid://115760553938472"
+   }
+  },
   "410c1e3ee47a8d1ee5c8781d50eb90bf8e4c251a342d533222c86718d1034870": {
    "Decal": {
     "assetId": "116690857669530",
@@ -7223,6 +8322,32 @@
      66.15727996826172
     ],
     "resolvedId": "rbxassetid://107672584949256"
+   }
+  },
+  "4214bde8df4ad8a7bb989809b505a55468452ae3debdf471c8465619bba669d2": {
+   "Model": {
+    "assetId": "93559670061177",
+    "firstUsedBy": "candela_city/Submesh_49_stktex_generic_earth_a",
+    "importFlipY180": true,
+    "meshSize": [
+     752.57373,
+     12.653151,
+     1325.946289
+    ],
+    "resolvedId": "rbxassetid://103217863662014"
+   }
+  },
+  "4240de4a373af1c3d75975923231049fa8fab7dea1f421290ac5413513331f7b": {
+   "Model": {
+    "assetId": "79370085622467",
+    "firstUsedBy": "cocoa_temple/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     380.058777,
+     117.399551,
+     164.283005
+    ],
+    "resolvedId": "rbxassetid://129217770123327"
    }
   },
   "4258b2a7b57b14b2dd9ed1e3dd3322f52192ebfa1a7d98d5ec2203910ec2e979": {
@@ -7315,6 +8440,19 @@
     "assetId": "88984903783892",
     "firstUsedBy": "volcano_island/stktex_tropicalPlant_a.png",
     "resolvedId": "rbxassetid://107433941835473"
+   }
+  },
+  "4315c4f9df98aac920764e9e16eccf35dee69bbfea6e15a41210677544696f40": {
+   "Model": {
+    "assetId": "91490161095136",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianKiosk_a_00_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.730988,
+     3.887184,
+     3.730988
+    ],
+    "resolvedId": "rbxassetid://111204907238407"
    }
   },
   "4337e22c7bf479aaff727739abc4e7f56c5e4818c1598ce632bdd82329641cf0": {
@@ -7488,6 +8626,19 @@
     "resolvedId": "rbxassetid://74271616815149"
    }
   },
+  "4438ad16c661697754041ac5758808a904f21304eceeb1178335fe6139b72fb0": {
+   "Model": {
+    "assetId": "74696712208953",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_13_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.536271,
+     21.943815,
+     0.083042
+    ],
+    "resolvedId": "rbxassetid://137472235155317"
+   }
+  },
   "443a159cbce94e3328a104be809853a6cc60fdb6d96b3e109c16b18ac8f4ec96": {
    "Model": {
     "assetId": "90557092657818",
@@ -7519,6 +8670,19 @@
      89.99478149414062
     ],
     "resolvedId": "rbxassetid://85931788139387"
+   }
+  },
+  "444f969e4e4a6179494835ba52af5accfbeb4dc669bdecfd15502223eb0b3c91": {
+   "Model": {
+    "assetId": "111189521599267",
+    "firstUsedBy": "candela_city/Submesh_55_stktex_ivyVines_a",
+    "importFlipY180": true,
+    "meshSize": [
+     347.928833,
+     28.666161,
+     191.680283
+    ],
+    "resolvedId": "rbxassetid://97773229150246"
    }
   },
   "4457180d78927f28db78b514032ff7e454981a9f7bc91d41bb35b3a0c9667724": {
@@ -7651,6 +8815,32 @@
     "resolvedId": "rbxassetid://116267853248208"
    }
   },
+  "4532203671beb5bebf71eeaf9ed58714fe7b484d598117c6825b8bed51574bfa": {
+   "Model": {
+    "assetId": "82179769348681",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_a_00_stktex_generic_aztekWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     10.501705,
+     1.043198,
+     7.475078
+    ],
+    "resolvedId": "rbxassetid://93358913400130"
+   }
+  },
+  "454165fd52f78dc4844ab041a751becafb5fd84d32e88c3ee6f4fd7a28bb6f14": {
+   "Model": {
+    "assetId": "92041112883099",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_07_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     37.557941,
+     23.629635,
+     19.953278
+    ],
+    "resolvedId": "rbxassetid://92089687528319"
+   }
+  },
   "454b52c7bd7164f7f5d4ca7ad098f403e7046b6f2681df8d684c2b4ddeebb867": {
    "Model": {
     "assetId": "72564380353914",
@@ -7721,6 +8911,19 @@
      2.356825351715088
     ],
     "resolvedId": "rbxassetid://83795610637646"
+   }
+  },
+  "463df83e59f8f3499d67afe40996fa08a1aa8661a05446b4769577bceafb539b": {
+   "Model": {
+    "assetId": "95748655911776",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_00_stk_futureBox_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.300625,
+     0.597503,
+     0.300623
+    ],
+    "resolvedId": "rbxassetid://112950436304257"
    }
   },
   "46604634735e9010b5e6cf6e8635ce540ca9678f4f314c6c3e40906931daf319": {
@@ -8082,6 +9285,32 @@
     "resolvedId": "rbxassetid://108543139062953"
    }
   },
+  "4b0af64ae4c17082f9847325bea072131c2fb325c57c731c9837de26241e3cf2": {
+   "Model": {
+    "assetId": "128347971292348",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztekTorch_a_02_stktex_animatedFire_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.156924,
+     2.156924,
+     2.156924
+    ],
+    "resolvedId": "rbxassetid://120833047401548"
+   }
+  },
+  "4b32da5ee77a8ca3336d93387d38758a3bce0968331dd32e599850baefb6d5e8": {
+   "Model": {
+    "assetId": "133162535976977",
+    "firstUsedBy": "cocoa_temple/AuxStartText_00_stkflag_orangeStartingLine_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1e-06,
+     2.000001,
+     7.000002
+    ],
+    "resolvedId": "rbxassetid://72899649326934"
+   }
+  },
   "4b3b3da93e75402ca298628d42d51042fcea8a4895b23d5670805fd51501729f": {
    "Decal": {
     "assetId": "133703416527492",
@@ -8100,6 +9329,19 @@
      1.9674309492111206
     ],
     "resolvedId": "rbxassetid://111744652561838"
+   }
+  },
+  "4b52d3d205b093c83fb1d3ff5d44b169adf7742f52292b8e5e5caa0e0f3c7caa": {
+   "Model": {
+    "assetId": "88311692013451",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_12_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     25.986202,
+     23.98782,
+     22.634609
+    ],
+    "resolvedId": "rbxassetid://104470068499119"
    }
   },
   "4b608d00e356568d7ad162a75a4e5559aeb4d19779b6365be953d2ec4c777aa3": {
@@ -8148,6 +9390,19 @@
     "resolvedId": "rbxassetid://118622055021961"
    }
   },
+  "4b97f4548daa85d4e49739a7940622d1dd46e06a8a0d9921f6375c3c8ed9260a": {
+   "Model": {
+    "assetId": "90769425002787",
+    "firstUsedBy": "candela_city/Submesh_08_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     717.183472,
+     131.523117,
+     190.34787
+    ],
+    "resolvedId": "rbxassetid://92925914226138"
+   }
+  },
   "4b9a54c76c60db10c81a9539d0f2e77ae867c06680eb3a5224bfcc468acaeb9a": {
    "Model": {
     "assetId": "78016913122641",
@@ -8161,6 +9416,19 @@
     "resolvedId": "rbxassetid://123584913878517"
    }
   },
+  "4ba2fb5fce947e019e8652e412797de10d71563443322eeea09c5fe9802d5377": {
+   "Model": {
+    "assetId": "107752456476103",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianGirl_a_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     0.334144,
+     0.412071,
+     0.345104
+    ],
+    "resolvedId": "rbxassetid://120286427213766"
+   }
+  },
   "4ba53c5f569ce87f3b81449f206c62f60f8c3db032396fd201e516bc72ebb17e": {
    "Model": {
     "assetId": "85531133139246",
@@ -8172,6 +9440,19 @@
      18.41949462890625
     ],
     "resolvedId": "rbxassetid://137476870886590"
+   }
+  },
+  "4bb2211369de58b32773c085b18569df0aa23aed94366caeff335bf4851bb86b": {
+   "Model": {
+    "assetId": "88729309117652",
+    "firstUsedBy": "candela_city/Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubebluesparksAMain_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     0.35498,
+     1.987338,
+     0.373248
+    ],
+    "resolvedId": "rbxassetid://95999619603618"
    }
   },
   "4bd8c0aae463f39797372aa705c37f12e0dc6ef98f7530c90303e2bd720c6297": {
@@ -8365,6 +9646,19 @@
     "resolvedId": "rbxassetid://123541165155648"
    }
   },
+  "4cf24bb0b8743e4ad36a14c480d6e0459c08280a09617d8126d35c8aa74b211f": {
+   "Model": {
+    "assetId": "115288769258112",
+    "firstUsedBy": "candela_city/Submesh_47_stktex_generic_cobbleStoneA",
+    "importFlipY180": true,
+    "meshSize": [
+     1098.374756,
+     42.464184,
+     576.380615
+    ],
+    "resolvedId": "rbxassetid://125489840116825"
+   }
+  },
   "4d060e2cca2262d5e07395cc30697d47a372280de6b94308b416cd2684b9dfc6": {
    "Model": {
     "assetId": "114919778444877",
@@ -8378,6 +9672,19 @@
     "resolvedId": "rbxassetid://113621016919213"
    }
   },
+  "4d1d4ac4436b8f01350f91f22dbd34c4edd3e125d45b6e3861ee150187f1d50b": {
+   "Model": {
+    "assetId": "75798031168167",
+    "firstUsedBy": "candela_city/Submesh_01_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     13.48764,
+     2.220904,
+     11.021018
+    ],
+    "resolvedId": "rbxassetid://128720547824933"
+   }
+  },
   "4d5840c0a8664e15faf6ec0bc2d0ba2a47942965b14b75b3f3551efca5c62670": {
    "Model": {
     "assetId": "130118600664913",
@@ -8389,6 +9696,19 @@
      2.200000524520874
     ],
     "resolvedId": "rbxassetid://91540492951252"
+   }
+  },
+  "4d593ec8825a74f778b510f185d921f9954a56d323a347c92bb94edd333c3a08": {
+   "Model": {
+    "assetId": "73972967732557",
+    "firstUsedBy": "cocoa_temple/AuxRoadNormal_00_gfx_booster_AlphaTest",
+    "importFlipY180": true,
+    "meshSize": [
+     14.74284,
+     0.833453,
+     4.541098
+    ],
+    "resolvedId": "rbxassetid://80712770495706"
    }
   },
   "4d615f47fe7fa69b2e5aded2aa64812ec7b5e58f4ed26c45a6adc3a6170b7ab7": {
@@ -8711,6 +10031,19 @@
     "resolvedId": "rbxassetid://109395608286026"
    }
   },
+  "4fd8acaab2690e7f7ffee99279ac0393159219d4d7f5487606392b5ca73490b2": {
+   "Model": {
+    "assetId": "93998612070774",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_11_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     25.730419,
+     7.854713,
+     18.672279
+    ],
+    "resolvedId": "rbxassetid://139931621709019"
+   }
+  },
   "4fed4a271ae3450eba8726117be7b52f8a4687293b9811abf9da7e89fee9958b": {
    "Decal": {
     "assetId": "121676977415507",
@@ -8745,6 +10078,19 @@
     "resolvedId": "rbxassetid://106950674143414"
    }
   },
+  "50163eab068f41ea7e9fb5df24cd64e7e99ad802c1469671d842bf73c082f630": {
+   "Model": {
+    "assetId": "124477808726366",
+    "firstUsedBy": "cocoa_temple/Submesh_16_stktex_ants_a",
+    "importFlipY180": true,
+    "meshSize": [
+     234.676498,
+     26.256609,
+     215.525955
+    ],
+    "resolvedId": "rbxassetid://71663585595849"
+   }
+  },
   "50239b321aa28bf7e5bad154241a915fff7e67d8e803127f65cb5b5e8d242932": {
    "Model": {
     "assetId": "103108200306606",
@@ -8756,6 +10102,13 @@
      0.012054156512022018
     ],
     "resolvedId": "rbxassetid://140655345703776"
+   }
+  },
+  "5033b1f045c3de00b7504ad0e9625229d354f645530393b467008d69a3df8140": {
+   "Decal": {
+    "assetId": "78015192482239",
+    "firstUsedBy": "cocoa_temple/submesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://135817225166548"
    }
   },
   "50462f518e81a1baa710063b942e56a5b962c64152ed8b0781b169c1aad49216": {
@@ -8771,6 +10124,19 @@
     "resolvedId": "rbxassetid://88547984880087"
    }
   },
+  "50495907bee4e38355e2b43ff638c81883eb07502c2853c97d10d9f0034c9e36": {
+   "Model": {
+    "assetId": "74396250657500",
+    "firstUsedBy": "candela_city/Submesh_11_stk_futureBox_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.339432,
+     0.339424,
+     0.339417
+    ],
+    "resolvedId": "rbxassetid://79088433154668"
+   }
+  },
   "506e373041818a9ffb89b432af74d8d591d95e0c05966e2aff0e130a178234a6": {
    "Model": {
     "assetId": "102486209140426",
@@ -8782,6 +10148,19 @@
      0.3793770670890808
     ],
     "resolvedId": "rbxassetid://128459859089631"
+   }
+  },
+  "50bb31bf2ef43171966c586175a520d12cb5c9c9a5c076206656aa4460f205dd": {
+   "Model": {
+    "assetId": "88314585458919",
+    "firstUsedBy": "candela_city/AuxElevatorA1_00_stk_futureBox_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.062499,
+     4.062498,
+     4.062499
+    ],
+    "resolvedId": "rbxassetid://71494966598562"
    }
   },
   "50bbb5881ec90b165985023367989d4a0d38266fbad39f5b68cea17eb29b2a24": {
@@ -8881,6 +10260,13 @@
     "assetId": "95416166990666",
     "firstUsedBy": "black_forest/stktex_autumnLeaf_b.png",
     "resolvedId": "rbxassetid://119919077243941"
+   }
+  },
+  "519d0e24db06885b559af269f8b83732c1f66c313d57d611201f4d55c2b894e4": {
+   "Decal": {
+    "assetId": "89911999383366",
+    "firstUsedBy": "candela_city/sky.png",
+    "resolvedId": "rbxassetid://103658073342158"
    }
   },
   "51ab4a70f33fe9f2e212194ac875684ef85d25d5a559eadfe273f403eaf0ae5e": {
@@ -8995,6 +10381,19 @@
     "resolvedId": "rbxassetid://111977303653729"
    }
   },
+  "52f2b470aaf0276e4ed6bd2e21417eaaac09a12d0db29cb742257091099d97e9": {
+   "Model": {
+    "assetId": "137706183887478",
+    "firstUsedBy": "cocoa_temple/Submesh_15_stktex_animatedFire_a",
+    "importFlipY180": true,
+    "meshSize": [
+     37.817268,
+     144.691391,
+     82.314423
+    ],
+    "resolvedId": "rbxassetid://70487861768310"
+   }
+  },
   "530311e85cfb7f7d993ed02347a26607c49018f59683039bd95cfe03b96cea09": {
    "Model": {
     "assetId": "122861654409335",
@@ -9106,6 +10505,19 @@
     "resolvedId": "rbxassetid://75933483174615"
    }
   },
+  "53904d59d260c40727e3b8f9ae530bf40eed5ab9f8bd6656564ae5cdbe9710e1": {
+   "Model": {
+    "assetId": "129660627078144",
+    "firstUsedBy": "candela_city/AuxGondola_01_stk_generic_paper_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.667299,
+     1.194195,
+     2.9093
+    ],
+    "resolvedId": "rbxassetid://103524798642718"
+   }
+  },
   "53a03469a81dbbb571f0cbafca654fb8113bdfa8707133693a8d22708ae6c6d3": {
    "Model": {
     "assetId": "88504694043219",
@@ -9176,6 +10588,19 @@
      113.04226684570312
     ],
     "resolvedId": "rbxassetid://81167953167696"
+   }
+  },
+  "541c87ed74fe2b38ee6835827de3eb324ea90a897d23e93b217701be94eb9884": {
+   "Model": {
+    "assetId": "136598397416287",
+    "firstUsedBy": "cocoa_temple/AuxWaterfall_00_stktex_waterfall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     97.297142,
+     141.734818,
+     80.691711
+    ],
+    "resolvedId": "rbxassetid://123118273710236"
    }
   },
   "5456002bee3be6a067b1f45b35942cac05dce83d49f15277103a90fb8cc3f002": {
@@ -9317,6 +10742,19 @@
     "resolvedId": "rbxassetid://87961225110270"
    }
   },
+  "5506b267628a30f2fcd480ce6076b26e09c253ed6d6157e222863433fc3b04ef": {
+   "Model": {
+    "assetId": "102493468269476",
+    "firstUsedBy": "candela_city/Submesh_06_oceanicWater_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1473.647827,
+     41.211388,
+     1546.890381
+    ],
+    "resolvedId": "rbxassetid://75752420886025"
+   }
+  },
   "550dceefa0153cec53aa4c2d4e5ec5cdc2dde56a8b9b864a04e1142e955c4f50": {
    "Decal": {
     "assetId": "76279167274583",
@@ -9355,6 +10793,13 @@
      0.777009904384613
     ],
     "resolvedId": "rbxassetid://119257922017334"
+   }
+  },
+  "553b4f5ec95aaa8ebe3ea2f9a460dab59a591edfe799057d929498425a8b4a32": {
+   "Decal": {
+    "assetId": "116059242455678",
+    "firstUsedBy": "candela_city/stktex_churchRosetteGlass_a.png",
+    "resolvedId": "rbxassetid://127525682417728"
    }
   },
   "555fd55b9e54173535fd070fe1f8e4a468a9838c6f0df1404c6868e8ef64af17": {
@@ -9440,6 +10885,13 @@
      2.0545644760131836
     ],
     "resolvedId": "rbxassetid://118823316013425"
+   }
+  },
+  "5621f3dd370eba68636ef2a7ea6dc1c7a6fe0b7060e263337922d6fe083f249f": {
+   "Decal": {
+    "assetId": "134103203785958",
+    "firstUsedBy": "candela_city/stktex_silvianGirlBody_a.png",
+    "resolvedId": "rbxassetid://75503007071869"
    }
   },
   "5639edcfd6319be26f2305c95800d8bc6c510123342d1c92dd5c222cbfc7ad16": {
@@ -9581,6 +11033,19 @@
     "resolvedId": "rbxassetid://80691068343293"
    }
   },
+  "5776654a5a127a683ac2537c4ccc38e9385b6c00faf711fe72c2481b65d215d6": {
+   "Model": {
+    "assetId": "77697382486788",
+    "firstUsedBy": "candela_city/Submesh_09_stk_emptyPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     251.333282,
+     8.005003,
+     303.332916
+    ],
+    "resolvedId": "rbxassetid://81084267500275"
+   }
+  },
   "57839f0060bac0b260b6d98ac4a544fbfa8cd9a0dad5bcd4e358688819a9566b": {
    "Model": {
     "assetId": "123225651917116",
@@ -9592,6 +11057,19 @@
      1.6241459846496582
     ],
     "resolvedId": "rbxassetid://114410474780295"
+   }
+  },
+  "5788296db0f4bb05f09ff63c3c08d82e76ef173a31e8d8ad0c041c651eb4f1c1": {
+   "Model": {
+    "assetId": "87858363324226",
+    "firstUsedBy": "candela_city/Submesh_60_stktex_treeBark_a",
+    "importFlipY180": true,
+    "meshSize": [
+     75.728149,
+     0.387119,
+     40.840786
+    ],
+    "resolvedId": "rbxassetid://76611260274172"
    }
   },
   "578e276fdde0a11facb4afaac57cf693fedf21fca1aa63d92a1bae38dbd1eb1f": {
@@ -9612,6 +11090,19 @@
      2.156367778778076
     ],
     "resolvedId": "rbxassetid://120481483401829"
+   }
+  },
+  "57ae0e774b192f4cd99af621b171c00b215b90c3df2067ed4f0e9b3f63756519": {
+   "Model": {
+    "assetId": "133964155296264",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_12_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     39.2854,
+     23.98782,
+     22.634609
+    ],
+    "resolvedId": "rbxassetid://76761631819234"
    }
   },
   "57e5232190ba4e34bd7102354c197cf60d5eca93f8d0c41a8070b38cda682031": {
@@ -9752,6 +11243,19 @@
     "resolvedId": "rbxassetid://121277133324945"
    }
   },
+  "588140e069e4b021c3bff29864e7cfb97a6517db70017d951e3a22ca870d924c": {
+   "Model": {
+    "assetId": "86186626244719",
+    "firstUsedBy": "cocoa_temple/Submesh_11_stkflag_greenCheckBorard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     223.625519,
+     8.004122,
+     469.763733
+    ],
+    "resolvedId": "rbxassetid://138048839296742"
+   }
+  },
   "5898232e55b6f2b604c1f041d98a955f2a7701895a41f3016c9e6e0296d6e3d0": {
    "Decal": {
     "assetId": "132010206724892",
@@ -9770,6 +11274,13 @@
      2048.0
     ],
     "resolvedId": "rbxassetid://103751449907854"
+   }
+  },
+  "58c07fc897dd795d95c52e2d9e7fbeab1e6637a9615fc9b3c4d704443b24b63e": {
+   "Decal": {
+    "assetId": "116295592210145",
+    "firstUsedBy": "candela_city/stk_generic_asianRoof_b.png",
+    "resolvedId": "rbxassetid://129665732322315"
    }
   },
   "58f72712b227afd1384dcc8d39fd5916a54cf7c9520965ae9d6637e6289fc3c1": {
@@ -9803,6 +11314,13 @@
     "assetId": "73238724455201",
     "firstUsedBy": "snowtuxpeak/cottage_wall2.jpg",
     "resolvedId": "rbxassetid://91618475204703"
+   }
+  },
+  "594ac2bfc7385274a133b9e9700818fd0d6f2e09a9fd88b2151b47ada3a06ad6": {
+   "Decal": {
+    "assetId": "78483922310860",
+    "firstUsedBy": "candela_city/gfx_lightBlinker_a.png",
+    "resolvedId": "rbxassetid://106514275707812"
    }
   },
   "595d25e2acf776465c21e4f84a9bd51d9f74cfcb1762e3622238b2e0c7800cf7": {
@@ -9885,6 +11403,19 @@
     "resolvedId": "rbxassetid://101522255763474"
    }
   },
+  "59c27d9fff23b24080802146bd795fd4bcf98a2e88b027a8c9d0aebdb4be5d19": {
+   "Model": {
+    "assetId": "89006460082395",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_00_stk_futureBox_a",
+    "importFlipY180": true,
+    "meshSize": [
+     40.562935,
+     1.082011,
+     0.300626
+    ],
+    "resolvedId": "rbxassetid://107831569392044"
+   }
+  },
   "59f6e599765890f21c93ca3026315d809131c911a05910d844f37a1d55bc4a04": {
    "Model": {
     "assetId": "83233231112694",
@@ -9964,6 +11495,19 @@
     "resolvedId": "rbxassetid://103782752858788"
    }
   },
+  "5a73cfeb01ad000f60ec1b5db8982810dca291ab78aefc25876e8004226bceea": {
+   "Model": {
+    "assetId": "124696362169352",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_13_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     8.484266,
+     21.943815,
+     0.083043
+    ],
+    "resolvedId": "rbxassetid://116823668933625"
+   }
+  },
   "5a7588842f07582663b94b96bcabe7eed9d30858b1963228040eb7381a2d74a1": {
    "Decal": {
     "assetId": "115286395899141",
@@ -10037,6 +11581,19 @@
     "resolvedId": "rbxassetid://137408893867545"
    }
   },
+  "5aeef94f370af6bb20b76197ddd5e22f5b5e1be766cc5697dc1e1a31d97c1ce3": {
+   "Model": {
+    "assetId": "93231624319514",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_14_stktex_windowsSet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     46.513142,
+     11.615501,
+     18.029476
+    ],
+    "resolvedId": "rbxassetid://129433559913517"
+   }
+  },
   "5b3567b0950cce891a3b7bd25dd77da70648d95b40e18c078e617184e3693d02": {
    "Model": {
     "assetId": "130493016356897",
@@ -10061,6 +11618,19 @@
      0.08791520446538925
     ],
     "resolvedId": "rbxassetid://77617857390101"
+   }
+  },
+  "5b7992dd6518d00135bd3fc95ba9c9d47e54ad7b45c8bef23a3cd6b544ebb8c4": {
+   "Model": {
+    "assetId": "104317036848126",
+    "firstUsedBy": "candela_city/Submesh_29_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     322.623901,
+     4.873014,
+     182.634155
+    ],
+    "resolvedId": "rbxassetid://133547683781115"
    }
   },
   "5b8b15fa9890c6500449c257adfcb9c9efee9dc6c37c3f0393b39ef2911f8dae": {
@@ -10190,6 +11760,19 @@
     "resolvedId": "rbxassetid://104184390128451"
    }
   },
+  "5c2fae2fab3cec4240f64d5dcd81b7941df68677cd5f89600327e650c9d3e1ab": {
+   "Model": {
+    "assetId": "113055867077470",
+    "firstUsedBy": "cocoa_temple/Submesh_24_stktex_generic_concreteA_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1183.283936,
+     224.345795,
+     1250.719727
+    ],
+    "resolvedId": "rbxassetid://82960632692807"
+   }
+  },
   "5c4314655ffed6c8b44ce5e9f6c27ff1a6fa9de3df8f73bde81fc2cffb5549ed": {
    "Decal": {
     "assetId": "130622622604922",
@@ -10241,6 +11824,19 @@
      1.845036506652832
     ],
     "resolvedId": "rbxassetid://128178348378582"
+   }
+  },
+  "5c94df16f187e3aa7416dbe7ee7758f8b326326134a00d4911d27e9ce220760a": {
+   "Model": {
+    "assetId": "98485249482554",
+    "firstUsedBy": "candela_city/Submesh_22_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     339.766205,
+     286.739624,
+     367.885132
+    ],
+    "resolvedId": "rbxassetid://120793948655587"
    }
   },
   "5ca4825ff91865f7b11a83199b30cb6b4fdcbd68abe7ff5bf5121d564180be4f": {
@@ -10405,6 +12001,19 @@
     "assetId": "71886333386791",
     "firstUsedBy": "scotland/stktex_generic_tilesB.png",
     "resolvedId": "rbxassetid://117867162187237"
+   }
+  },
+  "5e3a62d93fd9248767fe74005877ded4cdaf1ba684e845bd3fb53668210b2bcf": {
+   "Model": {
+    "assetId": "84423576348006",
+    "firstUsedBy": "candela_city/Submesh_27_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     209.136963,
+     20.943462,
+     146.204941
+    ],
+    "resolvedId": "rbxassetid://75570046591688"
    }
   },
   "5e4283e6dec60aab838c4d9949b1dffaa561fd3ddf8ed21cc6f9e3fd15d856ed": {
@@ -10682,6 +12291,19 @@
     "assetId": "134567328620432",
     "firstUsedBy": "black_forest/sign.png",
     "resolvedId": "rbxassetid://73625871209087"
+   }
+  },
+  "608ded079c855c3d2ec3a9aae044340265fa00d8e7b3f308ac0b7de5ace4e921": {
+   "Model": {
+    "assetId": "119665257230030",
+    "firstUsedBy": "cocoa_temple/AuxWaterPond_00_jungleWater",
+    "importFlipY180": true,
+    "meshSize": [
+     257.75177,
+     0.000111,
+     212.639099
+    ],
+    "resolvedId": "rbxassetid://112116510572970"
    }
   },
   "6093470a132e08a5079cdb515ca7d8767948580aad55dbafa3df9921e7d73160": {
@@ -11019,6 +12641,13 @@
     "resolvedId": "rbxassetid://70442083910509"
    }
   },
+  "63a19e7bd5260bb518d8ba6226281e12682d2b7e2b9b0b14cc24feef4cb6496b": {
+   "Decal": {
+    "assetId": "127950287155757",
+    "firstUsedBy": "candela_city/leNautile_menu_substitute_cc0.png",
+    "resolvedId": "rbxassetid://81741694051649"
+   }
+  },
   "63de4031c302875db903a2078090d844cd2c4095e439a942311aecc5a4f98cc6": {
    "Model": {
     "assetId": "106314552435654",
@@ -11296,11 +12925,50 @@
     "resolvedId": "rbxassetid://122138138241691"
    }
   },
+  "65d526e040a3b3067529eefd55422ac7a2e17e8288171eefb727b61287b8060a": {
+   "Model": {
+    "assetId": "134892894768459",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_b_00_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     5.424002,
+     5.864,
+     6.234058
+    ],
+    "resolvedId": "rbxassetid://116416836857942"
+   }
+  },
+  "65ff89a12e2c3591cd4f31d27f856a0ba0b24f60291df8da4d68615693ea2de0": {
+   "Model": {
+    "assetId": "117830665602216",
+    "firstUsedBy": "candela_city/Lib_gfx_fireworkTube_a_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.299036,
+     0.334334,
+     0.284398
+    ],
+    "resolvedId": "rbxassetid://113033298331189"
+   }
+  },
   "6653ec27c2da448cdcc8e08797e974f335a9d9fde889380756d19d9566cfe0eb": {
    "Decal": {
     "assetId": "71253344144940",
     "firstUsedBy": "cornfield_crossing/sshot-cornfield_crossing.jpg",
     "resolvedId": "rbxassetid://87469643788705"
+   }
+  },
+  "66557c2a8ac0a989382f84c3d98b4ca6552e64bf0c9b848d156cb6bf537c8a1f": {
+   "Model": {
+    "assetId": "98197054783145",
+    "firstUsedBy": "candela_city/Lib_stklib_oldLightBulbGroup_01_stk_glassOrangeCocktail_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.725467,
+     3.044425,
+     0.866025
+    ],
+    "resolvedId": "rbxassetid://83018066323467"
    }
   },
   "6684709a46576ccb994627618369cb29c57dfed7ce279ce07019646ababa12ea": {
@@ -11565,6 +13233,19 @@
     "resolvedId": "rbxassetid://138938345273754"
    }
   },
+  "68f09edf02319abfbf8cad2c70660c5553fd8e30dc6c17f6294433165305f941": {
+   "Model": {
+    "assetId": "92351235202287",
+    "firstUsedBy": "candela_city/Submesh_40_stklib_conifer_a_low",
+    "importFlipY180": true,
+    "meshSize": [
+     198.634583,
+     80.576691,
+     148.343506
+    ],
+    "resolvedId": "rbxassetid://82250161329997"
+   }
+  },
   "68ffb065fcfaed21fd669f4b5b7ff499c83dc80d7a25fbcaa945e6c7469d14fe": {
    "Model": {
     "assetId": "79769063245048",
@@ -11687,6 +13368,19 @@
     "assetId": "106357593924566",
     "firstUsedBy": "snowmountain/winter_sky_2.jpg",
     "resolvedId": "rbxassetid://139195993050297"
+   }
+  },
+  "6a8842b663a426a7ff2653540194a910062078f59b0691bcc34c8d6874e1cc6b": {
+   "Model": {
+    "assetId": "116800928690061",
+    "firstUsedBy": "cocoa_temple/Submesh_07_stk_generic_dirtRoad_a",
+    "importFlipY180": true,
+    "meshSize": [
+     407.093109,
+     25.573387,
+     441.774353
+    ],
+    "resolvedId": "rbxassetid://75146033133544"
    }
   },
   "6abe0690c5064dda41fe900f6e3ff8ce492e17ae31bb3ff7a55e2dd33a8474ca": {
@@ -12144,6 +13838,19 @@
     "resolvedId": "rbxassetid://116592388194086"
    }
   },
+  "6eecb296171322225f7ef067e681b222ca08ba5efc4c21daf4d3f02dabd6fa0a": {
+   "Model": {
+    "assetId": "103325642956969",
+    "firstUsedBy": "candela_city/AuxStartSign_00_stkflag_pinkStartingLine_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1e-06,
+     2.0,
+     5.8
+    ],
+    "resolvedId": "rbxassetid://113099286144690"
+   }
+  },
   "6ef9ba3402e47ae8e4171fb80816e59c6538f93a5f3647f4fed5d6e69df331a5": {
    "Model": {
     "assetId": "133275231426455",
@@ -12240,6 +13947,19 @@
      2.0000007152557373
     ],
     "resolvedId": "rbxassetid://115573493705924"
+   }
+  },
+  "6f8120489accf65de584f1a46f1278909695a0f3be3145b18fc34b0ad6a43c9d": {
+   "Model": {
+    "assetId": "100582968557872",
+    "firstUsedBy": "cocoa_temple/Submesh_05_stk_generic_colorfabricA",
+    "importFlipY180": true,
+    "meshSize": [
+     92.656937,
+     11.937376,
+     98.841782
+    ],
+    "resolvedId": "rbxassetid://82619931929136"
    }
   },
   "6f9798fefbae3d764a10fdf920a3f58688a510bf0d0fe639b61aee39a26a09a5": {
@@ -12386,6 +14106,19 @@
      55.469825744628906
     ],
     "resolvedId": "rbxassetid://123081765194578"
+   }
+  },
+  "708bbcf92d01f9ae094953d65f0c5677182b2128b816e46a7a9262cbad670391": {
+   "Model": {
+    "assetId": "122430485153978",
+    "firstUsedBy": "cocoa_temple/AuxBigJumpPad_02_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     4.524722,
+     2.933142,
+     24.705894
+    ],
+    "resolvedId": "rbxassetid://102225682825606"
    }
   },
   "70db94b19ecb2a2e0e717e0489e9a3f5e13090472d4226184637ff9c238fd64e": {
@@ -12719,6 +14452,19 @@
     "resolvedId": "rbxassetid://136466781866871"
    }
   },
+  "73742ded0aef38176ceee4b79f329d33812d4330ed96eba960722c366852a1fc": {
+   "Model": {
+    "assetId": "89524521342089",
+    "firstUsedBy": "candela_city/Lib_gfx_meteorit_a_00_stktex_generic_lavaA",
+    "importFlipY180": true,
+    "meshSize": [
+     2.050496,
+     2.050497,
+     2.050496
+    ],
+    "resolvedId": "rbxassetid://114511814699822"
+   }
+  },
   "737f6d809f65bf157006e7e202402044b54bb135567aa03687113756e5506c79": {
    "Decal": {
     "assetId": "88873669605163",
@@ -12879,6 +14625,19 @@
     "resolvedId": "rbxassetid://140516484264152"
    }
   },
+  "75110e6e2d63aa0a8881d4ff82e4d64c0110af9240cbf80982ef7c4def20e736": {
+   "Model": {
+    "assetId": "106964527403828",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_02_stk_generic_asianRoof_b",
+    "importFlipY180": true,
+    "meshSize": [
+     24.785561,
+     7.68,
+     18.039835
+    ],
+    "resolvedId": "rbxassetid://71981852936948"
+   }
+  },
   "752ad378981e5cedc213d1c14a4d14628caab6c0238a307648906b10c2e90342": {
    "Model": {
     "assetId": "127796115194436",
@@ -12978,6 +14737,19 @@
     "resolvedId": "rbxassetid://80944406861709"
    }
   },
+  "75cfa5238467cd1876c5127f96799a572219a80801fdb7a993f1eaca9ee11806": {
+   "Model": {
+    "assetId": "103770881018665",
+    "firstUsedBy": "candela_city/Submesh_43_stktex_directionPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     36.584324,
+     0.601321,
+     57.849812
+    ],
+    "resolvedId": "rbxassetid://100003195219508"
+   }
+  },
   "75df3b35242dc41287b3bec8676a63cb57867a0d8319fcc80bd7b047fcdd748e": {
    "Model": {
     "assetId": "80361077536963",
@@ -12989,6 +14761,45 @@
      0.5400250554084778
     ],
     "resolvedId": "rbxassetid://79648498175490"
+   }
+  },
+  "75e27dccb0b766dfca2d420d640a53dfb0d03dc46f83fbaa6c96846b192e6a98": {
+   "Model": {
+    "assetId": "86098573607871",
+    "firstUsedBy": "cocoa_temple/Submesh_19_stktex_generic_WoodB",
+    "importFlipY180": true,
+    "meshSize": [
+     751.324097,
+     604.884888,
+     737.384155
+    ],
+    "resolvedId": "rbxassetid://90093775880577"
+   }
+  },
+  "75fa6d625a1c4ab322ea32c8dc4917242a47fe588ba02ca0dc2e6ad2fd721a76": {
+   "Model": {
+    "assetId": "99071996500934",
+    "firstUsedBy": "candela_city/Lib_stklib_slivianFountain_a_01_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.721294,
+     0.370499,
+     1.927875
+    ],
+    "resolvedId": "rbxassetid://105023946779694"
+   }
+  },
+  "760076cfedfa9a4dd63f420cd2f5c6bee638d8445f59d09e7b8599bf81fe0976": {
+   "Model": {
+    "assetId": "77595535252948",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_09_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     29.070478,
+     0.461983,
+     11.439164
+    ],
+    "resolvedId": "rbxassetid://108951092784907"
    }
   },
   "7603a53bc98c951a94ba0594a93225e9be5028695b1e44269b99bc48826a4cdb": {
@@ -13015,6 +14826,19 @@
      598.4917602539062
     ],
     "resolvedId": "rbxassetid://129244679779609"
+   }
+  },
+  "762ba2f8ee64d811f213b389f18b5549b71dc0c161ee3db24d52c92c5672a8af": {
+   "Model": {
+    "assetId": "137041887982766",
+    "firstUsedBy": "candela_city/Submesh_21_stk_generic_gridA",
+    "importFlipY180": true,
+    "meshSize": [
+     397.219482,
+     0.001678,
+     199.67981
+    ],
+    "resolvedId": "rbxassetid://73613344911109"
    }
   },
   "7649c4caec8ae97360504d80661f0d5202ec42629d7aed92fd158099624ae98b": {
@@ -13076,6 +14900,20 @@
     "resolvedId": "rbxassetid://120525333748726"
    }
   },
+  "76768875ab61272c8bb418ed890e71c701ec2ec09ba37050708fe0cf236cbf3e": {
+   "Decal": {
+    "assetId": "89235931429304",
+    "firstUsedBy": "candela_city/stktex_directionPattern_a.png",
+    "resolvedId": "rbxassetid://121695836432840"
+   }
+  },
+  "767954859d8dc3307585898bcb9d7085902e18d353db672b5d0dc62d95c2755c": {
+   "Decal": {
+    "assetId": "129590534414101",
+    "firstUsedBy": "cocoa_temple/stktex_aztecRope_a.png",
+    "resolvedId": "rbxassetid://87259766871011"
+   }
+  },
   "767a4bd4a766e92b028d715eb20b13178d1dc96cd3204901ba6fd49b2cee1faa": {
    "Decal": {
     "assetId": "111620674950451",
@@ -13088,6 +14926,19 @@
     "assetId": "135710911783857",
     "firstUsedBy": "minigolf/rock_grey.jpg",
     "resolvedId": "rbxassetid://95788748532445"
+   }
+  },
+  "768a4841b2c1158456eb0dac6c677e2b54a07b1d62e11e947341f8905beae7dc": {
+   "Model": {
+    "assetId": "104392213987569",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecFountain_a_00_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     5.722501,
+     5.292031,
+     5.292031
+    ],
+    "resolvedId": "rbxassetid://110407653997006"
    }
   },
   "76906a303740cf1b5fd1f2fdbdbe3f9212918cdedc42081f7527b8d3362cb724": {
@@ -13229,6 +15080,19 @@
     "resolvedId": "rbxassetid://86397370516330"
    }
   },
+  "77960610c6e8e7eb3fe8b2b999b6a613ddc74d768be85e76ff0022ba06f1bc11": {
+   "Model": {
+    "assetId": "78825259473152",
+    "firstUsedBy": "cocoa_temple/AuxRoadNormal_05_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     20.486988,
+     20.977222,
+     108.143776
+    ],
+    "resolvedId": "rbxassetid://94625254596910"
+   }
+  },
   "77a9127ed11c362f57087aa24b4064cfb050a7ac0f1194d9353cc5c1fa5152d0": {
    "Model": {
     "assetId": "120648292477046",
@@ -13262,6 +15126,19 @@
     "resolvedId": "rbxassetid://113516606698263"
    }
   },
+  "780d222c6d81441339fb3e22f807cd21368ed893e762ae6805be490346f59828": {
+   "Model": {
+    "assetId": "79625291779992",
+    "firstUsedBy": "cocoa_temple/AuxCocoaShredder_00_stk_blueMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.917158,
+     31.127117,
+     31.127117
+    ],
+    "resolvedId": "rbxassetid://84138731488644"
+   }
+  },
   "783bdfef4cbf7f3fcd506826c0e95328d802ad712ec2818fec0c57e07a5801be": {
    "Model": {
     "assetId": "81333768621430",
@@ -13282,6 +15159,19 @@
     "resolvedId": "rbxassetid://128533647293180"
    }
   },
+  "78617d9287268e37de274e8567e2862a18839ce612dc9db9406f4e668ed582f7": {
+   "Model": {
+    "assetId": "109257208466676",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_00_stk_futureBox_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.300625,
+     0.597503,
+     0.300623
+    ],
+    "resolvedId": "rbxassetid://112950436304257"
+   }
+  },
   "7862cbed5124cddba51273d91c80edbde44ccf8618929e10b5eded3dcb47cea9": {
    "Model": {
     "assetId": "92025592352758",
@@ -13293,6 +15183,32 @@
      74.82766723632812
     ],
     "resolvedId": "rbxassetid://134322458987481"
+   }
+  },
+  "78802a324233645d83f9fa3c61ee1740c93e4b1070778df525fcc4d86a187a39": {
+   "Model": {
+    "assetId": "81431395596924",
+    "firstUsedBy": "candela_city/Submesh_50_stktex_generic_gravelA",
+    "importFlipY180": true,
+    "meshSize": [
+     210.930817,
+     6.927738,
+     146.631592
+    ],
+    "resolvedId": "rbxassetid://88780074675664"
+   }
+  },
+  "78835f3eb33740950b710d974257f96617494c827510f4249e4faace5beac1e4": {
+   "Model": {
+    "assetId": "104521009585239",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_08_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     32.309677,
+     19.796783,
+     18.172081
+    ],
+    "resolvedId": "rbxassetid://72958351794563"
    }
   },
   "78a62974ff0f5934a3cc288339f9c9549d9bef3b2b359456f36e57b15ecb69f7": {
@@ -13365,6 +15281,19 @@
      18.41949462890625
     ],
     "resolvedId": "rbxassetid://76740323212653"
+   }
+  },
+  "7912ed7fcda7fcd379aa4df92e1696ee0a02052f3c87422c0440c0def592486c": {
+   "Model": {
+    "assetId": "95405242989030",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_03_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     16.725128,
+     10.753807,
+     19.668495
+    ],
+    "resolvedId": "rbxassetid://117592726789022"
    }
   },
   "79168073fbc1da39615fa233540e010320b7bcbc170b260b30c7df8223c71dda": {
@@ -13498,6 +15427,19 @@
     "resolvedId": "rbxassetid://122263239087553"
    }
   },
+  "7a972bd019b5399a3cb940c47da0c295cbe157a8c9d1c975204db6065a48fd86": {
+   "Model": {
+    "assetId": "78375809367625",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_04_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     25.203461,
+     7.68,
+     18.459528
+    ],
+    "resolvedId": "rbxassetid://103642329096108"
+   }
+  },
   "7ab397f8f153dbfa1de6c2e6e2557f33dce0326680cfb21690b4a5be48af13ad": {
    "Decal": {
     "assetId": "91823504254213",
@@ -13531,6 +15473,19 @@
     "resolvedId": "rbxassetid://133858505067516"
    }
   },
+  "7ad4345af3d36c29f83f8280a1902a1e2298b23d513e845f38324429d783eac4": {
+   "Model": {
+    "assetId": "115734035681871",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_a_03_stktex_generic_stoneWallA",
+    "importFlipY180": true,
+    "meshSize": [
+     10.06536,
+     3.125114,
+     7.166533
+    ],
+    "resolvedId": "rbxassetid://107298416263601"
+   }
+  },
   "7af3aa30b3dabd3fc24c09fdadb5475dfac9679b0bc3d2c0e3c6cc729376b25a": {
    "Model": {
     "assetId": "106007733154537",
@@ -13555,6 +15510,19 @@
      309.0338134765625
     ],
     "resolvedId": "rbxassetid://72040414863159"
+   }
+  },
+  "7b3849e2f791e564674ac5b0b0284679a4c7ceb6f1fdac402a333ba21d591c0a": {
+   "Model": {
+    "assetId": "121048142488515",
+    "firstUsedBy": "candela_city/Submesh_02_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     115.31263,
+     6.852993,
+     203.296753
+    ],
+    "resolvedId": "rbxassetid://116922188173530"
    }
   },
   "7b5290991430deb29419abbaffddcfc07e448904fc1c2e9d5827d460578a0a4a": {
@@ -13938,6 +15906,19 @@
     "resolvedId": "rbxassetid://100446472996780"
    }
   },
+  "7e8e236a201f06b153bebfb8781257cdf732258c43813e43dce68f8f0b1b81c9": {
+   "Model": {
+    "assetId": "117652383342641",
+    "firstUsedBy": "cocoa_temple/Submesh_01_gfx_booster_AlphaTest",
+    "importFlipY180": true,
+    "meshSize": [
+     223.943756,
+     8.009399,
+     470.509155
+    ],
+    "resolvedId": "rbxassetid://113089436718642"
+   }
+  },
   "7e918e7d95ca7cf0c60560243a7370ee5a4e095c644f68e3564206b5d2cbb42d": {
    "Decal": {
     "assetId": "114957876678639",
@@ -14044,11 +16025,31 @@
     "resolvedId": "rbxassetid://115416592560539"
    }
   },
+  "7f8daa747526cb75d36f62b8503a77971fafad2974c855ad69f13bf32dd640fe": {
+   "Decal": {
+    "assetId": "131299402908419",
+    "firstUsedBy": "cocoa_temple/stktex_generic_aztekWall_a_Normal.png",
+    "resolvedId": "rbxassetid://99290929654960"
+   }
+  },
   "7f9ff817426bea5eab53d8cb6ee206c1bf7fccd4a30c8adf1d22f7c79ac4a576": {
    "Decal": {
     "assetId": "125847945668334",
     "firstUsedBy": "olivermath/tv.png",
     "resolvedId": "rbxassetid://114686190572648"
+   }
+  },
+  "7fad43477710546cc6844d6a1f20974495d9a7a9c71de473f2c728c96b877a62": {
+   "Model": {
+    "assetId": "77992212991509",
+    "firstUsedBy": "cocoa_temple/Submesh_17_stktex_aztecRope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     73.676575,
+     3.540632,
+     68.517784
+    ],
+    "resolvedId": "rbxassetid://139450310950268"
    }
   },
   "7fd205743ccab3966162201c57cf55be1e4a86426ee1c565c26b487e6fc049a5": {
@@ -14102,6 +16103,13 @@
      8.492607116699219
     ],
     "resolvedId": "rbxassetid://108829840968612"
+   }
+  },
+  "806610b81ef238a78c1aba490353056258407a4a3a3dc6de4fad0fc1c57d56f8": {
+   "Decal": {
+    "assetId": "109958935303395",
+    "firstUsedBy": "cocoa_temple/stktex_generic_waterAztekWallA.png",
+    "resolvedId": "rbxassetid://133034473249674"
    }
   },
   "806781ea683b1ff32c78e46f3f416f1920edef4ac8f1cb04824a78d5ec6c73f4": {
@@ -14168,6 +16176,19 @@
      4.976795196533203
     ],
     "resolvedId": "rbxassetid://98310629756675"
+   }
+  },
+  "80fdf43141f3476f63f553e89f077cb855c8a343038ec86bbd8113198d986ecd": {
+   "Model": {
+    "assetId": "99975798724980",
+    "firstUsedBy": "cocoa_temple/Submesh_28_stktex_generic_waterAztekWallA",
+    "importFlipY180": true,
+    "meshSize": [
+     462.943604,
+     50.438267,
+     411.250488
+    ],
+    "resolvedId": "rbxassetid://78932299865738"
    }
   },
   "8122c4e3419656ba214d8cfd73a9882be7cac130b536496b1addb0cc3b121011": {
@@ -14314,6 +16335,19 @@
     "resolvedId": "rbxassetid://136590335456051"
    }
   },
+  "8212f35c63c3b62547aec0c1abfe77449a25a4de032a8805cd9a2cedfd4622e7": {
+   "Model": {
+    "assetId": "104684422735404",
+    "firstUsedBy": "candela_city/Submesh_25_stk_generic_sand_a_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1386.051758,
+     155.20961,
+     1443.261719
+    ],
+    "resolvedId": "rbxassetid://118259507423551"
+   }
+  },
   "8221e40819f005028645443495756abd19289bdfcecf8053c2295a95d76f1a07": {
    "Decal": {
     "assetId": "139417606351929",
@@ -14411,6 +16445,13 @@
      460.54876708984375
     ],
     "resolvedId": "rbxassetid://76870748872820"
+   }
+  },
+  "82ec9e35477039070c2bafb12889a8576d4e6703b576869092082c8d27a10223": {
+   "Decal": {
+    "assetId": "117518691776509",
+    "firstUsedBy": "cocoa_temple/stkflag_valverdeVertical_a.png",
+    "resolvedId": "rbxassetid://136557970805181"
    }
   },
   "83032a4454e3326478aeba297e3c885cf5d0f7e98dabba8606862c65c8f4937e": {
@@ -14616,11 +16657,57 @@
     "resolvedId": "rbxassetid://114744614161798"
    }
   },
+  "84260cb21daf52d1c4cffe987a568a5a17eb0893bb5d39960aeb918f36c06b04": {
+   "Model": {
+    "assetId": "86189439186091",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztekTorch_a_03_stktex_generic_aztekWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.286921,
+     2.003019,
+     2.263077
+    ],
+    "resolvedId": "rbxassetid://72712533280041"
+   }
+  },
+  "84514709b20f8ed3b848bbae5c11820bbb73df96d5b4ac3de2710e409e34bdae": {
+   "Model": {
+    "assetId": "131757471991494",
+    "firstUsedBy": "candela_city/Submesh_16_stk_generic_asianRoof_b",
+    "importFlipY180": true,
+    "meshSize": [
+     83.917046,
+     20.528992,
+     79.569588
+    ],
+    "resolvedId": "rbxassetid://126554809710946"
+   }
+  },
   "84683d030cfbd7549e5d90bbc63faa412669844735888180421bfb40973e6884": {
    "Decal": {
     "assetId": "85306404300617",
     "firstUsedBy": "scotland/mozillas_pub.png",
     "resolvedId": "rbxassetid://91491906182612"
+   }
+  },
+  "847e612000c46fc59c7bf39cd06e4c33f183979323e4e0965676cab060a2be19": {
+   "Decal": {
+    "assetId": "82750960800093",
+    "firstUsedBy": "cocoa_temple/stktex_generic_WoodE.png",
+    "resolvedId": "rbxassetid://88402278489946"
+   }
+  },
+  "84d570ffb98834e62d22729f577e544e83baa5307e8f41e9bd0c15bdcbc7a68f": {
+   "Model": {
+    "assetId": "89366972505390",
+    "firstUsedBy": "cocoa_temple/AuxRoadNormal_02_stkflag_greenCheckBorard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     16.024981,
+     9.267597,
+     72.955154
+    ],
+    "resolvedId": "rbxassetid://115877387301115"
    }
   },
   "84d951205bfeb67fdd2d30fee7f56b56d1d062d42afb015c1fe4d1dff48d9e56": {
@@ -14687,6 +16774,13 @@
      0.010450415313243866
     ],
     "resolvedId": "rbxassetid://113265316636697"
+   }
+  },
+  "8562a9d2bcbfbc93079ab67e9c236fc979a0306bc17ade6e8ab2e7b29b091290": {
+   "Decal": {
+    "assetId": "80240101599884",
+    "firstUsedBy": "candela_city/stktex_generic_gravelA.png",
+    "resolvedId": "rbxassetid://115605070520020"
    }
   },
   "856d52ce59acb102d10d94bfc241299b72cf11a35defa990319de7dbbda16b85": {
@@ -14781,6 +16875,19 @@
     "resolvedId": "rbxassetid://100053179813750"
    }
   },
+  "86507adf8dd2160cb06540f61a2190f2a544fdac3b15432ebe2a53989a4b34bf": {
+   "Model": {
+    "assetId": "87875311098714",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_03_stk_generic_brickA",
+    "importFlipY180": true,
+    "meshSize": [
+     0.791683,
+     28.957327,
+     2.770877
+    ],
+    "resolvedId": "rbxassetid://134534001883548"
+   }
+  },
   "8663108bc6a89933e4f0d33408a9e7cbadd8b8b8de529b5dd971c2edec3d8a91": {
    "Model": {
     "assetId": "77574620021289",
@@ -14794,11 +16901,57 @@
     "resolvedId": "rbxassetid://71283087374422"
    }
   },
+  "86a0e921a3a603a3388aac522c93dbf1cf228cf75409dcb45265d8a753b33954": {
+   "Model": {
+    "assetId": "97302487021199",
+    "firstUsedBy": "candela_city/AuxStartSignPattern_00_stkflag_blueCheckBorard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2e-06,
+     2.554644,
+     22.062302
+    ],
+    "resolvedId": "rbxassetid://100406944955948"
+   }
+  },
   "86bc4492b1af244f1b9e65057ac2b5c5a83731eeea96b33b7e3a768a5a34652a": {
    "Decal": {
     "assetId": "110730869625901",
     "firstUsedBy": "volcano_island/palmtree3.jpg",
     "resolvedId": "rbxassetid://85097614285820"
+   }
+  },
+  "86d544e064ad932cb4beb499a8ac036fff4530dbb7fd32abd34590d07ab8f150": {
+   "Decal": {
+    "assetId": "129620711159235",
+    "firstUsedBy": "candela_city/leRegent_poster_substitute_cc0.png",
+    "resolvedId": "rbxassetid://76783888969021"
+   }
+  },
+  "870ecb105649d9dd28deb85d398680761c47c19d800467b995226546cddaea73": {
+   "Model": {
+    "assetId": "70589322153866",
+    "firstUsedBy": "candela_city/AuxClockworkB_02_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     83.027374,
+     36.403786,
+     83.027382
+    ],
+    "resolvedId": "rbxassetid://104385762664936"
+   }
+  },
+  "8734f5a6858eda12a806ce72b40e7f9e633e00bac11cf9af3c85d3487f730cfb": {
+   "Model": {
+    "assetId": "124245583249701",
+    "firstUsedBy": "candela_city/Lib_stklib_pinkRibbon_a_01_stktex_pinkRibbonFabric_diff_a",
+    "importFlipY180": true,
+    "meshSize": [
+     15.193726,
+     0.948209,
+     5.015556
+    ],
+    "resolvedId": "rbxassetid://108426607058317"
    }
   },
   "87538dc063e2727f1a3f20c7db520d7da96e20a4b46769be8e605b620f5a08e9": {
@@ -14825,6 +16978,13 @@
      8.99912166595459
     ],
     "resolvedId": "rbxassetid://134599371253924"
+   }
+  },
+  "876b93244f1889f7c4ae97d31ac2a2671755c79c1581e1ef22e2b718db5ac4f7": {
+   "Decal": {
+    "assetId": "96142024361919",
+    "firstUsedBy": "cocoa_temple/stktex_jungleLiana_a.png",
+    "resolvedId": "rbxassetid://112186293081931"
    }
   },
   "878cf2306037b8324d8c57fd5f67aaade5fca7a13d5025e62f2c954a2e84feb2": {
@@ -14900,6 +17060,19 @@
     "resolvedId": "rbxassetid://110385909367810"
    }
   },
+  "88f742a46e48262e738c524f1082a0260d201e214d2f6b7a236d701f8e538483": {
+   "Model": {
+    "assetId": "72655516380753",
+    "firstUsedBy": "candela_city/Lib_stklib_slivianFountain_a_05_stktex_waterfall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.795634,
+     1.782028,
+     1.917546
+    ],
+    "resolvedId": "rbxassetid://105969118903989"
+   }
+  },
   "8901e136078f13ded2250a1b0819e6d67f135debacc8d0a688a0f7d9c79fdfae": {
    "Decal": {
     "assetId": "115705816258717",
@@ -14918,6 +17091,19 @@
      798.6064453125
     ],
     "resolvedId": "rbxassetid://97000778694923"
+   }
+  },
+  "8935d05c4e5bdb6976339e79b61e2d26f3396cfae54b7e3fba30defe3bf1c61c": {
+   "Model": {
+    "assetId": "72287853760912",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_04_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     36.089046,
+     7.68,
+     18.45953
+    ],
+    "resolvedId": "rbxassetid://102486962438209"
    }
   },
   "8940cf265f4ae1f2be907a8ef8fa67e7d4d1fd2d4f84bc3ef00e313e31f196b4": {
@@ -14954,6 +17140,19 @@
     "resolvedId": "rbxassetid://97513619569820"
    }
   },
+  "89bb579791ac04772fb5211acde03739f72dfa1c17496e6e4b068d60fbe5f5e4": {
+   "Model": {
+    "assetId": "133318348019149",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianClock_a_05_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     11.527687,
+     59.550846,
+     11.527687
+    ],
+    "resolvedId": "rbxassetid://127311700246073"
+   }
+  },
   "89c08d05559cda54223783bd47d01a78d2b516f4b6c33b471e39388420773af3": {
    "Model": {
     "assetId": "125352741118025",
@@ -14981,6 +17180,19 @@
     "resolvedId": "rbxassetid://89285261958432"
    }
   },
+  "8a5bd530e222949626b6c9a5a01c1a06ec3ede403ca58e6d5b7edf075d48e836": {
+   "Model": {
+    "assetId": "71401081965139",
+    "firstUsedBy": "candela_city/AuxGondola_02_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.563265,
+     3.37072,
+     17.816727
+    ],
+    "resolvedId": "rbxassetid://71086334146784"
+   }
+  },
   "8a68102de51edd139632efef8f682d519eeeca390e1fd08117afbbab6bf43540": {
    "Model": {
     "assetId": "106110658430572",
@@ -15001,6 +17213,19 @@
     "resolvedId": "rbxassetid://81681363316419"
    }
   },
+  "8a840ed764e8d42758de15066a98cab07c5d490b64223aa28484a10191b3876e": {
+   "Model": {
+    "assetId": "128325767125707",
+    "firstUsedBy": "candela_city/AuxElevatorA1_03_stkcrowd_lowPoly_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.295349,
+     1.924208,
+     2.890543
+    ],
+    "resolvedId": "rbxassetid://103633364277134"
+   }
+  },
   "8a86a4f1420d4bdd46fbde5f14b505e7cc6567ece53703bc76e3d8f9eae31fdc": {
    "Model": {
     "assetId": "83655228991499",
@@ -15012,6 +17237,13 @@
      444.7589111328125
     ],
     "resolvedId": "rbxassetid://113325127168599"
+   }
+  },
+  "8a982468fdb247a5ab98e5d274d58799306ef8de5da012111289a63ff3314217": {
+   "Decal": {
+    "assetId": "115217741958778",
+    "firstUsedBy": "candela_city/stk_generic_Stucco_c.png",
+    "resolvedId": "rbxassetid://93328594589149"
    }
   },
   "8aaaee37535e980a8bfcb46788dfccfb50b54afafb606f32d7c8ed93aa2ff86d": {
@@ -15074,11 +17306,31 @@
     "resolvedId": "rbxassetid://111210827387697"
    }
   },
+  "8b039279dd5140fd3195db4976e7133249dd4058501e96593c8d0486b2c6fd0e": {
+   "Model": {
+    "assetId": "80337141646707",
+    "firstUsedBy": "cocoa_temple/Submesh_09_stk_generic_thatch_a",
+    "importFlipY180": true,
+    "meshSize": [
+     15.334473,
+     4.299448,
+     14.365663
+    ],
+    "resolvedId": "rbxassetid://125306906654151"
+   }
+  },
   "8b17e177c493bea63afee228526de7dcd93e106d383bbbfa9c33e58c59b974c9": {
    "Decal": {
     "assetId": "134183581623391",
     "firstUsedBy": "stk_enterprise/trak3_base1-2.png",
     "resolvedId": "rbxassetid://136485451860097"
+   }
+  },
+  "8b20edb6ecf3b021677c8250166fc09856120f3323a8bd3de98b77b7378faf65": {
+   "Decal": {
+    "assetId": "76521536165389",
+    "firstUsedBy": "cocoa_temple/skybox_aa.jpg",
+    "resolvedId": "rbxassetid://86392843056775"
    }
   },
   "8b4ffda4786d8a572604f031bcb07bb674dd4f51d16be625c98d9d0b5bdb93fa": {
@@ -15092,6 +17344,13 @@
      1.9743565320968628
     ],
     "resolvedId": "rbxassetid://80269662586178"
+   }
+  },
+  "8b60001f90e4e624c6d11f62e84ed6e7ba17d96bd73b5b8298a8e11e7c37635a": {
+   "Decal": {
+    "assetId": "83578486280347",
+    "firstUsedBy": "candela_city/stktex_stopPattern_a.png",
+    "resolvedId": "rbxassetid://139527434145956"
    }
   },
   "8b6e4226d30aaea354f33dc9f67fa89f9a009ed06470cf47777f2e9d9d920cde": {
@@ -15133,6 +17392,19 @@
     "resolvedId": "rbxassetid://73401436591944"
    }
   },
+  "8b9214901c38731a17d1da24299bd6f369964fb9ec0b129c561ff5c2175f3e52": {
+   "Model": {
+    "assetId": "118863560139383",
+    "firstUsedBy": "candela_city/AuxClockworkA_00_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     123.282143,
+     0.40003,
+     123.28212
+    ],
+    "resolvedId": "rbxassetid://71412707664215"
+   }
+  },
   "8ba42f8013138cf8a8b7b531ad0b715e60f2f7adb892390b885635c9aa46898d": {
    "Model": {
     "assetId": "120605720963039",
@@ -15172,6 +17444,19 @@
     "resolvedId": "rbxassetid://127131003164770"
    }
   },
+  "8c2700657bb9239744f1ef12ba93d7afd3eb4301f49aecadc91dbe1693ff12e5": {
+   "Model": {
+    "assetId": "86896126769903",
+    "firstUsedBy": "candela_city/AuxClockworkB_00_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     84.94754,
+     3.601401,
+     84.947517
+    ],
+    "resolvedId": "rbxassetid://103064137437247"
+   }
+  },
   "8c53a8665f13aab1d06e668dbcb22366d69bf23d759652f8d84f34bd5c9ebb4b": {
    "Model": {
     "assetId": "102299780887061",
@@ -15183,6 +17468,19 @@
      0.40000900626182556
     ],
     "resolvedId": "rbxassetid://125587760227317"
+   }
+  },
+  "8c805d9e5c77478974018fa4bfd90632dc630da4a21e60cd426f46979df76d74": {
+   "Model": {
+    "assetId": "122633020870794",
+    "firstUsedBy": "candela_city/AuxGondola_05_stktex_waterfall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.122652,
+     2.10393,
+     5.150879
+    ],
+    "resolvedId": "rbxassetid://115707635091216"
    }
   },
   "8caa9785b1c34734c9e5d80921aaf361c507e82e6ba1d98fdf69e0c691b8b493": {
@@ -15230,6 +17528,19 @@
      7.944948196411133
     ],
     "resolvedId": "rbxassetid://119072512961375"
+   }
+  },
+  "8d06a53cc898c60c6de9d5bfbd8d1d1d2efb55558e15a2ad83f9dc3ae87e759f": {
+   "Model": {
+    "assetId": "81861361956221",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_13_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     40.323429,
+     15.258677,
+     0.083043
+    ],
+    "resolvedId": "rbxassetid://74507898970667"
    }
   },
   "8d0df7646bc6bc248c7989d0fd00c68dabf1bcd6ed5accd89b521c841e78370d": {
@@ -15282,6 +17593,19 @@
      10.525113105773926
     ],
     "resolvedId": "rbxassetid://106316715605368"
+   }
+  },
+  "8d6a118f2ebdb833bd1c86c05941b31e371c9762f458d81814358d8e4625f985": {
+   "Model": {
+    "assetId": "85270137529157",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianGirl_a_05_stktex_silvianGirlBody_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.452622,
+     1.336931,
+     0.494216
+    ],
+    "resolvedId": "rbxassetid://78381372299913"
    }
   },
   "8d6cd22a3f0099317fa8bf37ed3d0da6b67ab255fc3ba65eeeb0515694ca17d5": {
@@ -15357,6 +17681,19 @@
     "resolvedId": "rbxassetid://75115913378930"
    }
   },
+  "8df9674642b796b6e710c0c3ccce94e9313547acd607bb9dd81457e9442bfb84": {
+   "Model": {
+    "assetId": "111171332336037",
+    "firstUsedBy": "candela_city/Submesh_38_stkflag_leRegentPosterLogo_a",
+    "importFlipY180": true,
+    "meshSize": [
+     24.52018,
+     17.420166,
+     22.883636
+    ],
+    "resolvedId": "rbxassetid://121563159548220"
+   }
+  },
   "8e0bd424314e6f7f635fe84f210dc64f7fa92a30260f91db0b401ccb978afa62": {
    "Decal": {
     "assetId": "90984363944875",
@@ -15375,6 +17712,19 @@
      13.607809066772461
     ],
     "resolvedId": "rbxassetid://123735381596353"
+   }
+  },
+  "8e1a60f1048a319eb1a7ccaffa656229a9c41dd72b320868f11ebe07851218f8": {
+   "Model": {
+    "assetId": "130991810321666",
+    "firstUsedBy": "candela_city/Submesh_06_oceanicWater_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1473.647827,
+     0.0,
+     1546.890503
+    ],
+    "resolvedId": "rbxassetid://125635709613591"
    }
   },
   "8e2cb75ab83cea079a041e556bb8ba01d1b20340cac0df0fa9ba68dc55c7d587": {
@@ -15401,6 +17751,13 @@
      208.48171997070312
     ],
     "resolvedId": "rbxassetid://119451742765433"
+   }
+  },
+  "8e7680663207cb6a0e1e98b7077de10d96501ddbe236eb44872c585d1b6baa70": {
+   "Decal": {
+    "assetId": "74498916014565",
+    "firstUsedBy": "cocoa_temple/stktex_generic_waterRockA.png",
+    "resolvedId": "rbxassetid://89364005559108"
    }
   },
   "8e7711945eef4cdb1d09ac608f0e7f886212ab18720e441c60e833b31a608218": {
@@ -15488,6 +17845,19 @@
     "resolvedId": "rbxassetid://140244270483198"
    }
   },
+  "8f1e46fda2d0e8567d2649c1de9e437f13a96a9f51533d4e96f32e358bddea02": {
+   "Model": {
+    "assetId": "125562261806001",
+    "firstUsedBy": "cocoa_temple/Submesh_03_stk_generic_borderA",
+    "importFlipY180": true,
+    "meshSize": [
+     326.121338,
+     12.90357,
+     87.263916
+    ],
+    "resolvedId": "rbxassetid://97645261078856"
+   }
+  },
   "8f388228327cceaa4c2bb07968a8a09510625f31989bb622ac468889eb408513": {
    "Decal": {
     "assetId": "103291314089306",
@@ -15533,6 +17903,32 @@
      65.24322509765625
     ],
     "resolvedId": "rbxassetid://135924269581828"
+   }
+  },
+  "8f908e178f7cfa801dc016e202dfc22ff952b79b6cb64c4f02211f17374938e2": {
+   "Model": {
+    "assetId": "71591670635503",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianGirl_a_06_stktex_silvianGirlFace_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.292399,
+     0.287228,
+     0.232496
+    ],
+    "resolvedId": "rbxassetid://123613722781713"
+   }
+  },
+  "8fc613f1e7e8678c1189b1619ce9285f5cc07b9c09076aec702cbc20540eec90": {
+   "Model": {
+    "assetId": "138100829161561",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_05_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     38.287766,
+     15.345581,
+     22.630007
+    ],
+    "resolvedId": "rbxassetid://127458261955898"
    }
   },
   "8fce454e6f20f2b989074624e1c0094d8c9afe160c079249d06abc1c41f75c67": {
@@ -15593,6 +17989,19 @@
     "assetId": "73289403523987",
     "firstUsedBy": "black_forest/birch_tree.png",
     "resolvedId": "rbxassetid://111053117519952"
+   }
+  },
+  "900fdbbcbbc3b8230246ea582499994af56752892ddc6c945e835b125c982c06": {
+   "Model": {
+    "assetId": "110950376170799",
+    "firstUsedBy": "cocoa_temple/AuxHotchocolate_00_stktex_generic_chocolateChunk_a",
+    "importFlipY180": true,
+    "meshSize": [
+     21.111082,
+     17.66964,
+     57.729942
+    ],
+    "resolvedId": "rbxassetid://124105245892346"
    }
   },
   "901f148eb6f33ae05dfdbf5e0d35d21e42aa64e9e3d35614c63457677779493e": {
@@ -15673,6 +18082,32 @@
     "resolvedId": "rbxassetid://76852135483910"
    }
   },
+  "90c37826d3982b35e4ec7a804f1b0279f4f48f87188b88fc35fb9b2b987da5d6": {
+   "Model": {
+    "assetId": "103948838255172",
+    "firstUsedBy": "candela_city/Submesh_10_stk_endLog_a",
+    "importFlipY180": true,
+    "meshSize": [
+     75.57312,
+     0.093836,
+     40.671829
+    ],
+    "resolvedId": "rbxassetid://81661125230576"
+   }
+  },
+  "9116d6ce03a084250e2dcbde74e7715f04e3afe499548251266145da8398fef8": {
+   "Model": {
+    "assetId": "106949810479274",
+    "firstUsedBy": "candela_city/Lib_gfx_fireworkTubeBlueSparks_a_00_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.149518,
+     0.167167,
+     0.142199
+    ],
+    "resolvedId": "rbxassetid://107772499659562"
+   }
+  },
   "91426eca075767b74686b1554f84c5ca187a68dccd11a112f3f00310bdf7e484": {
    "Model": {
     "assetId": "117795173930642",
@@ -15732,6 +18167,19 @@
     "resolvedId": "rbxassetid://71972526418122"
    }
   },
+  "919150f23c89b219f4070e6b2d91c00e26b3be4eb131725273bb749589d3f815": {
+   "Model": {
+    "assetId": "120123482251478",
+    "firstUsedBy": "candela_city/Submesh_17_stk_generic_brickA",
+    "importFlipY180": true,
+    "meshSize": [
+     265.65625,
+     40.422676,
+     303.332916
+    ],
+    "resolvedId": "rbxassetid://113407192042761"
+   }
+  },
   "91cdb583561fa95e32ee1380bee3968d6aeabca3ea863566074337b888467bfa": {
    "Model": {
     "assetId": "79657445771022",
@@ -15776,6 +18224,19 @@
     "assetId": "99516638000578",
     "firstUsedBy": "mines/mine_rock.png",
     "resolvedId": "rbxassetid://74223899169780"
+   }
+  },
+  "922ed67515a01320ff7d97687f8ef38dedc3715aad7c7df42f96bd5ab42fa0dd": {
+   "Model": {
+    "assetId": "131309381161348",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_05_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     23.521839,
+     15.345581,
+     22.630007
+    ],
+    "resolvedId": "rbxassetid://113996089613070"
    }
   },
   "9247709043c3475d25b74cab384441ca2fded2cb27c39104ffa3b21baedb737b": {
@@ -15916,6 +18377,19 @@
     "resolvedId": "rbxassetid://130556863263395"
    }
   },
+  "936a53a9025e8f87ce7251b9a7a9e60229e40c97bf288e92642d0155a94bed18": {
+   "Model": {
+    "assetId": "117286842740450",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianKiosk_a_02_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.048007,
+     1.281579,
+     3.048007
+    ],
+    "resolvedId": "rbxassetid://83765706594240"
+   }
+  },
   "936c5cc4f340460c53687f780ad794ab7f2ebb980a35e2ba86c4a3f525af042f": {
    "Model": {
     "assetId": "102997644221601",
@@ -15940,6 +18414,19 @@
      0.8646054863929749
     ],
     "resolvedId": "rbxassetid://113705571648484"
+   }
+  },
+  "939260eed7b745fb7648667d5e3f0011bf491bbc078012fb890073e280cf5b75": {
+   "Model": {
+    "assetId": "80490525323102",
+    "firstUsedBy": "candela_city/Submesh_33_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     432.425354,
+     58.828224,
+     238.35759
+    ],
+    "resolvedId": "rbxassetid://112396057155593"
    }
   },
   "9392b92e91f9ab0d50a2b682a9b6916b6dd70512018ff03cafbd2a1f95f95f5a": {
@@ -15968,6 +18455,13 @@
     "resolvedId": "rbxassetid://107295413502469"
    }
   },
+  "93a71837ad8d01b8e5e21da95ee972f25276926e6701f42a714a5150504dceab": {
+   "Decal": {
+    "assetId": "74499900415049",
+    "firstUsedBy": "candela_city/lib_stklib_silviangirl_a_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://95095979031852"
+   }
+  },
   "93af2e67c380a1580b7bd33ab4d6fbc9c837ea062e17132bc9b67da0e0df7630": {
    "Model": {
     "assetId": "96297553567351",
@@ -15979,6 +18473,32 @@
      1.1000001430511475
     ],
     "resolvedId": "rbxassetid://129487461761946"
+   }
+  },
+  "93bd63b8dd351c5cc18191b983821b5919c8953e54fadf81c44b207b3ce4ee92": {
+   "Model": {
+    "assetId": "114590956799398",
+    "firstUsedBy": "candela_city/Submesh_06_oceanicWater_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1473.647827,
+     0.0,
+     1546.890503
+    ],
+    "resolvedId": "rbxassetid://140080320314242"
+   }
+  },
+  "93d4a6425cfb69f82f0125099436505eac4665d2cf47ed61687843689006182d": {
+   "Model": {
+    "assetId": "71800651269675",
+    "firstUsedBy": "candela_city/Submesh_25_stk_generic_sand_a_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1386.051758,
+     522.594116,
+     1443.261841
+    ],
+    "resolvedId": "rbxassetid://130184156215919"
    }
   },
   "94495c5d8f9d5eaeaab55be2896135ae8cb55ad3e0e6d91da438638d975bb21e": {
@@ -16005,6 +18525,19 @@
      196.56851196289062
     ],
     "resolvedId": "rbxassetid://79502768231211"
+   }
+  },
+  "948344c1f42a274e48587ff59e7848c8d9e16e32b052859e8656368a81d49847": {
+   "Model": {
+    "assetId": "78831739721279",
+    "firstUsedBy": "cocoa_temple/Submesh_23_stktex_generic_cobbleStoneA",
+    "importFlipY180": true,
+    "meshSize": [
+     385.704224,
+     37.082809,
+     469.335327
+    ],
+    "resolvedId": "rbxassetid://98359968153162"
    }
   },
   "94b1a9b78c15e6de7741d17c2e6ccf230e7bbaeee74b4a6baac3e31b5a6f73e1": {
@@ -16232,6 +18765,19 @@
     "resolvedId": "rbxassetid://116778920688975"
    }
   },
+  "968d2bf06a2b645466ef569b950585c4d8c22826e5e879a93c9061e137198fe2": {
+   "Model": {
+    "assetId": "131015125207488",
+    "firstUsedBy": "candela_city/AuxGondola_03_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.563265,
+     1.252238,
+     17.4678
+    ],
+    "resolvedId": "rbxassetid://93232401729385"
+   }
+  },
   "969d78cdf111904334562e30278ee62184dbdd021fe0d1f889dc6a4fc717cb27": {
    "Model": {
     "assetId": "124329216418164",
@@ -16270,6 +18816,19 @@
     "assetId": "133119459128479",
     "firstUsedBy": "snowtuxpeak/snowsky_s.jpg",
     "resolvedId": "rbxassetid://131892320587539"
+   }
+  },
+  "96b4f5297ee837e504b5a0408e2a6a18bf80ec5225d0ac2ad29c6e939d97daa7": {
+   "Model": {
+    "assetId": "119179144964997",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_07_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     44.552734,
+     16.810778,
+     22.630007
+    ],
+    "resolvedId": "rbxassetid://91329376001205"
    }
   },
   "96bf91ef27dcb6067e7b9c6df83c56211f235610320e170e6e5920558ef9cc8e": {
@@ -16471,6 +19030,39 @@
     "resolvedId": "rbxassetid://108115530593085"
    }
   },
+  "9868d6fc8ba3fe607704d61b4cfc435ef14c2f1a36261ccec23a57dae15bf9d3": {
+   "Model": {
+    "assetId": "128825171707298",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_cocoaTree_a_01_stktex_cocoaTreeLeaf_a",
+    "importFlipY180": true,
+    "meshSize": [
+     25.291393,
+     18.696302,
+     25.050735
+    ],
+    "resolvedId": "rbxassetid://94207145872903"
+   }
+  },
+  "9872eb0e375c7c2d1a73e40aa1f68e4d9730667a0edb716577795f8c2d52de9f": {
+   "Decal": {
+    "assetId": "112384917382753",
+    "firstUsedBy": "candela_city/stk_generic_Stucco_a.png",
+    "resolvedId": "rbxassetid://74998565923748"
+   }
+  },
+  "9872fabab389ab7516f462a302d3eafe5dd97e4a342851c40770aaea068088fa": {
+   "Model": {
+    "assetId": "131826837125098",
+    "firstUsedBy": "cocoa_temple/AuxRoadNormal_04_stktex_generic_cobbleStoneA",
+    "importFlipY180": true,
+    "meshSize": [
+     29.257942,
+     10.957716,
+     103.604431
+    ],
+    "resolvedId": "rbxassetid://134877646875821"
+   }
+  },
   "987673a098b59ee7114eb2608a2c821b3cf2315d06b80fdbc58286924faa4ba8": {
    "Model": {
     "assetId": "91152139356738",
@@ -16482,6 +19074,19 @@
      159.39971923828125
     ],
     "resolvedId": "rbxassetid://111999329169395"
+   }
+  },
+  "98ab35aa42fce25a8de7b381969d1df6623a02b6928b42b4f15a70e1a44e54ab": {
+   "Model": {
+    "assetId": "128737721960961",
+    "firstUsedBy": "candela_city/Submesh_61_stktex_windowsSet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     60.991894,
+     18.374802,
+     47.53117
+    ],
+    "resolvedId": "rbxassetid://81555769228536"
    }
   },
   "98be699783c484abc1ffcedc85055b8fb5be3bcdbce86a7dd5a8e6243243f83c": {
@@ -16548,6 +19153,13 @@
     "assetId": "106378861135502",
     "firstUsedBy": "zengarden/stktex_treeBark_a.png",
     "resolvedId": "rbxassetid://85602074044802"
+   }
+  },
+  "99bf1619f246d6c022eef50dea8bc839d33311203e31e4b012818a1e6ecbba27": {
+   "Decal": {
+    "assetId": "117699346593783",
+    "firstUsedBy": "cocoa_temple/stktex_generic_chocolateChunk_a.png",
+    "resolvedId": "rbxassetid://101173369435215"
    }
   },
   "99cd957d1c9c6dc32e67754ab4077b9706c2c2b39ea5b7e6ee0f0392362b806f": {
@@ -16655,6 +19267,19 @@
     "resolvedId": "rbxassetid://140244270483198"
    }
   },
+  "9b0c01a6e0a3f85b76023b6f3c53b602c6513ee298823e847f759aa0ec858c6f": {
+   "Model": {
+    "assetId": "92099340362334",
+    "firstUsedBy": "cocoa_temple/Submesh_06_stk_generic_dirtA",
+    "importFlipY180": true,
+    "meshSize": [
+     493.508118,
+     36.754211,
+     554.076538
+    ],
+    "resolvedId": "rbxassetid://74634263486331"
+   }
+  },
   "9b3290874e7d29599f5eb0aae9c676cd56a9c7664fac0156b84331de99d082ce": {
    "Model": {
     "assetId": "84970529984020",
@@ -16752,6 +19377,19 @@
      1.3603507280349731
     ],
     "resolvedId": "rbxassetid://89670092868382"
+   }
+  },
+  "9bbcd23dee1402c663c1e6519bff3954cde4d2c9d41023093f21efd4528a7730": {
+   "Model": {
+    "assetId": "126011893389955",
+    "firstUsedBy": "candela_city/AuxGondola_04_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     1.535963,
+     0.31529,
+     5.591652
+    ],
+    "resolvedId": "rbxassetid://124921184757258"
    }
   },
   "9bbe971cea1d671c88cf047c742aa5d73df6923b0b493bc3246a5428b92f422f": {
@@ -16858,6 +19496,19 @@
     "assetId": "76668581215391",
     "firstUsedBy": "black_forest/stk_karstRock_a_nm.jpg",
     "resolvedId": "rbxassetid://113839197241992"
+   }
+  },
+  "9cd6229f6eb8c609cc18fc50260fd41531758e1b8037240269395b6c0bb3fad0": {
+   "Model": {
+    "assetId": "109980997310418",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_12_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     47.757378,
+     17.060627,
+     22.634609
+    ],
+    "resolvedId": "rbxassetid://112361174427846"
    }
   },
   "9cda851a7bc67904b83d5069cb87c253e7563e1ad71cadb194857377e4cbae49": {
@@ -17076,6 +19727,19 @@
     "resolvedId": "rbxassetid://117332595754734"
    }
   },
+  "9e8ed391440fa90a7c7c6add12d1c327d65f60aa97b299d74f1b4ea064ec7088": {
+   "Model": {
+    "assetId": "117351981909718",
+    "firstUsedBy": "candela_city/Lib_stklib_lamponeFlag_a_00_stkflag_lamponeCouture_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.0,
+     9.992948,
+     0.1
+    ],
+    "resolvedId": "rbxassetid://120575863659220"
+   }
+  },
   "9ea7e33a6d2b23f6ffad934ea6ce50324414950492c0e71df1db7fb3760edd8e": {
    "Model": {
     "assetId": "108718111033959",
@@ -17241,6 +19905,19 @@
     "resolvedId": "rbxassetid://78313385710722"
    }
   },
+  "a0098e4719fc0703adb4c7911c033649584f5f1a5eefc113a156af96451da114": {
+   "Model": {
+    "assetId": "103670022975807",
+    "firstUsedBy": "cocoa_temple/Submesh_20_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     126.006683,
+     27.205275,
+     332.184448
+    ],
+    "resolvedId": "rbxassetid://105080589784675"
+   }
+  },
   "a01657f89b6b01062c631b905d0ec61bce4da53b31156d2bdd865df12ae587cf": {
    "Decal": {
     "assetId": "82557383890341",
@@ -17311,6 +19988,19 @@
      1.7274775505065918
     ],
     "resolvedId": "rbxassetid://122331974446143"
+   }
+  },
+  "a0998f6f576bed893c976ad8b76cf8c7fb6ae905837bbef31f1540fc141584be": {
+   "Model": {
+    "assetId": "76681340029218",
+    "firstUsedBy": "candela_city/Submesh_57_stktex_silviaLocationAtlas_a",
+    "importFlipY180": true,
+    "meshSize": [
+     807.268311,
+     44.742352,
+     297.006409
+    ],
+    "resolvedId": "rbxassetid://101932017485211"
    }
   },
   "a09c65a0b2e8886093be36323eea23a4ad3cb81567899e019bba65ff06867171": {
@@ -17477,6 +20167,19 @@
     "resolvedId": "rbxassetid://135538865716748"
    }
   },
+  "a1ca3883f7c4107deb374d07147f0127ce8180657e14d6826914ae74ebe9b2de": {
+   "Model": {
+    "assetId": "98010321836501",
+    "firstUsedBy": "candela_city/Submesh_42_stktex_churchRosette_a",
+    "importFlipY180": true,
+    "meshSize": [
+     43.57692,
+     18.116304,
+     13.713547
+    ],
+    "resolvedId": "rbxassetid://71432455281325"
+   }
+  },
   "a1dbcecf8a59e6b26ec71fbd75af3f32af9337f60054f5f9a2dac961404436f8": {
    "Decal": {
     "assetId": "89493115013833",
@@ -17549,6 +20252,19 @@
     "resolvedId": "rbxassetid://80903705678380"
    }
   },
+  "a23c3e1f327c24c9702be74e0a58ec0357d55698fc191c865ca841068ab4adc8": {
+   "Model": {
+    "assetId": "100403136908784",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianKiosk_a_03_stkflag_stkVertical_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.923097,
+     4.168855,
+     2.699747
+    ],
+    "resolvedId": "rbxassetid://105762245830629"
+   }
+  },
   "a252ebfa678f6cc7c44b75e54de216c0df886376bbb4a42d6f000ffdf69512a3": {
    "Model": {
     "assetId": "99335290532689",
@@ -17619,6 +20335,19 @@
      350.56427001953125
     ],
     "resolvedId": "rbxassetid://126077346533882"
+   }
+  },
+  "a2b31daecdc83f593ff4ccd4185d51dfce1b0f2a972736b27dbe9bb7389eab67": {
+   "Model": {
+    "assetId": "86067134531065",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztekTorch_a_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.463071,
+     1.020295,
+     0.534708
+    ],
+    "resolvedId": "rbxassetid://98633586222337"
    }
   },
   "a2c62c30d307bf0e0ea3f6560549fc1a25ea722b8fc66b0d5bcb057c3a8462db": {
@@ -17699,6 +20428,19 @@
      55.509620666503906
     ],
     "resolvedId": "rbxassetid://113950260328277"
+   }
+  },
+  "a3f7f013717d9e802bf4ddb77e935b387e3bb84d7e4e713079b6bd5c4b062784": {
+   "Model": {
+    "assetId": "80089801497802",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_02_stk_generic_asianRoof_b",
+    "importFlipY180": true,
+    "meshSize": [
+     46.556736,
+     7.68,
+     18.039837
+    ],
+    "resolvedId": "rbxassetid://77573603137112"
    }
   },
   "a42b0f09bf686fc098771f194b9764e159626508ec4b5754993a9a2d75dc8aa2": {
@@ -17847,6 +20589,13 @@
     "resolvedId": "rbxassetid://117026856388705"
    }
   },
+  "a5ca680ef512c2b1aa539ce0a1d4060b5f436d68fe2683313c5c326ccd6d6a4f": {
+   "Decal": {
+    "assetId": "107302071211440",
+    "firstUsedBy": "cocoa_temple/zipper_jungle.png",
+    "resolvedId": "rbxassetid://133392949688742"
+   }
+  },
   "a5f7433267c48c98bfb57dab3e17d3708c5671fe9ad978379fa754530baf07ef": {
    "Model": {
     "assetId": "82939139323181",
@@ -17897,6 +20646,19 @@
      10.861639022827148
     ],
     "resolvedId": "rbxassetid://110287600253928"
+   }
+  },
+  "a63aaead86cce0d350e9459ff2e30ecc08516b7cab742cf020e5cdb2636657fe": {
+   "Model": {
+    "assetId": "133806893659475",
+    "firstUsedBy": "cocoa_temple/AuxWaterRiverDistord_00_jungleWater",
+    "importFlipY180": true,
+    "meshSize": [
+     571.194336,
+     18.0,
+     251.040161
+    ],
+    "resolvedId": "rbxassetid://100905513748432"
    }
   },
   "a63cde6dbc2023e8f4db94adeb4807436068017fa4c79116677f8b18f70848ed": {
@@ -18030,6 +20792,32 @@
     "resolvedId": "rbxassetid://120357211552667"
    }
   },
+  "a7298b3e29ecbf761952a01365aa9700e8e4ed91bbf8b830d59c9bc9ec00f3ca": {
+   "Model": {
+    "assetId": "121951781142979",
+    "firstUsedBy": "candela_city/AuxElevatorA2_02_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.062499,
+     4.062498,
+     4.062499
+    ],
+    "resolvedId": "rbxassetid://99866782049521"
+   }
+  },
+  "a72af6b95353d783f9e503d40756cd8278d90853386d11ea918d785f3b165bba": {
+   "Model": {
+    "assetId": "136183355886791",
+    "firstUsedBy": "candela_city/AuxGondola_00_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.563265,
+     2.098229,
+     17.4678
+    ],
+    "resolvedId": "rbxassetid://110291189063554"
+   }
+  },
   "a72f9dafa1b6fb06d669a5359e607e4c6190c807f5736c30fead5459dd7e4dae": {
    "Model": {
     "assetId": "78548210293326",
@@ -18041,6 +20829,19 @@
      13.518630027770996
     ],
     "resolvedId": "rbxassetid://126679250698186"
+   }
+  },
+  "a74f22a9024ed193039bd5c3cb914235b8fcfd637368b43e3ce1cc7c39cf5f22": {
+   "Model": {
+    "assetId": "114040671846900",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_10_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     47.501595,
+     1.705925,
+     18.672281
+    ],
+    "resolvedId": "rbxassetid://80565795405908"
    }
   },
   "a75e96d6ae36c034164e3fa2173a82b88b4ffbfbe50cd98727d019b80c7ab253": {
@@ -18278,6 +21079,19 @@
     "resolvedId": "rbxassetid://127731631088869"
    }
   },
+  "a8e7cb1e87ea2f6b30b94f3abeab4c69b82a7b8adba3f585e5d9f3ed39677791": {
+   "Model": {
+    "assetId": "127650976407812",
+    "firstUsedBy": "candela_city/Submesh_18_stk_generic_brickRoad_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1119.38208,
+     54.981388,
+     584.691284
+    ],
+    "resolvedId": "rbxassetid://93125384483116"
+   }
+  },
   "a8ec21e7e6cc1851975b67eb3179907a39dee88310bfd0a0154d8969dc57435f": {
    "Model": {
     "assetId": "102277980757887",
@@ -18477,6 +21291,19 @@
     "resolvedId": "rbxassetid://128597557865336"
    }
   },
+  "ab13bdaf2f52fa3d722d22258bea7d949ebe045cfa7067371bef6002d14fa496": {
+   "Model": {
+    "assetId": "111718750893589",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianClock_a_02_stk_generic_brickA",
+    "importFlipY180": true,
+    "meshSize": [
+     10.240455,
+     54.963081,
+     10.240453
+    ],
+    "resolvedId": "rbxassetid://78565598750180"
+   }
+  },
   "ab46be2926322008a2bbc1394f7349ba3c558e1c74de16941ae446744046e16f": {
    "Model": {
     "assetId": "111262628442226",
@@ -18629,6 +21456,19 @@
     "resolvedId": "rbxassetid://106104877775025"
    }
   },
+  "ac0b85b0903647b5479cb0a7ef4a6e05c703e61741d0b8790d3231a881eee93e": {
+   "Model": {
+    "assetId": "108249302354728",
+    "firstUsedBy": "candela_city/Lib_stklib_bench_a_01_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     5.466027,
+     1.02422,
+     1.066067
+    ],
+    "resolvedId": "rbxassetid://73914329790784"
+   }
+  },
   "ac1298a93946a878117d2b95953b995dfdd841eb3eb8b617246c7b2fcbc6b245": {
    "Decal": {
     "assetId": "136666077666291",
@@ -18647,6 +21487,19 @@
      2.027340888977051
     ],
     "resolvedId": "rbxassetid://118232874360208"
+   }
+  },
+  "ac3ba029c0ca776a86f987db92ab72eb8213f8ae648547094cb9499a885f15e6": {
+   "Model": {
+    "assetId": "134417034297932",
+    "firstUsedBy": "candela_city/Submesh_04_gfx_lightBlinker_a",
+    "importFlipY180": true,
+    "meshSize": [
+     157.370514,
+     11.48162,
+     77.795769
+    ],
+    "resolvedId": "rbxassetid://126988371738610"
    }
   },
   "ac5a592895129840c910d0f37ad7e2c0d1197d30f9de3e52119a4817d9ab73ef": {
@@ -18708,6 +21561,19 @@
     "resolvedId": "rbxassetid://78232041496676"
    }
   },
+  "ac96b9bfbeb4e8924648d283a506e3fab7a7c88038171c5bdf326df778c23307": {
+   "Model": {
+    "assetId": "110769758152243",
+    "firstUsedBy": "candela_city/AuxVolcanoStatic_00_sky",
+    "importFlipY180": true,
+    "meshSize": [
+     537.392944,
+     270.426361,
+     487.093994
+    ],
+    "resolvedId": "rbxassetid://109439886424927"
+   }
+  },
   "acd8aa52c5c6bb9bab5e9bccb96d7ac79f475867e148ff9d084e91a38879b909": {
    "Model": {
     "assetId": "71192696550853",
@@ -18719,6 +21585,13 @@
      6.214203357696533
     ],
     "resolvedId": "rbxassetid://85836350530261"
+   }
+  },
+  "ace25a9c48e7c6eccf083ebaab2e200e9313da746623b209f0dc5127594b9d45": {
+   "Decal": {
+    "assetId": "105741992555566",
+    "firstUsedBy": "candela_city/stk_generic_Stucco_b.png",
+    "resolvedId": "rbxassetid://116669863712165"
    }
   },
   "acf2d12a45d37e6f1f59a5c66205ff21e3e230a17144c3019b281d6c6c7fee64": {
@@ -18793,6 +21666,19 @@
     "resolvedId": "rbxassetid://140078451268912"
    }
   },
+  "adc1cedf900db94797be1c1578d28d31c85abf08acc62804ade54940697efbc2": {
+   "Model": {
+    "assetId": "72094482888349",
+    "firstUsedBy": "cocoa_temple/AuxRoadNormal_01_stk_generic_borderDarkGreenA",
+    "importFlipY180": true,
+    "meshSize": [
+     38.428646,
+     10.987004,
+     103.614227
+    ],
+    "resolvedId": "rbxassetid://120268846139922"
+   }
+  },
   "addbf975f0ace514292a2a24bd68383e77af0872bdd6909288e9b01704ebc3c8": {
    "Model": {
     "assetId": "127132010986705",
@@ -18857,6 +21743,19 @@
      18.66904640197754
     ],
     "resolvedId": "rbxassetid://92058177061541"
+   }
+  },
+  "ae570e3fa56d36ff1fe10b22fbcbf555000fbadbc5caa74972eed8cb0a21b000": {
+   "Model": {
+    "assetId": "132238309563532",
+    "firstUsedBy": "candela_city/Submesh_36_stkflag_latexBluePinkPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.870506,
+     0.913214,
+     2.504044
+    ],
+    "resolvedId": "rbxassetid://93116109226751"
    }
   },
   "ae5a604bf4191e264dcf961b26c65c7dc2c1e724e81a69d1fd33b76a73131860": {
@@ -18944,6 +21843,19 @@
     "assetId": "85573633850368",
     "firstUsedBy": "snowmountain/track.png",
     "resolvedId": "rbxassetid://128727829263607"
+   }
+  },
+  "af49e2e8b7c6b7d458058a4487fa9dd463a7138fefe30a3cc9d256f85da42e32": {
+   "Model": {
+    "assetId": "117457623100517",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_11_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     47.501595,
+     0.43272,
+     18.672281
+    ],
+    "resolvedId": "rbxassetid://78885008713452"
    }
   },
   "af514c5915118c0de27a917cf118f05f950c823d0ac28e22e42e092d51f46300": {
@@ -19091,6 +22003,13 @@
     "resolvedId": "rbxassetid://96137365319073"
    }
   },
+  "b061b3556af58af46171cfa61e9f3af7d5fe2bb40dea8da3a82bbc9e08bcd0b7": {
+   "Decal": {
+    "assetId": "70475231791895",
+    "firstUsedBy": "candela_city/sshot-candela_city.jpg",
+    "resolvedId": "rbxassetid://98846182136406"
+   }
+  },
   "b06f01f21518e585bca5f69dfb12ceac0eb912593c074a38ef724fc76c6bf699": {
    "Model": {
     "assetId": "117275864264837",
@@ -19163,6 +22082,19 @@
     "resolvedId": "rbxassetid://111197532772773"
    }
   },
+  "b113c06e0140a139a98b6ab7fd530b4ff2189e6ef1e8da2cf81501682106e00d": {
+   "Model": {
+    "assetId": "88971595611068",
+    "firstUsedBy": "candela_city/Lib_stklib_slivianFountain_a_03_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     7.923552,
+     4.948248,
+     8.331316
+    ],
+    "resolvedId": "rbxassetid://72115840133820"
+   }
+  },
   "b11578be75ab6d50ef19fba575b44e69cbabb84b6309170f35bf34bb993144cc": {
    "Model": {
     "assetId": "91967009720838",
@@ -19174,6 +22106,19 @@
      2.9765307903289795
     ],
     "resolvedId": "rbxassetid://124822175205055"
+   }
+  },
+  "b118f20706c885351d8bf9f4df7ba8f02abcbef1de3a506693ede955d38a97d5": {
+   "Model": {
+    "assetId": "89914009102678",
+    "firstUsedBy": "cocoa_temple/Submesh_26_stktex_generic_rockA",
+    "importFlipY180": true,
+    "meshSize": [
+     518.419067,
+     227.296448,
+     510.177124
+    ],
+    "resolvedId": "rbxassetid://137594120932217"
    }
   },
   "b134c23e49046c4632f399dee5618c164cc2576410aea80f8d4b7ae09dd6090e": {
@@ -19200,6 +22145,32 @@
      9.18449592590332
     ],
     "resolvedId": "rbxassetid://110355294890682"
+   }
+  },
+  "b15701c98f0fe5fabe3c0cb3090fb3db983ddec13e0d244f86ff11728611752c": {
+   "Model": {
+    "assetId": "84473061916054",
+    "firstUsedBy": "candela_city/Submesh_39_stkflag_leatherPatern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     12.580598,
+     1.430804,
+     15.938087
+    ],
+    "resolvedId": "rbxassetid://102414339427982"
+   }
+  },
+  "b15b7b9d152141405570330476f1d22fffb79f1d2a46aba79ced705118ff19fc": {
+   "Model": {
+    "assetId": "131911552410518",
+    "firstUsedBy": "candela_city/Submesh_51_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     433.657532,
+     86.764709,
+     426.806152
+    ],
+    "resolvedId": "rbxassetid://131458379190971"
    }
   },
   "b187e2ad80c657f7cba4c356f0a8e4bc1353399a6a15b487503f195fc5ca4703": {
@@ -19412,6 +22383,13 @@
     "resolvedId": "rbxassetid://99858801404488"
    }
   },
+  "b29517ba1b720a59f2c8d40c1111ec49a16079187c0d6a087a75c95af5a86d14": {
+   "Decal": {
+    "assetId": "70773174412264",
+    "firstUsedBy": "cocoa_temple/SKY0005.png",
+    "resolvedId": "rbxassetid://124385743888067"
+   }
+  },
   "b2b676290a9f2c9e18a88da2621be34fe49b8c5d00aaf60bc9a50d4402aec7ba": {
    "Model": {
     "assetId": "89831267910782",
@@ -19449,6 +22427,13 @@
      1306.9302978515625
     ],
     "resolvedId": "rbxassetid://75458747897628"
+   }
+  },
+  "b305057ea4a763af2057a3101e62cc77829409418d14583ff299163f38922406": {
+   "Decal": {
+    "assetId": "117473521519191",
+    "firstUsedBy": "candela_city/stktex_silviaLocationAtlas_a.png",
+    "resolvedId": "rbxassetid://72620537324040"
    }
   },
   "b30675aa8dc2dc171afe7ae4c4e75fb9ed22caa92e136e31e1c69730e1ef7945": {
@@ -19547,6 +22532,19 @@
      106.00769805908203
     ],
     "resolvedId": "rbxassetid://74831286397154"
+   }
+  },
+  "b38b16869ebda0e9bc893f6e268ef8f43484d7a763c4fb803d46033ec2def441": {
+   "Model": {
+    "assetId": "100689975876397",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_cocoaTree_a_02_stktex_generic_WoodE",
+    "importFlipY180": true,
+    "meshSize": [
+     14.102694,
+     18.00658,
+     10.983463
+    ],
+    "resolvedId": "rbxassetid://134566023046695"
    }
   },
   "b3bc1b86b1764b0f7854e824c1f7301e17d27792134e9b8fab19064b8aea7029": {
@@ -19728,6 +22726,19 @@
     "resolvedId": "rbxassetid://115748236994723"
    }
   },
+  "b52865bc3b5c46b479b3e0c84ed729bdbfca2191cc6835fe81193da120502b8f": {
+   "Model": {
+    "assetId": "89718560364096",
+    "firstUsedBy": "candela_city/Submesh_41_stktex_churchRosetteGlass_a",
+    "importFlipY180": true,
+    "meshSize": [
+     43.504669,
+     18.116304,
+     13.658478
+    ],
+    "resolvedId": "rbxassetid://82184640872615"
+   }
+  },
   "b53c00a2f5ec35f01e76e283ca78e166be68513bb0e0df276f4acb751688b6bf": {
    "Model": {
     "assetId": "105087153633482",
@@ -19780,6 +22791,32 @@
     "resolvedId": "rbxassetid://78944817221743"
    }
   },
+  "b59bfa9c8e1b72ff974fce3d4b078418127dda7bd94c527d3ea16681be7a3bf4": {
+   "Model": {
+    "assetId": "111980354322501",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_a_01_stktex_generic_bambooB",
+    "importFlipY180": true,
+    "meshSize": [
+     10.249825,
+     4.916964,
+     7.365384
+    ],
+    "resolvedId": "rbxassetid://111720953245915"
+   }
+  },
+  "b5b03147b92265816b628779b39ccc49db61a5aa24cdb7489efa3dc1afdd170c": {
+   "Model": {
+    "assetId": "109464798264074",
+    "firstUsedBy": "cocoa_temple/AuxRoadNormal_03_stktex_generic_aztekWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     18.728161,
+     29.011452,
+     89.865791
+    ],
+    "resolvedId": "rbxassetid://85594001079296"
+   }
+  },
   "b5f707ea3ceb05304748e71358f2529d818fa1fadca06d4d2699cc7f70acbeb3": {
    "Model": {
     "assetId": "119418431055883",
@@ -19818,6 +22855,13 @@
     "assetId": "91485170754714",
     "firstUsedBy": "xr591/stkflag_albikStartingLine_a.png",
     "resolvedId": "rbxassetid://77513971945479"
+   }
+  },
+  "b64a8a8aff7d9066349d2ed7604894cd187977b7bb47ed4ea87bf77538f43632": {
+   "Decal": {
+    "assetId": "114426469956565",
+    "firstUsedBy": "candela_city/stk_metalGlobe_a.png",
+    "resolvedId": "rbxassetid://78360323195626"
    }
   },
   "b69561f308fa58da04ed30340164e516e8884afce1c5b018a08f820de6b12df3": {
@@ -20210,6 +23254,13 @@
     "resolvedId": "rbxassetid://89134380655993"
    }
   },
+  "b9a1efbd4567e6dd206e271d87e6d3845e46975de1f56581b579c6f3770d0be5": {
+   "Decal": {
+    "assetId": "133855284231357",
+    "firstUsedBy": "candela_city/stktex_silvianGirlFace_a.png",
+    "resolvedId": "rbxassetid://102460445434918"
+   }
+  },
   "b9a613c139fb99cb1edf547fb115ec637842b060de6642f738163f48e58e777e": {
    "Decal": {
     "firstUsedBy": "sandtrack/wood_planks1.jpg",
@@ -20417,6 +23468,32 @@
     "resolvedId": "rbxassetid://107627295478890"
    }
   },
+  "bc5ef67f7ff88d186f02cb5a549617f8f739d8dd3a76b4354974af9055344a0e": {
+   "Model": {
+    "assetId": "140192833124013",
+    "firstUsedBy": "candela_city/Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubebluesparksAMain_01_stkflag_latexBluePinkPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.344708,
+     2.0,
+     0.362448
+    ],
+    "resolvedId": "rbxassetid://108261437954796"
+   }
+  },
+  "bc804a6dff4512872c270d323bba616c8eef496ce9249b5d0b09eefef0ee8d8c": {
+   "Model": {
+    "assetId": "83209391204258",
+    "firstUsedBy": "cocoa_temple/Submesh_08_stk_generic_grassB_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1322.033447,
+     143.939194,
+     1422.286011
+    ],
+    "resolvedId": "rbxassetid://112505282012639"
+   }
+  },
   "bc86ecbd3508ebf9a1d917a3c6a5f68aef97f5c03bed2d14e99ba3faecdc527f": {
    "Decal": {
     "assetId": "129784557765354",
@@ -20502,6 +23579,19 @@
      0.046369969844818115
     ],
     "resolvedId": "rbxassetid://137161749190269"
+   }
+  },
+  "bd690f46b6d60f855d3a63ec0b26487f9055c08407dbdd75a193af2b7f539017": {
+   "Model": {
+    "assetId": "116001049138657",
+    "firstUsedBy": "candela_city/AuxToyTrain_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     1.500576,
+     0.418862,
+     5.2216
+    ],
+    "resolvedId": "rbxassetid://100533204831295"
    }
   },
   "bd7723d9cb3e843fd5f8f657f9f82f303d32466445e5b06795970793e88a76ee": {
@@ -20643,6 +23733,19 @@
     "resolvedId": "rbxassetid://102627699386577"
    }
   },
+  "be753981b7b90340f3aab969146c13e2b6a0f26085016ddf61cff40c19860742": {
+   "Model": {
+    "assetId": "116245714738708",
+    "firstUsedBy": "candela_city/Submesh_56_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     124.680603,
+     15.329002,
+     58.680328
+    ],
+    "resolvedId": "rbxassetid://104430351973422"
+   }
+  },
   "beb705aa442767f1d116e609f275a85d68ceb4222adfa99b051d6b12bc75315a": {
    "Model": {
     "assetId": "97132464482702",
@@ -20715,6 +23818,32 @@
     "resolvedId": "rbxassetid://129234965056025"
    }
   },
+  "bf21154ac1ad70176c0cd8a20af8f81b7d327f7043184dfdb967c01ff372ee77": {
+   "Model": {
+    "assetId": "104945584991402",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianGirl_a_04_stkflag_leatherPatern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.397582,
+     0.95401,
+     0.266212
+    ],
+    "resolvedId": "rbxassetid://78358824645975"
+   }
+  },
+  "bf486848e9a405795f876924f6e66ee68d5f380f754aecd3aa815ef1c4de080d": {
+   "Model": {
+    "assetId": "109724544619768",
+    "firstUsedBy": "candela_city/AuxElevatorA2_01_stk_glassPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.062499,
+     3.385415,
+     3.9
+    ],
+    "resolvedId": "rbxassetid://123529199482822"
+   }
+  },
   "bf50ff5c948436b379c7ce5dc3bff9d0eb396d1986550602bfdf869eabd59611": {
    "Decal": {
     "assetId": "129923630544634",
@@ -20759,6 +23888,32 @@
      18.7144775390625
     ],
     "resolvedId": "rbxassetid://100319862062203"
+   }
+  },
+  "bfb0e6e2051956309a9d49fcb167d7b2b511dbada1dc62b319a962645e678e34": {
+   "Model": {
+    "assetId": "86872906191531",
+    "firstUsedBy": "cocoa_temple/Submesh_14_stkflag_valverdeVertical_a",
+    "importFlipY180": true,
+    "meshSize": [
+     86.929062,
+     21.021814,
+     240.731506
+    ],
+    "resolvedId": "rbxassetid://96488839663524"
+   }
+  },
+  "bfceb29e2e29ac4a11200d951cafbf633745ff04327f9fb6bd79279dd5370c85": {
+   "Model": {
+    "assetId": "127951007459092",
+    "firstUsedBy": "cocoa_temple/Submesh_30_stktex_generic_waterRockA",
+    "importFlipY180": true,
+    "meshSize": [
+     415.702698,
+     77.829865,
+     272.094543
+    ],
+    "resolvedId": "rbxassetid://113328030954429"
    }
   },
   "bffc1155e90b7145bc501971f9d0f3c04487b4a33c9aeba594ee35036f76e1e1": {
@@ -20906,6 +24061,19 @@
     "resolvedId": "rbxassetid://120305077274510"
    }
   },
+  "c1294ab3577587715f17bbde314af1d5c9de96fa3d045cad4ce323e9d9d6d4f7": {
+   "Model": {
+    "assetId": "138362559993894",
+    "firstUsedBy": "candela_city/AuxElevatorA2_03_stkcrowd_lowPoly_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.295351,
+     1.924208,
+     2.890543
+    ],
+    "resolvedId": "rbxassetid://115015354755201"
+   }
+  },
   "c1c82787269147530f2d764033d56cf99bfc0dbb6df5830286bfbdcdc6d0e2e4": {
    "Model": {
     "assetId": "73277387147575",
@@ -20956,6 +24124,19 @@
      1000.0006103515625
     ],
     "resolvedId": "rbxassetid://102317505269202"
+   }
+  },
+  "c1f427bab952d3d1c50ec8148340cb0d19d1837b4bbb4f68dfff8d3d673e1312": {
+   "Model": {
+    "assetId": "91434616904635",
+    "firstUsedBy": "candela_city/Lib_stklib_oldLightBulbGroup_03_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.091074,
+     10.650968,
+     0.091074
+    ],
+    "resolvedId": "rbxassetid://112743629696940"
    }
   },
   "c1f78b5c45b9acbbffa89db3f1a2224a85e8f813f589688adf58672399899a92": {
@@ -21011,6 +24192,26 @@
     "resolvedId": "rbxassetid://127877806551093"
    }
   },
+  "c26c2b91d1b9d5b3f519b8fa22069491da77db097b8d53f4472b3c811a6d301d": {
+   "Decal": {
+    "assetId": "108549419917812",
+    "firstUsedBy": "cocoa_temple/stktex_boxGrid_a.png",
+    "resolvedId": "rbxassetid://136533988212775"
+   }
+  },
+  "c27b2d2f5a7b25a512e09ab478f54760a7cfb992d23814b6ecf5507875f7dafd": {
+   "Model": {
+    "assetId": "114853601217062",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_02_stk_generic_asianRoof_b",
+    "importFlipY180": true,
+    "meshSize": [
+     35.671146,
+     7.68,
+     18.039837
+    ],
+    "resolvedId": "rbxassetid://128805119519062"
+   }
+  },
   "c2a2db9d5c512f84f4f30e282fd71dd21a6055d1a4f587015a3d6e67dcd026b0": {
    "Model": {
     "assetId": "79105341264760",
@@ -21029,6 +24230,26 @@
     "assetId": "101043016087127",
     "firstUsedBy": "scotland/tiles_substitute_cc0.png",
     "resolvedId": "rbxassetid://99785460215333"
+   }
+  },
+  "c2ef5dc7e379f2e8c365bf6dc63b04e84c2b4ff87679c28c61d33e0029a5b763": {
+   "Decal": {
+    "assetId": "81145993055816",
+    "firstUsedBy": "candela_city/stk_generic_brickRoad_a.png",
+    "resolvedId": "rbxassetid://134045434484680"
+   }
+  },
+  "c342ceef5fae12770fdf9acab249d652d4b01a0e6eb4aa9152fa809da6ef38ae": {
+   "Model": {
+    "assetId": "70556568749386",
+    "firstUsedBy": "candela_city/Submesh_03_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     508.369171,
+     12.878717,
+     236.559784
+    ],
+    "resolvedId": "rbxassetid://116336656782152"
    }
   },
   "c373f234edbe29a9157389dddb8019fdad6c5b699152604843f8f260c79ae0c1": {
@@ -21055,6 +24276,19 @@
      716.8790893554688
     ],
     "resolvedId": "rbxassetid://101189625496613"
+   }
+  },
+  "c38f22be89c7efff8ebaf03f2a461df11a05fb6addaf56cd1f7c17788bd21bea": {
+   "Model": {
+    "assetId": "74421486154260",
+    "firstUsedBy": "candela_city/Lib_stklib_slivianFountain_a_04_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     7.415792,
+     1.085702,
+     7.797425
+    ],
+    "resolvedId": "rbxassetid://112232938047809"
    }
   },
   "c3960ea2b66e132afda381e9236a5bd9c54631715f98245b1974d3329c49a9c0": {
@@ -21156,6 +24390,13 @@
     "resolvedId": "rbxassetid://73839166686525"
    }
   },
+  "c4bc4af77258abf5aabfd75b944110088258589e6afed5dfdf985e2f84ff3093": {
+   "Decal": {
+    "assetId": "108191343697593",
+    "firstUsedBy": "cocoa_temple/stk_generic_dirtA.png",
+    "resolvedId": "rbxassetid://89892053217228"
+   }
+  },
   "c4c53ea8a477b7cf87367a6c750710c2627f0d2c6fe75194b1a72ec875e5154f": {
    "Model": {
     "assetId": "76275398313633",
@@ -21233,6 +24474,19 @@
      132.87342834472656
     ],
     "resolvedId": "rbxassetid://99110931027112"
+   }
+  },
+  "c5552adfc47997dcf3d6b5bc5e1ba66ed9360232d00aa4ae1c20794bf98a3284": {
+   "Model": {
+    "assetId": "106918972997873",
+    "firstUsedBy": "cocoa_temple/Submesh_21_stktex_generic_aztekWall_a_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1207.947144,
+     295.608917,
+     313.579803
+    ],
+    "resolvedId": "rbxassetid://140581029225516"
    }
   },
   "c55bc022c1e5028c18391578283df61f9690e8e625d80a7dd55a8dec7a9fd303": {
@@ -21328,11 +24582,37 @@
     "resolvedId": "rbxassetid://107164111654547"
    }
   },
+  "c66f28688a712f057e78f4475a7debfdcfb11830ab9e3bbe279893b416aa1d52": {
+   "Model": {
+    "assetId": "73659402589200",
+    "firstUsedBy": "candela_city/AuxElevatorA2_00_stk_futureBox_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.062499,
+     4.062498,
+     4.062499
+    ],
+    "resolvedId": "rbxassetid://118880625042338"
+   }
+  },
   "c681d42727fb57e6ad2928e139f14a29d1d7412e0c34487229d971ce869aa413": {
    "Decal": {
     "assetId": "116908087396802",
     "firstUsedBy": "volcano_island/road4.jpg",
     "resolvedId": "rbxassetid://82372621451072"
+   }
+  },
+  "c683adbfd5aeb3b242a782e0ca37960dc7aeedc50ce92bb7ee2c8fb112ccbba4": {
+   "Model": {
+    "assetId": "98161128994029",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_01_stk_generic_Stucco_b",
+    "importFlipY180": true,
+    "meshSize": [
+     24.482533,
+     23.351723,
+     17.719738
+    ],
+    "resolvedId": "rbxassetid://135167546694416"
    }
   },
   "c686d065f39f510f88303ff25a85e069b6a1e93b27165d3d2ee790c5298742b1": {
@@ -21386,6 +24666,19 @@
      1113.5211181640625
     ],
     "resolvedId": "rbxassetid://92580392695542"
+   }
+  },
+  "c6d42a412d048ec04f6f5fd3388854b4e62268cfe7e99893a00751d5634a8b51": {
+   "Model": {
+    "assetId": "125031885424201",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianClock_a_01_stk_generic_asianRoof_a",
+    "importFlipY180": true,
+    "meshSize": [
+     8.036285,
+     8.188068,
+     8.036285
+    ],
+    "resolvedId": "rbxassetid://79818421810358"
    }
   },
   "c6d7ea924b2869ab0bbc037206f701fc87add96221dd796281d3fcd1769439e1": {
@@ -21471,6 +24764,19 @@
      0.7731265425682068
     ],
     "resolvedId": "rbxassetid://126023119810269"
+   }
+  },
+  "c7745f546fb459cea35a436b68afe326dc81152a26d5121f3e7216cf2455687f": {
+   "Model": {
+    "assetId": "102275353103040",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_05_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     45.194069,
+     1.524933,
+     20.130493
+    ],
+    "resolvedId": "rbxassetid://82631794588566"
    }
   },
   "c7b6233a788a3cbb59e028155e5f16b33a8118615ebfa9e0cce3a2465441f771": {
@@ -21564,6 +24870,19 @@
     "resolvedId": "rbxassetid://96342569172589"
    }
   },
+  "c904a791c5f6549bed28e200dda5cd64bb331f7dd9276a66e495f33176bf7965": {
+   "Model": {
+    "assetId": "123549604417267",
+    "firstUsedBy": "candela_city/Lib_stklib_slivianFountain_a_02_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.428108,
+     0.424264,
+     1.544695
+    ],
+    "resolvedId": "rbxassetid://104473363741936"
+   }
+  },
   "c90b87901be97e91a0a261600e030543876fab2878e792f565057340f0425c9a": {
    "Decal": {
     "assetId": "83156625578135",
@@ -21642,6 +24961,19 @@
      351.81097412109375
     ],
     "resolvedId": "rbxassetid://107447589006336"
+   }
+  },
+  "c97e2f23cfda62e9e7b7bdd1e4fdf321698a7edbe9e1c1939e92d4339c0a9e4f": {
+   "Model": {
+    "assetId": "81617951598021",
+    "firstUsedBy": "candela_city/Submesh_23_stk_generic_paper_a",
+    "importFlipY180": true,
+    "meshSize": [
+     207.796204,
+     10.17621,
+     157.515259
+    ],
+    "resolvedId": "rbxassetid://88640568731850"
    }
   },
   "c99e71cd50d5e700be6e1e7ec11a768a3c7e570646b00e74a117a56b9ffd915b": {
@@ -21907,6 +25239,32 @@
     "resolvedId": "rbxassetid://125689362600494"
    }
   },
+  "cc34fc1dfbd0eff857df6aec5ed5550bf84fa92f61307ff552798bb242d5d51e": {
+   "Model": {
+    "assetId": "70577689605378",
+    "firstUsedBy": "candela_city/Submesh_53_stktex_generic_underwaterRock_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1152.481445,
+     96.346245,
+     1335.821289
+    ],
+    "resolvedId": "rbxassetid://95871734024172"
+   }
+  },
+  "cc53fbf0a98b3ead81dc667a15fe936eb403a00b300397e1e4657433d8459a31": {
+   "Model": {
+    "assetId": "135125500636393",
+    "firstUsedBy": "candela_city/Lib_stklib_pinkRibbon_a_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     15.193726,
+     0.520406,
+     2.588723
+    ],
+    "resolvedId": "rbxassetid://94151782118539"
+   }
+  },
   "cca17310923fbd5bb26d5566cb4f29d71bf54761fbe13629ae2af92d986c434f": {
    "Model": {
     "assetId": "101080952570690",
@@ -21953,6 +25311,19 @@
     "resolvedId": "rbxassetid://92011933482530"
    }
   },
+  "cd2f3ab64f6444d24c9b78636197ae55081d0fccb02a7560f2a53adb6aceb2f2": {
+   "Model": {
+    "assetId": "137564705643801",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_cocoaTree_a_00_stktex_cocoaBeam_a",
+    "importFlipY180": true,
+    "meshSize": [
+     7.172997,
+     10.805552,
+     3.393756
+    ],
+    "resolvedId": "rbxassetid://129280280251806"
+   }
+  },
   "cd88ad526063d2778b5e803f4e7513805c34c14b51a13ac702c5a6c7f87d49c4": {
    "Decal": {
     "assetId": "88329298316180",
@@ -21978,6 +25349,13 @@
      30.660865783691406
     ],
     "resolvedId": "rbxassetid://71062255215510"
+   }
+  },
+  "cdc07cb8024bddab38323a33f4e4388043222b5dcb7cae8d1f4e7804c3d8429b": {
+   "Decal": {
+    "assetId": "83022690503716",
+    "firstUsedBy": "candela_city/stkflag_lamponeCouture_a.png",
+    "resolvedId": "rbxassetid://73358351525168"
    }
   },
   "ce2e531f4c85413518662caa6c73d37c3709e1c2c0a5122a246019f0739ad980": {
@@ -22078,6 +25456,32 @@
     "resolvedId": "rbxassetid://101938631409197"
    }
   },
+  "cf077d8cb5e134788fbbc52781b0c3d4c1ba1f3030ae31439289af1c39569a62": {
+   "Model": {
+    "assetId": "112908045434909",
+    "firstUsedBy": "cocoa_temple/Submesh_22_stktex_generic_bambooB",
+    "importFlipY180": true,
+    "meshSize": [
+     523.231445,
+     36.029877,
+     195.164001
+    ],
+    "resolvedId": "rbxassetid://128988193036828"
+   }
+  },
+  "cf1c135d0d9d017286e48284c1fd8586bac95d0888b79a45571059e940493f24": {
+   "Model": {
+    "assetId": "98313085508947",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianGirl_a_02_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.037683,
+     0.031759,
+     0.045915
+    ],
+    "resolvedId": "rbxassetid://122506141401221"
+   }
+  },
   "cf21be04854519898b30ada1ada60581a71ace31b3c046466ffe261d04cf5e8c": {
    "Decal": {
     "assetId": "104225784635400",
@@ -22098,6 +25502,19 @@
     "resolvedId": "rbxassetid://102118030358661"
    }
   },
+  "cf5bfbbf7e1d791dde7c9843d6d2ebc305cc4d73843822994b1336c96dd7320e": {
+   "Model": {
+    "assetId": "131791595583048",
+    "firstUsedBy": "candela_city/Submesh_25_stk_generic_sand_a_t1_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1386.051514,
+     134.521881,
+     1149.167969
+    ],
+    "resolvedId": "rbxassetid://88562115944327"
+   }
+  },
   "cf5cfd345b6056205c340b3c5233f22a9232f4ebb262150727073273ec4d32c5": {
    "Model": {
     "assetId": "85619388764810",
@@ -22109,6 +25526,19 @@
      0.4804922938346863
     ],
     "resolvedId": "rbxassetid://94522278323341"
+   }
+  },
+  "cf748db839503ecaf15fba006e3d755f6adf70058298a89225a1f89d332b8387": {
+   "Model": {
+    "assetId": "131350600927182",
+    "firstUsedBy": "cocoa_temple/Submesh_10_stk_grassAlpha",
+    "importFlipY180": true,
+    "meshSize": [
+     461.091125,
+     43.887196,
+     528.887573
+    ],
+    "resolvedId": "rbxassetid://70832018131232"
    }
   },
   "cf765cbdbb3e7e61fcbc494e5faa74022bee652df5a06de38e0f3a3eed894846": {
@@ -22360,6 +25790,19 @@
     "resolvedId": "rbxassetid://93567174842429"
    }
   },
+  "d13c805c9ee547df9c14e57ea98a99285db2a6aab3840d959d89100228aaa544": {
+   "Model": {
+    "assetId": "76603596184503",
+    "firstUsedBy": "cocoa_temple/Submesh_29_stktex_generic_waterConcreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     270.190002,
+     44.5,
+     102.492477
+    ],
+    "resolvedId": "rbxassetid://140649126749288"
+   }
+  },
   "d13fef6dd17e524e675c4f7d86c351b43ec779b4fcd3994b08f335738399ac46": {
    "Model": {
     "assetId": "120953579117637",
@@ -22398,6 +25841,19 @@
     "assetId": "83409486120837",
     "firstUsedBy": "scotland/stk_generic_grassA.png",
     "resolvedId": "rbxassetid://111017937802632"
+   }
+  },
+  "d173a75db9a533edbe892fd9013f2fedf642a3369a061c2b04f3cb6cd5e7479e": {
+   "Model": {
+    "assetId": "123473910054538",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_04_stk_generic_runway_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.947277,
+     4.231005,
+     0.0
+    ],
+    "resolvedId": "rbxassetid://96523477589969"
    }
   },
   "d184761a721495a13a64b3a848a7c907deee87e2ff11c6fb46de934525fbf19f": {
@@ -22516,6 +25972,19 @@
      5.373421669006348
     ],
     "resolvedId": "rbxassetid://79804573894092"
+   }
+  },
+  "d263ec94dd1feac61a093be307c7790d59c86ec5f61c087b7a74720469944dde": {
+   "Model": {
+    "assetId": "100202116858147",
+    "firstUsedBy": "cocoa_temple/AuxBigJumpPad_04_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     24.878021,
+     2.359497,
+     17.164507
+    ],
+    "resolvedId": "rbxassetid://85641463984665"
    }
   },
   "d2b30cba5538e59bdb5ad3725cd6343185ab281ab2f0fb9f03b9bb039009873a": {
@@ -22642,6 +26111,32 @@
     "resolvedId": "rbxassetid://82805389917112"
    }
   },
+  "d40ac96f1678d4afd71d0df01c5a3418f1f10d43952ab9140cfa656726cd5ed1": {
+   "Model": {
+    "assetId": "85918991111775",
+    "firstUsedBy": "candela_city/Submesh_15_stk_generic_asianRoof_a",
+    "importFlipY180": true,
+    "meshSize": [
+     656.618408,
+     34.945171,
+     417.929626
+    ],
+    "resolvedId": "rbxassetid://84200399420713"
+   }
+  },
+  "d41daf99d8f94e91055411dd582b252e07fd9f606bb23aeaeab3f50bc917f22a": {
+   "Model": {
+    "assetId": "133210481837233",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_01_stk_generic_asianRoof_a",
+    "importFlipY180": true,
+    "meshSize": [
+     33.531788,
+     2.823816,
+     29.531807
+    ],
+    "resolvedId": "rbxassetid://100411058264642"
+   }
+  },
   "d45258e615e26e7a04b3e569bc83ef2e6108a4a2fb9057e5b0ced1a69a58ce84": {
    "Model": {
     "assetId": "100137676787633",
@@ -22706,6 +26201,19 @@
      1453.730712890625
     ],
     "resolvedId": "rbxassetid://74141206267723"
+   }
+  },
+  "d4bf0a9589bde5ed1adbd21fbac982ea8abf490f02de05cf3ea72666cded8ec7": {
+   "Model": {
+    "assetId": "131749072810968",
+    "firstUsedBy": "candela_city/Submesh_20_stk_generic_greyWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     391.507538,
+     54.873856,
+     213.375381
+    ],
+    "resolvedId": "rbxassetid://119924882720722"
    }
   },
   "d4d9c8c689075d888a80d2111df1f3e62d982f49c757cdc779379ffe9974d5b0": {
@@ -22827,6 +26335,19 @@
     "resolvedId": "rbxassetid://108782321341603"
    }
   },
+  "d5a8640b949d840e04ffd7a2e801c47cede41b297b2cbd0eb05c5fe3a19416bf": {
+   "Model": {
+    "assetId": "126033633682256",
+    "firstUsedBy": "cocoa_temple/Submesh_18_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     54.772743,
+     12.650681,
+     168.858414
+    ],
+    "resolvedId": "rbxassetid://90770578603097"
+   }
+  },
   "d5c3139c300b957616c3d5cf6e2b089e3e9bcce74f034d4cfb409bcd3d6164b3": {
    "Model": {
     "assetId": "124589089526328",
@@ -22932,6 +26453,19 @@
     "resolvedId": "rbxassetid://95900399129101"
    }
   },
+  "d6a83458edc3c20d0213f3bb7cdfa2322eefb08ae36fb030307391e51275652c": {
+   "Model": {
+    "assetId": "104402215772268",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_aztecHouse_a_02_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     10.791142,
+     4.753395,
+     7.865146
+    ],
+    "resolvedId": "rbxassetid://73925720845739"
+   }
+  },
   "d6b43072d9a23ab3057941d19704e5c6961b2c06cf96cab529808ed70f9a98ae": {
    "Model": {
     "assetId": "94232586410161",
@@ -23026,6 +26560,19 @@
     "resolvedId": "rbxassetid://132115856262149"
    }
   },
+  "d780c95cbd9da6a8b6afb8a3a01bbd4efebfa31bf0280be1ddbcf79a7ccb53fa": {
+   "Model": {
+    "assetId": "108816708194711",
+    "firstUsedBy": "cocoa_temple/AuxCocoaSnake_02_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     39.600014,
+     33.600014,
+     49.751274
+    ],
+    "resolvedId": "rbxassetid://120525144585423"
+   }
+  },
   "d7d0fae61c0ad9bc3d93667e0661d4943c137a74fa98f36c5531635e54580856": {
    "Model": {
     "assetId": "114996636416368",
@@ -23037,6 +26584,19 @@
      4.026
     ],
     "resolvedId": "rbxassetid://117135721855854"
+   }
+  },
+  "d8106a0faab76a9374c60073704a5c80f4d8fcdb375497f946a63bdbb5e4987f": {
+   "Model": {
+    "assetId": "70730269584614",
+    "firstUsedBy": "cocoa_temple/Submesh_12_stkflag_orangeBooster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.958085,
+     0.85752,
+     5.873596
+    ],
+    "resolvedId": "rbxassetid://125439316435107"
    }
   },
   "d82355826cc5f287ce2983174659d65d5356081470998680007ac784ac855026": {
@@ -23176,6 +26736,26 @@
      50.1537971496582
     ],
     "resolvedId": "rbxassetid://101526710977087"
+   }
+  },
+  "d9848d437c18a17e0dcc3c5a269b530ea63ac641560ef288b7f8651b423c7975": {
+   "Model": {
+    "assetId": "98785751485109",
+    "firstUsedBy": "candela_city/Submesh_54_stktex_generic_waterConcreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     440.244873,
+     18.064501,
+     116.138878
+    ],
+    "resolvedId": "rbxassetid://136460201091772"
+   }
+  },
+  "d998ac18225a01fb8baff00affaa7c5375e11b0aefb9e1f1d3c1817ba58bba19": {
+   "Decal": {
+    "assetId": "72925130630538",
+    "firstUsedBy": "candela_city/stk_lowPolyBuilding_a.png",
+    "resolvedId": "rbxassetid://128495393111089"
    }
   },
   "d99b837aca1c41188148236db32e0de0d14201a0c20465ea67db1e9332b1414a": {
@@ -23382,6 +26962,19 @@
     "resolvedId": "rbxassetid://115372944436273"
    }
   },
+  "dac43c8ee6176785ebe0fac5c9aa14be108c85e793c312f634ff37c0d3c483d4": {
+   "Model": {
+    "assetId": "137327249708178",
+    "firstUsedBy": "candela_city/Submesh_45_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     678.453308,
+     85.501801,
+     328.559479
+    ],
+    "resolvedId": "rbxassetid://113732223226063"
+   }
+  },
   "dac65258427891353cfd186cb650c1337c76a699f9f13ca2379eb9f8940e02ed": {
    "Model": {
     "assetId": "119745365016939",
@@ -23473,6 +27066,19 @@
      5.505465030670166
     ],
     "resolvedId": "rbxassetid://99601098188589"
+   }
+  },
+  "db992f77c376ef1e0effc86c57081b954ca4bac4c432db86712a7db507a60497": {
+   "Model": {
+    "assetId": "85684138563051",
+    "firstUsedBy": "candela_city/AuxElevatorA1_02_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.062499,
+     4.062498,
+     4.062499
+    ],
+    "resolvedId": "rbxassetid://73574599588925"
    }
   },
   "dba8eeddc80d706bc4aff13bfd2ee0d988bd200b6e98d10dcef5ce83e746038b": {
@@ -23667,6 +27273,19 @@
     "resolvedId": "rbxassetid://88284047769102"
    }
   },
+  "dcfea99cd2b3a3d486b5b1336cb44fa09af9a481cd6f1eb4d300fcade3bce175": {
+   "Model": {
+    "assetId": "94493189007563",
+    "firstUsedBy": "candela_city/Submesh_05_gfx_resetWaterSplash_AlphaTested",
+    "importFlipY180": true,
+    "meshSize": [
+     462.644287,
+     3.818898,
+     234.76152
+    ],
+    "resolvedId": "rbxassetid://99655239830731"
+   }
+  },
   "dd061a6200c6511a2551c9d29fc0d42bc88d4ae2d50b921d6791d779d598c328": {
    "Model": {
     "assetId": "123960094814611",
@@ -23826,6 +27445,19 @@
     "resolvedId": "rbxassetid://139024029884071"
    }
   },
+  "dea928b4b9ec003a1ce55073bb5ae98921220a4bf682bdc91e02f2375e889d25": {
+   "Model": {
+    "assetId": "77274986721321",
+    "firstUsedBy": "cocoa_temple/AuxCocoaSnake_01_stktex_generic_bambooB",
+    "importFlipY180": true,
+    "meshSize": [
+     34.400017,
+     28.400021,
+     48.768784
+    ],
+    "resolvedId": "rbxassetid://122479803881152"
+   }
+  },
   "deb64dedf86368f8dfba942a283fae961630ba696a7d6b7ec2fb258fad5c0ff5": {
    "Model": {
     "assetId": "78038476205022",
@@ -23945,6 +27577,13 @@
     "resolvedId": "rbxassetid://73692738852071"
    }
   },
+  "e0145c17a1f67ab2589b423b4161f2e578d2d016031ddc2cb62e1bbf2bfba8b6": {
+   "Decal": {
+    "assetId": "87942358957625",
+    "firstUsedBy": "candela_city/sky-top.png",
+    "resolvedId": "rbxassetid://130293648892599"
+   }
+  },
   "e01464b7554cf6cc1b494a9981265e4837426695e15594c43cecfc9cd6765ee9": {
    "Model": {
     "assetId": "135312074483890",
@@ -23982,6 +27621,19 @@
      100.22772216796875
     ],
     "resolvedId": "rbxassetid://89445658062216"
+   }
+  },
+  "e064b8afc26b58ef7721dfef3a29a1de9acd26dcc2b73ec5269c0ea2c4bef11a": {
+   "Model": {
+    "assetId": "78266267757916",
+    "firstUsedBy": "candela_city/Submesh_34_stk_metaloverlap_a",
+    "importFlipY180": true,
+    "meshSize": [
+     201.40686,
+     0.0,
+     3.890024
+    ],
+    "resolvedId": "rbxassetid://81966531214622"
    }
   },
   "e0a0208ebfb4789a1b8616fc3ecc8d18cb229856748e7de4fb4714d49bc57f95": {
@@ -24095,6 +27747,19 @@
     "assetId": "136982001698947",
     "firstUsedBy": "gran_paradiso_island/stktex_jetBlast_a.png",
     "resolvedId": "rbxassetid://95857452917534"
+   }
+  },
+  "e1a4279bfa36d2c375e819802f926ab041a47a9a06df5ecadd2042788f3134bb": {
+   "Model": {
+    "assetId": "126014679410025",
+    "firstUsedBy": "candela_city/Lib_stklib_oldLightBulbGroup_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.220745,
+     2.84764,
+     0.413794
+    ],
+    "resolvedId": "rbxassetid://130546955462721"
    }
   },
   "e1c7c8461ffd321786fd45666dd3597587cb5d8451e10b28f2cc81a9ffc0986e": {
@@ -24248,6 +27913,19 @@
     "resolvedId": "rbxassetid://74255479706666"
    }
   },
+  "e335229b3f524bb68d62a7fe36a99143b7eafce138405adb8611d85f0cbb9c4b": {
+   "Model": {
+    "assetId": "83151206973724",
+    "firstUsedBy": "cocoa_temple/AuxStartTextReverse_00_stkflag_orangeStartingLine_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1e-06,
+     2.000001,
+     7.000002
+    ],
+    "resolvedId": "rbxassetid://72899649326934"
+   }
+  },
   "e338a611128705e7e171baf5442c8291bc5a5c9b22ecced222cd6758181b709f": {
    "Decal": {
     "assetId": "103206040407531",
@@ -24325,6 +28003,19 @@
      669.856689453125
     ],
     "resolvedId": "rbxassetid://113706436772007"
+   }
+  },
+  "e37088908c11c7b75d3517565044f5f3bf7b075d5e76f64a41a10fdb2c1e37c3": {
+   "Model": {
+    "assetId": "100730262996476",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_c_10_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     36.616005,
+     1.705925,
+     18.672281
+    ],
+    "resolvedId": "rbxassetid://137572962367664"
    }
   },
   "e3a4adb9bc1684719cc4d47b3023a937258f5a986b4fcf0fcc7c23675c79d020": {
@@ -24648,6 +28339,26 @@
     "resolvedId": "rbxassetid://107403185377438"
    }
   },
+  "e62375ecbeb31f4a2dcb806df437f53e648f6f55a3eb33713e8701ce135373d0": {
+   "Decal": {
+    "assetId": "109061516230320",
+    "firstUsedBy": "candela_city/stktex_directionSign_a.png",
+    "resolvedId": "rbxassetid://103937586528769"
+   }
+  },
+  "e63ce6a5aab5d4073caf14f792444ff894973b1291c182b50b40c346ab978290": {
+   "Model": {
+    "assetId": "80761505431199",
+    "firstUsedBy": "cocoa_temple/Submesh_08_stk_generic_grassB_t1_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1322.033447,
+     241.645416,
+     1422.286011
+    ],
+    "resolvedId": "rbxassetid://93965254275957"
+   }
+  },
   "e63e33839f317b9c4f747fb5f72e7ff0b7099889925900bd76ae4ccce6491759": {
    "Decal": {
     "assetId": "138455985849053",
@@ -24675,6 +28386,19 @@
     "resolvedId": "rbxassetid://106665330880665"
    }
   },
+  "e6ada7a1bb7483dad45533632f09d0926a686c8424d2bdf98f293dacaa32cec7": {
+   "Model": {
+    "assetId": "118660472722812",
+    "firstUsedBy": "cocoa_temple/AuxBigJumpPad_00_gfx_booster_AlphaTest",
+    "importFlipY180": true,
+    "meshSize": [
+     19.928391,
+     0.651367,
+     11.160585
+    ],
+    "resolvedId": "rbxassetid://104008127518178"
+   }
+  },
   "e6c57af7d7ba708505b621ea24f90ac1f7065c89f8f7dfd0fdfe8858a516172b": {
    "Model": {
     "assetId": "91565090448649",
@@ -24699,6 +28423,19 @@
      1.33062744140625
     ],
     "resolvedId": "rbxassetid://131347323856820"
+   }
+  },
+  "e6e2df39cf86cd9a3700467aafa114ce6c173fa9fa66e4cdacc342f5128890d5": {
+   "Model": {
+    "assetId": "104366298605871",
+    "firstUsedBy": "candela_city/Submesh_14_stk_generic_Stucco_c",
+    "importFlipY180": true,
+    "meshSize": [
+     605.159058,
+     29.181446,
+     295.111633
+    ],
+    "resolvedId": "rbxassetid://71420349642769"
    }
   },
   "e6edcaef4e7cdc25b611a2f09a42e5afaee742b830d9f6e5b609e04b08954574": {
@@ -24753,6 +28490,32 @@
      229.125732421875
     ],
     "resolvedId": "rbxassetid://131172282672006"
+   }
+  },
+  "e76f36e801ba6dd3b64fadff43becd282a33be5793febbe5afdff17e5f2ad8cd": {
+   "Model": {
+    "assetId": "117588092923501",
+    "firstUsedBy": "cocoa_temple/AuxBigJumpPad_01_stkflag_greenCheckBorard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     240.786255,
+     8.215399,
+     199.274155
+    ],
+    "resolvedId": "rbxassetid://126737818539340"
+   }
+  },
+  "e78c0cad9ebdba62ff9f305a8d1f255bdbe2d0620f9989f26d989ce7aee3dc99": {
+   "Model": {
+    "assetId": "84331017365689",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_a_01_stk_generic_Stucco_a",
+    "importFlipY180": true,
+    "meshSize": [
+     46.253708,
+     16.42453,
+     17.71974
+    ],
+    "resolvedId": "rbxassetid://82292094013593"
    }
   },
   "e79b80ea37ca9467b89b9cf1aed425cf744b0a57a05bcd122ccecdc923335050": {
@@ -24954,6 +28717,19 @@
     "resolvedId": "rbxassetid://79304770989871"
    }
   },
+  "e9833100b71673bbe75124fceffb70e87a9d0e8c4ffc2508f59de3315498a090": {
+   "Model": {
+    "assetId": "130963182065779",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianTower_a_00_stk_generic_Stucco_a",
+    "importFlipY180": true,
+    "meshSize": [
+     118.546303,
+     71.976479,
+     28.531807
+    ],
+    "resolvedId": "rbxassetid://91315300775972"
+   }
+  },
   "e9ad024ce71595b9e89adcf7a9956fcf7ad8f1f9b37d668a8d1d6e9a18bb4e7d": {
    "Decal": {
     "assetId": "124772291483593",
@@ -24993,6 +28769,19 @@
     "assetId": "124529924765133",
     "firstUsedBy": "abyss/stk_generic_sand_a.png",
     "resolvedId": "rbxassetid://99023165843049"
+   }
+  },
+  "ea104cfae20adfe17249e1b017a99f16a1d1298b2f563dbdae3d661b4e570e05": {
+   "Model": {
+    "assetId": "74343476888793",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianHouse_b_10_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     25.730419,
+     1.705925,
+     18.672279
+    ],
+    "resolvedId": "rbxassetid://71587691871591"
    }
   },
   "ea14423a48fa8fdd3af599bbb2af601ca1b80552c1e7bfacfcc2c4029f9fdd6c": {
@@ -25130,6 +28919,13 @@
      669.4312744140625
     ],
     "resolvedId": "rbxassetid://97199497521159"
+   }
+  },
+  "eaed3f7a0e4432d10ff6478ecbca08abf722074cda67a8d8f276f94eb1478155": {
+   "Decal": {
+    "assetId": "129992038841860",
+    "firstUsedBy": "cocoa_temple/stktex_cocoaBeam_a.png",
+    "resolvedId": "rbxassetid://137913171309775"
    }
   },
   "eaf10a30b5111bfd258aae4399fbae57c3130c05738e9b00ace6f963bb8b88c3": {
@@ -25283,6 +29079,13 @@
      1.059380292892456
     ],
     "resolvedId": "rbxassetid://97214011918634"
+   }
+  },
+  "ec5308c82e115c00f71b57c8aeea38ffe5937c28a0dec466947e67f3e2ec555a": {
+   "Decal": {
+    "assetId": "111306757441263",
+    "firstUsedBy": "candela_city/stk_metalTriangleStructure_a.png",
+    "resolvedId": "rbxassetid://72235746749690"
    }
   },
   "ec60abe7d9c6f6f35d6ed83e321845fc2d90541e481f8d11a114bb7f0608e53c": {
@@ -25508,6 +29311,19 @@
     "resolvedId": "rbxassetid://130143497067342"
    }
   },
+  "ed7f7ea7836b376e636ae0465895f269824720e392c3f8c6214e29058d242848": {
+   "Model": {
+    "assetId": "76451134744291",
+    "firstUsedBy": "candela_city/Submesh_37_stkflag_leNautileMenuLogo_a",
+    "importFlipY180": true,
+    "meshSize": [
+     31.212173,
+     15.740551,
+     25.466549
+    ],
+    "resolvedId": "rbxassetid://84915759506837"
+   }
+  },
   "ed92dac1cae0b759f408bb340c09b87ac49ef2b3c5f4090915761cb63be512f6": {
    "Decal": {
     "assetId": "78351615709700",
@@ -25612,6 +29428,19 @@
      37.82651901245117
     ],
     "resolvedId": "rbxassetid://88426069653889"
+   }
+  },
+  "ee666341e01b44cb9cfde0c0f2b3715a21c4374081f5be9bb939f64a49535484": {
+   "Model": {
+    "assetId": "116559483984096",
+    "firstUsedBy": "candela_city/Submesh_07_stk_corrugMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     286.88916,
+     6.730603,
+     182.150543
+    ],
+    "resolvedId": "rbxassetid://98562204153334"
    }
   },
   "ee77374c8b108a7791901d5a9ace02bb17bc1be394305a659a52f4ce49fbdd22": {
@@ -25783,6 +29612,19 @@
      9.7162446975708
     ],
     "resolvedId": "rbxassetid://71105121180159"
+   }
+  },
+  "effeda46c870e8a200c9cbb1e663605b754aba072ff17d6ea338c5a5c367166c": {
+   "Model": {
+    "assetId": "127090408592810",
+    "firstUsedBy": "cocoa_temple/Lib_stklib_boxGrid_a_00_stktex_boxGrid_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.000001,
+     2.0,
+     2.000001
+    ],
+    "resolvedId": "rbxassetid://97060198391096"
    }
   },
   "f003e68a901fba6b81662daa252feb693db1b8e2ad450d4d3f641a884bef6969": {
@@ -26056,6 +29898,32 @@
     "resolvedId": "rbxassetid://103025012050206"
    }
   },
+  "f26af9a174069e02624951e08b4a0186d9fe7032a2ce29b65728778ef52424e0": {
+   "Model": {
+    "assetId": "105933478136675",
+    "firstUsedBy": "cocoa_temple/Submesh_24_stktex_generic_concreteA_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1183.283936,
+     224.345795,
+     305.718109
+    ],
+    "resolvedId": "rbxassetid://137087302619912"
+   }
+  },
+  "f2a07f237ad1b6d862ff3c3bb7991ce4426baaa851c3c8f7dcfac38cf833b338": {
+   "Model": {
+    "assetId": "74466838032536",
+    "firstUsedBy": "candela_city/Lib_stklib_silvianKiosk_a_05_stktex_lasDunasSponsors_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.548515,
+     0.894834,
+     3.548515
+    ],
+    "resolvedId": "rbxassetid://76707817402713"
+   }
+  },
   "f2d3fb57cf1b4f1b103fb7acc5ef1fa9712df391bb350f1341cc7006e75a9af5": {
    "Model": {
     "assetId": "94159112715175",
@@ -26193,6 +30061,19 @@
     "resolvedId": "rbxassetid://90442501508776"
    }
   },
+  "f3d3423877fc7276725ff12885615002b07f957421a4643d0332ae7ac9d8327a": {
+   "Model": {
+    "assetId": "106848008943004",
+    "firstUsedBy": "candela_city/Submesh_32_stk_metalGlobe_a",
+    "importFlipY180": true,
+    "meshSize": [
+     42.807617,
+     42.807632,
+     42.807636
+    ],
+    "resolvedId": "rbxassetid://131875065941005"
+   }
+  },
   "f3e790cdfbcc3e4aceef19b91afa122ccebb7b44abd45d396078b6e049c040d5": {
    "Decal": {
     "assetId": "123444136410206",
@@ -26270,6 +30151,19 @@
      9.00253677368164
     ],
     "resolvedId": "rbxassetid://115560392567712"
+   }
+  },
+  "f4b70242ed7cb0414f84ba1738f3b8583ee665a6377fd6740f827070f3858660": {
+   "Model": {
+    "assetId": "87815332891015",
+    "firstUsedBy": "candela_city/Submesh_59_stktex_stopSign_a",
+    "importFlipY180": true,
+    "meshSize": [
+     282.342499,
+     1.852013,
+     182.502014
+    ],
+    "resolvedId": "rbxassetid://110745960104932"
    }
   },
   "f4cb9ba0b802c7d301c0978e02b140595188260af2a9893a532b712a92138889": {
@@ -26827,6 +30721,13 @@
      313.531982421875
     ],
     "resolvedId": "rbxassetid://76891379060428"
+   }
+  },
+  "fada6bdf16b5c678634ed716a9e8a30e7c005d90929dc391f040dd340d5ec154": {
+   "Decal": {
+    "assetId": "72597517324265",
+    "firstUsedBy": "cocoa_temple/stktex_valVerdeLocationAtlas_a.png",
+    "resolvedId": "rbxassetid://124880365807576"
    }
   },
   "fafde50fcf553c002bdc98cb92729724b3471aca35cbd81aaa4597658fa9f4e9": {
@@ -27391,6 +31292,19 @@
     "assetId": "126018373362432",
     "firstUsedBy": "xr591/columnred.png",
     "resolvedId": "rbxassetid://128862415148525"
+   }
+  },
+  "ffec3c704db076f4f5fce5b47250fde1dae7003ff1eb49d4e5eac6e38acaec1e": {
+   "Model": {
+    "assetId": "116589299256606",
+    "firstUsedBy": "cocoa_temple/Submesh_31_stktex_jungleLiana_a",
+    "importFlipY180": true,
+    "meshSize": [
+     445.036926,
+     50.502075,
+     517.859314
+    ],
+    "resolvedId": "rbxassetid://121298178365363"
    }
   },
   "fff7e0f430e64b5a980e2bbd40dc4dbbfa626fcefc553104b0cdbca809f7aefa": {
