@@ -1,0 +1,477 @@
+--!strict
+-- src/client/menu/online/NetworkLobbyScreen.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- ported from data/gui/screens/online/networking_lobby.stkgui:L13-L43 (STK 1.5): player list with a host
+-- crown, Configuration (wrench) and Start race (green check) buttons. STK's free-text chat box is NOT
+-- ported: player chat stays in Roblox's TextChatService so every message is filtered by the platform
+-- (docs/divergences.md "No in-lobby chat"). The left panel shows the server settings and an activity log.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local OnlineGamepad = require("./OnlineGamepad")
+local OnlineNet = require("./OnlineNet")
+local OnlineWidgets = require("./OnlineWidgets")
+local ServerConfigDialog = require("./ServerConfigDialog")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local LobbyState = require(Shared.net.LobbyState)
+local MenuIcons = require(Shared.menu.MenuIcons)
+
+local NetworkLobbyScreen = {}
+
+export type Handle = {
+	show: () -> (),
+	hide: () -> (),
+	onSnapshot: (LobbyState.PublicLobbySnapshot) -> (),
+	onMessage: (any) -> (),
+}
+
+local DIFFICULTY_LABELS: { [string]: string } = {
+	novice = "Novice",
+	intermediate = "Intermediate",
+	expert = "Expert",
+	best = "SuperTux",
+}
+
+local MODE_LABELS: { [string]: string } = {
+	NORMAL_RACE = "Normal Race",
+	TIME_TRIAL = "Time Trial",
+}
+
+local ROW_HEIGHT = 38
+
+function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave: () -> ()): Handle
+	ctx.makeBack(frame, onLeave)
+	local header = ctx.makeHeader(frame, "OpenKart Lobby")
+
+	local snap: LobbyState.PublicLobbySnapshot? = nil
+
+	-- left panel: settings summary + activity log
+	local left = OnlineWidgets.panel(
+		frame,
+		"SettingsPanel",
+		UDim2.fromScale(0.02, OnlineWidgets.TOP),
+		OnlineWidgets.bodySize(0.46)
+	)
+	local summaryLabels: { [string]: TextLabel } = {}
+	for i, key in ipairs({ "Difficulty", "Max players", "Game mode", "AI karts" }) do
+		summaryLabels[key] = OnlineWidgets.label(
+			left,
+			"Summary_" .. key,
+			key .. ":",
+			UDim2.fromScale(0.04, 0.02 + (i - 1) * 0.095),
+			UDim2.fromScale(0.92, 0.088),
+			{ maxSize = 16 }
+		)
+	end
+	local divider = Instance.new("Frame")
+	divider.Name = "Divider"
+	divider.Position = UDim2.fromScale(0.04, 0.41)
+	divider.Size = UDim2.fromScale(0.92, 0)
+	divider.BackgroundColor3 = OnlineWidgets.WHITE
+	divider.BackgroundTransparency = 0.7
+	divider.BorderSizePixel = 0
+	divider.ZIndex = 10
+	local dividerLine = Instance.new("UIStroke")
+	dividerLine.Color = OnlineWidgets.WHITE
+	dividerLine.Transparency = 0.7
+	dividerLine.Parent = divider
+	divider.Parent = left
+
+	local logScroll = Instance.new("ScrollingFrame")
+	logScroll.Name = "ActivityLog"
+	logScroll.Position = UDim2.fromScale(0.03, 0.43)
+	logScroll.Size = UDim2.fromScale(0.94, 0.55)
+	logScroll.BackgroundTransparency = 1
+	logScroll.BorderSizePixel = 0
+	logScroll.ScrollBarThickness = 5
+	logScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	logScroll.CanvasSize = UDim2.fromScale(0, 0)
+	logScroll.ZIndex = 10
+	logScroll.Parent = left
+	local logLayout = Instance.new("UIListLayout")
+	logLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	logLayout.Padding = UDim.new(0, 2)
+	logLayout.Parent = logScroll
+	local renderedLog = 0
+
+	-- right panel: live player list
+	local right = OnlineWidgets.panel(
+		frame,
+		"PlayersPanel",
+		UDim2.fromScale(0.50, OnlineWidgets.TOP),
+		OnlineWidgets.bodySize(0.48)
+	)
+	local playersTitle = OnlineWidgets.label(
+		right,
+		"PlayersTitle",
+		"Players",
+		UDim2.fromScale(0.04, 0.02),
+		UDim2.fromScale(0.92, 0.09),
+		{ title = true, maxSize = 20 }
+	)
+	local playerScroll = Instance.new("ScrollingFrame")
+	playerScroll.Name = "PlayerList"
+	playerScroll.Position = UDim2.fromScale(0.03, 0.13)
+	playerScroll.Size = UDim2.fromScale(0.94, 0.85)
+	playerScroll.BackgroundTransparency = 1
+	playerScroll.BorderSizePixel = 0
+	playerScroll.ScrollBarThickness = 5
+	playerScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	playerScroll.CanvasSize = UDim2.fromScale(0, 0)
+	playerScroll.ZIndex = 10
+	playerScroll.Parent = right
+	local playerLayout = Instance.new("UIListLayout")
+	playerLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	playerLayout.Padding = UDim.new(0, 3)
+	playerLayout.Parent = playerScroll
+
+	-- bottom bar: hint on the left, Configuration + Start race (host) or Ready (guest) on the right
+	local hint = OnlineWidgets.label(
+		frame,
+		"HintLabel",
+		"",
+		UDim2.new(0.02, 0, 1, -54),
+		UDim2.new(0.44, 0, 0, 46),
+		{ color = OnlineWidgets.DIM, wrap = true, maxSize = 16 }
+	)
+	local configBtn = OnlineWidgets.circleButton(
+		frame,
+		"ConfigButton",
+		MenuIcons.MainOptions,
+		"Configuration",
+		UDim2.new(0.47, 0, 1, -56),
+		110,
+		ctx,
+		function() end
+	)
+	local startBtn = OnlineWidgets.circleButton(
+		frame,
+		"StartButton",
+		MenuIcons.GreenCheck,
+		"Start race",
+		UDim2.new(0.76, 0, 1, -56),
+		80,
+		ctx,
+		function()
+			OnlineNet.fire("START_LOBBY_RACE")
+		end
+	)
+	local readyBtn = OnlineWidgets.circleButton(
+		frame,
+		"ReadyButton",
+		MenuIcons.GreenCheck,
+		"Ready",
+		UDim2.new(0.76, 0, 1, -56),
+		80,
+		ctx,
+		function() end
+	)
+
+	local dialog = ServerConfigDialog.build(frame, ctx)
+	ctx.trackConn(configBtn.button.Activated:Connect(function()
+		local s = snap
+		if s ~= nil then
+			dialog.open({
+				difficulty = s.settings.difficulty,
+				raceType = s.settings.raceType,
+				aiCount = s.settings.aiCount,
+				maxPlayers = s.settings.maxPlayers,
+			})
+		end
+	end))
+
+	-- password gate for players waiting to be admitted (private server)
+	local gate = OnlineWidgets.modal(frame, "PasswordGate", UDim2.fromScale(0.62, 0.62))
+	OnlineWidgets.label(
+		gate.card,
+		"Title",
+		"This server is private",
+		UDim2.fromScale(0.05, 0.06),
+		UDim2.fromScale(0.9, 0.16),
+		{ align = Enum.TextXAlignment.Center, title = true, maxSize = 24 }
+	)
+	local gateBox = OnlineWidgets.textBox(
+		gate.card,
+		"GatePasswordBox",
+		"Password",
+		UDim2.fromScale(0.08, 0.30),
+		UDim2.new(0.84, 0, 0, 42)
+	)
+	local gateError = OnlineWidgets.label(
+		gate.card,
+		"GateError",
+		"",
+		UDim2.fromScale(0.08, 0.50),
+		UDim2.fromScale(0.84, 0.14),
+		{ align = Enum.TextXAlignment.Center, color = OnlineWidgets.ERROR, maxSize = 16 }
+	)
+	local function submitGate()
+		OnlineNet.fire("SUBMIT_PASSWORD", { password = gateBox.Text })
+	end
+	OnlineWidgets.circleButton(
+		gate.card,
+		"GateLeave",
+		MenuIcons.Back,
+		"Leave",
+		UDim2.new(0.06, 0, 1, -66),
+		70,
+		ctx,
+		onLeave
+	)
+	OnlineWidgets.circleButton(
+		gate.card,
+		"GateJoin",
+		MenuIcons.GreenCheck,
+		"Join",
+		UDim2.new(0.54, 0, 1, -66),
+		70,
+		ctx,
+		submitGate
+	)
+	ctx.trackConn(gateBox.FocusLost:Connect(function(enterPressed: boolean)
+		if enterPressed then
+			submitGate()
+		end
+	end))
+
+	local function localPlayer(s: LobbyState.PublicLobbySnapshot): LobbyState.LobbyPlayer?
+		local uid = OnlineNet.localUserId()
+		for _, p in ipairs(s.players) do
+			if p.userId == uid then
+				return p
+			end
+		end
+		return nil
+	end
+
+	local function renderPlayers(s: LobbyState.PublicLobbySnapshot)
+		for _, child in ipairs(playerScroll:GetChildren()) do
+			if child:IsA("Frame") then
+				child:Destroy()
+			end
+		end
+		local admitted = 0
+		for i, p in ipairs(s.players) do
+			if p.admitted then
+				admitted += 1
+			end
+			local row = Instance.new("Frame")
+			row.Name = "Player_" .. tostring(p.userId)
+			row.LayoutOrder = i
+			row.Size = UDim2.new(1, -8, 0, ROW_HEIGHT)
+			row.BackgroundColor3 = OnlineWidgets.WHITE
+			row.BackgroundTransparency = if i % 2 == 0 then 0.9 else 0.95
+			row.BorderSizePixel = 0
+			row.ZIndex = 11
+			row.Parent = playerScroll
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 6)
+			corner.Parent = row
+
+			if p.userId == s.hostUserId then
+				local crown = Instance.new("ImageLabel")
+				crown.Name = "HostCrown"
+				crown.AnchorPoint = Vector2.new(0, 0.5)
+				crown.Position = UDim2.new(0, 6, 0.5, 0)
+				crown.Size = UDim2.fromOffset(26, 26)
+				crown.BackgroundTransparency = 1
+				crown.Image = MenuIcons.Crown
+				crown.ScaleType = Enum.ScaleType.Fit
+				crown.ZIndex = 13
+				crown.Parent = row
+			end
+			local nameLbl = OnlineWidgets.label(
+				row,
+				"Name",
+				if p.userId == OnlineNet.localUserId() then p.name .. " (you)" else p.name,
+				UDim2.fromOffset(38, 0),
+				UDim2.new(1, -84, 1, 0),
+				{ maxSize = 17, color = if p.admitted then OnlineWidgets.WHITE else OnlineWidgets.DIM }
+			)
+			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+
+			-- status indicator: green check = ready (the host is always ready), hourglass = waiting
+			local status = Instance.new("ImageLabel")
+			status.Name = "Status"
+			status.AnchorPoint = Vector2.new(1, 0.5)
+			status.Position = UDim2.new(1, -8, 0.5, 0)
+			status.Size = UDim2.fromOffset(26, 26)
+			status.BackgroundTransparency = 1
+			local isReady = p.admitted and (p.ready or p.userId == s.hostUserId)
+			status.Image = if isReady then MenuIcons.GreenCheck else MenuIcons.Hourglass
+			status.ImageTransparency = if p.admitted then 0 else 0.5
+			status.ScaleType = Enum.ScaleType.Fit
+			status.ZIndex = 13
+			status.Parent = row
+		end
+		playersTitle.Text = string.format("Players (%d/%d)", admitted, s.settings.maxPlayers)
+	end
+
+	local function renderLog(s: LobbyState.PublicLobbySnapshot)
+		local newest = if #s.log > 0 then s.log[#s.log].seq else 0
+		if newest < renderedLog then
+			-- a different server's log: start over
+			for _, child in ipairs(logScroll:GetChildren()) do
+				if child:IsA("TextLabel") then
+					child:Destroy()
+				end
+			end
+			renderedLog = 0
+		end
+		local added = false
+		for _, entry in ipairs(s.log) do
+			if entry.seq > renderedLog then
+				local line = OnlineWidgets.label(
+					logScroll,
+					"Log_" .. tostring(entry.seq),
+					entry.text,
+					UDim2.new(),
+					UDim2.new(1, -8, 0, 22),
+					{ maxSize = 14, wrap = true, color = OnlineWidgets.DIM }
+				)
+				line.LayoutOrder = entry.seq
+				renderedLog = entry.seq
+				added = true
+			end
+		end
+		-- keep the log short like STK's chat history
+		local lines = {}
+		for _, child in ipairs(logScroll:GetChildren()) do
+			if child:IsA("TextLabel") then
+				table.insert(lines, child)
+			end
+		end
+		table.sort(lines, function(a: TextLabel, b: TextLabel)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		while #lines > 40 do
+			lines[1]:Destroy()
+			table.remove(lines, 1)
+		end
+		if added then
+			task.defer(function()
+				logScroll.CanvasPosition =
+					Vector2.new(0, math.max(0, logScroll.AbsoluteCanvasSize.Y - logScroll.AbsoluteSize.Y))
+			end)
+		end
+	end
+
+	local function render(s: LobbyState.PublicLobbySnapshot)
+		snap = s
+		header.Text = s.settings.serverName
+		summaryLabels["Difficulty"].Text = "Difficulty: "
+			.. (DIFFICULTY_LABELS[s.settings.difficulty] or s.settings.difficulty)
+		summaryLabels["Max players"].Text = "Max players: " .. tostring(s.settings.maxPlayers)
+		summaryLabels["Game mode"].Text = "Game mode: " .. (MODE_LABELS[s.settings.raceType] or s.settings.raceType)
+		summaryLabels["AI karts"].Text = "AI karts: "
+			.. (if s.settings.raceType == "TIME_TRIAL" then "-" else tostring(s.settings.aiCount))
+		renderPlayers(s)
+		renderLog(s)
+
+		local me = localPlayer(s)
+		local isHost = me ~= nil and s.hostUserId == me.userId
+		local waitingForPassword = me ~= nil and not me.admitted and s.settings.hasPassword and s.phase == "LOBBY"
+		if waitingForPassword then
+			if not gate.isOpen() then
+				gateError.Text = ""
+				gate.show(gateBox)
+			end
+		elseif gate.isOpen() then
+			gate.hide()
+		end
+
+		local inLobby = s.phase == "LOBBY"
+		configBtn.root.Visible = isHost and inLobby
+		startBtn.root.Visible = isHost and inLobby
+		readyBtn.root.Visible = (not isHost) and me ~= nil and me.admitted and inLobby
+		if me ~= nil then
+			readyBtn.caption.Text = if me.ready then "Not ready" else "Ready"
+		end
+		if not inLobby then
+			dialog.close()
+		end
+
+		-- who is the host is shown by the crown; the hint tells everyone what happens next
+		local everyoneReady = true
+		for _, p in ipairs(s.players) do
+			if p.admitted and not p.ready and p.userId ~= s.hostUserId then
+				everyoneReady = false
+			end
+		end
+		if me ~= nil and not me.admitted then
+			hint.Text = if s.phase == "LOBBY"
+				then "Waiting for admission..."
+				else "A race is in progress. You will join the next one."
+		elseif not inLobby then
+			hint.Text = "The race is being set up..."
+		elseif isHost then
+			hint.Text = if everyoneReady
+				then "Everyone is ready. Start the race when you like!"
+				else "Waiting for the other players to get ready..."
+		else
+			hint.Text = if me ~= nil and me.ready
+				then "Ready! Waiting for the host to start the race..."
+				else "Press Ready when you are set."
+		end
+		startBtn.setEnabled(isHost and everyoneReady)
+	end
+
+	ctx.trackConn(readyBtn.button.Activated:Connect(function()
+		local s = snap
+		if s == nil then
+			return
+		end
+		local me = localPlayer(s)
+		if me ~= nil then
+			OnlineNet.fire("SET_READY", { ready = not me.ready })
+		end
+	end))
+
+	local unbindBack: (() -> ())? = nil
+	return {
+		show = function()
+			if unbindBack == nil then
+				unbindBack = OnlineGamepad.bindBack("OpenKartLobbyBack", function()
+					if dialog.isOpen() then
+						dialog.close()
+					else
+						onLeave()
+					end
+				end)
+			end
+			OnlineNet.fire("REQUEST_LOBBY_STATE")
+			local s = snap
+			if s ~= nil then
+				render(s)
+			end
+			local target = if startBtn.root.Visible
+				then startBtn.button
+				elseif readyBtn.root.Visible then readyBtn.button
+				else nil
+			OnlineGamepad.focus(target)
+		end,
+		hide = function()
+			if unbindBack ~= nil then
+				unbindBack()
+				unbindBack = nil
+			end
+			dialog.close()
+			gate.hide()
+		end,
+		onSnapshot = render,
+		onMessage = function(msg: any)
+			if msg.type == "PASSWORD_RESULT" then
+				gateError.Text = if msg.ok == true then "" else OnlineNet.reasonText(msg.reason)
+			elseif msg.type == "START_RESULT" and msg.ok == false then
+				hint.Text = OnlineNet.reasonText(msg.reason)
+				hint.TextColor3 = OnlineWidgets.ERROR
+				task.delay(3, function()
+					hint.TextColor3 = OnlineWidgets.DIM
+				end)
+			end
+		end,
+	}
+end
+
+return NetworkLobbyScreen

@@ -23,6 +23,7 @@ export type ReservedServerEntry = {
 	difficulty: string,
 	raceType: string,
 	maxPlayers: number,
+	aiCount: number,
 	hasPassword: boolean,
 	passwordSalt: string,
 	passwordHash: string,
@@ -39,10 +40,21 @@ export type PublicReservedServerSummary = {
 	difficulty: string,
 	raceType: string,
 	maxPlayers: number,
+	aiCount: number,
 	hasPassword: boolean,
 	hostName: string,
 	playerCount: number,
 	createdAt: number,
+}
+
+export type LobbyStatus = {
+	playerCount: number,
+	serverName: string,
+	trackId: string,
+	difficulty: string,
+	raceType: string,
+	maxPlayers: number,
+	aiCount: number,
 }
 
 export type TeleportFailureCallback = (player: Player, reason: string, retrying: boolean, message: string) -> ()
@@ -64,6 +76,11 @@ local function canUseLiveServices(): boolean
 	return (not RunService:IsStudio()) and game.PlaceId > 0
 end
 
+-- True when Create/Join really reserve and teleport; false in Studio, where the lobby runs in place.
+function ReservedLobbyService.isLive(): boolean
+	return canUseLiveServices()
+end
+
 local function getRegistryMap(): MemoryStoreSortedMap?
 	local ok, res = pcall(function()
 		return MemoryStoreService:GetSortedMap(REGISTRY_MAP_NAME)
@@ -82,6 +99,7 @@ local function makePublicSummary(v: ReservedServerEntry): PublicReservedServerSu
 		difficulty = v.difficulty,
 		raceType = v.raceType,
 		maxPlayers = v.maxPlayers,
+		aiCount = v.aiCount or 0,
 		hasPassword = v.hasPassword,
 		hostName = v.hostName,
 		playerCount = v.playerCount or 1,
@@ -185,7 +203,7 @@ function ReservedLobbyService.setTeleportFailureHandler(cb: TeleportFailureCallb
 	end
 end
 
-function ReservedLobbyService.startTtlRefresh(lobbyId: string, getPlayerCountFn: () -> number)
+function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -> LobbyStatus)
 	if activeRefreshLoops[lobbyId] then
 		return
 	end
@@ -200,7 +218,14 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getPlayerCountFn:
 			if entry == nil then
 				break
 			end
-			entry.playerCount = getPlayerCountFn()
+			local status = getStatusFn()
+			entry.playerCount = status.playerCount
+			entry.serverName = status.serverName
+			entry.trackId = status.trackId
+			entry.difficulty = status.difficulty
+			entry.raceType = status.raceType
+			entry.maxPlayers = status.maxPlayers
+			entry.aiCount = status.aiCount
 			if canUseLiveServices() then
 				local map = getRegistryMap()
 				if map ~= nil then
@@ -255,6 +280,7 @@ function ReservedLobbyService.createReservedLobby(
 		difficulty = tostring(settings.difficulty or "intermediate"),
 		raceType = tostring(settings.raceType or "NORMAL_RACE"),
 		maxPlayers = tonumber(settings.maxPlayers) or 8,
+		aiCount = tonumber(settings.aiCount) or 0,
 		hasPassword = hasPw,
 		passwordSalt = salt,
 		passwordHash = pwHash,
@@ -339,13 +365,18 @@ end
 function ReservedLobbyService.joinReservedLobby(
 	player: Player,
 	lobbyId: string,
-	candidatePassword: string?
+	candidatePassword: string?,
+	isCreator: boolean?
 ): (boolean, string?)
 	local entry, errReason = fetchEntry(lobbyId)
 	if entry == nil then
 		return false, errReason or "LOBBY_NOT_FOUND"
 	end
-	if entry.hasPassword then
+	-- The creator skips both checks: they just chose the password and the server is empty.
+	if isCreator ~= true and (entry.playerCount or 0) >= entry.maxPlayers then
+		return false, "SERVER_FULL"
+	end
+	if entry.hasPassword and isCreator ~= true then
 		local cand = if type(candidatePassword) == "string" then candidatePassword else ""
 		if not PasswordHash.verify(cand, entry.passwordSalt, entry.passwordHash) then
 			return false, "WRONG_PASSWORD"

@@ -70,6 +70,8 @@ local suites = {
 	{ name = "LibraryTrackObjects", tests = require("./LibraryTrackObjects.spec") },
 	{ name = "ZipperRescueBowlingParity", tests = require("./ZipperRescueBowlingParity.spec") },
 	{ name = "ResponsiveMath", tests = require("./ResponsiveMath.spec") },
+	{ name = "LobbyVoting", tests = require("./LobbyVoting.spec") },
+	{ name = "OnlineLayoutMath", tests = require("./OnlineLayoutMath.spec") },
 }
 
 local passed = 0

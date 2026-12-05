@@ -31,7 +31,13 @@
     "main_quit.png": "rbxassetid://70537566749193",
     "main_race.png": "rbxassetid://128991839858816",
     "main_help.png": "rbxassetid://134344956405994",
-    "restart.png": "rbxassetid://104418238410948"
+    "restart.png": "rbxassetid://104418238410948",
+    "menu_find_server.png": "rbxassetid://97424624463404",
+    "menu_create_server.png": "rbxassetid://115556894113418",
+    "crown.png": "rbxassetid://132601350346112",
+    "red_x.png": "rbxassetid://87017765992738",
+    "gui_lock.png": "rbxassetid://116088193330469",
+    "hourglass.png": "rbxassetid://71480417715865"
   },
   "decalIds": {
     "mass.png": "136941237290957",
@@ -43,6 +49,20 @@
     "main_quit.png": "87042302279451",
     "main_race.png": "120773315149984",
     "main_help.png": "139878922722506",
-    "restart.png": "74524538126423"
-  }
+    "restart.png": "74524538126423",
+    "menu_find_server.png": "104491075795874",
+    "menu_create_server.png": "115936846971131",
+    "crown.png": "134157743581269",
+    "red_x.png": "79804987059033",
+    "gui_lock.png": "137680718934573",
+    "hourglass.png": "133263141046289"
+  },
+  "tosVerified": [
+    "menu_find_server.png",
+    "menu_create_server.png",
+    "crown.png",
+    "red_x.png",
+    "gui_lock.png",
+    "hourglass.png"
+  ]
 }

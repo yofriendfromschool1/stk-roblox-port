@@ -27,6 +27,13 @@ local MenuIcons = {
 	ModeNormal = "rbxassetid://78129347904500",
 	ModeTimeTrial = "rbxassetid://122583436777351",
 	GreenCheck = "rbxassetid://89540791355659",
+	-- Online networking screens (data/gui/icons/{online/menu_find_server,online/menu_create_server,crown,red_x,gui_lock,hourglass}.png)
+	FindServer = "rbxassetid://97424624463404",
+	CreateServer = "rbxassetid://115556894113418",
+	Crown = "rbxassetid://132601350346112",
+	RedX = "rbxassetid://87017765992738",
+	Lock = "rbxassetid://116088193330469",
+	Hourglass = "rbxassetid://71480417715865",
 	SandtrackScreenshot = "rbxassetid://92416856454068",
 	TuxIcon = "rbxassetid://106784086588016",
 	StatMass = "rbxassetid://83202121137921",

@@ -353,6 +353,14 @@ GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/cartoon/main_race.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/main_help.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/restart.png", "assets/gui/cartoon/roblox_assets.json"),
+    # Online networking screens (docs/divergences.md "Online screens"); each PNG was inspected for text,
+    # URLs and logos and is listed under `tosVerified` in assets/gui/menu/roblox_assets.json.
+    ("assets/gui/menu/menu_find_server.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/menu_create_server.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/crown.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/red_x.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/gui_lock.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/hourglass.png", "assets/gui/menu/roblox_assets.json"),
 ]
 
 

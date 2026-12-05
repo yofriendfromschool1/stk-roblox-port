@@ -11,6 +11,10 @@ export type Screen =
 	| "KART"
 	| "CONFIG"
 	| "LOBBY"
+	| "ONLINE_HUB"
+	| "SERVER_LIST"
+	| "CREATE_SERVER"
+	| "ONLINE_TRACKS"
 	| "LOADING"
 	| "RACING"
 	| "OPTIONS"
@@ -35,6 +39,9 @@ export type MenuState = {
 	screen: Screen,
 	previousScreen: Screen,
 	config: SessionConfig,
+	-- True while an online lobby runs its timed kart-select -> track-vote window (network_karts.stkgui,
+	-- tracks.stkgui): the KART screen then confirms through the server instead of opening CONFIG.
+	onlineSelection: boolean,
 }
 
 local VALID_PLAY_MODES: { [string]: boolean } = {
@@ -170,6 +177,7 @@ function MenuFlow.create(initialConfig: { [string]: any }?): MenuState
 		screen = "MENU",
 		previousScreen = "MENU",
 		config = MenuFlow.sanitizeSessionConfig(initialConfig, true),
+		onlineSelection = false,
 	}
 end
 
@@ -245,11 +253,13 @@ function MenuFlow.startRace(state: MenuState): ()
 end
 
 function MenuFlow.onRaceLoaded(state: MenuState): ()
+	state.onlineSelection = false
 	state.previousScreen = "LOADING"
 	state.screen = "RACING"
 end
 
 function MenuFlow.returnToMenu(state: MenuState): ()
+	state.onlineSelection = false
 	state.previousScreen = state.screen
 	state.screen = "MENU"
 end
@@ -276,18 +286,65 @@ function MenuFlow.openLobby(state: MenuState): ()
 	state.screen = "LOBBY"
 end
 
+-- Online networking hub (lan.stkgui: Find Server / Create Server).
+function MenuFlow.openOnlineHub(state: MenuState): ()
+	state.config.playMode = "ONLINE"
+	state.onlineSelection = false
+	if state.screen ~= "ONLINE_HUB" then
+		state.previousScreen = state.screen
+	end
+	state.screen = "ONLINE_HUB"
+end
+
+function MenuFlow.openServerList(state: MenuState): ()
+	state.previousScreen = "ONLINE_HUB"
+	state.screen = "SERVER_LIST"
+end
+
+function MenuFlow.openCreateServer(state: MenuState): ()
+	state.previousScreen = "ONLINE_HUB"
+	state.screen = "CREATE_SERVER"
+end
+
+-- The lobby entered its voting window: kart select first, then the track vote.
+function MenuFlow.beginOnlineSelection(state: MenuState): ()
+	state.config.playMode = "ONLINE"
+	state.onlineSelection = true
+	if state.screen ~= "KART" then
+		state.previousScreen = state.screen
+	end
+	state.screen = "KART"
+end
+
+function MenuFlow.openOnlineTracks(state: MenuState): ()
+	state.previousScreen = "KART"
+	state.screen = "ONLINE_TRACKS"
+end
+
+-- Voting ended without a race (or the player left): back to the lobby room.
+function MenuFlow.endOnlineSelection(state: MenuState): ()
+	state.onlineSelection = false
+	if state.screen == "KART" or state.screen == "ONLINE_TRACKS" then
+		state.previousScreen = state.screen
+		state.screen = "LOBBY"
+	end
+end
+
 function MenuFlow.back(state: MenuState): ()
 	if state.screen == "OPTIONS" or state.screen == "ABOUT" then
 		state.screen = if state.previousScreen == "OPTIONS" or state.previousScreen == "ABOUT"
 			then "MENU"
 			else state.previousScreen
-	elseif state.screen == "LOBBY" or state.screen == "MODE" then
+	elseif state.screen == "ONLINE_HUB" or state.screen == "MODE" then
 		state.screen = "MENU"
+	elseif state.screen == "SERVER_LIST" or state.screen == "CREATE_SERVER" or state.screen == "LOBBY" then
+		state.onlineSelection = false
+		state.screen = "ONLINE_HUB"
 	elseif state.screen == "TRACK" then
 		state.screen = "MODE"
 	elseif state.screen == "KART" then
 		state.screen = "TRACK"
-	elseif state.screen == "CONFIG" then
+	elseif state.screen == "CONFIG" or state.screen == "ONLINE_TRACKS" then
 		state.screen = "KART"
 	end
 end

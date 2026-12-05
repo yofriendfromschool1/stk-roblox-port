@@ -151,10 +151,14 @@ return {
 				"random is the last candidate"
 			)
 			LobbyState.submitVote(lobby, 1, { trackId = MenuFlow.RANDOM_TRACK_ID, laps = 2, reverse = false })
-			local cfg = LobbyState.resolveVoting(lobby, function(_)
-				return 2
-			end)
-			assertEqual(cfg.trackId, "zengarden", "random resolved by the injected pick")
+			-- rng(n) is zero-based; 1 -> second playable track
+			local pickSecond = function(_: number): number
+				return 1
+			end
+			assertTrue(LobbyState.evaluateVoting(lobby, 0, pickSecond) == nil, "solo vote waits the 5 s fast-start")
+			local cfg = LobbyState.evaluateVoting(lobby, 5, pickSecond)
+			assertTrue(cfg ~= nil, "random vote resolves after the fast-start")
+			assertEqual((cfg :: any).trackId, "zengarden", "random resolved by the injected rng")
 			assertEqual(lobby.settings.trackId, "zengarden", "lobby settings hold the real track")
 		end,
 	},

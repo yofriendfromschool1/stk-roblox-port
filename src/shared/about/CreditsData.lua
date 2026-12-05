@@ -1068,6 +1068,36 @@ CreditsData.LEDGER = {
 		license = "GPL 2.0",
 		scope = "per-file",
 	},
+	{
+		asset = "assets/gui/menu/{menu_find_server,menu_create_server}.png (online hub tiles)",
+		author = "Dakal, onyum, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0+",
+		scope = "wildcard (*.png, no named stanza)",
+	},
+	{
+		asset = "assets/gui/menu/gui_lock.png (private-server lock)",
+		author = "SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0+",
+		scope = "wildcard (*.png, no named stanza)",
+	},
+	{
+		asset = "assets/gui/menu/crown.png (host crown)",
+		author = "glitch (openclipart #210257)",
+		license = "CC0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/red_x.png (cancel)",
+		author = "Tango Desktop Project",
+		license = "CC0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/hourglass.png (waiting indicator)",
+		author = "Benau",
+		license = "CC0",
+		scope = "per-file",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

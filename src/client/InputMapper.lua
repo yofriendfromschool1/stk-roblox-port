@@ -477,7 +477,10 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 
 	local function beganConnHandler(inputObj: InputObject, gameProcessed: boolean)
 		if isGamepadInputType(inputObj.UserInputType) then
-			GuiService.SelectedObject = nil
+			-- Drop menu focus only while driving; the menus (suppressed mapper) rely on GuiService selection.
+			if not suppressed then
+				GuiService.SelectedObject = nil
+			end
 			lastActiveSlot = inputObj.UserInputType
 			setGamepadButton(inputObj.UserInputType, inputObj.KeyCode, true)
 			if inputObj.KeyCode == Enum.KeyCode.ButtonStart then

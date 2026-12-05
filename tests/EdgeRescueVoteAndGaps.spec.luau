@@ -123,19 +123,24 @@ return {
 			assertEqual(lobby.phase, "VOTING", "phase is VOTING")
 			assertTrue(#lobby.voting.candidates >= 1, "has playable candidates")
 
-			local vOk, allVoted = LobbyState.submitVote(lobby, 10, {
+			-- A solo vote is unanimous: the countdown clamps to 5 s and the race starts at t + 5.
+			local vOk = LobbyState.submitVote(lobby, 10, {
 				trackId = "sandtrack",
 				laps = 5,
 				reverse = true,
 			})
-			assertTrue(vOk and allVoted, "1-player vote marks allVoted")
-			local cfg = LobbyState.resolveVoting(lobby)
-			assertEqual(cfg.trackId, "sandtrack", "resolved track")
-			assertEqual(cfg.laps, 5, "resolved laps")
-			assertEqual(cfg.reverse, true, "resolved reverse")
+			assertTrue(vOk, "vote accepted")
+			assertTrue(LobbyState.evaluateVoting(lobby, 100.0) == nil, "solo vote does not resolve instantly")
+			assertEqual(lobby.voting.endsAtSec, 105.0, "solo vote clamps the countdown to 5 s")
+			local cfg = LobbyState.evaluateVoting(lobby, 105.0)
+			assertTrue(cfg ~= nil, "solo vote resolves after 5 s")
+			assertEqual((cfg :: any).trackId, "sandtrack", "resolved track")
+			assertEqual((cfg :: any).laps, 5, "resolved laps")
+			assertEqual((cfg :: any).reverse, true, "resolved reverse")
 			assertEqual(lobby.phase, "RACING", "phase transitions to RACING")
 
-			-- Multi-player deterministic tiebreak: lowest laps & reverse=false wins ties
+			-- Two-player split at the timeout: with a rng that never replaces the first tie candidate
+			-- the lowest lap count and reverse=false win (STK findMajorityValue reservoir tie-break).
 			LobbyState.returnToLobby(lobby)
 			LobbyState.addPlayer(lobby, 20, "Guest")
 			LobbyState.setPlayerReady(lobby, 10, true)
@@ -143,9 +148,14 @@ return {
 			LobbyState.beginVoting(lobby, 10, 200.0, 25.0)
 			LobbyState.submitVote(lobby, 10, { trackId = "sandtrack", laps = 7, reverse = true })
 			LobbyState.submitVote(lobby, 20, { trackId = "sandtrack", laps = 2, reverse = false })
-			local tieCfg = LobbyState.resolveVoting(lobby)
-			assertEqual(tieCfg.laps, 2, "tiebreak picks lowest laps")
-			assertEqual(tieCfg.reverse, false, "tiebreak picks reverse=false")
+			local keepFirst = function(_: number): number
+				return 1
+			end
+			assertTrue(LobbyState.evaluateVoting(lobby, 224.0, keepFirst) == nil, "split vote waits for the timeout")
+			local tieCfg = LobbyState.evaluateVoting(lobby, 225.0, keepFirst)
+			assertTrue(tieCfg ~= nil, "split vote resolves at the timeout")
+			assertEqual((tieCfg :: any).laps, 2, "tiebreak picks lowest laps")
+			assertEqual((tieCfg :: any).reverse, false, "tiebreak picks reverse=false")
 		end,
 	},
 	{

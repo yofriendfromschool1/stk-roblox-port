@@ -30,10 +30,12 @@ local KartTuning = require(Shared.KartTuning)
 local LobbyState = require(Shared.net.LobbyState)
 local Math3D = require(Shared.sim.Math3D)
 local MenuFlow = require(Shared.menu.MenuFlow)
+local OnlineLayoutMath = require(Shared.ui.OnlineLayoutMath)
 local PowerupManager = require(Shared.items.PowerupManager)
 local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
 local ReservedLobbyService = require("./ReservedLobbyService")
+local ServerNameFilter = require("./ServerNameFilter")
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
 local SandtrackRoadProbeData = require(Shared.track.SandtrackRoadProbeData)
 local SettingsStore = require("./SettingsStore")
@@ -674,18 +676,71 @@ function GreyboxKartServer.start()
 		}
 	end
 
-	local function broadcastSessionState(targetPlayer: Player?)
-		local payload = {
-			phase = sessionPhase,
-			config = sessionConfig,
-			localP2Active = localP2State ~= nil,
-			inLobbySession = inLobbySession,
-			loadSeq = raceLoadSeq,
+	local function getLobbyUserId(player: Player): number
+		return if player.UserId ~= 0 then player.UserId else 1
+	end
+
+	-- Voting deadlines use the replicated server clock so clients can draw the timer bar from endsAtSec.
+	local function lobbyNow(): number
+		return Workspace:GetServerTimeNow()
+	end
+
+	-- The kart a lobby player picked on the online kart-select screen (admitted players only).
+	local function lobbyKartFor(player: Player): string
+		local uid = getLobbyUserId(player)
+		for _, lp in ipairs(lobby.players) do
+			if lp.userId == uid and lp.admitted then
+				return lp.kartId
+			end
+		end
+		return sessionConfig.kartId
+	end
+
+	local hostedLobbyId: string? = nil
+
+	local function lobbyRegistryStatus(): ReservedLobbyService.LobbyStatus
+		local admitted = 0
+		for _, lp in ipairs(lobby.players) do
+			if lp.admitted then
+				admitted += 1
+			end
+		end
+		return {
+			playerCount = math.max(1, admitted),
+			serverName = lobby.settings.serverName,
+			trackId = lobby.settings.trackId,
+			difficulty = lobby.settings.difficulty,
+			raceType = lobby.settings.raceType,
+			maxPlayers = lobby.settings.maxPlayers,
+			aiCount = lobby.settings.aiCount,
 		}
+	end
+
+	local function broadcastSessionState(targetPlayer: Player?)
+		-- Lobby races give every player their own kart, so each client gets its own copy of the config.
+		local perPlayerKart = inLobbySession and (sessionPhase == "LOADING" or sessionPhase == "RACING")
+		local function payloadFor(recipient: Player?)
+			local cfg = sessionConfig
+			if perPlayerKart and recipient ~= nil then
+				cfg = table.clone(sessionConfig)
+				cfg.kartId = lobbyKartFor(recipient)
+			end
+			return {
+				phase = sessionPhase,
+				config = cfg,
+				localP2Active = localP2State ~= nil,
+				inLobbySession = inLobbySession,
+				loadSeq = raceLoadSeq,
+			}
+		end
 		if targetPlayer ~= nil then
-			sessionStateRemote:FireClient(targetPlayer, payload)
+			sessionStateRemote:FireClient(targetPlayer, payloadFor(targetPlayer))
+		elseif perPlayerKart then
+			for _, recipient in Players:GetPlayers() do
+				sessionStateRemote:FireClient(recipient, payloadFor(recipient))
+			end
 		else
-			sessionStateRemote:FireAllClients(payload)
+			sessionStateRemote:FireAllClients(payloadFor(nil))
 		end
 	end
 
@@ -871,8 +926,20 @@ function GreyboxKartServer.start()
 				then activeTrack.startPos
 				else gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, pSide, pRow * 3.5)
 			entry.player.ReplicationFocus = arenaPrimaryPart
-			entry.state =
-				KartSolver.createState(profile, pSpawn, activeTrack.startYawRad, 10007 + math.abs(entry.player.UserId))
+			local entryProfile = profile
+			if fromLobby == true then
+				local lobbyKart = lobbyKartFor(entry.player)
+				if lobbyKart ~= profile.kartId then
+					entryProfile = KartTuning.buildProfileForKart(lobbyKart, sessionConfig.difficulty)
+					KartAssetHydrator.hydrateKart(entryProfile.kartId)
+				end
+			end
+			entry.state = KartSolver.createState(
+				entryProfile,
+				pSpawn,
+				activeTrack.startYawRad,
+				10007 + math.abs(entry.player.UserId)
+			)
 			initRaceProgress(entry.state, pSpawn, activeTrack.startYawRad)
 			if defCount > 0 then
 				KartSolver.setPowerup(entry.state, defPowerup, defCount)
@@ -906,10 +973,6 @@ function GreyboxKartServer.start()
 
 	local function resetFullRace()
 		applySessionStart(sessionConfig, localP2Owner, inLobbySession)
-	end
-
-	local function getLobbyUserId(player: Player): number
-		return if player.UserId ~= 0 then player.UserId else 1
 	end
 
 	sessionCommandRemote.OnServerEvent:Connect(function(player: Player, cmd: any, payload: any)
@@ -952,6 +1015,35 @@ function GreyboxKartServer.start()
 		broadcastSessionState(nil)
 	end
 
+	-- Re-evaluates the running vote (unanimous 5 s fast-start, majority end, timeout). Returns true when
+	-- the vote resolved and the race load began; callers broadcast the lobby state otherwise.
+	local function pumpVoting(): boolean
+		if lobby.phase ~= "VOTING" or not lobby.voting.active then
+			return false
+		end
+		local cfg = LobbyState.evaluateVoting(lobby, lobbyNow())
+		if cfg == nil then
+			return false
+		end
+		broadcastLobbyState(nil)
+		applySessionStart(cfg, nil, true)
+		return true
+	end
+
+	local function sanitizeLobbyPatch(player: Player, payload: any): any
+		if type(payload) ~= "table" then
+			return payload
+		end
+		local patch = table.clone(payload)
+		if type(patch.serverName) == "string" then
+			patch.serverName = ServerNameFilter.filterServerName(player, patch.serverName)
+		end
+		if patch.password ~= nil and not OnlineLayoutMath.validatePassword(patch.password) then
+			patch.password = nil
+		end
+		return patch
+	end
+
 	lobbyCommandRemote.OnServerEvent:Connect(function(player: Player, cmd: any, payload: any)
 		local uid = getLobbyUserId(player)
 		if cmd == "REQUEST_LOBBY_STATE" then
@@ -968,7 +1060,9 @@ function GreyboxKartServer.start()
 			if not inLobbySession and sessionPhase == "LOBBY" then
 				sessionPhase = "MENU"
 			end
-			broadcastLobbyState(nil)
+			if not pumpVoting() then
+				broadcastLobbyState(nil)
+			end
 			broadcastSessionState(player)
 		elseif cmd == "SUBMIT_PASSWORD" then
 			local pw = if type(payload) == "table" then payload.password else payload
@@ -982,9 +1076,11 @@ function GreyboxKartServer.start()
 				broadcastLobbyState(nil)
 			end
 		elseif cmd == "UPDATE_SETTINGS" then
-			local ok = LobbyState.updateSettings(lobby, uid, payload)
+			local ok, reason = LobbyState.updateSettings(lobby, uid, sanitizeLobbyPatch(player, payload))
 			if ok then
 				broadcastLobbyState(nil)
+			else
+				lobbyStateRemote:FireClient(player, { type = "SETTINGS_RESULT", ok = false, reason = reason })
 			end
 		elseif cmd == "SET_KART" then
 			local kartId = if type(payload) == "table" then payload.kartId else payload
@@ -999,20 +1095,17 @@ function GreyboxKartServer.start()
 				broadcastLobbyState(nil)
 			end
 		elseif cmd == "START_LOBBY_RACE" or cmd == "BEGIN_VOTE" then
-			local ok = LobbyState.beginVoting(lobby, uid, os.clock(), 25.0)
+			local ok, reason = LobbyState.beginVoting(lobby, uid, lobbyNow())
 			if ok then
 				broadcastLobbyState(nil)
+			else
+				lobbyStateRemote:FireClient(player, { type = "START_RESULT", ok = false, reason = reason })
 			end
 		elseif cmd == "SUBMIT_VOTE" then
-			local ok, allVoted = LobbyState.submitVote(lobby, uid, payload)
-			if ok then
-				if allVoted then
-					local cfg = LobbyState.resolveVoting(lobby)
-					broadcastLobbyState(nil)
-					applySessionStart(cfg, player, true)
-				else
-					broadcastLobbyState(nil)
-				end
+			-- No instant "everyone voted" resolve: pumpVoting applies the unanimous 5 s fast-start / STK rules.
+			local ok = LobbyState.submitVote(lobby, uid, payload)
+			if ok and not pumpVoting() then
+				broadcastLobbyState(nil)
 			end
 		elseif cmd == "RETURN_TO_LOBBY" then
 			if inLobbySession then
@@ -1037,30 +1130,97 @@ function GreyboxKartServer.start()
 					end
 				end
 			end
-		elseif cmd == "CREATE_RESERVED_SERVER" then
-			if uid == lobby.hostUserId then
-				local res = ReservedLobbyService.createReservedLobby(player, lobby.settings, lobby._password)
-				if res.ok and res.entry ~= nil then
-					local lid = res.entry.lobbyId
-					ReservedLobbyService.startTtlRefresh(lid, function()
-						local c = 0
-						for _, p in ipairs(lobby.players) do
-							if p.admitted then
-								c += 1
-							end
-						end
-						return math.max(1, c)
-					end)
+		elseif cmd == "CREATE_SERVER" then
+			local function reply(ok: boolean, reason: string?, mode: string?)
+				lobbyStateRemote:FireClient(player, { type = "CREATE_RESULT", ok = ok, reason = reason, mode = mode })
+			end
+			if type(payload) ~= "table" then
+				reply(false, "Invalid request.", nil)
+				return
+			end
+			if sessionPhase == "RACING" or sessionPhase == "LOADING" or lobby.phase ~= "LOBBY" then
+				reply(false, "A race is in progress on this server.", nil)
+				return
+			end
+			local nameOk, nameMsg = OnlineLayoutMath.validateServerName(payload.serverName)
+			if not nameOk then
+				reply(false, nameMsg, nil)
+				return
+			end
+			local pwOk, pwMsg = OnlineLayoutMath.validatePassword(payload.password)
+			if not pwOk then
+				reply(false, pwMsg, nil)
+				return
+			end
+			-- Roblox ToS: the typed name is filtered before it is stored, listed or shown to anyone.
+			local filteredName = ServerNameFilter.filterServerName(player, payload.serverName)
+			local sanitized = LobbyState.create({
+				serverName = filteredName,
+				maxPlayers = OnlineLayoutMath.clampMaxPlayers(
+					tonumber(payload.maxPlayers) or OnlineLayoutMath.MAX_PLAYERS_DEFAULT,
+					Players.MaxPlayers
+				),
+				difficulty = payload.difficulty,
+				raceType = payload.raceType,
+				aiCount = payload.aiCount,
+				password = payload.password,
+			})
+			local password = if type(payload.password) == "string" then payload.password else ""
+			if ReservedLobbyService.isLive() then
+				local res = ReservedLobbyService.createReservedLobby(player, sanitized.settings, password)
+				if not res.ok or res.entry == nil then
+					reply(false, "Could not reserve a server (" .. tostring(res.reason) .. ").", nil)
+					return
 				end
-				lobbyStateRemote:FireClient(player, {
-					type = "RESERVED_RESULT",
-					ok = res.ok,
-					reason = res.reason,
-					entry = res.entry,
-				})
+				local joinOk, joinReason = ReservedLobbyService.joinReservedLobby(player, res.entry.lobbyId, "", true)
+				if not joinOk then
+					reply(false, "Teleport failed (" .. tostring(joinReason) .. ").", nil)
+					return
+				end
+				reply(true, nil, "TELEPORT")
+			else
+				-- Studio / single-server fallback: this server becomes the created server.
+				LobbyState.addPlayer(lobby, uid, player.Name)
+				local patch = {
+					serverName = sanitized.settings.serverName,
+					maxPlayers = sanitized.settings.maxPlayers,
+					difficulty = sanitized.settings.difficulty,
+					raceType = sanitized.settings.raceType,
+					aiCount = sanitized.settings.aiCount,
+					password = password,
+				}
+				local ok, reason = LobbyState.createServer(lobby, uid, patch)
+				if not ok then
+					reply(false, "This server already has a host (" .. tostring(reason) .. ").", nil)
+					return
+				end
+				sessionPhase = "LOBBY"
+				local res = ReservedLobbyService.createReservedLobby(player, lobby.settings, password)
+				if res.ok and res.entry ~= nil then
+					hostedLobbyId = res.entry.lobbyId
+				end
+				broadcastLobbyState(nil)
+				broadcastSessionState(player)
+				reply(true, nil, "LOCAL")
 			end
 		elseif cmd == "LIST_RESERVED_SERVERS" then
 			local res = ReservedLobbyService.listReservedLobbies()
+			if hostedLobbyId ~= nil then
+				-- The registry copy of this server can be minutes old: show the live roster and settings.
+				local status = lobbyRegistryStatus()
+				for _, listed in ipairs(res.entries) do
+					if listed.lobbyId == hostedLobbyId then
+						listed.playerCount = status.playerCount
+						listed.serverName = status.serverName
+						listed.trackId = status.trackId
+						listed.difficulty = status.difficulty
+						listed.raceType = status.raceType
+						listed.maxPlayers = status.maxPlayers
+						listed.aiCount = status.aiCount
+						listed.hasPassword = lobby.settings.hasPassword
+					end
+				end
+			end
 			lobbyStateRemote:FireClient(player, {
 				type = "RESERVED_LIST",
 				ok = res.ok,
@@ -1073,10 +1233,24 @@ function GreyboxKartServer.start()
 				then payload.password
 				else ""
 			local ok, reason = ReservedLobbyService.joinReservedLobby(player, lid, candPw)
+			local localJoin = ok and not ReservedLobbyService.isLive() and lid == hostedLobbyId
+			if localJoin then
+				-- Studio fallback: the listed server is this one, so enter its lobby in place.
+				LobbyState.addPlayer(lobby, uid, player.Name)
+				LobbyState.submitPassword(lobby, uid, candPw)
+				if sessionPhase ~= "RACING" then
+					sessionPhase = "LOBBY"
+				end
+				broadcastLobbyState(nil)
+				broadcastSessionState(player)
+			elseif ok and not ReservedLobbyService.isLive() then
+				ok, reason = false, "LOBBY_NOT_FOUND"
+			end
 			lobbyStateRemote:FireClient(player, {
 				type = "RESERVED_JOIN_RESULT",
 				ok = ok,
 				reason = reason,
+				mode = if ReservedLobbyService.isLive() then "TELEPORT" else "LOCAL",
 			})
 		end
 	end)
@@ -1087,7 +1261,21 @@ function GreyboxKartServer.start()
 		studioLobbyHook.Parent = remotesFolder
 		studioLobbyHook.OnInvoke = function(op: string, a: any, b: any): (any, any)
 			if op == "getSnapshot" then
-				return LobbyState.getPublicSnapshot(lobby), nil
+				return LobbyState.getPublicSnapshot(lobby, lobbyNow()), nil
+			elseif op == "now" then
+				return lobbyNow(), nil
+			elseif op == "submitGuestVote" then
+				local ok, reason = LobbyState.submitVote(lobby, tonumber(a) or 202, b)
+				if ok and not pumpVoting() then
+					broadcastLobbyState(nil)
+				end
+				return ok, reason
+			elseif op == "setGuestKart" then
+				local ok, reason = LobbyState.setPlayerKart(lobby, tonumber(a) or 202, b)
+				if ok then
+					broadcastLobbyState(nil)
+				end
+				return ok, reason
 			elseif op == "addGuest" then
 				local _, admitted = LobbyState.addPlayer(lobby, tonumber(a) or 202, tostring(b or "Guest"))
 				broadcastLobbyState(nil)
@@ -1106,7 +1294,9 @@ function GreyboxKartServer.start()
 				return ok, reason
 			elseif op == "removeGuest" then
 				LobbyState.removePlayer(lobby, tonumber(a) or 202)
-				broadcastLobbyState(nil)
+				if not pumpVoting() then
+					broadcastLobbyState(nil)
+				end
 				return true, nil
 			end
 			return nil, "UNKNOWN_OP"
@@ -1692,11 +1882,33 @@ function GreyboxKartServer.start()
 	)
 
 	local function spawnForPlayer(player: Player)
-		local arrivalOk, arrivalErr = ReservedLobbyService.validateArrival(player)
+		local arrivalOk, arrivalErr, arrivalEntry = ReservedLobbyService.validateArrival(player)
 		if not arrivalOk then
 			warn(string.format("[OpenKart][Matchmaking] Rejected %s arrival: %s", player.Name, tostring(arrivalErr)))
 			player:Kick("Invalid lobby teleport token (" .. tostring(arrivalErr) .. ").")
 			return
+		end
+		if arrivalEntry ~= nil then
+			-- Arrived through Create/Find Server: apply the registry settings once and join the lobby
+			-- already admitted (join token and password were checked before the teleport).
+			if hostedLobbyId == nil then
+				hostedLobbyId = arrivalEntry.lobbyId
+				LobbyState.applyServerConfig(lobby, {
+					serverName = arrivalEntry.serverName,
+					trackId = arrivalEntry.trackId,
+					difficulty = arrivalEntry.difficulty,
+					raceType = arrivalEntry.raceType,
+					maxPlayers = arrivalEntry.maxPlayers,
+					aiCount = arrivalEntry.aiCount,
+					hasPassword = arrivalEntry.hasPassword,
+				}, arrivalEntry.hostUserId)
+				ReservedLobbyService.startTtlRefresh(arrivalEntry.lobbyId, lobbyRegistryStatus)
+			end
+			LobbyState.addPlayer(lobby, getLobbyUserId(player), player.Name, true)
+			if sessionPhase ~= "RACING" and sessionPhase ~= "LOADING" then
+				sessionPhase = "LOBBY"
+			end
+			broadcastLobbyState(nil)
 		end
 		if entries[player] then
 			return
@@ -1733,7 +1945,9 @@ function GreyboxKartServer.start()
 	local function removeForPlayer(player: Player)
 		entries[player] = nil
 		LobbyState.removePlayer(lobby, getLobbyUserId(player))
-		broadcastLobbyState(nil)
+		if not pumpVoting() then
+			broadcastLobbyState(nil)
+		end
 		if sessionPhase == "LOADING" and raceLoadGate ~= nil then
 			if RaceLoadState.removePlayer(raceLoadGate, player) then
 				beginRaceFromLoading()
@@ -1876,7 +2090,7 @@ function GreyboxKartServer.start()
 		end
 		if sessionPhase ~= "RACING" then
 			if lobby.phase == "VOTING" and lobby.voting.active then
-				local resolvedCfg = LobbyState.tickVoting(lobby, os.clock())
+				local resolvedCfg = LobbyState.evaluateVoting(lobby, lobbyNow())
 				if resolvedCfg ~= nil then
 					broadcastLobbyState(nil)
 					applySessionStart(resolvedCfg, nil, true)

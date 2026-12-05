@@ -4,11 +4,14 @@
 -- ported conceptually from src/network/protocols/server_lobby.cpp &
 -- data/gui/screens/online/{create_server,networking_lobby}.stkgui (STK 1.5).
 -- Pure-Luau server-authoritative in-server lobby state machine (zero Roblox API).
+-- Track-vote rules (majority / timeout picker) live in VoteResolver.
 
 local CatalogData = require("../menu/CatalogData")
 local MenuFlow = require("../menu/MenuFlow")
+local VoteResolver = require("./VoteResolver")
 
 export type LobbyPhase = "LOBBY" | "VOTING" | "RACING"
+export type VotingStatus = "IDLE" | "SELECTING" | "UNANIMOUS" | "RESOLVED"
 
 export type LobbySettings = {
 	serverName: string,
@@ -22,18 +25,23 @@ export type LobbySettings = {
 	hasPassword: boolean,
 }
 
-export type VoteChoice = {
-	trackId: string,
-	laps: number,
-	reverse: boolean,
+export type VoteChoice = VoteResolver.VoteChoice
+
+export type LogEntry = {
+	seq: number,
+	text: string,
 }
 
 export type VotingSnapshot = {
 	active: boolean,
+	status: VotingStatus,
 	endsAtSec: number,
 	remainingSec: number,
+	durationSec: number,
+	fastStart: boolean,
 	candidates: { string },
 	votes: { [number]: VoteChoice },
+	voteOrder: { number },
 	resolved: VoteChoice?,
 }
 
@@ -52,23 +60,33 @@ export type PublicLobbySnapshot = {
 	settings: LobbySettings,
 	players: { LobbyPlayer },
 	voting: VotingSnapshot,
+	log: { LogEntry },
 }
 
 export type Lobby = {
 	phase: LobbyPhase,
 	hostUserId: number?,
+	preferredHostUserId: number?,
 	settingsLocked: boolean,
 	settings: LobbySettings,
 	_password: string,
 	players: { LobbyPlayer },
 	voting: {
 		active: boolean,
+		status: VotingStatus,
 		endsAtSec: number,
+		startedAtSec: number,
+		durationSec: number,
+		fastStart: { resumeEndsAtSec: number }?,
 		candidates: { string },
 		votes: { [number]: VoteChoice },
 		resolved: VoteChoice?,
 	},
+	log: { LogEntry },
+	logSeq: number,
 }
+
+local MAX_LOG_ENTRIES = 40
 
 local VALID_RACE_TYPES: { [string]: boolean } = {
 	NORMAL_RACE = true,
@@ -118,6 +136,15 @@ local function defaultKartId(): string
 	return "tux"
 end
 
+local function trackEntryFor(trackId: string): CatalogData.TrackEntry?
+	for _, entry in ipairs(CatalogData.tracks) do
+		if entry.id == trackId then
+			return entry
+		end
+	end
+	return nil
+end
+
 local function sanitizeServerName(raw: any): string
 	if type(raw) ~= "string" then
 		return "OpenKart Lobby"
@@ -155,6 +182,23 @@ local function countAdmitted(state: Lobby): number
 	return count
 end
 
+local function defaultRng(n: number): number
+	return math.random(0, n - 1)
+end
+
+local function addLog(state: Lobby, text: string)
+	state.logSeq += 1
+	table.insert(state.log, { seq = state.logSeq, text = text })
+	while #state.log > MAX_LOG_ENTRIES do
+		table.remove(state.log, 1)
+	end
+end
+
+-- STK caps AI karts at maxPlayers - 2 (create_server_screen.cpp:L201-L211).
+local function maxAiFor(maxPlayers: number): number
+	return math.clamp(maxPlayers - 2, 0, 11)
+end
+
 local LobbyState = {}
 
 function LobbyState.create(initial: { [string]: any }?): Lobby
@@ -178,6 +222,7 @@ function LobbyState.create(initial: { [string]: any }?): Lobby
 	return {
 		phase = "LOBBY",
 		hostUserId = nil,
+		preferredHostUserId = nil,
 		settingsLocked = false,
 		settings = {
 			serverName = sanitizeServerName(src.serverName),
@@ -194,15 +239,27 @@ function LobbyState.create(initial: { [string]: any }?): Lobby
 		players = {},
 		voting = {
 			active = false,
+			status = "IDLE",
 			endsAtSec = 0,
+			startedAtSec = 0,
+			durationSec = VoteResolver.VOTING_TIMEOUT_SEC,
+			fastStart = nil,
 			candidates = {},
 			votes = {},
 			resolved = nil,
 		},
+		log = {},
+		logSeq = 0,
 	}
 end
 
-function LobbyState.addPlayer(state: Lobby, userId: number, name: string): (LobbyPlayer, boolean)
+function LobbyState.addLog(state: Lobby, text: string)
+	addLog(state, text)
+end
+
+-- `preAdmitted` admits a player who already passed the reserved-server registry check
+-- (join token + password) before teleporting in; it still respects capacity and the vote lock.
+function LobbyState.addPlayer(state: Lobby, userId: number, name: string, preAdmitted: boolean?): (LobbyPlayer, boolean)
 	local existingIdx = findPlayerIndex(state, userId)
 	if existingIdx ~= nil then
 		local existing = state.players[existingIdx]
@@ -211,12 +268,10 @@ function LobbyState.addPlayer(state: Lobby, userId: number, name: string): (Lobb
 	end
 
 	local isFirst = (#state.players == 0 or state.hostUserId == nil)
+	local hasRoom = countAdmitted(state) < state.settings.maxPlayers and not state.settingsLocked
 	local canAdmitWithoutPw = isFirst
-		or (
-			not state.settings.hasPassword
-			and countAdmitted(state) < state.settings.maxPlayers
-			and not state.settingsLocked
-		)
+		or (not state.settings.hasPassword and hasRoom)
+		or (preAdmitted == true and hasRoom)
 	local player: LobbyPlayer = {
 		userId = userId,
 		name = name,
@@ -228,6 +283,11 @@ function LobbyState.addPlayer(state: Lobby, userId: number, name: string): (Lobb
 	if isFirst then
 		state.hostUserId = userId
 	end
+	-- The creator of a reserved server takes over hosting as soon as they arrive.
+	if state.preferredHostUserId == userId and player.admitted then
+		state.hostUserId = userId
+	end
+	addLog(state, string.format("%s joined the server.", name))
 	return player, player.admitted
 end
 
@@ -236,7 +296,10 @@ function LobbyState.removePlayer(state: Lobby, userId: number): number?
 	if idx == nil then
 		return state.hostUserId
 	end
+	local leaving = state.players[idx]
 	table.remove(state.players, idx)
+	state.voting.votes[userId] = nil
+	addLog(state, string.format("%s left the server.", leaving.name))
 	if state.hostUserId == userId then
 		state.hostUserId = nil
 		for _, p in ipairs(state.players) do
@@ -249,6 +312,17 @@ function LobbyState.removePlayer(state: Lobby, userId: number): number?
 			state.players[1].admitted = true
 			state.hostUserId = state.players[1].userId
 		end
+		local newHostId = state.hostUserId
+		if newHostId ~= nil then
+			local newHostIdx = findPlayerIndex(state, newHostId)
+			if newHostIdx ~= nil then
+				addLog(state, string.format("%s is now the host.", state.players[newHostIdx].name))
+			end
+		end
+	end
+	-- Nobody left to vote: drop back to the lobby instead of launching an empty race.
+	if state.phase == "VOTING" and countAdmitted(state) == 0 then
+		LobbyState.returnToLobby(state)
 	end
 	return state.hostUserId
 end
@@ -268,28 +342,29 @@ function LobbyState.submitPassword(state: Lobby, userId: number, candidate: any)
 	if countAdmitted(state) >= state.settings.maxPlayers then
 		return false, "LOBBY_FULL"
 	end
+	-- A registry-applied lobby has no plaintext to compare against: never admit on an empty match.
+	if state.settings.hasPassword and #state._password == 0 then
+		return false, "WRONG_PASSWORD"
+	end
 	local candStr = if type(candidate) == "string" then candidate else ""
 	if candStr ~= state._password then
 		return false, "WRONG_PASSWORD"
 	end
 	p.admitted = true
+	addLog(state, string.format("%s joined the room.", p.name))
 	return true, nil
 end
 
-function LobbyState.updateSettings(state: Lobby, actorUserId: number, patch: { [string]: any }): (boolean, string?)
-	if actorUserId ~= state.hostUserId then
-		return false, "NOT_HOST"
-	end
-	if state.settingsLocked or state.phase ~= "LOBBY" then
-		return false, "LOCKED"
-	end
-	if type(patch) ~= "table" then
-		return false, "INVALID_PATCH"
-	end
-
+-- Applies a sanitized settings patch. Returns (anyChanged, raceSettingsChanged).
+local function applyPatch(state: Lobby, patch: { [string]: any }): (boolean, boolean)
+	local changed = false
 	local raceSettingsChanged = false
 	if patch.serverName ~= nil then
-		state.settings.serverName = sanitizeServerName(patch.serverName)
+		local name = sanitizeServerName(patch.serverName)
+		if name ~= state.settings.serverName then
+			state.settings.serverName = name
+			changed = true
+		end
 	end
 	if patch.trackId ~= nil and type(patch.trackId) == "string" and isPlayableTrack(patch.trackId) then
 		if state.settings.trackId ~= patch.trackId then
@@ -317,7 +392,11 @@ function LobbyState.updateSettings(state: Lobby, actorUserId: number, patch: { [
 		end
 	end
 	if patch.maxPlayers ~= nil and type(patch.maxPlayers) == "number" then
-		state.settings.maxPlayers = math.clamp(math.floor(patch.maxPlayers + 0.5), 2, 20)
+		local maxPlayers = math.clamp(math.floor(patch.maxPlayers + 0.5), 2, 20)
+		if state.settings.maxPlayers ~= maxPlayers then
+			state.settings.maxPlayers = maxPlayers
+			changed = true
+		end
 	end
 	if patch.aiCount ~= nil and type(patch.aiCount) == "number" then
 		local ai = math.clamp(math.floor(patch.aiCount + 0.5), 0, 11)
@@ -334,12 +413,39 @@ function LobbyState.updateSettings(state: Lobby, actorUserId: number, patch: { [
 	end
 	if state.settings.raceType == "TIME_TRIAL" then
 		state.settings.aiCount = 0
+	else
+		local cap = maxAiFor(state.settings.maxPlayers)
+		if state.settings.aiCount > cap then
+			state.settings.aiCount = cap
+			raceSettingsChanged = true
+		end
 	end
 	if patch.password ~= nil then
-		state._password = sanitizePassword(patch.password)
-		state.settings.hasPassword = (#state._password > 0)
+		local pw = sanitizePassword(patch.password)
+		if pw ~= state._password or (#pw > 0) ~= state.settings.hasPassword then
+			changed = true
+		end
+		state._password = pw
+		state.settings.hasPassword = (#pw > 0)
+	end
+	return changed or raceSettingsChanged, raceSettingsChanged
+end
+
+function LobbyState.updateSettings(state: Lobby, actorUserId: number, patch: { [string]: any }): (boolean, string?)
+	if actorUserId ~= state.hostUserId then
+		return false, "NOT_HOST"
+	end
+	if state.settingsLocked or state.phase ~= "LOBBY" then
+		return false, "LOCKED"
+	end
+	if type(patch) ~= "table" then
+		return false, "INVALID_PATCH"
 	end
 
+	local anyChanged, raceSettingsChanged = applyPatch(state, patch)
+	if anyChanged then
+		addLog(state, "The server configuration was changed.")
+	end
 	if raceSettingsChanged then
 		for _, p in ipairs(state.players) do
 			if p.userId ~= state.hostUserId then
@@ -350,8 +456,45 @@ function LobbyState.updateSettings(state: Lobby, actorUserId: number, patch: { [
 	return true, nil
 end
 
+-- "Create Server" (create_server_screen.cpp): the creator becomes host of an idle lobby and its
+-- settings are replaced. Allowed only while nobody else is in the room (or the creator already hosts).
+function LobbyState.createServer(state: Lobby, userId: number, settings: { [string]: any }): (boolean, string?)
+	if state.phase ~= "LOBBY" or state.settingsLocked then
+		return false, "LOCKED"
+	end
+	local idx = findPlayerIndex(state, userId)
+	if idx == nil then
+		return false, "NOT_IN_LOBBY"
+	end
+	if state.hostUserId ~= userId and countAdmitted(state) > 1 then
+		return false, "NOT_HOST"
+	end
+	state.hostUserId = userId
+	state.players[idx].admitted = true
+	applyPatch(state, settings)
+	for _, p in ipairs(state.players) do
+		p.ready = false
+	end
+	addLog(state, string.format("%s created the server.", state.players[idx].name))
+	return true, nil
+end
+
+-- Applies the registry entry of a reserved server on the first arrival (settings were chosen on the
+-- Create Server screen of another Roblox server). The plaintext password never reaches this server:
+-- arrivals were already verified against the hash before they teleported.
+function LobbyState.applyServerConfig(state: Lobby, cfg: { [string]: any }, hostUserId: number?)
+	applyPatch(state, cfg)
+	state._password = ""
+	state.settings.hasPassword = cfg.hasPassword == true
+	state.preferredHostUserId = hostUserId
+end
+
 function LobbyState.setPlayerKart(state: Lobby, userId: number, kartId: any): (boolean, string?)
-	if state.settingsLocked or state.phase ~= "LOBBY" then
+	local selecting = state.phase == "VOTING" and state.voting.active
+	if state.phase ~= "LOBBY" and not selecting then
+		return false, "LOCKED"
+	end
+	if state.settingsLocked and not selecting then
 		return false, "LOCKED"
 	end
 	local idx = findPlayerIndex(state, userId)
@@ -373,10 +516,15 @@ function LobbyState.setPlayerReady(state: Lobby, userId: number, ready: boolean)
 	if idx == nil or not state.players[idx].admitted then
 		return false, "NOT_ADMITTED"
 	end
-	state.players[idx].ready = (ready == true)
+	local newReady = (ready == true)
+	if state.players[idx].ready ~= newReady then
+		state.players[idx].ready = newReady
+		addLog(state, string.format("%s is %s.", state.players[idx].name, if newReady then "ready" else "not ready"))
+	end
 	return true, nil
 end
 
+-- The host starts the race; guests must be ready (the host starting counts as the host being ready).
 function LobbyState.canStart(state: Lobby, actorUserId: number): (boolean, string?)
 	if actorUserId ~= state.hostUserId then
 		return false, "NOT_HOST"
@@ -388,7 +536,7 @@ function LobbyState.canStart(state: Lobby, actorUserId: number): (boolean, strin
 	for _, p in ipairs(state.players) do
 		if p.admitted then
 			admittedCount += 1
-			if not p.ready then
+			if not p.ready and p.userId ~= state.hostUserId then
 				return false, "PLAYERS_NOT_READY"
 			end
 		end
@@ -431,6 +579,7 @@ local function buildPlayableTrackCandidates(): { string }
 	return out
 end
 
+-- Kart selection and track voting share one window, like STK (server_lobby.cpp:L2099, L2155).
 function LobbyState.beginVoting(
 	state: Lobby,
 	actorUserId: number,
@@ -441,36 +590,38 @@ function LobbyState.beginVoting(
 	if not ok then
 		return false, reason
 	end
+	local duration = durationSec or VoteResolver.VOTING_TIMEOUT_SEC
 	state.settingsLocked = true
 	state.phase = "VOTING"
 	state.voting.active = true
-	state.voting.endsAtSec = nowSec + (durationSec or 25.0)
+	state.voting.status = "SELECTING"
+	state.voting.startedAtSec = nowSec
+	state.voting.durationSec = duration
+	state.voting.endsAtSec = nowSec + duration
+	state.voting.fastStart = nil
 	state.voting.candidates = buildPlayableTrackCandidates()
 	table.clear(state.voting.votes)
 	state.voting.resolved = nil
+	addLog(state, "Voting has started. Pick a kart and vote for a track!")
 	return true, nil
 end
 
-function LobbyState.submitVote(state: Lobby, userId: number, rawVote: { [string]: any }): (boolean, boolean, string?)
+function LobbyState.submitVote(state: Lobby, userId: number, rawVote: { [string]: any }): (boolean, string?)
 	if state.phase ~= "VOTING" or not state.voting.active then
-		return false, false, "NOT_VOTING"
+		return false, "NOT_VOTING"
 	end
 	local idx = findPlayerIndex(state, userId)
 	if idx == nil or not state.players[idx].admitted then
-		return false, false, "NOT_ADMITTED"
+		return false, "NOT_ADMITTED"
 	end
 	if type(rawVote) ~= "table" then
-		return false, false, "INVALID_VOTE"
+		return false, "INVALID_VOTE"
 	end
 	local trackId = if type(rawVote.trackId) == "string"
 			and table.find(state.voting.candidates, rawVote.trackId) ~= nil
 		then rawVote.trackId
 		else state.settings.trackId
-	local laps = math.clamp(
-		if type(rawVote.laps) == "number" then math.floor(rawVote.laps + 0.5) else state.settings.laps,
-		1,
-		20
-	)
+	local laps = VoteResolver.sanitizeLaps(rawVote.laps, state.settings.laps)
 	local rev = if type(rawVote.reverse) == "boolean" then rawVote.reverse else state.settings.reverse
 
 	state.voting.votes[userId] = {
@@ -478,108 +629,150 @@ function LobbyState.submitVote(state: Lobby, userId: number, rawVote: { [string]
 		laps = laps,
 		reverse = rev,
 	}
-
-	local admittedCount = 0
-	local votedCount = 0
-	for _, p in ipairs(state.players) do
-		if p.admitted then
-			admittedCount += 1
-			if state.voting.votes[p.userId] ~= nil then
-				votedCount += 1
-			end
-		end
-	end
-	return true, (admittedCount > 0 and votedCount >= admittedCount), nil
+	return true, nil
 end
 
-function LobbyState.resolveVoting(state: Lobby, pick: ((number) -> number)?): MenuFlow.SessionConfig
-	local trackCounts: { [string]: number } = {}
-	local lapCounts: { [number]: number } = {}
-	local revTrue = 0
-	local revFalse = 0
-	local totalVotes = 0
+local function trackDisplayName(trackId: string): string
+	local entry = trackEntryFor(trackId)
+	return if entry ~= nil then entry.name else trackId
+end
 
-	for _, p in ipairs(state.players) do
-		if p.admitted then
-			local v = state.voting.votes[p.userId]
-			if v ~= nil then
-				totalVotes += 1
-				trackCounts[v.trackId] = (trackCounts[v.trackId] or 0) + 1
-				lapCounts[v.laps] = (lapCounts[v.laps] or 0) + 1
-				if v.reverse then
-					revTrue += 1
-				else
-					revFalse += 1
-				end
-			end
-		end
+local function finishVoting(
+	state: Lobby,
+	winner: VoteChoice,
+	outcome: string,
+	rng: (number) -> number
+): MenuFlow.SessionConfig
+	local trackId = winner.trackId
+	if trackId == MenuFlow.RANDOM_TRACK_ID then
+		trackId = MenuFlow.pickRandomTrackId(function(n: number): number
+			return rng(n) + 1
+		end)
 	end
-
-	local winTrack = state.settings.trackId
-	local winLaps = state.settings.laps
-	local winReverse = state.settings.reverse
-	if totalVotes > 0 then
-		-- Deterministic tiebreak: earliest candidate index in playable list
-		local bestTrackCount = -1
-		for _, cand in ipairs(state.voting.candidates) do
-			local c = trackCounts[cand] or 0
-			if c > bestTrackCount then
-				bestTrackCount = c
-				winTrack = cand
-			end
-		end
-		-- Deterministic tiebreak: lowest lap count
-		local bestLapCount = -1
-		for lapsVal, c in pairs(lapCounts) do
-			if c > bestLapCount or (c == bestLapCount and lapsVal < winLaps) then
-				bestLapCount = c
-				winLaps = lapsVal
-			end
-		end
-		-- Deterministic tiebreak: false before true
-		winReverse = (revTrue > revFalse)
-	end
-
-	if winTrack == MenuFlow.RANDOM_TRACK_ID then
-		winTrack = MenuFlow.pickRandomTrackId(pick)
-	end
-	state.settings.trackId = winTrack
-	state.settings.laps = winLaps
-	state.settings.reverse = winReverse
+	state.settings.trackId = trackId
+	state.settings.laps = winner.laps
+	state.settings.reverse = winner.reverse
 	state.voting.active = false
-	state.voting.resolved = {
-		trackId = winTrack,
-		laps = winLaps,
-		reverse = winReverse,
-	}
+	state.voting.status = "RESOLVED"
+	state.voting.fastStart = nil
+	state.voting.resolved = { trackId = trackId, laps = winner.laps, reverse = winner.reverse }
 	state.phase = "RACING"
-
+	addLog(
+		state,
+		string.format(
+			"%s wins the vote (%d lap%s%s).",
+			trackDisplayName(trackId),
+			winner.laps,
+			if winner.laps == 1 then "" else "s",
+			if winner.reverse then ", reverse" else ""
+		)
+	)
+	if outcome == "UNANIMOUS" then
+		addLog(state, "Unanimous vote - starting the race!")
+	end
 	return MenuFlow.sanitizeSessionConfig({
 		playMode = "ONLINE",
 		raceType = state.settings.raceType,
-		trackId = winTrack,
+		trackId = trackId,
 		kartId = defaultKartId(),
 		difficulty = state.settings.difficulty,
-		laps = winLaps,
+		laps = winner.laps,
 		aiCount = state.settings.aiCount,
-		reverse = winReverse,
+		reverse = winner.reverse,
 	})
 end
 
-function LobbyState.tickVoting(state: Lobby, nowSec: number): MenuFlow.SessionConfig?
+-- Re-evaluates the vote. Call after every vote, join, leave and on each server tick. Returns the
+-- session config once the vote resolves (and moves the lobby to RACING), otherwise nil.
+--   * Votes of players who left (or were never admitted) are dropped first.
+--   * When every admitted player voted the identical {trackId, laps, reverse} and more than 5 s are
+--     left, the countdown is clamped to 5 s (OpenKart addition, see docs/divergences.md).
+--   * If the votes stop being unanimous inside that window, the previous countdown resumes.
+--   * Otherwise STK's rules apply (VoteResolver.pickWinner).
+function LobbyState.evaluateVoting(state: Lobby, nowSec: number, rng: ((number) -> number)?): MenuFlow.SessionConfig?
 	if state.phase ~= "VOTING" or not state.voting.active then
 		return nil
 	end
-	if nowSec >= state.voting.endsAtSec then
-		return LobbyState.resolveVoting(state)
+	local rngFn = rng or defaultRng
+	local voting = state.voting
+
+	local ordered: { VoteChoice } = {}
+	local admittedCount = 0
+	for _, p in ipairs(state.players) do
+		if p.admitted then
+			admittedCount += 1
+			local vote = voting.votes[p.userId]
+			if vote ~= nil then
+				table.insert(ordered, vote)
+			end
+		end
 	end
-	return nil
+	for uid in pairs(voting.votes) do
+		local idx = findPlayerIndex(state, uid)
+		if idx == nil or not state.players[idx].admitted then
+			voting.votes[uid] = nil
+		end
+	end
+
+	local unanimous = VoteResolver.unanimous(ordered, admittedCount)
+	local fast = voting.fastStart
+	if unanimous ~= nil then
+		if fast == nil and voting.endsAtSec - nowSec > VoteResolver.UNANIMOUS_FAST_START_SEC then
+			voting.fastStart = { resumeEndsAtSec = voting.endsAtSec }
+			voting.endsAtSec = nowSec + VoteResolver.UNANIMOUS_FAST_START_SEC
+			voting.status = "UNANIMOUS"
+			addLog(state, "Unanimous vote - starting in 5...")
+		end
+	elseif fast ~= nil then
+		voting.endsAtSec = fast.resumeEndsAtSec
+		voting.fastStart = nil
+		voting.status = "SELECTING"
+		addLog(state, "The votes changed. Fast start cancelled.")
+	end
+
+	local votingOver = nowSec >= voting.endsAtSec
+	local winner: VoteChoice? = nil
+	local outcome: string? = nil
+	if voting.fastStart ~= nil then
+		-- The majority early-end is suppressed so the 5 s countdown is always honoured.
+		if votingOver and unanimous ~= nil then
+			winner = unanimous
+			outcome = "UNANIMOUS"
+		end
+	else
+		local defaultVote: VoteChoice = {
+			trackId = state.settings.trackId,
+			laps = state.settings.laps,
+			reverse = state.settings.reverse,
+		}
+		if votingOver and #ordered == 0 then
+			-- server_lobby.cpp:L2028-L2080 default vote: random track with its default lap count.
+			local pickedTrack = MenuFlow.pickRandomTrackId(function(n: number): number
+				return rngFn(n) + 1
+			end)
+			local entry = trackEntryFor(pickedTrack)
+			defaultVote = {
+				trackId = pickedTrack,
+				laps = if entry ~= nil then math.clamp(entry.defaultLaps, 1, 20) else state.settings.laps,
+				reverse = false,
+			}
+		end
+		local ratio = (voting.endsAtSec - nowSec) / math.max(voting.durationSec, 0.001)
+		winner, outcome = VoteResolver.pickWinner(ordered, admittedCount, ratio, votingOver, defaultVote, rngFn)
+	end
+
+	if winner == nil then
+		return nil
+	end
+	return finishVoting(state, winner, outcome or "TIMEOUT", rngFn)
 end
 
 function LobbyState.returnToLobby(state: Lobby): ()
 	state.phase = "LOBBY"
 	state.settingsLocked = false
 	state.voting.active = false
+	state.voting.status = "IDLE"
+	state.voting.fastStart = nil
 	state.voting.resolved = nil
 	table.clear(state.voting.votes)
 	for _, p in ipairs(state.players) do
@@ -589,6 +782,7 @@ end
 
 function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobbySnapshot
 	local playersCopy: { LobbyPlayer } = table.create(#state.players)
+	local voteOrder: { number } = {}
 	for i, p in ipairs(state.players) do
 		playersCopy[i] = {
 			userId = p.userId,
@@ -597,6 +791,9 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 			ready = p.ready,
 			admitted = p.admitted,
 		}
+		if p.admitted and state.voting.votes[p.userId] ~= nil then
+			table.insert(voteOrder, p.userId)
+		end
 	end
 	local votesCopy: { [number]: VoteChoice } = {}
 	for uid, v in pairs(state.voting.votes) do
@@ -605,6 +802,10 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 	local rem = if state.voting.active and nowSec ~= nil
 		then math.max(0, math.ceil(state.voting.endsAtSec - nowSec))
 		else 0
+	local logCopy: { LogEntry } = table.create(#state.log)
+	for i, entry in ipairs(state.log) do
+		logCopy[i] = { seq = entry.seq, text = entry.text }
+	end
 	return {
 		phase = state.phase,
 		hostUserId = state.hostUserId,
@@ -623,12 +824,17 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 		players = playersCopy,
 		voting = {
 			active = state.voting.active,
+			status = state.voting.status,
 			endsAtSec = state.voting.endsAtSec,
 			remainingSec = rem,
+			durationSec = state.voting.durationSec,
+			fastStart = state.voting.fastStart ~= nil,
 			candidates = table.clone(state.voting.candidates),
 			votes = votesCopy,
+			voteOrder = voteOrder,
 			resolved = state.voting.resolved,
 		},
+		log = logCopy,
 	}
 end
 

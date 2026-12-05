@@ -15,7 +15,7 @@ local ClientSessionState = require("../ClientSessionState")
 local ClientSettingsState = require("../ClientSettingsState")
 local KartSelectMath = require(Shared.menu.KartSelectMath)
 local KartTuning = require(Shared.KartTuning)
-local LobbyPanel = require("./LobbyPanel")
+local OnlineFlow = require("./online/OnlineFlow")
 local MenuBackdrop = require("./MenuBackdrop")
 local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
@@ -406,6 +406,11 @@ local loadingLbl = makeHeader(loadingScreen, "Loading...")
 
 -- Screen 6B: ONLINE LOBBY
 local lobbyScreen = makeScreenFrame("Screen_LOBBY")
+-- Online networking screens (online/*.lua): hub, server list, create server, timed track vote
+local onlineHubScreen = makeScreenFrame("Screen_ONLINE_HUB")
+local serverListScreen = makeScreenFrame("Screen_SERVER_LIST")
+local createServerScreen = makeScreenFrame("Screen_CREATE_SERVER")
+local onlineTracksScreen = makeScreenFrame("Screen_ONLINE_TRACKS")
 loadingLbl.Position = UDim2.fromScale(0.1, 0.44)
 loadingLbl.Size = UDim2.fromScale(0.8, 0.12)
 
@@ -428,6 +433,10 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 	KART = kartScreen,
 	CONFIG = configScreen,
 	LOBBY = lobbyScreen,
+	ONLINE_HUB = onlineHubScreen,
+	SERVER_LIST = serverListScreen,
+	CREATE_SERVER = createServerScreen,
+	ONLINE_TRACKS = onlineTracksScreen,
 	LOADING = loadingScreen,
 	OPTIONS = optionsScreen,
 	ABOUT = aboutScreen,
@@ -441,6 +450,8 @@ local aiSpinner: SkinWidgets.Spinner
 local aiRowFrame: Frame
 local reverseToggleBtn: TextButton
 local modeDiffButtons: { [string]: TextButton } = {}
+
+local onlineFlow: OnlineFlow.Handle? = nil
 
 local function renderScreen()
 	local phase = ClientSessionState.get().phase
@@ -503,6 +514,9 @@ local function renderScreen()
 	if menuState.screen == "OPTIONS" then
 		optionsPanel.refresh()
 	end
+	if onlineFlow ~= nil then
+		onlineFlow.onScreenChanged(menuState.screen)
+	end
 end
 
 makeMainTopCard("SingleplayerBtn", "Singleplayer", "MenuRace", 1, function()
@@ -514,12 +528,8 @@ makeMainTopCard("Local2PBtn", "Local 2P", "MenuMulti", 2, function()
 	renderScreen()
 end)
 makeMainTopCard("OnlineBtn", "Online", "MenuOnline", 3, function()
-	MenuFlow.openLobby(menuState)
-	renderScreen()
-	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
-	local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
-	if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
-		lobbyCmd:FireServer("JOIN_LOBBY")
+	if onlineFlow ~= nil then
+		onlineFlow.openHub()
 	end
 end)
 makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 1, function()
@@ -538,12 +548,44 @@ end
 
 makeBackButton(modeScreen, goBack)
 makeBackButton(trackScreen, goBack)
-makeBackButton(kartScreen, goBack)
+makeBackButton(kartScreen, function()
+	if menuState.onlineSelection and onlineFlow ~= nil then
+		onlineFlow.leaveLobby()
+	else
+		goBack()
+	end
+end)
 makeBackButton(configScreen, goBack)
 makeBackButton(optionsScreen, goBack)
 makeBackButton(aboutScreen, goBack)
 
-local _lobbyHandle = LobbyPanel.build(lobbyScreen, trackConn, goBack)
+local setKartOnlineLayout: (online: boolean) -> () = function(_online: boolean) end
+onlineFlow = OnlineFlow.create({
+	menuState = menuState,
+	ctx = {
+		trackConn = trackConn,
+		enforceMinTarget = enforceMinTarget,
+		makeBack = makeBackButton,
+		makeHeader = makeHeader,
+		deviceClass = function()
+			return responsive.info().class
+		end,
+	},
+	frames = {
+		hub = onlineHubScreen,
+		serverList = serverListScreen,
+		create = createServerScreen,
+		lobby = lobbyScreen,
+		tracks = onlineTracksScreen,
+		kart = kartScreen,
+		kartBox = kartBox,
+	},
+	render = renderScreen,
+	goBack = goBack,
+	setKartOnlineLayout = function(online: boolean)
+		setKartOnlineLayout(online)
+	end,
+})
 
 -- race_setup.stkgui:L9-L19 -> centred 70 % x 96 % difficulty ribbon, icon over label
 local diffs: { { id: MenuFlow.Difficulty, label: string, icon: string } } = {
@@ -931,6 +973,12 @@ kartGridLayout.CellPadding = UDim2.fromOffset(10, 8)
 kartGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 kartGridLayout.Parent = kartGridScroll
 
+-- Online kart select (timer bar below) has less height: smaller tiles keep one full row tappable.
+setKartOnlineLayout = function(online: boolean)
+	kartGridLayout.CellSize = if online then UDim2.fromOffset(54, 54) else UDim2.fromOffset(78, 78)
+	kartGridLayout.CellPadding = if online then UDim2.fromOffset(8, 6) else UDim2.fromOffset(10, 8)
+end
+
 local kartTileStrokes: { [string]: UIStroke } = {}
 local kartTileButtons: { [string]: TextButton } = {}
 
@@ -970,6 +1018,16 @@ local function refreshKartGridFilter()
 	end
 end
 
+-- Online lobbies confirm the kart with the server and continue to the track vote (network_karts.stkgui).
+local function confirmKart(kartId: string)
+	if menuState.onlineSelection and onlineFlow ~= nil then
+		onlineFlow.confirmKart(kartId)
+	else
+		MenuFlow.selectKart(menuState, kartId)
+		renderScreen()
+	end
+end
+
 for idx, kart in ipairs(CatalogData.karts) do
 	local card = Instance.new("TextButton")
 	card.Name = "KartTile_" .. kart.id
@@ -1000,8 +1058,7 @@ for idx, kart in ipairs(CatalogData.karts) do
 
 	trackConn(card.Activated:Connect(function()
 		if highlightedKartId == kart.id then
-			MenuFlow.selectKart(menuState, kart.id)
-			renderScreen()
+			confirmKart(kart.id)
 		else
 			refreshHighlightedKartUI(kart.id)
 		end
@@ -1047,8 +1104,7 @@ trackConn(kartSearchBox:GetPropertyChangedSignal("Text"):Connect(function()
 	refreshKartGridFilter()
 end))
 trackConn(kartConfirmBtn.Activated:Connect(function()
-	MenuFlow.selectKart(menuState, highlightedKartId)
-	renderScreen()
+	confirmKart(highlightedKartId)
 end))
 
 refreshKartGridFilter()
@@ -1226,8 +1282,10 @@ ClientSessionState.subscribe(function(session)
 	if session.phase == "RACING" then
 		MenuFlow.onRaceLoaded(menuState)
 	elseif session.phase == "LOBBY" then
-		MenuFlow.openLobby(menuState)
-		_lobbyHandle.refresh()
+		-- a snapshot-driven kart select / track vote must not be yanked back to the lobby room
+		if not menuState.onlineSelection then
+			MenuFlow.openLobby(menuState)
+		end
 	elseif session.phase == "MENU" and (menuState.screen == "RACING" or menuState.screen == "LOADING") then
 		local pending = ClientSessionState.consumePendingMenuScreen()
 		if pending == "MODE" then
@@ -1263,6 +1321,16 @@ if RunService:IsStudio() then
 			renderScreen()
 		elseif req == "KART" then
 			menuState.screen = "KART"
+			renderScreen()
+		elseif
+			req == "ONLINE_HUB"
+			or req == "SERVER_LIST"
+			or req == "CREATE_SERVER"
+			or req == "LOBBY"
+			or req == "ONLINE_TRACKS"
+		then
+			menuState.config.playMode = "ONLINE"
+			menuState.screen = req :: MenuFlow.Screen
 			renderScreen()
 		end
 	end))
