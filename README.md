@@ -11,6 +11,42 @@
 
 ---
 
+## Current Status
+
+- **All racing tracks and characters ported** from SuperTuxKart 1.5.
+- **Work in progress:** Things might still be a little buggy — more testing is needed, and **contributors are welcome**!
+
+---
+
+## In-Game Screenshots
+
+### All Characters
+![All ported characters](ingamescreenshots/allcharacters.png)
+
+### All Racing Tracks
+![All ported racing tracks](ingamescreenshots/allracetracks.png)
+
+### Black Forest (In-Game)
+![Black Forest in-game](ingamescreenshots/blackforestingame.png)
+
+### Cocoa Temple (In-Game)
+![Cocoa Temple in-game](ingamescreenshots/cocoatempleingame.png)
+
+### Hacienda (In-Game)
+![Hacienda in-game](ingamescreenshots/haciendaingame.png)
+
+---
+
+## Roadmap
+
+- **Remaining Game Content:** Port the rest of SuperTuxKart (excluding Story Mode).
+- **Addons:** Support for official STK addons (ideally via an in-game converter if possible).
+- **Gamemodes:** Easter Egg Hunt, Follow the Leader, Battle, Soccer, and more.
+- **Soccer & Ball Physics:** Implement ball / hockey physics for Soccer mode.
+- **Arenas:** Port all battle tracks/arenas and soccer arenas/balls.
+
+---
+
 ## Repository Layout
 
 - `src/` — Luau source (`shared/`, `server/`, `client/`) synced via Rojo
