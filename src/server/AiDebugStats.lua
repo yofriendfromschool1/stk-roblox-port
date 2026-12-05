@@ -74,14 +74,18 @@ local function currentSegment(
 		return main[quad], main[(quad % #main) + 1]
 	end
 	local branch = branches[branchIdx]
-	return branch.points[quad], branch.points[quad + 1] or main[branch.toQuad + 1]
+	-- wrap past the last main-loop quad: a branch ending on the final quad has no `toQuad + 1`
+	return branch.points[quad], branch.points[quad + 1] or main[(branch.toQuad % #main) + 1]
 end
 
 local function velocityAngle(racer: Racer, track: TrackRegistry.TrackConfig): (number, number)
 	local p0, p1 = currentSegment(racer.ai, track)
 	local v = racer.state.linVel
-	local tx, tz = p1.x - p0.x, p1.z - p0.z
 	local speed = math.sqrt(v.x * v.x + v.z * v.z)
+	if p0 == nil or p1 == nil then
+		return 0.0, speed
+	end
+	local tx, tz = p1.x - p0.x, p1.z - p0.z
 	local len = math.sqrt(tx * tx + tz * tz)
 	if speed < 1e-3 or len < 1e-6 then
 		return 0.0, speed

@@ -3012,5 +3012,68 @@ class TestMeshTiling(unittest.TestCase):
                     self.assertLess(max(size), 2047.9, f"{manifest.parent.name}/{part}")
 
 
+class TestQuadNormalsForRescue(unittest.TestCase):
+    """Per-quad road-plane normals emitted for banked/slanted rescue poses (linear_world.cpp:L854-L868)."""
+
+    def test_flat_quad_points_up(self) -> None:
+        from tools.stk2rbx.track_emit import _quad_plane_normal
+
+        n = _quad_plane_normal([(0.0, 0.0, 0.0), (4.0, 0.0, 0.0), (4.0, 0.0, 4.0), (0.0, 0.0, 4.0)])
+        self.assertEqual(n[1], 1.0)
+        self.assertAlmostEqual(abs(n[0]) + abs(n[2]), 0.0)
+
+    def test_slanted_quad_is_unit_and_faces_up(self) -> None:
+        from tools.stk2rbx.track_emit import _quad_plane_normal
+
+        # A quad tilted 60 degrees about the X axis, wound both ways: the normal always has y > 0.
+        rise, run = math.sin(math.radians(60.0)), math.cos(math.radians(60.0))
+        quad = [(0.0, 0.0, 0.0), (4.0, 0.0, 0.0), (4.0, 4.0 * rise, 4.0 * run), (0.0, 4.0 * rise, 4.0 * run)]
+        for q in (quad, list(reversed(quad))):
+            n = _quad_plane_normal(q)
+            self.assertAlmostEqual(math.sqrt(sum(c * c for c in n)), 1.0, places=3)
+            self.assertGreater(n[1], 0.0)
+            self.assertAlmostEqual(math.degrees(math.acos(n[1])), 60.0, delta=0.1)
+
+    def test_degenerate_quad_falls_back_to_up(self) -> None:
+        from tools.stk2rbx.track_emit import _quad_plane_normal
+
+        self.assertEqual(_quad_plane_normal([(1.0, 1.0, 1.0)] * 4), [0.0, 1.0, 0.0])
+
+    def test_patcher_inserts_normals_once(self) -> None:
+        from tools.stk2rbx.add_quad_normals import patch_text
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            track = root / "toy"
+            track.mkdir()
+            (track / "quads.xml").write_text(
+                '<quads><quad p0="0 0 0" p1="4 0 0" p2="4 0 4" p3="0 0 4"/>'
+                '<quad p0="0:3" p1="0:2" p2="4 0 8" p3="0 0 8"/></quads>'
+            )
+            (track / "graph.xml").write_text(
+                '<graph><node-list from-quad="0" to-quad="1"/><edge from="0" to="1"/><edge from="1" to="0"/></graph>'
+            )
+            text = "\n".join(
+                [
+                    'ToyData.trackId = "toy"',
+                    "ToyData.drivelineQuadCenters = table.freeze({",
+                    "\ttable.freeze({ x = 2.0, y = 0.0, z = 2.0 }),",
+                    "\ttable.freeze({ x = 2.0, y = 0.0, z = 6.0 }),",
+                    "})",
+                    "",
+                    "ToyData.drivelineBranches = table.freeze({",
+                    "})",
+                    "",
+                ]
+            )
+            patched, changed = patch_text(text, root)
+            self.assertTrue(changed)
+            self.assertIn("ToyData.drivelineQuadNormals = table.freeze({", patched)
+            self.assertEqual(patched.count("x = 0.0, y = 1.0, z = 0.0"), 2)
+            again, changed_again = patch_text(patched, root)
+            self.assertFalse(changed_again)
+            self.assertEqual(again, patched)
+
+
 if __name__ == "__main__":
     unittest.main()

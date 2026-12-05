@@ -899,9 +899,23 @@ local function clearSwatterState(state: KartState)
 	state.swatterDiscardNow = false
 end
 
+-- Target orientation of a rescue: tilt world up onto the road-plane normal, then the driveline heading about it
+-- (`q1 * q2`, shortestArcQuat(Y, normal) * rotation about Y, src/modes/linear_world.cpp:L860-L866).
+function KartSolver.rescueTargetRotation(targetYawRad: number, upNormal: Vec3?): Quat
+	local yawRot = if targetYawRad ~= 0
+		then Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, targetYawRad)
+		else Math3D.quatIdentity()
+	if upNormal == nil or upNormal.y > 1.0 - 1e-9 then
+		return yawRot
+	end
+	local tilt = Math3D.quatShortestArc({ x = 0, y = 1, z = 0 }, Math3D.normalize(upNormal, { x = 0, y = 1, z = 0 }))
+	return Math3D.quatNormalize(Math3D.quatMul(tilt, yawRot))
+end
+
 -- Server-authoritative rescue to target pose (rescue_animation.cpp:L51-L183).
 -- Clears active attachment (L76), zeroes velocities, and never modifies nextCheckpoint/lap.
-function KartSolver.triggerRescue(state: KartState, targetPos: Vec3, targetYawRad: number): boolean
+-- `upNormal` is the target quad's road-plane normal (nil = world up): the kart lands flush on banked or slanted quads.
+function KartSolver.triggerRescue(state: KartState, targetPos: Vec3, targetYawRad: number, upNormal: Vec3?): boolean
 	if KartSolver.isRescuing(state) then
 		return false
 	end
@@ -936,9 +950,7 @@ function KartSolver.triggerRescue(state: KartState, targetPos: Vec3, targetYawRa
 	state.timedRotationRate = 0.0
 	state.stuckTicks = 0
 	state.airborneDescentTicks = 0
-	local targetRot = if targetYawRad ~= 0
-		then Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, targetYawRad)
-		else Math3D.quatIdentity()
+	local targetRot = KartSolver.rescueTargetRotation(targetYawRad, upNormal)
 	local ok = ItemEffectState.triggerRescue(
 		state.itemEffect,
 		state.pos,
@@ -1654,6 +1666,22 @@ local function computeSlopeGrip(wheel: WheelState, gravityUp: Vec3): (number, bo
 	return math.clamp((d - tire.slidingMinNormalDot) / tire.slidingRampDivisor, 0.0, 1.0), true
 end
 
+-- Unit surface normal under the kart: the sum of the contacting wheels' normals, or world up when airborne.
+-- Stands in for Kart::getNormal() = TerrainInfo normal (kart.cpp:L3452-L3455), which btKart::adjustSpeed uses
+-- (btKart.cpp:L974); one wheel's normal can differ from the rest at a seam of a slanted/banked surface.
+local function computeKartNormal(state: KartState): Vec3
+	local nx, ny, nz = 0.0, 0.0, 0.0
+	for i = 1, 4 do
+		local w = state.wheels[i]
+		if w.isInContact then
+			nx += w.contactNormalWS.x
+			ny += w.contactNormalWS.y
+			nz += w.contactNormalWS.z
+		end
+	end
+	return Math3D.normalize({ x = nx, y = ny, z = nz }, { x = 0, y = 1, z = 0 })
+end
+
 -- Speed floor/ceiling enforcement (src/physics/btKart.cpp:L963-L993)
 local function adjustSpeed(state: KartState, minSpeed: number, maxSpeed: number, groundNormal: Vec3)
 	local speed = Math3D.len(state.linVel)
@@ -1667,8 +1695,11 @@ local function adjustSpeed(state: KartState, minSpeed: number, maxSpeed: number,
 				state.linVel = Math3D.add(Math3D.scale(planar, ratio), upComp)
 			end
 		else
+			-- Standing start (upstream does nothing at zero speed): launch along forward projected onto the
+			-- surface plane so the kart is not pushed into or off a slanted surface.
 			local _, _, fwd = Math3D.quatBasis(state.rot)
-			state.linVel = Math3D.scale(fwd, minSpeed)
+			local inPlane = Math3D.sub(fwd, Math3D.scale(groundNormal, Math3D.dot(groundNormal, fwd)))
+			state.linVel = Math3D.scale(Math3D.normalize(inPlane, fwd), minSpeed)
 		end
 	elseif speed > 0 and maxSpeed >= 0 and speed > maxSpeed then
 		local ratio = maxSpeed / speed
@@ -2043,6 +2074,30 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 		elseif selectedMat.isZipper and state.isOnGround then
 			-- Track <zipper> pad (kart.cpp:L1716-L1720, L2182-L2238, L2658-L2659)
 			MaxSpeed.setSlowdown(state.maxSpeedState, "TERRAIN", 1.0, 0, -1)
+			if KartSolver.debugDrop.enabled then
+				local aiSlow = state.maxSpeedState.decreases["AI"]
+				pushDebugRecord({
+					kind = "zipper",
+					kartId = state.profile.kartId,
+					tick = state.race.raceTick,
+					brake = input.brake,
+					rawSignedSpeed = rawSignedSpeed,
+					speed = Math3D.len(state.linVel),
+					aiFraction = if aiSlow ~= nil and aiSlow.active then aiSlow.currentFraction else 1.0,
+					currentMax = state.maxSpeedState.currentMaxSpeed,
+					zipperTicksLeft = MaxSpeed.getSpeedIncreaseTicksLeft(state.maxSpeedState, "ZIPPER"),
+					activates = not input.brake and rawSignedSpeed >= 0.0,
+					pos = { state.pos.x, state.pos.y, state.pos.z },
+					vel = { state.linVel.x, state.linVel.y, state.linVel.z },
+					n1 = {
+						state.wheels[1].contactNormalWS.x,
+						state.wheels[1].contactNormalWS.y,
+						state.wheels[1].contactNormalWS.z,
+					},
+					grounded = numGrounded,
+					material = selectedMat.name,
+				})
+			end
 			if not input.brake and rawSignedSpeed >= 0.0 then
 				local z = KartTuning.zipper
 				local maxInc = if selectedMat.zipperMaxSpeedIncrease >= 0
@@ -2457,7 +2512,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 
 	-- 10b. Pre-sweep boost/cap speed enforcement so instant boosts (Tier 1/2, nitro, zipper)
 	-- are always swept and projected against walls rather than bypassing collision (fix 3).
-	local groundNormal = if numGrounded > 0 then state.wheels[1].contactNormalWS else gravityUp
+	local groundNormal = if numGrounded > 0 then computeKartNormal(state) else gravityUp
 	adjustSpeed(state, instantMinSpeed, state.maxSpeedState.effectiveCapSpeed, groundNormal)
 
 	-- 10c. Unified resting contact manifold pass (wheel bottom-out + static chassis overlap recovery)
@@ -2827,9 +2882,14 @@ function KartSolver.stepWithItems(
 				state.isOnGround
 			)
 			if instantMinSpeed > state.speed then
+				-- btKart::adjustSpeed (btKart.cpp:L963-L993): scale the in-plane velocity about the surface
+				-- normal instead of adding raw forward, which tilts into a pitched/banked surface.
+				local surfaceNormal = if state.numWheelsOnGround > 0
+					then computeKartNormal(state)
+					else { x = 0, y = 1, z = 0 }
+				adjustSpeed(state, instantMinSpeed, -1.0, surfaceNormal)
 				local _, _, fwd = Math3D.quatBasis(state.rot)
-				state.linVel = Math3D.add(state.linVel, Math3D.scale(fwd, instantMinSpeed - state.speed))
-				state.speed = instantMinSpeed
+				state.speed = math.max(state.speed, Math3D.dot(state.linVel, fwd))
 			end
 		elseif firedPowerup == ItemTuning.POWERUP_BUBBLEGUM then
 			-- Look-back + fire drops ITEM_BUBBLEGUM; forward fire activates/extends shield (powerup.cpp:L318-L386)

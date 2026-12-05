@@ -209,6 +209,7 @@ def _parse_graph_branches(graph_path: Path, quads: list[list[Vec3]]) -> list[dic
             cy = 0.25 * sum(p[1] for p in q)
             cz = 0.25 * sum(p[2] for p in q)
             pts.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4)})
+        branch_normals = [_quad_plane_normal(quads[qi]) for qi in seq]
         branches.append(
             {
                 "id": b_idx,
@@ -216,6 +217,7 @@ def _parse_graph_branches(graph_path: Path, quads: list[list[Vec3]]) -> list[dic
                 "toQuad": seq[-1],
                 "quadIndices": seq,
                 "points": pts,
+                "normals": branch_normals,
             }
         )
     return branches
@@ -272,6 +274,23 @@ def _road_normal_at(center: Vec3, quads: list[list[Vec3]]) -> list[float]:
             best_dy = dy
             best = [round(n[0], 6), round(n[1], 6), round(n[2], 6)]
     return best if best is not None else [0.0, 1.0, 0.0]
+
+
+def _quad_plane_normal(q: list[Vec3]) -> list[float]:
+    """Unit plane normal of one driveline quad, pointing up (Quad::getNormal, src/tracks/drive_node.cpp:L81).
+
+    Same construction as ``_road_normal_at`` (p1-p0 x p3-p0, flipped to +Y); (0, 1, 0) for a degenerate quad.
+    """
+    u = _sub(q[1], q[0])
+    v = _sub(q[3], q[0])
+    n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+    n, length = _norm_len(n)
+    if length < 1e-9:
+        return [0.0, 1.0, 0.0]
+    if n[1] < 0.0:
+        n = (-n[0], -n[1], -n[2])
+    # `+ 0.0` turns -0.0 into 0.0 so generated data has no negative zeros
+    return [round(n[0], 4) + 0.0, round(n[1], 4) + 0.0, round(n[2], 4) + 0.0]
 
 
 def parse_scene_cannons(scene_root: ET.Element, quads: list[list[Vec3]]) -> list[dict[str, Any]]:
@@ -1065,6 +1084,7 @@ def export_track_glbs(
     start_transforms = compute_start_transforms(quads, main_loop, scene_root)
 
     driveline_centers: list[dict[str, float]] = []
+    driveline_normals: list[list[float]] = []
     min_x, max_x = float("inf"), float("-inf")
     min_z, max_z = float("inf"), float("-inf")
     for qi in main_loop:
@@ -1073,6 +1093,7 @@ def export_track_glbs(
         cy = 0.25 * sum(p[1] for p in q)
         cz = 0.25 * sum(p[2] for p in q)
         driveline_centers.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4)})
+        driveline_normals.append(_quad_plane_normal(q))
     # Include ALL quads (main loop + shortcut branches) in minimapBounds
     for q in quads:
         for p in q:
@@ -1128,6 +1149,7 @@ def export_track_glbs(
         "libraryProxies": lib_proxies,
         "startTransforms": start_transforms,
         "drivelineQuadCenters": driveline_centers,
+        "drivelineQuadNormals": driveline_normals,
         "drivelineBranches": driveline_branches,
         "checkpoints": checkpoints,
         "cannons": cannons,
@@ -1864,6 +1886,14 @@ def emit_track_data_lua(
     lines.append("})")
     lines.append("")
 
+    # Unit road-plane normal per main-loop quad, parallel to drivelineQuadCenters (rescue pose tilt,
+    # linear_world.cpp:L854-L868).
+    lines.append("SandtrackData.drivelineQuadNormals = table.freeze({")
+    for nrm in report.get("drivelineQuadNormals", []):
+        lines.append(f"\ttable.freeze({{ x = {nrm[0]}, y = {nrm[1]}, z = {nrm[2]} }}),")
+    lines.append("})")
+    lines.append("")
+
     lines.append("SandtrackData.drivelineBranches = table.freeze({")
     for br in report.get("drivelineBranches", []):
         lines.append("\ttable.freeze({")
@@ -1872,6 +1902,10 @@ def emit_track_data_lua(
         lines.append("\t\tpoints = table.freeze({")
         for pt in br["points"]:
             lines.append(f"\t\t\ttable.freeze({{ x = {pt['x']}, y = {pt['y']}, z = {pt['z']} }}),")
+        lines.append("\t\t}),")
+        lines.append("\t\tnormals = table.freeze({")
+        for nrm in br.get("normals", []):
+            lines.append(f"\t\t\ttable.freeze({{ x = {nrm[0]}, y = {nrm[1]}, z = {nrm[2]} }}),")
         lines.append("\t\t}),")
         lines.append("\t}),")
     lines.append("})")

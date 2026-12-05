@@ -508,6 +508,34 @@ function CheckManager.computeDrivelineQuadPose(
 	return { x = center.x, y = targetY, z = center.z }, yawRad, true
 end
 
+-- Road-plane normal of a rescue quad (Quad::getNormal, src/tracks/drive_node.cpp:L81), as resolveClampedRescuePose
+-- reports its quad index and branch index (main loop when branchIdx is 0/nil, else that branch). World up when the
+-- track data predates `drivelineQuadNormals`.
+function CheckManager.getRescueNormal(
+	quadNormals: { TrackRegistry.QuadNormal }?,
+	quadIdx: number,
+	branches: { TrackRegistry.DrivelineBranch }?,
+	branchIdx: number?
+): TrackRegistry.QuadNormal
+	if quadIdx <= 0 then
+		return { x = 0, y = 1, z = 0 } -- start-position fallback: no quad
+	end
+	local list = quadNormals
+	local useIdx = quadIdx
+	if branchIdx ~= nil and branchIdx > 0 and branches ~= nil and branches[branchIdx] ~= nil then
+		local br = branches[branchIdx]
+		list = br.normals
+		useIdx = math.clamp(quadIdx, 1, math.max(1, #br.points))
+	elseif list ~= nil and #list > 0 then
+		useIdx = ((quadIdx - 1) % #list) + 1
+	end
+	local n = if list ~= nil then list[useIdx] else nil
+	if n ~= nil then
+		return n
+	end
+	return { x = 0, y = 1, z = 0 }
+end
+
 -- Checkline-requirement clamp matching TrackSector::update (src/tracks/track_sector.cpp:L91-L118):
 -- returns true iff quadIdx (or branch's entry/anchor quad) is within the active sector [prevChecklineQuad, nextChecklineQuad).
 function CheckManager.isQuadAllowedForProgress(
@@ -764,12 +792,20 @@ end
 function CheckManager.findRescueGround(
 	pos: { x: number, y: number, z: number },
 	worldQuery: RescueWorldQuery,
-	maxDropMeters: number?
+	maxDropMeters: number?,
+	up: { x: number, y: number, z: number }?
 ): { x: number, y: number, z: number }?
 	local cfg = KartTuning.rescuePlacement
 	local maxDrop = maxDropMeters or cfg.maxDropM
-	local origin = { x = pos.x, y = pos.y + cfg.probeUpM, z = pos.z }
-	local hit = worldQuery.raycast(origin, { x = 0, y = -1, z = 0 }, cfg.probeUpM + maxDrop)
+	-- Track::findGround casts along the kart's own down (basis * (0, -10000, 0), track.cpp:L2961), i.e. into a
+	-- banked or slanted quad rather than straight down.
+	local upDir = up or { x = 0, y = 1, z = 0 }
+	local origin = {
+		x = pos.x + upDir.x * cfg.probeUpM,
+		y = pos.y + upDir.y * cfg.probeUpM,
+		z = pos.z + upDir.z * cfg.probeUpM,
+	}
+	local hit = worldQuery.raycast(origin, { x = -upDir.x, y = -upDir.y, z = -upDir.z }, cfg.probeUpM + maxDrop)
 	if hit == nil then
 		return nil
 	end
@@ -777,8 +813,17 @@ function CheckManager.findRescueGround(
 	if mat.ignore or mat.reset or mat.collisionReaction == "reset" then
 		return nil
 	end
-	local normalY = if hit.normal ~= nil and hit.normal.y > 0.5 then hit.normal.y else 1.0
-	return { x = pos.x, y = hit.point.y + normalY * KartTuning.suspension.rest, z = pos.z }
+	-- t.setOrigin(hit_point + normal * offset) (track.cpp:L2974); a surface facing away from the quad plane (a wall
+	-- beside the probe) falls back to the quad normal.
+	local n = upDir
+	if hit.normal ~= nil then
+		local hn = hit.normal
+		if hn.x * upDir.x + hn.y * upDir.y + hn.z * upDir.z > 0.5 then
+			n = hn
+		end
+	end
+	local rest = KartTuning.suspension.rest
+	return { x = hit.point.x + n.x * rest, y = hit.point.y + n.y * rest, z = hit.point.z + n.z * rest }
 end
 
 -- Post-rescue assertion: snaps the target onto the drivable surface below it (findRescueGround).
@@ -791,15 +836,22 @@ function CheckManager.verifyRescuePlacement(
 	kartHeightMeters: number?,
 	maxGroundDistMeters: number?,
 	branches: { TrackRegistry.DrivelineBranch }?,
-	branchIdx: number?
-): ({ x: number, y: number, z: number }, number, boolean, string?)
+	branchIdx: number?,
+	upNormal: { x: number, y: number, z: number }?,
+	quadNormals: { TrackRegistry.QuadNormal }?
+): ({ x: number, y: number, z: number }, number, boolean, string?, {
+	x: number,
+	y: number,
+	z: number,
+})
+	local up = upNormal or { x = 0, y = 1, z = 0 }
 	if worldQuery == nil then
-		return pos, yawRad, true, nil
+		return pos, yawRad, true, nil, up
 	end
 	local maxDist = maxGroundDistMeters or KartTuning.rescuePlacement.maxDropM
-	local snapped = CheckManager.findRescueGround(pos, worldQuery :: RescueWorldQuery, maxDist)
+	local snapped = CheckManager.findRescueGround(pos, worldQuery :: RescueWorldQuery, maxDist, up)
 	if snapped ~= nil then
-		return snapped, yawRad, true, nil
+		return snapped, yawRad, true, nil, up
 	end
 	local nearestQ, nearestBr = CheckManager.findNearestQuadOnGraph(drivelinePoints, branches, pos, branchIdx or 0, nil)
 	if nearestQ > 0 then
@@ -823,9 +875,10 @@ function CheckManager.verifyRescuePlacement(
 				pos.z,
 				nearestQ,
 				nearestBr
-			)
+			),
+			CheckManager.getRescueNormal(quadNormals, nearestQ, branches, nearestBr)
 	end
-	return pos, yawRad, false, "no drivable ground below rescue placement and no driveline quads"
+	return pos, yawRad, false, "no drivable ground below rescue placement and no driveline quads", up
 end
 
 -- Computes the 3D forward tangent vector along the driveline (or active branch) and whether

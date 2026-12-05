@@ -1196,7 +1196,7 @@ function GreyboxKartServer.start()
 				return raceClock.phase
 			elseif op == "triggerPlayerRescue" and firstEntry ~= nil then
 				local st: KartSolver.KartState = firstEntry.state
-				local targetPos, targetYawRad = CheckManager.resolveClampedRescuePose(
+				local targetPos, targetYawRad, targetQuad, targetBranch = CheckManager.resolveClampedRescuePose(
 					st.lastRescueQuadIdx,
 					st.lastRescuePos,
 					st.lastRescueYawRad,
@@ -1213,7 +1213,7 @@ function GreyboxKartServer.start()
 					activeTrack.drivelineBranches
 				)
 				-- Same floor snap as triggerKartRescue (World::moveKartTo -> Track::findGround).
-				local snappedPos, snappedYaw = CheckManager.verifyRescuePlacement(
+				local snappedPos, snappedYaw, _, _, snappedUp = CheckManager.verifyRescuePlacement(
 					targetPos,
 					targetYawRad,
 					activeTrack.drivelineQuadCenters,
@@ -1221,9 +1221,16 @@ function GreyboxKartServer.start()
 					profile.collisionHeight,
 					nil,
 					activeTrack.drivelineBranches,
-					st.lastRescueBranchIdx
+					st.lastRescueBranchIdx,
+					CheckManager.getRescueNormal(
+						activeTrack.drivelineQuadNormals,
+						targetQuad,
+						activeTrack.drivelineBranches,
+						targetBranch
+					),
+					activeTrack.drivelineQuadNormals
 				)
-				local ok = KartSolver.triggerRescue(st, snappedPos, snappedYaw)
+				local ok = KartSolver.triggerRescue(st, snappedPos, snappedYaw, snappedUp)
 				firstEntry.forceSnapshot = true
 				return {
 					started = ok,
@@ -1992,7 +1999,7 @@ function GreyboxKartServer.start()
 				reason: string?
 			): boolean
 				KartSolver.debugDrop.reason = reason or ""
-				local targetPos, targetYawRad, _, targetBranch = CheckManager.resolveClampedRescuePose(
+				local targetPos, targetYawRad, targetQuad, targetBranch = CheckManager.resolveClampedRescuePose(
 					kState.lastRescueQuadIdx,
 					kState.lastRescuePos,
 					kState.lastRescueYawRad,
@@ -2008,7 +2015,7 @@ function GreyboxKartServer.start()
 					kState.lastRescueBranchIdx,
 					activeTrack.drivelineBranches
 				)
-				local verifiedPos, verifiedYaw, groundOk, errReason = CheckManager.verifyRescuePlacement(
+				local verifiedPos, verifiedYaw, groundOk, errReason, verifiedUp = CheckManager.verifyRescuePlacement(
 					targetPos,
 					targetYawRad,
 					activeTrack.drivelineQuadCenters,
@@ -2016,12 +2023,19 @@ function GreyboxKartServer.start()
 					prof.collisionHeight,
 					nil,
 					activeTrack.drivelineBranches,
-					targetBranch
+					targetBranch,
+					CheckManager.getRescueNormal(
+						activeTrack.drivelineQuadNormals,
+						targetQuad,
+						activeTrack.drivelineBranches,
+						targetBranch
+					),
+					activeTrack.drivelineQuadNormals
 				)
 				if not groundOk then
 					warn(string.format("[OpenKart][Rescue] Post-rescue ground check failed: %s", tostring(errReason)))
 				end
-				return KartSolver.triggerRescue(kState, verifiedPos, verifiedYaw)
+				return KartSolver.triggerRescue(kState, verifiedPos, verifiedYaw, verifiedUp)
 			end
 
 			local function recordLapCompletion(kartId: string, holderName: string, completedLapTicks: number?)

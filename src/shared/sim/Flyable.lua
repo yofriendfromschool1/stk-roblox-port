@@ -77,6 +77,10 @@ export type FlyableEntry = {
 	bandState: number,
 	bandTargetKartId: number,
 	bandAnchorPos: Vec3,
+	-- Unit "up" of the gravity frame (gravity = -g * gravUp). nil = world +Y. Bowling only: set to the owner's kart
+	-- normal at fire (bowling.cpp:L224-L229) and to the surface normal under the ball on has-gravity materials
+	-- (flyable.cpp:L481-L503).
+	gravUp: Vec3?,
 }
 
 -- Destruction effect (Flyable::getHitEffect, flyable.cpp:L631-L637; bowling.cpp:L188-L198).
@@ -121,6 +125,7 @@ export type NetFlyableEntry = {
 	bandState: number,
 	bandTargetKartId: number,
 	bandAnchorPos: { number },
+	gravUp: { number }?,
 }
 
 export type FlyableSnapshot = {
@@ -322,7 +327,7 @@ function Flyable.spawnBowling(world: FlyableWorldState, owner: KartProxy, lookBa
 	end
 	local spawnPos = Math3D.add(owner.pos, Math3D.add(Math3D.scale(fwd, forwardOffset), Math3D.scale(up, cfg.RADIUS)))
 	local launchVel = Math3D.scale(launchDir, speed)
-	return spawnProjectileBase(
+	local entry = spawnProjectileBase(
 		world,
 		"bowling",
 		owner.id,
@@ -337,6 +342,10 @@ function Flyable.spawnBowling(world: FlyableWorldState, owner: KartProxy, lookBa
 		lookBack,
 		false
 	)
+	-- createPhysics(..., gravity = -70 * m_owner->getNormal(), ...) (bowling.cpp:L224-L229): the first tick's
+	-- terrain probe (stepBowlingGravityFrame) then replaces it exactly as Flyable::updateAndDelete does.
+	entry.gravUp = if up.y > 1.0 - 1e-6 then nil else Math3D.normalize(up, { x = 0, y = 1, z = 0 })
+	return entry
 end
 
 -- Ported from Cake::onFireFlyable (src/items/cake.cpp:L79-L168).
@@ -723,7 +732,8 @@ local function raycastSolid(
 	dir: Vec3,
 	maxLength: number,
 	minNormalY: number?,
-	maxNormalY: number?
+	maxNormalY: number?,
+	upAxis: Vec3?
 ): any?
 	local curOrigin = origin
 	local remaining = maxLength
@@ -736,7 +746,11 @@ local function raycastSolid(
 			return nil
 		end
 		local mat = SurfaceMaterials.get(hit.materialName)
-		local ny = if hit.normal ~= nil then hit.normal.y else 0.0
+		-- "normal.y" is measured along upAxis (the gravity frame's up) when given, else world Y
+		local ny = if hit.normal == nil
+			then 0.0
+			elseif upAxis ~= nil then Math3D.dot(hit.normal, upAxis)
+			else hit.normal.y
 		local validNormal = (minNormalY == nil or ny >= minNormalY) and (maxNormalY == nil or ny <= maxNormalY)
 		if not mat.ignore and validNormal then
 			return hit
@@ -1203,6 +1217,111 @@ type Contact = {
 	b: FlyableEntry?,
 }
 
+local WORLD_UP: Vec3 = table.freeze({ x = 0, y = 1, z = 0 }) :: any
+
+-- Per-tick gravity frame (Flyable::updateAndDelete, flyable.cpp:L481-L503): probe along the current gravity
+-- direction; when the surface under the ball has the `has-gravity` material flag gravity becomes
+-- -g * surface normal, otherwise world -Y. The switch is instant, as upstream.
+local function stepBowlingGravityFrame(entry: FlyableEntry, worldQuery: any?)
+	if worldQuery == nil or type(worldQuery.raycast) ~= "function" then
+		entry.gravUp = nil
+		return
+	end
+	local up = entry.gravUp or WORLD_UP
+	local hit = raycastSolid(worldQuery, entry.pos, Math3D.scale(up, -1.0), ItemTuning.bowling.TERRAIN_RAY_LENGTH)
+	if hit ~= nil and SurfaceMaterials.get(hit.materialName).hasGravity and hit.normal ~= nil then
+		local n = Math3D.normalize(hit.normal, WORLD_UP)
+		entry.gravUp = if n.y > 1.0 - 1e-6 then nil else n
+	else
+		entry.gravUp = nil
+	end
+end
+
+-- Bowling translation along and across the gravity frame: `up` is the frame's up (world +Y when gravity is
+-- ordinary). With up = +Y this is exactly the previous world-Y behaviour. Tangential motion casts for walls
+-- (a surface is a wall when its normal is within 60 deg of the frame's horizontal), the normal axis casts for
+-- ceiling and floor.
+local function stepBowlingMotion(entry: FlyableEntry, prevBallPos: Vec3, worldQuery: any?, dt: number, up: Vec3)
+	local vn = Math3D.dot(entry.vel, up)
+	local hDelta = Math3D.scale(Math3D.sub(entry.vel, Math3D.scale(up, vn)), dt)
+	local hDist = Math3D.len(hDelta)
+	local hasCast = worldQuery ~= nil and type(worldQuery.raycast) == "function"
+	local advanced = false
+	if hasCast and hDist > 1e-6 then
+		local hDir = Math3D.scale(hDelta, 1.0 / hDist)
+		local wHit = (worldQuery :: any).raycast(entry.pos, hDir, hDist + entry.radius)
+		if wHit ~= nil and wHit.materialName ~= "oasis-water.png" then
+			local n = Math3D.normalize(wHit.normal, up)
+			if Math3D.dot(n, up) < 0.5 then
+				-- Wall or steep obstacle: bounce with restitution
+				entry.pos = Math3D.add(wHit.point, Math3D.scale(n, entry.radius + 0.02))
+				local vnWall = Math3D.dot(entry.vel, n)
+				if vnWall < 0 then
+					entry.vel = Math3D.sub(entry.vel, Math3D.scale(n, (1.0 + entry.restitution) * vnWall))
+				end
+				advanced = true
+			end
+		end
+	end
+	if not advanced then
+		-- Free tangential motion, or a drivable upward slope ahead: advance smoothly over it
+		entry.pos = Math3D.add(entry.pos, hDelta)
+	end
+
+	vn = Math3D.dot(entry.vel, up)
+	entry.pos = Math3D.add(entry.pos, Math3D.scale(up, vn * dt))
+	if not hasCast then
+		-- No world: rest on the y = radius plane (world-up frames only exist with a world query)
+		if entry.pos.y < entry.radius then
+			entry.pos.y = entry.radius
+			if entry.vel.y < 0.0 then
+				entry.vel.y = if math.abs(entry.vel.y) < 1.5 then 0.0 else -entry.vel.y * entry.restitution
+			end
+		end
+		return
+	end
+
+	local wq = worldQuery :: any
+	if vn > 0.0 then
+		local ceilHit = raycastSolid(wq, prevBallPos, up, vn * dt + entry.radius + 0.05, nil, -0.1, up)
+		if ceilHit ~= nil then
+			local over = Math3D.dot(Math3D.sub(entry.pos, ceilHit.point), up) + entry.radius + 0.02
+			if over > 0.0 then
+				entry.pos = Math3D.sub(entry.pos, Math3D.scale(up, over))
+			end
+			entry.vel = Math3D.sub(entry.vel, Math3D.scale(up, (1.0 + entry.restitution) * vn))
+		end
+	end
+
+	local hPrev = Math3D.dot(prevBallPos, up)
+	local hPos = Math3D.dot(entry.pos, up)
+	local castTopH = math.max(hPrev, hPos) + entry.radius + 0.5
+	local preCeilOrigin = Math3D.sub(entry.pos, Math3D.scale(up, hPos - hPrev))
+	local preCeil = raycastSolid(wq, preCeilOrigin, up, entry.radius + 0.6, nil, -0.1, up)
+	if preCeil ~= nil then
+		castTopH = math.min(castTopH, Math3D.dot(preCeil.point, up) - 0.05)
+	end
+	local castLen = math.max(0.1, (castTopH - hPos) + entry.radius + 0.6)
+	local castOrigin = Math3D.add(entry.pos, Math3D.scale(up, castTopH - hPos))
+	local gHit = raycastSolid(wq, castOrigin, Math3D.scale(up, -1.0), castLen, 0.35, nil, up)
+	if gHit ~= nil then
+		local floorH = Math3D.dot(gHit.point, up) + entry.radius
+		if hPos <= floorH + 0.01 and (floorH - hPrev) <= (entry.radius + 0.6) then
+			local gMat = SurfaceMaterials.get(gHit.materialName)
+			if gMat.reset or gMat.collisionReaction == "reset" then
+				entry.hasHitSomething = true
+			else
+				entry.pos = Math3D.add(entry.pos, Math3D.scale(up, floorH - hPos))
+				local vnNow = Math3D.dot(entry.vel, up)
+				if vnNow < 0.0 then
+					local vnOut = if math.abs(vnNow) < 1.5 then 0.0 else -vnNow * entry.restitution
+					entry.vel = Math3D.add(entry.vel, Math3D.scale(up, vnOut - vnNow))
+				end
+			end
+		end
+	end
+end
+
 -- Advance all active Flyables by one 120 Hz fixed step (server & client prediction parity).
 -- Order follows World::update: all projectiles move, then all collisions resolve (world.cpp:L1215-L1219).
 function Flyable.step(
@@ -1276,104 +1395,19 @@ function Flyable.step(
 				end
 			end
 
-			entry.vel.y -= entry.gravity * dt
+			if entry.kind == "bowling" then
+				stepBowlingGravityFrame(entry, worldQuery)
+			end
+			if entry.gravUp ~= nil then
+				entry.vel = Math3D.sub(entry.vel, Math3D.scale(entry.gravUp, entry.gravity * dt))
+			else
+				entry.vel.y -= entry.gravity * dt
+			end
 			local hitObstacle = false
 			local hitPoint: Vec3? = nil
 
 			if entry.kind == "bowling" then
-				-- Separate horizontal wall cast + downward ground snap so rolling bowling balls
-				-- bounce cleanly off vertical walls and never sink through thin track meshes.
-				local hDelta: Vec3 = { x = entry.vel.x * dt, y = 0.0, z = entry.vel.z * dt }
-				local hDist = Math3D.len(hDelta)
-				if worldQuery ~= nil and type(worldQuery.raycast) == "function" and hDist > 1e-6 then
-					local hDir = Math3D.scale(hDelta, 1.0 / hDist)
-					local wHit = worldQuery.raycast(entry.pos, hDir, hDist + entry.radius)
-					if wHit ~= nil and wHit.materialName ~= "oasis-water.png" then
-						local n = Math3D.normalize(wHit.normal, { x = 0, y = 1, z = 0 })
-						if n.y < 0.5 then
-							-- Wall or steep obstacle: bounce with restitution
-							entry.pos = Math3D.add(wHit.point, Math3D.scale(n, entry.radius + 0.02))
-							local vn = Math3D.dot(entry.vel, n)
-							if vn < 0 then
-								entry.vel = Math3D.sub(entry.vel, Math3D.scale(n, (1.0 + entry.restitution) * vn))
-							end
-						else
-							-- Drivable upward slope ahead: advance smoothly over it
-							entry.pos.x += hDelta.x
-							entry.pos.z += hDelta.z
-						end
-					else
-						entry.pos.x += hDelta.x
-						entry.pos.z += hDelta.z
-					end
-				else
-					entry.pos.x += hDelta.x
-					entry.pos.z += hDelta.z
-				end
-
-				entry.pos.y += entry.vel.y * dt
-				if worldQuery ~= nil and type(worldQuery.raycast) == "function" then
-					if entry.vel.y > 0.0 then
-						local ceilHit = raycastSolid(
-							worldQuery,
-							prevBallPos,
-							{ x = 0, y = 1, z = 0 },
-							entry.vel.y * dt + entry.radius + 0.05,
-							nil,
-							-0.1
-						)
-						if ceilHit ~= nil then
-							local maxBowlY = ceilHit.point.y - entry.radius - 0.02
-							if entry.pos.y > maxBowlY then
-								entry.pos.y = maxBowlY
-							end
-							entry.vel.y = -entry.vel.y * entry.restitution
-						end
-					end
-
-					local castTopY = math.max(prevBallPos.y, entry.pos.y) + entry.radius + 0.5
-					local preCeil = raycastSolid(
-						worldQuery,
-						{ x = entry.pos.x, y = prevBallPos.y, z = entry.pos.z },
-						{ x = 0, y = 1, z = 0 },
-						entry.radius + 0.6,
-						nil,
-						-0.1
-					)
-					if preCeil ~= nil then
-						castTopY = math.min(castTopY, preCeil.point.y - 0.05)
-					end
-					local castLen = math.max(0.1, (castTopY - entry.pos.y) + entry.radius + 0.6)
-					local gHit = raycastSolid(
-						worldQuery,
-						{ x = entry.pos.x, y = castTopY, z = entry.pos.z },
-						{ x = 0, y = -1, z = 0 },
-						castLen,
-						0.35,
-						nil
-					)
-					if gHit ~= nil then
-						local floorY = gHit.point.y + entry.radius
-						if entry.pos.y <= floorY + 0.01 and (floorY - prevBallPos.y) <= (entry.radius + 0.6) then
-							local gMat = SurfaceMaterials.get(gHit.materialName)
-							if gMat.reset or gMat.collisionReaction == "reset" then
-								entry.hasHitSomething = true
-							else
-								entry.pos.y = floorY
-								if entry.vel.y < 0.0 then
-									entry.vel.y = if math.abs(entry.vel.y) < 1.5
-										then 0.0
-										else -entry.vel.y * entry.restitution
-								end
-							end
-						end
-					end
-				elseif entry.pos.y < entry.radius then
-					entry.pos.y = entry.radius
-					if entry.vel.y < 0.0 then
-						entry.vel.y = if math.abs(entry.vel.y) < 1.5 then 0.0 else -entry.vel.y * entry.restitution
-					end
-				end
+				stepBowlingMotion(entry, prevBallPos, worldQuery, dt, entry.gravUp or WORLD_UP)
 			else
 				local delta = Math3D.scale(entry.vel, dt)
 				local dist = Math3D.len(delta)
@@ -1588,6 +1622,7 @@ function Flyable.captureSnapshot(world: FlyableWorldState): FlyableSnapshot
 			bandState = e.bandState,
 			bandTargetKartId = e.bandTargetKartId,
 			bandAnchorPos = { e.bandAnchorPos.x, e.bandAnchorPos.y, e.bandAnchorPos.z },
+			gravUp = if e.gravUp ~= nil then { e.gravUp.x, e.gravUp.y, e.gravUp.z } else nil,
 		})
 	end
 	return {
@@ -1627,6 +1662,7 @@ function Flyable.applySnapshot(world: FlyableWorldState, snap: FlyableSnapshot)
 			bandState = n.bandState,
 			bandTargetKartId = n.bandTargetKartId,
 			bandAnchorPos = { x = n.bandAnchorPos[1], y = n.bandAnchorPos[2], z = n.bandAnchorPos[3] },
+			gravUp = if n.gravUp ~= nil then { x = n.gravUp[1], y = n.gravUp[2], z = n.gravUp[3] } else nil,
 		})
 	end
 	world.entries = restored

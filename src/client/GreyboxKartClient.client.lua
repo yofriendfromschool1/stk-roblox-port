@@ -910,7 +910,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	end
 	local worldQuery = resolveWorldQuery()
 	if wantsReset and localOnlyMode and worldQuery ~= nil and not KartSolver.isRescuing(localState) then
-		local targetPos, targetYawRad, _, targetBranch = CheckManager.resolveClampedRescuePose(
+		local targetPos, targetYawRad, targetQuad, targetBranch = CheckManager.resolveClampedRescuePose(
 			localState.lastRescueQuadIdx,
 			localState.lastRescuePos,
 			localState.lastRescueYawRad,
@@ -926,7 +926,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			localState.lastRescueBranchIdx,
 			activeTrack.drivelineBranches
 		)
-		local verifiedPos, verifiedYaw = CheckManager.verifyRescuePlacement(
+		local verifiedPos, verifiedYaw, _, _, verifiedUp = CheckManager.verifyRescuePlacement(
 			targetPos,
 			targetYawRad,
 			activeTrack.drivelineQuadCenters,
@@ -934,9 +934,16 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			profile.collisionHeight,
 			nil,
 			activeTrack.drivelineBranches,
-			targetBranch
+			targetBranch,
+			CheckManager.getRescueNormal(
+				activeTrack.drivelineQuadNormals,
+				targetQuad,
+				activeTrack.drivelineBranches,
+				targetBranch
+			),
+			activeTrack.drivelineQuadNormals
 		)
-		KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw)
+		KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw, verifiedUp)
 	end
 	local simStart = os.clock()
 	if pendingSnapshot ~= nil and not localOnlyMode and worldQuery ~= nil then
@@ -1210,7 +1217,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					resetNoticeText = "RESET (" .. localState.activeMaterialName .. ")"
 					resetNoticeExpirySec = os.clock() + 1.5
 				end
-				local targetPos, targetYawRad = CheckManager.resolveClampedRescuePose(
+				local targetPos, targetYawRad, targetQuad, targetBranch = CheckManager.resolveClampedRescuePose(
 					localState.lastRescueQuadIdx,
 					localState.lastRescuePos,
 					localState.lastRescueYawRad,
@@ -1222,19 +1229,31 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					activeTrack.startYawRad,
 					worldQuery,
 					profile.collisionHeight,
-					localState.pos
+					localState.pos,
+					localState.lastRescueBranchIdx,
+					activeTrack.drivelineBranches
 				)
-				local verifiedPos, verifiedYaw, groundOk, errReason = CheckManager.verifyRescuePlacement(
+				local verifiedPos, verifiedYaw, groundOk, errReason, verifiedUp = CheckManager.verifyRescuePlacement(
 					targetPos,
 					targetYawRad,
 					activeTrack.drivelineQuadCenters,
 					worldQuery,
-					profile.collisionHeight
+					profile.collisionHeight,
+					nil,
+					activeTrack.drivelineBranches,
+					targetBranch,
+					CheckManager.getRescueNormal(
+						activeTrack.drivelineQuadNormals,
+						targetQuad,
+						activeTrack.drivelineBranches,
+						targetBranch
+					),
+					activeTrack.drivelineQuadNormals
 				)
 				if not groundOk then
 					warn(string.format("[OpenKart][Rescue] Post-rescue ground check failed: %s", tostring(errReason)))
 				end
-				KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw)
+				KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw, verifiedUp)
 			end
 			localRaceTick += 1
 			TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))

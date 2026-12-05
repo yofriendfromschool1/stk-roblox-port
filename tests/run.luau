@@ -67,6 +67,7 @@ local suites = {
 	{ name = "CheckTrigger", tests = require("./CheckTrigger.spec") },
 	{ name = "RaceLoadState", tests = require("./RaceLoadState.spec") },
 	{ name = "LibraryTrackObjects", tests = require("./LibraryTrackObjects.spec") },
+	{ name = "ZipperRescueBowlingParity", tests = require("./ZipperRescueBowlingParity.spec") },
 }
 
 local passed = 0

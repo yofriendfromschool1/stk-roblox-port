@@ -12,10 +12,14 @@ local Math3D = require("../sim/Math3D")
 local SurfaceMaterials = require("./SurfaceMaterials")
 local TrackIndex = require("./TrackIndex")
 
+export type QuadNormal = { x: number, y: number, z: number }
+
 export type DrivelineBranch = {
 	fromQuad: number,
 	toQuad: number,
 	points: { { x: number, y: number?, z: number } },
+	-- Road-plane normal per point (Quad::getNormal, src/tracks/drive_node.cpp:L81); nil on data that predates it.
+	normals: { QuadNormal }?,
 }
 
 export type CheckpointSpec = {
@@ -89,6 +93,9 @@ export type TrackConfig = {
 	dummyStartPos: Math3D.Vec3,
 	dummyStartYawRad: number,
 	drivelineQuadCenters: { { x: number, y: number?, z: number } },
+	-- Road-plane normal per main-loop quad, parallel to drivelineQuadCenters (rescue pose tilt,
+	-- src/modes/linear_world.cpp:L854-L868); nil on data that predates it (rescues then use world up).
+	drivelineQuadNormals: { QuadNormal }?,
 	drivelineBranches: { DrivelineBranch }?,
 	checkpoints: { CheckpointSpec },
 	-- Emitted cannon data (STK metres) and the runtime cannons built for this orientation; a reversed race
@@ -132,6 +139,7 @@ local function configFromData(data: any): TrackConfig
 		dummyStartPos = { x = slot1.pos.x, y = slot1.pos.y, z = slot1.pos.z },
 		dummyStartYawRad = slot1.yawRad,
 		drivelineQuadCenters = data.drivelineQuadCenters,
+		drivelineQuadNormals = data.drivelineQuadNormals,
 		drivelineBranches = data.drivelineBranches,
 		checkpoints = data.checkpoints,
 		cannonData = data.cannons or {},
@@ -250,11 +258,19 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 	-- Reverse driveline loop keeping index 1 at start line: [1, N, N-1, ..., 2]
 	local origCenters = base.drivelineQuadCenters
 	local revCenters: { { x: number, y: number?, z: number } } = {}
+	local origNormals = base.drivelineQuadNormals
+	local revNormals: { QuadNormal }? = if origNormals ~= nil then {} else nil
 	if #origCenters > 0 then
 		table.insert(revCenters, { x = origCenters[1].x, y = origCenters[1].y, z = origCenters[1].z })
 		for i = #origCenters, 2, -1 do
 			local p = origCenters[i]
 			table.insert(revCenters, { x = p.x, y = p.y, z = p.z })
+		end
+		if origNormals ~= nil and revNormals ~= nil and #origNormals == #origCenters then
+			table.insert(revNormals, origNormals[1])
+			for i = #origNormals, 2, -1 do
+				table.insert(revNormals, origNormals[i])
+			end
 		end
 	end
 
@@ -287,14 +303,19 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 	if base.drivelineBranches ~= nil then
 		for _, br in ipairs(base.drivelineBranches) do
 			local pts: { { x: number, y: number?, z: number } } = {}
+			local nrms: { QuadNormal }? = if br.normals ~= nil then {} else nil
 			for i = #br.points, 1, -1 do
 				local pt = br.points[i]
 				table.insert(pts, { x = pt.x, y = pt.y, z = pt.z })
+				if nrms ~= nil and br.normals ~= nil and br.normals[i] ~= nil then
+					table.insert(nrms, br.normals[i])
+				end
 			end
 			table.insert(revBranches, {
 				fromQuad = br.toQuad,
 				toQuad = br.fromQuad,
 				points = pts,
+				normals = nrms,
 			})
 		end
 	end
@@ -321,6 +342,7 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 		},
 		dummyStartYawRad = revDummyYaw,
 		drivelineQuadCenters = revCenters,
+		drivelineQuadNormals = revNormals,
 		drivelineBranches = revBranches,
 		checkpoints = revCheckpoints,
 		cannonData = base.cannonData,

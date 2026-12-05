@@ -239,6 +239,9 @@ ItemTuning.bowling = table.freeze({
 	MIN_HEIGHT = 0.2,
 	MAX_HEIGHT = 1.0,
 	RADIUS = 0.44,
+	-- Gravity-direction probe (Flyable::updateAndDelete -> TerrainInfo::update, flyable.cpp:L481-L503): upstream casts
+	-- 10000 m (terrain_info.cpp:L103); capped at Roblox's classic 5000 stud ray limit
+	TERRAIN_RAY_LENGTH = 5000.0,
 })
 
 -- Plunger + rubber band constants (data/powerup.xml:L92-L96, data/kart_characteristics.xml:L269-L271, L350, L354)
