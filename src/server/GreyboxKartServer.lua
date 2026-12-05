@@ -1211,13 +1211,24 @@ function GreyboxKartServer.start()
 					st.lastRescueBranchIdx,
 					activeTrack.drivelineBranches
 				)
-				local ok = KartSolver.triggerRescue(st, targetPos, targetYawRad)
+				-- Same floor snap as triggerKartRescue (World::moveKartTo -> Track::findGround).
+				local snappedPos, snappedYaw = CheckManager.verifyRescuePlacement(
+					targetPos,
+					targetYawRad,
+					activeTrack.drivelineQuadCenters,
+					worldQuery,
+					profile.collisionHeight,
+					nil,
+					activeTrack.drivelineBranches,
+					st.lastRescueBranchIdx
+				)
+				local ok = KartSolver.triggerRescue(st, snappedPos, snappedYaw)
 				firstEntry.forceSnapshot = true
 				return {
 					started = ok,
 					rescueTicks = st.rescueTicks,
 					originPos = { st.pos.x, st.pos.y, st.pos.z },
-					targetPos = { targetPos.x, targetPos.y, targetPos.z },
+					targetPos = { snappedPos.x, snappedPos.y, snappedPos.z },
 				}
 			elseif op == "getPlayerState" and firstEntry ~= nil then
 				local st: KartSolver.KartState = firstEntry.state

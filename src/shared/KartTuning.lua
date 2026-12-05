@@ -165,6 +165,16 @@ KartTuning.suspension = {
 	maxInvContactDot = 10.0, -- src/physics/btKart.cpp:L331 (1 / 0.1)
 }
 
+-- Rescue ground snap (World::moveKartTo -> Track::findGround, src/modes/world.cpp:L952-L954,
+-- src/tracks/track.cpp:L2958-L2979; drop limit from Track::isOnGround, src/tracks/track.cpp:L2937).
+KartTuning.rescuePlacement = {
+	maxDropM = 5.0, -- src/tracks/track.cpp:L2937 (hit more than 5 m below the kart is rejected)
+	-- OpenKart divergence (docs/divergences.md): STK casts straight down from the kart origin. Hut/deck floors above the
+	-- driveline quad (hacienda hut: floor 0.58 m above the quad, roof 8 m above it) need the probe to start higher. 1.0 m
+	-- keeps the origin below any roof that leaves room for a kart (collisionHeight 0.675 m) and above such floors.
+	probeUpM = 1.0,
+}
+
 -- Wheel damping & fallback XML attachment offsets
 KartTuning.wheels = {
 	dampingRelaxation = 35.0, -- data/kart_characteristics.xml:L125

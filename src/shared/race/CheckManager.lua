@@ -5,6 +5,7 @@
 -- src/tracks/check_line.cpp:L86-L230, and src/modes/linear_world.cpp:L376-L526 (STK 1.5).
 -- Pure-Luau ordered checkpoint & lap validator (zero Roblox API).
 
+local KartTuning = require("../KartTuning")
 local RaceState = require("../sim/RaceState")
 local SurfaceMaterials = require("../track/SurfaceMaterials")
 local TrackRegistry = require("../track/TrackRegistry")
@@ -754,7 +755,33 @@ function CheckManager.resolveClampedRescuePose(
 	return { x = startPos.x, y = startPos.y, z = startPos.z }, startYawRad or 0.0, 0, 0
 end
 
--- Post-rescue assertion: verifies drivable ground exists within maxGroundDistMeters below pos.
+-- Projects a rescue target onto the real surface (Track::findGround, src/tracks/track.cpp:L2958-L2979, called from
+-- World::moveKartTo, src/modes/world.cpp:L952-L954): origin = hit + normal * suspension rest. Rejects reset/ignore
+-- materials (track.cpp:L2924-L2933) and hits more than maxDrop below the target (track.cpp:L2937).
+-- The probe starts KartTuning.rescuePlacement.probeUpM above the target so a floor above the driveline quad (covered
+-- hut) is found instead of the terrain beneath it (divergence logged in docs/divergences.md).
+-- Returns the snapped position, or nil when there is no valid surface.
+function CheckManager.findRescueGround(
+	pos: { x: number, y: number, z: number },
+	worldQuery: RescueWorldQuery,
+	maxDropMeters: number?
+): { x: number, y: number, z: number }?
+	local cfg = KartTuning.rescuePlacement
+	local maxDrop = maxDropMeters or cfg.maxDropM
+	local origin = { x = pos.x, y = pos.y + cfg.probeUpM, z = pos.z }
+	local hit = worldQuery.raycast(origin, { x = 0, y = -1, z = 0 }, cfg.probeUpM + maxDrop)
+	if hit == nil then
+		return nil
+	end
+	local mat = SurfaceMaterials.get((hit :: any).materialName)
+	if mat.ignore or mat.reset or mat.collisionReaction == "reset" then
+		return nil
+	end
+	local normalY = if hit.normal ~= nil and hit.normal.y > 0.5 then hit.normal.y else 1.0
+	return { x = pos.x, y = hit.point.y + normalY * KartTuning.suspension.rest, z = pos.z }
+end
+
+-- Post-rescue assertion: snaps the target onto the drivable surface below it (findRescueGround).
 -- If ground is missing or reset/ignore, snaps to the nearest driveline quad center and returns ok=false.
 function CheckManager.verifyRescuePlacement(
 	pos: { x: number, y: number, z: number },
@@ -769,21 +796,10 @@ function CheckManager.verifyRescuePlacement(
 	if worldQuery == nil then
 		return pos, yawRad, true, nil
 	end
-	local maxDist = maxGroundDistMeters or 2.0
-	local rayOrigin = { x = pos.x, y = pos.y + 0.1, z = pos.z }
-	local hit = worldQuery.raycast(rayOrigin, { x = 0, y = -1, z = 0 }, maxDist + 0.1)
-	if hit ~= nil then
-		local mat = SurfaceMaterials.get((hit :: any).materialName)
-		local distBelow = pos.y - hit.point.y
-		if
-			not mat.ignore
-			and not mat.reset
-			and mat.collisionReaction ~= "reset"
-			and distBelow >= -0.05
-			and distBelow <= maxDist
-		then
-			return pos, yawRad, true, nil
-		end
+	local maxDist = maxGroundDistMeters or KartTuning.rescuePlacement.maxDropM
+	local snapped = CheckManager.findRescueGround(pos, worldQuery :: RescueWorldQuery, maxDist)
+	if snapped ~= nil then
+		return snapped, yawRad, true, nil
 	end
 	local nearestQ, nearestBr = CheckManager.findNearestQuadOnGraph(drivelinePoints, branches, pos, branchIdx or 0, nil)
 	if nearestQ > 0 then
