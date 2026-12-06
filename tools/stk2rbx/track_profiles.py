@@ -555,24 +555,16 @@ COCOA_TEMPLE_PROFILE = TrackProfile(
     music_override="hacienda",
 )
 
-# STK 1.5 icy_soccer_field: the media files are not in the local stk-assets checkout, so only the meshes are
-# uploaded. Flat colours are this port's own neutral choices that read as the original materials.
+# STK 1.5 icy_soccer_field: exported with its real textures like every other track (no meshes-only / flat-colour
+# shortcut; tests/test_stk2rbx guards that arena and soccer profiles never take it). The track folder carries a
+# directory-wide CC-BY-SA 4.0 grant (tracks/icy_soccer_field/licenses.txt, `Files: *`). The puck texture bears the
+# upstream game logo, which this port does not use while the trademark permission is pending (AGENTS.md Identity):
+# a repainted copy with the lettering removed stands in (SANITIZE_JOBS in track_pipeline.py).
 ICY_SOCCER_FIELD_PROFILE = TrackProfile(
     track_id="icy_soccer_field",
     chunk_rules=ChunkRules(zone_everything=True),
-    meshes_only=True,
-    flat_colors={
-        "submesh_00_submesh_vcol_cc0.png": (214, 232, 244),  # the ice pitch
-        "goal.png": (236, 236, 236),
-        "stk_generic_ice_a.png": (170, 208, 232),
-        "stk_generic_snow_a.png": (244, 247, 250),
-        "stktex_frozenwaterfall_a.png": (150, 196, 226),
-        "stktex_generic_cobblestonea.png": (128, 132, 138),
-        "stktex_snowrock_a.png": (150, 156, 164),
-        "stktex_stalactic_a.png": (176, 210, 232),
-        "puck.png": (36, 40, 48),
-        "city_checker.png": (244, 244, 244),  # field lining
-    },
+    texture_aliases={"puck.png": "puck_sanitized.png"},
+    substitute_textures=frozenset({"puck_sanitized.png"}),
 )
 
 _PROFILES: dict[str, TrackProfile] = {

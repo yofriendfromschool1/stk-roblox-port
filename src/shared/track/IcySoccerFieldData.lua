@@ -24,7 +24,14 @@ IcySoccerFieldData.environment = table.freeze({
 	sunPosition = { -323.32, 562.74, -676.22 },
 	fog = { color = { 29, 63, 111 }, startM = 5.0, endM = 150.0, maxFraction = 1.0 },
 	skyColor = { 56, 255, 202 },
-	skyBox = { top = "", bottom = "", left = "", right = "", front = "", back = "" },
+	skyBox = {
+		top = "rbxassetid://122440358595467",
+		bottom = "rbxassetid://122440358595467",
+		left = "rbxassetid://125353876414819",
+		right = "rbxassetid://77328314214192",
+		front = "rbxassetid://107268884460107",
+		back = "rbxassetid://93566159981489",
+	},
 	lightshaft = { color = { 255, 215, 146 }, opacity = 0.7 },
 })
 

@@ -135,7 +135,7 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-cocoa_temple.png",
     },
     # Arena / soccer tracks: listed only by the Battle / Soccer menus (`arena` = "battle" | "soccer").
-    # Meshes-only upload (no screenshot card yet), see docs/divergences.md.
+    # The upstream track.xml screenshot is staged as `sshot-<id>.png` by the track upload, like every other track.
     "icy_soccer_field": {
         "name": "Icy Soccer Field",
         "designer": "Jean-Manuel Clémençon & Benau",

@@ -183,6 +183,9 @@ SANITIZE_JOBS: dict[str, list[tuple[str, str, int, int, int, int, str]]] = {
     "cornfield_crossing": [
         ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32")
     ],
+    # "STK" game logo on the puck (256x256; ring spans r 88..104, lettering stays inside r 84): a black disc of
+    # r 86 removes the lettering and leaves the ring. Trademark permission is pending (AGENTS.md Identity).
+    "icy_soccer_field": [("puck.png", "puck_sanitized.png", 42, 42, 172, 172, "filldisc:0,0,0")],
     "gran_paradiso_island": [
         ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32"),
         # "Call 1-331-555-0101" in the Oceanic Airlines banner (shared textures/ dir, 1024x512).

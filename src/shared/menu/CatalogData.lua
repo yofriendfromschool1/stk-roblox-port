@@ -195,7 +195,7 @@ local CatalogData = {
 			name = "Icy Soccer Field",
 			designer = "Jean-Manuel Clémençon & Benau",
 			defaultLaps = 1,
-			screenshotId = "",
+			screenshotId = "rbxassetid://114110950353732",
 			playable = true,
 			arena = "soccer",
 		},

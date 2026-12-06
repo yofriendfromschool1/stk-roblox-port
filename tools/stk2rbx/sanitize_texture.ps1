@@ -18,13 +18,16 @@ $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
 $g.DrawImage($img, 0, 0, $img.Width, $img.Height)
 $rect = New-Object System.Drawing.Rectangle $X, $Y, $W, $H
+$ellipse = $false
 if ($Mode -eq "clear") {
     $brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(0, 0, 0, 0))
 } else {
-    $c = $Mode.Substring(5).Split(",")
+    # "filldisc:R,G,B" paints an opaque ellipse inscribed in the rectangle (keeps a surrounding ring intact).
+    $ellipse = $Mode.StartsWith("filldisc:")
+    $c = $Mode.Substring($Mode.IndexOf(":") + 1).Split(",")
     $brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, [int]$c[0], [int]$c[1], [int]$c[2]))
 }
-$g.FillRectangle($brush, $rect)
+if ($ellipse) { $g.FillEllipse($brush, $rect) } else { $g.FillRectangle($brush, $rect) }
 $g.Dispose()
 $img.Dispose()
 $bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)

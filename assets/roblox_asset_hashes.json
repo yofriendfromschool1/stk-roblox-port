@@ -1713,6 +1713,13 @@
     "resolvedId": "rbxassetid://108378253048877"
    }
   },
+  "0cec508201bc372c95d622bf3810a88d1856ebff3b56bd0cd6ba715889ec70a8": {
+   "Decal": {
+    "assetId": "124915508425989",
+    "firstUsedBy": "icy_soccer_field/stktex_snowRock_a.png",
+    "resolvedId": "rbxassetid://131717298903502"
+   }
+  },
   "0cf4d415b005901409153239f9d9551821c81a377cf2a2f2ae0b75e58e083c98": {
    "Decal": {
     "assetId": "138456755707627",
@@ -4811,6 +4818,13 @@
     "assetId": "104632648903376",
     "firstUsedBy": "hacienda/tail.png",
     "resolvedId": "rbxassetid://84122655641764"
+   }
+  },
+  "25d3aeb69e7d226a6e09b9c55daf4998f0623548b78a895b3b30adc00a8200db": {
+   "Decal": {
+    "assetId": "74429046308581",
+    "firstUsedBy": "icy_soccer_field/submesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://70597568354934"
    }
   },
   "25e829034526d6afb1281abd81d638a00ab8a14a2d055fba7a1002516ac7f3e6": {
@@ -9143,6 +9157,13 @@
      29.932296752929688
     ],
     "resolvedId": "rbxassetid://137939937585436"
+   }
+  },
+  "49a0b67cb8f0be3a83042b638309ef7284d4a0d1b01dcd3fa8fe06f3dd4ef7a2": {
+   "Decal": {
+    "assetId": "133519384759529",
+    "firstUsedBy": "icy_soccer_field/stktex_snowRock_a_Normal.png",
+    "resolvedId": "rbxassetid://119981742348720"
    }
   },
   "49a63851ab472ea7815187d541b688005887ffc77feb850fdbc5d01da3c8682c": {
@@ -16309,6 +16330,13 @@
     "resolvedId": "rbxassetid://124385772143876"
    }
   },
+  "81c85472879342fe689aa1da1e678e6871da1cd7d3a7fe64d5c6d6497ab3975a": {
+   "Decal": {
+    "assetId": "123431903868019",
+    "firstUsedBy": "icy_soccer_field/stk_generic_ice_a_Normal.png",
+    "resolvedId": "rbxassetid://109813998981068"
+   }
+  },
   "81ea2641325731967aec09c41d276abc60e1d716f182b577aea1c14b735dcece": {
    "Model": {
     "assetId": "84430608021877",
@@ -16445,6 +16473,13 @@
     "assetId": "113475280722446",
     "firstUsedBy": "zengarden/tree_zenRed.jpg",
     "resolvedId": "rbxassetid://135536188074126"
+   }
+  },
+  "8295b0938b6c27882f3293c72a6c8d0f67d1cfffc53d3f3b091d8785f490fea6": {
+   "Decal": {
+    "assetId": "98418129013676",
+    "firstUsedBy": "icy_soccer_field/stk_generic_ice_a.png",
+    "resolvedId": "rbxassetid://84265725169148"
    }
   },
   "82a65eb5a2b49388074049d200c9024f9fa898d5d3054c60edef8d7650d95181": {
@@ -17955,6 +17990,13 @@
      65.24322509765625
     ],
     "resolvedId": "rbxassetid://135924269581828"
+   }
+  },
+  "8f7e378a964a72285974035543d3a6dddb62c2184c6ed0680fc3a57b5643ef52": {
+   "Decal": {
+    "assetId": "132708680299294",
+    "firstUsedBy": "icy_soccer_field/stktex_frozenWaterFall_a.png",
+    "resolvedId": "rbxassetid://118145846412169"
    }
   },
   "8f908e178f7cfa801dc016e202dfc22ff952b79b6cb64c4f02211f17374938e2": {
@@ -21850,6 +21892,13 @@
     "resolvedId": "rbxassetid://123588694365752"
    }
   },
+  "ae75f7129beefec011729688ece2e4b61aa30710684b0e8fc5cbc70303b5e1ef": {
+   "Decal": {
+    "assetId": "74058152633948",
+    "firstUsedBy": "icy_soccer_field/stktex_stalactic_a.png",
+    "resolvedId": "rbxassetid://79824640028018"
+   }
+  },
   "ae7773baf1f13ac2a6699125b75dcbd89cea580ffbfeebe1fcd57103c4d122df": {
    "Model": {
     "assetId": "108318773541815",
@@ -23410,6 +23459,13 @@
     "assetId": "130619734748420",
     "firstUsedBy": "stk_enterprise/solar_panel_substitute_cc0.png",
     "resolvedId": "rbxassetid://81400344871033"
+   }
+  },
+  "ba624038121aa5797e357d201efbb1b301d243de31d2124d9844d9dae94e0ba7": {
+   "Decal": {
+    "assetId": "81445020705766",
+    "firstUsedBy": "icy_soccer_field/goal.png",
+    "resolvedId": "rbxassetid://80797133911045"
    }
   },
   "ba7d4aa5e9ff4c091d3959187908078095f28ca1581a220a6805d7c98c89d94c": {
@@ -27502,6 +27558,13 @@
     "resolvedId": "rbxassetid://83765676633013"
    }
   },
+  "de1e9af9ad7799bd352a50e977a0f2568935c2a3137470e365313ab7e24e74e5": {
+   "Decal": {
+    "assetId": "106394468517696",
+    "firstUsedBy": "icy_soccer_field/puck_sanitized.png",
+    "resolvedId": "rbxassetid://84734146260146"
+   }
+  },
   "de2fb3999747516c3a60f25aba56f63b0bb3c4966892b9d596a72b39709d3bdb": {
    "Decal": {
     "assetId": "110417357524078",
@@ -28901,6 +28964,13 @@
     "resolvedId": "rbxassetid://99023165843049"
    }
   },
+  "ea05a58cc0087117c0f229d1568e244d9d95dce3e0950df6472d7196292fdb93": {
+   "Decal": {
+    "assetId": "128227232553520",
+    "firstUsedBy": "icy_soccer_field/sshot-icy_soccer_field.png",
+    "resolvedId": "rbxassetid://114110950353732"
+   }
+  },
   "ea104cfae20adfe17249e1b017a99f16a1d1298b2f563dbdae3d661b4e570e05": {
    "Model": {
     "assetId": "74343476888793",
@@ -30189,6 +30259,13 @@
      0.5244947671890259
     ],
     "resolvedId": "rbxassetid://90442501508776"
+   }
+  },
+  "f3c290c51849cd9a42418e1fd0bb5fd6d8f7f614df30df67a763b64caa40c423": {
+   "Decal": {
+    "assetId": "114868108890055",
+    "firstUsedBy": "icy_soccer_field/stktex_frozenWaterFall_a_Normal.png",
+    "resolvedId": "rbxassetid://109995058058168"
    }
   },
   "f3d3423877fc7276725ff12885615002b07f957421a4643d0332ae7ac9d8327a": {

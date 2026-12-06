@@ -1008,12 +1008,11 @@ class TestStk2Rbx(unittest.TestCase):
                 "gran_paradiso_island",
                 "candela_city",
                 "cocoa_temple",
-                "icy_soccer_field",  # arena track: meshes only, no menu screenshot yet
+                "icy_soccer_field",
             ],
         )
-        self.assertTrue(
-            all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"] if not t.get("arena"))
-        )
+        # Arena and soccer cards carry a menu thumbnail like every race track.
+        self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
         self.assertEqual([t["id"] for t in catalog["tracks"] if t.get("arena")], ["icy_soccer_field"])
         expected_karts = [
             "adiumy",
@@ -3475,6 +3474,32 @@ class TestArenaSoccerExport(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             d = self._track(td, '<track name="Race" version="7"/>', "<scene/>")
             self.assertIsNone(audit_arena(Path(td), d))
+
+    def test_no_profile_takes_the_flat_colour_shortcut(self) -> None:
+        """Arenas and soccer fields export with their real textures like every race track (icy was flat tan)."""
+        from tools.stk2rbx.track_profiles import _PROFILES, get_profile
+
+        for track_id, profile in _PROFILES.items():
+            self.assertFalse(profile.meshes_only, f"{track_id}: meshes-only export leaves the track untextured")
+            self.assertEqual(profile.flat_colors, {}, f"{track_id}: flat colours replace real textures")
+        # a track without a profile (every future arena) gets the textured default too
+        self.assertFalse(get_profile("some_future_arena").meshes_only)
+
+    def test_icy_puck_logo_is_repainted_before_upload(self) -> None:
+        """The puck texture bears the upstream game logo; only its repainted copy may be uploaded (AGENTS.md)."""
+        from tools.stk2rbx.track_pipeline import SANITIZE_JOBS
+        from tools.stk2rbx.track_profiles import get_profile
+
+        profile = get_profile("icy_soccer_field")
+        job = SANITIZE_JOBS["icy_soccer_field"][0]
+        self.assertEqual(job[0], "puck.png")
+        self.assertEqual(profile.texture_aliases["puck.png"], job[1])
+        self.assertIn(job[1], profile.substitute_textures)
+        # the disc must stay inside the ring (ring radius 88..104 px, lettering within 84 px of the centre)
+        _, _, x, y, w, h, mode = job
+        self.assertEqual(mode, "filldisc:0,0,0")
+        self.assertEqual((x + w / 2, y + h / 2), (128, 128))
+        self.assertTrue(84 <= w / 2 < 88, f"disc radius {w / 2} must cover the lettering without touching the ring")
 
 
 if __name__ == "__main__":

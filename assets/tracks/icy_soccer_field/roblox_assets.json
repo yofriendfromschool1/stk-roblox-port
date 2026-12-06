@@ -125,6 +125,50 @@
       "importFlipY180": true
     }
   },
-  "textures": {},
-  "textureDecalIds": {}
+  "textures": {
+    "blue_sky_east.jpg": "rbxassetid://93566159981489",
+    "blue_sky_north.jpg": "rbxassetid://125353876414819",
+    "blue_sky_south.jpg": "rbxassetid://77328314214192",
+    "blue_sky_top.jpg": "rbxassetid://122440358595467",
+    "blue_sky_west.jpg": "rbxassetid://107268884460107",
+    "city_checker.png": "rbxassetid://84221766999499",
+    "stk_generic_snow_a.png": "rbxassetid://84127303521861",
+    "stk_generic_snow_a_Normal.png": "rbxassetid://83809749442059",
+    "stktex_generic_cobbleStoneA.png": "rbxassetid://83145038510116",
+    "stktex_generic_cobbleStoneA_Normal.png": "rbxassetid://73543381394483",
+    "goal.png": "rbxassetid://80797133911045",
+    "puck_sanitized.png": "rbxassetid://84734146260146",
+    "sshot-icy_soccer_field.png": "rbxassetid://114110950353732",
+    "stktex_frozenWaterFall_a.png": "rbxassetid://118145846412169",
+    "stktex_frozenWaterFall_a_Normal.png": "rbxassetid://109995058058168",
+    "stktex_snowRock_a.png": "rbxassetid://131717298903502",
+    "stktex_snowRock_a_Normal.png": "rbxassetid://119981742348720",
+    "stktex_stalactic_a.png": "rbxassetid://79824640028018",
+    "stk_generic_ice_a.png": "rbxassetid://84265725169148",
+    "stk_generic_ice_a_Normal.png": "rbxassetid://109813998981068",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://70597568354934"
+  },
+  "textureDecalIds": {
+    "blue_sky_east.jpg": "107718783115850",
+    "blue_sky_north.jpg": "113776452918452",
+    "blue_sky_south.jpg": "98472145666738",
+    "blue_sky_top.jpg": "81047567601700",
+    "blue_sky_west.jpg": "129651819147652",
+    "city_checker.png": "78351615709700",
+    "goal.png": "81445020705766",
+    "puck_sanitized.png": "106394468517696",
+    "sshot-icy_soccer_field.png": "128227232553520",
+    "stk_generic_ice_a.png": "98418129013676",
+    "stk_generic_ice_a_Normal.png": "123431903868019",
+    "stk_generic_snow_a.png": "130842466833959",
+    "stk_generic_snow_a_Normal.png": "129050954899180",
+    "stktex_frozenWaterFall_a.png": "132708680299294",
+    "stktex_frozenWaterFall_a_Normal.png": "114868108890055",
+    "stktex_generic_cobbleStoneA.png": "92763949631596",
+    "stktex_generic_cobbleStoneA_Normal.png": "80289593113241",
+    "stktex_snowRock_a.png": "124915508425989",
+    "stktex_snowRock_a_Normal.png": "133519384759529",
+    "stktex_stalactic_a.png": "74058152633948",
+    "submesh_00_submesh_vcol_cc0.png": "74429046308581"
+  }
 }
