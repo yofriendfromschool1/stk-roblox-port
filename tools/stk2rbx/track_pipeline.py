@@ -161,7 +161,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "cocoa_temple") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "cocoa_temple", "ancient_colosseum_labyrinth") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)
@@ -186,6 +186,13 @@ SANITIZE_JOBS: dict[str, list[tuple[str, str, int, int, int, int, str]]] = {
     # "STK" game logo on the puck (256x256; ring spans r 88..104, lettering stays inside r 84): a black disc of
     # r 86 removes the lettering and leaves the ring. Trademark permission is pending (AGENTS.md Identity).
     "icy_soccer_field": [("puck.png", "puck_sanitized.png", 42, 42, 172, 172, "filldisc:0,0,0")],
+    # Telephone number in the notice's "Tel:" field, third-party franchise sign text, and "RobCO / 420kb" line.
+    "alien_signal": [
+        ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32"),
+        ("textures/stktex_puertoEncanto_a.png", "stktex_puertoEncanto_a_sanitized.png", 40, 90, 775, 50, "fill:112,11,173"),
+        ("stktex_puertoEncanto_a_sanitized.png", "stktex_puertoEncanto_a_sanitized.png", 650, 195, 290, 30, "fill:112,11,173"),
+        ("textures/stk_terminalCode_a.png", "stk_terminalCode_a_sanitized.png", 0, 75, 400, 90, "clear"),
+    ],
     "gran_paradiso_island": [
         ("textures/stk_antennaSign_a.png", "stk_antennaSign_a_sanitized.png", 229, 120, 192, 24, "fill:40,36,32"),
         # "Call 1-331-555-0101" in the Oceanic Airlines banner (shared textures/ dir, 1024x512).
@@ -208,8 +215,11 @@ def sanitize_derived_textures(track_id: str, assets_root: Path, repo_root: Path)
     written: list[Path] = []
     script = Path(__file__).with_name("sanitize_texture.ps1")
     for src_name, out_name, x, y, w, h, mode in SANITIZE_JOBS.get(track_id, []):
-        src = assets_root / src_name if src_name.startswith("textures/") else assets_root / "tracks" / track_id / src_name
         out = out_dir / out_name
+        if src_name == out_name and out.is_file():
+            src = out
+        else:
+            src = assets_root / src_name if src_name.startswith("textures/") else assets_root / "tracks" / track_id / src_name
         subprocess.run(
             [
                 "powershell", "-NoProfile", "-File", str(script),

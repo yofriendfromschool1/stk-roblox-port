@@ -148,9 +148,10 @@ local function clampSpeedDamping(v: number, damping: number, dt: number): number
 end
 
 -- Scene `if=` predicates of the shipped tracks (scripting.as of black_forest, candela_city, cocoa_temple,
--- cornfield_crossing, gran_paradiso_island, olivermath, volcano_island). OpenKart is always networked and has
--- no capture-the-flag mode, so those predicates are fixed. `isEasterEgg` follows the race type
--- (olivermath/scripting.as: getMinorRaceMode() == EASTER_EGG; track_object.cpp:L387-L443; docs/divergences.md).
+-- cornfield_crossing, gran_paradiso_island, olivermath, volcano_island, alien_signal,
+-- ancient_colosseum_labyrinth). OpenKart is always networked, so networking predicates are fixed;
+-- `isEasterEgg` follows EASTER_EGG_HUNT and `isCTF` / `isNotCTF` follow CAPTURE_THE_FLAG
+-- (track_object.cpp:L387-L443; docs/divergences.md).
 function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean, raceType: string?): boolean
 	if cond == nil or cond == "" then
 		return true
@@ -162,9 +163,13 @@ function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean, raceTy
 		return not reversed
 	elseif c == "iseasteregg" then
 		return raceType == "EASTER_EGG_HUNT"
-	elseif c == "isnotnetworking" or c == "false" or c == "isctf" then
+	elseif c == "isctf" then
+		return raceType == "CAPTURE_THE_FLAG"
+	elseif c == "isnotctf" then
+		return raceType ~= "CAPTURE_THE_FLAG"
+	elseif c == "isnotnetworking" or c == "false" then
 		return false
-	elseif c == "isnotctf" or c == "isnetworking" or c == "true" then
+	elseif c == "isnetworking" or c == "true" then
 		return true
 	end
 	return true

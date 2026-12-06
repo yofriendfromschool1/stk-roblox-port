@@ -199,6 +199,24 @@ local CatalogData = {
 			playable = true,
 			arena = "soccer",
 		},
+		{
+			id = "alien_signal",
+			name = "Alien Signal",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://98712245143475",
+			playable = true,
+			arena = "battle",
+		},
+		{
+			id = "ancient_colosseum_labyrinth",
+			name = "Ancient Colosseum Labyrinth",
+			designer = "Typhon306",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://74845710992340",
+			playable = true,
+			arena = "battle",
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

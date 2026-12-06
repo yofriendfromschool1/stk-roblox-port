@@ -1009,11 +1009,16 @@ class TestStk2Rbx(unittest.TestCase):
                 "candela_city",
                 "cocoa_temple",
                 "icy_soccer_field",
+                "alien_signal",
+                "ancient_colosseum_labyrinth",
             ],
         )
         # Arena and soccer cards carry a menu thumbnail like every race track.
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
-        self.assertEqual([t["id"] for t in catalog["tracks"] if t.get("arena")], ["icy_soccer_field"])
+        self.assertEqual(
+            [t["id"] for t in catalog["tracks"] if t.get("arena")],
+            ["icy_soccer_field", "alien_signal", "ancient_colosseum_labyrinth"],
+        )
         expected_karts = [
             "adiumy",
             "amanda",
@@ -1350,10 +1355,14 @@ class TestSandtrackReemit(unittest.TestCase):
         te.emit_track_collision_lua(chunks, out / "SandtrackCollisionData.lua", "18627")
         te.emit_track_data_lua(report, out / "SandtrackData.lua", "18627")
         manifest = json.loads((cls.repo / "assets/tracks/sandtrack/roblox_assets.json").read_text(encoding="utf-8"))
-        meta = {
-            m.get("name").lower(): {"normal_map": m.get("normal-map", "")}
-            for m in ET.parse(track / "materials.xml").getroot().iter("material")
-        }
+        meta: dict[str, dict[str, str]] = {}
+        for mpath in (track.parents[1] / "textures" / "materials.xml", track / "materials.xml"):
+            if mpath.is_file():
+                for m in ET.parse(mpath).getroot().iter("material"):
+                    name = (m.get("name") or "").lower()
+                    entry = meta.setdefault(name, {"normal_map": ""})
+                    if m.get("normal-map"):
+                        entry["normal_map"] = m.get("normal-map", "")
         te.emit_track_rbxmx(report, manifest, out / "sandtrack.rbxmx", materials_meta=meta)
         cls.have_stylua = shutil.which("stylua") is not None
         if cls.have_stylua:
@@ -3170,7 +3179,7 @@ class TestEasterEggAndGrandPrixExport(unittest.TestCase):
                 self.assertNotIn("best", sets)  # BEST falls back to the hardest defined node
 
     def test_mode_gated_object_is_exported_with_modecond(self) -> None:
-        """olivermath's `if="isEasterEgg"` ramp is kept (tagged), not dropped for the forward race."""
+        """`isEasterEgg`, `isCTF`, and `isNotCTF` are kept (tagged), while non-networked objects are dropped."""
         from tools.stk2rbx.track_scene import resolve_track_models
 
         scene = ET.fromstring(
@@ -3178,13 +3187,17 @@ class TestEasterEggAndGrandPrixExport(unittest.TestCase):
             "<object id='ramp' type='animation' interaction='static' shape='exact' model='ramp.spm' if='isEasterEgg'/>"
             "<object id='plain' type='animation' interaction='static' shape='exact' model='plain.spm'/>"
             "<object id='ctf' type='animation' interaction='static' shape='exact' model='ctf.spm' if='isCTF'/>"
+            "<object id='notctf' type='animation' interaction='static' shape='exact' model='notctf.spm' if='isNotCTF'/>"
+            "<object id='offline' type='animation' interaction='static' shape='exact' model='offline.spm' if='isNotNetworking'/>"
             "</scene>"
         )
         placed = {p.model: p for p in resolve_track_models(Path("."), scene)}
         self.assertEqual(placed["ramp.spm"].mode_cond, "iseasteregg")
         self.assertEqual(placed["ramp.spm"].collide, "exact")
         self.assertEqual(placed["plain.spm"].mode_cond, "")
-        self.assertNotIn("ctf.spm", placed)  # CTF-only objects are still false in every OpenKart mode
+        self.assertEqual(placed["ctf.spm"].mode_cond, "isctf")
+        self.assertEqual(placed["notctf.spm"].mode_cond, "isnotctf")
+        self.assertNotIn("offline.spm", placed)
 
     def test_gated_collision_is_separate_from_always_on_collision(self) -> None:
         from tools.stk2rbx.track_emit import collision_submeshes

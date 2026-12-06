@@ -145,8 +145,8 @@ return {
 			assertTrue(LobbyState.setPlayerReady(lobby, 1, true), "host ready")
 			local began = LobbyState.beginVoting(lobby, 1, 0, 25)
 			assertTrue(began, "voting starts")
-			-- racing tracks only (icy_soccer_field, the last TrackIndex entry, is a soccer arena) + Random
-			assertEqual(#lobby.voting.candidates, #TrackIndex.order, "21 racing tracks + random")
+			-- racing tracks only (arenas are never part of racing lobby voting) + Random
+			assertEqual(#lobby.voting.candidates, 22, "21 racing tracks + random")
 			assertEqual(
 				lobby.voting.candidates[#lobby.voting.candidates],
 				MenuFlow.RANDOM_TRACK_ID,
@@ -194,7 +194,7 @@ return {
 	{
 		name = "scotland, ravenbridge_mansion, and snowtuxpeak register with zipper and hasGravity materials",
 		fn = function()
-			assertEqual(#TrackIndex.order, 22, "22 tracks registered (21 racing + icy_soccer_field)")
+			assertEqual(#TrackIndex.order, 24, "24 tracks registered (21 racing + 3 arenas/fields)")
 			assertTrue(TrackIndex.data.scotland.materials["zipper_collect.png"].isZipper == true, "scotland zipper")
 			assertTrue(
 				TrackIndex.data.ravenbridge_mansion.materials["zipper_mansion.png"].isZipper == true,

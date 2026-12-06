@@ -52,6 +52,14 @@ CreditsData.MUSIC = {
 		license = "CC-BY-SA 3.0",
 	},
 	{
+		id = "BattleTheme1",
+		title = "Battle Theme 1",
+		composer = "Alexandr Zhelanov",
+		file = "tracks/ancient_colosseum_labyrinth/Battle_Theme_1.ogg",
+		attribution = "Alexandr Zhelanov",
+		license = "CC-BY 4.0",
+	},
+	{
 		id = "Boom_boom_boom",
 		title = "Boom boom boom",
 		composer = "Keith Baylis aka Vim",
@@ -82,6 +90,14 @@ CreditsData.MUSIC = {
 		file = "music/West.ogg",
 		attribution = "Chris Leutwyler (Krobonil)",
 		license = "CC-BY-SA 3.0",
+	},
+	{
+		id = "alien_signal",
+		title = "Alien Signal",
+		composer = "Heuchi1 (contains material from NASA)",
+		file = "music/alien_signal.ogg",
+		attribution = "Heuchi1 (contains material from NASA)",
+		license = "CC-BY-SA 4.0",
 	},
 	{
 		id = "celtic",
@@ -1169,6 +1185,54 @@ CreditsData.LEDGER = {
 		author = "tracks/olivermath/licenses.txt (see the olivermath rows)",
 		license = "as the olivermath rows",
 		scope = "per-file",
+	},
+	{
+		asset = "alien_signal main geometry, props, local textures and collision (28 track meshes, 35 placed, 49 library meshes, 14 stklib_* packages)",
+		author = "Jean-Manuel Clémençon",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "alien_signal shared/library/skybox textures (generic_lightblue_skybox_*, stk_*, stktex_*, stklib_*, gfx*, stkt_rustedMetal_a)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/alien_signal/textures/{stk_antennaSign_a,stktex_puertoEncanto_a,stk_terminalCode_a}_sanitized.png",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 4.0",
+		scope = "per-file / modified",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.alien_signal (Alien Signal music, "Alien Signal")',
+		author = "Heuchi1 (contains material from NASA)",
+		license = "CC-BY-SA 4.0",
+		scope = "per-file",
+	},
+	{
+		asset = "ancient_colosseum_labyrinth main geometry, props, local textures and collision (36 track meshes, 53 placed, 107 library meshes, 31 stklib_* / gfx_* packages)",
+		author = "Typhon306 (Files: *), LFA (destroyed_walls_*, wall.png), Ron Kapaun/3TD Studios (fountainRuin.spm, 3td_*), Sven Andreas Belting (Ice03_*), Jean-Manuel Clémençon (stklib_*)",
+		license = "CC-BY 4.0, CC-BY 3.0, CC0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "ancient_colosseum_labyrinth shared/library textures (Sara_*, nolok_character.png, blackrock.jpg, stk_*, stkflag_*, stktex_*, stklib_*, stkcrowd_lowPoly_b.png)",
+		author = 'ZAQraven (Sara_*, CC-BY 3.0), Tobias "Cheleb" Beyrer (nolok_character.png, CC-BY-SA 3.0), Jean-Manuel Clémençon and stk-assets contributors',
+		license = "CC-BY 3.0, CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/ancient_colosseum_labyrinth/textures/wood_substitute_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.BattleTheme1 (Ancient Colosseum Labyrinth music, "Battle Theme 1")',
+		author = "Alexandr Zhelanov",
+		license = "CC-BY 4.0",
+		scope = "package-level (Files: *)",
 	},
 } :: { LedgerCredit }
 

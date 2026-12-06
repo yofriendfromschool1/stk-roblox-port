@@ -13,8 +13,8 @@ Source: `stk-assets` SVN revision **18627** (`stk2rbx fetch-meta`, which also pu
 
 | Track ID | Name | Max players | Battle starts | CTF | Flag bases (red / blue) | Navmesh quads | Music | Music license | Port status |
 |---|---|---|---|---|---|---|---|---|---|
-| `alien_signal` | Alien Signal | 10 | 10 | yes (16 ctf-starts) | (-15.85, -29.93, 12.85) / (18.26, -7.74, -32.15) | 772 | `alien_signal.music` | CC-BY-SA 4.0 | not ported |
-| `ancient_colosseum_labyrinth` | Ancient Colosseum Labyrinth | 10 | 10 | yes (16 ctf-starts) | (-41.88, 1.79, -90.77) / (68.98, 1.65, 78.94) | 1052 | `BattleTheme1.music` | `.music` missing from checkout | not ported |
+| `alien_signal` | Alien Signal | 10 | 10 | yes (16 ctf-starts) | (-15.85, -29.93, 12.85) / (18.26, -7.74, -32.15) | 772 | `alien_signal.music` | CC-BY-SA 4.0 | arena data emitted; track already ported |
+| `ancient_colosseum_labyrinth` | Ancient Colosseum Labyrinth | 10 | 10 | yes (16 ctf-starts) | (-41.88, 1.79, -90.77) / (68.98, 1.65, 78.94) | 1052 | `BattleTheme1.music` | `.music` missing from checkout | arena data emitted; track already ported |
 | `arena_candela_city` | Candela City | 10 | 10 | yes (16 ctf-starts) | (-134.53, -13.79, -192.64) / (-135.31, -13.79, 193.42) | 862 | `theGreatFair.music` | **NOT FOUND in `music/licenses.txt`** | not ported |
 | `battleisland` | Battle Island | 6 | 6 | no | - | 383 | `gran_paradiso_-_tk5a_remix.music` | `.music` missing from checkout | not ported |
 | `cave` | Cave X | 4 | 4 | no | - | 288 | `beneath_the_rabbit_hole.music` | `.music` missing from checkout | not ported |

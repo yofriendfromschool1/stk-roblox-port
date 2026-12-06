@@ -1040,8 +1040,8 @@ def export_track_glbs(
             p = track_dir / aux_spm
             if p.exists():
                 parts = _export_spm_submeshes(
-                    p, out_glb_dir, prefix=aux_prefix, vcolor_tex_dir=vcolor_tex_dir,
-                    mats=mats, tex_search_dirs=tex_search_dirs,
+                    p, out_glb_dir, prefix=aux_prefix, skip_textures=skip_tex if profile.material_culling else [],
+                    vcolor_tex_dir=vcolor_tex_dir, mats=mats, tex_search_dirs=tex_search_dirs,
                 )
                 for sp in parts:
                     sp["model"] = aux_spm
@@ -2413,6 +2413,8 @@ def emit_track_rbxmx(
         has_zero_scale = bool(inst.get("objectId")) and any(abs(s) <= 1e-4 for s in scl)
         eff_scl = [1.0, 1.0, 1.0] if has_zero_scale else scl
         for sp in subs:
+            if profile.material_culling and sp["texture_1"].lower() in profile.invisible_textures:
+                continue
             pname = sp["part_name"]
             flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
             wpos, worient = _transform_local_center(
@@ -2452,6 +2454,8 @@ def emit_track_rbxmx(
             ),
         )
         for sp in subs:
+            if profile.material_culling and sp["texture_1"].lower() in profile.invisible_textures:
+                continue
             pname = sp["part_name"]
             flip_y180 = bool(sub_meta.get(pname, {}).get("importFlipY180", False))
             wpos, worient = _transform_local_center(pos_stk, hpr_deg, scl, sp["world_center_studs"], flip_y180)

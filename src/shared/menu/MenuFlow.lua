@@ -116,15 +116,15 @@ local function trackFitsRaceType(entry: CatalogData.TrackEntry, raceType: string
 	if kind == nil then
 		return entry.arena == nil
 	end
-	if entry.arena == kind then
-		return true
-	end
-	-- racing tracks that also ship CTF flag bases (scene.xml red-flag / blue-flag, e.g. olivermath) host CTF
-	if raceType == "CAPTURE_THE_FLAG" and entry.arena == nil then
+	if raceType == "CAPTURE_THE_FLAG" then
+		if entry.arena ~= nil and entry.arena ~= kind then
+			return false
+		end
+		-- Both battle arenas with CTF flag bases and racing tracks with CTF bases (e.g. olivermath) host CTF
 		local data = ArenaData.get(entry.id)
 		return data ~= nil and data.isCtf
 	end
-	return false
+	return entry.arena == kind
 end
 
 -- Arena tracks without a navmesh (olivermath) cannot host AI karts (track.cpp:L654-L660).

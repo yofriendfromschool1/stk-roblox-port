@@ -30,11 +30,24 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
+		name = "isCTF and isNotCTF follow CAPTURE_THE_FLAG",
+		fn = function()
+			assert(TrackObjectWorld.evalCondition("isCTF", false, "CAPTURE_THE_FLAG"), "isCTF in CTF")
+			assert(not TrackObjectWorld.evalCondition("isNotCTF", false, "CAPTURE_THE_FLAG"), "isNotCTF in CTF")
+			for _, raceType in { "NORMAL_RACE", "THREE_STRIKES", "FREE_FOR_ALL", "EASTER_EGG_HUNT" } do
+				assert(not TrackObjectWorld.evalCondition("isCTF", false, raceType), "isCTF outside CTF: " .. raceType)
+				assert(
+					TrackObjectWorld.evalCondition("isNotCTF", false, raceType),
+					"isNotCTF outside CTF: " .. raceType
+				)
+			end
+		end,
+	},
+	{
 		name = "other predicates are unchanged by the race type",
 		fn = function()
-			for _, raceType in { "NORMAL_RACE", "EASTER_EGG_HUNT" } do
-				assert(not TrackObjectWorld.evalCondition("isCTF", false, raceType), "CTF stays false")
-				assert(TrackObjectWorld.evalCondition("isNotCTF", false, raceType), "notCTF stays true")
+			for _, raceType in { "NORMAL_RACE", "EASTER_EGG_HUNT", "CAPTURE_THE_FLAG" } do
+				assert(not TrackObjectWorld.evalCondition("isNotNetworking", false, raceType), "notNetworking false")
 				assert(not TrackObjectWorld.evalCondition("false", false, raceType), "literal false")
 				assert(TrackObjectWorld.evalCondition("isTrackReverse", true, raceType), "reverse follows orientation")
 				assert(not TrackObjectWorld.evalCondition("isTrackReverse", false, raceType), "forward race")

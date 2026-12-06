@@ -36,11 +36,14 @@ table.insert(tests, {
 			assertEqual(credit.title, entry.title, id .. " title")
 			assertEqual(credit.composer, entry.composer, id .. " composer")
 			local validLic = string.find(credit.license, "CC-BY-SA", 1, true) ~= nil
+				or string.find(credit.license, "CC-BY", 1, true) ~= nil
 				or string.find(credit.license, "CC-SA", 1, true) ~= nil
 				or string.find(credit.license, "GPL", 1, true) ~= nil
 				or string.find(credit.license, "CC0", 1, true) ~= nil
 			assertEqual(validLic, true, id .. " license")
-			assertEqual(string.match(credit.file, "^music/.+%.ogg$") ~= nil, true, id .. " file")
+			local validFile = string.match(credit.file, "^music/.+%.ogg$") ~= nil
+				or string.match(credit.file, "^tracks/[%w_]+/.+%.ogg$") ~= nil
+			assertEqual(validFile, true, id .. " file")
 			assertEqual(string.find(credit.attribution, entry.composer, 1, true) ~= nil, true, id .. " author")
 		end
 		assertEqual(#CreditsData.MUSIC, count, "no stale music credits")

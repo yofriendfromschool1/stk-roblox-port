@@ -354,6 +354,43 @@ local tests: { TestCase } = {
 			)
 		end,
 	},
+	{
+		name = "alien_signal and ancient_colosseum_labyrinth load with navmesh, battle/CTF starts, and flag bases",
+		fn = function()
+			for _, spec in
+				{
+					{ id = "alien_signal", quads = 772, battle = 10, ctf = 16 },
+					{ id = "ancient_colosseum_labyrinth", quads = 1052, battle = 10, ctf = 16 },
+				}
+			do
+				local arena = ArenaData.get(spec.id) :: ArenaData.SimArena
+				check(arena ~= nil, spec.id .. " present")
+				check(arena.kind == "battle" and arena.isCtf, spec.id .. " is battle+CTF")
+				check(arena.navmesh ~= nil and #(arena.navmesh :: any).quads == spec.quads, spec.id .. " navmesh quads")
+				check(#arena.battleStarts == spec.battle, spec.id .. " battleStarts")
+				check(#arena.ctfStarts == spec.ctf, spec.id .. " ctfStarts")
+				check(arena.redFlag ~= nil and arena.blueFlag ~= nil, spec.id .. " red/blue flags")
+				local ts = ArenaSession.new({
+					arena = arena,
+					raceType = "THREE_STRIKES",
+					difficulty = "medium",
+					ids = { "p1", "ai1" },
+					humans = { p1 = true },
+				})
+				check(ArenaSession.snapshot(ts).kind == "THREE_STRIKES", spec.id .. " 3-strikes")
+				local ctf = ArenaSession.new({
+					arena = arena,
+					raceType = "CAPTURE_THE_FLAG",
+					difficulty = "medium",
+					ids = { "r1", "b1" },
+					humans = { r1 = true },
+					teams = { r1 = RED, b1 = BLUE },
+					config = { captureLimit = 5 },
+				})
+				check(ArenaSession.snapshot(ctf).kind == "CAPTURE_THE_FLAG", spec.id .. " CTF")
+			end
+		end,
+	},
 }
 
 return tests

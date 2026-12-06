@@ -111,6 +111,22 @@ local ENTRIES: { [string]: MusicEntry } = table.freeze({
 		true
 	),
 	snowmountain = entry("snowmountain", "rbxassetid://129985558966182", "Snow", "0zone0ne", nil, 1.0),
+	alien_signal = entry(
+		"alien_signal",
+		"rbxassetid://113861377508740",
+		"Alien Signal",
+		"Heuchi1 (contains material from NASA)",
+		{ loopStart = 10.212766 },
+		1.2
+	),
+	BattleTheme1 = entry(
+		"BattleTheme1",
+		"rbxassetid://138358853113535",
+		"Battle Theme 1",
+		"Alexandr Zhelanov",
+		nil,
+		1.0
+	),
 	race_win_theme = entry("race_win_theme", "rbxassetid://112241056700187", "Race Win Theme", "Weirwood"),
 	race_summary = entry("race_summary", "rbxassetid://93383565331094", "Race Summary", "Dundersylt"),
 	lose_theme = entry("lose_theme", "rbxassetid://102250528363980", "Lose Theme", "Weirwood"),

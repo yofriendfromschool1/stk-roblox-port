@@ -567,7 +567,44 @@ ICY_SOCCER_FIELD_PROFILE = TrackProfile(
     substitute_textures=frozenset({"puck_sanitized.png"}),
 )
 
+ALIEN_SIGNAL_PROFILE = TrackProfile(
+    track_id="alien_signal",
+    invisible_textures=frozenset({"transparence.png"}),
+    texture_aliases={
+        # Telephone number in the notice's "Tel:" field (ToS gate): repainted copy.
+        "stk_antennasign_a.png": "stk_antennaSign_a_sanitized.png",
+        # Third-party franchise references ("John Hammond Foundation", "Isla Nublada") (ToS gate): repainted copy.
+        "stktex_puertoencanto_a.png": "stktex_puertoEncanto_a_sanitized.png",
+        # Third-party brand / "420kb" line ("RobCO driver loaded 420kb") (ToS gate): cleared line.
+        "stk_terminalcode_a.png": "stk_terminalCode_a_sanitized.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "stk_antennaSign_a_sanitized.png",
+            "stktex_puertoEncanto_a_sanitized.png",
+            "stk_terminalCode_a_sanitized.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Alien Signal",
+)
+
+ANCIENT_COLOSSEUM_LABYRINTH_PROFILE = TrackProfile(
+    track_id="ancient_colosseum_labyrinth",
+    texture_aliases={
+        # No upstream license stanza for the shared diffuse map (only gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"wood_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Ancient Colosseum Labyrinth",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "alien_signal": ALIEN_SIGNAL_PROFILE,
+    "ancient_colosseum_labyrinth": ANCIENT_COLOSSEUM_LABYRINTH_PROFILE,
     "icy_soccer_field": ICY_SOCCER_FIELD_PROFILE,
     "candela_city": CANDELA_CITY_PROFILE,
     "cocoa_temple": COCOA_TEMPLE_PROFILE,

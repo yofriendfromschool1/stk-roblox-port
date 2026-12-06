@@ -56,7 +56,11 @@ for _, id in musicIds do
 			id = id,
 			title = entry.title,
 			composer = entry.composer,
-			file = assert(string.match(found.upstream, "music/[%w_%.%-]+%.ogg"), "No music file for " .. id),
+			file = assert(
+				string.match(found.upstream, "music/[%w_%.%-]+%.ogg")
+					or string.match(found.upstream, "tracks/[%w_]+/[%w_%.%-]+%.ogg"),
+				"No music file for " .. id
+			),
 			attribution = CreditsLedger.clean(found.author),
 			license = CreditsLedger.clean(found.license),
 		}, { "id", "title", "composer", "file", "attribution", "license" })

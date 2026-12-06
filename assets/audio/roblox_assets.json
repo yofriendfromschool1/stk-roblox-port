@@ -421,6 +421,27 @@
       "gain": 0.7,
       "assetId": "119291985493908",
       "moderationState": "Approved"
+    },
+    "alien_signal": {
+      "file": "alien_signal.ogg",
+      "musicFile": "alien_signal.music",
+      "title": "Alien Signal",
+      "composer": "Heuchi1 (contains material from NASA)",
+      "license": "CC-BY-SA 4.0",
+      "gain": 1.2,
+      "loopStart": 10.212766,
+      "assetId": "113861377508740",
+      "moderationState": "Approved"
+    },
+    "BattleTheme1": {
+      "file": "Battle_Theme_1.ogg",
+      "musicFile": "BattleTheme1.music",
+      "title": "Battle Theme 1",
+      "composer": "Alexandr Zhelanov",
+      "license": "CC-BY 4.0",
+      "gain": 1.0,
+      "assetId": "138358853113535",
+      "moderationState": "Reviewing"
     }
   }
 }

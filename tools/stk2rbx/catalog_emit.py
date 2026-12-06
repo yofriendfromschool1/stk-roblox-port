@@ -143,6 +143,20 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-icy_soccer_field.png",
         "arena": "soccer",
     },
+    "alien_signal": {
+        "name": "Alien Signal",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-alien_signal.jpg",
+        "arena": "battle",
+    },
+    "ancient_colosseum_labyrinth": {
+        "name": "Ancient Colosseum Labyrinth",
+        "designer": "Typhon306",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-ancient_colosseum_labyrinth.jpg",
+        "arena": "battle",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

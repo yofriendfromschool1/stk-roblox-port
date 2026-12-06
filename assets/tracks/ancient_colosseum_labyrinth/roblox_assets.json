@@ -1,0 +1,2582 @@
+{
+  "track_id": "ancient_colosseum_labyrinth",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_3td_BrickOldRound_01": {
+      "modelAssetId": "137771903490022",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_00_3td_BrickOldRound_01.glb",
+      "texture": "3td_BrickOldRound_01.jpg",
+      "meshId": "rbxassetid://94208199422329",
+      "meshSize": [
+        21.922605514526367,
+        6.610231399536133,
+        31.697036743164062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_3td_LoneBrick_01": {
+      "modelAssetId": "83831963396687",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_01_3td_LoneBrick_01.glb",
+      "texture": "3td_LoneBrick_01.jpg",
+      "meshId": "rbxassetid://115456885880054",
+      "meshSize": [
+        22.292953491210938,
+        9.315523147583008,
+        32.0673828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_BaseTeamBlue": {
+      "modelAssetId": "138526688264189",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_02_BaseTeamBlue.glb",
+      "texture": "BaseTeamBlue.png",
+      "meshId": "rbxassetid://129891569616914",
+      "meshSize": [
+        3.2317047119140625,
+        3.2317090034484863,
+        0.5025637149810791
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_BaseTeamRed": {
+      "modelAssetId": "127515478802100",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_03_BaseTeamRed.glb",
+      "texture": "BaseTeamRed.png",
+      "meshId": "rbxassetid://79021410162832",
+      "meshSize": [
+        3.2317123413085938,
+        3.2317092418670654,
+        0.5025637149810791
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_Ice03_col": {
+      "modelAssetId": "91425834631765",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_04_Ice03_col.glb",
+      "texture": "Ice03_col.jpg",
+      "meshId": "rbxassetid://86235087395098",
+      "meshSize": [
+        94.29585266113281,
+        9.378457069396973,
+        64.12901306152344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_blackrock": {
+      "modelAssetId": "139184128217542",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_05_blackrock.glb",
+      "texture": "blackrock.jpg",
+      "meshId": "rbxassetid://79789120403961",
+      "meshSize": [
+        122.9459228515625,
+        1.5568642616271973,
+        163.26898193359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_bumpy_surface": {
+      "modelAssetId": "115185697841453",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_06_bumpy_surface.glb",
+      "texture": "bumpy_surface.png",
+      "meshId": "rbxassetid://125402501210466",
+      "meshSize": [
+        40.18799591064453,
+        3.5645158290863037,
+        96.92057800292969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_castelwall": {
+      "modelAssetId": "84785075171040",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_07_castelwall.glb",
+      "texture": "castelwall.jpg",
+      "meshId": "rbxassetid://110000441266682",
+      "meshSize": [
+        144.57809448242188,
+        12.559247970581055,
+        41.292205810546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_chess": {
+      "modelAssetId": "113747178833562",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_08_chess.glb",
+      "texture": "chess.png",
+      "meshId": "rbxassetid://75280226255179",
+      "meshSize": [
+        244.67425537109375,
+        19.797561645507812,
+        225.85861206054688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_dynamiclight": {
+      "modelAssetId": "79979521603533",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_09_dynamiclight.glb",
+      "texture": "dynamiclight.png",
+      "meshId": "rbxassetid://132059733614986",
+      "meshSize": [
+        114.41268920898438,
+        2.273423433303833,
+        154.40997314453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_egypt2": {
+      "modelAssetId": "94888114398747",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_10_egypt2.glb",
+      "texture": "egypt2.jpg",
+      "meshId": "rbxassetid://100623009515276",
+      "meshSize": [
+        21.59996223449707,
+        1.7088093757629395,
+        74.72920227050781
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_gfxGlow_White_a": {
+      "modelAssetId": "134808348465352",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_11_gfxGlow_White_a.glb",
+      "texture": "gfxGlow_White_a.png",
+      "meshId": "rbxassetid://86166371508722",
+      "meshSize": [
+        31.398847579956055,
+        2.19482421875,
+        0.7988612055778503
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_gfxGlow_blue_a": {
+      "modelAssetId": "110628375937779",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_12_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://72236526686300",
+      "meshSize": [
+        51.058311462402344,
+        2,
+        64.10993194580078
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_oceanicWater": {
+      "modelAssetId": "92905156255282",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_13_oceanicWater.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://118933012914885",
+      "meshSize": [
+        168.42730712890625,
+        8.963449478149414,
+        216.9983673095703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_pipez1a": {
+      "modelAssetId": "72467269891218",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_14_pipez1a.glb",
+      "texture": "pipez1a.png",
+      "meshId": "rbxassetid://118108013092690",
+      "meshSize": [
+        56.39226150512695,
+        13.520666122436523,
+        131.0850830078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_sand": {
+      "modelAssetId": "136615938439459",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_15_sand.glb",
+      "texture": "sand.png",
+      "meshId": "rbxassetid://76702259731735",
+      "meshSize": [
+        287.74530029296875,
+        9.375643730163574,
+        323.2912292480469
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stk_blueFutureSquareLight_a": {
+      "modelAssetId": "81810471160191",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_16_stk_blueFutureSquareLight_a.glb",
+      "texture": "stk_blueFutureSquareLight_a.png",
+      "meshId": "rbxassetid://130390865935049",
+      "meshSize": [
+        48.328041076660156,
+        1.4681854248046875,
+        10.863357543945312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_conelight_a": {
+      "modelAssetId": "134004874055610",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_17_stk_conelight_a.glb",
+      "texture": "stk_conelight_a.png",
+      "meshId": "rbxassetid://91936742570108",
+      "meshSize": [
+        31.900463104248047,
+        11.155963897705078,
+        25.6391544342041
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_darkGrayMetal_a": {
+      "modelAssetId": "111049092711254",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_18_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://117919405000725",
+      "meshSize": [
+        291.0430603027344,
+        58.46228790283203,
+        331.691650390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_generic_brickA": {
+      "modelAssetId": "137273030918670",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_19_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://117152186823158",
+      "meshSize": [
+        41.24064254760742,
+        4.512755393981934,
+        138.26211547851562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stk_generic_gridA": {
+      "modelAssetId": "137740147288832",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_20_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://75671179175580",
+      "meshSize": [
+        243.60006713867188,
+        28.811626434326172,
+        224.890869140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stk_generic_grid_b": {
+      "modelAssetId": "138406300227237",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_21_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://128552507290923",
+      "meshSize": [
+        95.97746276855469,
+        5.600311279296875,
+        176.34832763671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stk_generic_ice_a": {
+      "modelAssetId": "118547308277776",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_22_stk_generic_ice_a.glb",
+      "texture": "stk_generic_ice_a.png",
+      "meshId": "rbxassetid://101780751335186",
+      "meshSize": [
+        71.48509216308594,
+        16.236724853515625,
+        114.19020080566406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stk_generic_thatch_a": {
+      "modelAssetId": "96027502116018",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_23_stk_generic_thatch_a.glb",
+      "texture": "stk_generic_thatch_a.png",
+      "meshId": "rbxassetid://101212123071314",
+      "meshSize": [
+        45.556983947753906,
+        2.580303192138672,
+        15.283557891845703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stk_generic_wallRock_a": {
+      "modelAssetId": "94132746046954",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_24_stk_generic_wallRock_a.glb",
+      "texture": "stk_generic_wallRock_a.png",
+      "meshId": "rbxassetid://73263817585640",
+      "meshSize": [
+        228.3308563232422,
+        15.81184196472168,
+        261.56903076171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stk_lightGrayMetal_a": {
+      "modelAssetId": "88248355181860",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_25_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://136015103728610",
+      "meshSize": [
+        291.0057373046875,
+        53.30319595336914,
+        333.3997802734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_stk_spiderWeb_a": {
+      "modelAssetId": "86369059333306",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_26_stk_spiderWeb_a.glb",
+      "texture": "stk_spiderWeb_a.png",
+      "meshId": "rbxassetid://107725290961058",
+      "meshSize": [
+        55.57676696777344,
+        4.169436454772949,
+        30.23834991455078
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_stkflag_blueCheckBorard_a": {
+      "modelAssetId": "107282750421250",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_27_stkflag_blueCheckBorard_a.glb",
+      "texture": "stkflag_blueCheckBorard_a.png",
+      "meshId": "rbxassetid://98637337693590",
+      "meshSize": [
+        116.55207824707031,
+        0.552241861820221,
+        156.87515258789062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_stkflag_orangeBooster_a": {
+      "modelAssetId": "86917789777638",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_28_stkflag_orangeBooster_a.glb",
+      "texture": "stkflag_orangeBooster_a.png",
+      "meshId": "rbxassetid://80709295224884",
+      "meshSize": [
+        116.55843353271484,
+        0.5309737920761108,
+        156.88150024414062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_stktex_generic_WoodA": {
+      "modelAssetId": "93909359535949",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_29_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://136608197148982",
+      "meshSize": [
+        216.09323120117188,
+        40.5135498046875,
+        240.87680053710938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_stktex_hayFiber_a": {
+      "modelAssetId": "88760325380648",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_30_stktex_hayFiber_a.glb",
+      "texture": "stktex_hayFiber_a.png",
+      "meshId": "rbxassetid://87505524271834",
+      "meshSize": [
+        48.22412872314453,
+        4.934726715087891,
+        11.566650390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_stktex_rope_a": {
+      "modelAssetId": "99202186351654",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_31_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://109337794145717",
+      "meshSize": [
+        147.55215454101562,
+        52.42416000366211,
+        173.60174560546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_stktex_warning_a": {
+      "modelAssetId": "130219023249140",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_32_stktex_warning_a.glb",
+      "texture": "stktex_warning_a.png",
+      "meshId": "rbxassetid://101394696890843",
+      "meshSize": [
+        144.7865753173828,
+        8.195737838745117,
+        66.64134979248047
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_swatter": {
+      "modelAssetId": "94904589973449",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_33_swatter.glb",
+      "texture": "swatter.png",
+      "meshId": "rbxassetid://136839172172219",
+      "meshSize": [
+        121.85540008544922,
+        1.1359753608703613,
+        105.10502624511719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_texture_egypte": {
+      "modelAssetId": "98801426308022",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_34_texture_egypte.glb",
+      "texture": "texture_egypte.jpg",
+      "meshId": "rbxassetid://134867651027888",
+      "meshSize": [
+        298.2613525390625,
+        59.6297492980957,
+        359.3864440917969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_wall1b": {
+      "modelAssetId": "75693171255482",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/submesh_35_wall1b.glb",
+      "texture": "wall1b.jpg",
+      "meshId": "rbxassetid://124978699464206",
+      "meshSize": [
+        30.454383850097656,
+        8.866728782653809,
+        60.605735778808594
+      ],
+      "importFlipY180": true
+    },
+    "AuxDestroyedWalls05_00_wall": {
+      "modelAssetId": "77544545321481",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxdestroyedwalls05_00_wall.glb",
+      "texture": "wall.png",
+      "meshId": "rbxassetid://81731814194430",
+      "meshSize": [
+        9.399505615234375,
+        4.1249237060546875,
+        13.088387489318848
+      ],
+      "importFlipY180": true
+    },
+    "AuxFoundationruin_00_3td_BrickOldRound_01": {
+      "modelAssetId": "77541739942881",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxfoundationruin_00_3td_BrickOldRound_01.glb",
+      "texture": "3td_BrickOldRound_01.jpg",
+      "meshId": "rbxassetid://72056985328354",
+      "meshSize": [
+        11.749701499938965,
+        7.666321754455566,
+        16.0945987701416
+      ],
+      "importFlipY180": true
+    },
+    "AuxFoundationruin_01_3td_LoneBrick_01": {
+      "modelAssetId": "127503177582355",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxfoundationruin_01_3td_LoneBrick_01.glb",
+      "texture": "3td_LoneBrick_01.jpg",
+      "meshId": "rbxassetid://73781794546416",
+      "meshSize": [
+        5.177386283874512,
+        0.8106966018676758,
+        5.382309913635254
+      ],
+      "importFlipY180": true
+    },
+    "AuxDestroyedWalls01_00_wall": {
+      "modelAssetId": "127794380310630",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxdestroyedwalls01_00_wall.glb",
+      "texture": "wall.png",
+      "meshId": "rbxassetid://85952696443203",
+      "meshSize": [
+        32.02521514892578,
+        4.124927520751953,
+        27.999969482421875
+      ],
+      "importFlipY180": true
+    },
+    "AuxDestroyedWalls02_00_wall": {
+      "modelAssetId": "86403505427088",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxdestroyedwalls02_00_wall.glb",
+      "texture": "wall.png",
+      "meshId": "rbxassetid://100913343815371",
+      "meshSize": [
+        21.345111846923828,
+        4.124924659729004,
+        11.99996566772461
+      ],
+      "importFlipY180": true
+    },
+    "AuxDestroyedWalls03_00_wall": {
+      "modelAssetId": "136639570906100",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxdestroyedwalls03_00_wall.glb",
+      "texture": "wall.png",
+      "meshId": "rbxassetid://121576941665709",
+      "meshSize": [
+        70.44544982910156,
+        6.449060916900635,
+        97.18724060058594
+      ],
+      "importFlipY180": true
+    },
+    "AuxDestroyedWalls04_00_wall": {
+      "modelAssetId": "114814390236479",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxdestroyedwalls04_00_wall.glb",
+      "texture": "wall.png",
+      "meshId": "rbxassetid://104521438083059",
+      "meshSize": [
+        60.47062683105469,
+        11.134893417358398,
+        17.658153533935547
+      ],
+      "importFlipY180": true
+    },
+    "AuxIcicles_00_stk_generic_ice_a": {
+      "modelAssetId": "96780909019932",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxicicles_00_stk_generic_ice_a.glb",
+      "texture": "stk_generic_ice_a.png",
+      "meshId": "rbxassetid://136308851473804",
+      "meshSize": [
+        39.827537536621094,
+        8.706239700317383,
+        0.9514899253845215
+      ],
+      "importFlipY180": true
+    },
+    "AuxIcicles2_00_stk_generic_ice_a": {
+      "modelAssetId": "126898878851192",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxicicles2_00_stk_generic_ice_a.glb",
+      "texture": "stk_generic_ice_a.png",
+      "meshId": "rbxassetid://119671256400612",
+      "meshSize": [
+        14.450544357299805,
+        5.593016624450684,
+        7.54219913482666
+      ],
+      "importFlipY180": true
+    },
+    "AuxPipe_00_pipez1a": {
+      "modelAssetId": "75424154403213",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxpipe_00_pipez1a.glb",
+      "texture": "pipez1a.png",
+      "meshId": "rbxassetid://104512284235703",
+      "meshSize": [
+        2.218745470046997,
+        2.7762231826782227,
+        2.3329272270202637
+      ],
+      "importFlipY180": true
+    },
+    "AuxPipe_01_stktex_waterfall_a": {
+      "modelAssetId": "122822849644185",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxpipe_01_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://80114007187876",
+      "meshSize": [
+        1.8656706809997559,
+        7.195843696594238,
+        1.9616878032684326
+      ],
+      "importFlipY180": true
+    },
+    "AuxBasered_00_stktex_generic_WoodA": {
+      "modelAssetId": "84747042147756",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxbasered_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://72599207154714",
+      "meshSize": [
+        13.650004386901855,
+        2.212003707885742,
+        5.864919185638428
+      ],
+      "importFlipY180": true
+    },
+    "AuxBasered_01_stktex_generic_aztekWall_a": {
+      "modelAssetId": "88636200550384",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxbasered_01_stktex_generic_aztekWall_a.glb",
+      "texture": "stktex_generic_aztekWall_a.png",
+      "meshId": "rbxassetid://92517190330534",
+      "meshSize": [
+        18.208147048950195,
+        2.870192050933838,
+        9.351110458374023
+      ],
+      "importFlipY180": true
+    },
+    "AuxBasered_02_stktex_generic_stoneWallA": {
+      "modelAssetId": "108939558216268",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxbasered_02_stktex_generic_stoneWallA.glb",
+      "texture": "stktex_generic_stoneWallA.png",
+      "meshId": "rbxassetid://99026907503647",
+      "meshSize": [
+        13.650005340576172,
+        1.8132694959640503,
+        7.301502704620361
+      ],
+      "importFlipY180": true
+    },
+    "AuxBaseblue_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "109786844139417",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxbaseblue_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://105460042777036",
+      "meshSize": [
+        13.650004386901855,
+        2.0703766345977783,
+        13.100529670715332
+      ],
+      "importFlipY180": true
+    },
+    "AuxBaseblue_01_stk_generic_gridA": {
+      "modelAssetId": "126679080538031",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxbaseblue_01_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://137150360947885",
+      "meshSize": [
+        12.37144947052002,
+        2.0703766345977783,
+        12.402644157409668
+      ],
+      "importFlipY180": true
+    },
+    "AuxNolok_00_nolok_character": {
+      "modelAssetId": "121431072629191",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxnolok_00_nolok_character.glb",
+      "texture": "nolok_character.png",
+      "meshId": "rbxassetid://78816682974697",
+      "meshSize": [
+        3.642707347869873,
+        4.0411696434021,
+        3.2884202003479004
+      ],
+      "importFlipY180": true
+    },
+    "AuxNolok_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "125063889606660",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxnolok_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://111326194556796",
+      "meshSize": [
+        1.1950583457946777,
+        0.6376772522926331,
+        0.5650802850723267
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_00_Sara_Accesories_base": {
+      "modelAssetId": "83755981306760",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_00_Sara_Accesories_base.glb",
+      "texture": "Sara_Accesories_base.png",
+      "meshId": "rbxassetid://129541830091120",
+      "meshSize": [
+        1.0261273384094238,
+        0.7274770736694336,
+        0.7797850966453552
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_01_Sara_Cloth_Dif": {
+      "modelAssetId": "77815090372552",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_01_Sara_Cloth_Dif.glb",
+      "texture": "Sara_Cloth_Dif.png",
+      "meshId": "rbxassetid://130057167096865",
+      "meshSize": [
+        3.806994915008545,
+        4.4210309982299805,
+        1.697619915008545
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_02_Sara_Diff": {
+      "modelAssetId": "130514140279900",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_02_Sara_Diff.glb",
+      "texture": "Sara_Diff.png",
+      "meshId": "rbxassetid://131164020578685",
+      "meshSize": [
+        3.691523551940918,
+        4.778436660766602,
+        2.3520498275756836
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_03_Sara_Eyes2": {
+      "modelAssetId": "72611524437162",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_03_Sara_Eyes2.glb",
+      "texture": "Sara_Eyes2.png",
+      "meshId": "rbxassetid://78873809911280",
+      "meshSize": [
+        0.7689329981803894,
+        0.35941362380981445,
+        0.41437798738479614
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_04_Sara_Hair_Dif": {
+      "modelAssetId": "84881284015528",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_04_Sara_Hair_Dif.glb",
+      "texture": "Sara_Hair_Dif.png",
+      "meshId": "rbxassetid://139758771340098",
+      "meshSize": [
+        1.2200888395309448,
+        2.8764915466308594,
+        1.5863590240478516
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_05_Sara_Head_Diff": {
+      "modelAssetId": "127063944837059",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_05_Sara_Head_Diff.glb",
+      "texture": "Sara_Head_Diff.png",
+      "meshId": "rbxassetid://75247755816418",
+      "meshSize": [
+        1.4852261543273926,
+        1.6360292434692383,
+        1.1146130561828613
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_06_Sara_Lower_dif": {
+      "modelAssetId": "113562004368111",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_06_Sara_Lower_dif.glb",
+      "texture": "Sara_Lower_dif.png",
+      "meshId": "rbxassetid://97513706650373",
+      "meshSize": [
+        1.9441190958023071,
+        2.5562946796417236,
+        1.811499834060669
+      ],
+      "importFlipY180": true
+    },
+    "AuxSara_07_Sara_Scarf_Dif": {
+      "modelAssetId": "105402771811150",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxsara_07_Sara_Scarf_Dif.glb",
+      "texture": "Sara_Scarf_Dif.png",
+      "meshId": "rbxassetid://114812559897950",
+      "meshSize": [
+        2.802082061767578,
+        3.3650319576263428,
+        2.1270713806152344
+      ],
+      "importFlipY180": true
+    },
+    "AuxIcewall_00_stk_generic_ice_a": {
+      "modelAssetId": "101179955851009",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxicewall_00_stk_generic_ice_a.glb",
+      "texture": "stk_generic_ice_a.png",
+      "meshId": "rbxassetid://78280810908153",
+      "meshSize": [
+        1.7657710313796997,
+        10.042590141296387,
+        14.157121658325195
+      ],
+      "importFlipY180": true
+    },
+    "AuxLavabottom_00_magma": {
+      "modelAssetId": "75117800223747",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxlavabottom_00_magma.glb",
+      "texture": "magma.jpg",
+      "meshId": "rbxassetid://128963387363731",
+      "meshSize": [
+        2,
+        0,
+        9.667391777038574
+      ],
+      "importFlipY180": true
+    },
+    "AuxLava_00_magma": {
+      "modelAssetId": "74280992241505",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxlava_00_magma.glb",
+      "texture": "magma.jpg",
+      "meshId": "rbxassetid://122523418286602",
+      "meshSize": [
+        0.9877281188964844,
+        3.920299530029297,
+        3.525808811187744
+      ],
+      "importFlipY180": true
+    },
+    "AuxDynamicsky_00_dynamic_clouds": {
+      "modelAssetId": "83507252583863",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxdynamicsky_00_dynamic_clouds.glb",
+      "texture": "dynamic_clouds.png",
+      "meshId": "rbxassetid://105432822198016",
+      "meshSize": [
+        411.86407470703125,
+        99.44351959228516,
+        411.864013671875
+      ],
+      "importFlipY180": true
+    },
+    "AuxTorch_00_gfxGlow_red_a": {
+      "modelAssetId": "80642444604244",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxtorch_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://137665655933461",
+      "meshSize": [
+        0.4051845073699951,
+        1.978151798248291,
+        6.123664855957031
+      ],
+      "importFlipY180": true
+    },
+    "AuxTorch_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "81446068216676",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxtorch_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://84287739707708",
+      "meshSize": [
+        0.8262187242507935,
+        4.829675197601318,
+        6.609833717346191
+      ],
+      "importFlipY180": true
+    },
+    "AuxTorch_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "96920891385736",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxtorch_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://92370644475392",
+      "meshSize": [
+        1.2568446397781372,
+        4.310896396636963,
+        6.9126434326171875
+      ],
+      "importFlipY180": true
+    },
+    "AuxTorch_03_stktex_animatedFire_a": {
+      "modelAssetId": "84726691038934",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxtorch_03_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://93942445514170",
+      "meshSize": [
+        1.188960313796997,
+        4.842558860778809,
+        6.844758987426758
+      ],
+      "importFlipY180": true
+    },
+    "AuxTeslaspark_00_arc2": {
+      "modelAssetId": "102252304088575",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxteslaspark_00_arc2.glb",
+      "texture": "arc2.png",
+      "meshId": "rbxassetid://78308405507646",
+      "meshSize": [
+        18.770946502685547,
+        6.427096843719482,
+        17.774765014648438
+      ],
+      "importFlipY180": true
+    },
+    "AuxTeslaarc1_00_arc1": {
+      "modelAssetId": "84508584466910",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxteslaarc1_00_arc1.glb",
+      "texture": "arc1.png",
+      "meshId": "rbxassetid://87381683456551",
+      "meshSize": [
+        8.897259712219238,
+        26.734586715698242,
+        38.849365234375
+      ],
+      "importFlipY180": true
+    },
+    "AuxTeslaarc1_01_gfxGlow_blue_a": {
+      "modelAssetId": "130695039186764",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxteslaarc1_01_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://125108589352545",
+      "meshSize": [
+        6.610929489135742,
+        25.56070899963379,
+        37.555999755859375
+      ],
+      "importFlipY180": true
+    },
+    "AuxTeslaarc2_00_arc1": {
+      "modelAssetId": "72673898360842",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxteslaarc2_00_arc1.glb",
+      "texture": "arc1.png",
+      "meshId": "rbxassetid://88876261767859",
+      "meshSize": [
+        8.112100601196289,
+        25.504728317260742,
+        39.73382568359375
+      ],
+      "importFlipY180": true
+    },
+    "AuxTeslaarc2_01_gfxGlow_blue_a": {
+      "modelAssetId": "88154723640191",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxteslaarc2_01_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://122049831444149",
+      "meshSize": [
+        5.6285080909729,
+        24.799922943115234,
+        37.558860778808594
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightning_00_arc2": {
+      "modelAssetId": "99288218042671",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxlightning_00_arc2.glb",
+      "texture": "arc2.png",
+      "meshId": "rbxassetid://100215941811585",
+      "meshSize": [
+        74.98641204833984,
+        47.534278869628906,
+        28.07172393798828
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightning_01_gfxGlow_blue_a": {
+      "modelAssetId": "102045115806546",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxlightning_01_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://101780542281357",
+      "meshSize": [
+        32.74595642089844,
+        43.87939453125,
+        11.496939659118652
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightningimpact_00_arc1": {
+      "modelAssetId": "105811189315047",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxlightningimpact_00_arc1.glb",
+      "texture": "arc1.png",
+      "meshId": "rbxassetid://140050648449165",
+      "meshSize": [
+        12.882824897766113,
+        1.0837366580963135,
+        12.882824897766113
+      ],
+      "importFlipY180": true
+    },
+    "AuxElectrical1_00_arc2": {
+      "modelAssetId": "137381717255863",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxelectrical1_00_arc2.glb",
+      "texture": "arc2.png",
+      "meshId": "rbxassetid://103696338849061",
+      "meshSize": [
+        8.91521167755127,
+        3.3863813877105713,
+        0.10713771730661392
+      ],
+      "importFlipY180": true
+    },
+    "AuxElectrical2_00_arc1": {
+      "modelAssetId": "125057704104912",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxelectrical2_00_arc1.glb",
+      "texture": "arc1.png",
+      "meshId": "rbxassetid://103696338849061",
+      "meshSize": [
+        8.91521167755127,
+        3.3863813877105713,
+        0.10713771730661392
+      ],
+      "importFlipY180": true
+    },
+    "AuxHammerarm_00_Hammer": {
+      "modelAssetId": "110102654543924",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxhammerarm_00_Hammer.glb",
+      "texture": "Hammer.png",
+      "meshId": "rbxassetid://118783824899701",
+      "meshSize": [
+        0.9926614761352539,
+        9.335352897644043,
+        0.9926612973213196
+      ],
+      "importFlipY180": true
+    },
+    "AuxHammerarm_01_swatter": {
+      "modelAssetId": "108858132333594",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxhammerarm_01_swatter.glb",
+      "texture": "swatter.png",
+      "meshId": "rbxassetid://91856793326703",
+      "meshSize": [
+        3.554922580718994,
+        3.9298062324523926,
+        1.1594560146331787
+      ],
+      "importFlipY180": true
+    },
+    "AuxHammer_00_Hammer": {
+      "modelAssetId": "106785169056022",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxhammer_00_Hammer.glb",
+      "texture": "Hammer.png",
+      "meshId": "rbxassetid://106206296400470",
+      "meshSize": [
+        5.1291985511779785,
+        4.460987567901611,
+        3.8633248805999756
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrowd1_00_stkcrowd_lowPoly_b": {
+      "modelAssetId": "80050944722986",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxcrowd1_00_stkcrowd_lowPoly_b.glb",
+      "texture": "stkcrowd_lowPoly_b.png",
+      "meshId": "rbxassetid://85207652163257",
+      "meshSize": [
+        281.2361145019531,
+        17.298458099365234,
+        338.8213195800781
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrowd2_00_stkcrowd_lowPoly_b": {
+      "modelAssetId": "79329329868019",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxcrowd2_00_stkcrowd_lowPoly_b.glb",
+      "texture": "stkcrowd_lowPoly_b.png",
+      "meshId": "rbxassetid://92691173250789",
+      "meshSize": [
+        277.3336181640625,
+        17.47937774658203,
+        334.9405822753906
+      ],
+      "importFlipY180": true
+    },
+    "AuxFountain_00_stk_lightGrayMetal_a": {
+      "modelAssetId": "134509636579508",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxfountain_00_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://105876469668626",
+      "meshSize": [
+        2.5136892795562744,
+        8.621792793273926,
+        10.054919242858887
+      ],
+      "importFlipY180": true
+    },
+    "AuxFountain_01_stktex_waterfall_a": {
+      "modelAssetId": "105108217414912",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxfountain_01_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://71249968819711",
+      "meshSize": [
+        2.2974321842193604,
+        9.717381477355957,
+        9.827506065368652
+      ],
+      "importFlipY180": true
+    },
+    "AuxGridbarrier_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "128855395206232",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxgridbarrier_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://104569397686670",
+      "meshSize": [
+        14.326715469360352,
+        8.769487380981445,
+        0.18513336777687073
+      ],
+      "importFlipY180": true
+    },
+    "AuxGridbarrier_01_stk_generic_grid_b": {
+      "modelAssetId": "114861378377645",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/auxgridbarrier_01_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://88953438608128",
+      "meshSize": [
+        14.274649620056152,
+        8.325709342956543,
+        0.050001248717308044
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_00_gfxGlow_blue_a": {
+      "modelAssetId": "106949810479274",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_gfx_fireworktubebluesparks_a_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://107772499659562",
+      "meshSize": [
+        0.149518,
+        0.167167,
+        0.142199
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubeblueAFlame2_00_gfxGlow_blue_a": {
+      "modelAssetId": "123645690520731",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_gfx_fireworktubebluesparks_a_gfxfireworktubeblueaflame2_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://79152520557900",
+      "meshSize": [
+        0.089711,
+        0.1003,
+        0.085319
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubebluesparksAMain_00_submesh": {
+      "modelAssetId": "88729309117652",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_gfx_fireworktubebluesparks_a_gfxfireworktubebluesparksamain_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://95999619603618",
+      "meshSize": [
+        0.35498,
+        1.987338,
+        0.373248
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTubeBlueSparks_a_GfxFireworktubebluesparksAMain_01_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "140192833124013",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_gfx_fireworktubebluesparks_a_gfxfireworktubebluesparksamain_01_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://108261437954796",
+      "meshSize": [
+        0.344708,
+        2.0,
+        0.362448
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTube_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "117830665602216",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_gfx_fireworktube_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://113033298331189",
+      "meshSize": [
+        0.299036,
+        0.334334,
+        0.284398
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTube_a_GfxFireworktubeAFlame2_00_gfxGlow_yellow_a": {
+      "modelAssetId": "111795210633924",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_gfx_fireworktube_a_gfxfireworktubeaflame2_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://113033298331189",
+      "meshSize": [
+        0.299036,
+        0.334334,
+        0.284398
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_fireworkTube_a_GfxFireworktubeAMain_00_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "89316154522617",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_gfx_fireworktube_a_gfxfireworktubeamain_00_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://108261437954796",
+      "meshSize": [
+        0.344708,
+        2.0,
+        0.362448
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_agave_a_00_stktex_agave_a": {
+      "modelAssetId": "134410796644800",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_agave_a_00_stktex_agave_a.glb",
+      "texture": "stktex_agave_a.png",
+      "meshId": "rbxassetid://118611578263604",
+      "meshSize": [
+        3.2628,
+        1.5793,
+        3.1618
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_00_stk_greyMetal_a": {
+      "modelAssetId": "133123043344350",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128156450687257",
+      "meshSize": [
+        0.03369308263063431,
+        0.29805803298950195,
+        0.3441677689552307
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_01_stk_metalRustedBlue_a": {
+      "modelAssetId": "78871808705349",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_01_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://131773256062707",
+      "meshSize": [
+        0.6543046236038208,
+        1.1322362422943115,
+        1.0039658546447754
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_00_stk_futureBox_a": {
+      "modelAssetId": "101073766324778",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_stklibairconditioneramain_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://132845115546088",
+      "meshSize": [
+        0.24393920600414276,
+        0.22186636924743652,
+        0.22186638414859772
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_01_stk_generic_gridA": {
+      "modelAssetId": "134257986056120",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_stklibairconditioneramain_01_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://134336363054212",
+      "meshSize": [
+        0.13529612123966217,
+        1.2213701009750366,
+        1.3842191696166992
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_02_stk_greyMetal_a": {
+      "modelAssetId": "86708477597778",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_stklibairconditioneramain_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128266477703369",
+      "meshSize": [
+        1.4223875999450684,
+        1.5042248964309692,
+        2.247391700744629
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_03_stk_metalDoor_a": {
+      "modelAssetId": "137745924440276",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_stklibairconditioneramain_03_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://121250756080192",
+      "meshSize": [
+        0.9000003337860107,
+        1.5,
+        2.5000009536743164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_04_stk_pipe_a": {
+      "modelAssetId": "137199942281988",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_stklibairconditioneramain_04_stk_pipe_a.glb",
+      "texture": "stk_pipe_a.png",
+      "meshId": "rbxassetid://99951951172267",
+      "meshSize": [
+        0.5429140329360962,
+        1.3547048568725586,
+        1.3547048568725586
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_05_stktex_generic_concreteA": {
+      "modelAssetId": "74549669115154",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_stklibairconditioneramain_05_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://112742737219218",
+      "meshSize": [
+        0.4301631450653076,
+        0.41872477531433105,
+        0.41872480511665344
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_06_stktex_rope_a": {
+      "modelAssetId": "105069931329450",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_airconditioner_a_stklibairconditioneramain_06_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://126578613735046",
+      "meshSize": [
+        0.09867626428604126,
+        1.0129053592681885,
+        0.24533289670944214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_00_submesh": {
+      "modelAssetId": "89593138657163",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_armchair_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://139521783784972",
+      "meshSize": [
+        0.734271764755249,
+        0.08708776533603668,
+        0.8298531770706177
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_armchair_a_01_stk_generic_wickerA": {
+      "modelAssetId": "132766647987090",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_armchair_a_01_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://97937895951205",
+      "meshSize": [
+        0.9398552179336548,
+        1.2722160816192627,
+        1.1039042472839355
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianLantern_a_00_stkflag_asianPaperLantern_a": {
+      "modelAssetId": "71341490327064",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_asianlantern_a_00_stkflag_asianPaperLantern_a.glb",
+      "texture": "stkflag_asianPaperLantern_a.png",
+      "meshId": "rbxassetid://74996814625250",
+      "meshSize": [
+        1.0949398279190063,
+        1.5414060354232788,
+        1.1199705600738525
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_00_stk_generic_asianRoof_a": {
+      "modelAssetId": "86615559285375",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_asianwoodpost_a_00_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://89670092868382",
+      "meshSize": [
+        1.3026988506317139,
+        0.36989903450012207,
+        1.3603507280349731
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_01_stktex_generic_WoodC": {
+      "modelAssetId": "70578499806903",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_asianwoodpost_a_01_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://129039548140679",
+      "meshSize": [
+        1.3026988506317139,
+        2.6101479530334473,
+        1.31613290309906
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_02_stktex_generic_WoodF": {
+      "modelAssetId": "122353114624932",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_asianwoodpost_a_02_stktex_generic_WoodF.glb",
+      "texture": "stktex_generic_WoodF.png",
+      "meshId": "rbxassetid://84448148869690",
+      "meshSize": [
+        1.1084247827529907,
+        1.4421358108520508,
+        0.808424711227417
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_asianWoodPost_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "110181327529225",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_asianwoodpost_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://90442501508776",
+      "meshSize": [
+        0.5244947671890259,
+        0.24772679805755615,
+        0.5244947671890259
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "86067134531065",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_aztektorch_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://98633586222337",
+      "meshSize": [
+        0.463071,
+        1.020295,
+        0.534708
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "113758111059169",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_aztektorch_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://71421623981918",
+      "meshSize": [
+        1.675466,
+        1.716555,
+        1.675466
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_02_stktex_animatedFire_a": {
+      "modelAssetId": "128347971292348",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_aztektorch_a_02_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://120833047401548",
+      "meshSize": [
+        2.156924,
+        2.156924,
+        2.156924
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_03_stktex_generic_aztekWall_a": {
+      "modelAssetId": "86189439186091",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_aztektorch_a_03_stktex_generic_aztekWall_a.glb",
+      "texture": "stktex_generic_aztekWall_a.png",
+      "meshId": "rbxassetid://72712533280041",
+      "meshSize": [
+        2.286921,
+        2.003019,
+        2.263077
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_00_stk_generic_wickerA": {
+      "modelAssetId": "82626670897986",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bambootorch_a_00_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://104863824481924",
+      "meshSize": [
+        0.7432100772857666,
+        1.522749900817871,
+        0.7432100176811218
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_01_stktex_animatedFire_a": {
+      "modelAssetId": "106314552435654",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bambootorch_a_01_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://109955496276975",
+      "meshSize": [
+        0.7732009887695312,
+        0.7732009887695312,
+        0.7732009887695312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_02_stktex_generic_bambooB": {
+      "modelAssetId": "122256254809837",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bambootorch_a_02_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://94448994999455",
+      "meshSize": [
+        0.5936018228530884,
+        6.733172416687012,
+        0.5988767743110657
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_03_stktex_rope_a": {
+      "modelAssetId": "99699968157801",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bambootorch_a_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://102738028853108",
+      "meshSize": [
+        0.2595426142215729,
+        0.24741172790527344,
+        0.2595426142215729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "78512205644002",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigairblower_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://71957339796313",
+      "meshSize": [
+        1.5239838361740112,
+        1.9937326908111572,
+        1.9937326908111572
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "130118600664913",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigairblower_a_stklibbigairbloweramain_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://91540492951252",
+      "meshSize": [
+        4.439998149871826,
+        1.7683974504470825,
+        2.200000524520874
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_01_stk_emptyPanel_b": {
+      "modelAssetId": "76347879934298",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigairblower_a_stklibbigairbloweramain_01_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://131531665048871",
+      "meshSize": [
+        2.6000001430511475,
+        2.4000000953674316,
+        2
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_02_stk_generic_gridA": {
+      "modelAssetId": "138764905014609",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigairblower_a_stklibbigairbloweramain_02_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://137507544013682",
+      "meshSize": [
+        2.9702179431915283,
+        1.7940988540649414,
+        2.708235025405884
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "95171656975347",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigairblower_a_stklibbigairbloweramain_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://131403555081877",
+      "meshSize": [
+        2.9782533645629883,
+        2.923814535140991,
+        2.7485764026641846
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_04_stk_metalRustedBlue_a": {
+      "modelAssetId": "76298668682138",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigairblower_a_stklibbigairbloweramain_04_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://89636172490633",
+      "meshSize": [
+        3.2428667545318604,
+        3.57318115234375,
+        3.233642578125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_00_gfxGlow_blue_a": {
+      "modelAssetId": "96730609807153",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigbluefuturelight_a_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://118910547185272",
+      "meshSize": [
+        0.45016777515411377,
+        0.46366631984710693,
+        5.402008056640625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_01_stk_blueFutureSquareLight_a": {
+      "modelAssetId": "85301143309962",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigbluefuturelight_a_01_stk_blueFutureSquareLight_a.glb",
+      "texture": "stk_blueFutureSquareLight_a.png",
+      "meshId": "rbxassetid://100250830747293",
+      "meshSize": [
+        6.88590669631958,
+        0.5971547365188599,
+        6.8859076499938965
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_02_stk_emptyPanel_a": {
+      "modelAssetId": "122774368736866",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigbluefuturelight_a_02_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://135295507929133",
+      "meshSize": [
+        6.1973161697387695,
+        0.3999999761581421,
+        6.197316646575928
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigBlueFutureLight_a_03_stk_greyMetal_a": {
+      "modelAssetId": "87172597864117",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_bigbluefuturelight_a_03_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://77519228988571",
+      "meshSize": [
+        6.885908603668213,
+        2.7389612197875977,
+        6.885909557342529
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "79105341264760",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_candle_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://94955329570922",
+      "meshSize": [
+        0.5835894346237183,
+        0.46081873774528503,
+        0.5057345628738403
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "132289061446395",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_candle_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://118863036569822",
+      "meshSize": [
+        0.6215667724609375,
+        0.6233470439910889,
+        0.5565387010574341
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_candle_a_02_stktex_candle_a": {
+      "modelAssetId": "125352741118025",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_candle_a_02_stktex_candle_a.glb",
+      "texture": "stktex_candle_a.png",
+      "meshId": "rbxassetid://117638146230647",
+      "meshSize": [
+        1.0513474941253662,
+        0.7545061111450195,
+        1.016857385635376
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_00_stk_blueTurbine_a": {
+      "modelAssetId": "139131996906362",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_00_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://97029861475815",
+      "meshSize": [
+        6.571532935595314e-07,
+        0.5006437301635742,
+        0.664614200592041
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerALed_00_gfxGlow_blue_a": {
+      "modelAssetId": "88847275693189",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeraled_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://72039873457290",
+      "meshSize": [
+        3.733696907204376e-09,
+        0.2013002634048462,
+        0.042708516120910645
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerALed_01_gfxGlow_green_a": {
+      "modelAssetId": "112035846935105",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeraled_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://93211627658600",
+      "meshSize": [
+        2.9660922606922213e-09,
+        0.03392815589904785,
+        0.03392814099788666
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_00_gfxGlow_blue_a": {
+      "modelAssetId": "84384759373721",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://84820842556194",
+      "meshSize": [
+        3.733696907204376e-09,
+        0.042708516120910645,
+        0.042708516120910645
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_01_gfxGlow_green_a": {
+      "modelAssetId": "131973014802983",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://98719514282259",
+      "meshSize": [
+        2.966090262290777e-09,
+        0.03392815589904785,
+        0.03392811864614487
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_02_stk_computerConnexion_a": {
+      "modelAssetId": "135400098252057",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_02_stk_computerConnexion_a.glb",
+      "texture": "stk_computerConnexion_a.png",
+      "meshId": "rbxassetid://98821235921940",
+      "meshSize": [
+        4.2018720591840975e-07,
+        0.2678307890892029,
+        0.6480000615119934
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_03_stk_generic_gridA": {
+      "modelAssetId": "101080952570690",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_03_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://71995236037833",
+      "meshSize": [
+        6.586057565982628e-07,
+        0.488128662109375,
+        0.6480000019073486
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_04_stk_greyMetal_a": {
+      "modelAssetId": "115127834771186",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_04_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://122507586187896",
+      "meshSize": [
+        1.9173719882965088,
+        2.264017105102539,
+        0.9600005149841309
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_05_stk_lightGrayMetal_a": {
+      "modelAssetId": "120688639372438",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_05_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://93375504136176",
+      "meshSize": [
+        2.0843842029571533,
+        2.3414368629455566,
+        0.9600005149841309
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_06_stk_metalRustedBlue_a": {
+      "modelAssetId": "133502879380975",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_06_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://96872415928489",
+      "meshSize": [
+        1.8091847896575928,
+        1.7711668014526367,
+        0.9600001573562622
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_07_stk_warningPanel_a": {
+      "modelAssetId": "104364184048478",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_computer_a_stklibcomputeramain_07_stk_warningPanel_a.glb",
+      "texture": "stk_warningPanel_a.png",
+      "meshId": "rbxassetid://113705571648484",
+      "meshSize": [
+        2.084427833557129,
+        2.1640172004699707,
+        0.8646054863929749
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cypress_a_00_stk_pineBranch_a": {
+      "modelAssetId": "127461735583348",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_cypress_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://124233693642044",
+      "meshSize": [
+        4.2870988845825195,
+        11.123366355895996,
+        4.135425567626953
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_cypress_a_01_stktex_treeBark_a": {
+      "modelAssetId": "82775207756906",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_cypress_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://133976364483525",
+      "meshSize": [
+        1.174100399017334,
+        12.447966575622559,
+        0.961234450340271
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalBox_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "85925621683467",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalbox_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://88581004889106",
+      "meshSize": [
+        0.15908747911453247,
+        0.15908753871917725,
+        0.4190874695777893
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalBox_a_01_stk_futureBox_a": {
+      "modelAssetId": "89925321761527",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalbox_a_01_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://90396823542843",
+      "meshSize": [
+        0.5200000405311584,
+        0.7343736886978149,
+        0.5200000405311584
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalBox_a_02_stk_greyMetal_a": {
+      "modelAssetId": "76500056937853",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalbox_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://139547819099837",
+      "meshSize": [
+        0.624000072479248,
+        0.9408913850784302,
+        0.624000072479248
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalBox_a_03_stktex_rope_a": {
+      "modelAssetId": "94584249077428",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalbox_a_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://136992515547760",
+      "meshSize": [
+        0.09874387830495834,
+        1.9031423330307007,
+        0.7743202447891235
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_00_submesh": {
+      "modelAssetId": "110144097173138",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalfencepost_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://96906630718088",
+      "meshSize": [
+        1.1570124626159668,
+        3.4399752616882324,
+        0.9360004663467407
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_01_stk_greyMetal_a": {
+      "modelAssetId": "88511491207464",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalfencepost_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://96054275710419",
+      "meshSize": [
+        0.7488004565238953,
+        3.4320006370544434,
+        0.7488002181053162
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "120032140196153",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalfencepost_a_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://130537169627492",
+      "meshSize": [
+        0.8380316495895386,
+        0.5999999046325684,
+        0.820526659488678
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "95512660501749",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalfencepost_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://135490139287575",
+      "meshSize": [
+        1.2308472394943237,
+        2.5208640098571777,
+        1.2308472394943237
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_04_stktex_rope_a": {
+      "modelAssetId": "88752705905557",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_electricalfencepost_a_04_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://111139178520138",
+      "meshSize": [
+        0.11605554819107056,
+        2.5824642181396484,
+        0.04992002248764038
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_fishSkeleton_a_00_stk_greyMetal_a": {
+      "modelAssetId": "115627455058350",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_fishskeleton_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://134992659948146",
+      "meshSize": [
+        33.55692672729492,
+        9.832904815673828,
+        21.737590789794922
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_00_submesh": {
+      "modelAssetId": "75878382145610",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_industriallamp_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://87527055469153",
+      "meshSize": [
+        1.6233327388763428,
+        0.8116663694381714,
+        0.09113236516714096
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_01_gfxGlow_green_a": {
+      "modelAssetId": "77360458116923",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_industriallamp_a_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://90736721633889",
+      "meshSize": [
+        1.4292877912521362,
+        0.6337254047393799,
+        3.1649460792541504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "121300341922831",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_industriallamp_a_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://125241863454885",
+      "meshSize": [
+        1.6659245491027832,
+        0.8116663694381714,
+        3.8169758319854736
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_03_stkt_rustedMetal_a": {
+      "modelAssetId": "123526350310583",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_industriallamp_a_03_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://111710767610905",
+      "meshSize": [
+        2.000000238418579,
+        0.11227795481681824,
+        4
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jackOLantern_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "103109070706566",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_jackolantern_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://130536237469901",
+      "meshSize": [
+        1.253270149230957,
+        0.8304210901260376,
+        0.729837954044342
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jackOLantern_a_01_stklib_jackOLantern_a": {
+      "modelAssetId": "108148114963912",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_jackolantern_a_01_stklib_jackOLantern_a.glb",
+      "texture": "stklib_jackOLantern_a.png",
+      "meshId": "rbxassetid://112061483631164",
+      "meshSize": [
+        2.114320993423462,
+        2.0548572540283203,
+        2.276750087738037
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrierEndPost_a_00_stk_endLog_a": {
+      "modelAssetId": "104305569716436",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_logbarrierendpost_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://111400555107222",
+      "meshSize": [
+        0.55425626039505,
+        0.03650856018066406,
+        0.6399999856948853
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrierEndPost_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "110029782746776",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_logbarrierendpost_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://72027728653402",
+      "meshSize": [
+        0.630500316619873,
+        4.130000114440918,
+        0.743678092956543
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_00_stk_endLog_a": {
+      "modelAssetId": "137688026881399",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_logbarrier_a_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://91717735714377",
+      "meshSize": [
+        18.303916931152344,
+        2.556490421295166,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_logBarrier_a_01_stktex_generic_WoodB": {
+      "modelAssetId": "120092915794734",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_logbarrier_a_01_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://83804055877254",
+      "meshSize": [
+        18.303916931152344,
+        4.177240371704102,
+        0.7590705156326294
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "113353348216360",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_metalpostlamp_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://100068080839379",
+      "meshSize": [
+        1.4705532789230347,
+        4.831669330596924,
+        0.6000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "117616752930902",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_metalpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://126612051466823",
+      "meshSize": [
+        0.8476627469062805,
+        0.48575618863105774,
+        0.8476628065109253
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_00_stklib_oldLantern_ao_a": {
+      "modelAssetId": "132879848357281",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldlantern_a_00_stklib_oldLantern_ao_a.glb",
+      "texture": "stklib_oldLantern_ao_a.png",
+      "meshId": "rbxassetid://76220768314771",
+      "meshSize": [
+        0.726926863193512,
+        1.0583715438842773,
+        0.7269265651702881
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_StklibOldlanternGlowA_00_gfxGlow_yellow_a": {
+      "modelAssetId": "94699538438346",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldlantern_a_stkliboldlanternglowa_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://118992190597824",
+      "meshSize": [
+        0.39569202065467834,
+        0.5727113485336304,
+        0.39569202065467834
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "112300338449405",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldschoollamp_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://111135232767699",
+      "meshSize": [
+        0.2083272933959961,
+        0.34672218561172485,
+        0.20832733809947968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_01_stk_generic_grid_b": {
+      "modelAssetId": "124719213117859",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldschoollamp_a_01_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://75437578399384",
+      "meshSize": [
+        0.24917839467525482,
+        0.4543851315975189,
+        0.2491784691810608
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_02_stk_goldMetal_a": {
+      "modelAssetId": "122557012656481",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldschoollamp_a_02_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://122138138241691",
+      "meshSize": [
+        0.1479782909154892,
+        0.08650967478752136,
+        0.1479783058166504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "83182148120322",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldschoollamp_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://74596803246189",
+      "meshSize": [
+        1.9255156517028809,
+        0.9807777404785156,
+        1.4510315656661987
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "81333768621430",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldschoollamp_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://84225546668208",
+      "meshSize": [
+        0.3221640884876251,
+        0.32216399908065796,
+        0.322163850069046
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldschoolLamp_a_05_stktex_rope_a": {
+      "modelAssetId": "128076607194466",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_oldschoollamp_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://75926479649478",
+      "meshSize": [
+        1.408888339996338,
+        0.7574966549873352,
+        0.22617894411087036
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redNeonArrow_a_00_submesh": {
+      "modelAssetId": "75450566321587",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_redneonarrow_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://136240536196797",
+      "meshSize": [
+        0.7127968072891235,
+        0.11290186643600464,
+        0.46377110481262207
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redNeonArrow_a_01_gfxGlow_red_a": {
+      "modelAssetId": "71424549181993",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_redneonarrow_a_01_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://134556976311191",
+      "meshSize": [
+        3.0216245651245117,
+        1.8851959705352783,
+        0.17036426067352295
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redSeaweed_a_00_stktex_seaFlower_a": {
+      "modelAssetId": "80326132191608",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_redseaweed_a_00_stktex_seaFlower_a.glb",
+      "texture": "stktex_seaFlower_a.png",
+      "meshId": "rbxassetid://130810380231085",
+      "meshSize": [
+        15.540488243103027,
+        10.780675888061523,
+        5.556266784667969
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_00_stk_generic_asianRoof_a": {
+      "modelAssetId": "104589786563539",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_redtoriiportal_a_00_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://127259101854070",
+      "meshSize": [
+        28.64693260192871,
+        2.3912391662597656,
+        2.497600793838501
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_01_stktex_generic_WoodC": {
+      "modelAssetId": "77299126394789",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_redtoriiportal_a_01_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://125271450513548",
+      "meshSize": [
+        21.73853302001953,
+        15.319903373718262,
+        2.257188081741333
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_02_stktex_generic_WoodF": {
+      "modelAssetId": "112974191814158",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_redtoriiportal_a_02_stktex_generic_WoodF.glb",
+      "texture": "stktex_generic_WoodF.png",
+      "meshId": "rbxassetid://82714191927991",
+      "meshSize": [
+        28.64693260192871,
+        7.1199798583984375,
+        2.497600793838501
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_redToriiPortal_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "91967009720838",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_redtoriiportal_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://124822175205055",
+      "meshSize": [
+        23.091327667236328,
+        4.818964958190918,
+        2.9765307903289795
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaLantern_a_00_submesh": {
+      "modelAssetId": "75854950103697",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_sealantern_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://114884513251920",
+      "meshSize": [
+        0.14539740979671478,
+        1.804170846939087,
+        1.8041706085205078
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaLantern_a_01_gfxGlow_blue_a": {
+      "modelAssetId": "127879273218237",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_sealantern_a_01_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://72895887017689",
+      "meshSize": [
+        0.1453973948955536,
+        1.804170846939087,
+        1.8041706085205078
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaLantern_a_02_stk_generic_ironA": {
+      "modelAssetId": "126890927417833",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_sealantern_a_02_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://76508547694210",
+      "meshSize": [
+        0.3922406733036041,
+        4.065930366516113,
+        4.011737823486328
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_seaweed_a_00_stktex_seaweed_a": {
+      "modelAssetId": "96891938538698",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_seaweed_a_00_stktex_seaweed_a.glb",
+      "texture": "stktex_seaweed_a.png",
+      "meshId": "rbxassetid://109899625057276",
+      "meshSize": [
+        8.009989738464355,
+        32.019996643066406,
+        6.945526599884033
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_00_oceanicWater": {
+      "modelAssetId": "77071849979729",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_slivianfountain_a_00_oceanicWater.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://123730790983682",
+      "meshSize": [
+        6.685365,
+        0.0,
+        7.029408
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_01_stk_greyMetal_a": {
+      "modelAssetId": "99071996500934",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_slivianfountain_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://105023946779694",
+      "meshSize": [
+        1.721294,
+        0.370499,
+        1.927875
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "123549604417267",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_slivianfountain_a_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://104473363741936",
+      "meshSize": [
+        1.428108,
+        0.424264,
+        1.544695
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "88971595611068",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_slivianfountain_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://72115840133820",
+      "meshSize": [
+        7.923552,
+        4.948248,
+        8.331316
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_04_stktex_generic_tilesA": {
+      "modelAssetId": "74421486154260",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_slivianfountain_a_04_stktex_generic_tilesA.glb",
+      "texture": "stktex_generic_tilesA.png",
+      "meshId": "rbxassetid://112232938047809",
+      "meshSize": [
+        7.415792,
+        1.085702,
+        7.797425
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_slivianFountain_a_05_stktex_waterfall_a": {
+      "modelAssetId": "72655516380753",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_slivianfountain_a_05_stktex_waterfall_a.glb",
+      "texture": "stktex_waterfall_a.png",
+      "meshId": "rbxassetid://105969118903989",
+      "meshSize": [
+        1.795634,
+        1.782028,
+        1.917546
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_00_stktex_generic_WoodA": {
+      "modelAssetId": "86944188464177",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_woodpostlamp_a_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://127191703573919",
+      "meshSize": [
+        1.6433720588684082,
+        3.3603477478027344,
+        0.4185389280319214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_woodPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "103363213074000",
+      "glbFile": "build/tracks/ancient_colosseum_labyrinth/lib_stklib_woodpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://98131518682637",
+      "meshSize": [
+        0.6326029300689697,
+        0.4732202887535095,
+        0.6326031684875488
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "bumpy_surface.png": "rbxassetid://126756736584197",
+    "bumpy_surface_nm.png": "rbxassetid://110938507515932",
+    "castelwall.jpg": "rbxassetid://93529991461848",
+    "egypt2.jpg": "rbxassetid://91313755323683",
+    "generic_dark_skybox_bottom.png": "rbxassetid://133072492595944",
+    "generic_dark_skybox_east.png": "rbxassetid://71972526418122",
+    "generic_dark_skybox_north.png": "rbxassetid://92213622644346",
+    "generic_dark_skybox_south.png": "rbxassetid://127813990655125",
+    "generic_dark_skybox_top.png": "rbxassetid://71825283874676",
+    "generic_dark_skybox_west.png": "rbxassetid://86397370516330",
+    "gfxGlow_White_a.png": "rbxassetid://124607483706796",
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "magma.jpg": "rbxassetid://139169886901277",
+    "oceanicWater.png": "rbxassetid://136428203366099",
+    "stk_blueFutureSquareLight_a.png": "rbxassetid://82056617506614",
+    "stk_blueTurbine_a.png": "rbxassetid://137345723936255",
+    "stk_computerConnexion_a.png": "rbxassetid://125640020821140",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_emptyPanel_b.png": "rbxassetid://109650420341570",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_futureBox_a.png": "rbxassetid://112470871196260",
+    "stk_generic_asianRoof_a.png": "rbxassetid://125459164642319",
+    "stk_generic_brickA.png": "rbxassetid://113246862250991",
+    "stk_generic_brickA_Normal.png": "rbxassetid://117552075295783",
+    "stk_generic_gridA.png": "rbxassetid://94672099274949",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_generic_ice_a.png": "rbxassetid://84265725169148",
+    "stk_generic_ice_a_Normal.png": "rbxassetid://109813998981068",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_thatch_a.png": "rbxassetid://120604953003157",
+    "stk_generic_wallRock_a.png": "rbxassetid://123967937017144",
+    "stk_generic_wickerA.png": "rbxassetid://133260575603227",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_metalDoor_a.png": "rbxassetid://98428687671157",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "stk_pipe_a.png": "rbxassetid://137234165607351",
+    "stk_spiderWeb_a.png": "rbxassetid://109409514208302",
+    "stk_warningPanel_a.png": "rbxassetid://96781397213161",
+    "stkflag_asianPaperLantern_a.png": "rbxassetid://116100222345593",
+    "stkflag_blueCheckBorard_a.png": "rbxassetid://100443941695067",
+    "stkflag_latexBluePinkPattern_a.png": "rbxassetid://96174874667088",
+    "stkflag_orangeBooster_a.png": "rbxassetid://120063844377354",
+    "stklib_jackOLantern_a.png": "rbxassetid://81427148942768",
+    "stklib_oldLantern_ao_a.png": "rbxassetid://85082580878896",
+    "stkt_rustedMetal_a.png": "rbxassetid://140724136725021",
+    "stktex_agave_a.png": "rbxassetid://138031266468585",
+    "stktex_animatedFire_a.png": "rbxassetid://107555308787970",
+    "stktex_candle_a.png": "rbxassetid://98714309189199",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_WoodC.png": "rbxassetid://91044775014425",
+    "stktex_generic_WoodF.png": "rbxassetid://113267968201324",
+    "stktex_generic_aztekWall_a.png": "rbxassetid://71299176132630",
+    "stktex_generic_aztekWall_a_Normal.png": "rbxassetid://99290929654960",
+    "stktex_generic_bambooB.png": "rbxassetid://134727241260450",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_stoneWallA.png": "rbxassetid://99170607275548",
+    "stktex_generic_tilesA.png": "rbxassetid://126665229923144",
+    "stktex_hayFiber_a.png": "rbxassetid://110766100107164",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_seaFlower_a.png": "rbxassetid://121781105585907",
+    "stktex_seaweed_a.png": "rbxassetid://138470940752690",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "stktex_warning_a.png": "rbxassetid://138606431043579",
+    "stktex_waterfall_a.png": "rbxassetid://104874926666325",
+    "texture_egypte.jpg": "rbxassetid://96452238500120",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "3td_BrickOldRound_01.jpg": "rbxassetid://104159236870457",
+    "3td_BrickOldRound_01_NRM.png": "rbxassetid://139273551709219",
+    "3td_LoneBrick_01.jpg": "rbxassetid://114643552305694",
+    "3td_LoneBrick_01_NRM.png": "rbxassetid://119036156504839",
+    "arc1.png": "rbxassetid://93392927055863",
+    "arc2.png": "rbxassetid://79184696724021",
+    "BaseTeamBlue-nm.png": "rbxassetid://112842446256915",
+    "BaseTeamBlue.png": "rbxassetid://124082663279508",
+    "BaseTeamRed-nm.png": "rbxassetid://74943439825860",
+    "BaseTeamRed.png": "rbxassetid://76903961453705",
+    "blackrock.jpg": "rbxassetid://103663042831858",
+    "castlewall_nm.jpg": "rbxassetid://114863333700572",
+    "chess.png": "rbxassetid://76004733396740",
+    "dynamiclight.png": "rbxassetid://135043314556987",
+    "dynamic_clouds.png": "rbxassetid://104636001279263",
+    "Hammer.png": "rbxassetid://124093235273849",
+    "Ice03_col.jpg": "rbxassetid://117429660835250",
+    "Ice03_nm.jpg": "rbxassetid://122098310595981",
+    "magma-nm.png": "rbxassetid://87961408722136",
+    "nolok_character.png": "rbxassetid://98247131371489",
+    "pipez1a.png": "rbxassetid://81652770264808",
+    "sand.png": "rbxassetid://122673971406113",
+    "Sara_Accesories_base.png": "rbxassetid://126919047978515",
+    "Sara_Cloth_Dif.png": "rbxassetid://81548915980901",
+    "Sara_Diff.png": "rbxassetid://129303055531052",
+    "Sara_Eyes2.png": "rbxassetid://98084784996144",
+    "Sara_Hair_Dif.png": "rbxassetid://118104838162094",
+    "Sara_Head_Diff.png": "rbxassetid://125872669437882",
+    "Sara_Lower_dif.png": "rbxassetid://108289002519981",
+    "Sara_Scarf_Dif.png": "rbxassetid://79470784215449",
+    "sshot-ancient_colosseum_labyrinth.jpg": "rbxassetid://74845710992340",
+    "stkcrowd_lowPoly_b.png": "rbxassetid://89255147584358",
+    "stk_conelight_a.png": "rbxassetid://95464642530676",
+    "swatter.png": "rbxassetid://88389736447279",
+    "wall.png": "rbxassetid://71628013061170",
+    "wall1b.jpg": "rbxassetid://129945054373909"
+  },
+  "textureDecalIds": {
+    "3td_BrickOldRound_01.jpg": "89170044200585",
+    "3td_BrickOldRound_01_NRM.png": "108385350559634",
+    "3td_LoneBrick_01.jpg": "132599592907716",
+    "3td_LoneBrick_01_NRM.png": "118984585560916",
+    "BaseTeamBlue-nm.png": "79346529216101",
+    "BaseTeamBlue.png": "99042691928561",
+    "BaseTeamRed-nm.png": "95816821617196",
+    "BaseTeamRed.png": "132778369726311",
+    "Hammer.png": "105266862431871",
+    "Ice03_col.jpg": "74068278821244",
+    "Ice03_nm.jpg": "77189828641545",
+    "Sara_Accesories_base.png": "131058322952741",
+    "Sara_Cloth_Dif.png": "88090118957535",
+    "Sara_Diff.png": "91314880139680",
+    "Sara_Eyes2.png": "72899946085565",
+    "Sara_Hair_Dif.png": "140352890866174",
+    "Sara_Head_Diff.png": "83936365583517",
+    "Sara_Lower_dif.png": "80686784516348",
+    "Sara_Scarf_Dif.png": "86033621805965",
+    "arc1.png": "100159046536403",
+    "arc2.png": "73865600873844",
+    "blackrock.jpg": "123180857931148",
+    "castelwall.jpg": "88130337281780",
+    "castlewall_nm.jpg": "135458362042071",
+    "chess.png": "131568282460106",
+    "dynamic_clouds.png": "84044946979195",
+    "dynamiclight.png": "120559120106676",
+    "generic_dark_skybox_bottom.png": "74800565665904",
+    "generic_dark_skybox_east.png": "128868840007300",
+    "generic_dark_skybox_north.png": "114786833435582",
+    "generic_dark_skybox_south.png": "99958961658975",
+    "generic_dark_skybox_top.png": "110647357497758",
+    "generic_dark_skybox_west.png": "114666018830566",
+    "gfxGlow_White_a.png": "71259625573094",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "gfxGlow_green_a.png": "128178114151219",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "magma-nm.png": "115166349044515",
+    "magma.jpg": "72940525884202",
+    "nolok_character.png": "100129666083928",
+    "oceanicWater.png": "91131845082563",
+    "pipez1a.png": "77406103924679",
+    "sand.png": "102230282883011",
+    "sshot-ancient_colosseum_labyrinth.jpg": "71315016581897",
+    "stk_blueFutureSquareLight_a.png": "83550495459455",
+    "stk_blueTurbine_a.png": "71593901035296",
+    "stk_computerConnexion_a.png": "133556020979067",
+    "stk_conelight_a.png": "139531585777273",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_emptyPanel_b.png": "111608427269603",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_futureBox_a.png": "129784557765354",
+    "stk_generic_asianRoof_a.png": "122607746291293",
+    "stk_generic_brickA.png": "81190043850874",
+    "stk_generic_brickA_Normal.png": "93399063841475",
+    "stk_generic_gridA.png": "99371355877873",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_generic_ice_a.png": "98418129013676",
+    "stk_generic_ice_a_Normal.png": "123431903868019",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_thatch_a.png": "93114783922850",
+    "stk_generic_wallRock_a.png": "123926853660632",
+    "stk_generic_wickerA.png": "133237410756579",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_metalDoor_a.png": "91661723347793",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stk_pipe_a.png": "117669975470643",
+    "stk_spiderWeb_a.png": "109282887905927",
+    "stk_warningPanel_a.png": "127009827990886",
+    "stkcrowd_lowPoly_b.png": "136107528291845",
+    "stkflag_asianPaperLantern_a.png": "90382898119809",
+    "stkflag_blueCheckBorard_a.png": "82774434257464",
+    "stkflag_latexBluePinkPattern_a.png": "133270759239103",
+    "stkflag_orangeBooster_a.png": "105075732228311",
+    "stklib_jackOLantern_a.png": "89717097368544",
+    "stklib_oldLantern_ao_a.png": "117005788505222",
+    "stkt_rustedMetal_a.png": "84761689681417",
+    "stktex_animatedFire_a.png": "92431654671447",
+    "stktex_candle_a.png": "75470259135192",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_WoodC.png": "110469929728512",
+    "stktex_generic_WoodF.png": "95196351367089",
+    "stktex_generic_aztekWall_a.png": "112259053801504",
+    "stktex_generic_aztekWall_a_Normal.png": "131299402908419",
+    "stktex_generic_bambooB.png": "113806465135979",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_stoneWallA.png": "134769298224678",
+    "stktex_generic_tilesA.png": "78307252000867",
+    "stktex_hayFiber_a.png": "70384823570013",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_seaFlower_a.png": "112741335429820",
+    "stktex_seaweed_a.png": "89401122563788",
+    "stktex_treeBark_a.png": "106378861135502",
+    "stktex_warning_a.png": "120839162372365",
+    "stktex_waterfall_a.png": "126864886031242",
+    "swatter.png": "78537684796529",
+    "wall.png": "70439272551304",
+    "wall1b.jpg": "93918779218968"
+  }
+}

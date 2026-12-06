@@ -212,15 +212,16 @@ def track_object_id(el: ET.Element, index: int) -> str:
     return el.get("id") or f"object_{index}"
 
 
-# `if=` predicates that are false in a forward, networked, non-CTF OpenKart race (scripting.as of the shipped
-# tracks; mirrors TrackObjectWorld.evalCondition): reverse-only objects, CTF-only and single-player-only
+# `if=` predicates that are false in a forward, networked OpenKart race (scripting.as of the shipped
+# tracks; mirrors TrackObjectWorld.evalCondition): reverse-only objects, single-player-only
 # objects, and the literal "false".
-_FALSE_IN_FORWARD_RACE = frozenset({"istrackreverse", "isreverse", "isctf", "isnotnetworking", "false"})
+_FALSE_IN_FORWARD_RACE = frozenset({"istrackreverse", "isreverse", "isnotnetworking", "false"})
 
 # `if=` predicates that depend on the race mode, not on the track: the object is exported with a `modeCond`
 # tag and shown/collided only when the runtime race mode satisfies it (olivermath/scripting.as isEasterEgg() is
-# `getMinorRaceMode() == EASTER_EGG`; track_object.cpp:L142-L145, L387-L443 evaluates it once at world start).
-MODE_GATED_CONDITIONS = frozenset({"iseasteregg"})
+# `getMinorRaceMode() == EASTER_EGG`; arena scripting.as isCTF() / isNotCTF() check `MINOR_MODE_CAPTURE_THE_FLAG`;
+# track_object.cpp:L142-L145, L387-L443 evaluates it once at world start).
+MODE_GATED_CONDITIONS = frozenset({"iseasteregg", "isctf", "isnotctf"})
 
 
 def _skip_for_forward_track(elem: ET.Element) -> bool:

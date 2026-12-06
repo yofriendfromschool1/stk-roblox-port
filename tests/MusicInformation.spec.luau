@@ -109,6 +109,18 @@ local IMPORTED: { [string]: string } = {
 <music title    = "Snow"
        composer = "0zone0ne"
        file     = "snowmountain.ogg" />]],
+	alien_signal = [[<?xml version="1.0"?>
+<music title = "Alien Signal"
+        composer = "Heuchi1 (contains material from NASA)"
+        gain = "1.2"
+        file = "alien_signal.ogg"
+        loop-start = "10.212766"
+        fast = "false"/>]],
+	-- Upstream composer attribute also has a SoundCloud URL, stripped from MusicCatalog per Roblox ToS.
+	BattleTheme1 = [[<?xml version="1.0"?>
+<music title    = "Battle Theme 1"
+       composer = "Alexandr Zhelanov"
+       file     = "Battle_Theme_1.ogg"/>]],
 }
 
 -- data/music/lava.music, a track upstream that declares a loop point (not imported)
@@ -137,9 +149,9 @@ table.insert(tests, {
 			assertEqual(entry.loopEnd, fields.loopEnd, id .. " loop-end")
 			assertEqual(entry.fastLoopStart, fields.fastLoopStart, id .. " fast-loop-start")
 			assertEqual(entry.fastLoopEnd, fields.fastLoopEnd, id .. " fast-loop-end")
-			assertEqual(fields.file, id .. ".ogg", id .. " file")
+			assertEqual(fields.file, if id == "BattleTheme1" then "Battle_Theme_1.ogg" else id .. ".ogg", id .. " file")
 		end
-		assertEqual(count, 19, "imported tracks")
+		assertEqual(count, 21, "imported tracks")
 	end,
 })
 
