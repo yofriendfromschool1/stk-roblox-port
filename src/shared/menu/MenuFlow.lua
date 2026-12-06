@@ -3,6 +3,8 @@
 -- Ported from src/states_screens/main_menu_screen.cpp, race_setup_screen.cpp, and track_info_screen.cpp (STK 1.5).
 
 local CatalogData = require("./CatalogData")
+local ArenaData = require("../track/ArenaData")
+local ArenaModeTuning = require("../race/modes/ArenaModeTuning")
 local RaceModeTuning = require("../race/modes/RaceModeTuning")
 local EasterEggData = require("../track/EasterEggData")
 local GrandPrix = require("../race/modes/GrandPrix")
@@ -25,8 +27,27 @@ export type Screen =
 	| "ABOUT"
 
 export type PlayMode = "SINGLEPLAYER" | "LOCAL_2P" | "ONLINE"
-export type RaceType = "NORMAL_RACE" | "TIME_TRIAL" | "FOLLOW_THE_LEADER" | "EASTER_EGG_HUNT"
+export type RaceType =
+	"NORMAL_RACE"
+	| "TIME_TRIAL"
+	| "FOLLOW_THE_LEADER"
+	| "EASTER_EGG_HUNT"
+	| "THREE_STRIKES"
+	| "FREE_FOR_ALL"
+	| "CAPTURE_THE_FLAG"
+	| "SOCCER"
 export type Difficulty = "novice" | "intermediate" | "expert" | "best"
+
+-- Battle / soccer options (race_manager.hpp: m_time_target, m_hit_capture_limit, m_num_goals, red/blue AI counts).
+-- nil fields take the upstream default for the mode (ArenaModeTuning).
+export type ArenaConfig = {
+	timeLimit: number?, -- seconds: FFA / CTF / soccer time mode
+	hitLimit: number?, -- FFA
+	goalTarget: number?, -- soccer goal mode (nil + timeLimit nil = default goal count)
+	captureLimit: number?, -- CTF
+	redAi: number?, -- AI karts on the red team (soccer / CTF); the rest play blue
+	team: number?, -- 0 = red, 1 = blue: the human's team (soccer / CTF); nil = auto-balance
+}
 
 export type SessionConfig = {
 	playMode: PlayMode,
@@ -40,6 +61,7 @@ export type SessionConfig = {
 	-- Grand Prix cup id (race_manager.hpp MAJOR_MODE_GRAND_PRIX). nil = single race; "" = menu state while the
 	-- player is still choosing a cup. The server takes trackId/laps from the cup for every race.
 	gpId: string?,
+	arena: ArenaConfig?,
 }
 
 export type MenuState = {
@@ -62,6 +84,18 @@ local VALID_RACE_TYPES: { [string]: boolean } = {
 	TIME_TRIAL = true,
 	FOLLOW_THE_LEADER = true,
 	EASTER_EGG_HUNT = true,
+	THREE_STRIKES = true,
+	FREE_FOR_ALL = true,
+	CAPTURE_THE_FLAG = true,
+	SOCCER = true,
+}
+
+-- Arena track kind a race type needs ("battle" | "soccer"); nil for the racing modes.
+local ARENA_KIND: { [string]: string } = {
+	THREE_STRIKES = "battle",
+	FREE_FOR_ALL = "battle",
+	CAPTURE_THE_FLAG = "battle",
+	SOCCER = "soccer",
 }
 
 local VALID_DIFFICULTIES: { [string]: boolean } = {
@@ -76,9 +110,51 @@ local MenuFlow = {}
 -- Menu / lobby pseudo-track: the server replaces it with a playable track when the race starts.
 MenuFlow.RANDOM_TRACK_ID = "random"
 
-local function isPlayableTrack(trackId: string): boolean
+-- Racing modes list only racing tracks; each arena mode lists only its own arena kind.
+local function trackFitsRaceType(entry: CatalogData.TrackEntry, raceType: string?): boolean
+	local kind = if raceType ~= nil then ARENA_KIND[raceType] else nil
+	if kind == nil then
+		return entry.arena == nil
+	end
+	if entry.arena == kind then
+		return true
+	end
+	-- racing tracks that also ship CTF flag bases (scene.xml red-flag / blue-flag, e.g. olivermath) host CTF
+	if raceType == "CAPTURE_THE_FLAG" and entry.arena == nil then
+		local data = ArenaData.get(entry.id)
+		return data ~= nil and data.isCtf
+	end
+	return false
+end
+
+-- Arena tracks without a navmesh (olivermath) cannot host AI karts (track.cpp:L654-L660).
+function MenuFlow.arenaHasNavmesh(trackId: string): boolean
+	local data = ArenaData.get(trackId)
+	return data ~= nil and data.navmesh ~= nil
+end
+
+function MenuFlow.isArenaRaceType(raceType: string?): boolean
+	return raceType ~= nil and ARENA_KIND[raceType] ~= nil
+end
+
+function MenuFlow.arenaKind(raceType: string?): string?
+	return if raceType ~= nil then ARENA_KIND[raceType] else nil
+end
+
+-- Catalog tracks the TRACK screen / lobby may offer for a race type.
+function MenuFlow.tracksFor(raceType: string?): { CatalogData.TrackEntry }
+	local out: { CatalogData.TrackEntry } = {}
 	for _, entry in ipairs(CatalogData.tracks) do
-		if entry.id == trackId and entry.playable then
+		if entry.playable and trackFitsRaceType(entry, raceType) then
+			table.insert(out, entry)
+		end
+	end
+	return out
+end
+
+local function isPlayableTrack(trackId: string, raceType: string?): boolean
+	for _, entry in ipairs(CatalogData.tracks) do
+		if entry.id == trackId and entry.playable and trackFitsRaceType(entry, raceType) then
 			return true
 		end
 	end
@@ -95,12 +171,10 @@ local function trackEntry(trackId: string): CatalogData.TrackEntry?
 end
 
 -- A uniformly random playable track id. `pick(n)` returns an integer in [1, n] (defaults to math.random).
-function MenuFlow.pickRandomTrackId(pick: ((number) -> number)?): string
+function MenuFlow.pickRandomTrackId(pick: ((number) -> number)?, raceType: string?): string
 	local playable: { string } = {}
-	for _, entry in ipairs(CatalogData.tracks) do
-		if entry.playable then
-			table.insert(playable, entry.id)
-		end
+	for _, entry in ipairs(MenuFlow.tracksFor(raceType)) do
+		table.insert(playable, entry.id)
 	end
 	if #playable == 0 then
 		return "sandtrack"
@@ -141,11 +215,10 @@ local function isPlayableKart(kartId: string): boolean
 	return false
 end
 
-local function defaultTrackId(): string
-	for _, entry in ipairs(CatalogData.tracks) do
-		if entry.playable then
-			return entry.id
-		end
+local function defaultTrackId(raceType: string?): string
+	local list = MenuFlow.tracksFor(raceType)
+	if list[1] ~= nil then
+		return list[1].id
 	end
 	return "sandtrack"
 end
@@ -185,12 +258,22 @@ function MenuFlow.sanitizeSessionConfig(
 	local raceType: RaceType = if type(src.raceType) == "string" and VALID_RACE_TYPES[src.raceType]
 		then src.raceType :: RaceType
 		else "NORMAL_RACE"
-	local trackId = if type(src.trackId) == "string" and isPlayableTrack(src.trackId)
+	local trackId = if type(src.trackId) == "string" and isPlayableTrack(src.trackId, raceType)
 		then src.trackId
 		elseif src.trackId == MenuFlow.RANDOM_TRACK_ID then (if keepRandom == true
 			then MenuFlow.RANDOM_TRACK_ID
-			else MenuFlow.pickRandomTrackId(pick))
-		else defaultTrackId()
+			else MenuFlow.pickRandomTrackId(pick, raceType))
+		else defaultTrackId(raceType)
+	-- Arena modes are online-only for CTF (race_setup_screen.cpp offers it only online) and single-seat here.
+	if MenuFlow.isArenaRaceType(raceType) then
+		if playMode == "LOCAL_2P" then
+			playMode = "SINGLEPLAYER"
+		end
+		if raceType == "CAPTURE_THE_FLAG" and playMode ~= "ONLINE" then
+			raceType = "FREE_FOR_ALL"
+			trackId = if isPlayableTrack(trackId, raceType) then trackId else defaultTrackId(raceType)
+		end
+	end
 	-- Easter Egg Hunt is solo free-roam (easter_egg_hunt.cpp:L53-L57 "No AI exists for this game mode") and only
 	-- exists on tracks with eggs; it never runs online or as a Grand Prix.
 	if raceType == "EASTER_EGG_HUNT" then
@@ -211,7 +294,16 @@ function MenuFlow.sanitizeSessionConfig(
 	local aiCount = if raceType == "TIME_TRIAL" or raceType == "EASTER_EGG_HUNT"
 		then 0
 		elseif raceType == "FOLLOW_THE_LEADER" then math.clamp(aiRaw, RaceModeTuning.FTL_MIN_KARTS - 1, 11)
+		elseif MenuFlow.isArenaRaceType(raceType) then math.clamp(
+			aiRaw,
+			if MenuFlow.arenaHasNavmesh(trackId) then 1 else 0,
+			11
+		)
 		else math.clamp(aiRaw, 0, 11)
+	local arena: ArenaConfig? = nil
+	if MenuFlow.isArenaRaceType(raceType) then
+		arena = MenuFlow.sanitizeArenaConfig(src.arena, raceType, aiCount)
+	end
 	local reverse = src.reverse == true
 	local gpId: string? = nil
 	if raceType ~= "EASTER_EGG_HUNT" and playMode ~= "ONLINE" and type(src.gpId) == "string" then
@@ -220,6 +312,9 @@ function MenuFlow.sanitizeSessionConfig(
 		elseif MenuFlow.getGrandPrix(src.gpId) ~= nil then
 			gpId = src.gpId
 		end
+	end
+	if MenuFlow.isArenaRaceType(raceType) then
+		gpId = nil
 	end
 	if gpId ~= nil and gpId ~= "" then
 		-- Every GP race comes from the cup: first race here, later ones from GrandPrix.currentTrack (server).
@@ -241,6 +336,7 @@ function MenuFlow.sanitizeSessionConfig(
 		aiCount = aiCount,
 		reverse = reverse,
 		gpId = gpId,
+		arena = arena,
 	}
 end
 
@@ -267,6 +363,135 @@ function MenuFlow.selectPlayMode(state: MenuState, playMode: PlayMode): ()
 	state.screen = "MODE"
 end
 
+local function optNumber(v: any, lo: number, hi: number): number?
+	if type(v) ~= "number" or v ~= v then
+		return nil
+	end
+	return math.clamp(math.floor(v + 0.5), lo, hi)
+end
+
+-- Clamp the arena options of a race type. Soccer: a goal target OR a time limit (soccer_world.cpp:L713-L735);
+-- FFA: hit limit and/or time; CTF: capture limit and/or time (one of them is always set).
+function MenuFlow.sanitizeArenaConfig(raw: any, raceType: string, aiCount: number): ArenaConfig
+	local src: { [string]: any } = if type(raw) == "table" then raw else {}
+	local cfg: ArenaConfig = {}
+	local team = optNumber(src.team, 0, 1)
+	cfg.team = team
+	if raceType == "SOCCER" then
+		cfg.timeLimit = optNumber(src.timeLimit, 30, 1800)
+		if cfg.timeLimit == nil then
+			cfg.goalTarget = optNumber(src.goalTarget, 1, 20) or ArenaModeTuning.SOCCER_GOALS_TO_WIN
+		end
+		cfg.redAi = optNumber(src.redAi, 0, aiCount) or math.floor(aiCount / 2)
+	elseif raceType == "FREE_FOR_ALL" then
+		cfg.timeLimit = optNumber(src.timeLimit, 30, 1800) or ArenaModeTuning.FFA_TIME_LIMIT_OFFLINE
+		cfg.hitLimit = optNumber(src.hitLimit, 0, 100)
+	elseif raceType == "CAPTURE_THE_FLAG" then
+		cfg.captureLimit = optNumber(src.captureLimit, 0, 20)
+		cfg.timeLimit = optNumber(src.timeLimit, 30, 1800)
+		if (cfg.captureLimit == nil or cfg.captureLimit == 0) and cfg.timeLimit == nil then
+			cfg.captureLimit = ArenaModeTuning.CTF_CAPTURE_LIMIT
+		end
+		cfg.redAi = optNumber(src.redAi, 0, aiCount) or math.floor(aiCount / 2)
+	end
+	return cfg
+end
+
+-- Limit presets the config button cycles (track_info_screen.cpp: soccer goals / time spinners, FFA time / hit limit).
+type LimitPreset = { goals: number?, time: number?, hits: number? }
+local LIMIT_PRESETS: { [string]: { LimitPreset } } = {
+	SOCCER = {
+		{ goals = 3 },
+		{ goals = 5 },
+		{ goals = 10 },
+		{ time = 180 },
+		{ time = 300 },
+		{ time = 600 },
+	},
+	FREE_FOR_ALL = {
+		{ time = 180 },
+		{ time = 300 },
+		{ time = 600 },
+		{ time = 600, hits = 10 },
+		{ time = 600, hits = 20 },
+	},
+}
+
+local function presetMatches(a: ArenaConfig, p: LimitPreset): boolean
+	return (p.goals or 0) == (a.goalTarget or 0)
+		and (p.time or 0) == (a.timeLimit or 0)
+		and (p.hits or 0) == (a.hitLimit or 0)
+end
+
+local function formatMinutes(sec: number): string
+	return string.format("%d:%02d", sec // 60, sec % 60)
+end
+
+function MenuFlow.arenaLimitLabel(cfg: SessionConfig): string
+	local a = cfg.arena
+	if a == nil then
+		return ""
+	end
+	if cfg.raceType == "SOCCER" then
+		if a.timeLimit ~= nil then
+			return "Time: " .. formatMinutes(a.timeLimit)
+		end
+		return string.format("Goals: %d", a.goalTarget or ArenaModeTuning.SOCCER_GOALS_TO_WIN)
+	elseif cfg.raceType == "FREE_FOR_ALL" then
+		if (a.hitLimit or 0) > 0 then
+			return string.format("First to %d hits", a.hitLimit :: number)
+		end
+		return "Time: " .. formatMinutes(a.timeLimit or ArenaModeTuning.FFA_TIME_LIMIT_OFFLINE)
+	end
+	return ""
+end
+
+-- Advance to the next limit preset (wraps). No-op for modes without one (3-Strikes, CTF).
+function MenuFlow.cycleArenaLimit(state: MenuState): ()
+	local presets = LIMIT_PRESETS[state.config.raceType]
+	local a = state.config.arena
+	if presets == nil or a == nil then
+		return
+	end
+	local idx = 0
+	for i, p in presets do
+		if presetMatches(a, p) then
+			idx = i
+		end
+	end
+	local nextPreset = presets[(idx % #presets) + 1]
+	a.goalTarget = nextPreset.goals
+	a.timeLimit = nextPreset.time
+	a.hitLimit = nextPreset.hits
+	state.config.arena = MenuFlow.sanitizeArenaConfig(a, state.config.raceType, state.config.aiCount)
+end
+
+-- Human team for soccer / CTF: auto-balance -> red -> blue -> auto-balance.
+function MenuFlow.cycleArenaTeam(state: MenuState): ()
+	local a = state.config.arena
+	if a == nil then
+		return
+	end
+	a.team = if a.team == nil then 0 elseif a.team == 0 then 1 else nil
+	state.config.arena = MenuFlow.sanitizeArenaConfig(a, state.config.raceType, state.config.aiCount)
+end
+
+function MenuFlow.arenaTeamLabel(cfg: SessionConfig): string
+	local team = if cfg.arena ~= nil then cfg.arena.team else nil
+	return if team == 0 then "Team: Red" elseif team == 1 then "Team: Blue" else "Team: Auto"
+end
+
+-- Battle sub-mode (race_setup_screen.cpp: the battle card has a 3-Strikes / Free For All spinner).
+function MenuFlow.toggleBattleType(state: MenuState): ()
+	local rt = state.config.raceType
+	if rt ~= "THREE_STRIKES" and rt ~= "FREE_FOR_ALL" then
+		return
+	end
+	local nextType: RaceType = if rt == "THREE_STRIKES" then "FREE_FOR_ALL" else "THREE_STRIKES"
+	state.config.raceType = nextType
+	state.config.arena = MenuFlow.sanitizeArenaConfig(state.config.arena, nextType, state.config.aiCount)
+end
+
 function MenuFlow.selectRaceType(state: MenuState, raceType: RaceType): ()
 	if not VALID_RACE_TYPES[raceType] then
 		return
@@ -283,6 +508,16 @@ function MenuFlow.selectRaceType(state: MenuState, raceType: RaceType): ()
 		state.config.aiCount = math.max(state.config.aiCount, RaceModeTuning.FTL_MIN_KARTS + 2)
 	elseif state.config.aiCount == 0 and state.config.playMode == "SINGLEPLAYER" then
 		state.config.aiCount = 3
+	end
+	if MenuFlow.isArenaRaceType(raceType) then
+		state.config.aiCount = math.max(state.config.aiCount, 1)
+		state.config.arena = MenuFlow.sanitizeArenaConfig(state.config.arena, raceType, state.config.aiCount)
+	else
+		state.config.arena = nil
+	end
+	-- the track list changes with the mode: keep the pick only if the new mode can play it
+	if state.config.trackId ~= MenuFlow.RANDOM_TRACK_ID and not isPlayableTrack(state.config.trackId, raceType) then
+		state.config.trackId = defaultTrackId(raceType)
 	end
 	state.previousScreen = "MODE"
 	state.screen = "TRACK"
@@ -315,7 +550,7 @@ function MenuFlow.selectGrandPrixCup(state: MenuState, gpId: string): boolean
 end
 
 function MenuFlow.selectTrack(state: MenuState, trackId: string): boolean
-	if trackId ~= MenuFlow.RANDOM_TRACK_ID and not isPlayableTrack(trackId) then
+	if trackId ~= MenuFlow.RANDOM_TRACK_ID and not isPlayableTrack(trackId, state.config.raceType) then
 		return false
 	end
 	state.config.trackId = trackId
@@ -350,6 +585,7 @@ function MenuFlow.setConfig(state: MenuState, patch: { [string]: any }): ()
 		aiCount = if patch.aiCount ~= nil then patch.aiCount else state.config.aiCount,
 		reverse = if patch.reverse ~= nil then patch.reverse else state.config.reverse,
 		gpId = state.config.gpId,
+		arena = if patch.arena ~= nil then patch.arena else state.config.arena,
 	}
 	state.config = MenuFlow.sanitizeSessionConfig(merged, true)
 end

@@ -40,6 +40,11 @@ CreateServerScreen.MODES = {
 	{ id = "TIME_TRIAL", label = "Time Trial", icon = MenuIcons.ModeTimeTrial },
 	-- Follow the Leader runs online with an AI leader; Easter Egg Hunt and Grand Prix are offline-only (docs/divergences.md)
 	{ id = "FOLLOW_THE_LEADER", label = "Follow the Leader", icon = MenuIcons.ModeFTL },
+	-- Battle and soccer reuse the existing mode icons (docs/divergences.md). Capture the Flag is online-only upstream.
+	{ id = "SOCCER", label = "Soccer", icon = MenuIcons.ModeTimeTrial },
+	{ id = "FREE_FOR_ALL", label = "Free For All", icon = MenuIcons.ModeNormal },
+	{ id = "THREE_STRIKES", label = "3 Strikes Battle", icon = MenuIcons.ModeNormal },
+	{ id = "CAPTURE_THE_FLAG", label = "Capture The Flag", icon = MenuIcons.ModeFTL },
 } :: { OnlineWidgets.RibbonEntry }
 
 function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel: () -> ()): Handle

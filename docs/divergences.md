@@ -171,3 +171,18 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - Dropped items carry the terrain normal; the snapshot encodes only its x/z as i8 (y rebuilt >= 0), so overhangs past 90 deg are not representable. Dynamic item entries grew 28 -> 30 bytes.
 - Rubber ball retargets every tick and skips finished karts (`KartProxy.finished`), as `computeTarget` does.
 - Track-placed (static) items still have no stored normal; only dropped items tilt.
+
+## Battle and Soccer modes (`ArenaSession`, `SoccerBall`, `ArenaGraph`, `ArenaAI`, `ArenaPresenter`)
+- **Navmesh paths use A* plus a per-root Dijkstra cache** instead of STK's all-pairs Dijkstra parent matrix (`arena_graph.cpp:L220-L265`). Same shortest paths; cause: memory and start-up time on large navmeshes (engine limit).
+- **Ball and puck are a custom 120 Hz solver, not Bullet** (`SoccerBall.lua`). Restitution and friction combine by Bullet's product rule (`triangle_mesh.cpp:L199` track restitution 0.8, kart restitution curve, friction 0.5 / 0), the puck keeps `angular-factor 0 1 0` so it slides. Cause: Bullet cannot be ported (`AGENTS.md`).
+- **No client-side ball prediction.** The ball is interpolated 100 ms behind the server; karts do not predict contact with it. Cause: server-authoritative netcode (`AGENTS.md`).
+- **Kart-ball contact is horizontal** and flyables do not interact with the ball. Cause: engine limit (no 3-D rigid-body kart shape).
+- **Team colours are arrows above the karts**, not the STK hue shift of the kart texture (a textured MeshPart cannot be recoloured). Cause: engine limit.
+- **Spare tires** are navmesh followers (`SpareTire.lua`) drawn as primitive cylinders; the speed fraction is applied to the OpenKart AI cruise speed.
+- **CTF flags are primitive parts** (pole + cloth) coloured per team. Cause: no flag mesh upload yet.
+- **Soccer rescue** returns to the start slot; upstream uses the last valid navmesh position. Cause: simplification (no per-kart navmesh history on the server).
+- **Online team choice** is auto-balanced; STK's `team-choosing` lobby toggle (`server_config.hpp:L241`, default true) is not built yet.
+- **`icy_soccer_field` is meshes only with flat colours.** The media files are absent from the local `stk-assets` checkout and no texture is uploaded (ToS texture inspection pending). Colours are this port's own neutral choices (`track_profiles.ICY_SOCCER_FIELD_PROFILE`). No menu screenshot card either. The puck uses a primitive disc. A human must inspect the upstream textures (banners, field lining) before any texture upload.
+- **`icy_soccer_field` music** is `Snowy` (`track.xml`), already in `MusicCatalog` for `snowmountain` (license `CC-SA`, version unpinned upstream).
+- **Mode icons are reused** (`ModeNormal`, `ModeTimeTrial`, `ModeFTL`); no new image is uploaded for Soccer / Battle / CTF cards.
+- **Soccer tie** is a draw (STK has no overtime), by user decision.

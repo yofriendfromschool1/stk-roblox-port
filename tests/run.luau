@@ -4,6 +4,12 @@
 
 local suites = {
 	{ name = "Units", tests = require("./Units.spec") },
+	{ name = "ArenaGraph", tests = require("./ArenaGraph.spec") },
+	{ name = "SoccerBall", tests = require("./SoccerBall.spec") },
+	{ name = "SoccerWorld", tests = require("./SoccerWorld.spec") },
+	{ name = "BattleModes", tests = require("./BattleModes.spec") },
+	{ name = "ArenaAI", tests = require("./ArenaAI.spec") },
+	{ name = "ArenaSession", tests = require("./ArenaSession.spec") },
 	{ name = "FixedStep", tests = require("./FixedStep.spec") },
 	{ name = "KartSolver", tests = require("./KartSolver.spec") },
 	{ name = "KartVisualMath", tests = require("./KartVisualMath.spec") },

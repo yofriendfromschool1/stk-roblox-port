@@ -44,9 +44,10 @@ export type KartProxy = {
 	isShielded: boolean,
 	hasBomb: boolean,
 	explosionRadius: number?, -- kart_characteristics.xml:L301, L374-L399
-	onExplode: (directHit: boolean, worldTicks: number) -> (),
+	-- `hitterId` is the world id of the kart that owns the flyable (flyable.cpp:L603 World::kartHit(victim, owner)).
+	onExplode: (directHit: boolean, worldTicks: number, hitterId: number?) -> (),
 	onShieldHit: () -> (),
-	onSquash: (durationSec: number, slowdown: number, worldTicks: number) -> (),
+	onSquash: (durationSec: number, slowdown: number, worldTicks: number, hitterId: number?) -> (),
 	onPlungerFace: () -> (),
 	onRubberBandPull: (forceVec: Vec3, grantBoost: boolean) -> (),
 }
@@ -603,7 +604,7 @@ local function triggerExplosionHit(
 				-- absorbed by the same shield (kart.cpp:L1275-L1313).
 				k.onShieldHit()
 			else
-				k.onExplode(isDirect, worldTicks)
+				k.onExplode(isDirect, worldTicks, entry.ownerId)
 			end
 		end
 	end
@@ -640,9 +641,9 @@ local function resolveProjectileKartHit(
 			-- Non-target kart en route gets squashed or detonates active bomb (rubber_ball.cpp:L861-L872)
 			local cfg = ItemTuning.rubberBall
 			if kart.hasBomb then
-				kart.onExplode(true, worldTicks)
+				kart.onExplode(true, worldTicks, entry.ownerId)
 			else
-				kart.onSquash(cfg.SQUASH_DURATION_SEC, cfg.SQUASH_SLOWDOWN, worldTicks)
+				kart.onSquash(cfg.SQUASH_DURATION_SEC, cfg.SQUASH_SLOWDOWN, worldTicks, entry.ownerId)
 			end
 			return false
 		end
@@ -667,7 +668,7 @@ local function resolveProjectileKartHit(
 			entry.keepAliveTicks = FixedStep.timeToTicks(ItemTuning.plunger.BAND_DURATION_SEC)
 			entry.movedToInfinity = true
 			if kart.isShielded then
-				kart.onExplode(true, worldTicks)
+				kart.onExplode(true, worldTicks, entry.ownerId)
 				entry.keepAliveTicks = 0
 				entry.hasHitSomething = true
 			else

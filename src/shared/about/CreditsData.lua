@@ -1122,6 +1122,18 @@ CreditsData.LEDGER = {
 		license = "CC0",
 		scope = "per-file",
 	},
+	{
+		asset = "assets/roblox/tracks/icy_soccer_field.rbxmx, src/shared/track/IcySoccerFieldData.lua, src/shared/track/arena/IcySoccerFieldArenaData.lua (meshes only, flat colours, no textures)",
+		author = 'Jean-Manuel "samuncle" Clémençon, Benau',
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: * stanza)",
+	},
+	{
+		asset = "src/shared/track/arena/OlivermathArenaData.lua (CTF starts and flag bases only)",
+		author = "tracks/olivermath/licenses.txt (see the olivermath rows)",
+		license = "as the olivermath rows",
+		scope = "per-file",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

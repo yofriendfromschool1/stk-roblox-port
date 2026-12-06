@@ -5,6 +5,7 @@
 -- Pure Luau: the server feeds it ranks/positions each fixed step and applies the events it returns.
 -- Mode rules and constants live in the mode modules (STK 1.5 rev 18627 citations there).
 
+local ArenaSession = require("./ArenaSession")
 local EasterEggHunt = require("./EasterEggHunt")
 local FollowTheLeader = require("./FollowTheLeader")
 local GrandPrix = require("./GrandPrix")
@@ -30,6 +31,7 @@ export type GpRow = {
 
 export type Director = {
 	raceType: string,
+	arena: ArenaSession.Session?, -- battle / soccer match (THREE_STRIKES, FREE_FOR_ALL, CAPTURE_THE_FLAG, SOCCER)
 	ftl: FollowTheLeader.State?,
 	egg: EasterEggHunt.State?,
 	eggSet: string?,
@@ -50,6 +52,7 @@ local ModeDirector = {}
 function ModeDirector.new(): Director
 	return {
 		raceType = "NORMAL_RACE",
+		arena = nil,
 		ftl = nil,
 		egg = nil,
 		eggSet = nil,
@@ -82,6 +85,7 @@ export type BeginOptions = {
 -- keep it and re-sort the grid.
 function ModeDirector.begin(d: Director, opts: BeginOptions)
 	d.raceType = opts.raceType
+	d.arena = nil -- the server attaches the match after building it (ModeDirector.attachArena)
 	d.humans = opts.humans
 	d.names = opts.names or {}
 	d.elimTimes = {}
@@ -130,7 +134,16 @@ end
 
 function ModeDirector.isEliminated(d: Director, id: string): boolean
 	local ftl = d.ftl
-	return ftl ~= nil and ftl.alive[id] == false
+	if ftl ~= nil and ftl.alive[id] == false then
+		return true
+	end
+	local arena = d.arena
+	return arena ~= nil and ArenaSession.isEliminated(arena, id)
+end
+
+function ModeDirector.attachArena(d: Director, session: ArenaSession.Session?)
+	d.arena = session
+	d.dirty = true
 end
 
 function ModeDirector.leaderHit(d: Director)
@@ -270,6 +283,13 @@ function ModeDirector.snapshot(d: Director, now: number): { [string]: any }
 			running = d.running,
 			set = d.eggSet,
 		}
+	end
+	local arena = d.arena
+	if arena ~= nil then
+		local a = ArenaSession.snapshot(arena)
+		a.names = d.names
+		a.running = d.running
+		out.arena = a
 	end
 	local gp = d.gp
 	if gp ~= nil then

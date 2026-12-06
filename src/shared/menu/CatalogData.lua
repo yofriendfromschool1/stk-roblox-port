@@ -9,6 +9,7 @@ export type TrackEntry = {
 	defaultLaps: number,
 	screenshotId: string,
 	playable: boolean,
+	arena: string?, -- "battle" | "soccer" for arena tracks (listed only by those menus)
 }
 
 export type KartEntry = {
@@ -188,6 +189,15 @@ local CatalogData = {
 			defaultLaps = 3,
 			screenshotId = "rbxassetid://132772283231401",
 			playable = true,
+		},
+		{
+			id = "icy_soccer_field",
+			name = "Icy Soccer Field",
+			designer = "Jean-Manuel Clémençon & Benau",
+			defaultLaps = 1,
+			screenshotId = "",
+			playable = true,
+			arena = "soccer",
 		},
 	} :: { TrackEntry },
 	karts = {

@@ -180,3 +180,13 @@ Consequences:
 - **FTL end delay:** `FTL_END_DELAY = 2.0` (`follow_the_leader.cpp:L92`, set in `reset()`); the constructor value `5.0` (`:L49`) is replaced by every race start.
 - **Grand Prix grid:** later races sort karts by score ascending (lowest first), ties by larger total time first (`race_manager.hpp:L357-L361`), FTL leader fixed at slot 1.
 - **Mode items:** `ItemTuning.modes` gets `FOLLOW_THE_LEADER` (ftl weights) and `EASTER_EGG_HUNT` (soccer weights, bonus boxes on), per `powerup_manager.cpp:L528-L547`.
+
+## 32. Battle and Soccer Modes (`ArenaSession`, `SoccerBall`, `ArenaGraph`, `ArenaMode*`)
+- **Decision:** `SessionConfig.raceType` gains `THREE_STRIKES`, `FREE_FOR_ALL`, `CAPTURE_THE_FLAG` and `SOCCER`; their options ride in `SessionConfig.arena` (goal target / time limit / hit limit / capture limit / red AI count / team). Capture the Flag is offered online only (`race_setup_screen.cpp`); offline it falls back to Free For All.
+- **Glue:** `ArenaSession` (pure Luau) owns one match: mode rules, the ball, the navmesh AI and team slots. The server calls `ArenaSession.step` once per fixed tick after kart-kart contacts and applies its events (`eliminate`, `finishAll`, `place`); `ModeDirector` only holds a reference (`attachArena`) so `ModeState` carries the HUD snapshot and eliminated karts drop out of the existing loops.
+- **Frames:** the simulation stays in the STK frame (metres, +Z forward). Generated arena data is emitted in Roblox studs with `S = diag(1,1,-1)` and converted back by `ArenaData` at load; only presentation mirrors Z again.
+- **Wire:** the ball / puck pose goes over a separate unreliable `ArenaBall` remote every 4th tick (30 Hz) with a 100 ms `RemoteInterp` buffer on the client; scores, clock, flags, lives and spare tires ride the reliable `ModeState` (0.5 s refresh, 0.1 s while spare tires are out).
+- **Hits:** a hit is a new explosion / squash effect on a kart (flyable owner or swatter attacker credited when known, otherwise a self / unknown hit) or any rescue; `Flyable` passes the owner id to `onExplode` / `onSquash`.
+- **Rescue:** soccer karts return to their start slot, battle karts to the start farthest from every other kart (`BattleSpawn`).
+- **Soccer tie:** a tie at time-up is a draw, as in STK (no overtime); the brief's sudden-death overtime was rejected by the user.
+- **Tracks:** `icy_soccer_field` is the verification slice (meshes only, flat colours). Racing menus never list arena tracks; arena modes list only their own kind (`MenuFlow.tracksFor`). `olivermath` also hosts CTF through its flag bases.

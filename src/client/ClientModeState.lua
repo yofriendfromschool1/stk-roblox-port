@@ -57,6 +57,8 @@ export type Snapshot = {
 	ftl: FtlState?,
 	egg: EggState?,
 	gp: GpState?,
+	-- Battle / soccer match (ArenaSession.snapshot): kind, scores, teams, clock, flags, tires, names ...
+	arena: { [string]: any }?,
 }
 
 local ClientModeState = {}

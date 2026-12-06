@@ -51,6 +51,10 @@ local MODE_LABELS: { [string]: string } = {
 	NORMAL_RACE = "Normal Race",
 	TIME_TRIAL = "Time Trial",
 	FOLLOW_THE_LEADER = "Follow the Leader",
+	SOCCER = "Soccer",
+	THREE_STRIKES = "3 Strikes Battle",
+	FREE_FOR_ALL = "Free For All",
+	CAPTURE_THE_FLAG = "Capture The Flag",
 }
 
 function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBack: () -> ()): Handle

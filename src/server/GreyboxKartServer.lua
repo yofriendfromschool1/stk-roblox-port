@@ -12,6 +12,10 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AIController = require(Shared.ai.AIController)
+local ArenaData = require(Shared.track.ArenaData)
+local ArenaModeTuning = require(Shared.race.modes.ArenaModeTuning)
+local ArenaSession = require(Shared.race.modes.ArenaSession)
+local BattleSpawn = require(Shared.race.modes.BattleSpawn)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
@@ -49,6 +53,8 @@ local SandtrackRoadProbeData = require(Shared.track.SandtrackRoadProbeData)
 local SettingsStore = require("./SettingsStore")
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
 local Standings = require(Shared.race.Standings)
+local SoccerWorld = require(Shared.race.modes.SoccerWorld)
+local TeamAssign = require(Shared.race.modes.TeamAssign)
 local TestDummyKart = require(Shared.race.TestDummyKart)
 local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
 local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
@@ -620,6 +626,11 @@ function GreyboxKartServer.start()
 	modeStateRemote.Name = "ModeState"
 	modeStateRemote.Parent = remotesFolder
 
+	-- Soccer ball / puck pose, ~30 Hz, unreliable (docs/decisions.md §32). Separate from the kart snapshot.
+	local arenaBallRemote = Instance.new("UnreliableRemoteEvent")
+	arenaBallRemote.Name = "ArenaBall"
+	arenaBallRemote.Parent = remotesFolder
+
 	local DIFFICULTY_INDEX: { [string]: number } = {
 		novice = 0,
 		intermediate = 1,
@@ -677,6 +688,16 @@ function GreyboxKartServer.start()
 		sessionConfig.difficulty
 	)
 	local extraAIs: { { id: number, sid: string, state: KartSolver.KartState, ai: AIController.AIState } } = {}
+	-- Battle / soccer match (ArenaSession); `session` is nil in the racing modes. Kart states stay in the STK frame.
+	local arena: {
+		session: ArenaSession.Session?,
+		stateBySid: { [string]: KartSolver.KartState },
+		sidOfState: { [KartSolver.KartState]: string },
+		prevEffect: { [string]: number },
+		hitter: { [string]: string }, -- victim sid -> attacker sid of the hit that just landed
+		ballTicks: number,
+	} =
+		{ session = nil, stateBySid = {}, sidOfState = {}, prevEffect = {}, hitter = {}, ballTicks = 0 }
 	local aiDebug: AiDebugStats.Stats? = if RunService:IsStudio() then {} else nil
 	local localP2State: KartSolver.KartState? = nil
 	local localP2AI: AIController.AIState? = nil
@@ -859,6 +880,12 @@ function GreyboxKartServer.start()
 		localP2State = nil
 		localP2AI = nil
 		localP2Owner = nil
+		arena.session = nil
+		arena.stateBySid = {}
+		arena.sidOfState = {}
+		arena.prevEffect = {}
+		arena.hitter = {}
+		arena.ballTicks = 0
 	end
 
 	-- Swaps the Workspace geometry (and the world query karts raycast against) when a race needs another track.
@@ -926,7 +953,7 @@ function GreyboxKartServer.start()
 		local totalRacers = math.max(
 			1,
 			playerTotal
-				+ (if hasAI then sessionConfig.aiCount else 0)
+				+ (if hasAI or MenuFlow.isArenaRaceType(rt) then sessionConfig.aiCount else 0)
 				+ (if sessionConfig.playMode == "LOCAL_2P" then 1 else 0)
 		)
 		powerupMgr = PowerupManager.new(
@@ -1144,6 +1171,80 @@ function GreyboxKartServer.start()
 			}
 			entry.resetSeq += 1
 			entry.forceSnapshot = true
+		end
+		if MenuFlow.isArenaRaceType(rt) then
+			local aData = ArenaData.get(sessionConfig.trackId)
+			assert(aData ~= nil, "no arena data for " .. sessionConfig.trackId)
+			local acfg: MenuFlow.ArenaConfig = sessionConfig.arena or {}
+			local aiIds: { string } = {}
+			for i = 1, sessionConfig.aiCount do
+				table.insert(aiIds, "ai_" .. tostring(i))
+			end
+			local ids: { string } = table.clone(aiIds)
+			for _, sid in modeHumans do
+				table.insert(ids, sid)
+			end
+			-- Red / blue teams and their start slots for soccer and CTF (world.cpp:L1544-L1606).
+			local teams: { [string]: number } = {}
+			local slots: { [string]: number } = {}
+			if rt == "SOCCER" or rt == "CAPTURE_THE_FLAG" then
+				local specs: { TeamAssign.Human } = {}
+				for _, sid in modeHumans do
+					table.insert(specs, { id = sid, team = acfg.team })
+				end
+				for _, e in TeamAssign.build(aiIds, acfg.redAi or (#aiIds // 2), TeamAssign.autoBalance(specs)) do
+					teams[e.id] = e.team
+					slots[e.id] = e.slot
+				end
+			end
+			local session = ArenaSession.new({
+				arena = aData,
+				raceType = rt,
+				difficulty = sessionConfig.difficulty,
+				ids = ids,
+				humans = modeHumans,
+				teams = teams,
+				slots = slots,
+				config = acfg :: any,
+				seed = 10007 + raceLoadSeq * 31,
+			})
+			arena.session = session
+			extraAIs = {}
+			for i, sid in aiIds do
+				local pos, yaw = ArenaSession.startPose(session, sid)
+				local seed = 10007 + (i + 1) * 7919
+				local aiProf = KartTuning.buildProfileForKart(pickAIKartId(i, profile.kartId), sessionConfig.difficulty)
+				KartAssetHydrator.hydrateKart(aiProf.kartId)
+				local aiState = KartSolver.createState(aiProf, pos, yaw, seed)
+				initRaceProgress(aiState, pos, yaw)
+				modeNames[sid] = modeAiName(aiProf.kartId)
+				table.insert(extraAIs, {
+					id = -100 - i,
+					sid = sid,
+					state = aiState,
+					ai = AIController.createState(
+						activeTrack.drivelineQuadCenters,
+						aiState.pos,
+						seed,
+						activeTrack.drivelineBranches :: any,
+						sessionConfig.difficulty
+					),
+				})
+				arena.stateBySid[sid] = aiState
+				arena.sidOfState[aiState] = sid
+				ArenaSession.addAi(session, sid)
+			end
+			local humanIdx2 = 0
+			for _, entry in entries do
+				humanIdx2 += 1
+				local sid = modeHumans[humanIdx2]
+				local pos, yaw = ArenaSession.startPose(session, sid)
+				ArenaSession.placeKart(entry.state, pos, yaw)
+				arena.stateBySid[sid] = entry.state
+				arena.sidOfState[entry.state] = sid
+				entry.forceSnapshot = true
+			end
+			ModeDirector.attachArena(modeDirector, session)
 		end
 		local loadingPlayers: { Player } = {}
 		for _, entry in entries do
@@ -1571,6 +1672,64 @@ function GreyboxKartServer.start()
 				st.speed = 0.0
 				firstEntry.forceSnapshot = true
 				return true
+			elseif op == "arenaDump" then
+				-- Read-only match telemetry for Studio playtests (ball, score, goal phase, kart poses).
+				local sess = arena.session
+				if sess == nil then
+					return nil
+				end
+				local karts: { [string]: any } = {}
+				for _, sid in sess.ids do
+					local st = arena.stateBySid[sid]
+					if st ~= nil then
+						karts[sid] = {
+							st.pos.x,
+							st.pos.y,
+							st.pos.z,
+							st.speed,
+							sess.teams[sid] or -1,
+							if sess.humans[sid] then 1 else 0,
+							if KartSolver.isRescuing(st) then 1 else 0,
+						}
+					end
+				end
+				local ballBody = sess.ball
+				return {
+					tick = sess.tick,
+					over = sess.over,
+					ball = if ballBody ~= nil
+						then {
+							ballBody.pos.x,
+							ballBody.pos.y,
+							ballBody.pos.z,
+							ballBody.linVel.x,
+							ballBody.linVel.y,
+							ballBody.linVel.z,
+							if ballBody.enabled then 1 else 0,
+						}
+						else nil,
+					soccer = if sess.soccer ~= nil
+						then {
+							red = SoccerWorld.score(sess.soccer, ArenaModeTuning.TEAM_RED),
+							blue = SoccerWorld.score(sess.soccer, ArenaModeTuning.TEAM_BLUE),
+							goalPhase = SoccerWorld.isGoalPhase(sess.soccer),
+							hitter = sess.soccer.ballHitter,
+							winner = sess.soccer.winner,
+						}
+						else nil,
+					values = ArenaSession.kartValues(sess),
+					ctf = if sess.ctf ~= nil
+						then {
+							red = { sess.ctf.red.status, sess.ctf.red.holder or "" },
+							blue = { sess.ctf.blue.status, sess.ctf.blue.holder or "" },
+							redScore = sess.ctf.redScore,
+							blueScore = sess.ctf.blueScore,
+							raceOver = sess.ctf.raceOver,
+							winner = sess.ctf.winner,
+						}
+						else nil,
+					karts = karts,
+				}
 			elseif op == "setRaceTick" then
 				local tTick = math.max(0, math.floor(tonumber(a) or 0))
 				raceClock.raceTick = tTick
@@ -2179,6 +2338,16 @@ function GreyboxKartServer.start()
 		end
 	end)
 
+	-- Kart id used by the flyables / collisions (extraAIs.id, or the human's UserId) -> match sid.
+	local function arenaSidOfKartId(id: number): string?
+		for _, extra in extraAIs do
+			if extra.id == id then
+				return extra.sid
+			end
+		end
+		return tostring(id)
+	end
+
 	local function computeStandingsAndProxies(): ({ [string]: number }, { Flyable.KartProxy })
 		local racers: { TestDummyKart.RacerProgress } = {}
 		local idx = 0
@@ -2277,6 +2446,27 @@ function GreyboxKartServer.start()
 					proxies,
 					KartSolver.makeFlyableProxy(numId, entry.state, rankById[sid] or 2, sessionConfig.difficulty)
 				)
+			end
+		end
+		if arena.session ~= nil then
+			-- Flyable owners: remember who hit whom so the match can credit the attacker (flyable.cpp:L603).
+			for _, p in proxies do
+				local origExplode, origSquash = p.onExplode, p.onSquash
+				local victim = arenaSidOfKartId(p.id)
+				p.onExplode = function(directHit: boolean, worldTicks: number, hitterId: number?)
+					origExplode(directHit, worldTicks, hitterId)
+					local hitter = if hitterId ~= nil then arenaSidOfKartId(hitterId) else nil
+					if victim ~= nil and hitter ~= nil then
+						arena.hitter[victim] = hitter
+					end
+				end
+				p.onSquash = function(durationSec: number, slowdown: number, worldTicks: number, hitterId: number?)
+					origSquash(durationSec, slowdown, worldTicks, hitterId)
+					local hitter = if hitterId ~= nil then arenaSidOfKartId(hitterId) else nil
+					if victim ~= nil and hitter ~= nil then
+						arena.hitter[victim] = hitter
+					end
+				end
 			end
 		end
 		return rankById, proxies
@@ -2488,6 +2678,46 @@ function GreyboxKartServer.start()
 				}
 			end
 
+			local arenaCtx: ArenaSession.Context = {
+				getState = function(sid: string): KartSolver.KartState?
+					return arena.stateBySid[sid]
+				end,
+				query = worldQuery,
+				dt = fixedDt,
+				active = RaceState.isActiveRacePhase(racePhase),
+				itemWorld = itemWorld,
+			}
+
+			-- Apply what the match reported (ArenaSession events): eliminations and the final order finish karts,
+			-- teleports and eliminations are pushed to clients at once.
+			local function applyArenaEvents(evs: { ArenaSession.Event })
+				if #evs == 0 then
+					return
+				end
+				for _, ev in evs do
+					if ev.kind == "eliminate" and ev.id ~= nil then
+						local st = arena.stateBySid[ev.id]
+						if st ~= nil then
+							st.race.raceFinished = true
+							st.race.finishTick = raceTick
+						end
+					elseif ev.kind == "finishAll" and ev.order ~= nil then
+						for i, sid in ev.order do
+							local st = arena.stateBySid[sid]
+							if st ~= nil then
+								st.race.raceFinished = true
+								st.race.finishTick = raceTick + i
+							end
+						end
+						modeLastFinish = { order = ev.order, times = ev.times or {} }
+					end
+				end
+				for _, e in entries do
+					e.forceSnapshot = true
+				end
+				modeDirector.dirty = true
+			end
+
 			-- Debug label for the rescue log (KartSolver.debugDrop): which trigger fired.
 			local function rescueReason(
 				kState: KartSolver.KartState,
@@ -2514,11 +2744,47 @@ function GreyboxKartServer.start()
 				return table.concat(parts, "+")
 			end
 
+			-- Battle / soccer rescue (rescue_animation.cpp:L82 counts it as a hit): soccer karts return to their start
+			-- slot, battle karts to the start farthest from every other kart (world_with_rank.cpp:L175-L215).
+			local function triggerArenaRescue(kState: KartSolver.KartState): boolean
+				local sess = arena.session :: ArenaSession.Session
+				local sid = arena.sidOfState[kState]
+				if sid == nil then
+					return false
+				end
+				local pos, yaw
+				if sess.raceType == "SOCCER" then
+					pos, yaw = ArenaSession.startPose(sess, sid)
+				else
+					local starts: { Math3D.Vec3 } = {}
+					for i, s in sess.arena.battleStarts do
+						starts[i] = s.pos
+					end
+					local others: { Math3D.Vec3 } = {}
+					for osid, st in arena.stateBySid do
+						if osid ~= sid then
+							table.insert(others, st.pos)
+						end
+					end
+					local idx = BattleSpawn.farthestStart(starts, others)
+					pos, yaw = starts[idx], sess.arena.battleStarts[idx].yaw
+				end
+				KartSolver.debugDrop.reason = "arena"
+				local ok = KartSolver.triggerRescue(kState, pos, yaw, { x = 0, y = 1, z = 0 })
+				if ok then
+					applyArenaEvents(ArenaSession.kartHit(sess, sid, nil, arenaCtx))
+				end
+				return ok
+			end
+
 			local function triggerKartRescue(
 				kState: KartSolver.KartState,
 				prof: KartTuning.KartProfile,
 				reason: string?
 			): boolean
+				if arena.session ~= nil then
+					return triggerArenaRescue(kState)
+				end
 				KartSolver.debugDrop.reason = reason or ""
 				local targetPos, targetYawRad, targetQuad, targetBranch = CheckManager.resolveClampedRescuePose(
 					kState.lastRescueQuadIdx,
@@ -2557,6 +2823,55 @@ function GreyboxKartServer.start()
 					warn(string.format("[OpenKart][Rescue] Post-rescue ground check failed: %s", tostring(errReason)))
 				end
 				return KartSolver.triggerRescue(kState, verifiedPos, verifiedYaw, verifiedUp)
+			end
+
+			local function stepArenaAi(extra: { id: number, sid: string, state: KartSolver.KartState })
+				local sess = arena.session :: ArenaSession.Session
+				local st = extra.state
+				local input: KartSolver.KartInput = {
+					accel = 0,
+					brake = false,
+					steer = 0,
+					drift = false,
+					nitro = false,
+					fire = false,
+					lookBack = false,
+				}
+				local wantsRescue = false
+				if arenaCtx.active and not st.race.raceFinished then
+					input, wantsRescue = ArenaSession.aiInput(sess, extra.sid, st, arenaCtx)
+				end
+				if
+					(st.pos.y < activeTrack.voidResetYMeters or st.resetTriggered or wantsRescue)
+					and not KartSolver.isRescuing(st)
+				then
+					triggerKartRescue(st, st.profile, "arena")
+				end
+				local filtered = KartSolver.stepRaceInput(st, input, raceTick, racePhase)
+				appliedInputs[st] = filtered
+				local rank = rankById[extra.sid] or 1
+				KartSolver.stepWithItems(st, filtered, worldQuery, fixedDt, itemWorld, {
+					isServer = true,
+					advanceItemWorld = false,
+					kartId = extra.id,
+					flyableWorld = flyableWorld,
+					allKartProxies = preProxies,
+					drivelineCenters = activeTrack.drivelineQuadCenters,
+					rank = rank,
+					difficulty = sessionConfig.difficulty :: string,
+					rollPowerup = function(_s, ev)
+						rollCounter += 1
+						local seed = math.floor(os.clock() * 1000)
+							+ rollCounter * 7919
+							+ ev.id * 101
+							+ itemWorld.elapsedTicks * 31
+						return powerupMgr:getRandomPowerup(rank, seed, itemWorld.elapsedTicks * fixedDt)
+					end,
+				})
+				if not KartSolver.isRescuing(st) then
+					KartSolver.stepCannons(st, activeTrack.cannons)
+					TrackObjectWorld.collideKart(trackObjectWorld, st, itemWorld.elapsedTicks)
+				end
 			end
 
 			local function recordLapCompletion(kartId: string, holderName: string, completedLapTicks: number?)
@@ -2708,6 +3023,10 @@ function GreyboxKartServer.start()
 
 			for aiIdx, extra in extraAIs do
 				if ModeDirector.isEliminated(modeDirector, extra.sid) then
+					continue
+				end
+				if arena.session ~= nil then
+					stepArenaAi(extra)
 					continue
 				end
 				local extraAnimSuppressed = ItemEffectState.isDriverInputSuppressed(extra.state.itemEffect)
@@ -2953,21 +3272,25 @@ function GreyboxKartServer.start()
 					finishedPlayerCount += 1
 					continue
 				end
-				local pEdgeRescue, nextPDescent = EdgeRescue.evaluate({
-					numWheelsGrounded = KartSolver.countGroundedWheels(entry.state),
-					pos = entry.state.pos,
-					linVelY = entry.state.linVel.y,
-					airborneDescentTicks = entry.state.airborneDescentTicks,
-					racePhase = racePhase,
-					isRescuing = KartSolver.isRescuing(entry.state),
-					hasItemAnimation = ItemEffectState.isDriverInputSuppressed(entry.state.itemEffect),
-					worldQuery = worldQuery,
-					drivelineQuadCenters = activeTrack.drivelineQuadCenters,
-					drivelineBranches = activeTrack.drivelineBranches,
-					activeBranchIdx = entry.state.lastRescueBranchIdx,
-					hintQuadIdx = entry.state.lastRescueQuadIdx,
-					deferToResetContact = modeDirector.egg ~= nil,
-				})
+				local pEdgeRescue, nextPDescent = false, entry.state.airborneDescentTicks
+				-- arenas have no driveline: only the void plane and reset surfaces rescue
+				if arena.session == nil then
+					pEdgeRescue, nextPDescent = EdgeRescue.evaluate({
+						numWheelsGrounded = KartSolver.countGroundedWheels(entry.state),
+						pos = entry.state.pos,
+						linVelY = entry.state.linVel.y,
+						airborneDescentTicks = entry.state.airborneDescentTicks,
+						racePhase = racePhase,
+						isRescuing = KartSolver.isRescuing(entry.state),
+						hasItemAnimation = ItemEffectState.isDriverInputSuppressed(entry.state.itemEffect),
+						worldQuery = worldQuery,
+						drivelineQuadCenters = activeTrack.drivelineQuadCenters,
+						drivelineBranches = activeTrack.drivelineBranches,
+						activeBranchIdx = entry.state.lastRescueBranchIdx,
+						hintQuadIdx = entry.state.lastRescueQuadIdx,
+						deferToResetContact = modeDirector.egg ~= nil,
+					})
+				end
 				entry.state.airborneDescentTicks = nextPDescent
 				if
 					(
@@ -3149,9 +3472,64 @@ function GreyboxKartServer.start()
 							itemWorld.isBattle
 						) > 0
 					then
+						if arena.session ~= nil then
+							local attackerSid = arena.sidOfState[attackerState]
+							for vsid, vst in arena.stateBySid do
+								local eff = vst.itemEffect.effectType
+								if
+									attackerSid ~= nil
+									and vsid ~= attackerSid
+									and eff ~= (arena.prevEffect[vsid] or 0)
+									and arena.hitter[vsid] == nil
+								then
+									arena.hitter[vsid] = attackerSid
+								end
+							end
+						end
 						for _, other in entries do
 							other.forceSnapshot = true
 						end
+					end
+				end
+			end
+
+			if arena.session ~= nil then
+				local sess = arena.session
+				if modeDirector.running ~= arenaCtx.active then
+					modeDirector.running = arenaCtx.active
+					modeDirector.dirty = true
+				end
+				-- Hits: a new explosion / squash effect is a World::kartHit (flyable owner or swatter attacker
+				-- if known, otherwise a self / unknown hit, free_for_all.cpp:L115-L121).
+				for _, sid in sess.ids do
+					local st = arena.stateBySid[sid]
+					if st ~= nil then
+						local eff = st.itemEffect.effectType
+						local prev = arena.prevEffect[sid] or 0
+						if
+							eff ~= prev
+							and (eff == ItemEffectState.EFFECT_EXPLOSION or eff == ItemEffectState.EFFECT_SQUASH)
+						then
+							applyArenaEvents(ArenaSession.kartHit(sess, sid, arena.hitter[sid], arenaCtx))
+						end
+						if eff == ItemEffectState.EFFECT_NONE or eff ~= prev then
+							arena.hitter[sid] = nil
+						end
+						arena.prevEffect[sid] = eff
+					end
+				end
+				applyArenaEvents(ArenaSession.step(sess, arenaCtx))
+				if sess.dirty then
+					modeDirector.dirty = true
+				end
+				if modeDirector.dirty then
+					broadcastModeState(nil)
+				end
+				arena.ballTicks += 1
+				if arena.ballTicks % 4 == 0 then
+					local net = ArenaSession.ballNet(sess)
+					if net ~= nil then
+						arenaBallRemote:FireAllClients(net, stepper:getTick())
 					end
 				end
 			end
@@ -3211,9 +3589,15 @@ function GreyboxKartServer.start()
 		end)
 		debug.profileend()
 
-		if modeDirector.ftl ~= nil then
+		if modeDirector.ftl ~= nil or modeDirector.arena ~= nil then
 			modeBroadcastAccum += dt
-			if modeBroadcastAccum >= 0.5 then
+			local tiresOut = false
+			if modeDirector.arena ~= nil then
+				for _, tire in modeDirector.arena.tires do
+					tiresOut = tiresOut or tire.active
+				end
+			end
+			if modeBroadcastAccum >= (if tiresOut then 0.1 else 0.5) then
 				broadcastModeState(nil)
 			end
 		end

@@ -117,7 +117,8 @@ return {
 			local last = MenuFlow.sanitizeSessionConfig(st.config :: any, false, function(n)
 				return n
 			end)
-			assertEqual(last.trackId, TrackIndex.order[#TrackIndex.order], "pick(n) selects the last playable id")
+			-- arena tracks (icy_soccer_field is last in the index) are never part of the racing random pick
+			assertEqual(last.trackId, "cocoa_temple", "pick(n) selects the last playable racing track")
 			local first = MenuFlow.sanitizeSessionConfig(st.config :: any, false, function(_)
 				return 1
 			end)
@@ -144,7 +145,8 @@ return {
 			assertTrue(LobbyState.setPlayerReady(lobby, 1, true), "host ready")
 			local began = LobbyState.beginVoting(lobby, 1, 0, 25)
 			assertTrue(began, "voting starts")
-			assertEqual(#lobby.voting.candidates, #TrackIndex.order + 1, "tracks + random")
+			-- racing tracks only (icy_soccer_field, the last TrackIndex entry, is a soccer arena) + Random
+			assertEqual(#lobby.voting.candidates, #TrackIndex.order, "21 racing tracks + random")
 			assertEqual(
 				lobby.voting.candidates[#lobby.voting.candidates],
 				MenuFlow.RANDOM_TRACK_ID,
@@ -169,6 +171,9 @@ return {
 			local zenId: string? = nil
 			for _, entry in CatalogData.tracks do
 				assertTrue(type(entry.screenshotId) == "string", entry.id .. " screenshotId is string")
+				if entry.arena ~= nil and entry.screenshotId == "" then
+					continue -- meshes-only arena: no menu card yet (docs/divergences.md)
+				end
 				assertTrue(
 					string.match(entry.screenshotId, "^rbxassetid://%d+$") ~= nil,
 					entry.id .. " screenshotId format: " .. tostring(entry.screenshotId)
@@ -189,7 +194,7 @@ return {
 	{
 		name = "scotland, ravenbridge_mansion, and snowtuxpeak register with zipper and hasGravity materials",
 		fn = function()
-			assertEqual(#TrackIndex.order, 21, "21 tracks registered")
+			assertEqual(#TrackIndex.order, 22, "22 tracks registered (21 racing + icy_soccer_field)")
 			assertTrue(TrackIndex.data.scotland.materials["zipper_collect.png"].isZipper == true, "scotland zipper")
 			assertTrue(
 				TrackIndex.data.ravenbridge_mansion.materials["zipper_mansion.png"].isZipper == true,

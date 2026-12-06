@@ -449,6 +449,8 @@ local authorLbl: TextLabel
 local lapsSpinner: SkinWidgets.Spinner
 local aiSpinner: SkinWidgets.Spinner
 local aiRowFrame: Frame
+local arenaLimitBtn: TextButton
+local arenaOptionBtn: TextButton
 local lapsRowFrame: Frame
 local reverseRowLabel: TextLabel
 local reverseToggleBtn: TextButton
@@ -510,13 +512,27 @@ local function renderScreen()
 		)
 		lapsSpinner.setText(tostring(cfg.laps))
 		aiSpinner.setText(tostring(cfg.aiCount))
-		aiRowFrame.Visible = (cfg.raceType == "NORMAL_RACE" or cfg.raceType == "FOLLOW_THE_LEADER")
+		local isArenaMode = MenuFlow.isArenaRaceType(cfg.raceType)
+		aiRowFrame.Visible = (cfg.raceType == "NORMAL_RACE" or cfg.raceType == "FOLLOW_THE_LEADER" or isArenaMode)
 		-- FTL (follow_the_leader.cpp:L41) and egg hunts have no laps; a Grand Prix takes laps/direction from the cup
 		local isGpConfig = cfg.gpId ~= nil and cfg.gpId ~= ""
-		local noLaps = cfg.raceType == "FOLLOW_THE_LEADER" or cfg.raceType == "EASTER_EGG_HUNT"
+		local noLaps = cfg.raceType == "FOLLOW_THE_LEADER" or cfg.raceType == "EASTER_EGG_HUNT" or isArenaMode
 		lapsRowFrame.Visible = not noLaps and not isGpConfig
-		reverseRowLabel.Visible = not isGpConfig and cfg.raceType ~= "EASTER_EGG_HUNT"
+		reverseRowLabel.Visible = not isGpConfig and cfg.raceType ~= "EASTER_EGG_HUNT" and not isArenaMode
 		reverseToggleBtn.Visible = reverseRowLabel.Visible
+		-- arena options replace the reverse row: limit preset + (soccer: team | battle: 3-Strikes / Free For All)
+		arenaLimitBtn.Visible = isArenaMode and cfg.raceType ~= "THREE_STRIKES"
+		arenaOptionBtn.Visible = isArenaMode
+		if isArenaMode then
+			ClassicSkin.setButtonText(arenaLimitBtn, MenuFlow.arenaLimitLabel(cfg))
+			ClassicSkin.setButtonText(
+				arenaOptionBtn,
+				if cfg.raceType == "SOCCER"
+					then MenuFlow.arenaTeamLabel(cfg)
+					elseif cfg.raceType == "THREE_STRIKES" then "3 Strikes"
+					else "Free For All"
+			)
+		end
 		if reverseToggleBtn then
 			ClassicSkin.setButtonText(reverseToggleBtn, if cfg.reverse then "On" else "Off")
 			ClassicSkin.setButtonSelected(reverseToggleBtn, cfg.reverse == true)
@@ -694,6 +710,12 @@ makeModeCard("TimeTrialBtn", "Time Trial", "ModeTimeTrial", 2, "TIME_TRIAL")
 -- Follow the Leader / Easter Egg Hunt / Grand Prix (race_setup_screen.cpp:L110, L133; Grand Prix uses the gold cup).
 makeModeCard("FollowLeaderBtn", "Follow the Leader", "ModeFTL", 3, "FOLLOW_THE_LEADER")
 makeModeCard("EggHuntBtn", "Easter Egg Hunt", "ModeEaster", 4, "EASTER_EGG_HUNT")
+-- Battle (3-Strikes / Free For All) and Soccer reuse the existing mode icons (docs/divergences.md); Battle only
+-- appears once a battle arena is ported.
+makeModeCard("SoccerBtn", "Soccer", "ModeTimeTrial", 6, "SOCCER")
+if #MenuFlow.tracksFor("THREE_STRIKES") > 0 then
+	makeModeCard("BattleBtn", "Battle", "ModeNormal", 7, "THREE_STRIKES")
+end
 do
 	local gpBtn = ClassicSkin.makeGlassButton(
 		modeGrid,
@@ -817,7 +839,13 @@ for idx, track in ipairs(CatalogData.tracks) do
 	trackCards[track.id] = makeTrackCard(
 		track.id,
 		track.name,
-		string.format("By %s | %d Laps", track.designer, track.defaultLaps),
+		if track.arena ~= nil
+			then string.format(
+				"By %s | %s",
+				track.designer,
+				if track.arena == "soccer" then "Soccer Field" else "Battle Arena"
+			)
+			else string.format("By %s | %d Laps", track.designer, track.defaultLaps),
 		track.screenshotId,
 		idx
 	)
@@ -854,9 +882,16 @@ refreshTrackGrid = function()
 	local choosingCup = cfg.gpId ~= nil and cfg.gpId ~= ""
 	local choosingCupPending = cfg.gpId == ""
 	local eggMode = cfg.raceType == "EASTER_EGG_HUNT"
+	-- racing modes list only racing tracks; Soccer / Battle list only their own arenas
+	local allowed: { [string]: boolean } = {}
+	for _, entry in ipairs(MenuFlow.tracksFor(cfg.raceType)) do
+		allowed[entry.id] = true
+	end
 	randomTrackCard.Visible = not choosingCupPending and not eggMode
 	for trackId, card in pairs(trackCards) do
-		card.Visible = not choosingCupPending and (not eggMode or MenuFlow.trackHasEasterEggs(trackId))
+		card.Visible = not choosingCupPending
+			and allowed[trackId] == true
+			and (not eggMode or MenuFlow.trackHasEasterEggs(trackId))
 	end
 	for _, card in pairs(cupCards) do
 		card.Visible = choosingCupPending
@@ -1292,6 +1327,37 @@ reverseToggleBtn = ClassicSkin.makeGlassButton(
 )
 trackConn(reverseToggleBtn.Activated:Connect(function()
 	MenuFlow.setConfig(menuState, { reverse = not menuState.config.reverse })
+	renderScreen()
+end))
+
+arenaLimitBtn = ClassicSkin.makeGlassButton(
+	configCard,
+	"ArenaLimitBtn",
+	"",
+	UDim2.new(0, 24, 0.62, 0),
+	UDim2.fromOffset(170, 40),
+	trackConn
+)
+arenaLimitBtn.Visible = false
+trackConn(arenaLimitBtn.Activated:Connect(function()
+	MenuFlow.cycleArenaLimit(menuState)
+	renderScreen()
+end))
+arenaOptionBtn = ClassicSkin.makeGlassButton(
+	configCard,
+	"ArenaOptionBtn",
+	"",
+	UDim2.new(0, 210, 0.62, 0),
+	UDim2.fromOffset(170, 40),
+	trackConn
+)
+arenaOptionBtn.Visible = false
+trackConn(arenaOptionBtn.Activated:Connect(function()
+	if menuState.config.raceType == "SOCCER" then
+		MenuFlow.cycleArenaTeam(menuState)
+	else
+		MenuFlow.toggleBattleType(menuState)
+	end
 	renderScreen()
 end))
 

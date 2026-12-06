@@ -3568,8 +3568,9 @@ end
 -- Pushes a kart out of a non-kart obstacle along the horizontal contact normal (nx, nz) (pointing from the
 -- obstacle at the kart) and removes the approaching normal speed relative to the obstacle: Bullet contact
 -- with restitution kart * object where a track object's restitution is 0 (btManifoldResult.cpp:L39-L42,
--- physical_object.cpp default restitution 0). `invMassObstacle` is 0 for a kinematic body. Returns the
--- normal impulse magnitude the obstacle must absorb (opposite direction), 0 when separating.
+-- physical_object.cpp default restitution 0). `invMassObstacle` is 0 for a kinematic body. `restitution`
+-- (optional, default 0) is the combined restitution for obstacles that bounce (the soccer ball).
+-- Returns the normal impulse magnitude the obstacle must absorb (opposite direction), 0 when separating.
 function KartSolver.applyObstacleContact(
 	state: KartState,
 	nx: number,
@@ -3577,7 +3578,8 @@ function KartSolver.applyObstacleContact(
 	depth: number,
 	obstacleVelX: number,
 	obstacleVelZ: number,
-	invMassObstacle: number
+	invMassObstacle: number,
+	restitution: number?
 ): number
 	local invMassKart = getEffectiveInvMass(state)
 	local invSum = invMassKart + invMassObstacle
@@ -3591,7 +3593,9 @@ function KartSolver.applyObstacleContact(
 	local vRelN = (state.linVel.x - obstacleVelX) * nx + (state.linVel.z - obstacleVelZ) * nz
 	local impulse = 0.0
 	if vRelN < 0.0 then
-		impulse = -vRelN / invSum
+		-- `restitution` (default 0, the track-object case) is the Bullet combined value of both bodies:
+		-- the soccer ball passes ball * kart restitution (physics.cpp, btManifoldResult.cpp:L39-L42).
+		impulse = -(1.0 + (restitution or 0.0)) * vRelN / invSum
 		state.linVel.x += nx * impulse * invMassKart
 		state.linVel.z += nz * impulse * invMassKart
 	end

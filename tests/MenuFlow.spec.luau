@@ -19,9 +19,9 @@ end
 
 return {
 	{
-		name = "catalog contains all 21 playable tracks and all 18 official karts",
+		name = "catalog contains all 21 racing tracks, the arena tracks and all 18 official karts",
 		fn = function()
-			assertEqual(#CatalogData.tracks, 21, "track count")
+			assertEqual(#CatalogData.tracks, 22, "track count (21 racing + icy_soccer_field)")
 			local expectedTracks = {
 				"sandtrack",
 				"zengarden",
@@ -49,7 +49,10 @@ return {
 				assertEqual(CatalogData.tracks[i].id, expectedId, "track order " .. i)
 				assertTrue(CatalogData.tracks[i].playable, "track playable: " .. expectedId)
 				assertTrue(CatalogData.tracks[i].screenshotId ~= "", "track screenshotId: " .. expectedId)
+				assertEqual(CatalogData.tracks[i].arena, nil, "racing track is not an arena: " .. expectedId)
 			end
+			assertEqual(CatalogData.tracks[22].id, "icy_soccer_field", "arena track last")
+			assertEqual(CatalogData.tracks[22].arena, "soccer", "icy is a soccer field")
 			assertEqual(#CatalogData.karts, 18, "kart count")
 			local byId: { [string]: boolean } = {}
 			for _, k in ipairs(CatalogData.karts) do
@@ -59,6 +62,126 @@ return {
 			assertTrue(byId["tux"] == true, "tux present")
 			assertTrue(byId["hexley"] == true, "hexley present")
 			assertTrue(byId["pidgin"] == true, "pidgin present")
+		end,
+	},
+	{
+		name = "arena modes list only their arena kind and racing modes never list arenas",
+		fn = function()
+			local race = MenuFlow.tracksFor("NORMAL_RACE")
+			assertEqual(#race, 21, "racing tracks")
+			for _, t in race do
+				assertTrue(t.arena == nil, "no arena in racing list: " .. t.id)
+			end
+			local soccer = MenuFlow.tracksFor("SOCCER")
+			assertEqual(#soccer, 1, "soccer fields")
+			assertEqual(soccer[1].id, "icy_soccer_field", "icy is the soccer field")
+			assertEqual(#MenuFlow.tracksFor("THREE_STRIKES"), 0, "no battle arena ported yet")
+			-- a racing config can never point at an arena, and soccer never at a racing track
+			local cfg = MenuFlow.sanitizeSessionConfig({ raceType = "NORMAL_RACE", trackId = "icy_soccer_field" })
+			assertEqual(cfg.trackId, "sandtrack", "arena rejected in a race")
+			local soccerCfg = MenuFlow.sanitizeSessionConfig({ raceType = "SOCCER", trackId = "sandtrack" })
+			assertEqual(soccerCfg.trackId, "icy_soccer_field", "racing track rejected in soccer")
+			assertEqual(
+				MenuFlow.pickRandomTrackId(function(_n: number): number
+					return 1
+				end, "SOCCER"),
+				"icy_soccer_field",
+				"random soccer track"
+			)
+		end,
+	},
+	{
+		name = "soccer config: goal target XOR time limit, red AI split, clamped values",
+		fn = function()
+			local st = MenuFlow.create()
+			MenuFlow.selectPlayMode(st, "SINGLEPLAYER")
+			MenuFlow.selectRaceType(st, "SOCCER")
+			assertEqual(st.screen, "TRACK", "soccer opens the track screen")
+			assertEqual(st.config.trackId, "icy_soccer_field", "track list switched to soccer fields")
+			local a = st.config.arena :: MenuFlow.ArenaConfig
+			assertEqual(a.goalTarget, 3, "default goals (soccer_world.cpp default)")
+			assertEqual(a.timeLimit, nil, "goal mode has no time limit")
+			assertTrue(st.config.aiCount >= 1, "arena modes need at least one AI")
+			MenuFlow.setConfig(st, { aiCount = 4, arena = { timeLimit = 5, redAi = 9, team = 1 } })
+			a = st.config.arena :: MenuFlow.ArenaConfig
+			assertEqual(a.timeLimit, 30, "time limit clamped to 30 s minimum")
+			assertEqual(a.goalTarget, nil, "time mode drops the goal target")
+			assertEqual(a.redAi, 4, "red AI count clamped to the AI total")
+			assertEqual(a.team, 1, "human joins blue")
+		end,
+	},
+	{
+		name = "battle / CTF config: CTF is online only; FFA defaults to 180 s offline",
+		fn = function()
+			local ffa = MenuFlow.sanitizeSessionConfig({ raceType = "FREE_FOR_ALL" })
+			assertEqual((ffa.arena :: MenuFlow.ArenaConfig).timeLimit, 180, "FFA default time")
+			local ctfOffline =
+				MenuFlow.sanitizeSessionConfig({ raceType = "CAPTURE_THE_FLAG", playMode = "SINGLEPLAYER" })
+			assertEqual(ctfOffline.raceType, "FREE_FOR_ALL", "CTF falls back to FFA offline")
+			local ctfOnline = MenuFlow.sanitizeSessionConfig({ raceType = "CAPTURE_THE_FLAG", playMode = "ONLINE" })
+			assertEqual(ctfOnline.raceType, "CAPTURE_THE_FLAG", "CTF stays online")
+			assertEqual((ctfOnline.arena :: MenuFlow.ArenaConfig).captureLimit, 5, "default capture limit")
+			local two = MenuFlow.sanitizeSessionConfig({ raceType = "SOCCER", playMode = "LOCAL_2P" })
+			assertEqual(two.playMode, "SINGLEPLAYER", "no split-screen arena modes")
+			assertEqual(
+				MenuFlow.sanitizeSessionConfig({ raceType = "NORMAL_RACE" }).arena,
+				nil,
+				"no arena config in a race"
+			)
+		end,
+	},
+	{
+		name = "lobby: soccer offers only soccer fields; switching modes swaps the track; CTF also lists olivermath",
+		fn = function()
+			local LobbyState = require("../src/shared/net/LobbyState")
+			local lobby = LobbyState.create({ raceType = "SOCCER", trackId = "sandtrack" })
+			assertEqual(lobby.settings.trackId, "icy_soccer_field", "soccer lobby starts on a soccer field")
+			assertEqual(lobby.settings.raceType, "SOCCER", "soccer is a valid lobby mode")
+			assertTrue(LobbyState.addPlayer(lobby, 1, "host"), "host joins")
+			assertTrue(LobbyState.setPlayerReady(lobby, 1, true), "host ready")
+			assertTrue(LobbyState.beginVoting(lobby, 1, 0, 25), "voting starts")
+			assertEqual(#lobby.voting.candidates, 2, "one soccer field + Random")
+			assertEqual(lobby.voting.candidates[1], "icy_soccer_field", "the field is offered")
+			local back = LobbyState.create({ raceType = "NORMAL_RACE", trackId = "icy_soccer_field" })
+			assertEqual(back.settings.trackId, "sandtrack", "an arena is never a racing lobby track")
+			local ctfTracks = MenuFlow.tracksFor("CAPTURE_THE_FLAG")
+			assertEqual(#ctfTracks, 1, "CTF track list")
+			assertEqual(ctfTracks[1].id, "olivermath", "olivermath ships CTF flag bases")
+			assertEqual(MenuFlow.arenaHasNavmesh("olivermath"), false, "no navmesh -> no AI karts")
+		end,
+	},
+	{
+		name = "arena config buttons: limit presets wrap, team cycles auto/red/blue, battle type toggles",
+		fn = function()
+			local st = MenuFlow.create()
+			MenuFlow.selectPlayMode(st, "SINGLEPLAYER")
+			MenuFlow.selectRaceType(st, "SOCCER")
+			assertEqual(MenuFlow.arenaLimitLabel(st.config), "Goals: 3", "default soccer limit")
+			local labels: { string } = {}
+			for _ = 1, 6 do
+				MenuFlow.cycleArenaLimit(st)
+				table.insert(labels, MenuFlow.arenaLimitLabel(st.config))
+			end
+			assertEqual(
+				table.concat(labels, ","),
+				"Goals: 5,Goals: 10,Time: 3:00,Time: 5:00,Time: 10:00,Goals: 3",
+				"preset cycle wraps"
+			)
+			assertEqual(MenuFlow.arenaTeamLabel(st.config), "Team: Auto", "default team")
+			MenuFlow.cycleArenaTeam(st)
+			assertEqual(MenuFlow.arenaTeamLabel(st.config), "Team: Red", "first press red")
+			MenuFlow.cycleArenaTeam(st)
+			assertEqual(MenuFlow.arenaTeamLabel(st.config), "Team: Blue", "second press blue")
+			MenuFlow.cycleArenaTeam(st)
+			assertEqual(MenuFlow.arenaTeamLabel(st.config), "Team: Auto", "third press auto")
+			-- the soccer limit survives a re-sanitize (what the server does with the config)
+			MenuFlow.cycleArenaLimit(st)
+			MenuFlow.cycleArenaLimit(st)
+			local server = MenuFlow.sanitizeSessionConfig(st.config :: any)
+			assertEqual((server.arena :: MenuFlow.ArenaConfig).goalTarget, 10, "goal target sent to the server")
+			-- the battle toggle only acts on battle modes
+			MenuFlow.toggleBattleType(st)
+			assertEqual(st.config.raceType, "SOCCER", "toggle ignored in soccer")
 		end,
 	},
 	{

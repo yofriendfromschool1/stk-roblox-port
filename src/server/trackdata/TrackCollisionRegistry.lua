@@ -78,6 +78,9 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 	cocoa_temple = function()
 		return require("./CocoaTempleCollisionData")
 	end,
+	icy_soccer_field = function()
+		return require("./IcySoccerFieldCollisionData")
+	end,
 }
 
 local TrackCollisionRegistry = {}

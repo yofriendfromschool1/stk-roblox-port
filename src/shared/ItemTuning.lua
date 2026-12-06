@@ -348,6 +348,11 @@ ItemTuning.modes = table.freeze({
 	FOLLOW_THE_LEADER = { weightClass = "ftl", haveBonusBoxes = true, isBattle = false, isFollowLeader = true },
 	EASTER_EGG_HUNT = { weightClass = "soccer", haveBonusBoxes = true, isBattle = false, isFollowLeader = false },
 	TUTORIAL = { weightClass = "tutorial", haveBonusBoxes = true, isBattle = false, isFollowLeader = false },
+	-- Battle modes (race_manager.hpp MINOR_MODE_3_STRIKES / FREE_FOR_ALL / CAPTURE_THE_FLAG) all use the battle
+	-- weight list and battle item timings (powerup_manager.cpp:L528-L547); soccer uses the soccer list.
+	THREE_STRIKES = { weightClass = "battle", haveBonusBoxes = true, isBattle = true, isFollowLeader = false },
+	FREE_FOR_ALL = { weightClass = "battle", haveBonusBoxes = true, isBattle = true, isFollowLeader = false },
+	CAPTURE_THE_FLAG = { weightClass = "battle", haveBonusBoxes = true, isBattle = true, isFollowLeader = false },
 })
 
 local function freezeEntry(single: { number }, multi: { number }): PowerupEntry

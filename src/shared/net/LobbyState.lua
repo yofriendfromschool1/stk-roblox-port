@@ -93,6 +93,11 @@ local VALID_RACE_TYPES: { [string]: boolean } = {
 	NORMAL_RACE = true,
 	TIME_TRIAL = true,
 	FOLLOW_THE_LEADER = true, -- Egg Hunt and Grand Prix are offline-only (easter_egg_hunt.cpp:L53-L57)
+	-- Battle and soccer modes, incl. Capture the Flag (online only upstream, race_setup_screen.cpp)
+	THREE_STRIKES = true,
+	FREE_FOR_ALL = true,
+	CAPTURE_THE_FLAG = true,
+	SOCCER = true,
 }
 
 local VALID_DIFFICULTIES: { [string]: boolean } = {
@@ -102,9 +107,10 @@ local VALID_DIFFICULTIES: { [string]: boolean } = {
 	best = true,
 }
 
-local function isPlayableTrack(trackId: string): boolean
-	for _, entry in ipairs(CatalogData.tracks) do
-		if entry.id == trackId and entry.playable then
+-- Racing modes list racing tracks, arena modes their arena kind (MenuFlow.tracksFor).
+local function isPlayableTrack(trackId: string, raceType: string?): boolean
+	for _, entry in ipairs(MenuFlow.tracksFor(raceType)) do
+		if entry.id == trackId then
 			return true
 		end
 	end
@@ -120,11 +126,10 @@ local function isPlayableKart(kartId: string): boolean
 	return false
 end
 
-local function defaultTrackId(): string
-	for _, entry in ipairs(CatalogData.tracks) do
-		if entry.playable then
-			return entry.id
-		end
+local function defaultTrackId(raceType: string?): string
+	local list = MenuFlow.tracksFor(raceType)
+	if list[1] ~= nil then
+		return list[1].id
 	end
 	return "sandtrack"
 end
@@ -212,9 +217,9 @@ function LobbyState.create(initial: { [string]: any }?): Lobby
 	local diff: MenuFlow.Difficulty = if type(src.difficulty) == "string" and VALID_DIFFICULTIES[src.difficulty]
 		then src.difficulty :: MenuFlow.Difficulty
 		else "intermediate"
-	local trackId = if type(src.trackId) == "string" and isPlayableTrack(src.trackId)
+	local trackId = if type(src.trackId) == "string" and isPlayableTrack(src.trackId, raceType)
 		then src.trackId
-		else defaultTrackId()
+		else defaultTrackId(raceType)
 	local laps = math.clamp(if type(src.laps) == "number" then math.floor(src.laps + 0.5) else 5, 1, 20)
 	local maxPlayers =
 		math.clamp(if type(src.maxPlayers) == "number" then math.floor(src.maxPlayers + 0.5) else 8, 2, 20)
@@ -371,7 +376,10 @@ local function applyPatch(state: Lobby, patch: { [string]: any }): (boolean, boo
 			changed = true
 		end
 	end
-	if patch.trackId ~= nil and type(patch.trackId) == "string" and isPlayableTrack(patch.trackId) then
+	local patchRaceType: string = if type(patch.raceType) == "string" and VALID_RACE_TYPES[patch.raceType]
+		then patch.raceType
+		else state.settings.raceType
+	if patch.trackId ~= nil and type(patch.trackId) == "string" and isPlayableTrack(patch.trackId, patchRaceType) then
 		if state.settings.trackId ~= patch.trackId then
 			state.settings.trackId = patch.trackId
 			raceSettingsChanged = true
@@ -415,6 +423,11 @@ local function applyPatch(state: Lobby, patch: { [string]: any }): (boolean, boo
 			state.settings.reverse = patch.reverse
 			raceSettingsChanged = true
 		end
+	end
+	-- the track list follows the mode: switching to / from an arena mode swaps in a fitting track
+	if not isPlayableTrack(state.settings.trackId, state.settings.raceType) then
+		state.settings.trackId = defaultTrackId(state.settings.raceType)
+		raceSettingsChanged = true
 	end
 	if state.settings.raceType == "TIME_TRIAL" then
 		state.settings.aiCount = 0
@@ -581,12 +594,10 @@ function LobbyState.startRace(state: Lobby, actorUserId: number): (boolean, Menu
 	return true, cfg, nil
 end
 
-local function buildPlayableTrackCandidates(): { string }
+local function buildPlayableTrackCandidates(raceType: string?): { string }
 	local out: { string } = {}
-	for _, entry in ipairs(CatalogData.tracks) do
-		if entry.playable then
-			table.insert(out, entry.id)
-		end
+	for _, entry in ipairs(MenuFlow.tracksFor(raceType)) do
+		table.insert(out, entry.id)
 	end
 	-- Last, so the deterministic tiebreak (earliest candidate) never prefers it over a real track.
 	table.insert(out, MenuFlow.RANDOM_TRACK_ID)
@@ -613,7 +624,7 @@ function LobbyState.beginVoting(
 	state.voting.durationSec = duration
 	state.voting.endsAtSec = nowSec + duration
 	state.voting.fastStart = nil
-	state.voting.candidates = buildPlayableTrackCandidates()
+	state.voting.candidates = buildPlayableTrackCandidates(state.settings.raceType)
 	table.clear(state.voting.votes)
 	state.voting.resolved = nil
 	addLog(state, "Voting has started. Pick a kart and vote for a track!")
@@ -661,7 +672,7 @@ local function finishVoting(
 	if trackId == MenuFlow.RANDOM_TRACK_ID then
 		trackId = MenuFlow.pickRandomTrackId(function(n: number): number
 			return rng(n) + 1
-		end)
+		end, state.settings.raceType)
 	end
 	state.settings.trackId = trackId
 	state.settings.laps = winner.laps
@@ -763,7 +774,7 @@ function LobbyState.evaluateVoting(state: Lobby, nowSec: number, rng: ((number) 
 			-- server_lobby.cpp:L2028-L2080 default vote: random track with its default lap count.
 			local pickedTrack = MenuFlow.pickRandomTrackId(function(n: number): number
 				return rngFn(n) + 1
-			end)
+			end, state.settings.raceType)
 			local entry = trackEntryFor(pickedTrack)
 			defaultVote = {
 				trackId = pickedTrack,
