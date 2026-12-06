@@ -113,8 +113,8 @@ export type ObjectProxy = {
 	isSphere: boolean,
 	-- the projectile's owner touched the object (SoccerWorld::setBallHitter, physics.cpp:L362-L367)
 	onHit: (ownerId: number) -> (),
-	-- TrackObjectManager::handleExplosion -> PhysicalObject::handleExplosion(centre, directHit)
-	onExplosion: (centre: Vec3, directHit: boolean) -> (),
+	-- TrackObjectManager::handleExplosion -> PhysicalObject::handleExplosion(centre, directHit, impactVel)
+	onExplosion: (centre: Vec3, directHit: boolean, impactVel: Vec3?) -> (),
 }
 
 export type NetFlyableEntry = {
@@ -611,7 +611,7 @@ local function triggerExplosionHit(
 	-- track_object_manager.cpp:L161-L170): the hit object always feels the direct impulse, the others only when the
 	-- explosion has secondary hits (cake, basketball), scaled with their distance.
 	if directObject ~= nil then
-		directObject.onExplosion(entry.pos, true)
+		directObject.onExplosion(entry.pos, true, entry.vel)
 	end
 	local objects = activeObjects
 	if secondaryHits and objects ~= nil then
@@ -1340,6 +1340,70 @@ function Flyable.segmentIntersectsExpandedOBB(p0: Vec3, p1: Vec3, halfExtents: V
 	return false, math.huge
 end
 
+-- Analytic swept segment [0, 1] vs sphere or vertical cylinder (hockey puck) in the relative frame.
+function Flyable.segmentIntersectsObject(
+	prevProj: Vec3,
+	currProj: Vec3,
+	projRadius: number,
+	obj: ObjectProxy
+): (boolean, number)
+	local p0 = Math3D.sub(prevProj, obj.prevPos)
+	local p1 = Math3D.sub(currProj, obj.pos)
+	local d = Math3D.sub(p1, p0)
+
+	if obj.isSphere then
+		local r = projRadius + obj.radius
+		local qc = Math3D.lenSq(p0) - r * r
+		if qc <= 0.0 then
+			return true, 0.0
+		end
+		local qa = Math3D.lenSq(d)
+		if qa < 1e-12 then
+			return false, math.huge
+		end
+		local qb = 2.0 * Math3D.dot(p0, d)
+		local disc = qb * qb - 4.0 * qa * qc
+		if disc < 0.0 then
+			return false, math.huge
+		end
+		local t = (-qb - math.sqrt(disc)) / (2.0 * qa)
+		if t < 0.0 or t > 1.0 then
+			return false, math.huge
+		end
+		return true, t
+	end
+
+	-- Vertical cylinder (cylinderY): clip Y against [-(halfHeight + projRadius), +(halfHeight + projRadius)]
+	-- and solve the XZ circle inequality over [tMin, tMax].
+	local halfY = obj.halfHeight + projRadius
+	local okY, tMin, tMax = clipSlabAxis(p0.y, d.y, -halfY, halfY, 0.0, 1.0)
+	if not okY then
+		return false, math.huge
+	end
+	local rXZ = projRadius + obj.radius
+	local rSq = rXZ * rXZ
+	local c0 = p0.x * p0.x + p0.z * p0.z - rSq
+	local qx = p0.x + d.x * tMin
+	local qz = p0.z + d.z * tMin
+	if qx * qx + qz * qz <= rSq then
+		return true, tMin
+	end
+	local aXZ = d.x * d.x + d.z * d.z
+	if aXZ < 1e-12 then
+		return false, math.huge
+	end
+	local bXZ = 2.0 * (p0.x * d.x + p0.z * d.z)
+	local discXZ = bXZ * bXZ - 4.0 * aXZ * c0
+	if discXZ < 0.0 then
+		return false, math.huge
+	end
+	local tHit = (-bXZ - math.sqrt(discXZ)) / (2.0 * aXZ)
+	if tHit >= tMin and tHit <= tMax then
+		return true, tHit
+	end
+	return false, math.huge
+end
+
 -- Earliest time of impact in [0, 1] between two flyables moving linearly over one step.
 -- Swept in the relative frame so a fast plunger or bowling ball cannot tunnel through a basketball.
 -- Divergence: Bullet only tests end-of-step overlap, and cylinders are approximated by their
@@ -1795,20 +1859,10 @@ function Flyable.step(
 			end
 		end
 
-		-- Physical objects (soccer ball / puck): the same relative swept test as a kart, against the shape expanded by
-		-- the projectile radius (a sphere is a zero-size box expanded by both radii).
+		-- Physical objects (soccer ball / puck): swept segment vs sphere / vertical cylinder.
 		if objects ~= nil then
 			for objIdx, obj in objects do
-				local half = if obj.isSphere
-					then { x = 0.0, y = 0.0, z = 0.0 }
-					else { x = obj.radius, y = obj.halfHeight, z = obj.radius }
-				local reach = if obj.isSphere then a.radius + obj.radius else a.radius
-				local hitObj, tObj = Flyable.segmentIntersectsExpandedOBB(
-					Math3D.sub(prevA, obj.prevPos),
-					Math3D.sub(a.pos, obj.pos),
-					half,
-					reach
-				)
+				local hitObj, tObj = Flyable.segmentIntersectsObject(prevA, a.pos, a.radius, obj)
 				if hitObj then
 					table.insert(contacts, {
 						tHit = tObj,

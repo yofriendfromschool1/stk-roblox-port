@@ -78,6 +78,12 @@ function ClientModeState.get(): Snapshot?
 	return current
 end
 
+function ClientModeState.clear(): ()
+	current = nil
+	localEggCollected = 0
+	notify()
+end
+
 function ClientModeState.subscribe(cb: (snap: Snapshot?) -> ()): () -> ()
 	table.insert(listeners, cb)
 	cb(current)

@@ -19,6 +19,7 @@ local CameraNormal = require(Shared.camera.CameraNormal)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
+local ClientArenaBall = require("./ClientArenaBall")
 local ClientModeState = require("./ClientModeState")
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
@@ -572,6 +573,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	end
 	FlyablePresentation.clear(flyableVisuals)
 	FlyableHitFx.clear(flyableHitFx)
+	ClientArenaBall.clear()
 	HudState.setBasketballs({})
 	ItemPresentation.clear(itemVisuals)
 	EasterEggPresenter.clear(eggVisuals)
@@ -617,6 +619,7 @@ local function prepareMatchWorldForRace(cfg: any)
 	inputMapper.setSuppressed(true)
 	teardownClientMatch(true)
 	reloadOrientedTrack()
+	ClientArenaBall.initForTrack(activeTrack.trackId, if cfg then cfg.raceType else nil)
 	localItemWorld =
 		ItemWorld.fromArenaSpec(activeTrack :: any, if cfg and cfg.raceType then cfg.raceType else "NORMAL_RACE")
 	localTotalLaps = if cfg and type(cfg.laps) == "number" then cfg.laps else KartTuning.race.DEFAULT_LAPS
@@ -752,6 +755,7 @@ if sessionStateRemote then
 			})
 			inputMapper.setSuppressed(true)
 			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
+			ClientModeState.clear()
 			teardownClientMatch(false)
 			HudState.get().ready = false
 		end
@@ -1182,7 +1186,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 								worldQuery,
 								FixedStep.FIXED_DT,
 								activeTrack.drivelineQuadCenters,
-								localItemWorld.elapsedTicks
+								localItemWorld.elapsedTicks,
+								ClientArenaBall.flyableObjects()
 							)
 							TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, FixedStep.FIXED_DT)
 						end
@@ -1407,6 +1412,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			local lParticipants = RemoteKartPrediction.buildParticipants(remotePrediction, localKartId, localState)
 			-- Predict geometry, velocity and impulse only; attachment transfers arrive from the server.
 			KartSolver.resolveKartKartCollisions(lParticipants, { numKarts = #lParticipants, applyAttachments = false })
+			ClientArenaBall.stepAndCollideLocalKart(
+				localState,
+				localKartId,
+				worldQuery,
+				fixedDt,
+				RaceState.isActiveRacePhase(lPhase)
+			)
 			if IS_STUDIO then
 				Workspace:SetAttribute("OpenKartClientLastMaxPen", KartSolver.measureMaxKartPenetration(lParticipants))
 			end
@@ -1432,7 +1444,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				worldQuery,
 				fixedDt,
 				activeTrack.drivelineQuadCenters,
-				localItemWorld.elapsedTicks
+				localItemWorld.elapsedTicks,
+				ClientArenaBall.flyableObjects()
 			)
 			TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, fixedDt)
 			currPose = capturePose(localState)

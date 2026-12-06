@@ -346,7 +346,7 @@ makeHeader(modeScreen, "Race Setup")
 
 local diffHeader = Instance.new("TextLabel")
 diffHeader.BackgroundTransparency = 1
-diffHeader.Position = UDim2.fromScale(0.02, 0.11)
+diffHeader.Position = UDim2.fromScale(0.02, 0.10)
 diffHeader.Size = UDim2.fromScale(0.96, 0.04)
 diffHeader.Font = ClassicSkin.FONT_BODY
 diffHeader.TextScaled = true
@@ -358,11 +358,11 @@ diffHeader.ZIndex = 12
 diffHeader.Parent = modeScreen
 
 local diffBox =
-	ClassicSkin.makeGlassBox(modeScreen, "DifficultyBox", UDim2.fromScale(0.02, 0.16), UDim2.fromScale(0.96, 0.29), 8)
+	ClassicSkin.makeGlassBox(modeScreen, "DifficultyBox", UDim2.fromScale(0.02, 0.15), UDim2.fromScale(0.96, 0.23), 8)
 
 local gameModeHeader = Instance.new("TextLabel")
 gameModeHeader.BackgroundTransparency = 1
-gameModeHeader.Position = UDim2.fromScale(0.02, 0.47)
+gameModeHeader.Position = UDim2.fromScale(0.02, 0.40)
 gameModeHeader.Size = UDim2.fromScale(0.96, 0.04)
 gameModeHeader.Font = ClassicSkin.FONT_BODY
 gameModeHeader.TextScaled = true
@@ -374,7 +374,7 @@ gameModeHeader.ZIndex = 12
 gameModeHeader.Parent = modeScreen
 
 local gameModeBox =
-	ClassicSkin.makeGlassBox(modeScreen, "GameModeBox", UDim2.fromScale(0.02, 0.52), UDim2.fromScale(0.96, 0.44), 8)
+	ClassicSkin.makeGlassBox(modeScreen, "GameModeBox", UDim2.fromScale(0.02, 0.45), UDim2.fromScale(0.96, 0.51), 8)
 
 -- Screen 3: TRACK SELECT (tracks_and_gp.stkgui)
 local trackScreen = makeScreenFrame("Screen_TRACK")
@@ -455,6 +455,7 @@ local lapsRowFrame: Frame
 local reverseRowLabel: TextLabel
 local reverseToggleBtn: TextButton
 local refreshTrackGrid: () -> () = function() end
+local updateModeGridLayout: () -> () = function() end
 local modeDiffButtons: { [string]: TextButton } = {}
 
 local onlineFlow: OnlineFlow.Handle? = nil
@@ -487,6 +488,9 @@ local function renderScreen()
 
 	local cfg = menuState.config
 	refreshTrackGrid()
+	if menuState.screen == "MODE" then
+		updateModeGridLayout()
+	end
 	for diffId, btn in pairs(modeDiffButtons) do
 		ClassicSkin.setButtonSelected(btn, cfg.difficulty == diffId)
 	end
@@ -527,7 +531,7 @@ local function renderScreen()
 			ClassicSkin.setButtonText(arenaLimitBtn, MenuFlow.arenaLimitLabel(cfg))
 			ClassicSkin.setButtonText(
 				arenaOptionBtn,
-				if cfg.raceType == "SOCCER"
+				if cfg.raceType == "SOCCER" or cfg.raceType == "CAPTURE_THE_FLAG"
 					then MenuFlow.arenaTeamLabel(cfg)
 					elseif cfg.raceType == "THREE_STRIKES" then "3 Strikes"
 					else "Free For All"
@@ -627,8 +631,8 @@ local function fillRibbonButton(btn: TextButton, iconKey: string, title: string)
 	local ico = Instance.new("ImageLabel")
 	ico.Name = "Icon"
 	ico.BackgroundTransparency = 1
-	ico.Position = UDim2.fromScale(0.08, 0.07)
-	ico.Size = UDim2.fromScale(0.84, 0.66)
+	ico.Position = UDim2.fromScale(0.08, 0.06)
+	ico.Size = UDim2.fromScale(0.84, 0.62)
 	ClassicSkin.setMenuIcon(ico, iconKey)
 	ico.ScaleType = Enum.ScaleType.Fit
 	ico.ZIndex = 13
@@ -637,17 +641,20 @@ local function fillRibbonButton(btn: TextButton, iconKey: string, title: string)
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = "Title"
 	lbl.BackgroundTransparency = 1
-	lbl.Position = UDim2.fromScale(0.06, 0.74)
-	lbl.Size = UDim2.fromScale(0.88, 0.19)
+	lbl.Position = UDim2.fromScale(0.05, 0.70)
+	lbl.Size = UDim2.fromScale(0.90, 0.26)
 	lbl.Font = ClassicSkin.FONT_BODY
 	lbl.TextScaled = true
+	lbl.TextWrapped = true
+	lbl.TextTruncate = Enum.TextTruncate.None
 	lbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 	lbl.Text = title
 	lbl.ZIndex = 13
 	lbl:SetAttribute("OpenKartSkinRole", "BodyText")
 	lbl.Parent = btn
 	local textLimit = Instance.new("UITextSizeConstraint")
-	textLimit.MaxTextSize = 20
+	textLimit.MinTextSize = 9
+	textLimit.MaxTextSize = 18
 	textLimit.Parent = lbl
 end
 
@@ -669,74 +676,101 @@ for idx, d in ipairs(diffs) do
 	end))
 end
 
--- race_setup.stkgui:L27-L30 -> 70 % game mode grid, 96 px icons with labels below
+-- Responsive centered UIGridLayout for all Singleplayer game modes (no horizontal clipping).
 local modeGrid = Instance.new("ScrollingFrame")
 modeGrid.Name = "ModeGrid"
-modeGrid.Position = UDim2.fromScale(0.02, 0.025)
-modeGrid.Size = UDim2.fromScale(0.96, 0.95)
+modeGrid.Position = UDim2.fromScale(0, 0)
+modeGrid.Size = UDim2.fromScale(1, 1)
 modeGrid.BackgroundTransparency = 1
 modeGrid.BorderSizePixel = 0
+modeGrid.ClipsDescendants = true
 modeGrid.ScrollBarThickness = 6
-modeGrid.ScrollingDirection = Enum.ScrollingDirection.X
-modeGrid.AutomaticCanvasSize = Enum.AutomaticSize.X
+modeGrid.ScrollingDirection = Enum.ScrollingDirection.Y
+modeGrid.AutomaticCanvasSize = Enum.AutomaticSize.Y
 modeGrid.CanvasSize = UDim2.fromOffset(0, 0)
 modeGrid.ZIndex = 9
 modeGrid.Parent = gameModeBox
-local modeLayout = Instance.new("UIListLayout")
+
+local modePadding = Instance.new("UIPadding")
+modePadding.PaddingLeft = UDim.new(0, 12)
+modePadding.PaddingRight = UDim.new(0, 12)
+modePadding.PaddingTop = UDim.new(0, 10)
+modePadding.PaddingBottom = UDim.new(0, 10)
+modePadding.Parent = modeGrid
+
+local modeLayout = Instance.new("UIGridLayout")
+modeLayout.Name = "ModeGridLayout"
 modeLayout.FillDirection = Enum.FillDirection.Horizontal
 modeLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 modeLayout.VerticalAlignment = Enum.VerticalAlignment.Center
 modeLayout.SortOrder = Enum.SortOrder.LayoutOrder
-modeLayout.Padding = UDim.new(0.05, 0)
+modeLayout.CellSize = UDim2.fromOffset(150, 120)
+modeLayout.CellPadding = UDim2.fromOffset(12, 10)
 modeLayout.Parent = modeGrid
+
+local modeCardCount = 0
 
 local function makeModeCard(name: string, title: string, iconKey: string, order: number, raceType: MenuFlow.RaceType)
 	local btn =
-		ClassicSkin.makeGlassButton(modeGrid, name, "", UDim2.fromScale(0, 0), UDim2.fromScale(1.1, 0.9), trackConn)
+		ClassicSkin.makeGlassButton(modeGrid, name, "", UDim2.fromOffset(0, 0), UDim2.fromOffset(150, 120), trackConn)
 	btn.LayoutOrder = order
-	btn.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(180, 150)
-	limit.Parent = btn
 	fillRibbonButton(btn, iconKey, title)
+	modeCardCount += 1
 
 	trackConn(btn.Activated:Connect(function()
 		MenuFlow.selectRaceType(menuState, raceType)
 		renderScreen()
 	end))
 end
+
 makeModeCard("NormalRaceBtn", "Normal Race", "ModeNormal", 1, "NORMAL_RACE")
 makeModeCard("TimeTrialBtn", "Time Trial", "ModeTimeTrial", 2, "TIME_TRIAL")
 -- Follow the Leader / Easter Egg Hunt / Grand Prix (race_setup_screen.cpp:L110, L133; Grand Prix uses the gold cup).
 makeModeCard("FollowLeaderBtn", "Follow the Leader", "ModeFTL", 3, "FOLLOW_THE_LEADER")
 makeModeCard("EggHuntBtn", "Easter Egg Hunt", "ModeEaster", 4, "EASTER_EGG_HUNT")
--- Soccer uses mode_soccer.png (race_manager.hpp:L178). The Battle card starts 3 Strikes, so it shows mode_3strikes.png
--- (upstream's single Battle card uses mode_weapons.png, race_setup_screen.cpp:L116; docs/divergences.md). It only
--- appears once a battle arena is ported.
-makeModeCard("SoccerBtn", "Soccer", "ModeSoccer", 6, "SOCCER")
-if #MenuFlow.tracksFor("THREE_STRIKES") > 0 then
-	makeModeCard("BattleBtn", "3 Strikes Battle", "Mode3Strikes", 7, "THREE_STRIKES")
-end
 do
 	local gpBtn = ClassicSkin.makeGlassButton(
 		modeGrid,
 		"GrandPrixBtn",
 		"",
-		UDim2.fromScale(0, 0),
-		UDim2.fromScale(1.1, 0.9),
+		UDim2.fromOffset(0, 0),
+		UDim2.fromOffset(150, 120),
 		trackConn
 	)
 	gpBtn.LayoutOrder = 5
-	gpBtn.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	local gpLimit = Instance.new("UISizeConstraint")
-	gpLimit.MaxSize = Vector2.new(180, 150)
-	gpLimit.Parent = gpBtn
 	fillRibbonButton(gpBtn, "ModeGP", "Grand Prix")
+	modeCardCount += 1
 	trackConn(gpBtn.Activated:Connect(function()
 		MenuFlow.selectGrandPrixMode(menuState)
 		renderScreen()
 	end))
 end
+makeModeCard("SoccerBtn", "Soccer", "ModeSoccer", 6, "SOCCER")
+if #MenuFlow.tracksFor("THREE_STRIKES") > 0 then
+	makeModeCard("BattleBtn", "3 Strikes Battle", "Mode3Strikes", 7, "THREE_STRIKES")
+end
+if #MenuFlow.tracksFor("FREE_FOR_ALL") > 0 then
+	makeModeCard("FreeForAllBtn", "Free For All", "ModeWeapons", 8, "FREE_FOR_ALL")
+end
+if #MenuFlow.tracksFor("CAPTURE_THE_FLAG") > 0 then
+	makeModeCard("CaptureFlagBtn", "Capture The Flag", "ModeWeapons", 9, "CAPTURE_THE_FLAG")
+end
+
+updateModeGridLayout = function()
+	local abs = modeGrid.AbsoluteSize
+	local w = if abs.X > 0 then abs.X else 920
+	local h = if abs.Y > 0 then abs.Y else 320
+	local layout = ResponsiveMath.computeModeGridLayout(w, h, modeCardCount)
+	modeLayout.CellSize = UDim2.fromOffset(layout.cellW, layout.cellH)
+	modeLayout.CellPadding = UDim2.fromOffset(layout.padX, layout.padY)
+	modeLayout.VerticalAlignment = if layout.scrollVertical
+		then Enum.VerticalAlignment.Top
+		else Enum.VerticalAlignment.Center
+	modeGrid.ScrollingEnabled = layout.scrollVertical
+end
+
+trackConn(modeGrid:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateModeGridLayout))
+updateModeGridLayout()
 
 -- Populate tracks_and_gp.stkgui (176x132 track cards strictly from playable CatalogData.tracks) in a scrolling
 -- grid, with a Random Track card first, so any number of tracks stays reachable.
@@ -1360,7 +1394,7 @@ arenaOptionBtn = ClassicSkin.makeGlassButton(
 )
 arenaOptionBtn.Visible = false
 trackConn(arenaOptionBtn.Activated:Connect(function()
-	if menuState.config.raceType == "SOCCER" then
+	if menuState.config.raceType == "SOCCER" or menuState.config.raceType == "CAPTURE_THE_FLAG" then
 		MenuFlow.cycleArenaTeam(menuState)
 	else
 		MenuFlow.toggleBattleType(menuState)
@@ -1479,6 +1513,9 @@ if RunService:IsStudio() then
 			renderScreen()
 		elseif req == "MENU" then
 			menuState.screen = "MENU"
+			renderScreen()
+		elseif req == "MODE" then
+			MenuFlow.selectPlayMode(menuState, "SINGLEPLAYER")
 			renderScreen()
 		elseif req == "KART" then
 			menuState.screen = "KART"

@@ -91,8 +91,8 @@ local function objectFor(ball: SoccerBall.Ball, hits: { number }): Flyable.Objec
 		onHit = function(ownerId: number)
 			table.insert(hits, ownerId)
 		end,
-		onExplosion = function(centre: any, directHit: boolean)
-			SoccerBall.handleExplosion(ball, centre, directHit)
+		onExplosion = function(centre: any, directHit: boolean, impactVel: any?)
+			SoccerBall.handleExplosion(ball, centre, directHit, impactVel)
 		end,
 	}
 end
@@ -175,7 +175,7 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "the direct push is always +Z: a bowling ball coming from +Z still sends the puck toward +Z",
+		name = "bowling ball coming from +Z launches the puck forward along -Z (never backwards)",
 		fn = function()
 			local puck = enabledBall(puckSpec(0, 0.359, 0))
 			local owner = newOwner()
@@ -185,7 +185,7 @@ local tests: { TestCase } = {
 			bowl.vel = { x = 0, y = 0, z = -40 }
 			fly(world, owner, { objectFor(puck, {}) }, 40)
 			check(#world.entries == 0, "hit")
-			near(puck.linVel.z, DIRECT_DV, 1e-9, "physical_object.cpp:L724-L727 ignores the hit direction")
+			near(puck.linVel.z, -DIRECT_DV, 1e-9, "forward impact impulse along -Z")
 		end,
 	},
 	{

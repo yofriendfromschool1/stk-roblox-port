@@ -124,7 +124,8 @@ return {
 			assertEqual((ffa.arena :: MenuFlow.ArenaConfig).timeLimit, 180, "FFA default time")
 			local ctfOffline =
 				MenuFlow.sanitizeSessionConfig({ raceType = "CAPTURE_THE_FLAG", playMode = "SINGLEPLAYER" })
-			assertEqual(ctfOffline.raceType, "FREE_FOR_ALL", "CTF falls back to FFA offline")
+			assertEqual(ctfOffline.raceType, "CAPTURE_THE_FLAG", "CTF is allowed in singleplayer")
+			assertEqual((ctfOffline.arena :: MenuFlow.ArenaConfig).captureLimit, 5, "default capture limit")
 			local ctfOnline = MenuFlow.sanitizeSessionConfig({ raceType = "CAPTURE_THE_FLAG", playMode = "ONLINE" })
 			assertEqual(ctfOnline.raceType, "CAPTURE_THE_FLAG", "CTF stays online")
 			assertEqual((ctfOnline.arena :: MenuFlow.ArenaConfig).captureLimit, 5, "default capture limit")

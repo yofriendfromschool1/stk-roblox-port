@@ -539,7 +539,7 @@ local function stepSoccer(sess: Session, ctx: Context, out: { Event })
 	SoccerBall.step(ball, ctx.query, ctx.dt)
 	for _, sid in sess.ids do
 		local st = ctx.getState(sid)
-		if st ~= nil and SoccerBall.collideKart(ball, sess.index[sid], st) then
+		if st ~= nil and SoccerBall.collideKart(ball, sess.index[sid], st, ctx.query) then
 			SoccerWorld.setBallHitter(world, sid)
 		end
 	end
@@ -791,8 +791,8 @@ function ArenaSession.flyableObjects(sess: Session, sidOfKartId: (number) -> str
 					SoccerWorld.setBallHitter(world, sid)
 				end
 			end,
-			onExplosion = function(centre: Vec3, directHit: boolean)
-				SoccerBall.handleExplosion(ball, centre, directHit)
+			onExplosion = function(centre: Vec3, directHit: boolean, impactVel: Vec3?)
+				SoccerBall.handleExplosion(ball, centre, directHit, impactVel)
 			end,
 		}
 		entry = { proxy = proxy, list = { proxy }, holder = holder }

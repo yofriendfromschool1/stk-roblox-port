@@ -245,14 +245,19 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "explosions push the ball like PhysicalObject::handleExplosion: direct hit +Z 500, else away from the centre",
+		name = "explosions push the ball forward on direct hit with impactVel, else away from the centre",
 		fn = function()
 			local puck = SoccerBall.create(puckSpec(0, 0.359, 0))
 			SoccerBall.setEnabled(puck, true)
-			SoccerBall.handleExplosion(puck, { x = 3, y = 0, z = -9 }, true)
-			-- impulse (0, 0, 500) on 20 kg: +25 m/s along world Z, whatever the source direction (stk_config.xml:L252)
-			approx(puck.linVel.z, 25, 1e-6, "direct hit dv")
+			SoccerBall.handleExplosion(puck, { x = 0, y = 0.359, z = 1.3 }, true, { x = 0, y = 0, z = -40 })
+			-- direct hit from +Z moving toward -Z: launches -25 m/s along -Z, never backwards
+			approx(puck.linVel.z, -25, 1e-6, "direct hit dv along -Z")
 			check(puck.linVel.x == 0 and puck.linVel.y == 0, "direct hit has no other component")
+
+			local puckFallback = SoccerBall.create(puckSpec(0, 0.359, 0))
+			SoccerBall.setEnabled(puckFallback, true)
+			SoccerBall.handleExplosion(puckFallback, { x = 0, y = 0, z = -1 }, true)
+			approx(puckFallback.linVel.z, 25, 1e-6, "direct hit fallback along hit normal +Z")
 
 			local ball = SoccerBall.create(sphereSpec(0, 0.919, 0))
 			SoccerBall.setEnabled(ball, true)
@@ -262,7 +267,7 @@ local tests: { TestCase } = {
 			check(ball.linVel.z == 0, "no sideways component")
 
 			local frozen = SoccerBall.create(puckSpec(0, 0.359, 0))
-			SoccerBall.handleExplosion(frozen, { x = 0, y = 0, z = 0 }, true)
+			SoccerBall.handleExplosion(frozen, { x = 0, y = 0, z = 0 }, true, { x = 0, y = 0, z = 40 })
 			check(frozen.linVel.z == 0, "a disabled ball is not pushed")
 		end,
 	},

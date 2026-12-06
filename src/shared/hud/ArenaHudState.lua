@@ -1,0 +1,272 @@
+--!strict
+-- src/shared/hud/ArenaHudState.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Pure view-model and widget-sync logic for ArenaHud (Soccer, Capture The Flag, Free For All, 3 Strikes Battle).
+-- Guarantees complete HUD teardown whenever sessionPhase ~= "RACING" or arena snapshot is nil.
+
+export type State = {
+	lastGoalKey: string,
+	bannerUntil: number,
+	bannerText: string,
+	bannerColor: { number }?,
+}
+
+export type View = {
+	enabled: boolean,
+	barVisible: boolean,
+	redVisible: boolean,
+	blueVisible: boolean,
+	listVisible: boolean,
+	clockVisible: boolean,
+	infoVisible: boolean,
+	bannerVisible: boolean,
+	clockCentered: boolean,
+	redText: string,
+	blueText: string,
+	clockText: string,
+	infoText: string,
+	listText: string,
+	bannerText: string,
+	bannerColor: { number }?,
+}
+
+local ArenaHudState = {}
+
+local RED_RGB = table.freeze({ 196, 44, 40 })
+local BLUE_RGB = table.freeze({ 40, 92, 204 })
+local WHITE_RGB = table.freeze({ 255, 255, 255 })
+
+function ArenaHudState.createState(): State
+	return {
+		lastGoalKey = "",
+		bannerUntil = 0,
+		bannerText = "",
+		bannerColor = nil,
+	}
+end
+
+local function formatClock(sec: number): string
+	sec = math.max(0, math.floor(sec + 0.0))
+	return string.format("%d:%02d", sec // 60, sec % 60)
+end
+
+local function nameOf(a: { [string]: any }, sid: string): string
+	local names = a.names
+	if type(names) == "table" and type(names[sid]) == "string" then
+		return names[sid]
+	end
+	return sid
+end
+
+local function currentClock(snap: { [string]: any }, a: { [string]: any }, serverNow: number): number
+	local t = tonumber(a.clock) or 0
+	if a.running and not a.over then
+		local sentAt = tonumber(snap.sentAt) or serverNow
+		local dt = math.max(0, serverNow - sentAt)
+		t = if a.timed then t - dt else t + dt
+	end
+	return math.max(0, t)
+end
+
+local function listText(a: { [string]: any }, localSid: string, header: string): string
+	local values = a.values
+	if type(values) ~= "table" then
+		return ""
+	end
+	local rows: { { sid: string, v: number } } = {}
+	for sid, v in values do
+		table.insert(rows, { sid = sid, v = tonumber(v) or 0 })
+	end
+	table.sort(rows, function(x, y)
+		if x.v ~= y.v then
+			return x.v > y.v
+		end
+		return x.sid < y.sid
+	end)
+	local eliminated = if type(a.eliminated) == "table" then a.eliminated else {}
+	local out = { header }
+	for _, r in rows do
+		local line = string.format("%s   %d", nameOf(a, r.sid), r.v)
+		if eliminated[r.sid] then
+			line = '<font color="#808080">' .. line .. "</font>"
+		elseif r.sid == localSid then
+			line = '<font color="#ffd84a">' .. line .. "</font>"
+		end
+		table.insert(out, line)
+	end
+	return table.concat(out, "\n")
+end
+
+local function hiddenView(): View
+	return {
+		enabled = false,
+		barVisible = false,
+		redVisible = false,
+		blueVisible = false,
+		listVisible = false,
+		clockVisible = false,
+		infoVisible = false,
+		bannerVisible = false,
+		clockCentered = false,
+		redText = "",
+		blueText = "",
+		clockText = "",
+		infoText = "",
+		listText = "",
+		bannerText = "",
+		bannerColor = nil,
+	}
+end
+
+function ArenaHudState.resetState(state: State)
+	state.lastGoalKey = ""
+	state.bannerUntil = 0
+	state.bannerText = ""
+	state.bannerColor = nil
+end
+
+function ArenaHudState.compute(
+	sessionPhase: string,
+	snap: { [string]: any }?,
+	localSid: string,
+	serverNow: number,
+	clockNow: number,
+	state: State
+): View
+	local a = if snap ~= nil then snap.arena else nil
+	if sessionPhase ~= "RACING" or snap == nil or a == nil then
+		ArenaHudState.resetState(state)
+		return hiddenView()
+	end
+
+	local kind = a.kind
+	local isTeamBar = kind == "SOCCER" or kind == "CAPTURE_THE_FLAG"
+	local barVisible = kind ~= "THREE_STRIKES"
+	local listVisible = kind ~= "SOCCER"
+	local clockCentered = kind == "FREE_FOR_ALL"
+
+	local redText = ""
+	local blueText = ""
+	local clockText = ""
+	local infoText = ""
+	local rowsText = ""
+
+	if kind == "SOCCER" then
+		redText = tostring(a.redScore or 0)
+		blueText = tostring(a.blueScore or 0)
+		clockText = formatClock(currentClock(snap, a, serverNow))
+		infoText = if a.timed then "TIME" else string.format("FIRST TO %d GOALS", tonumber(a.goalTarget) or 3)
+		local key = tostring(a.redScore) .. ":" .. tostring(a.blueScore)
+		if key ~= state.lastGoalKey then
+			if state.lastGoalKey ~= "" and a.goalPhase then
+				local last = nil
+				local scorers = a.scorers
+				if type(scorers) == "table" then
+					last = scorers[#scorers]
+				end
+				local who = if last ~= nil then nameOf(a, last.id) else ""
+				state.bannerText = if last ~= nil and last.correct == false
+					then "OWN GOAL  " .. who
+					else "GOAL!  " .. who
+				state.bannerColor = if last ~= nil and last.team == 0 then RED_RGB else BLUE_RGB
+				state.bannerUntil = clockNow + 3
+			end
+			state.lastGoalKey = key
+		end
+	elseif kind == "CAPTURE_THE_FLAG" then
+		redText = tostring(a.redScore or 0)
+		blueText = tostring(a.blueScore or 0)
+		clockText = formatClock(currentClock(snap, a, serverNow))
+		local function flagText(f: any, color: string): string
+			if type(f) ~= "table" then
+				return ""
+			end
+			if f.status == "held" then
+				return color .. " flag: carried by " .. nameOf(a, tostring(f.holder))
+			elseif f.status == "dropped" then
+				return color .. " flag: dropped"
+			end
+			return color .. " flag: at base"
+		end
+		infoText = flagText(a.red, "Red") .. "  |  " .. flagText(a.blue, "Blue")
+		rowsText = listText(a, localSid, "SCORE")
+	elseif kind == "FREE_FOR_ALL" then
+		clockText = formatClock(currentClock(snap, a, serverNow))
+		local limit = tonumber(a.hitLimit) or 0
+		infoText = if limit > 0 then string.format("FIRST TO %d POINTS", limit) else "FREE FOR ALL"
+		rowsText = listText(a, localSid, "SCORE")
+	elseif kind == "THREE_STRIKES" then
+		rowsText = listText(a, localSid, "LIVES")
+		infoText = "3 STRIKES BATTLE"
+	end
+
+	if a.over then
+		local winner = a.winner
+		local text = "MATCH OVER"
+		local color: { number } = WHITE_RGB
+		if kind == "SOCCER" or kind == "CAPTURE_THE_FLAG" then
+			if winner == 0 then
+				text, color = "RED TEAM WINS", RED_RGB
+			elseif winner == 1 then
+				text, color = "BLUE TEAM WINS", BLUE_RGB
+			else
+				text = "DRAW"
+			end
+		end
+		state.bannerText = text
+		state.bannerColor = color
+		state.bannerUntil = clockNow + 1e6
+	elseif state.bannerUntil ~= 0 and clockNow > state.bannerUntil then
+		state.bannerText = ""
+		state.bannerColor = nil
+		state.bannerUntil = 0
+	end
+
+	local bannerVisible = state.bannerText ~= ""
+
+	return {
+		enabled = true,
+		barVisible = barVisible,
+		redVisible = isTeamBar,
+		blueVisible = isTeamBar,
+		listVisible = listVisible,
+		clockVisible = barVisible,
+		infoVisible = infoText ~= "",
+		bannerVisible = bannerVisible,
+		clockCentered = clockCentered,
+		redText = redText,
+		blueText = blueText,
+		clockText = clockText,
+		infoText = infoText,
+		listText = rowsText,
+		bannerText = state.bannerText,
+		bannerColor = state.bannerColor,
+	}
+end
+
+function ArenaHudState.applyToWidgets(widgets: any, view: View)
+	widgets.gui.Enabled = view.enabled
+	widgets.bar.Visible = view.barVisible
+	widgets.redBox.Visible = view.redVisible
+	widgets.blueBox.Visible = view.blueVisible
+	widgets.list.Visible = view.listVisible
+	widgets.clockLabel.Visible = view.clockVisible
+	widgets.infoLabel.Visible = view.infoVisible
+	widgets.banner.Visible = view.bannerVisible
+
+	if widgets.setClockLayout ~= nil then
+		widgets.setClockLayout(view.clockCentered)
+	end
+
+	widgets.redLabel.Text = view.redText
+	widgets.blueLabel.Text = view.blueText
+	widgets.clockLabel.Text = view.clockText
+	widgets.infoLabel.Text = view.infoText
+	widgets.listLabel.Text = view.listText
+	widgets.banner.Text = view.bannerText
+	if view.bannerColor ~= nil and widgets.setBannerColor ~= nil then
+		widgets.setBannerColor(view.bannerColor[1], view.bannerColor[2], view.bannerColor[3])
+	end
+end
+
+return ArenaHudState

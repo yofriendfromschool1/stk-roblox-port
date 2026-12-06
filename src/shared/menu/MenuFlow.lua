@@ -264,14 +264,10 @@ function MenuFlow.sanitizeSessionConfig(
 			then MenuFlow.RANDOM_TRACK_ID
 			else MenuFlow.pickRandomTrackId(pick, raceType))
 		else defaultTrackId(raceType)
-	-- Arena modes are online-only for CTF (race_setup_screen.cpp offers it only online) and single-seat here.
+	-- Arena modes are single-seat here.
 	if MenuFlow.isArenaRaceType(raceType) then
 		if playMode == "LOCAL_2P" then
 			playMode = "SINGLEPLAYER"
-		end
-		if raceType == "CAPTURE_THE_FLAG" and playMode ~= "ONLINE" then
-			raceType = "FREE_FOR_ALL"
-			trackId = if isPlayableTrack(trackId, raceType) then trackId else defaultTrackId(raceType)
 		end
 	end
 	-- Easter Egg Hunt is solo free-roam (easter_egg_hunt.cpp:L53-L57 "No AI exists for this game mode") and only
@@ -398,7 +394,7 @@ function MenuFlow.sanitizeArenaConfig(raw: any, raceType: string, aiCount: numbe
 end
 
 -- Limit presets the config button cycles (track_info_screen.cpp: soccer goals / time spinners, FFA time / hit limit).
-type LimitPreset = { goals: number?, time: number?, hits: number? }
+type LimitPreset = { goals: number?, time: number?, hits: number?, captures: number? }
 local LIMIT_PRESETS: { [string]: { LimitPreset } } = {
 	SOCCER = {
 		{ goals = 3 },
@@ -415,12 +411,20 @@ local LIMIT_PRESETS: { [string]: { LimitPreset } } = {
 		{ time = 600, hits = 10 },
 		{ time = 600, hits = 20 },
 	},
+	CAPTURE_THE_FLAG = {
+		{ captures = 3 },
+		{ captures = 5 },
+		{ captures = 10 },
+		{ time = 300 },
+		{ time = 600 },
+	},
 }
 
 local function presetMatches(a: ArenaConfig, p: LimitPreset): boolean
 	return (p.goals or 0) == (a.goalTarget or 0)
 		and (p.time or 0) == (a.timeLimit or 0)
 		and (p.hits or 0) == (a.hitLimit or 0)
+		and (p.captures or 0) == (a.captureLimit or 0)
 end
 
 local function formatMinutes(sec: number): string
@@ -442,11 +446,16 @@ function MenuFlow.arenaLimitLabel(cfg: SessionConfig): string
 			return string.format("First to %d hits", a.hitLimit :: number)
 		end
 		return "Time: " .. formatMinutes(a.timeLimit or ArenaModeTuning.FFA_TIME_LIMIT_OFFLINE)
+	elseif cfg.raceType == "CAPTURE_THE_FLAG" then
+		if (a.captureLimit or 0) > 0 then
+			return string.format("Captures: %d", a.captureLimit :: number)
+		end
+		return "Time: " .. formatMinutes(a.timeLimit or ArenaModeTuning.CTF_TIME_LIMIT)
 	end
 	return ""
 end
 
--- Advance to the next limit preset (wraps). No-op for modes without one (3-Strikes, CTF).
+-- Advance to the next limit preset (wraps). No-op for modes without one (3-Strikes).
 function MenuFlow.cycleArenaLimit(state: MenuState): ()
 	local presets = LIMIT_PRESETS[state.config.raceType]
 	local a = state.config.arena
@@ -463,6 +472,10 @@ function MenuFlow.cycleArenaLimit(state: MenuState): ()
 	a.goalTarget = nextPreset.goals
 	a.timeLimit = nextPreset.time
 	a.hitLimit = nextPreset.hits
+	a.captureLimit = nextPreset.captures
+	if state.config.raceType == "CAPTURE_THE_FLAG" and nextPreset.captures == nil then
+		a.captureLimit = 0
+	end
 	state.config.arena = MenuFlow.sanitizeArenaConfig(a, state.config.raceType, state.config.aiCount)
 end
 

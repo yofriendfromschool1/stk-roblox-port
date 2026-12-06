@@ -7,9 +7,13 @@
 -- colour frames only (no images, no off-site text, Roblox Community Standards).
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ArenaHudState = require(Shared.hud.ArenaHudState)
 local ClientModeState = require("../ClientModeState")
+local ClientSessionState = require("../ClientSessionState")
 
 export type Hud = {
 	gui: ScreenGui,
@@ -23,8 +27,9 @@ export type Hud = {
 	list: Frame,
 	listLabel: TextLabel,
 	banner: TextLabel,
-	lastGoalKey: string,
-	bannerUntil: number,
+	state: ArenaHudState.State,
+	setClockLayout: (centered: boolean) -> (),
+	setBannerColor: (r: number, g: number, b: number) -> (),
 }
 
 local ArenaHud = {}
@@ -46,6 +51,11 @@ local function label(parent: Instance, name: string, size: UDim2, pos: UDim2, te
 	l.Text = ""
 	l.Parent = parent
 	return l
+end
+
+function ArenaHud.reset(hud: Hud)
+	local view = ArenaHudState.compute("MENU", nil, "", 0, 0, hud.state)
+	ArenaHudState.applyToWidgets(hud, view)
 end
 
 function ArenaHud.create(): Hud
@@ -70,6 +80,7 @@ function ArenaHud.create(): Hud
 	bar.BackgroundColor3 = PANEL
 	bar.BackgroundTransparency = 0.25
 	bar.BorderSizePixel = 0
+	bar.Visible = false
 	bar.Parent = gui
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
@@ -81,6 +92,7 @@ function ArenaHud.create(): Hud
 	redBox.BorderSizePixel = 0
 	redBox.Size = UDim2.new(0, 96, 1, -8)
 	redBox.Position = UDim2.fromOffset(4, 4)
+	redBox.Visible = false
 	redBox.Parent = bar
 	local redCorner = Instance.new("UICorner")
 	redCorner.CornerRadius = UDim.new(0, 6)
@@ -94,6 +106,7 @@ function ArenaHud.create(): Hud
 	blueBox.AnchorPoint = Vector2.new(1, 0)
 	blueBox.Size = UDim2.new(0, 96, 1, -8)
 	blueBox.Position = UDim2.new(1, -4, 0, 4)
+	blueBox.Visible = false
 	blueBox.Parent = bar
 	local blueCorner = Instance.new("UICorner")
 	blueCorner.CornerRadius = UDim.new(0, 6)
@@ -101,7 +114,9 @@ function ArenaHud.create(): Hud
 	local blueLabel = label(blueBox, "Score", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 30)
 
 	local clockLabel = label(bar, "Clock", UDim2.new(1, -208, 1, 0), UDim2.fromOffset(104, 0), 26)
+	clockLabel.Visible = false
 	local infoLabel = label(gui, "Info", UDim2.fromOffset(360, 22), UDim2.new(0.5, -180, 0, 62), 16)
+	infoLabel.Visible = false
 
 	local list = Instance.new("Frame")
 	list.Name = "List"
@@ -125,8 +140,9 @@ function ArenaHud.create(): Hud
 	local banner = label(gui, "Banner", UDim2.fromOffset(640, 90), UDim2.new(0.5, -320, 0.28, 0), 64)
 	banner.Font = Enum.Font.GothamBlack
 	banner.TextStrokeTransparency = 0.2
+	banner.Visible = false
 
-	return {
+	local hud: Hud = {
 		gui = gui,
 		bar = bar,
 		redBox = redBox,
@@ -138,161 +154,37 @@ function ArenaHud.create(): Hud
 		list = list,
 		listLabel = listLabel,
 		banner = banner,
-		lastGoalKey = "",
-		bannerUntil = 0,
+		state = ArenaHudState.createState(),
+		setClockLayout = function(centered: boolean)
+			if centered then
+				clockLabel.Position = UDim2.fromOffset(0, 0)
+				clockLabel.Size = UDim2.fromScale(1, 1)
+			else
+				clockLabel.Position = UDim2.fromOffset(104, 0)
+				clockLabel.Size = UDim2.new(1, -208, 1, 0)
+			end
+		end,
+		setBannerColor = function(r: number, g: number, b: number)
+			banner.TextColor3 = Color3.fromRGB(r, g, b)
+		end,
 	}
-end
 
-local function formatClock(sec: number): string
-	sec = math.max(0, math.floor(sec + 0.0))
-	return string.format("%d:%02d", sec // 60, sec % 60)
-end
-
-local function nameOf(a: { [string]: any }, sid: string): string
-	local names = a.names
-	if type(names) == "table" and type(names[sid]) == "string" then
-		return names[sid]
-	end
-	return sid
-end
-
-local function currentClock(snap: ClientModeState.Snapshot, a: { [string]: any }): number
-	local t = tonumber(a.clock) or 0
-	if a.running and not a.over then
-		local dt = math.max(0, Workspace:GetServerTimeNow() - snap.sentAt)
-		t = if a.timed then t - dt else t + dt
-	end
-	return math.max(0, t)
-end
-
-local function showBanner(hud: Hud, text: string, color: Color3, seconds: number)
-	hud.banner.Text = text
-	hud.banner.TextColor3 = color
-	hud.bannerUntil = os.clock() + seconds
-end
-
--- Sorted "name  value" rows of the lives (3-Strikes) / score (FFA, CTF) list, local kart highlighted.
-local function listText(a: { [string]: any }, localSid: string, header: string): string
-	local values = a.values
-	if type(values) ~= "table" then
-		return ""
-	end
-	local rows: { { sid: string, v: number } } = {}
-	for sid, v in values do
-		table.insert(rows, { sid = sid, v = tonumber(v) or 0 })
-	end
-	table.sort(rows, function(x, y)
-		if x.v ~= y.v then
-			return x.v > y.v
+	ClientSessionState.subscribe(function(session)
+		if session.phase ~= "RACING" then
+			ArenaHud.reset(hud)
 		end
-		return x.sid < y.sid
 	end)
-	local eliminated = if type(a.eliminated) == "table" then a.eliminated else {}
-	local out = { header }
-	for _, r in rows do
-		local line = string.format("%s   %d", nameOf(a, r.sid), r.v)
-		if eliminated[r.sid] then
-			line = '<font color="#808080">' .. line .. "</font>"
-		elseif r.sid == localSid then
-			line = '<font color="#ffd84a">' .. line .. "</font>"
-		end
-		table.insert(out, line)
-	end
-	return table.concat(out, "\n")
+
+	return hud
 end
 
 function ArenaHud.step(hud: Hud)
+	local phase = ClientSessionState.get().phase
 	local snap = ClientModeState.get()
-	local a = if snap ~= nil then snap.arena else nil
-	if snap == nil or a == nil then
-		hud.gui.Enabled = false
-		hud.lastGoalKey = ""
-		return
-	end
-	hud.gui.Enabled = true
 	local localSid = tostring(Players.LocalPlayer.UserId)
-	local kind = a.kind
-	local isTeamBar = kind == "SOCCER" or kind == "CAPTURE_THE_FLAG"
-	hud.bar.Visible = true
-	hud.list.Visible = not (kind == "SOCCER")
-	hud.redBox.Visible = isTeamBar
-	hud.blueBox.Visible = isTeamBar
-
-	if kind == "SOCCER" then
-		hud.redLabel.Text = tostring(a.redScore or 0)
-		hud.blueLabel.Text = tostring(a.blueScore or 0)
-		hud.clockLabel.Text = formatClock(currentClock(snap, a))
-		hud.infoLabel.Text = if a.timed then "TIME" else string.format("FIRST TO %d GOALS", tonumber(a.goalTarget) or 3)
-		local key = tostring(a.redScore) .. ":" .. tostring(a.blueScore)
-		if key ~= hud.lastGoalKey then
-			if hud.lastGoalKey ~= "" and a.goalPhase then
-				local last = nil
-				local scorers = a.scorers
-				if type(scorers) == "table" then
-					last = scorers[#scorers]
-				end
-				local who = if last ~= nil then nameOf(a, last.id) else ""
-				local teamColor = if last ~= nil and last.team == 0 then RED else BLUE
-				showBanner(
-					hud,
-					if last ~= nil and last.correct == false then "OWN GOAL  " .. who else "GOAL!  " .. who,
-					teamColor,
-					3
-				)
-			end
-			hud.lastGoalKey = key
-		end
-	elseif kind == "CAPTURE_THE_FLAG" then
-		hud.redLabel.Text = tostring(a.redScore or 0)
-		hud.blueLabel.Text = tostring(a.blueScore or 0)
-		hud.clockLabel.Text = formatClock(currentClock(snap, a))
-		local function flagText(f: any, color: string): string
-			if type(f) ~= "table" then
-				return ""
-			end
-			if f.status == "held" then
-				return color .. " flag: carried by " .. nameOf(a, tostring(f.holder))
-			elseif f.status == "dropped" then
-				return color .. " flag: dropped"
-			end
-			return color .. " flag: at base"
-		end
-		hud.infoLabel.Text = flagText(a.red, "Red") .. "  |  " .. flagText(a.blue, "Blue")
-		hud.list.Visible = true
-		hud.listLabel.Text = listText(a, localSid, "SCORE")
-	elseif kind == "FREE_FOR_ALL" then
-		hud.redBox.Visible = false
-		hud.blueBox.Visible = false
-		hud.clockLabel.Position = UDim2.fromOffset(0, 0)
-		hud.clockLabel.Size = UDim2.fromScale(1, 1)
-		hud.clockLabel.Text = formatClock(currentClock(snap, a))
-		local limit = tonumber(a.hitLimit) or 0
-		hud.infoLabel.Text = if limit > 0 then string.format("FIRST TO %d POINTS", limit) else "FREE FOR ALL"
-		hud.listLabel.Text = listText(a, localSid, "SCORE")
-	elseif kind == "THREE_STRIKES" then
-		hud.bar.Visible = false
-		hud.infoLabel.Text = "3 STRIKES BATTLE"
-		hud.listLabel.Text = listText(a, localSid, "LIVES")
-	end
-
-	if a.over then
-		local winner = a.winner
-		local text = "MATCH OVER"
-		local color = Color3.new(1, 1, 1)
-		if kind == "SOCCER" or kind == "CAPTURE_THE_FLAG" then
-			if winner == 0 then
-				text, color = "RED TEAM WINS", RED
-			elseif winner == 1 then
-				text, color = "BLUE TEAM WINS", BLUE
-			else
-				text = "DRAW"
-			end
-		end
-		showBanner(hud, text, color, 1e6)
-	elseif hud.bannerUntil ~= 0 and os.clock() > hud.bannerUntil then
-		hud.banner.Text = ""
-		hud.bannerUntil = 0
-	end
+	local view =
+		ArenaHudState.compute(phase, snap :: any, localSid, Workspace:GetServerTimeNow(), os.clock(), hud.state)
+	ArenaHudState.applyToWidgets(hud, view)
 end
 
 return ArenaHud

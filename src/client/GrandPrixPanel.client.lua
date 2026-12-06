@@ -233,6 +233,7 @@ continueBtn.Activated:Connect(function()
 	end
 	if gp.phase == "FINAL" then
 		gui.Enabled = false
+		ClientModeState.clear()
 		command:FireServer("RETURN_TO_MENU")
 	elseif gp.phase == "STANDINGS" then
 		command:FireServer("GP_NEXT")

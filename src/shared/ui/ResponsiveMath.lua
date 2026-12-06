@@ -7,6 +7,16 @@ export type DeviceClass = "phone" | "tablet" | "desktop"
 
 export type Rect = { x: number, y: number, width: number, height: number }
 
+export type ModeGridLayout = {
+	cols: number,
+	rows: number,
+	cellW: number,
+	cellH: number,
+	padX: number,
+	padY: number,
+	scrollVertical: boolean,
+}
+
 local ResponsiveMath = {}
 
 -- Apple HIG / Material minimum comfortable touch target, in pixels.
@@ -71,6 +81,56 @@ function ResponsiveMath.fitRows(
 	local pitch = rowHeight + rowGap
 	local visible = math.clamp(math.floor((boxHeight + rowGap) / pitch), 0, rowCount)
 	return visible, visible < rowCount
+end
+
+-- Responsive centered UIGridLayout math for the Singleplayer "Select a game mode" box.
+-- Guarantees cols * cellW + (cols - 1) * padX <= innerW so cards never clip horizontally.
+function ResponsiveMath.computeModeGridLayout(containerW: number, containerH: number, cardCount: number): ModeGridLayout
+	local count = math.max(1, cardCount)
+	local innerW = math.max(120, containerW - 24)
+	local innerH = math.max(120, containerH - 20)
+
+	local cols: number
+	local padX: number
+	local padY: number
+	if innerW >= 520 and count <= 10 then
+		cols = math.min(5, count)
+		padX = 12
+		padY = 10
+	else
+		cols = math.min(3, count)
+		padX = 8
+		padY = 8
+	end
+
+	local rows = math.ceil(count / cols)
+	local rawCellW = math.floor((innerW - padX * (cols - 1)) / cols)
+	local cellW = math.clamp(rawCellW, 72, 190)
+	-- Clamp against rawCellW if innerW is tight so total width never exceeds innerW.
+	if cols * cellW + padX * (cols - 1) > innerW then
+		cellW = math.max(32, rawCellW)
+	end
+
+	local maxCellH = math.floor((innerH - padY * (rows - 1)) / rows)
+	local cellH: number
+	local scrollVertical: boolean
+	if maxCellH >= 86 then
+		cellH = math.clamp(maxCellH, 86, 156)
+		scrollVertical = false
+	else
+		cellH = math.clamp(math.floor(cellW * 0.85), 76, 128)
+		scrollVertical = true
+	end
+
+	return {
+		cols = cols,
+		rows = rows,
+		cellW = cellW,
+		cellH = cellH,
+		padX = padX,
+		padY = padY,
+		scrollVertical = scrollVertical,
+	}
 end
 
 return ResponsiveMath

@@ -17,7 +17,9 @@ local ArenaModeTuning = require(Shared.race.modes.ArenaModeTuning)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local RemoteInterp = require(Shared.net.RemoteInterp)
 
+local ClientArenaBall = require("../ClientArenaBall")
 local ClientModeState = require("../ClientModeState")
+local ClientSessionState = require("../ClientSessionState")
 
 export type Controller = {
 	folder: Folder,
@@ -82,6 +84,7 @@ function ArenaPresenter.connect(ctrl: Controller)
 			if type(net) ~= "table" or #net < 14 then
 				return
 			end
+			ClientArenaBall.onServerBall(net)
 			-- sim frame -> Roblox frame (z mirrored): rotation q = (w, -x, -y, z)
 			RemoteInterp.push(ctrl.ballBuffer, {
 				serverTime = Workspace:GetServerTimeNow(),
@@ -145,18 +148,25 @@ local function stepBall(ctrl: Controller)
 	if part == nil then
 		return
 	end
-	local pose = RemoteInterp.sample(ctrl.ballBuffer, Workspace:GetServerTimeNow() - INTERP_DELAY_SEC)
-	if pose == nil then
-		return
+	local predPos, predRot = ClientArenaBall.getRenderPose(1.0)
+	local pos: { x: number, y: number, z: number }
+	local r: { w: number, x: number, y: number, z: number }
+	if predPos ~= nil and predRot ~= nil then
+		pos = predPos
+		r = predRot
+	else
+		local pose = RemoteInterp.sample(ctrl.ballBuffer, Workspace:GetServerTimeNow() - INTERP_DELAY_SEC)
+		if pose == nil then
+			return
+		end
+		pos = pose.pos
+		r = pose.rot
 	end
-	local r = pose.rot
-	local cf = CFrame.new(pose.pos.x, pose.pos.y, pose.pos.z, r.x, r.y, r.z, r.w)
+	local cf = CFrame.new(pos.x, pos.y, pos.z, r.x, r.y, r.z, r.w)
 	if part:GetAttribute("Shape") == "cylinderY" then
 		-- the puck only spins about the vertical: keep the disc flat, apply just its yaw
 		local _, yaw, _ = cf:ToEulerAnglesYXZ()
-		cf = CFrame.new(pose.pos.x, pose.pos.y, pose.pos.z)
-			* CFrame.Angles(0, yaw, 0)
-			* CFrame.Angles(0, 0, math.pi / 2)
+		cf = CFrame.new(pos.x, pos.y, pos.z) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	end
 	part.CFrame = cf
 end
@@ -340,9 +350,10 @@ local function clearArrows()
 end
 
 function ArenaPresenter.step(ctrl: Controller, dt: number)
+	local phase = ClientSessionState.get().phase
 	local snap = ClientModeState.get()
 	local a = if snap ~= nil then snap.arena else nil
-	if a == nil then
+	if phase ~= "RACING" or a == nil then
 		if ctrl.ballPart ~= nil or next(ctrl.flags) ~= nil or #ctrl.tires > 0 then
 			clearBall(ctrl)
 			clearFlags(ctrl)

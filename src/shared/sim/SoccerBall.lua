@@ -274,16 +274,80 @@ local function applyFactors(ball: Ball)
 	ball.angVel.z *= af.z
 end
 
--- PhysicalObject::handleExplosion (physical_object.cpp:L721-L748): a direct hit adds a central impulse of
--- (0, 0, impulse-objects) along world +Z whatever the projectile's direction; any other explosion pushes the body away
--- from its centre with impulse * diff / |diff|^2 ("somewhat larger, which is actually more fun"). stk_config.xml:L252
--- gives impulse-objects = 500. Bullet's applyCentralImpulse changes the velocity by impulse * invMass * linearFactor.
-function SoccerBall.handleExplosion(ball: Ball, centre: Vec3, directHit: boolean)
+-- Direct projectile hit (bowling ball, cake, basketball) on the soccer ball / puck:
+-- launches along the forward impact vector (combining the front-face hit normal `ball.pos - centre` with
+-- `impactVel`, strictly enforcing `impulse:Dot(impactVel) > 0` so a forward shot never knocks the puck backwards).
+-- Indirect explosions push away from the blast centre scaled by 1 / |diff|^2 (`physical_object.cpp:L721-L748`).
+function SoccerBall.handleExplosion(ball: Ball, centre: Vec3, directHit: boolean, impactVel: Vec3?)
 	if not ball.enabled then
 		return
 	end
 	local ix, iy, iz = 0.0, 0.0, ItemTuning.EXPLOSION_IMPULSE_OBJECTS
-	if not directHit then
+	if directHit then
+		local nx = ball.pos.x - centre.x
+		local ny = if ball.isSphere and (impactVel == nil or math.abs(impactVel.y) >= 1.0)
+			then math.max(0.0, ball.pos.y - centre.y)
+			else 0.0
+		local nz = ball.pos.z - centre.z
+		local nLen = math.sqrt(nx * nx + ny * ny + nz * nz)
+		local hasNormal = nLen > 1e-6
+		if hasNormal then
+			nx, ny, nz = nx / nLen, ny / nLen, nz / nLen
+		end
+
+		local vx, vy, vz = 0.0, 0.0, 0.0
+		local hasVel = false
+		if impactVel ~= nil then
+			local vLenXZ = math.sqrt(impactVel.x * impactVel.x + impactVel.z * impactVel.z)
+			if vLenXZ > 1e-4 then
+				vx, vy, vz = impactVel.x / vLenXZ, 0.0, impactVel.z / vLenXZ
+				hasVel = true
+			else
+				local vLen3 =
+					math.sqrt(impactVel.x * impactVel.x + impactVel.y * impactVel.y + impactVel.z * impactVel.z)
+				if vLen3 > 1e-4 then
+					vx, vy, vz = impactVel.x / vLen3, impactVel.y / vLen3, impactVel.z / vLen3
+					hasVel = true
+				end
+			end
+		end
+
+		local dx, dy, dz = 0.0, 0.0, 1.0
+		if hasVel and hasNormal then
+			local dotNV = nx * vx + ny * vy + nz * vz
+			if dotNV < 0.0 then
+				-- Clamp any backward normal component (e.g. edge/deep contact) so it never reverses the shot.
+				nx -= vx * dotNV
+				ny -= vy * dotNV
+				nz -= vz * dotNV
+				local cLen = math.sqrt(nx * nx + ny * ny + nz * nz)
+				if cLen > 1e-6 then
+					nx, ny, nz = nx / cLen, ny / cLen, nz / cLen
+				else
+					nx, ny, nz = vx, vy, vz
+				end
+			end
+			local bx = 0.45 * nx + 0.55 * vx
+			local by = 0.45 * ny + 0.55 * vy
+			local bz = 0.45 * nz + 0.55 * vz
+			local bLen = math.sqrt(bx * bx + by * by + bz * bz)
+			if bLen > 1e-6 then
+				dx, dy, dz = bx / bLen, by / bLen, bz / bLen
+			else
+				dx, dy, dz = vx, vy, vz
+			end
+			if dx * vx + dy * vy + dz * vz <= 0.1 then
+				dx, dy, dz = vx, vy, vz
+			end
+		elseif hasVel then
+			dx, dy, dz = vx, vy, vz
+		elseif hasNormal then
+			dx, dy, dz = nx, ny, nz
+		end
+		ix = dx * ItemTuning.EXPLOSION_IMPULSE_OBJECTS
+		iy = dy * ItemTuning.EXPLOSION_IMPULSE_OBJECTS
+		iz = dz * ItemTuning.EXPLOSION_IMPULSE_OBJECTS
+	else
 		local dx, dy, dz = ball.pos.x - centre.x, ball.pos.y - centre.y, ball.pos.z - centre.z
 		local len2 = dx * dx + dy * dy + dz * dz
 		if len2 < 1e-6 then
@@ -357,12 +421,7 @@ end
 
 -- ===== Kart contact =====
 
-local function rectCircleContact(
-	state: KartSolver.KartState,
-	cx: number,
-	cz: number,
-	radius: number
-): (number?, number?, number?)
+local function kartXZBasis(state: KartSolver.KartState): (number, number, number, number)
 	local right, _, fwd = Math3D.quatBasis(state.rot)
 	local rl = math.sqrt(right.x * right.x + right.z * right.z)
 	local fl = math.sqrt(fwd.x * fwd.x + fwd.z * fwd.z)
@@ -374,66 +433,156 @@ local function rectCircleContact(
 	if fl > 1e-6 then
 		fx, fz = fwd.x / fl, fwd.z / fl
 	end
+	return rx, rz, fx, fz
+end
+
+-- Returns (depth, outNx, outNz) where (outNx, outNz) points from the kart bumper outward toward the ball/puck.
+local function sweptRectCircleContact(
+	state: KartSolver.KartState,
+	ballPrevX: number,
+	ballPrevZ: number,
+	ballCurX: number,
+	ballCurZ: number,
+	radius: number
+): (number?, number?, number?)
+	local rx, rz, fx, fz = kartXZBasis(state)
 	local hw, hl = 0.5 * state.profile.width, 0.5 * state.profile.length
-	local dx, dz = cx - state.pos.x, cz - state.pos.z
+	local dx, dz = ballCurX - state.pos.x, ballCurZ - state.pos.z
 	local u = dx * rx + dz * rz
 	local w = dx * fx + dz * fz
 	local qu, qw = math.clamp(u, -hw, hw), math.clamp(w, -hl, hl)
 	local ex, ez = u - qu, w - qw
 	local dist = math.sqrt(ex * ex + ez * ez)
-	if dist > radius then
+	local SKIN = 0.002
+
+	if dist <= radius then
+		if dist > 1e-6 then
+			local lnx, lnz = ex / dist, ez / dist
+			return (radius - dist) + SKIN, lnx * rx + lnz * fx, lnx * rz + lnz * fz
+		end
+		local pu, pw = hw - math.abs(u), hl - math.abs(w)
+		if pu < pw then
+			local s = if u >= 0 then 1.0 else -1.0
+			return radius + pu + SKIN, s * rx, s * rz
+		end
+		local s = if w >= 0 then 1.0 else -1.0
+		return radius + pw + SKIN, s * fx, s * fz
+	end
+
+	-- Swept check in kart local XZ so high-speed relative motion cannot tunnel past the bumper.
+	local kPrev = state.prevPos or state.pos
+	local pdx, pdz = ballPrevX - kPrev.x, ballPrevZ - kPrev.z
+	local u0 = pdx * rx + pdz * rz
+	local w0 = pdx * fx + pdz * fz
+	local du, dw = u - u0, w - w0
+	local segLenSq = du * du + dw * dw
+	if segLenSq < 1e-10 then
 		return nil
 	end
-	if dist > 1e-6 then
-		local lx, lz = -ex / dist, -ez / dist
-		return radius - dist, lx * rx + lz * fx, lx * rz + lz * fz
+
+	-- Sample closest approach along the relative segment [0, 1] using 4 subdivisions + analytic OBB distance.
+	local bestT = 1.0
+	local bestDist = dist
+	for k = 0, 8 do
+		local t = k / 8
+		local ut = u0 + du * t
+		local wt = w0 + dw * t
+		local qut, qwt = math.clamp(ut, -hw, hw), math.clamp(wt, -hl, hl)
+		local dtSq = (ut - qut) * (ut - qut) + (wt - qwt) * (wt - qwt)
+		if dtSq <= radius * radius then
+			local d = math.sqrt(dtSq)
+			if d < bestDist or bestDist > radius then
+				bestDist = d
+				bestT = t
+			end
+			break
+		end
 	end
-	local pu, pw = hw - math.abs(u), hl - math.abs(w)
-	if pu < pw then
-		local s = if u >= 0 then -1.0 else 1.0
-		return radius + pu, s * rx, s * rz
+
+	if bestDist > radius then
+		return nil
 	end
-	local s = if w >= 0 then -1.0 else 1.0
-	return radius + pw, s * fx, s * fz
+
+	local uh = u0 + du * bestT
+	local wh = w0 + dw * bestT
+	local qhu, qhw = math.clamp(uh, -hw, hw), math.clamp(wh, -hl, hl)
+	local ehx, ehz = uh - qhu, wh - qhw
+	local ehl = math.sqrt(ehx * ehx + ehz * ehz)
+	local lnx: number, lnz: number
+	if ehl > 1e-6 then
+		lnx, lnz = ehx / ehl, ehz / ehl
+	else
+		local pu, pw = hw - math.abs(uh), hl - math.abs(wh)
+		if pu < pw then
+			lnx, lnz = if uh >= 0 then 1.0 else -1.0, 0.0
+		else
+			lnx, lnz = 0.0, if wh >= 0 then 1.0 else -1.0
+		end
+	end
+	local depth = (hw * math.abs(lnx) + hl * math.abs(lnz) + radius - (u * lnx + w * lnz)) + SKIN
+	if depth <= 0 then
+		return nil
+	end
+	return depth, lnx * rx + lnz * fx, lnx * rz + lnz * fz
 end
 
 -- Kart vs ball after the kart's own step (physics.cpp:L239-L297 contact handling, L290-L294 hitter).
 -- Contact is resolved horizontally like every other movable (TrackObjectWorld.collideKart). The impulse uses the
 -- combined restitution ball * kart(speed) (stk_config.xml:L480, kart.cpp:L1454), and no tangential friction
 -- (kart-friction 0, kart_characteristics.xml:L133). Returns true when the kart touched the ball.
-function SoccerBall.collideKart(ball: Ball, kartId: number, state: KartSolver.KartState): boolean
+function SoccerBall.collideKart(
+	ball: Ball,
+	kartId: number,
+	state: KartSolver.KartState,
+	query: KartSolver.WorldQuery?
+): boolean
 	if not ball.enabled or KartSolver.isDriverInputSuppressed(state) then
 		return false
 	end
 	local ballBottom = ball.pos.y - ball.halfHeight
 	local ballTop = ball.pos.y + ball.halfHeight
-	local kartBottom = state.pos.y
+	local kartBottom = state.pos.y - 0.35
 	local kartTop = state.pos.y + state.profile.collisionHeight
 	if math.min(ballTop, kartTop) - math.max(ballBottom, kartBottom) <= 0 then
 		return false
 	end
-	local depth, nx, nz = rectCircleContact(state, ball.pos.x, ball.pos.z, ball.radius)
+	local depth, outNx, outNz =
+		sweptRectCircleContact(state, ball.prevPos.x, ball.prevPos.z, ball.pos.x, ball.pos.z, ball.radius)
 	if depth == nil then
 		return false
 	end
-	local nxN, nzN = nx :: number, nz :: number
-	-- the normal points from the ball toward the kart (see applyObstacleContact)
+	local ox, oz = outNx :: number, outNz :: number
+	-- KartSolver.applyObstacleContact expects the normal pointing from the ball toward the kart.
+	local nxN, nzN = -ox, -oz
 	ball.hitter = kartId
 	ball.lastKartContactTick = ball.tick
 	local kartRest = Math3D.evalPiecewiseLinear(Tuning.KART_RESTITUTION_CURVE :: any, math.abs(state.speed))
-	local vRelN = (state.linVel.x - ball.linVel.x) * nxN + (state.linVel.z - ball.linVel.z) * nzN
-	local e = if vRelN < -Tuning.RESTITUTION_VELOCITY_THRESHOLD then ball.spec.restitution * kartRest else 0.0
+	local vClose = (state.linVel.x - ball.linVel.x) * ox + (state.linVel.z - ball.linVel.z) * oz
+	local e = if vClose > Tuning.RESTITUTION_VELOCITY_THRESHOLD then ball.spec.restitution * kartRest else 0.0
 	local kx, kz = state.pos.x, state.pos.z
 	local impulse =
 		KartSolver.applyObstacleContact(state, nxN, nzN, depth, ball.linVel.x, ball.linVel.z, ball.invMass, e)
-	-- The kart was pushed out by its share of the overlap; the ball takes the rest, along -n.
+	-- The kart was pushed out by its share of the overlap; the ball takes the rest along +outN.
 	local kartMoved = (state.pos.x - kx) * nxN + (state.pos.z - kz) * nzN
 	local ballMove = math.max(0.0, depth - kartMoved)
-	ball.pos.x -= nxN * ballMove
-	ball.pos.z -= nzN * ballMove
+	if query ~= nil and ballMove > 1e-4 then
+		local hit = query.raycast(ball.pos, v3(ox, 0, oz), ball.radius + ballMove)
+		if hit ~= nil then
+			local maxMove = math.max(0.0, (hit.distance or 0) - ball.radius - 0.002)
+			if maxMove < ballMove then
+				local blocked = ballMove - maxMove
+				state.pos.x += nxN * blocked
+				state.pos.z += nzN * blocked
+				state.lastSafePos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
+				ballMove = maxMove
+			end
+		end
+	end
+	ball.pos.x += ox * ballMove
+	ball.pos.z += oz * ballMove
 	if impulse > 0 then
-		ball.linVel.x -= nxN * impulse * ball.invMass
-		ball.linVel.z -= nzN * impulse * ball.invMass
+		ball.linVel.x += ox * impulse * ball.invMass
+		ball.linVel.z += oz * impulse * ball.invMass
 	end
 	return true
 end

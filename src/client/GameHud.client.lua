@@ -407,6 +407,7 @@ local function applyWrongWayTheme(skin: SettingsSchema.SkinName, variant: Settin
 end
 
 local function sendReturnToMenu()
+	ClientModeState.clear()
 	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
 	local cmd = if remotes then remotes:FindFirstChild("SessionCommand") else nil
 	if cmd and cmd:IsA("RemoteEvent") then
@@ -453,6 +454,7 @@ local pauseDialog = RacePausedDialog.create({
 		sendReturnToMenu()
 	end,
 	onBackToLobby = function()
+		ClientModeState.clear()
 		local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
 		local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
 		if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
@@ -1585,7 +1587,37 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		syncBasketballMarkers({}, "")
 		HudNotifications.reset(notifState, nil)
 		MusicCreditPopup.hide(musicCredit)
+		speedRoot.Visible = false
+		energyRoot.Visible = false
+		rankLabel.Visible = false
+		timerLabel.Visible = false
+		timerLabel.Text = "00:00.000"
+		lastTimerText = ""
+		lapLabel.Visible = false
+		lapLabel.Text = ""
+		playerIconRoot.Visible = false
+		minimapRoot.Visible = false
+		powerupRoot.Visible = false
+		modeMessageLabel.Visible = false
+		modeMessageLabel.Text = ""
+		countdownLabel.Visible = false
+		countdownLabel.Text = ""
+		subBannerLabel.Visible = false
+		subBannerLabel.Text = ""
+		fastestLapBanner.Visible = false
+		fastestLapBanner.Text = ""
+		finishCard.Visible = false
+		finishShownAtSec = nil
+		plungerFaceOverlay.Visible = false
+		soccerBallMarker.Visible = false
 		wrongWayLabel.Visible = false
+		lastVisSpeedEnergy = nil
+		lastVisTimer = nil
+		lastVisLaps = nil
+		lastVisRankDigit = nil
+		lastVisPlayerIcons = nil
+		lastVisMiniMap = nil
+		lastVisPowerups = nil
 		return
 	end
 	debug.profilebegin("OpenKart_GameHud")

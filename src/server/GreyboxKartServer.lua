@@ -1289,6 +1289,7 @@ function GreyboxKartServer.start()
 			modeDirector = ModeDirector.new()
 			sessionPhase = "MENU"
 			broadcastSessionState(nil)
+			broadcastModeState(nil)
 		end
 	end)
 
@@ -1308,9 +1309,11 @@ function GreyboxKartServer.start()
 		raceLoadGate = nil
 		LobbyState.returnToLobby(lobby)
 		teardownMatchWorld()
+		modeDirector = ModeDirector.new()
 		sessionPhase = "LOBBY"
 		broadcastLobbyState(nil)
 		broadcastSessionState(nil)
+		broadcastModeState(nil)
 	end
 
 	-- Re-evaluates the running vote (unanimous 5 s fast-start, majority end, timeout). Returns true when
@@ -1357,11 +1360,13 @@ function GreyboxKartServer.start()
 			LobbyState.removePlayer(lobby, uid)
 			if not inLobbySession and sessionPhase == "LOBBY" then
 				sessionPhase = "MENU"
+				modeDirector = ModeDirector.new()
 			end
 			if not pumpVoting() then
 				broadcastLobbyState(nil)
 			end
 			broadcastSessionState(player)
+			broadcastModeState(player)
 		elseif cmd == "SUBMIT_PASSWORD" then
 			local pw = if type(payload) == "table" then payload.password else payload
 			local ok, reason = LobbyState.submitPassword(lobby, uid, pw)
@@ -3526,10 +3531,16 @@ function GreyboxKartServer.start()
 					broadcastModeState(nil)
 				end
 				arena.ballTicks += 1
-				if arena.ballTicks % 4 == 0 then
+				local ballTouchedThisTick = sess.ball ~= nil and sess.ball.lastKartContactTick == sess.ball.tick
+				if ballTouchedThisTick or arena.ballTicks % 4 == 0 then
 					local net = ArenaSession.ballNet(sess)
 					if net ~= nil then
 						arenaBallRemote:FireAllClients(net, stepper:getTick())
+					end
+				end
+				if ballTouchedThisTick then
+					for _, entry in entries do
+						entry.forceSnapshot = true
 					end
 				end
 			end
@@ -3565,8 +3576,17 @@ function GreyboxKartServer.start()
 				end
 			end
 			local flyChanged = (#flyableWorld.entries ~= preFlyCount)
+			local ballHitByFlyable = arena.session ~= nil
+				and arena.session.ball ~= nil
+				and arena.session.ball.lastKartContactTick == arena.session.ball.tick
+			if ballHitByFlyable then
+				local net = ArenaSession.ballNet(arena.session :: ArenaSession.Session)
+				if net ~= nil then
+					arenaBallRemote:FireAllClients(net, stepper:getTick())
+				end
+			end
 			for player, entry in entries do
-				if flyChanged or entry.state.itemEffect.effectType ~= preEffects[player] then
+				if flyChanged or ballHitByFlyable or entry.state.itemEffect.effectType ~= preEffects[player] then
 					entry.forceSnapshot = true
 				end
 			end
