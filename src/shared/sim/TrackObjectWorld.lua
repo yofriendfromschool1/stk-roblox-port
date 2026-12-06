@@ -149,8 +149,9 @@ end
 
 -- Scene `if=` predicates of the shipped tracks (scripting.as of black_forest, candela_city, cocoa_temple,
 -- cornfield_crossing, gran_paradiso_island, olivermath, volcano_island). OpenKart is always networked and has
--- no capture-the-flag or easter-egg modes, so those predicates are fixed (docs/divergences.md).
-function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean): boolean
+-- no capture-the-flag mode, so those predicates are fixed. `isEasterEgg` follows the race type
+-- (olivermath/scripting.as: getMinorRaceMode() == EASTER_EGG; track_object.cpp:L387-L443; docs/divergences.md).
+function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean, raceType: string?): boolean
 	if cond == nil or cond == "" then
 		return true
 	end
@@ -159,7 +160,9 @@ function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean): boole
 		return reversed
 	elseif c == "istracknotreverse" or c == "isnotreverse" then
 		return not reversed
-	elseif c == "isnotnetworking" or c == "false" or c == "iseasteregg" or c == "isctf" then
+	elseif c == "iseasteregg" then
+		return raceType == "EASTER_EGG_HUNT"
+	elseif c == "isnotnetworking" or c == "false" or c == "isctf" then
 		return false
 	elseif c == "isnotctf" or c == "isnetworking" or c == "true" then
 		return true
@@ -168,7 +171,7 @@ function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean): boole
 end
 
 --- Builds the world for one orientation of a track. `specs` is the emitted `trackObjects` list.
-function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): World
+function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, raceType: string?): World
 	local world: World = {
 		bodies = {},
 		byId = {},
@@ -188,7 +191,7 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?): Wo
 		local isMovable = spec.kind == "movable"
 		local mass = spec.mass or TrackObjectTuning.object.DEFAULT_MASS
 		local dynamic = isMovable and mass > 0
-		local enabled = TrackObjectWorld.evalCondition(spec.ifCond, reversed == true)
+		local enabled = TrackObjectWorld.evalCondition(spec.ifCond, reversed == true, raceType)
 		-- Once more than MAX_MOVEABLE_OBJECTS dynamic objects exist, every later object is disabled
 		-- (track_object_manager.cpp:L78-L90).
 		if dynamicCount > TrackObjectTuning.object.MAX_MOVEABLE_OBJECTS then

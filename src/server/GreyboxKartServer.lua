@@ -428,6 +428,11 @@ local function buildCollisionChunks(trackId: string, surfaces: Folder)
 				mp.Transparency = 1
 				mp.CFrame = CFrame.new(chunk.center[1], chunk.center[2], chunk.center[3])
 				mp:SetAttribute("SurfaceMaterial", chunk.material)
+				-- `modeCond` exists only in the generated data of tracks with race-mode-gated objects (tools/stk2rbx).
+				local modeCond = (chunk :: any).modeCond
+				if type(modeCond) == "string" then
+					mp:SetAttribute("ModeCond", modeCond)
+				end
 				mp.Parent = surfaces
 			else
 				failedCount += 1
@@ -454,6 +459,29 @@ local function buildCollisionChunks(trackId: string, surfaces: Folder)
 	end
 	doneEvent:Destroy()
 	assert(failedCount == 0, string.format("[OpenKart] %d %s collision chunks failed to build", failedCount, trackId))
+end
+
+-- Shows/collides the objects whose scene `if=` depends on the race mode (e.g. olivermath's `isEasterEgg` ramp):
+-- track.cpp evaluates the condition once at world start (track_object.cpp:L387-L443), so this runs per race.
+-- Collision chunks keep CanCollide == CanQuery (asserted in loadTrackGeometry); visuals are hidden via Transparency.
+local function applyModeGates(trackModel: Instance?, raceType: string?, reversed: boolean?)
+	if trackModel == nil then
+		return
+	end
+	for _, desc in trackModel:GetDescendants() do
+		if desc:IsA("BasePart") then
+			local cond = desc:GetAttribute("ModeCond")
+			if type(cond) == "string" then
+				local active = TrackObjectWorld.evalCondition(cond, reversed == true, raceType)
+				if desc:FindFirstAncestor("Surfaces") ~= nil then
+					desc.CanCollide = active
+					desc.CanQuery = active
+				else
+					desc.Transparency = if active then 0 else 1
+				end
+			end
+		end
+	end
 end
 
 -- Replaces whatever track is in Workspace with `trackId`: the previous OpenKartActiveTrack clone is destroyed and
@@ -507,6 +535,7 @@ local function loadTrackGeometry(trackId: string): (Folder, BasePart)
 				end
 			end
 			cloned.PrimaryPart = primary
+			applyModeGates(cloned, "NORMAL_RACE", false)
 			cloned.Parent = Workspace
 			return surfaces, primary
 		end
@@ -634,7 +663,8 @@ function GreyboxKartServer.start()
 
 	local itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
 	local flyableWorld = Flyable.createWorld()
-	local trackObjectWorld = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	local trackObjectWorld =
+		TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed, sessionConfig.raceType)
 	local trackTriggerWorld = CheckTrigger.create(activeTrack.actionTriggers)
 	local dummyEnabled = true
 	local dummyState =
@@ -822,7 +852,8 @@ function GreyboxKartServer.start()
 		fastestLapHolderName = ""
 		itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
 		flyableWorld = Flyable.createWorld()
-		trackObjectWorld = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+		trackObjectWorld =
+			TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed, sessionConfig.raceType)
 		trackTriggerWorld = CheckTrigger.create(activeTrack.actionTriggers)
 		extraAIs = {}
 		localP2State = nil
@@ -869,6 +900,11 @@ function GreyboxKartServer.start()
 			end
 		end
 		ensureTrackLoaded(sessionConfig.trackId)
+		applyModeGates(
+			Workspace:FindFirstChild(TrackRegistry.ACTIVE_TRACK_MODEL_NAME),
+			sessionConfig.raceType,
+			sessionConfig.reverse
+		)
 		SurfaceMaterials.setActive(sessionConfig.trackId)
 		Workspace:SetAttribute("OpenKartActiveTrack", sessionConfig.trackId)
 		Workspace:SetAttribute("OpenKartActiveTrackReverse", sessionConfig.reverse == true)
@@ -2806,6 +2842,7 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = localP2State.lastRescueBranchIdx,
 					hintQuadIdx = localP2State.lastRescueQuadIdx,
+					deferToResetContact = modeDirector.egg ~= nil,
 				})
 				localP2State.airborneDescentTicks = nextP2Descent
 				if
@@ -2929,6 +2966,7 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = entry.state.lastRescueBranchIdx,
 					hintQuadIdx = entry.state.lastRescueQuadIdx,
+					deferToResetContact = modeDirector.egg ~= nil,
 				})
 				entry.state.airborneDescentTicks = nextPDescent
 				if

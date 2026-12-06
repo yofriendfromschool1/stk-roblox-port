@@ -133,6 +133,7 @@ class PlacedModel:
     library: str = ""  # owning library name, "" for the track itself
     library_index: int = 0  # 1-based index of the <library> node in scene.xml
     object_id: str = ""  # TrackObjectWorld id when the object is a mover / movable, else ""
+    mode_cond: str = ""  # lower-case race-mode `if=` predicate (see MODE_GATED_CONDITIONS); "" = always present
 
 
 @dataclass
@@ -211,14 +212,24 @@ def track_object_id(el: ET.Element, index: int) -> str:
 
 
 # `if=` predicates that are false in a forward, networked, non-CTF OpenKart race (scripting.as of the shipped
-# tracks; mirrors TrackObjectWorld.evalCondition): reverse-only objects, easter eggs, CTF-only and
-# single-player-only objects, and the literal "false".
-_FALSE_IN_FORWARD_RACE = frozenset({"istrackreverse", "isreverse", "iseasteregg", "isctf", "isnotnetworking", "false"})
+# tracks; mirrors TrackObjectWorld.evalCondition): reverse-only objects, CTF-only and single-player-only
+# objects, and the literal "false".
+_FALSE_IN_FORWARD_RACE = frozenset({"istrackreverse", "isreverse", "isctf", "isnotnetworking", "false"})
+
+# `if=` predicates that depend on the race mode, not on the track: the object is exported with a `modeCond`
+# tag and shown/collided only when the runtime race mode satisfies it (olivermath/scripting.as isEasterEgg() is
+# `getMinorRaceMode() == EASTER_EGG`; track_object.cpp:L142-L145, L387-L443 evaluates it once at world start).
+MODE_GATED_CONDITIONS = frozenset({"iseasteregg"})
 
 
 def _skip_for_forward_track(elem: ET.Element) -> bool:
     cond = (elem.get("if") or "").strip().lower()
     return cond in _FALSE_IN_FORWARD_RACE
+
+
+def _mode_cond(elem: ET.Element) -> str:
+    cond = (elem.get("if") or "").strip().lower()
+    return cond if cond in MODE_GATED_CONDITIONS else ""
 
 
 def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[PlacedModel]:
@@ -245,6 +256,7 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
                     collide="exact",
                     visual=interaction != "physics-only",
                     lod_group=group,
+                    mode_cond=_mode_cond(el),
                 )
             )
     for obj_index, el in enumerate(scene_root.findall("object")):
@@ -270,6 +282,7 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
                 visual=interaction != "physicsonly",
                 lod_group=group,
                 object_id=track_object_id(el, obj_index) if kind else "",
+                mode_cond=_mode_cond(el),
             )
         )
     for el in scene_root.findall("water"):
@@ -314,6 +327,10 @@ def resolve_library(library_dir: Path, name: str) -> tuple[list[PlacedModel], li
         if obj_type in ("sfx-emitter", "billboard", "action-trigger"):
             continue
         kind = classify_track_object(el)
+        if kind == "" and _skip_for_forward_track(el):
+            # Static library children hidden by `if=` get no mesh and no body (track_object.cpp:L142-L145);
+            # movers/movables keep their condition (`ifCond`) and are disabled at runtime instead.
+            continue
         model, group = _resolve_model(el, groups)
         if not model:
             continue
@@ -331,6 +348,7 @@ def resolve_library(library_dir: Path, name: str) -> tuple[list[PlacedModel], li
                 lod_group=group,
                 library=name,
                 object_id=track_object_id(el, cur_index) if kind else "",
+                mode_cond=_mode_cond(el),
             )
         )
     return children, nested

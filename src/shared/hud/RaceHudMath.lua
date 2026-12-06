@@ -82,6 +82,8 @@ export type WrongWayInput = {
 	raceFinished: boolean,
 	isInAnimation: boolean,
 	isPaused: boolean?,
+	-- "EASTER_EGG_HUNT" disables wrong-way entirely (easter_egg_hunt.cpp:L233-L235, empty checkForWrongDirection override).
+	raceMode: string?,
 }
 
 export type Point2D = {
@@ -997,7 +999,8 @@ end
 -- clears immediately when turning back into the forward hemisphere, and suppresses during countdown/finish/animation/pause.
 function RaceHudMath.stepWrongWay(state: WrongWayState, input: WrongWayInput): boolean
 	if
-		input.isPaused == true
+		input.raceMode == "EASTER_EGG_HUNT"
+		or input.isPaused == true
 		or input.raceFinished == true
 		or input.isInAnimation == true
 		or (input.racePhase ~= "MUSIC_PHASE" and input.racePhase ~= "RACE_PHASE")

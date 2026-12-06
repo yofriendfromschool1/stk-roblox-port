@@ -361,6 +361,14 @@ GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/menu/red_x.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/menu/gui_lock.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/menu/hourglass.png", "assets/gui/menu/roblox_assets.json"),
+    # Mode-card icons (docs/divergences.md "Mode icons"): bunny + magnifier + eggs, two karts on a road, gold cup.
+    # Each PNG was inspected for text, URLs and logos and is listed under `tosVerified`.
+    ("assets/gui/menu/mode_easter.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/mode_ftl.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/cup_gold.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/cartoon/mode_easter.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/mode_ftl.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/cup_gold.png", "assets/gui/cartoon/roblox_assets.json"),
 ]
 
 

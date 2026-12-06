@@ -23,6 +23,9 @@ export type EdgeRescueInput = {
 	drivelineBranches: { any }?,
 	activeBranchIdx: number?,
 	hintQuadIdx: number?,
+	-- Easter Egg Hunt: never rescue in mid-air over a reset surface; the kart must touch it first (kart.cpp:L1711,
+	-- `isDriveReset() && isOnGround()`), so an egg lying on a reset floor (minigolf's pit) can still be collected.
+	deferToResetContact: boolean?,
 }
 
 local EdgeRescue = {}
@@ -56,6 +59,9 @@ function EdgeRescue.evaluate(params: EdgeRescueInput): (boolean, number)
 		if hit ~= nil then
 			local mat = SurfaceMaterials.get(hit.materialName)
 			if not mat.reset and mat.collisionReaction ~= "reset" then
+				return false, nextTicks
+			end
+			if params.deferToResetContact == true then
 				return false, nextTicks
 			end
 			-- A reset surface below does not rescue by itself: a kart jumping a gap along the driveline (cocoa_temple's

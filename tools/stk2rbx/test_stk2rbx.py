@@ -3141,6 +3141,102 @@ class TestEasterEggAndGrandPrixExport(unittest.TestCase):
         self.assertIn("medium = {},", lua)
         self.assertNotIn("black_forest", lua)
 
+    def test_difficulty_nodes_are_independent_sets(self) -> None:
+        """Nodes are not cumulative: STK loads one node (easter_egg_hunt.cpp:L96-L106), so medium != easy + medium."""
+        from tools.stk2rbx.easter_egg_emit import parse_easter_eggs
+
+        with tempfile.TemporaryDirectory() as td:
+            sets = parse_easter_eggs(self._write(td, "easter_eggs.xml", self.EGG_XML))
+        self.assertEqual([len(sets[k]) for k in ("easy", "medium", "hard")], [2, 0, 1])
+
+    @unittest.skipUnless(_STK_ASSETS_ROOT.exists(), "stk-assets not available")
+    def test_real_tracks_egg_counts_per_difficulty(self) -> None:
+        """Counts straight from stk-assets/tracks/<id>/easter_eggs.xml (rev-17016 export, pinned 1.5 data)."""
+        from tools.stk2rbx.easter_egg_emit import parse_easter_eggs
+
+        expected = {
+            "mines": (7, 8, 11),
+            "olivermath": (7, 8, 8),
+            "zengarden": (6, 4, 4),
+            "minigolf": (6, 6, 6),
+        }
+        for track_id, counts in expected.items():
+            with self.subTest(track=track_id):
+                sets = parse_easter_eggs(_STK_ASSETS_ROOT / "tracks" / track_id / "easter_eggs.xml")
+                self.assertEqual(tuple(len(sets[k]) for k in ("easy", "medium", "hard")), counts)
+                self.assertNotIn("best", sets)  # BEST falls back to the hardest defined node
+
+    def test_mode_gated_object_is_exported_with_modecond(self) -> None:
+        """olivermath's `if="isEasterEgg"` ramp is kept (tagged), not dropped for the forward race."""
+        from tools.stk2rbx.track_scene import resolve_track_models
+
+        scene = ET.fromstring(
+            "<scene><track model='main.spm'/>"
+            "<object id='ramp' type='animation' interaction='static' shape='exact' model='ramp.spm' if='isEasterEgg'/>"
+            "<object id='plain' type='animation' interaction='static' shape='exact' model='plain.spm'/>"
+            "<object id='ctf' type='animation' interaction='static' shape='exact' model='ctf.spm' if='isCTF'/>"
+            "</scene>"
+        )
+        placed = {p.model: p for p in resolve_track_models(Path("."), scene)}
+        self.assertEqual(placed["ramp.spm"].mode_cond, "iseasteregg")
+        self.assertEqual(placed["ramp.spm"].collide, "exact")
+        self.assertEqual(placed["plain.spm"].mode_cond, "")
+        self.assertNotIn("ctf.spm", placed)  # CTF-only objects are still false in every OpenKart mode
+
+    def test_gated_collision_is_separate_from_always_on_collision(self) -> None:
+        from tools.stk2rbx.track_emit import collision_submeshes
+        from tools.stk2rbx.track_profiles import TrackProfile
+
+        # Only the filtering is under test: patch the mesh reader so no .spm files are needed.
+        class _Sub:
+            texture_1 = "wood.png"
+
+        class _Mesh:
+            submeshes = [_Sub()]
+
+        scene = ET.fromstring(
+            "<scene><track model='main.spm'/>"
+            "<object id='ramp' type='animation' interaction='static' shape='exact' model='ramp.spm' if='isEasterEgg'/>"
+            "</scene>"
+        )
+        with tempfile.TemporaryDirectory() as td, patch(
+            "tools.stk2rbx.track_emit.read_spm_mesh", return_value=_Mesh()
+        ), patch("tools.stk2rbx.track_emit._transform_sub_stk", side_effect=lambda sub, *_a: sub), patch(
+            "tools.stk2rbx.track_emit._main_mesh_name", return_value="main.spm"
+        ), patch("tools.stk2rbx.track_emit.load_material_flags", return_value={}):
+            track_dir = Path(td)
+            profile = TrackProfile(track_id="toy")
+            always = collision_submeshes(track_dir, scene, profile, None)
+            gated = collision_submeshes(track_dir, scene, profile, None, gate="iseasteregg")
+        self.assertEqual(len(always), 1)  # the main mesh only
+        self.assertEqual(len(gated), 1)  # the ramp only, no main mesh
+
+    def test_static_library_child_hidden_by_if_false_is_dropped(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_library
+
+        with tempfile.TemporaryDirectory() as td:
+            lib = Path(td) / "toylib"
+            lib.mkdir()
+            (lib / "node.xml").write_text(
+                "<scene>"
+                "<object id='main' type='animation' interaction='static' shape='exact' model='main.spm'/>"
+                "<object id='debris' type='animation' interaction='static' shape='box' model='debris.spm' if='false'/>"
+                "</scene>",
+                encoding="utf-8",
+            )
+            children, _nested = resolve_library(lib, "toylib")
+        self.assertEqual([c.model for c in children], ["main.spm"])
+
+    def test_zengarden_rock_chunks_are_small_so_the_cave_stays_open(self) -> None:
+        """Coarse rock chunks let Roblox's convex decomposition fill the cave tunnel (docs/divergences.md)."""
+        from tools.stk2rbx.track_profiles import get_profile
+
+        zoned = get_profile("zengarden").chunk_rules.zoned_cells
+        for tex in ("stk_generic_rocksnow_a.png", "stk_generic_rocksnow_b.png", "to_black_rockmountain.png"):
+            with self.subTest(texture=tex):
+                near_xz, _near_y, far_xz, _far_y = zoned[tex]
+                self.assertLessEqual(max(near_xz, far_xz), 12.0)
+
     def test_parse_grandprix(self) -> None:
         from tools.stk2rbx.grandprix_emit import emit_grandprix_lua, parse_grandprix
 

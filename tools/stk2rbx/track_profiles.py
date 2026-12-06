@@ -193,7 +193,17 @@ ZENGARDEN_PROFILE = TrackProfile(
         }
     ),
     alpha_from_materials=True,
-    chunk_rules=ChunkRules(zone_everything=True),
+    # The rock faces around the egg caves are concave: a 25-80 m cell lets Roblox's convex decomposition fill the
+    # hollow in front of the face with an invisible wall, so the rock materials use small cells everywhere
+    # (near_xz, near_y, far_xz, far_y in studs).
+    chunk_rules=ChunkRules(
+        zone_everything=True,
+        zoned_cells={
+            "stk_generic_rocksnow_a.png": (8.0, 3.0, 12.0, 4.0),
+            "stk_generic_rocksnow_b.png": (8.0, 3.0, 12.0, 4.0),
+            "to_black_rockmountain.png": (8.0, 3.0, 12.0, 4.0),
+        },
+    ),
     display_name="Zen Garden",
 )
 

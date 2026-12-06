@@ -45,7 +45,10 @@
     "main_quit.png": "rbxassetid://76857417887368",
     "main_race.png": "rbxassetid://90542484572159",
     "main_help.png": "rbxassetid://124195306558363",
-    "restart.png": "rbxassetid://97784309370799"
+    "restart.png": "rbxassetid://97784309370799",
+    "mode_easter.png": "rbxassetid://112940868570601",
+    "mode_ftl.png": "rbxassetid://128442425254437",
+    "cup_gold.png": "rbxassetid://127281196671657"
   },
   "skin": {
     "button.png": "rbxassetid://96734492229780",
@@ -67,6 +70,14 @@
     "main_quit.png": "139248354411978",
     "main_race.png": "137234736791091",
     "main_help.png": "133708403490884",
-    "restart.png": "78113836497944"
-  }
+    "restart.png": "78113836497944",
+    "mode_easter.png": "101056576547059",
+    "mode_ftl.png": "85970046245332",
+    "cup_gold.png": "73364138941674"
+  },
+  "tosVerified": [
+    "mode_easter.png",
+    "mode_ftl.png",
+    "cup_gold.png"
+  ]
 }

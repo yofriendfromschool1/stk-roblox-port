@@ -493,6 +493,30 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "assets/gui/menu/mode_easter.png",
+		author = "Totoplus62, fraang, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/mode_ftl.png",
+		author = "Totoplus62, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/cup_gold.png (Grand Prix mode-card emblem)",
+		author = "SuperTuxKart dev team (*.png default stanza)",
+		license = "CC-BY-SA 3.0+",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/gui/cartoon/{mode_easter,mode_ftl,cup_gold}.png",
+		author = "LCP & QwertyChouskie",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
 		asset = "assets/gui/menu/difficulty_{easy,medium,hard,best}.png",
 		author = "Conso (Constantin Pelikan)",
 		license = "CC-BY-SA 3.0",

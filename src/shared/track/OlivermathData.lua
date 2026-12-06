@@ -310,6 +310,107 @@ OlivermathData.cannons = table.freeze({
 	}),
 })
 
+OlivermathData.trackObjects = table.freeze({
+	table.freeze({
+		id = "Lib_011_stklib_computer_a_fan",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 0.0, 0.7009, 0.93046 }),
+		center = table.freeze({ 0.0, 0.0, 0.0 }),
+		pos = table.freeze({ -1.06, 1.27, 0.0 }),
+		hpr = table.freeze({ 0.0, -0.0, 0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		parentPos = table.freeze({ 27.0, -0.16, 76.34 }),
+		parentHpr = table.freeze({ 0.0, -0.0, 0.0 }),
+		parentScale = table.freeze({ 2.8, 2.8, 2.8 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, 70.274, -70.274 }),
+					table.freeze({ 15.0, -180.0, -112.068, -252.784 }),
+					table.freeze({ 30.0, -360.0, -289.726, -430.274 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 15.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 30.0, -0.0, -0.0, -0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 15.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 30.0, -0.0, -0.0, -0.0 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Lib_011_stklib_computer_a_LED",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 0.0, 0.28182, 0.6755 }),
+		center = table.freeze({ 2.82636, 1.95382, 0.09751 }),
+		pos = table.freeze({ 0.0, 0.0, 0.0 }),
+		hpr = table.freeze({ 0.0, -0.0, 0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		parentPos = table.freeze({ 27.0, -0.16, 76.34 }),
+		parentHpr = table.freeze({ 0.0, -0.0, 0.0 }),
+		parentScale = table.freeze({ 2.8, 2.8, 2.8 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "LocX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 20.0, -0.1, -0.1, -0.1 }),
+					table.freeze({ 26.0, -0.1, -0.1, -0.1 }),
+					table.freeze({ 40.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 52.0, 0.0, 0.0, 0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "LocZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 20.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 26.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 40.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 52.0, 0.0, 0.0, 0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "LocY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 20.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 26.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 40.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 52.0, 0.0, 0.0, 0.0 }),
+				}),
+			}),
+		}),
+	}),
+} :: { any })
+
 OlivermathData.items = table.freeze({
 	table.freeze({ id = 1, itemType = "banana", pos = table.freeze({ 12.63, -0.0927, -59.79 }) }),
 	table.freeze({ id = 2, itemType = "item", pos = table.freeze({ 39.57, -0.0927, -33.9 }) }),
@@ -384,6 +485,7 @@ OlivermathData.expectedBounds = table.freeze({
 	}),
 	["Submesh_20_stktex_rope_a"] = table.freeze({ size = table.freeze({ 5.887, 12.5076, 14.1457 }), tris = 224 }),
 	["Submesh_21_tv"] = table.freeze({ size = table.freeze({ 11.3958, 9.8, 10.6008 }), tris = 12 }),
+	["AuxEasterEggRuler_00_ruler"] = table.freeze({ size = table.freeze({ 6.469, 10.7159, 20.4094 }), tris = 80 }),
 	["AuxNonCtfMesh_00_submesh"] = table.freeze({ size = table.freeze({ 114.9757, 4.7863, 100.2277 }), tris = 648 }),
 	["AuxNonCtfMesh_01_homework"] = table.freeze({ size = table.freeze({ 114.9454, 4.4809, 99.569 }), tris = 1080 }),
 })

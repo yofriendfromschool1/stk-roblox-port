@@ -225,7 +225,7 @@ local activeTrack = TrackRegistry.get(
 )
 local localItemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, "NORMAL_RACE")
 local localFlyableWorld = Flyable.createWorld()
-local localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+local localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed, "NORMAL_RACE")
 local localTrackTriggers = CheckTrigger.create(activeTrack.actionTriggers)
 local trackObjectVisuals = TrackObjectPresenter.create()
 local trackSfxVisuals = TrackSfxPresenter.create()
@@ -379,7 +379,11 @@ local function reloadOrientedTrack()
 	localItemWorld =
 		ItemWorld.fromArenaSpec(activeTrack :: any, ClientSessionState.get().config.raceType or "NORMAL_RACE")
 	localFlyableWorld = Flyable.createWorld()
-	localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	localTrackObjects = TrackObjectWorld.create(
+		activeTrack.trackObjects,
+		activeTrack.reversed,
+		ClientSessionState.get().config.raceType
+	)
 	localTrackTriggers = CheckTrigger.create(activeTrack.actionTriggers)
 	TrackObjectPresenter.reset(trackObjectVisuals)
 	TrackSfxPresenter.mount(trackSfxVisuals, activeTrack.sfxEmitters)
@@ -572,7 +576,11 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	ItemPresentation.clear(itemVisuals)
 	EasterEggPresenter.clear(eggVisuals)
 	localFlyableWorld = Flyable.createWorld()
-	localTrackObjects = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed)
+	localTrackObjects = TrackObjectWorld.create(
+		activeTrack.trackObjects,
+		activeTrack.reversed,
+		ClientSessionState.get().config.raceType
+	)
 	localTrackTriggers = CheckTrigger.create(activeTrack.actionTriggers)
 	TrackObjectPresenter.reset(trackObjectVisuals)
 	TrackSfxPresenter.mount(trackSfxVisuals, activeTrack.sfxEmitters)
@@ -1247,6 +1255,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				drivelineBranches = activeTrack.drivelineBranches,
 				activeBranchIdx = localState.lastRescueBranchIdx,
 				hintQuadIdx = localState.lastRescueQuadIdx,
+				deferToResetContact = ClientSessionState.get().config.raceType == "EASTER_EGG_HUNT",
 			})
 			localState.airborneDescentTicks = nextDescentTicks
 			if
@@ -1841,7 +1850,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	)
 	local kartForward = Math3D.quatRotateVec(finalRot, { x = 0, y = 0, z = 1 })
 	local isInAnim = KartSolver.isRescuing(localState) or ItemEffectState.isDriverInputSuppressed(localState.itemEffect)
+	local cfgRaceType = ClientSessionState.get().config.raceType
+	local hudRaceMode: RaceHudMath.RaceMode = if cfgRaceType == "FOLLOW_THE_LEADER"
+			or cfgRaceType == "EASTER_EGG_HUNT"
+		then cfgRaceType
+		else "NORMAL_RACE"
 	local wrongWayActive = RaceHudMath.stepWrongWay(wrongWayState, {
+		raceMode = hudRaceMode,
 		dt = dt,
 		linVel = localState.linVel,
 		kartForward = kartForward,
@@ -1852,11 +1867,6 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		isInAnimation = isInAnim,
 		isPaused = HudState.get().isPaused,
 	})
-	local cfgRaceType = ClientSessionState.get().config.raceType
-	local hudRaceMode: RaceHudMath.RaceMode = if cfgRaceType == "FOLLOW_THE_LEADER"
-			or cfgRaceType == "EASTER_EGG_HUNT"
-		then cfgRaceType
-		else "NORMAL_RACE"
 	HudState.publish(
 		finalPos.x,
 		finalPos.z,

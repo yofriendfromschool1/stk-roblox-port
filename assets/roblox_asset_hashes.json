@@ -7468,6 +7468,19 @@
     "resolvedId": "rbxassetid://102152873845538"
    }
   },
+  "3a4e5eb52c0ac96ce997fe8dbb718c9cde2cb51b4720e41637927b47d0f81e0b": {
+   "Model": {
+    "assetId": "109521861020945",
+    "firstUsedBy": "olivermath/AuxEasterEggRuler_00_ruler",
+    "importFlipY180": true,
+    "meshSize": [
+     6.469005584716797,
+     10.715886116027832,
+     20.409406661987305
+    ],
+    "resolvedId": "rbxassetid://119153811886289"
+   }
+  },
   "3a5c09fbefd6dc45aa0e476f9e71d396ce6c6480252194eb8f32e88001d04760": {
    "Model": {
     "assetId": "111670349746723",

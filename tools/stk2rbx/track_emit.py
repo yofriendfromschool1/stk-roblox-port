@@ -33,6 +33,7 @@ from .splat_baker import bake_decal_submesh, bake_splatting_submesh
 from .substitute_textures import write_png
 from .track_profiles import ChunkRules, TrackProfile, get_profile
 from .track_scene import (
+    MODE_GATED_CONDITIONS,
     PlacedModel,
     _skip_for_forward_track,
     camel_prefix,
@@ -540,12 +541,17 @@ def collision_submeshes(
     scene_root: ET.Element,
     profile: TrackProfile,
     assets_root: Optional[Path],
+    gate: Optional[str] = None,
 ) -> list[tuple[SpmSubmeshGeom, str]]:
     """Every physical triangle source as (STK-space submesh, collision material name), in emit order.
 
     Mirrors Track::convertTrackToBullet (track.cpp:L948-L1130): main mesh and every static-object
     under <track>, minus materials flagged ``ignore``; ``<object>`` and library children only
     when their interaction/shape creates a physics body.
+
+    ``gate=None`` returns the always-present geometry (race-mode-gated objects excluded). ``gate="iseasteregg"``
+    returns only the objects carrying that `if=` predicate (their collision is built into separate chunks that the
+    server instantiates only in the matching race mode).
     """
     library_root = assets_root / "library" if assets_root is not None else None
     scene = resolve_scene(track_dir, scene_root, library_root, profile.ignored_libraries)
@@ -564,12 +570,15 @@ def collision_submeshes(
             cache[path] = read_spm_mesh(path)
         return cache[path]
 
-    main = mesh_of(track_dir / _main_mesh_name(track_dir, scene_root))
-    for sub in main.submeshes:
-        if not ignored(sub.texture_1):
-            out.append((sub, sub.texture_1 or UNTEXTURED_MATERIAL))
+    if gate is None:
+        main = mesh_of(track_dir / _main_mesh_name(track_dir, scene_root))
+        for sub in main.submeshes:
+            if not ignored(sub.texture_1):
+                out.append((sub, sub.texture_1 or UNTEXTURED_MATERIAL))
 
     def add_placed(placed: PlacedModel, pos: Vec3, hpr: Vec3, scl: Vec3) -> None:
+        if (placed.mode_cond or None) != gate:
+            return
         if placed.collide == "none" or placed.model in profile.non_collidable_models:
             return
         mesh = mesh_of(placed.source_dir / placed.model)
@@ -600,10 +609,17 @@ def _collect_track_collision_tris_stk(
     scene_root: ET.Element,
     profile: TrackProfile,
     assets_root: Optional[Path],
+    include_gates: Sequence[str] = (),
 ) -> list[tuple[Vec3, Vec3, Vec3, str]]:
-    """Collect all physical track triangles in canonical STK meter coordinates."""
+    """Collect all physical track triangles in canonical STK meter coordinates.
+
+    ``include_gates`` adds race-mode-gated objects (e.g. ``"iseasteregg"``) that exist in the mode being placed for.
+    """
     tris: list[tuple[Vec3, Vec3, Vec3, str]] = []
-    for sub, material in collision_submeshes(track_dir, scene_root, profile, assets_root):
+    sources = list(collision_submeshes(track_dir, scene_root, profile, assets_root))
+    for gate_name in include_gates:
+        sources.extend(collision_submeshes(track_dir, scene_root, profile, assets_root, gate=gate_name))
+    for sub, material in sources:
         for k in range(0, len(sub.indices_stk) - 2, 3):
             tris.append(
                 (
@@ -951,6 +967,7 @@ def _instance_record(placed: PlacedModel) -> dict[str, Any]:
         "visual": placed.visual,
         "lodGroup": placed.lod_group,
         "objectId": placed.object_id,
+        "modeCond": placed.mode_cond,
     }
 
 
@@ -1715,7 +1732,12 @@ def build_track_collision_chunks(
     col_subs = collision_submeshes(track_dir, scene_root, profile, assets_root)
     road_grid = _build_road_grid(col_subs, mats) if profile.chunk_rules.excise_buried_slowdown else None
     chunks: list[dict[str, Any]] = []
-    for sub, material in col_subs:
+    # Race-mode-gated objects (`if="isEasterEgg"`): one extra chunk set per predicate, tagged `modeCond`.
+    tagged: list[tuple[SpmSubmeshGeom, str, str]] = [(s_, m_, "") for s_, m_ in col_subs]
+    for gate_name in sorted(MODE_GATED_CONDITIONS):
+        for s_, m_ in collision_submeshes(track_dir, scene_root, profile, assets_root, gate=gate_name):
+            tagged.append((s_, m_, gate_name))
+    for sub, material, gate_name in tagged:
         mf = mats.get(material.lower())
         is_slowdown = bool(mf is not None and mf.max_speed_fraction < 1.0)
         if is_slowdown and road_grid is not None:
@@ -1723,15 +1745,17 @@ def build_track_collision_chunks(
         if not sub.indices_stk:
             continue
         sub_rbx = convert_submesh_to_rbx(sub)
-        chunks.extend(
-            _chunk_submesh_per_material(
-                sub_rbx,
-                material,
-                all_quad_centers,
-                profile.chunk_rules,
-                is_slowdown=is_slowdown,
-            )
+        made = _chunk_submesh_per_material(
+            sub_rbx,
+            material,
+            all_quad_centers,
+            profile.chunk_rules,
+            is_slowdown=is_slowdown,
         )
+        if gate_name:
+            for ch in made:
+                ch["modeCond"] = gate_name
+        chunks.extend(made)
     return chunks
 
 
@@ -1759,6 +1783,10 @@ def emit_track_collision_lua(
         "",
         "local chunks: { CollisionChunk } = {",
     ]
+    if any(ch.get("modeCond") for ch in chunks):
+        # Only tracks with race-mode-gated objects carry the field (other tracks' generated files stay unchanged).
+        end_of_type = lines.index("}", lines.index("export type CollisionChunk = {"))
+        lines.insert(end_of_type, '	modeCond: string?, -- race-mode `if=` gate, e.g. "iseasteregg"')
     for ch in chunks:
         c = ch["center"]
         verts_s = ", ".join(str(v) for v in ch["verts"])
@@ -1769,6 +1797,8 @@ def emit_track_collision_lua(
         lines.append(f"\t\tcenter = {{ {c[0]}, {c[1]}, {c[2]} }},")
         lines.append(f"\t\tverts = {{ {verts_s} }},")
         lines.append(f"\t\ttris = {{ {tris_s} }},")
+        if ch.get("modeCond"):
+            lines.append(f'\t\tmodeCond = "{ch["modeCond"]}",')
         lines.append("\t},")
     lines.extend(["}", "", "return table.freeze(chunks)", ""])
     out_lua.parent.mkdir(parents=True, exist_ok=True)
@@ -2340,6 +2370,8 @@ def emit_track_rbxmx(
                 object_attrs = {"TrackObjectId": inst["objectId"]}
                 if has_zero_scale:
                     object_attrs["BaseScaleUnit"] = True
+            if inst.get("modeCond"):
+                object_attrs = {**(object_attrs or {}), "ModeCond": inst["modeCond"]}
             append_mesh_part(visual_lines, part_name, sp, wpos, worient, sz, init_sz, object_attrs)
 
     # Library props (Props)

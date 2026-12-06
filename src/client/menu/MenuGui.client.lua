@@ -691,10 +691,9 @@ local function makeModeCard(name: string, title: string, iconKey: string, order:
 end
 makeModeCard("NormalRaceBtn", "Normal Race", "ModeNormal", 1, "NORMAL_RACE")
 makeModeCard("TimeTrialBtn", "Time Trial", "ModeTimeTrial", 2, "TIME_TRIAL")
--- Follow the Leader / Easter Egg Hunt / Grand Prix (race_setup.stkgui game-mode list). The dedicated STK mode icons
--- are not uploaded yet (docs/divergences.md), so these reuse the two existing mode icons.
-makeModeCard("FollowLeaderBtn", "Follow the Leader", "ModeNormal", 3, "FOLLOW_THE_LEADER")
-makeModeCard("EggHuntBtn", "Easter Egg Hunt", "ModeTimeTrial", 4, "EASTER_EGG_HUNT")
+-- Follow the Leader / Easter Egg Hunt / Grand Prix (race_setup_screen.cpp:L110, L133; Grand Prix uses the gold cup).
+makeModeCard("FollowLeaderBtn", "Follow the Leader", "ModeFTL", 3, "FOLLOW_THE_LEADER")
+makeModeCard("EggHuntBtn", "Easter Egg Hunt", "ModeEaster", 4, "EASTER_EGG_HUNT")
 do
 	local gpBtn = ClassicSkin.makeGlassButton(
 		modeGrid,
@@ -709,7 +708,7 @@ do
 	local gpLimit = Instance.new("UISizeConstraint")
 	gpLimit.MaxSize = Vector2.new(180, 150)
 	gpLimit.Parent = gpBtn
-	fillRibbonButton(gpBtn, "ModeNormal", "Grand Prix")
+	fillRibbonButton(gpBtn, "ModeGP", "Grand Prix")
 	trackConn(gpBtn.Activated:Connect(function()
 		MenuFlow.selectGrandPrixMode(menuState)
 		renderScreen()

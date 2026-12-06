@@ -1,13 +1,13 @@
 <roblox version="4">
-  <Item class="Model" referent="RBX288">
+  <Item class="Model" referent="RBX290">
     <Properties>
       <string name="Name">olivermath</string>
       <BinaryString name="AttributesSerialize">AgAAAAcAAABUcmFja0lkAgoAAABvbGl2ZXJtYXRoCAAAAFJldmlzaW9uAgUAAAAxODYyNw==</BinaryString>
     </Properties>
-    <Item class="Folder" referent="RBX289">
+    <Item class="Folder" referent="RBX291">
       <Properties><string name="Name">Surfaces</string></Properties>
     </Item>
-    <Item class="Folder" referent="RBX290">
+    <Item class="Folder" referent="RBX292">
       <Properties><string name="Name">Visuals</string></Properties>
       <Item class="MeshPart" referent="RBX0">
         <Properties>
@@ -671,6 +671,36 @@
       </Item>
       <Item class="MeshPart" referent="RBX44">
         <Properties>
+          <string name="Name">AuxEasterEggRuler</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">true</bool>
+          <float name="Transparency">0.0</float>
+          <Content name="MeshId"><url>rbxassetid://119153811886289</url></Content>
+          <Content name="TextureID"><url>rbxassetid://104944853681358</url></Content>
+          <token name="Material">816</token>
+          <token name="RenderFidelity">1</token>
+          <token name="CollisionFidelity">2</token>
+          <Vector3 name="InitialSize"><X>6.469</X><Y>10.7159</Y><Z>20.4094</Z></Vector3>
+          <Vector3 name="size"><X>6.469</X><Y>10.7159</Y><Z>20.4094</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>33.88313</X><Y>5.1282</Y><Z>-61.02187</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExOTE1MzgxMTg4NjI4OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFRACwAAAFZlcnRleENvdW50BgAAAAAAAEhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gIAAAATW9kZUNvbmQCCwAAAGlzZWFzdGVyZWdn</BinaryString>
+        </Properties>
+        <Item class="SurfaceAppearance" referent="RBX45">
+          <Properties>
+            <string name="Name">SurfaceAppearance</string>
+            <token name="AlphaMode">0</token>
+            <Content name="ColorMap"><url>rbxassetid://104944853681358</url></Content>
+            <Content name="NormalMap"><url></url></Content>
+            <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="MeshPart" referent="RBX46">
+        <Properties>
           <string name="Name">AuxNonCtfMesh_00</string>
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
@@ -689,7 +719,7 @@
           <CoordinateFrame name="CFrame"><X>-30.44414</X><Y>2.04254</Y><Z>20.5196</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg5NDQ1NjU4MDYyMjE2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAABAhEALAAAAVmVydGV4Q291bnQGAAAAAABAlEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX45">
+        <Item class="SurfaceAppearance" referent="RBX47">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -699,7 +729,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX46">
+      <Item class="MeshPart" referent="RBX48">
         <Properties>
           <string name="Name">AuxNonCtfMesh_01</string>
           <bool name="Anchored">true</bool>
@@ -719,7 +749,7 @@
           <CoordinateFrame name="CFrame"><X>-30.39819</X><Y>2.02558</Y><Z>20.6077</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk5ODk0MjY5OTk0NDc4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAADgkEALAAAAVmVydGV4Q291bnQGAAAAAABQmkALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX47">
+        <Item class="SurfaceAppearance" referent="RBX49">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -730,9 +760,9 @@
         </Item>
       </Item>
     </Item>
-    <Item class="Folder" referent="RBX291">
+    <Item class="Folder" referent="RBX293">
       <Properties><string name="Name">Props</string></Properties>
-      <Item class="MeshPart" referent="RBX48">
+      <Item class="MeshPart" referent="RBX50">
         <Properties>
           <string name="Name">Prop_001_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -752,7 +782,7 @@
           <CoordinateFrame name="CFrame"><X>0.1975</X><Y>5.14784</Y><Z>-44.5822</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX49">
+        <Item class="SurfaceAppearance" referent="RBX51">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -762,7 +792,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX50">
+      <Item class="MeshPart" referent="RBX52">
         <Properties>
           <string name="Name">Prop_001_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -782,7 +812,7 @@
           <CoordinateFrame name="CFrame"><X>-0.648</X><Y>3.46967</Y><Z>-44.86444</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX51">
+        <Item class="SurfaceAppearance" referent="RBX53">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -792,7 +822,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX52">
+      <Item class="MeshPart" referent="RBX54">
         <Properties>
           <string name="Name">Prop_001_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -812,7 +842,7 @@
           <CoordinateFrame name="CFrame"><X>-0.67489</X><Y>6.81525</Y><Z>-41.90569</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX53">
+        <Item class="SurfaceAppearance" referent="RBX55">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -822,7 +852,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX54">
+      <Item class="MeshPart" referent="RBX56">
         <Properties>
           <string name="Name">Prop_001_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -842,7 +872,7 @@
           <CoordinateFrame name="CFrame"><X>-0.60345</X><Y>7.50802</Y><Z>-47.98751</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX55">
+        <Item class="SurfaceAppearance" referent="RBX57">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -852,7 +882,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX56">
+      <Item class="MeshPart" referent="RBX58">
         <Properties>
           <string name="Name">Prop_002_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -872,7 +902,7 @@
           <CoordinateFrame name="CFrame"><X>16.0175</X><Y>5.14784</Y><Z>-44.5822</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX57">
+        <Item class="SurfaceAppearance" referent="RBX59">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -882,7 +912,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX58">
+      <Item class="MeshPart" referent="RBX60">
         <Properties>
           <string name="Name">Prop_002_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -902,7 +932,7 @@
           <CoordinateFrame name="CFrame"><X>15.172</X><Y>3.46967</Y><Z>-44.86444</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX59">
+        <Item class="SurfaceAppearance" referent="RBX61">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -912,7 +942,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX60">
+      <Item class="MeshPart" referent="RBX62">
         <Properties>
           <string name="Name">Prop_002_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -932,7 +962,7 @@
           <CoordinateFrame name="CFrame"><X>15.14511</X><Y>6.81525</Y><Z>-41.90569</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX61">
+        <Item class="SurfaceAppearance" referent="RBX63">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -942,7 +972,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX62">
+      <Item class="MeshPart" referent="RBX64">
         <Properties>
           <string name="Name">Prop_002_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -962,7 +992,7 @@
           <CoordinateFrame name="CFrame"><X>15.21655</X><Y>7.50802</Y><Z>-47.98751</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX63">
+        <Item class="SurfaceAppearance" referent="RBX65">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -972,7 +1002,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX64">
+      <Item class="MeshPart" referent="RBX66">
         <Properties>
           <string name="Name">Prop_003_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -992,7 +1022,7 @@
           <CoordinateFrame name="CFrame"><X>-15.6725</X><Y>5.14784</Y><Z>-44.5822</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX65">
+        <Item class="SurfaceAppearance" referent="RBX67">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1002,7 +1032,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX66">
+      <Item class="MeshPart" referent="RBX68">
         <Properties>
           <string name="Name">Prop_003_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1022,7 +1052,7 @@
           <CoordinateFrame name="CFrame"><X>-16.518</X><Y>3.46967</Y><Z>-44.86444</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX67">
+        <Item class="SurfaceAppearance" referent="RBX69">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1032,7 +1062,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX68">
+      <Item class="MeshPart" referent="RBX70">
         <Properties>
           <string name="Name">Prop_003_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1052,7 +1082,7 @@
           <CoordinateFrame name="CFrame"><X>-16.54489</X><Y>6.81525</Y><Z>-41.90569</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX69">
+        <Item class="SurfaceAppearance" referent="RBX71">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1062,7 +1092,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX70">
+      <Item class="MeshPart" referent="RBX72">
         <Properties>
           <string name="Name">Prop_003_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1082,7 +1112,7 @@
           <CoordinateFrame name="CFrame"><X>-16.47345</X><Y>7.50802</Y><Z>-47.98751</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX71">
+        <Item class="SurfaceAppearance" referent="RBX73">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1092,7 +1122,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX72">
+      <Item class="MeshPart" referent="RBX74">
         <Properties>
           <string name="Name">Prop_004_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -1112,7 +1142,7 @@
           <CoordinateFrame name="CFrame"><X>-31.4425</X><Y>5.14784</Y><Z>-44.5822</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX73">
+        <Item class="SurfaceAppearance" referent="RBX75">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1122,7 +1152,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX74">
+      <Item class="MeshPart" referent="RBX76">
         <Properties>
           <string name="Name">Prop_004_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1142,7 +1172,7 @@
           <CoordinateFrame name="CFrame"><X>-32.288</X><Y>3.46967</Y><Z>-44.86444</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX75">
+        <Item class="SurfaceAppearance" referent="RBX77">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1152,7 +1182,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX76">
+      <Item class="MeshPart" referent="RBX78">
         <Properties>
           <string name="Name">Prop_004_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1172,7 +1202,7 @@
           <CoordinateFrame name="CFrame"><X>-32.31489</X><Y>6.81525</Y><Z>-41.90569</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX77">
+        <Item class="SurfaceAppearance" referent="RBX79">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1182,7 +1212,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX78">
+      <Item class="MeshPart" referent="RBX80">
         <Properties>
           <string name="Name">Prop_004_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1202,7 +1232,7 @@
           <CoordinateFrame name="CFrame"><X>-32.24345</X><Y>7.50802</Y><Z>-47.98751</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX79">
+        <Item class="SurfaceAppearance" referent="RBX81">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1212,7 +1242,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX80">
+      <Item class="MeshPart" referent="RBX82">
         <Properties>
           <string name="Name">Prop_005_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -1232,7 +1262,7 @@
           <CoordinateFrame name="CFrame"><X>-31.4425</X><Y>5.14784</Y><Z>-59.7622</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX81">
+        <Item class="SurfaceAppearance" referent="RBX83">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1242,7 +1272,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX82">
+      <Item class="MeshPart" referent="RBX84">
         <Properties>
           <string name="Name">Prop_005_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1262,7 +1292,7 @@
           <CoordinateFrame name="CFrame"><X>-32.288</X><Y>3.46967</Y><Z>-60.04444</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX83">
+        <Item class="SurfaceAppearance" referent="RBX85">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1272,7 +1302,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX84">
+      <Item class="MeshPart" referent="RBX86">
         <Properties>
           <string name="Name">Prop_005_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1292,7 +1322,7 @@
           <CoordinateFrame name="CFrame"><X>-32.31489</X><Y>6.81525</Y><Z>-57.08569</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX85">
+        <Item class="SurfaceAppearance" referent="RBX87">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1302,7 +1332,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX86">
+      <Item class="MeshPart" referent="RBX88">
         <Properties>
           <string name="Name">Prop_005_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1322,7 +1352,7 @@
           <CoordinateFrame name="CFrame"><X>-32.24345</X><Y>7.50802</Y><Z>-63.16751</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX87">
+        <Item class="SurfaceAppearance" referent="RBX89">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1332,7 +1362,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX88">
+      <Item class="MeshPart" referent="RBX90">
         <Properties>
           <string name="Name">Prop_006_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -1352,7 +1382,7 @@
           <CoordinateFrame name="CFrame"><X>-15.6725</X><Y>5.14784</Y><Z>-59.7622</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX89">
+        <Item class="SurfaceAppearance" referent="RBX91">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1362,7 +1392,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX90">
+      <Item class="MeshPart" referent="RBX92">
         <Properties>
           <string name="Name">Prop_006_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1382,7 +1412,7 @@
           <CoordinateFrame name="CFrame"><X>-16.518</X><Y>3.46967</Y><Z>-60.04444</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX91">
+        <Item class="SurfaceAppearance" referent="RBX93">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1392,7 +1422,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX92">
+      <Item class="MeshPart" referent="RBX94">
         <Properties>
           <string name="Name">Prop_006_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1412,7 +1442,7 @@
           <CoordinateFrame name="CFrame"><X>-16.54489</X><Y>6.81525</Y><Z>-57.08569</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX93">
+        <Item class="SurfaceAppearance" referent="RBX95">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1422,7 +1452,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX94">
+      <Item class="MeshPart" referent="RBX96">
         <Properties>
           <string name="Name">Prop_006_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1442,7 +1472,7 @@
           <CoordinateFrame name="CFrame"><X>-16.47345</X><Y>7.50802</Y><Z>-63.16751</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX95">
+        <Item class="SurfaceAppearance" referent="RBX97">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1452,7 +1482,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX96">
+      <Item class="MeshPart" referent="RBX98">
         <Properties>
           <string name="Name">Prop_007_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -1472,7 +1502,7 @@
           <CoordinateFrame name="CFrame"><X>0.1975</X><Y>5.14784</Y><Z>-59.7622</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX97">
+        <Item class="SurfaceAppearance" referent="RBX99">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1482,7 +1512,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX98">
+      <Item class="MeshPart" referent="RBX100">
         <Properties>
           <string name="Name">Prop_007_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1502,7 +1532,7 @@
           <CoordinateFrame name="CFrame"><X>-0.648</X><Y>3.46967</Y><Z>-60.04444</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX99">
+        <Item class="SurfaceAppearance" referent="RBX101">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1512,7 +1542,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX100">
+      <Item class="MeshPart" referent="RBX102">
         <Properties>
           <string name="Name">Prop_007_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1532,7 +1562,7 @@
           <CoordinateFrame name="CFrame"><X>-0.67489</X><Y>6.81525</Y><Z>-57.08569</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX101">
+        <Item class="SurfaceAppearance" referent="RBX103">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1542,7 +1572,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX102">
+      <Item class="MeshPart" referent="RBX104">
         <Properties>
           <string name="Name">Prop_007_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1562,7 +1592,7 @@
           <CoordinateFrame name="CFrame"><X>-0.60345</X><Y>7.50802</Y><Z>-63.16751</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX103">
+        <Item class="SurfaceAppearance" referent="RBX105">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1572,7 +1602,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX104">
+      <Item class="MeshPart" referent="RBX106">
         <Properties>
           <string name="Name">Prop_008_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -1592,7 +1622,7 @@
           <CoordinateFrame name="CFrame"><X>-81.36754</X><Y>5.14784</Y><Z>11.72513</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX105">
+        <Item class="SurfaceAppearance" referent="RBX107">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1602,7 +1632,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX106">
+      <Item class="MeshPart" referent="RBX108">
         <Properties>
           <string name="Name">Prop_008_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1622,7 +1652,7 @@
           <CoordinateFrame name="CFrame"><X>-81.7335</X><Y>3.46967</Y><Z>10.91235</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX107">
+        <Item class="SurfaceAppearance" referent="RBX109">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1632,7 +1662,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX108">
+      <Item class="MeshPart" referent="RBX110">
         <Properties>
           <string name="Name">Prop_008_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1652,7 +1682,7 @@
           <CoordinateFrame name="CFrame"><X>-83.92616</X><Y>6.81525</Y><Z>12.8991</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX109">
+        <Item class="SurfaceAppearance" referent="RBX111">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1662,7 +1692,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX110">
+      <Item class="MeshPart" referent="RBX112">
         <Properties>
           <string name="Name">Prop_008_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1682,7 +1712,7 @@
           <CoordinateFrame name="CFrame"><X>-79.4081</X><Y>7.50802</Y><Z>8.82715</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX111">
+        <Item class="SurfaceAppearance" referent="RBX113">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1692,7 +1722,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX112">
+      <Item class="MeshPart" referent="RBX114">
         <Properties>
           <string name="Name">Prop_009_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -1712,7 +1742,7 @@
           <CoordinateFrame name="CFrame"><X>-78.84754</X><Y>6.66784</Y><Z>11.94513</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX113">
+        <Item class="SurfaceAppearance" referent="RBX115">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1722,7 +1752,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX114">
+      <Item class="MeshPart" referent="RBX116">
         <Properties>
           <string name="Name">Prop_009_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1742,7 +1772,7 @@
           <CoordinateFrame name="CFrame"><X>-79.2135</X><Y>4.98967</Y><Z>11.13235</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX115">
+        <Item class="SurfaceAppearance" referent="RBX117">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1752,7 +1782,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX116">
+      <Item class="MeshPart" referent="RBX118">
         <Properties>
           <string name="Name">Prop_009_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1772,7 +1802,7 @@
           <CoordinateFrame name="CFrame"><X>-81.40616</X><Y>8.33525</Y><Z>13.1191</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX117">
+        <Item class="SurfaceAppearance" referent="RBX119">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1782,7 +1812,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX118">
+      <Item class="MeshPart" referent="RBX120">
         <Properties>
           <string name="Name">Prop_009_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1802,7 +1832,7 @@
           <CoordinateFrame name="CFrame"><X>-76.8881</X><Y>9.02802</Y><Z>9.04715</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX119">
+        <Item class="SurfaceAppearance" referent="RBX121">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1812,7 +1842,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX120">
+      <Item class="MeshPart" referent="RBX122">
         <Properties>
           <string name="Name">Prop_010_stklib_classchair_a_0</string>
           <bool name="Anchored">true</bool>
@@ -1832,7 +1862,7 @@
           <CoordinateFrame name="CFrame"><X>-76.65754</X><Y>8.48784</Y><Z>12.76513</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNjY0MDcxOTUxNDI1Nw0AAABUcmlhbmdsZUNvdW50BgAAAAAAoIdACwAAAFZlcnRleENvdW50BgAAAAAAQItACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX121">
+        <Item class="SurfaceAppearance" referent="RBX123">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1842,7 +1872,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX122">
+      <Item class="MeshPart" referent="RBX124">
         <Properties>
           <string name="Name">Prop_010_stklib_classchair_a_1</string>
           <bool name="Anchored">true</bool>
@@ -1862,7 +1892,7 @@
           <CoordinateFrame name="CFrame"><X>-77.0235</X><Y>6.80967</Y><Z>11.95235</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyMTE1NTIxMDcwMzMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAd0ALAAAAVmVydGV4Q291bnQGAAAAAABQcEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX123">
+        <Item class="SurfaceAppearance" referent="RBX125">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1872,7 +1902,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX124">
+      <Item class="MeshPart" referent="RBX126">
         <Properties>
           <string name="Name">Prop_010_stklib_classchair_a_2</string>
           <bool name="Anchored">true</bool>
@@ -1892,7 +1922,7 @@
           <CoordinateFrame name="CFrame"><X>-79.21616</X><Y>10.15525</Y><Z>13.9391</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMTk0MTU5ODg5MzQ0Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAA4HdACwAAAFZlcnRleENvdW50BgAAAAAAwHdACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX125">
+        <Item class="SurfaceAppearance" referent="RBX127">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1902,7 +1932,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX126">
+      <Item class="MeshPart" referent="RBX128">
         <Properties>
           <string name="Name">Prop_010_stklib_classchair_a_3</string>
           <bool name="Anchored">true</bool>
@@ -1922,7 +1952,7 @@
           <CoordinateFrame name="CFrame"><X>-74.6981</X><Y>10.84802</Y><Z>9.86715</Z><R00>-0.67816</R00><R01>0.0</R01><R02>0.734915</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.734915</R20><R21>0.0</R21><R22>-0.67816</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNTY5MzM4NDI0MjAyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADhACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX127">
+        <Item class="SurfaceAppearance" referent="RBX129">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1932,7 +1962,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX128">
+      <Item class="MeshPart" referent="RBX130">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAFan_0</string>
           <bool name="Anchored">true</bool>
@@ -1950,9 +1980,9 @@
           <Vector3 name="InitialSize"><X>0.05</X><Y>0.5006</Y><Z>0.6646</Z></Vector3>
           <Vector3 name="size"><X>0.05</X><Y>1.4017</Y><Z>1.8609</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>24.032</X><Y>3.396</Y><Z>-76.34</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk3MDI5ODYxNDc1ODE1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQZNFYxK6gTgPxEAAABFeHBlY3RlZE1lc2hTaXplWga/fR04Z0TlPw==</BinaryString>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk3MDI5ODYxNDc1ODE1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQZNFYxK6gTgPxEAAABFeHBlY3RlZE1lc2hTaXplWga/fR04Z0TlPw0AAABUcmFja09iamVjdElkAh0AAABMaWJfMDExX3N0a2xpYl9jb21wdXRlcl9hX2Zhbg==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX129">
+        <Item class="SurfaceAppearance" referent="RBX131">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -1962,7 +1992,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX130">
+      <Item class="MeshPart" referent="RBX132">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerALed_0</string>
           <bool name="Anchored">true</bool>
@@ -1980,9 +2010,9 @@
           <Vector3 name="InitialSize"><X>0.05</X><Y>0.2013</Y><Z>0.05</Z></Vector3>
           <Vector3 name="size"><X>0.05</X><Y>0.5636</Y><Z>0.1196</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>29.82638</X><Y>1.79381</Y><Z>-75.8218</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcyMDM5ODczNDU3MjkwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAEEALAAAAVmVydGV4Q291bnQGAAAAAAAAIEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQaHp1fKMsTJPxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw==</BinaryString>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcyMDM5ODczNDU3MjkwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAEEALAAAAVmVydGV4Q291bnQGAAAAAAAAIEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQaHp1fKMsTJPxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw0AAABUcmFja09iamVjdElkAh0AAABMaWJfMDExX3N0a2xpYl9jb21wdXRlcl9hX0xFRA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX131">
+        <Item class="SurfaceAppearance" referent="RBX133">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -1992,7 +2022,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX132">
+      <Item class="MeshPart" referent="RBX134">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerALed_1</string>
           <bool name="Anchored">true</bool>
@@ -2010,9 +2040,9 @@
           <Vector3 name="InitialSize"><X>0.05</X><Y>0.05</Y><Z>0.05</Z></Vector3>
           <Vector3 name="size"><X>0.05</X><Y>0.0949</Y><Z>0.0949</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>29.82638</X><Y>1.99639</Y><Z>-77.06551</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkzMjExNjI3NjU4NjAwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw==</BinaryString>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkzMjExNjI3NjU4NjAwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw0AAABUcmFja09iamVjdElkAh0AAABMaWJfMDExX3N0a2xpYl9jb21wdXRlcl9hX0xFRA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX133">
+        <Item class="SurfaceAppearance" referent="RBX135">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2022,7 +2052,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX134">
+      <Item class="MeshPart" referent="RBX136">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_0</string>
           <bool name="Anchored">true</bool>
@@ -2042,7 +2072,7 @@
           <CoordinateFrame name="CFrame"><X>29.82638</X><Y>1.56995</Y><Z>-76.87304</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg0ODIwODQyNTU2MTk0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX135">
+        <Item class="SurfaceAppearance" referent="RBX137">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2052,7 +2082,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX136">
+      <Item class="MeshPart" referent="RBX138">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_1</string>
           <bool name="Anchored">true</bool>
@@ -2072,7 +2102,7 @@
           <CoordinateFrame name="CFrame"><X>29.82638</X><Y>1.99639</Y><Z>-76.68588</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk4NzE5NTE0MjgyMjU5DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX137">
+        <Item class="SurfaceAppearance" referent="RBX139">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2082,7 +2112,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX138">
+      <Item class="MeshPart" referent="RBX140">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_2</string>
           <bool name="Anchored">true</bool>
@@ -2102,7 +2132,7 @@
           <CoordinateFrame name="CFrame"><X>24.064</X><Y>1.59496</Y><Z>-76.33832</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk4ODIxMjM1OTIxOTQwDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQZrmnecoiPRPxEAAABFeHBlY3RlZE1lc2hTaXplWgYj2/l+arzkPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX139">
+        <Item class="SurfaceAppearance" referent="RBX141">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2112,7 +2142,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX140">
+      <Item class="MeshPart" referent="RBX142">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_3</string>
           <bool name="Anchored">true</bool>
@@ -2132,7 +2162,7 @@
           <CoordinateFrame name="CFrame"><X>23.99776</X><Y>3.3988</Y><Z>-76.33832</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcxOTk1MjM2MDM3ODMzDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWQbMXUvIBz3fPxEAAABFeHBlY3RlZE1lc2hTaXplWgYj2/l+arzkPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX141">
+        <Item class="SurfaceAppearance" referent="RBX143">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2142,7 +2172,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX142">
+      <Item class="MeshPart" referent="RBX144">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_4</string>
           <bool name="Anchored">true</bool>
@@ -2162,7 +2192,7 @@
           <CoordinateFrame name="CFrame"><X>26.8843</X><Y>3.00963</Y><Z>-76.34</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMjUwNzU4NjE4Nzg5Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAChACwAAAFZlcnRleENvdW50BgAAAAAAADJACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGPZtVn6ut/j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVkG6SYxCKwcAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGuB6F61G47j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX143">
+        <Item class="SurfaceAppearance" referent="RBX145">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2172,7 +2202,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX144">
+      <Item class="MeshPart" referent="RBX146">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_5</string>
           <bool name="Anchored">true</bool>
@@ -2192,7 +2222,7 @@
           <CoordinateFrame name="CFrame"><X>26.8843</X><Y>3.11802</Y><Z>-76.34</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkzMzc1NTA0MTM2MTc2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAPkALAAAAVmVydGV4Q291bnQGAAAAAAAAS0ALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAZbQj7o2awAQBEAAABFeHBlY3RlZE1lc2hTaXplWQbQ1VbsL7sCQBEAAABFeHBlY3RlZE1lc2hTaXplWga4HoXrUbjuPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX145">
+        <Item class="SurfaceAppearance" referent="RBX147">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2202,7 +2232,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX146">
+      <Item class="MeshPart" referent="RBX148">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_6</string>
           <bool name="Anchored">true</bool>
@@ -2222,7 +2252,7 @@
           <CoordinateFrame name="CFrame"><X>26.49891</X><Y>3.6996</Y><Z>-76.34</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk2ODcyNDE1OTI4NDg5DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAMkALAAAAVmVydGV4Q291bnQGAAAAAAAAQkALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAZtxf6ye/L8PxEAAABFeHBlY3RlZE1lc2hTaXplWQafzarP1Vb8PxEAAABFeHBlY3RlZE1lc2hTaXplWga4HoXrUbjuPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX147">
+        <Item class="SurfaceAppearance" referent="RBX149">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2232,7 +2262,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX148">
+      <Item class="MeshPart" referent="RBX150">
         <Properties>
           <string name="Name">Prop_011_stklib_computer_a_StklibComputerAMain_7</string>
           <bool name="Anchored">true</bool>
@@ -2252,7 +2282,7 @@
           <CoordinateFrame name="CFrame"><X>26.88425</X><Y>3.14963</Y><Z>-76.34084</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExMzcwNTU3MTY0ODQ4NA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAD5ACwAAAFZlcnRleENvdW50BgAAAAAAAEBACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGW0I+6NmsAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGHVpkO99PAUARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGJuSDns2q6z8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX149">
+        <Item class="SurfaceAppearance" referent="RBX151">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2262,7 +2292,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX150">
+      <Item class="MeshPart" referent="RBX152">
         <Properties>
           <string name="Name">Prop_012_stklib_computerScreenMail_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2283,7 +2313,7 @@
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcyNjcyNjU5Mjg4MDQ0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAACEALAAAAVmVydGV4Q291bnQGAAAAAAAAHEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAYN4C2QoPixPxEAAABFeHBlY3RlZE1lc2hTaXplWQYN4C2QoPixPxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw==</BinaryString>
         </Properties>
       </Item>
-      <Item class="MeshPart" referent="RBX151">
+      <Item class="MeshPart" referent="RBX153">
         <Properties>
           <string name="Name">Prop_012_stklib_computerScreenMail_a_1</string>
           <bool name="Anchored">true</bool>
@@ -2303,7 +2333,7 @@
           <CoordinateFrame name="CFrame"><X>24.61319</X><Y>13.3216</Y><Z>-65.25866</Z><R00>0.258819</R00><R01>0.0</R01><R02>-0.965926</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.965926</R20><R21>-0.0</R21><R22>0.258819</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg1NTQ5NTM1NTExMTU0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAREALAAAAVmVydGV4Q291bnQGAAAAAAAATUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAYAAAAAAAAIQBEAAABFeHBlY3RlZE1lc2hTaXplWQZ6xyk6kksJQBEAAABFeHBlY3RlZE1lc2hTaXplWgYCmggbnl4HQA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX152">
+        <Item class="SurfaceAppearance" referent="RBX154">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2313,7 +2343,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX153">
+      <Item class="MeshPart" referent="RBX155">
         <Properties>
           <string name="Name">Prop_012_stklib_computerScreenMail_a_2</string>
           <bool name="Anchored">true</bool>
@@ -2333,7 +2363,7 @@
           <CoordinateFrame name="CFrame"><X>24.61319</X><Y>13.42258</Y><Z>-65.25866</Z><R00>0.258819</R00><R01>0.0</R01><R02>-0.965926</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.965926</R20><R21>-0.0</R21><R22>0.258819</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEzNzY0ODI2OTIzOQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgFtACwAAAFZlcnRleENvdW50BgAAAAAAAF1ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGMnctIR90CUARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGyeU/pN8+CkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGApoIG55eB0A=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX154">
+        <Item class="SurfaceAppearance" referent="RBX156">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2343,7 +2373,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX155">
+      <Item class="MeshPart" referent="RBX157">
         <Properties>
           <string name="Name">Prop_012_stklib_computerScreenMail_a_3</string>
           <bool name="Anchored">true</bool>
@@ -2363,7 +2393,7 @@
           <CoordinateFrame name="CFrame"><X>25.99749</X><Y>10.87744</Y><Z>-65.62958</Z><R00>0.258819</R00><R01>0.0</R01><R02>-0.965926</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.965926</R20><R21>-0.0</R21><R22>0.258819</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzczNjAwNDYyMDEzOTM3DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAZNhA1PrxQGQBEAAABFeHBlY3RlZE1lc2hTaXplWQaqglFJnYC2PxEAAABFeHBlY3RlZE1lc2hTaXplWgalTkATYcPzPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX156">
+        <Item class="SurfaceAppearance" referent="RBX158">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2373,7 +2403,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX157">
+      <Item class="MeshPart" referent="RBX159">
         <Properties>
           <string name="Name">Prop_012_stklib_computerScreenMail_a_4</string>
           <bool name="Anchored">true</bool>
@@ -2393,7 +2423,7 @@
           <CoordinateFrame name="CFrame"><X>23.35439</X><Y>14.19156</Y><Z>-64.92137</Z><R00>0.258819</R00><R01>0.0</R01><R02>-0.965926</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.965926</R20><R21>-0.0</R21><R22>0.258819</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4MjQ1NzU5Njg1NzY1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAAEALAAAAVmVydGV4Q291bnQGAAAAAAAAEEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAbgnBGlvcEHQBEAAABFeHBlY3RlZE1lc2hTaXplWQaWIY51cRsBQBEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX158">
+        <Item class="SurfaceAppearance" referent="RBX160">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2403,7 +2433,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX159">
+      <Item class="MeshPart" referent="RBX161">
         <Properties>
           <string name="Name">Prop_012_stklib_computerScreenMail_a_5</string>
           <bool name="Anchored">true</bool>
@@ -2423,7 +2453,7 @@
           <CoordinateFrame name="CFrame"><X>23.24602</X><Y>14.19144</Y><Z>-65.42722</Z><R00>0.258819</R00><R01>0.0</R01><R02>-0.965926</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.965926</R20><R21>-0.0</R21><R22>0.258819</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkyNzI3MjA2OTY3MDExDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAEEALAAAAVmVydGV4Q291bnQGAAAAAAAAIEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAasrdhfdk/8PxEAAABFeHBlY3RlZE1lc2hTaXplWQbZX3ZPHhb3PxEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZmpPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX160">
+        <Item class="SurfaceAppearance" referent="RBX162">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2433,7 +2463,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX161">
+      <Item class="MeshPart" referent="RBX163">
         <Properties>
           <string name="Name">Prop_013_stklib_lowPineTree_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2453,7 +2483,7 @@
           <CoordinateFrame name="CFrame"><X>125.19354</X><Y>18.17</Y><Z>4.47</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGgLdAguLHIEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGAAAAAAAAJkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGAAAAAAAAIEA=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX162">
+        <Item class="SurfaceAppearance" referent="RBX164">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2463,7 +2493,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX163">
+      <Item class="MeshPart" referent="RBX165">
         <Properties>
           <string name="Name">Prop_014_stklib_lowPineTree_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2483,7 +2513,7 @@
           <CoordinateFrame name="CFrame"><X>127.10934</X><Y>16.73</Y><Z>-22.36</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGgLdAguLHIEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGAAAAAAAAJkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGAAAAAAAAIEA=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX164">
+        <Item class="SurfaceAppearance" referent="RBX166">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2493,7 +2523,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX165">
+      <Item class="MeshPart" referent="RBX167">
         <Properties>
           <string name="Name">Prop_015_stklib_lowPineTree_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2513,7 +2543,7 @@
           <CoordinateFrame name="CFrame"><X>125.19354</X><Y>23.85</Y><Z>23.68</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGgLdAguLHIEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGAAAAAAAAJkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGAAAAAAAAIEA=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX166">
+        <Item class="SurfaceAppearance" referent="RBX168">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2523,7 +2553,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX167">
+      <Item class="MeshPart" referent="RBX169">
         <Properties>
           <string name="Name">Prop_016_stklib_lowPineTree_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2543,7 +2573,7 @@
           <CoordinateFrame name="CFrame"><X>127.10934</X><Y>22.9</Y><Z>-9.85</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGgLdAguLHIEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGAAAAAAAAJkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGAAAAAAAAIEA=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX168">
+        <Item class="SurfaceAppearance" referent="RBX170">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2553,7 +2583,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX169">
+      <Item class="MeshPart" referent="RBX171">
         <Properties>
           <string name="Name">Prop_017_stklib_lowPineTree_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2573,7 +2603,7 @@
           <CoordinateFrame name="CFrame"><X>120.24354</X><Y>17.2</Y><Z>41.31</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGgLdAguLHIEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGAAAAAAAAJkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGAAAAAAAAIEA=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX170">
+        <Item class="SurfaceAppearance" referent="RBX172">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2583,7 +2613,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX171">
+      <Item class="MeshPart" referent="RBX173">
         <Properties>
           <string name="Name">Prop_018_stklib_lowPineTree_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2603,7 +2633,7 @@
           <CoordinateFrame name="CFrame"><X>114.82845</X><Y>18.94</Y><Z>59.29</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGgLdAguLHIEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGAAAAAAAAJkARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGAAAAAAAAIEA=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX172">
+        <Item class="SurfaceAppearance" referent="RBX174">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -2613,7 +2643,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX173">
+      <Item class="MeshPart" referent="RBX175">
         <Properties>
           <string name="Name">Prop_019_stklib_luggage_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2633,7 +2663,7 @@
           <CoordinateFrame name="CFrame"><X>-29.41077</X><Y>2.45308</Y><Z>13.15938</Z><R00>-0.778243</R00><R01>0.0</R01><R02>0.627963</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.627963</R20><R21>0.0</R21><R22>-0.778243</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcyMTM0MTQ2MDAzNDI1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAdEALAAAAVmVydGV4Q291bnQGAAAAAABgfEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAZNhA1Pr5TdPxEAAABFeHBlY3RlZE1lc2hTaXplWQYvbqMBvAXxPxEAAABFeHBlY3RlZE1lc2hTaXplWgY4Z0Rpb/D1Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX174">
+        <Item class="SurfaceAppearance" referent="RBX176">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2643,7 +2673,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX175">
+      <Item class="MeshPart" referent="RBX177">
         <Properties>
           <string name="Name">Prop_019_stklib_luggage_a_1</string>
           <bool name="Anchored">true</bool>
@@ -2663,7 +2693,7 @@
           <CoordinateFrame name="CFrame"><X>-29.41</X><Y>4.72113</Y><Z>13.16</Z><R00>-0.778243</R00><R01>0.0</R01><R02>0.627963</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.627963</R20><R21>0.0</R21><R22>-0.778243</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MDQzMTIyOTMyMzk2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANEALAAAAVmVydGV4Q291bnQGAAAAAAAAREALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAb+1HjpJjG4PxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgZz1xLyQc/qPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX176">
+        <Item class="SurfaceAppearance" referent="RBX178">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2673,7 +2703,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX177">
+      <Item class="MeshPart" referent="RBX179">
         <Properties>
           <string name="Name">Prop_019_stklib_luggage_a_2</string>
           <bool name="Anchored">true</bool>
@@ -2693,7 +2723,7 @@
           <CoordinateFrame name="CFrame"><X>-29.41</X><Y>-0.1626</Y><Z>13.16</Z><R00>-0.778243</R00><R01>0.0</R01><R02>0.627963</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.627963</R20><R21>0.0</R21><R22>-0.778243</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1ODcyODk3MDEwNDI3DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANEALAAAAVmVydGV4Q291bnQGAAAAAAAAREALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAa4QILix5jLPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgYPC7WmecfrPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX178">
+        <Item class="SurfaceAppearance" referent="RBX180">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2703,7 +2733,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX179">
+      <Item class="MeshPart" referent="RBX181">
         <Properties>
           <string name="Name">Prop_020_stklib_luggage_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2723,7 +2753,7 @@
           <CoordinateFrame name="CFrame"><X>-7.19285</X><Y>3.21</Y><Z>-86.38036</Z><R00>-0.778243</R00><R01>-0.627963</R01><R02>0.0</R02><R10>0.0</R10><R11>0.0</R11><R12>1.0</R12><R20>-0.627963</R20><R21>0.778243</R21><R22>0.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcyMTM0MTQ2MDAzNDI1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAdEALAAAAVmVydGV4Q291bnQGAAAAAABgfEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAZNhA1Pr5TdPxEAAABFeHBlY3RlZE1lc2hTaXplWQYvbqMBvAXxPxEAAABFeHBlY3RlZE1lc2hTaXplWgY4Z0Rpb/D1Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX180">
+        <Item class="SurfaceAppearance" referent="RBX182">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2733,7 +2763,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX181">
+      <Item class="MeshPart" referent="RBX183">
         <Properties>
           <string name="Name">Prop_020_stklib_luggage_a_1</string>
           <bool name="Anchored">true</bool>
@@ -2753,7 +2783,7 @@
           <CoordinateFrame name="CFrame"><X>-8.61633</X><Y>3.21</Y><Z>-84.61464</Z><R00>-0.778243</R00><R01>-0.627963</R01><R02>0.0</R02><R10>0.0</R10><R11>0.0</R11><R12>1.0</R12><R20>-0.627963</R20><R21>0.778243</R21><R22>0.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MDQzMTIyOTMyMzk2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANEALAAAAVmVydGV4Q291bnQGAAAAAAAAREALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAb+1HjpJjG4PxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgZz1xLyQc/qPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX182">
+        <Item class="SurfaceAppearance" referent="RBX184">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2763,7 +2793,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX183">
+      <Item class="MeshPart" referent="RBX185">
         <Properties>
           <string name="Name">Prop_020_stklib_luggage_a_2</string>
           <bool name="Anchored">true</bool>
@@ -2783,7 +2813,7 @@
           <CoordinateFrame name="CFrame"><X>-5.54953</X><Y>3.21</Y><Z>-88.41537</Z><R00>-0.778243</R00><R01>-0.627963</R01><R02>0.0</R02><R10>0.0</R10><R11>0.0</R11><R12>1.0</R12><R20>-0.627963</R20><R21>0.778243</R21><R22>0.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1ODcyODk3MDEwNDI3DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANEALAAAAVmVydGV4Q291bnQGAAAAAAAAREALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAa4QILix5jLPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgYPC7WmecfrPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX184">
+        <Item class="SurfaceAppearance" referent="RBX186">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2793,7 +2823,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX185">
+      <Item class="MeshPart" referent="RBX187">
         <Properties>
           <string name="Name">Prop_021_stklib_luggage_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2813,7 +2843,7 @@
           <CoordinateFrame name="CFrame"><X>6.6191</X><Y>2.17308</Y><Z>-61.02959</Z><R00>-0.911403</R00><R01>0.0</R01><R02>-0.411514</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.411514</R20><R21>0.0</R21><R22>-0.911403</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcyMTM0MTQ2MDAzNDI1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAdEALAAAAVmVydGV4Q291bnQGAAAAAABgfEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAZNhA1Pr5TdPxEAAABFeHBlY3RlZE1lc2hTaXplWQYvbqMBvAXxPxEAAABFeHBlY3RlZE1lc2hTaXplWgY4Z0Rpb/D1Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX186">
+        <Item class="SurfaceAppearance" referent="RBX188">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2823,7 +2853,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX187">
+      <Item class="MeshPart" referent="RBX189">
         <Properties>
           <string name="Name">Prop_021_stklib_luggage_a_1</string>
           <bool name="Anchored">true</bool>
@@ -2843,7 +2873,7 @@
           <CoordinateFrame name="CFrame"><X>6.62</X><Y>4.44113</Y><Z>-61.03</Z><R00>-0.911403</R00><R01>0.0</R01><R02>-0.411514</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.411514</R20><R21>0.0</R21><R22>-0.911403</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MDQzMTIyOTMyMzk2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANEALAAAAVmVydGV4Q291bnQGAAAAAAAAREALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAb+1HjpJjG4PxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgZz1xLyQc/qPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX188">
+        <Item class="SurfaceAppearance" referent="RBX190">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2853,7 +2883,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX189">
+      <Item class="MeshPart" referent="RBX191">
         <Properties>
           <string name="Name">Prop_021_stklib_luggage_a_2</string>
           <bool name="Anchored">true</bool>
@@ -2873,7 +2903,7 @@
           <CoordinateFrame name="CFrame"><X>6.62</X><Y>-0.4426</Y><Z>-61.03</Z><R00>-0.911403</R00><R01>0.0</R01><R02>-0.411514</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.411514</R20><R21>0.0</R21><R22>-0.911403</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1ODcyODk3MDEwNDI3DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANEALAAAAVmVydGV4Q291bnQGAAAAAAAAREALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAa4QILix5jLPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgYPC7WmecfrPw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX190">
+        <Item class="SurfaceAppearance" referent="RBX192">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2883,7 +2913,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX191">
+      <Item class="MeshPart" referent="RBX193">
         <Properties>
           <string name="Name">Prop_022_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -2903,7 +2933,7 @@
           <CoordinateFrame name="CFrame"><X>-25.14842</X><Y>0.31</Y><Z>-22.86289</Z><R00>-0.751264</R00><R01>0.0</R01><R02>-0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX192">
+        <Item class="SurfaceAppearance" referent="RBX194">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2913,7 +2943,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX193">
+      <Item class="MeshPart" referent="RBX195">
         <Properties>
           <string name="Name">Prop_022_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -2933,7 +2963,7 @@
           <CoordinateFrame name="CFrame"><X>-28.81449</X><Y>0.31</Y><Z>-19.64216</Z><R00>-0.751264</R00><R01>0.0</R01><R02>-0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX194">
+        <Item class="SurfaceAppearance" referent="RBX196">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2943,7 +2973,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX195">
+      <Item class="MeshPart" referent="RBX197">
         <Properties>
           <string name="Name">Prop_022_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -2963,7 +2993,7 @@
           <CoordinateFrame name="CFrame"><X>-24.86863</X><Y>0.31</Y><Z>-23.10869</Z><R00>-0.751264</R00><R01>0.0</R01><R02>-0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX196">
+        <Item class="SurfaceAppearance" referent="RBX198">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -2973,7 +3003,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX197">
+      <Item class="MeshPart" referent="RBX199">
         <Properties>
           <string name="Name">Prop_022_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -2993,7 +3023,7 @@
           <CoordinateFrame name="CFrame"><X>-21.05766</X><Y>0.31</Y><Z>-26.45671</Z><R00>-0.751264</R00><R01>0.0</R01><R02>-0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX198">
+        <Item class="SurfaceAppearance" referent="RBX200">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3003,7 +3033,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX199">
+      <Item class="MeshPart" referent="RBX201">
         <Properties>
           <string name="Name">Prop_023_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3023,7 +3053,7 @@
           <CoordinateFrame name="CFrame"><X>-2.15472</X><Y>0.31</Y><Z>-30.31</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX200">
+        <Item class="SurfaceAppearance" referent="RBX202">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3033,7 +3063,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX201">
+      <Item class="MeshPart" referent="RBX203">
         <Properties>
           <string name="Name">Prop_023_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3053,7 +3083,7 @@
           <CoordinateFrame name="CFrame"><X>-7.03459</X><Y>0.31</Y><Z>-30.31</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX202">
+        <Item class="SurfaceAppearance" referent="RBX204">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3063,7 +3093,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX203">
+      <Item class="MeshPart" referent="RBX205">
         <Properties>
           <string name="Name">Prop_023_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3083,7 +3113,7 @@
           <CoordinateFrame name="CFrame"><X>-1.78229</X><Y>0.31</Y><Z>-30.31</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX204">
+        <Item class="SurfaceAppearance" referent="RBX206">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3093,7 +3123,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX205">
+      <Item class="MeshPart" referent="RBX207">
         <Properties>
           <string name="Name">Prop_023_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3113,7 +3143,7 @@
           <CoordinateFrame name="CFrame"><X>3.29045</X><Y>0.31</Y><Z>-30.31</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX206">
+        <Item class="SurfaceAppearance" referent="RBX208">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3123,7 +3153,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX207">
+      <Item class="MeshPart" referent="RBX209">
         <Properties>
           <string name="Name">Prop_024_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3143,7 +3173,7 @@
           <CoordinateFrame name="CFrame"><X>9.94112</X><Y>0.31</Y><Z>-28.46214</Z><R00>-0.956305</R00><R01>0.0</R01><R02>0.292372</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.292372</R20><R21>0.0</R21><R22>-0.956305</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX208">
+        <Item class="SurfaceAppearance" referent="RBX210">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3153,7 +3183,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX209">
+      <Item class="MeshPart" referent="RBX211">
         <Properties>
           <string name="Name">Prop_024_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3173,7 +3203,7 @@
           <CoordinateFrame name="CFrame"><X>5.27447</X><Y>0.31</Y><Z>-29.88888</Z><R00>-0.956305</R00><R01>0.0</R01><R02>0.292372</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.292372</R20><R21>0.0</R21><R22>-0.956305</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX210">
+        <Item class="SurfaceAppearance" referent="RBX212">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3183,7 +3213,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX211">
+      <Item class="MeshPart" referent="RBX213">
         <Properties>
           <string name="Name">Prop_024_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3203,7 +3233,7 @@
           <CoordinateFrame name="CFrame"><X>10.29727</X><Y>0.31</Y><Z>-28.35326</Z><R00>-0.956305</R00><R01>0.0</R01><R02>0.292372</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.292372</R20><R21>0.0</R21><R22>-0.956305</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX212">
+        <Item class="SurfaceAppearance" referent="RBX214">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3213,7 +3243,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX213">
+      <Item class="MeshPart" referent="RBX215">
         <Properties>
           <string name="Name">Prop_024_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3233,7 +3263,7 @@
           <CoordinateFrame name="CFrame"><X>15.14836</X><Y>0.31</Y><Z>-26.87013</Z><R00>-0.956305</R00><R01>0.0</R01><R02>0.292372</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.292372</R20><R21>0.0</R21><R22>-0.956305</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX214">
+        <Item class="SurfaceAppearance" referent="RBX216">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3243,7 +3273,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX215">
+      <Item class="MeshPart" referent="RBX217">
         <Properties>
           <string name="Name">Prop_025_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3263,7 +3293,7 @@
           <CoordinateFrame name="CFrame"><X>-1.77</X><Y>6.34997</Y><Z>46.99</Z><R00>-0.0</R00><R01>-1.0</R01><R02>0.0</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX216">
+        <Item class="SurfaceAppearance" referent="RBX218">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3273,7 +3303,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX217">
+      <Item class="MeshPart" referent="RBX219">
         <Properties>
           <string name="Name">Prop_025_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3293,7 +3323,7 @@
           <CoordinateFrame name="CFrame"><X>-1.77</X><Y>1.2301</Y><Z>46.99</Z><R00>-0.0</R00><R01>-1.0</R01><R02>0.0</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX218">
+        <Item class="SurfaceAppearance" referent="RBX220">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3303,7 +3333,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX219">
+      <Item class="MeshPart" referent="RBX221">
         <Properties>
           <string name="Name">Prop_025_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3323,7 +3353,7 @@
           <CoordinateFrame name="CFrame"><X>-1.77</X><Y>6.74071</Y><Z>46.99</Z><R00>-0.0</R00><R01>-1.0</R01><R02>0.0</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX220">
+        <Item class="SurfaceAppearance" referent="RBX222">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3333,7 +3363,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX221">
+      <Item class="MeshPart" referent="RBX223">
         <Properties>
           <string name="Name">Prop_025_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3353,7 +3383,7 @@
           <CoordinateFrame name="CFrame"><X>-1.77</X><Y>12.06293</Y><Z>46.99</Z><R00>-0.0</R00><R01>-1.0</R01><R02>0.0</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX222">
+        <Item class="SurfaceAppearance" referent="RBX224">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3363,7 +3393,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX223">
+      <Item class="MeshPart" referent="RBX225">
         <Properties>
           <string name="Name">Prop_026_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3383,7 +3413,7 @@
           <CoordinateFrame name="CFrame"><X>-3.89</X><Y>6.34997</Y><Z>57.92</Z><R00>-0.0</R00><R01>-0.894934</R01><R02>0.446198</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.446198</R21><R22>-0.894934</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX224">
+        <Item class="SurfaceAppearance" referent="RBX226">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3393,7 +3423,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX225">
+      <Item class="MeshPart" referent="RBX227">
         <Properties>
           <string name="Name">Prop_026_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3413,7 +3443,7 @@
           <CoordinateFrame name="CFrame"><X>-3.89</X><Y>1.2301</Y><Z>57.92</Z><R00>-0.0</R00><R01>-0.894934</R01><R02>0.446198</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.446198</R21><R22>-0.894934</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX226">
+        <Item class="SurfaceAppearance" referent="RBX228">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3423,7 +3453,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX227">
+      <Item class="MeshPart" referent="RBX229">
         <Properties>
           <string name="Name">Prop_026_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3443,7 +3473,7 @@
           <CoordinateFrame name="CFrame"><X>-3.89</X><Y>6.74071</Y><Z>57.92</Z><R00>-0.0</R00><R01>-0.894934</R01><R02>0.446198</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.446198</R21><R22>-0.894934</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX228">
+        <Item class="SurfaceAppearance" referent="RBX230">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3453,7 +3483,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX229">
+      <Item class="MeshPart" referent="RBX231">
         <Properties>
           <string name="Name">Prop_026_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3473,7 +3503,7 @@
           <CoordinateFrame name="CFrame"><X>-3.89</X><Y>12.06293</Y><Z>57.92</Z><R00>-0.0</R00><R01>-0.894934</R01><R02>0.446198</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.446198</R21><R22>-0.894934</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX230">
+        <Item class="SurfaceAppearance" referent="RBX232">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3483,7 +3513,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX231">
+      <Item class="MeshPart" referent="RBX233">
         <Properties>
           <string name="Name">Prop_027_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3503,7 +3533,7 @@
           <CoordinateFrame name="CFrame"><X>-13.07</X><Y>6.34997</Y><Z>68.0</Z><R00>-0.0</R00><R01>-0.472551</R01><R02>0.881303</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.881303</R21><R22>-0.472551</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX232">
+        <Item class="SurfaceAppearance" referent="RBX234">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3513,7 +3543,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX233">
+      <Item class="MeshPart" referent="RBX235">
         <Properties>
           <string name="Name">Prop_027_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3533,7 +3563,7 @@
           <CoordinateFrame name="CFrame"><X>-13.07</X><Y>1.2301</Y><Z>68.0</Z><R00>-0.0</R00><R01>-0.472551</R01><R02>0.881303</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.881303</R21><R22>-0.472551</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX234">
+        <Item class="SurfaceAppearance" referent="RBX236">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3543,7 +3573,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX235">
+      <Item class="MeshPart" referent="RBX237">
         <Properties>
           <string name="Name">Prop_027_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3563,7 +3593,7 @@
           <CoordinateFrame name="CFrame"><X>-13.07</X><Y>6.74071</Y><Z>68.0</Z><R00>-0.0</R00><R01>-0.472551</R01><R02>0.881303</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.881303</R21><R22>-0.472551</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX236">
+        <Item class="SurfaceAppearance" referent="RBX238">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3573,7 +3603,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX237">
+      <Item class="MeshPart" referent="RBX239">
         <Properties>
           <string name="Name">Prop_027_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3593,7 +3623,7 @@
           <CoordinateFrame name="CFrame"><X>-13.07</X><Y>12.06293</Y><Z>68.0</Z><R00>-0.0</R00><R01>-0.472551</R01><R02>0.881303</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.881303</R21><R22>-0.472551</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX238">
+        <Item class="SurfaceAppearance" referent="RBX240">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3603,7 +3633,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX239">
+      <Item class="MeshPart" referent="RBX241">
         <Properties>
           <string name="Name">Prop_028_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3623,7 +3653,7 @@
           <CoordinateFrame name="CFrame"><X>22.65984</X><Y>10.86</Y><Z>-70.88314</Z><R00>0.003491</R00><R01>0.0</R01><R02>0.999994</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.999994</R20><R21>0.0</R21><R22>0.003491</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX240">
+        <Item class="SurfaceAppearance" referent="RBX242">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3633,7 +3663,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX241">
+      <Item class="MeshPart" referent="RBX243">
         <Properties>
           <string name="Name">Prop_028_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3653,7 +3683,7 @@
           <CoordinateFrame name="CFrame"><X>22.66821</X><Y>10.86</Y><Z>-73.28306</Z><R00>0.003491</R00><R01>0.0</R01><R02>0.999994</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.999994</R20><R21>0.0</R21><R22>0.003491</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX242">
+        <Item class="SurfaceAppearance" referent="RBX244">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3663,7 +3693,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX243">
+      <Item class="MeshPart" referent="RBX245">
         <Properties>
           <string name="Name">Prop_028_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3683,7 +3713,7 @@
           <CoordinateFrame name="CFrame"><X>22.6592</X><Y>10.86</Y><Z>-70.69998</Z><R00>0.003491</R00><R01>0.0</R01><R02>0.999994</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.999994</R20><R21>0.0</R21><R22>0.003491</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX244">
+        <Item class="SurfaceAppearance" referent="RBX246">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3693,7 +3723,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX245">
+      <Item class="MeshPart" referent="RBX247">
         <Properties>
           <string name="Name">Prop_028_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3713,7 +3743,7 @@
           <CoordinateFrame name="CFrame"><X>22.65049</X><Y>10.86</Y><Z>-68.2052</Z><R00>0.003491</R00><R01>0.0</R01><R02>0.999994</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.999994</R20><R21>0.0</R21><R22>0.003491</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX246">
+        <Item class="SurfaceAppearance" referent="RBX248">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3723,7 +3753,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX247">
+      <Item class="MeshPart" referent="RBX249">
         <Properties>
           <string name="Name">Prop_029_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3743,7 +3773,7 @@
           <CoordinateFrame name="CFrame"><X>-14.36832</X><Y>0.31</Y><Z>-28.66594</Z><R00>-0.962218</R00><R01>0.0</R01><R02>-0.27228</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.27228</R20><R21>0.0</R21><R22>-0.962218</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX248">
+        <Item class="SurfaceAppearance" referent="RBX250">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3753,7 +3783,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX249">
+      <Item class="MeshPart" referent="RBX251">
         <Properties>
           <string name="Name">Prop_029_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3773,7 +3803,7 @@
           <CoordinateFrame name="CFrame"><X>-19.06382</X><Y>0.31</Y><Z>-27.33725</Z><R00>-0.962218</R00><R01>0.0</R01><R02>-0.27228</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.27228</R20><R21>0.0</R21><R22>-0.962218</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX250">
+        <Item class="SurfaceAppearance" referent="RBX252">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3783,7 +3813,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX251">
+      <Item class="MeshPart" referent="RBX253">
         <Properties>
           <string name="Name">Prop_029_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3803,7 +3833,7 @@
           <CoordinateFrame name="CFrame"><X>-14.00997</X><Y>0.31</Y><Z>-28.76735</Z><R00>-0.962218</R00><R01>0.0</R01><R02>-0.27228</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.27228</R20><R21>0.0</R21><R22>-0.962218</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX252">
+        <Item class="SurfaceAppearance" referent="RBX254">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3813,7 +3843,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX253">
+      <Item class="MeshPart" referent="RBX255">
         <Properties>
           <string name="Name">Prop_029_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3833,7 +3863,7 @@
           <CoordinateFrame name="CFrame"><X>-9.12888</X><Y>0.31</Y><Z>-30.14855</Z><R00>-0.962218</R00><R01>0.0</R01><R02>-0.27228</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.27228</R20><R21>0.0</R21><R22>-0.962218</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX254">
+        <Item class="SurfaceAppearance" referent="RBX256">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3843,7 +3873,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX255">
+      <Item class="MeshPart" referent="RBX257">
         <Properties>
           <string name="Name">Prop_030_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3863,7 +3893,7 @@
           <CoordinateFrame name="CFrame"><X>20.64158</X><Y>0.31</Y><Z>-22.17711</Z><R00>-0.751264</R00><R01>0.0</R01><R02>0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX256">
+        <Item class="SurfaceAppearance" referent="RBX258">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3873,7 +3903,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX257">
+      <Item class="MeshPart" referent="RBX259">
         <Properties>
           <string name="Name">Prop_030_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -3893,7 +3923,7 @@
           <CoordinateFrame name="CFrame"><X>16.97551</X><Y>0.31</Y><Z>-25.39784</Z><R00>-0.751264</R00><R01>0.0</R01><R02>0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX258">
+        <Item class="SurfaceAppearance" referent="RBX260">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3903,7 +3933,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX259">
+      <Item class="MeshPart" referent="RBX261">
         <Properties>
           <string name="Name">Prop_030_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -3923,7 +3953,7 @@
           <CoordinateFrame name="CFrame"><X>20.92137</X><Y>0.31</Y><Z>-21.93131</Z><R00>-0.751264</R00><R01>0.0</R01><R02>0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX260">
+        <Item class="SurfaceAppearance" referent="RBX262">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3933,7 +3963,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX261">
+      <Item class="MeshPart" referent="RBX263">
         <Properties>
           <string name="Name">Prop_030_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -3953,7 +3983,7 @@
           <CoordinateFrame name="CFrame"><X>24.73234</X><Y>0.31</Y><Z>-18.58329</Z><R00>-0.751264</R00><R01>0.0</R01><R02>0.660002</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.660002</R20><R21>0.0</R21><R22>-0.751264</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX262">
+        <Item class="SurfaceAppearance" referent="RBX264">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3963,7 +3993,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX263">
+      <Item class="MeshPart" referent="RBX265">
         <Properties>
           <string name="Name">Prop_031_stklib_pencilPaint_a_0</string>
           <bool name="Anchored">true</bool>
@@ -3983,7 +4013,7 @@
           <CoordinateFrame name="CFrame"><X>-27.38</X><Y>6.34997</Y><Z>72.75</Z><R00>0.0</R00><R01>0.031411</R01><R02>0.999507</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.999507</R21><R22>0.031411</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDg3MzQ2MzgzOTk1Mw0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFlACwAAAFZlcnRleENvdW50BgAAAAAAAE9ACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGwcqhRbZjNEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGRUdy+Q/p9j8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGu7iNBvAW+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX264">
+        <Item class="SurfaceAppearance" referent="RBX266">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -3993,7 +4023,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX265">
+      <Item class="MeshPart" referent="RBX267">
         <Properties>
           <string name="Name">Prop_031_stklib_pencilPaint_a_1</string>
           <bool name="Anchored">true</bool>
@@ -4013,7 +4043,7 @@
           <CoordinateFrame name="CFrame"><X>-27.38</X><Y>1.2301</Y><Z>72.75</Z><R00>0.0</R00><R01>0.031411</R01><R02>0.999507</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.999507</R21><R22>0.031411</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTA0NjAyMjUwNDEyMQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHNACwAAAFZlcnRleENvdW50BgAAAAAAoGtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGmSoYldQJAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGbjSAt0CC+D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGYcPTK2UZ+j8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX266">
+        <Item class="SurfaceAppearance" referent="RBX268">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -4023,7 +4053,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX267">
+      <Item class="MeshPart" referent="RBX269">
         <Properties>
           <string name="Name">Prop_031_stklib_pencilPaint_a_2</string>
           <bool name="Anchored">true</bool>
@@ -4043,7 +4073,7 @@
           <CoordinateFrame name="CFrame"><X>-27.38</X><Y>6.74071</Y><Z>72.75</Z><R00>0.0</R00><R01>0.031411</R01><R02>0.999507</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.999507</R21><R22>0.031411</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc4NTE0Mjc0Mjg1NDU2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUkALAAAAVmVydGV4Q291bnQGAAAAAACAUUALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAaKjuTyH1IuQBEAAABFeHBlY3RlZE1lc2hTaXplWQYEVg4tsp31PxEAAABFeHBlY3RlZE1lc2hTaXplWgb2KFyPwvX4Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX268">
+        <Item class="SurfaceAppearance" referent="RBX270">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -4053,7 +4083,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX269">
+      <Item class="MeshPart" referent="RBX271">
         <Properties>
           <string name="Name">Prop_031_stklib_pencilPaint_a_3</string>
           <bool name="Anchored">true</bool>
@@ -4073,7 +4103,7 @@
           <CoordinateFrame name="CFrame"><X>-27.38</X><Y>12.06293</Y><Z>72.75</Z><R00>0.0</R00><R01>0.031411</R01><R02>0.999507</R02><R10>-1.0</R10><R11>0.0</R11><R12>0.0</R12><R20>0.0</R20><R21>-0.999507</R21><R22>0.031411</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMDEwMzU0NzQxNjY2Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFJACwAAAFZlcnRleENvdW50BgAAAAAAAEtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGDwu1pnnHAEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGBFYOLbKd9T8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoG9ihcj8L1+D8=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX270">
+        <Item class="SurfaceAppearance" referent="RBX272">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -4083,7 +4113,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX271">
+      <Item class="MeshPart" referent="RBX273">
         <Properties>
           <string name="Name">Prop_032_stklib_smartphone_a_0</string>
           <bool name="Anchored">true</bool>
@@ -4105,7 +4135,7 @@
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg2NDEwNjIxMjE0OTE4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAUkALAAAAVmVydGV4Q291bnQGAAAAAACAVkALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAbwhclUwajsPxEAAABFeHBlY3RlZE1lc2hTaXplWQaamZmZmZmpPxEAAABFeHBlY3RlZE1lc2hTaXplWgbf4AuTqYLRPw==</BinaryString>
         </Properties>
       </Item>
-      <Item class="MeshPart" referent="RBX272">
+      <Item class="MeshPart" referent="RBX274">
         <Properties>
           <string name="Name">Prop_032_stklib_smartphone_a_1</string>
           <bool name="Anchored">true</bool>
@@ -4125,7 +4155,7 @@
           <CoordinateFrame name="CFrame"><X>28.0</X><Y>4.1</Y><Z>34.0</Z><R00>0.0</R00><R01>0.0</R01><R02>-1.0</R02><R10>0.984808</R10><R11>0.173648</R11><R12>0.0</R12><R20>0.173648</R20><R21>-0.984808</R21><R22>-0.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk5MTI4ODg0MDM5Mzk1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAYEALAAAAVmVydGV4Q291bnQGAAAAAAAAXEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAY3GsBbIMEMQBEAAABFeHBlY3RlZE1lc2hTaXplWQZ90LNZ9bnCPxEAAABFeHBlY3RlZE1lc2hTaXplWgbT3uALk2keQA==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX273">
+        <Item class="SurfaceAppearance" referent="RBX275">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -4135,7 +4165,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX274">
+      <Item class="MeshPart" referent="RBX276">
         <Properties>
           <string name="Name">Prop_032_stklib_smartphone_a_2</string>
           <bool name="Anchored">true</bool>
@@ -4155,7 +4185,7 @@
           <CoordinateFrame name="CFrame"><X>28.66236</X><Y>4.13992</Y><Z>33.77361</Z><R00>0.0</R00><R01>0.0</R01><R02>-1.0</R02><R10>0.984808</R10><R11>0.173648</R11><R12>0.0</R12><R20>0.173648</R20><R21>-0.984808</R21><R22>-0.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMDQ0OTk4MzY3Mjk4OQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAADRACwAAAFZlcnRleENvdW50BgAAAAAAADtACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGOwFNhA3PB0ARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGmpmZmZmZqT8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGx7q4jQbwG0A=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX275">
+        <Item class="SurfaceAppearance" referent="RBX277">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -4165,7 +4195,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX276">
+      <Item class="MeshPart" referent="RBX278">
         <Properties>
           <string name="Name">Prop_032_stklib_smartphone_a_3</string>
           <bool name="Anchored">true</bool>
@@ -4185,7 +4215,7 @@
           <CoordinateFrame name="CFrame"><X>28.0</X><Y>4.1</Y><Z>34.0</Z><R00>0.0</R00><R01>0.0</R01><R02>-1.0</R02><R10>0.984808</R10><R11>0.173648</R11><R12>0.0</R12><R20>0.173648</R20><R21>-0.984808</R21><R22>-0.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNzkxOTkyMDA1MzU3NA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgGVACwAAAFZlcnRleENvdW50BgAAAAAAIGRACwAAAFNvdXJjZVRyYWNrAgoAAABvbGl2ZXJtYXRoDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGgZVDi2xnDEARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGjZduEoPAyj8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGwcqhRbYzHkA=</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX277">
+        <Item class="SurfaceAppearance" referent="RBX279">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
@@ -4195,7 +4225,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX278">
+      <Item class="MeshPart" referent="RBX280">
         <Properties>
           <string name="Name">Prop_033_stklib_stkVertical_a_0</string>
           <bool name="Anchored">true</bool>
@@ -4215,7 +4245,7 @@
           <CoordinateFrame name="CFrame"><X>45.89</X><Y>18.54059</Y><Z>-51.49</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MTc0NjA5ODE5MTUxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUEALAAAAVmVydGV4Q291bnQGAAAAAAAAS0ALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAYAAAAAAAAAQBEAAABFeHBlY3RlZE1lc2hTaXplWQaVZYhjXfwjQBEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZm5Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX279">
+        <Item class="SurfaceAppearance" referent="RBX281">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -4225,7 +4255,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX280">
+      <Item class="MeshPart" referent="RBX282">
         <Properties>
           <string name="Name">Prop_034_stklib_stkVertical_a_0</string>
           <bool name="Anchored">true</bool>
@@ -4245,7 +4275,7 @@
           <CoordinateFrame name="CFrame"><X>-3.76</X><Y>5.50849</Y><Z>46.9695</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MTc0NjA5ODE5MTUxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUEALAAAAVmVydGV4Q291bnQGAAAAAAAAS0ALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAYAAAAAAAAAQBEAAABFeHBlY3RlZE1lc2hTaXplWQaVZYhjXfwjQBEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZm5Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX281">
+        <Item class="SurfaceAppearance" referent="RBX283">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -4255,7 +4285,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX282">
+      <Item class="MeshPart" referent="RBX284">
         <Properties>
           <string name="Name">Prop_035_stklib_stkVertical_a_0</string>
           <bool name="Anchored">true</bool>
@@ -4275,7 +4305,7 @@
           <CoordinateFrame name="CFrame"><X>-5.66209</X><Y>5.50849</Y><Z>57.0143</Z><R00>-0.894934</R00><R01>0.0</R01><R02>0.446198</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.446198</R20><R21>0.0</R21><R22>-0.894934</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MTc0NjA5ODE5MTUxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUEALAAAAVmVydGV4Q291bnQGAAAAAAAAS0ALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAYAAAAAAAAAQBEAAABFeHBlY3RlZE1lc2hTaXplWQaVZYhjXfwjQBEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZm5Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX283">
+        <Item class="SurfaceAppearance" referent="RBX285">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -4285,7 +4315,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX284">
+      <Item class="MeshPart" referent="RBX286">
         <Properties>
           <string name="Name">Prop_036_stklib_stkVertical_a_0</string>
           <bool name="Anchored">true</bool>
@@ -4305,7 +4335,7 @@
           <CoordinateFrame name="CFrame"><X>-13.99362</X><Y>5.50849</Y><Z>66.23339</Z><R00>-0.472551</R00><R01>0.0</R01><R02>0.881303</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.881303</R20><R21>0.0</R21><R22>-0.472551</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MTc0NjA5ODE5MTUxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUEALAAAAVmVydGV4Q291bnQGAAAAAAAAS0ALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAYAAAAAAAAAQBEAAABFeHBlY3RlZE1lc2hTaXplWQaVZYhjXfwjQBEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZm5Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX285">
+        <Item class="SurfaceAppearance" referent="RBX287">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>
@@ -4315,7 +4345,7 @@
           </Properties>
         </Item>
       </Item>
-      <Item class="MeshPart" referent="RBX286">
+      <Item class="MeshPart" referent="RBX288">
         <Properties>
           <string name="Name">Prop_037_stklib_stkVertical_a_0</string>
           <bool name="Anchored">true</bool>
@@ -4335,7 +4365,7 @@
           <CoordinateFrame name="CFrame"><X>-27.28948</X><Y>5.50849</Y><Z>70.76845</Z><R00>0.031411</R00><R01>0.0</R01><R02>0.999507</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.999507</R20><R21>0.0</R21><R22>0.031411</R22></CoordinateFrame>
           <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg4MTc0NjA5ODE5MTUxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAUEALAAAAVmVydGV4Q291bnQGAAAAAAAAS0ALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveBEAAABFeHBlY3RlZE1lc2hTaXplWAYAAAAAAAAAQBEAAABFeHBlY3RlZE1lc2hTaXplWQaVZYhjXfwjQBEAAABFeHBlY3RlZE1lc2hTaXplWgaamZmZmZm5Pw==</BinaryString>
         </Properties>
-        <Item class="SurfaceAppearance" referent="RBX287">
+        <Item class="SurfaceAppearance" referent="RBX289">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">1</token>

@@ -699,6 +699,18 @@
         0.10000026226043701
       ],
       "importFlipY180": true
+    },
+    "AuxEasterEggRuler_00_ruler": {
+      "modelAssetId": "109521861020945",
+      "glbFile": "build/tracks/olivermath/auxeastereggruler_00_ruler.glb",
+      "texture": "ruler.png",
+      "meshId": "rbxassetid://119153811886289",
+      "meshSize": [
+        6.469005584716797,
+        10.715886116027832,
+        20.409406661987305
+      ],
+      "importFlipY180": true
     }
   },
   "textures": {

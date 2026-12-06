@@ -115,5 +115,7 @@ def collect_track_eggs(track_id: str, assets_root: Path) -> Optional[dict[str, l
     if not has_eggs(sets):
         return None
     scene_root = ET.parse(track_dir / "scene.xml").getroot()
-    tris = _collect_track_collision_tris_stk(track_dir, scene_root, get_profile(track_id), assets_root)
+    tris = _collect_track_collision_tris_stk(
+        track_dir, scene_root, get_profile(track_id), assets_root, include_gates=("iseasteregg",)
+    )
     return drop_and_transform(sets, tris, _raycast_down_stk)

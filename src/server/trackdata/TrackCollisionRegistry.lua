@@ -42,7 +42,8 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 		return require("./SnowtuxpeakCollisionData")
 	end,
 	olivermath = function()
-		return require("./OlivermathCollisionData")
+		-- Its chunks also carry `modeCond` (race-mode-gated objects), a superset of CollisionChunk.
+		return require("./OlivermathCollisionData") :: any
 	end,
 	mines = function()
 		return require("./MinesCollisionData")

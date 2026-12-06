@@ -15,6 +15,7 @@ ZengardenData.musicId = "garden"
 ZengardenData.materials = table.freeze({
 	["grass.jpg"] = { maxSpeedFraction = 0.5, slowdownTime = 1.5 },
 	["pix.png"] = { reset = true, fallingEffect = true },
+	["stktex_generic_wooda.png"] = { highTireAdhesion = true, hasGravity = true },
 	["water_light2.png"] = {
 		reset = true,
 		fallingEffect = true,

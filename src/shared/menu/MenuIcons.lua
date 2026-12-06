@@ -26,6 +26,10 @@ local MenuIcons = {
 	DifficultyBest = "rbxassetid://84428181383979",
 	ModeNormal = "rbxassetid://78129347904500",
 	ModeTimeTrial = "rbxassetid://122583436777351",
+	-- data/gui/icons/{mode_ftl,mode_easter,cup_gold}.png (Grand Prix has no mode icon upstream; the cup is its emblem)
+	ModeFTL = "rbxassetid://70671060539265",
+	ModeEaster = "rbxassetid://119291893306826",
+	ModeGP = "rbxassetid://104235313237827",
 	GreenCheck = "rbxassetid://89540791355659",
 	-- Online networking screens (data/gui/icons/{online/menu_find_server,online/menu_create_server,crown,red_x,gui_lock,hourglass}.png)
 	FindServer = "rbxassetid://97424624463404",
