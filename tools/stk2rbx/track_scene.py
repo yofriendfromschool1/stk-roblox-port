@@ -134,6 +134,7 @@ class PlacedModel:
     library_index: int = 0  # 1-based index of the <library> node in scene.xml
     object_id: str = ""  # TrackObjectWorld id when the object is a mover / movable, else ""
     mode_cond: str = ""  # lower-case race-mode `if=` predicate (see MODE_GATED_CONDITIONS); "" = always present
+    soccer_ball: bool = False  # soccer_ball="true": simulated by SoccerBall, its mesh is exported but never placed
 
 
 @dataclass
@@ -232,6 +233,11 @@ def _mode_cond(elem: ET.Element) -> str:
     return cond if cond in MODE_GATED_CONDITIONS else ""
 
 
+def is_soccer_ball(el: ET.Element) -> bool:
+    """``soccer_ball="true"`` (track_object.cpp:L134): the object is the match ball / puck of a soccer field."""
+    return (el.get("soccer_ball") or "").strip().lower() in ("true", "y", "yes", "1")
+
+
 def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[PlacedModel]:
     """Models placed by the track's own scene.xml (everything except <library> nodes)."""
     groups = parse_lod_groups(scene_root)
@@ -283,6 +289,7 @@ def resolve_track_models(track_dir: Path, scene_root: ET.Element) -> list[Placed
                 lod_group=group,
                 object_id=track_object_id(el, obj_index) if kind else "",
                 mode_cond=_mode_cond(el),
+                soccer_ball=is_soccer_ball(el),
             )
         )
     for el in scene_root.findall("water"):
@@ -631,7 +638,7 @@ def resolve_track_objects(
         if el.tag != "object":
             continue
         kind = classify_track_object(el)
-        if not kind:
+        if not kind or is_soccer_ball(el):
             continue
         if owner is None:
             entry = _build_track_object_entry(

@@ -13220,6 +13220,19 @@
     "resolvedId": "rbxassetid://73290001793016"
    }
   },
+  "68b4b8bbef537fa2d0600bdf699f179cd99de6cbbb6e0714c74a91132a874497": {
+   "Model": {
+    "assetId": "99101998805166",
+    "firstUsedBy": "icy_soccer_field/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     22.78032112121582,
+     9.777366638183594,
+     159.74978637695312
+    ],
+    "resolvedId": "rbxassetid://107116019246342"
+   }
+  },
   "68b4f296929fc57e0053a1b12f164cc847de66c73d6d8731ab5049235d78a267": {
    "Model": {
     "assetId": "112436543197199",
@@ -16335,6 +16348,19 @@
     "resolvedId": "rbxassetid://97491564302659"
    }
   },
+  "820edeeb933f678ffb5da1fd6f8e0d45b652b768c0b25d2e31ea69c892839f5a": {
+   "Model": {
+    "assetId": "107448771619663",
+    "firstUsedBy": "icy_soccer_field/Submesh_07_stktex_stalactic_a",
+    "importFlipY180": true,
+    "meshSize": [
+     204.38748168945312,
+     25.42913818359375,
+     188.82119750976562
+    ],
+    "resolvedId": "rbxassetid://77371774706781"
+   }
+  },
   "821265586a94db52e1e0e744609d20856cf79c5a1b265c430799451e0d8274dc": {
    "Model": {
     "assetId": "89710014797726",
@@ -17652,6 +17678,19 @@
      494.712158203125
     ],
     "resolvedId": "rbxassetid://133442315670676"
+   }
+  },
+  "8d9216b91134133d4d9559e9a9424a7a5a60bbd3ff82b6b3975a26cef3c986eb": {
+   "Model": {
+    "assetId": "72720377862181",
+    "firstUsedBy": "icy_soccer_field/Submesh_04_stktex_frozenWaterFall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     129.22080993652344,
+     10.189617156982422,
+     132.40797424316406
+    ],
+    "resolvedId": "rbxassetid://108668217752684"
    }
   },
   "8dbd221886d54b639513aad43950ac7ea48a5c04cd167c27b175ec7a54be3302": {
@@ -21237,6 +21276,19 @@
     "resolvedId": "rbxassetid://105630082822976"
    }
   },
+  "aa538033e8f806a6b02d0e68ba7059e15ee3b414dbac4f6a827aa12e8e1c181c": {
+   "Model": {
+    "assetId": "140736210203391",
+    "firstUsedBy": "icy_soccer_field/Submesh_02_stk_generic_ice_a",
+    "importFlipY180": true,
+    "meshSize": [
+     96.93260955810547,
+     0,
+     175.51954650878906
+    ],
+    "resolvedId": "rbxassetid://94578835877177"
+   }
+  },
   "aa7a8de5cdf3177f150ed50e3df55120ac648df8e6272fc23a3f05eb22df00c9": {
    "Decal": {
     "assetId": "113776452918452",
@@ -21944,6 +21996,19 @@
     "resolvedId": "rbxassetid://123689757826248"
    }
   },
+  "aff5e7f5cf7a6e0a09aafe929e06cd6382fd28ec951bbca9db3f38894afd3607": {
+   "Model": {
+    "assetId": "73923230848830",
+    "firstUsedBy": "icy_soccer_field/Submesh_06_stktex_snowRock_a",
+    "importFlipY180": true,
+    "meshSize": [
+     756.51513671875,
+     131.9237518310547,
+     514.688720703125
+    ],
+    "resolvedId": "rbxassetid://94778844984550"
+   }
+  },
   "b0124d28e45b4dcc0892bdf9cd880f02e89e16fedc765eebaba1369ed4f94e73": {
    "Model": {
     "assetId": "82925047305601",
@@ -22644,6 +22709,19 @@
      163.33872985839844
     ],
     "resolvedId": "rbxassetid://104025647163644"
+   }
+  },
+  "b4904527fcf954f6f2a3f2183f4bcdcd92a76f6f7253a2cf118fd87e91d91fe3": {
+   "Model": {
+    "assetId": "112670011003649",
+    "firstUsedBy": "icy_soccer_field/Submesh_03_stk_generic_snow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     777.1763305664062,
+     143.94044494628906,
+     526.596923828125
+    ],
+    "resolvedId": "rbxassetid://116288434633343"
    }
   },
   "b490d0ee93691d1e2f72e9a9f9adb0351083fe240a99a8689fc92a1532e454ba": {
@@ -24548,6 +24626,19 @@
     "resolvedId": "rbxassetid://117012205066486"
    }
   },
+  "c6095e85d691bcdf6d0da7188e3aefc4fff7093d4d10a135ea6d9ab10af45861": {
+   "Model": {
+    "assetId": "115887593896425",
+    "firstUsedBy": "icy_soccer_field/AuxFieldLining_00_city_checker",
+    "importFlipY180": true,
+    "meshSize": [
+     54.77962112426758,
+     3.725290298461914e-09,
+     129.58255004882812
+    ],
+    "resolvedId": "rbxassetid://105247364999104"
+   }
+  },
   "c61aba14a74df4ab5bb9cf84d32c71856c3005ba4ee33d29ef341144e73472cf": {
    "Model": {
     "assetId": "138860344478757",
@@ -24803,6 +24894,19 @@
      1.57466721534729
     ],
     "resolvedId": "rbxassetid://106799420618830"
+   }
+  },
+  "c7ea393602b207d295448c0edbfd154f3359be7109e6e7a84d54cb04520b8a3e": {
+   "Model": {
+    "assetId": "109547987307526",
+    "firstUsedBy": "icy_soccer_field/Submesh_01_goal",
+    "importFlipY180": true,
+    "meshSize": [
+     21.68048095703125,
+     9.464345932006836,
+     159.19406127929688
+    ],
+    "resolvedId": "rbxassetid://116021330561324"
    }
   },
   "c7f97870136e6b5de89f3a15acce08a943363a8ca8edf4dff774175c050ab894": {
@@ -28136,6 +28240,19 @@
     "resolvedId": "rbxassetid://91364547860885"
    }
   },
+  "e426aaca66d9ce82bae58b530205137505a86fee951a52b88e146f821a2f4577": {
+   "Model": {
+    "assetId": "136122346565921",
+    "firstUsedBy": "icy_soccer_field/Submesh_05_stktex_generic_cobbleStoneA",
+    "importFlipY180": true,
+    "meshSize": [
+     98.9869613647461,
+     1.8528399467468262,
+     137.7870635986328
+    ],
+    "resolvedId": "rbxassetid://129999102941114"
+   }
+  },
   "e436374ad01f7efae8b8c2f3a2741b0bc9cae3978f17659e2d13003e6f5de94a": {
    "Model": {
     "assetId": "116622518597643",
@@ -30092,6 +30209,19 @@
     "assetId": "123444136410206",
     "firstUsedBy": "lighthouse/metaldirt_diff.png",
     "resolvedId": "rbxassetid://119080325694708"
+   }
+  },
+  "f3fc9e4275ab3e1e84088971ce186b73ca47fbd4cc23ac4ffac381c343b87a07": {
+   "Model": {
+    "assetId": "76038999020936",
+    "firstUsedBy": "icy_soccer_field/AuxPuck_00_puck",
+    "importFlipY180": true,
+    "meshSize": [
+     1.7874903678894043,
+     0.7182228565216064,
+     1.7874906063079834
+    ],
+    "resolvedId": "rbxassetid://70922965857615"
    }
   },
   "f42025d82afaade076451e6544fe0e902147580a7033a8f55c5cf39f098794e4": {

@@ -244,6 +244,8 @@ def needed_textures(
                 if m.get("normal-map"):
                     raw_normal[mname] = m.get("normal-map", "")
 
+    if profile.meshes_only:
+        return {}
     names: set[str] = set()
     for sp in list(report["submeshes"]) + list(report.get("auxMeshes", [])) + list(report.get("libraryMeshes", [])):
         tex = sp["texture_1"]

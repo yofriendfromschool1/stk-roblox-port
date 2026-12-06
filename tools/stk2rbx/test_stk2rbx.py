@@ -1008,9 +1008,13 @@ class TestStk2Rbx(unittest.TestCase):
                 "gran_paradiso_island",
                 "candela_city",
                 "cocoa_temple",
+                "icy_soccer_field",  # arena track: meshes only, no menu screenshot yet
             ],
         )
-        self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
+        self.assertTrue(
+            all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"] if not t.get("arena"))
+        )
+        self.assertEqual([t["id"] for t in catalog["tracks"] if t.get("arena")], ["icy_soccer_field"])
         expected_karts = [
             "adiumy",
             "amanda",
@@ -3270,6 +3274,207 @@ class TestEasterEggAndGrandPrixExport(unittest.TestCase):
         self.assertEqual([c["name"] for c in cups], ["Penguin Playground", "Off the Beaten Track", "To the Moon and Back", "At World's End"])
         self.assertTrue(all(len(c["tracks"]) == 5 for c in cups))
         self.assertEqual([t["laps"] for t in cups[0]["tracks"]], [3, 3, 3, 2, 3])
+
+
+class TestArenaSoccerExport(unittest.TestCase):
+    """Battle / CTF / soccer extraction under S = diag(1, 1, -1) (arena_scene.py, navmesh.py, arena_emit_data.py)."""
+
+    NAVMESH = (
+        '<navmesh><height-testing min="-2" max="6"/><MaxVertsPerPoly nvp="4"/>'
+        '<vertices><vertex x="0" y="0" z="0"/><vertex x="4" y="0" z="0"/><vertex x="4" y="1" z="6"/>'
+        '<vertex x="0" y="1" z="6"/><vertex x="8" y="0" z="0"/><vertex x="8" y="1" z="6"/></vertices>'
+        '<faces><face indices="0 1 2 3" adjacents="1"/><face indices="1 4 5 2" adjacents="0"/></faces></navmesh>'
+    )
+
+    TRACK_SOCCER = '<track name="Mini Field" soccer="Y" version="7"/>'
+    TRACK_BATTLE = '<track name="Mini Arena" arena="Y" ctf="Y" max-arena-players="6" version="7"/>'
+
+    SCENE_SOCCER = (
+        "<scene>"
+        '<track model="f.spm" x="0" y="0" z="0"/>'
+        '<object type="movable" id="Ball" xyz="1 2 3" hpr="0 0 0" scale="1 1 1" shape="{shape}" mass="20.0" '
+        'model="ball.spm" soccer_ball="true" restitution="0.6" {extra}/>'
+        '<checks><check-line kind="lap" p1="-1 0" p2="1 0" min-height="0"/>'
+        '<goal p1="10 0.07 64.5" p2="-10 0.07 64.5" first_goal="true"/>'
+        '<goal p1="-10 0.07 -64.5" p2="10 0.07 -64.5"/></checks>'
+        '<start x="-0.05" y="0.1" z="52.18" h="180"/><start x="-0.01" y="0.1" z="-53.06" h="0"/>'
+        "</scene>"
+    )
+
+    SCENE_BATTLE = (
+        "<scene><track model='a.spm' x='0' y='0' z='0'/>"
+        '<start x="1" y="2" z="3" h="90"/><ctf-start x="4" y="5" z="6" h="-48"/>'
+        '<red-flag x="45.1" y="2.38" z="83.13" h="0"/><blue-flag x="-86.32" y="1.08" z="-70.12" h="180"/>'
+        '<item id="a" x="1" y="1" z="1" ctf="false"/><item id="b" x="2" y="1" z="2" ctf="true"/>'
+        "</scene>"
+    )
+
+    def _track(self, td: str, track_xml: str, scene_xml: str, navmesh: str | None = None) -> Path:
+        d = Path(td) / "tracks" / "t"
+        d.mkdir(parents=True)
+        (d / "track.xml").write_text(track_xml, encoding="utf-8")
+        (d / "scene.xml").write_text(scene_xml, encoding="utf-8")
+        if navmesh is not None:
+            (d / "navmesh.xml").write_text(navmesh, encoding="utf-8")
+        return d
+
+    def test_navmesh_parse_and_s_flip(self) -> None:
+        from tools.stk2rbx.navmesh import navmesh_to_rbx, parse_navmesh
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "navmesh.xml"
+            p.write_text(self.NAVMESH, encoding="utf-8")
+            nav = parse_navmesh(p)
+            self.assertEqual((nav["heightMin"], nav["heightMax"]), (-2.0, 6.0))
+            self.assertEqual(nav["quads"], [[0, 1, 2, 3], [1, 4, 5, 2]])
+            self.assertEqual(nav["adjacents"], [[1], [0]])
+            rbx = navmesh_to_rbx(nav)
+            self.assertEqual(rbx["vertices"][2], [4.0, 1.0, -6.0])  # z negated
+            self.assertEqual(rbx["quads"][0], [0, 3, 2, 1])  # winding reversed by det(S) = -1
+            self.assertEqual(rbx["adjacents"], [[1], [0]])  # topology unchanged
+
+    def test_navmesh_defaults_and_bad_index(self) -> None:
+        from tools.stk2rbx.navmesh import parse_navmesh
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "navmesh.xml"
+            p.write_text('<navmesh><vertices><vertex x="0" y="0" z="0"/></vertices><faces/></navmesh>', encoding="utf-8")
+            nav = parse_navmesh(p)
+            self.assertEqual((nav["heightMin"], nav["heightMax"]), (-1.0, 5.0))  # graph.cpp:L44-L45
+            p.write_text(
+                '<navmesh><vertices><vertex x="0" y="0" z="0"/></vertices>'
+                '<faces><face indices="0 0 0 9" adjacents=""/></faces></navmesh>',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                parse_navmesh(p)
+
+    def test_battle_starts_ctf_starts_flags_and_items(self) -> None:
+        from tools.stk2rbx.arena_scene import classify_track, parse_arena_scene
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_BATTLE, self.SCENE_BATTLE)
+            flags = classify_track(d / "track.xml")
+            self.assertTrue(flags["isArena"] and flags["isCtf"] and not flags["isSoccer"])
+            self.assertEqual(flags["maxPlayers"], 6)
+            scene = parse_arena_scene(d / "scene.xml")
+            self.assertEqual(scene["battleStarts"], [{"pos": [1.0, 2.0, -3.0], "yawRad": round(math.pi / 2, 6)}])
+            self.assertEqual(scene["ctfStarts"][0]["pos"], [4.0, 5.0, -6.0])
+            self.assertAlmostEqual(scene["ctfStarts"][0]["yawRad"], math.radians(-48), places=5)
+            self.assertEqual(scene["flags"]["red"]["pos"], [45.1, 2.38, -83.13])
+            self.assertEqual(scene["flags"]["blue"]["pos"], [-86.32, 1.08, 70.12])
+            self.assertEqual([i["ctfOnly"] for i in scene["items"]], [False, True])  # track.cpp:L2755
+            self.assertIsNone(scene["ball"])
+
+    def test_soccer_goal_lines_and_first_goal(self) -> None:
+        from tools.stk2rbx.arena_scene import parse_arena_scene
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_SOCCER, self.SCENE_SOCCER.format(shape="sphere", extra=""))
+            goals = parse_arena_scene(d / "scene.xml")["goals"]
+            self.assertEqual(len(goals), 2)
+            self.assertEqual(goals[0], {"p1": [10.0, 0.07, -64.5], "p2": [-10.0, 0.07, -64.5], "firstGoal": True})
+            self.assertEqual(goals[1]["p1"], [-10.0, 0.07, 64.5])
+            self.assertFalse(goals[1]["firstGoal"])
+
+    def test_sphere_ball_geometry_and_defaults(self) -> None:
+        from tools.stk2rbx.arena_scene import parse_arena_scene
+
+        bbox = ((-0.8795, -0.919, -0.8928), (0.8795, 0.919, 0.8928))  # soccer_ball.spm AABB
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_SOCCER, self.SCENE_SOCCER.format(shape="sphere", extra=""))
+            ball = parse_arena_scene(d / "scene.xml", lambda _m: bbox)["ball"]
+            self.assertEqual(ball["shape"], "sphere")
+            self.assertEqual((ball["mass"], ball["restitution"]), (20.0, 0.6))
+            self.assertEqual(ball["friction"], 0.5)  # physical_object.cpp:L117 default
+            self.assertEqual(ball["angularDamping"], 0.5)  # physical_object.cpp:L124 default
+            self.assertEqual(ball["pos"], [1.0, 2.0, -3.0])
+            self.assertAlmostEqual(ball["halfExtentsM"][0], 0.919, places=3)  # 0.5 * max(extend)
+            self.assertEqual(ball["halfExtentsM"][0], ball["halfExtentsM"][2])
+
+    def test_icy_cylinder_puck_extraction(self) -> None:
+        from tools.stk2rbx.arena_scene import parse_arena_scene
+
+        extra = (
+            'friction="0.5" linear-factor="1.0 1.0 1.0" angular-factor="0.0 1.0 0.0" '
+            'linear-damping="0.0" angular-damping="0.9"'
+        )
+        bbox = ((-0.8896, -1.3410, -0.9294), (0.8979, -0.6228, 0.8581))  # puck.spm AABB (rev 18627)
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_SOCCER, self.SCENE_SOCCER.format(shape="cylinderY", extra=extra))
+            puck = parse_arena_scene(d / "scene.xml", lambda _m: bbox)["ball"]
+            self.assertEqual(puck["shape"], "cylinderY")
+            self.assertEqual(puck["angularFactor"], [0.0, 1.0, 0.0])  # yaw only: it slides, never rolls
+            self.assertEqual(puck["angularDamping"], 0.9)
+            ex = puck["halfExtentsM"]
+            self.assertAlmostEqual(ex[1], 0.5 * 0.7182, places=3)  # half the puck height
+            self.assertGreater(ex[0], 4 * ex[1] / 2.5)  # wide flat disc, not a ball
+            # PhysicalObject::m_radius = 0.5 * length_2d(extend) (physical_object.cpp:L323)
+            self.assertAlmostEqual(puck["stkRadiusM"], 0.5 * math.hypot(1.7875, 1.7875), places=2)
+            self.assertAlmostEqual(puck["meshOffsetM"][1], 0.9819, places=3)  # -0.5 * (max + min).y
+
+    def test_unsupported_shape_rejected(self) -> None:
+        from tools.stk2rbx.arena_scene import parse_arena_scene
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_SOCCER, self.SCENE_SOCCER.format(shape="box", extra=""))
+            with self.assertRaises(ValueError):
+                parse_arena_scene(d / "scene.xml")
+
+    def test_emit_requires_goals_and_ball_for_soccer(self) -> None:
+        from tools.stk2rbx.arena_emit_data import build_arena_data
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_SOCCER, "<scene><start x='0' y='0' z='0' h='0'/></scene>")
+            with self.assertRaises(ValueError):
+                build_arena_data("t", Path(td))
+            self.assertTrue(d.is_dir())
+
+    def test_emit_arena_lua_and_index(self) -> None:
+        from tools.stk2rbx.arena_emit_data import run_emit_arena
+
+        bbox_spm = Path(r"C:\dev\stk-assets\tracks\soccer_field\soccer_ball.spm")
+        if not bbox_spm.is_file():
+            self.skipTest("soccer_field.spm not fetched")
+        with tempfile.TemporaryDirectory() as td:
+            assets = Path(td) / "assets"
+            d = assets / "tracks" / "t"
+            d.mkdir(parents=True)
+            (d / "track.xml").write_text(self.TRACK_SOCCER, encoding="utf-8")
+            (d / "scene.xml").write_text(
+                self.SCENE_SOCCER.replace("ball.spm", "soccer_ball.spm").format(shape="sphere", extra=""), encoding="utf-8"
+            )
+            (d / "navmesh.xml").write_text(self.NAVMESH, encoding="utf-8")
+            (d / "soccer_ball.spm").write_bytes(bbox_spm.read_bytes())
+            repo = Path(td) / "repo"
+            repo.mkdir()
+            result = run_emit_arena("t", repo, assets)
+            self.assertEqual((result["kind"], result["goals"], result["navQuads"]), ("soccer", 2, 2))
+            lua = (repo / "src/shared/track/arena/TArenaData.lua").read_text(encoding="utf-8")
+            self.assertIn('trackId = "t",', lua)
+            self.assertIn("firstGoal = true,", lua)
+            self.assertIn("minimapBounds", lua)
+            index = (repo / "src/shared/track/arena/ArenaIndex.lua").read_text(encoding="utf-8")
+            self.assertIn('t = require("./TArenaData")', index)
+
+    def test_arena_audit_classifies_modes(self) -> None:
+        from tools.stk2rbx.arena_audit import audit_arena, render_markdown
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_BATTLE, self.SCENE_BATTLE, self.NAVMESH)
+            a = audit_arena(Path(td), d)
+            assert a is not None
+            self.assertEqual((a.kind, a.is_ctf, a.nav_quads, a.ctf_starts), ("battle", True, 2, 1))
+            text = render_markdown([a], "18627")
+            self.assertIn("## Battle arenas", text)
+            self.assertIn("(45.1, 2.38, -83.13)", text)
+
+    def test_non_arena_track_is_not_audited(self) -> None:
+        from tools.stk2rbx.arena_audit import audit_arena
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, '<track name="Race" version="7"/>', "<scene/>")
+            self.assertIsNone(audit_arena(Path(td), d))
 
 
 if __name__ == "__main__":

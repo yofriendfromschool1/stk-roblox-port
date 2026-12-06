@@ -111,6 +111,10 @@ class TrackProfile:
     material_culling: bool = True
     # Textures this port stands in for with a self-authored CC0 file (no upstream license grant).
     substitute_textures: frozenset[str] = frozenset()
+    # Upload meshes only: no texture is staged or uploaded (stk-assets media absent / ToS check pending) and each
+    # visual part is tinted with ``flat_colors[texture name, lower case]`` instead (docs/divergences.md).
+    meshes_only: bool = False
+    flat_colors: dict[str, tuple[int, int, int]] = field(default_factory=dict)
     # Library nodes skipped during export (e.g. script-gated lightning flashes).
     ignored_libraries: frozenset[str] = frozenset()
     # Optional Roblox Lighting overrides for tracks whose STK ambient is too dark in Roblox PBR.
@@ -551,7 +555,28 @@ COCOA_TEMPLE_PROFILE = TrackProfile(
     music_override="hacienda",
 )
 
+# STK 1.5 icy_soccer_field: the media files are not in the local stk-assets checkout, so only the meshes are
+# uploaded. Flat colours are this port's own neutral choices that read as the original materials.
+ICY_SOCCER_FIELD_PROFILE = TrackProfile(
+    track_id="icy_soccer_field",
+    chunk_rules=ChunkRules(zone_everything=True),
+    meshes_only=True,
+    flat_colors={
+        "submesh_00_submesh_vcol_cc0.png": (214, 232, 244),  # the ice pitch
+        "goal.png": (236, 236, 236),
+        "stk_generic_ice_a.png": (170, 208, 232),
+        "stk_generic_snow_a.png": (244, 247, 250),
+        "stktex_frozenwaterfall_a.png": (150, 196, 226),
+        "stktex_generic_cobblestonea.png": (128, 132, 138),
+        "stktex_snowrock_a.png": (150, 156, 164),
+        "stktex_stalactic_a.png": (176, 210, 232),
+        "puck.png": (36, 40, 48),
+        "city_checker.png": (244, 244, 244),  # field lining
+    },
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "icy_soccer_field": ICY_SOCCER_FIELD_PROFILE,
     "candela_city": CANDELA_CITY_PROFILE,
     "cocoa_temple": COCOA_TEMPLE_PROFILE,
     "cornfield_crossing": CORNFIELD_CROSSING_PROFILE,

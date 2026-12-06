@@ -1,0 +1,130 @@
+{
+  "track_id": "icy_soccer_field",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "99101998805166",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://107116019246342",
+      "meshSize": [
+        22.78032112121582,
+        9.777366638183594,
+        159.74978637695312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_goal": {
+      "modelAssetId": "109547987307526",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_01_goal.glb",
+      "texture": "goal.png",
+      "meshId": "rbxassetid://116021330561324",
+      "meshSize": [
+        21.68048095703125,
+        9.464345932006836,
+        159.19406127929688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_stk_generic_ice_a": {
+      "modelAssetId": "140736210203391",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_02_stk_generic_ice_a.glb",
+      "texture": "stk_generic_ice_a.png",
+      "meshId": "rbxassetid://94578835877177",
+      "meshSize": [
+        96.93260955810547,
+        0,
+        175.51954650878906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_stk_generic_snow_a": {
+      "modelAssetId": "112670011003649",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_03_stk_generic_snow_a.glb",
+      "texture": "stk_generic_snow_a.png",
+      "meshId": "rbxassetid://116288434633343",
+      "meshSize": [
+        777.1763305664062,
+        143.94044494628906,
+        526.596923828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_stktex_frozenWaterFall_a": {
+      "modelAssetId": "72720377862181",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_04_stktex_frozenWaterFall_a.glb",
+      "texture": "stktex_frozenWaterFall_a.png",
+      "meshId": "rbxassetid://108668217752684",
+      "meshSize": [
+        129.22080993652344,
+        10.189617156982422,
+        132.40797424316406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_stktex_generic_cobbleStoneA": {
+      "modelAssetId": "136122346565921",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_05_stktex_generic_cobbleStoneA.glb",
+      "texture": "stktex_generic_cobbleStoneA.png",
+      "meshId": "rbxassetid://129999102941114",
+      "meshSize": [
+        98.9869613647461,
+        1.8528399467468262,
+        137.7870635986328
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_stktex_snowRock_a": {
+      "modelAssetId": "73923230848830",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_06_stktex_snowRock_a.glb",
+      "texture": "stktex_snowRock_a.png",
+      "meshId": "rbxassetid://94778844984550",
+      "meshSize": [
+        756.51513671875,
+        131.9237518310547,
+        514.688720703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_stktex_stalactic_a": {
+      "modelAssetId": "107448771619663",
+      "glbFile": "build/tracks/icy_soccer_field/submesh_07_stktex_stalactic_a.glb",
+      "texture": "stktex_stalactic_a.png",
+      "meshId": "rbxassetid://77371774706781",
+      "meshSize": [
+        204.38748168945312,
+        25.42913818359375,
+        188.82119750976562
+      ],
+      "importFlipY180": true
+    },
+    "AuxPuck_00_puck": {
+      "modelAssetId": "76038999020936",
+      "glbFile": "build/tracks/icy_soccer_field/auxpuck_00_puck.glb",
+      "texture": "puck.png",
+      "meshId": "rbxassetid://70922965857615",
+      "meshSize": [
+        1.7874903678894043,
+        0.7182228565216064,
+        1.7874906063079834
+      ],
+      "importFlipY180": true
+    },
+    "AuxFieldLining_00_city_checker": {
+      "modelAssetId": "115887593896425",
+      "glbFile": "build/tracks/icy_soccer_field/auxfieldlining_00_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://105247364999104",
+      "meshSize": [
+        54.77962112426758,
+        3.725290298461914e-09,
+        129.58255004882812
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {},
+  "textureDecalIds": {}
+}

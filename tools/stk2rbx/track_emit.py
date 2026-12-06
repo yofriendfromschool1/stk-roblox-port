@@ -1048,7 +1048,8 @@ def export_track_glbs(
                     sp["prefix"] = aux_prefix
                 aux_meshes.extend(parts)
         for placed in scene.track_models:
-            if placed.model in aux_names:
+            # the soccer ball / puck mesh is exported (and uploaded) but placed by SoccerBallPresenter, not here
+            if placed.model in aux_names and not placed.soccer_ball:
                 aux_instances.append(_instance_record(placed))
 
     if library_root is not None:
@@ -1095,29 +1096,38 @@ def export_track_glbs(
                     }
                 )
 
-    quads = _parse_quads(track_dir / "quads.xml")
-    main_loop = _parse_main_loop_quad_indices(track_dir / "graph.xml", len(quads))
-    driveline_branches = _parse_graph_branches(track_dir / "graph.xml", quads)
-    start_transforms = compute_start_transforms(quads, main_loop, scene_root)
+    is_arena_track = not (track_dir / "quads.xml").is_file()
+    if is_arena_track:
+        # Battle / soccer arenas have no driveline (no quads.xml / graph.xml): starts come from the scene's
+        # <start> elements and the race-only data (driveline, checkpoints, cannons) is neutral.
+        quads, main_loop, driveline_branches = [], [], []
+        start_transforms, driveline_centers, driveline_normals, (min_x, max_x, min_z, max_z) = _arena_start_data(
+            track_dir, scene_root
+        )
+    else:
+        quads = _parse_quads(track_dir / "quads.xml")
+        main_loop = _parse_main_loop_quad_indices(track_dir / "graph.xml", len(quads))
+        driveline_branches = _parse_graph_branches(track_dir / "graph.xml", quads)
+        start_transforms = compute_start_transforms(quads, main_loop, scene_root)
 
-    driveline_centers: list[dict[str, float]] = []
-    driveline_normals: list[list[float]] = []
-    min_x, max_x = float("inf"), float("-inf")
-    min_z, max_z = float("inf"), float("-inf")
-    for qi in main_loop:
-        q = quads[qi]
-        cx = 0.25 * sum(p[0] for p in q)
-        cy = 0.25 * sum(p[1] for p in q)
-        cz = 0.25 * sum(p[2] for p in q)
-        driveline_centers.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4)})
-        driveline_normals.append(_quad_plane_normal(q))
-    # Include ALL quads (main loop + shortcut branches) in minimapBounds
-    for q in quads:
-        for p in q:
-            min_x = min(min_x, p[0])
-            max_x = max(max_x, p[0])
-            min_z = min(min_z, p[2])
-            max_z = max(max_z, p[2])
+        driveline_centers = []
+        driveline_normals = []
+        min_x, max_x = float("inf"), float("-inf")
+        min_z, max_z = float("inf"), float("-inf")
+        for qi in main_loop:
+            q = quads[qi]
+            cx = 0.25 * sum(p[0] for p in q)
+            cy = 0.25 * sum(p[1] for p in q)
+            cz = 0.25 * sum(p[2] for p in q)
+            driveline_centers.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4)})
+            driveline_normals.append(_quad_plane_normal(q))
+        # Include ALL quads (main loop + shortcut branches) in minimapBounds
+        for q in quads:
+            for p in q:
+                min_x = min(min_x, p[0])
+                max_x = max(max_x, p[0])
+                min_z = min(min_z, p[2])
+                max_z = max(max_z, p[2])
 
     pad = 24.0
     min_x -= pad
@@ -1130,8 +1140,9 @@ def export_track_glbs(
 
     track_tris = _collect_track_collision_tris_stk(track_dir, scene_root, profile, assets_root)
     items = parse_scene_items(scene_root, track_tris=track_tris, strict=track_id == "sandtrack")
-    checkpoints = parse_scene_checkpoints(scene_root, quads)
-    cannons = parse_scene_cannons(scene_root, quads)
+    # An arena's <checks> hold goal lines (and an unused lap line), not race checkpoints.
+    checkpoints = [] if is_arena_track else parse_scene_checkpoints(scene_root, quads)
+    cannons = [] if is_arena_track else parse_scene_cannons(scene_root, quads)
     track_objects, object_notes = parse_scene_track_objects(
         track_dir, scene_root, library_root=library_root, ignored_libraries=profile.ignored_libraries
     )
@@ -1187,6 +1198,47 @@ def export_track_glbs(
         + [f"nested library {n}" for n in scene.nested_libraries]
         + object_notes,
     }
+
+
+def _arena_start_data(
+    track_dir: Path, scene_root: ET.Element
+) -> tuple[list[dict[str, Any]], list[dict[str, float]], list[list[float]], tuple[float, float, float, float]]:
+    """Start transforms + a neutral loop "driveline" + bounds for a track without quads.xml (arena / soccer).
+
+    Starts are the scene's ``<start x y z h>`` elements in STK space (``yawStkRad`` = heading in radians, same
+    convention as ``compute_start_transforms``); battle karts spawn 0.1 m above the point
+    (``default-start`` upwards-distance, track.cpp:L2042-L2056). The runtime never follows this loop: arena AI
+    uses navmesh.xml. It exists so the race-only code paths (progress, minimap) always have points to read.
+    """
+    starts: list[dict[str, Any]] = []
+    for i, el in enumerate(scene_root.findall("start")):
+        x, y, z = float(el.get("x", "0")), float(el.get("y", "0")), float(el.get("z", "0"))
+        starts.append(
+            {
+                "slot": i,
+                "quadIndex": -1,
+                "posStk": [round(x, 4), round(y + 0.1, 4), round(z, 4)],
+                "yawStkRad": round(math.radians(float(el.get("h", "0"))), 6),
+            }
+        )
+    if not starts:
+        raise ValueError(f"{track_dir.name}: arena without <start> elements")
+    xs = [s["posStk"][0] for s in starts]
+    zs = [s["posStk"][2] for s in starts]
+    nav = track_dir / "navmesh.xml"
+    if nav.is_file():
+        from .navmesh import parse_navmesh
+
+        verts = parse_navmesh(nav)["vertices"]
+        xs += [v[0] for v in verts]
+        zs += [v[2] for v in verts]
+    min_x, max_x, min_z, max_z = min(xs), max(xs), min(zs), max(zs)
+    cx, cz = 0.5 * (min_x + max_x), 0.5 * (min_z + max_z)
+    y0 = starts[0]["posStk"][1]
+    half = 0.25 * max(max_x - min_x, max_z - min_z)
+    ring = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+    centers = [{"x": round(cx + dx * half, 4), "y": y0, "z": round(cz + dz * half, 4)} for dx, dz in ring]
+    return starts, centers, [[0.0, 1.0, 0.0] for _ in centers], (min_x, max_x, min_z, max_z)
 
 
 def _build_road_grid(
@@ -1721,7 +1773,14 @@ def build_track_collision_chunks(
 ) -> list[dict[str, Any]]:
     """Build strictly per-material collision chunks for every physical surface of the track."""
     profile = profile or get_profile(track_dir.name)
-    quads = _parse_quads(track_dir / "quads.xml")
+    if (track_dir / "quads.xml").is_file():
+        quads = _parse_quads(track_dir / "quads.xml")
+    else:
+        # Arena / soccer: the navmesh quads describe the playable area (no driveline exists).
+        from .navmesh import parse_navmesh
+
+        nav = parse_navmesh(track_dir / "navmesh.xml") if (track_dir / "navmesh.xml").is_file() else None
+        quads = [[nav["vertices"][i] for i in q] for q in nav["quads"]] if nav else []
     all_quad_centers = [
         (0.25 * sum(p[0] for p in q), 0.25 * sum(p[1] for p in q), 0.25 * sum(p[2] for p in q)) for q in quads
     ]
@@ -2243,6 +2302,8 @@ def emit_track_rbxmx(
             attrs.update(extra_attrs)
 
         vcol_rgb = sp.get("vertex_color_rgb") if (profile.material_culling and not tex_id) else None
+        if vcol_rgb is None and not tex_id:
+            vcol_rgb = profile.flat_colors.get(tex_name.lower())
         vcol_tint = sp.get("vertex_color_tint") if (profile.material_culling and tex_id and shader != "grass") else None
         mat_token = 256 if vcol_rgb is not None else 816
 

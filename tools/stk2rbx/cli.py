@@ -96,7 +96,7 @@ def _fetch_svn_dir(
     return resolved_rev, sorted(downloaded)
 
 
-TRACK_META_FILES = frozenset({"track.xml", "scene.xml", "materials.xml", "licenses.txt", "scripting.as"})
+TRACK_META_FILES = frozenset({"track.xml", "scene.xml", "materials.xml", "licenses.txt", "scripting.as", "navmesh.xml"})
 LIBRARY_META_FILES = frozenset({"node.xml", "materials.xml", "licenses.txt"})
 
 
@@ -529,6 +529,20 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_gp.add_argument("--repo-root", type=Path, default=Path("."))
     p_gp.add_argument("--out", type=Path, default=None, help="Output path (default src/shared/race/modes/GrandPrixData.lua)")
 
+    p_arena = sub.add_parser(
+        "emit-arena",
+        help="Export arena / soccer / CTF data (starts, flags, goals, ball, navmesh) to src/shared/track/arena/",
+    )
+    p_arena.add_argument("track_ids", nargs="*", help="Arena, soccer or CTF track ids")
+    p_arena.add_argument("--all", action="store_true", help="Every arena / soccer / CTF track found under --assets-root")
+    p_arena.add_argument("--assets-root", type=Path, default=Path(r"C:\dev\stk-assets"))
+    p_arena.add_argument("--repo-root", type=Path, default=Path("."))
+
+    p_arena_audit = sub.add_parser("arena-audit", help="Write docs/arena-audit.md from fetched metadata")
+    p_arena_audit.add_argument("--assets-root", type=Path, default=Path(r"C:\dev\stk-assets"))
+    p_arena_audit.add_argument("--repo-root", type=Path, default=Path("."))
+    p_arena_audit.add_argument("--out", type=Path, default=None)
+
     args = parser.parse_args(argv)
     if args.cmd == "fetch":
         rev, files, libs = fetch_track(
@@ -598,6 +612,33 @@ def main(argv: Optional[list[str]] = None) -> int:
         with open(out, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(gp.emit_grandprix_lua(cups))
         print(f"Wrote {out} ({len(cups)} cups)")
+        return 0
+
+    if args.cmd == "emit-arena":
+        from . import arena_emit_data as ae
+
+        repo = args.repo_root.resolve()
+        ids = list(args.track_ids)
+        if args.all:
+            for d in sorted((args.assets_root / "tracks").iterdir()):
+                if (d / "track.xml").is_file() and ae.arena_kind(ae.classify_track(d / "track.xml")):
+                    ids.append(d.name)
+        if not ids:
+            parser.error("give track ids or --all")
+        for tid in ids:
+            print(ae.run_emit_arena(tid, repo, args.assets_root))
+        return 0
+
+    if args.cmd == "arena-audit":
+        from . import arena_audit as aa
+
+        repo = args.repo_root.resolve()
+        audits = aa.collect(args.assets_root)
+        aa.apply_port_status(audits, repo)
+        out = args.out or (repo / "docs" / "arena-audit.md")
+        with open(out, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(aa.render_markdown(audits, aa.PINNED_REVISION))
+        print(f"Wrote {out} ({len(audits)} tracks)")
         return 0
 
     if args.cmd == "fetch-meta":

@@ -134,6 +134,15 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "defaultLaps": 3,
         "screenshotAssetKey": "sshot-cocoa_temple.png",
     },
+    # Arena / soccer tracks: listed only by the Battle / Soccer menus (`arena` = "battle" | "soccer").
+    # Meshes-only upload (no screenshot card yet), see docs/divergences.md.
+    "icy_soccer_field": {
+        "name": "Icy Soccer Field",
+        "designer": "Jean-Manuel Clémençon & Benau",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-icy_soccer_field.png",
+        "arena": "soccer",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {
@@ -177,7 +186,7 @@ def build_catalog(repo_root: Path) -> dict[str, list[dict[str, Any]]]:
             if not manifest_path.is_file() or not rbxmx_path.is_file():
                 continue
             doc = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if not doc.get("track_id") or not doc.get("textures"):
+            if not doc.get("track_id") or not (doc.get("textures") or meta.get("arena")):
                 continue
             tracks.append(
                 {
@@ -188,6 +197,7 @@ def build_catalog(repo_root: Path) -> dict[str, list[dict[str, Any]]]:
                     "screenshotId": menu_assets.get(meta["screenshotAssetKey"])
                     or doc["textures"].get(meta["screenshotAssetKey"], ""),
                     "playable": True,
+                    "arena": meta.get("arena", ""),
                 }
             )
 
@@ -231,6 +241,7 @@ def format_luau(catalog: dict[str, list[dict[str, Any]]]) -> str:
         "\tdefaultLaps: number,",
         "\tscreenshotId: string,",
         "\tplayable: boolean,",
+        '\tarena: string?, -- "battle" | "soccer" for arena tracks (listed only by those menus)',
         "}",
         "",
         "export type KartEntry = {",
@@ -254,6 +265,7 @@ def format_luau(catalog: dict[str, list[dict[str, Any]]]) -> str:
                 f'\t\t\tdefaultLaps = {t["defaultLaps"]},',
                 f'\t\t\tscreenshotId = "{t["screenshotId"]}",',
                 f'\t\t\tplayable = {"true" if t["playable"] else "false"},',
+                *([f'\t\t\tarena = "{t["arena"]}",'] if t.get("arena") else []),
                 "\t\t},",
             ]
         )
