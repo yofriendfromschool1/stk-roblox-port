@@ -119,6 +119,13 @@ ArenaModeTuning.KART_RESTITUTION_CURVE = table.freeze({
 ArenaModeTuning.RESTITUTION_VELOCITY_THRESHOLD = 0.2
 -- Bullet sphere inertia (btSphereShape::calculateLocalInertia): I = 0.4 * m * r^2
 ArenaModeTuning.SPHERE_INERTIA_FACTOR = 0.4
+-- btCylinderShape::calculateLocalInertia: the moment about the cylinder's own axis is m r^2 / 2. The puck's angular
+-- factor (0, 1, 0) leaves only this yaw spin, so it is the only inertia the port needs for the puck.
+ArenaModeTuning.CYLINDER_AXIS_INERTIA_FACTOR = 0.5
+-- Planes closer than this (normals within COPLANAR_MAX_ANGLE_DEG and offsets within COPLANAR_MAX_OFFSET_M) are one
+-- contact: the fan of rays often hits the same triangle several times, and Bullet keeps a single manifold point.
+ArenaModeTuning.COPLANAR_MAX_ANGLE_DEG = 2.0
+ArenaModeTuning.COPLANAR_MAX_OFFSET_M = 0.01
 -- stk_config.xml:L147 physics fps = 120: the ball steps at the same fixed rate as the karts
 ArenaModeTuning.BALL_STEP_ITERATIONS = 4
 -- Contact fan: rays are cast this far beyond the shape support so a body starting in contact is still seen

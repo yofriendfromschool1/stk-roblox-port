@@ -5,6 +5,7 @@
 
 local ArenaModeTuning = require("../src/shared/race/modes/ArenaModeTuning")
 local BallWorld = require("./support/BallWorld")
+local KartSolver = require("../src/shared/sim/KartSolver")
 local ContactWorld = require("./support/ContactWorld")
 local SoccerBall = require("../src/shared/sim/SoccerBall")
 
@@ -54,6 +55,31 @@ local function puckSpec(x: number, y: number, z: number): SoccerBall.Spec
 		angularFactor = { x = 0, y = 1, z = 0 },
 		pos = { x = x, y = y, z = z },
 		halfExtents = { x = 0.894, y = 0.359, z = 0.896 },
+	}
+end
+
+-- The pitch with a raised right half: a floor that steps up by `step` metres at x = 0 (tile seam).
+local function steppedFloor(step: number): KartSolver.WorldQuery
+	local base = BallWorld.pitch(60, 90, 8)
+	return {
+		raycast = function(origin: any, dir: any, length: number): any
+			local best: any = base.raycast(origin, dir, length)
+			if dir.y < -1e-9 then
+				local t = (step - origin.y) / dir.y
+				if t >= 0 and t <= length then
+					local hx = origin.x + dir.x * t
+					if hx >= 0 and hx <= 60 and (best == nil or t < best.distance) then
+						return {
+							distance = t,
+							point = { x = hx, y = step, z = origin.z + dir.z * t },
+							normal = { x = 0, y = 1, z = 0 },
+							materialName = "road.jpg",
+						}
+					end
+				end
+			end
+			return best
+		end,
 	}
 end
 
@@ -131,7 +157,13 @@ local tests: { TestCase } = {
 			run(puck, 0.8, 0)
 			local vn, vt = 10, 10
 			approx(puck.linVel.x, -e * vn, 0.05, "puck reflected normal")
-			approx(puck.linVel.z, vt - mu * (1 + e) * vn, 0.05, "puck tangential after friction")
+			-- Coulomb limit mu * (1 + e) * vn = 3.7 m/s, but the rim contact's effective inverse mass includes the puck's
+			-- yaw inertia (m^-1 + r^2 / (m r^2 / 2) = 3 m^-1), so the contact sticks first: dv = vt / 3 = 3.33 m/s
+			-- (Bullet's friction row uses the same jacobian) and the puck leaves spinning about Y.
+			local coulomb = mu * (1 + e) * vn
+			local grip = vt / 3
+			approx(puck.linVel.z, vt - math.min(coulomb, grip), 0.05, "puck tangential after friction")
+			check(math.abs(puck.angVel.y) > 1.5, "puck picks up yaw spin from the wall friction")
 			local ball = SoccerBall.create(sphereSpec(55, 6, 0))
 			SoccerBall.setEnabled(ball, true)
 			ball.linVel.x, ball.linVel.z = 10, 10
@@ -168,6 +200,70 @@ local tests: { TestCase } = {
 			-- the puck stays flat: rotation only about Y
 			check(math.abs(puck.rot.x) < 1e-6 and math.abs(puck.rot.z) < 1e-6)
 			check(math.abs(puck.pos.y - 0.359) < 0.02)
+		end,
+	},
+	{
+		name = "puck glides over a floor seam without snagging: friction only, flat, no hop",
+		fn = function()
+			-- two almost coplanar tiles: the right one sits 3 mm higher (a triangle-mesh seam on the ice)
+			local seam = steppedFloor(0.003)
+			local mu = 0.5 * ArenaModeTuning.TRACK_FRICTION
+			local puck = SoccerBall.create(puckSpec(-10, 0.359, 0))
+			SoccerBall.setEnabled(puck, true)
+			puck.linVel.x = 12
+			local maxLift, minSpeed = 0.0, math.huge
+			for _ = 1, math.floor(2.0 / DT + 0.5) do
+				SoccerBall.step(puck, seam, DT)
+				maxLift = math.max(maxLift, math.abs(puck.pos.y - 0.359))
+				minSpeed = math.min(minSpeed, puck.linVel.x)
+			end
+			check(puck.pos.x > 0, "the puck crossed the seam, x = " .. puck.pos.x)
+			approx(puck.linVel.x, 12 - mu * G * 2.0, 0.05, "speed after the seam is the plain friction slow-down")
+			check(minSpeed > 12 - mu * G * 2.0 - 0.3, "the seam never stole speed")
+			check(maxLift < 0.01, "no hop over a 3 mm seam, lift = " .. maxLift)
+			check(math.abs(puck.linVel.z) < 1e-6, "no sideways kick")
+			check(math.abs(puck.rot.x) < 1e-6 and math.abs(puck.rot.z) < 1e-6, "stays flat")
+			check(puck.onGround, "still resting on the ice")
+		end,
+	},
+	{
+		name = "puck rebounds out of a corner cleanly: stays flat, stays inside the walls, ends moving away",
+		fn = function()
+			local puck = SoccerBall.create(puckSpec(52, 0.359, 80))
+			SoccerBall.setEnabled(puck, true)
+			puck.linVel.x, puck.linVel.z = 12, 14
+			local lift = 0.0
+			for _ = 1, math.floor(1.5 / DT + 0.5) do
+				SoccerBall.step(puck, WORLD, DT)
+				lift = math.max(lift, math.abs(puck.pos.y - 0.359))
+				check(puck.pos.x <= 60 + 0.01 and puck.pos.z <= 90 + 0.01, "centre never leaves the pitch")
+			end
+			check(puck.linVel.x < 0 and puck.linVel.z < 0, "leaves the corner moving away from both walls")
+			check(lift < 0.01, "stays on the ice, lift = " .. lift)
+			check(puck.angVel.x == 0 and puck.angVel.z == 0, "only yaw spin")
+			check(math.abs(puck.rot.x) < 1e-6 and math.abs(puck.rot.z) < 1e-6, "never tips onto its edge")
+		end,
+	},
+	{
+		name = "explosions push the ball like PhysicalObject::handleExplosion: direct hit +Z 500, else away from the centre",
+		fn = function()
+			local puck = SoccerBall.create(puckSpec(0, 0.359, 0))
+			SoccerBall.setEnabled(puck, true)
+			SoccerBall.handleExplosion(puck, { x = 3, y = 0, z = -9 }, true)
+			-- impulse (0, 0, 500) on 20 kg: +25 m/s along world Z, whatever the source direction (stk_config.xml:L252)
+			approx(puck.linVel.z, 25, 1e-6, "direct hit dv")
+			check(puck.linVel.x == 0 and puck.linVel.y == 0, "direct hit has no other component")
+
+			local ball = SoccerBall.create(sphereSpec(0, 0.919, 0))
+			SoccerBall.setEnabled(ball, true)
+			SoccerBall.handleExplosion(ball, { x = -10, y = 0.919, z = 0 }, false)
+			-- diff = (10, 0, 0), len2 = 100: impulse = diff * 500 / 100 = (50, 0, 0) -> +2.5 m/s
+			approx(ball.linVel.x, 2.5, 1e-6, "distant explosion pushes away from the centre")
+			check(ball.linVel.z == 0, "no sideways component")
+
+			local frozen = SoccerBall.create(puckSpec(0, 0.359, 0))
+			SoccerBall.handleExplosion(frozen, { x = 0, y = 0, z = 0 }, true)
+			check(frozen.linVel.z == 0, "a disabled ball is not pushed")
 		end,
 	},
 	{

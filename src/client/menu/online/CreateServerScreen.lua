@@ -4,7 +4,7 @@
 -- ported from data/gui/screens/online/create_server.stkgui:L60-L125 and
 -- src/states_screens/online/create_server_screen.cpp:L111-L116, L201-L211, L299, L313-L318 (STK 1.5):
 -- name, max players spinner, optional password, difficulty and game mode ribbons, AI karts spinner,
--- Cancel (back arrow) / Create (green check). Only Normal Race and Time Trial exist in OpenKart.
+-- Cancel (back arrow) / Create (green check), plus a "Battle mode" spinner for the Battle button's variants.
 -- The typed name is filtered by the server (TextService) before anyone else sees it.
 
 local Players = game:GetService("Players")
@@ -35,16 +35,15 @@ CreateServerScreen.DIFFICULTIES = {
 	{ id = "best", label = "SuperTux", icon = MenuIcons.DifficultyBest },
 } :: { OnlineWidgets.RibbonEntry }
 
+-- create_server.stkgui:L51-L60: Normal Race, Time Trial, Battle (mode_weapons.png) and Soccer (mode_soccer.png). The
+-- Battle button's variants (Free-For-All, Capture The Flag, 3 Strikes) are chosen with the "Battle mode" spinner.
+-- Follow the Leader runs online with an AI leader; Easter Egg Hunt and Grand Prix are offline-only (docs/divergences.md).
 CreateServerScreen.MODES = {
 	{ id = "NORMAL_RACE", label = "Normal Race", icon = MenuIcons.ModeNormal },
 	{ id = "TIME_TRIAL", label = "Time Trial", icon = MenuIcons.ModeTimeTrial },
-	-- Follow the Leader runs online with an AI leader; Easter Egg Hunt and Grand Prix are offline-only (docs/divergences.md)
 	{ id = "FOLLOW_THE_LEADER", label = "Follow the Leader", icon = MenuIcons.ModeFTL },
-	-- Battle and soccer reuse the existing mode icons (docs/divergences.md). Capture the Flag is online-only upstream.
-	{ id = "SOCCER", label = "Soccer", icon = MenuIcons.ModeTimeTrial },
-	{ id = "FREE_FOR_ALL", label = "Free For All", icon = MenuIcons.ModeNormal },
-	{ id = "THREE_STRIKES", label = "3 Strikes Battle", icon = MenuIcons.ModeNormal },
-	{ id = "CAPTURE_THE_FLAG", label = "Capture The Flag", icon = MenuIcons.ModeFTL },
+	{ id = OnlineLayoutMath.BATTLE_RIBBON_ID, label = "Battle", icon = MenuIcons.ModeWeapons },
+	{ id = "SOCCER", label = "Soccer", icon = MenuIcons.ModeSoccer },
 } :: { OnlineWidgets.RibbonEntry }
 
 function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel: () -> ()): Handle
@@ -97,6 +96,9 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	local maxSpinner: SkinWidgets.Spinner
 	local aiSpinner: SkinWidgets.Spinner
 	local aiCaption: TextLabel
+	local battleSpinner: SkinWidgets.Spinner
+	local battleCaption: TextLabel
+	local battleIndex = 1
 
 	local function refreshSpinners()
 		local _, aiMax = OnlineLayoutMath.aiRange(maxPlayers)
@@ -111,6 +113,10 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		local isRace = raceType ~= "TIME_TRIAL"
 		aiSpinner.root.Visible = isRace
 		aiCaption.Visible = isRace
+		local isBattle = OnlineLayoutMath.isBattleType(raceType)
+		battleSpinner.root.Visible = isBattle
+		battleCaption.Visible = isBattle
+		battleSpinner.setText(OnlineLayoutMath.BATTLE_MODES[battleIndex].label)
 	end
 
 	maxSpinner = SkinWidgets.makeSpinner(
@@ -155,8 +161,8 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"Caption_Difficulty",
 		"Difficulty",
-		UDim2.fromScale(0.52, 0.03),
-		UDim2.fromScale(0.45, 0.075),
+		UDim2.fromScale(0.52, 0.02),
+		UDim2.fromScale(0.45, 0.06),
 		{ maxSize = 16 }
 	)
 	local diffRibbon: OnlineWidgets.Ribbon
@@ -164,8 +170,8 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"DifficultyRibbon",
 		CreateServerScreen.DIFFICULTIES,
-		UDim2.fromScale(0.52, 0.11),
-		UDim2.fromScale(0.45, 0.33),
+		UDim2.fromScale(0.52, 0.085),
+		UDim2.fromScale(0.45, 0.235),
 		ctx,
 		function(id: string)
 			difficulty = id :: MenuFlow.Difficulty
@@ -176,8 +182,8 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"Caption_Mode",
 		"Game mode",
-		UDim2.fromScale(0.52, 0.47),
-		UDim2.fromScale(0.45, 0.075),
+		UDim2.fromScale(0.52, 0.33),
+		UDim2.fromScale(0.45, 0.06),
 		{ maxSize = 16 }
 	)
 	local modeRibbon: OnlineWidgets.Ribbon
@@ -185,21 +191,46 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"GameModeRibbon",
 		CreateServerScreen.MODES,
-		UDim2.fromScale(0.52, 0.55),
-		UDim2.fromScale(0.30, 0.33),
+		UDim2.fromScale(0.52, 0.39),
+		UDim2.fromScale(0.45, 0.265),
 		ctx,
 		function(id: string)
-			raceType = id :: MenuFlow.RaceType
-			modeRibbon.select(id)
+			raceType = if id == OnlineLayoutMath.BATTLE_RIBBON_ID
+				then OnlineLayoutMath.BATTLE_MODES[battleIndex].id :: MenuFlow.RaceType
+				else id :: MenuFlow.RaceType
+			modeRibbon.select(OnlineLayoutMath.modeRibbonId(raceType))
 			refreshSpinners()
 		end
 	)
+	-- "Battle mode" spinner (create_server_screen.cpp:L234-L245), shown only while the Battle button is selected.
+	battleCaption = OnlineWidgets.label(
+		panel,
+		"Caption_BattleMode",
+		"Battle mode",
+		UDim2.fromScale(0.52, 0.655),
+		UDim2.fromScale(0.45, 0.055),
+		{ maxSize = 16 }
+	)
+	battleSpinner = SkinWidgets.makeSpinner(
+		panel,
+		"BattleModeSpinner",
+		UDim2.fromScale(0.52, 0.71),
+		UDim2.new(0.45, 0, 0, 42),
+		false,
+		ctx.trackConn,
+		function(step: number)
+			battleIndex = OnlineLayoutMath.stepBattleIndex(battleIndex, step)
+			raceType = OnlineLayoutMath.BATTLE_MODES[battleIndex].id :: MenuFlow.RaceType
+			refreshSpinners()
+		end
+	)
+	ctx.enforceMinTarget(battleSpinner.root)
 	local info = OnlineWidgets.label(
 		panel,
 		"InfoLabel",
 		"",
-		UDim2.fromScale(0.52, 0.90),
-		UDim2.fromScale(0.45, 0.08),
+		UDim2.new(0.52, 0, 1, -18),
+		UDim2.new(0.45, 0, 0, 16),
 		{ color = OnlineWidgets.ERROR, maxSize = 15, wrap = true }
 	)
 
@@ -258,7 +289,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	local _ = cancelBtn
 
 	diffRibbon.select(difficulty)
-	modeRibbon.select(raceType)
+	modeRibbon.select(OnlineLayoutMath.modeRibbonId(raceType))
 	refreshSpinners()
 
 	local unbindBack: (() -> ())? = nil

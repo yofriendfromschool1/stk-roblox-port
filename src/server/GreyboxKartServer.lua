@@ -3552,7 +3552,9 @@ function GreyboxKartServer.start()
 				worldQuery,
 				fixedDt,
 				activeTrack.drivelineQuadCenters,
-				itemWorld.elapsedTicks
+				itemWorld.elapsedTicks,
+				-- the soccer ball / puck: projectiles hit and push it (the ball has already stepped this tick)
+				if arena.session ~= nil then ArenaSession.flyableObjects(arena.session, arenaSidOfKartId) else nil
 			)
 			flyableWorld.cancelEffects = nil -- destruction VFX/SFX are presented by client prediction
 			TrackObjectWorld.stepMovables(trackObjectWorld, worldQuery, fixedDt)

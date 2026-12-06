@@ -48,7 +48,10 @@
     "restart.png": "rbxassetid://97784309370799",
     "mode_easter.png": "rbxassetid://112940868570601",
     "mode_ftl.png": "rbxassetid://128442425254437",
-    "cup_gold.png": "rbxassetid://127281196671657"
+    "cup_gold.png": "rbxassetid://127281196671657",
+    "mode_soccer.png": "rbxassetid://107692331116063",
+    "mode_3strikes.png": "rbxassetid://104687601097776",
+    "mode_weapons.png": "rbxassetid://127040549476113"
   },
   "skin": {
     "button.png": "rbxassetid://96734492229780",
@@ -73,11 +76,17 @@
     "restart.png": "78113836497944",
     "mode_easter.png": "101056576547059",
     "mode_ftl.png": "85970046245332",
-    "cup_gold.png": "73364138941674"
+    "cup_gold.png": "73364138941674",
+    "mode_soccer.png": "92465091816189",
+    "mode_3strikes.png": "74890186851450",
+    "mode_weapons.png": "97609624089215"
   },
   "tosVerified": [
     "mode_easter.png",
     "mode_ftl.png",
-    "cup_gold.png"
+    "cup_gold.png",
+    "mode_soccer.png",
+    "mode_3strikes.png",
+    "mode_weapons.png"
   ]
 }

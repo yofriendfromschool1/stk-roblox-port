@@ -189,4 +189,4 @@ Consequences:
 - **Hits:** a hit is a new explosion / squash effect on a kart (flyable owner or swatter attacker credited when known, otherwise a self / unknown hit) or any rescue; `Flyable` passes the owner id to `onExplode` / `onSquash`.
 - **Rescue:** soccer karts return to their start slot, battle karts to the start farthest from every other kart (`BattleSpawn`).
 - **Soccer tie:** a tie at time-up is a draw, as in STK (no overtime); the brief's sudden-death overtime was rejected by the user.
-- **Tracks:** `icy_soccer_field` is the verification slice (meshes only, flat colours). Racing menus never list arena tracks; arena modes list only their own kind (`MenuFlow.tracksFor`). `olivermath` also hosts CTF through its flag bases.
+- **Tracks:** `icy_soccer_field` is the verification slice (exported textured since 2026-12-06; the flat-colour stop-gap is gone and guarded by a converter test). Racing menus never list arena tracks; arena modes list only their own kind (`MenuFlow.tracksFor`). `olivermath` also hosts CTF through its flag bases.

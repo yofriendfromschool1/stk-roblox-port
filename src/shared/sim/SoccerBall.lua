@@ -13,6 +13,7 @@
 -- so it slides instead of rolling. Frame: STK metres, +Y up (like KartSolver). Deterministic: no randomness,
 -- no wall-clock input.
 
+local ItemTuning = require("../ItemTuning")
 local KartSolver = require("./KartSolver")
 local Math3D = require("./Math3D")
 local Tuning = require("../race/modes/ArenaModeTuning")
@@ -41,6 +42,7 @@ export type Ball = {
 	halfHeight: number, -- sphere radius, or half the cylinder height
 	invMass: number,
 	invInertia: number, -- sphere only (0 for the puck: its only free rotation is a yaw spin)
+	invYawInertia: number, -- puck only: 1 / (m r^2 / 2), btCylinderShape inertia about its axis (0 for a sphere)
 	pos: Vec3,
 	prevPos: Vec3, -- position at the start of the last step (goal-line crossing test)
 	rot: Quat,
@@ -76,6 +78,9 @@ function SoccerBall.create(spec: Spec): Ball
 		halfHeight = halfHeight,
 		invMass = invMass,
 		invInertia = if isSphere then 1.0 / inertia else 0.0,
+		invYawInertia = if isSphere
+			then 0.0
+			else 1.0 / (Tuning.CYLINDER_AXIS_INERTIA_FACTOR * spec.mass * radius * radius),
 		pos = v3(spec.pos.x, spec.pos.y, spec.pos.z),
 		prevPos = v3(spec.pos.x, spec.pos.y, spec.pos.z),
 		rot = Math3D.quatIdentity(),
@@ -173,6 +178,22 @@ end
 
 type Plane = { px: number, py: number, pz: number, nx: number, ny: number, nz: number }
 
+local COS_COPLANAR = math.cos(math.rad(Tuning.COPLANAR_MAX_ANGLE_DEG))
+
+-- The fan of rays often hits one triangle several times (centre, rim and diagonal rays all land on the floor): keep a
+-- single contact per surface, like Bullet's one manifold point, so a flat floor is never solved five times.
+local function addPlane(planes: { Plane }, pl: Plane)
+	for _, e in planes do
+		if e.nx * pl.nx + e.ny * pl.ny + e.nz * pl.nz >= COS_COPLANAR then
+			local offset = (pl.px - e.px) * e.nx + (pl.py - e.py) * e.ny + (pl.pz - e.pz) * e.nz
+			if math.abs(offset) <= Tuning.COPLANAR_MAX_OFFSET_M then
+				return
+			end
+		end
+	end
+	table.insert(planes, pl)
+end
+
 local function gatherPlanes(ball: Ball, query: KartSolver.WorldQuery, dt: number): { Plane }
 	local planes: { Plane } = {}
 	for _, ray in buildRays(ball, dt) do
@@ -183,7 +204,7 @@ local function gatherPlanes(ball: Ball, query: KartSolver.WorldQuery, dt: number
 			if n.x * ray.dir.x + n.y * ray.dir.y + n.z * ray.dir.z > 0 then
 				n = v3(-n.x, -n.y, -n.z)
 			end
-			table.insert(planes, { px = hit.point.x, py = hit.point.y, pz = hit.point.z, nx = n.x, ny = n.y, nz = n.z })
+			addPlane(planes, { px = hit.point.x, py = hit.point.y, pz = hit.point.z, nx = n.x, ny = n.y, nz = n.z })
 		end
 	end
 	return planes
@@ -193,11 +214,9 @@ end
 local function solvePlaneVelocity(ball: Ball, pl: Plane, restitution: number, friction: number)
 	local v, w = ball.linVel, ball.angVel
 	local nx, ny, nz = pl.nx, pl.ny, pl.nz
+	-- Lever arm from the centre to the contact point. A sphere touches along -n; the puck touches walls with its rim
+	-- (horizontal arm) and the floor with its base (no arm), and only its yaw is free, so the arm is horizontal.
 	local rcx, rcy, rcz = -nx * ball.radius, -ny * (if ball.isSphere then ball.radius else 0.0), -nz * ball.radius
-	if not ball.isSphere then
-		-- the puck touches with its rim / base: lever arm only matters for yaw, which is handled by damping
-		rcx, rcy, rcz = 0, 0, 0
-	end
 	-- velocity of the contact point: v + w x rc
 	local cvx = v.x + (w.y * rcz - w.z * rcy)
 	local cvy = v.y + (w.z * rcx - w.x * rcz)
@@ -225,17 +244,22 @@ local function solvePlaneVelocity(ball: Ball, pl: Plane, restitution: number, fr
 			local cy = rcz * tx - rcx * tz
 			local cz = rcx * ty - rcy * tx
 			effInv += ball.invInertia * (cx * cx + cy * cy + cz * cz)
+		else
+			local cy = rcz * tx - rcx * tz -- only the yaw component of rc x t reaches the puck
+			effInv += ball.invYawInertia * cy * cy
 		end
 		local jt = math.min(tlen / effInv, friction * jn)
 		v.x -= tx * jt * ball.invMass
 		v.y -= ty * jt * ball.invMass
 		v.z -= tz * jt * ball.invMass
+		-- torque = rc x (-jt * t)
+		local fx, fy, fz = -tx * jt, -ty * jt, -tz * jt
 		if ball.isSphere then
-			-- torque = rc x (-jt * t)
-			local fx, fy, fz = -tx * jt, -ty * jt, -tz * jt
 			w.x += (rcy * fz - rcz * fy) * ball.invInertia
 			w.y += (rcz * fx - rcx * fz) * ball.invInertia
 			w.z += (rcx * fy - rcy * fx) * ball.invInertia
+		else
+			w.y += (rcz * fx - rcx * fz) * ball.invYawInertia
 		end
 	end
 end
@@ -248,6 +272,30 @@ local function applyFactors(ball: Ball)
 	ball.angVel.x *= af.x
 	ball.angVel.y *= af.y
 	ball.angVel.z *= af.z
+end
+
+-- PhysicalObject::handleExplosion (physical_object.cpp:L721-L748): a direct hit adds a central impulse of
+-- (0, 0, impulse-objects) along world +Z whatever the projectile's direction; any other explosion pushes the body away
+-- from its centre with impulse * diff / |diff|^2 ("somewhat larger, which is actually more fun"). stk_config.xml:L252
+-- gives impulse-objects = 500. Bullet's applyCentralImpulse changes the velocity by impulse * invMass * linearFactor.
+function SoccerBall.handleExplosion(ball: Ball, centre: Vec3, directHit: boolean)
+	if not ball.enabled then
+		return
+	end
+	local ix, iy, iz = 0.0, 0.0, ItemTuning.EXPLOSION_IMPULSE_OBJECTS
+	if not directHit then
+		local dx, dy, dz = ball.pos.x - centre.x, ball.pos.y - centre.y, ball.pos.z - centre.z
+		local len2 = dx * dx + dy * dy + dz * dz
+		if len2 < 1e-6 then
+			return -- an explosion exactly at the body's origin has no direction
+		end
+		local k = ItemTuning.EXPLOSION_IMPULSE_OBJECTS / len2
+		ix, iy, iz = dx * k, dy * k, dz * k
+	end
+	local lf = ball.spec.linearFactor
+	ball.linVel.x += ix * ball.invMass * lf.x
+	ball.linVel.y += iy * ball.invMass * lf.y
+	ball.linVel.z += iz * ball.invMass * lf.z
 end
 
 -- One fixed step: gravity, damping, integration and contacts with the track (physical_object.cpp:L668-L673;

@@ -30,6 +30,12 @@ local MenuIcons = {
 	ModeFTL = "rbxassetid://70671060539265",
 	ModeEaster = "rbxassetid://119291893306826",
 	ModeGP = "rbxassetid://104235313237827",
+	-- Arena modes (race_manager.hpp:L174-L178): soccer, 3 strikes, and mode_weapons for both Free For All and CTF
+	ModeSoccer = "rbxassetid://100660771420299",
+	Mode3Strikes = "rbxassetid://125720336519084",
+	ModeWeapons = "rbxassetid://133969761112915",
+	-- Minimap soccer ball (race_gui.cpp:L105, data/gui/icons/soccer_ball_normal.png)
+	SoccerBall = "rbxassetid://76420960721174",
 	GreenCheck = "rbxassetid://89540791355659",
 	-- Online networking screens (data/gui/icons/{online/menu_find_server,online/menu_create_server,crown,red_x,gui_lock,hourglass}.png)
 	FindServer = "rbxassetid://97424624463404",

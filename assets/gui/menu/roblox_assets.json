@@ -40,7 +40,11 @@
     "hourglass.png": "rbxassetid://71480417715865",
     "mode_easter.png": "rbxassetid://119291893306826",
     "mode_ftl.png": "rbxassetid://70671060539265",
-    "cup_gold.png": "rbxassetid://104235313237827"
+    "cup_gold.png": "rbxassetid://104235313237827",
+    "mode_soccer.png": "rbxassetid://100660771420299",
+    "mode_3strikes.png": "rbxassetid://125720336519084",
+    "mode_weapons.png": "rbxassetid://133969761112915",
+    "soccer_ball_normal.png": "rbxassetid://76420960721174"
   },
   "decalIds": {
     "mass.png": "136941237290957",
@@ -61,7 +65,11 @@
     "hourglass.png": "133263141046289",
     "mode_easter.png": "98543822306521",
     "mode_ftl.png": "99307955467285",
-    "cup_gold.png": "117930091513126"
+    "cup_gold.png": "117930091513126",
+    "mode_soccer.png": "97634168147612",
+    "mode_3strikes.png": "93253211243837",
+    "mode_weapons.png": "127393152180705",
+    "soccer_ball_normal.png": "77939111380608"
   },
   "tosVerified": [
     "menu_find_server.png",
@@ -72,6 +80,10 @@
     "hourglass.png",
     "mode_easter.png",
     "mode_ftl.png",
-    "cup_gold.png"
+    "cup_gold.png",
+    "mode_soccer.png",
+    "mode_3strikes.png",
+    "mode_weapons.png",
+    "soccer_ball_normal.png"
   ]
 }

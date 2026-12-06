@@ -27,6 +27,49 @@ OnlineLayoutMath.MAX_PLAYERS_HARD_CAP = 20
 OnlineLayoutMath.LAPS_MIN = 1
 OnlineLayoutMath.LAPS_MAX = 20
 
+-- Game-mode ribbon: STK's create-server screen has one "Battle" button (create_server.stkgui:L56-L57) and a
+-- "Battle mode" spinner for its variants (create_server_screen.cpp:L234-L245: Free-For-All, Capture The Flag).
+-- OpenKart keeps 3 Strikes Battle as a third variant.
+OnlineLayoutMath.BATTLE_RIBBON_ID = "BATTLE"
+OnlineLayoutMath.BATTLE_MODES = {
+	{ id = "FREE_FOR_ALL", label = "Free-For-All" },
+	{ id = "CAPTURE_THE_FLAG", label = "Capture The Flag" },
+	{ id = "THREE_STRIKES", label = "3 Strikes Battle" },
+}
+
+function OnlineLayoutMath.isBattleType(raceType: string): boolean
+	for _, mode in OnlineLayoutMath.BATTLE_MODES do
+		if mode.id == raceType then
+			return true
+		end
+	end
+	return false
+end
+
+-- Ribbon button that is highlighted for a race type (every battle variant lights the one Battle button).
+function OnlineLayoutMath.modeRibbonId(raceType: string): string
+	if OnlineLayoutMath.isBattleType(raceType) then
+		return OnlineLayoutMath.BATTLE_RIBBON_ID
+	end
+	return raceType
+end
+
+-- 1-based spinner index of a battle variant (1 when the race type is not a battle variant).
+function OnlineLayoutMath.battleIndex(raceType: string): number
+	for i, mode in OnlineLayoutMath.BATTLE_MODES do
+		if mode.id == raceType then
+			return i
+		end
+	end
+	return 1
+end
+
+-- Wrap-around step of the Battle-mode spinner; returns the new 1-based index.
+function OnlineLayoutMath.stepBattleIndex(index: number, step: number): number
+	local count = #OnlineLayoutMath.BATTLE_MODES
+	return ((index - 1 + step) % count) + 1
+end
+
 -- server_selection.cpp:L132-L142 column weights: Name 7, Game mode 3, Players 2, Difficulty 3.
 local DESKTOP_COLUMNS: { Column } = {
 	{ id = "name", label = "Name", weight = 7 },

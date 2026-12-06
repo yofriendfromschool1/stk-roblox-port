@@ -101,6 +101,22 @@ export type FlyableWorldState = {
 	cancelEffects: { CancelEffect }?,
 }
 
+-- A physical object projectiles can hit and push: the soccer ball / hockey puck (physics.cpp:L342-L367 "Projectile hits
+-- physical object", physical_object.cpp:L721-L748 handleExplosion). Sim frame (STK metres). A sphere has
+-- `halfHeight == radius`; a cylinder is swept as its circumscribing box (like every other flyable cylinder here,
+-- docs/divergences.md).
+export type ObjectProxy = {
+	pos: Vec3,
+	prevPos: Vec3, -- position at the start of the tick, for the relative swept test
+	radius: number, -- sphere radius, or the cylinder's horizontal radius
+	halfHeight: number,
+	isSphere: boolean,
+	-- the projectile's owner touched the object (SoccerWorld::setBallHitter, physics.cpp:L362-L367)
+	onHit: (ownerId: number) -> (),
+	-- TrackObjectManager::handleExplosion -> PhysicalObject::handleExplosion(centre, directHit)
+	onExplosion: (centre: Vec3, directHit: boolean) -> (),
+}
+
 export type NetFlyableEntry = {
 	id: number,
 	kind: FlyableKind,
@@ -580,13 +596,31 @@ function Flyable.spawnRubberBall(
 	return entry
 end
 
+-- Physical objects of the current Flyable.step (nil outside a step): explosions push them too.
+local activeObjects: { ObjectProxy }? = nil
+
 local function triggerExplosionHit(
 	entry: FlyableEntry,
 	directKart: KartProxy?,
 	karts: { KartProxy },
 	secondaryHits: boolean,
-	worldTicks: number
+	worldTicks: number,
+	directObject: ObjectProxy?
 )
+	-- Flyable::explode -> TrackObjectManager::handleExplosion(pos, hit object, secondary_hits) (flyable.cpp:L571-L625,
+	-- track_object_manager.cpp:L161-L170): the hit object always feels the direct impulse, the others only when the
+	-- explosion has secondary hits (cake, basketball), scaled with their distance.
+	if directObject ~= nil then
+		directObject.onExplosion(entry.pos, true)
+	end
+	local objects = activeObjects
+	if secondaryHits and objects ~= nil then
+		for _, obj in objects do
+			if obj ~= directObject then
+				obj.onExplosion(entry.pos, false)
+			end
+		end
+	end
 	for _, k in karts do
 		if not secondaryHits and k ~= directKart then
 			continue
@@ -1408,14 +1442,53 @@ local function resolveFlyablePairSide(
 	emitDestroyEffect(world, entry, defaultHitSfx(entry.kind))
 end
 
+-- Projectile hits a physical object (physics.cpp:L342-L367: flyable->hit(NULL, obj), then the ball hitter):
+-- Bowling::hit -> explode(NULL, obj, false) (bowling.cpp:L155-L171): only the hit object is pushed; Cake / RubberBall
+-- explode with secondary hits (cake.cpp:L72, rubber_ball.cpp:L881); the plunger hooks its rubber band to the object's
+-- origin (plunger.cpp:L194-L243) and pushes nothing.
+local function resolveProjectileObjectHit(
+	world: FlyableWorldState,
+	entry: FlyableEntry,
+	obj: ObjectProxy,
+	contactPos: Vec3,
+	karts: { KartProxy },
+	worldTicks: number
+)
+	if entry.hasHitSomething then
+		return
+	end
+	if entry.kind == "plunger" then
+		if entry.movedToInfinity then
+			return
+		end
+		entry.pos = cloneVec3(contactPos)
+		entry.movedToInfinity = true
+		if entry.reverseMode or entry.isBattle then
+			entry.keepAliveTicks = 0
+		else
+			entry.keepAliveTicks = FixedStep.timeToTicks(ItemTuning.plunger.BAND_DURATION_SEC)
+			entry.bandState = 3 -- RB_TO_TRACK, anchored at the object's origin
+			entry.bandAnchorPos = cloneVec3(obj.pos)
+		end
+		obj.onHit(entry.ownerId)
+		return
+	end
+	entry.pos = cloneVec3(contactPos)
+	entry.hasHitSomething = true
+	triggerExplosionHit(entry, nil, karts, entry.kind ~= "bowling", worldTicks, obj)
+	obj.onHit(entry.ownerId)
+	emitDestroyEffect(world, entry, defaultHitSfx(entry.kind))
+end
+
 type Contact = {
 	tHit: number,
 	order: number,
-	eventType: number, -- 0 = kart, 1 = flyable pair
+	eventType: number, -- 0 = kart, 1 = flyable pair, 2 = physical object
 	a: FlyableEntry,
 	idB: number,
 	kart: KartProxy?,
 	b: FlyableEntry?,
+	obj: ObjectProxy?,
 }
 
 local WORLD_UP: Vec3 = table.freeze({ x = 0, y = 1, z = 0 }) :: any
@@ -1531,10 +1604,12 @@ function Flyable.step(
 	worldQuery: any?,
 	dt: number,
 	drivelineCenters: { DrivelinePoint }?,
-	worldTicks: number?
+	worldTicks: number?,
+	objects: { ObjectProxy }?
 )
 	local ticksNow = worldTicks or 0
 	local prevPosById: { [number]: Vec3 } = {}
+	activeObjects = objects
 
 	-- Phase A: lifetimes, motion and track hits
 	for i = #world.entries, 1, -1 do
@@ -1720,6 +1795,33 @@ function Flyable.step(
 			end
 		end
 
+		-- Physical objects (soccer ball / puck): the same relative swept test as a kart, against the shape expanded by
+		-- the projectile radius (a sphere is a zero-size box expanded by both radii).
+		if objects ~= nil then
+			for objIdx, obj in objects do
+				local half = if obj.isSphere
+					then { x = 0.0, y = 0.0, z = 0.0 }
+					else { x = obj.radius, y = obj.halfHeight, z = obj.radius }
+				local reach = if obj.isSphere then a.radius + obj.radius else a.radius
+				local hitObj, tObj = Flyable.segmentIntersectsExpandedOBB(
+					Math3D.sub(prevA, obj.prevPos),
+					Math3D.sub(a.pos, obj.pos),
+					half,
+					reach
+				)
+				if hitObj then
+					table.insert(contacts, {
+						tHit = tObj,
+						order = math.floor(tObj * 1e6 + 0.5),
+						eventType = 2,
+						a = a,
+						idB = objIdx,
+						obj = obj,
+					})
+				end
+			end
+		end
+
 		for idxB = idxA + 1, #active do
 			local b = active[idxB]
 			local hit, tHit = Flyable.sweptPairContact(a, b, prevA, prevPosById[b.id] or b.pos)
@@ -1778,6 +1880,8 @@ function Flyable.step(
 				end
 				emitDestroyEffect(world, a, sfxId)
 			end
+		elseif contact.obj ~= nil then
+			resolveProjectileObjectHit(world, a, contact.obj, posAt(a, contact.tHit), karts, ticksNow)
 		elseif b ~= nil then
 			local contactA = posAt(a, contact.tHit)
 			local contactB = posAt(b, contact.tHit)

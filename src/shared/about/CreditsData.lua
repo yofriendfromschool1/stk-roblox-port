@@ -517,6 +517,30 @@ CreditsData.LEDGER = {
 		scope = "package-level",
 	},
 	{
+		asset = "assets/gui/menu/mode_soccer.png",
+		author = "Totoplus62, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/{mode_3strikes,mode_weapons}.png",
+		author = "SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0+",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/soccer_ball_normal.png",
+		author = "Néd J. Édoire",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/cartoon/{mode_soccer,mode_3strikes,mode_weapons}.png",
+		author = "LCP & QwertyChouskie",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
 		asset = "assets/gui/menu/difficulty_{easy,medium,hard,best}.png",
 		author = "Conso (Constantin Pelikan)",
 		license = "CC-BY-SA 3.0",
@@ -875,6 +899,18 @@ CreditsData.LEDGER = {
 		author = "Jean-Manuel Clémençon and stk-assets contributors",
 		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
 		scope = "package-level / per-file",
+	},
+	{
+		asset = "icy_soccer_field track media (goal.png, puck.png, screenshot.png)",
+		author = "Jean-Manuel Clémençon and Benau, 2016 (Files: *)",
+		license = "CC-BY-SA 4.0",
+		scope = "directory",
+	},
+	{
+		asset = "icy_soccer_field shared textures (stk_generic_ice_a, stk_generic_snow_a, stktex_frozenWaterFall_a, stktex_generic_cobbleStoneA, stktex_snowRock_a, stktex_stalactic_a and their normal maps, city_checker, blue_sky_* sky box)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors; normal maps textures/licenses.txt (CC-BY-SA 3.0), city_checker Thomas Oppl (CC-BY-SA 3.0)",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level",
 	},
 	{
 		asset = "assets/tracks/mines/textures/{chrome,wood}_substitute_cc0.png",

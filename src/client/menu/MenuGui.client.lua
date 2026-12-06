@@ -710,11 +710,12 @@ makeModeCard("TimeTrialBtn", "Time Trial", "ModeTimeTrial", 2, "TIME_TRIAL")
 -- Follow the Leader / Easter Egg Hunt / Grand Prix (race_setup_screen.cpp:L110, L133; Grand Prix uses the gold cup).
 makeModeCard("FollowLeaderBtn", "Follow the Leader", "ModeFTL", 3, "FOLLOW_THE_LEADER")
 makeModeCard("EggHuntBtn", "Easter Egg Hunt", "ModeEaster", 4, "EASTER_EGG_HUNT")
--- Battle (3-Strikes / Free For All) and Soccer reuse the existing mode icons (docs/divergences.md); Battle only
+-- Soccer uses mode_soccer.png (race_manager.hpp:L178). The Battle card starts 3 Strikes, so it shows mode_3strikes.png
+-- (upstream's single Battle card uses mode_weapons.png, race_setup_screen.cpp:L116; docs/divergences.md). It only
 -- appears once a battle arena is ported.
-makeModeCard("SoccerBtn", "Soccer", "ModeTimeTrial", 6, "SOCCER")
+makeModeCard("SoccerBtn", "Soccer", "ModeSoccer", 6, "SOCCER")
 if #MenuFlow.tracksFor("THREE_STRIKES") > 0 then
-	makeModeCard("BattleBtn", "Battle", "ModeNormal", 7, "THREE_STRIKES")
+	makeModeCard("BattleBtn", "3 Strikes Battle", "Mode3Strikes", 7, "THREE_STRIKES")
 end
 do
 	local gpBtn = ClassicSkin.makeGlassButton(
@@ -773,6 +774,8 @@ local function makeTrackCard(
 		trackConn
 	)
 	card.LayoutOrder = order
+	-- Long names / author strings must never bleed past the card border.
+	card.ClipsDescendants = true
 	local shot = Instance.new("ImageLabel")
 	shot.Name = "Screenshot"
 	shot.BackgroundColor3 = Color3.fromRGB(16, 24, 38)
@@ -798,10 +801,11 @@ local function makeTrackCard(
 	local title = Instance.new("TextLabel")
 	title.Name = "TrackName"
 	title.BackgroundTransparency = 1
-	title.Position = UDim2.fromOffset(10, 156)
-	title.Size = UDim2.fromOffset(210, 22)
+	title.Position = UDim2.fromOffset(12, 156)
+	title.Size = UDim2.fromOffset(206, 22)
 	title.Font = ClassicSkin.FONT_BODY
 	title.TextSize = 17
+	title.TextTruncate = Enum.TextTruncate.AtEnd
 	title.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 	title.Text = titleText
 	title.ZIndex = 13
@@ -811,10 +815,13 @@ local function makeTrackCard(
 	local meta = Instance.new("TextLabel")
 	meta.Name = "TrackMeta"
 	meta.BackgroundTransparency = 1
-	meta.Position = UDim2.fromOffset(10, 180)
-	meta.Size = UDim2.fromOffset(210, 16)
+	meta.Position = UDim2.fromOffset(12, 180)
+	meta.Size = UDim2.fromOffset(206, 30) -- two wrapped lines; anything longer ends in an ellipsis
 	meta.Font = ClassicSkin.FONT_BODY
 	meta.TextSize = 12
+	meta.TextWrapped = true
+	meta.TextTruncate = Enum.TextTruncate.AtEnd
+	meta.TextYAlignment = Enum.TextYAlignment.Top
 	meta.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 	meta:SetAttribute("OpenKartSkinRole", "BodyText")
 	meta.Text = metaText

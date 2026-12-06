@@ -1851,8 +1851,14 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local kartForward = Math3D.quatRotateVec(finalRot, { x = 0, y = 0, z = 1 })
 	local isInAnim = KartSolver.isRescuing(localState) or ItemEffectState.isDriverInputSuppressed(localState.itemEffect)
 	local cfgRaceType = ClientSessionState.get().config.raceType
+	-- Arena modes keep their own mode so the HUD hides the lap counter and the wrong-way sign there
+	-- (race_gui.cpp:L1377 raceHasLaps; wrong-way checking is LinearWorld-only, linear_world.cpp:L304-L331).
 	local hudRaceMode: RaceHudMath.RaceMode = if cfgRaceType == "FOLLOW_THE_LEADER"
 			or cfgRaceType == "EASTER_EGG_HUNT"
+			or cfgRaceType == "SOCCER"
+			or cfgRaceType == "THREE_STRIKES"
+			or cfgRaceType == "FREE_FOR_ALL"
+			or cfgRaceType == "CAPTURE_THE_FLAG"
 		then cfgRaceType
 		else "NORMAL_RACE"
 	local wrongWayActive = RaceHudMath.stepWrongWay(wrongWayState, {

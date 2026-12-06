@@ -46,8 +46,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"DifficultyCaption",
 		"Difficulty",
-		UDim2.fromScale(0.05, 0.15),
-		UDim2.fromScale(0.4, 0.07),
+		UDim2.fromScale(0.05, 0.14),
+		UDim2.fromScale(0.4, 0.06),
 		{ maxSize = 16 }
 	)
 	local diffRibbon: OnlineWidgets.Ribbon
@@ -55,8 +55,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"DifficultyRibbon",
 		CreateServerScreen.DIFFICULTIES,
-		UDim2.fromScale(0.05, 0.22),
-		UDim2.fromScale(0.90, 0.23),
+		UDim2.fromScale(0.05, 0.20),
+		UDim2.fromScale(0.90, 0.22),
 		ctx,
 		function(id: string)
 			difficulty = id :: MenuFlow.Difficulty
@@ -68,12 +68,15 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"ModeCaption",
 		"Game mode",
-		UDim2.fromScale(0.05, 0.47),
-		UDim2.fromScale(0.4, 0.07),
+		UDim2.fromScale(0.05, 0.44),
+		UDim2.fromScale(0.4, 0.06),
 		{ maxSize = 16 }
 	)
 	local aiSpinner: SkinWidgets.Spinner
 	local aiCaption: TextLabel
+	local battleSpinner: SkinWidgets.Spinner
+	local battleCaption: TextLabel
+	local battleIndex = 1
 	local function refreshAi()
 		local _, aiMax = OnlineLayoutMath.aiRange(maxPlayers)
 		aiCount = math.clamp(
@@ -85,18 +88,24 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		local isRace = raceType ~= "TIME_TRIAL"
 		aiSpinner.root.Visible = isRace
 		aiCaption.Visible = isRace
+		local isBattle = OnlineLayoutMath.isBattleType(raceType)
+		battleSpinner.root.Visible = isBattle
+		battleCaption.Visible = isBattle
+		battleSpinner.setText(OnlineLayoutMath.BATTLE_MODES[battleIndex].label)
 	end
 	local modeRibbon: OnlineWidgets.Ribbon
 	modeRibbon = OnlineWidgets.ribbon(
 		card,
 		"GameModeRibbon",
 		CreateServerScreen.MODES,
-		UDim2.fromScale(0.05, 0.54),
-		UDim2.fromScale(0.45, 0.23),
+		UDim2.fromScale(0.05, 0.50),
+		UDim2.fromScale(0.90, 0.22),
 		ctx,
 		function(id: string)
-			raceType = id :: MenuFlow.RaceType
-			modeRibbon.select(id)
+			raceType = if id == OnlineLayoutMath.BATTLE_RIBBON_ID
+				then OnlineLayoutMath.BATTLE_MODES[battleIndex].id :: MenuFlow.RaceType
+				else id :: MenuFlow.RaceType
+			modeRibbon.select(OnlineLayoutMath.modeRibbonId(raceType))
 			refreshAi()
 		end
 	)
@@ -104,14 +113,36 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"AiCaption",
 		"Number of AI karts",
-		UDim2.fromScale(0.55, 0.54),
-		UDim2.fromScale(0.40, 0.07),
+		UDim2.fromScale(0.05, 0.745),
+		UDim2.fromScale(0.40, 0.06),
 		{ maxSize = 16 }
 	)
+	battleCaption = OnlineWidgets.label(
+		card,
+		"BattleCaption",
+		"Battle mode",
+		UDim2.fromScale(0.55, 0.745),
+		UDim2.fromScale(0.40, 0.06),
+		{ maxSize = 16 }
+	)
+	battleSpinner = SkinWidgets.makeSpinner(
+		card,
+		"BattleModeSpinner",
+		UDim2.fromScale(0.55, 0.805),
+		UDim2.new(0.40, 0, 0, 42),
+		false,
+		ctx.trackConn,
+		function(step: number)
+			battleIndex = OnlineLayoutMath.stepBattleIndex(battleIndex, step)
+			raceType = OnlineLayoutMath.BATTLE_MODES[battleIndex].id :: MenuFlow.RaceType
+			refreshAi()
+		end
+	)
+	ctx.enforceMinTarget(battleSpinner.root)
 	aiSpinner = SkinWidgets.makeSpinner(
 		card,
 		"AiKartsSpinner",
-		UDim2.fromScale(0.55, 0.63),
+		UDim2.fromScale(0.05, 0.805),
 		UDim2.new(0.40, 0, 0, 42),
 		false,
 		ctx.trackConn,
@@ -156,8 +187,9 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 			raceType = settings.raceType :: MenuFlow.RaceType
 			aiCount = settings.aiCount
 			maxPlayers = settings.maxPlayers
+			battleIndex = OnlineLayoutMath.battleIndex(raceType)
 			diffRibbon.select(difficulty)
-			modeRibbon.select(raceType)
+			modeRibbon.select(OnlineLayoutMath.modeRibbonId(raceType))
 			refreshAi()
 			modal.show(okBtn.button)
 		end,

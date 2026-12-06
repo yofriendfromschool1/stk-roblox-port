@@ -112,4 +112,26 @@ return {
 			assert(#privateOnly == 1 and privateOnly[1].name == "B", "private only")
 		end,
 	},
+	{
+		name = "the Battle button lights for every battle variant and the spinner wraps through them",
+		fn = function()
+			assert(OnlineLayoutMath.modeRibbonId("NORMAL_RACE") == "NORMAL_RACE", "race keeps its button")
+			assert(OnlineLayoutMath.modeRibbonId("SOCCER") == "SOCCER", "soccer has its own button")
+			for _, mode in OnlineLayoutMath.BATTLE_MODES do
+				assert(OnlineLayoutMath.isBattleType(mode.id), mode.id .. " is a battle variant")
+				assert(OnlineLayoutMath.modeRibbonId(mode.id) == "BATTLE", mode.id .. " lights Battle")
+			end
+			assert(
+				not OnlineLayoutMath.isBattleType("SOCCER") and not OnlineLayoutMath.isBattleType("TIME_TRIAL"),
+				"non-battle"
+			)
+			-- create_server_screen.cpp:L234-L245: Free-For-All then Capture The Flag (3 Strikes follows)
+			assert(OnlineLayoutMath.BATTLE_MODES[1].id == "FREE_FOR_ALL", "first variant")
+			assert(OnlineLayoutMath.BATTLE_MODES[2].id == "CAPTURE_THE_FLAG", "second variant")
+			assert(OnlineLayoutMath.battleIndex("CAPTURE_THE_FLAG") == 2, "index of CTF")
+			assert(OnlineLayoutMath.battleIndex("NORMAL_RACE") == 1, "non-battle defaults to the first")
+			assert(OnlineLayoutMath.stepBattleIndex(1, -1) == #OnlineLayoutMath.BATTLE_MODES, "wraps backwards")
+			assert(OnlineLayoutMath.stepBattleIndex(#OnlineLayoutMath.BATTLE_MODES, 1) == 1, "wraps forwards")
+		end,
+	},
 }

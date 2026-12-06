@@ -92,6 +92,11 @@ end
 -- Smallest design-pixel diameter of a circular icon button: 50 x the phone UIScale (>= 0.9) stays > 44 px.
 OnlineWidgets.CIRCLE_PX = 50
 
+-- Ribbon cell: the label (up to two wrapped lines) sits RIBBON_LABEL_GAP_PX under its round icon.
+OnlineWidgets.RIBBON_LABEL_HEIGHT_PX = 32
+OnlineWidgets.RIBBON_LABEL_MIN_PX = 18 -- short cells (phones) shrink the label so the icon keeps the space
+OnlineWidgets.RIBBON_LABEL_GAP_PX = 6
+
 local function addCorner(parent: Instance, radius: UDim)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = radius
@@ -305,8 +310,11 @@ function OnlineWidgets.ribbon(
 	local count = math.max(#entries, 1)
 	local rings: { [string]: UIStroke } = {}
 	local buttons: { [string]: TextButton } = {}
+	local cellParts: { { circle: Frame, caption: TextLabel } } = {}
 	local enabled = true
 	for i, entry in ipairs(entries) do
+		-- One cell per entry: a vertical column that pairs the round icon with its label (tight gap, both
+		-- centred), so the label always sits directly under its own icon whatever the cell width.
 		local button = Instance.new("TextButton")
 		button.Name = "Option_" .. entry.id
 		button.LayoutOrder = i
@@ -315,14 +323,22 @@ function OnlineWidgets.ribbon(
 		button.BorderSizePixel = 0
 		button.Text = ""
 		button.ZIndex = 12
+		button.ClipsDescendants = true
 		button.Parent = root
 		ctx.enforceMinTarget(button)
 
+		local column = Instance.new("UIListLayout")
+		column.FillDirection = Enum.FillDirection.Vertical
+		column.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		column.VerticalAlignment = Enum.VerticalAlignment.Center
+		column.SortOrder = Enum.SortOrder.LayoutOrder
+		column.Padding = UDim.new(0, OnlineWidgets.RIBBON_LABEL_GAP_PX)
+		column.Parent = button
+
 		local circle = Instance.new("Frame")
 		circle.Name = "Circle"
-		circle.AnchorPoint = Vector2.new(0.5, 0)
-		circle.Position = UDim2.fromScale(0.5, 0)
-		circle.Size = UDim2.fromScale(1, 0.66)
+		circle.LayoutOrder = 1
+		circle.Size = UDim2.new(1, 0, 1, -(OnlineWidgets.RIBBON_LABEL_HEIGHT_PX + OnlineWidgets.RIBBON_LABEL_GAP_PX))
 		circle.BackgroundColor3 = OnlineWidgets.PANEL
 		circle.BackgroundTransparency = 0.25
 		circle.BorderSizePixel = 0
@@ -346,14 +362,17 @@ function OnlineWidgets.ribbon(
 		art.ZIndex = 14
 		art.Parent = circle
 
-		OnlineWidgets.label(
+		local caption = OnlineWidgets.label(
 			button,
 			"Caption",
 			entry.label,
-			UDim2.fromScale(0, 0.68),
-			UDim2.fromScale(1, 0.32),
-			{ align = Enum.TextXAlignment.Center, maxSize = 14, z = 14 }
+			UDim2.fromScale(0, 0),
+			UDim2.new(1, 0, 0, OnlineWidgets.RIBBON_LABEL_HEIGHT_PX),
+			{ align = Enum.TextXAlignment.Center, maxSize = 14, wrap = true, z = 14 }
 		)
+		caption.LayoutOrder = 2
+		caption.TextYAlignment = Enum.TextYAlignment.Top
+		table.insert(cellParts, { circle = circle, caption = caption })
 		buttons[entry.id] = button
 		ctx.trackConn(button.Activated:Connect(function()
 			if enabled then
@@ -361,6 +380,22 @@ function OnlineWidgets.ribbon(
 			end
 		end))
 	end
+
+	-- The label slot is 30% of the cell height, between RIBBON_LABEL_MIN_PX and RIBBON_LABEL_HEIGHT_PX; the icon takes
+	-- the rest, so a tall desktop cell keeps big icons and a short phone cell is not left with a dot.
+	local function relayoutCells()
+		local labelPx = math.clamp(
+			math.floor(root.AbsoluteSize.Y * 0.30),
+			OnlineWidgets.RIBBON_LABEL_MIN_PX,
+			OnlineWidgets.RIBBON_LABEL_HEIGHT_PX
+		)
+		for _, part in cellParts do
+			part.circle.Size = UDim2.new(1, 0, 1, -(labelPx + OnlineWidgets.RIBBON_LABEL_GAP_PX))
+			part.caption.Size = UDim2.new(1, 0, 0, labelPx)
+		end
+	end
+	ctx.trackConn(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayoutCells))
+	relayoutCells()
 
 	return {
 		root = root,

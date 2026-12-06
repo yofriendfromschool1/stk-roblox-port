@@ -904,4 +904,66 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "arena modes hide the lap counter and are recognised as arena modes",
+	fn = function()
+		for _, mode in { "SOCCER", "THREE_STRIKES", "FREE_FOR_ALL", "CAPTURE_THE_FLAG" } do
+			assertEqual(RaceHudMath.isArenaMode(mode), true, mode .. " is an arena mode")
+			local vis =
+				RaceHudMath.getModeVisibility(mode :: RaceHudMath.RaceMode, { isRacePhase = true, hasNavMesh = true })
+			assertEqual(vis.showLaps, false, mode .. " has no lap counter (race_gui.cpp:L1377 raceHasLaps)")
+			assertEqual(vis.showMiniMap, true, mode .. " keeps its mini map")
+		end
+		for _, mode in { "NORMAL_RACE", "TIME_TRIAL", "FOLLOW_THE_LEADER", "EASTER_EGG_HUNT" } do
+			assertEqual(RaceHudMath.isArenaMode(mode), false, mode .. " is not an arena mode")
+		end
+		assertEqual(
+			RaceHudMath.getModeVisibility("NORMAL_RACE", { isRacePhase = true }).showLaps,
+			true,
+			"races keep laps"
+		)
+	end,
+})
+
+table.insert(tests, {
+	name = "the FPS pill never covers the arena score bar or its info line",
+	fn = function()
+		-- ArenaHud: ScoreBar 360 x 48 at (centre, 12); info label 360 x 22 at (centre - 180, 62)
+		for _, size in { { 1280, 720 }, { 1920, 1080 }, { 800, 450 }, { 640, 360 } } do
+			local w, h = size[1], size[2]
+			local bar = { x = math.floor(w / 2) - 180, y = 12, width = 360, height = 48 }
+			local info = { x = math.floor(w / 2) - 180, y = 62, width = 360, height = 22 }
+			local pill = RaceHudMath.computeFpsPillRect(w, h, "arenaRace", 0)
+			assert(not intersects(pill, bar), string.format("%dx%d pill clear of the score bar", w, h))
+			assert(not intersects(pill, info), string.format("%dx%d pill clear of the info line", w, h))
+			assert(pill.x >= 0 and pill.x + pill.width <= w, string.format("%dx%d pill on screen", w, h))
+			-- the plain race pill is centred and WOULD overlap the bar (the bug this context fixes)
+			if w >= 800 then
+				assert(intersects(RaceHudMath.computeFpsPillRect(w, h, "race", 0), bar), "race pill overlaps the bar")
+			end
+		end
+	end,
+})
+
+table.insert(tests, {
+	name = "wrong-way detection stays off in arena modes",
+	fn = function()
+		local state = RaceHudMath.createWrongWayState()
+		for _, mode in { "SOCCER", "FREE_FOR_ALL", "THREE_STRIKES", "CAPTURE_THE_FLAG" } do
+			local active = RaceHudMath.stepWrongWay(
+				state,
+				{
+					raceMode = mode,
+					dt = 5.0,
+					linVel = { x = 0, y = 0, z = -20 },
+					kartForward = { x = 0, y = 0, z = 1 },
+					trackDir = { x = 0, y = 0, z = -1 },
+					racePhase = "RACE_PHASE",
+				} :: any
+			)
+			assertEqual(active, false, mode .. " never shows wrong way")
+		end
+	end,
+})
+
 return tests

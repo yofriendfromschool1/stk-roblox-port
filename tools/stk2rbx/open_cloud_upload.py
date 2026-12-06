@@ -369,6 +369,15 @@ GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/cartoon/mode_easter.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/mode_ftl.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/cup_gold.png", "assets/gui/cartoon/roblox_assets.json"),
+    # Arena mode icons (race_manager.hpp:L174-L178: soccer, 3 strikes, and mode_weapons for free-for-all / CTF) and the
+    # minimap soccer ball (race_gui.cpp:L105). Inspected for text, URLs and logos; listed under `tosVerified`.
+    ("assets/gui/menu/mode_soccer.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/mode_3strikes.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/mode_weapons.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/soccer_ball_normal.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/cartoon/mode_soccer.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/mode_3strikes.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/mode_weapons.png", "assets/gui/cartoon/roblox_assets.json"),
 ]
 
 

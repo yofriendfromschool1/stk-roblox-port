@@ -15,6 +15,8 @@ local Workspace = game:GetService("Workspace")
 
 local localPlayer = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ArenaData = require(Shared.track.ArenaData)
+local ArenaMinimap = require(Shared.hud.ArenaMinimap)
 local ClassicSkin = require("./menu/ClassicSkin")
 local ClientModeState = require("./ClientModeState")
 local ClientSessionState = require("./ClientSessionState")
@@ -23,6 +25,7 @@ local FixedStep = require(Shared.sim.FixedStep)
 local HudNotifications = require(Shared.hud.HudNotifications)
 local HudState = require("./HudState")
 local ItemTuning = require(Shared.ItemTuning)
+local MenuIcons = require(Shared.menu.MenuIcons)
 local MusicCreditPopup = require("./MusicCreditPopup")
 local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceModeTuning = require(Shared.race.modes.RaceModeTuning)
@@ -1074,8 +1077,39 @@ local drivelineSegments: { Frame } = {}
 local branchSegments: { { seg: Frame, a: { x: number, y: number?, z: number }, b: { x: number, y: number?, z: number } } } =
 	{}
 local quadDots: { Frame } = {}
+-- Arena / soccer / CTF tracks have no driveline: their mini map is the filled navmesh with the goal nodes in red and
+-- blue (arena_graph.cpp:L61-L86, L301-L341), rebuilt per track from ArenaData (src/shared/hud/ArenaMinimap.lua).
+local arenaFloorFrames: { { frame: Frame, rect: ArenaMinimap.Rect } } = {}
+local activeArenaMinimap: ArenaMinimap.Built? = nil
+local ARENA_FLOOR_COLORS: { [string]: Color3 } = {
+	floor = Color3.fromRGB(196, 208, 226),
+	red = Color3.fromRGB(232, 64, 58),
+	blue = Color3.fromRGB(64, 108, 238),
+}
+local ARENA_FLOOR_TRANSPARENCY: { [string]: number } = { floor = 0.5, red = 0.3, blue = 0.3 }
 
 local function rebuildMinimapGeometry()
+	for _, entry in arenaFloorFrames do
+		entry.frame:Destroy()
+	end
+	table.clear(arenaFloorFrames)
+	activeArenaMinimap = nil
+	local rawTrackId = Workspace:GetAttribute("OpenKartActiveTrack")
+	local arena = if type(rawTrackId) == "string" then ArenaData.get(rawTrackId) else nil
+	if arena ~= nil and arena.navmesh ~= nil then
+		local built = ArenaMinimap.build(arena.navmesh, arena.goals)
+		activeArenaMinimap = built
+		for i, rect in built.rects do
+			local frame = Instance.new("Frame")
+			frame.Name = "ArenaFloor_" .. tostring(i)
+			frame.BackgroundColor3 = ARENA_FLOOR_COLORS[rect.kind]
+			frame.BackgroundTransparency = ARENA_FLOOR_TRANSPARENCY[rect.kind]
+			frame.BorderSizePixel = 0
+			frame.ZIndex = 2
+			frame.Parent = minimapRoot
+			table.insert(arenaFloorFrames, { frame = frame, rect = rect })
+		end
+	end
 	for _, seg in drivelineSegments do
 		seg:Destroy()
 	end
@@ -1089,7 +1123,9 @@ local function rebuildMinimapGeometry()
 	end
 	table.clear(quadDots)
 
-	local outlineCount = math.max(0, #activeHudTrack.drivelineQuadCenters - 1)
+	-- An arena draws no driveline (its 4-point diamond would show as a stray "V").
+	local isArenaMap = activeArenaMinimap ~= nil
+	local outlineCount = if isArenaMap then 0 else math.max(0, #activeHudTrack.drivelineQuadCenters - 1)
 	for i = 1, outlineCount do
 		local seg = Instance.new("Frame")
 		seg.Name = "DrivelineSeg_" .. tostring(i)
@@ -1102,7 +1138,7 @@ local function rebuildMinimapGeometry()
 		drivelineSegments[i] = seg
 	end
 
-	local branches = activeHudTrack.drivelineBranches
+	local branches = if isArenaMap then nil else activeHudTrack.drivelineBranches
 	if branches ~= nil then
 		for bIdx, br in branches do
 			for sIdx = 1, math.max(0, #br.points - 1) do
@@ -1123,7 +1159,7 @@ local function rebuildMinimapGeometry()
 		end
 	end
 
-	for i = 1, #activeHudTrack.drivelineQuadCenters do
+	for i = 1, if isArenaMap then 0 else #activeHudTrack.drivelineQuadCenters do
 		local qdot = Instance.new("Frame")
 		qdot.Name = "QuadCenter_" .. tostring(i)
 		qdot.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1214,7 +1250,19 @@ local function getOrCreateRemoteMinimapMarker(id: string): Frame
 end
 
 createBlockedSlot(minimapRoot, "CTFFlagMarkersSlot", "Blocked: CaptureTheFlag mode unbuilt (P2)")
-createBlockedSlot(minimapRoot, "SoccerBallMarkerSlot", "Blocked: SoccerWorld mode unbuilt (P2)")
+
+-- Soccer ball / hockey puck icon on the mini map (race_gui.cpp:L105, L770-L781: soccer_ball_normal.png).
+local soccerBallMarker = Instance.new("ImageLabel")
+soccerBallMarker.Name = "SoccerBallMarker"
+soccerBallMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+soccerBallMarker.BackgroundTransparency = 1
+soccerBallMarker.BorderSizePixel = 0
+soccerBallMarker.Image = MenuIcons.SoccerBall
+soccerBallMarker.ScaleType = Enum.ScaleType.Fit
+soccerBallMarker.ZIndex = 6
+soccerBallMarker.Visible = false
+soccerBallMarker.Parent = minimapRoot
+local soccerBallPart: BasePart? = nil
 
 -- One icon per airborne basketball, drawn over the kart icons (race_gui.cpp:L751-L768).
 -- Markers exist only while their ball does, so match teardown leaves no GUI elements behind.
@@ -1274,27 +1322,29 @@ for _, spec in blockedSlots do
 	createBlockedSlot(gui, spec[1], spec[2])
 end
 
-local arenaBounds: RaceHudMath.MinimapBounds = {
-	minX = activeHudTrack.minimapBounds.minX,
-	maxX = activeHudTrack.minimapBounds.maxX,
-	minZ = activeHudTrack.minimapBounds.minZ,
-	maxZ = activeHudTrack.minimapBounds.maxZ,
-	range = activeHudTrack.minimapBounds.range,
-}
-
-local lastViewportW = -1
-local lastViewportH = -1
-
-Workspace:GetAttributeChangedSignal("OpenKartActiveTrack"):Connect(function()
-	activeHudTrack = getActiveTrack()
-	arenaBounds = {
+-- Mini map extent: the navmesh bounds on an arena, the driveline bounds on a race track.
+local function resolveMinimapBounds(): RaceHudMath.MinimapBounds
+	local arenaMap = activeArenaMinimap
+	if arenaMap ~= nil then
+		return arenaMap.bounds
+	end
+	return {
 		minX = activeHudTrack.minimapBounds.minX,
 		maxX = activeHudTrack.minimapBounds.maxX,
 		minZ = activeHudTrack.minimapBounds.minZ,
 		maxZ = activeHudTrack.minimapBounds.maxZ,
 		range = activeHudTrack.minimapBounds.range,
 	}
+end
+local arenaBounds: RaceHudMath.MinimapBounds = resolveMinimapBounds()
+
+local lastViewportW = -1
+local lastViewportH = -1
+
+Workspace:GetAttributeChangedSignal("OpenKartActiveTrack"):Connect(function()
+	activeHudTrack = getActiveTrack()
 	rebuildMinimapGeometry()
+	arenaBounds = resolveMinimapBounds()
 	lastViewportW = -1
 end)
 local lastMinimapMode = -1
@@ -1396,59 +1446,88 @@ local function layoutStaticElements(vw: number, vh: number, minimapVisible: bool
 	playerIconRoot.Position = UDim2.fromOffset(topRect.x, listTop)
 	playerIconRoot.Size = UDim2.fromOffset(topRect.width, math.max(topRect.height, totalKarts * (topRect.height + 2)))
 
-	-- Project canonical driveline quad centers through RaceHudMath.projectToMinimap
-	local centers = activeHudTrack.drivelineQuadCenters
-	local projected: { { number } } = table.create(#centers)
-	for i, c in centers do
-		local px, py = RaceHudMath.projectToMinimap(
-			c.x,
-			c.z,
+	-- Arena / soccer tracks: filled navmesh rectangles projected like any other world point
+	-- (Track::mapPoint2MiniMap); no driveline, no start tick.
+	if activeArenaMinimap ~= nil then
+		startTick.Visible = false
+		for _, entry in arenaFloorFrames do
+			local r = entry.rect
+			local ax, ay = RaceHudMath.projectToMinimap(
+				r.x0,
+				r.z0,
+				arenaBounds,
+				cachedMinimapLayout.width,
+				cachedMinimapLayout.height,
+				false
+			)
+			local bx, by = RaceHudMath.projectToMinimap(
+				r.x1,
+				r.z1,
+				arenaBounds,
+				cachedMinimapLayout.width,
+				cachedMinimapLayout.height,
+				false
+			)
+			-- the map's Y axis is flipped, so the top-left corner is the smaller of each pair
+			entry.frame.Position = UDim2.fromOffset(math.min(ax, bx), math.min(ay, by))
+			entry.frame.Size = UDim2.fromOffset(math.abs(bx - ax) + 0.5, math.abs(by - ay) + 0.5)
+		end
+	else
+		startTick.Visible = true
+		-- Project canonical driveline quad centers through RaceHudMath.projectToMinimap
+		local centers = activeHudTrack.drivelineQuadCenters
+		local projected: { { number } } = table.create(#centers)
+		for i, c in centers do
+			local px, py = RaceHudMath.projectToMinimap(
+				c.x,
+				c.z,
+				arenaBounds,
+				cachedMinimapLayout.width,
+				cachedMinimapLayout.height,
+				false
+			)
+			projected[i] = { px, py }
+			quadDots[i].Position = UDim2.fromOffset(px, py)
+		end
+		for i = 1, #drivelineSegments do
+			setLineSegment(
+				drivelineSegments[i],
+				projected[i][1],
+				projected[i][2],
+				projected[i + 1][1],
+				projected[i + 1][2],
+				3
+			)
+		end
+		for _, bs in branchSegments do
+			local ax, ay = RaceHudMath.projectToMinimap(
+				bs.a.x,
+				bs.a.z,
+				arenaBounds,
+				cachedMinimapLayout.width,
+				cachedMinimapLayout.height,
+				false
+			)
+			local bx, by = RaceHudMath.projectToMinimap(
+				bs.b.x,
+				bs.b.z,
+				arenaBounds,
+				cachedMinimapLayout.width,
+				cachedMinimapLayout.height,
+				false
+			)
+			setLineSegment(bs.seg, ax, ay, bx, by, 2)
+		end
+		local sx, sy = RaceHudMath.projectToMinimap(
+			activeHudTrack.startPos.x,
+			activeHudTrack.startPos.z,
 			arenaBounds,
 			cachedMinimapLayout.width,
 			cachedMinimapLayout.height,
 			false
 		)
-		projected[i] = { px, py }
-		quadDots[i].Position = UDim2.fromOffset(px, py)
+		startTick.Position = UDim2.fromOffset(sx, sy)
 	end
-	for i = 1, #drivelineSegments do
-		setLineSegment(
-			drivelineSegments[i],
-			projected[i][1],
-			projected[i][2],
-			projected[i + 1][1],
-			projected[i + 1][2],
-			3
-		)
-	end
-	for _, bs in branchSegments do
-		local ax, ay = RaceHudMath.projectToMinimap(
-			bs.a.x,
-			bs.a.z,
-			arenaBounds,
-			cachedMinimapLayout.width,
-			cachedMinimapLayout.height,
-			false
-		)
-		local bx, by = RaceHudMath.projectToMinimap(
-			bs.b.x,
-			bs.b.z,
-			arenaBounds,
-			cachedMinimapLayout.width,
-			cachedMinimapLayout.height,
-			false
-		)
-		setLineSegment(bs.seg, ax, ay, bx, by, 2)
-	end
-	local sx, sy = RaceHudMath.projectToMinimap(
-		activeHudTrack.startPos.x,
-		activeHudTrack.startPos.z,
-		arenaBounds,
-		cachedMinimapLayout.width,
-		cachedMinimapLayout.height,
-		false
-	)
-	startTick.Position = UDim2.fromOffset(sx, sy)
 end
 
 RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value + 2, function(dt: number)
@@ -1460,6 +1539,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		local context: RaceHudMath.FpsPillContext = if phase ~= "RACING" and phase ~= "LOADING"
 			then (if menuGui ~= nil and menuGui:GetAttribute("MenuScreen") == "MENU" then "menuMain" else "menu")
 			elseif getIsTouchLayout() then "touchRace"
+			elseif RaceHudMath.isArenaMode(ClientSessionState.get().config.raceType) then "arenaRace"
 			else "race"
 		local pill = RaceHudMath.computeFpsPillRect(safeW, safeH, context, topBar)
 		fpsLabel.Position = UDim2.fromOffset(pill.x, pill.y)
@@ -2009,6 +2089,38 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			end
 		end
 
+		-- Soccer ball / puck: the interpolated LocalArena part (ArenaPresenter; world = sim x, y, -z), drawn at the
+		-- player icon size (race_gui.cpp:L770-L781).
+		local ballPart = soccerBallPart
+		if ballPart ~= nil and ballPart.Parent == nil then
+			ballPart = nil
+			soccerBallPart = nil
+		end
+		if ballPart == nil and activeArenaMinimap ~= nil then
+			local arenaFolder = Workspace:FindFirstChild("LocalArena")
+			local found = if arenaFolder ~= nil then arenaFolder:FindFirstChild("SoccerBall") else nil
+			if found ~= nil and found:IsA("BasePart") then
+				ballPart = found
+				soccerBallPart = found
+			end
+		end
+		if ballPart ~= nil and activeArenaMinimap ~= nil then
+			local bx, by = RaceHudMath.projectToMinimap(
+				ballPart.Position.X,
+				-ballPart.Position.Z,
+				arenaBounds,
+				cachedMinimapLayout.width,
+				cachedMinimapLayout.height,
+				false
+			)
+			soccerBallMarker.Size =
+				UDim2.fromOffset(cachedMinimapLayout.playerIconSize, cachedMinimapLayout.playerIconSize)
+			soccerBallMarker.Position = UDim2.fromOffset(bx, by)
+			soccerBallMarker.Visible = true
+		else
+			soccerBallMarker.Visible = false
+		end
+
 		syncBasketballMarkers(
 			RaceHudMath.computeBasketballMarkers(
 				renderHud.basketballs,
@@ -2021,6 +2133,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			SkinIconResolver.getPowerupIcon(ItemTuning.POWERUP_RUBBERBALL, activeSkin)
 		)
 	else
+		soccerBallMarker.Visible = false
 		syncBasketballMarkers({}, "")
 	end
 

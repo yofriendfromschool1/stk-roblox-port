@@ -172,6 +172,9 @@ local RaceHudMath = {
 	RANK_OFFSET_Y_FRAC = 0.49, -- race_gui.cpp:L993
 	RANK_HEIGHT_FRAC = 0.40, -- race_gui.cpp:L987
 	TIMER_MARGIN_RIGHT = 10, -- race_gui.cpp:L426
+	-- OpenKart arena score bar (src/client/arena/ArenaHud.lua): 360 px wide, anchored top-centre at y = 12.
+	ARENA_SCORE_BAR_HALF_WIDTH = 180,
+	ARENA_SCORE_BAR_TOP = 12,
 	TIMER_TOP_FRAC = 0.02, -- race_gui.cpp:L469
 	TIMER_BOTTOM_FRAC = 0.06, -- race_gui.cpp:L471
 	MINIMAP_REF_DIM = 480.0, -- race_gui.cpp:L195
@@ -209,6 +212,12 @@ export type PowerupLayout = {
 }
 
 -- Mode-conditional visibility matching race_gui.cpp & src/modes/*.hpp (STK 1.5)
+-- Battle, capture-the-flag and soccer worlds: no laps (race_gui.cpp:L1377 + raceHasLaps() == false in
+-- soccer_world.hpp:L150, three_strikes_battle.hpp:L122, free_for_all.hpp:L56), no wrong-way detection.
+function RaceHudMath.isArenaMode(mode: string?): boolean
+	return mode == "THREE_STRIKES" or mode == "FREE_FOR_ALL" or mode == "CAPTURE_THE_FLAG" or mode == "SOCCER"
+end
+
 function RaceHudMath.getModeVisibility(mode: RaceMode, opts: ModeVisibilityOptions?): ModeVisibility
 	local o: ModeVisibilityOptions = opts or {}
 	local isRacePhase = if o.isRacePhase ~= nil then o.isRacePhase else true
@@ -428,7 +437,7 @@ function RaceHudMath.computeTouchTopRowBounds(viewportW: number, fullH: number, 
 	return { x = left, y = top, width = right - left, height = small }
 end
 
-export type FpsPillContext = "menu" | "menuMain" | "race" | "touchRace"
+export type FpsPillContext = "menu" | "menuMain" | "race" | "touchRace" | "arenaRace"
 
 -- FPS pill rect in safe-area coordinates. OpenKart-original (STK's counter is a plain text line,
 -- irr_driver.cpp:L1892-L1907). Menus: top-right in the margin beside the (centred, 70 % wide) screen
@@ -445,6 +454,11 @@ function RaceHudMath.computeFpsPillRect(
 		return { x = viewportW - w - margin, y = 4, width = w, height = h }
 	elseif context == "menuMain" then
 		return { x = margin, y = 4, width = w, height = h }
+	elseif context == "arenaRace" then
+		-- The arena / soccer score bar owns the top-centre strip (src/client/arena/ArenaHud.lua); park the pill
+		-- just left of it, level with the bar, instead of on top of "FIRST TO N GOALS".
+		local barLeft = math.floor(viewportW / 2) - RaceHudMath.ARENA_SCORE_BAR_HALF_WIDTH
+		return { x = math.max(margin, barLeft - margin - w), y = RaceHudMath.ARENA_SCORE_BAR_TOP, width = w, height = h }
 	elseif context == "touchRace" then
 		local row = RaceHudMath.computeTouchTopRowBounds(viewportW, viewportH + (insetTop or 0), insetTop)
 		-- The Pause button draws a halo ~1.4x its hit rect (src/client/TouchControls.lua), so leave
@@ -1000,6 +1014,7 @@ end
 function RaceHudMath.stepWrongWay(state: WrongWayState, input: WrongWayInput): boolean
 	if
 		input.raceMode == "EASTER_EGG_HUNT"
+		or RaceHudMath.isArenaMode(input.raceMode)
 		or input.isPaused == true
 		or input.raceFinished == true
 		or input.isInAnimation == true

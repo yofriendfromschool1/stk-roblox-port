@@ -209,6 +209,12 @@ ItemTuning.flyable = table.freeze({
 })
 
 -- Cake projectile constants (data/powerup.xml:L10-L13, src/items/cake.cpp:L48, L96-L106, flyable.cpp:L291, L305)
+-- Impulse a projectile explosion applies to physical objects such as the soccer ball / hockey puck
+-- (data/stk_config.xml:L252 `<explosion impulse-objects="500.0"/>`, stk_config.cpp:L532,
+-- PhysicalObject::handleExplosion physical_object.cpp:L721-L748). A direct hit pushes along world +Z regardless of the
+-- projectile's direction; any other explosion pushes away from its centre, scaled 1 / distance.
+ItemTuning.EXPLOSION_IMPULSE_OBJECTS = 500.0
+
 ItemTuning.cake = table.freeze({
 	SPEED = 50.0,
 	MAX_DISTANCE = 90.0,

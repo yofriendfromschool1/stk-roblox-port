@@ -12,6 +12,7 @@ local ArenaGraph = require("../../track/ArenaGraph")
 local ArenaModeTuning = require("./ArenaModeTuning")
 local BattleAI = require("../../ai/BattleAI")
 local CaptureTheFlag = require("./CaptureTheFlag")
+local Flyable = require("../../sim/Flyable")
 local FreeForAll = require("./FreeForAll")
 local ItemEffectState = require("../../sim/ItemEffectState")
 local ItemTuning = require("../../ItemTuning")
@@ -754,6 +755,55 @@ function ArenaSession.ballNet(sess: Session): { number }?
 		return nil
 	end
 	return SoccerBall.capture(sess.ball)
+end
+
+type ObjectEntry = {
+	proxy: Flyable.ObjectProxy,
+	list: { Flyable.ObjectProxy },
+	holder: { sidOf: (number) -> string? },
+}
+local NO_OBJECTS: { Flyable.ObjectProxy } = table.freeze({}) :: any
+local objectCache: { [Session]: ObjectEntry } = setmetatable({}, { __mode = "k" }) :: any
+
+-- The soccer ball / puck as a target for projectiles (physics.cpp:L342-L367): bowling balls, cakes, basketballs and
+-- plungers hit it, explosions push it (SoccerBall.handleExplosion) and the projectile's owner becomes the ball hitter.
+-- `sidOfKartId` maps a flyable owner's kart id to its match session id. While the ball is out of play (goal phase,
+-- soccer_world.cpp:L495-L496 disables its body) nothing can hit it. Call once per tick, after the ball has stepped.
+function ArenaSession.flyableObjects(sess: Session, sidOfKartId: (number) -> string?): { Flyable.ObjectProxy }
+	local ball, world = sess.ball, sess.soccer
+	if ball == nil or world == nil or not ball.enabled then
+		return NO_OBJECTS
+	end
+	local entry = objectCache[sess]
+	if entry == nil then
+		local holder = { sidOf = sidOfKartId }
+		local proxy: Flyable.ObjectProxy = {
+			pos = ball.pos,
+			prevPos = ball.prevPos,
+			radius = ball.radius,
+			halfHeight = ball.halfHeight,
+			isSphere = ball.isSphere,
+			onHit = function(ownerId: number)
+				local sid = holder.sidOf(ownerId)
+				if sid ~= nil and sess.index[sid] ~= nil then
+					ball.hitter = sess.index[sid]
+					ball.lastKartContactTick = ball.tick
+					SoccerWorld.setBallHitter(world, sid)
+				end
+			end,
+			onExplosion = function(centre: Vec3, directHit: boolean)
+				SoccerBall.handleExplosion(ball, centre, directHit)
+			end,
+		}
+		entry = { proxy = proxy, list = { proxy }, holder = holder }
+		objectCache[sess] = entry
+	end
+	local cached = entry :: ObjectEntry
+	cached.holder.sidOf = sidOfKartId
+	-- SoccerBall.step / reset replace these tables, so refresh them every tick
+	cached.proxy.pos = ball.pos
+	cached.proxy.prevPos = ball.prevPos
+	return cached.list
 end
 
 return ArenaSession
