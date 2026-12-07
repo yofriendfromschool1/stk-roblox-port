@@ -217,6 +217,24 @@ local CatalogData = {
 			playable = true,
 			arena = "battle",
 		},
+		{
+			id = "arena_candela_city",
+			name = "Candela City",
+			designer = "Jean-Manuel Clémençon & Benau",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://98846182136406",
+			playable = true,
+			arena = "battle",
+		},
+		{
+			id = "battleisland",
+			name = "Battle Island",
+			designer = "qubodup & Typhon306",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://140573396991445",
+			playable = true,
+			arena = "battle",
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

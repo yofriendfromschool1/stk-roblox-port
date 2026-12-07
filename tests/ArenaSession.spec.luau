@@ -361,6 +361,7 @@ local tests: { TestCase } = {
 				{
 					{ id = "alien_signal", quads = 772, battle = 10, ctf = 16 },
 					{ id = "ancient_colosseum_labyrinth", quads = 1052, battle = 10, ctf = 16 },
+					{ id = "arena_candela_city", quads = 862, battle = 10, ctf = 16 },
 				}
 			do
 				local arena = ArenaData.get(spec.id) :: ArenaData.SimArena
@@ -389,6 +390,25 @@ local tests: { TestCase } = {
 				})
 				check(ArenaSession.snapshot(ctf).kind == "CAPTURE_THE_FLAG", spec.id .. " CTF")
 			end
+		end,
+	},
+	{
+		name = "battleisland loads as battle-only arena with navmesh and 6 battle starts",
+		fn = function()
+			local arena = ArenaData.get("battleisland") :: ArenaData.SimArena
+			check(arena ~= nil, "battleisland present")
+			check(arena.kind == "battle" and not arena.isCtf, "battleisland is battle-only (no CTF)")
+			check(arena.navmesh ~= nil and #(arena.navmesh :: any).quads == 383, "battleisland navmesh quads")
+			check(#arena.battleStarts == 6, "battleisland battleStarts")
+			check(#arena.ctfStarts == 0, "battleisland ctfStarts")
+			local ts = ArenaSession.new({
+				arena = arena,
+				raceType = "THREE_STRIKES",
+				difficulty = "medium",
+				ids = { "p1", "ai1" },
+				humans = { p1 = true },
+			})
+			check(ArenaSession.snapshot(ts).kind == "THREE_STRIKES", "battleisland 3-strikes")
 		end,
 	},
 }

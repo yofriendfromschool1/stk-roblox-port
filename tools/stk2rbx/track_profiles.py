@@ -613,7 +613,42 @@ ANCIENT_COLOSSEUM_LABYRINTH_PROFILE = TrackProfile(
     headlights=True,
 )
 
+ARENA_CANDELA_CITY_PROFILE = TrackProfile(
+    track_id="arena_candela_city",
+    texture_aliases={
+        # Alcohol menu, third-party franchise posters and brand ticker (ToS gate): self-authored stand-ins
+        # shared with candela_city.
+        "stkflag_lenautilemenulogo_a.png": "leNautile_menu_substitute_cc0.png",
+        "stkflag_leregentposterlogo_a.png": "leRegent_poster_substitute_cc0.png",
+        "stktex_lasdunassponsors_a.png": "lasDunasSponsors_substitute_cc0.png",
+        # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "leNautile_menu_substitute_cc0.png",
+            "leRegent_poster_substitute_cc0.png",
+            "lasDunasSponsors_substitute_cc0.png",
+            "wood_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Candela City",
+    export_scene_lights=True,
+    music_override="SkyVibe-HighFrequency",
+)
+
+BATTLEISLAND_PROFILE = TrackProfile(
+    track_id="battleisland",
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Battle Island",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "arena_candela_city": ARENA_CANDELA_CITY_PROFILE,
+    "battleisland": BATTLEISLAND_PROFILE,
     "alien_signal": ALIEN_SIGNAL_PROFILE,
     "ancient_colosseum_labyrinth": ANCIENT_COLOSSEUM_LABYRINTH_PROFILE,
     "icy_soccer_field": ICY_SOCCER_FIELD_PROFILE,

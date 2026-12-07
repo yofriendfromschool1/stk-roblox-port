@@ -87,6 +87,8 @@ def tile_oversized_submesh(
     cells: dict[tuple[int, int, int], tuple[list[_Vertex], dict[_Vertex, int], list[int]]] = {}
 
     def cell_range(lo: float, hi: float, axis: int) -> range:
+        if counts[axis] == 1 or steps[axis] <= 0.0:
+            return range(0, 1)
         first = max(0, min(counts[axis] - 1, int(math.floor((lo - bmin[axis]) / steps[axis]))))
         last = max(0, min(counts[axis] - 1, int(math.floor((hi - bmin[axis]) / steps[axis]))))
         return range(first, last + 1)

@@ -29,6 +29,8 @@ return table.freeze({
 		"icy_soccer_field",
 		"alien_signal",
 		"ancient_colosseum_labyrinth",
+		"arena_candela_city",
+		"battleisland",
 	}),
 	data = table.freeze({
 		sandtrack = require("./SandtrackData") :: any,
@@ -55,5 +57,7 @@ return table.freeze({
 		icy_soccer_field = require("./IcySoccerFieldData") :: any,
 		alien_signal = require("./AlienSignalData") :: any,
 		ancient_colosseum_labyrinth = require("./AncientColosseumLabyrinthData") :: any,
+		arena_candela_city = require("./ArenaCandelaCityData") :: any,
+		battleisland = require("./BattleislandData") :: any,
 	}),
 })

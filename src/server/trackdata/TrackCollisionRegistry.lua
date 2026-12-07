@@ -89,6 +89,13 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 		-- Its chunks also carry `modeCond` (race-mode-gated objects), a superset of CollisionChunk.
 		return require("./AncientColosseumLabyrinthCollisionData") :: any
 	end,
+	arena_candela_city = function()
+		-- Its chunks also carry `modeCond` (race-mode-gated objects), a superset of CollisionChunk.
+		return require("./ArenaCandelaCityCollisionData") :: any
+	end,
+	battleisland = function()
+		return require("./BattleislandCollisionData")
+	end,
 }
 
 local TrackCollisionRegistry = {}

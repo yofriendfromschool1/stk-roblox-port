@@ -132,6 +132,14 @@ CreditsData.MUSIC = {
 		license = "CC-BY-SA 3.0",
 	},
 	{
+		id = "gran_paradiso_-_tk5a_remix",
+		title = "Gran Paradiso - TuxKart 5a Remix",
+		composer = "0zone0ne",
+		file = "tracks/battleisland/Gran_Paradiso_Unused_-_TuxKart_5a_Gowns_Bow_Remix.ogg",
+		attribution = "0zone0ne",
+		license = "CC-BY-SA 3.0",
+	},
+	{
 		id = "hacienda",
 		title = "Hacienda",
 		composer = "Claude Werner",
@@ -1233,6 +1241,42 @@ CreditsData.LEDGER = {
 		author = "Alexandr Zhelanov",
 		license = "CC-BY 4.0",
 		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "arena_candela_city main geometry, props, local textures and collision (57 track meshes, 38 placed, 165 library meshes, 40 stklib_* / gfx_* packages)",
+		author = "Jean-Manuel Clémençon",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "arena_candela_city shared/library textures (textures/*, library/*)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/arena_candela_city/textures/{wood_substitute_cc0,leNautile_menu_substitute_cc0,leRegent_poster_substitute_cc0,lasDunasSponsors_substitute_cc0}.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "battleisland main geometry, props, local textures and collision (18 track meshes, 15 placed, 8 library meshes, 4 stklib_* packages)",
+		author = "Iwan 'qubodup' Gabovitch, Typhon306, killuagameplay (shipwreck.spm), ctdabomb (road.jpg)",
+		license = "CC-BY-SA 3.0, CC0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "battleisland shared/library textures (textures/*, library/stklib_*, stkflag_pirateVertical_a.png)",
+		author = "Typhon306 (stkflag_pirateVertical_a.png), Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC0, CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "per-file / package-level",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.gran_paradiso_-_tk5a_remix (Battle Island music, "Gran Paradiso - TuxKart 5a Remix")',
+		author = "0zone0ne",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
 	},
 } :: { LedgerCredit }
 

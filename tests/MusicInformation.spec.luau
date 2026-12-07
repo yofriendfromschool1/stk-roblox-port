@@ -121,6 +121,11 @@ local IMPORTED: { [string]: string } = {
 <music title    = "Battle Theme 1"
        composer = "Alexandr Zhelanov"
        file     = "Battle_Theme_1.ogg"/>]],
+	["gran_paradiso_-_tk5a_remix"] = [[<?xml version="1.0"?>
+<music title    = "Gran Paradiso - TuxKart 5a Remix"
+       composer = "0zone0ne"
+       file     = "Gran_Paradiso_Unused_-_TuxKart_5a_Gowns_Bow_Remix.ogg"
+       fast     = "true"/>]],
 }
 
 -- data/music/lava.music, a track upstream that declares a loop point (not imported)
@@ -149,9 +154,13 @@ table.insert(tests, {
 			assertEqual(entry.loopEnd, fields.loopEnd, id .. " loop-end")
 			assertEqual(entry.fastLoopStart, fields.fastLoopStart, id .. " fast-loop-start")
 			assertEqual(entry.fastLoopEnd, fields.fastLoopEnd, id .. " fast-loop-end")
-			assertEqual(fields.file, if id == "BattleTheme1" then "Battle_Theme_1.ogg" else id .. ".ogg", id .. " file")
+			local expectedFile = if id == "BattleTheme1"
+				then "Battle_Theme_1.ogg"
+				elseif id == "gran_paradiso_-_tk5a_remix" then "Gran_Paradiso_Unused_-_TuxKart_5a_Gowns_Bow_Remix.ogg"
+				else id .. ".ogg"
+			assertEqual(fields.file, expectedFile, id .. " file")
 		end
-		assertEqual(count, 21, "imported tracks")
+		assertEqual(count, 22, "imported tracks")
 	end,
 })
 

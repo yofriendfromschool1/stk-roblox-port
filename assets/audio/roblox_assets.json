@@ -441,7 +441,17 @@
       "license": "CC-BY 4.0",
       "gain": 1.0,
       "assetId": "138358853113535",
-      "moderationState": "Reviewing"
+      "moderationState": "Approved"
+    },
+    "gran_paradiso_-_tk5a_remix": {
+      "file": "Gran_Paradiso_Unused_-_TuxKart_5a_Gowns_Bow_Remix.ogg",
+      "musicFile": "gran_paradiso_-_tk5a_remix.music",
+      "title": "Gran Paradiso - TuxKart 5a Remix",
+      "composer": "0zone0ne",
+      "license": "CC-BY-SA 3.0",
+      "gain": 1.0,
+      "assetId": "101340702827174",
+      "moderationState": "Approved"
     }
   }
 }

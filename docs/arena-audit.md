@@ -15,8 +15,8 @@ Source: `stk-assets` SVN revision **18627** (`stk2rbx fetch-meta`, which also pu
 |---|---|---|---|---|---|---|---|---|---|
 | `alien_signal` | Alien Signal | 10 | 10 | yes (16 ctf-starts) | (-15.85, -29.93, 12.85) / (18.26, -7.74, -32.15) | 772 | `alien_signal.music` | CC-BY-SA 4.0 | arena data emitted; track already ported |
 | `ancient_colosseum_labyrinth` | Ancient Colosseum Labyrinth | 10 | 10 | yes (16 ctf-starts) | (-41.88, 1.79, -90.77) / (68.98, 1.65, 78.94) | 1052 | `BattleTheme1.music` | `.music` missing from checkout | arena data emitted; track already ported |
-| `arena_candela_city` | Candela City | 10 | 10 | yes (16 ctf-starts) | (-134.53, -13.79, -192.64) / (-135.31, -13.79, 193.42) | 862 | `theGreatFair.music` | **NOT FOUND in `music/licenses.txt`** | not ported |
-| `battleisland` | Battle Island | 6 | 6 | no | - | 383 | `gran_paradiso_-_tk5a_remix.music` | `.music` missing from checkout | not ported |
+| `arena_candela_city` | Candela City | 10 | 10 | yes (16 ctf-starts) | (-134.53, -13.79, -192.64) / (-135.31, -13.79, 193.42) | 862 | `theGreatFair.music` | **NOT FOUND in `music/licenses.txt`** | arena data emitted; track already ported |
+| `battleisland` | Battle Island | 6 | 6 | no | - | 383 | `gran_paradiso_-_tk5a_remix.music` | `.music` missing from checkout | arena data emitted; track already ported |
 | `cave` | Cave X | 4 | 4 | no | - | 288 | `beneath_the_rabbit_hole.music` | `.music` missing from checkout | not ported |
 | `lasdunasarena` | Las Dunas Arena | 10 | 10 | yes (16 ctf-starts) | (8.92, -2.59, -141.61) / (-4.22, -2.81, 141.25) | 1316 | `las_dunas.music` | CC-BY-SA 4.0 | not ported |
 | `olivermath` | Oliver's Math Class | - | 0 | yes (16 ctf-starts) | (45.1, 2.38, -83.13) / (-86.32, 1.08, 70.12) | **none upstream** | `Boom_boom_boom.music` | CC-BY-SA v4.0 | arena data emitted; track already ported |

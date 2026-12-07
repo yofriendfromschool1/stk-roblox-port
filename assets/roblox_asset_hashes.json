@@ -177,6 +177,19 @@
     "resolvedId": "rbxassetid://115081673778950"
    }
   },
+  "012cb452eca188077580b856d5d3695fc713df0bfcfc58cd4eb733464de318a2": {
+   "Model": {
+    "assetId": "123839142937263",
+    "firstUsedBy": "arena_candela_city/Submesh_10_stk_generic_Stucco_b",
+    "importFlipY180": true,
+    "meshSize": [
+     616.107421875,
+     36.617218017578125,
+     379.2455139160156
+    ],
+    "resolvedId": "rbxassetid://99694565629942"
+   }
+  },
   "014eaea2dd8e8830ed448618e0d6ac1e25b5e1951d25ca9c6a610be740ea8a8e": {
    "Model": {
     "assetId": "109319459661624",
@@ -474,6 +487,19 @@
     "resolvedId": "rbxassetid://73781794546416"
    }
   },
+  "03fa30c1e2d06b4eb288f70d3b927741ca96d38f63a4d009ccac524ab3d5d9a6": {
+   "Model": {
+    "assetId": "92794557352543",
+    "firstUsedBy": "battleisland/Submesh_04_leaves_dry1",
+    "importFlipY180": true,
+    "meshSize": [
+     51.036651611328125,
+     3.477066993713379,
+     83.54917907714844
+    ],
+    "resolvedId": "rbxassetid://131110968949301"
+   }
+  },
   "04047ef2f68ef1a2921ca903642ab0341d8d9ac8ee261db7ce976c5847906a4c": {
    "Model": {
     "assetId": "130040364510905",
@@ -622,6 +648,19 @@
      97.18724060058594
     ],
     "resolvedId": "rbxassetid://121576941665709"
+   }
+  },
+  "04bef4a57d3b3efac7df6e589b7722fe5409e9f9e6191131c00b9a9029a96935": {
+   "Model": {
+    "assetId": "84144985493761",
+    "firstUsedBy": "arena_candela_city/AuxFoucaultPendulm_00_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.600001335144043,
+     8.742019653320312,
+     5.599999904632568
+    ],
+    "resolvedId": "rbxassetid://86328976279925"
    }
   },
   "04c1afe1ab79b6bafd8d07f54fbec66983fc06c9d148d4da43ec586ab7a34a2d": {
@@ -1059,6 +1098,19 @@
     "resolvedId": "rbxassetid://134717516718810"
    }
   },
+  "0781e256eddbe1f3897ed91cfed3c3532eb4a7bcc61ce6fdcf52bf5186adec8b": {
+   "Model": {
+    "assetId": "110752991110386",
+    "firstUsedBy": "battleisland/Submesh_12_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     297.2449035644531,
+     116.69717407226562,
+     303.22332763671875
+    ],
+    "resolvedId": "rbxassetid://94484710228229"
+   }
+  },
   "07c1841e742e0684945c57d989d4be8a2d94f6f063c674408590e2246010e6eb": {
    "Model": {
     "assetId": "110321602412746",
@@ -1211,6 +1263,19 @@
     "resolvedId": "rbxassetid://117007635583414"
    }
   },
+  "090e3a0d05874289a6b42d47aed90a073821701a7509562e2becaaa8f98d1381": {
+   "Model": {
+    "assetId": "77827829880939",
+    "firstUsedBy": "battleisland/AuxCannon_01_stk_endLog_a",
+    "importFlipY180": true,
+    "meshSize": [
+     9.66214656829834,
+     3.239868640899658,
+     6.251952171325684
+    ],
+    "resolvedId": "rbxassetid://84288673143962"
+   }
+  },
   "090fa03b4c36e6e03bef973794a051bb97bb12e1c73444b14b2f5860eb9739fd": {
    "Model": {
     "assetId": "72310375294693",
@@ -1295,6 +1360,19 @@
     "assetId": "73865600873844",
     "firstUsedBy": "ancient_colosseum_labyrinth/arc2.png",
     "resolvedId": "rbxassetid://79184696724021"
+   }
+  },
+  "0986d04230ec5561c9c9ae291791b7cb3dbb6add58ce42bb52923c7a1480cc71": {
+   "Model": {
+    "assetId": "111838394402669",
+    "firstUsedBy": "battleisland/Submesh_17_woodPost",
+    "importFlipY180": true,
+    "meshSize": [
+     12.461955070495605,
+     2.840510845184326,
+     37.385799407958984
+    ],
+    "resolvedId": "rbxassetid://122162718911412"
    }
   },
   "09c1a8aa06a1314db2cb6666429d74d0e0e1d6cbd26fe6d1a6c930f284e6fa02": {
@@ -1567,6 +1645,19 @@
     "resolvedId": "rbxassetid://120478691411364"
    }
   },
+  "0b3ce41fdf441082169cc2afe546069668433ffdb4795e1bbaa831135e34e17e": {
+   "Model": {
+    "assetId": "104987101064951",
+    "firstUsedBy": "arena_candela_city/AuxFoucaultPendulm_01_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.36570554971694946,
+     238.51300048828125,
+     0.13676315546035767
+    ],
+    "resolvedId": "rbxassetid://94835354379480"
+   }
+  },
   "0b52eef738b4dd7feb8874818e1a28805d47ff9c4ea75066c9a0f477cabebdad": {
    "Model": {
     "assetId": "85044542625697",
@@ -1634,6 +1725,19 @@
     "resolvedId": "rbxassetid://104521438083059"
    }
   },
+  "0bede2ea7d62e5beaa4d37fb0a2842e4fc2d9600bdfec06f8eb6d920de3603ca": {
+   "Model": {
+    "assetId": "105351310702485",
+    "firstUsedBy": "battleisland/Submesh_11_stktex_generic_bambooB",
+    "importFlipY180": true,
+    "meshSize": [
+     287.71063232421875,
+     48.98939895629883,
+     293.7038879394531
+    ],
+    "resolvedId": "rbxassetid://117015603670757"
+   }
+  },
   "0bf692f4c761b9d7c1efc46235d940b06e8c4404fd323ae88f16e57413ba5071": {
    "Decal": {
     "assetId": "135780977047127",
@@ -1666,6 +1770,19 @@
      4.011737823486328
     ],
     "resolvedId": "rbxassetid://76508547694210"
+   }
+  },
+  "0c1321abf57726a429bb45a3331a91dac5fdf213dc1e08488f46544aed56e059": {
+   "Model": {
+    "assetId": "131197840704452",
+    "firstUsedBy": "arena_candela_city/Submesh_43_stktex_generic_earth_a",
+    "importFlipY180": true,
+    "meshSize": [
+     752.8865966796875,
+     13.364694595336914,
+     1241.09033203125
+    ],
+    "resolvedId": "rbxassetid://79918895322009"
    }
   },
   "0c2531c1694eb2c4ad9fc8287ec58da944b43cef90c9803e5c1fd89cc264b681": {
@@ -1853,6 +1970,19 @@
     "resolvedId": "rbxassetid://93304812644328"
    }
   },
+  "0d6464470843c5e89a029ace342414e3d100836d6cc84421d009d4b8e3ca30ad": {
+   "Model": {
+    "assetId": "121920339789445",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_01_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     11.02101993560791,
+     2.2209043502807617,
+     13.487632751464844
+    ],
+    "resolvedId": "rbxassetid://137336121879576"
+   }
+  },
   "0d733d358ae650d6570204c4340ace708305e8965535b6fe7bb98f898139601c": {
    "Decal": {
     "assetId": "71929073373911",
@@ -1945,11 +2075,31 @@
     "resolvedId": "rbxassetid://130647045098110"
    }
   },
+  "0e1fc500ec6cb4f66f9b9988f47142f8dba88ad9fa6795d46f64235ff39f61a7": {
+   "Decal": {
+    "assetId": "89126085059994",
+    "firstUsedBy": "battleisland/stkflag_pirateVertical_a.png",
+    "resolvedId": "rbxassetid://112196222837095"
+   }
+  },
   "0e2a25bc916a28332a16d91f935ce47b246806f6bde46bcbd5c9bb730eac0152": {
    "Decal": {
     "assetId": "100129666083928",
     "firstUsedBy": "ancient_colosseum_labyrinth/nolok_character.png",
     "resolvedId": "rbxassetid://98247131371489"
+   }
+  },
+  "0e4ab69c6c7c783ba5ee7a6c77f81374e9bedc06fd2c90f087bfc9173d0eff9c": {
+   "Model": {
+    "assetId": "128956704791329",
+    "firstUsedBy": "arena_candela_city/Submesh_06_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     717.1835327148438,
+     128.79052734375,
+     295.8783874511719
+    ],
+    "resolvedId": "rbxassetid://107427399931195"
    }
   },
   "0e6049e4f5d022af4c0ddcfe79c8c1b5b85c25ce81757886bb0bebea9967173e": {
@@ -2811,6 +2961,19 @@
     "resolvedId": "rbxassetid://93886325870492"
    }
   },
+  "146ec8bc5e6b1dab33ea67222e697fd5fef98d37b47264504ec15513c060764c": {
+   "Model": {
+    "assetId": "85612772450559",
+    "firstUsedBy": "arena_candela_city/Submesh_15_stk_generic_brickRoad_a",
+    "importFlipY180": true,
+    "meshSize": [
+     568.4561767578125,
+     0.7852401733398438,
+     471.7760314941406
+    ],
+    "resolvedId": "rbxassetid://106871922438889"
+   }
+  },
   "14750310f89b8230a57dee60d1e8070daa6ca3a5f7cc8328f9783d088e7dffec": {
    "Decal": {
     "firstUsedBy": "sandtrack/water_light.png",
@@ -2828,6 +2991,19 @@
      227.77163696289062
     ],
     "resolvedId": "rbxassetid://79067137001589"
+   }
+  },
+  "14955019e6fb82dfeb7834cdfc5af9de94fbf4bee60b11f347538846469102a3": {
+   "Model": {
+    "assetId": "120449977716452",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_12_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     23.520660400390625,
+     9.787394523620605,
+     25.496049880981445
+    ],
+    "resolvedId": "rbxassetid://138139478163096"
    }
   },
   "14be72bd4dd67dc6f20c5a57a7ed88850408e47c0192730f376c397b8a4d10a2": {
@@ -3002,6 +3178,19 @@
     "resolvedId": "rbxassetid://119305678311459"
    }
   },
+  "15c762a7de98a1a47d73e629406e8d9c8b44885192552a8eb8ee5a40a4ca2002": {
+   "Model": {
+    "assetId": "114114089513626",
+    "firstUsedBy": "arena_candela_city/Submesh_46_stktex_generic_underwaterRock_a",
+    "importFlipY180": true,
+    "meshSize": [
+     748.1156616210938,
+     71.13056945800781,
+     1228.095458984375
+    ],
+    "resolvedId": "rbxassetid://106642331372089"
+   }
+  },
   "15d4218bde8664bf7d5d057e86536ae64cb25b748bd73781f6f1f6186d465624": {
    "Model": {
     "assetId": "123505540066700",
@@ -3013,6 +3202,19 @@
      1.8529640436172485
     ],
     "resolvedId": "rbxassetid://118800932555078"
+   }
+  },
+  "15fbaa1ae174bf1d3496fa7166816f882d39d2e319e2bc22672b6046dd5d96b0": {
+   "Model": {
+    "assetId": "134491698092088",
+    "firstUsedBy": "arena_candela_city/Submesh_53_stktex_treeBark_a",
+    "importFlipY180": true,
+    "meshSize": [
+     74.56206512451172,
+     0.3871192932128906,
+     80.84081268310547
+    ],
+    "resolvedId": "rbxassetid://127469548604748"
    }
   },
   "1608856b2df819ff101b3c52445f3f34beba376f324e86411ca70e5959f75e21": {
@@ -3719,6 +3921,19 @@
      213.29287719726562
     ],
     "resolvedId": "rbxassetid://136492196183223"
+   }
+  },
+  "1ba0683d0b64e3c8d1c8f67880b43d602ae41d1bde3cb802914dca977e78feb1": {
+   "Model": {
+    "assetId": "107356770514777",
+    "firstUsedBy": "arena_candela_city/Submesh_44_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     430.6673278808594,
+     108.63656616210938,
+     280.9372863769531
+    ],
+    "resolvedId": "rbxassetid://115046085264548"
    }
   },
   "1ba5b0fe25f34bf6b833866a91d78b8d753ef3aec902fbc6d9ea19c4ce06f60d": {
@@ -4720,6 +4935,19 @@
     "resolvedId": "rbxassetid://77562898179073"
    }
   },
+  "232fdc8994f311907527c8958919c0e7235a417c2efbd84dc40ad636599ddc1b": {
+   "Model": {
+    "assetId": "132966961303714",
+    "firstUsedBy": "arena_candela_city/Submesh_12_stk_generic_asianRoof_a",
+    "importFlipY180": true,
+    "meshSize": [
+     655.6907348632812,
+     28.267793655395508,
+     293.9268798828125
+    ],
+    "resolvedId": "rbxassetid://80531973689043"
+   }
+  },
   "2338e53b78e41cd85781ead1e1df014e9b355791250802142c2c9cde9cc0450f": {
    "Model": {
     "assetId": "82411738633609",
@@ -5051,6 +5279,19 @@
     "resolvedId": "rbxassetid://138987122360459"
    }
   },
+  "259c940be2fb35e94cbd6a386ac0332ef55413817e322d2c320264e8317fc4aa": {
+   "Model": {
+    "assetId": "71379950082207",
+    "firstUsedBy": "arena_candela_city/AuxBlocker_00_stktex_silviaLocationAtlas_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.463553414600028e-07,
+     4,
+     4
+    ],
+    "resolvedId": "rbxassetid://84372386598243"
+   }
+  },
   "25cd03cdfe88569dbbb426d22e7fb56de33cb96f30a9e8630939cb2ad13e53f6": {
    "Decal": {
     "assetId": "134438308166063",
@@ -5221,6 +5462,19 @@
      11.439163
     ],
     "resolvedId": "rbxassetid://107844823163831"
+   }
+  },
+  "26f264b7ac4ae85f0dc2d5d292e904daaa0e998b4f3f6a99dd161858b6b04b29": {
+   "Model": {
+    "assetId": "78561861052778",
+    "firstUsedBy": "battleisland/Submesh_10_stk_generic_thatch_a",
+    "importFlipY180": true,
+    "meshSize": [
+     286.8351745605469,
+     17.34244728088379,
+     292.8046569824219
+    ],
+    "resolvedId": "rbxassetid://116964251628841"
    }
   },
   "276da8d652ab6ba40f72537fbfaec1a733ce0aed5bd9a64d0d7546a5bf3f9dcc": {
@@ -5479,6 +5733,19 @@
     "resolvedId": "rbxassetid://138937069660391"
    }
   },
+  "293ae5038262f08b69d357e20e3a57c895b031fd946332b9bce4388666baf9e0": {
+   "Model": {
+    "assetId": "109445665258019",
+    "firstUsedBy": "battleisland/Submesh_08_stk_generic_rock_a",
+    "importFlipY180": true,
+    "meshSize": [
+     472.96954345703125,
+     89.62249755859375,
+     552.0343627929688
+    ],
+    "resolvedId": "rbxassetid://121750994373902"
+   }
+  },
   "29cd2d564b2f0d55b5db1db6215f25969ca3e8bce5eaff79ce918f0397cd698d": {
    "Model": {
     "assetId": "108249647447641",
@@ -5644,6 +5911,19 @@
     "resolvedId": "rbxassetid://72268206633150"
    }
   },
+  "2a88b0d3e873a360d2f35fdcdc86466a608b3f9bae8f4594dfb4deb8cc33159d": {
+   "Model": {
+    "assetId": "126400107742816",
+    "firstUsedBy": "battleisland/Submesh_16_woodBridge",
+    "importFlipY180": true,
+    "meshSize": [
+     12.461955070495605,
+     2.824256181716919,
+     37.385799407958984
+    ],
+    "resolvedId": "rbxassetid://99395650462901"
+   }
+  },
   "2a9535d987fcc8d193622e1d4ec9824ec27619f01f7f5ddc9716fe22387f77dc": {
    "Model": {
     "assetId": "129262448809173",
@@ -5783,6 +6063,19 @@
     "resolvedId": "rbxassetid://73600462013937"
    }
   },
+  "2ba29efd5bacf5e1cc3be7bd735911604980e3fb382542fb1de1c4c1e4872806": {
+   "Model": {
+    "assetId": "114859254316167",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_03_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     23.42989730834961,
+     11.481619834899902,
+     25.367698669433594
+    ],
+    "resolvedId": "rbxassetid://119460677893618"
+   }
+  },
   "2bc17fe85627ccc434b3c5d76435c82ff147d6d03e785542228cbb24ee42b167": {
    "Decal": {
     "assetId": "108533392437268",
@@ -5888,6 +6181,13 @@
     "resolvedId": "rbxassetid://118908495580559"
    }
   },
+  "2c5199770423daec20951ec138affe343832367d74568d7892a9424a8e9899b1": {
+   "Decal": {
+    "assetId": "70990870934354",
+    "firstUsedBy": "battleisland/sshot-battleisland.jpg",
+    "resolvedId": "rbxassetid://140573396991445"
+   }
+  },
   "2c58fd7d020998d68101b3919efafcf937d01659e70a2884407d1b5a01b90017": {
    "Model": {
     "assetId": "74549669115154",
@@ -5990,6 +6290,19 @@
      12.01530647277832
     ],
     "resolvedId": "rbxassetid://93102569125549"
+   }
+  },
+  "2cc43c9d2b6821dd17a261d8489cb5351e528a244756c8ee0ed1030e3eeaf7e9": {
+   "Model": {
+    "assetId": "74588557716073",
+    "firstUsedBy": "battleisland/AuxCannon_02_stkt_rustedMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     18.531709671020508,
+     5.458208084106445,
+     6.524950981140137
+    ],
+    "resolvedId": "rbxassetid://82586056030125"
    }
   },
   "2cd52fe2061a1e8de9ae7adf4f2ad6dd3d7b8a9810d7e07f85472928c5d5f6a7": {
@@ -6105,6 +6418,19 @@
     "resolvedId": "rbxassetid://105209576646207"
    }
   },
+  "2dca487d20d6bd7c4e0881b2ab4b2fb12493a3d91e6e2fa7bb03533962b42be9": {
+   "Model": {
+    "assetId": "85522074190578",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_07_stk_generic_paper_a",
+    "importFlipY180": true,
+    "meshSize": [
+     8.345773696899414,
+     0.9249105453491211,
+     6.000001907348633
+    ],
+    "resolvedId": "rbxassetid://79012467604275"
+   }
+  },
   "2dfc4ff26ae6c89737d9fcf09156f8e0582fc107ab24894f36e623502424df09": {
    "Model": {
     "assetId": "122107377459038",
@@ -6142,6 +6468,19 @@
      203.551513671875
     ],
     "resolvedId": "rbxassetid://120847001367092"
+   }
+  },
+  "2e154d9bb2d4bfd6958712ed3612af0bd6dfdb611c8a8abd80244be66010b21f": {
+   "Model": {
+    "assetId": "118819869205884",
+    "firstUsedBy": "battleisland/AuxShipwreck_00_stktex_generic_WoodB",
+    "importFlipY180": true,
+    "meshSize": [
+     42.323001861572266,
+     30.45433807373047,
+     32.59272003173828
+    ],
+    "resolvedId": "rbxassetid://98674321569114"
    }
   },
   "2e29777564de62e8dc448c2b044c94acfe1e5d7fe325523cd3f1c64a8aa46a75": {
@@ -6536,6 +6875,19 @@
     "assetId": "71259625573094",
     "firstUsedBy": "xr591/gfxGlow_White_a.png",
     "resolvedId": "rbxassetid://124607483706796"
+   }
+  },
+  "30c0ff6431a8468524d91a440a1ca1650a93da4482e2a1f659553d7b12bf4d74": {
+   "Model": {
+    "assetId": "77484043259144",
+    "firstUsedBy": "arena_candela_city/Submesh_41_stktex_generic_cobbleStoneA",
+    "importFlipY180": true,
+    "meshSize": [
+     506.7945556640625,
+     7.78364372253418,
+     447.9007568359375
+    ],
+    "resolvedId": "rbxassetid://86871863755193"
    }
   },
   "30eed7a2bf25d713495d7daf8ac53e65390e7ea5fd630a3a5f2d38d9097fccba": {
@@ -7480,6 +7832,19 @@
     "resolvedId": "rbxassetid://80005797375549"
    }
   },
+  "37b30a529609679e47079915c059771e01f66e571c5f72252d7cce9e204aa417": {
+   "Model": {
+    "assetId": "92330292358007",
+    "firstUsedBy": "arena_candela_city/Submesh_35_stkflag_leatherPatern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     12.580613136291504,
+     1.4308042526245117,
+     15.93808650970459
+    ],
+    "resolvedId": "rbxassetid://111544898550477"
+   }
+  },
   "37c63db62dde4db3ed4c9c19b2c022ce7a6e34c74eacc32cf4aa2bf65cc50398": {
    "Decal": {
     "assetId": "126902523612453",
@@ -7764,6 +8129,19 @@
     "resolvedId": "rbxassetid://94302322255151"
    }
   },
+  "39946efea31f2338ca91e865269fed300460e447ea0d28fd468aa3c376e8f5c1": {
+   "Model": {
+    "assetId": "113654065952314",
+    "firstUsedBy": "arena_candela_city/AuxMovingWater_00_stktex_waterfall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.122652053833008,
+     2.1039302349090576,
+     5.15087890625
+    ],
+    "resolvedId": "rbxassetid://119346134682661"
+   }
+  },
   "399644236530cfd6c2f25988755f381d3b63c79c09167befb8691e100f9028ae": {
    "Model": {
     "assetId": "122329720157121",
@@ -7842,6 +8220,19 @@
     "assetId": "92763949631596",
     "firstUsedBy": "abyss/stktex_generic_cobbleStoneA.png",
     "resolvedId": "rbxassetid://83145038510116"
+   }
+  },
+  "3a2dbe40a8a53c2534103a42931e02474ff9c54427671de563d3c20fd40a1a43": {
+   "Model": {
+    "assetId": "129900602774086",
+    "firstUsedBy": "arena_candela_city/Submesh_32_stkflag_latexBluePinkPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.8705291748046875,
+     0.9132137298583984,
+     2.5040435791015625
+    ],
+    "resolvedId": "rbxassetid://104972652328685"
    }
   },
   "3a2ed0b742d1a470bb2897bf4c17d00806a182eb2880168e499dac5d7207545c": {
@@ -7941,6 +8332,19 @@
     "assetId": "128234307581917",
     "firstUsedBy": "hacienda/l_lampsglass0.png",
     "resolvedId": "rbxassetid://110382544709521"
+   }
+  },
+  "3a867f2a0e5ebe6b93892a0e5dbc9b6a4eb0483d060c37e56b0292721c47de11": {
+   "Model": {
+    "assetId": "108579868579836",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_11_stkflag_leRegentPosterLogo_a",
+    "importFlipY180": true,
+    "meshSize": [
+     7.936605453491211,
+     8.345895767211914,
+     15.560962677001953
+    ],
+    "resolvedId": "rbxassetid://79930037390319"
    }
   },
   "3a89114bf781e1313541d5ddb27cd35a5ec17e49955aea9a94810f5832c32b52": {
@@ -8311,6 +8715,19 @@
     "resolvedId": "rbxassetid://100623009515276"
    }
   },
+  "3d3835c4c976569d52e64772a5998eb660ed7b8c9b64e300685e5973d9523e6b": {
+   "Model": {
+    "assetId": "103671913756380",
+    "firstUsedBy": "battleisland/Submesh_14_stktex_jungleLiana_b",
+    "importFlipY180": true,
+    "meshSize": [
+     474.5166015625,
+     67.52249145507812,
+     554.1771240234375
+    ],
+    "resolvedId": "rbxassetid://116639524290953"
+   }
+  },
   "3d441bee42549a11feba424a5ee9f2551c4d4fdb270a09187f825d2cf17cc953": {
    "Model": {
     "assetId": "119426133700511",
@@ -8416,6 +8833,19 @@
     "resolvedId": "rbxassetid://114802200147292"
    }
   },
+  "3de9cf64d4d38fc7b0e60f2ee74982e404139b89c7a8c3d5f48bd045b04c7bad": {
+   "Model": {
+    "assetId": "83118613514391",
+    "firstUsedBy": "arena_candela_city/Submesh_22_stk_generic_sand_a_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1272.3858642578125,
+     10.986905097961426,
+     1556.869140625
+    ],
+    "resolvedId": "rbxassetid://119819107040699"
+   }
+  },
   "3e1a7fc9fba2fceb09f23926bc9297187ca1c1a242e2e99af2b13fcf009dfc52": {
    "Decal": {
     "assetId": "92042897042510",
@@ -8500,6 +8930,19 @@
      1.383976697921753
     ],
     "resolvedId": "rbxassetid://124173613994651"
+   }
+  },
+  "3ef1e7cdb7444d4cc8fd87d96d56b636c38701176e9eb6af686996f11a797cf6": {
+   "Model": {
+    "assetId": "103476628120426",
+    "firstUsedBy": "arena_candela_city/Submesh_39_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     187.27902221679688,
+     21.650625228881836,
+     241.94204711914062
+    ],
+    "resolvedId": "rbxassetid://76233807491329"
    }
   },
   "3efc1b8e81d62d97d562ae3626e4c353cb0f390581e9085c438d47c27f1f0733": {
@@ -8877,6 +9320,32 @@
     "resolvedId": "rbxassetid://107672584949256"
    }
   },
+  "42008090a208a1329d5c0be94014850b3ed36378c5fa669fafed0cea96f6a572": {
+   "Model": {
+    "assetId": "125399870625924",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_08_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     61.1627197265625,
+     18.13588523864746,
+     147.89404296875
+    ],
+    "resolvedId": "rbxassetid://136761100849433"
+   }
+  },
+  "4204e2a7e9dd0eb37e2d5818353283758d0a5d1ca0e2b8aeaad43e2e6a9af7bc": {
+   "Model": {
+    "assetId": "98295381732667",
+    "firstUsedBy": "arena_candela_city/Submesh_37_stktex_churchRosetteGlass_a",
+    "importFlipY180": true,
+    "meshSize": [
+     43.50465393066406,
+     18.609777450561523,
+     13.65847396850586
+    ],
+    "resolvedId": "rbxassetid://118279848961146"
+   }
+  },
   "4214bde8df4ad8a7bb989809b505a55468452ae3debdf471c8465619bba669d2": {
    "Model": {
     "assetId": "93559670061177",
@@ -8986,6 +9455,19 @@
     "assetId": "133996499939549",
     "firstUsedBy": "ravenbridge_mansion/stktex_generic_WoodG.png",
     "resolvedId": "rbxassetid://91846938864672"
+   }
+  },
+  "42ff9694f4e06bcd9155d5b34282b1b51eb4ca0f13010279dc92aa21f4774f63": {
+   "Model": {
+    "assetId": "102176467622896",
+    "firstUsedBy": "arena_candela_city/Submesh_19_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     176.29226684570312,
+     280.48443603515625,
+     360.6485595703125
+    ],
+    "resolvedId": "rbxassetid://125671917119853"
    }
   },
   "43055628cbeac2cd584b0b36204695867562df0178ebcc2165a921407053154c": {
@@ -9394,6 +9876,19 @@
     "resolvedId": "rbxassetid://93358913400130"
    }
   },
+  "453f87f05c27299ea3dbee1573c7321c596dd2aade27bb60908e63a5e000264a": {
+   "Model": {
+    "assetId": "80323827078006",
+    "firstUsedBy": "arena_candela_city/Submesh_51_stktex_stopPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     164.551025390625,
+     0.6947240829467773,
+     328.7923889160156
+    ],
+    "resolvedId": "rbxassetid://84508649541970"
+   }
+  },
   "454165fd52f78dc4844ab041a751becafb5fd84d32e88c3ee6f4fd7a28bb6f14": {
    "Model": {
     "assetId": "92041112883099",
@@ -9672,6 +10167,19 @@
     "resolvedId": "rbxassetid://84540373978242"
    }
   },
+  "485a8058ed8a5463961c3ffac659bdf8bb9c39ece229f842240116838479557c": {
+   "Model": {
+    "assetId": "124698286574762",
+    "firstUsedBy": "arena_candela_city/Submesh_04_oceanicWater_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1662.8458251953125,
+     0,
+     1278.54052734375
+    ],
+    "resolvedId": "rbxassetid://113450770985041"
+   }
+  },
   "491063688657a2bc9c97c5e433b39add9920229266c20ede8b0f3a58709e3ce8": {
    "Model": {
     "assetId": "91377729520085",
@@ -9778,6 +10286,19 @@
     "resolvedId": "rbxassetid://85433958795958"
    }
   },
+  "4a6e8ff0941e8c81d5e4d06094a9a847d3da83e4929612500a8ed6a71f35cae7": {
+   "Model": {
+    "assetId": "139576691154902",
+    "firstUsedBy": "arena_candela_city/Submesh_24_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     159.89547729492188,
+     5.684381484985352,
+     127.28585815429688
+    ],
+    "resolvedId": "rbxassetid://126704555818392"
+   }
+  },
   "4a8cae96aeec3bff842c8a062fa90ab38d056b1bdb1145f8b4444f4caeaa754d": {
    "Model": {
     "assetId": "134826741723003",
@@ -9789,6 +10310,19 @@
      12.769356727600098
     ],
     "resolvedId": "rbxassetid://76848470737628"
+   }
+  },
+  "4a9b11cf17dd01e7114d381247a6d3239cd71ca82578dfd218355d6052e2225e": {
+   "Model": {
+    "assetId": "95635735308207",
+    "firstUsedBy": "arena_candela_city/Submesh_18_stk_generic_gridA",
+    "importFlipY180": true,
+    "meshSize": [
+     397.5135498046875,
+     0.08141613006591797,
+     304.6894836425781
+    ],
+    "resolvedId": "rbxassetid://128051994391816"
    }
   },
   "4ab4e597ddca779ae56db1312d7191f899c9b83d17a749aff7333a2fde276a36": {
@@ -10157,6 +10691,19 @@
      0.5650802850723267
     ],
     "resolvedId": "rbxassetid://111326194556796"
+   }
+  },
+  "4c55b9ad145312a4c3ca86fc356a580601481231e1283cdaec04a41a91fe9e1a": {
+   "Model": {
+    "assetId": "85792099260575",
+    "firstUsedBy": "arena_candela_city/Lib_stklib_blueNeonArrow_a_01_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.0216245651245117,
+     1.8851959705352783,
+     0.17036426067352295
+    ],
+    "resolvedId": "rbxassetid://134556976311191"
    }
   },
   "4c6f89f67dbe4d4523ed552d9d97e0ecb10a4d3de9e9aa7d77d6aa17b616cabb": {
@@ -12132,6 +12679,19 @@
     "resolvedId": "rbxassetid://82684804291769"
    }
   },
+  "596d55a844e017ea2920f3cffe8b5f798ab2e9c058a11d51307613439494b42b": {
+   "Model": {
+    "assetId": "138075266673152",
+    "firstUsedBy": "arena_candela_city/Submesh_36_stklib_conifer_a_low",
+    "importFlipY180": true,
+    "meshSize": [
+     198.6345977783203,
+     80.57669067382812,
+     148.343505859375
+    ],
+    "resolvedId": "rbxassetid://99493422337194"
+   }
+  },
   "597073197b0e921c493725db33e70baf9f11f9c354804dcdb9514182be1efc51": {
    "Decal": {
     "assetId": "76518444501838",
@@ -12629,6 +13189,19 @@
     "resolvedId": "rbxassetid://116077323042891"
    }
   },
+  "5c633f14808a4d730c7bb748d0c659a6272b1f8f203eba66df831f2fa3355c4b": {
+   "Model": {
+    "assetId": "91178717558150",
+    "firstUsedBy": "battleisland/Submesh_09_stk_generic_sand_a",
+    "importFlipY180": true,
+    "meshSize": [
+     755.062255859375,
+     17.172653198242188,
+     755.062255859375
+    ],
+    "resolvedId": "rbxassetid://95923245526659"
+   }
+  },
   "5c73fc9e25608a8f0357f9e4dffec1a3d0fe20b6f0f78ab8fe2149fd70fc3d19": {
    "Model": {
     "assetId": "123600348783003",
@@ -12878,6 +13451,19 @@
     "resolvedId": "rbxassetid://108277911151339"
    }
   },
+  "5e8f4de51c87190f04e8cc35195de716f37b3edddf18fedf884213c4e897e0f0": {
+   "Model": {
+    "assetId": "98949441192786",
+    "firstUsedBy": "arena_candela_city/Submesh_14_stk_generic_brickA",
+    "importFlipY180": true,
+    "meshSize": [
+     259.4842529296875,
+     35.8314323425293,
+     393.5156555175781
+    ],
+    "resolvedId": "rbxassetid://128328320586292"
+   }
+  },
   "5e9ed356167fc5b77250a080c82811197a71cd93b13c7317b28ea6a5d0cda233": {
    "Model": {
     "assetId": "100169620174185",
@@ -13100,6 +13686,19 @@
     "assetId": "126770815088888",
     "firstUsedBy": "snowmountain/rockmountain.png",
     "resolvedId": "rbxassetid://76104294513451"
+   }
+  },
+  "603acf88a860bb86afa13aecd3812c0b550508a17320f5e2e64c8e568af9cbda": {
+   "Model": {
+    "assetId": "92623310057358",
+    "firstUsedBy": "battleisland/Submesh_15_stktex_palmTreeBark_a",
+    "importFlipY180": true,
+    "meshSize": [
+     296.9615173339844,
+     66.52863311767578,
+     302.9344787597656
+    ],
+    "resolvedId": "rbxassetid://78521623519827"
    }
   },
   "604ae2f5345cf8694411073b96f56c0341329c1a9149901a7263b3853ca933ac": {
@@ -13509,6 +14108,19 @@
     "resolvedId": "rbxassetid://70442083910509"
    }
   },
+  "63721d9e59579f030a7c891e991f2581a31764329bfb3f4061cf20919ee57f86": {
+   "Model": {
+    "assetId": "102378547197431",
+    "firstUsedBy": "arena_candela_city/Submesh_22_stk_generic_sand_a_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1272.3858642578125,
+     8.946029663085938,
+     1563.3326416015625
+    ],
+    "resolvedId": "rbxassetid://95064593295362"
+   }
+  },
   "63a19e7bd5260bb518d8ba6226281e12682d2b7e2b9b0b14cc24feef4cb6496b": {
    "Decal": {
     "assetId": "127950287155757",
@@ -13685,6 +14297,19 @@
     "assetId": "71566980250045",
     "firstUsedBy": "black_forest/sshot-black_forest.jpg",
     "resolvedId": "rbxassetid://95381116151376"
+   }
+  },
+  "6544ddef1f4953f42a8a3e252b5fd37acb83a32886ca536dd132f0bb730c3328": {
+   "Model": {
+    "assetId": "112220434311002",
+    "firstUsedBy": "arena_candela_city/Submesh_48_stktex_ivyVines_a",
+    "importFlipY180": true,
+    "meshSize": [
+     10.916162490844727,
+     17.429880142211914,
+     191.67872619628906
+    ],
+    "resolvedId": "rbxassetid://107245066070927"
    }
   },
   "655e6a90823ef498dbeecedae95fc41321afe372d09751ba1d7d8753b7788f54": {
@@ -14356,6 +14981,19 @@
     "resolvedId": "rbxassetid://122226479243506"
    }
   },
+  "6af3d03dd6613e96b05cae0b27b2153fe811f294087e3301c58c2c453076524b": {
+   "Model": {
+    "assetId": "97292490673767",
+    "firstUsedBy": "battleisland/AuxCannon_03_stktex_generic_WoodB",
+    "importFlipY180": true,
+    "meshSize": [
+     9.66214656829834,
+     3.239868640899658,
+     6.251951217651367
+    ],
+    "resolvedId": "rbxassetid://119889019471523"
+   }
+  },
   "6b03dc90b3ad26ca60c57f4e706351973576a79971aac27daa208f6dd7925131": {
    "Model": {
     "assetId": "120688179813308",
@@ -14552,6 +15190,19 @@
     "assetId": "138320688319312",
     "firstUsedBy": "cornfield_crossing/stk_grassLightcliff_a.png",
     "resolvedId": "rbxassetid://127739007812457"
+   }
+  },
+  "6c085b537aef2329838bf51bdc0ed58baf653f27d30b69bd4a920e6fe040b583": {
+   "Model": {
+    "assetId": "84263545355082",
+    "firstUsedBy": "battleisland/Submesh_03_gfx_resetWaterSplash_AlphaTested",
+    "importFlipY180": true,
+    "meshSize": [
+     750.6943359375,
+     0,
+     747.7733764648438
+    ],
+    "resolvedId": "rbxassetid://101838317549448"
    }
   },
   "6c54719edaa1591c9950b79c2e008feed88d81845ca93b3a967e4f6d63559042": {
@@ -15556,6 +16207,19 @@
     "resolvedId": "rbxassetid://96142385336137"
    }
   },
+  "739b005aa9ad6673d52302f4320c78343570865e6c7f629e7a32ac6491b3bd22": {
+   "Model": {
+    "assetId": "114540982036244",
+    "firstUsedBy": "arena_candela_city/Submesh_54_stktex_windowsSet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     35.65559768676758,
+     18.374801635742188,
+     41.25255584716797
+    ],
+    "resolvedId": "rbxassetid://96022407620205"
+   }
+  },
   "73a3f961a4c7dfea35e65fc6636f8aef5ee8feddb80d8689355ce2671adc3553": {
    "Model": {
     "assetId": "132533663937657",
@@ -15733,6 +16397,19 @@
      2.5960832772398135e-07
     ],
     "resolvedId": "rbxassetid://78245759685765"
+   }
+  },
+  "755311e1e6471699584af21df2e24b6f11433a0dcef245639e7016cc745453ae": {
+   "Model": {
+    "assetId": "135488469405737",
+    "firstUsedBy": "battleisland/AuxChest_02_woodBridge",
+    "importFlipY180": true,
+    "meshSize": [
+     8.121359825134277,
+     6.157928466796875,
+     5.600001811981201
+    ],
+    "resolvedId": "rbxassetid://72012859729859"
    }
   },
   "7563dcc210516c4185831d52a4e92a41c890dd560ce03d9b3756d2e3fbccab9e": {
@@ -16328,6 +17005,19 @@
     "resolvedId": "rbxassetid://85002362638300"
    }
   },
+  "78c55bf0707c0e33df0f0ef6efc745a414dd2787c30400e1416bc4ba28eea7c5": {
+   "Model": {
+    "assetId": "120473696897362",
+    "firstUsedBy": "arena_candela_city/Submesh_01_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.470230579376221,
+     0.5108966827392578,
+     345.46856689453125
+    ],
+    "resolvedId": "rbxassetid://103346036062622"
+   }
+  },
   "78d33637808a4c7a1fad6ac69ca70589bd0503be89d929d91c75390376a29472": {
    "Model": {
     "assetId": "126027701913122",
@@ -16496,6 +17186,19 @@
      158.8303985595703
     ],
     "resolvedId": "rbxassetid://123029746295575"
+   }
+  },
+  "7a80c3f897b647ec35b070a8b872c515fbe96e47fab13959fa19c8637ac90986": {
+   "Model": {
+    "assetId": "120250485132511",
+    "firstUsedBy": "arena_candela_city/Submesh_49_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.027388568967580795,
+     10.980256080627441,
+     11.04355239868164
+    ],
+    "resolvedId": "rbxassetid://106607992176593"
    }
   },
   "7a9395c19716927bf4b39d22d64374dbb2c0afb5e36e5c8613ee26fb457a141c": {
@@ -17188,6 +17891,19 @@
     "resolvedId": "rbxassetid://114686190572648"
    }
   },
+  "7fa0814daf44a6ec44834cd69c83b84e67ef756e2d7df65bda5142a345b9c552": {
+   "Model": {
+    "assetId": "103295809391869",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     23.520660400390625,
+     2.6918764114379883,
+     25.496049880981445
+    ],
+    "resolvedId": "rbxassetid://79453487416285"
+   }
+  },
   "7fad43477710546cc6844d6a1f20974495d9a7a9c71de473f2c728c96b877a62": {
    "Model": {
     "assetId": "77992212991509",
@@ -17206,6 +17922,19 @@
     "assetId": "118610563378221",
     "firstUsedBy": "mines/metal_transfo.png",
     "resolvedId": "rbxassetid://120538241247089"
+   }
+  },
+  "7fd2ada400cc30d88f55daad9150900f2c04455e852009901011606b795d57b4": {
+   "Model": {
+    "assetId": "85249373662934",
+    "firstUsedBy": "arena_candela_city/AuxArrowBooster_00_stkflag_orangeBooster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     12.48752212524414,
+     2.4871273040771484,
+     127.69447326660156
+    ],
+    "resolvedId": "rbxassetid://85318433529898"
    }
   },
   "7fd52e94021427869adf3c72216075d58a180da34b23e88b6df550e85ebe2fc3": {
@@ -17232,6 +17961,19 @@
      1.1594560146331787
     ],
     "resolvedId": "rbxassetid://91856793326703"
+   }
+  },
+  "8021e3b67513af4759f3f2882479879f6321953cac9dd2cdb2908b43c9a0e0d8": {
+   "Model": {
+    "assetId": "100691172556775",
+    "firstUsedBy": "battleisland/Submesh_05_road",
+    "importFlipY180": true,
+    "meshSize": [
+     156.62046813964844,
+     4.105024337768555,
+     156.62046813964844
+    ],
+    "resolvedId": "rbxassetid://88854555090570"
    }
   },
   "80232e32feb70c884d348eabff904aba67f5a4a00642ee4c2481362b69ab7172": {
@@ -17561,6 +18303,19 @@
      1443.261719
     ],
     "resolvedId": "rbxassetid://118259507423551"
+   }
+  },
+  "821407562319a4241061f7eb91d2d7d4bd051ac88e060b72d6514c82af476b79": {
+   "Model": {
+    "assetId": "92228895117213",
+    "firstUsedBy": "battleisland/AuxStklibStkverticalA_00_stkflag_stkVertical_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2,
+     9.992947578430176,
+     0.10000026226043701
+    ],
+    "resolvedId": "rbxassetid://122099875724633"
    }
   },
   "8221e40819f005028645443495756abd19289bdfcecf8053c2295a95d76f1a07": {
@@ -18143,6 +18898,19 @@
     "resolvedId": "rbxassetid://71283087374422"
    }
   },
+  "866baa520a4d794cc34b8bae3500d1b62f209a70fd46df575ddf6e5bc29960a7": {
+   "Model": {
+    "assetId": "103980438575659",
+    "firstUsedBy": "battleisland/Submesh_02_gfx_distord_AlphaTested",
+    "importFlipY180": true,
+    "meshSize": [
+     750.6943359375,
+     43.420223236083984,
+     747.7733764648438
+    ],
+    "resolvedId": "rbxassetid://75501931031939"
+   }
+  },
   "8670873faa29437440ee195943e001706ed8ba7d011f6538ffa2bb8cf440749e": {
    "Model": {
     "assetId": "84508584466910",
@@ -18706,6 +19474,19 @@
     "resolvedId": "rbxassetid://71412707664215"
    }
   },
+  "8b9aca8fd6dcd7b5e72a2f36e9adb95fe41be86b673055ae33708637e4cc6a1e": {
+   "Model": {
+    "assetId": "139650613773529",
+    "firstUsedBy": "arena_candela_city/Submesh_52_stktex_stopSign_a",
+    "importFlipY180": true,
+    "meshSize": [
+     161.1189727783203,
+     1.9665403366088867,
+     326.70086669921875
+    ],
+    "resolvedId": "rbxassetid://117679241474692"
+   }
+  },
   "8ba42f8013138cf8a8b7b531ad0b715e60f2f7adb892390b885635c9aa46898d": {
    "Model": {
     "assetId": "120605720963039",
@@ -19192,6 +19973,19 @@
     "resolvedId": "rbxassetid://73040822936434"
    }
   },
+  "8eeb060e9bfcd7fb6ffeb4a85feeae9cf7b81b60ee9e46926f4b0bb3d6cf7309": {
+   "Model": {
+    "assetId": "71054350097380",
+    "firstUsedBy": "arena_candela_city/Submesh_47_stktex_generic_waterConcreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     436.8350524902344,
+     16.154972076416016,
+     383.40814208984375
+    ],
+    "resolvedId": "rbxassetid://111924701964727"
+   }
+  },
   "8eebf3561cc5efc000e5a661211899b11b4ec09a90cba007ee0804799aed562e": {
    "Model": {
     "assetId": "78877787637357",
@@ -19428,6 +20222,19 @@
      220.80450439453125
     ],
     "resolvedId": "rbxassetid://89113356443708"
+   }
+  },
+  "902b957b8da0b74136d89abccda0ea319b5031ee5aa80390d186e1cdafeaa159": {
+   "Model": {
+    "assetId": "136182803817159",
+    "firstUsedBy": "battleisland/Submesh_01_dark_wall_wood",
+    "importFlipY180": true,
+    "meshSize": [
+     289.03570556640625,
+     25.263538360595703,
+     294.84625244140625
+    ],
+    "resolvedId": "rbxassetid://102131104415493"
    }
   },
   "904ec00d8cae6577e4e409fb4debd48d1e4c1f416b64b94a4be3fde27958cfb6": {
@@ -20074,6 +20881,19 @@
     "resolvedId": "rbxassetid://75329550167109"
    }
   },
+  "9573cc888bc7943a1e836c65c67ef2ca51834e002788aa6190791b702c249b22": {
+   "Model": {
+    "assetId": "73912079440219",
+    "firstUsedBy": "arena_candela_city/Submesh_27_stk_lowPolyBuilding_a",
+    "importFlipY180": true,
+    "meshSize": [
+     644.3919677734375,
+     74.49030303955078,
+     457.3070068359375
+    ],
+    "resolvedId": "rbxassetid://135497943307962"
+   }
+  },
   "95831b95943328022729af1a61a022e3439a9df4b1a82b5dfe72e0a296319352": {
    "Model": {
     "assetId": "131798402630516",
@@ -20298,6 +21118,19 @@
     "resolvedId": "rbxassetid://104922886529840"
    }
   },
+  "96c5b57b17656a60c6468b544a51104855cf4f986092da0a347199b3c7f2195d": {
+   "Model": {
+    "assetId": "122188000530354",
+    "firstUsedBy": "arena_candela_city/Submesh_11_stk_generic_Stucco_c",
+    "importFlipY180": true,
+    "meshSize": [
+     320.136962890625,
+     23.87675666809082,
+     165.39443969726562
+    ],
+    "resolvedId": "rbxassetid://77264932238678"
+   }
+  },
   "96c8b95ddde6acab9ef68e43449b9b03098d481df88ed12c9c48a715a7517fbc": {
    "Decal": {
     "assetId": "84761689681417",
@@ -20357,6 +21190,19 @@
     "assetId": "72644301672324",
     "firstUsedBy": "gran_paradiso_island/stktex_hexaJetRCAlivery_a.png",
     "resolvedId": "rbxassetid://132477269928394"
+   }
+  },
+  "9775ef14d0875e25d3592060ddc7eeb2fd07626f4b731d5b73c9e5629847ced4": {
+   "Model": {
+    "assetId": "94471987658458",
+    "firstUsedBy": "arena_candela_city/AuxCarTraffic_00_stk_lowPolyCars_a",
+    "importFlipY180": true,
+    "meshSize": [
+     436.51141357421875,
+     14.35903549194336,
+     30.891265869140625
+    ],
+    "resolvedId": "rbxassetid://120342914399833"
    }
   },
   "9778a6dca38470a77e6c9381eb774c1d296a5dd175483f3c6320ce314839a349": {
@@ -20693,6 +21539,19 @@
     "assetId": "85930650943045",
     "firstUsedBy": "black_forest/stk_generic_grassB_Normal.png",
     "resolvedId": "rbxassetid://90765358774109"
+   }
+  },
+  "9a51ed1c2246af04177167215b50d939c205e438e1ca21668dbe90f742f43e86": {
+   "Model": {
+    "assetId": "107296882339137",
+    "firstUsedBy": "battleisland/AuxStklibPirateverticalA_00_stkflag_pirateVertical_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2,
+     9.992947578430176,
+     0.10000026226043701
+    ],
+    "resolvedId": "rbxassetid://122099875724633"
    }
   },
   "9a627d475914c378b327f42ab2ab755f4e48a5e9bd67c375373c2a0423f27295": {
@@ -21218,6 +22077,19 @@
      1.1199705600738525
     ],
     "resolvedId": "rbxassetid://74996814625250"
+   }
+  },
+  "9e55671c2e3940a15ff5a4d20766cd51376cc69c5d633b15737a7d1ce1685693": {
+   "Model": {
+    "assetId": "128384239143768",
+    "firstUsedBy": "arena_candela_city/Submesh_05_stk_corrugMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     172.12054443359375,
+     10.053977012634277,
+     284.406005859375
+    ],
+    "resolvedId": "rbxassetid://82528520461912"
    }
   },
   "9e5c2bbf17498cae114f8c47bbe884842d9675a672cf40c4396654dfc0a7bcaa": {
@@ -22035,6 +22907,19 @@
     "resolvedId": "rbxassetid://77024565394399"
    }
   },
+  "a459b9ec4d913cf81d01a4652f8c906e1b31fc02f7dfd98ca6a2e190cd8a50be": {
+   "Model": {
+    "assetId": "97338919820517",
+    "firstUsedBy": "battleisland/AuxCannon_00_dark_wall_wood",
+    "importFlipY180": true,
+    "meshSize": [
+     9.622040748596191,
+     4.297621250152588,
+     4.380520343780518
+    ],
+    "resolvedId": "rbxassetid://92985021096204"
+   }
+  },
   "a46771f604508171c95ae32fd3849fca27627e8a51704a461c8b7e31e3dbf3cb": {
    "Decal": {
     "assetId": "139256436404117",
@@ -22126,6 +23011,19 @@
      0.941421627998352
     ],
     "resolvedId": "rbxassetid://95394648129215"
+   }
+  },
+  "a5ad9592313c4e26e5543f52f042186565c5bbea78016076851b358658818b67": {
+   "Model": {
+    "assetId": "112049825155570",
+    "firstUsedBy": "arena_candela_city/Submesh_25_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     42.389732360839844,
+     28.168272018432617,
+     364.48016357421875
+    ],
+    "resolvedId": "rbxassetid://93924285696816"
    }
   },
   "a5b81c4979956dbceaf5a1e93b882e113b6c77725824b65e184be6e87e5dbfc2": {
@@ -22429,6 +23327,19 @@
     "resolvedId": "rbxassetid://126679250698186"
    }
   },
+  "a73ee208c03fda0fbde9dc0d0e97ecd2c6be09952651010067e5c4a8dad4eda6": {
+   "Model": {
+    "assetId": "107242088307253",
+    "firstUsedBy": "arena_candela_city/AuxCaracallaWaterfall_00_stktex_waterfall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     7.927044868469238,
+     16.348464965820312,
+     24.008121490478516
+    ],
+    "resolvedId": "rbxassetid://131737802864725"
+   }
+  },
   "a74f22a9024ed193039bd5c3cb914235b8fcfd637368b43e3ce1cc7c39cf5f22": {
    "Model": {
     "assetId": "114040671846900",
@@ -22453,6 +23364,19 @@
      0.4691268503665924
     ],
     "resolvedId": "rbxassetid://96311022440700"
+   }
+  },
+  "a764a91c20d66650c645190abc7e7ea67274682bdbd29824664902c73105c6cf": {
+   "Model": {
+    "assetId": "123032990589840",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_05_stk_generic_Stucco_b",
+    "importFlipY180": true,
+    "meshSize": [
+     2.1289427280426025,
+     6.88365364074707,
+     18.014503479003906
+    ],
+    "resolvedId": "rbxassetid://108257211372992"
    }
   },
   "a778035e70c8d4c23d543b3bb765e5f765a389fbadf0bd610bdd73c0991b5f6b": {
@@ -22690,6 +23614,19 @@
     "resolvedId": "rbxassetid://91370797602095"
    }
   },
+  "a8cc1b935ce24659f948ac0c4ce1f171373131b89bd9d5bbd749fa20089be0ff": {
+   "Model": {
+    "assetId": "84001327015363",
+    "firstUsedBy": "battleisland/AuxCrowd_00_stkcrowd_lowPoly_b",
+    "importFlipY180": true,
+    "meshSize": [
+     275.2317810058594,
+     14.081880569458008,
+     280.7912902832031
+    ],
+    "resolvedId": "rbxassetid://70927833041731"
+   }
+  },
   "a8db60c8b12179231e6d63d7529bad4de71443e18fc649a0eec853b39694a67a": {
    "Model": {
     "assetId": "122571144004239",
@@ -22834,6 +23771,19 @@
     "resolvedId": "rbxassetid://137897975223833"
    }
   },
+  "a98c524007190a8c99eed1fafb09ef90243b292b2d19d3a9432cee584a5b9ba7": {
+   "Model": {
+    "assetId": "75338672621111",
+    "firstUsedBy": "arena_candela_city/Submesh_34_stkflag_leRegentPosterLogo_a",
+    "importFlipY180": true,
+    "meshSize": [
+     24.520179748535156,
+     8.479774475097656,
+     22.883636474609375
+    ],
+    "resolvedId": "rbxassetid://123557236758035"
+   }
+  },
   "a9b8bdc44fc6aa2101116fccb9957f7c1e14058431d9cd90372077b199b6255b": {
    "Decal": {
     "assetId": "113679055801344",
@@ -22959,6 +23909,19 @@
      10.240453
     ],
     "resolvedId": "rbxassetid://78565598750180"
+   }
+  },
+  "ab3a13d50dfe527af596cfdc8989dd42b90beeb32637478c7415f8a616a9f038": {
+   "Model": {
+    "assetId": "93562020079617",
+    "firstUsedBy": "battleisland/AuxShipwreck_01_stktex_generic_WoodG",
+    "importFlipY180": true,
+    "meshSize": [
+     40.815399169921875,
+     13.511497497558594,
+     11.865052223205566
+    ],
+    "resolvedId": "rbxassetid://106825668069011"
    }
   },
   "ab46be2926322008a2bbc1394f7349ba3c558e1c74de16941ae446744046e16f": {
@@ -24626,6 +25589,19 @@
     "resolvedId": "rbxassetid://109117286413966"
    }
   },
+  "b5ffb138fb8860cb5906b64db4af1f9f6abf4b164baaa1e904dcf6d51600b95c": {
+   "Model": {
+    "assetId": "84055259959676",
+    "firstUsedBy": "battleisland/AuxShipwreck_02_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     42.90514373779297,
+     13.656132698059082,
+     13.613143920898438
+    ],
+    "resolvedId": "rbxassetid://137179568991842"
+   }
+  },
   "b619e8ce6720e655b5dbcb8dbc9b37a6317ca8b8165318ae5621d9acfe0823cb": {
    "Decal": {
     "assetId": "90848877240542",
@@ -24678,6 +25654,19 @@
     "assetId": "97262370080328",
     "firstUsedBy": "gran_paradiso_island/stktex_gnuMeditation_fur.png",
     "resolvedId": "rbxassetid://76467902285914"
+   }
+  },
+  "b6b6b8aa92a8d5a4bc9dc192c5b2760beeee173a1758858f0a5853a18a5c5f34": {
+   "Model": {
+    "assetId": "109889969079085",
+    "firstUsedBy": "arena_candela_city/Lib_stklib_blueNeonArrow_a_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     0.7127968072891235,
+     0.11290186643600464,
+     0.46377110481262207
+    ],
+    "resolvedId": "rbxassetid://136240536196797"
    }
   },
   "b6cb49b5a9222c4ed827b82e978c9fdaa152c1167715228b36ec5a8301254609": {
@@ -24792,6 +25781,19 @@
     "resolvedId": "rbxassetid://136126610020339"
    }
   },
+  "b7820b7c086b77a6bbcfd18e37c0cb13647056d432ea90b76904fb9c00f428ce": {
+   "Model": {
+    "assetId": "111051383137092",
+    "firstUsedBy": "arena_candela_city/Submesh_30_stkflag_asianPaperLantern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     306.181884765625,
+     28.222856521606445,
+     165.32470703125
+    ],
+    "resolvedId": "rbxassetid://87470700032949"
+   }
+  },
   "b78a5da3941713fb630479ef214da5147cb4a5fc6c246990372fac04ffb90e65": {
    "Model": {
     "assetId": "96208144437176",
@@ -24851,6 +25853,19 @@
     "resolvedId": "rbxassetid://97497820262672"
    }
   },
+  "b7c086e95d2b26a2d4859e7a37a656956e669af73286b4a7fd76d8b7ad094e58": {
+   "Model": {
+    "assetId": "122363041859667",
+    "firstUsedBy": "arena_candela_city/Submesh_50_stktex_silviaLocationAtlas_a",
+    "importFlipY180": true,
+    "meshSize": [
+     326.26544189453125,
+     9.992952346801758,
+     353.30352783203125
+    ],
+    "resolvedId": "rbxassetid://139938168668494"
+   }
+  },
   "b8123d0226af911ecb2d101533a09ca4e0be933e2fea917b297ff006a2cf25d9": {
    "Decal": {
     "assetId": "90246214122181",
@@ -24902,6 +25917,19 @@
      117.41651916503906
     ],
     "resolvedId": "rbxassetid://80595779333878"
+   }
+  },
+  "b86662e06de48f24c40a340a941b65e090edd93f234c05066daba4f4401f3d68": {
+   "Model": {
+    "assetId": "88633352329013",
+    "firstUsedBy": "arena_candela_city/Submesh_17_stk_generic_greyWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     143.298828125,
+     13.444868087768555,
+     213.3843994140625
+    ],
+    "resolvedId": "rbxassetid://120999350396173"
    }
   },
   "b88978a7200bff4501d5cf30aea705388ed7c2c2f4d49719450efdcd9dd0270f": {
@@ -25063,6 +26091,19 @@
     "resolvedId": "rbxassetid://85178413535857"
    }
   },
+  "b9503b6e1323672545c45a8456154e3f456a6ff892f3e1cdb599ec7afbce148f": {
+   "Model": {
+    "assetId": "75531642711052",
+    "firstUsedBy": "arena_candela_city/Submesh_08_stk_futureBox_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.3394165337085724,
+     0.33942413330078125,
+     0.33942416310310364
+    ],
+    "resolvedId": "rbxassetid://109238207129305"
+   }
+  },
   "b953bd15d31d96e940fb59f9d509cc922b0ce2d6aa6271f3bfd9fec98d5c38c8": {
    "Decal": {
     "assetId": "99053866421176",
@@ -25081,6 +26122,19 @@
      146.53846740722656
     ],
     "resolvedId": "rbxassetid://89134380655993"
+   }
+  },
+  "b9a0ab41a25f3a0dbe6a1601d524f0a4b2e5403261d828cfc59359d94f5c25fc": {
+   "Model": {
+    "assetId": "113825713141594",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_04_gfx_lightBlinker_a",
+    "importFlipY180": true,
+    "meshSize": [
+     77.79576873779297,
+     11.481619834899902,
+     157.37051391601562
+    ],
+    "resolvedId": "rbxassetid://107573994120990"
    }
   },
   "b9a1efbd4567e6dd206e271d87e6d3845e46975de1f56581b579c6f3770d0be5": {
@@ -25136,6 +26190,19 @@
     "resolvedId": "rbxassetid://93133231600523"
    }
   },
+  "ba10e3df5e3d6154333330a8d292dbea277814ef32ea1ae3ed051d56f53fd740": {
+   "Model": {
+    "assetId": "135223436895299",
+    "firstUsedBy": "arena_candela_city/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     308.5147705078125,
+     4.308730125427246,
+     296.35650634765625
+    ],
+    "resolvedId": "rbxassetid://76410410760382"
+   }
+  },
   "ba18c122bb2217040cf8a213e21b76c06907db4eb6b75c6c35bf7b7b69c0372e": {
    "Decal": {
     "assetId": "74623714668035",
@@ -25181,6 +26248,32 @@
      0.03380775824189186
     ],
     "resolvedId": "rbxassetid://107222057612455"
+   }
+  },
+  "ba7e0348427d1f23b24a0b7b41eb2d986c693cb34264e0ae79edbd8e13e99c54": {
+   "Model": {
+    "assetId": "122642334363525",
+    "firstUsedBy": "battleisland/AuxChest_00_bronze_subsea",
+    "importFlipY180": true,
+    "meshSize": [
+     8.242719650268555,
+     5.6659746170043945,
+     5.733870506286621
+    ],
+    "resolvedId": "rbxassetid://129948328615349"
+   }
+  },
+  "baab510c4e39ad92ec3bbeb1878b4ad168cfecb0caf09c4ef44ceab0fe8f0087": {
+   "Model": {
+    "assetId": "136681349639087",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_13_stktex_generic_tilesA",
+    "importFlipY180": true,
+    "meshSize": [
+     23.520660400390625,
+     14.79460620880127,
+     25.496049880981445
+    ],
+    "resolvedId": "rbxassetid://76869525331097"
    }
   },
   "bab6191bff4a3a79c7c1cfbcca046050198db5e0cf0dc5dc7f0d90cee1b5545c": {
@@ -25687,6 +26780,19 @@
     "resolvedId": "rbxassetid://104430351973422"
    }
   },
+  "be7669e7c8a84719ca3da11baea867786e424eeae3ca2e8e986dcf2d204b94a0": {
+   "Model": {
+    "assetId": "124573772415420",
+    "firstUsedBy": "arena_candela_city/Submesh_23_stk_glassPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     149.31820678710938,
+     7.845022201538086,
+     365.1278381347656
+    ],
+    "resolvedId": "rbxassetid://106613686257154"
+   }
+  },
   "beb705aa442767f1d116e609f275a85d68ceb4222adfa99b051d6b12bc75315a": {
    "Model": {
     "assetId": "97132464482702",
@@ -25882,6 +26988,19 @@
     "assetId": "113128018916423",
     "firstUsedBy": "black_forest/Flower5.png",
     "resolvedId": "rbxassetid://71725427593290"
+   }
+  },
+  "c0069dcfbdc54b37987d2adfd05d2c1f57a9777b257eeeee2a2a31036250e184": {
+   "Model": {
+    "assetId": "109875119577930",
+    "firstUsedBy": "arena_candela_city/Submesh_29_stk_metaloverlap_a",
+    "importFlipY180": true,
+    "meshSize": [
+     201.40687561035156,
+     0.01805877685546875,
+     3.393895387649536
+    ],
+    "resolvedId": "rbxassetid://106739175658963"
    }
   },
   "c02446b816f85a3e350804a8b2f6bfced385e81a593667b874ef3946ad4c1e7c": {
@@ -26370,11 +27489,37 @@
     "resolvedId": "rbxassetid://100835338277437"
    }
   },
+  "c4036e5afcfcf78b10cd6fd8158343ac40ea63e1e39e9ee92b5e54b727eb1d7e": {
+   "Model": {
+    "assetId": "101159227771424",
+    "firstUsedBy": "arena_candela_city/Submesh_28_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     432.42535400390625,
+     56.73907470703125,
+     345.5419921875
+    ],
+    "resolvedId": "rbxassetid://135783392983971"
+   }
+  },
   "c41a7f51b4db5861c91a010fd18fcadd160b2f6b7472aa341376ea5e26ac87c5": {
    "Decal": {
     "assetId": "82195430290411",
     "firstUsedBy": "olivermath/desktop_screen_substitute_cc0.png",
     "resolvedId": "rbxassetid://113387526632922"
+   }
+  },
+  "c42370c30fce44b563a0df552afbf261eaf2ba39b080607dbff02fb043ef5c66": {
+   "Model": {
+    "assetId": "112903404512943",
+    "firstUsedBy": "arena_candela_city/Submesh_21_stk_generic_runway_a",
+    "importFlipY180": true,
+    "meshSize": [
+     611.46630859375,
+     36.90287780761719,
+     288.52679443359375
+    ],
+    "resolvedId": "rbxassetid://130663156393362"
    }
   },
   "c425d6f839144efbdaa53177b877292169b1ecb29039447b07cb5a8999104709": {
@@ -26486,6 +27631,19 @@
      10.394100189208984
     ],
     "resolvedId": "rbxassetid://96805099947822"
+   }
+  },
+  "c500b1ee2060fd58137b99cf008460dafa9aca67a0f53502942ab4a3e8d62521": {
+   "Model": {
+    "assetId": "121282157686672",
+    "firstUsedBy": "battleisland/AuxChest_01_stkt_rustedMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     8.242451667785645,
+     6.280895709991455,
+     5.921720504760742
+    ],
+    "resolvedId": "rbxassetid://121543885298033"
    }
   },
   "c50e071eae01310e8c4e0cd08a7087c4608c8558287014d56fce2a746f8e9cd9": {
@@ -27014,6 +28172,19 @@
     "resolvedId": "rbxassetid://77328314214192"
    }
   },
+  "c92d14a26cef445867cf8d48f4acdca42f48805fa879b1920c5f4f46811f404e": {
+   "Model": {
+    "assetId": "124592122794674",
+    "firstUsedBy": "arena_candela_city/Submesh_45_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     712.3849487304688,
+     118.59237670898438,
+     393.40167236328125
+    ],
+    "resolvedId": "rbxassetid://111220141032410"
+   }
+  },
   "c9310d87e9fae43630b0ee5bd07ef3c82cdaae91b3cd43c04525ff1b71650321": {
    "Model": {
     "assetId": "136451233399926",
@@ -27204,6 +28375,13 @@
     "resolvedId": "rbxassetid://127314692226936"
    }
   },
+  "ca362f28631243954d7076971873ab005aeac6b33e8a52e3527f45c195c881cf": {
+   "Decal": {
+    "assetId": "117502551998891",
+    "firstUsedBy": "battleisland/seagloss.png",
+    "resolvedId": "rbxassetid://114247686519717"
+   }
+  },
   "ca5b5f0a3a6a453d5d56b396a61ad3c52a9e564af75eec27af62719d9803d71f": {
    "Model": {
     "assetId": "90548056389117",
@@ -27222,6 +28400,19 @@
     "assetId": "79028487718490",
     "firstUsedBy": "ravenbridge_mansion/zipper_mansion.png",
     "resolvedId": "rbxassetid://90948342698434"
+   }
+  },
+  "ca75f01e89b9ecf9db96cce2cec7d8679170a3d7d7be74b224a56cb93169ffb6": {
+   "Model": {
+    "assetId": "72370960914187",
+    "firstUsedBy": "battleisland/Submesh_13_stktex_hayFiber_a",
+    "importFlipY180": true,
+    "meshSize": [
+     286.8351745605469,
+     21.38263702392578,
+     292.8046569824219
+    ],
+    "resolvedId": "rbxassetid://71440858961245"
    }
   },
   "ca9825b287cef20fb4775f4371d64099669e8483db1bb98c2b442074001bfe5e": {
@@ -27301,6 +28492,19 @@
      0.7590705156326294
     ],
     "resolvedId": "rbxassetid://91717735714377"
+   }
+  },
+  "cbd7fa915d952e6c1ddae82a183100c2f4a5fef4339900823489960114f0e056": {
+   "Model": {
+    "assetId": "76489366754132",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_14_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     5.2000017166137695,
+     13.394606590270996,
+     18.3719425201416
+    ],
+    "resolvedId": "rbxassetid://97028138541587"
    }
   },
   "cbdc181dbbdfcba0b9c1a1b8c755c21a7242b13f872da12a33cf7dfb83643a56": {
@@ -27455,6 +28659,19 @@
     "resolvedId": "rbxassetid://99864362785834"
    }
   },
+  "cd9d136ee65b44ed184709b7d08799356896fe097d8105f3cbf8b20874a4a01b": {
+   "Model": {
+    "assetId": "77727894827757",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_10_stkflag_leNautileMenuLogo_a",
+    "importFlipY180": true,
+    "meshSize": [
+     10.88598346710205,
+     2.0173327922821045,
+     13.372032165527344
+    ],
+    "resolvedId": "rbxassetid://129858039574944"
+   }
+  },
   "cda0a64c97c0999313e9382e94bc696dccc3b83be7133cc5b0f9fca62164b163": {
    "Model": {
     "assetId": "101126503154171",
@@ -27512,6 +28729,19 @@
      1.0152941942214966
     ],
     "resolvedId": "rbxassetid://88160665494325"
+   }
+  },
+  "ce5ff9caa95b2799926221eb9a80fbb8a56df292de8f55788a22cd758e896b61": {
+   "Model": {
+    "assetId": "133757625478741",
+    "firstUsedBy": "arena_candela_city/Submesh_02_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     381.6088562011719,
+     9.352275848388672,
+     386.88031005859375
+    ],
+    "resolvedId": "rbxassetid://111963763454829"
    }
   },
   "ce6a649124da00d0a249e78e3dbc854205fbc15effa5f83b87da66a9c1fb45e4": {
@@ -27697,6 +28927,19 @@
     "resolvedId": "rbxassetid://104517290485296"
    }
   },
+  "cf88f5a031a2abc51d95aea71a3b73d8fd19ebb2bbe37adfc71c88ef72d0ffaa": {
+   "Model": {
+    "assetId": "126955793288596",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_02_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     7.936605453491211,
+     1.8682351112365723,
+     11.479999542236328
+    ],
+    "resolvedId": "rbxassetid://74490285314964"
+   }
+  },
   "cf9f31eaa9d187bb0422ffaeb0d6ec318184ca8bfc2ca91b4f9dac66355e43a8": {
    "Model": {
     "assetId": "72026451223670",
@@ -27708,6 +28951,19 @@
      6.597848892211914
     ],
     "resolvedId": "rbxassetid://108245849886545"
+   }
+  },
+  "cfad235cdb69357b481dc30ca8ce53ebd38225bf1f8766e45e2877a08a446e07": {
+   "Model": {
+    "assetId": "120863727668451",
+    "firstUsedBy": "battleisland/AuxWaterfall_00_seagloss",
+    "importFlipY180": true,
+    "meshSize": [
+     90.48181915283203,
+     44.26655578613281,
+     35.30042266845703
+    ],
+    "resolvedId": "rbxassetid://115296168297280"
    }
   },
   "cfaef9241a018754f3d4a8a7ee0e57394cf7ca5dd98a8462d7739258efca26a8": {
@@ -27898,6 +29154,19 @@
      37.422515869140625
     ],
     "resolvedId": "rbxassetid://74949091759200"
+   }
+  },
+  "d10927c80e37b93421b2f88927710f4a7e854b22ba240ab401c3af679de6d534": {
+   "Model": {
+    "assetId": "84165904628326",
+    "firstUsedBy": "arena_candela_city/Submesh_03_gfx_booster_AlphaTest",
+    "importFlipY180": true,
+    "meshSize": [
+     12.337535858154297,
+     2.4790287017822266,
+     127.73739624023438
+    ],
+    "resolvedId": "rbxassetid://78332339024012"
    }
   },
   "d11f7f153b32801f2130ff6c2d768bf70d02bd647de99f7ff3059c9526abe80b": {
@@ -28154,6 +29423,19 @@
      8
     ],
     "resolvedId": "rbxassetid://117334163494092"
+   }
+  },
+  "d2fccaccce19c6203bacac17fe5765f07668738941a2c826d7cc68889d2f2906": {
+   "Model": {
+    "assetId": "73803178602330",
+    "firstUsedBy": "arena_candela_city/Submesh_42_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     754.8795166015625,
+     109.07441711425781,
+     477.41131591796875
+    ],
+    "resolvedId": "rbxassetid://140470580556041"
    }
   },
   "d30096c2532ba33869052098e7dab4ebe05723476604895d8cbb18f0ec093158": {
@@ -28702,6 +29984,19 @@
     "resolvedId": "rbxassetid://78889312285101"
    }
   },
+  "d7124651a866ef528b09843625d91bc3fe7a2a28f20845465db4b62b449e66f0": {
+   "Model": {
+    "assetId": "80667109878774",
+    "firstUsedBy": "arena_candela_city/Submesh_26_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     308.84490966796875,
+     4.873014450073242,
+     326.8299865722656
+    ],
+    "resolvedId": "rbxassetid://73838534504773"
+   }
+  },
   "d71a88f3240ef89c9b25bd41ec76eeb0962416d1f7293545c56dc0c48f61a080": {
    "Model": {
     "assetId": "121107399449175",
@@ -29039,6 +30334,13 @@
     "resolvedId": "rbxassetid://93792357314686"
    }
   },
+  "d9e751959f37b29b467dc4b837b0cade9ad45c0b4dee180af1d67b6f85ba102d": {
+   "Decal": {
+    "assetId": "125381527719292",
+    "firstUsedBy": "battleisland/bronze-subsea.jpg",
+    "resolvedId": "rbxassetid://79416600591366"
+   }
+  },
   "d9ee8cfdb314273895ce90cd34bc1db2d29432075332e14bd7e87b7b80fee55b": {
    "Model": {
     "assetId": "131958088702451",
@@ -29256,6 +30558,19 @@
     "resolvedId": "rbxassetid://108308975414902"
    }
   },
+  "db55a14b54ac7f3fb81074cccdf42fe9bc488dc3463dfc1dc2c9d50df401db88": {
+   "Model": {
+    "assetId": "82574569007103",
+    "firstUsedBy": "battleisland/Submesh_06_seagloss",
+    "importFlipY180": true,
+    "meshSize": [
+     750.6943359375,
+     0,
+     747.7733764648438
+    ],
+    "resolvedId": "rbxassetid://115223713610159"
+   }
+  },
   "db710cc0d16a0d235e89a591065a9c034234ea0f466187d66441bceb961b1cce": {
    "Model": {
     "assetId": "90875222849986",
@@ -29355,6 +30670,19 @@
     "resolvedId": "rbxassetid://71808813054893"
    }
   },
+  "dbb1949ad55bc7a0dc0d04574fdd77d13ad3b9432ab8afb2556d82fc1d2297b1": {
+   "Model": {
+    "assetId": "132924335717299",
+    "firstUsedBy": "arena_candela_city/Submesh_04_oceanicWater_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1662.845703125,
+     0,
+     1278.54052734375
+    ],
+    "resolvedId": "rbxassetid://134401310994422"
+   }
+  },
   "dbc07cfd188bced9722dd103ce6977a6f4bc145e25f58737edaf9113055c7590": {
    "Decal": {
     "assetId": "124011058490543",
@@ -29452,6 +30780,19 @@
      32.0673828125
     ],
     "resolvedId": "rbxassetid://115456885880054"
+   }
+  },
+  "dc1a435cec6cc2c1aefce3e0d012d89f1ad24d0e168a01af46ee08fcda76f767": {
+   "Model": {
+    "assetId": "137060064749428",
+    "firstUsedBy": "battleisland/Submesh_00_crate1_diffuse",
+    "importFlipY180": true,
+    "meshSize": [
+     77.45307922363281,
+     6.776827812194824,
+     79.14968872070312
+    ],
+    "resolvedId": "rbxassetid://133709840627674"
    }
   },
   "dc216fedd20c1b0b9c4abd1c1746933e2f985a0cc5f2f146316e553b76380c82": {
@@ -29850,6 +31191,19 @@
     "resolvedId": "rbxassetid://125960382575943"
    }
   },
+  "df413b6c29f2479e6bb8a6366f4fac258fdeae28a708edfec7e8e0c520ccf8a6": {
+   "Model": {
+    "assetId": "78720299849248",
+    "firstUsedBy": "battleisland/Submesh_07_stk_generic_grassA",
+    "importFlipY180": true,
+    "meshSize": [
+     470.793212890625,
+     95.07833099365234,
+     549.3326416015625
+    ],
+    "resolvedId": "rbxassetid://124222140742724"
+   }
+  },
   "df5a124a92d018cd8a866bd85e4ae3a74e76a592e13a8fda5272d70eb1ff626d": {
    "Model": {
     "assetId": "75539440040875",
@@ -29960,6 +31314,13 @@
      3.890024
     ],
     "resolvedId": "rbxassetid://81966531214622"
+   }
+  },
+  "e06869d56964ff29ad7c1cb24ca9ef3f9fc563dcc4623ad50ab30bbf6bf1f5a3": {
+   "Decal": {
+    "assetId": "109990124321429",
+    "firstUsedBy": "arena_candela_city/submesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://121129143961428"
    }
   },
   "e0a0208ebfb4789a1b8616fc3ecc8d18cb229856748e7de4fb4714d49bc57f95": {
@@ -30303,6 +31664,19 @@
      14.60968017578125
     ],
     "resolvedId": "rbxassetid://99477812854857"
+   }
+  },
+  "e35e9fa111fecd318688ccfe9074a59ea59b0c57294d538f75c0c236e5a7d2ca": {
+   "Model": {
+    "assetId": "125162921792734",
+    "firstUsedBy": "arena_candela_city/Submesh_13_stk_generic_asianRoof_b",
+    "importFlipY180": true,
+    "meshSize": [
+     103.48674011230469,
+     21.258766174316406,
+     172.94598388671875
+    ],
+    "resolvedId": "rbxassetid://97215332700407"
    }
   },
   "e363f7aa780faf23fb8321558ee260fa31d84c6df286d5d75c04709f31c0990d": {
@@ -30983,6 +32357,19 @@
     "resolvedId": "rbxassetid://106325156618741"
    }
   },
+  "e885a4950334e266ca5908697ed05d4ea18f36dbc30f6009a8e8edc7479a4484": {
+   "Model": {
+    "assetId": "81788726554241",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_06_stk_generic_greyWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.172893524169922,
+     6.434195041656494,
+     12.390449523925781
+    ],
+    "resolvedId": "rbxassetid://123285965681148"
+   }
+  },
   "e88d8b6e27f5e2303b3b5216b1888ab7fb57cbf5a82dfaab75375e290e8479a5": {
    "Model": {
     "assetId": "107392558169943",
@@ -31538,6 +32925,19 @@
     "resolvedId": "rbxassetid://74329419101223"
    }
   },
+  "ec89c9da38e76317a1b987f6592877efd8db42a456f4a7f74150b37b789cb573": {
+   "Model": {
+    "assetId": "107265746089482",
+    "firstUsedBy": "arena_candela_city/Submesh_33_stkflag_leNautileMenuLogo_a",
+    "importFlipY180": true,
+    "meshSize": [
+     31.212158203125,
+     4.040071487426758,
+     25.466552734375
+    ],
+    "resolvedId": "rbxassetid://138055810593908"
+   }
+  },
   "ec9100db02846b21944e9c4854f0067d7dad5c292aca99f5721c134a69dc03e6": {
    "Model": {
     "assetId": "81058298008276",
@@ -31621,6 +33021,19 @@
      166.05191040039062
     ],
     "resolvedId": "rbxassetid://71779194920987"
+   }
+  },
+  "ecdaec13cd734b78b30e5c738d41faf158bfe49e79b37a05fe98a42c5a3ee83d": {
+   "Model": {
+    "assetId": "72092141380761",
+    "firstUsedBy": "arena_candela_city/Submesh_09_stk_generic_Stucco_a",
+    "importFlipY180": true,
+    "meshSize": [
+     430.6673278808594,
+     105.1806869506836,
+     152.13058471679688
+    ],
+    "resolvedId": "rbxassetid://80555780819504"
    }
   },
   "ecea92826e14d9697459c17502fd79c09fd0234060c611ef3a7778483bd7864b": {
@@ -31846,6 +33259,13 @@
     "assetId": "131058322952741",
     "firstUsedBy": "ancient_colosseum_labyrinth/Sara_Accesories_base.png",
     "resolvedId": "rbxassetid://126919047978515"
+   }
+  },
+  "ee505ae34eda10d5c4511d3213bcd4974fb4d511d01605dcc32d3051c8ba31b2": {
+   "Decal": {
+    "assetId": "131343822325785",
+    "firstUsedBy": "battleisland/road.jpg",
+    "resolvedId": "rbxassetid://120776600016777"
    }
   },
   "ee591e0bae2100ec63d39429cb90ebcbf316afd3d88e418eb63b92acb01ae3aa": {
@@ -32144,6 +33564,13 @@
     "resolvedId": "rbxassetid://101896697307254"
    }
   },
+  "f07d58e54d845505e603d0416e45577005ab13d699d5b416e495f94458bd04d3": {
+   "Decal": {
+    "assetId": "85174914200211",
+    "firstUsedBy": "battleisland/leaves_dry1.png",
+    "resolvedId": "rbxassetid://134679342426557"
+   }
+  },
   "f0b76780e9424223a160e02d8af3bf8aee44b05c063e93b849fa8264017e1d35": {
    "Model": {
     "assetId": "116660546111824",
@@ -32289,6 +33716,19 @@
     "resolvedId": "rbxassetid://107035772560353"
    }
   },
+  "f1c2733393c64d7b8c69ac451a7f8e98ae45dbf5118beb53b7360f07786ff56e": {
+   "Model": {
+    "assetId": "101145193591431",
+    "firstUsedBy": "arena_candela_city/Submesh_38_stktex_churchRosette_a",
+    "importFlipY180": true,
+    "meshSize": [
+     43.57691955566406,
+     18.609777450561523,
+     13.713542938232422
+    ],
+    "resolvedId": "rbxassetid://133302830626754"
+   }
+  },
   "f205e3a1b3e724a17f79144e4759cd3ac92a24ad35c015ed10588e16867a26f7": {
    "Decal": {
     "assetId": "90382898119809",
@@ -32399,6 +33839,19 @@
      3.548515
     ],
     "resolvedId": "rbxassetid://76707817402713"
+   }
+  },
+  "f2c9f0510b0b14f01659358dd5e0fbb7b996fb7847769c8b696fe7a76eed8a70": {
+   "Model": {
+    "assetId": "80262593850213",
+    "firstUsedBy": "arena_candela_city/AuxLightblinker_09_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     65.1001968383789,
+     11.504968643188477,
+     152.33413696289062
+    ],
+    "resolvedId": "rbxassetid://119593957263736"
    }
   },
   "f2d3fb57cf1b4f1b103fb7acc5ef1fa9712df391bb350f1341cc7006e75a9af5": {
@@ -32611,6 +34064,19 @@
     "resolvedId": "rbxassetid://91286454690422"
    }
   },
+  "f47a230d55c85d0a85a1f2e237d098455bee54e082e3bfaefbacb15dd369fbbe": {
+   "Model": {
+    "assetId": "89151206137572",
+    "firstUsedBy": "arena_candela_city/AuxBlocker_01_stktex_stopPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.0304245279257884e-07,
+     1.4077873229980469,
+     16.207172393798828
+    ],
+    "resolvedId": "rbxassetid://96887818127011"
+   }
+  },
   "f4941eaf500c325d32bf730cb79915013186626362ef63d279773d4ba975176d": {
    "Model": {
     "assetId": "130900831628015",
@@ -32717,6 +34183,19 @@
     "resolvedId": "rbxassetid://75149022101461"
    }
   },
+  "f51d409698f9c07f574b9d73afd799d1fc12cec051a529ecec4c053c31a2f8ee": {
+   "Model": {
+    "assetId": "136938568796055",
+    "firstUsedBy": "arena_candela_city/Submesh_16_stk_generic_grassC",
+    "importFlipY180": true,
+    "meshSize": [
+     994.7359619140625,
+     120.06159210205078,
+     1241.0904541015625
+    ],
+    "resolvedId": "rbxassetid://137519249438143"
+   }
+  },
   "f52d989e162197ed152594ea15493df5e145f9d7e847fd07f4d573fbdaafa2ae": {
    "Model": {
     "assetId": "95510104803148",
@@ -32787,6 +34266,32 @@
      1.6246362974925432e-06
     ],
     "resolvedId": "rbxassetid://135686882663090"
+   }
+  },
+  "f62f04c99facda1cc214d15502414503df54c979179ef30a33ba1cf9942a5c0f": {
+   "Model": {
+    "assetId": "122831758539450",
+    "firstUsedBy": "arena_candela_city/Submesh_20_stk_generic_paper_a",
+    "importFlipY180": true,
+    "meshSize": [
+     154.98648071289062,
+     7.152148723602295,
+     240.31381225585938
+    ],
+    "resolvedId": "rbxassetid://84887200980132"
+   }
+  },
+  "f6655e0043f57992316af8cc6533785374e1413988382c02065af4a05a70f8fa": {
+   "Model": {
+    "assetId": "79814390612326",
+    "firstUsedBy": "arena_candela_city/Submesh_31_stkflag_greenCheckBorard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     12.487529754638672,
+     2.4806833267211914,
+     127.6944580078125
+    ],
+    "resolvedId": "rbxassetid://100444722189799"
    }
   },
   "f69c0cca22ade730b80e4cd2e0eba4aa2e112551e6410a587d826115ea7adc5b": {
@@ -32889,6 +34394,19 @@
     "resolvedId": "rbxassetid://113117160914679"
    }
   },
+  "f7378bbbdadaac0b24f69bc67c26a58c7050d5ff2c2f7e737ba48b14467bac22": {
+   "Model": {
+    "assetId": "101269276543268",
+    "firstUsedBy": "arena_candela_city/Submesh_40_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     650.7337036132812,
+     35.509212493896484,
+     373.8175354003906
+    ],
+    "resolvedId": "rbxassetid://123655639180708"
+   }
+  },
   "f766a64751547b47cdcb098bbef496639c88fafa496e003ba41c8e10fa1f7d28": {
    "Decal": {
     "assetId": "113806465135979",
@@ -32981,6 +34499,19 @@
     "assetId": "83612203795038",
     "firstUsedBy": "xr591/eyes.jpg",
     "resolvedId": "rbxassetid://127684665873435"
+   }
+  },
+  "f834f6fcdb7638ae3902d84744e70b842c06f1ac0469a3ea991dcb42a5fa4df4": {
+   "Model": {
+    "assetId": "108453693627144",
+    "firstUsedBy": "battleisland/AuxCrowd2_00_stkcrowd_lowPoly_b",
+    "importFlipY180": true,
+    "meshSize": [
+     264.67095947265625,
+     10.326854705810547,
+     269.69049072265625
+    ],
+    "resolvedId": "rbxassetid://111405975954713"
    }
   },
   "f84540e417f726fdcd61497a3ef422d8e83af8277594c145d4e3012d30625f5e": {
@@ -33509,6 +35040,19 @@
      358.9474
     ],
     "resolvedId": "rbxassetid://71401143394549"
+   }
+  },
+  "fc773684f0378d27a8d51166d41646e5cb32a9c3a528fcbbe94b8c6ee2e9d60e": {
+   "Model": {
+    "assetId": "95644803044234",
+    "firstUsedBy": "arena_candela_city/Submesh_07_stk_endLog_a",
+    "importFlipY180": true,
+    "meshSize": [
+     74.40703582763672,
+     0.09383583068847656,
+     80.67185974121094
+    ],
+    "resolvedId": "rbxassetid://127386200001054"
    }
   },
   "fc7ce0afc4962eb7a36820be076d11f9b7611f086aeb95468a1c57a662d980c4": {

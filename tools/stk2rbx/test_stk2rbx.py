@@ -1011,13 +1011,15 @@ class TestStk2Rbx(unittest.TestCase):
                 "icy_soccer_field",
                 "alien_signal",
                 "ancient_colosseum_labyrinth",
+                "arena_candela_city",
+                "battleisland",
             ],
         )
         # Arena and soccer cards carry a menu thumbnail like every race track.
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
         self.assertEqual(
             [t["id"] for t in catalog["tracks"] if t.get("arena")],
-            ["icy_soccer_field", "alien_signal", "ancient_colosseum_labyrinth"],
+            ["icy_soccer_field", "alien_signal", "ancient_colosseum_labyrinth", "arena_candela_city", "battleisland"],
         )
         expected_karts = [
             "adiumy",
@@ -1043,7 +1045,8 @@ class TestStk2Rbx(unittest.TestCase):
         self.assertTrue(all(t["playable"] for t in catalog["tracks"]))
         self.assertTrue(all(k["playable"] for k in catalog["karts"]))
         ids = [t["screenshotId"] for t in catalog["tracks"]]
-        self.assertEqual(len(ids), len(set(ids)), "track screenshotIds must be distinct")
+        # arena_candela_city and candela_city ship identical upstream screenshot.jpg bytes (deduplicated in ledger).
+        self.assertEqual(len(set(ids)), len(ids) - 1, "track screenshotIds must be distinct except candela_city/arena_candela_city")
         zen = next(t for t in catalog["tracks"] if t["id"] == "zengarden")
         self.assertEqual(zen["screenshotId"], "rbxassetid://109667483620273")
 

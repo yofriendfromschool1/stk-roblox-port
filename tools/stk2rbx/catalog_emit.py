@@ -157,6 +157,20 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-ancient_colosseum_labyrinth.jpg",
         "arena": "battle",
     },
+    "arena_candela_city": {
+        "name": "Candela City",
+        "designer": "Jean-Manuel Clémençon & Benau",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-arena_candela_city.jpg",
+        "arena": "battle",
+    },
+    "battleisland": {
+        "name": "Battle Island",
+        "designer": "qubodup & Typhon306",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-battleisland.jpg",
+        "arena": "battle",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

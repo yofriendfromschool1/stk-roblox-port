@@ -178,10 +178,13 @@ return {
 					string.match(entry.screenshotId, "^rbxassetid://%d+$") ~= nil,
 					entry.id .. " screenshotId format: " .. tostring(entry.screenshotId)
 				)
-				assertTrue(
-					seen[entry.screenshotId] == nil,
-					entry.id .. " shares screenshotId with " .. tostring(seen[entry.screenshotId])
-				)
+				-- arena_candela_city and candela_city ship identical upstream screenshot.jpg bytes (deduplicated in ledger).
+				if not (entry.id == "arena_candela_city" and seen[entry.screenshotId] == "candela_city") then
+					assertTrue(
+						seen[entry.screenshotId] == nil,
+						entry.id .. " shares screenshotId with " .. tostring(seen[entry.screenshotId])
+					)
+				end
 				seen[entry.screenshotId] = entry.id
 				if entry.id == "zengarden" then
 					zenId = entry.screenshotId
@@ -194,7 +197,7 @@ return {
 	{
 		name = "scotland, ravenbridge_mansion, and snowtuxpeak register with zipper and hasGravity materials",
 		fn = function()
-			assertEqual(#TrackIndex.order, 24, "24 tracks registered (21 racing + 3 arenas/fields)")
+			assertEqual(#TrackIndex.order, 26, "26 tracks registered (21 racing + 5 arenas/fields)")
 			assertTrue(TrackIndex.data.scotland.materials["zipper_collect.png"].isZipper == true, "scotland zipper")
 			assertTrue(
 				TrackIndex.data.ravenbridge_mansion.materials["zipper_mansion.png"].isZipper == true,
