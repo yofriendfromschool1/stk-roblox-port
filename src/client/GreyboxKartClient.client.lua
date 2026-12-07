@@ -29,6 +29,7 @@ local Flyable = require(Shared.sim.Flyable)
 local FlyableHitFx = require("./items/FlyableHitFx")
 local FlyablePresentation = require("./items/FlyablePresentation")
 local FrameTraceProbe = require("./diagnostics/FrameTraceProbe")
+local GhostReplayClient = require("./GhostReplayClient")
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local HeadlightState = require(Shared.kart.HeadlightState)
 local HudState = require("./HudState")
@@ -385,6 +386,8 @@ local pendingSnapshot: TelemetryPacket? = nil
 local reconciler = CorrectionSpring.new()
 local skidSmoothing = SkidVisualSmoothing.new()
 local wrongWayState = RaceHudMath.createWrongWayState()
+local ghostReplay = GhostReplayClient.new()
+local ghostLoadedForSeq = -1
 -- Camera CFrame written last frame, to detect other writers (Studio trace)
 local lastCamCFrame: CFrame? = nil
 local resetNoticeText = ""
@@ -726,6 +729,8 @@ if sessionStateRemote then
 			})
 			prepareMatchWorldForRace(cfg)
 			preparedForLoadSeq = loadSeq
+			ghostReplay:loadForSession(cfg, activeTrack)
+			ghostLoadedForSeq = loadSeq
 			local trackDisplayName = LoadingScreen.getTrackInfo(trackId)
 			task.spawn(function()
 				local res = AssetPreloader.preloadForRace(
@@ -772,6 +777,10 @@ if sessionStateRemote then
 				localP2Active = payload.localP2Active == true,
 				inLobbySession = payload.inLobbySession == true,
 			})
+			if ghostLoadedForSeq ~= loadSeq then
+				ghostReplay:loadForSession(cfg, activeTrack)
+				ghostLoadedForSeq = loadSeq
+			end
 			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
 			inputMapper.setSuppressed(false)
 			LoadingScreen.hide()
@@ -788,8 +797,14 @@ if sessionStateRemote then
 				inLobbySession = payload.inLobbySession == true,
 			})
 			inputMapper.setSuppressed(true)
+			if ghostLoadedForSeq ~= loadSeq then
+				ghostReplay:loadForSession(cfg, activeTrack)
+				ghostLoadedForSeq = loadSeq
+			end
 			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
 			ClientModeState.clear()
+			ghostReplay:clear()
+			ghostLoadedForSeq = -1
 			teardownClientMatch(false)
 			HudState.get().ready = false
 		end
@@ -1078,6 +1093,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 
 			if snapshot.resetSeq > lastResetSeq then
 				lastResetSeq = snapshot.resetSeq
+				ghostReplay:reset()
 				KartSolver.applyNetState(localState, snapshot.netState, localItemWorld, localFlyableWorld)
 				localRaceTick = localState.race.raceTick
 				if
@@ -1829,6 +1845,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		os.clock()
 	)
 	kartPositionsById[localKartId] = bodyCFrame.Position
+	local renderGhostElapsedSec = if localState.race.raceTick >= RaceState.GO_TICK
+		then RaceState.getRaceElapsedSec(localState.race.raceTick) + alpha * FixedStep.FIXED_DT
+		else 0.0
+	ghostReplay:update(renderGhostElapsedSec, dt, localProgress.totalDistance)
 	FlyablePresentation.sync(flyableVisuals, localFlyableWorld, now, kartPositionsById)
 	if localFlyableWorld.cancelEffects and #localFlyableWorld.cancelEffects > 0 then
 		FlyableHitFx.consume(

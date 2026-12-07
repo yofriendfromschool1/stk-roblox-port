@@ -1034,7 +1034,7 @@ local resultsSummaryLabel = Instance.new("TextLabel")
 resultsSummaryLabel.Name = "Summary"
 resultsSummaryLabel.BackgroundTransparency = 1
 resultsSummaryLabel.Position = UDim2.fromOffset(14, 126)
-resultsSummaryLabel.Size = UDim2.new(1, -28, 1, -140)
+resultsSummaryLabel.Size = UDim2.new(1, -28, 0, 76)
 resultsSummaryLabel.Font = ClassicSkin.FONT_BODY
 resultsSummaryLabel.TextSize = 15
 resultsSummaryLabel.TextColor3 = Color3.fromRGB(235, 240, 250)
@@ -1045,6 +1045,24 @@ resultsSummaryLabel.TextWrapped = true
 resultsSummaryLabel.Text = ""
 resultsSummaryLabel.ZIndex = 27
 resultsSummaryLabel.Parent = resultsInfoBox
+
+local ghostResultBadgeLabel = Instance.new("TextLabel")
+ghostResultBadgeLabel.Name = "GhostResultBadges"
+ghostResultBadgeLabel.BackgroundTransparency = 1
+ghostResultBadgeLabel.Position = UDim2.fromOffset(14, 206)
+ghostResultBadgeLabel.Size = UDim2.new(1, -28, 1, -214)
+ghostResultBadgeLabel.Font = ClassicSkin.FONT_TITLE
+ghostResultBadgeLabel.TextSize = 14
+ghostResultBadgeLabel.TextColor3 = Color3.fromRGB(255, 225, 95)
+ghostResultBadgeLabel.TextStrokeTransparency = 0.25
+ghostResultBadgeLabel.TextXAlignment = Enum.TextXAlignment.Left
+ghostResultBadgeLabel.TextYAlignment = Enum.TextYAlignment.Top
+ghostResultBadgeLabel.TextWrapped = true
+ghostResultBadgeLabel.RichText = true
+ghostResultBadgeLabel.Text = ""
+ghostResultBadgeLabel.Visible = false
+ghostResultBadgeLabel.ZIndex = 27
+ghostResultBadgeLabel.Parent = resultsInfoBox
 
 local resultsBtnBar = Instance.new("Frame")
 resultsBtnBar.Name = "BottomButtons"
@@ -1750,9 +1768,25 @@ footer.TextStrokeTransparency = 0.4
 footer.Text = FOOTER_ATTRIBUTION .. " | F3: Telemetry"
 footer.Parent = hudSafeRoot
 
+-- Live split-time difference against active Time Trial ghost (race_gui.cpp:L493-L559)
+local liveDiffLabel = Instance.new("TextLabel")
+liveDiffLabel.Name = "LiveDifference"
+liveDiffLabel.BackgroundTransparency = 1
+liveDiffLabel.BorderSizePixel = 0
+liveDiffLabel.Font = Enum.Font.Code
+liveDiffLabel.TextXAlignment = Enum.TextXAlignment.Right
+liveDiffLabel.TextYAlignment = Enum.TextYAlignment.Center
+liveDiffLabel.TextColor3 = Color3.fromRGB(105, 255, 0)
+liveDiffLabel.TextStrokeColor3 = Color3.fromRGB(10, 12, 16)
+liveDiffLabel.TextStrokeTransparency = 0.0
+liveDiffLabel.TextScaled = true
+liveDiffLabel.Text = ""
+liveDiffLabel.Visible = false
+liveDiffLabel.ZIndex = 4
+liveDiffLabel.Parent = hudSafeRoot
+
 -- Explicitly inactive blocked RaceGUI / RaceGUIBase elements per docs/hud-spec.md & docs/port-map.md
 local blockedSlots = {
-	{ "LiveDifferenceSlot", "Blocked: LinearWorld / GhostReplay unbuilt" },
 	{ "GoalBannerSlot", "Blocked: SoccerWorld unbuilt" },
 	{ "MessagesSlot", "Blocked: World / Item event feed unbuilt" },
 	{ "MusicDescriptionSlot", "Blocked: MusicManager presentation unbuilt" },
@@ -1841,6 +1875,7 @@ local function layoutStaticElements(vw: number, vh: number, minimapVisible: bool
 	applyRect(speedRoot, cachedSpeedRect)
 	applyRect(timerLabel, RaceHudMath.computeTimerRect(vw, vh))
 	applyRect(lapLabel, RaceHudMath.computeLapRect(vw, vh))
+	applyRect(liveDiffLabel, RaceHudMath.computeLiveDiffRect(vw, vh))
 	local cdRect = RaceHudMath.computeCountdownAnchor(vw, vh)
 	applyRect(countdownLabel, cdRect)
 	subBannerLabel.Position = UDim2.fromOffset(cdRect.x, cdRect.y + cdRect.height + 6)
@@ -2033,6 +2068,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		lastTimerText = ""
 		lapLabel.Visible = false
 		lapLabel.Text = ""
+		liveDiffLabel.Visible = false
 		playerIconRoot.Visible = false
 		minimapRoot.Visible = false
 		powerupRoot.Visible = false
@@ -2080,9 +2116,12 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	local rank, totalKarts = Standings.getRankForId(standingsInput, "local")
 	local inRacePhase = renderHud.ready and RaceState.isRacePhase(renderHud.racePhase :: RaceState.RacePhase)
 	local isMultitouch = getIsTouchLayout()
+	local hasGhostKarts = renderHud.ghostPoses ~= nil and #renderHud.ghostPoses > 0
+	local ghostCount = if renderHud.ghostPoses ~= nil then #renderHud.ghostPoses else 0
 	local vis = RaceHudMath.getModeVisibility(renderHud.raceMode, {
 		isRacePhase = inRacePhase,
-		numKarts = totalKarts,
+		hasGhostKarts = hasGhostKarts,
+		numKarts = math.max(totalKarts, 1 + ghostCount),
 		hasNavMesh = true,
 		isMultitouch = isMultitouch,
 	})
@@ -2142,6 +2181,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		rankLabel.Visible = false
 		timerLabel.Visible = false
 		lapLabel.Visible = false
+		liveDiffLabel.Visible = false
 		playerIconRoot.Visible = false
 		minimapRoot.Visible = false
 		powerupRoot.Visible = false
@@ -2298,6 +2338,21 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	if modeMessage ~= "" then
 		modeMessageLabel.Text = modeMessage
 		modeMessageLabel.TextColor3 = modeMessageColor
+	end
+
+	if
+		not showResults
+		and vis.showLiveDifference
+		and renderHud.ghostLiveDelta ~= nil
+		and renderHud.ghostLiveDelta.valid
+	then
+		local dSec = renderHud.ghostLiveDelta.deltaSec
+		local dr, dg, db = RaceHudMath.computeLiveDiffColor(dSec)
+		liveDiffLabel.TextColor3 = Color3.fromRGB(dr, dg, db)
+		liveDiffLabel.Text = RaceHudMath.formatLiveDelta(dSec)
+		liveDiffLabel.Visible = true
+	else
+		liveDiffLabel.Visible = false
 	end
 
 	-- Edge-triggered lap & false-start notifications (start boost is VFX-only, no text toast)
@@ -2539,7 +2594,25 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			bestColHeader.Visible = true
 			bestColHeader.Text = "Best Lap"
 
-			local sortedFinish = Standings.compute(standingsInput)
+			local standingsForResults: { Standings.StandingsEntry } = table.clone(standingsInput)
+			local ghostIds: { [string]: boolean } = {}
+			if renderHud.ghostFinishRows ~= nil then
+				for _, gr in ipairs(renderHud.ghostFinishRows) do
+					ghostIds[gr.id] = true
+					table.insert(standingsForResults, {
+						id = gr.id,
+						kartId = gr.kartId,
+						displayName = gr.displayName,
+						lap = renderHud.totalLaps,
+						checkpoint = 0,
+						distance = 0,
+						finished = true,
+						finishTime = gr.totalTimeMs / 1000.0,
+						bestLapTicks = math.max(1, math.round((gr.bestLapMs / 1000.0) * FixedStep.PHYSICS_FPS)),
+					})
+				end
+			end
+			local sortedFinish = Standings.compute(standingsForResults)
 			local bestLapOverallTicks = if fl ~= nil and fl.timeTicks > 0 then fl.timeTicks else renderHud.bestLapTicks
 			local bestLapHolder = if fl ~= nil and fl.timeTicks > 0 then fl.holderName else "You"
 			if bestLapOverallTicks > 0 then
@@ -2559,6 +2632,39 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				RaceHudMath.formatStkTime(finSec),
 				activeHudTrack.name or ClientSessionState.get().config.trackId
 			)
+			local grRes = renderHud.ghostRunResult
+			if grRes ~= nil and cfgRaceType == "TIME_TRIAL" then
+				local badgeLines: { string } = {}
+				if grRes.rejectedReason ~= nil then
+					table.insert(badgeLines, '<font color="#C0C8D8">Ghost not saved (debug/invalid run)</font>')
+				else
+					if grRes.isNewPB then
+						local imp = ""
+						if grRes.prevPbMs ~= nil and grRes.totalTimeMs ~= nil then
+							imp = string.format(" (-%.2fs)", (grRes.prevPbMs - grRes.totalTimeMs) / 1000.0)
+						end
+						table.insert(badgeLines, '<font color="#FFD84D"><b>NEW PERSONAL BEST!' .. imp .. "</b></font>")
+					end
+					if grRes.isNewTop10 then
+						local rankStr = if grRes.globalRank ~= nil
+							then string.format(" (#%d)", grRes.globalRank)
+							else ""
+						table.insert(
+							badgeLines,
+							'<font color="#5FE1FF"><b>NEW TOP 10 GLOBAL GHOST UPLOADED!' .. rankStr .. "</b></font>"
+						)
+					end
+					if grRes.storageMode == "session" then
+						table.insert(badgeLines, '<font color="#B0B8C8">Saved locally (this session)</font>')
+					elseif grRes.storageMode == "cloud" then
+						table.insert(badgeLines, '<font color="#8CE8A0">Saved to Cloud</font>')
+					end
+				end
+				ghostResultBadgeLabel.Text = table.concat(badgeLines, "\n")
+				ghostResultBadgeLabel.Visible = #badgeLines > 0
+			else
+				ghostResultBadgeLabel.Visible = false
+			end
 
 			for idx, r in sortedFinish do
 				local row = getOrCreateResultRow(idx)
@@ -2589,7 +2695,11 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				row.bestLapLabel.Text = if rBestTicks > 0
 					then RaceHudMath.formatStkTime(FixedStep.ticksToTime(rBestTicks))
 					else "--:--.--"
-				if holdsFastest then
+				local isGhostRow = ghostIds[r.id] == true
+				if isGhostRow then
+					row.bg.BackgroundColor3 = Color3.fromRGB(95, 200, 255)
+					row.bg.BackgroundTransparency = 0.80
+				elseif holdsFastest then
 					row.bg.BackgroundColor3 = Color3.fromRGB(255, 200, 60)
 					row.bg.BackgroundTransparency = 0.65
 				elseif isLocal then
@@ -2769,9 +2879,11 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 						then Color3.fromRGB(255, 205, 40)
 						else Color3.fromRGB(115, 195, 255)
 				end
+				marker.BackgroundTransparency = 0.0
 				local rIcon = marker:FindFirstChild("KartIcon")
 				if rIcon and rIcon:IsA("ImageLabel") then
 					rIcon.Image = SkinIconResolver.getKartIcon(rp.kartId, activeSkin)
+					rIcon.ImageTransparency = 0.0
 				end
 				local rx, ry = RaceHudMath.projectToMinimap(
 					rp.x,
@@ -2782,6 +2894,31 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 					false
 				)
 				marker.Position = UDim2.fromOffset(rx, ry)
+			end
+		end
+		if renderHud.ghostPoses ~= nil then
+			for _, gp in renderHud.ghostPoses do
+				seenRemoteMm[gp.id] = true
+				local marker = getOrCreateRemoteMinimapMarker(gp.id)
+				marker.Visible = true
+				local gSize = cachedMinimapLayout.aiIconSize
+				marker.Size = UDim2.fromOffset(gSize, gSize)
+				marker.BackgroundColor3 = if gp.isPb then Color3.fromRGB(95, 225, 255) else Color3.fromRGB(255, 200, 75)
+				marker.BackgroundTransparency = 0.35
+				local gIcon = marker:FindFirstChild("KartIcon")
+				if gIcon and gIcon:IsA("ImageLabel") then
+					gIcon.Image = SkinIconResolver.getKartIcon(gp.kartId, activeSkin)
+					gIcon.ImageTransparency = 0.25
+				end
+				local gx, gy = RaceHudMath.projectToMinimap(
+					gp.x,
+					gp.z,
+					arenaBounds,
+					cachedMinimapLayout.width,
+					cachedMinimapLayout.height,
+					false
+				)
+				marker.Position = UDim2.fromOffset(gx, gy)
 			end
 		end
 		for rid, marker in remoteMinimapMarkers do

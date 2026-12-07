@@ -49,6 +49,14 @@ export type ArenaConfig = {
 	team: number?, -- 0 = red, 1 = blue: the human's team (soccer / CTF); nil = auto-balance
 }
 
+export type GhostSlotSelection = {
+	kind: "pb" | "global",
+	userId: number,
+	displayName: string?,
+	kartId: string?,
+	totalTimeMs: number?,
+}
+
 export type SessionConfig = {
 	playMode: PlayMode,
 	raceType: RaceType,
@@ -62,6 +70,7 @@ export type SessionConfig = {
 	-- player is still choosing a cup. The server takes trackId/laps from the cup for every race.
 	gpId: string?,
 	arena: ArenaConfig?,
+	ghostSlots: { GhostSlotSelection }?,
 }
 
 export type MenuState = {
@@ -322,6 +331,42 @@ function MenuFlow.sanitizeSessionConfig(
 		end
 	end
 
+	local ghostSlots: { GhostSlotSelection }? = nil
+	if raceType == "TIME_TRIAL" and type(src.ghostSlots) == "table" then
+		local outSlots: { GhostSlotSelection } = {}
+		local seenSlots: { [string]: boolean } = {}
+		for _, item in src.ghostSlots do
+			if
+				type(item) == "table"
+				and (item.kind == "pb" or item.kind == "global")
+				and type(item.userId) == "number"
+			then
+				local uid = math.floor(item.userId)
+				local dedupKey = item.kind .. "_" .. tostring(uid)
+				if not seenSlots[dedupKey] then
+					seenSlots[dedupKey] = true
+					table.insert(outSlots, {
+						kind = item.kind,
+						userId = uid,
+						displayName = if type(item.displayName) == "string"
+							then string.sub(item.displayName, 1, 48)
+							else nil,
+						kartId = if type(item.kartId) == "string" then string.sub(item.kartId, 1, 32) else nil,
+						totalTimeMs = if type(item.totalTimeMs) == "number"
+							then math.max(1, math.round(item.totalTimeMs))
+							else nil,
+					})
+					if #outSlots >= 2 then
+						break
+					end
+				end
+			end
+		end
+		if #outSlots > 0 then
+			ghostSlots = outSlots
+		end
+	end
+
 	return {
 		playMode = playMode,
 		raceType = raceType,
@@ -333,6 +378,7 @@ function MenuFlow.sanitizeSessionConfig(
 		reverse = reverse,
 		gpId = gpId,
 		arena = arena,
+		ghostSlots = ghostSlots,
 	}
 end
 
@@ -515,6 +561,7 @@ function MenuFlow.selectRaceType(state: MenuState, raceType: RaceType): ()
 	end
 	state.config.raceType = raceType
 	state.config.gpId = nil
+	state.config.ghostSlots = nil
 	if raceType == "TIME_TRIAL" or raceType == "EASTER_EGG_HUNT" then
 		state.config.aiCount = 0
 	elseif raceType == "FOLLOW_THE_LEADER" then
@@ -566,6 +613,9 @@ function MenuFlow.selectTrack(state: MenuState, trackId: string): boolean
 	if trackId ~= MenuFlow.RANDOM_TRACK_ID and not isPlayableTrack(trackId, state.config.raceType) then
 		return false
 	end
+	if state.config.trackId ~= trackId then
+		state.config.ghostSlots = nil
+	end
 	state.config.trackId = trackId
 	-- Picking a track loads its default lap count (tracks/<id>/track.xml default-number-of-laps).
 	local entry = trackEntry(trackId)
@@ -588,17 +638,25 @@ function MenuFlow.selectKart(state: MenuState, kartId: string): boolean
 end
 
 function MenuFlow.setConfig(state: MenuState, patch: { [string]: any }): ()
+	local nextLaps = if patch.laps ~= nil then patch.laps else state.config.laps
+	local nextReverse = if patch.reverse ~= nil then patch.reverse else state.config.reverse
+	local configChanged = (nextLaps ~= state.config.laps) or (nextReverse ~= state.config.reverse)
+	local nextGhostSlots = if patch.ghostSlots ~= nil
+		then patch.ghostSlots
+		elseif configChanged then nil
+		else state.config.ghostSlots
 	local merged = {
 		playMode = state.config.playMode,
 		raceType = state.config.raceType,
 		trackId = state.config.trackId,
 		kartId = state.config.kartId,
 		difficulty = if patch.difficulty ~= nil then patch.difficulty else state.config.difficulty,
-		laps = if patch.laps ~= nil then patch.laps else state.config.laps,
+		laps = nextLaps,
 		aiCount = if patch.aiCount ~= nil then patch.aiCount else state.config.aiCount,
-		reverse = if patch.reverse ~= nil then patch.reverse else state.config.reverse,
+		reverse = nextReverse,
 		gpId = state.config.gpId,
 		arena = if patch.arena ~= nil then patch.arena else state.config.arena,
+		ghostSlots = nextGhostSlots,
 	}
 	state.config = MenuFlow.sanitizeSessionConfig(merged, true)
 end

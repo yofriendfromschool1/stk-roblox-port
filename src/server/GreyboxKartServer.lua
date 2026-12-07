@@ -21,6 +21,10 @@ local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
 local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
+local GhostCodec = require(Shared.replay.GhostCodec)
+local GhostRecorder = require(Shared.replay.GhostRecorder)
+local GhostStore = require("./GhostStore")
+local GhostStoreCore = require(Shared.replay.GhostStoreCore)
 local GreyboxArenaData = require(Shared.track.GreyboxArenaData)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local InputAckClock = require(Shared.net.InputAckClock)
@@ -75,6 +79,7 @@ type PlayerKartEntry = {
 	resetNoticeExpirySec: number,
 	lastDiagLogSec: number,
 	lastLoggedSweepCount: number,
+	ghostRecorder: GhostRecorder.RecorderState?,
 }
 
 local DEBUG_ALLOW_NITRO_GRANT = RunService:IsStudio()
@@ -578,6 +583,7 @@ function GreyboxKartServer.start()
 	telemetryRemote.Parent = remotesFolder
 
 	SettingsStore.bindRemotes(remotesFolder)
+	GhostStore.bindRemotes(remotesFolder)
 
 	local sessionCommandRemote = Instance.new("RemoteEvent")
 	sessionCommandRemote.Name = "SessionCommand"
@@ -951,6 +957,13 @@ function GreyboxKartServer.start()
 		teardownMatchWorld()
 		profile = KartTuning.buildProfileForKart(sessionConfig.kartId, sessionConfig.difficulty)
 		KartAssetHydrator.hydrateKart(profile.kartId)
+		if sessionConfig.raceType == "TIME_TRIAL" and sessionConfig.ghostSlots ~= nil then
+			for _, slot in sessionConfig.ghostSlots do
+				if type(slot.kartId) == "string" and #slot.kartId > 0 then
+					KartAssetHydrator.hydrateKart(slot.kartId)
+				end
+			end
+		end
 		local rt = sessionConfig.raceType
 		local hasAI = (rt == "NORMAL_RACE" or rt == "FOLLOW_THE_LEADER")
 		-- FTL and egg hunts have no laps (follow_the_leader.cpp:L41 setNumLaps(99999); easter_egg_hunt.hpp:L61)
@@ -1035,6 +1048,19 @@ function GreyboxKartServer.start()
 		end
 		for _, entry in entries do
 			entry.player:SetAttribute("OpenKartHeadlights", nil)
+			if rt == "TIME_TRIAL" then
+				local pName = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+				entry.ghostRecorder = GhostRecorder.create({
+					userId = entry.player.UserId,
+					displayName = pName,
+					kartId = sessionConfig.kartId,
+					trackId = sessionConfig.trackId,
+					laps = sessionConfig.laps,
+					reverse = sessionConfig.reverse == true,
+				})
+			else
+				entry.ghostRecorder = nil
+			end
 		end
 		ModeDirector.begin(modeDirector, {
 			raceType = rt,
@@ -1794,6 +1820,9 @@ function GreyboxKartServer.start()
 				for _, entry in entries do
 					entry.state.race.raceTick = tTick
 					entry.state.race.phase = raceClock.phase
+					if entry.ghostRecorder ~= nil then
+						GhostRecorder.markCheated(entry.ghostRecorder, "debug_set_tick")
+					end
 					entry.forceSnapshot = true
 				end
 				return raceClock.phase
@@ -2106,6 +2135,9 @@ function GreyboxKartServer.start()
 				firstEntry.state.linVel = { x = vx, y = vy, z = vz }
 				local _, _, fwd = Math3D.quatBasis(firstEntry.state.rot)
 				firstEntry.state.speed = Math3D.dot(firstEntry.state.linVel, fwd)
+				if firstEntry.ghostRecorder ~= nil then
+					GhostRecorder.markCheated(firstEntry.ghostRecorder, "debug_set_velocity")
+				end
 				firstEntry.forceSnapshot = true
 				return true
 			elseif op == "fireTestBowling" and firstEntry ~= nil then
@@ -2248,8 +2280,75 @@ function GreyboxKartServer.start()
 				return if flyableWorld.nextId > before then before else false
 			elseif op == "grantNitro" and firstEntry ~= nil then
 				KartSolver.addNitro(firstEntry.state, tonumber(a) or 20.0)
+				if firstEntry.ghostRecorder ~= nil then
+					GhostRecorder.markCheated(firstEntry.ghostRecorder, "debug_grant_nitro")
+				end
 				firstEntry.forceSnapshot = true
 				return true
+			elseif op == "simulateTimeTrialGhostRun" then
+				local targetPlayer = if firstEntry ~= nil then firstEntry.player else nil
+				local uid = if targetPlayer ~= nil then targetPlayer.UserId else 1
+				local dName = if targetPlayer ~= nil
+					then (if #targetPlayer.DisplayName > 0 then targetPlayer.DisplayName else targetPlayer.Name)
+					else "StudioPlayer"
+				local tId = if type(a) == "string" and #a > 0 then a else activeTrack.trackId
+				local trk = TrackRegistry.getOriented(tId, false)
+				local pts = trk.drivelineQuadCenters
+				local samples: { GhostCodec.GhostSample } = {}
+				local sampleCount = 80
+				for sIdx = 1, sampleCount do
+					local frac = (sIdx - 1) / math.max(1, sampleCount - 1)
+					local pIdx = math.clamp(1 + math.floor(frac * math.max(1, #pts - 1)), 1, #pts)
+					local pNextIdx = math.min(#pts, pIdx + 1)
+					local pt = pts[pIdx]
+					local ptNext = pts[pNextIdx]
+					local dx = ptNext.x - pt.x
+					local dz = ptNext.z - pt.z
+					local yaw = if (dx * dx + dz * dz) > 1e-6 then math.atan2(dx, dz) else trk.startYawRad
+					table.insert(samples, {
+						pos = { x = pt.x, y = (pt.y or 0) + 0.35, z = pt.z },
+						rot = Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, yaw),
+						steer = math.sin(sIdx * 0.2) * 0.35,
+						skidding = (sIdx >= 20 and sIdx <= 35),
+						nitro = (sIdx >= 40 and sIdx <= 55),
+						zipper = (sIdx >= 56 and sIdx <= 64),
+					})
+				end
+				local totalTimeMs = math.round(((sampleCount - 1) / GhostCodec.SAMPLE_HZ) * 1000)
+				local meta: GhostCodec.GhostMetadata = {
+					userId = uid,
+					displayName = dName,
+					kartId = "tux",
+					trackId = tId,
+					laps = 1,
+					reverse = false,
+					totalTimeMs = totalTimeMs,
+					bestLapMs = totalTimeMs,
+					recordedAt = os.time(),
+					version = GhostCodec.VERSION,
+				}
+				local payload, encErr = GhostCodec.encode(meta, samples)
+				if payload == nil then
+					return { ok = false, err = encErr }
+				end
+				local cfgKey = GhostStoreCore.makeConfigKey(tId, 1, false)
+				local saveRes = GhostStore.submitRunSync(uid, cfgKey, meta, payload)
+				local listRes = GhostStore.listForConfig(uid, cfgKey)
+				return {
+					ok = true,
+					configKey = cfgKey,
+					payloadBytes = #payload,
+					saveResult = saveRes,
+					listCount = #listRes.globalTop10,
+					hasPb = listRes.personalBest ~= nil,
+					slot = {
+						kind = "pb",
+						userId = uid,
+						displayName = dName,
+						kartId = "tux",
+						totalTimeMs = totalTimeMs,
+					},
+				}
 			elseif op == "switchTrack" and type(a) == "string" then
 				local nextConfig = table.clone(sessionConfig)
 				nextConfig.trackId = TrackRegistry.get(a).trackId
@@ -2352,6 +2451,7 @@ function GreyboxKartServer.start()
 			resetNoticeExpirySec = 0,
 			lastDiagLogSec = 0,
 			lastLoggedSweepCount = 0,
+			ghostRecorder = nil,
 		}
 	end
 
@@ -2391,6 +2491,9 @@ function GreyboxKartServer.start()
 		end
 		if DEBUG_ALLOW_NITRO_GRANT and wantsGrantNitro then
 			KartSolver.addNitro(entry.state, profile.nitro.bigContainer)
+			if entry.ghostRecorder ~= nil then
+				GhostRecorder.markCheated(entry.ghostRecorder, "debugGrantNitro")
+			end
 			entry.forceSnapshot = true
 		end
 	end)
@@ -3400,8 +3503,9 @@ function GreyboxKartServer.start()
 					end,
 				})
 				local chkChanged = false
+				local justFin = false
 				if not KartSolver.isRescuing(entry.state) then
-					local stepChanged, _, _justFin, pLapTicks = CheckManager.stepKart(
+					local stepChanged, _, finNow, pLapTicks = CheckManager.stepKart(
 						entry.state.race,
 						activeTrack.checkpoints,
 						KartSolver.getCheckPrevPos(entry.state),
@@ -3409,6 +3513,7 @@ function GreyboxKartServer.start()
 						raceTick,
 						raceClock.totalLaps
 					)
+					justFin = finNow
 					KartSolver.stepCannons(entry.state, activeTrack.cannons)
 					TrackObjectWorld.collideKart(trackObjectWorld, entry.state, itemWorld.elapsedTicks)
 					CheckTrigger.stepKart(
@@ -3437,6 +3542,56 @@ function GreyboxKartServer.start()
 					)
 				end
 				AIController.updateProgress(entry.progress, entry.state.pos, activeTrack.drivelineQuadCenters)
+				if entry.ghostRecorder ~= nil then
+					GhostRecorder.recordTick(entry.ghostRecorder, raceTick, entry.state)
+					if
+						(justFin or entry.state.race.raceFinished)
+						and not entry.ghostRecorder.finalized
+						and entry.state.race.finishTick > RaceState.GO_TICK
+					then
+						local pts = activeTrack.drivelineQuadCenters
+						local trackLenM = 0.0
+						if #pts >= 2 then
+							for idxPt = 1, #pts do
+								local aPt = pts[idxPt]
+								local bPt = pts[(idxPt % #pts) + 1]
+								local dx = bPt.x - aPt.x
+								local dy = (bPt.y or 0) - (aPt.y or 0)
+								local dz = bPt.z - aPt.z
+								trackLenM += math.sqrt(dx * dx + dy * dy + dz * dz)
+							end
+						end
+						local recRes = GhostRecorder.finish(
+							entry.ghostRecorder,
+							entry.state.race.finishTick,
+							entry.state,
+							trackLenM,
+							os.time()
+						)
+						if recRes.ok and recRes.meta ~= nil and recRes.payload ~= nil then
+							local cfgKey = GhostStoreCore.makeConfigKey(
+								sessionConfig.trackId,
+								sessionConfig.laps,
+								sessionConfig.reverse == true
+							)
+							GhostStore.submitRunAsync(entry.player, cfgKey, recRes.meta, recRes.payload)
+						else
+							local totMs = math.max(
+								1,
+								math.round(RaceState.getRaceElapsedSec(entry.state.race.finishTick) * 1000.0)
+							)
+							GhostStore.notifyRunResult(entry.player, {
+								rejectedReason = recRes.reason or "invalid",
+								persisted = false,
+								storageMode = "session",
+								isNewPB = false,
+								isNewTop10 = false,
+								totalTimeMs = totMs,
+								bestLapMs = totMs,
+							})
+						end
+					end
+				end
 				table.insert(collisionParticipants, { id = kartId, state = entry.state })
 				if racePhase ~= prevPhase or chkChanged or #events > 0 then
 					entry.forceSnapshot = true

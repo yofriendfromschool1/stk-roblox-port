@@ -24,6 +24,42 @@ export type FastestLapRecord = {
 	receivedAtSec: number,
 }
 
+export type GhostMinimapPose = {
+	id: string,
+	kartId: string,
+	x: number,
+	z: number,
+	isPb: boolean,
+	label: string,
+}
+
+export type GhostLiveDelta = {
+	valid: boolean,
+	deltaSec: number,
+	label: string,
+}
+
+export type GhostFinishRow = {
+	id: string,
+	displayName: string,
+	kartId: string,
+	totalTimeMs: number,
+	bestLapMs: number,
+	isPb: boolean,
+}
+
+export type GhostRunResultPayload = {
+	isNewPB: boolean?,
+	prevPbMs: number?,
+	isNewTop10: boolean?,
+	globalRank: number?,
+	persisted: boolean?,
+	storageMode: ("cloud" | "session")?,
+	totalTimeMs: number?,
+	bestLapMs: number?,
+	rejectedReason: string?,
+}
+
 export type RaceHudPayload = {
 	racePhase: RaceState.RacePhase,
 	raceTick: number,
@@ -79,6 +115,10 @@ export type InterpolatedHudState = {
 	resetSeq: number,
 	wrongWay: boolean,
 	headlightsOn: boolean,
+	ghostPoses: { GhostMinimapPose }?,
+	ghostLiveDelta: GhostLiveDelta?,
+	ghostFinishRows: { GhostFinishRow }?,
+	ghostRunResult: GhostRunResultPayload?,
 }
 
 local currentState: InterpolatedHudState = {
@@ -120,6 +160,10 @@ local currentState: InterpolatedHudState = {
 	resetSeq = 0,
 	wrongWay = false,
 	headlightsOn = false,
+	ghostPoses = nil,
+	ghostLiveDelta = nil,
+	ghostFinishRows = nil,
+	ghostRunResult = nil,
 }
 
 local HudState = {}
@@ -164,6 +208,16 @@ end
 
 function HudState.setHeadlightsOn(on: boolean)
 	currentState.headlightsOn = on
+end
+
+function HudState.setGhosts(poses: { GhostMinimapPose }?, liveDelta: GhostLiveDelta?, finishRows: { GhostFinishRow }?)
+	currentState.ghostPoses = poses
+	currentState.ghostLiveDelta = liveDelta
+	currentState.ghostFinishRows = finishRows
+end
+
+function HudState.setGhostRunResult(result: GhostRunResultPayload?)
+	currentState.ghostRunResult = result
 end
 
 function HudState.setHeadlightsToggleHandler(fn: (() -> ())?)

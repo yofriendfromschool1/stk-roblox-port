@@ -90,6 +90,7 @@ local suites = {
 	{ name = "ArenaFixes", tests = require("./ArenaFixes.spec") },
 	{ name = "TeamModeParity", tests = require("./TeamModeParity.spec") },
 	{ name = "ResultsAndHeadlights", tests = require("./ResultsAndHeadlights.spec") },
+	{ name = "GhostReplay", tests = require("./GhostReplay.spec") },
 }
 
 local passed = 0

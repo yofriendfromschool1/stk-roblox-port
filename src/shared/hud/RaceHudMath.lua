@@ -1092,4 +1092,47 @@ function RaceHudMath.computeWrongWayRect(viewportW: number, viewportH: number, f
 	}
 end
 
+-- Live split-time difference formatting & color ramp (race_gui.cpp:L510-L559).
+function RaceHudMath.formatLiveDelta(deltaSec: number): string
+	local sign = if deltaSec < 0.0 then "-" else "+"
+	local absVal = math.abs(deltaSec)
+	if absVal >= 60.0 then
+		local mins = math.floor(absVal / 60.0)
+		local secs = absVal - mins * 60.0
+		return string.format("%s%d:%05.2f", sign, mins, secs)
+	end
+	return string.format("%s%.2fs", sign, absVal)
+end
+
+function RaceHudMath.computeLiveDiffColor(deltaSec: number): (number, number, number)
+	if deltaSec > 2.5 then
+		return 255, 0, 0
+	elseif deltaSec > 1.0 then
+		return 255, 60, 0
+	elseif deltaSec > 0.3 then
+		return 255, 120, 0
+	elseif deltaSec > 0.0 then
+		return 255, 180, 0
+	elseif deltaSec > -0.3 then
+		return 210, 230, 0
+	elseif deltaSec > -1.0 then
+		return 105, 255, 0
+	elseif deltaSec > -2.5 then
+		return 0, 210, 30
+	end
+	return 0, 160, 60
+end
+
+function RaceHudMath.computeLiveDiffRect(viewportW: number, viewportH: number): HudRect
+	local lapRect = RaceHudMath.computeLapRect(viewportW, viewportH)
+	local h = math.clamp(math.floor(viewportH * 0.04), 22, 34)
+	local w = math.floor(h * 5.6)
+	return {
+		x = math.max(0, viewportW - RaceHudMath.TIMER_MARGIN_RIGHT - w),
+		y = lapRect.y + lapRect.height + 4,
+		width = w,
+		height = h,
+	}
+end
+
 return table.freeze(RaceHudMath)

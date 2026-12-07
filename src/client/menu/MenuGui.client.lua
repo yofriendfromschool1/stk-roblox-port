@@ -18,6 +18,7 @@ local KartTuning = require(Shared.KartTuning)
 local OnlineFlow = require("./online/OnlineFlow")
 local MenuBackdrop = require("./MenuBackdrop")
 local GrandPrixData = require(Shared.race.modes.GrandPrixData)
+local GhostPickerPanel = require("./GhostPickerPanel")
 local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OptionsPanel = require("./OptionsPanel")
@@ -454,6 +455,7 @@ local arenaOptionBtn: TextButton
 local lapsRowFrame: Frame
 local reverseRowLabel: TextLabel
 local reverseToggleBtn: TextButton
+local ghostPicker: GhostPickerPanel.Handle? = nil
 local refreshTrackGrid: () -> () = function() end
 local updateModeGridLayout: () -> () = function() end
 local modeDiffButtons: { [string]: TextButton } = {}
@@ -540,6 +542,22 @@ local function renderScreen()
 		if reverseToggleBtn then
 			ClassicSkin.setButtonText(reverseToggleBtn, if cfg.reverse then "On" else "Off")
 			ClassicSkin.setButtonSelected(reverseToggleBtn, cfg.reverse == true)
+		end
+		local isTimeTrial = cfg.raceType == "TIME_TRIAL" and not isGpConfig
+		if isTimeTrial then
+			lapsRowFrame.Position = UDim2.new(0, 24, 0.14, 0)
+			reverseRowLabel.Position = UDim2.new(0, 210, 0.27, 0)
+			reverseToggleBtn.Position = UDim2.new(0, 24, 0.27, 0)
+		else
+			lapsRowFrame.Position = UDim2.new(0, 24, 0.22, 0)
+			reverseRowLabel.Position = UDim2.new(0, 210, 0.62, 0)
+			reverseToggleBtn.Position = UDim2.new(0, 24, 0.62, 0)
+		end
+		if ghostPicker ~= nil then
+			ghostPicker.setVisible(isTimeTrial)
+			if isTimeTrial and menuState.screen == "CONFIG" then
+				ghostPicker.refresh(cfg)
+			end
 		end
 	end
 	if menuState.screen == "OPTIONS" then
@@ -1370,6 +1388,11 @@ trackConn(reverseToggleBtn.Activated:Connect(function()
 	MenuFlow.setConfig(menuState, { reverse = not menuState.config.reverse })
 	renderScreen()
 end))
+
+ghostPicker = GhostPickerPanel.create(configCard, trackConn, function(slots)
+	MenuFlow.setConfig(menuState, { ghostSlots = slots })
+	renderScreen()
+end)
 
 arenaLimitBtn = ClassicSkin.makeGlassButton(
 	configCard,

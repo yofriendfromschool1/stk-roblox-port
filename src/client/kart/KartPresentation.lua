@@ -105,6 +105,8 @@ export type VisualKart = {
 	lastBombTicksLeft: number,
 	-- Attachment zoom-in (attachment.cpp:L139-L140, L612-L653), anchored to the render clock when the attachment appears.
 	zoomLatch: AttachmentZoomMath.ZoomLatch,
+	isGhost: boolean?,
+	ghostTransparency: number?,
 }
 
 -- Swatter part name -> joint index in SwatterAnimData (Arm, Hand, Swatter, Swatter.001).
@@ -1057,7 +1059,7 @@ function KartPresentation.applySkinVariant(visual: VisualKart, variantOrIdx: (st
 end
 
 function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: SettingsSchema.GraphicsSettings)
-	local shadowsEnabled = graphics.shadows > 0
+	local shadowsEnabled = (not visual.isGhost) and (graphics.shadows > 0)
 	-- KartGfx reads these every frame (STK importance gating and dynamic lights)
 	visual.model:SetAttribute("OpenKartParticlesLevel", graphics.particles)
 	visual.model:SetAttribute("OpenKartDynamicLights", graphics.dynamicLights)
@@ -1066,7 +1068,7 @@ function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: Sett
 		visual.gfx.skidLight.Enabled = false
 	end
 	visual.lastKartHighlightSetting = graphics.kartHighlight
-	if visual.variantHighlight ~= nil and visual.appliedTeam == nil then
+	if not visual.isGhost and visual.variantHighlight ~= nil and visual.appliedTeam == nil then
 		visual.variantHighlight.Enabled = graphics.kartHighlight
 	end
 	for _, sub in ipairs(visual.staticParts) do
@@ -1074,6 +1076,60 @@ function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: Sett
 	end
 	for _, wheel in ipairs(visual.wheels) do
 		wheel.part.CastShadow = shadowsEnabled
+	end
+end
+
+function KartPresentation.applyGhostStyle(visual: VisualKart, tintColor: Color3, transparency: number?)
+	local trans = transparency or 0.45
+	visual.isGhost = true
+	visual.ghostTransparency = trans
+	visual.model:SetAttribute("OpenKartIsGhost", true)
+	for _, sub in ipairs(visual.staticParts) do
+		sub.part.CanCollide = false
+		sub.part.CanQuery = false
+		sub.part.CanTouch = false
+		sub.part.CastShadow = false
+		if sub.part.Name ~= "ChassisRoot" or sub.part.Transparency < 0.99 then
+			sub.part.Transparency = trans
+		end
+	end
+	for _, wheel in ipairs(visual.wheels) do
+		wheel.part.CanCollide = false
+		wheel.part.CanQuery = false
+		wheel.part.CanTouch = false
+		wheel.part.CastShadow = false
+		wheel.part.Transparency = trans
+	end
+	if visual.variantHighlight ~= nil then
+		visual.variantHighlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		visual.variantHighlight.FillColor = tintColor
+		visual.variantHighlight.OutlineColor = tintColor
+		visual.variantHighlight.FillTransparency = 0.65
+		visual.variantHighlight.OutlineTransparency = 0.15
+		visual.variantHighlight.Enabled = true
+	end
+	if visual.nametagLabel ~= nil then
+		visual.nametagLabel.TextColor3 = tintColor
+		visual.nametagLabel.TextStrokeColor3 = Color3.fromRGB(10, 14, 22)
+		visual.nametagLabel.TextStrokeTransparency = 0.0
+	end
+end
+
+function KartPresentation.setVisible(visual: VisualKart, visible: boolean)
+	local targetTrans = if visible then (visual.ghostTransparency or 0.0) else 1.0
+	for _, sub in ipairs(visual.staticParts) do
+		if sub.part.Name ~= "ChassisRoot" or sub.part.Transparency < 0.99 then
+			sub.part.Transparency = targetTrans
+		end
+	end
+	for _, wheel in ipairs(visual.wheels) do
+		wheel.part.Transparency = targetTrans
+	end
+	if visual.variantHighlight ~= nil then
+		visual.variantHighlight.Enabled = visible and (visual.isGhost == true or visual.lastKartHighlightSetting)
+	end
+	if visual.nametagGui ~= nil then
+		visual.nametagGui.Enabled = visible
 	end
 end
 
