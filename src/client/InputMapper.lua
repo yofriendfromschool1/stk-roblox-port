@@ -68,7 +68,6 @@ export type LiveOptions = {
 	getTouchState: (() -> TouchState?)?,
 	onToggleDebugHud: (() -> ())?,
 	onToggleLocalMode: (() -> ())?,
-	onToggleHeadlights: (() -> ())?,
 	onPause: (() -> ())?,
 }
 
@@ -371,6 +370,7 @@ end
 
 function InputMapper.createLive(options: LiveOptions): LiveMapper
 	local GuiService = game:GetService("GuiService")
+	local Players = game:GetService("Players")
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local UserInputService = game:GetService("UserInputService")
 	local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -382,6 +382,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 
 	local resetPulse = false
 	local grantNitroPulse = false
+	local firePulse = false
 	local connectedGamepads: { Enum.UserInputType } = UserInputService:GetConnectedGamepads()
 	local lastActiveSlot: Enum.UserInputType? = nil
 	local gamepadButtonsBySlot: { [Enum.UserInputType]: { [string]: boolean } } = {}
@@ -491,6 +492,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				return
 			end
 			local rescueBtn = resolveKeyCode(currentBindings.gamepad.rescue)
+			local fireBtn = resolveKeyCode(currentBindings.gamepad.fire)
 			if
 				not suppressed
 				and (
@@ -500,6 +502,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				)
 			then
 				resetPulse = true
+			elseif not suppressed and fireBtn ~= nil and inputObj.KeyCode == fireBtn then
+				firePulse = true
 			end
 			return
 		end
@@ -507,15 +511,14 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			return
 		end
 		local rescueKey = resolveKeyCode(currentBindings.keyboard.rescue)
+		local fireKey = resolveKeyCode(currentBindings.keyboard.fire)
 		if
 			not suppressed
 			and ((rescueKey ~= nil and inputObj.KeyCode == rescueKey) or inputObj.KeyCode == Enum.KeyCode.Backspace)
 		then
 			resetPulse = true
-		elseif not suppressed and (inputObj.KeyCode == Enum.KeyCode.H or inputObj.KeyCode == Enum.KeyCode.DPadDown) then
-			if options.onToggleHeadlights then
-				options.onToggleHeadlights()
-			end
+		elseif not suppressed and fireKey ~= nil and inputObj.KeyCode == fireKey then
+			firePulse = true
 		elseif inputObj.KeyCode == Enum.KeyCode.P or inputObj.KeyCode == Enum.KeyCode.ButtonStart then
 			if options.onPause then
 				options.onPause()
@@ -541,10 +544,26 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		end
 	end)
 
+	local simFireConn: RBXScriptConnection? = nil
+	if options.isStudio then
+		local localPlayer = Players.LocalPlayer
+		if localPlayer then
+			simFireConn = localPlayer:GetAttributeChangedSignal("SimulatedFirePulse"):Connect(function()
+				if localPlayer:GetAttribute("SimulatedFirePulse") == true then
+					localPlayer:SetAttribute("SimulatedFirePulse", nil)
+					if not suppressed then
+						firePulse = true
+					end
+				end
+			end)
+		end
+	end
+
 	local function sample(): (KartInput, boolean, boolean, boolean)
 		if suppressed then
 			resetPulse = false
 			grantNitroPulse = false
+			firePulse = false
 			return {
 				accel = 0,
 				brake = false,
@@ -618,6 +637,10 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		end
 
 		local combined = InputMapper.combine(kbMapped, gpMapped, touchMapped)
+		if firePulse then
+			combined.kartInput.fire = true
+			firePulse = false
+		end
 		return combined.kartInput, combined.reset, combined.grantNitro, combined.lookBack
 	end
 
@@ -660,6 +683,9 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		disconnectedConn:Disconnect()
 		beganConn:Disconnect()
 		endedConn:Disconnect()
+		if simFireConn ~= nil then
+			simFireConn:Disconnect()
+		end
 	end
 
 	return {

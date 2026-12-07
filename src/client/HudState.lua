@@ -114,7 +114,6 @@ export type InterpolatedHudState = {
 	rescueTicks: number,
 	resetSeq: number,
 	wrongWay: boolean,
-	headlightsOn: boolean,
 	ghostPoses: { GhostMinimapPose }?,
 	ghostLiveDelta: GhostLiveDelta?,
 	ghostFinishRows: { GhostFinishRow }?,
@@ -159,7 +158,6 @@ local currentState: InterpolatedHudState = {
 	rescueTicks = 0,
 	resetSeq = 0,
 	wrongWay = false,
-	headlightsOn = false,
 	ghostPoses = nil,
 	ghostLiveDelta = nil,
 	ghostFinishRows = nil,
@@ -168,7 +166,6 @@ local currentState: InterpolatedHudState = {
 
 local HudState = {}
 local pauseHandler: (() -> ())? = nil
-local headlightsToggleHandler: (() -> ())? = nil
 local pausedListeners: { (paused: boolean) -> () } = {}
 
 function HudState.setFastestLap(record: FastestLapRecord?)
@@ -206,10 +203,6 @@ function HudState.requestPause()
 	end
 end
 
-function HudState.setHeadlightsOn(on: boolean)
-	currentState.headlightsOn = on
-end
-
 function HudState.setGhosts(poses: { GhostMinimapPose }?, liveDelta: GhostLiveDelta?, finishRows: { GhostFinishRow }?)
 	currentState.ghostPoses = poses
 	currentState.ghostLiveDelta = liveDelta
@@ -218,16 +211,6 @@ end
 
 function HudState.setGhostRunResult(result: GhostRunResultPayload?)
 	currentState.ghostRunResult = result
-end
-
-function HudState.setHeadlightsToggleHandler(fn: (() -> ())?)
-	headlightsToggleHandler = fn
-end
-
-function HudState.requestToggleHeadlights()
-	if headlightsToggleHandler ~= nil then
-		headlightsToggleHandler()
-	end
 end
 
 function HudState.publish(

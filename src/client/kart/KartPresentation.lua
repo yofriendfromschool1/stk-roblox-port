@@ -1140,6 +1140,7 @@ end
 
 -- Clears every effect of a kart that is kept alive but taken out of the race.
 function KartPresentation.reset(visual: VisualKart)
+	KartPresentation.setHeadlights(visual, false)
 	KartPresentation.applyTeamColor(visual, nil)
 	SwatterVisualMath.resetFlingLatch(visual.flingLatch)
 	SwatterVisualMath.resetFrameSmoother(visual.swatterSmoother)

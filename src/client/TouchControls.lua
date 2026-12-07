@@ -103,6 +103,7 @@ function TouchControls.create(options: Options?): Controller
 	local touchModel = TouchControlsMath.new(TouchControlsMath.buttonsForMode(activeMode))
 	local fingers: { [InputObject]: number } = {}
 	local resetPulse = false
+	local firePulse = false
 	local tiltAxisX = 0.0
 	local orientation = 0.0
 	local lastDeviceCFrame: CFrame? = nil
@@ -245,11 +246,28 @@ function TouchControls.create(options: Options?): Controller
 	makeAction("fire", "Fire", "", 1, 1)
 	makeAction("lookBack", "LookBack", TEX_WING_MIRROR, 1, 0)
 
-	-- The fire button shows the held powerup (nothing when empty-handed) with its count, and the
-	-- nitro button swaps to the empty art without energy (race_gui_multitouch.cpp:L461-L486, L529-L546)
+	-- The fire button shows the held powerup (or a HORN prompt when empty-handed) and stays visible
+	-- and tappable at all times so players can honk with no item held.
 	local fireButton = frames.fire
+	fireButton.Active = true
+	fireButton.Visible = true
 	local fireIcon = fireButton:FindFirstChild("Icon") :: ImageLabel
 	local nitroIcon = frames.nitro:FindFirstChild("Icon") :: ImageLabel
+	local fireHornLabel = Instance.new("TextLabel")
+	fireHornLabel.Name = "HornLabel"
+	fireHornLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	fireHornLabel.Position = UDim2.fromScale(0.5, 0.5)
+	fireHornLabel.Size = UDim2.fromScale(0.78, 0.42)
+	fireHornLabel.BackgroundTransparency = 1
+	fireHornLabel.Font = Enum.Font.GothamBold
+	fireHornLabel.Text = "HORN"
+	fireHornLabel.TextScaled = true
+	fireHornLabel.TextColor3 = Color3.fromRGB(240, 245, 255)
+	fireHornLabel.TextTransparency = 0.15
+	fireHornLabel.TextStrokeTransparency = 0.25
+	fireHornLabel.TextStrokeColor3 = Color3.fromRGB(20, 24, 34)
+	fireHornLabel.ZIndex = 2
+	fireHornLabel.Parent = fireButton
 	local fireCount = Instance.new("TextLabel")
 	fireCount.Name = "Count"
 	fireCount.Size = UDim2.fromScale(0.5, 0.5)
@@ -264,16 +282,21 @@ function TouchControls.create(options: Options?): Controller
 	local function refreshHudButtons()
 		local hud = HudState.get()
 		local skin = ClientSettingsState.get().ui.skin :: any
-		local holding = hud.heldPowerup > 0 and hud.heldPowerupCount > 0 and not hud.raceFinished
-		backgrounds.fire.Visible = holding
-		fireIcon.Visible = holding
-		if holding then
+		local st = TouchControlsMath.computeFireButtonState(hud.heldPowerup, hud.heldPowerupCount, hud.raceFinished)
+		fireButton.Visible = st.visible
+		fireButton.Active = st.active
+		backgrounds.fire.Visible = st.showBackground
+		backgrounds.fire.ImageTransparency = st.backgroundTransparency
+		fireIcon.Visible = st.showItemIcon
+		if st.showItemIcon then
 			fireIcon.Image = SkinIconResolver.getPowerupIcon(hud.heldPowerup, skin)
 		end
-		fireCount.Visible = holding and hud.heldPowerupCount > 1
+		fireHornLabel.Visible = st.showHornGlyph
+		fireCount.Visible = st.showCount
 		fireCount.Text = tostring(hud.heldPowerupCount)
 		nitroIcon.Image = if hud.nitroEnergy > 0 then TEX_NITRO else TEX_NITRO_EMPTY
 	end
+	refreshHudButtons()
 
 	-- "Buttons" layout: OpenKart only (docs/divergences.md)
 	local arrowGroup = makeFrame(gui, "ArrowButtons")
@@ -361,6 +384,9 @@ function TouchControls.create(options: Options?): Controller
 		if edges.pressed.rescue then
 			resetPulse = true
 		end
+		if edges.pressed.fire then
+			firePulse = true
+		end
 		applyVisuals()
 		-- Last, because pausing resets these controls
 		if edges.pressed.escape and options ~= nil and options.onPause ~= nil then
@@ -372,6 +398,7 @@ function TouchControls.create(options: Options?): Controller
 		table.clear(fingers)
 		TouchControlsMath.reset(touchModel)
 		resetPulse = false
+		firePulse = false
 		tiltAxisX = 0.0
 		orientation = 0.0
 		lastDeviceCFrame = nil
@@ -445,6 +472,7 @@ function TouchControls.create(options: Options?): Controller
 		sliderFrame.Visible = visible.upDownSlider
 		arrowGroup.Visible = visible.arrowButtons
 		gui:SetAttribute("TouchControlsMode", activeMode)
+		refreshHudButtons()
 		applyVisuals()
 	end
 
@@ -483,6 +511,20 @@ function TouchControls.create(options: Options?): Controller
 		return nil
 	end
 
+	table.insert(
+		connections,
+		fireButton.InputBegan:Connect(function(inputObj: InputObject)
+			if not gui.Enabled or inputObj.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			local id = fingers[inputObj] or allocateFinger()
+			if id == nil then
+				return
+			end
+			fingers[inputObj] = id
+			feed(id, inputObj.Position.X, inputObj.Position.Y, true)
+		end)
+	)
 	table.insert(
 		connections,
 		UserInputService.TouchStarted:Connect(function(inputObj: InputObject, gameProcessed: boolean)
@@ -606,11 +648,12 @@ function TouchControls.create(options: Options?): Controller
 			upDownAxisY = if usesTilt then readout.upDownAxisY else nil,
 			drift = readout.drift,
 			nitro = readout.nitro,
-			fire = readout.fire,
+			fire = readout.fire or firePulse,
 			lookBack = readout.lookBack,
 			reset = resetPulse,
 		}
 		resetPulse = false
+		firePulse = false
 		return snapshot
 	end
 

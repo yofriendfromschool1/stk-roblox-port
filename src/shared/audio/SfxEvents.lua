@@ -1,8 +1,8 @@
 --!strict
 -- src/shared/audio/SfxEvents.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from src/karts/kart.cpp:L2268-L2302, L2500-L2525, L2637-L2647, L2682-L2725,
--- src/items/powerup.cpp:L167-L193, L379-L383, src/items/attachment.cpp:L554-L555, L679-L683,
+-- ported from src/karts/kart.cpp:L174, L1645-L1661, L2268-L2302, L2500-L2539, L2637-L2647, L2682-L2725,
+-- src/items/powerup.cpp:L167-L193, L379-L383, L482-L487, src/items/attachment.cpp:L554-L555, L679-L683,
 -- src/items/swatter.cpp:L190-L192, src/items/plunger.cpp:L210,
 -- src/modes/world_status.cpp:L277-L354 (countdown), src/karts/controller/player_controller.cpp:L331-L345,
 -- and src/karts/controller/local_player_controller.cpp:L88-L93 (STK 1.5).
@@ -82,7 +82,25 @@ export type StepOutput = {
 	loopTransitions: { LoopTransition },
 }
 
+export type HornInput = {
+	fireDown: boolean,
+	heldPowerup: number?,
+	heldPowerupCount: number?,
+	racePhase: string?,
+	inputSuppressed: boolean?,
+	raceFinished: boolean?,
+	isPlaying: boolean?,
+}
+
+export type HornTracker = {
+	prevFireDown: boolean,
+	clockSec: number,
+	cooldownUntilSec: number,
+}
+
 local SfxEvents = {}
+
+SfxEvents.HORN_COOLDOWN_SEC = 0.50
 
 local function cloneSnapshot(s: KartAudioSnapshot): KartAudioSnapshot
 	return {
@@ -422,6 +440,46 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 		oneShots = oneShots,
 		loopTransitions = loopTransitions,
 	}
+end
+
+function SfxEvents.createHornTracker(): HornTracker
+	return {
+		prevFireDown = false,
+		clockSec = 0.0,
+		cooldownUntilSec = 0.0,
+	}
+end
+
+function SfxEvents.resetHornTracker(tracker: HornTracker)
+	tracker.prevFireDown = false
+	tracker.clockSec = 0.0
+	tracker.cooldownUntilSec = 0.0
+end
+
+-- Ported from src/items/powerup.cpp:L482-L487 and src/karts/kart.cpp:L1645-L1661, L2530-L2539 (STK 1.5 rev 18627).
+-- Fires on rising-edge Fire when empty-handed (or during countdown start phase), with non-overlap cooldown.
+function SfxEvents.stepHorn(tracker: HornTracker, input: HornInput, dt: number): boolean
+	tracker.clockSec += math.max(0.0, dt)
+	local fireDown = input.fireDown == true
+	local fireClicked = fireDown and not tracker.prevFireDown
+	tracker.prevFireDown = fireDown
+
+	if not fireClicked or input.raceFinished == true or input.inputSuppressed == true then
+		return false
+	end
+
+	local inStartPhase = input.racePhase ~= nil and RaceState.isStartPhase(input.racePhase :: any)
+	local holdingItem = (input.heldPowerup or 0) > 0 and (input.heldPowerupCount or 0) > 0
+	if holdingItem and not inStartPhase then
+		return false
+	end
+
+	if input.isPlaying == true or tracker.clockSec < tracker.cooldownUntilSec then
+		return false
+	end
+
+	tracker.cooldownUntilSec = tracker.clockSec + SfxEvents.HORN_COOLDOWN_SEC
+	return true
 end
 
 return SfxEvents

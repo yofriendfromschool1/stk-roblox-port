@@ -246,31 +246,17 @@ local remoteKartStates = remotePrediction.states
 local remoteKartVisuals: { [string]: KartPresentation.VisualKart } = {}
 local remoteKartProfiles: { [string]: KartTuning.KartProfile } = {}
 local headlightCtrl = HeadlightState.createController()
-local headlightToggleRemote: RemoteEvent? = nil
 
-local function applyHeadlightsToLocalAndAI()
+local function applyHeadlightsToAllKarts()
 	local on = HeadlightState.isEnabled(headlightCtrl)
 	KartPresentation.setHeadlights(visuals, on)
-	HudState.setHeadlightsOn(on)
-	for id, rv in remoteKartVisuals do
-		if KartEffects.isAIKart(id) then
-			KartPresentation.setHeadlights(rv, headlightCtrl.autoEnabled)
-		end
+	for _, rv in remoteKartVisuals do
+		KartPresentation.setHeadlights(rv, on)
 	end
 end
 
-local function toggleLocalHeadlights()
-	if ClientSessionState.get().phase ~= "RACING" then
-		return
-	end
-	local on = HeadlightState.toggle(headlightCtrl)
-	KartPresentation.setHeadlights(visuals, on)
-	HudState.setHeadlightsOn(on)
-	if headlightToggleRemote ~= nil then
-		headlightToggleRemote:FireServer(on)
-	end
-end
-HudState.setHeadlightsToggleHandler(toggleLocalHeadlights)
+HeadlightState.onTrackChanged(headlightCtrl, activeTrack.trackId, activeTrack.environment)
+applyHeadlightsToAllKarts()
 local kartEffects = KartEffects.create()
 local remoteInterpBuffers: { [string]: RemoteInterp.Buffer } = {}
 local sfxPlayer = SfxPlayer.create()
@@ -281,7 +267,9 @@ local matchAudioReady = true
 -- a player joining mid-race would otherwise hear it.
 local raceStateSynced = false
 local localAudioTracker = SfxEvents.createTracker()
+local localHornTracker = SfxEvents.createHornTracker()
 local remoteAudioTrackers: { [string]: SfxEvents.AudioTracker } = {}
+SfxPlayer.prepareKartHorn(sfxPlayer, "local", visuals.model.PrimaryPart or visuals.staticParts[1].part, true)
 
 local localStepper = FixedStep.new()
 local localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
@@ -396,11 +384,16 @@ local lastCorrectionErrMeters = 0.0
 local lastReplayedTicks = 0
 local inputHistory: { InputHistoryEntry } = {}
 
-local function reloadOrientedTrack()
+local function reloadOrientedTrack(overrideTrackId: string?, overrideReverse: boolean?)
 	local rawId = Workspace:GetAttribute("OpenKartActiveTrack")
 	local revAttr = Workspace:GetAttribute("OpenKartActiveTrackReverse")
-	local trackId = if type(rawId) == "string" then rawId else TrackRegistry.DEFAULT_TRACK_ID
-	local isReverse = (revAttr == true) or (ClientSessionState.get().config.reverse == true)
+	local trackId = if type(overrideTrackId) == "string"
+		then overrideTrackId
+		elseif type(rawId) == "string" then rawId
+		else TrackRegistry.DEFAULT_TRACK_ID
+	local isReverse = if overrideReverse ~= nil
+		then overrideReverse
+		else (revAttr == true) or (ClientSessionState.get().config.reverse == true)
 	activeTrack = TrackRegistry.getOriented(trackId, isReverse)
 	ItemEffectState.setActiveCannons(activeTrack.cannons)
 	SurfaceMaterials.setActive(trackId)
@@ -408,7 +401,7 @@ local function reloadOrientedTrack()
 		TrackEnvironment.apply(trackId)
 	end
 	HeadlightState.onTrackChanged(headlightCtrl, trackId, activeTrack.environment)
-	applyHeadlightsToLocalAndAI()
+	applyHeadlightsToAllKarts()
 	cachedWorldQuery = nil
 	localItemWorld =
 		ItemWorld.fromArenaSpec(activeTrack :: any, ClientSessionState.get().config.raceType or "NORMAL_RACE")
@@ -515,7 +508,6 @@ inputMapper = InputMapper.createLive({
 		SkidVisualSmoothing.reset(skidSmoothing)
 		table.clear(inputHistory)
 	end,
-	onToggleHeadlights = toggleLocalHeadlights,
 })
 
 local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean)
@@ -531,8 +523,23 @@ local clientAssetsLoadedRemote =
 AssetPreloader.warmupSharedAssetsAsync()
 local localP2InputRemote = remotesFolder:WaitForChild("LocalP2Input", 10) :: RemoteEvent?
 local fastestLapRemote = remotesFolder:WaitForChild("FastestLap", 10) :: RemoteEvent?
-headlightToggleRemote = remotesFolder:WaitForChild("HeadlightToggle", 10) :: RemoteEvent?
+local hornRemote = remotesFolder:WaitForChild(GreyboxProtocol.HORN_REMOTE, 10) :: RemoteEvent?
 local lastP2SentTime = 0.0
+if hornRemote then
+	hornRemote.OnClientEvent:Connect(function(kartKey: any)
+		if type(kartKey) ~= "string" or not matchAudioReady then
+			return
+		end
+		if kartKey == tostring(localPlayer.UserId) then
+			return
+		end
+		local rv = remoteKartVisuals[kartKey]
+		if rv ~= nil then
+			local remotePart = rv.model.PrimaryPart or (rv.staticParts[1] and rv.staticParts[1].part)
+			SfxPlayer.playHorn(sfxPlayer, kartKey, remotePart, false)
+		end
+	end)
+end
 local trackObjectsRemote = remotesFolder:WaitForChild("TrackObjects", 10) :: RemoteEvent?
 if trackObjectsRemote then
 	trackObjectsRemote.OnClientEvent:Connect(function(entries: any)
@@ -633,6 +640,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 		end
 	end
 	SfxEvents.resetTracker(localAudioTracker)
+	SfxEvents.resetHornTracker(localHornTracker)
 	table.clear(remoteAudioTrackers)
 	table.clear(inputHistory)
 	pendingSnapshot = nil
@@ -654,7 +662,10 @@ local function prepareMatchWorldForRace(cfg: any)
 	-- Keep input/render suppressed while hydrating and rebuilding models (prevents re-entrant yield/Parent-locked errors)
 	inputMapper.setSuppressed(true)
 	teardownClientMatch(true)
-	reloadOrientedTrack()
+	reloadOrientedTrack(
+		if cfg and type(cfg.trackId) == "string" then cfg.trackId else nil,
+		if cfg then cfg.reverse == true else nil
+	)
 	ClientArenaBall.initForTrack(activeTrack.trackId, if cfg then cfg.raceType else nil)
 	localItemWorld =
 		ItemWorld.fromArenaSpec(activeTrack :: any, if cfg and cfg.raceType then cfg.raceType else "NORMAL_RACE")
@@ -685,6 +696,7 @@ local function prepareMatchWorldForRace(cfg: any)
 		KartPresentation.create(localPlayer, profile, selectedKartId, nil, ClientSettingsState.get().ui.skinVariant)
 	KartPresentation.applyVisualSettings(visuals, ClientSettingsState.get().graphics)
 	KartPresentation.setHeadlights(visuals, HeadlightState.isEnabled(headlightCtrl))
+	SfxPlayer.prepareKartHorn(sfxPlayer, "local", visuals.model.PrimaryPart or visuals.staticParts[1].part, true)
 	visuals.model.Parent = Workspace
 	localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
 	local defPowerup, defCount =
@@ -697,6 +709,7 @@ local function prepareMatchWorldForRace(cfg: any)
 	prevPose = capturePose(localState)
 	currPose = capturePose(localState)
 	SfxEvents.resetTracker(localAudioTracker)
+	SfxEvents.resetHornTracker(localHornTracker)
 	matchAudioReady = true
 	raceStateSynced = false
 end
@@ -768,6 +781,7 @@ if sessionStateRemote then
 				preparedForLoadSeq = loadSeq
 			else
 				SfxEvents.resetTracker(localAudioTracker)
+				SfxEvents.resetHornTracker(localHornTracker)
 				matchAudioReady = true
 				raceStateSynced = false
 			end
@@ -984,6 +998,25 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	end
 	local frameReplayed = -1
 	local solverInput, wantsReset, wantsGrantNitro, lookBack = sampleInput()
+	if matchAudioReady then
+		local hornFired = SfxEvents.stepHorn(localHornTracker, {
+			fireDown = solverInput.fire == true,
+			heldPowerup = localState.heldPowerup,
+			heldPowerupCount = localState.heldPowerupCount,
+			racePhase = localState.race.phase,
+			inputSuppressed = ItemEffectState.isItemUseSuppressed(localState.itemEffect)
+				or KartSolver.isRescuing(localState),
+			raceFinished = localState.race.raceFinished,
+			isPlaying = SfxPlayer.isHornPlaying(sfxPlayer, "local"),
+		}, dt)
+		if hornFired then
+			local localPart = visuals.model.PrimaryPart or (visuals.staticParts[1] and visuals.staticParts[1].part)
+			SfxPlayer.playHorn(sfxPlayer, "local", localPart, true)
+			if hornRemote ~= nil and not localOnlyMode then
+				hornRemote:FireServer()
+			end
+		end
+	end
 	if
 		sessionState.config.playMode == "LOCAL_2P"
 		and localP2InputRemote
@@ -1596,22 +1629,12 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			remoteKartVisuals[rk.id] = rv
 			remoteKartProfiles[rk.id] = rProf
 			KartPresentation.applyVisualSettings(rv, ClientSettingsState.get().graphics)
+			KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
 		else
 			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
 		end
 		KartPresentation.applyTeamColor(rv, TeamColorState.resolve(sessionState.phase, activeArenaSnap, rk.id))
-		local remoteHeadlights = headlightCtrl.autoEnabled
-		local rUid = tonumber(rk.id)
-		if rUid ~= nil then
-			local rPlayer = Players:GetPlayerByUserId(rUid)
-			if rPlayer ~= nil then
-				local attr = rPlayer:GetAttribute("OpenKartHeadlights")
-				if type(attr) == "boolean" then
-					remoteHeadlights = attr
-				end
-			end
-		end
-		KartPresentation.setHeadlights(rv, remoteHeadlights)
+		KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
 		local ibuf = remoteInterpBuffers[rk.id]
 		local sampled = if ibuf then RemoteInterp.sample(ibuf, remoteRenderTime) else nil
 		local drawn: RemoteKartPrediction.Pose = {

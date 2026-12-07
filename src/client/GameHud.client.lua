@@ -1126,27 +1126,6 @@ raceMenuBtn.Activated:Connect(function()
 	HudState.requestPause()
 end)
 
-local headlightsBtn = Instance.new("TextButton")
-headlightsBtn.Name = "HeadlightsBtn"
-headlightsBtn.Position = UDim2.fromOffset(106, 8)
-headlightsBtn.Size = UDim2.fromOffset(92, 28)
-headlightsBtn.BackgroundColor3 = Color3.fromRGB(20, 30, 52)
-headlightsBtn.BackgroundTransparency = 0.2
-headlightsBtn.BorderSizePixel = 0
-headlightsBtn.Font = Enum.Font.GothamBold
-headlightsBtn.TextSize = 12
-headlightsBtn.TextColor3 = Color3.fromRGB(220, 228, 242)
-headlightsBtn.Text = "Lights: OFF"
-headlightsBtn.ZIndex = 12
-headlightsBtn.Parent = hudSafeRoot
-
-local headlightsBtnCorner = Instance.new("UICorner")
-headlightsBtnCorner.CornerRadius = UDim.new(0, 6)
-headlightsBtnCorner.Parent = headlightsBtn
-headlightsBtn.Activated:Connect(function()
-	HudState.requestToggleHeadlights()
-end)
-
 -- Global Display FPS overlay (engine.cpp:L1424, irr_driver.cpp:L1892-L1907)
 local fpsGui = ResponsiveUI.createContentGui("OpenKartFpsGui", 35)
 fpsGui.Parent = playerGui
@@ -2082,7 +2061,6 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		fastestLapBanner.Text = ""
 		finishCard.Visible = false
 		finishShownAtSec = nil
-		headlightsBtn.Visible = false
 		plungerFaceOverlay.Visible = false
 		soccerBallMarker.Visible = false
 		redFlagBaseGhost.Visible = false
@@ -2186,7 +2164,6 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		minimapRoot.Visible = false
 		powerupRoot.Visible = false
 		raceMenuBtn.Visible = false
-		headlightsBtn.Visible = false
 		modeMessageLabel.Visible = false
 		countdownLabel.Visible = false
 		subBannerLabel.Visible = false
@@ -2215,17 +2192,6 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			footer.TextScaled = currentTouchLayout
 			footer.TextXAlignment = if currentTouchLayout then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 			footer.Text = if currentTouchLayout then FOOTER_ATTRIBUTION else FOOTER_ATTRIBUTION .. " | F3: Telemetry"
-		end
-		headlightsBtn.Visible = true
-		headlightsBtn.Position = if currentTouchLayout then UDim2.fromOffset(8, 8) else UDim2.fromOffset(106, 8)
-		if renderHud.headlightsOn then
-			headlightsBtn.Text = "Lights: ON"
-			headlightsBtn.TextColor3 = Color3.fromRGB(255, 224, 110)
-			headlightsBtn.BackgroundColor3 = Color3.fromRGB(58, 48, 18)
-		else
-			headlightsBtn.Text = "Lights: OFF"
-			headlightsBtn.TextColor3 = Color3.fromRGB(210, 220, 236)
-			headlightsBtn.BackgroundColor3 = Color3.fromRGB(20, 30, 52)
 		end
 		-- Multitouch hides the speedometer but keeps the nitro meter beside its button
 		local showEnergy = showSpeedEnergy or (currentTouchLayout and inRacePhase)

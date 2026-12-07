@@ -2,6 +2,7 @@
 -- tests/SfxEvents.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+local InputMapper = require("../src/client/InputMapper")
 local ItemEffectState = require("../src/shared/sim/ItemEffectState")
 local ItemTuning = require("../src/shared/ItemTuning")
 local MusicCatalog = require("../src/shared/audio/MusicCatalog")
@@ -784,6 +785,148 @@ table.insert(tests, {
 		assertEqual(MusicDirector.isSfxEnabled(true, 0.85, 0.85), false, "muted")
 		assertEqual(MusicDirector.isSfxEnabled(false, 0.0, 0.85), false, "sfx slider zero")
 		assertEqual(MusicDirector.isSfxEnabled(false, 0.85, 0.0), false, "ui slider zero")
+	end,
+})
+
+table.insert(tests, {
+	name = "horn: empty-item Fire triggers horn on PC, Gamepad, and Mobile Touch with non-overlap cooldown",
+	fn = function()
+		local hornEntry = SfxCatalog.get("horn")
+		assertEqual(hornEntry ~= nil, true, "horn catalog entry exists")
+		assertEqual((hornEntry :: any).assetId, "rbxassetid://89955934166508", "horn assetId")
+		assertEqual((hornEntry :: any).positional, true, "horn positional")
+		assertEqual((hornEntry :: any).volume >= 0.9, true, "horn volume audible")
+
+		local pcDefault = InputMapper.fromKeyboard({ Space = true }, false, false)
+		local pcCustom = InputMapper.fromKeyboard({ F = true }, false, false, {
+			accelerate = "W",
+			brake = "S",
+			steerLeft = "A",
+			steerRight = "D",
+			drift = "Space",
+			fire = "F",
+			nitro = "LeftShift",
+			lookBack = "B",
+			rescue = "R",
+		})
+		local gpDefault = InputMapper.fromGamepad(
+			{ thumbstick1X = 0, triggerR2 = 0, triggerL2 = 0 },
+			{ ButtonB = true },
+			false
+		)
+		local gpCustom = InputMapper.fromGamepad(
+			{ thumbstick1X = 0, triggerR2 = 0, triggerL2 = 0 },
+			{ ButtonA = true },
+			false,
+			{
+				accelerate = "ButtonR2",
+				brake = "ButtonL2",
+				drift = "ButtonR1",
+				fire = "ButtonA",
+				nitro = "ButtonB",
+				lookBack = "ButtonX",
+				rescue = "ButtonY",
+			}
+		)
+		local mobileTouch = InputMapper.fromTouch({
+			wheelAxisX = 0,
+			wheelAxisY = 0,
+			wheelActive = false,
+			accel = false,
+			brake = false,
+			drift = false,
+			nitro = false,
+			fire = true,
+			lookBack = false,
+		}, false)
+
+		local inputs = {
+			{ name = "pcDefault", mapped = pcDefault },
+			{ name = "pcCustom", mapped = pcCustom },
+			{ name = "gpDefault", mapped = gpDefault },
+			{ name = "gpCustom", mapped = gpCustom },
+			{ name = "mobileTouch", mapped = mobileTouch },
+		}
+		for _, case in inputs do
+			local tr = SfxEvents.createHornTracker()
+			assertEqual(case.mapped.kartInput.fire, true, case.name .. " fire=true")
+			local fired = SfxEvents.stepHorn(tr, {
+				fireDown = case.mapped.kartInput.fire == true,
+				heldPowerup = 0,
+				heldPowerupCount = 0,
+				racePhase = "RACE_PHASE",
+			}, 1 / 60)
+			assertEqual(fired, true, case.name .. " triggers horn when item==nil")
+
+			-- Holding Fire does not re-trigger
+			local held = SfxEvents.stepHorn(tr, {
+				fireDown = true,
+				heldPowerup = 0,
+				heldPowerupCount = 0,
+				racePhase = "RACE_PHASE",
+			}, 1 / 60)
+			assertEqual(held, false, case.name .. " held does not re-trigger")
+		end
+
+		-- Non-overlap cooldown & isPlaying guard
+		local tr = SfxEvents.createHornTracker()
+		assertEqual(SfxEvents.stepHorn(tr, { fireDown = true, racePhase = "RACE_PHASE" }, 1 / 60), true, "first honk")
+		SfxEvents.stepHorn(tr, { fireDown = false, racePhase = "RACE_PHASE" }, 1 / 60)
+		assertEqual(
+			SfxEvents.stepHorn(tr, { fireDown = true, racePhase = "RACE_PHASE" }, 0.10),
+			false,
+			"blocked during cooldown"
+		)
+		SfxEvents.stepHorn(tr, { fireDown = false, racePhase = "RACE_PHASE" }, 0.60)
+		assertEqual(
+			SfxEvents.stepHorn(tr, { fireDown = true, racePhase = "RACE_PHASE", isPlaying = true }, 1 / 60),
+			false,
+			"blocked while sound isPlaying"
+		)
+		SfxEvents.stepHorn(tr, { fireDown = false, racePhase = "RACE_PHASE" }, 1 / 60)
+		assertEqual(
+			SfxEvents.stepHorn(tr, { fireDown = true, racePhase = "RACE_PHASE", isPlaying = false }, 1 / 60),
+			true,
+			"fires again after cooldown and playback finish"
+		)
+
+		-- Held item during RACE_PHASE fires item instead of honking; start phase still honks
+		SfxEvents.resetHornTracker(tr)
+		assertEqual(
+			SfxEvents.stepHorn(tr, {
+				fireDown = true,
+				heldPowerup = ItemTuning.POWERUP_CAKE,
+				heldPowerupCount = 1,
+				racePhase = "RACE_PHASE",
+			}, 1 / 60),
+			false,
+			"held item in race does not honk"
+		)
+		SfxEvents.resetHornTracker(tr)
+		assertEqual(
+			SfxEvents.stepHorn(tr, {
+				fireDown = true,
+				heldPowerup = ItemTuning.POWERUP_CAKE,
+				heldPowerupCount = 1,
+				racePhase = "READY_PHASE",
+			}, 1 / 60),
+			true,
+			"start phase honks even if holding item"
+		)
+
+		-- Suppressed / finished race never honks
+		SfxEvents.resetHornTracker(tr)
+		assertEqual(
+			SfxEvents.stepHorn(tr, { fireDown = true, racePhase = "RACE_PHASE", inputSuppressed = true }, 1 / 60),
+			false,
+			"suppressed does not honk"
+		)
+		SfxEvents.resetHornTracker(tr)
+		assertEqual(
+			SfxEvents.stepHorn(tr, { fireDown = true, racePhase = "RACE_PHASE", raceFinished = true }, 1 / 60),
+			false,
+			"finished race does not honk"
+		)
 	end,
 })
 

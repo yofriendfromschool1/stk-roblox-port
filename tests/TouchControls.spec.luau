@@ -382,4 +382,30 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "mobile fire button stays visible and active with horn glyph when item == nil, and shows item icon when held",
+	fn = function()
+		local empty = TouchControlsMath.computeFireButtonState(0, 0, false)
+		assertEqual(empty.visible, true, "visible when item == nil")
+		assertEqual(empty.active, true, "active when item == nil")
+		assertEqual(empty.showBackground, true, "background visible when empty")
+		assertEqual(empty.showHornGlyph, true, "horn glyph shown when empty")
+		assertEqual(empty.showItemIcon, false, "item icon hidden when empty")
+		assertEqual(empty.showCount, false, "count hidden when empty")
+
+		local single = TouchControlsMath.computeFireButtonState(1, 1, false)
+		assertEqual(single.visible, true, "visible when holding 1 item")
+		assertEqual(single.active, true, "active when holding 1 item")
+		assertEqual(single.showItemIcon, true, "item icon shown")
+		assertEqual(single.showHornGlyph, false, "horn glyph hidden when holding item")
+		assertEqual(single.showCount, false, "count hidden for single item")
+
+		local stacked = TouchControlsMath.computeFireButtonState(2, 3, false)
+		assertEqual(stacked.visible, true, "visible when holding stacked items")
+		assertEqual(stacked.active, true, "active when holding stacked items")
+		assertEqual(stacked.showItemIcon, true, "item icon shown for stack")
+		assertEqual(stacked.showCount, true, "count shown for stack > 1")
+	end,
+})
+
 return tests

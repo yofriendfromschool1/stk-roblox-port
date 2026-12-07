@@ -21,6 +21,7 @@ export type KartLoops = {
 export type Player = {
 	groups: { [string]: SoundGroup },
 	loopsByKart: { [string]: KartLoops },
+	hornsByKart: { [string]: Sound },
 	oneShotPools: { [string]: { Sound } },
 	playCounts: { [string]: number }, -- one-shots played since creation, for Studio playtest probes
 	destroyed: boolean,
@@ -48,6 +49,7 @@ function SfxPlayer.create(): Player
 			ui = getOrCreateSoundGroup("OpenKart_UI"),
 		},
 		loopsByKart = {},
+		hornsByKart = {},
 		oneShotPools = {},
 		playCounts = {},
 		destroyed = false,
@@ -133,6 +135,81 @@ local function getOrCreateLoopSound(
 	local group = player.groups[entry.group] or player.groups.sfx
 	configureSound(snd, entry, group, kartPart)
 	kartLoops[entry.id] = snd
+	return snd
+end
+
+local function getOrCreateHornSound(player: Player, kartKey: string, kartPart: BasePart?, isLocal: boolean): Sound?
+	local entry = SfxCatalog.get("horn")
+	if not entry or entry.assetId == "" then
+		return nil
+	end
+	local targetParent: Instance = if kartPart ~= nil then kartPart else SoundService
+	local group = player.groups[entry.group] or player.groups.sfx
+	local volume = if isLocal then 1.0 else entry.volume
+	local rolloffMin = if isLocal then 20.0 else 12.0
+	local rolloffMax = 200.0
+
+	local existing = player.hornsByKart[kartKey]
+	if existing then
+		if existing.Parent == nil then
+			player.hornsByKart[kartKey] = nil
+		else
+			local ok = pcall(function()
+				existing.Volume = volume
+				existing.SoundGroup = group
+				existing.RollOffMinDistance = rolloffMin
+				existing.RollOffMaxDistance = rolloffMax
+				if existing.Parent ~= targetParent then
+					existing.Parent = targetParent
+				end
+			end)
+			if ok then
+				return existing
+			end
+			player.hornsByKart[kartKey] = nil
+		end
+	end
+
+	local snd = Instance.new("Sound")
+	snd.Name = "KartHorn"
+	snd.Looped = false
+	snd.SoundId = entry.assetId
+	snd.Volume = volume
+	snd.SoundGroup = group
+	snd.RollOffMinDistance = rolloffMin
+	snd.RollOffMaxDistance = rolloffMax
+	snd.Parent = targetParent
+	player.hornsByKart[kartKey] = snd
+	return snd
+end
+
+function SfxPlayer.prepareKartHorn(player: Player, kartKey: string, kartPart: BasePart?, isLocal: boolean): Sound?
+	if player.destroyed then
+		return nil
+	end
+	return getOrCreateHornSound(player, kartKey, kartPart, isLocal)
+end
+
+function SfxPlayer.isHornPlaying(player: Player, kartKey: string): boolean
+	local snd: Sound? = player.hornsByKart[kartKey]
+	if snd == nil then
+		return false
+	end
+	return snd.Parent ~= nil and snd.IsPlaying
+end
+
+function SfxPlayer.playHorn(player: Player, kartKey: string, kartPart: BasePart?, isLocal: boolean): Sound?
+	if player.destroyed then
+		return nil
+	end
+	local snd = getOrCreateHornSound(player, kartKey, kartPart, isLocal)
+	if not snd or snd.IsPlaying then
+		return nil
+	end
+	snd.TimePosition = 0
+	snd.PlaybackSpeed = 1.0
+	snd:Play()
+	player.playCounts["horn"] = (player.playCounts["horn"] or 0) + 1
 	return snd
 end
 
@@ -254,6 +331,12 @@ function SfxPlayer.removeKartLoops(player: Player, kartKey: string)
 		end
 		player.loopsByKart[kartKey] = nil
 	end
+	local hornSnd = player.hornsByKart[kartKey]
+	if hornSnd then
+		hornSnd:Stop()
+		hornSnd:Destroy()
+		player.hornsByKart[kartKey] = nil
+	end
 end
 
 function SfxPlayer.clearMatchSounds(player: Player)
@@ -267,6 +350,11 @@ function SfxPlayer.clearMatchSounds(player: Player)
 		end
 	end
 	table.clear(player.loopsByKart)
+	for _, hornSnd in player.hornsByKart do
+		hornSnd:Stop()
+		hornSnd:Destroy()
+	end
+	table.clear(player.hornsByKart)
 	for _, pool in player.oneShotPools do
 		for _, snd in pool do
 			snd:Stop()
@@ -288,6 +376,11 @@ function SfxPlayer.destroy(player: Player)
 		end
 	end
 	table.clear(player.loopsByKart)
+	for _, hornSnd in player.hornsByKart do
+		hornSnd:Stop()
+		hornSnd:Destroy()
+	end
+	table.clear(player.hornsByKart)
 	for _, pool in player.oneShotPools do
 		for _, snd in pool do
 			snd:Stop()

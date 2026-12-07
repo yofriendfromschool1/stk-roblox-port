@@ -2,7 +2,7 @@
 -- src/shared/kart/HeadlightState.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from src/karts/kart_model.cpp:L530-L562, L910-L1035, L1061 (STK 1.5 rev 18627)
--- Pure-Luau headlight lamp spec resolver, dark-track auto-enable logic, and manual toggle state machine.
+-- Pure-Luau headlight lamp spec resolver and 100% automatic track-lighting headlight controller.
 
 local KartHeadlightData = require("./KartHeadlightData")
 
@@ -17,7 +17,6 @@ export type LampSpec = {
 export type Controller = {
 	trackId: string?,
 	autoEnabled: boolean,
-	manualOverride: boolean?,
 }
 
 local HeadlightState = {}
@@ -25,6 +24,7 @@ local HeadlightState = {}
 -- Dark/cave tracks where STK track.xml has is-during-day="Y" or dim enclosed lighting (divergences.md).
 HeadlightState.DARK_TRACK_IDS = table.freeze({
 	ancient_colosseum_labyrinth = true,
+	arena_candela_city = true,
 	candela_city = true,
 	mines = true,
 	zengarden = true,
@@ -120,33 +120,17 @@ function HeadlightState.createController(): Controller
 	return {
 		trackId = nil,
 		autoEnabled = false,
-		manualOverride = nil,
 	}
 end
 
 function HeadlightState.isEnabled(ctrl: Controller): boolean
-	if ctrl.manualOverride ~= nil then
-		return ctrl.manualOverride
-	end
 	return ctrl.autoEnabled
 end
 
 function HeadlightState.onTrackChanged(ctrl: Controller, trackId: string?, env: { [string]: any }?): boolean
 	ctrl.trackId = trackId
 	ctrl.autoEnabled = HeadlightState.shouldAutoEnable(trackId, env)
-	ctrl.manualOverride = nil
-	return HeadlightState.isEnabled(ctrl)
-end
-
-function HeadlightState.toggle(ctrl: Controller): boolean
-	local nextState = not HeadlightState.isEnabled(ctrl)
-	ctrl.manualOverride = nextState
-	return nextState
-end
-
-function HeadlightState.setManual(ctrl: Controller, enabled: boolean?): boolean
-	ctrl.manualOverride = enabled
-	return HeadlightState.isEnabled(ctrl)
+	return ctrl.autoEnabled
 end
 
 return table.freeze(HeadlightState)

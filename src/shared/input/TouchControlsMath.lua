@@ -67,6 +67,16 @@ export type GroupVisibility = {
 	arrowButtons: boolean,
 }
 
+export type FireButtonVisualState = {
+	visible: boolean,
+	active: boolean,
+	showBackground: boolean,
+	backgroundTransparency: number,
+	showItemIcon: boolean,
+	showHornGlyph: boolean,
+	showCount: boolean,
+}
+
 local TouchControlsMath = {}
 
 TouchControlsMath.MAX_FINGERS = 10 -- NUMBER_OF_MULTI_TOUCHES (multitouch_device.hpp:L30)
@@ -114,6 +124,23 @@ function TouchControlsMath.groupVisibility(mode: TouchControlsMode): GroupVisibi
 		steeringWheel = mode == "steering_wheel",
 		upDownSlider = TouchControlsMath.usesTilt(mode),
 		arrowButtons = mode == "buttons",
+	}
+end
+
+function TouchControlsMath.computeFireButtonState(
+	heldPowerup: number,
+	heldPowerupCount: number,
+	raceFinished: boolean
+): FireButtonVisualState
+	local holding = heldPowerup > 0 and heldPowerupCount > 0 and not raceFinished
+	return {
+		visible = true,
+		active = true,
+		showBackground = true,
+		backgroundTransparency = if holding then 0.0 else 0.35,
+		showItemIcon = holding,
+		showHornGlyph = not holding,
+		showCount = holding and heldPowerupCount > 1,
 	}
 end
 

@@ -52,6 +52,7 @@ local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
 local ReservedLobbyService = require("./ReservedLobbyService")
 local ServerNameFilter = require("./ServerNameFilter")
+local SfxEvents = require(Shared.audio.SfxEvents)
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
 local SandtrackRoadProbeData = require(Shared.track.SandtrackRoadProbeData)
 local SettingsStore = require("./SettingsStore")
@@ -79,6 +80,7 @@ type PlayerKartEntry = {
 	resetNoticeExpirySec: number,
 	lastDiagLogSec: number,
 	lastLoggedSweepCount: number,
+	lastHornSec: number,
 	ghostRecorder: GhostRecorder.RecorderState?,
 }
 
@@ -638,15 +640,9 @@ function GreyboxKartServer.start()
 	arenaBallRemote.Name = "ArenaBall"
 	arenaBallRemote.Parent = remotesFolder
 
-	-- Player headlight manual toggle (reliable, replicates via Player attribute `OpenKartHeadlights`).
-	local headlightToggleRemote = Instance.new("RemoteEvent")
-	headlightToggleRemote.Name = "HeadlightToggle"
-	headlightToggleRemote.Parent = remotesFolder
-	headlightToggleRemote.OnServerEvent:Connect(function(player: Player, enabled: any)
-		if type(enabled) == "boolean" then
-			player:SetAttribute("OpenKartHeadlights", enabled)
-		end
-	end)
+	local hornRemote = Instance.new("RemoteEvent")
+	hornRemote.Name = GreyboxProtocol.HORN_REMOTE
+	hornRemote.Parent = remotesFolder
 
 	local DIFFICULTY_INDEX: { [string]: number } = {
 		novice = 0,
@@ -1047,7 +1043,6 @@ function GreyboxKartServer.start()
 			end
 		end
 		for _, entry in entries do
-			entry.player:SetAttribute("OpenKartHeadlights", nil)
 			if rt == "TIME_TRIAL" then
 				local pName = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
 				entry.ghostRecorder = GhostRecorder.create({
@@ -1220,6 +1215,7 @@ function GreyboxKartServer.start()
 				lookBack = false,
 			}
 			entry.resetSeq += 1
+			entry.lastHornSec = -10.0
 			entry.forceSnapshot = true
 		end
 		if MenuFlow.isArenaRaceType(rt) then
@@ -1659,15 +1655,62 @@ function GreyboxKartServer.start()
 		end
 	end
 
+	local localP2PrevFire = false
+	local localP2LastHornSec = -10.0
 	localP2InputRemote.OnServerEvent:Connect(function(player: Player, rawPacket: any)
 		if sessionPhase ~= "RACING" or localP2State == nil or player ~= localP2Owner then
 			return
 		end
 		local sanitized, _, wantsReset = sanitizeInput(rawPacket)
 		localP2Input = sanitized
+		local p2FireDown = sanitized.fire == true
+		local p2FireClicked = p2FireDown and not localP2PrevFire
+		localP2PrevFire = p2FireDown
+		if
+			p2FireClicked
+			and not localP2State.race.raceFinished
+			and not ItemEffectState.isItemUseSuppressed(localP2State.itemEffect)
+			and (localP2State.heldPowerupCount <= 0 or RaceState.isStartPhase(raceClock.phase))
+		then
+			local now = os.clock()
+			if now - localP2LastHornSec >= SfxEvents.HORN_COOLDOWN_SEC * 0.85 then
+				localP2LastHornSec = now
+				hornRemote:FireClient(player, LOCAL_P2_STRING_ID)
+			end
+		end
 		if wantsReset and localP2State ~= nil then
 			localP2State = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
 			initRaceProgress(localP2State :: KartSolver.KartState, activeTrack.startPos, activeTrack.startYawRad)
+		end
+	end)
+
+	hornRemote.OnServerEvent:Connect(function(player: Player)
+		if sessionPhase ~= "RACING" then
+			return
+		end
+		local entry = entries[player]
+		if not entry or entry.state.race.raceFinished then
+			return
+		end
+		if ModeDirector.isEliminated(modeDirector, tostring(player.UserId)) then
+			return
+		end
+		if ItemEffectState.isItemUseSuppressed(entry.state.itemEffect) then
+			return
+		end
+		if entry.state.heldPowerupCount > 0 and not RaceState.isStartPhase(raceClock.phase) then
+			return
+		end
+		local now = os.clock()
+		if now - entry.lastHornSec < SfxEvents.HORN_COOLDOWN_SEC * 0.85 then
+			return
+		end
+		entry.lastHornSec = now
+		local senderKey = tostring(player.UserId)
+		for otherPlayer in entries do
+			if otherPlayer ~= player then
+				hornRemote:FireClient(otherPlayer, senderKey)
+			end
 		end
 	end)
 
@@ -2451,6 +2494,7 @@ function GreyboxKartServer.start()
 			resetNoticeExpirySec = 0,
 			lastDiagLogSec = 0,
 			lastLoggedSweepCount = 0,
+			lastHornSec = -10.0,
 			ghostRecorder = nil,
 		}
 	end

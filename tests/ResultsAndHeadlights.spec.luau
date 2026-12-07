@@ -4,19 +4,24 @@
 -- Deterministic Lune tests for:
 --   a) Mode-specific post-match results formatting & winner determination (Soccer, CTF, 3-Strikes, FFA)
 --   b) ArenaHudState hiding live HUD overlays when match is over (zero overlap with Results Screen)
---   c) Headlight auto-enable logic on dark/night vs. daylight tracks, XML spec resolution, and manual toggle
+--   c) 100% automatic headlight logic on dark/night vs. daylight tracks, XML spec resolution, and zero manual toggle API
 
 local AncientColosseumData = require("../src/shared/track/AncientColosseumLabyrinthData")
+local ArenaCandelaCityData = require("../src/shared/track/ArenaCandelaCityData")
 local ArenaHudState = require("../src/shared/hud/ArenaHudState")
 local ArenaModeTuning = require("../src/shared/race/modes/ArenaModeTuning")
 local ArenaSession = require("../src/shared/race/modes/ArenaSession")
 local BlackForestData = require("../src/shared/track/BlackForestData")
 local CandelaCityData = require("../src/shared/track/CandelaCityData")
 local GranParadisoData = require("../src/shared/track/GranParadisoIslandData")
+local HaciendaData = require("../src/shared/track/HaciendaData")
 local HeadlightState = require("../src/shared/kart/HeadlightState")
 local MatchResultsModel = require("../src/shared/hud/MatchResultsModel")
 local MinesData = require("../src/shared/track/MinesData")
+local OlivermathData = require("../src/shared/track/OlivermathData")
 local SandtrackData = require("../src/shared/track/SandtrackData")
+local Xr591Data = require("../src/shared/track/Xr591Data")
+local ZengardenData = require("../src/shared/track/ZengardenData")
 
 export type TestCase = {
 	name: string,
@@ -238,11 +243,15 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "HeadlightState auto-enables on dark/night tracks, stays OFF on daylight tracks, and supports manual toggle",
+		name = "HeadlightState is 100% automatic per track lighting (dark/night ON, daylight OFF, zero manual toggle)",
 		fn = function()
 			check(
 				HeadlightState.shouldAutoEnable("ancient_colosseum_labyrinth", AncientColosseumData.environment) == true,
 				"ancient_colosseum_labyrinth auto-enables headlights"
+			)
+			check(
+				HeadlightState.shouldAutoEnable("arena_candela_city", ArenaCandelaCityData.environment) == true,
+				"arena_candela_city auto-enables headlights"
 			)
 			check(
 				HeadlightState.shouldAutoEnable("candela_city", CandelaCityData.environment) == true,
@@ -253,31 +262,49 @@ local tests: { TestCase } = {
 				"mines auto-enables headlights"
 			)
 			check(
+				HeadlightState.shouldAutoEnable("zengarden", ZengardenData.environment) == true,
+				"zengarden auto-enables headlights"
+			)
+			check(
 				HeadlightState.shouldAutoEnable("black_forest", BlackForestData.environment) == true,
 				"black_forest auto-enables headlights"
 			)
 			check(
+				HeadlightState.shouldAutoEnable("xr591", Xr591Data.environment) == true,
+				"xr591 auto-enables headlights"
+			)
+			check(HeadlightState.shouldAutoEnable("cave", nil) == true, "cave auto-enables headlights")
+			check(
+				HeadlightState.shouldAutoEnable("olivermath", OlivermathData.environment) == false,
+				"olivermath keeps headlights OFF"
+			)
+			check(
+				HeadlightState.shouldAutoEnable("hacienda", HaciendaData.environment) == false,
+				"hacienda keeps headlights OFF"
+			)
+			check(
 				HeadlightState.shouldAutoEnable("sandtrack", SandtrackData.environment) == false,
-				"sandtrack keeps headlights OFF by default"
+				"sandtrack keeps headlights OFF"
 			)
 			check(
 				HeadlightState.shouldAutoEnable("gran_paradiso_island", GranParadisoData.environment) == false,
-				"gran_paradiso_island keeps headlights OFF by default"
+				"gran_paradiso_island keeps headlights OFF"
 			)
+
+			-- Zero manual toggle API
+			check((HeadlightState :: any).toggle == nil, "HeadlightState.toggle removed")
+			check((HeadlightState :: any).setManual == nil, "HeadlightState.setManual removed")
 
 			local ctrl = HeadlightState.createController()
-			local onNight =
-				HeadlightState.onTrackChanged(ctrl, "ancient_colosseum_labyrinth", AncientColosseumData.environment)
-			check(onNight == true and HeadlightState.isEnabled(ctrl) == true, "ON on night track")
-			check(HeadlightState.toggle(ctrl) == false, "manual toggle turns OFF")
-			check(HeadlightState.toggle(ctrl) == true, "manual toggle turns ON")
+			local onMines = HeadlightState.onTrackChanged(ctrl, "mines", MinesData.environment)
+			check(onMines == true and HeadlightState.isEnabled(ctrl) == true, "ON on mines")
 
-			local onDay = HeadlightState.onTrackChanged(ctrl, "sandtrack", SandtrackData.environment)
-			check(
-				onDay == false and HeadlightState.isEnabled(ctrl) == false,
-				"switching to day track resets override to OFF"
-			)
-			check(HeadlightState.toggle(ctrl) == true, "manual toggle turns ON on day track")
+			local onOliver = HeadlightState.onTrackChanged(ctrl, "olivermath", OlivermathData.environment)
+			check(onOliver == false and HeadlightState.isEnabled(ctrl) == false, "OFF on olivermath")
+
+			local onColosseum =
+				HeadlightState.onTrackChanged(ctrl, "ancient_colosseum_labyrinth", AncientColosseumData.environment)
+			check(onColosseum == true and HeadlightState.isEnabled(ctrl) == true, "ON on ancient_colosseum_labyrinth")
 
 			-- XML specs + fallback
 			local tuxLamps = HeadlightState.resolveSpecs("tux", 1.0, 0.8, 1.5)
