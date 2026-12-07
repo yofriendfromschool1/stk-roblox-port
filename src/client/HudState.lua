@@ -78,6 +78,7 @@ export type InterpolatedHudState = {
 	rescueTicks: number,
 	resetSeq: number,
 	wrongWay: boolean,
+	headlightsOn: boolean,
 }
 
 local currentState: InterpolatedHudState = {
@@ -118,10 +119,12 @@ local currentState: InterpolatedHudState = {
 	rescueTicks = 0,
 	resetSeq = 0,
 	wrongWay = false,
+	headlightsOn = false,
 }
 
 local HudState = {}
 local pauseHandler: (() -> ())? = nil
+local headlightsToggleHandler: (() -> ())? = nil
 local pausedListeners: { (paused: boolean) -> () } = {}
 
 function HudState.setFastestLap(record: FastestLapRecord?)
@@ -156,6 +159,20 @@ end
 function HudState.requestPause()
 	if pauseHandler ~= nil then
 		pauseHandler()
+	end
+end
+
+function HudState.setHeadlightsOn(on: boolean)
+	currentState.headlightsOn = on
+end
+
+function HudState.setHeadlightsToggleHandler(fn: (() -> ())?)
+	headlightsToggleHandler = fn
+end
+
+function HudState.requestToggleHeadlights()
+	if headlightsToggleHandler ~= nil then
+		headlightsToggleHandler()
 	end
 end
 

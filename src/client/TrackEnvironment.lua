@@ -328,4 +328,8 @@ function TrackEnvironment.getActiveTrackId(): string?
 	return activeTrackId
 end
 
+function TrackEnvironment.getActiveEnvironment(): TrackRegistry.TrackEnvironment?
+	return activeEnvironment
+end
+
 return TrackEnvironment

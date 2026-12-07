@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AttachmentZoomMath = require(Shared.items.AttachmentZoomMath)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
+local HeadlightState = require(Shared.kart.HeadlightState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemVisuals = require("../items/ItemVisuals")
 local KartBoundsData = require(Shared.kart.KartBoundsData)
@@ -65,6 +66,14 @@ export type OriginalPartColor = {
 	surfaceColor: Color3?,
 }
 
+export type HeadlightLampVisual = {
+	lensPart: Part,
+	spotLight: SpotLight,
+	beam: Beam,
+	localCf: CFrame,
+	localPos: Vector3,
+}
+
 export type VisualKart = {
 	model: Model,
 	isTexturedMesh: boolean,
@@ -86,6 +95,8 @@ export type VisualKart = {
 	lastKartHighlightSetting: boolean,
 	teamRing: Part?,
 	kartHeightM: number,
+	headlights: { HeadlightLampVisual },
+	headlightsEnabled: boolean,
 	-- Swatter presentation state (swatter.cpp:L108-L226): node yaw is held through FROM_TARGET, the swing/removal
 	-- clip frame is smoothed between snapshots, and the knocked-off bomb is driven by a render-clock latch.
 	swatterYawDeg: number,
@@ -532,7 +543,80 @@ function KartPresentation.create(
 	teamRing.Transparency = 1.0
 	teamRing.Parent = model
 
+	local headlightSpecs =
+		HeadlightState.resolveSpecs(resolvedKartId, profile.width, profile.collisionHeight, profile.length)
+	local headlights: { HeadlightLampVisual } = {}
+	for i, spec in headlightSpecs do
+		local lampColor = Color3.fromRGB(spec.color[1], spec.color[2], spec.color[3])
+		local lensPart = Instance.new("Part")
+		lensPart.Name = "HeadlightLens_" .. tostring(i)
+		lensPart.Shape = Enum.PartType.Ball
+		lensPart.Size = Vector3.new(0.14, 0.14, 0.10)
+		lensPart.Material = Enum.Material.Neon
+		lensPart.Color = lampColor
+		lensPart.Anchored = true
+		lensPart.CanCollide = false
+		lensPart.CanTouch = false
+		lensPart.CanQuery = false
+		lensPart.CastShadow = false
+		lensPart.Massless = true
+		lensPart.Transparency = 1.0
+		lensPart.Parent = model
+
+		local spot = Instance.new("SpotLight")
+		spot.Name = "HeadlightSpot_" .. tostring(i)
+		spot.Face = Enum.NormalId.Front
+		spot.Angle = spec.angleDeg
+		spot.Range = spec.range
+		spot.Brightness = spec.brightness
+		spot.Color = lampColor
+		spot.Shadows = false
+		spot.Enabled = false
+		spot.Parent = lensPart
+
+		local att0 = Instance.new("Attachment")
+		att0.Name = "BeamStart"
+		att0.Position = Vector3.zero
+		att0.Parent = lensPart
+
+		local att1 = Instance.new("Attachment")
+		att1.Name = "BeamEnd"
+		att1.Position = Vector3.new(0, -0.35, -6.5)
+		att1.Parent = lensPart
+
+		local beam = Instance.new("Beam")
+		beam.Name = "HeadlightBeam_" .. tostring(i)
+		beam.Attachment0 = att0
+		beam.Attachment1 = att1
+		beam.FaceCamera = true
+		beam.LightEmission = 1.0
+		beam.LightInfluence = 0.0
+		beam.Width0 = 0.22
+		beam.Width1 = 2.4
+		beam.Color = ColorSequence.new(lampColor)
+		beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0.0, 0.74),
+			NumberSequenceKeypoint.new(1.0, 1.0),
+		})
+		beam.Enabled = false
+		beam.Parent = lensPart
+
+		local lPos = Vector3.new(
+			Units.metersToStuds(spec.pos[1]),
+			Units.metersToStuds(spec.pos[2]),
+			Units.metersToStuds(spec.pos[3])
+		)
+		table.insert(headlights, {
+			lensPart = lensPart,
+			spotLight = spot,
+			beam = beam,
+			localPos = lPos,
+			localCf = CFrame.new(lPos) * CFrame.Angles(math.rad(-6), 0, 0),
+		})
+	end
+
 	model:SetAttribute("OpenKartTeam", TeamColorState.TEAM_NONE)
+	model:SetAttribute("OpenKartHeadlightsOn", false)
 	model.Parent = folder
 
 	local createdVisual: VisualKart = {
@@ -556,6 +640,8 @@ function KartPresentation.create(
 		lastKartHighlightSetting = false,
 		teamRing = teamRing,
 		kartHeightM = profile.collisionHeight,
+		headlights = headlights,
+		headlightsEnabled = false,
 		swatterYawDeg = 0.0,
 		swatterSmoother = SwatterVisualMath.newFrameSmoother(),
 		flingLatch = SwatterVisualMath.newFlingLatch(),
@@ -865,6 +951,24 @@ function KartPresentation.update(
 	RefereePresentation.updateRescueBird(visuals.rescueBird, kartOriginCf, visuals.kartHeightM, rescueTicks or 0)
 	if visuals.teamRing ~= nil then
 		visuals.teamRing.CFrame = kartOriginCf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	end
+	for _, lamp in visuals.headlights do
+		local lp = lamp.localPos
+		local posCf = CFrame.new(lp.X, lp.Y * squashScaleY, lp.Z) * CFrame.Angles(math.rad(-6), 0, 0)
+		lamp.lensPart.CFrame = kartOriginCf * posCf
+	end
+end
+
+function KartPresentation.setHeadlights(visual: VisualKart, enabled: boolean)
+	if visual.headlightsEnabled == enabled then
+		return
+	end
+	visual.headlightsEnabled = enabled
+	visual.model:SetAttribute("OpenKartHeadlightsOn", enabled)
+	for _, lamp in visual.headlights do
+		lamp.spotLight.Enabled = enabled
+		lamp.beam.Enabled = enabled
+		lamp.lensPart.Transparency = if enabled then 0.12 else 1.0
 	end
 end
 

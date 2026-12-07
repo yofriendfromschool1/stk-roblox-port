@@ -127,6 +127,10 @@ class TrackProfile:
     post_fx: Optional[dict[str, float]] = None
     # 1-based driveline quad indices where converter-derived tunnel fill PointLights are placed.
     tunnel_light_quads: tuple[int, ...] = ()
+    # Export STK <light> nodes from scene.xml and <library> node.xml as non-shadowing PointLights.
+    export_scene_lights: bool = False
+    # Explicit override for kart headlights auto-enable on this track (None = derive from isDuringDay/trackId).
+    headlights: Optional[bool] = None
 
 
 SANDTRACK_PROFILE = TrackProfile(
@@ -600,6 +604,13 @@ ANCIENT_COLOSSEUM_LABYRINTH_PROFILE = TrackProfile(
     alpha_from_materials=True,
     chunk_rules=ChunkRules(zone_everything=True),
     display_name="Ancient Colosseum Labyrinth",
+    # Upstream scene.xml ambient (0, 6, 40) + sun-diffuse (0, 20, 94) is pitch black in Roblox PBR
+    # without STK's deferred torchlight accumulation (docs/divergences.md).
+    ambient_override=(68, 76, 108),
+    exposure_compensation=0.35,
+    sun_tint_strength=0.45,
+    export_scene_lights=True,
+    headlights=True,
 )
 
 _PROFILES: dict[str, TrackProfile] = {

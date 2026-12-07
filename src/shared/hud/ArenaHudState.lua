@@ -140,7 +140,7 @@ function ArenaHudState.compute(
 	state: State
 ): View
 	local a = if snap ~= nil then snap.arena else nil
-	if sessionPhase ~= "RACING" or snap == nil or a == nil then
+	if sessionPhase ~= "RACING" or snap == nil or a == nil or a.over == true then
 		ArenaHudState.resetState(state)
 		return hiddenView()
 	end

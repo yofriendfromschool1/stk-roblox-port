@@ -632,6 +632,16 @@ function GreyboxKartServer.start()
 	arenaBallRemote.Name = "ArenaBall"
 	arenaBallRemote.Parent = remotesFolder
 
+	-- Player headlight manual toggle (reliable, replicates via Player attribute `OpenKartHeadlights`).
+	local headlightToggleRemote = Instance.new("RemoteEvent")
+	headlightToggleRemote.Name = "HeadlightToggle"
+	headlightToggleRemote.Parent = remotesFolder
+	headlightToggleRemote.OnServerEvent:Connect(function(player: Player, enabled: any)
+		if type(enabled) == "boolean" then
+			player:SetAttribute("OpenKartHeadlights", enabled)
+		end
+	end)
+
 	local DIFFICULTY_INDEX: { [string]: number } = {
 		novice = 0,
 		intermediate = 1,
@@ -969,20 +979,28 @@ function GreyboxKartServer.start()
 		-- (race_manager.cpp:L478-L507), so the FTL leader is the first AI.
 		local modeRacers: { string } = {}
 		local modeNames: { [string]: string } = {}
+		local modeKartIds: { [string]: string } = {}
 		if dummyEnabled then
+			local aiKart = pickAIKartId(1, profile.kartId)
 			table.insert(modeRacers, TestDummyKart.DUMMY_STRING_ID)
-			modeNames[TestDummyKart.DUMMY_STRING_ID] = modeAiName(pickAIKartId(1, profile.kartId))
+			modeNames[TestDummyKart.DUMMY_STRING_ID] = modeAiName(aiKart)
+			modeKartIds[TestDummyKart.DUMMY_STRING_ID] = aiKart
 		end
 		if hasAI then
 			for i = 2, sessionConfig.aiCount do
 				local sid = "ai_" .. tostring(i)
+				local aiKart = pickAIKartId(i, profile.kartId)
 				table.insert(modeRacers, sid)
-				modeNames[sid] = modeAiName(pickAIKartId(i, profile.kartId))
+				modeNames[sid] = modeAiName(aiKart)
+				modeKartIds[sid] = aiKart
 			end
 		end
 		if sessionConfig.playMode == "LOCAL_2P" then
 			table.insert(modeRacers, LOCAL_P2_STRING_ID)
 			modeNames[LOCAL_P2_STRING_ID] = "Player 2"
+			modeKartIds[LOCAL_P2_STRING_ID] = if localP2State ~= nil
+				then localP2State.profile.kartId
+				else profile.kartId
 		end
 		local aiRacerCount = #modeRacers
 		local modeHumans: { string } = {}
@@ -993,6 +1011,7 @@ function GreyboxKartServer.start()
 			table.insert(modeRacers, sid)
 			table.insert(modeHumans, sid)
 			modeNames[sid] = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+			modeKartIds[sid] = entry.state.profile.kartId
 		end
 		local eggPositions: { { number } }? = nil
 		local eggSetName: string? = nil
@@ -1014,6 +1033,9 @@ function GreyboxKartServer.start()
 				end
 			end
 		end
+		for _, entry in entries do
+			entry.player:SetAttribute("OpenKartHeadlights", nil)
+		end
 		ModeDirector.begin(modeDirector, {
 			raceType = rt,
 			gpId = sessionConfig.gpId,
@@ -1024,6 +1046,7 @@ function GreyboxKartServer.start()
 			racers = modeRacers,
 			humans = modeHumans,
 			names = modeNames,
+			kartIds = modeKartIds,
 			eggPositions = eggPositions,
 			eggSet = eggSetName,
 		})
@@ -1739,6 +1762,31 @@ function GreyboxKartServer.start()
 						else nil,
 					karts = karts,
 				}
+			elseif op == "triggerArenaMatchEnd" then
+				local sess = arena.session
+				if sess == nil then
+					return false
+				end
+				local evs = ArenaSession.forceFinishForTest(sess, tonumber(a), tonumber(b))
+				for _, ev in evs do
+					if ev.kind == "finishAll" and ev.order ~= nil then
+						for i, sid in ev.order do
+							local st = arena.stateBySid[sid]
+							if st ~= nil then
+								st.race.raceFinished = true
+								st.race.finishTick = raceClock.raceTick + i
+							end
+						end
+						modeLastFinish = { order = ev.order, times = ev.times or {} }
+					end
+				end
+				for _, entry in entries do
+					entry.state.race.raceFinished = true
+					entry.forceSnapshot = true
+				end
+				modeDirector.dirty = true
+				broadcastModeState(nil)
+				return true
 			elseif op == "setRaceTick" then
 				local tTick = math.max(0, math.floor(tonumber(a) or 0))
 				raceClock.raceTick = tTick

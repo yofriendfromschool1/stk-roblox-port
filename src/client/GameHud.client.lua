@@ -25,6 +25,7 @@ local FixedStep = require(Shared.sim.FixedStep)
 local HudNotifications = require(Shared.hud.HudNotifications)
 local HudState = require("./HudState")
 local ItemTuning = require(Shared.ItemTuning)
+local MatchResultsModel = require(Shared.hud.MatchResultsModel)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local MusicCreditPopup = require("./MusicCreditPopup")
 local RaceHudMath = require(Shared.hud.RaceHudMath)
@@ -495,12 +496,27 @@ local finishTitle = Instance.new("TextLabel")
 finishTitle.Name = "Title"
 finishTitle.BackgroundTransparency = 1
 finishTitle.Position = UDim2.fromOffset(0, 0)
-finishTitle.Size = UDim2.new(1, 0, 0, 44)
+finishTitle.Size = UDim2.new(1, 0, 0, 38)
 finishTitle.TextScaled = true
 finishTitle.Text = "Race Results"
 finishTitle.ZIndex = 26
 ClassicSkin.applyHeaderGradient(finishTitle)
 finishTitle.Parent = finishCard
+
+local finishOutcomeBanner = Instance.new("TextLabel")
+finishOutcomeBanner.Name = "OutcomeBanner"
+finishOutcomeBanner.BackgroundTransparency = 1
+finishOutcomeBanner.Position = UDim2.fromOffset(0, 40)
+finishOutcomeBanner.Size = UDim2.new(1, 0, 0, 38)
+finishOutcomeBanner.Font = ClassicSkin.FONT_TITLE
+finishOutcomeBanner.TextScaled = true
+finishOutcomeBanner.TextColor3 = Color3.fromRGB(255, 255, 255)
+finishOutcomeBanner.TextStrokeColor3 = Color3.fromRGB(16, 18, 26)
+finishOutcomeBanner.TextStrokeTransparency = 0.1
+finishOutcomeBanner.Text = ""
+finishOutcomeBanner.Visible = false
+finishOutcomeBanner.ZIndex = 27
+finishOutcomeBanner.Parent = finishCard
 
 local resultsTableBox =
 	ClassicSkin.makeGlassBox(finishCard, "ResultsTableBox", UDim2.fromOffset(0, 52), UDim2.new(0.66, -8, 1, -114), 25)
@@ -513,7 +529,13 @@ resultsHeader.Size = UDim2.new(1, -24, 0, 26)
 resultsHeader.ZIndex = 26
 resultsHeader.Parent = resultsTableBox
 
-local function makeHeaderCell(name: string, text: string, xScale: number, wScale: number, align: Enum.TextXAlignment)
+local function makeHeaderCell(
+	name: string,
+	text: string,
+	xScale: number,
+	wScale: number,
+	align: Enum.TextXAlignment
+): TextLabel
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = name
 	lbl.BackgroundTransparency = 1
@@ -528,11 +550,12 @@ local function makeHeaderCell(name: string, text: string, xScale: number, wScale
 	lbl.Text = text
 	lbl.ZIndex = 27
 	lbl.Parent = resultsHeader
+	return lbl
 end
-makeHeaderCell("PosCol", "Pos", 0.00, 0.11, Enum.TextXAlignment.Left)
-makeHeaderCell("NameCol", "Kart", 0.18, 0.36, Enum.TextXAlignment.Left)
-makeHeaderCell("TimeCol", "Finish Time", 0.54, 0.24, Enum.TextXAlignment.Right)
-makeHeaderCell("BestCol", "Best Lap", 0.78, 0.22, Enum.TextXAlignment.Right)
+local posColHeader = makeHeaderCell("PosCol", "Pos", 0.00, 0.11, Enum.TextXAlignment.Left)
+local nameColHeader = makeHeaderCell("NameCol", "Kart", 0.18, 0.36, Enum.TextXAlignment.Left)
+local timeColHeader = makeHeaderCell("TimeCol", "Finish Time", 0.54, 0.24, Enum.TextXAlignment.Right)
+local bestColHeader = makeHeaderCell("BestCol", "Best Lap", 0.78, 0.22, Enum.TextXAlignment.Right)
 
 -- Scrolls so a full grid of racers stays reachable on short phone screens (rows are 38 px apart).
 local resultsRowsArea = Instance.new("ScrollingFrame")
@@ -663,6 +686,320 @@ end
 local resultsInfoBox =
 	ClassicSkin.makeGlassBox(finishCard, "ResultsInfoBox", UDim2.new(0.66, 8, 0, 52), UDim2.new(0.34, -8, 1, -114), 25)
 
+-- Team mode results container (Soccer & Capture The Flag), positioned strictly below OutcomeBanner (y = 86).
+local teamResultsArea = Instance.new("Frame")
+teamResultsArea.Name = "TeamResultsArea"
+teamResultsArea.BackgroundTransparency = 1
+teamResultsArea.BorderSizePixel = 0
+teamResultsArea.Position = UDim2.fromOffset(0, 86)
+teamResultsArea.Size = UDim2.new(1, 0, 1, -142)
+teamResultsArea.Visible = false
+teamResultsArea.ZIndex = 25
+teamResultsArea.Parent = finishCard
+
+local finalScoreBar =
+	ClassicSkin.makeGlassBox(teamResultsArea, "FinalScoreBar", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 44), 26)
+local redScoreSwatch = Instance.new("Frame")
+redScoreSwatch.Name = "RedSwatch"
+redScoreSwatch.BackgroundColor3 = Color3.fromRGB(196, 44, 40)
+redScoreSwatch.BorderSizePixel = 0
+redScoreSwatch.Position = UDim2.fromOffset(14, 10)
+redScoreSwatch.Size = UDim2.fromOffset(24, 24)
+redScoreSwatch.ZIndex = 27
+redScoreSwatch.Parent = finalScoreBar
+local redSwatchCorner = Instance.new("UICorner")
+redSwatchCorner.CornerRadius = UDim.new(0, 5)
+redSwatchCorner.Parent = redScoreSwatch
+
+local blueScoreSwatch = Instance.new("Frame")
+blueScoreSwatch.Name = "BlueSwatch"
+blueScoreSwatch.BackgroundColor3 = Color3.fromRGB(40, 92, 204)
+blueScoreSwatch.BorderSizePixel = 0
+blueScoreSwatch.AnchorPoint = Vector2.new(1, 0)
+blueScoreSwatch.Position = UDim2.new(1, -14, 0, 10)
+blueScoreSwatch.Size = UDim2.fromOffset(24, 24)
+blueScoreSwatch.ZIndex = 27
+blueScoreSwatch.Parent = finalScoreBar
+local blueSwatchCorner = Instance.new("UICorner")
+blueSwatchCorner.CornerRadius = UDim.new(0, 5)
+blueSwatchCorner.Parent = blueScoreSwatch
+
+local finalScoreLabel = Instance.new("TextLabel")
+finalScoreLabel.Name = "FinalScoreLabel"
+finalScoreLabel.BackgroundTransparency = 1
+finalScoreLabel.Position = UDim2.fromOffset(48, 0)
+finalScoreLabel.Size = UDim2.new(1, -96, 1, 0)
+finalScoreLabel.Font = ClassicSkin.FONT_TITLE
+finalScoreLabel.TextSize = 24
+finalScoreLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+finalScoreLabel.TextStrokeTransparency = 0.2
+finalScoreLabel.Text = "Red 0  —  0 Blue"
+finalScoreLabel.ZIndex = 27
+finalScoreLabel.Parent = finalScoreBar
+
+type TeamRowWidget = {
+	container: Frame,
+	bg: Frame,
+	icon: ImageLabel,
+	nameLabel: TextLabel,
+	stat1Label: TextLabel,
+	stat2Label: TextLabel,
+	stat3Label: TextLabel,
+}
+
+type TeamPanelWidget = {
+	box: ImageLabel,
+	headerCol1: TextLabel,
+	headerCol2: TextLabel,
+	headerCol3: TextLabel,
+	scroll: ScrollingFrame,
+	rows: { TeamRowWidget },
+}
+
+local function makeTeamPanel(name: string, titleText: string, accentColor: Color3, xScale: number): TeamPanelWidget
+	local box =
+		ClassicSkin.makeGlassBox(teamResultsArea, name, UDim2.new(xScale, 0, 0, 52), UDim2.new(0.49, 0, 1, -52), 25)
+	local banner = Instance.new("Frame")
+	banner.Name = "TeamHeader"
+	banner.BackgroundColor3 = accentColor
+	banner.BackgroundTransparency = 0.15
+	banner.BorderSizePixel = 0
+	banner.Position = UDim2.fromOffset(8, 8)
+	banner.Size = UDim2.new(1, -16, 0, 28)
+	banner.ZIndex = 26
+	banner.Parent = box
+	local bCorner = Instance.new("UICorner")
+	bCorner.CornerRadius = UDim.new(0, 6)
+	bCorner.Parent = banner
+
+	local bLbl = Instance.new("TextLabel")
+	bLbl.Name = "TeamName"
+	bLbl.BackgroundTransparency = 1
+	bLbl.Size = UDim2.fromScale(1, 1)
+	bLbl.Font = ClassicSkin.FONT_TITLE
+	bLbl.TextSize = 16
+	bLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+	bLbl.TextStrokeTransparency = 0.25
+	bLbl.Text = titleText
+	bLbl.ZIndex = 27
+	bLbl.Parent = banner
+
+	local colRow = Instance.new("Frame")
+	colRow.Name = "Cols"
+	colRow.BackgroundTransparency = 1
+	colRow.Position = UDim2.fromOffset(10, 40)
+	colRow.Size = UDim2.new(1, -20, 0, 20)
+	colRow.ZIndex = 26
+	colRow.Parent = box
+
+	local function colLbl(cName: string, text: string, x: number, w: number, align: Enum.TextXAlignment): TextLabel
+		local l = Instance.new("TextLabel")
+		l.Name = cName
+		l.BackgroundTransparency = 1
+		l.Position = UDim2.fromScale(x, 0)
+		l.Size = UDim2.fromScale(w, 1)
+		l.Font = ClassicSkin.FONT_TITLE
+		l.TextSize = 13
+		l.TextColor3 = ClassicSkin.COLOR_HEADER_BOTTOM
+		l.TextXAlignment = align
+		l.Text = text
+		l.ZIndex = 27
+		l.Parent = colRow
+		return l
+	end
+	colLbl("KartCol", "Kart", 0.00, 0.48, Enum.TextXAlignment.Left)
+	local headerCol1 = colLbl("Stat1Col", "Goals", 0.48, 0.16, Enum.TextXAlignment.Right)
+	local headerCol2 = colLbl("Stat2Col", "Ret/Tag", 0.64, 0.18, Enum.TextXAlignment.Right)
+	local headerCol3 = colLbl("Stat3Col", "Pts", 0.82, 0.18, Enum.TextXAlignment.Right)
+
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Name = "Rows"
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.ClipsDescendants = true
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.ScrollBarThickness = 5
+	scroll.CanvasSize = UDim2.fromOffset(0, 0)
+	scroll.Position = UDim2.fromOffset(8, 62)
+	scroll.Size = UDim2.new(1, -16, 1, -68)
+	scroll.ZIndex = 26
+	scroll.Parent = box
+
+	return {
+		box = box,
+		headerCol1 = headerCol1,
+		headerCol2 = headerCol2,
+		headerCol3 = headerCol3,
+		scroll = scroll,
+		rows = {},
+	}
+end
+
+local redTeamPanel = makeTeamPanel("RedTeamPanel", "Red Team", Color3.fromRGB(196, 44, 40), 0.00)
+local blueTeamPanel = makeTeamPanel("BlueTeamPanel", "Blue Team", Color3.fromRGB(40, 92, 204), 0.51)
+
+local function getOrCreateTeamRow(panel: TeamPanelWidget, idx: number): TeamRowWidget
+	local existing = panel.rows[idx]
+	if existing then
+		return existing
+	end
+	local container = Instance.new("Frame")
+	container.Name = "TeamRow_" .. tostring(idx)
+	container.BackgroundTransparency = 1
+	container.Position = UDim2.fromOffset(0, (idx - 1) * 32)
+	container.Size = UDim2.new(1, 0, 0, 30)
+	container.ZIndex = 27
+	container.Parent = panel.scroll
+
+	local bg = Instance.new("Frame")
+	bg.Name = "Bg"
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	bg.BackgroundTransparency = 0.88
+	bg.BorderSizePixel = 0
+	bg.ZIndex = 27
+	bg.Parent = container
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 5)
+	c.Parent = bg
+
+	local icon = Instance.new("ImageLabel")
+	icon.Name = "KartIcon"
+	icon.BackgroundTransparency = 1
+	icon.Position = UDim2.new(0, 4, 0.5, -11)
+	icon.Size = UDim2.fromOffset(22, 22)
+	icon.ScaleType = Enum.ScaleType.Fit
+	icon.ZIndex = 28
+	icon.Parent = container
+
+	local nameLabel = Instance.new("TextLabel")
+	nameLabel.Name = "PlayerName"
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.Position = UDim2.fromOffset(30, 0)
+	nameLabel.Size = UDim2.new(0.48, -30, 1, 0)
+	nameLabel.Font = ClassicSkin.FONT_BODY
+	nameLabel.TextSize = 14
+	nameLabel.TextColor3 = ClassicSkin.COLOR_TEXT_FOCUSED
+	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	nameLabel.ZIndex = 28
+	nameLabel.Parent = container
+
+	local function statLbl(sName: string, x: number, w: number): TextLabel
+		local l = Instance.new("TextLabel")
+		l.Name = sName
+		l.BackgroundTransparency = 1
+		l.Position = UDim2.fromScale(x, 0)
+		l.Size = UDim2.fromScale(w, 1)
+		l.Font = Enum.Font.Code
+		l.TextSize = 14
+		l.TextColor3 = ClassicSkin.COLOR_TEXT_FOCUSED
+		l.TextXAlignment = Enum.TextXAlignment.Right
+		l.ZIndex = 28
+		l.Parent = container
+		return l
+	end
+	local row: TeamRowWidget = {
+		container = container,
+		bg = bg,
+		icon = icon,
+		nameLabel = nameLabel,
+		stat1Label = statLbl("Stat1", 0.48, 0.16),
+		stat2Label = statLbl("Stat2", 0.64, 0.18),
+		stat3Label = statLbl("Stat3", 0.82, 0.18),
+	}
+	panel.rows[idx] = row
+	return row
+end
+
+local goalTimelinePanel = ClassicSkin.makeGlassBox(
+	teamResultsArea,
+	"GoalTimelinePanel",
+	UDim2.new(0, 0, 0.66, 6),
+	UDim2.new(1, 0, 0.34, -6),
+	25
+)
+goalTimelinePanel.Visible = false
+
+local goalTimelineHeader = Instance.new("TextLabel")
+goalTimelineHeader.Name = "Header"
+goalTimelineHeader.BackgroundTransparency = 1
+goalTimelineHeader.Position = UDim2.fromOffset(12, 6)
+goalTimelineHeader.Size = UDim2.new(1, -24, 0, 22)
+goalTimelineHeader.Font = ClassicSkin.FONT_TITLE
+goalTimelineHeader.TextSize = 15
+goalTimelineHeader.TextColor3 = ClassicSkin.COLOR_HEADER_BOTTOM
+goalTimelineHeader.TextXAlignment = Enum.TextXAlignment.Left
+goalTimelineHeader.Text = "Goal Scorers"
+goalTimelineHeader.ZIndex = 26
+goalTimelineHeader.Parent = goalTimelinePanel
+
+local goalTimelineScroll = Instance.new("ScrollingFrame")
+goalTimelineScroll.Name = "Rows"
+goalTimelineScroll.BackgroundTransparency = 1
+goalTimelineScroll.BorderSizePixel = 0
+goalTimelineScroll.ClipsDescendants = true
+goalTimelineScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+goalTimelineScroll.ScrollBarThickness = 5
+goalTimelineScroll.CanvasSize = UDim2.fromOffset(0, 0)
+goalTimelineScroll.Position = UDim2.fromOffset(10, 30)
+goalTimelineScroll.Size = UDim2.new(1, -20, 1, -36)
+goalTimelineScroll.ZIndex = 26
+goalTimelineScroll.Parent = goalTimelinePanel
+
+local goalTimelineRows: { { container: Frame, icon: ImageLabel, text: TextLabel, time: TextLabel } } = {}
+local function getOrCreateGoalRow(idx: number)
+	local existing = goalTimelineRows[idx]
+	if existing then
+		return existing
+	end
+	local container = Instance.new("Frame")
+	container.Name = "GoalRow_" .. tostring(idx)
+	container.BackgroundTransparency = 1
+	container.Position = UDim2.fromOffset(0, (idx - 1) * 26)
+	container.Size = UDim2.new(1, 0, 0, 24)
+	container.ZIndex = 27
+	container.Parent = goalTimelineScroll
+
+	local icon = Instance.new("ImageLabel")
+	icon.Name = "KartIcon"
+	icon.BackgroundTransparency = 1
+	icon.Position = UDim2.fromOffset(2, 2)
+	icon.Size = UDim2.fromOffset(20, 20)
+	icon.ScaleType = Enum.ScaleType.Fit
+	icon.ZIndex = 28
+	icon.Parent = container
+
+	local text = Instance.new("TextLabel")
+	text.Name = "ScorerText"
+	text.BackgroundTransparency = 1
+	text.Position = UDim2.fromOffset(28, 0)
+	text.Size = UDim2.new(0.75, -28, 1, 0)
+	text.Font = ClassicSkin.FONT_BODY
+	text.TextSize = 14
+	text.TextColor3 = Color3.fromRGB(255, 255, 255)
+	text.TextXAlignment = Enum.TextXAlignment.Left
+	text.TextTruncate = Enum.TextTruncate.AtEnd
+	text.ZIndex = 28
+	text.Parent = container
+
+	local timeLbl = Instance.new("TextLabel")
+	timeLbl.Name = "GoalTime"
+	timeLbl.BackgroundTransparency = 1
+	timeLbl.Position = UDim2.fromScale(0.75, 0)
+	timeLbl.Size = UDim2.fromScale(0.25, 1)
+	timeLbl.Font = Enum.Font.Code
+	timeLbl.TextSize = 14
+	timeLbl.TextColor3 = Color3.fromRGB(235, 240, 250)
+	timeLbl.TextXAlignment = Enum.TextXAlignment.Right
+	timeLbl.ZIndex = 28
+	timeLbl.Parent = container
+
+	local row = { container = container, icon = icon, text = text, time = timeLbl }
+	goalTimelineRows[idx] = row
+	return row
+end
+
 local bestLapHeaderLabel = Instance.new("TextLabel")
 bestLapHeaderLabel.Name = "BestLapHeader"
 bestLapHeaderLabel.BackgroundTransparency = 1
@@ -769,6 +1106,27 @@ raceMenuBtnCorner.CornerRadius = UDim.new(0, 6)
 raceMenuBtnCorner.Parent = raceMenuBtn
 raceMenuBtn.Activated:Connect(function()
 	HudState.requestPause()
+end)
+
+local headlightsBtn = Instance.new("TextButton")
+headlightsBtn.Name = "HeadlightsBtn"
+headlightsBtn.Position = UDim2.fromOffset(106, 8)
+headlightsBtn.Size = UDim2.fromOffset(92, 28)
+headlightsBtn.BackgroundColor3 = Color3.fromRGB(20, 30, 52)
+headlightsBtn.BackgroundTransparency = 0.2
+headlightsBtn.BorderSizePixel = 0
+headlightsBtn.Font = Enum.Font.GothamBold
+headlightsBtn.TextSize = 12
+headlightsBtn.TextColor3 = Color3.fromRGB(220, 228, 242)
+headlightsBtn.Text = "Lights: OFF"
+headlightsBtn.ZIndex = 12
+headlightsBtn.Parent = hudSafeRoot
+
+local headlightsBtnCorner = Instance.new("UICorner")
+headlightsBtnCorner.CornerRadius = UDim.new(0, 6)
+headlightsBtnCorner.Parent = headlightsBtn
+headlightsBtn.Activated:Connect(function()
+	HudState.requestToggleHeadlights()
 end)
 
 -- Global Display FPS overlay (engine.cpp:L1424, irr_driver.cpp:L1892-L1907)
@@ -1688,6 +2046,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		fastestLapBanner.Text = ""
 		finishCard.Visible = false
 		finishShownAtSec = nil
+		headlightsBtn.Visible = false
 		plungerFaceOverlay.Visible = false
 		soccerBallMarker.Visible = false
 		redFlagBaseGhost.Visible = false
@@ -1771,52 +2130,94 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		end
 	end
 
-	-- Apply mode-conditional visibility only on changes (race_gui.cpp:L314-L407)
-	-- Upstream hides speed/energy/rank when multitouch controls are active (race_gui.cpp:L399-L402).
-	local showSpeedEnergy = vis.showSpeedAndEnergy
-	if lastVisSpeedEnergy ~= showSpeedEnergy then
-		lastVisSpeedEnergy = showSpeedEnergy
-		speedRoot.Visible = showSpeedEnergy
+	local arenaSnap = if modeSnap ~= nil then modeSnap.arena else nil
+	local arenaOver = arenaSnap ~= nil and arenaSnap.over == true
+	local showResults = renderHud.raceFinished or arenaOver
+
+	-- Touch layouts pause from their own button; the desktop one would cover the player list.
+	-- Hide all live HUD overlays while the post-match results screen is open.
+	if showResults then
+		speedRoot.Visible = false
+		energyRoot.Visible = false
+		rankLabel.Visible = false
+		timerLabel.Visible = false
+		lapLabel.Visible = false
+		playerIconRoot.Visible = false
+		minimapRoot.Visible = false
+		powerupRoot.Visible = false
+		raceMenuBtn.Visible = false
+		headlightsBtn.Visible = false
+		modeMessageLabel.Visible = false
+		countdownLabel.Visible = false
+		subBannerLabel.Visible = false
+		wrongWayLabel.Visible = false
+		fastestLapBanner.Visible = false
+		lastVisSpeedEnergy = nil
+		lastVisTimer = nil
+		lastVisLaps = nil
+		lastVisRankDigit = nil
+		lastVisPlayerIcons = nil
+		lastVisMiniMap = nil
+		lastVisPowerups = nil
+	else
+		local showSpeedEnergy = vis.showSpeedAndEnergy
+		if lastVisSpeedEnergy ~= showSpeedEnergy then
+			lastVisSpeedEnergy = showSpeedEnergy
+			speedRoot.Visible = showSpeedEnergy
+		end
+		if raceMenuBtn.Visible == currentTouchLayout then
+			raceMenuBtn.Visible = not currentTouchLayout
+			local touchX = if currentTouchLayout then 0.5 else 0
+			footer.AnchorPoint = Vector2.new(touchX, 1)
+			footer.Position =
+				UDim2.new(touchX, if currentTouchLayout then 0 else 12, 1, if currentTouchLayout then -2 else -8)
+			footer.Size = if currentTouchLayout then UDim2.new(0.36, 0, 0, 14) else UDim2.fromOffset(480, 18)
+			footer.TextScaled = currentTouchLayout
+			footer.TextXAlignment = if currentTouchLayout then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
+			footer.Text = if currentTouchLayout then FOOTER_ATTRIBUTION else FOOTER_ATTRIBUTION .. " | F3: Telemetry"
+		end
+		headlightsBtn.Visible = true
+		headlightsBtn.Position = if currentTouchLayout then UDim2.fromOffset(8, 8) else UDim2.fromOffset(106, 8)
+		if renderHud.headlightsOn then
+			headlightsBtn.Text = "Lights: ON"
+			headlightsBtn.TextColor3 = Color3.fromRGB(255, 224, 110)
+			headlightsBtn.BackgroundColor3 = Color3.fromRGB(58, 48, 18)
+		else
+			headlightsBtn.Text = "Lights: OFF"
+			headlightsBtn.TextColor3 = Color3.fromRGB(210, 220, 236)
+			headlightsBtn.BackgroundColor3 = Color3.fromRGB(20, 30, 52)
+		end
+		-- Multitouch hides the speedometer but keeps the nitro meter beside its button
+		local showEnergy = showSpeedEnergy or (currentTouchLayout and inRacePhase)
+		if energyRoot.Visible ~= showEnergy then
+			energyRoot.Visible = showEnergy
+		end
+		if lastVisTimer ~= vis.showTimer then
+			lastVisTimer = vis.showTimer
+			timerLabel.Visible = vis.showTimer
+		end
+		if lastVisLaps ~= vis.showLaps then
+			lastVisLaps = vis.showLaps
+			lapLabel.Visible = vis.showLaps
+		end
+		local showRank = showSpeedEnergy and vis.showRankDigit
+		if lastVisRankDigit ~= showRank then
+			lastVisRankDigit = showRank
+			rankLabel.Visible = showRank
+		end
+		if lastVisPlayerIcons ~= vis.showPlayerIcons then
+			lastVisPlayerIcons = vis.showPlayerIcons
+			playerIconRoot.Visible = vis.showPlayerIcons
+		end
+		if lastVisMiniMap ~= vis.showMiniMap then
+			lastVisMiniMap = vis.showMiniMap
+			minimapRoot.Visible = vis.showMiniMap
+		end
 	end
-	-- Touch layouts pause from their own button; the desktop one would cover the player list
-	if raceMenuBtn.Visible == currentTouchLayout then
-		raceMenuBtn.Visible = not currentTouchLayout
-		-- Touch: the attribution sits between the wheel and the buttons, without the keyboard hint
-		local touchX = if currentTouchLayout then 0.5 else 0
-		footer.AnchorPoint = Vector2.new(touchX, 1)
-		footer.Position =
-			UDim2.new(touchX, if currentTouchLayout then 0 else 12, 1, if currentTouchLayout then -2 else -8)
-		footer.Size = if currentTouchLayout then UDim2.new(0.36, 0, 0, 14) else UDim2.fromOffset(480, 18)
-		footer.TextScaled = currentTouchLayout
-		footer.TextXAlignment = if currentTouchLayout then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
-		footer.Text = if currentTouchLayout then FOOTER_ATTRIBUTION else FOOTER_ATTRIBUTION .. " | F3: Telemetry"
-	end
-	-- Multitouch hides the speedometer but keeps the nitro meter beside its button
-	local showEnergy = showSpeedEnergy or (currentTouchLayout and inRacePhase)
-	if energyRoot.Visible ~= showEnergy then
-		energyRoot.Visible = showEnergy
-	end
-	if lastVisTimer ~= vis.showTimer then
-		lastVisTimer = vis.showTimer
-		timerLabel.Visible = vis.showTimer
-	end
-	if lastVisLaps ~= vis.showLaps then
-		lastVisLaps = vis.showLaps
-		lapLabel.Visible = vis.showLaps
-	end
-	local showRank = showSpeedEnergy and vis.showRankDigit
-	if lastVisRankDigit ~= showRank then
-		lastVisRankDigit = showRank
-		rankLabel.Visible = showRank
-	end
-	if lastVisPlayerIcons ~= vis.showPlayerIcons then
-		lastVisPlayerIcons = vis.showPlayerIcons
-		playerIconRoot.Visible = vis.showPlayerIcons
-	end
-	if lastVisMiniMap ~= vis.showMiniMap then
-		lastVisMiniMap = vis.showMiniMap
-		minimapRoot.Visible = vis.showMiniMap
-	end
+
+	local showSpeedEnergy = not showResults and vis.showSpeedAndEnergy
+	local showEnergy = not showResults and (showSpeedEnergy or (currentTouchLayout and inRacePhase))
+	local showRank = not showResults and showSpeedEnergy and vis.showRankDigit
 
 	if not renderHud.ready then
 		wrongWayLabel.Visible = false
@@ -1835,7 +2236,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 
 	-- 1) Elapsed race timer (deterministic from raceTick / finishTimeSec) + Lap Counter + Countdown / Finish Banners
 	local nowSec = os.clock()
-	if vis.showTimer then
+	if not showResults and vis.showTimer then
 		timerUpdateAccum += dt
 		if timerUpdateAccum >= 0.05 then
 			timerUpdateAccum %= 0.05
@@ -1866,7 +2267,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			end
 		end
 	end
-	if vis.showLaps then
+	if not showResults and vis.showLaps then
 		if modeEgg then
 			local egg = if modeSnap ~= nil then modeSnap.egg else nil
 			lapLabel.Text = if egg ~= nil then string.format("Eggs: %d / %d", egg.found, egg.total) else "Eggs: 0 / 0"
@@ -1893,7 +2294,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			modeMessage ..= "  Best " .. RaceHudMath.formatStkTime(modeSnap.egg.best)
 		end
 	end
-	modeMessageLabel.Visible = modeMessage ~= ""
+	modeMessageLabel.Visible = not showResults and modeMessage ~= ""
 	if modeMessage ~= "" then
 		modeMessageLabel.Text = modeMessage
 		modeMessageLabel.TextColor3 = modeMessageColor
@@ -1913,7 +2314,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	}, nowSec)
 
 	local cdText = RaceState.getCountdownText(renderHud.racePhase :: RaceState.RacePhase)
-	if cdText ~= nil then
+	if not showResults and cdText ~= nil then
 		countdownLabel.Visible = true
 		countdownLabel.Text = cdText
 		if cdText == "Go!" then
@@ -1923,7 +2324,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		else
 			countdownLabel.TextColor3 = Color3.fromRGB(255, 100, 80)
 		end
-	elseif nowSec < notifState.lapToastExpirySec and notifState.lapToastText ~= "" then
+	elseif not showResults and nowSec < notifState.lapToastExpirySec and notifState.lapToastText ~= "" then
 		countdownLabel.Visible = true
 		countdownLabel.Text = notifState.lapToastText
 		countdownLabel.TextColor3 = if notifState.lapToastText == "FINAL LAP!"
@@ -1933,7 +2334,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		countdownLabel.Visible = false
 	end
 
-	if nowSec < notifState.subToastExpirySec and notifState.subToastText ~= "" then
+	if not showResults and nowSec < notifState.subToastExpirySec and notifState.subToastText ~= "" then
 		subBannerLabel.Visible = true
 		subBannerLabel.Text = notifState.subToastText
 		subBannerLabel.TextColor3 = Color3.fromRGB(255, 95, 95)
@@ -1941,7 +2342,10 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		subBannerLabel.Visible = false
 	end
 
-	wrongWayLabel.Visible = renderHud.wrongWay and not renderHud.raceFinished and not renderHud.isPaused
+	wrongWayLabel.Visible = not showResults
+		and renderHud.wrongWay
+		and not renderHud.raceFinished
+		and not renderHud.isPaused
 
 	if lastPauseResetSeq == -1 then
 		lastPauseResetSeq = renderHud.resetSeq
@@ -1949,12 +2353,12 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		lastPauseResetSeq = renderHud.resetSeq
 		pauseDialog.forceClose()
 	end
-	if renderHud.raceFinished and pauseDialog.isOpen() then
+	if showResults and pauseDialog.isOpen() then
 		pauseDialog.forceClose()
 	end
 
 	local fl = renderHud.fastestLap
-	if fl ~= nil and fl.timeTicks > 0 and (nowSec - fl.receivedAtSec) < 4.0 and not renderHud.raceFinished then
+	if fl ~= nil and fl.timeTicks > 0 and (nowSec - fl.receivedAtSec) < 4.0 and not showResults then
 		fastestLapBanner.Visible = true
 		fastestLapBanner.Text = string.format(
 			"New fastest lap\n%s by %s",
@@ -1965,76 +2369,242 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		fastestLapBanner.Visible = false
 	end
 
-	if renderHud.raceFinished then
+	if showResults then
 		if finishShownAtSec == nil then
 			finishShownAtSec = nowSec
 		end
 		finishCard.Visible = true
 		local animElapsed = nowSec - (finishShownAtSec :: number)
-		local sortedFinish = Standings.compute(standingsInput)
-		local bestLapOverallTicks = if fl ~= nil and fl.timeTicks > 0 then fl.timeTicks else renderHud.bestLapTicks
-		local bestLapHolder = if fl ~= nil and fl.timeTicks > 0 then fl.holderName else "You"
-		if bestLapOverallTicks > 0 then
-			bestLapValueLabel.Text = string.format(
-				"%s\nby %s",
-				RaceHudMath.formatStkTime(FixedStep.ticksToTime(bestLapOverallTicks)),
-				bestLapHolder
-			)
-		else
-			bestLapValueLabel.Text = "--:--.--"
-		end
+		local localSid = tostring(if localPlayer.UserId ~= 0 then localPlayer.UserId else renderHud.localKartId)
+		local resultsModel = MatchResultsModel.build({
+			raceType = cfgRaceType,
+			arenaSnap = arenaSnap,
+			localSid = localSid,
+			localDisplayName = if #localPlayer.DisplayName > 0 then localPlayer.DisplayName else localPlayer.Name,
+			localKartId = renderHud.localKartSpecId,
+			trackName = activeHudTrack.name or ClientSessionState.get().config.trackId,
+		})
+		finishTitle.Text = resultsModel.title
 
-		local finSec = renderHud.finishTimeSec or renderHud.raceElapsedSec
-		resultsSummaryLabel.Text = string.format(
-			"Your Rank: %s\nYour Time: %s\nTrack: %s",
-			RaceHudMath.formatOrdinal(rank),
-			RaceHudMath.formatStkTime(finSec),
-			activeHudTrack.name or ClientSessionState.get().config.trackId
-		)
-
-		for idx, r in sortedFinish do
-			local row = getOrCreateResultRow(idx)
-			row.container.Visible = true
-			local tSlide = math.clamp((animElapsed - (idx - 1) * 0.1) / 0.2, 0.0, 1.0)
-			local xSlide = -320 * (1.0 - tSlide)
-			row.container.Position = UDim2.fromOffset(math.round(xSlide), (idx - 1) * 38)
-
-			local isLocal = (r.id == "local" or r.id == tostring(renderHud.localKartId))
-			local rBestTicks = r.entry.bestLapTicks or -1
-			local holdsFastest = bestLapOverallTicks > 0 and rBestTicks == bestLapOverallTicks
-			row.posLabel.Text = RaceHudMath.formatOrdinal(r.rank)
-			row.icon.Image = SkinIconResolver.getKartIcon(r.entry.kartId, activeSkin)
-			row.nameLabel.Font = if isCartoonSkin then Enum.Font.Cartoon else ClassicSkin.FONT_BODY
-			local displayName = r.entry.displayName or (if isLocal then "You" else r.id)
-			row.nameLabel.Text = if holdsFastest then ("★ " .. displayName) else displayName
-			row.timeLabel.Text = if modeFtl
-				then ""
-				elseif r.entry.finished == true and r.entry.finishTime ~= nil then RaceHudMath.formatStkTime(
-					r.entry.finishTime
+		if resultsModel.layoutKind == "SOCCER" or resultsModel.layoutKind == "CAPTURE_THE_FLAG" then
+			finishOutcomeBanner.Visible = true
+			finishOutcomeBanner.Text = resultsModel.bannerText or "MATCH OVER"
+			if resultsModel.bannerColor ~= nil then
+				finishOutcomeBanner.TextColor3 = Color3.fromRGB(
+					resultsModel.bannerColor[1],
+					resultsModel.bannerColor[2],
+					resultsModel.bannerColor[3]
 				)
-				else string.format(
-					"Lap %d/%d",
-					math.clamp(r.entry.lap + 1, 1, renderHud.totalLaps),
-					renderHud.totalLaps
-				)
-			row.bestLapLabel.Text = if rBestTicks > 0
-				then RaceHudMath.formatStkTime(FixedStep.ticksToTime(rBestTicks))
-				else "--:--.--"
-			if holdsFastest then
-				row.bg.BackgroundColor3 = Color3.fromRGB(255, 200, 60)
-				row.bg.BackgroundTransparency = 0.65
-			elseif isLocal then
-				row.bg.BackgroundColor3 = Color3.fromRGB(80, 170, 255)
-				row.bg.BackgroundTransparency = 0.72
-			else
-				row.bg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-				row.bg.BackgroundTransparency = 0.88
 			end
+			resultsTableBox.Visible = false
+			resultsInfoBox.Visible = false
+			teamResultsArea.Visible = true
+			if resultsModel.finalScore ~= nil then
+				finalScoreLabel.Text = resultsModel.finalScore.label
+			end
+
+			local isSoccer = resultsModel.layoutKind == "SOCCER"
+			local panelHeight = if isSoccer then UDim2.new(0.49, 0, 0.64, -52) else UDim2.new(0.49, 0, 1, -52)
+			redTeamPanel.box.Size = panelHeight
+			blueTeamPanel.box.Size = panelHeight
+			goalTimelinePanel.Visible = isSoccer
+
+			local function populateTeamPanel(panel: TeamPanelWidget, roster: { MatchResultsModel.TeamRosterEntry })
+				panel.headerCol1.Text = if isSoccer then "Goals" else "Cap"
+				panel.headerCol2.Visible = not isSoccer
+				panel.headerCol3.Visible = not isSoccer
+				panel.headerCol2.Text = "Ret/Tag"
+				panel.headerCol3.Text = "Pts"
+				for idx, entry in roster do
+					local row = getOrCreateTeamRow(panel, idx)
+					row.container.Visible = true
+					row.icon.Image = SkinIconResolver.getKartIcon(entry.kartId, activeSkin)
+					row.nameLabel.Font = if isCartoonSkin then Enum.Font.Cartoon else ClassicSkin.FONT_BODY
+					row.nameLabel.Text = entry.name
+					row.stat1Label.Text = if isSoccer then tostring(entry.goals) else tostring(entry.captures)
+					row.stat2Label.Visible = not isSoccer
+					row.stat3Label.Visible = not isSoccer
+					row.stat2Label.Text = string.format("%d/%d", entry.returns, entry.tags)
+					row.stat3Label.Text = tostring(entry.score)
+					if entry.isLocal then
+						row.bg.BackgroundColor3 = Color3.fromRGB(80, 170, 255)
+						row.bg.BackgroundTransparency = 0.72
+					else
+						row.bg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+						row.bg.BackgroundTransparency = 0.88
+					end
+				end
+				for idx = #roster + 1, #panel.rows do
+					panel.rows[idx].container.Visible = false
+				end
+				panel.scroll.CanvasSize = UDim2.fromOffset(0, #roster * 32)
+			end
+			populateTeamPanel(redTeamPanel, resultsModel.redRoster)
+			populateTeamPanel(blueTeamPanel, resultsModel.blueRoster)
+
+			if isSoccer then
+				local timeline = resultsModel.goalTimeline
+				if #timeline == 0 then
+					local row = getOrCreateGoalRow(1)
+					row.container.Visible = true
+					row.icon.Image = ""
+					row.text.Text = "No goals scored"
+					row.text.TextColor3 = Color3.fromRGB(205, 212, 226)
+					row.time.Text = ""
+					for idx = 2, #goalTimelineRows do
+						goalTimelineRows[idx].container.Visible = false
+					end
+					goalTimelineScroll.CanvasSize = UDim2.fromOffset(0, 26)
+				else
+					for idx, g in timeline do
+						local row = getOrCreateGoalRow(idx)
+						row.container.Visible = true
+						row.icon.Image = SkinIconResolver.getKartIcon(g.kartId, activeSkin)
+						local teamTag = if g.team == 0 then "[Red]" else "[Blue]"
+						local ogTag = if g.ownGoal then " (Own Goal)" else ""
+						row.text.Text = string.format("%s %s%s", teamTag, g.name, ogTag)
+						row.text.TextColor3 = if g.ownGoal
+							then Color3.fromRGB(255, 110, 100)
+							elseif g.team == 0 then Color3.fromRGB(255, 165, 160)
+							else Color3.fromRGB(150, 195, 255)
+						row.time.Text = g.timeText
+					end
+					for idx = #timeline + 1, #goalTimelineRows do
+						goalTimelineRows[idx].container.Visible = false
+					end
+					goalTimelineScroll.CanvasSize = UDim2.fromOffset(0, #timeline * 26)
+				end
+			end
+		elseif resultsModel.layoutKind == "THREE_STRIKES" or resultsModel.layoutKind == "FREE_FOR_ALL" then
+			finishOutcomeBanner.Visible = true
+			finishOutcomeBanner.Text = resultsModel.bannerText or "MATCH OVER"
+			if resultsModel.bannerColor ~= nil then
+				finishOutcomeBanner.TextColor3 = Color3.fromRGB(
+					resultsModel.bannerColor[1],
+					resultsModel.bannerColor[2],
+					resultsModel.bannerColor[3]
+				)
+			end
+			teamResultsArea.Visible = false
+			resultsInfoBox.Visible = false
+			resultsTableBox.Visible = true
+			resultsTableBox.Position = UDim2.fromOffset(0, 86)
+			resultsTableBox.Size = UDim2.new(1, 0, 1, -142)
+
+			local showCol4 = resultsModel.layoutKind == "THREE_STRIKES"
+			posColHeader.Text = resultsModel.columns[1] or "Pos"
+			nameColHeader.Text = resultsModel.columns[2] or "Kart"
+			timeColHeader.Text = resultsModel.columns[3] or "Score / Hits"
+			bestColHeader.Visible = showCol4
+			bestColHeader.Text = resultsModel.columns[4] or ""
+
+			for idx, bRow in resultsModel.rows do
+				local row = getOrCreateResultRow(idx)
+				row.container.Visible = true
+				local tSlide = math.clamp((animElapsed - (idx - 1) * 0.1) / 0.2, 0.0, 1.0)
+				local xSlide = -320 * (1.0 - tSlide)
+				row.container.Position = UDim2.fromOffset(math.round(xSlide), (idx - 1) * 38)
+				row.posLabel.Text = RaceHudMath.formatOrdinal(bRow.rank)
+				row.icon.Image = SkinIconResolver.getKartIcon(bRow.kartId, activeSkin)
+				row.nameLabel.Font = if isCartoonSkin then Enum.Font.Cartoon else ClassicSkin.FONT_BODY
+				row.nameLabel.Text = bRow.name
+				row.timeLabel.Text = bRow.col3Text
+				row.bestLapLabel.Visible = showCol4
+				row.bestLapLabel.Text = bRow.col4Text
+				if bRow.isLocal then
+					row.bg.BackgroundColor3 = Color3.fromRGB(80, 170, 255)
+					row.bg.BackgroundTransparency = 0.72
+				elseif bRow.eliminated then
+					row.bg.BackgroundColor3 = Color3.fromRGB(160, 160, 170)
+					row.bg.BackgroundTransparency = 0.92
+				else
+					row.bg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					row.bg.BackgroundTransparency = 0.88
+				end
+			end
+			for idx = #resultsModel.rows + 1, #resultRows do
+				resultRows[idx].container.Visible = false
+			end
+			resultsRowsArea.CanvasSize = UDim2.fromOffset(0, #resultsModel.rows * 38)
+		else
+			finishOutcomeBanner.Visible = false
+			teamResultsArea.Visible = false
+			resultsTableBox.Visible = true
+			resultsTableBox.Position = UDim2.fromOffset(0, 52)
+			resultsTableBox.Size = UDim2.new(0.66, -8, 1, -114)
+			resultsInfoBox.Visible = true
+			posColHeader.Text = "Pos"
+			nameColHeader.Text = "Kart"
+			timeColHeader.Text = "Finish Time"
+			bestColHeader.Visible = true
+			bestColHeader.Text = "Best Lap"
+
+			local sortedFinish = Standings.compute(standingsInput)
+			local bestLapOverallTicks = if fl ~= nil and fl.timeTicks > 0 then fl.timeTicks else renderHud.bestLapTicks
+			local bestLapHolder = if fl ~= nil and fl.timeTicks > 0 then fl.holderName else "You"
+			if bestLapOverallTicks > 0 then
+				bestLapValueLabel.Text = string.format(
+					"%s\nby %s",
+					RaceHudMath.formatStkTime(FixedStep.ticksToTime(bestLapOverallTicks)),
+					bestLapHolder
+				)
+			else
+				bestLapValueLabel.Text = "--:--.--"
+			end
+
+			local finSec = renderHud.finishTimeSec or renderHud.raceElapsedSec
+			resultsSummaryLabel.Text = string.format(
+				"Your Rank: %s\nYour Time: %s\nTrack: %s",
+				RaceHudMath.formatOrdinal(rank),
+				RaceHudMath.formatStkTime(finSec),
+				activeHudTrack.name or ClientSessionState.get().config.trackId
+			)
+
+			for idx, r in sortedFinish do
+				local row = getOrCreateResultRow(idx)
+				row.container.Visible = true
+				local tSlide = math.clamp((animElapsed - (idx - 1) * 0.1) / 0.2, 0.0, 1.0)
+				local xSlide = -320 * (1.0 - tSlide)
+				row.container.Position = UDim2.fromOffset(math.round(xSlide), (idx - 1) * 38)
+
+				local isLocal = (r.id == "local" or r.id == tostring(renderHud.localKartId))
+				local rBestTicks = r.entry.bestLapTicks or -1
+				local holdsFastest = bestLapOverallTicks > 0 and rBestTicks == bestLapOverallTicks
+				row.posLabel.Text = RaceHudMath.formatOrdinal(r.rank)
+				row.icon.Image = SkinIconResolver.getKartIcon(r.entry.kartId, activeSkin)
+				row.nameLabel.Font = if isCartoonSkin then Enum.Font.Cartoon else ClassicSkin.FONT_BODY
+				local displayName = r.entry.displayName or (if isLocal then "You" else r.id)
+				row.nameLabel.Text = if holdsFastest then ("★ " .. displayName) else displayName
+				row.timeLabel.Text = if modeFtl
+					then ""
+					elseif r.entry.finished == true and r.entry.finishTime ~= nil then RaceHudMath.formatStkTime(
+						r.entry.finishTime
+					)
+					else string.format(
+						"Lap %d/%d",
+						math.clamp(r.entry.lap + 1, 1, renderHud.totalLaps),
+						renderHud.totalLaps
+					)
+				row.bestLapLabel.Visible = true
+				row.bestLapLabel.Text = if rBestTicks > 0
+					then RaceHudMath.formatStkTime(FixedStep.ticksToTime(rBestTicks))
+					else "--:--.--"
+				if holdsFastest then
+					row.bg.BackgroundColor3 = Color3.fromRGB(255, 200, 60)
+					row.bg.BackgroundTransparency = 0.65
+				elseif isLocal then
+					row.bg.BackgroundColor3 = Color3.fromRGB(80, 170, 255)
+					row.bg.BackgroundTransparency = 0.72
+				else
+					row.bg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					row.bg.BackgroundTransparency = 0.88
+				end
+			end
+			for idx = #sortedFinish + 1, #resultRows do
+				resultRows[idx].container.Visible = false
+			end
+			resultsRowsArea.CanvasSize = UDim2.fromOffset(0, #sortedFinish * 38)
 		end
-		for idx = #sortedFinish + 1, #resultRows do
-			resultRows[idx].container.Visible = false
-		end
-		resultsRowsArea.CanvasSize = UDim2.fromOffset(0, #sortedFinish * 38)
 	else
 		finishShownAtSec = nil
 		finishCard.Visible = false
@@ -2145,9 +2715,8 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	end
 
 	-- 5) Minimap interpolated kart dots (local + RemoteInterp remote karts)
-	local arenaSnap = if modeSnap ~= nil then modeSnap.arena else nil
 	local isTeamMode = arenaSnap ~= nil and TeamColorState.isTeamMode(arenaSnap.kind)
-	if vis.showMiniMap then
+	if not showResults and vis.showMiniMap then
 		mmKartIcon.Image = SkinIconResolver.getKartIcon(renderHud.localKartSpecId, activeSkin)
 		mmKartStroke.Color = if isCartoonSkin then Color3.fromRGB(20, 20, 24) else Color3.fromRGB(255, 255, 255)
 		mmKartStroke.Thickness = if isCartoonSkin then 2.5 else 1.5
@@ -2337,7 +2906,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	end
 
 	-- 5b) PlayerIconsList ordered by Standings.compute rank (1st at top) with local-player highlight
-	if vis.showPlayerIcons and lastViewportW > 0 and lastViewportH > 0 then
+	if not showResults and vis.showPlayerIcons and lastViewportW > 0 and lastViewportH > 0 then
 		local sortedEntries = if renderHud.standingsEntries then Standings.compute(renderHud.standingsEntries) else nil
 		local count = if sortedEntries then #sortedEntries else 1
 		local isTouchMode = getIsTouchLayout()
@@ -2454,7 +3023,10 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	end
 
 	-- 6) Held Powerup Icons & Count (updated only when item/count/viewport/skin changes)
-	local showHeldPowerups = vis.showPowerups and renderHud.heldPowerup > 0 and renderHud.heldPowerupCount > 0
+	local showHeldPowerups = not showResults
+		and vis.showPowerups
+		and renderHud.heldPowerup > 0
+		and renderHud.heldPowerupCount > 0
 	if lastVisPowerups ~= showHeldPowerups then
 		lastVisPowerups = showHeldPowerups
 		powerupRoot.Visible = showHeldPowerups

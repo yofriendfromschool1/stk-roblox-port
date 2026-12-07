@@ -30,7 +30,7 @@ from .track_emit import (
     track_module_name,
     verify_canonical_transforms,
 )
-from .track_environment import environment_lua, music_id, parse_environment, sky_texture_names
+from .track_environment import environment_lua, music_id, parse_environment, parse_scene_lights, sky_texture_names
 from .track_profiles import TrackProfile, get_profile
 from .track_upload import (
     find_texture,
@@ -470,9 +470,13 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
             env["sunTintStrength"] = profile.sun_tint_strength
         if profile.post_fx:
             env["postFx"] = dict(profile.post_fx)
+        if profile.headlights is not None:
+            env["headlights"] = profile.headlights
+        lights: list[dict[str, Any]] = []
+        if profile.export_scene_lights:
+            lights.extend(parse_scene_lights(track_dir / "scene.xml", assets_root, profile.ignored_libraries))
         if profile.tunnel_light_quads:
             qcenters = report.get("drivelineQuadCenters", [])
-            lights = []
             for qidx in profile.tunnel_light_quads:
                 if 1 <= qidx <= len(qcenters):
                     pt = qcenters[qidx - 1]
@@ -484,8 +488,8 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
                             "range": 36.0,
                         }
                     )
-            if lights:
-                env["pointLights"] = lights
+        if lights:
+            env["pointLights"] = lights
         extra += environment_lua(env, sky_ids)
     emit_track_data_lua(
         report,

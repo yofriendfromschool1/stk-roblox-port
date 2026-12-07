@@ -30,6 +30,7 @@ local FlyableHitFx = require("./items/FlyableHitFx")
 local FlyablePresentation = require("./items/FlyablePresentation")
 local FrameTraceProbe = require("./diagnostics/FrameTraceProbe")
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
+local HeadlightState = require(Shared.kart.HeadlightState)
 local HudState = require("./HudState")
 local InputMapper = require("./InputMapper")
 local ItemEffectState = require(Shared.sim.ItemEffectState)
@@ -243,6 +244,32 @@ local remotePrediction = RemoteKartPrediction.new("best")
 local remoteKartStates = remotePrediction.states
 local remoteKartVisuals: { [string]: KartPresentation.VisualKart } = {}
 local remoteKartProfiles: { [string]: KartTuning.KartProfile } = {}
+local headlightCtrl = HeadlightState.createController()
+local headlightToggleRemote: RemoteEvent? = nil
+
+local function applyHeadlightsToLocalAndAI()
+	local on = HeadlightState.isEnabled(headlightCtrl)
+	KartPresentation.setHeadlights(visuals, on)
+	HudState.setHeadlightsOn(on)
+	for id, rv in remoteKartVisuals do
+		if KartEffects.isAIKart(id) then
+			KartPresentation.setHeadlights(rv, headlightCtrl.autoEnabled)
+		end
+	end
+end
+
+local function toggleLocalHeadlights()
+	if ClientSessionState.get().phase ~= "RACING" then
+		return
+	end
+	local on = HeadlightState.toggle(headlightCtrl)
+	KartPresentation.setHeadlights(visuals, on)
+	HudState.setHeadlightsOn(on)
+	if headlightToggleRemote ~= nil then
+		headlightToggleRemote:FireServer(on)
+	end
+end
+HudState.setHeadlightsToggleHandler(toggleLocalHeadlights)
 local kartEffects = KartEffects.create()
 local remoteInterpBuffers: { [string]: RemoteInterp.Buffer } = {}
 local sfxPlayer = SfxPlayer.create()
@@ -377,6 +404,8 @@ local function reloadOrientedTrack()
 	if TrackEnvironment.getActiveTrackId() ~= trackId then
 		TrackEnvironment.apply(trackId)
 	end
+	HeadlightState.onTrackChanged(headlightCtrl, trackId, activeTrack.environment)
+	applyHeadlightsToLocalAndAI()
 	cachedWorldQuery = nil
 	localItemWorld =
 		ItemWorld.fromArenaSpec(activeTrack :: any, ClientSessionState.get().config.raceType or "NORMAL_RACE")
@@ -483,6 +512,7 @@ inputMapper = InputMapper.createLive({
 		SkidVisualSmoothing.reset(skidSmoothing)
 		table.clear(inputHistory)
 	end,
+	onToggleHeadlights = toggleLocalHeadlights,
 })
 
 local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean)
@@ -498,6 +528,7 @@ local clientAssetsLoadedRemote =
 AssetPreloader.warmupSharedAssetsAsync()
 local localP2InputRemote = remotesFolder:WaitForChild("LocalP2Input", 10) :: RemoteEvent?
 local fastestLapRemote = remotesFolder:WaitForChild("FastestLap", 10) :: RemoteEvent?
+headlightToggleRemote = remotesFolder:WaitForChild("HeadlightToggle", 10) :: RemoteEvent?
 local lastP2SentTime = 0.0
 local trackObjectsRemote = remotesFolder:WaitForChild("TrackObjects", 10) :: RemoteEvent?
 if trackObjectsRemote then
@@ -650,6 +681,7 @@ local function prepareMatchWorldForRace(cfg: any)
 	visuals =
 		KartPresentation.create(localPlayer, profile, selectedKartId, nil, ClientSettingsState.get().ui.skinVariant)
 	KartPresentation.applyVisualSettings(visuals, ClientSettingsState.get().graphics)
+	KartPresentation.setHeadlights(visuals, HeadlightState.isEnabled(headlightCtrl))
 	visuals.model.Parent = Workspace
 	localState = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
 	local defPowerup, defCount =
@@ -1552,6 +1584,18 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
 		end
 		KartPresentation.applyTeamColor(rv, TeamColorState.resolve(sessionState.phase, activeArenaSnap, rk.id))
+		local remoteHeadlights = headlightCtrl.autoEnabled
+		local rUid = tonumber(rk.id)
+		if rUid ~= nil then
+			local rPlayer = Players:GetPlayerByUserId(rUid)
+			if rPlayer ~= nil then
+				local attr = rPlayer:GetAttribute("OpenKartHeadlights")
+				if type(attr) == "boolean" then
+					remoteHeadlights = attr
+				end
+			end
+		end
+		KartPresentation.setHeadlights(rv, remoteHeadlights)
 		local ibuf = remoteInterpBuffers[rk.id]
 		local sampled = if ibuf then RemoteInterp.sample(ibuf, remoteRenderTime) else nil
 		local drawn: RemoteKartPrediction.Pose = {

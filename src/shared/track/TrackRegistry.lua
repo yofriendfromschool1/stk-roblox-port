@@ -50,6 +50,8 @@ export type TrackEnvironment = {
 	skyColor: { number }?,
 	exposureCompensation: number?,
 	sunTintStrength: number?, -- 0..1 share of the sun-diffuse hue kept in ColorShift_Top (nil = 1)
+	isNight: boolean?,
+	headlights: boolean?,
 	skyBox: { top: string, bottom: string, left: string, right: string, front: string, back: string }?,
 	lightshaft: { color: { number }, opacity: number }?,
 	-- Per-track caps on the global post effects (TrackEnvironment.applyPostFx).

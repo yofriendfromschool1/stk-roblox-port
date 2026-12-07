@@ -68,6 +68,7 @@ export type LiveOptions = {
 	getTouchState: (() -> TouchState?)?,
 	onToggleDebugHud: (() -> ())?,
 	onToggleLocalMode: (() -> ())?,
+	onToggleHeadlights: (() -> ())?,
 	onPause: (() -> ())?,
 }
 
@@ -511,6 +512,10 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			and ((rescueKey ~= nil and inputObj.KeyCode == rescueKey) or inputObj.KeyCode == Enum.KeyCode.Backspace)
 		then
 			resetPulse = true
+		elseif not suppressed and (inputObj.KeyCode == Enum.KeyCode.H or inputObj.KeyCode == Enum.KeyCode.DPadDown) then
+			if options.onToggleHeadlights then
+				options.onToggleHeadlights()
+			end
 		elseif inputObj.KeyCode == Enum.KeyCode.P or inputObj.KeyCode == Enum.KeyCode.ButtonStart then
 			if options.onPause then
 				options.onPause()

@@ -40,6 +40,7 @@ export type Director = {
 	gridOrder: { string }?,
 	humans: { string },
 	names: { [string]: string },
+	kartIds: { [string]: string },
 	elimTimes: { [string]: number },
 	ended: boolean,
 	raceRecorded: boolean,
@@ -61,6 +62,7 @@ function ModeDirector.new(): Director
 		gridOrder = nil,
 		humans = {},
 		names = {},
+		kartIds = {},
 		elimTimes = {},
 		ended = false,
 		raceRecorded = false,
@@ -77,6 +79,7 @@ export type BeginOptions = {
 	racers: { string }, -- world order: AI first (leader = racers[1] in FTL), humans last
 	humans: { string },
 	names: { [string]: string }?,
+	kartIds: { [string]: string }?,
 	eggPositions: { Vec3 }?, -- STK meters (kart-space), already difficulty-selected
 	eggSet: string?,
 }
@@ -88,6 +91,7 @@ function ModeDirector.begin(d: Director, opts: BeginOptions)
 	d.arena = nil -- the server attaches the match after building it (ModeDirector.attachArena)
 	d.humans = opts.humans
 	d.names = opts.names or {}
+	d.kartIds = opts.kartIds or {}
 	d.elimTimes = {}
 	d.ended = false
 	d.raceRecorded = false
@@ -288,6 +292,7 @@ function ModeDirector.snapshot(d: Director, now: number): { [string]: any }
 	if arena ~= nil then
 		local a = ArenaSession.snapshot(arena)
 		a.names = d.names
+		a.kartIds = d.kartIds
 		a.running = d.running
 		out.arena = a
 	end

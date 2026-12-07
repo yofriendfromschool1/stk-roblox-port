@@ -706,6 +706,8 @@ function ArenaSession.snapshot(sess: Session): { [string]: any }
 	local out: { [string]: any } = {
 		kind = sess.raceType,
 		trackId = sess.arena.trackId,
+		ids = table.clone(sess.ids),
+		matchDuration = sess.tick / TPS,
 		values = ArenaSession.kartValues(sess),
 		teams = sess.teams,
 		over = sess.over,
@@ -717,18 +719,29 @@ function ArenaSession.snapshot(sess: Session): { [string]: any }
 				table.insert(tires, { t.pos.x, t.pos.y, t.pos.z })
 			end
 		end
+		local elimTimes: { [string]: number } = {}
+		for sid, elimTick in sess.ts.elimTick do
+			elimTimes[sid] = elimTick / TPS
+		end
 		out.tires = tires
 		out.eliminated = sess.ts.eliminated
+		out.elimTimes = elimTimes
+		out.order = ThreeStrikes.ranking(sess.ts)
 		out.fastMusic = sess.ts.fastMusic
 	elseif sess.ffa ~= nil then
 		out.clock = FreeForAll.clock(sess.ffa)
 		out.timed = sess.ffa.config.timeLimit ~= nil
 		out.hitLimit = sess.ffa.config.hitLimit
+		out.order = FreeForAll.ranking(sess.ffa)
 	elseif sess.ctf ~= nil then
 		local c = sess.ctf
 		out.clock = CaptureTheFlag.clock(c)
 		out.timed = c.config.timeLimit ~= nil
 		out.redScore, out.blueScore = c.redScore, c.blueScore
+		out.winner = c.winner
+		out.captures = table.clone(c.captures)
+		out.returns = table.clone(c.returns)
+		out.tags = table.clone(c.tags)
 		out.captureLimit = c.config.captureLimit
 		local function flag(f: CaptureTheFlag.Flag): { [string]: any }
 			return {
@@ -765,6 +778,110 @@ function ArenaSession.snapshot(sess: Session): { [string]: any }
 		out.scorers = scorers
 	end
 	sess.dirty = false
+	return out
+end
+
+-- Studio-only test helper: force-finishes the active arena session with deterministic scores so results UI can be
+-- verified without playing a full match.
+function ArenaSession.forceFinishForTest(sess: Session, redOrTopScore: number?, blueOrSecondScore: number?): { Event }
+	local out: { Event } = {}
+	local a = math.max(0, math.floor(redOrTopScore or 0))
+	local b = math.max(0, math.floor(blueOrSecondScore or 0))
+	if sess.soccer ~= nil then
+		local w = sess.soccer
+		table.clear(w.redScorers)
+		table.clear(w.blueScorers)
+		local redPlayer: string? = nil
+		local bluePlayer: string? = nil
+		for _, sid in sess.ids do
+			if sess.teams[sid] == ArenaModeTuning.TEAM_RED and redPlayer == nil then
+				redPlayer = sid
+			elseif sess.teams[sid] == ArenaModeTuning.TEAM_BLUE and bluePlayer == nil then
+				bluePlayer = sid
+			end
+		end
+		local rId = redPlayer or sess.ids[1] or "1"
+		local bId = bluePlayer or sess.ids[2] or rId
+		for i = 1, a do
+			table.insert(w.redScorers, { id = rId, correctGoal = true, time = i * 12.5 })
+		end
+		for i = 1, b do
+			table.insert(w.blueScorers, { id = bId, correctGoal = true, time = i * 14.0 })
+		end
+		w.raceOver = true
+		w.winner = if a > b then ArenaModeTuning.TEAM_RED elseif b > a then ArenaModeTuning.TEAM_BLUE else nil
+		sess.over = false
+		endMatch(sess, out)
+	elseif sess.ctf ~= nil then
+		local c = sess.ctf
+		c.redScore = a
+		c.blueScore = b
+		local redTeam: { string } = {}
+		local blueTeam: { string } = {}
+		for _, sid in sess.ids do
+			c.captures[sid] = 0
+			c.returns[sid] = 0
+			c.tags[sid] = 0
+			c.scores[sid] = 0
+			if sess.teams[sid] == ArenaModeTuning.TEAM_RED then
+				table.insert(redTeam, sid)
+			else
+				table.insert(blueTeam, sid)
+			end
+		end
+		if #redTeam > 0 then
+			c.captures[redTeam[1]] = a
+			c.scores[redTeam[1]] = a * ArenaModeTuning.CTF_CAPTURED_SCORE
+			c.returns[redTeam[1]] = if a > 0 then 1 else 0
+		end
+		if #blueTeam > 0 then
+			c.captures[blueTeam[1]] = b
+			c.scores[blueTeam[1]] = b * ArenaModeTuning.CTF_CAPTURED_SCORE + 2
+			c.tags[blueTeam[1]] = 2
+		end
+		c.raceOver = true
+		c.winner = if a > b then ArenaModeTuning.TEAM_RED elseif b > a then ArenaModeTuning.TEAM_BLUE else nil
+		sess.over = false
+		endMatch(sess, out)
+	elseif sess.ffa ~= nil then
+		local f = sess.ffa
+		local humanSid: string? = nil
+		for sid in sess.humans do
+			humanSid = sid
+			break
+		end
+		local firstSid = humanSid or sess.ids[1]
+		for _, sid in sess.ids do
+			f.scores[sid] = if sid == firstSid then a else b
+		end
+		f.raceOver = true
+		sess.over = false
+		endMatch(sess, out)
+	elseif sess.ts ~= nil then
+		local t = sess.ts
+		local humanSid: string? = nil
+		for sid in sess.humans do
+			humanSid = sid
+			break
+		end
+		local survivor = humanSid or sess.ids[1]
+		local elimIdx = 1
+		for _, sid in sess.ids do
+			if sid == survivor then
+				t.lives[sid] = 2
+				t.eliminated[sid] = false
+				t.elimTick[sid] = nil
+			else
+				t.lives[sid] = 0
+				t.eliminated[sid] = true
+				t.elimTick[sid] = 120 * (10 + elimIdx * 5)
+				elimIdx += 1
+			end
+		end
+		t.raceOver = true
+		sess.over = false
+		endMatch(sess, out)
+	end
 	return out
 end
 

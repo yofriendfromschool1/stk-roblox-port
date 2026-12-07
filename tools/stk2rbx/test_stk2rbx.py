@@ -3553,6 +3553,56 @@ class TestArenaSoccerExport(unittest.TestCase):
         self.assertEqual((x + w / 2, y + h / 2), (128, 128))
         self.assertTrue(84 <= w / 2 < 88, f"disc radius {w / 2} must cover the lettering without touching the ring")
 
+    def test_parse_scene_lights_and_ancient_colosseum_profile(self) -> None:
+        from tools.stk2rbx.track_environment import parse_scene_lights
+        from tools.stk2rbx.track_profiles import ANCIENT_COLOSSEUM_LABYRINTH_PROFILE
+
+        self.assertTrue(ANCIENT_COLOSSEUM_LABYRINTH_PROFILE.export_scene_lights)
+        self.assertTrue(ANCIENT_COLOSSEUM_LABYRINTH_PROFILE.headlights)
+        self.assertIsNotNone(ANCIENT_COLOSSEUM_LABYRINTH_PROFILE.ambient_override)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            lib_dir = root / "library" / "torch_lib"
+            lib_dir.mkdir(parents=True)
+            (lib_dir / "node.xml").write_text(
+                '<node><light xyz="0 2 1" distance="10" energy="1.0" color="255 150 50"/></node>',
+                encoding="utf-8",
+            )
+            scene = root / "scene.xml"
+            scene.write_text(
+                "<scene>"
+                '<light xyz="10 1 -5" distance="12" energy="1.5" color="255 200 100"/>'
+                '<library name="torch_lib" xyz="20 0 0" hpr="0 0 0" scale="1 1 1"/>'
+                "</scene>",
+                encoding="utf-8",
+            )
+            lights = parse_scene_lights(scene, root)
+            self.assertEqual(len(lights), 2)
+            # Direct light: STK (10, 1, -5) -> Roblox (10, 1, 5)
+            self.assertEqual(lights[0]["pos"], [10.0, 1.0, 5.0])
+            # Library light: STK (20+0, 0+2, 0+1) -> Roblox (20, 2, -1)
+            self.assertEqual(lights[1]["pos"], [20.0, 2.0, -1.0])
+
+    def test_extract_kart_headlights_filters_taillights(self) -> None:
+        from tools.stk2rbx.kart_emit import extract_kart_headlights
+
+        with tempfile.TemporaryDirectory() as td:
+            kx = Path(td) / "kart.xml"
+            kx.write_text(
+                '<kart name="Test" version="3">'
+                "<headlights>"
+                '<object position="-0.2 0.3 0.7" radius="5.0" energy="1.5" outer-cone="0.785" type="spot"/>'
+                '<object position="0 0 0" type="mesh" model="tail_light.spm"/>'
+                "</headlights>"
+                "</kart>",
+                encoding="utf-8",
+            )
+            lamps = extract_kart_headlights(kx)
+            self.assertEqual(len(lamps), 1)
+            self.assertEqual(lamps[0]["pos"], [-0.2, 0.3, -0.7])
+            self.assertAlmostEqual(lamps[0]["outerConeDeg"], 45.0, places=1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -52,6 +52,9 @@ export type State = {
 	blue: Flag,
 	redScore: number,
 	blueScore: number,
+	captures: { [string]: number },
+	returns: { [string]: number },
+	tags: { [string]: number },
 	tick: number,
 	raceOver: boolean,
 	winner: number?,
@@ -99,8 +102,14 @@ function CaptureTheFlag.create(
 		"CTF needs a capture limit or a time limit (capture_the_flag.cpp:L466-L470 prevents an infinite game)"
 	)
 	local scores: { [string]: number } = {}
+	local captures: { [string]: number } = {}
+	local returns: { [string]: number } = {}
+	local tags: { [string]: number } = {}
 	for _, id in ids do
 		scores[id] = 0
+		captures[id] = 0
+		returns[id] = 0
+		tags[id] = 0
 	end
 	return {
 		config = config,
@@ -111,6 +120,9 @@ function CaptureTheFlag.create(
 		blue = newFlag("blue", blueBase),
 		redScore = 0,
 		blueScore = 0,
+		captures = captures,
+		returns = returns,
+		tags = tags,
 		tick = 0,
 		raceOver = false,
 		winner = nil,
@@ -189,6 +201,7 @@ local function checkScoring(state: State, color: string, _karts: { [string]: Kar
 		return
 	end
 	state.scores[holder] = (state.scores[holder] or 0) + ArenaModeTuning.CTF_CAPTURED_SCORE
+	state.captures[holder] = (state.captures[holder] or 0) + 1
 	if color == "red" then
 		state.blueScore += 1
 	else
@@ -252,6 +265,7 @@ function CaptureTheFlag.step(state: State, karts: { [string]: KartInfo }): { Eve
 				if ownFlag then
 					if f.status ~= "base" then
 						resetToBase(f, deactivatedTicks())
+						state.returns[id] = (state.returns[id] or 0) + 1
 						table.insert(events, { kind = "flag", color = f.color, action = "return", id = id })
 					end
 				else
@@ -301,6 +315,9 @@ function CaptureTheFlag.kartHit(state: State, victimId: string, hitterId: string
 		return events
 	end
 	local changedId, score = FreeForAll.applyHit(state.scores, victimId, hitterId)
+	if hitterId ~= nil and hitterId ~= victimId and state.tags[hitterId] ~= nil then
+		state.tags[hitterId] += 1
+	end
 	table.insert(events, { kind = "score", id = changedId, score = score })
 	for _, e in CaptureTheFlag.loseFlagForKart(state, victimId, dropPos) do
 		table.insert(events, e)

@@ -9,10 +9,14 @@ Upstream references (STK 1.5):
 
 from __future__ import annotations
 
+import math
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Optional, Sequence
+
+from .coords import stk_to_rbx_pos
+from .track_scene import compose_stk_transforms
 
 SKY_FACES = ("top", "bottom", "left", "right", "front", "back")
 # STK <sky-box texture="top bottom east west south north"> wraps horizontally east -> south -> west -> north
@@ -69,6 +73,91 @@ def parse_environment(scene_path: Path, is_during_day: bool) -> dict[str, Any]:
     return env
 
 
+def _parse_light_elem(el: ET.Element) -> tuple[tuple[float, float, float], list[int], float, float]:
+    xyz = _floats(el.get("xyz"), (0.0, 0.0, 0.0))[:3]
+    color = _ints(el.get("color"), (255, 220, 180))[:3]
+    distance = float(el.get("distance", "15.0"))
+    energy = float(el.get("energy", "1.0"))
+    return (xyz[0], xyz[1], xyz[2]), color, distance, energy
+
+
+def parse_scene_lights(
+    scene_path: Path,
+    assets_root: Optional[Path] = None,
+    ignored_libraries: frozenset[str] = frozenset(),
+) -> list[dict[str, Any]]:
+    """Extract STK ``<light>`` nodes from ``scene.xml`` and referenced ``<library>`` ``node.xml`` files.
+
+    Upstream reference: ``src/tracks/track.cpp:L2555-L2590`` (STK 1.5 rev 18627).
+    Converts positions to Roblox studs (``S = diag(1, 1, -1)``), filters negligible micro-lights, and
+    merges co-located duplicate emitters (within 2.5 studs) keeping the stronger light.
+    """
+    root = ET.parse(scene_path).getroot()
+    raw: list[tuple[tuple[float, float, float], list[int], float, float]] = []
+
+    for el in root.findall("light"):
+        raw.append(_parse_light_elem(el))
+
+    if assets_root is not None:
+        lib_cache: dict[str, list[tuple[tuple[float, float, float], list[int], float, float]]] = {}
+        for lib in root.findall(".//library"):
+            name = (lib.get("name") or "").strip()
+            if not name or name in ignored_libraries:
+                continue
+            if name not in lib_cache:
+                lib_lights: list[tuple[tuple[float, float, float], list[int], float, float]] = []
+                lib_dir = assets_root / "library" / name
+                for xml_name in ("node.xml", "scene.xml"):
+                    xml_path = lib_dir / xml_name
+                    if xml_path.is_file():
+                        lib_root = ET.parse(xml_path).getroot()
+                        for ll in lib_root.findall(".//light"):
+                            lib_lights.append(_parse_light_elem(ll))
+                        break
+                lib_cache[name] = lib_lights
+            cached = lib_cache[name]
+            if not cached:
+                continue
+            l_xyz = _floats(lib.get("xyz"), (0.0, 0.0, 0.0))[:3]
+            l_hpr = _floats(lib.get("hpr"), (0.0, 0.0, 0.0))[:3]
+            l_scl = _floats(lib.get("scale"), (1.0, 1.0, 1.0))[:3]
+            parent_tr = ((l_xyz[0], l_xyz[1], l_xyz[2]), (l_hpr[0], l_hpr[1], l_hpr[2]), (l_scl[0], l_scl[1], l_scl[2]))
+            for c_pos, c_color, c_dist, c_energy in cached:
+                w_pos, _, _ = compose_stk_transforms(parent_tr, (c_pos, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))
+                avg_scl = (abs(l_scl[0]) + abs(l_scl[1]) + abs(l_scl[2])) / 3.0
+                raw.append((w_pos, c_color, c_dist * max(avg_scl, 0.25), c_energy))
+
+    # Filter negligible micro-lights and sort strongest-first for deterministic spatial deduplication.
+    candidates: list[tuple[float, list[float], list[int], float, float]] = []
+    for pos, color, distance, energy in raw:
+        if distance < 2.5 and energy < 0.35:
+            continue
+        rbx = stk_to_rbx_pos(pos[0], pos[1], pos[2])
+        rbx_pos = [round(rbx[0], 2), round(rbx[1], 2), round(rbx[2], 2)]
+        score = distance * max(energy, 0.1)
+        rbx_range = round(min(max(distance * 1.5, 16.0), 56.0), 1)
+        rbx_brightness = round(min(max(energy * 1.35, 0.9), 3.2), 2)
+        candidates.append((score, rbx_pos, color, rbx_brightness, rbx_range))
+
+    candidates.sort(key=lambda item: (-item[0], item[1][0], item[1][1], item[1][2]))
+
+    kept: list[dict[str, Any]] = []
+    for _, pos, color, brightness, rbx_range in candidates:
+        if any(math.dist(pos, existing["pos"]) < 2.5 for existing in kept):
+            continue
+        kept.append(
+            {
+                "pos": pos,
+                "color": [max(0, min(255, int(c))) for c in color],
+                "brightness": brightness,
+                "range": rbx_range,
+            }
+        )
+
+    kept.sort(key=lambda pl: (pl["pos"][0], pl["pos"][1], pl["pos"][2]))
+    return kept
+
+
 def sky_texture_names(env: dict[str, Any]) -> list[str]:
     return sorted(set(env.get("skyBoxFiles", {}).values()))
 
@@ -84,6 +173,10 @@ def environment_lua(env: dict[str, Any], sky_ids: Optional[dict[str, str]] = Non
     """
     lines = ["SandtrackData.environment = table.freeze({"]
     lines.append(f"\tisDuringDay = {'true' if env['isDuringDay'] else 'false'},")
+    if not env["isDuringDay"] or env.get("isNight") is True:
+        lines.append("\tisNight = true,")
+    if env.get("headlights") is not None:
+        lines.append(f"\theadlights = {'true' if env['headlights'] else 'false'},")
     for key in ("ambient", "sunDiffuse", "sunSpecular"):
         if key in env:
             lines.append(f"\t{key} = {_rgb(env[key])},")
