@@ -20,6 +20,26 @@ export type Goal = { p1: Vec3, p2: Vec3, firstGoal: boolean }
 export type Rect = { x0: number, z0: number, x1: number, z1: number, kind: Kind }
 export type Built = { bounds: RaceHudMath.MinimapBounds, rects: { Rect }, cellSize: number }
 
+export type CtfFlagMarker = {
+	color: string, -- "red" | "blue"
+	status: string, -- "base" | "dropped" | "held"
+	carrierId: string?,
+	worldX: number,
+	worldZ: number,
+	mapX: number,
+	mapY: number,
+	baseMapX: number,
+	baseMapY: number,
+	showBaseGhost: boolean,
+	alpha: number,
+	carried: boolean,
+}
+
+export type CtfMinimapFlags = {
+	red: CtfFlagMarker,
+	blue: CtfFlagMarker,
+}
+
 local ArenaMinimap = {}
 
 -- Spacing of the samples walked along a goal line to find the navmesh nodes under it.
@@ -156,6 +176,71 @@ function ArenaMinimap.build(nav: Navmesh, goals: { Goal }, cells: number?): Buil
 		open = nextOpen
 	end
 	return { bounds = bounds, rects = rects, cellSize = cell }
+end
+
+-- Live CTF flag positions & carrier tracking on the minimap (src/states_screens/race_gui.cpp:L596-L645).
+function ArenaMinimap.computeCtfFlags(
+	arenaSnap: { [string]: any }?,
+	localSid: string,
+	localPos: { x: number, z: number }?,
+	remotePoses: { any }?,
+	bounds: RaceHudMath.MinimapBounds,
+	mapW: number,
+	mapH: number,
+	clockSec: number
+): CtfMinimapFlags?
+	if arenaSnap == nil or arenaSnap.kind ~= "CAPTURE_THE_FLAG" then
+		return nil
+	end
+
+	local function buildMarker(color: string, f: any): CtfFlagMarker
+		local status = if type(f) == "table" and type(f.status) == "string" then f.status else "base"
+		local holder = if type(f) == "table" and type(f.holder) == "string" then f.holder else nil
+		local posTbl = if type(f) == "table" and type(f.pos) == "table" then f.pos else { 0, 0, 0 }
+		local baseTbl = if type(f) == "table" and type(f.base) == "table" then f.base else posTbl
+
+		local wx = tonumber(posTbl[1]) or 0
+		local wz = tonumber(posTbl[3]) or 0
+		local carried = (status == "held" and holder ~= nil)
+		if carried and holder ~= nil then
+			if holder == localSid and localPos ~= nil then
+				wx, wz = localPos.x, localPos.z
+			elseif remotePoses ~= nil then
+				for _, rp in remotePoses do
+					if rp.id == holder then
+						wx, wz = rp.x, rp.z
+						break
+					end
+				end
+			end
+		end
+
+		local bx = tonumber(baseTbl[1]) or wx
+		local bz = tonumber(baseTbl[3]) or wz
+		local mapX, mapY = RaceHudMath.projectToMinimap(wx, wz, bounds, mapW, mapH, false)
+		local baseMapX, baseMapY = RaceHudMath.projectToMinimap(bx, bz, bounds, mapW, mapH, false)
+		local alpha = if status == "dropped" then (0.35 + 0.65 * (0.5 + 0.5 * math.sin(clockSec * 8.0))) else 1.0
+
+		return {
+			color = color,
+			status = status,
+			carrierId = if carried then holder else nil,
+			worldX = wx,
+			worldZ = wz,
+			mapX = mapX,
+			mapY = mapY,
+			baseMapX = baseMapX,
+			baseMapY = baseMapY,
+			showBaseGhost = (status ~= "base"),
+			alpha = alpha,
+			carried = carried,
+		}
+	end
+
+	return {
+		red = buildMarker("red", arenaSnap.red),
+		blue = buildMarker("blue", arenaSnap.blue),
+	}
 end
 
 return ArenaMinimap

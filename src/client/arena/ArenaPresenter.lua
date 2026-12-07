@@ -21,12 +21,20 @@ local ClientArenaBall = require("../ClientArenaBall")
 local ClientModeState = require("../ClientModeState")
 local ClientSessionState = require("../ClientSessionState")
 
+export type FlagVisual = {
+	pole: Part,
+	cloth: Part,
+	baseDisc: Part,
+	baseIndicator: BillboardGui,
+	baseLabel: TextLabel,
+}
+
 export type Controller = {
 	folder: Folder,
 	ballBuffer: RemoteInterp.Buffer,
 	ballPart: Part?,
 	ballKey: string,
-	flags: { [string]: { pole: Part, cloth: Part } },
+	flags: { [string]: FlagVisual },
 	tires: { Part },
 	tireTargets: { Vector3 },
 	arrowClock: number,
@@ -37,10 +45,11 @@ local ArenaPresenter = {}
 
 -- ctf_flag.cpp:L29 (STK frame, kart-local): the carried flag sits behind the kart. Roblox kart models face -Z.
 local CARRY_OFFSET = Vector3.new(0, 0.2, 0.5)
+local POLE_HEIGHT = 3.2
 local INTERP_DELAY_SEC = 0.10
 local TEAM_COLORS = {
-	[ArenaModeTuning.TEAM_RED] = Color3.fromRGB(226, 52, 48),
-	[ArenaModeTuning.TEAM_BLUE] = Color3.fromRGB(46, 108, 232),
+	[ArenaModeTuning.TEAM_RED] = Color3.fromRGB(226, 42, 38),
+	[ArenaModeTuning.TEAM_BLUE] = Color3.fromRGB(38, 102, 236),
 }
 
 local function simToWorld(x: number, y: number, z: number): Vector3
@@ -171,29 +180,75 @@ local function stepBall(ctrl: Controller)
 	part.CFrame = cf
 end
 
-local function makeFlag(ctrl: Controller, color: string): { pole: Part, cloth: Part }
+local function makeFlag(ctrl: Controller, color: string): FlagVisual
 	local team = if color == "red" then ArenaModeTuning.TEAM_RED else ArenaModeTuning.TEAM_BLUE
+	local teamColor = TEAM_COLORS[team]
+
 	local pole = Instance.new("Part")
 	pole.Name = "FlagPole_" .. color
+	pole.Shape = Enum.PartType.Cylinder
 	pole.Anchored = true
 	pole.CanCollide = false
 	pole.CanTouch = false
 	pole.CanQuery = false
-	pole.Size = Vector3.new(0.15, 3.2, 0.15)
-	pole.Color = Color3.fromRGB(210, 210, 214)
+	pole.Size = Vector3.new(POLE_HEIGHT, 0.14, 0.14)
+	pole.Color = Color3.fromRGB(220, 222, 228)
 	pole.Material = Enum.Material.Metal
 	pole.Parent = ctrl.folder
+
 	local cloth = Instance.new("Part")
 	cloth.Name = "FlagCloth_" .. color
 	cloth.Anchored = true
 	cloth.CanCollide = false
 	cloth.CanTouch = false
 	cloth.CanQuery = false
-	cloth.Size = Vector3.new(1.4, 0.9, 0.05)
-	cloth.Color = TEAM_COLORS[team]
-	cloth.Material = Enum.Material.Fabric
+	cloth.Size = Vector3.new(0.08, 0.95, 1.55)
+	cloth.Color = teamColor
+	cloth.Material = Enum.Material.SmoothPlastic
 	cloth.Parent = ctrl.folder
-	return { pole = pole, cloth = cloth }
+
+	local baseDisc = Instance.new("Part")
+	baseDisc.Name = "FlagBaseDisc_" .. color
+	baseDisc.Shape = Enum.PartType.Cylinder
+	baseDisc.Anchored = true
+	baseDisc.CanCollide = false
+	baseDisc.CanTouch = false
+	baseDisc.CanQuery = false
+	baseDisc.CastShadow = false
+	baseDisc.Size = Vector3.new(0.08, 1.8, 1.8)
+	baseDisc.Color = teamColor
+	baseDisc.Material = Enum.Material.Neon
+	baseDisc.Transparency = 0.25
+	baseDisc.Parent = ctrl.folder
+
+	local baseIndicator = Instance.new("BillboardGui")
+	baseIndicator.Name = "FlagBaseIndicator_" .. color
+	baseIndicator.Adornee = baseDisc
+	baseIndicator.Size = UDim2.fromScale(1.8, 1.8)
+	baseIndicator.StudsOffsetWorldSpace = Vector3.new(0, 2.5, 0)
+	baseIndicator.AlwaysOnTop = false
+	baseIndicator.MaxDistance = 400
+	baseIndicator.Enabled = false
+	baseIndicator.Parent = baseDisc
+
+	local baseLabel = Instance.new("TextLabel")
+	baseLabel.Name = "Arrow"
+	baseLabel.BackgroundTransparency = 1
+	baseLabel.Size = UDim2.fromScale(1, 1)
+	baseLabel.Font = Enum.Font.GothamBlack
+	baseLabel.TextScaled = true
+	baseLabel.Text = "v"
+	baseLabel.TextColor3 = teamColor
+	baseLabel.TextStrokeTransparency = 0.2
+	baseLabel.Parent = baseIndicator
+
+	return {
+		pole = pole,
+		cloth = cloth,
+		baseDisc = baseDisc,
+		baseIndicator = baseIndicator,
+		baseLabel = baseLabel,
+	}
 end
 
 -- Kart models live in Workspace (the local kart) and Workspace.LocalGreyboxKarts (everyone else).
@@ -223,7 +278,18 @@ local function findKartModel(key: string): Model?
 	return nil
 end
 
+local function kartGroundOriginCf(model: Model): CFrame
+	local root = model.PrimaryPart
+	if root ~= nil then
+		local ly = root:GetAttribute("LocalPosY")
+		local offY = if type(ly) == "number" then ly else 0
+		return root.CFrame * CFrame.new(0, -offY, 0)
+	end
+	return model:GetPivot()
+end
+
 local function stepFlags(ctrl: Controller, a: { [string]: any }, localSid: string)
+	local now = os.clock()
 	for _, color in { "red", "blue" } do
 		local f = a[color]
 		if type(f) ~= "table" then
@@ -234,22 +300,31 @@ local function stepFlags(ctrl: Controller, a: { [string]: any }, localSid: strin
 			vis = makeFlag(ctrl, color)
 			ctrl.flags[color] = vis
 		end
+		local basePosTbl = if type(f.base) == "table" then f.base else f.pos
+		if type(basePosTbl) == "table" then
+			local homePos = simToWorld(basePosTbl[1], basePosTbl[2], basePosTbl[3])
+			vis.baseDisc.CFrame = CFrame.new(homePos + Vector3.new(0, 0.04, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+			vis.baseIndicator.Enabled = (f.status ~= "base")
+		end
+
 		local base: CFrame
 		local holder = f.holder
 		local model = if type(holder) == "string"
-			then findKartModel(if holder == localSid then "local" else holder)
+			then (findKartModel(holder) or (if holder == localSid then findKartModel("local") else nil))
 			else nil
 		if model ~= nil then
-			base = model:GetPivot() * CFrame.new(CARRY_OFFSET)
+			base = kartGroundOriginCf(model) * CFrame.new(CARRY_OFFSET)
 		else
 			local p = f.pos
 			base = CFrame.new(simToWorld(p[1], p[2], p[3]))
 		end
 		local dim = if f.deactivated then 0.5 else 0
+		local waveYaw = math.sin(now * (if model ~= nil then 7.0 else 3.0)) * 0.14
 		vis.pole.Transparency = dim
 		vis.cloth.Transparency = dim
-		vis.pole.CFrame = base * CFrame.new(0, 1.6, 0)
-		vis.cloth.CFrame = base * CFrame.new(0.7, 2.7, 0)
+		vis.pole.CFrame = base * CFrame.new(0, POLE_HEIGHT * 0.5, 0) * CFrame.Angles(0, 0, math.pi / 2)
+		vis.pole:SetAttribute("PoleBottomY", base.Position.Y)
+		vis.cloth.CFrame = base * CFrame.new(0, POLE_HEIGHT - 0.52, 0.80) * CFrame.Angles(0, waveYaw, 0)
 	end
 end
 
@@ -257,6 +332,7 @@ local function clearFlags(ctrl: Controller)
 	for _, v in ctrl.flags do
 		v.pole:Destroy()
 		v.cloth:Destroy()
+		v.baseDisc:Destroy()
 	end
 	table.clear(ctrl.flags)
 end

@@ -3227,6 +3227,45 @@ class TestEasterEggAndGrandPrixExport(unittest.TestCase):
         self.assertEqual(len(always), 1)  # the main mesh only
         self.assertEqual(len(gated), 1)  # the ramp only, no main mesh
 
+    def test_olivermath_exports_distinct_race_vs_ctf_objects(self) -> None:
+        from tools.stk2rbx.track_emit import collision_submeshes
+        from tools.stk2rbx.track_profiles import get_profile
+        from tools.stk2rbx.track_scene import resolve_track_models
+
+        oliver_dir = Path(__file__).resolve().parents[3] / "stk-assets" / "tracks" / "olivermath"
+        assets_root = oliver_dir.parent.parent
+        if not (oliver_dir / "scene.xml").is_file():
+            self.skipTest("stk-assets olivermath missing")
+        scene_root = ET.parse(oliver_dir / "scene.xml").getroot()
+        placed = {p.model: p for p in resolve_track_models(oliver_dir, scene_root)}
+        self.assertIn("non_ctf_mesh.spm", placed)
+        self.assertEqual(placed["non_ctf_mesh.spm"].mode_cond, "isnotctf")
+        self.assertIn("easter_egg_ruler.spm", placed)
+        self.assertEqual(placed["easter_egg_ruler.spm"].mode_cond, "iseasteregg")
+
+        profile = get_profile("olivermath")
+        not_ctf_cols = collision_submeshes(oliver_dir, scene_root, profile, assets_root, gate="isnotctf")
+        egg_cols = collision_submeshes(oliver_dir, scene_root, profile, assets_root, gate="iseasteregg")
+        self.assertGreater(len(not_ctf_cols), 0)
+        self.assertGreater(len(egg_cols), 0)
+
+    def test_generalized_mode_conditions_parsed(self) -> None:
+        from tools.stk2rbx.track_scene import is_mode_gated_condition, resolve_track_models
+
+        for expr in ("ctf", "battle", "soccer", "3strikes", "ffa", "egg-hunt", "during-race", "!ctf", "not battle", "battle && !ctf"):
+            self.assertTrue(is_mode_gated_condition(expr), expr)
+        scene = ET.fromstring(
+            "<scene><track model='main.spm'/>"
+            "<object id='a' type='animation' interaction='static' shape='exact' model='a.spm' if='battle'/>"
+            "<object id='b' type='animation' interaction='static' shape='exact' model='b.spm' if='!soccer'/>"
+            "<object id='c' type='animation' interaction='static' shape='exact' model='c.spm' if='during-race'/>"
+            "</scene>"
+        )
+        placed = {p.model: p for p in resolve_track_models(Path("."), scene)}
+        self.assertEqual(placed["a.spm"].mode_cond, "battle")
+        self.assertEqual(placed["b.spm"].mode_cond, "!soccer")
+        self.assertEqual(placed["c.spm"].mode_cond, "during-race")
+
     def test_static_library_child_hidden_by_if_false_is_dropped(self) -> None:
         from tools.stk2rbx.track_scene import resolve_library
 

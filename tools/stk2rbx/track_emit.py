@@ -536,6 +536,12 @@ def load_material_flags(
     return table
 
 
+def _combine_mode_cond(parent_cond: str, child_cond: str) -> str:
+    if parent_cond and child_cond and parent_cond != child_cond:
+        return f"({parent_cond}) && ({child_cond})"
+    return parent_cond or child_cond
+
+
 def collision_submeshes(
     track_dir: Path,
     scene_root: ET.Element,
@@ -576,8 +582,9 @@ def collision_submeshes(
             if not ignored(sub.texture_1):
                 out.append((sub, sub.texture_1 or UNTEXTURED_MATERIAL))
 
-    def add_placed(placed: PlacedModel, pos: Vec3, hpr: Vec3, scl: Vec3) -> None:
-        if (placed.mode_cond or None) != gate:
+    def add_placed(placed: PlacedModel, pos: Vec3, hpr: Vec3, scl: Vec3, cond: Optional[str] = None) -> None:
+        eff_cond = cond if cond is not None else placed.mode_cond
+        if (eff_cond or None) != gate:
             return
         if placed.collide == "none" or placed.model in profile.non_collidable_models:
             return
@@ -595,12 +602,13 @@ def collision_submeshes(
     for placed in scene.track_models:
         add_placed(placed, placed.pos_stk, placed.hpr_deg, placed.scale)
     for node in scene.library_nodes:
+        node_cond = node.get("mode_cond", "")
         for child in scene.library_children.get(node["name"], []):
             pos, hpr, scl = compose_stk_transforms(
                 (node["pos_stk"], node["hpr_deg"], node["scale"]),
                 (child.pos_stk, child.hpr_deg, child.scale),
             )
-            add_placed(child, pos, hpr, scl)
+            add_placed(child, pos, hpr, scl, _combine_mode_cond(node_cond, child.mode_cond))
     return out
 
 
@@ -1092,6 +1100,7 @@ def export_track_glbs(
                         "childHprDeg": list(child.hpr_deg),
                         "childScale": list(child.scale),
                         "objectId": f"Lib_{node['index']:03d}_{child.object_id}" if child.object_id else "",
+                        "modeCond": _combine_mode_cond(node.get("mode_cond", ""), child.mode_cond),
                         **lod,
                     }
                 )
@@ -1791,9 +1800,17 @@ def build_track_collision_chunks(
     col_subs = collision_submeshes(track_dir, scene_root, profile, assets_root)
     road_grid = _build_road_grid(col_subs, mats) if profile.chunk_rules.excise_buried_slowdown else None
     chunks: list[dict[str, Any]] = []
-    # Race-mode-gated objects (`if="isEasterEgg"`): one extra chunk set per predicate, tagged `modeCond`.
+    # Race-mode-gated objects (`if="isEasterEgg"`, `if="isNotCTF"`, etc.): one extra chunk set per
+    # distinct predicate present in the track, tagged `modeCond`.
     tagged: list[tuple[SpmSubmeshGeom, str, str]] = [(s_, m_, "") for s_, m_ in col_subs]
-    for gate_name in sorted(MODE_GATED_CONDITIONS):
+    scene_gates: set[str] = {p.mode_cond for p in scene.track_models if p.mode_cond}
+    for node in scene.library_nodes:
+        nc = node.get("mode_cond", "")
+        for child in scene.library_children.get(node["name"], []):
+            comb = _combine_mode_cond(nc, child.mode_cond)
+            if comb:
+                scene_gates.add(comb)
+    for gate_name in sorted(scene_gates | set(MODE_GATED_CONDITIONS)):
         for s_, m_ in collision_submeshes(track_dir, scene_root, profile, assets_root, gate=gate_name):
             tagged.append((s_, m_, gate_name))
     for sub, material, gate_name in tagged:
@@ -2470,6 +2487,11 @@ def emit_track_rbxmx(
             if len({m for (ln, m) in lib_by_key if ln == lname}) > 1:
                 inst_name = f"Prop_{proxy['index']:03d}_{lname}_{camel_prefix(proxy['model'])}_{sp['submesh_index']}"
             obj_id = proxy.get("objectId", "")
+            lib_attrs: dict[str, Any] = {}
+            if obj_id:
+                lib_attrs["TrackObjectId"] = obj_id
+            if proxy.get("modeCond"):
+                lib_attrs["ModeCond"] = proxy["modeCond"]
             append_mesh_part(
                 prop_lines,
                 inst_name,
@@ -2478,7 +2500,7 @@ def emit_track_rbxmx(
                 worient,
                 sz,
                 init_sz,
-                extra_attrs={"TrackObjectId": obj_id} if obj_id else None,
+                extra_attrs=lib_attrs or None,
             )
 
     lines: list[str] = [

@@ -158,6 +158,8 @@ export type KartState = {
 	lastRescuePos: Vec3,
 	lastRescueYawRad: number,
 	rescueTicks: number,
+	-- Team id in team modes (TEAM_RED = 0, TEAM_BLUE = 1; nil in non-team modes).
+	team: number?,
 	airborneDescentTicks: number,
 	-- Where the check lines see the kart "coming from" on the tick a cannon flight ends: STK does not
 	-- update a check structure's previous position while a kart is animated (check_structure.cpp:L117-L131),
@@ -1215,6 +1217,7 @@ function KartSolver.refreshFlyableProxy(proxy: Flyable.KartProxy, state: KartSta
 	proxy.isShielded = KartSolver.isShielded(state)
 	proxy.explosionRadius = state.profile.explosionRadius
 	proxy.hasBomb = (state.attachmentType == ItemTuning.ATTACHMENT_BOMB and state.attachmentTicksLeft > 0)
+	proxy.team = state.team
 	if rank ~= nil then
 		proxy.rank = rank
 	end
@@ -1224,6 +1227,7 @@ function KartSolver.makeFlyableProxy(id: number, state: KartState, rank: number,
 	return {
 		_state = state,
 		id = id,
+		team = state.team,
 		pos = state.pos,
 		prevPos = state.prevPos,
 		rot = state.rot,
@@ -2904,7 +2908,8 @@ function KartSolver.stepWithItems(
 					kartId,
 					worldQuery,
 					state.profile.kartId == "nolok",
-					kartUp
+					kartUp,
+					state.team
 				)
 			else
 				ItemEffectState.setParachuteDrag(state.itemEffect, false)
@@ -3016,7 +3021,8 @@ function KartSolver.stepWithItems(
 			kartId,
 			state.profile.nitro.smallContainer,
 			state.profile.nitro.bigContainer,
-			KartSolver.isShielded(state)
+			KartSolver.isShielded(state),
+			state.team
 		)
 		for _, ev in events do
 			if ev.isNitro then
@@ -3094,6 +3100,10 @@ function KartSolver.checkSwatterHits(
 		return nil
 	end
 
+	local function isSameTeam(a: number?, b: number?): boolean
+		return a ~= nil and b ~= nil and a >= 0 and a == b
+	end
+
 	local phase = attacker.swatterPhase
 	if phase == ItemTuning.SWATTER_PHASE_AIMING then
 		if
@@ -3111,6 +3121,7 @@ function KartSolver.checkSwatterHits(
 			local ks = p.state
 			if
 				ks ~= attacker
+				and not isSameTeam(attacker.team, p.team or ks.team)
 				and not ItemEffectState.isDriverInputSuppressed(ks.itemEffect)
 				and not ItemEffectState.isInvulnerable(ks.itemEffect)
 				and not (ks.itemEffect.effectType == ItemEffectState.EFFECT_SQUASH and ks.itemEffect.ticksRemaining > 0)
@@ -3153,7 +3164,11 @@ function KartSolver.checkSwatterHits(
 		end
 		if attacker.attachmentTicksLeft < attacker.swatterAnimTicks and attacker.attachmentTicksLeft > swingUpTicks then
 			local hits = 0
-			if locked ~= nil and locked.state ~= attacker then
+			if
+				locked ~= nil
+				and locked.state ~= attacker
+				and not isSameTeam(attacker.team, locked.team or locked.state.team)
+			then
 				if KartSolver.applySquashHit(locked.state, sw.SQUASH_DURATION_SEC, sw.SQUASH_SLOWDOWN, worldTicks) then
 					hits = 1
 				end
@@ -3182,6 +3197,7 @@ end
 export type CollisionParticipant = {
 	id: number,
 	state: KartState,
+	team: number?,
 }
 
 local function normalizeXZAxis(v: Vec3, fallbackX: number, fallbackZ: number): (number, number)

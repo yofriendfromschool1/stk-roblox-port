@@ -44,6 +44,7 @@ export type Options = {
 	slots: { [string]: number }?, -- soccer / CTF 0-based start index per kart
 	config: Config?,
 	seed: number?,
+	worldQuery: KartSolver.WorldQuery?,
 }
 
 export type KartAI = {
@@ -117,6 +118,19 @@ local function nextRandom(sess: Session): number
 	return sess.rng / 4294967296
 end
 
+-- Snap CTF flag base down onto the floor mesh (src/tracks/track.cpp:L2710-L2729).
+local function snapFlagBaseToGround(rawPos: Vec3, query: KartSolver.WorldQuery?): Vec3
+	if query == nil then
+		return { x = rawPos.x, y = rawPos.y, z = rawPos.z }
+	end
+	local origin = { x = rawPos.x, y = rawPos.y + 0.5, z = rawPos.z }
+	local hit = query.raycast(origin, { x = 0, y = -1, z = 0 }, 10000)
+	if hit ~= nil then
+		return { x = hit.point.x, y = hit.point.y, z = hit.point.z }
+	end
+	return { x = rawPos.x, y = rawPos.y, z = rawPos.z }
+end
+
 function ArenaSession.new(opts: Options): Session
 	local arena = opts.arena
 	local cfg: Config = opts.config or {}
@@ -176,7 +190,9 @@ function ArenaSession.new(opts: Options): Session
 	elseif rt == "CAPTURE_THE_FLAG" then
 		local red, blue = arena.redFlag, arena.blueFlag
 		assert(red ~= nil and blue ~= nil, arena.trackId .. " has no CTF flag bases")
-		sess.ctf = CaptureTheFlag.create(opts.ids, sess.teams, red.pos, blue.pos, {
+		local redBase = snapFlagBaseToGround(red.pos, opts.worldQuery)
+		local blueBase = snapFlagBaseToGround(blue.pos, opts.worldQuery)
+		sess.ctf = CaptureTheFlag.create(opts.ids, sess.teams, redBase, blueBase, {
 			timeLimit = cfg.timeLimit,
 			captureLimit = cfg.captureLimit,
 		})
@@ -657,6 +673,9 @@ function ArenaSession.step(sess: Session, ctx: Context): { Event }
 			end
 		end
 		convertModeEvents(sess, CaptureTheFlag.step(sess.ctf, karts) :: any, out)
+		if (sess.ctf.red.status == "held" or sess.ctf.blue.status == "held") and (sess.tick % 12 == 0) then
+			sess.dirty = true
+		end
 	end
 	finishIfOver(sess, out)
 	return out

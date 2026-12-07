@@ -26,6 +26,7 @@ export type DrivelinePoint = {
 
 export type KartProxy = {
 	id: number,
+	team: number?,
 	pos: Vec3,
 	prevPos: Vec3?,
 	rot: Quat,
@@ -56,6 +57,7 @@ export type FlyableEntry = {
 	id: number,
 	kind: FlyableKind,
 	ownerId: number,
+	ownerTeam: number?,
 	pos: Vec3,
 	vel: Vec3,
 	rot: Quat,
@@ -121,6 +123,7 @@ export type NetFlyableEntry = {
 	id: number,
 	kind: FlyableKind,
 	ownerId: number,
+	ownerTeam: number?,
 	pos: { number },
 	vel: { number },
 	rot: { number },
@@ -181,6 +184,10 @@ local function isOwnerImmune(entry: FlyableEntry, kartId: number): boolean
 		and entry.ticksSinceThrown < FixedStep.timeToTicks(ItemTuning.flyable.OWNER_IMMUNITY_SEC)
 end
 
+local function isSameTeam(a: number?, b: number?): boolean
+	return a ~= nil and b ~= nil and a >= 0 and a == b
+end
+
 -- Ported from Flyable::getClosestKart (src/items/flyable.cpp:L251-L316).
 function Flyable.getClosestKart(
 	originPos: Vec3,
@@ -194,9 +201,11 @@ function Flyable.getClosestKart(
 	local minDistSq = 999999.9
 	local best: KartProxy? = nil
 	local maxCone = coneMaxDist or ItemTuning.cake.CONE_MAX_DIST
+	local ownerProxy = findKartById(karts, ownerId)
+	local ownerTeam = if ownerProxy ~= nil then ownerProxy.team else nil
 
 	for _, kart in karts do
-		if kart.id == ownerId or kart.isInvulnerable or kart.isInAnimation then
+		if kart.id == ownerId or kart.isInvulnerable or kart.isInAnimation or isSameTeam(ownerTeam, kart.team) then
 			continue
 		end
 		local dx = kart.pos.x - originPos.x
@@ -364,6 +373,7 @@ function Flyable.spawnBowling(world: FlyableWorldState, owner: KartProxy, lookBa
 	-- createPhysics(..., gravity = -70 * m_owner->getNormal(), ...) (bowling.cpp:L224-L229): the first tick's
 	-- terrain probe (stepBowlingGravityFrame) then replaces it exactly as Flyable::updateAndDelete does.
 	entry.gravUp = if up.y > 1.0 - 1e-6 then nil else Math3D.normalize(up, { x = 0, y = 1, z = 0 })
+	entry.ownerTeam = owner.team
 	return entry
 end
 
@@ -433,9 +443,11 @@ function Flyable.spawnCake(
 		false
 	)
 	entry.targetKartId = targetId
+	entry.ownerTeam = owner.team
 	-- Cake::onFireFlyable (cake.cpp:L82-L87): terrain info is off and gravity is the owner's down axis rotated by
 	-- its transform, fixed for the whole flight, so a cake fired on a banked wall falls back onto that wall.
 	entry.gravUp = if up.y > 1.0 - 1e-6 then nil else Math3D.normalize(up, { x = 0, y = 1, z = 0 })
+	entry.ownerTeam = owner.team
 	return entry
 end
 
@@ -503,17 +515,18 @@ function Flyable.spawnPlunger(
 		battleMode
 	)
 	entry.targetKartId = targetId
+	entry.ownerTeam = owner.team
 	if not (lookBack or battleMode) then
 		entry.bandState = 1 -- RB_TO_PLUNGER
 	end
 	return entry
 end
 
-local function selectRubberBallTarget(ownerId: number, karts: { KartProxy }): (KartProxy?, number)
+local function selectRubberBallTarget(ownerId: number, karts: { KartProxy }, ownerTeam: number?): (KartProxy?, number)
 	local rank1: KartProxy? = nil
 	local bestRank = math.huge
 	for _, k in karts do
-		if k.rank < bestRank then
+		if not isSameTeam(ownerTeam, k.team) and k.rank < bestRank then
 			bestRank = k.rank
 			rank1 = k
 		end
@@ -565,7 +578,7 @@ function Flyable.spawnRubberBall(
 	drivelineCenters: { DrivelinePoint }?
 ): FlyableEntry
 	local cfg = ItemTuning.rubberBall
-	local target, delTicks = selectRubberBallTarget(owner.id, karts)
+	local target, delTicks = selectRubberBallTarget(owner.id, karts, owner.team)
 	local forwardOffset = 0.5 * owner.length + cfg.RADIUS
 	local alignedRot = getAlignedRot(owner)
 	local _, up, fwd = Math3D.quatBasis(alignedRot)
@@ -589,6 +602,7 @@ function Flyable.spawnRubberBall(
 		false
 	)
 	entry.targetKartId = if target ~= nil then target.id else 0
+	entry.ownerTeam = owner.team
 	entry.deleteTicks = delTicks
 	entry.drivelineIdx = findNearestDrivelineIdx(spawnPos, drivelineCenters)
 	entry.trackedGroundY = owner.pos.y - 0.5 * (owner.height or 0.75)
@@ -621,8 +635,16 @@ local function triggerExplosionHit(
 			end
 		end
 	end
+	local ownerProxy = findKartById(karts, entry.ownerId)
+	local ownerTeam = if entry.ownerTeam ~= nil
+		then entry.ownerTeam
+		elseif ownerProxy ~= nil then ownerProxy.team
+		else nil
 	for _, k in karts do
 		if not secondaryHits and k ~= directKart then
+			continue
+		end
+		if isSameTeam(ownerTeam, k.team) then
 			continue
 		end
 		local isDirect = (k == directKart)
@@ -650,7 +672,7 @@ local function resolveProjectileKartHit(
 	karts: { KartProxy },
 	worldTicks: number
 ): boolean
-	if entry.hasHitSomething or isOwnerImmune(entry, kart.id) then
+	if entry.hasHitSomething or isOwnerImmune(entry, kart.id) or isSameTeam(entry.ownerTeam, kart.team) then
 		return false
 	end
 
@@ -895,9 +917,15 @@ local RB_WORLD_UP: Vec3 = table.freeze({ x = 0, y = 1, z = 0 }) :: any
 -- kart that has not finished the race; with none left the ball aims at its owner and starts the delete timer.
 local function retargetRubberBall(entry: FlyableEntry, karts: { KartProxy }): KartProxy?
 	local deleteTicks = FixedStep.timeToTicks(ItemTuning.rubberBall.DELETE_TIME_SEC)
+	local owner = findKartById(karts, entry.ownerId)
+	local ownerTeam = if entry.ownerTeam ~= nil then entry.ownerTeam elseif owner ~= nil then owner.team else nil
 	local best: KartProxy? = nil
 	for _, k in karts do
-		if k.finished ~= true and (best == nil or k.rank < (best :: KartProxy).rank) then
+		if
+			k.finished ~= true
+			and not isSameTeam(ownerTeam, k.team)
+			and (best == nil or k.rank < (best :: KartProxy).rank)
+		then
 			best = k
 		end
 	end
@@ -911,7 +939,6 @@ local function retargetRubberBall(entry: FlyableEntry, karts: { KartProxy }): Ka
 	if entry.deleteTicks < 0 then
 		entry.deleteTicks = deleteTicks
 	end
-	local owner = findKartById(karts, entry.ownerId)
 	if owner ~= nil then
 		entry.targetKartId = owner.id
 		return owner
@@ -1830,7 +1857,7 @@ function Flyable.step(
 
 		-- Analytic relative swept segment vs 3D kart chassis OBB expanded by the flyable radius
 		for _, k in karts do
-			if isOwnerImmune(a, k.id) then
+			if isOwnerImmune(a, k.id) or isSameTeam(a.ownerTeam, k.team) then
 				continue
 			end
 			local kHalfX = 0.5 * (k.width or 0.85)
@@ -1958,6 +1985,7 @@ function Flyable.captureSnapshot(world: FlyableWorldState): FlyableSnapshot
 			id = e.id,
 			kind = e.kind,
 			ownerId = e.ownerId,
+			ownerTeam = e.ownerTeam,
 			pos = { e.pos.x, e.pos.y, e.pos.z },
 			vel = { e.vel.x, e.vel.y, e.vel.z },
 			rot = { e.rot.w, e.rot.x, e.rot.y, e.rot.z },
@@ -1998,6 +2026,7 @@ function Flyable.applySnapshot(world: FlyableWorldState, snap: FlyableSnapshot)
 			id = n.id,
 			kind = n.kind,
 			ownerId = n.ownerId,
+			ownerTeam = n.ownerTeam,
 			pos = { x = n.pos[1], y = n.pos[2], z = n.pos[3] },
 			vel = { x = n.vel[1], y = n.vel[2], z = n.vel[3] },
 			rot = { w = n.rot[1], x = n.rot[2], y = n.rot[3], z = n.rot[4] },

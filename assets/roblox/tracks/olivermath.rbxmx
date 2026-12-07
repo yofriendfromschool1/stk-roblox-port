@@ -717,7 +717,7 @@
           <Vector3 name="InitialSize"><X>114.9757</X><Y>4.7863</Y><Z>100.2277</Z></Vector3>
           <Vector3 name="size"><X>114.9757</X><Y>4.7863</Y><Z>100.2277</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-30.44414</X><Y>2.04254</Y><Z>20.5196</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg5NDQ1NjU4MDYyMjE2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAABAhEALAAAAVmVydGV4Q291bnQGAAAAAABAlEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg5NDQ1NjU4MDYyMjE2DQAAAFRyaWFuZ2xlQ291bnQGAAAAAABAhEALAAAAVmVydGV4Q291bnQGAAAAAABAlEALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveAgAAABNb2RlQ29uZAIIAAAAaXNub3RjdGY=</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX47">
           <Properties>
@@ -747,7 +747,7 @@
           <Vector3 name="InitialSize"><X>114.9454</X><Y>4.4809</Y><Z>99.569</Z></Vector3>
           <Vector3 name="size"><X>114.9454</X><Y>4.4809</Y><Z>99.569</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-30.39819</X><Y>2.02558</Y><Z>20.6077</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk5ODk0MjY5OTk0NDc4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAADgkEALAAAAVmVydGV4Q291bnQGAAAAAABQmkALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveA==</BinaryString>
+          <BinaryString name="AttributesSerialize">BwAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk5ODk0MjY5OTk0NDc4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAADgkEALAAAAVmVydGV4Q291bnQGAAAAAABQmkALAAAAU291cmNlVHJhY2sCCgAAAG9saXZlcm1hdGgOAAAASW1wb3J0RmxpcFkxODADARgAAABEZXNpcmVkQ29sbGlzaW9uRmlkZWxpdHkCAwAAAEJveAgAAABNb2RlQ29uZAIIAAAAaXNub3RjdGY=</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX49">
           <Properties>

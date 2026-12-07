@@ -221,7 +221,53 @@ _FALSE_IN_FORWARD_RACE = frozenset({"istrackreverse", "isreverse", "isnotnetwork
 # tag and shown/collided only when the runtime race mode satisfies it (olivermath/scripting.as isEasterEgg() is
 # `getMinorRaceMode() == EASTER_EGG`; arena scripting.as isCTF() / isNotCTF() check `MINOR_MODE_CAPTURE_THE_FLAG`;
 # track_object.cpp:L142-L145, L387-L443 evaluates it once at world start).
-MODE_GATED_CONDITIONS = frozenset({"iseasteregg", "isctf", "isnotctf"})
+MODE_GATED_CONDITIONS = frozenset({
+    "iseasteregg",
+    "isnoteasteregg",
+    "egg-hunt",
+    "isctf",
+    "isnotctf",
+    "ctf",
+    "isbattle",
+    "isnotbattle",
+    "battle",
+    "issoccer",
+    "isnotsoccer",
+    "soccer",
+    "is3strikes",
+    "isnot3strikes",
+    "3strikes",
+    "isffa",
+    "isnotffa",
+    "ffa",
+    "during-race",
+    "isduringrace",
+})
+
+_MODE_ATOM_RE = re.compile(r"[a-z0-9_-]+")
+
+
+def is_mode_gated_condition(raw: str) -> bool:
+    """True when ``if="..."`` is a race-mode predicate (single token, negation, or boolean expression)."""
+    s = raw.strip().lower()
+    if not s or s in _FALSE_IN_FORWARD_RACE:
+        return False
+    if s in MODE_GATED_CONDITIONS:
+        return True
+    # Strip boolean operators and check that at least one mode atom is present and all atoms are known.
+    cleaned = s.replace("&&", " ").replace("||", " ").replace("!", " ").replace("(", " ").replace(")", " ")
+    tokens = _MODE_ATOM_RE.findall(cleaned)
+    if not tokens:
+        return False
+    has_mode_atom = False
+    for tok in tokens:
+        if tok in ("and", "or", "not"):
+            continue
+        if tok in MODE_GATED_CONDITIONS:
+            has_mode_atom = True
+        elif tok not in _FALSE_IN_FORWARD_RACE and tok not in ("istracknotreverse", "isnotreverse", "isnetworking", "true"):
+            return False
+    return has_mode_atom
 
 
 def _skip_for_forward_track(elem: ET.Element) -> bool:
@@ -231,7 +277,7 @@ def _skip_for_forward_track(elem: ET.Element) -> bool:
 
 def _mode_cond(elem: ET.Element) -> str:
     cond = (elem.get("if") or "").strip().lower()
-    return cond if cond in MODE_GATED_CONDITIONS else ""
+    return cond if is_mode_gated_condition(cond) else ""
 
 
 def is_soccer_ball(el: ET.Element) -> bool:
@@ -398,6 +444,7 @@ def resolve_scene(
                 "pos_stk": _xyz(el),
                 "hpr_deg": _hpr(el),
                 "scale": _vec3(el.get("scale"), (1.0, 1.0, 1.0)),
+                "mode_cond": _mode_cond(el),
             }
         )
     return result

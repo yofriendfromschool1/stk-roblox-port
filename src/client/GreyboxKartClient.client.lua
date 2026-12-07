@@ -59,6 +59,7 @@ local SfxPlayer = require("./SfxPlayer")
 local SkidVisualSmoothing = require(Shared.net.SkidVisualSmoothing)
 local Standings = require(Shared.race.Standings)
 local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
+local TeamColorState = require(Shared.kart.TeamColorState)
 local TouchControls = require("./TouchControls")
 local TrackEnvironment = require("./TrackEnvironment")
 local BillboardPresenter = require("./track/BillboardPresenter")
@@ -551,6 +552,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	if destroyLocalVisuals and visuals.model then
 		KartPresentation.destroy(visuals)
 	elseif visuals.model then
+		KartPresentation.applyTeamColor(visuals, nil)
 		KartPresentation.reset(visuals)
 		visuals.model.Parent = nil
 	end
@@ -861,18 +863,25 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 		})
 	end
 	local myRank = Standings.getRankForId(entries, "local")
+	local modeSnapForTeams = ClientModeState.get()
+	local arenaSnapForTeams = if modeSnapForTeams ~= nil then modeSnapForTeams.arena else nil
+	local phaseForTeams = ClientSessionState.get().phase
+	localState.team = TeamColorState.resolve(phaseForTeams, arenaSnapForTeams, tostring(localKartId))
 	local proxies: { Flyable.KartProxy } = {
 		KartSolver.makeFlyableProxy(localKartId, localState, myRank, "best"),
 	}
 	for idx, rk in latestRemoteKarts do
 		local numericId = GreyboxProtocol.resolveNumericKartId(rk.id, idx)
+		local rTeam = TeamColorState.resolve(phaseForTeams, arenaSnapForTeams, rk.id)
 		local rs = remoteKartStates[rk.id]
 		if rs ~= nil then
+			rs.team = rTeam
 			table.insert(proxies, KartSolver.makeFlyableProxy(numericId, rs, rk.rank, "best"))
 		else
 			local fbProf = KartTuning.buildProfileForKart(rk.kartId or "tux", "best")
 			table.insert(proxies, {
 				id = numericId,
+				team = rTeam,
 				pos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
 				prevPos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
 				rot = { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] },
@@ -913,6 +922,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local sessionState = ClientSessionState.get()
 	if sessionState.phase ~= "RACING" then
 		SfxPlayer.stopAllLoops(sfxPlayer)
+		KartPresentation.applyTeamColor(visuals, nil)
 		lastCamCFrame = nil
 		return
 	end
@@ -1167,7 +1177,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 								localState,
 								rParticipants,
 								localItemWorld.elapsedTicks,
-								localItemWorld.isBattle
+								localItemWorld.isBattle or (sessionState.config.raceType == "SOCCER")
 							)
 						end
 						AIController.updateProgress(localProgress, localState.pos, activeTrack.drivelineQuadCenters)
@@ -1427,7 +1437,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					localState,
 					lParticipants,
 					localItemWorld.elapsedTicks,
-					localItemWorld.isBattle
+					localItemWorld.isBattle or (sessionState.config.raceType == "SOCCER")
 				)
 			end
 			AIController.updateProgress(localProgress, localState.pos, activeTrack.drivelineQuadCenters)
@@ -1519,6 +1529,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local remoteRenderAlpha = localStepper:getAlpha()
 	local localPredictedPos = Math3D.vecLerp(prevPose.pos, currPose.pos, remoteRenderAlpha)
 	local drawnRemotes: { [string]: RemoteKartPrediction.Pose } = {}
+	local activeModeSnap = ClientModeState.get()
+	local activeArenaSnap = if activeModeSnap ~= nil then activeModeSnap.arena else nil
 	for idx, rk in latestRemoteKarts do
 		seenRemotes[rk.id] = true
 		local rv = remoteKartVisuals[rk.id]
@@ -1539,6 +1551,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		else
 			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
 		end
+		KartPresentation.applyTeamColor(rv, TeamColorState.resolve(sessionState.phase, activeArenaSnap, rk.id))
 		local ibuf = remoteInterpBuffers[rk.id]
 		local sampled = if ibuf then RemoteInterp.sample(ibuf, remoteRenderTime) else nil
 		local drawn: RemoteKartPrediction.Pose = {
@@ -1731,6 +1744,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		interpSpeedMps,
 		#latestRemoteKarts + 1,
 		worldQuery
+	)
+	KartPresentation.applyTeamColor(
+		visuals,
+		TeamColorState.resolve(sessionState.phase, activeArenaSnap, tostring(localKartId))
 	)
 	KartPresentation.update(
 		visuals,

@@ -484,6 +484,7 @@ local function applyModeGates(trackModel: Instance?, raceType: string?, reversed
 					desc.CanQuery = active
 				else
 					desc.Transparency = if active then 0 else 1
+					desc.CastShadow = active
 				end
 			end
 		end
@@ -1207,6 +1208,7 @@ function GreyboxKartServer.start()
 				slots = slots,
 				config = acfg :: any,
 				seed = 10007 + raceLoadSeq * 31,
+				worldQuery = worldQuery,
 			})
 			arena.session = session
 			extraAIs = {}
@@ -1216,6 +1218,7 @@ function GreyboxKartServer.start()
 				local aiProf = KartTuning.buildProfileForKart(pickAIKartId(i, profile.kartId), sessionConfig.difficulty)
 				KartAssetHydrator.hydrateKart(aiProf.kartId)
 				local aiState = KartSolver.createState(aiProf, pos, yaw, seed)
+				aiState.team = teams[sid]
 				initRaceProgress(aiState, pos, yaw)
 				modeNames[sid] = modeAiName(aiProf.kartId)
 				table.insert(extraAIs, {
@@ -1240,6 +1243,7 @@ function GreyboxKartServer.start()
 				local sid = modeHumans[humanIdx2]
 				local pos, yaw = ArenaSession.startPose(session, sid)
 				ArenaSession.placeKart(entry.state, pos, yaw)
+				entry.state.team = teams[sid]
 				arena.stateBySid[sid] = entry.state
 				arena.sidOfState[entry.state] = sid
 				entry.forceSnapshot = true
@@ -3474,7 +3478,7 @@ function GreyboxKartServer.start()
 							attackerState,
 							sortedSwatterAttackers,
 							itemWorld.elapsedTicks,
-							itemWorld.isBattle
+							itemWorld.isBattle or (sessionConfig.raceType == "SOCCER")
 						) > 0
 					then
 						if arena.session ~= nil then

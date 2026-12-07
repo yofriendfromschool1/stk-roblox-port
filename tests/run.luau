@@ -88,6 +88,7 @@ local suites = {
 	{ name = "ModeGatedObjects", tests = require("./ModeGatedObjects.spec") },
 	{ name = "MinigolfEggRescue", tests = require("./MinigolfEggRescue.spec") },
 	{ name = "ArenaFixes", tests = require("./ArenaFixes.spec") },
+	{ name = "TeamModeParity", tests = require("./TeamModeParity.spec") },
 }
 
 local passed = 0

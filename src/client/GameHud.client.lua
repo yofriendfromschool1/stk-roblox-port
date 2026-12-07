@@ -35,6 +35,7 @@ local RaceState = require(Shared.sim.RaceState)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 local Standings = require(Shared.race.Standings)
+local TeamColorState = require(Shared.kart.TeamColorState)
 local TimeGapMath = require(Shared.hud.TimeGapMath)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
@@ -808,6 +809,7 @@ type PlayerIconRow = {
 	rowFrame: Frame,
 	highlightFrame: ImageLabel,
 	icon: ImageLabel,
+	flagBadge: Frame,
 	powerupIcon: ImageLabel,
 	powerupCount: TextLabel,
 	timeGapLabel: TextLabel,
@@ -857,6 +859,40 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 	cartoonStroke.Thickness = 2
 	cartoonStroke.Enabled = false
 	cartoonStroke.Parent = icon
+
+	-- CTF flag-carrier badge (race_gui_base.cpp:L1043-L1051)
+	local flagBadge = Instance.new("Frame")
+	flagBadge.Name = "CtfFlagBadge"
+	flagBadge.BackgroundTransparency = 1
+	flagBadge.BorderSizePixel = 0
+	flagBadge.Position = UDim2.fromOffset(-12, -4)
+	flagBadge.Size = UDim2.fromOffset(16, 18)
+	flagBadge.ZIndex = 9
+	flagBadge.Visible = false
+	flagBadge.Parent = rowFrame
+
+	local fbPole = Instance.new("Frame")
+	fbPole.Name = "Pole"
+	fbPole.BackgroundColor3 = Color3.fromRGB(235, 235, 240)
+	fbPole.BorderSizePixel = 0
+	fbPole.Position = UDim2.fromOffset(1, 0)
+	fbPole.Size = UDim2.fromOffset(2, 18)
+	fbPole.ZIndex = 9
+	fbPole.Parent = flagBadge
+
+	local fbCloth = Instance.new("Frame")
+	fbCloth.Name = "Cloth"
+	fbCloth.BackgroundColor3 = Color3.fromRGB(226, 42, 38)
+	fbCloth.BorderSizePixel = 0
+	fbCloth.Position = UDim2.fromOffset(3, 1)
+	fbCloth.Size = UDim2.fromOffset(12, 9)
+	fbCloth.ZIndex = 10
+	fbCloth.Parent = flagBadge
+
+	local fbStroke = Instance.new("UIStroke")
+	fbStroke.Color = Color3.fromRGB(15, 18, 24)
+	fbStroke.Thickness = 1
+	fbStroke.Parent = fbCloth
 
 	-- Held powerup badge beside portrait (race_gui_base.cpp:L1190-L1210)
 	local powerupIcon = Instance.new("ImageLabel")
@@ -915,6 +951,7 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 		rowFrame = rowFrame,
 		highlightFrame = highlight,
 		icon = icon,
+		flagBadge = flagBadge,
 		powerupIcon = powerupIcon,
 		powerupCount = powerupCount,
 		timeGapLabel = timeGapLabel,
@@ -1251,7 +1288,50 @@ local function getOrCreateRemoteMinimapMarker(id: string): Frame
 	return marker
 end
 
-createBlockedSlot(minimapRoot, "CTFFlagMarkersSlot", "Blocked: CaptureTheFlag mode unbuilt (P2)")
+-- CTF flag icons on the minimap (race_gui.cpp:L596-L645): procedural pole + pennant, zero texture upload.
+local function makeMinimapFlagWidget(name: string, colorRgb: Color3, zIndex: number): (Frame, Frame, Frame)
+	local root = Instance.new("Frame")
+	root.Name = name
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.BackgroundTransparency = 1
+	root.BorderSizePixel = 0
+	root.Size = UDim2.fromOffset(16, 18)
+	root.ZIndex = zIndex
+	root.Visible = false
+	root.Parent = minimapRoot
+
+	local pole = Instance.new("Frame")
+	pole.Name = "Pole"
+	pole.BackgroundColor3 = Color3.fromRGB(240, 242, 248)
+	pole.BorderSizePixel = 0
+	pole.Position = UDim2.fromOffset(2, 1)
+	pole.Size = UDim2.fromOffset(2, 16)
+	pole.ZIndex = zIndex
+	pole.Parent = root
+
+	local cloth = Instance.new("Frame")
+	cloth.Name = "Cloth"
+	cloth.BackgroundColor3 = colorRgb
+	cloth.BorderSizePixel = 0
+	cloth.Position = UDim2.fromOffset(4, 1)
+	cloth.Size = UDim2.fromOffset(11, 8)
+	cloth.ZIndex = zIndex + 1
+	cloth.Parent = root
+
+	local clothStroke = Instance.new("UIStroke")
+	clothStroke.Color = Color3.fromRGB(14, 16, 22)
+	clothStroke.Thickness = 1.2
+	clothStroke.Parent = cloth
+
+	return root, pole, cloth
+end
+
+local CTF_RED_COLOR = Color3.fromRGB(232, 46, 42)
+local CTF_BLUE_COLOR = Color3.fromRGB(46, 112, 240)
+local redFlagBaseGhost, redBasePole, redBaseCloth = makeMinimapFlagWidget("RedFlagBaseGhost", CTF_RED_COLOR, 3)
+local blueFlagBaseGhost, blueBasePole, blueBaseCloth = makeMinimapFlagWidget("BlueFlagBaseGhost", CTF_BLUE_COLOR, 3)
+local redFlagMarker, redFlagPole, redFlagCloth = makeMinimapFlagWidget("RedFlagMarker", CTF_RED_COLOR, 6)
+local blueFlagMarker, blueFlagPole, blueFlagCloth = makeMinimapFlagWidget("BlueFlagMarker", CTF_BLUE_COLOR, 6)
 
 -- Soccer ball / hockey puck icon on the mini map (race_gui.cpp:L105, L770-L781: soccer_ball_normal.png).
 local soccerBallMarker = Instance.new("ImageLabel")
@@ -1610,6 +1690,10 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		finishShownAtSec = nil
 		plungerFaceOverlay.Visible = false
 		soccerBallMarker.Visible = false
+		redFlagBaseGhost.Visible = false
+		blueFlagBaseGhost.Visible = false
+		redFlagMarker.Visible = false
+		blueFlagMarker.Visible = false
 		wrongWayLabel.Visible = false
 		lastVisSpeedEnergy = nil
 		lastVisTimer = nil
@@ -2061,13 +2145,23 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	end
 
 	-- 5) Minimap interpolated kart dots (local + RemoteInterp remote karts)
+	local arenaSnap = if modeSnap ~= nil then modeSnap.arena else nil
+	local isTeamMode = arenaSnap ~= nil and TeamColorState.isTeamMode(arenaSnap.kind)
 	if vis.showMiniMap then
 		mmKartIcon.Image = SkinIconResolver.getKartIcon(renderHud.localKartSpecId, activeSkin)
 		mmKartStroke.Color = if isCartoonSkin then Color3.fromRGB(20, 20, 24) else Color3.fromRGB(255, 255, 255)
 		mmKartStroke.Thickness = if isCartoonSkin then 2.5 else 1.5
-		mmKartMarker.BackgroundColor3 = if isCartoonSkin
-			then Color3.fromRGB(255, 195, 45)
-			else Color3.fromRGB(255, 65, 65)
+		local localTeam = if isTeamMode
+			then TeamColorState.resolve("RACING", arenaSnap, tostring(localPlayer.UserId))
+			else nil
+		if localTeam ~= nil then
+			local ring = TeamColorState.getPalette(localTeam).minimapRing
+			mmKartMarker.BackgroundColor3 = Color3.fromRGB(ring[1], ring[2], ring[3])
+		else
+			mmKartMarker.BackgroundColor3 = if isCartoonSkin
+				then Color3.fromRGB(255, 195, 45)
+				else Color3.fromRGB(255, 65, 65)
+		end
 		local kx, ky = RaceHudMath.projectToMinimap(
 			renderHud.pos.x,
 			renderHud.pos.z,
@@ -2097,9 +2191,15 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 					then cachedMinimapLayout.aiIconSize * 1.5
 					else cachedMinimapLayout.aiIconSize
 				marker.Size = UDim2.fromOffset(markerSize, markerSize)
-				marker.BackgroundColor3 = if isLeaderMarker
-					then Color3.fromRGB(255, 205, 40)
-					else Color3.fromRGB(115, 195, 255)
+				local rTeam = if isTeamMode then TeamColorState.resolve("RACING", arenaSnap, rp.id) else nil
+				if rTeam ~= nil then
+					local ring = TeamColorState.getPalette(rTeam).minimapRing
+					marker.BackgroundColor3 = Color3.fromRGB(ring[1], ring[2], ring[3])
+				else
+					marker.BackgroundColor3 = if isLeaderMarker
+						then Color3.fromRGB(255, 205, 40)
+						else Color3.fromRGB(115, 195, 255)
+				end
 				local rIcon = marker:FindFirstChild("KartIcon")
 				if rIcon and rIcon:IsA("ImageLabel") then
 					rIcon.Image = SkinIconResolver.getKartIcon(rp.kartId, activeSkin)
@@ -2164,8 +2264,75 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			),
 			SkinIconResolver.getPowerupIcon(ItemTuning.POWERUP_RUBBERBALL, activeSkin)
 		)
+
+		local ctfFlags = ArenaMinimap.computeCtfFlags(
+			arenaSnap,
+			tostring(localPlayer.UserId),
+			renderHud.pos,
+			renderHud.remotePoses,
+			arenaBounds,
+			cachedMinimapLayout.width,
+			cachedMinimapLayout.height,
+			os.clock()
+		)
+		local function syncFlagPair(
+			data: ArenaMinimap.CtfFlagMarker?,
+			marker: Frame,
+			pole: Frame,
+			cloth: Frame,
+			ghost: Frame,
+			gPole: Frame,
+			gCloth: Frame
+		)
+			if data == nil then
+				marker.Visible = false
+				ghost.Visible = false
+				return
+			end
+			if data.showBaseGhost then
+				ghost.Position = UDim2.fromOffset(data.baseMapX, data.baseMapY)
+				gPole.BackgroundTransparency = 0.55
+				gCloth.BackgroundTransparency = 0.55
+				ghost.Visible = true
+			else
+				ghost.Visible = false
+			end
+			local offX = if data.carried then -4 else 0
+			local offY = if data.carried then -5 else 0
+			local zBase = if data.carried then 7 else 6
+			marker.ZIndex = zBase
+			pole.ZIndex = zBase
+			cloth.ZIndex = zBase + 1
+			marker.Position = UDim2.fromOffset(data.mapX + offX, data.mapY + offY)
+			local t = 1.0 - data.alpha
+			pole.BackgroundTransparency = t
+			cloth.BackgroundTransparency = t
+			marker.Visible = true
+		end
+		syncFlagPair(
+			if ctfFlags ~= nil then ctfFlags.red else nil,
+			redFlagMarker,
+			redFlagPole,
+			redFlagCloth,
+			redFlagBaseGhost,
+			redBasePole,
+			redBaseCloth
+		)
+		syncFlagPair(
+			if ctfFlags ~= nil then ctfFlags.blue else nil,
+			blueFlagMarker,
+			blueFlagPole,
+			blueFlagCloth,
+			blueFlagBaseGhost,
+			blueBasePole,
+			blueBaseCloth
+		)
 	else
 		soccerBallMarker.Visible = false
+		redFlagBaseGhost.Visible = false
+		blueFlagBaseGhost.Visible = false
+		redFlagMarker.Visible = false
+		blueFlagMarker.Visible = false
 		syncBasketballMarkers({}, "")
 	end
 
@@ -2215,6 +2382,26 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			end
 			local heldType = if entry then (entry.entry.heldPowerup or 0) else renderHud.heldPowerup
 			local heldCount = if entry then (entry.entry.heldPowerupCount or 0) else renderHud.heldPowerupCount
+			local rowKartSid = if isLocal then tostring(localPlayer.UserId) elseif entry ~= nil then entry.id else ""
+			local ctfRedHolder = if arenaSnap ~= nil
+					and arenaSnap.kind == "CAPTURE_THE_FLAG"
+					and type(arenaSnap.red) == "table"
+				then arenaSnap.red.holder
+				else nil
+			local ctfBlueHolder = if arenaSnap ~= nil
+					and arenaSnap.kind == "CAPTURE_THE_FLAG"
+					and type(arenaSnap.blue) == "table"
+				then arenaSnap.blue.holder
+				else nil
+			if rowKartSid ~= "" and (rowKartSid == ctfRedHolder or rowKartSid == ctfBlueHolder) then
+				local cloth = row.flagBadge:FindFirstChild("Cloth")
+				if cloth and cloth:IsA("Frame") then
+					cloth.BackgroundColor3 = if rowKartSid == ctfRedHolder then CTF_RED_COLOR else CTF_BLUE_COLOR
+				end
+				row.flagBadge.Visible = true
+			else
+				row.flagBadge.Visible = false
+			end
 			local isFin = if entry then (entry.entry.finished == true) else renderHud.raceFinished
 			local pAsset = SkinIconResolver.getPowerupIcon(heldType, activeSkin)
 			local badgeVisible = showOthersPowerup and heldType > 0 and heldCount > 0 and not isFin and pAsset ~= ""

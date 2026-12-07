@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArenaHudState = require(Shared.hud.ArenaHudState)
 local ClientModeState = require("../ClientModeState")
 local ClientSessionState = require("../ClientSessionState")
+local ResponsiveUI = require("../ui/ResponsiveUI")
 
 export type Hud = {
 	gui: ScreenGui,
@@ -24,6 +25,9 @@ export type Hud = {
 	blueLabel: TextLabel,
 	clockLabel: TextLabel,
 	infoLabel: TextLabel,
+	carrierBar: Frame,
+	redFlagLabel: TextLabel,
+	blueFlagLabel: TextLabel,
 	list: Frame,
 	listLabel: TextLabel,
 	banner: TextLabel,
@@ -64,11 +68,7 @@ function ArenaHud.create(): Hud
 	if existing then
 		existing:Destroy()
 	end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "ArenaHud"
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 20
+	local gui = ResponsiveUI.createContentGui("ArenaHud", 20)
 	gui.Enabled = false
 	gui.Parent = playerGui
 
@@ -118,10 +118,56 @@ function ArenaHud.create(): Hud
 	local infoLabel = label(gui, "Info", UDim2.fromOffset(360, 22), UDim2.new(0.5, -180, 0, 62), 16)
 	infoLabel.Visible = false
 
+	local carrierBar = Instance.new("Frame")
+	carrierBar.Name = "CarrierBar"
+	carrierBar.AnchorPoint = Vector2.new(0.5, 0)
+	carrierBar.Position = UDim2.new(0.5, 0, 0, 64)
+	carrierBar.Size = UDim2.fromOffset(420, 24)
+	carrierBar.BackgroundTransparency = 1
+	carrierBar.BorderSizePixel = 0
+	carrierBar.Visible = false
+	carrierBar.Parent = gui
+
+	local function makeFlagPill(name: string, xPos: UDim2, anchorX: number, color: Color3): TextLabel
+		local pill = Instance.new("Frame")
+		pill.Name = name
+		pill.AnchorPoint = Vector2.new(anchorX, 0)
+		pill.Position = xPos
+		pill.Size = UDim2.fromOffset(204, 24)
+		pill.BackgroundColor3 = PANEL
+		pill.BackgroundTransparency = 0.25
+		pill.BorderSizePixel = 0
+		pill.Parent = carrierBar
+		local pc = Instance.new("UICorner")
+		pc.CornerRadius = UDim.new(0, 6)
+		pc.Parent = pill
+
+		local swatch = Instance.new("Frame")
+		swatch.Name = "FlagSwatch"
+		swatch.BackgroundColor3 = color
+		swatch.BorderSizePixel = 0
+		swatch.Position = UDim2.fromOffset(6, 5)
+		swatch.Size = UDim2.fromOffset(10, 14)
+		swatch.Parent = pill
+		local sc = Instance.new("UICorner")
+		sc.CornerRadius = UDim.new(0, 2)
+		sc.Parent = swatch
+
+		local lbl = label(pill, "Status", UDim2.new(1, -24, 1, 0), UDim2.fromOffset(22, 0), 13)
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		return lbl
+	end
+
+	local redFlagLabel = makeFlagPill("RedFlagPill", UDim2.fromOffset(0, 0), 0, RED)
+	local blueFlagLabel = makeFlagPill("BlueFlagPill", UDim2.fromScale(1, 0), 1, BLUE)
+
+	-- Park SCORE / LIVES list on the top-right below GlobalTimer so it never overlaps Menu or PlayerIconsList.
 	local list = Instance.new("Frame")
 	list.Name = "List"
-	list.Position = UDim2.fromOffset(12, 80)
-	list.Size = UDim2.fromOffset(220, 24)
+	list.AnchorPoint = Vector2.new(1, 0)
+	list.Position = UDim2.new(1, -12, 0, 56)
+	list.Size = UDim2.fromOffset(172, 22)
 	list.AutomaticSize = Enum.AutomaticSize.Y
 	list.BackgroundColor3 = PANEL
 	list.BackgroundTransparency = 0.35
@@ -131,7 +177,7 @@ function ArenaHud.create(): Hud
 	local listCorner = Instance.new("UICorner")
 	listCorner.CornerRadius = UDim.new(0, 8)
 	listCorner.Parent = list
-	local listLabel = label(list, "Rows", UDim2.new(1, -16, 0, 0), UDim2.fromOffset(8, 6), 17)
+	local listLabel = label(list, "Rows", UDim2.new(1, -16, 0, 0), UDim2.fromOffset(8, 4), 14)
 	listLabel.AutomaticSize = Enum.AutomaticSize.Y
 	listLabel.TextXAlignment = Enum.TextXAlignment.Left
 	listLabel.TextYAlignment = Enum.TextYAlignment.Top
@@ -151,6 +197,9 @@ function ArenaHud.create(): Hud
 		blueLabel = blueLabel,
 		clockLabel = clockLabel,
 		infoLabel = infoLabel,
+		carrierBar = carrierBar,
+		redFlagLabel = redFlagLabel,
+		blueFlagLabel = blueFlagLabel,
 		list = list,
 		listLabel = listLabel,
 		banner = banner,
@@ -182,6 +231,10 @@ function ArenaHud.step(hud: Hud)
 	local phase = ClientSessionState.get().phase
 	local snap = ClientModeState.get()
 	local localSid = tostring(Players.LocalPlayer.UserId)
+	local safeH = hud.gui.AbsoluteSize.Y
+	if safeH > 0 then
+		hud.list.Position = UDim2.new(1, -12, 0, math.max(54, math.ceil(safeH * 0.065) + 8))
+	end
 	local view =
 		ArenaHudState.compute(phase, snap :: any, localSid, Workspace:GetServerTimeNow(), os.clock(), hud.state)
 	ArenaHudState.applyToWidgets(hud, view)

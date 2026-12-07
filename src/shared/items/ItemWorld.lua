@@ -24,6 +24,7 @@ export type ItemEntry = {
 	deactiveTicks: number,
 	disappearCounter: number,
 	ownerId: number,
+	ownerTeam: number?,
 	-- Dropped by Nolok: the gum leaves green skid marks (kart.cpp:L1161-L1163).
 	fromNolok: boolean?,
 	-- Terrain normal under a dropped item (item_manager.cpp:L296-L305); nil = world +Y (flat ground).
@@ -66,6 +67,7 @@ export type NetDynamicItem = {
 	deactiveTicks: number,
 	disappearCounter: number,
 	ownerId: number,
+	ownerTeam: number?,
 	fromNolok: boolean?,
 	normal: Math3D.Vec3?,
 }
@@ -204,7 +206,8 @@ function ItemWorld.dropNewItem(
 	ownerId: number?,
 	worldQuery: any?,
 	fromNolok: boolean?,
-	kartUp: Math3D.Vec3?
+	kartUp: Math3D.Vec3?,
+	ownerTeam: number?
 ): ItemEntry
 	local dropPos = cloneVec3(stkPos)
 	local dropNormal: Math3D.Vec3? = nil
@@ -245,6 +248,7 @@ function ItemWorld.dropNewItem(
 		deactiveTicks = deactiveTicks,
 		disappearCounter = disappearCounter,
 		ownerId = resolvedOwner,
+		ownerTeam = ownerTeam,
 		fromNolok = fromNolok == true,
 		normal = dropNormal,
 		original = false,
@@ -259,9 +263,10 @@ function ItemWorld.dropBubblegum(
 	ownerId: number?,
 	worldQuery: any?,
 	fromNolok: boolean?,
-	kartUp: Math3D.Vec3?
+	kartUp: Math3D.Vec3?,
+	ownerTeam: number?
 ): ItemEntry
-	return ItemWorld.dropNewItem(world, "bubblegum", stkPos, ownerId, worldQuery, fromNolok, kartUp)
+	return ItemWorld.dropNewItem(world, "bubblegum", stkPos, ownerId, worldQuery, fromNolok, kartUp, ownerTeam)
 end
 
 function ItemWorld.dropBanana(world: ItemWorldState, stkPos: Math3D.Vec3, ownerId: number?, worldQuery: any?): ItemEntry
@@ -337,7 +342,8 @@ function ItemWorld.checkHits(
 	kartId: number?,
 	nitroSmallAmount: number?,
 	nitroBigAmount: number?,
-	isShielded: boolean?
+	isShielded: boolean?,
+	kartTeam: number?
 ): { ItemPickupEvent }
 	local events: { ItemPickupEvent } = {}
 	local resolvedKartId = kartId or 1
@@ -351,7 +357,13 @@ function ItemWorld.checkHits(
 		local entry = world.items[idx]
 		-- Shielded karts drive over floor bubblegum without triggering or popping shield (item_manager.cpp:L412-L418)
 		local shieldBypassBubblegum = shielded and entry.itemType == "bubblegum"
+		local teamBypassBubblegum = entry.itemType == "bubblegum"
+			and entry.ownerTeam ~= nil
+			and kartTeam ~= nil
+			and entry.ownerTeam >= 0
+			and entry.ownerTeam == kartTeam
 		local skip = shieldBypassBubblegum
+			or teamBypassBubblegum
 			or entry.ticksTillReturn > 0
 			or (entry.deactiveTicks > 0 and (entry.ownerId == 0 or entry.ownerId == resolvedKartId))
 
@@ -426,6 +438,7 @@ function ItemWorld.captureSnapshot(world: ItemWorldState): ItemWorldSnapshot
 				deactiveTicks = entry.deactiveTicks,
 				disappearCounter = entry.disappearCounter,
 				ownerId = entry.ownerId,
+				ownerTeam = entry.ownerTeam,
 				fromNolok = entry.fromNolok == true,
 				normal = if entry.normal ~= nil then cloneVec3(entry.normal) else nil,
 			})
@@ -482,6 +495,7 @@ function ItemWorld.applySnapshot(world: ItemWorldState, snap: ItemWorldSnapshot)
 			deactiveTicks = dyn.deactiveTicks,
 			disappearCounter = dyn.disappearCounter,
 			ownerId = dyn.ownerId,
+			ownerTeam = dyn.ownerTeam,
 			fromNolok = dyn.fromNolok == true,
 			normal = if dyn.normal ~= nil then cloneVec3(dyn.normal) else nil,
 			original = false,

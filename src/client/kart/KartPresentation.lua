@@ -23,6 +23,7 @@ local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
 local SlipstreamVfx = require("./SlipstreamVfx")
 local SlipstreamVfxMath = require(Shared.kart.SlipstreamVfxMath)
 local SwatterVisualMath = require(Shared.items.SwatterVisualMath)
+local TeamColorState = require(Shared.kart.TeamColorState)
 local Units = require(Shared.Units)
 
 export type StaticSubpart = {
@@ -57,6 +58,13 @@ export type AttachmentVisual = {
 	wantedScale: number,
 }
 
+export type OriginalPartColor = {
+	part: BasePart,
+	color: Color3,
+	surfaceApp: SurfaceAppearance?,
+	surfaceColor: Color3?,
+}
+
 export type VisualKart = {
 	model: Model,
 	isTexturedMesh: boolean,
@@ -73,6 +81,10 @@ export type VisualKart = {
 	nametagLabel: TextLabel?,
 	variantHighlight: Highlight?,
 	appliedVariantIdx: number?,
+	originalPartColors: { OriginalPartColor },
+	appliedTeam: number?,
+	lastKartHighlightSetting: boolean,
+	teamRing: Part?,
 	kartHeightM: number,
 	-- Swatter presentation state (swatter.cpp:L108-L226): node yaw is held through FROM_TARGET, the swing/removal
 	-- clip frame is smoothed between snapshots, and the knocked-off bomb is driven by a render-clock latch.
@@ -492,6 +504,35 @@ function KartPresentation.create(
 	variantHighlight.Enabled = false
 	variantHighlight.Parent = model
 
+	local originalPartColors: { OriginalPartColor } = {}
+	for _, sp in staticParts do
+		if sp.part.Name == "ChassisRoot" and sp.part.Transparency >= 0.99 then
+			continue
+		end
+		local sa = sp.part:FindFirstChildOfClass("SurfaceAppearance")
+		table.insert(originalPartColors, {
+			part = sp.part,
+			color = sp.part.Color,
+			surfaceApp = sa,
+			surfaceColor = if sa ~= nil then sa.Color else nil,
+		})
+	end
+
+	local teamRing = Instance.new("Part")
+	teamRing.Name = "TeamRing"
+	teamRing.Shape = Enum.PartType.Cylinder
+	teamRing.Anchored = true
+	teamRing.CanCollide = false
+	teamRing.CanTouch = false
+	teamRing.CanQuery = false
+	teamRing.CastShadow = false
+	teamRing.Massless = true
+	teamRing.Material = Enum.Material.Neon
+	teamRing.Size = Vector3.new(0.05, 2.2, 2.2)
+	teamRing.Transparency = 1.0
+	teamRing.Parent = model
+
+	model:SetAttribute("OpenKartTeam", TeamColorState.TEAM_NONE)
 	model.Parent = folder
 
 	local createdVisual: VisualKart = {
@@ -510,6 +551,10 @@ function KartPresentation.create(
 		nametagLabel = nametagLabel,
 		variantHighlight = variantHighlight,
 		appliedVariantIdx = nil,
+		originalPartColors = originalPartColors,
+		appliedTeam = nil,
+		lastKartHighlightSetting = false,
+		teamRing = teamRing,
 		kartHeightM = profile.collisionHeight,
 		swatterYawDeg = 0.0,
 		swatterSmoother = SwatterVisualMath.newFrameSmoother(),
@@ -818,6 +863,68 @@ function KartPresentation.update(
 	end
 
 	RefereePresentation.updateRescueBird(visuals.rescueBird, kartOriginCf, visuals.kartHeightM, rescueTicks or 0)
+	if visuals.teamRing ~= nil then
+		visuals.teamRing.CFrame = kartOriginCf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	end
+end
+
+local function rgbColor(rgb: { number }): Color3
+	return Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+end
+
+function KartPresentation.applyTeamColor(visual: VisualKart, team: number?)
+	local resolvedTeam = if team == TeamColorState.TEAM_RED or team == TeamColorState.TEAM_BLUE then team else nil
+	if visual.appliedTeam == resolvedTeam then
+		return
+	end
+	visual.appliedTeam = resolvedTeam
+	visual.model:SetAttribute("OpenKartTeam", if resolvedTeam ~= nil then resolvedTeam else TeamColorState.TEAM_NONE)
+
+	if resolvedTeam ~= nil then
+		local pal = TeamColorState.getPalette(resolvedTeam)
+		local bodyC = rgbColor(pal.bodyTint)
+		local fillC = rgbColor(pal.highlightFill)
+		local outlineC = rgbColor(pal.highlightOutline)
+		local nameC = rgbColor(pal.nametag)
+		for _, entry in visual.originalPartColors do
+			entry.part.Color = bodyC
+			if entry.surfaceApp ~= nil then
+				entry.surfaceApp.Color = bodyC
+			end
+		end
+		if visual.variantHighlight ~= nil then
+			visual.variantHighlight.Enabled = true
+			visual.variantHighlight.FillColor = fillC
+			visual.variantHighlight.OutlineColor = outlineC
+			visual.variantHighlight.FillTransparency = 0.62
+			visual.variantHighlight.OutlineTransparency = 0.10
+		end
+		if visual.nametagLabel ~= nil then
+			visual.nametagLabel.TextColor3 = nameC
+		end
+		if visual.teamRing ~= nil then
+			visual.teamRing.Color = outlineC
+			visual.teamRing.Transparency = 0.30
+		end
+	else
+		for _, entry in visual.originalPartColors do
+			entry.part.Color = entry.color
+			if entry.surfaceApp ~= nil and entry.surfaceColor ~= nil then
+				entry.surfaceApp.Color = entry.surfaceColor
+			end
+		end
+		if visual.variantHighlight ~= nil then
+			visual.variantHighlight.FillTransparency = 0.80
+			visual.variantHighlight.OutlineTransparency = 0.25
+			visual.variantHighlight.Enabled = visual.lastKartHighlightSetting
+		end
+		if visual.teamRing ~= nil then
+			visual.teamRing.Transparency = 1.0
+		end
+		local prevIdx = visual.appliedVariantIdx
+		visual.appliedVariantIdx = nil
+		KartPresentation.applySkinVariant(visual, prevIdx)
+	end
 end
 
 function KartPresentation.applySkinVariant(visual: VisualKart, variantOrIdx: (string | number)?): ()
@@ -828,6 +935,9 @@ function KartPresentation.applySkinVariant(visual: VisualKart, variantOrIdx: (st
 		return
 	end
 	visual.appliedVariantIdx = resolvedIdx
+	if visual.appliedTeam ~= nil then
+		return
+	end
 	local pal = SkinVariantPalette.getPalette(resolvedIdx)
 	local c = Color3.fromRGB(pal.variantColor.r, pal.variantColor.g, pal.variantColor.b)
 	if visual.variantHighlight ~= nil then
@@ -851,7 +961,8 @@ function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: Sett
 		visual.gfx.nitroLight.Enabled = false
 		visual.gfx.skidLight.Enabled = false
 	end
-	if visual.variantHighlight ~= nil then
+	visual.lastKartHighlightSetting = graphics.kartHighlight
+	if visual.variantHighlight ~= nil and visual.appliedTeam == nil then
 		visual.variantHighlight.Enabled = graphics.kartHighlight
 	end
 	for _, sub in ipairs(visual.staticParts) do
@@ -869,6 +980,7 @@ end
 
 -- Clears every effect of a kart that is kept alive but taken out of the race.
 function KartPresentation.reset(visual: VisualKart)
+	KartPresentation.applyTeamColor(visual, nil)
 	SwatterVisualMath.resetFlingLatch(visual.flingLatch)
 	SwatterVisualMath.resetFrameSmoother(visual.swatterSmoother)
 	visual.swatterYawDeg = 0.0

@@ -147,32 +147,140 @@ local function clampSpeedDamping(v: number, damping: number, dt: number): number
 	return v * math.pow(math.max(0, 1 - damping), dt)
 end
 
--- Scene `if=` predicates of the shipped tracks (scripting.as of black_forest, candela_city, cocoa_temple,
--- cornfield_crossing, gran_paradiso_island, olivermath, volcano_island, alien_signal,
--- ancient_colosseum_labyrinth). OpenKart is always networked, so networking predicates are fixed;
--- `isEasterEgg` follows EASTER_EGG_HUNT and `isCTF` / `isNotCTF` follow CAPTURE_THE_FLAG
--- (track_object.cpp:L387-L443; docs/divergences.md).
+local function evalAtom(tok: string, reversed: boolean, raceType: string?): boolean
+	local isBattle = raceType == "THREE_STRIKES" or raceType == "FREE_FOR_ALL" or raceType == "CAPTURE_THE_FLAG"
+	local isRace = raceType == "NORMAL_RACE"
+		or raceType == "TIME_TRIAL"
+		or raceType == "LAP_TRIAL"
+		or raceType == "FOLLOW_THE_LEADER"
+	if tok == "istrackreverse" or tok == "isreverse" then
+		return reversed
+	elseif tok == "istracknotreverse" or tok == "isnotreverse" then
+		return not reversed
+	elseif tok == "iseasteregg" or tok == "egg-hunt" then
+		return raceType == "EASTER_EGG_HUNT"
+	elseif tok == "isnoteasteregg" then
+		return raceType ~= "EASTER_EGG_HUNT"
+	elseif tok == "isctf" or tok == "ctf" then
+		return raceType == "CAPTURE_THE_FLAG"
+	elseif tok == "isnotctf" then
+		return raceType ~= "CAPTURE_THE_FLAG"
+	elseif tok == "isbattle" or tok == "battle" then
+		return isBattle
+	elseif tok == "isnotbattle" then
+		return not isBattle
+	elseif tok == "issoccer" or tok == "soccer" then
+		return raceType == "SOCCER"
+	elseif tok == "isnotsoccer" then
+		return raceType ~= "SOCCER"
+	elseif tok == "is3strikes" or tok == "3strikes" then
+		return raceType == "THREE_STRIKES"
+	elseif tok == "isnot3strikes" then
+		return raceType ~= "THREE_STRIKES"
+	elseif tok == "isffa" or tok == "ffa" then
+		return raceType == "FREE_FOR_ALL"
+	elseif tok == "isnotffa" then
+		return raceType ~= "FREE_FOR_ALL"
+	elseif tok == "during-race" or tok == "isduringrace" then
+		return isRace
+	elseif tok == "isnotnetworking" or tok == "false" then
+		return false
+	elseif tok == "isnetworking" or tok == "true" then
+		return true
+	end
+	return true
+end
+
+local function trimStr(s: string): string
+	return string.match(s, "^%s*(.-)%s*$") or ""
+end
+
+local function splitTopLevel(expr: string, sep: string): { string }?
+	local parts: { string } = {}
+	local depth = 0
+	local start = 1
+	local sepLen = #sep
+	local i = 1
+	while i <= #expr do
+		local ch = string.sub(expr, i, i)
+		if ch == "(" then
+			depth += 1
+		elseif ch == ")" then
+			depth = math.max(0, depth - 1)
+		elseif depth == 0 and string.sub(expr, i, i + sepLen - 1) == sep then
+			table.insert(parts, trimStr(string.sub(expr, start, i - 1)))
+			start = i + sepLen
+			i += sepLen - 1
+		end
+		i += 1
+	end
+	if #parts == 0 then
+		return nil
+	end
+	table.insert(parts, trimStr(string.sub(expr, start)))
+	return parts
+end
+
+-- Scene `if=` predicates of the shipped tracks (scripting.as + track_object.cpp:L141-L148, L387-L443; docs/divergences.md).
+-- Supports all STK mode tokens (ctf, battle, soccer, 3strikes, ffa, egg-hunt, during-race), negations (! / not),
+-- and compound boolean expressions (&& / and / || / or).
 function TrackObjectWorld.evalCondition(cond: string?, reversed: boolean, raceType: string?): boolean
 	if cond == nil or cond == "" then
 		return true
 	end
-	local c = string.lower(cond)
-	if c == "istrackreverse" or c == "isreverse" then
-		return reversed
-	elseif c == "istracknotreverse" or c == "isnotreverse" then
-		return not reversed
-	elseif c == "iseasteregg" then
-		return raceType == "EASTER_EGG_HUNT"
-	elseif c == "isctf" then
-		return raceType == "CAPTURE_THE_FLAG"
-	elseif c == "isnotctf" then
-		return raceType ~= "CAPTURE_THE_FLAG"
-	elseif c == "isnotnetworking" or c == "false" then
-		return false
-	elseif c == "isnetworking" or c == "true" then
+	local s = trimStr(string.lower(cond))
+	if s == "" then
 		return true
 	end
-	return true
+	while string.sub(s, 1, 1) == "(" and string.sub(s, -1) == ")" do
+		local depth = 0
+		local balanced = true
+		for i = 1, #s - 1 do
+			local ch = string.sub(s, i, i)
+			if ch == "(" then
+				depth += 1
+			elseif ch == ")" then
+				depth -= 1
+				if depth == 0 then
+					balanced = false
+					break
+				end
+			end
+		end
+		if balanced then
+			s = trimStr(string.sub(s, 2, -2))
+		else
+			break
+		end
+	end
+
+	local orParts = splitTopLevel(s, "||") or splitTopLevel(s, " or ")
+	if orParts ~= nil then
+		for _, sub in orParts do
+			if TrackObjectWorld.evalCondition(sub, reversed, raceType) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local andParts = splitTopLevel(s, "&&") or splitTopLevel(s, " and ")
+	if andParts ~= nil then
+		for _, sub in andParts do
+			if not TrackObjectWorld.evalCondition(sub, reversed, raceType) then
+				return false
+			end
+		end
+		return true
+	end
+
+	if string.sub(s, 1, 1) == "!" then
+		return not TrackObjectWorld.evalCondition(string.sub(s, 2), reversed, raceType)
+	elseif string.sub(s, 1, 4) == "not " then
+		return not TrackObjectWorld.evalCondition(string.sub(s, 5), reversed, raceType)
+	end
+
+	return evalAtom(s, reversed, raceType)
 end
 
 --- Builds the world for one orientation of a track. `specs` is the emitted `trackObjects` list.

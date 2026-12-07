@@ -21,6 +21,9 @@ export type View = {
 	infoVisible: boolean,
 	bannerVisible: boolean,
 	clockCentered: boolean,
+	carrierBarVisible: boolean,
+	redFlagStatus: string,
+	blueFlagStatus: string,
 	redText: string,
 	blueText: string,
 	clockText: string,
@@ -108,6 +111,9 @@ local function hiddenView(): View
 		infoVisible = false,
 		bannerVisible = false,
 		clockCentered = false,
+		carrierBarVisible = false,
+		redFlagStatus = "",
+		blueFlagStatus = "",
 		redText = "",
 		blueText = "",
 		clockText = "",
@@ -150,6 +156,9 @@ function ArenaHudState.compute(
 	local clockText = ""
 	local infoText = ""
 	local rowsText = ""
+	local carrierBarVisible = false
+	local redFlagStatus = ""
+	local blueFlagStatus = ""
 
 	if kind == "SOCCER" then
 		redText = tostring(a.redScore or 0)
@@ -188,6 +197,20 @@ function ArenaHudState.compute(
 			end
 			return color .. " flag: at base"
 		end
+		local function shortFlagStatus(f: any, prefix: string): string
+			if type(f) ~= "table" then
+				return prefix .. ": At Base"
+			end
+			if f.status == "held" then
+				return prefix .. ": " .. nameOf(a, tostring(f.holder))
+			elseif f.status == "dropped" then
+				return prefix .. ": Dropped"
+			end
+			return prefix .. ": At Base"
+		end
+		carrierBarVisible = true
+		redFlagStatus = shortFlagStatus(a.red, "RED")
+		blueFlagStatus = shortFlagStatus(a.blue, "BLUE")
 		infoText = flagText(a.red, "Red") .. "  |  " .. flagText(a.blue, "Blue")
 		rowsText = listText(a, localSid, "SCORE")
 	elseif kind == "FREE_FOR_ALL" then
@@ -231,9 +254,12 @@ function ArenaHudState.compute(
 		blueVisible = isTeamBar,
 		listVisible = listVisible,
 		clockVisible = barVisible,
-		infoVisible = infoText ~= "",
+		infoVisible = infoText ~= "" and not carrierBarVisible,
 		bannerVisible = bannerVisible,
 		clockCentered = clockCentered,
+		carrierBarVisible = carrierBarVisible,
+		redFlagStatus = redFlagStatus,
+		blueFlagStatus = blueFlagStatus,
 		redText = redText,
 		blueText = blueText,
 		clockText = clockText,
@@ -264,6 +290,15 @@ function ArenaHudState.applyToWidgets(widgets: any, view: View)
 	widgets.infoLabel.Text = view.infoText
 	widgets.listLabel.Text = view.listText
 	widgets.banner.Text = view.bannerText
+	if widgets.carrierBar ~= nil then
+		widgets.carrierBar.Visible = view.carrierBarVisible
+	end
+	if widgets.redFlagLabel ~= nil then
+		widgets.redFlagLabel.Text = view.redFlagStatus
+	end
+	if widgets.blueFlagLabel ~= nil then
+		widgets.blueFlagLabel.Text = view.blueFlagStatus
+	end
 	if view.bannerColor ~= nil and widgets.setBannerColor ~= nil then
 		widgets.setBannerColor(view.bannerColor[1], view.bannerColor[2], view.bannerColor[3])
 	end
