@@ -25,6 +25,7 @@ export type Screen =
 	| "RACING"
 	| "OPTIONS"
 	| "ABOUT"
+	| "RANKINGS"
 
 export type PlayMode = "SINGLEPLAYER" | "LOCAL_2P" | "ONLINE"
 export type RaceType =
@@ -693,6 +694,13 @@ function MenuFlow.openAbout(state: MenuState): ()
 	state.screen = "ABOUT"
 end
 
+function MenuFlow.openRankings(state: MenuState): ()
+	if state.screen ~= "RANKINGS" then
+		state.previousScreen = state.screen
+	end
+	state.screen = "RANKINGS"
+end
+
 function MenuFlow.openLobby(state: MenuState): ()
 	state.config.playMode = "ONLINE"
 	if state.screen ~= "LOBBY" then
@@ -746,8 +754,10 @@ function MenuFlow.endOnlineSelection(state: MenuState): ()
 end
 
 function MenuFlow.back(state: MenuState): ()
-	if state.screen == "OPTIONS" or state.screen == "ABOUT" then
-		state.screen = if state.previousScreen == "OPTIONS" or state.previousScreen == "ABOUT"
+	if state.screen == "OPTIONS" or state.screen == "ABOUT" or state.screen == "RANKINGS" then
+		state.screen = if state.previousScreen == "OPTIONS"
+				or state.previousScreen == "ABOUT"
+				or state.previousScreen == "RANKINGS"
 			then "MENU"
 			else state.previousScreen
 	elseif state.screen == "ONLINE_HUB" or state.screen == "MODE" then

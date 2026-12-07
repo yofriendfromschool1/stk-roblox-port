@@ -118,6 +118,8 @@ export type InterpolatedHudState = {
 	ghostLiveDelta: GhostLiveDelta?,
 	ghostFinishRows: { GhostFinishRow }?,
 	ghostRunResult: GhostRunResultPayload?,
+	rankingRaceResult: any?,
+	playerRankings: { [number]: any }?,
 }
 
 local currentState: InterpolatedHudState = {
@@ -162,6 +164,8 @@ local currentState: InterpolatedHudState = {
 	ghostLiveDelta = nil,
 	ghostFinishRows = nil,
 	ghostRunResult = nil,
+	rankingRaceResult = nil,
+	playerRankings = nil,
 }
 
 local HudState = {}
@@ -211,6 +215,14 @@ end
 
 function HudState.setGhostRunResult(result: GhostRunResultPayload?)
 	currentState.ghostRunResult = result
+end
+
+function HudState.setRankingRaceResult(result: any?)
+	currentState.rankingRaceResult = result
+end
+
+function HudState.setPlayerRankings(profiles: { [number]: any }?)
+	currentState.playerRankings = profiles
 end
 
 function HudState.publish(

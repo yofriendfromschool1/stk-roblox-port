@@ -91,6 +91,7 @@ local suites = {
 	{ name = "TeamModeParity", tests = require("./TeamModeParity.spec") },
 	{ name = "ResultsAndHeadlights", tests = require("./ResultsAndHeadlights.spec") },
 	{ name = "GhostReplay", tests = require("./GhostReplay.spec") },
+	{ name = "Ranking", tests = require("./Ranking.spec") },
 }
 
 local passed = 0

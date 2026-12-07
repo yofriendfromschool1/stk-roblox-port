@@ -88,6 +88,9 @@ export type VisualKart = {
 	rescueBird: RefereePresentation.RescueBirdHandle?,
 	nametagGui: BillboardGui?,
 	nametagLabel: TextLabel?,
+	nametagRankBg: Frame?,
+	nametagRankLabel: TextLabel?,
+	nametagRankText: string?,
 	variantHighlight: Highlight?,
 	appliedVariantIdx: number?,
 	originalPartColors: { OriginalPartColor },
@@ -482,6 +485,8 @@ function KartPresentation.create(
 	-- World-space stud Size (Scale) + world-space 1.5 m offset (kart.cpp:L3436) so text never grows at distance.
 	local nametagGui: BillboardGui? = nil
 	local nametagLabel: TextLabel? = nil
+	local nametagRankBg: Frame? = nil
+	local nametagRankLabel: TextLabel? = nil
 	if type(nametagText) == "string" and #nametagText > 0 and model.PrimaryPart ~= nil then
 		local nt = Instance.new("BillboardGui")
 		nt.Name = "KartNametag"
@@ -504,8 +509,37 @@ function KartPresentation.create(
 		ntLbl.Text = nametagText
 		ntLbl.Parent = nt
 
+		local rankBg = Instance.new("Frame")
+		rankBg.Name = "RankPill"
+		rankBg.AnchorPoint = Vector2.new(0.5, 1)
+		rankBg.Position = UDim2.fromScale(0.5, 1)
+		rankBg.Size = UDim2.fromScale(0.76, 0.34)
+		rankBg.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
+		rankBg.BackgroundTransparency = 0.25
+		rankBg.BorderSizePixel = 0
+		rankBg.Visible = false
+		rankBg.Parent = nt
+		local rankCorner = Instance.new("UICorner")
+		rankCorner.CornerRadius = UDim.new(0.45, 0)
+		rankCorner.Parent = rankBg
+
+		local rankLbl = Instance.new("TextLabel")
+		rankLbl.Name = "RankText"
+		rankLbl.Size = UDim2.fromScale(0.92, 0.90)
+		rankLbl.Position = UDim2.fromScale(0.04, 0.05)
+		rankLbl.BackgroundTransparency = 1
+		rankLbl.Font = Enum.Font.GothamBold
+		rankLbl.TextScaled = true
+		rankLbl.TextColor3 = Color3.fromRGB(255, 222, 105)
+		rankLbl.TextStrokeColor3 = Color3.fromRGB(10, 12, 18)
+		rankLbl.TextStrokeTransparency = 0.2
+		rankLbl.Text = ""
+		rankLbl.Parent = rankBg
+
 		nametagGui = nt
 		nametagLabel = ntLbl
+		nametagRankBg = rankBg
+		nametagRankLabel = rankLbl
 	end
 
 	local variantHighlight = Instance.new("Highlight")
@@ -635,6 +669,9 @@ function KartPresentation.create(
 		rescueBird = rescueBird,
 		nametagGui = nametagGui,
 		nametagLabel = nametagLabel,
+		nametagRankBg = nametagRankBg,
+		nametagRankLabel = nametagRankLabel,
+		nametagRankText = nil,
 		variantHighlight = variantHighlight,
 		appliedVariantIdx = nil,
 		originalPartColors = originalPartColors,
@@ -1130,6 +1167,31 @@ function KartPresentation.setVisible(visual: VisualKart, visible: boolean)
 	end
 	if visual.nametagGui ~= nil then
 		visual.nametagGui.Enabled = visible
+	end
+end
+
+function KartPresentation.setNametagRank(visual: VisualKart, rankText: string?)
+	if
+		visual.nametagGui == nil
+		or visual.nametagLabel == nil
+		or visual.nametagRankBg == nil
+		or visual.nametagRankLabel == nil
+	then
+		return
+	end
+	if visual.nametagRankText == rankText then
+		return
+	end
+	visual.nametagRankText = rankText
+	if type(rankText) == "string" and #rankText > 0 then
+		visual.nametagGui.Size = UDim2.fromScale(4.5, 1.18)
+		visual.nametagLabel.Size = UDim2.fromScale(1, 0.64)
+		visual.nametagRankLabel.Text = rankText
+		visual.nametagRankBg.Visible = true
+	else
+		visual.nametagGui.Size = UDim2.fromScale(4.5, 0.85)
+		visual.nametagLabel.Size = UDim2.fromScale(1, 1)
+		visual.nametagRankBg.Visible = false
 	end
 end
 

@@ -8,6 +8,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ClientRankingState = require("../../ClientRankingState")
 local OnlineGamepad = require("./OnlineGamepad")
 local OnlineNet = require("./OnlineNet")
 local OnlineWidgets = require("./OnlineWidgets")
@@ -16,6 +17,7 @@ local ServerConfigDialog = require("./ServerConfigDialog")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LobbyState = require(Shared.net.LobbyState)
 local MenuIcons = require(Shared.menu.MenuIcons)
+local RankingEngine = require(Shared.ranking.RankingEngine)
 
 local NetworkLobbyScreen = {}
 
@@ -59,14 +61,14 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		OnlineWidgets.bodySize(0.46)
 	)
 	local summaryLabels: { [string]: TextLabel } = {}
-	for i, key in ipairs({ "Difficulty", "Max players", "Game mode", "AI karts" }) do
+	for i, key in ipairs({ "Difficulty", "Max players", "Game mode", "AI karts", "Ranking" }) do
 		summaryLabels[key] = OnlineWidgets.label(
 			left,
 			"Summary_" .. key,
 			key .. ":",
-			UDim2.fromScale(0.04, 0.02 + (i - 1) * 0.095),
-			UDim2.fromScale(0.92, 0.088),
-			{ maxSize = 16 }
+			UDim2.fromScale(0.04, 0.02 + (i - 1) * 0.076),
+			UDim2.fromScale(0.92, 0.072),
+			{ maxSize = 15 }
 		)
 	end
 	local divider = Instance.new("Frame")
@@ -182,6 +184,8 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				raceType = s.settings.raceType,
 				aiCount = s.settings.aiCount,
 				maxPlayers = s.settings.maxPlayers,
+				ranked = s.settings.ranked,
+				hasPassword = s.settings.hasPassword,
 			})
 		end
 	end))
@@ -286,15 +290,48 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				crown.ZIndex = 13
 				crown.Parent = row
 			end
+			local prof = ClientRankingState.getProfile(p.userId)
+			local pts = p.points or (if prof ~= nil then prof.points else nil)
+			local rnk = p.rank or (if prof ~= nil then prof.rank else nil)
 			local nameLbl = OnlineWidgets.label(
 				row,
 				"Name",
 				if p.userId == OnlineNet.localUserId() then p.name .. " (you)" else p.name,
 				UDim2.fromOffset(38, 0),
-				UDim2.new(1, -84, 1, 0),
+				UDim2.new(1, -166, 1, 0),
 				{ maxSize = 17, color = if p.admitted then OnlineWidgets.WHITE else OnlineWidgets.DIM }
 			)
 			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+
+			if pts ~= nil then
+				local pill = Instance.new("Frame")
+				pill.Name = "RankPill"
+				pill.AnchorPoint = Vector2.new(1, 0.5)
+				pill.Position = UDim2.new(1, -40, 0.5, 0)
+				pill.Size = UDim2.fromOffset(116, 24)
+				pill.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
+				pill.BackgroundTransparency = 0.25
+				pill.BorderSizePixel = 0
+				pill.ZIndex = 12
+				pill.Parent = row
+				local pillCorner = Instance.new("UICorner")
+				pillCorner.CornerRadius = UDim.new(0, 6)
+				pillCorner.Parent = pill
+
+				local rankLbl = OnlineWidgets.label(
+					pill,
+					"RankBadge",
+					RankingEngine.formatRankBadge(rnk, pts),
+					UDim2.fromOffset(4, 0),
+					UDim2.new(1, -8, 1, 0),
+					{
+						align = Enum.TextXAlignment.Center,
+						maxSize = 13,
+						color = Color3.fromRGB(255, 220, 100),
+					}
+				)
+				rankLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			end
 
 			-- status indicator: green check = ready (the host is always ready), hourglass = waiting
 			local status = Instance.new("ImageLabel")
@@ -371,6 +408,10 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		summaryLabels["Game mode"].Text = "Game mode: " .. (MODE_LABELS[s.settings.raceType] or s.settings.raceType)
 		summaryLabels["AI karts"].Text = "AI karts: "
 			.. (if s.settings.raceType == "TIME_TRIAL" then "-" else tostring(s.settings.aiCount))
+		summaryLabels["Ranking"].Text = if s.settings.ranked then "Ranking: Ranked" else "Ranking: Unranked"
+		summaryLabels["Ranking"].TextColor3 = if s.settings.ranked
+			then Color3.fromRGB(255, 215, 90)
+			else OnlineWidgets.DIM
 		renderPlayers(s)
 		renderLog(s)
 

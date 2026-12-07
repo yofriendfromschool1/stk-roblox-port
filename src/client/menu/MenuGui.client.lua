@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AboutPanel = require("./AboutPanel")
 local CatalogData = require(Shared.menu.CatalogData)
 local ClassicSkin = require("./ClassicSkin")
+local ClientRankingState = require("../ClientRankingState")
 local ClientSessionState = require("../ClientSessionState")
 local ClientSettingsState = require("../ClientSettingsState")
 local KartSelectMath = require(Shared.menu.KartSelectMath)
@@ -22,6 +23,8 @@ local GhostPickerPanel = require("./GhostPickerPanel")
 local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OptionsPanel = require("./OptionsPanel")
+local RankingEngine = require(Shared.ranking.RankingEngine)
+local RankingsPanel = require("./RankingsPanel")
 local ResponsiveMath = require(Shared.ui.ResponsiveMath)
 local ResponsiveUI = require("../ui/ResponsiveUI")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
@@ -61,9 +64,13 @@ local function minTargetUnits(scale: number): Vector2
 	local px = ResponsiveMath.MIN_TOUCH_TARGET / scale
 	return Vector2.new(px, px)
 end
+local rankingsPanelApplyLayout: (() -> ())? = nil
 local responsive = ResponsiveUI.bindScaledRoot(menuSafeRoot, gui, function(info)
 	for _, constraint in minTargetConstraints do
 		constraint.MinSize = minTargetUnits(info.scale)
+	end
+	if rankingsPanelApplyLayout ~= nil then
+		rankingsPanelApplyLayout()
 	end
 end)
 local function enforceMinTarget(btn: GuiObject)
@@ -150,6 +157,7 @@ playerNameLbl.Font = ClassicSkin.FONT_BODY
 playerNameLbl.TextSize = 15
 playerNameLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
 playerNameLbl.TextXAlignment = Enum.TextXAlignment.Center
+playerNameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 playerNameLbl.Text = localPlayer.Name
 playerNameLbl.ZIndex = 15
 playerNameLbl:SetAttribute("OpenKartSkinRole", "BodyText")
@@ -428,6 +436,14 @@ local aboutBox =
 	ClassicSkin.makeGlassBox(aboutScreen, "AboutBox", UDim2.fromScale(0.06, 0.13), UDim2.fromScale(0.88, 0.80), 8)
 AboutPanel.create(aboutBox)
 
+-- Screen 9: GLOBAL RANKINGS
+local rankingsScreen = makeScreenFrame("Screen_RANKINGS")
+makeHeader(rankingsScreen, "Global Rankings")
+local rankingsPanel = RankingsPanel.create(rankingsScreen, trackConn, enforceMinTarget, function()
+	return responsive.info().class
+end)
+rankingsPanelApplyLayout = rankingsPanel.applyLayout
+
 local screens: { [MenuFlow.Screen]: Frame } = {
 	MENU = menuScreen,
 	MODE = modeScreen,
@@ -442,6 +458,7 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 	LOADING = loadingScreen,
 	OPTIONS = optionsScreen,
 	ABOUT = aboutScreen,
+	RANKINGS = rankingsScreen,
 }
 
 local summaryLabel: TextLabel
@@ -562,6 +579,8 @@ local function renderScreen()
 	end
 	if menuState.screen == "OPTIONS" then
 		optionsPanel.refresh()
+	elseif menuState.screen == "RANKINGS" then
+		rankingsPanel.refresh(false)
 	end
 	if onlineFlow ~= nil then
 		onlineFlow.onScreenChanged(menuState.screen)
@@ -581,11 +600,15 @@ makeMainTopCard("OnlineBtn", "Online", "MenuOnline", 3, function()
 		onlineFlow.openHub()
 	end
 end)
-makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 1, function()
+makeMainBottomBtn("RankingsBtn", "Rankings", "ModeGP", 1, function()
+	MenuFlow.openRankings(menuState)
+	renderScreen()
+end)
+makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 2, function()
 	MenuFlow.openOptions(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AboutBtn", "About", "MainAbout", 2, function()
+makeMainBottomBtn("AboutBtn", "About", "MainAbout", 3, function()
 	MenuFlow.openAbout(menuState)
 	renderScreen()
 end)
@@ -607,6 +630,22 @@ end)
 makeBackButton(configScreen, goBack)
 makeBackButton(optionsScreen, goBack)
 makeBackButton(aboutScreen, goBack)
+makeBackButton(rankingsScreen, goBack)
+
+local function refreshPlayerNameBar()
+	local prof = ClientRankingState.getLocalProfile()
+	local baseName = if #localPlayer.DisplayName > 0 then localPlayer.DisplayName else localPlayer.Name
+	if prof ~= nil then
+		playerNameLbl.Text =
+			string.format("%s  •  %s", baseName, RankingEngine.formatCompactPill(prof.rank, prof.points))
+	else
+		playerNameLbl.Text = baseName
+	end
+end
+ClientRankingState.onChanged(refreshPlayerNameBar)
+task.spawn(function()
+	ClientRankingState.requestLocalSummary()
+end)
 
 local setKartOnlineLayout: (online: boolean) -> () = function(_online: boolean) end
 onlineFlow = OnlineFlow.create({
@@ -1522,6 +1561,8 @@ local function applyActiveMenuTheme(s: SettingsSchema.UserSettings)
 	backdrop.setTint(pal.backdropTint)
 	if menuState.screen == "OPTIONS" then
 		optionsPanel.refresh()
+	elseif menuState.screen == "RANKINGS" then
+		rankingsPanel.refresh(false)
 	end
 end
 

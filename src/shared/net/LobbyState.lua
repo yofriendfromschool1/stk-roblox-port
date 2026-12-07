@@ -9,6 +9,7 @@
 local CatalogData = require("../menu/CatalogData")
 local MenuFlow = require("../menu/MenuFlow")
 local RaceModeTuning = require("../race/modes/RaceModeTuning")
+local RankingEngine = require("../ranking/RankingEngine")
 local VoteResolver = require("./VoteResolver")
 
 export type LobbyPhase = "LOBBY" | "VOTING" | "RACING"
@@ -24,6 +25,7 @@ export type LobbySettings = {
 	aiCount: number,
 	reverse: boolean,
 	hasPassword: boolean,
+	ranked: boolean,
 }
 
 export type VoteChoice = VoteResolver.VoteChoice
@@ -52,6 +54,8 @@ export type LobbyPlayer = {
 	kartId: string,
 	ready: boolean,
 	admitted: boolean,
+	rank: number?,
+	points: number?,
 }
 
 export type PublicLobbySnapshot = {
@@ -208,6 +212,11 @@ end
 
 local LobbyState = {}
 
+-- server_lobby.cpp:L2355: ranked servers only score lap-based public races (Normal Race / Time Trial).
+function LobbyState.canBeRanked(raceType: string, hasPassword: boolean): boolean
+	return (not hasPassword) and (raceType == "NORMAL_RACE" or raceType == "TIME_TRIAL")
+end
+
 function LobbyState.create(initial: { [string]: any }?): Lobby
 	local src: { [string]: any } = if type(initial) == "table" then initial else {}
 	local pw = sanitizePassword(src.password)
@@ -228,6 +237,9 @@ function LobbyState.create(initial: { [string]: any }?): Lobby
 		then 0
 		elseif raceType == "FOLLOW_THE_LEADER" then math.clamp(aiRaw, RaceModeTuning.FTL_MIN_KARTS - 1, 11)
 		else math.clamp(aiRaw, 0, 11)
+	local hasPassword = #pw > 0
+	local canRank = LobbyState.canBeRanked(raceType, hasPassword)
+	local ranked = if canRank then (src.ranked ~= false) else false
 
 	return {
 		phase = "LOBBY",
@@ -243,7 +255,8 @@ function LobbyState.create(initial: { [string]: any }?): Lobby
 			maxPlayers = maxPlayers,
 			aiCount = aiCount,
 			reverse = src.reverse == true,
-			hasPassword = #pw > 0,
+			hasPassword = hasPassword,
+			ranked = ranked,
 		},
 		_password = pw,
 		players = {},
@@ -269,11 +282,24 @@ end
 
 -- `preAdmitted` admits a player who already passed the reserved-server registry check
 -- (join token + password) before teleporting in; it still respects capacity and the vote lock.
-function LobbyState.addPlayer(state: Lobby, userId: number, name: string, preAdmitted: boolean?): (LobbyPlayer, boolean)
+function LobbyState.addPlayer(
+	state: Lobby,
+	userId: number,
+	name: string,
+	preAdmitted: boolean?,
+	rank: number?,
+	points: number?
+): (LobbyPlayer, boolean)
 	local existingIdx = findPlayerIndex(state, userId)
 	if existingIdx ~= nil then
 		local existing = state.players[existingIdx]
 		existing.name = name
+		if rank ~= nil then
+			existing.rank = rank
+		end
+		if points ~= nil then
+			existing.points = points
+		end
 		return existing, existing.admitted
 	end
 
@@ -288,6 +314,8 @@ function LobbyState.addPlayer(state: Lobby, userId: number, name: string, preAdm
 		kartId = defaultKartId(),
 		ready = false,
 		admitted = canAdmitWithoutPw,
+		rank = rank,
+		points = points,
 	}
 	table.insert(state.players, player)
 	if isFirst then
@@ -297,8 +325,22 @@ function LobbyState.addPlayer(state: Lobby, userId: number, name: string, preAdm
 	if state.preferredHostUserId == userId and player.admitted then
 		state.hostUserId = userId
 	end
-	addLog(state, string.format("%s joined the server.", name))
+	if points ~= nil then
+		addLog(state, string.format("%s (%s) joined the server.", name, RankingEngine.formatRankBadge(rank, points)))
+	else
+		addLog(state, string.format("%s joined the server.", name))
+	end
 	return player, player.admitted
+end
+
+function LobbyState.setPlayerRanking(state: Lobby, userId: number, rank: number?, points: number?): boolean
+	local idx = findPlayerIndex(state, userId)
+	if idx == nil then
+		return false
+	end
+	state.players[idx].rank = rank
+	state.players[idx].points = points
+	return true
 end
 
 function LobbyState.removePlayer(state: Lobby, userId: number): number?
@@ -455,6 +497,14 @@ local function applyPatch(state: Lobby, patch: { [string]: any }): (boolean, boo
 		state._password = pw
 		state.settings.hasPassword = (#pw > 0)
 	end
+	local canRank = LobbyState.canBeRanked(state.settings.raceType, state.settings.hasPassword)
+	local nextRanked = if canRank
+		then (if type(patch.ranked) == "boolean" then patch.ranked else state.settings.ranked)
+		else false
+	if nextRanked ~= state.settings.ranked then
+		state.settings.ranked = nextRanked
+		changed = true
+	end
 	return changed or raceSettingsChanged, raceSettingsChanged
 end
 
@@ -513,6 +563,9 @@ function LobbyState.applyServerConfig(state: Lobby, cfg: { [string]: any }, host
 	applyPatch(state, cfg)
 	state._password = ""
 	state.settings.hasPassword = cfg.hasPassword == true
+	state.settings.ranked = if LobbyState.canBeRanked(state.settings.raceType, state.settings.hasPassword)
+		then (cfg.ranked ~= false)
+		else false
 	state.preferredHostUserId = hostUserId
 end
 
@@ -815,6 +868,8 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 			kartId = p.kartId,
 			ready = p.ready,
 			admitted = p.admitted,
+			rank = p.rank,
+			points = p.points,
 		}
 		if p.admitted and state.voting.votes[p.userId] ~= nil then
 			table.insert(voteOrder, p.userId)
@@ -845,6 +900,7 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 			aiCount = state.settings.aiCount,
 			reverse = state.settings.reverse,
 			hasPassword = state.settings.hasPassword,
+			ranked = state.settings.ranked,
 		},
 		players = playersCopy,
 		voting = {

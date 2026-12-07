@@ -29,6 +29,7 @@ type ServerEntry = {
 	maxPlayers: number,
 	aiCount: number,
 	hasPassword: boolean,
+	ranked: boolean?,
 	hostName: string,
 	playerCount: number,
 }
@@ -116,7 +117,9 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 			table.insert(rows, {
 				id = entry.lobbyId,
 				cells = {
-					entry.serverName,
+					if entry.ranked == true and not entry.hasPassword
+						then ("[Ranked] " .. entry.serverName)
+						else entry.serverName,
 					MODE_LABELS[entry.raceType] or entry.raceType,
 					string.format("%d/%d", entry.playerCount, entry.maxPlayers),
 					DIFFICULTY_LABELS[entry.difficulty] or entry.difficulty,

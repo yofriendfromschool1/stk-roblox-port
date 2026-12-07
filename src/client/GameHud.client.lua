@@ -19,6 +19,7 @@ local ArenaData = require(Shared.track.ArenaData)
 local ArenaMinimap = require(Shared.hud.ArenaMinimap)
 local ClassicSkin = require("./menu/ClassicSkin")
 local ClientModeState = require("./ClientModeState")
+local ClientRankingState = require("./ClientRankingState")
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
 local FixedStep = require(Shared.sim.FixedStep)
@@ -30,6 +31,7 @@ local MenuIcons = require(Shared.menu.MenuIcons)
 local MusicCreditPopup = require("./MusicCreditPopup")
 local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceModeTuning = require(Shared.race.modes.RaceModeTuning)
+local RankingEngine = require(Shared.ranking.RankingEngine)
 local ResponsiveUI = require("./ui/ResponsiveUI")
 local RacePausedDialog = require("./menu/RacePausedDialog")
 local RaceState = require(Shared.sim.RaceState)
@@ -310,6 +312,24 @@ lapLabel.Visible = false
 lapLabel.ZIndex = 4
 lapLabel.Parent = hudSafeRoot
 
+local localRankPill = Instance.new("TextLabel")
+localRankPill.Name = "LocalRankPill"
+localRankPill.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
+localRankPill.BackgroundTransparency = 0.25
+localRankPill.BorderSizePixel = 0
+localRankPill.Font = Enum.Font.GothamBold
+localRankPill.TextColor3 = Color3.fromRGB(255, 222, 105)
+localRankPill.TextStrokeColor3 = Color3.fromRGB(10, 12, 18)
+localRankPill.TextStrokeTransparency = 0.2
+localRankPill.TextSize = 13
+localRankPill.Text = ""
+localRankPill.ZIndex = 4
+localRankPill.Visible = false
+localRankPill.Parent = hudSafeRoot
+local localRankCorner = Instance.new("UICorner")
+localRankCorner.CornerRadius = UDim.new(0.4, 0)
+localRankCorner.Parent = localRankPill
+
 -- Mode banner under the timer: "Follow the leader!" at GO, elimination notice, egg hunt result (HUD text only,
 -- no off-site references; strings from follow_the_leader.cpp / race_gui_base.cpp:L771).
 local modeMessageLabel = Instance.new("TextLabel")
@@ -556,6 +576,8 @@ local posColHeader = makeHeaderCell("PosCol", "Pos", 0.00, 0.11, Enum.TextXAlign
 local nameColHeader = makeHeaderCell("NameCol", "Kart", 0.18, 0.36, Enum.TextXAlignment.Left)
 local timeColHeader = makeHeaderCell("TimeCol", "Finish Time", 0.54, 0.24, Enum.TextXAlignment.Right)
 local bestColHeader = makeHeaderCell("BestCol", "Best Lap", 0.78, 0.22, Enum.TextXAlignment.Right)
+local ratingColHeader = makeHeaderCell("RatingCol", "Rating", 0.80, 0.20, Enum.TextXAlignment.Right)
+ratingColHeader.Visible = false
 
 -- Scrolls so a full grid of racers stays reachable on short phone screens (rows are 38 px apart).
 local resultsRowsArea = Instance.new("ScrollingFrame")
@@ -580,6 +602,7 @@ type ResultRowWidget = {
 	nameLabel: TextLabel,
 	timeLabel: TextLabel,
 	bestLapLabel: TextLabel,
+	ratingLabel: TextLabel,
 }
 local resultRows: { ResultRowWidget } = {}
 local finishShownAtSec: number? = nil
@@ -670,6 +693,21 @@ local function getOrCreateResultRow(idx: number): ResultRowWidget
 	bestLapLabel.ZIndex = 28
 	bestLapLabel.Parent = container
 
+	local ratingLabel = Instance.new("TextLabel")
+	ratingLabel.Name = "RatingDelta"
+	ratingLabel.BackgroundTransparency = 1
+	ratingLabel.Position = UDim2.fromScale(0.80, 0)
+	ratingLabel.Size = UDim2.fromScale(0.19, 1)
+	ratingLabel.Font = ClassicSkin.FONT_TITLE
+	ratingLabel.TextSize = 14
+	ratingLabel.TextColor3 = Color3.fromRGB(235, 240, 250)
+	ratingLabel.TextStrokeTransparency = 0.3
+	ratingLabel.TextXAlignment = Enum.TextXAlignment.Right
+	ratingLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	ratingLabel.Visible = false
+	ratingLabel.ZIndex = 28
+	ratingLabel.Parent = container
+
 	local row: ResultRowWidget = {
 		container = container,
 		bg = bg,
@@ -678,6 +716,7 @@ local function getOrCreateResultRow(idx: number): ResultRowWidget
 		nameLabel = nameLabel,
 		timeLabel = timeLabel,
 		bestLapLabel = bestLapLabel,
+		ratingLabel = ratingLabel,
 	}
 	resultRows[idx] = row
 	return row
@@ -1063,6 +1102,24 @@ ghostResultBadgeLabel.Text = ""
 ghostResultBadgeLabel.Visible = false
 ghostResultBadgeLabel.ZIndex = 27
 ghostResultBadgeLabel.Parent = resultsInfoBox
+
+local rankingResultBadgeLabel = Instance.new("TextLabel")
+rankingResultBadgeLabel.Name = "RankingResultBadge"
+rankingResultBadgeLabel.BackgroundTransparency = 1
+rankingResultBadgeLabel.Position = UDim2.fromOffset(14, 204)
+rankingResultBadgeLabel.Size = UDim2.new(1, -28, 0, 44)
+rankingResultBadgeLabel.Font = ClassicSkin.FONT_TITLE
+rankingResultBadgeLabel.TextSize = 14
+rankingResultBadgeLabel.TextColor3 = Color3.fromRGB(255, 225, 95)
+rankingResultBadgeLabel.TextStrokeTransparency = 0.25
+rankingResultBadgeLabel.TextXAlignment = Enum.TextXAlignment.Left
+rankingResultBadgeLabel.TextYAlignment = Enum.TextYAlignment.Top
+rankingResultBadgeLabel.TextWrapped = true
+rankingResultBadgeLabel.RichText = true
+rankingResultBadgeLabel.Text = ""
+rankingResultBadgeLabel.Visible = false
+rankingResultBadgeLabel.ZIndex = 27
+rankingResultBadgeLabel.Parent = resultsInfoBox
 
 local resultsBtnBar = Instance.new("Frame")
 resultsBtnBar.Name = "BottomButtons"
@@ -1853,7 +1910,11 @@ local function layoutStaticElements(vw: number, vh: number, minimapVisible: bool
 	cachedRankAnchor = RaceHudMath.computeRankAnchor(cachedSpeedRect)
 	applyRect(speedRoot, cachedSpeedRect)
 	applyRect(timerLabel, RaceHudMath.computeTimerRect(vw, vh))
-	applyRect(lapLabel, RaceHudMath.computeLapRect(vw, vh))
+	local lapRect = RaceHudMath.computeLapRect(vw, vh)
+	applyRect(lapLabel, lapRect)
+	local pillW = math.min(132, math.max(96, lapRect.width))
+	localRankPill.Position = UDim2.fromOffset(lapRect.x + lapRect.width - pillW, lapRect.y + lapRect.height + 4)
+	localRankPill.Size = UDim2.fromOffset(pillW, 20)
 	applyRect(liveDiffLabel, RaceHudMath.computeLiveDiffRect(vw, vh))
 	local cdRect = RaceHudMath.computeCountdownAnchor(vw, vh)
 	applyRect(countdownLabel, cdRect)
@@ -2281,6 +2342,14 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			lapLabel.Text = RaceHudMath.formatLapText(renderHud.lap, renderHud.totalLaps)
 		end
 	end
+	local sessionSnap = ClientSessionState.get()
+	local myRankProf = ClientRankingState.getLocalProfile()
+	if not showResults and inRacePhase and sessionSnap.inLobbySession and myRankProf ~= nil then
+		localRankPill.Text = RankingEngine.formatCompactPill(myRankProf.rank, myRankProf.points)
+		localRankPill.Visible = true
+	else
+		localRankPill.Visible = false
+	end
 
 	-- Mode banner
 	local modeMessage = ""
@@ -2554,11 +2623,53 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			resultsTableBox.Position = UDim2.fromOffset(0, 52)
 			resultsTableBox.Size = UDim2.new(0.66, -8, 1, -114)
 			resultsInfoBox.Visible = true
+			local rankRes = renderHud.rankingRaceResult or ClientRankingState.getLastRaceResult()
+			local isRankedRace = rankRes ~= nil and rankRes.ranked == true
+			local narrowPhone = hudSafeRoot.AbsoluteSize.X > 0 and hudSafeRoot.AbsoluteSize.X < 600
 			posColHeader.Text = "Pos"
 			nameColHeader.Text = "Kart"
 			timeColHeader.Text = "Finish Time"
-			bestColHeader.Visible = true
 			bestColHeader.Text = "Best Lap"
+			ratingColHeader.Text = "Rating"
+
+			if isRankedRace then
+				if narrowPhone then
+					posColHeader.Position = UDim2.fromScale(0.00, 0)
+					posColHeader.Size = UDim2.fromScale(0.10, 1)
+					nameColHeader.Position = UDim2.fromScale(0.17, 0)
+					nameColHeader.Size = UDim2.fromScale(0.36, 1)
+					timeColHeader.Position = UDim2.fromScale(0.53, 0)
+					timeColHeader.Size = UDim2.fromScale(0.22, 1)
+					bestColHeader.Visible = false
+					ratingColHeader.Position = UDim2.fromScale(0.75, 0)
+					ratingColHeader.Size = UDim2.fromScale(0.25, 1)
+					ratingColHeader.Visible = true
+				else
+					posColHeader.Position = UDim2.fromScale(0.00, 0)
+					posColHeader.Size = UDim2.fromScale(0.09, 1)
+					nameColHeader.Position = UDim2.fromScale(0.15, 0)
+					nameColHeader.Size = UDim2.fromScale(0.30, 1)
+					timeColHeader.Position = UDim2.fromScale(0.45, 0)
+					timeColHeader.Size = UDim2.fromScale(0.19, 1)
+					bestColHeader.Position = UDim2.fromScale(0.64, 0)
+					bestColHeader.Size = UDim2.fromScale(0.16, 1)
+					bestColHeader.Visible = true
+					ratingColHeader.Position = UDim2.fromScale(0.80, 0)
+					ratingColHeader.Size = UDim2.fromScale(0.20, 1)
+					ratingColHeader.Visible = true
+				end
+			else
+				posColHeader.Position = UDim2.fromScale(0.00, 0)
+				posColHeader.Size = UDim2.fromScale(0.11, 1)
+				nameColHeader.Position = UDim2.fromScale(0.18, 0)
+				nameColHeader.Size = UDim2.fromScale(0.36, 1)
+				timeColHeader.Position = UDim2.fromScale(0.54, 0)
+				timeColHeader.Size = UDim2.fromScale(0.24, 1)
+				bestColHeader.Position = UDim2.fromScale(0.78, 0)
+				bestColHeader.Size = UDim2.fromScale(0.22, 1)
+				bestColHeader.Visible = true
+				ratingColHeader.Visible = false
+			end
 
 			local standingsForResults: { Standings.StandingsEntry } = table.clone(standingsInput)
 			local ghostIds: { [string]: boolean } = {}
@@ -2599,6 +2710,42 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				activeHudTrack.name or ClientSessionState.get().config.trackId
 			)
 			local grRes = renderHud.ghostRunResult
+			if rankRes ~= nil then
+				if rankRes.ranked == true then
+					local myUid = if localPlayer.UserId ~= 0 then localPlayer.UserId else 1
+					local myDelta = rankRes.results[myUid]
+					if myDelta ~= nil then
+						local dStr = RankingEngine.formatDelta(myDelta.delta)
+						local colorHex = if math.round(myDelta.delta) > 0
+							then "#5CE87A"
+							elseif math.round(myDelta.delta) < 0 then "#FF6B6B"
+							else "#DCE4F0"
+						rankingResultBadgeLabel.Text = string.format(
+							'<font color="#FFD84D"><b>RANKED MATCH</b></font>\n<font color="%s"><b>%d pts (%s)</b></font>',
+							colorHex,
+							RankingEngine.displayPoints(myDelta.newPoints),
+							dStr
+						)
+						rankingResultBadgeLabel.Visible = true
+					else
+						rankingResultBadgeLabel.Visible = false
+					end
+				else
+					local why = rankRes.reasonText or "Unranked"
+					rankingResultBadgeLabel.Text =
+						string.format('<font color="#B0B8C8"><b>UNRANKED MATCH</b>\n(%s)</font>', why)
+					rankingResultBadgeLabel.Visible = true
+				end
+			else
+				rankingResultBadgeLabel.Visible = false
+			end
+			if rankingResultBadgeLabel.Visible then
+				ghostResultBadgeLabel.Position = UDim2.fromOffset(14, 252)
+				ghostResultBadgeLabel.Size = UDim2.new(1, -28, 1, -260)
+			else
+				ghostResultBadgeLabel.Position = UDim2.fromOffset(14, 206)
+				ghostResultBadgeLabel.Size = UDim2.new(1, -28, 1, -214)
+			end
 			if grRes ~= nil and cfgRaceType == "TIME_TRIAL" then
 				local badgeLines: { string } = {}
 				if grRes.rejectedReason ~= nil then
@@ -2657,10 +2804,61 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 						math.clamp(r.entry.lap + 1, 1, renderHud.totalLaps),
 						renderHud.totalLaps
 					)
-				row.bestLapLabel.Visible = true
+				row.bestLapLabel.Visible = (not isRankedRace) or not narrowPhone
 				row.bestLapLabel.Text = if rBestTicks > 0
 					then RaceHudMath.formatStkTime(FixedStep.ticksToTime(rBestTicks))
 					else "--:--.--"
+				if isRankedRace then
+					if narrowPhone then
+						row.posLabel.Size = UDim2.fromScale(0.10, 1)
+						row.icon.Position = UDim2.new(0.10, 0, 0.5, -14)
+						row.nameLabel.Position = UDim2.fromScale(0.17, 0)
+						row.nameLabel.Size = UDim2.fromScale(0.36, 1)
+						row.timeLabel.Position = UDim2.fromScale(0.53, 0)
+						row.timeLabel.Size = UDim2.fromScale(0.22, 1)
+						row.ratingLabel.Position = UDim2.fromScale(0.75, 0)
+						row.ratingLabel.Size = UDim2.fromScale(0.24, 1)
+					else
+						row.posLabel.Size = UDim2.fromScale(0.09, 1)
+						row.icon.Position = UDim2.new(0.09, 0, 0.5, -14)
+						row.nameLabel.Position = UDim2.fromScale(0.15, 0)
+						row.nameLabel.Size = UDim2.fromScale(0.30, 1)
+						row.timeLabel.Position = UDim2.fromScale(0.45, 0)
+						row.timeLabel.Size = UDim2.fromScale(0.19, 1)
+						row.bestLapLabel.Position = UDim2.fromScale(0.64, 0)
+						row.bestLapLabel.Size = UDim2.fromScale(0.16, 1)
+						row.ratingLabel.Position = UDim2.fromScale(0.80, 0)
+						row.ratingLabel.Size = UDim2.fromScale(0.19, 1)
+					end
+					local lookupUid = if isLocal
+						then (if localPlayer.UserId ~= 0 then localPlayer.UserId else 1)
+						else tonumber(r.id)
+					local pDelta = if lookupUid ~= nil and rankRes ~= nil then rankRes.results[lookupUid] else nil
+					if pDelta ~= nil then
+						local dStr = RankingEngine.formatDelta(pDelta.delta)
+						local roundedDelta = math.round(pDelta.delta)
+						row.ratingLabel.Text =
+							string.format("%d (%s)", RankingEngine.displayPoints(pDelta.newPoints), dStr)
+						row.ratingLabel.TextColor3 = if roundedDelta > 0
+							then Color3.fromRGB(92, 232, 122)
+							elseif roundedDelta < 0 then Color3.fromRGB(255, 107, 107)
+							else Color3.fromRGB(220, 228, 240)
+					else
+						row.ratingLabel.Text = "--"
+						row.ratingLabel.TextColor3 = Color3.fromRGB(165, 175, 190)
+					end
+					row.ratingLabel.Visible = true
+				else
+					row.posLabel.Size = UDim2.fromScale(0.10, 1)
+					row.icon.Position = UDim2.new(0.11, 0, 0.5, -14)
+					row.nameLabel.Position = UDim2.fromScale(0.18, 0)
+					row.nameLabel.Size = UDim2.fromScale(0.36, 1)
+					row.timeLabel.Position = UDim2.fromScale(0.54, 0)
+					row.timeLabel.Size = UDim2.fromScale(0.24, 1)
+					row.bestLapLabel.Position = UDim2.fromScale(0.78, 0)
+					row.bestLapLabel.Size = UDim2.fromScale(0.21, 1)
+					row.ratingLabel.Visible = false
+				end
 				local isGhostRow = ghostIds[r.id] == true
 				if isGhostRow then
 					row.bg.BackgroundColor3 = Color3.fromRGB(95, 200, 255)

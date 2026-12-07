@@ -21,6 +21,7 @@ local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
 local ClientArenaBall = require("./ClientArenaBall")
 local ClientModeState = require("./ClientModeState")
+local ClientRankingState = require("./ClientRankingState")
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
 local CorrectionSpring = require(Shared.net.CorrectionSpring)
@@ -42,6 +43,7 @@ local ItemWorld = require(Shared.items.ItemWorld)
 local LoadingScreen = require("./menu/LoadingScreen")
 local KartPresentation = require("./kart/KartPresentation")
 local KartEffects = require("./kart/KartEffects")
+local RankingEngine = require(Shared.ranking.RankingEngine)
 local RefereePresentation = require("./kart/RefereePresentation")
 local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
@@ -1633,6 +1635,17 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		else
 			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
 		end
+		local rankPillText: string? = nil
+		if not KartEffects.isAIKart(rk.id) and rk.id ~= "local_p2" then
+			local rUid = tonumber(rk.id)
+			if rUid ~= nil then
+				local prof = ClientRankingState.getProfile(rUid)
+				if prof ~= nil then
+					rankPillText = RankingEngine.formatCompactPill(prof.rank, prof.points)
+				end
+			end
+		end
+		KartPresentation.setNametagRank(rv, rankPillText)
 		KartPresentation.applyTeamColor(rv, TeamColorState.resolve(sessionState.phase, activeArenaSnap, rk.id))
 		KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
 		local ibuf = remoteInterpBuffers[rk.id]

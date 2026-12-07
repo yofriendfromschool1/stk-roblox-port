@@ -19,7 +19,16 @@ local OnlineLayoutMath = require(Shared.ui.OnlineLayoutMath)
 local ServerConfigDialog = {}
 
 export type Handle = {
-	open: (settings: { difficulty: string, raceType: string, aiCount: number, maxPlayers: number }) -> (),
+	open: (
+		settings: {
+			difficulty: string,
+			raceType: string,
+			aiCount: number,
+			maxPlayers: number,
+			ranked: boolean?,
+			hasPassword: boolean?,
+		}
+	) -> (),
 	close: () -> (),
 	isOpen: () -> boolean,
 }
@@ -41,6 +50,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 	local raceType: MenuFlow.RaceType = "NORMAL_RACE"
 	local aiCount = 0
 	local maxPlayers = 8
+	local ranked = true
+	local hasPassword = false
 
 	OnlineWidgets.label(
 		card,
@@ -77,6 +88,13 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 	local battleSpinner: SkinWidgets.Spinner
 	local battleCaption: TextLabel
 	local battleIndex = 1
+	local rankedCheck: SkinWidgets.Checkbox
+	local rankedCaption: TextLabel
+
+	local function canBeRanked(): boolean
+		return (not hasPassword) and (raceType == "NORMAL_RACE" or raceType == "TIME_TRIAL")
+	end
+
 	local function refreshAi()
 		local _, aiMax = OnlineLayoutMath.aiRange(maxPlayers)
 		aiCount = math.clamp(
@@ -92,6 +110,18 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		battleSpinner.root.Visible = isBattle
 		battleCaption.Visible = isBattle
 		battleSpinner.setText(OnlineLayoutMath.BATTLE_MODES[battleIndex].label)
+
+		local eligible = canBeRanked()
+		rankedCheck.button.Visible = not isBattle
+		rankedCaption.Visible = not isBattle
+		rankedCheck.setChecked(eligible and ranked)
+		rankedCheck.button.Active = eligible
+		rankedCaption.Text = if hasPassword
+			then "Unranked (private)"
+			elseif raceType ~= "NORMAL_RACE" and raceType ~= "TIME_TRIAL" then "Unranked (mode)"
+			elseif ranked then "Ranked server"
+			else "Unranked server"
+		rankedCaption.TextColor3 = if eligible then OnlineWidgets.WHITE else OnlineWidgets.DIM
 	end
 	local modeRibbon: OnlineWidgets.Ribbon
 	modeRibbon = OnlineWidgets.ribbon(
@@ -153,6 +183,29 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		end
 	)
 	ctx.enforceMinTarget(aiSpinner.root)
+	rankedCheck = SkinWidgets.makeCheckbox(
+		card,
+		"RankedCheckbox",
+		UDim2.fromScale(0.55, 0.81),
+		28,
+		ctx.trackConn,
+		function()
+			if not canBeRanked() then
+				return
+			end
+			ranked = not ranked
+			refreshAi()
+		end
+	)
+	ctx.enforceMinTarget(rankedCheck.button)
+	rankedCaption = OnlineWidgets.label(
+		card,
+		"RankedCaption",
+		"Ranked server",
+		UDim2.new(0.55, 36, 0.805, 0),
+		UDim2.new(0.40, -36, 0, 32),
+		{ maxSize = 15 }
+	)
 
 	local function close()
 		modal.hide()
@@ -176,7 +229,12 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		80,
 		ctx,
 		function()
-			OnlineNet.fire("UPDATE_SETTINGS", { difficulty = difficulty, raceType = raceType, aiCount = aiCount })
+			OnlineNet.fire("UPDATE_SETTINGS", {
+				difficulty = difficulty,
+				raceType = raceType,
+				aiCount = aiCount,
+				ranked = canBeRanked() and ranked,
+			})
 			close()
 		end
 	)
@@ -187,6 +245,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 			raceType = settings.raceType :: MenuFlow.RaceType
 			aiCount = settings.aiCount
 			maxPlayers = settings.maxPlayers
+			ranked = settings.ranked ~= false
+			hasPassword = settings.hasPassword == true
 			battleIndex = OnlineLayoutMath.battleIndex(raceType)
 			diffRibbon.select(difficulty)
 			modeRibbon.select(OnlineLayoutMath.modeRibbonId(raceType))

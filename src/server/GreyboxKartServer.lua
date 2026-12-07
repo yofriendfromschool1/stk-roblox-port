@@ -25,6 +25,8 @@ local GhostCodec = require(Shared.replay.GhostCodec)
 local GhostRecorder = require(Shared.replay.GhostRecorder)
 local GhostStore = require("./GhostStore")
 local GhostStoreCore = require(Shared.replay.GhostStoreCore)
+local RankingEngine = require(Shared.ranking.RankingEngine)
+local RankingStore = require("./RankingStore")
 local GreyboxArenaData = require(Shared.track.GreyboxArenaData)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local InputAckClock = require(Shared.net.InputAckClock)
@@ -586,6 +588,7 @@ function GreyboxKartServer.start()
 
 	SettingsStore.bindRemotes(remotesFolder)
 	GhostStore.bindRemotes(remotesFolder)
+	RankingStore.bindRemotes(remotesFolder)
 
 	local sessionCommandRemote = Instance.new("RemoteEvent")
 	sessionCommandRemote.Name = "SessionCommand"
@@ -785,6 +788,23 @@ function GreyboxKartServer.start()
 
 	local hostedLobbyId: string? = nil
 
+	type ActiveRankedParticipant = {
+		userId: number,
+		displayName: string,
+		eliminated: boolean,
+		finished: boolean,
+		finishTimeSec: number,
+	}
+	local activeRankedMatch: {
+		evaluated: boolean,
+		isOnline: boolean,
+		isRanked: boolean,
+		hasPassword: boolean,
+		raceType: string,
+		participants: { [number]: ActiveRankedParticipant },
+	}? =
+		nil
+
 	local function lobbyRegistryStatus(): ReservedLobbyService.LobbyStatus
 		local admitted = 0
 		for _, lp in ipairs(lobby.players) do
@@ -800,6 +820,7 @@ function GreyboxKartServer.start()
 			raceType = lobby.settings.raceType,
 			maxPlayers = lobby.settings.maxPlayers,
 			aiCount = lobby.settings.aiCount,
+			ranked = lobby.settings.ranked,
 		}
 	end
 
@@ -930,6 +951,27 @@ function GreyboxKartServer.start()
 	)
 		inLobbySession = (fromLobby == true)
 		sessionConfig = MenuFlow.sanitizeSessionConfig(rawConfig)
+		local rankedParticipants: { [number]: ActiveRankedParticipant } = {}
+		for _, entry in entries do
+			local uid = getLobbyUserId(entry.player)
+			local dName = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+			rankedParticipants[uid] = {
+				userId = uid,
+				displayName = dName,
+				eliminated = false,
+				finished = false,
+				finishTimeSec = 0.0,
+			}
+		end
+		activeRankedMatch = {
+			evaluated = false,
+			isOnline = inLobbySession,
+			isRanked = inLobbySession and lobby.settings.ranked,
+			hasPassword = inLobbySession and lobby.settings.hasPassword,
+			raceType = sessionConfig.raceType :: string,
+			participants = rankedParticipants,
+		}
+		RankingStore.broadcastRaceResult({ type = "RACE_RESULT_CLEAR" })
 		-- Later Grand Prix races come from the cup (grand_prix_data.cpp:L324-L351), not from the menu config.
 		if gpContinue == true and modeDirector.gp ~= nil then
 			local nextTrack = GrandPrix.currentTrack(modeDirector.gp)
@@ -1391,6 +1433,9 @@ function GreyboxKartServer.start()
 		if patch.password ~= nil and not OnlineLayoutMath.validatePassword(patch.password) then
 			patch.password = nil
 		end
+		if patch.ranked ~= nil and type(patch.ranked) ~= "boolean" then
+			patch.ranked = nil
+		end
 		return patch
 	end
 
@@ -1516,6 +1561,7 @@ function GreyboxKartServer.start()
 				raceType = payload.raceType,
 				aiCount = payload.aiCount,
 				password = payload.password,
+				ranked = payload.ranked,
 			})
 			local password = if type(payload.password) == "string" then payload.password else ""
 			if ReservedLobbyService.isLive() then
@@ -1540,6 +1586,7 @@ function GreyboxKartServer.start()
 					raceType = sanitized.settings.raceType,
 					aiCount = sanitized.settings.aiCount,
 					password = password,
+					ranked = sanitized.settings.ranked,
 				}
 				local ok, reason = LobbyState.createServer(lobby, uid, patch)
 				if not ok then
@@ -1570,6 +1617,7 @@ function GreyboxKartServer.start()
 						listed.maxPlayers = status.maxPlayers
 						listed.aiCount = status.aiCount
 						listed.hasPassword = lobby.settings.hasPassword
+						listed.ranked = lobby.settings.ranked
 					end
 				end
 			end
@@ -1650,6 +1698,36 @@ function GreyboxKartServer.start()
 					broadcastLobbyState(nil)
 				end
 				return true, nil
+			elseif op == "simulateRankedFinish" then
+				if type(a) ~= "table" or type(a.participants) ~= "table" then
+					return { ok = false, reason = "INVALID_ARGS" }, nil
+				end
+				local res = RankingStore.commitRace(a.participants, a.isTimeTrial == true)
+				local resultsByUid: { [number]: any } = {}
+				local extraSummaries: { [number]: any } = {}
+				for _, d in ipairs(res.deltas) do
+					local summary = RankingStore.getCachedSummary(d.userId, d.displayName)
+					LobbyState.setPlayerRanking(lobby, d.userId, summary.rank, d.newPoints)
+					extraSummaries[d.userId] = summary
+					resultsByUid[d.userId] = {
+						userId = d.userId,
+						displayName = d.displayName,
+						oldPoints = d.oldPoints,
+						newPoints = d.newPoints,
+						delta = d.delta,
+						rank = summary.rank,
+						eliminated = d.eliminated,
+					}
+				end
+				broadcastLobbyState(nil)
+				RankingStore.broadcastProfiles(nil, extraSummaries)
+				RankingStore.broadcastRaceResult({
+					type = "RACE_RESULT",
+					ranked = true,
+					storageMode = res.storageMode,
+					results = resultsByUid,
+				})
+				return { ok = true, deltas = res.deltas, storageMode = res.storageMode }, nil
 			end
 			return nil, "UNKNOWN_OP"
 		end
@@ -2456,15 +2534,25 @@ function GreyboxKartServer.start()
 					maxPlayers = arrivalEntry.maxPlayers,
 					aiCount = arrivalEntry.aiCount,
 					hasPassword = arrivalEntry.hasPassword,
+					ranked = arrivalEntry.ranked,
 				}, arrivalEntry.hostUserId)
 				ReservedLobbyService.startTtlRefresh(arrivalEntry.lobbyId, lobbyRegistryStatus)
 			end
-			LobbyState.addPlayer(lobby, getLobbyUserId(player), player.Name, true)
+			local uid = getLobbyUserId(player)
+			local dName = if #player.DisplayName > 0 then player.DisplayName else player.Name
+			local cachedSum = RankingStore.getCachedSummary(uid, dName)
+			LobbyState.addPlayer(lobby, uid, player.Name, true, cachedSum.rank, cachedSum.points)
 			if sessionPhase ~= "RACING" and sessionPhase ~= "LOADING" then
 				sessionPhase = "LOBBY"
 			end
 			broadcastLobbyState(nil)
 		end
+		RankingStore.loadPlayerAsync(player, function(summary)
+			local uid = getLobbyUserId(player)
+			if LobbyState.setPlayerRanking(lobby, uid, summary.rank, summary.points) then
+				broadcastLobbyState(nil)
+			end
+		end)
 		if entries[player] then
 			return
 		end
@@ -2500,6 +2588,15 @@ function GreyboxKartServer.start()
 	end
 
 	local function removeForPlayer(player: Player)
+		local leavingEntry = entries[player]
+		if sessionPhase == "RACING" and activeRankedMatch ~= nil and not activeRankedMatch.evaluated then
+			local uid = getLobbyUserId(player)
+			local rp = activeRankedMatch.participants[uid]
+			if rp ~= nil and not rp.finished then
+				rp.eliminated = true
+			end
+		end
+		local _ = leavingEntry
 		entries[player] = nil
 		LobbyState.removePlayer(lobby, getLobbyUserId(player))
 		if not pumpVoting() then
@@ -3680,6 +3777,74 @@ function GreyboxKartServer.start()
 					end
 					ModeDirector.recordRace(modeDirector, order, times)
 					broadcastModeState(nil)
+				end
+				if activeRankedMatch ~= nil and not activeRankedMatch.evaluated then
+					activeRankedMatch.evaluated = true
+					for _, entryP in entries do
+						local uid = getLobbyUserId(entryP.player)
+						local rp = activeRankedMatch.participants[uid]
+						if rp ~= nil then
+							rp.finished = entryP.state.race.raceFinished
+							rp.finishTimeSec = if entryP.state.race.finishTick >= 0
+								then RaceState.getRaceElapsedSec(entryP.state.race.finishTick)
+								else RaceState.getRaceElapsedSec(raceClock.raceTick)
+						end
+					end
+					local participantsList: { RankingEngine.RaceParticipant } = {}
+					for _, rp in pairs(activeRankedMatch.participants) do
+						table.insert(participantsList, {
+							userId = rp.userId,
+							displayName = rp.displayName,
+							isAI = false,
+							isEliminated = rp.eliminated or not rp.finished,
+							timeSec = rp.finishTimeSec,
+						})
+					end
+					local eligible, reason, humans = RankingEngine.isMatchEligible({
+						isOnline = activeRankedMatch.isOnline,
+						isRanked = activeRankedMatch.isRanked,
+						hasPassword = activeRankedMatch.hasPassword,
+						raceType = activeRankedMatch.raceType,
+						participants = participantsList,
+					})
+					if eligible then
+						local isTT = (activeRankedMatch.raceType == "TIME_TRIAL")
+						task.spawn(function()
+							local res = RankingStore.commitRace(humans, isTT)
+							local resultsByUid: { [number]: any } = {}
+							local extraSummaries: { [number]: any } = {}
+							for _, d in ipairs(res.deltas) do
+								local summary = RankingStore.getCachedSummary(d.userId, d.displayName)
+								LobbyState.setPlayerRanking(lobby, d.userId, summary.rank, d.newPoints)
+								extraSummaries[d.userId] = summary
+								resultsByUid[d.userId] = {
+									userId = d.userId,
+									displayName = d.displayName,
+									oldPoints = d.oldPoints,
+									newPoints = d.newPoints,
+									delta = d.delta,
+									rank = summary.rank,
+									eliminated = d.eliminated,
+								}
+							end
+							broadcastLobbyState(nil)
+							RankingStore.broadcastProfiles(nil, extraSummaries)
+							RankingStore.broadcastRaceResult({
+								type = "RACE_RESULT",
+								ranked = true,
+								storageMode = res.storageMode,
+								results = resultsByUid,
+							})
+						end)
+					else
+						RankingStore.broadcastRaceResult({
+							type = "RACE_RESULT",
+							ranked = false,
+							reason = reason,
+							reasonText = RankingEngine.reasonLabel(reason),
+							results = {},
+						})
+					end
 				end
 				RaceState.enterDelayFinish(raceClock)
 				for _, entry in entries do

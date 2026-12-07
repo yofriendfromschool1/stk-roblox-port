@@ -25,6 +25,7 @@ export type ReservedServerEntry = {
 	maxPlayers: number,
 	aiCount: number,
 	hasPassword: boolean,
+	ranked: boolean?,
 	passwordSalt: string,
 	passwordHash: string,
 	hostUserId: number,
@@ -42,6 +43,7 @@ export type PublicReservedServerSummary = {
 	maxPlayers: number,
 	aiCount: number,
 	hasPassword: boolean,
+	ranked: boolean?,
 	hostName: string,
 	playerCount: number,
 	createdAt: number,
@@ -55,6 +57,7 @@ export type LobbyStatus = {
 	raceType: string,
 	maxPlayers: number,
 	aiCount: number,
+	ranked: boolean?,
 }
 
 export type TeleportFailureCallback = (player: Player, reason: string, retrying: boolean, message: string) -> ()
@@ -101,6 +104,7 @@ local function makePublicSummary(v: ReservedServerEntry): PublicReservedServerSu
 		maxPlayers = v.maxPlayers,
 		aiCount = v.aiCount or 0,
 		hasPassword = v.hasPassword,
+		ranked = v.ranked == true and not v.hasPassword,
 		hostName = v.hostName,
 		playerCount = v.playerCount or 1,
 		createdAt = v.createdAt,
@@ -226,6 +230,7 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -
 			entry.raceType = status.raceType
 			entry.maxPlayers = status.maxPlayers
 			entry.aiCount = status.aiCount
+			entry.ranked = status.ranked == true and not entry.hasPassword
 			if canUseLiveServices() then
 				local map = getRegistryMap()
 				if map ~= nil then
@@ -271,6 +276,8 @@ function ReservedLobbyService.createReservedLobby(
 		accessCode = codeOrErr
 	end
 
+	local raceType = tostring(settings.raceType or "NORMAL_RACE")
+	local isRanked = not hasPw and (settings.ranked == true) and (raceType == "NORMAL_RACE" or raceType == "TIME_TRIAL")
 	local entry: ReservedServerEntry = {
 		lobbyId = lobbyId,
 		accessCode = accessCode,
@@ -278,10 +285,11 @@ function ReservedLobbyService.createReservedLobby(
 		serverName = tostring(settings.serverName or "OpenKart Lobby"),
 		trackId = tostring(settings.trackId or "sandtrack"),
 		difficulty = tostring(settings.difficulty or "intermediate"),
-		raceType = tostring(settings.raceType or "NORMAL_RACE"),
+		raceType = raceType,
 		maxPlayers = tonumber(settings.maxPlayers) or 8,
 		aiCount = tonumber(settings.aiCount) or 0,
 		hasPassword = hasPw,
+		ranked = isRanked,
 		passwordSalt = salt,
 		passwordHash = pwHash,
 		hostUserId = hostPlayer.UserId,

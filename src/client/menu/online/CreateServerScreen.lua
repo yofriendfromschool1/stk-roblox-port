@@ -55,6 +55,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	local aiCount = 3
 	local difficulty: MenuFlow.Difficulty = "intermediate"
 	local raceType: MenuFlow.RaceType = "NORMAL_RACE"
+	local ranked = true
 	local creating = false
 
 	local panel =
@@ -99,6 +100,12 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	local battleSpinner: SkinWidgets.Spinner
 	local battleCaption: TextLabel
 	local battleIndex = 1
+	local rankedCheck: SkinWidgets.Checkbox
+	local rankedCaption: TextLabel
+
+	local function canBeRanked(): boolean
+		return #passwordBox.Text == 0 and (raceType == "NORMAL_RACE" or raceType == "TIME_TRIAL")
+	end
 
 	local function refreshSpinners()
 		local _, aiMax = OnlineLayoutMath.aiRange(maxPlayers)
@@ -117,6 +124,22 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		battleSpinner.root.Visible = isBattle
 		battleCaption.Visible = isBattle
 		battleSpinner.setText(OnlineLayoutMath.BATTLE_MODES[battleIndex].label)
+
+		local eligible = canBeRanked()
+		rankedCheck.button.Visible = not isBattle
+		rankedCaption.Visible = not isBattle
+		rankedCheck.setChecked(eligible and ranked)
+		rankedCheck.button.Active = eligible
+		if #passwordBox.Text > 0 then
+			rankedCaption.Text = "Unranked (private server)"
+			rankedCaption.TextColor3 = OnlineWidgets.DIM
+		elseif raceType ~= "NORMAL_RACE" and raceType ~= "TIME_TRIAL" then
+			rankedCaption.Text = "Unranked (mode not ranked)"
+			rankedCaption.TextColor3 = OnlineWidgets.DIM
+		else
+			rankedCaption.Text = if ranked then "Ranked server (affects rating)" else "Unranked server"
+			rankedCaption.TextColor3 = OnlineWidgets.WHITE
+		end
 	end
 
 	maxSpinner = SkinWidgets.makeSpinner(
@@ -225,6 +248,30 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		end
 	)
 	ctx.enforceMinTarget(battleSpinner.root)
+	rankedCheck = SkinWidgets.makeCheckbox(
+		panel,
+		"RankedCheckbox",
+		UDim2.fromScale(0.52, 0.70),
+		28,
+		ctx.trackConn,
+		function()
+			if not canBeRanked() then
+				return
+			end
+			ranked = not ranked
+			refreshSpinners()
+		end
+	)
+	ctx.enforceMinTarget(rankedCheck.button)
+	rankedCaption = OnlineWidgets.label(
+		panel,
+		"Caption_Ranked",
+		"Ranked server (affects rating)",
+		UDim2.new(0.52, 36, 0.695, 0),
+		UDim2.new(0.45, -36, 0, 32),
+		{ maxSize = 15 }
+	)
+	ctx.trackConn(passwordBox:GetPropertyChangedSignal("Text"):Connect(refreshSpinners))
 	local info = OnlineWidgets.label(
 		panel,
 		"InfoLabel",
@@ -283,6 +330,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 				difficulty = difficulty,
 				raceType = raceType,
 				aiCount = aiCount,
+				ranked = canBeRanked() and ranked,
 			})
 		end
 	)
