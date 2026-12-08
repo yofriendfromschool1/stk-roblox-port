@@ -1017,6 +1017,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "lasdunasarena",
                 "pumpkin_park",
                 "stadium",
+                "temple",
+                "hole_drop",
             ],
         )
         # Arena and soccer cards carry a menu thumbnail like every race track.
@@ -1033,6 +1035,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "lasdunasarena",
                 "pumpkin_park",
                 "stadium",
+                "temple",
+                "hole_drop",
             ],
         )
         expected_karts = [
@@ -3619,6 +3623,25 @@ class TestArenaSoccerExport(unittest.TestCase):
             self.assertEqual(len(lamps), 1)
             self.assertEqual(lamps[0]["pos"], [-0.2, 0.3, -0.7])
             self.assertAlmostEqual(lamps[0]["outerConeDeg"], 45.0, places=1)
+
+    def test_temple_and_hole_drop_profiles_and_flooding_gate(self) -> None:
+        from tools.stk2rbx.track_profiles import get_profile
+        from tools.stk2rbx.track_scene import _skip_for_forward_track
+
+        temple = get_profile("temple")
+        self.assertEqual(temple.music_override, "hacienda")
+        self.assertIn("transparence2.png", temple.invisible_textures)
+        self.assertEqual(temple.texture_aliases["stktex_generic_wooda.png"], "wood_substitute_cc0.png")
+
+        hole_drop = get_profile("hole_drop")
+        self.assertTrue(hole_drop.export_scene_lights)
+        self.assertTrue(hole_drop.headlights)
+        self.assertIsNotNone(hole_drop.ambient_override)
+
+        flood_el = ET.fromstring('<object id="waterdeath" if="hasFlooding" />')
+        no_flood_el = ET.fromstring('<object id="sign1_no_flood" if="hasNoFlooding" />')
+        self.assertTrue(_skip_for_forward_track(flood_el))
+        self.assertFalse(_skip_for_forward_track(no_flood_el))
 
 
 if __name__ == "__main__":

@@ -86,6 +86,7 @@ export type Context = {
 	dt: number,
 	active: boolean, -- the race clock is running (after GO)
 	itemWorld: any?,
+	trackObjectWorld: any?,
 }
 
 -- Events returned to the server. `kind` "eliminate" / "finishAll" match ModeDirector.Event so the existing handlers
@@ -553,6 +554,13 @@ local function stepSoccer(sess: Session, ctx: Context, out: { Event })
 		SoccerBall.setEnabled(ball, true) -- onGo (soccer_world.cpp:L388-L393)
 	end
 	SoccerBall.step(ball, ctx.query, ctx.dt)
+	if ctx.trackObjectWorld ~= nil and ctx.trackObjectWorld.collidable ~= nil then
+		for _, body in ctx.trackObjectWorld.collidable do
+			if body.kind == "mover" then
+				SoccerBall.collideMover(ball, body.pos, body.half, body.linVel)
+			end
+		end
+	end
 	for _, sid in sess.ids do
 		local st = ctx.getState(sid)
 		if st ~= nil and SoccerBall.collideKart(ball, sess.index[sid], st, ctx.query) then

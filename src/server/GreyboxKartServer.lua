@@ -2987,6 +2987,7 @@ function GreyboxKartServer.start()
 				dt = fixedDt,
 				active = RaceState.isActiveRacePhase(racePhase),
 				itemWorld = itemWorld,
+				trackObjectWorld = trackObjectWorld,
 			}
 
 			-- Apply what the match reported (ArenaSession events): eliminations and the final order finish karts,

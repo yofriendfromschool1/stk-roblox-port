@@ -587,6 +587,57 @@ function SoccerBall.collideKart(
 	return true
 end
 
+-- Kinematic mover vs ball (e.g. hole_drop's chute pushers sweeping the puck across the goal line).
+-- Enforces minimum half-extents so thin plane meshes (pusher_blue / pusher_red) cannot be tunnelled through.
+function SoccerBall.collideMover(ball: Ball, pos: Vec3, half: Vec3, linVel: Vec3): boolean
+	if not ball.enabled then
+		return false
+	end
+	local hx = math.max(half.x, 0.25)
+	local hy = math.max(half.y, 0.25)
+	local hz = math.max(half.z, 0.35)
+	local ballBottom = ball.pos.y - ball.halfHeight
+	local ballTop = ball.pos.y + ball.halfHeight
+	if math.min(ballTop, pos.y + hy) - math.max(ballBottom, pos.y - hy) <= 0 then
+		return false
+	end
+	local dx = ball.pos.x - pos.x
+	local dz = ball.pos.z - pos.z
+	local qx = math.clamp(dx, -hx, hx)
+	local qz = math.clamp(dz, -hz, hz)
+	local ex, ez = dx - qx, dz - qz
+	local distSq = ex * ex + ez * ez
+	if distSq > ball.radius * ball.radius then
+		return false
+	end
+	local nx, nz, depth
+	if distSq > 1e-12 then
+		local dist = math.sqrt(distSq)
+		nx, nz = ex / dist, ez / dist
+		depth = (ball.radius - dist) + 0.002
+	else
+		local px, pz = hx - math.abs(dx), hz - math.abs(dz)
+		if px < pz then
+			nx = if dx >= 0 then 1.0 else -1.0
+			nz = 0.0
+			depth = ball.radius + px + 0.002
+		else
+			nx = 0.0
+			nz = if dz >= 0 then 1.0 else -1.0
+			depth = ball.radius + pz + 0.002
+		end
+	end
+	ball.pos.x += nx * depth
+	ball.pos.z += nz * depth
+	local vn = (ball.linVel.x - linVel.x) * nx + (ball.linVel.z - linVel.z) * nz
+	if vn < 0 then
+		local j = -(1.0 + ball.spec.restitution) * vn
+		ball.linVel.x += nx * j
+		ball.linVel.z += nz * j
+	end
+	return true
+end
+
 -- ===== Replication =====
 
 export type NetState = { number }

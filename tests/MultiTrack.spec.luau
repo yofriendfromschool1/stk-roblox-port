@@ -197,7 +197,7 @@ return {
 	{
 		name = "scotland, ravenbridge_mansion, and snowtuxpeak register with zipper and hasGravity materials",
 		fn = function()
-			assertEqual(#TrackIndex.order, 30, "30 tracks registered (21 racing + 9 arenas/fields)")
+			assertEqual(#TrackIndex.order, 32, "32 tracks registered (21 racing + 11 arenas/fields)")
 			assertTrue(TrackIndex.data.scotland.materials["zipper_collect.png"].isZipper == true, "scotland zipper")
 			assertTrue(
 				TrackIndex.data.ravenbridge_mansion.materials["zipper_mansion.png"].isZipper == true,

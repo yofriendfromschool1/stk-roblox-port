@@ -492,6 +492,16 @@
       "gain": 1.0,
       "assetId": "92729218224455",
       "moderationState": "Approved"
+    },
+    "factory": {
+      "file": "factory.ogg",
+      "musicFile": "factory.music",
+      "title": "Factory",
+      "composer": "Dernis (aka NobWow) & CrystalDaEevee",
+      "license": "CC-BY-SA 4.0",
+      "gain": 1.2,
+      "assetId": "89284551177313",
+      "moderationState": "Approved"
     }
   }
 }

@@ -1,0 +1,442 @@
+{
+  "track_id": "hole_drop",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_city_checker": {
+      "modelAssetId": "122880771546819",
+      "glbFile": "build/tracks/hole_drop/submesh_00_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://87733906864765",
+      "meshSize": [
+        92.06797790527344,
+        0.45909032225608826,
+        129.03802490234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_gfxGlow_White_a": {
+      "modelAssetId": "108724305361584",
+      "glbFile": "build/tracks/hole_drop/submesh_01_gfxGlow_White_a.glb",
+      "texture": "gfxGlow_White_a.png",
+      "meshId": "rbxassetid://120882183312830",
+      "meshSize": [
+        37.86741256713867,
+        0,
+        110.632080078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_gfxGlow_blue_a": {
+      "modelAssetId": "132874207898364",
+      "glbFile": "build/tracks/hole_drop/submesh_02_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://121534921615342",
+      "meshSize": [
+        147.33836364746094,
+        9.786535263061523,
+        49.29454040527344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_gfxGlow_red_a": {
+      "modelAssetId": "109449030547274",
+      "glbFile": "build/tracks/hole_drop/submesh_03_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://101848327553478",
+      "meshSize": [
+        147.3217010498047,
+        9.515321731567383,
+        49.29130554199219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_gfxGlow_yellow_a": {
+      "modelAssetId": "134404651700124",
+      "glbFile": "build/tracks/hole_drop/submesh_04_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://98679442741304",
+      "meshSize": [
+        190,
+        9.628913879394531,
+        190
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_softLight": {
+      "modelAssetId": "131475196268772",
+      "glbFile": "build/tracks/hole_drop/submesh_05_softLight.glb",
+      "texture": "softLight.png",
+      "meshId": "rbxassetid://130892786326165",
+      "meshSize": [
+        189.5306854248047,
+        9.581341743469238,
+        3.2241830825805664
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_stk_darkGrayMetal_a": {
+      "modelAssetId": "104996643949886",
+      "glbFile": "build/tracks/hole_drop/submesh_06_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://120034695278196",
+      "meshSize": [
+        37.205909729003906,
+        5.911980628967285,
+        273.2402038574219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_stk_emptyPanel_a": {
+      "modelAssetId": "120521063327437",
+      "glbFile": "build/tracks/hole_drop/submesh_07_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://122620316101509",
+      "meshSize": [
+        973.3086547851562,
+        317.3568115234375,
+        1373.30859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_stk_genericMetal_a_dark": {
+      "modelAssetId": "100566496072686",
+      "glbFile": "build/tracks/hole_drop/submesh_08_stk_genericMetal_a_dark.glb",
+      "texture": "stk_genericMetal_a_dark.png",
+      "meshId": "rbxassetid://113247223360626",
+      "meshSize": [
+        200,
+        116.31592559814453,
+        200
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_stk_genericMetal_a_light": {
+      "modelAssetId": "83933281630405",
+      "glbFile": "build/tracks/hole_drop/submesh_09_stk_genericMetal_a_light.glb",
+      "texture": "stk_genericMetal_a_light.png",
+      "meshId": "rbxassetid://137164429497730",
+      "meshSize": [
+        92.00000762939453,
+        0.5400003790855408,
+        129
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_stk_generic_modernWindows_a": {
+      "modelAssetId": "109513719695219",
+      "glbFile": "build/tracks/hole_drop/submesh_10_stk_generic_modernWindows_a.glb",
+      "texture": "stk_generic_modernWindows_a.png",
+      "meshId": "rbxassetid://108888847249428",
+      "meshSize": [
+        971.8079833984375,
+        311.86328125,
+        1371.80810546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_stk_glassPanel_a": {
+      "modelAssetId": "126447134294429",
+      "glbFile": "build/tracks/hole_drop/submesh_11_stk_glassPanel_a.glb",
+      "texture": "stk_glassPanel_a.png",
+      "meshId": "rbxassetid://130931651591554",
+      "meshSize": [
+        196.15707397460938,
+        16.467191696166992,
+        262.2189636230469
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_stk_greyMetal_a": {
+      "modelAssetId": "128970666151346",
+      "glbFile": "build/tracks/hole_drop/submesh_12_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://127032590063593",
+      "meshSize": [
+        96.95081329345703,
+        1.7708016633987427,
+        133.92086791992188
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_lightGrayMetal_a": {
+      "modelAssetId": "95030356353996",
+      "glbFile": "build/tracks/hole_drop/submesh_13_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://91534410922247",
+      "meshSize": [
+        37.205909729003906,
+        22.14248275756836,
+        273.2402038574219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_lightGrayMetal_a_reset": {
+      "modelAssetId": "127565422897566",
+      "glbFile": "build/tracks/hole_drop/submesh_14_stk_lightGrayMetal_a_reset.glb",
+      "texture": "stk_lightGrayMetal_a_reset.png",
+      "meshId": "rbxassetid://116004648712484",
+      "meshSize": [
+        34.205909729003906,
+        1.71661376953125e-05,
+        240
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stktex_generic_concreteA": {
+      "modelAssetId": "86880690183359",
+      "glbFile": "build/tracks/hole_drop/submesh_15_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://132448274418631",
+      "meshSize": [
+        973.270751953125,
+        4.000274658203125,
+        1373.2705078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_windowLight": {
+      "modelAssetId": "79748145650198",
+      "glbFile": "build/tracks/hole_drop/submesh_16_windowLight.glb",
+      "texture": "windowLight.png",
+      "meshId": "rbxassetid://116936784745814",
+      "meshSize": [
+        972.0079956054688,
+        311.86328125,
+        1372.008056640625
+      ],
+      "importFlipY180": true
+    },
+    "AuxHoles_00_gfxGlow_White_a": {
+      "modelAssetId": "102529120420172",
+      "glbFile": "build/tracks/hole_drop/auxholes_00_gfxGlow_White_a.glb",
+      "texture": "gfxGlow_White_a.png",
+      "meshId": "rbxassetid://134005025071312",
+      "meshSize": [
+        37.865169525146484,
+        5.238689482212067e-09,
+        110.64073944091797
+      ],
+      "importFlipY180": true
+    },
+    "AuxHoles_01_softLight": {
+      "modelAssetId": "97894245557676",
+      "glbFile": "build/tracks/hole_drop/auxholes_01_softLight.glb",
+      "texture": "softLight.png",
+      "meshId": "rbxassetid://137287513825588",
+      "meshSize": [
+        35.53805160522461,
+        4.190951585769653e-08,
+        108.29711151123047
+      ],
+      "importFlipY180": true
+    },
+    "AuxHoles_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "123924234611915",
+      "glbFile": "build/tracks/hole_drop/auxholes_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://120971489301552",
+      "meshSize": [
+        37.865169525146484,
+        0.550000011920929,
+        110.64073944091797
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundFan_00_stk_blueTurbine_a": {
+      "modelAssetId": "137942770534728",
+      "glbFile": "build/tracks/hole_drop/auxbackgroundfan_00_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://108022491799877",
+      "meshSize": [
+        200,
+        0,
+        200
+      ],
+      "importFlipY180": true
+    },
+    "AuxFieldLining_00_city_checker": {
+      "modelAssetId": "84154589588831",
+      "glbFile": "build/tracks/hole_drop/auxfieldlining_00_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://106033753483251",
+      "meshSize": [
+        92.10130310058594,
+        0,
+        117.76416778564453
+      ],
+      "importFlipY180": true
+    },
+    "AuxPuck_00_gfxGlow_yellow_a": {
+      "modelAssetId": "99260756070689",
+      "glbFile": "build/tracks/hole_drop/auxpuck_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://107693342909780",
+      "meshSize": [
+        1.7874903678894043,
+        0.23262238502502441,
+        1.7874906063079834
+      ],
+      "importFlipY180": true
+    },
+    "AuxPuck_01_puck": {
+      "modelAssetId": "93280924478666",
+      "glbFile": "build/tracks/hole_drop/auxpuck_01_puck.glb",
+      "texture": "puck.png",
+      "meshId": "rbxassetid://96576102874522",
+      "meshSize": [
+        1.7874903678894043,
+        0.755598783493042,
+        1.7874906063079834
+      ],
+      "importFlipY180": true
+    },
+    "AuxPusherBlue_00_gfx_resetWaterSplash_AlphaTested": {
+      "modelAssetId": "115077516612785",
+      "glbFile": "build/tracks/hole_drop/auxpusherblue_00_gfx_resetWaterSplash_AlphaTested.glb",
+      "texture": "gfx_resetWaterSplash_AlphaTested.png",
+      "meshId": "rbxassetid://112387864001874",
+      "meshSize": [
+        40,
+        6,
+        3.7897775655437727e-06
+      ],
+      "importFlipY180": true
+    },
+    "AuxPusherRed_00_gfx_resetWaterSplash_AlphaTested": {
+      "modelAssetId": "82508760682805",
+      "glbFile": "build/tracks/hole_drop/auxpusherred_00_gfx_resetWaterSplash_AlphaTested.glb",
+      "texture": "gfx_resetWaterSplash_AlphaTested.png",
+      "meshId": "rbxassetid://77144290161641",
+      "meshSize": [
+        40,
+        6,
+        3.7897775655437727e-06
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_00_gfxGlow_red_a": {
+      "modelAssetId": "87860360299201",
+      "glbFile": "build/tracks/hole_drop/lib_stklib_modernhousing_b_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://125680158713041",
+      "meshSize": [
+        1.0141373872756958,
+        0.94256591796875,
+        1.0141297578811646
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_01_stk_emptyPanel_a": {
+      "modelAssetId": "72717904778519",
+      "glbFile": "build/tracks/hole_drop/lib_stklib_modernhousing_b_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://98837406325674",
+      "meshSize": [
+        33.91505432128906,
+        31.404510498046875,
+        108.41000366210938
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_02_stk_generic_modernWindows_b": {
+      "modelAssetId": "116559998194302",
+      "glbFile": "build/tracks/hole_drop/lib_stklib_modernhousing_b_02_stk_generic_modernWindows_b.glb",
+      "texture": "stk_generic_modernWindows_b.png",
+      "meshId": "rbxassetid://126374080574164",
+      "meshSize": [
+        63.391502380371094,
+        354,
+        146.6767578125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "95232433188738",
+      "glbFile": "build/tracks/hole_drop/lib_stklib_modernhousing_b_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://127974137661199",
+      "meshSize": [
+        46.28370666503906,
+        354,
+        146.6767578125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_04_stktex_generic_concreteA": {
+      "modelAssetId": "84406673867348",
+      "glbFile": "build/tracks/hole_drop/lib_stklib_modernhousing_b_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://108058047151079",
+      "meshSize": [
+        89.76002502441406,
+        358.1124572753906,
+        164.76002502441406
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "city_checker.png": "rbxassetid://84221766999499",
+    "gfxGlow_White_a.png": "rbxassetid://124607483706796",
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_resetWaterSplash_AlphaTested.png": "rbxassetid://127877806551093",
+    "stk_blueTurbine_a.png": "rbxassetid://137345723936255",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_generic_modernWindows_a.png": "rbxassetid://92948707731817",
+    "stk_generic_modernWindows_b.png": "rbxassetid://120922031792911",
+    "stk_glassPanel_a.png": "rbxassetid://136428203366099",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_lightGrayMetal_a_reset.png": "rbxassetid://101522255763474",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "0bottom.png": "rbxassetid://127014081811598",
+    "0top.png": "rbxassetid://115435617366851",
+    "1north.png": "rbxassetid://132117882992742",
+    "2east.png": "rbxassetid://82102886634935",
+    "3south.png": "rbxassetid://122410374589702",
+    "4west.png": "rbxassetid://77881931071646",
+    "puck.png": "rbxassetid://117018637851303",
+    "softLight.png": "rbxassetid://135596524373574",
+    "sshot-hole_drop.jpg": "rbxassetid://83013009778923",
+    "stk_genericMetal_a_dark.png": "rbxassetid://117039209140313",
+    "stk_genericMetal_a_light.png": "rbxassetid://136782154253621",
+    "windowLight.png": "rbxassetid://130168803429871"
+  },
+  "textureDecalIds": {
+    "0bottom.png": "120519529926587",
+    "0top.png": "95397010065925",
+    "1north.png": "138534673216953",
+    "2east.png": "99476915029902",
+    "3south.png": "86028895247372",
+    "4west.png": "81256992280245",
+    "city_checker.png": "78351615709700",
+    "gfxGlow_White_a.png": "71259625573094",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_resetWaterSplash_AlphaTested.png": "125741060032585",
+    "puck.png": "78443112202927",
+    "softLight.png": "83390387923533",
+    "sshot-hole_drop.jpg": "104459545772538",
+    "stk_blueTurbine_a.png": "71593901035296",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_genericMetal_a_dark.png": "79213706851089",
+    "stk_genericMetal_a_light.png": "119152206204799",
+    "stk_generic_modernWindows_a.png": "119082298619599",
+    "stk_generic_modernWindows_b.png": "92931257011499",
+    "stk_glassPanel_a.png": "91131845082563",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_lightGrayMetal_a_reset.png": "93057113356369",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "windowLight.png": "105890909460639"
+  }
+}

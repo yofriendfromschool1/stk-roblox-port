@@ -173,7 +173,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth", "lasdunasarena", "pumpkin_park") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth", "lasdunasarena", "pumpkin_park", "temple") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)

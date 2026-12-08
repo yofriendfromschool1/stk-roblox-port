@@ -271,6 +271,24 @@ local CatalogData = {
 			playable = true,
 			arena = "battle",
 		},
+		{
+			id = "temple",
+			name = "Temple",
+			designer = "Anon",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://119399481641977",
+			playable = true,
+			arena = "battle",
+		},
+		{
+			id = "hole_drop",
+			name = "Hole Drop",
+			designer = "CrystalDaEevee & Sven Andreas Belting",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://83013009778923",
+			playable = true,
+			arena = "soccer",
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

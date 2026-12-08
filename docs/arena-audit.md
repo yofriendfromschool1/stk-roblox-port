@@ -22,13 +22,13 @@ Source: `stk-assets` SVN revision **18627** (`stk2rbx fetch-meta`, which also pu
 | `olivermath` | Oliver's Math Class | - | 0 | yes (16 ctf-starts) | (45.1, 2.38, -83.13) / (-86.32, 1.08, 70.12) | **none upstream** | `Boom_boom_boom.music` | CC-BY-SA v4.0 | arena data emitted; track already ported |
 | `pumpkin_park` | Pumpkin Park | 10 | 10 | no | - | 529 | `demonhill.music` | CC-SA v3.0 | arena data emitted; track already ported |
 | `stadium` | The Stadium | 10 | 10 | yes (16 ctf-starts) | (-36.87, -61.2, -114.49) / (-36.87, -61.2, 67.89) | 513 | `Penguin_Party.music` | CC-BY-SA 3.0+ (listed as penguin_party.ogg) | arena data emitted; track already ported |
-| `temple` | Temple | 10 | 10 | yes (16 ctf-starts) | (93.48, 4.29, -165.35) / (-91.22, 4.77, 161.2) | 1260 | `cocoa_river.music` | **NOT FOUND in `music/licenses.txt`** | not ported |
+| `temple` | Temple | 10 | 10 | yes (16 ctf-starts) | (93.48, 4.29, -165.35) / (-91.22, 4.77, 161.2) | 1260 | `cocoa_river.music` | **NOT FOUND in `music/licenses.txt`** | arena data emitted; track already ported |
 
 ## Soccer fields
 
 | Track ID | Name | Starts | Goals (first_goal) | Ball / puck | Navmesh quads | Music | Music license | Port status |
 |---|---|---|---|---|---|---|---|---|
-| `hole_drop` | Hole Drop | 14 | first z=-65, second z=65 | `cylinderY` `puck.spm` mass 20, restitution 0.6, friction 0.5, damping 0/0.9, angular-factor 0 1 0 | 526 | `factory.music` | `.music` missing from checkout | not ported |
+| `hole_drop` | Hole Drop | 14 | first z=-65, second z=65 | `cylinderY` `puck.spm` mass 20, restitution 0.6, friction 0.5, damping 0/0.9, angular-factor 0 1 0 | 526 | `factory.music` | `.music` missing from checkout | arena data emitted; track already ported |
 | `icy_soccer_field` | Icy Soccer Field | 14 | first z=-64.5, second z=64.5 | `cylinderY` `puck.spm` mass 20, restitution 0.6, friction 0.5, damping 0/0.9, angular-factor 0 1 0 | 568 | `Snowy.music` | CC-SA. (Creative Commons - Share Alike) | arena data emitted; track already ported |
 | `lasdunassoccer` | Las Dunas Soccer Stadium | 14 | first z=-79.1, second z=78.75 | `sphere` `soccer_ball.spm` mass 20, restitution 0.3, friction 0.5, damping 0/0.5, angular-factor 1 1 1 | 240 | `egypt.music` | CC-SA v3.0 | not ported |
 | `oasis` | Oasis | 14 | first z=-83.14, second z=83.14 | `sphere` `soccer_ball.spm` mass 20, restitution 0.6, friction 0.5, damping 0/0.5, angular-factor 1 1 1 | 592 | `simple_desert.music` | `.music` missing from checkout | not ported |

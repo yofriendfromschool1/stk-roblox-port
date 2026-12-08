@@ -347,6 +347,23 @@ local tests: { TestCase } = {
 			check(other.linVel.x == 4 and other.angVel.y == 1.5 and other.hitter == 5)
 		end,
 	},
+	{
+		name = "thin kinematic pusher mover sweeps a cylinderY puck along +Z",
+		fn = function()
+			local puck = SoccerBall.create(puckSpec(0, -5, 44))
+			SoccerBall.setEnabled(puck, true)
+			local pusherPos = { x = 0, y = -5, z = 41.5 }
+			local pusherHalf = { x = 20, y = 3, z = 0 }
+			local pusherVel = { x = 0, y = 0, z = 40 }
+			for _ = 1, 15 do
+				pusherPos.z += pusherVel.z * DT
+				SoccerBall.step(puck, WORLD, DT)
+				SoccerBall.collideMover(puck, pusherPos, pusherHalf, pusherVel)
+			end
+			check(puck.pos.z > 46, "expected puck pushed past z=46, got " .. tostring(puck.pos.z))
+			check(puck.linVel.z > 0, "expected positive Z velocity from pusher")
+		end,
+	},
 }
 
 return tests

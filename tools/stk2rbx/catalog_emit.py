@@ -199,6 +199,20 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-stadium.png",
         "arena": "battle",
     },
+    "temple": {
+        "name": "Temple",
+        "designer": "Anon",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-temple.png",
+        "arena": "battle",
+    },
+    "hole_drop": {
+        "name": "Hole Drop",
+        "designer": "CrystalDaEevee & Sven Andreas Belting",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-hole_drop.jpg",
+        "arena": "soccer",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

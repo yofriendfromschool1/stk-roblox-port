@@ -711,7 +711,40 @@ STADIUM_PROFILE = TrackProfile(
     display_name="The Stadium",
 )
 
+TEMPLE_PROFILE = TrackProfile(
+    track_id="temple",
+    invisible_textures=frozenset({"transparence2.png"}),
+    texture_aliases={
+        # No upstream license stanza for the shared diffuse map (only its gloss / normal maps are listed).
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset({"wood_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Temple",
+    export_scene_lights=True,
+    headlights=True,
+    # tracks/temple/track.xml names cocoa_river.music which has no stanza in music/licenses.txt (docs/arena-audit.md).
+    music_override="hacienda",
+)
+
+HOLE_DROP_PROFILE = TrackProfile(
+    track_id="hole_drop",
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Hole Drop",
+    # Upstream scene.xml ambient (1, 1, 3) + sun-diffuse (16, 44, 133) is near-black in Roblox PBR
+    # without STK's deferred point-light accumulation (docs/divergences.md).
+    ambient_override=(58, 66, 92),
+    exposure_compensation=0.35,
+    sun_tint_strength=0.45,
+    export_scene_lights=True,
+    headlights=True,
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "temple": TEMPLE_PROFILE,
+    "hole_drop": HOLE_DROP_PROFILE,
     "pumpkin_park": PUMPKIN_PARK_PROFILE,
     "stadium": STADIUM_PROFILE,
     "cave": CAVE_PROFILE,

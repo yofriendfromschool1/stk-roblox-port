@@ -140,6 +140,14 @@ CreditsData.MUSIC = {
 		license = "CC-BY-SA 3.0",
 	},
 	{
+		id = "factory",
+		title = "Factory",
+		composer = "Dernis (aka NobWow) & CrystalDaEevee",
+		file = "tracks/hole_drop/factory.ogg",
+		attribution = "Dernis (aka NobWow) & CrystalDaEevee",
+		license = "CC-BY-SA 4.0",
+	},
+	{
 		id = "farm",
 		title = "Golden Fields",
 		composer = "Krobonil & OzoneOne",
@@ -1398,6 +1406,42 @@ CreditsData.LEDGER = {
 		asset = 'assets/audio/roblox_assets.json music.Penguin_Party (The Stadium music, "Penguin Party")',
 		author = "Magne Djupvik",
 		license = "CC-BY-SA 3.0+",
+		scope = "per-file",
+	},
+	{
+		asset = "temple main geometry, props, local textures and collision (13 track meshes, 16 placed, 33 library meshes, 13 stklib_* packages)",
+		author = "Anon (tracks/temple/*), Jean-Manuel Clémençon and stk-assets contributors (library/stklib_*)",
+		license = "CC-BY 4.0 / CC-BY 3.0, CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "temple shared/library/skybox textures (textures/*, library/stklib_*, skybox_*)",
+		author = "Anon (skybox_bottom.png, skybox_side.png derived from Samuncle), Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY 4.0, CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/temple/textures/wood_substitute_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "hole_drop main geometry, props, local textures and collision (17 track meshes, 9 placed, 5 library meshes, stklib_modernHousing_b)",
+		author = "CrystalDaEevee & Sven Andreas Belting (hole_drop/*), Jean-Manuel Clémençon (stklib_modernHousing_b)",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "hole_drop skybox & shared textures (0top.png, 0bottom.png, 1north.png, 2east.png, 3south.png, 4west.png, textures/*)",
+		author = "Greg Zaal & Jarod Guest (skybox faces, CC0), Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC0, CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "per-file / package-level",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.factory (Hole Drop music, "Factory")',
+		author = "Dernis (aka NobWow) & CrystalDaEevee",
+		license = "CC-BY-SA 4.0",
 		scope = "per-file",
 	},
 } :: { LedgerCredit }

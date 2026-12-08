@@ -9,11 +9,13 @@ local data: { [string]: any } = {
 	arena_candela_city = require("./ArenaCandelaCityArenaData"),
 	battleisland = require("./BattleislandArenaData"),
 	cave = require("./CaveArenaData"),
+	hole_drop = require("./HoleDropArenaData"),
 	icy_soccer_field = require("./IcySoccerFieldArenaData"),
 	lasdunasarena = require("./LasdunasarenaArenaData"),
 	olivermath = require("./OlivermathArenaData"),
 	pumpkin_park = require("./PumpkinParkArenaData"),
 	stadium = require("./StadiumArenaData"),
+	temple = require("./TempleArenaData"),
 }
 
 return table.freeze({
@@ -23,11 +25,13 @@ return table.freeze({
 		"arena_candela_city",
 		"battleisland",
 		"cave",
+		"hole_drop",
 		"icy_soccer_field",
 		"lasdunasarena",
 		"olivermath",
 		"pumpkin_park",
 		"stadium",
+		"temple",
 	}),
 	data = data,
 })

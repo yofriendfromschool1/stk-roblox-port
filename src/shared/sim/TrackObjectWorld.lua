@@ -183,6 +183,11 @@ local function evalAtom(tok: string, reversed: boolean, raceType: string?): bool
 		return raceType ~= "FREE_FOR_ALL"
 	elseif tok == "during-race" or tok == "isduringrace" then
 		return isRace
+	elseif tok == "hasflooding" then
+		-- tracks/temple/scripting.as disables flooding in CTF and whenever AI karts are present (docs/divergences.md).
+		return false
+	elseif tok == "hasnoflooding" then
+		return true
 	elseif tok == "isnotnetworking" or tok == "false" then
 		return false
 	elseif tok == "isnetworking" or tok == "true" then
