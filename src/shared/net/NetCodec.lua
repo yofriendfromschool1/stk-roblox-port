@@ -222,13 +222,78 @@ function NetCodec.unpackQuat(packed: number): (number, number, number, number)
 	return c[1], c[2], c[3], c[4]
 end
 
--- Splits a payload so no packet exceeds MAX_PACKET_BYTES. id must increase with every payload.
-function NetCodec.fragment(payload: buffer, id: number): { buffer }
+-- Set in the fragment-count byte when the joined payload is zero-packed.
+local PACKED_FLAG = 128
+
+-- Lossless: a u16 length, then for every 8 bytes a mask followed by the bytes that are not zero. Snapshots
+-- are full of zero fields (idle timers, small integers in wide slots).
+function NetCodec.packZeros(data: buffer): buffer
+	local len = buffer.len(data)
+	local out = buffer.create(2 + len + math.ceil(len / 8))
+	buffer.writeu16(out, 0, len)
+	local at = 2
+	for from = 0, len - 1, 8 do
+		local maskAt = at
+		local mask = 0
+		at += 1
+		for i = 0, math.min(7, len - from - 1) do
+			local byte = buffer.readu8(data, from + i)
+			if byte ~= 0 then
+				mask += bit32.lshift(1, i)
+				buffer.writeu8(out, at, byte)
+				at += 1
+			end
+		end
+		buffer.writeu8(out, maskAt, mask)
+	end
+	local trimmed = buffer.create(at)
+	buffer.copy(trimmed, 0, out, 0, at)
+	return trimmed
+end
+
+-- nil when the input is not a whole packed block.
+function NetCodec.unpackZeros(data: buffer): buffer?
+	local size = buffer.len(data)
+	if size < 2 then
+		return nil
+	end
+	local len = buffer.readu16(data, 0)
+	local out = buffer.create(len)
+	local at = 2
+	for from = 0, len - 1, 8 do
+		if at >= size then
+			return nil
+		end
+		local mask = buffer.readu8(data, at)
+		at += 1
+		for i = 0, math.min(7, len - from - 1) do
+			if bit32.btest(mask, bit32.lshift(1, i)) then
+				if at >= size then
+					return nil
+				end
+				buffer.writeu8(out, from + i, buffer.readu8(data, at))
+				at += 1
+			end
+		end
+	end
+	return if at == size then out else nil
+end
+
+-- Splits a payload so no packet exceeds MAX_PACKET_BYTES, zero-packing it first when that is smaller.
+-- id must increase with every payload.
+function NetCodec.fragment(source: buffer, id: number): { buffer }
+	local payload, flag = source, 0
+	if buffer.len(source) <= 65535 then
+		local packed = NetCodec.packZeros(source)
+		if buffer.len(packed) < buffer.len(source) then
+			payload, flag = packed, PACKED_FLAG
+		end
+	end
 	local header = NetCodec.FRAGMENT_HEADER_BYTES
 	local chunk = NetCodec.MAX_PACKET_BYTES - header
 	local len = buffer.len(payload)
 	local count = math.max(1, math.ceil(len / chunk))
-	assert(count <= 255, "snapshot too large to fragment")
+	assert(count < PACKED_FLAG, "snapshot too large to fragment")
 	local out: { buffer } = table.create(count)
 	for idx = 1, count do
 		local from = (idx - 1) * chunk
@@ -236,7 +301,7 @@ function NetCodec.fragment(payload: buffer, id: number): { buffer }
 		local packet = buffer.create(header + size)
 		buffer.writeu32(packet, 0, id % 4294967296)
 		buffer.writeu8(packet, 4, idx)
-		buffer.writeu8(packet, 5, count)
+		buffer.writeu8(packet, 5, count + flag)
 		buffer.copy(packet, header, payload, from, size)
 		out[idx] = packet
 	end
@@ -259,7 +324,9 @@ function NetCodec.reassemble(state: Reassembler, raw: any): buffer?
 	end
 	local id = buffer.readu32(packet, 0)
 	local idx = buffer.readu8(packet, 4)
-	local count = buffer.readu8(packet, 5)
+	local countByte = buffer.readu8(packet, 5)
+	local packed = countByte >= PACKED_FLAG
+	local count = countByte % PACKED_FLAG
 	-- A far older id means the sender restarted its counter (server change).
 	if id <= state.newestDone and state.newestDone - id < 100000 then
 		return nil
@@ -300,6 +367,9 @@ function NetCodec.reassemble(state: Reassembler, raw: any): buffer?
 		if other <= id then
 			state.partials[other] = nil
 		end
+	end
+	if packed then
+		return NetCodec.unpackZeros(out)
 	end
 	return out
 end

@@ -140,7 +140,13 @@ local function applyBase(store: Store, id: string)
 end
 
 -- Applies one authoritative snapshot to the predicted remote states.
-function RemoteKartPrediction.sync(store: Store, remotes: { GreyboxProtocol.RemoteKartState })
+-- `ages` gives the seconds since each kart was last sent, for karts this snapshot did not carry: their base is
+-- carried forward on its velocity so the replay starts from the snapshot's time.
+function RemoteKartPrediction.sync(
+	store: Store,
+	remotes: { GreyboxProtocol.RemoteKartState },
+	ages: { [string]: number }?
+)
 	store.latest = remotes
 	local seen: { [string]: boolean } = {}
 	for _, rk in remotes do
@@ -185,8 +191,13 @@ function RemoteKartPrediction.sync(store: Store, remotes: { GreyboxProtocol.Remo
 			state.itemEffect.ticksRemaining = 0
 		end
 
+		local age = if ages ~= nil then ages[rk.id] or 0 else 0
 		store.base[rk.id] = {
-			pos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
+			pos = {
+				x = rk.pos[1] + linVel.x * age,
+				y = rk.pos[2] + linVel.y * age,
+				z = rk.pos[3] + linVel.z * age,
+			},
 			rot = rot,
 			linVel = linVel,
 			speed = rk.speed,

@@ -31,6 +31,7 @@ local GreyboxArenaData = require(Shared.track.GreyboxArenaData)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local NetCodec = require(Shared.net.NetCodec)
 local ServerInputBuffer = require(Shared.net.ServerInputBuffer)
+local SnapshotThrottle = require(Shared.net.SnapshotThrottle)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
@@ -75,6 +76,7 @@ type PlayerKartEntry = {
 	progress: AIController.AIState,
 	input: KartSolver.KartInput,
 	inputBuffer: ServerInputBuffer.State,
+	throttle: SnapshotThrottle.State,
 	resetSeq: number,
 	resetRequested: boolean,
 	forceSnapshot: boolean,
@@ -89,6 +91,8 @@ type PlayerKartEntry = {
 local DEBUG_ALLOW_NITRO_GRANT = RunService:IsStudio()
 
 local SNAPSHOT_INTERVAL_SEC = 1 / GreyboxProtocol.SNAPSHOT_RATE_HZ
+-- Comfortably more than two chassis lengths (KartTuning chassis.length).
+local CONTACT_RESEND_METERS = 5.0
 
 local RBX_MATERIALS: { [string]: Enum.Material } = {
 	Concrete = Enum.Material.Concrete,
@@ -1263,6 +1267,7 @@ function GreyboxKartServer.start()
 			entry.progress = AIController.createState(activeTrack.drivelineQuadCenters, entry.state.pos)
 			entry.input = ServerInputBuffer.new().lastInput
 			entry.inputBuffer = ServerInputBuffer.new()
+			entry.throttle = SnapshotThrottle.new()
 			entry.resetSeq += 1
 			entry.lastHornSec = -10.0
 			entry.forceSnapshot = true
@@ -2581,6 +2586,7 @@ function GreyboxKartServer.start()
 				lookBack = false,
 			},
 			inputBuffer = ServerInputBuffer.new(),
+			throttle = SnapshotThrottle.new(),
 			resetSeq = 1,
 			resetRequested = false,
 			forceSnapshot = true,
@@ -3872,8 +3878,16 @@ function GreyboxKartServer.start()
 			-- After every kart has stepped: the chassis sweep inside step() does not see other karts.
 			local contactOpts = { numKarts = #collisionParticipants, applyAttachments = true }
 			if KartSolver.resolveKartKartCollisions(collisionParticipants, contactOpts) > 0 then
+				-- Only players near another kart can have been in a contact.
 				for _, other in entries do
-					other.forceSnapshot = true
+					local p = other.state.pos
+					for _, cp in collisionParticipants do
+						local dx, dz = cp.state.pos.x - p.x, cp.state.pos.z - p.z
+						if cp.state ~= other.state and dx * dx + dz * dz < CONTACT_RESEND_METERS ^ 2 then
+							other.forceSnapshot = true
+							break
+						end
+					end
 				end
 			end
 
@@ -4152,6 +4166,7 @@ function GreyboxKartServer.start()
 			end
 
 			if periodicDue or entry.forceSnapshot then
+				local periodic = periodicDue
 				entry.forceSnapshot = false
 				local remotesForPlayer: { GreyboxProtocol.RemoteKartState } = {}
 				if dummyEnabled then
@@ -4303,6 +4318,13 @@ function GreyboxKartServer.start()
 				entry.state.fastestLapKartId = fastestLapKartId
 				entry.state.fastestLapHolderName = fastestLapHolderName
 				local ballNet = if arena.session ~= nil then ArenaSession.ballNet(arena.session) else nil
+				-- Distant karts are sent less often; the receiver's own state and the ball are not.
+				local eyes: { SnapshotThrottle.Point } = { entry.state.pos }
+				if localP2State ~= nil and entry.player == localP2Owner then
+					table.insert(eyes, localP2State.pos)
+				end
+				remotesForPlayer =
+					SnapshotThrottle.select(entry.throttle, remotesForPlayer, eyes, periodic, now, entry.resetSeq)
 				fireSnapshotPacket(
 					telemetryRemote,
 					entry,

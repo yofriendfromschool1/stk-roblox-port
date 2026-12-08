@@ -13,6 +13,9 @@ local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local InputRedundancy = require(Shared.net.InputRedundancy)
 local JitterEstimator = require(Shared.net.JitterEstimator)
 local NetCodec = require(Shared.net.NetCodec)
+local RemoteRoster = require(Shared.net.RemoteRoster)
+
+export type RemoteSample = { serverTime: number, kart: GreyboxProtocol.RemoteKartState }
 
 export type Stats = {
 	rttMs: number,
@@ -30,6 +33,7 @@ local ClientNet = {}
 
 local SEND_MIN_INTERVAL_SEC = 1 / 70 -- one packet per 60 Hz frame at most
 local FRAME_HISTORY = 64
+local SAMPLE_HISTORY = 600 -- bound while nothing drains the queue (loading)
 
 local frames: { NetCodec.Frame } = {}
 local lead = ClientLeadClock.new()
@@ -39,6 +43,8 @@ local ackSeq = 0
 local lastSendAt = 0.0
 local lastTick = 0
 local lastId = -1
+local roster = RemoteRoster.new()
+local samples: { RemoteSample } = {}
 
 local windowStart = os.clock()
 local received, skipped, rewinds, bytes, inputBytes = 0, 0, 0, 0, 0
@@ -59,6 +65,12 @@ function ClientNet.reset()
 	table.clear(frames)
 	ackSeq = 0
 	lastTick = 0
+	ClientNet.clearRemotes()
+end
+
+function ClientNet.clearRemotes()
+	RemoteRoster.clear(roster)
+	table.clear(samples)
 end
 
 function ClientNet.push(seq: number, input: NetCodec.Input, reset: boolean, grantNitro: boolean)
@@ -105,6 +117,14 @@ function ClientNet.onPacket(raw: any, notice: any, serverNow: number): GreyboxPr
 	if snapshot.serverTime ~= nil then
 		JitterEstimator.observe(jitter, serverNow, snapshot.serverTime)
 	end
+	-- Merged here, not by the frame loop: it keeps only the newest snapshot, and each one carries different karts.
+	local sentAt = snapshot.serverTime or serverNow
+	for _, kart in RemoteRoster.apply(roster, snapshot.remoteKarts or {}, sentAt) do
+		table.insert(samples, { serverTime = sentAt, kart = kart })
+		if #samples > SAMPLE_HISTORY then
+			table.remove(samples, 1)
+		end
+	end
 	local net = snapshot.net
 	if net ~= nil then
 		ClientLeadClock.observeDepth(lead, net.minDepth, net.epoch)
@@ -113,6 +133,23 @@ function ClientNet.onPacket(raw: any, notice: any, serverNow: number): GreyboxPr
 		end
 	end
 	return snapshot
+end
+
+-- Every kart update received since the last call, for the interpolation buffers.
+function ClientNet.takeRemoteSamples(): { RemoteSample }
+	local out = samples
+	samples = {}
+	return out
+end
+
+-- All known remote karts, and how old each one's state is at `serverTime`.
+function ClientNet.remotes(serverTime: number): ({ GreyboxProtocol.RemoteKartState }, { [string]: number })
+	local list = RemoteRoster.list(roster)
+	local ages: { [string]: number } = {}
+	for _, kart in list do
+		ages[kart.id] = RemoteRoster.age(roster, kart.id, serverTime)
+	end
+	return list, ages
 end
 
 -- Multiplier for the client's fixed-step dt.

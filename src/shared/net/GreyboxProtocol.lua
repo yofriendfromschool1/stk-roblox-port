@@ -59,6 +59,9 @@ export type RemoteKartState = {
 	-- Quantized to coast / half / full throttle or brake in the two spare bits of the rank byte.
 	heldAccel: number?,
 	heldBrake: boolean?,
+	-- Motion-only record: pose, velocity, flags and rank. The receiver keeps the rest from the last full one
+	-- (SnapshotThrottle sends it, RemoteRoster merges it).
+	lean: boolean?,
 }
 
 export type ClientInputPacket = {
@@ -175,7 +178,10 @@ local FLYABLE_TARGET_BYTES = 8
 local FLYABLE_RUBBER_BYTES = 16
 local FLYABLE_PLUNGER_BYTES = 23
 -- Remote karts are presentation and near-field prediction only, so their pose is quantized.
-local REMOTE_KART_FIXED_BYTES = 41
+local REMOTE_KART_FIXED_BYTES = 38
+-- A motion-only record stops after the rank byte; the top bit of the id-kind byte marks it.
+local REMOTE_KART_LEAN_BYTES = 25
+local REMOTE_LEAN_FLAG = 128
 local REMOTE_HAS_PLUNGER = 1
 local REMOTE_HAS_IMPULSE = 2
 local REMOTE_HAS_SLIPSTREAM = 4
@@ -374,6 +380,19 @@ local function remoteIdBytes(id: string): number
 	return 2 + math.min(#id, 255)
 end
 
+-- Remote positions travel as 24-bit millimetres: 1 mm steps over +-8 km.
+local MM24_BIAS = 8388608
+
+local function writeMm24(buf: buffer, off: number, metres: number)
+	local v = math.clamp(math.round(metres * 1000) + MM24_BIAS, 0, 2 * MM24_BIAS - 1)
+	buffer.writeu16(buf, off, v % 65536)
+	buffer.writeu8(buf, off + 2, v // 65536)
+end
+
+local function readMm24(buf: buffer, off: number): number
+	return (buffer.readu16(buf, off) + buffer.readu8(buf, off + 2) * 65536 - MM24_BIAS) / 1000
+end
+
 local function remotePresence(rk: RemoteKartState): (number, number)
 	local flags, size = 0, 0
 	if rk.plungerFaceTicks ~= 0 then
@@ -408,6 +427,9 @@ local function remotePresence(rk: RemoteKartState): (number, number)
 end
 
 local function remoteKartBytes(rk: RemoteKartState): number
+	if rk.lean then
+		return remoteIdBytes(rk.id) + REMOTE_KART_LEAN_BYTES
+	end
 	local _, optional = remotePresence(rk)
 	local swatter = if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER then REMOTE_SWATTER_BYTES else 0
 	return remoteIdBytes(rk.id) + REMOTE_KART_FIXED_BYTES + optional + swatter
@@ -415,7 +437,7 @@ end
 
 local function writeRemoteKart(buf: buffer, off: number, rk: RemoteKartState): number
 	local kind, num = encodeRemoteId(rk.id)
-	buffer.writeu8(buf, off, kind)
+	buffer.writeu8(buf, off, kind + (if rk.lean then REMOTE_LEAN_FLAG else 0))
 	if kind == 0 then
 		buffer.writeu8(buf, off + 1, num)
 		off += 2
@@ -429,16 +451,16 @@ local function writeRemoteKart(buf: buffer, off: number, rk: RemoteKartState): n
 		off += 2 + #rid
 	end
 
-	buffer.writef32(buf, off, rk.pos[1])
-	buffer.writef32(buf, off + 4, rk.pos[2])
-	buffer.writef32(buf, off + 8, rk.pos[3])
-	buffer.writeu32(buf, off + 12, NetCodec.packQuat(rk.rot[1], rk.rot[2], rk.rot[3], rk.rot[4]))
+	for axis = 1, 3 do
+		writeMm24(buf, off + (axis - 1) * 3, rk.pos[axis])
+	end
+	buffer.writeu32(buf, off + 9, NetCodec.packQuat(rk.rot[1], rk.rot[2], rk.rot[3], rk.rot[4]))
 	local rv = rk.linVel
 	for axis = 1, 3 do
-		buffer.writei16(buf, off + 14 + axis * 2, clampI16((if rv then (rv[axis] or 0) else 0) * VELOCITY_SCALE))
+		buffer.writei16(buf, off + 11 + axis * 2, clampI16((if rv then (rv[axis] or 0) else 0) * VELOCITY_SCALE))
 	end
-	buffer.writei16(buf, off + 22, clampI16(rk.speed * VELOCITY_SCALE))
-	buffer.writei16(buf, off + 24, clampI16(rk.steer * STEER_SCALE))
+	buffer.writei16(buf, off + 19, clampI16(rk.speed * VELOCITY_SCALE))
+	buffer.writei16(buf, off + 21, clampI16(rk.steer * STEER_SCALE))
 
 	local skidTierBits = bit32.lshift(math.clamp(rk.skidTier or 0, 0, 3), 3)
 	local skidStateKey: Skidding.SkidStateName = rk.skidState or "SKID_NONE"
@@ -448,16 +470,19 @@ local function writeRemoteKart(buf: buffer, off: number, rk: RemoteKartState): n
 		+ (if rk.nitroActive then 4 else 0)
 		+ skidTierBits
 		+ bit32.lshift(skidStateId, 5)
-	buffer.writeu8(buf, off + 26, rkFlags)
+	buffer.writeu8(buf, off + 23, rkFlags)
 	local heldCode = encodeHeldThrottle(rk.heldAccel or 0.0, rk.heldBrake == true)
 	local rankBits = math.clamp(math.round(rk.rank), 0, RANK_MASK)
-	buffer.writeu8(buf, off + 27, rankBits + bit32.lshift(heldCode, HELD_SHIFT))
-	buffer.writei8(buf, off + 28, clampI8(rk.lap or -1))
-	buffer.writeu16(buf, off + 29, clampU16(rk.trackNodeIdx or 1))
-	buffer.writeu8(buf, off + 31, clampU8(rk.nextCheckpoint or 0))
+	buffer.writeu8(buf, off + 24, rankBits + bit32.lshift(heldCode, HELD_SHIFT))
+	if rk.lean then
+		return off + REMOTE_KART_LEAN_BYTES
+	end
+	buffer.writei8(buf, off + 25, clampI8(rk.lap or -1))
+	buffer.writeu16(buf, off + 26, clampU16(rk.trackNodeIdx or 1))
+	buffer.writeu8(buf, off + 28, clampU8(rk.nextCheckpoint or 0))
 	local kartIdxByte = bit32.band(KART_ID_TO_IDX[rk.kartId or "tux"] or 16, 31)
 	local varBits = bit32.lshift(math.clamp((rk.skinVariantIdx or 1) - 1, 0, 7), 5)
-	buffer.writeu8(buf, off + 32, kartIdxByte + varBits)
+	buffer.writeu8(buf, off + 29, kartIdxByte + varBits)
 	-- Bits 0-3 held powerup (ids <= 10), bit 4 in a cannon, bit 5 gum from Nolok, bit 6 gum stuck,
 	-- bit 7 exploding.
 	local hpByte = bit32.band(clampU8(rk.heldPowerup or 0), 15)
@@ -465,12 +490,12 @@ local function writeRemoteKart(buf: buffer, off: number, rk: RemoteKartState): n
 		+ (if rk.bubblegumNolok then 32 else 0)
 		+ (if rk.bubblegumStuck then 64 else 0)
 		+ (if rk.isExploding then 128 else 0)
-	buffer.writeu8(buf, off + 33, hpByte)
-	buffer.writeu8(buf, off + 34, clampU8(rk.heldPowerupCount or 0))
-	buffer.writei32(buf, off + 35, clampI32(rk.lapStartTick or 240))
-	buffer.writeu8(buf, off + 39, clampU8(rk.attachmentType))
+	buffer.writeu8(buf, off + 30, hpByte)
+	buffer.writeu8(buf, off + 31, clampU8(rk.heldPowerupCount or 0))
+	buffer.writei32(buf, off + 32, clampI32(rk.lapStartTick or 240))
+	buffer.writeu8(buf, off + 36, clampU8(rk.attachmentType))
 	local presence = remotePresence(rk)
-	buffer.writeu8(buf, off + 40, presence)
+	buffer.writeu8(buf, off + 37, presence)
 	off += REMOTE_KART_FIXED_BYTES
 
 	if bit32.btest(presence, REMOTE_HAS_PLUNGER) then
@@ -522,6 +547,10 @@ local function readRemoteKart(buf: buffer, off: number, bufLen: number): (Remote
 		return nil, off
 	end
 	local kind = buffer.readu8(buf, off)
+	local lean = kind >= REMOTE_LEAN_FLAG
+	if lean then
+		kind -= REMOTE_LEAN_FLAG
+	end
 	local id: string
 	if kind == 0 then
 		id = "ai_" .. tostring(buffer.readu8(buf, off + 1))
@@ -540,28 +569,28 @@ local function readRemoteKart(buf: buffer, off: number, bufLen: number): (Remote
 		id = buffer.readstring(buf, off + 2, idLen)
 		off += 2 + idLen
 	end
-	if off + REMOTE_KART_FIXED_BYTES > bufLen then
+	if off + (if lean then REMOTE_KART_LEAN_BYTES else REMOTE_KART_FIXED_BYTES) > bufLen then
 		return nil, off
 	end
-	local rkFlags = buffer.readu8(buf, off + 26)
-	local rankByte = buffer.readu8(buf, off + 27)
+	local rkFlags = buffer.readu8(buf, off + 23)
+	local rankByte = buffer.readu8(buf, off + 24)
 	local heldCode = bit32.rshift(rankByte, HELD_SHIFT)
-	local kartByte = buffer.readu8(buf, off + 32)
-	local hpByte = buffer.readu8(buf, off + 33)
-	local presence = buffer.readu8(buf, off + 40)
-	local qw, qx, qy, qz = NetCodec.unpackQuat(buffer.readu32(buf, off + 12))
+	local kartByte = if lean then 0 else buffer.readu8(buf, off + 29)
+	local hpByte = if lean then 0 else buffer.readu8(buf, off + 30)
+	local presence = if lean then 0 else buffer.readu8(buf, off + 37)
+	local qw, qx, qy, qz = NetCodec.unpackQuat(buffer.readu32(buf, off + 9))
 	local rk: RemoteKartState = {
 		id = id,
-		pos = { buffer.readf32(buf, off), buffer.readf32(buf, off + 4), buffer.readf32(buf, off + 8) },
+		pos = { readMm24(buf, off), readMm24(buf, off + 3), readMm24(buf, off + 6) },
 		rot = { qw, qx, qy, qz },
 		linVel = {
-			buffer.readi16(buf, off + 16) / VELOCITY_SCALE,
-			buffer.readi16(buf, off + 18) / VELOCITY_SCALE,
-			buffer.readi16(buf, off + 20) / VELOCITY_SCALE,
+			buffer.readi16(buf, off + 13) / VELOCITY_SCALE,
+			buffer.readi16(buf, off + 15) / VELOCITY_SCALE,
+			buffer.readi16(buf, off + 17) / VELOCITY_SCALE,
 		},
-		speed = buffer.readi16(buf, off + 22) / VELOCITY_SCALE,
-		steer = buffer.readi16(buf, off + 24) / STEER_SCALE,
-		attachmentType = buffer.readu8(buf, off + 39),
+		speed = buffer.readi16(buf, off + 19) / VELOCITY_SCALE,
+		steer = buffer.readi16(buf, off + 21) / STEER_SCALE,
+		attachmentType = if lean then 0 else buffer.readu8(buf, off + 36),
 		attachmentTicksLeft = 0,
 		plungerFaceTicks = 0,
 		timedImpulseTicks = 0,
@@ -573,9 +602,9 @@ local function readRemoteKart(buf: buffer, off: number, bufLen: number): (Remote
 		rank = bit32.band(rankByte, RANK_MASK),
 		heldAccel = if heldCode == HELD_FULL_THROTTLE then 1.0 elseif heldCode == HELD_HALF_THROTTLE then 0.5 else 0.0,
 		heldBrake = heldCode == HELD_BRAKE,
-		lap = buffer.readi8(buf, off + 28),
-		trackNodeIdx = buffer.readu16(buf, off + 29),
-		nextCheckpoint = buffer.readu8(buf, off + 31),
+		lap = if lean then -1 else buffer.readi8(buf, off + 25),
+		trackNodeIdx = if lean then 1 else buffer.readu16(buf, off + 26),
+		nextCheckpoint = if lean then 0 else buffer.readu8(buf, off + 28),
 		kartId = KartTuning.KART_ORDER[bit32.band(kartByte, 31)] or "tux",
 		skinVariantIdx = math.clamp(bit32.rshift(kartByte, 5) + 1, 1, 6),
 		heldPowerup = bit32.band(hpByte, 15),
@@ -583,14 +612,18 @@ local function readRemoteKart(buf: buffer, off: number, bufLen: number): (Remote
 		bubblegumNolok = bit32.btest(hpByte, 32),
 		bubblegumStuck = bit32.btest(hpByte, 64),
 		isExploding = bit32.btest(hpByte, 128),
-		heldPowerupCount = buffer.readu8(buf, off + 34),
-		lapStartTick = buffer.readi32(buf, off + 35),
+		heldPowerupCount = if lean then 0 else buffer.readu8(buf, off + 31),
+		lapStartTick = if lean then 240 else buffer.readi32(buf, off + 32),
 		finishTick = -1,
 		bestLapTicks = -1,
 		rescueTicks = 0,
 		slipstreamTime = 0,
 		slipstreamBonusTime = 0,
+		lean = lean,
 	}
+	if lean then
+		return rk, off + REMOTE_KART_LEAN_BYTES
+	end
 	off += REMOTE_KART_FIXED_BYTES
 
 	local optional = (if bit32.btest(presence, REMOTE_HAS_PLUNGER) then 2 else 0)

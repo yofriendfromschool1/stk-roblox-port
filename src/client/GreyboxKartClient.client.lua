@@ -612,6 +612,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	table.clear(remoteKartVisuals)
 	table.clear(remoteKartProfiles)
 	table.clear(remoteInterpBuffers)
+	ClientNet.clearRemotes()
 	RemoteKartPrediction.clear(remotePrediction)
 	table.clear(latestRemoteKarts)
 	local kartsFolder = Workspace:FindFirstChild(GreyboxProtocol.LOCAL_KARTS_FOLDER)
@@ -1097,27 +1098,27 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		if snapshot.tick > lastAppliedServerTick then
 			lastAppliedServerTick = snapshot.tick
 			-- Eliminated Follow-the-Leader karts leave the world (follow_the_leader.cpp:L155 eliminateKart)
-			local rawRemoteKarts: { GreyboxProtocol.RemoteKartState } = if snapshot.remoteKarts ~= nil
-				then snapshot.remoteKarts
-				else {}
+			local snapServerTime = snapshot.serverTime or Workspace:GetServerTimeNow()
+			local knownRemoteKarts, remoteAges = ClientNet.remotes(snapServerTime)
 			latestRemoteKarts = {}
-			for _, rk in rawRemoteKarts do
+			for _, rk in knownRemoteKarts do
 				if not ClientModeState.isEliminated(rk.id) then
 					table.insert(latestRemoteKarts, rk)
 				end
 			end
 			local remoteAlpha = localStepper:getAlpha()
 			local remotesBefore = RemoteKartPrediction.captureRendered(remotePrediction, remoteAlpha)
-			RemoteKartPrediction.sync(remotePrediction, latestRemoteKarts)
-			local snapServerTime = snapshot.serverTime or Workspace:GetServerTimeNow()
-			for _, rk in latestRemoteKarts do
+			RemoteKartPrediction.sync(remotePrediction, latestRemoteKarts, remoteAges)
+			-- Only karts actually sent: repeating an old state under a new time would freeze it.
+			for _, sample in ClientNet.takeRemoteSamples() do
+				local rk = sample.kart
 				local ibuf = remoteInterpBuffers[rk.id]
 				if not ibuf then
 					ibuf = RemoteInterp.createBuffer()
 					remoteInterpBuffers[rk.id] = ibuf
 				end
 				RemoteInterp.push(ibuf, {
-					serverTime = snapServerTime,
+					serverTime = sample.serverTime,
 					pos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
 					rot = { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] },
 					vel = if rk.linVel then { x = rk.linVel[1], y = rk.linVel[2], z = rk.linVel[3] } else nil,
@@ -1762,7 +1763,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		KartPresentation.applyTeamColor(rv, TeamColorState.resolve(sessionState.phase, activeArenaSnap, rk.id))
 		KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
 		local ibuf = remoteInterpBuffers[rk.id]
-		local sampled = if ibuf then RemoteInterp.sample(ibuf, remoteRenderTime) else nil
+		-- Karts sent less often are drawn further back, by their own arrival interval.
+		local sampled = if ibuf
+			then RemoteInterp.sample(ibuf, remoteRenderTime - RemoteInterp.stepLag(ibuf, dt))
+			else nil
 		local drawn: RemoteKartPrediction.Pose = {
 			pos = if sampled then sampled.pos else { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
 			rot = if sampled then sampled.rot else { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] },

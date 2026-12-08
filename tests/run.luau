@@ -6,6 +6,7 @@ local suites = {
 	{ name = "Units", tests = require("./Units.spec") },
 	{ name = "NetCodec", tests = require("./NetCodec.spec") },
 	{ name = "NetLatency", tests = require("./NetLatency.spec") },
+	{ name = "SnapshotThrottle", tests = require("./SnapshotThrottle.spec") },
 	{ name = "BallCam", tests = require("./BallCam.spec") },
 	{ name = "ArenaGraph", tests = require("./ArenaGraph.spec") },
 	{ name = "SoccerBall", tests = require("./SoccerBall.spec") },

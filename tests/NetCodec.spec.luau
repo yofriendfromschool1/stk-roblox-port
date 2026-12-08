@@ -208,6 +208,7 @@ local tests: { TestCase } = {
 		fn = function()
 			local r = NetCodec.newReassembler()
 			local big = buffer.create(2000)
+			buffer.fill(big, 0, 7) -- no zeros, so it is not packed below one fragment
 			local first = NetCodec.fragment(big, 1)
 			local second = NetCodec.fragment(big, 2)
 			expect(NetCodec.reassemble(r, first[1]) == nil) -- first[2] is lost
@@ -217,6 +218,29 @@ local tests: { TestCase } = {
 			end
 			expect(got ~= nil and buffer.len(got) == 2000)
 			expect(NetCodec.reassemble(r, first[2]) == nil, "stale fragment")
+		end,
+	},
+	{
+		name = "zero-packing is lossless, shrinks snapshots and rejects truncated input",
+		fn = function()
+			local random = NetSim.rng(9)
+			for _, len in { 0, 1, 7, 8, 9, 313, 900 } do
+				local data = buffer.create(len)
+				for i = 0, len - 1 do
+					buffer.writeu8(data, i, if random() < 0.4 then 0 else math.floor(random() * 256))
+				end
+				local back = NetCodec.unpackZeros(NetCodec.packZeros(data))
+				expect(back ~= nil and buffer.tostring(back) == buffer.tostring(data), "round trip " .. len)
+			end
+			local payload = GreyboxProtocol.packSnapshot(7, 1, 1, netState(), "", { remote("ai_1", 1) }, 1)
+			local packets = NetCodec.fragment(payload, 3)
+			expect(buffer.len(packets[1]) < buffer.len(payload), "smaller on the wire")
+			local whole = NetCodec.reassemble(NetCodec.newReassembler(), packets[1])
+			expect(whole ~= nil and buffer.tostring(whole) == buffer.tostring(payload), "exact bytes back")
+			local packed = NetCodec.packZeros(payload)
+			local cut = buffer.create(buffer.len(packed) - 1)
+			buffer.copy(cut, 0, packed, 0, buffer.len(cut))
+			expect(NetCodec.unpackZeros(cut) == nil, "truncated")
 		end,
 	},
 }

@@ -29,6 +29,9 @@ export type SampledPose = {
 export type Buffer = {
 	maxSamples: number,
 	samples: { Snapshot },
+	-- Recent gaps between newest samples, and the extra render delay slewed to match them.
+	intervals: { number },
+	lag: number,
 }
 
 local RemoteInterp = {}
@@ -40,6 +43,14 @@ local TELEPORT_METERS = 8.0
 local TELEPORT_SPEED = 200.0
 -- Velocities say nothing useful about a gap longer than this.
 local MAX_HERMITE_SPAN_SEC = 0.25
+-- The shared interpolation delay already covers one snapshot at this rate; slower karts get the difference.
+local BASE_INTERVAL_SEC = 1 / 30
+local MAX_LAG_SEC = 0.15
+-- A kart's render clock runs at 0.75x to 1.25x while its delay changes, so it never jumps.
+local LAG_SLEW_PER_SEC = 0.25
+local INTERVAL_WINDOW = 4
+-- A longer gap is a stall or a re-spawn, not this kart's send rate.
+local MAX_TRACKED_INTERVAL_SEC = 0.5
 
 local function hermite(a: Snapshot, b: Snapshot, alpha: number, span: number): Vec3
 	local va, vb = a.vel, b.vel
@@ -63,6 +74,8 @@ function RemoteInterp.createBuffer(maxSamples: number?): Buffer
 	return {
 		maxSamples = maxSamples or 32,
 		samples = {},
+		intervals = {},
+		lag = 0,
 	}
 end
 
@@ -86,6 +99,16 @@ function RemoteInterp.push(buf: Buffer, snap: Snapshot): boolean
 		return false
 	end
 
+	if n > 0 then
+		local gap = snap.serverTime - samples[n].serverTime
+		if gap > 1e-6 and gap <= MAX_TRACKED_INTERVAL_SEC then
+			table.insert(buf.intervals, gap)
+			if #buf.intervals > INTERVAL_WINDOW then
+				table.remove(buf.intervals, 1)
+			end
+		end
+	end
+
 	local cloned = cloneSnapshot(snap)
 	local insertIdx = n + 1
 	for i = n, 1, -1 do
@@ -106,6 +129,27 @@ function RemoteInterp.push(buf: Buffer, snap: Snapshot): boolean
 		table.remove(samples, 1)
 	end
 	return true
+end
+
+-- This kart's send interval: the second longest recent gap, so one lost packet does not count.
+function RemoteInterp.arrivalInterval(buf: Buffer): number
+	local longest, second = 0, 0
+	for _, gap in buf.intervals do
+		if gap > longest then
+			longest, second = gap, longest
+		elseif gap > second then
+			second = gap
+		end
+	end
+	return if #buf.intervals > 1 then second else longest
+end
+
+-- Advances the kart's extra delay by one frame and returns it; sample at (renderTime - lag).
+function RemoteInterp.stepLag(buf: Buffer, dt: number): number
+	local target = math.clamp(RemoteInterp.arrivalInterval(buf) - BASE_INTERVAL_SEC, 0, MAX_LAG_SEC)
+	local step = LAG_SLEW_PER_SEC * math.max(0, dt)
+	buf.lag += math.clamp(target - buf.lag, -step, step)
+	return buf.lag
 end
 
 function RemoteInterp.sample(buf: Buffer, renderTime: number): SampledPose?
