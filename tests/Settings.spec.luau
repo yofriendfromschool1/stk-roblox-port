@@ -311,4 +311,34 @@ return {
 			assertEqual(gpMapped.kartInput.fire, true, "rebound gamepad ButtonX fires")
 		end,
 	},
+	{
+		name = "ball cam defaults to C / ButtonL1, clashes with nothing and fills old saves",
+		fn = function()
+			local defaults = SettingsSchema.defaults().input
+			assertEqual(defaults.keyboard.ballCam, "C", "keyboard default")
+			assertEqual(defaults.gamepad.ballCam, "ButtonL1", "gamepad default")
+			for _, map in { defaults.keyboard :: any, defaults.gamepad :: any } do
+				local used: { [string]: string } = {}
+				for action, name in map :: { [string]: string } do
+					assertEqual(used[name], nil, name .. " bound twice (" .. action .. ")")
+					used[name] = action
+				end
+			end
+			-- a save from before the binding existed, with look-back rebound
+			local old = SettingsSchema.sanitize({ input = { keyboard = { lookBack = "Right" }, gamepad = {} } })
+			assertEqual(old.input.keyboard.ballCam, "C", "filled in")
+			assertEqual(old.input.keyboard.lookBack, "Right", "kept")
+		end,
+	},
+	{
+		name = "rebinding a used key swaps the two actions and rejects unknown names",
+		fn = function()
+			local map = SettingsSchema.defaults().input.keyboard :: any
+			assertTrue(SettingsSchema.assignBinding(map, "keyboard", "ballCam", "B"), "bound")
+			assertEqual(map.ballCam, "B", "ball cam takes B")
+			assertEqual(map.lookBack, "C", "look back takes the old key")
+			assertTrue(not SettingsSchema.assignBinding(map, "keyboard", "ballCam", "NotAKey"), "rejected")
+			assertEqual(map.ballCam, "B", "unchanged")
+		end,
+	},
 }

@@ -29,7 +29,8 @@ local RankingEngine = require(Shared.ranking.RankingEngine)
 local RankingStore = require("./RankingStore")
 local GreyboxArenaData = require(Shared.track.GreyboxArenaData)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
-local InputAckClock = require(Shared.net.InputAckClock)
+local NetCodec = require(Shared.net.NetCodec)
+local ServerInputBuffer = require(Shared.net.ServerInputBuffer)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
@@ -73,8 +74,7 @@ type PlayerKartEntry = {
 	state: KartSolver.KartState,
 	progress: AIController.AIState,
 	input: KartSolver.KartInput,
-	lastInputSeq: number,
-	ackClock: InputAckClock.State,
+	inputBuffer: ServerInputBuffer.State,
 	resetSeq: number,
 	resetRequested: boolean,
 	forceSnapshot: boolean,
@@ -317,6 +317,9 @@ local function sanitizeInput(raw: any): (KartSolver.KartInput, number, boolean, 
 		grantNitro
 end
 
+-- Fragment ids stay per player for the life of the server, so a respawned kart never reuses one.
+local snapshotIds: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+
 local function fireSnapshotPacket(
 	telemetryRemote: UnreliableRemoteEvent,
 	entry: PlayerKartEntry,
@@ -324,19 +327,35 @@ local function fireSnapshotPacket(
 	now: number,
 	itemWorld: ItemWorld.ItemWorldState,
 	flyableWorld: Flyable.FlyableWorldState,
-	remoteKarts: { GreyboxProtocol.RemoteKartState }
+	remoteKarts: { GreyboxProtocol.RemoteKartState },
+	ballNet: { number }?
 )
 	local notice = if now < entry.resetNoticeExpirySec then entry.resetNoticeText else ""
+	local inputBuffer = entry.inputBuffer
+	local echoMs = inputBuffer.echoClientTimeMs
 	local payload, noticeArg = GreyboxProtocol.packSnapshot(
 		currentTick,
-		InputAckClock.ackSeq(entry.ackClock, currentTick),
+		ServerInputBuffer.ackSeq(inputBuffer, currentTick),
 		entry.resetSeq,
 		KartSolver.captureNetState(entry.state, itemWorld, flyableWorld),
 		notice,
 		remoteKarts,
-		Workspace:GetServerTimeNow()
+		Workspace:GetServerTimeNow(),
+		{
+			net = {
+				minDepth = ServerInputBuffer.minDepth(inputBuffer),
+				epoch = inputBuffer.epoch,
+				echoMs = echoMs,
+				holdMs = math.floor((os.clock() - inputBuffer.echoReceivedAt) * 1000),
+			},
+			ball = ballNet,
+		}
 	)
-	telemetryRemote:FireClient(entry.player, payload, noticeArg)
+	local id = (snapshotIds[entry.player] or 0) + 1
+	snapshotIds[entry.player] = id
+	for _, packet in NetCodec.fragment(payload, id) do
+		telemetryRemote:FireClient(entry.player, packet, noticeArg)
+	end
 end
 
 local function buildChunkMeshPart(chunk: TrackCollisionRegistry.CollisionChunk): (boolean, MeshPart | string)
@@ -578,7 +597,7 @@ function GreyboxKartServer.start()
 	remotesFolder.Name = GreyboxProtocol.REMOTES_FOLDER
 	remotesFolder.Parent = ReplicatedStorage
 
-	local inputRemote = Instance.new("RemoteEvent")
+	local inputRemote = Instance.new("UnreliableRemoteEvent")
 	inputRemote.Name = GreyboxProtocol.INPUT_REMOTE
 	inputRemote.Parent = remotesFolder
 
@@ -639,9 +658,6 @@ function GreyboxKartServer.start()
 	modeStateRemote.Parent = remotesFolder
 
 	-- Soccer ball / puck pose, ~30 Hz, unreliable (docs/decisions.md §32). Separate from the kart snapshot.
-	local arenaBallRemote = Instance.new("UnreliableRemoteEvent")
-	arenaBallRemote.Name = "ArenaBall"
-	arenaBallRemote.Parent = remotesFolder
 
 	local hornRemote = Instance.new("RemoteEvent")
 	hornRemote.Name = GreyboxProtocol.HORN_REMOTE
@@ -711,9 +727,8 @@ function GreyboxKartServer.start()
 		sidOfState: { [KartSolver.KartState]: string },
 		prevEffect: { [string]: number },
 		hitter: { [string]: string }, -- victim sid -> attacker sid of the hit that just landed
-		ballTicks: number,
 	} =
-		{ session = nil, stateBySid = {}, sidOfState = {}, prevEffect = {}, hitter = {}, ballTicks = 0 }
+		{ session = nil, stateBySid = {}, sidOfState = {}, prevEffect = {}, hitter = {} }
 	local aiDebug: AiDebugStats.Stats? = if RunService:IsStudio() then {} else nil
 	local localP2State: KartSolver.KartState? = nil
 	local localP2AI: AIController.AIState? = nil
@@ -919,7 +934,6 @@ function GreyboxKartServer.start()
 		arena.sidOfState = {}
 		arena.prevEffect = {}
 		arena.hitter = {}
-		arena.ballTicks = 0
 	end
 
 	-- Swaps the Workspace geometry (and the world query karts raycast against) when a race needs another track.
@@ -1247,15 +1261,8 @@ function GreyboxKartServer.start()
 				KartSolver.setPowerup(entry.state, defPowerup, defCount)
 			end
 			entry.progress = AIController.createState(activeTrack.drivelineQuadCenters, entry.state.pos)
-			entry.input = {
-				accel = 0,
-				brake = false,
-				steer = 0,
-				drift = false,
-				nitro = false,
-				fire = false,
-				lookBack = false,
-			}
+			entry.input = ServerInputBuffer.new().lastInput
+			entry.inputBuffer = ServerInputBuffer.new()
 			entry.resetSeq += 1
 			entry.lastHornSec = -10.0
 			entry.forceSnapshot = true
@@ -2497,7 +2504,7 @@ function GreyboxKartServer.start()
 			totalDroppedDebt += dropped
 			local droppedTicks = math.round(dropped / FixedStep.FIXED_DT)
 			for _, entry in entries do
-				InputAckClock.shift(entry.ackClock, droppedTicks)
+				ServerInputBuffer.shift(entry.inputBuffer, droppedTicks)
 			end
 			warn(string.format("[OpenKart] FixedStep shed %.4fs debt at tick %d", dropped, stepper:getTick()))
 		end,
@@ -2573,8 +2580,7 @@ function GreyboxKartServer.start()
 				fire = false,
 				lookBack = false,
 			},
-			lastInputSeq = 0,
-			ackClock = InputAckClock.new(),
+			inputBuffer = ServerInputBuffer.new(),
 			resetSeq = 1,
 			resetRequested = false,
 			forceSnapshot = true,
@@ -2620,13 +2626,12 @@ function GreyboxKartServer.start()
 		if not entry then
 			return
 		end
-		local sanitized, seq, wantsReset, wantsGrantNitro = sanitizeInput(rawPacket)
-		entry.input = sanitized
-		if seq > entry.lastInputSeq then
-			entry.lastInputSeq = seq
-			-- Snapshots acknowledge the client tick this server tick corresponds to, not this packet's seq.
-			InputAckClock.observe(entry.ackClock, seq, stepper:getTick())
+		local packet = NetCodec.decodeInputs(rawPacket)
+		if packet == nil then
+			return
 		end
+		local wantsReset, wantsGrantNitro =
+			ServerInputBuffer.receive(entry.inputBuffer, packet, stepper:getTick(), os.clock())
 		if wantsReset then
 			entry.resetRequested = true
 		end
@@ -3012,6 +3017,14 @@ function GreyboxKartServer.start()
 							end
 						end
 						modeLastFinish = { order = ev.order, times = ev.times or {} }
+					elseif ev.kind == "place" and ev.id ~= nil then
+						-- A goal reset teleports the kart: the client snaps to it instead of reconciling.
+						local st = arena.stateBySid[ev.id]
+						for _, e in entries do
+							if e.state == st then
+								e.resetSeq += 1
+							end
+						end
 					end
 				end
 				for _, e in entries do
@@ -3564,6 +3577,8 @@ function GreyboxKartServer.start()
 			for _, entry in entries do
 				playerCount += 1
 				playerFallbackIdx += 1
+				-- Exactly one buffered input per server tick, so the seq mapping never drifts.
+				entry.input = ServerInputBuffer.consume(entry.inputBuffer, stepper:getTick())
 				if
 					ModeDirector.isEliminated(
 						modeDirector,
@@ -3947,14 +3962,7 @@ function GreyboxKartServer.start()
 				if modeDirector.dirty then
 					broadcastModeState(nil)
 				end
-				arena.ballTicks += 1
 				local ballTouchedThisTick = sess.ball ~= nil and sess.ball.lastKartContactTick == sess.ball.tick
-				if ballTouchedThisTick or arena.ballTicks % 4 == 0 then
-					local net = ArenaSession.ballNet(sess)
-					if net ~= nil then
-						arenaBallRemote:FireAllClients(net, stepper:getTick())
-					end
-				end
 				if ballTouchedThisTick then
 					for _, entry in entries do
 						entry.forceSnapshot = true
@@ -3996,12 +4004,6 @@ function GreyboxKartServer.start()
 			local ballHitByFlyable = arena.session ~= nil
 				and arena.session.ball ~= nil
 				and arena.session.ball.lastKartContactTick == arena.session.ball.tick
-			if ballHitByFlyable then
-				local net = ArenaSession.ballNet(arena.session :: ArenaSession.Session)
-				if net ~= nil then
-					arenaBallRemote:FireAllClients(net, stepper:getTick())
-				end
-			end
 			for player, entry in entries do
 				if flyChanged or ballHitByFlyable or entry.state.itemEffect.effectType ~= preEffects[player] then
 					entry.forceSnapshot = true
@@ -4300,7 +4302,17 @@ function GreyboxKartServer.start()
 				entry.state.fastestLapTicks = fastestLapTicks
 				entry.state.fastestLapKartId = fastestLapKartId
 				entry.state.fastestLapHolderName = fastestLapHolderName
-				fireSnapshotPacket(telemetryRemote, entry, currentTick, now, itemWorld, flyableWorld, remotesForPlayer)
+				local ballNet = if arena.session ~= nil then ArenaSession.ballNet(arena.session) else nil
+				fireSnapshotPacket(
+					telemetryRemote,
+					entry,
+					currentTick,
+					now,
+					itemWorld,
+					flyableWorld,
+					remotesForPlayer,
+					ballNet
+				)
 			end
 		end
 	end)

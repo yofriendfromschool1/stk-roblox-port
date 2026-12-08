@@ -480,6 +480,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		{ key = "nitro", label = "Nitro" },
 		{ key = "lookBack", label = "Look Back" },
 		{ key = "rescue", label = "Rescue" },
+		{ key = "ballCam", label = "Ball Cam" },
 	}
 	local gpActions: { { key: string, label: string } } = {
 		{ key = "accelerate", label = "Accelerate" },
@@ -489,6 +490,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		{ key = "nitro", label = "Nitro" },
 		{ key = "lookBack", label = "Look Back" },
 		{ key = "rescue", label = "Rescue" },
+		{ key = "ballCam", label = "Ball Cam" },
 	}
 	local inputDeviceTab: "keyboard" | "gamepad" | "touch" = "keyboard"
 	local kbGroup = Instance.new("Frame")
@@ -513,17 +515,20 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 
 	-- Two proportional columns so phone widths do not clip the bind buttons
 	local function makeBindRow(group: Frame, name: string, text: string, col: number, row: number): TextButton
-		local y = 4 + row * 40
+		-- 5 keyboard rows have to end above the Reset Defaults button (y 208)
+		local compact = group.Name == "KeyboardGroup"
+		local height = if compact then 30 else 34
+		local y = 4 + row * (if compact then 32 else 40)
 		local lbl = makeRowLabel(group, text, y, 0)
 		lbl.Position = UDim2.new(col * 0.5, 8, 0, y)
-		lbl.Size = UDim2.new(0.22, -8, 0, 34)
+		lbl.Size = UDim2.new(0.22, -8, 0, height)
 		lbl.TextTruncate = Enum.TextTruncate.AtEnd
 		return ClassicSkin.makeGlassButton(
 			group,
 			name,
 			"?",
 			UDim2.new(col * 0.5 + 0.22, 0, 0, y),
-			UDim2.new(0.26, 0, 0, 34),
+			UDim2.new(0.26, 0, 0, height),
 			trackConn
 		)
 	end
@@ -600,18 +605,24 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 			local actionKey = capturingAction :: string
 			capturingAction = nil
 			local keyName = inputObj.KeyCode.Name
+			local bound = false
 			ClientSettingsState.update(function(s)
-				(s.input.keyboard :: { [string]: string })[actionKey] = keyName
+				bound = SettingsSchema.assignBinding(s.input.keyboard :: any, "keyboard", actionKey, keyName)
 			end)
-			capturePrompt.Text = "Bound KB " .. actionKey .. " -> " .. keyName
+			capturePrompt.Text = if bound
+				then "Bound KB " .. actionKey .. " -> " .. keyName
+				else keyName .. " cannot be bound"
 		elseif capturingDevice == "gamepad" and isGamepadType(inputObj.UserInputType) then
 			local actionKey = capturingAction :: string
 			capturingAction = nil
 			local btnName = inputObj.KeyCode.Name
+			local bound = false
 			ClientSettingsState.update(function(s)
-				(s.input.gamepad :: { [string]: string })[actionKey] = btnName
+				bound = SettingsSchema.assignBinding(s.input.gamepad :: any, "gamepad", actionKey, btnName)
 			end)
-			capturePrompt.Text = "Bound GP " .. actionKey .. " -> " .. btnName
+			capturePrompt.Text = if bound
+				then "Bound GP " .. actionKey .. " -> " .. btnName
+				else btnName .. " cannot be bound"
 		end
 	end))
 

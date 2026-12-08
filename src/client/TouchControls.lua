@@ -13,12 +13,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local BallCamState = require("./BallCamState")
 local ClientSessionState = require("./ClientSessionState")
 local ClientSettingsState = require("./ClientSettingsState")
 local HudState = require("./HudState")
 local InputMapper = require("./InputMapper")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local RaceHudMath = require(Shared.hud.RaceHudMath)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 local TouchControlsMath = require(Shared.input.TouchControlsMath)
@@ -330,6 +332,29 @@ function TouchControls.create(options: Options?): Controller
 	local pauseBtn = makeTopButton("escape", "Pause", TEX_PAUSE, 0.30)
 	makeTopButton("rescue", "Reset", TEX_RESET, 0.30 + COL_SIZE * SMALL_RATIO)
 
+	-- Soccer ball camera toggle (OpenKart), in the right grid next to Fire
+	local ballCamBtn = makeButton(
+		rightGrid,
+		"ballCam",
+		"BallCam",
+		UDim2.fromScale(1, 1),
+		UDim2.fromScale(BTN_SMALL_SIZE / gridW, BTN_SMALL_SIZE / gridH),
+		bottomRight
+	)
+	addGlyph(ballCamBtn, "BALL\nCAM")
+	ballCamBtn.Visible = false
+	local ballCamGlyph = ballCamBtn:FindFirstChild("Glyph") :: TextLabel
+
+	local function refreshBallCamButton()
+		local column = RaceHudMath.ballCamTouchColumn(activeMode)
+		ballCamBtn.Position = UDim2.fromScale(1.0 - column * colStepX, 1.0 - rowStepY)
+		ballCamBtn.Visible = BallCamState.available()
+		local active = BallCamState.isOn()
+		backgrounds.ballCam.Image = if active then TEX_BG_BUTTON_FOCUS else TEX_BG_BUTTON
+		ballCamGlyph.TextColor3 = if active then Color3.fromRGB(255, 214, 64) else Color3.new(1, 1, 1)
+		gui:SetAttribute("BallCamActive", active)
+	end
+
 	local function applyVisuals()
 		local readout = TouchControlsMath.readout(touchModel)
 		for _, button in touchModel.buttons do
@@ -370,10 +395,11 @@ function TouchControls.create(options: Options?): Controller
 			local frame = frames[button.kind]
 			local pos = frame.AbsolutePosition
 			local size = frame.AbsoluteSize
+			local hidden = button.kind == "ballCam" and not frame.Visible
 			TouchControlsMath.setRect(
 				touchModel,
 				button.kind,
-				{ x = pos.X, y = pos.Y, width = size.X, height = size.Y }
+				if hidden then nil else { x = pos.X, y = pos.Y, width = size.X, height = size.Y }
 			)
 		end
 	end
@@ -386,6 +412,10 @@ function TouchControls.create(options: Options?): Controller
 		end
 		if edges.pressed.fire then
 			firePulse = true
+		end
+		if edges.pressed.ballCam then
+			BallCamState.toggle()
+			refreshBallCamButton()
 		end
 		applyVisuals()
 		-- Last, because pausing resets these controls
@@ -473,6 +503,7 @@ function TouchControls.create(options: Options?): Controller
 		arrowGroup.Visible = visible.arrowButtons
 		gui:SetAttribute("TouchControlsMode", activeMode)
 		refreshHudButtons()
+		refreshBallCamButton()
 		applyVisuals()
 	end
 
@@ -621,6 +652,7 @@ function TouchControls.create(options: Options?): Controller
 		RunService.RenderStepped:Connect(function()
 			if gui.Enabled then
 				refreshHudButtons()
+				refreshBallCamButton()
 			end
 		end)
 	)

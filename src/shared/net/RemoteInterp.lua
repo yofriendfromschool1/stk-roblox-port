@@ -2,7 +2,8 @@
 -- src/shared/net/RemoteInterp.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Pure Luau remote-kart snapshot interpolation buffer (zero Roblox API).
--- Supports sorted insert, stale drop, bracketed lerp/slerp, and 200 ms bounded extrapolation.
+-- Supports sorted insert, stale drop, bracketed Hermite (lerp without velocities) / slerp, and 60 ms
+-- bounded extrapolation over lost snapshots.
 
 local Math3D = require("../sim/Math3D")
 
@@ -33,7 +34,30 @@ export type Buffer = {
 local RemoteInterp = {}
 
 RemoteInterp.DEFAULT_INTERP_DELAY_SEC = 0.10
-RemoteInterp.MAX_EXTRAPOLATION_SEC = 0.20
+RemoteInterp.MAX_EXTRAPOLATION_SEC = 0.06
+-- A bracket farther apart than this (plus what 200 m/s would cover) is a teleport, not motion.
+local TELEPORT_METERS = 8.0
+local TELEPORT_SPEED = 200.0
+-- Velocities say nothing useful about a gap longer than this.
+local MAX_HERMITE_SPAN_SEC = 0.25
+
+local function hermite(a: Snapshot, b: Snapshot, alpha: number, span: number): Vec3
+	local va, vb = a.vel, b.vel
+	if va == nil or vb == nil or span > MAX_HERMITE_SPAN_SEC then
+		return Math3D.vecLerp(a.pos, b.pos, alpha)
+	end
+	local t2 = alpha * alpha
+	local t3 = t2 * alpha
+	local h00 = 2 * t3 - 3 * t2 + 1
+	local h10 = (t3 - 2 * t2 + alpha) * span
+	local h01 = -2 * t3 + 3 * t2
+	local h11 = (t3 - t2) * span
+	return {
+		x = h00 * a.pos.x + h10 * va.x + h01 * b.pos.x + h11 * vb.x,
+		y = h00 * a.pos.y + h10 * va.y + h01 * b.pos.y + h11 * vb.y,
+		z = h00 * a.pos.z + h10 * va.z + h01 * b.pos.z + h11 * vb.z,
+	}
+end
 
 function RemoteInterp.createBuffer(maxSamples: number?): Buffer
 	return {
@@ -129,8 +153,11 @@ function RemoteInterp.sample(buf: Buffer, renderTime: number): SampledPose?
 		if renderTime >= a.serverTime and renderTime <= b.serverTime then
 			local span = b.serverTime - a.serverTime
 			local alpha = if span > 1e-6 then math.clamp((renderTime - a.serverTime) / span, 0.0, 1.0) else 0.0
+			if Math3D.len(Math3D.sub(b.pos, a.pos)) > TELEPORT_METERS + TELEPORT_SPEED * span then
+				alpha = if alpha < 1.0 then 0.0 else 1.0
+			end
 			return {
-				pos = Math3D.vecLerp(a.pos, b.pos, alpha),
+				pos = hermite(a, b, alpha, span),
 				rot = Math3D.quatSlerp(a.rot, b.rot, alpha),
 				speed = a.speed + (b.speed - a.speed) * alpha,
 				steer = a.steer + (b.steer - a.steer) * alpha,

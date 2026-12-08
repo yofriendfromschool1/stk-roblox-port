@@ -7,6 +7,7 @@ local ItemEffectState = require("../sim/ItemEffectState")
 local ItemTuning = require("../ItemTuning")
 local ItemWorld = require("../items/ItemWorld")
 local KartSolver = require("../sim/KartSolver")
+local NetCodec = require("./NetCodec")
 local KartTuning = require("../KartTuning")
 local MaxSpeed = require("../kart/MaxSpeed")
 local RaceState = require("../sim/RaceState")
@@ -81,6 +82,22 @@ export type TelemetryPacket = {
 	resetNotice: string,
 	netState: KartSolver.NetState,
 	remoteKarts: { RemoteKartState }?,
+	-- Input jitter buffer report for the client's lead controller and round-trip estimate
+	net: SnapshotNetInfo?,
+	-- Soccer ball / puck at the same tick as netState (SoccerBall.capture layout, 14 numbers)
+	ball: { number }?,
+}
+
+export type SnapshotNetInfo = {
+	minDepth: number,
+	epoch: number,
+	echoMs: number?,
+	holdMs: number,
+}
+
+export type SnapshotExtra = {
+	net: SnapshotNetInfo?,
+	ball: { number }?,
 }
 
 local SKID_CONTROLS: { Skidding.SkidControl } = { "NONE", "NO_DIRECTION", "LEFT", "RIGHT" }
@@ -132,7 +149,14 @@ for idx, kid in ipairs(KartTuning.KART_ORDER) do
 	KART_ID_TO_IDX[kid] = idx
 end
 
-local CORE_HEADER_BYTES = 306
+-- 18 B tick header + 7 B net info + 288 B fixed local kart state
+local CORE_HEADER_BYTES = 313
+local BALL_BYTES = 36
+local NO_ECHO = 65535
+local EXT_BALL = 1
+local VELOCITY_SCALE = 100 -- 0.01 m/s steps
+local STEER_SCALE = 10000
+local BALL_SPIN_SCALE = 200 -- 0.005 rad/s steps
 local ITEM_EFFECT_BASE_BYTES = 12
 local ITEM_EFFECT_EXPLOSION_BYTES = 88
 local ITEM_EFFECT_RESCUE_BYTES = 116
@@ -150,7 +174,15 @@ local FLYABLE_CUSTOM_PHYS_BYTES = 12
 local FLYABLE_TARGET_BYTES = 8
 local FLYABLE_RUBBER_BYTES = 16
 local FLYABLE_PLUNGER_BYTES = 23
-local REMOTE_KART_FIXED_BYTES = 80
+-- Remote karts are presentation and near-field prediction only, so their pose is quantized.
+local REMOTE_KART_FIXED_BYTES = 41
+local REMOTE_HAS_PLUNGER = 1
+local REMOTE_HAS_IMPULSE = 2
+local REMOTE_HAS_SLIPSTREAM = 4
+local REMOTE_HAS_ATTACH_TICKS = 8
+local REMOTE_HAS_FINISH = 16
+local REMOTE_HAS_BEST_LAP = 32
+local REMOTE_HAS_RESCUE = 64
 local SLIPSTREAM_BYTES = 65
 
 local function defaultFlyablePhys(kind: Flyable.FlyableKind): (number, number, number)
@@ -215,7 +247,7 @@ end
 local GreyboxProtocol = {}
 
 GreyboxProtocol.REMOTES_FOLDER = "OpenKartRemotes"
-GreyboxProtocol.INPUT_REMOTE = "KartInput"
+GreyboxProtocol.INPUT_REMOTE = "KartInputU" -- UnreliableRemoteEvent, NetCodec buffer
 GreyboxProtocol.TELEMETRY_REMOTE = "KartTelemetry"
 GreyboxProtocol.CLIENT_ASSETS_LOADED_REMOTE = "ClientAssetsLoaded"
 GreyboxProtocol.HORN_REMOTE = "KartHorn"
@@ -319,6 +351,331 @@ local function isSlipstreamStateActive(ss: Slipstream.NetSlipstreamState?): bool
 		or ss.inOuterQuad
 end
 
+-- Kart ids travel as a tag plus a number: "ai_N" and numeric user ids cover every real kart.
+local function encodeRemoteId(id: string): (number, number)
+	local aiNum = tonumber(string.match(id, "^ai_(%d+)$"))
+	if aiNum ~= nil and aiNum <= 255 and id == "ai_" .. tostring(aiNum) then
+		return 0, aiNum
+	end
+	local num = tonumber(id)
+	if num ~= nil and string.format("%.0f", num) == id then
+		return 1, num
+	end
+	return 2, 0
+end
+
+local function remoteIdBytes(id: string): number
+	local kind = encodeRemoteId(id)
+	if kind == 0 then
+		return 2
+	elseif kind == 1 then
+		return 9
+	end
+	return 2 + math.min(#id, 255)
+end
+
+local function remotePresence(rk: RemoteKartState): (number, number)
+	local flags, size = 0, 0
+	if rk.plungerFaceTicks ~= 0 then
+		flags += REMOTE_HAS_PLUNGER
+		size += 2
+	end
+	if (rk.timedImpulseTicks or 0) ~= 0 then
+		flags += REMOTE_HAS_IMPULSE
+		size += 2
+	end
+	if (rk.slipstreamTime or 0) > 0 or (rk.slipstreamBonusTime or 0) > 0 then
+		flags += REMOTE_HAS_SLIPSTREAM
+		size += 2
+	end
+	if (rk.attachmentTicksLeft or 0) ~= 0 then
+		flags += REMOTE_HAS_ATTACH_TICKS
+		size += 2
+	end
+	if (rk.finishTick or -1) ~= -1 then
+		flags += REMOTE_HAS_FINISH
+		size += 4
+	end
+	if (rk.bestLapTicks or -1) ~= -1 then
+		flags += REMOTE_HAS_BEST_LAP
+		size += 4
+	end
+	if (rk.rescueTicks or 0) > 0 then
+		flags += REMOTE_HAS_RESCUE
+		size += 2
+	end
+	return flags, size
+end
+
+local function remoteKartBytes(rk: RemoteKartState): number
+	local _, optional = remotePresence(rk)
+	local swatter = if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER then REMOTE_SWATTER_BYTES else 0
+	return remoteIdBytes(rk.id) + REMOTE_KART_FIXED_BYTES + optional + swatter
+end
+
+local function writeRemoteKart(buf: buffer, off: number, rk: RemoteKartState): number
+	local kind, num = encodeRemoteId(rk.id)
+	buffer.writeu8(buf, off, kind)
+	if kind == 0 then
+		buffer.writeu8(buf, off + 1, num)
+		off += 2
+	elseif kind == 1 then
+		buffer.writef64(buf, off + 1, num)
+		off += 9
+	else
+		local rid = string.sub(rk.id, 1, 255)
+		buffer.writeu8(buf, off + 1, #rid)
+		buffer.writestring(buf, off + 2, rid)
+		off += 2 + #rid
+	end
+
+	buffer.writef32(buf, off, rk.pos[1])
+	buffer.writef32(buf, off + 4, rk.pos[2])
+	buffer.writef32(buf, off + 8, rk.pos[3])
+	buffer.writeu32(buf, off + 12, NetCodec.packQuat(rk.rot[1], rk.rot[2], rk.rot[3], rk.rot[4]))
+	local rv = rk.linVel
+	for axis = 1, 3 do
+		buffer.writei16(buf, off + 14 + axis * 2, clampI16((if rv then (rv[axis] or 0) else 0) * VELOCITY_SCALE))
+	end
+	buffer.writei16(buf, off + 22, clampI16(rk.speed * VELOCITY_SCALE))
+	buffer.writei16(buf, off + 24, clampI16(rk.steer * STEER_SCALE))
+
+	local skidTierBits = bit32.lshift(math.clamp(rk.skidTier or 0, 0, 3), 3)
+	local skidStateKey: Skidding.SkidStateName = rk.skidState or "SKID_NONE"
+	local skidStateId = SKID_STATE_TO_ID[skidStateKey] or 1
+	local rkFlags = (if rk.isSquashed then 1 else 0)
+		+ (if rk.raceFinished then 2 else 0)
+		+ (if rk.nitroActive then 4 else 0)
+		+ skidTierBits
+		+ bit32.lshift(skidStateId, 5)
+	buffer.writeu8(buf, off + 26, rkFlags)
+	local heldCode = encodeHeldThrottle(rk.heldAccel or 0.0, rk.heldBrake == true)
+	local rankBits = math.clamp(math.round(rk.rank), 0, RANK_MASK)
+	buffer.writeu8(buf, off + 27, rankBits + bit32.lshift(heldCode, HELD_SHIFT))
+	buffer.writei8(buf, off + 28, clampI8(rk.lap or -1))
+	buffer.writeu16(buf, off + 29, clampU16(rk.trackNodeIdx or 1))
+	buffer.writeu8(buf, off + 31, clampU8(rk.nextCheckpoint or 0))
+	local kartIdxByte = bit32.band(KART_ID_TO_IDX[rk.kartId or "tux"] or 16, 31)
+	local varBits = bit32.lshift(math.clamp((rk.skinVariantIdx or 1) - 1, 0, 7), 5)
+	buffer.writeu8(buf, off + 32, kartIdxByte + varBits)
+	-- Bits 0-3 held powerup (ids <= 10), bit 4 in a cannon, bit 5 gum from Nolok, bit 6 gum stuck,
+	-- bit 7 exploding.
+	local hpByte = bit32.band(clampU8(rk.heldPowerup or 0), 15)
+		+ (if rk.isCannon then 16 else 0)
+		+ (if rk.bubblegumNolok then 32 else 0)
+		+ (if rk.bubblegumStuck then 64 else 0)
+		+ (if rk.isExploding then 128 else 0)
+	buffer.writeu8(buf, off + 33, hpByte)
+	buffer.writeu8(buf, off + 34, clampU8(rk.heldPowerupCount or 0))
+	buffer.writei32(buf, off + 35, clampI32(rk.lapStartTick or 240))
+	buffer.writeu8(buf, off + 39, clampU8(rk.attachmentType))
+	local presence = remotePresence(rk)
+	buffer.writeu8(buf, off + 40, presence)
+	off += REMOTE_KART_FIXED_BYTES
+
+	if bit32.btest(presence, REMOTE_HAS_PLUNGER) then
+		buffer.writei16(buf, off, clampI16(rk.plungerFaceTicks))
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_IMPULSE) then
+		buffer.writei16(buf, off, clampI16(rk.timedImpulseTicks or 0))
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_SLIPSTREAM) then
+		buffer.writeu8(buf, off, clampU8(math.max(0, rk.slipstreamTime or 0) * (255 / 8.0)))
+		buffer.writeu8(buf, off + 1, clampU8(math.max(0, rk.slipstreamBonusTime or 0) * (255 / 8.0)))
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_ATTACH_TICKS) then
+		buffer.writei16(buf, off, clampI16(rk.attachmentTicksLeft or 0))
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_FINISH) then
+		buffer.writei32(buf, off, clampI32(rk.finishTick or -1))
+		off += 4
+	end
+	if bit32.btest(presence, REMOTE_HAS_BEST_LAP) then
+		buffer.writei32(buf, off, clampI32(rk.bestLapTicks or -1))
+		off += 4
+	end
+	if bit32.btest(presence, REMOTE_HAS_RESCUE) then
+		buffer.writeu16(buf, off, clampU16(rk.rescueTicks or 0))
+		off += 2
+	end
+
+	if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
+		-- Bit 3 says a target exists, so a bearing of exactly 0 is not mistaken for "no target".
+		local rSwFlags = bit32.band(rk.swatterPhase or 0, 3)
+			+ (if rk.swatterBombMode then 4 else 0)
+			+ (if rk.swatterHasTarget then 8 else 0)
+		buffer.writeu8(buf, off, rSwFlags)
+		buffer.writei16(buf, off + 1, clampI16(rk.swatterAnimTicks or 0))
+		local clampedYaw = math.clamp(rk.swatterTargetYawRad or 0.0, -math.pi, math.pi)
+		buffer.writei16(buf, off + 3, clampI16(clampedYaw * 10000.0))
+		off += REMOTE_SWATTER_BYTES
+	end
+	return off
+end
+
+local function readRemoteKart(buf: buffer, off: number, bufLen: number): (RemoteKartState?, number)
+	if off + 2 > bufLen then
+		return nil, off
+	end
+	local kind = buffer.readu8(buf, off)
+	local id: string
+	if kind == 0 then
+		id = "ai_" .. tostring(buffer.readu8(buf, off + 1))
+		off += 2
+	elseif kind == 1 then
+		if off + 9 > bufLen then
+			return nil, off
+		end
+		id = string.format("%.0f", buffer.readf64(buf, off + 1))
+		off += 9
+	else
+		local idLen = buffer.readu8(buf, off + 1)
+		if off + 2 + idLen > bufLen then
+			return nil, off
+		end
+		id = buffer.readstring(buf, off + 2, idLen)
+		off += 2 + idLen
+	end
+	if off + REMOTE_KART_FIXED_BYTES > bufLen then
+		return nil, off
+	end
+	local rkFlags = buffer.readu8(buf, off + 26)
+	local rankByte = buffer.readu8(buf, off + 27)
+	local heldCode = bit32.rshift(rankByte, HELD_SHIFT)
+	local kartByte = buffer.readu8(buf, off + 32)
+	local hpByte = buffer.readu8(buf, off + 33)
+	local presence = buffer.readu8(buf, off + 40)
+	local qw, qx, qy, qz = NetCodec.unpackQuat(buffer.readu32(buf, off + 12))
+	local rk: RemoteKartState = {
+		id = id,
+		pos = { buffer.readf32(buf, off), buffer.readf32(buf, off + 4), buffer.readf32(buf, off + 8) },
+		rot = { qw, qx, qy, qz },
+		linVel = {
+			buffer.readi16(buf, off + 16) / VELOCITY_SCALE,
+			buffer.readi16(buf, off + 18) / VELOCITY_SCALE,
+			buffer.readi16(buf, off + 20) / VELOCITY_SCALE,
+		},
+		speed = buffer.readi16(buf, off + 22) / VELOCITY_SCALE,
+		steer = buffer.readi16(buf, off + 24) / STEER_SCALE,
+		attachmentType = buffer.readu8(buf, off + 39),
+		attachmentTicksLeft = 0,
+		plungerFaceTicks = 0,
+		timedImpulseTicks = 0,
+		isSquashed = bit32.btest(rkFlags, 1),
+		raceFinished = bit32.btest(rkFlags, 2),
+		nitroActive = bit32.btest(rkFlags, 4),
+		skidTier = bit32.band(bit32.rshift(rkFlags, 3), 3),
+		skidState = SKID_STATES[bit32.band(bit32.rshift(rkFlags, 5), 7)] or "SKID_NONE",
+		rank = bit32.band(rankByte, RANK_MASK),
+		heldAccel = if heldCode == HELD_FULL_THROTTLE then 1.0 elseif heldCode == HELD_HALF_THROTTLE then 0.5 else 0.0,
+		heldBrake = heldCode == HELD_BRAKE,
+		lap = buffer.readi8(buf, off + 28),
+		trackNodeIdx = buffer.readu16(buf, off + 29),
+		nextCheckpoint = buffer.readu8(buf, off + 31),
+		kartId = KartTuning.KART_ORDER[bit32.band(kartByte, 31)] or "tux",
+		skinVariantIdx = math.clamp(bit32.rshift(kartByte, 5) + 1, 1, 6),
+		heldPowerup = bit32.band(hpByte, 15),
+		isCannon = bit32.btest(hpByte, 16),
+		bubblegumNolok = bit32.btest(hpByte, 32),
+		bubblegumStuck = bit32.btest(hpByte, 64),
+		isExploding = bit32.btest(hpByte, 128),
+		heldPowerupCount = buffer.readu8(buf, off + 34),
+		lapStartTick = buffer.readi32(buf, off + 35),
+		finishTick = -1,
+		bestLapTicks = -1,
+		rescueTicks = 0,
+		slipstreamTime = 0,
+		slipstreamBonusTime = 0,
+	}
+	off += REMOTE_KART_FIXED_BYTES
+
+	local optional = (if bit32.btest(presence, REMOTE_HAS_PLUNGER) then 2 else 0)
+		+ (if bit32.btest(presence, REMOTE_HAS_IMPULSE) then 2 else 0)
+		+ (if bit32.btest(presence, REMOTE_HAS_SLIPSTREAM) then 2 else 0)
+		+ (if bit32.btest(presence, REMOTE_HAS_ATTACH_TICKS) then 2 else 0)
+		+ (if bit32.btest(presence, REMOTE_HAS_FINISH) then 4 else 0)
+		+ (if bit32.btest(presence, REMOTE_HAS_BEST_LAP) then 4 else 0)
+		+ (if bit32.btest(presence, REMOTE_HAS_RESCUE) then 2 else 0)
+	local swatter = rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER
+	if off + optional + (if swatter then REMOTE_SWATTER_BYTES else 0) > bufLen then
+		return nil, off
+	end
+	if bit32.btest(presence, REMOTE_HAS_PLUNGER) then
+		rk.plungerFaceTicks = buffer.readi16(buf, off)
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_IMPULSE) then
+		rk.timedImpulseTicks = buffer.readi16(buf, off)
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_SLIPSTREAM) then
+		rk.slipstreamTime = buffer.readu8(buf, off) * (8.0 / 255)
+		rk.slipstreamBonusTime = buffer.readu8(buf, off + 1) * (8.0 / 255)
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_ATTACH_TICKS) then
+		rk.attachmentTicksLeft = buffer.readi16(buf, off)
+		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_FINISH) then
+		rk.finishTick = buffer.readi32(buf, off)
+		off += 4
+	end
+	if bit32.btest(presence, REMOTE_HAS_BEST_LAP) then
+		rk.bestLapTicks = buffer.readi32(buf, off)
+		off += 4
+	end
+	if bit32.btest(presence, REMOTE_HAS_RESCUE) then
+		rk.rescueTicks = buffer.readu16(buf, off)
+		off += 2
+	end
+	if swatter then
+		local rSwFlags = buffer.readu8(buf, off)
+		rk.swatterPhase = bit32.band(rSwFlags, 3)
+		rk.swatterBombMode = bit32.btest(rSwFlags, 4)
+		rk.swatterHasTarget = bit32.btest(rSwFlags, 8)
+		rk.swatterAnimTicks = buffer.readi16(buf, off + 1)
+		rk.swatterTargetYawRad = buffer.readi16(buf, off + 3) / 10000.0
+		off += REMOTE_SWATTER_BYTES
+	end
+	return rk, off
+end
+
+local function writeBall(buf: buffer, off: number, ball: { number })
+	for i = 1, 6 do
+		buffer.writef32(buf, off + (i - 1) * 4, ball[i])
+	end
+	buffer.writeu32(buf, off + 24, NetCodec.packQuat(ball[7], ball[8], ball[9], ball[10]))
+	for i = 0, 2 do
+		buffer.writei16(buf, off + 28 + i * 2, clampI16(ball[11 + i] * BALL_SPIN_SCALE))
+	end
+	buffer.writei16(buf, off + 34, clampI16(ball[14]))
+end
+
+local function readBall(buf: buffer, off: number): { number }
+	local qw, qx, qy, qz = NetCodec.unpackQuat(buffer.readu32(buf, off + 24))
+	return {
+		buffer.readf32(buf, off),
+		buffer.readf32(buf, off + 4),
+		buffer.readf32(buf, off + 8),
+		buffer.readf32(buf, off + 12),
+		buffer.readf32(buf, off + 16),
+		buffer.readf32(buf, off + 20),
+		qw,
+		qx,
+		qy,
+		qz,
+		buffer.readi16(buf, off + 28) / BALL_SPIN_SCALE,
+		buffer.readi16(buf, off + 30) / BALL_SPIN_SCALE,
+		buffer.readi16(buf, off + 32) / BALL_SPIN_SCALE,
+		buffer.readi16(buf, off + 34),
+	}
+end
+
 -- Pack authoritative snapshot into a compact binary Luau buffer well below UnreliableRemoteEvent's ~900-byte limit.
 function GreyboxProtocol.packSnapshot(
 	tick: number,
@@ -327,7 +684,8 @@ function GreyboxProtocol.packSnapshot(
 	ns: KartSolver.NetState,
 	resetNotice: string,
 	remoteKarts: { RemoteKartState }?,
-	serverTime: number?
+	serverTime: number?,
+	extra: SnapshotExtra?
 ): (buffer, string?)
 	local eff = ns.itemEffect
 	local hasItemEffect = isItemEffectActive(eff)
@@ -370,17 +728,15 @@ function GreyboxProtocol.packSnapshot(
 		end
 	end
 
-	local remoteIds: { string } = {}
 	if hasRemoteKarts and remoteKarts ~= nil then
 		totalBytes += 1
 		for idx = 1, nRemotes do
-			local rid = string.sub(remoteKarts[idx].id, 1, 255)
-			remoteIds[idx] = rid
-			totalBytes += 1 + #rid + REMOTE_KART_FIXED_BYTES
-			if remoteKarts[idx].attachmentType == ItemTuning.ATTACHMENT_SWATTER then
-				totalBytes += REMOTE_SWATTER_BYTES
-			end
+			totalBytes += remoteKartBytes(remoteKarts[idx])
 		end
+	end
+	local ball = if extra ~= nil then extra.ball else nil
+	if ball ~= nil then
+		totalBytes += BALL_BYTES
 	end
 
 	local buf = buffer.create(totalBytes)
@@ -394,6 +750,20 @@ function GreyboxProtocol.packSnapshot(
 	off += 2
 	buffer.writef64(buf, off, serverTime or 0.0)
 	off += 8
+
+	local net = if extra ~= nil then extra.net else nil
+	buffer.writei8(buf, off, clampI8(if net ~= nil then net.minDepth else 0))
+	buffer.writeu8(buf, off + 1, clampU8(if net ~= nil then net.epoch else 0))
+	local echoMs = if net ~= nil then net.echoMs else nil
+	buffer.writeu16(buf, off + 2, if echoMs ~= nil then clampU16(echoMs) else 0)
+	local holdMs = if net ~= nil and echoMs ~= nil then math.clamp(net.holdMs, 0, NO_ECHO - 1) else NO_ECHO
+	buffer.writeu16(buf, off + 4, clampU16(holdMs))
+	buffer.writeu8(buf, off + 6, if ball ~= nil then EXT_BALL else 0)
+	off += 7
+	if ball ~= nil then
+		writeBall(buf, off, ball)
+		off += BALL_BYTES
+	end
 
 	-- 13 f64 kinematics for exact deterministic replay (104 B)
 	buffer.writef64(buf, off, ns.pos[1])
@@ -756,74 +1126,7 @@ function GreyboxProtocol.packSnapshot(
 		buffer.writeu8(buf, off, nRemotes)
 		off += 1
 		for idx = 1, nRemotes do
-			local rk = remoteKarts[idx]
-			local rid = remoteIds[idx]
-			local idLen = #rid
-			buffer.writeu8(buf, off, idLen)
-			buffer.writestring(buf, off + 1, rid)
-			local rOff = off + 1 + idLen
-			buffer.writef32(buf, rOff, rk.pos[1])
-			buffer.writef32(buf, rOff + 4, rk.pos[2])
-			buffer.writef32(buf, rOff + 8, rk.pos[3])
-			buffer.writef32(buf, rOff + 12, rk.rot[1])
-			buffer.writef32(buf, rOff + 16, rk.rot[2])
-			buffer.writef32(buf, rOff + 20, rk.rot[3])
-			buffer.writef32(buf, rOff + 24, rk.rot[4])
-			local rv = rk.linVel
-			buffer.writef32(buf, rOff + 28, if rv then (rv[1] or 0) else 0)
-			buffer.writef32(buf, rOff + 32, if rv then (rv[2] or 0) else 0)
-			buffer.writef32(buf, rOff + 36, if rv then (rv[3] or 0) else 0)
-			buffer.writef32(buf, rOff + 40, rk.speed)
-			buffer.writef32(buf, rOff + 44, rk.steer)
-			buffer.writeu8(buf, rOff + 48, clampU8(rk.attachmentType))
-			buffer.writei16(buf, rOff + 49, clampI16(rk.plungerFaceTicks))
-			buffer.writei16(buf, rOff + 51, clampI16(rk.timedImpulseTicks or 0))
-			local skidTierBits = bit32.lshift(math.clamp(rk.skidTier or 0, 0, 3), 3)
-			local skidStateKey: Skidding.SkidStateName = rk.skidState or "SKID_NONE"
-			local skidStateId = SKID_STATE_TO_ID[skidStateKey] or 1
-			local rkFlags = (if rk.isSquashed then 1 else 0)
-				+ (if rk.raceFinished then 2 else 0)
-				+ (if rk.nitroActive then 4 else 0)
-				+ skidTierBits
-				+ bit32.lshift(skidStateId, 5)
-			buffer.writeu8(buf, rOff + 53, rkFlags)
-			local heldCode = encodeHeldThrottle(rk.heldAccel or 0.0, rk.heldBrake == true)
-			local rankBits = math.clamp(math.round(rk.rank), 0, RANK_MASK)
-			buffer.writeu8(buf, rOff + 54, rankBits + bit32.lshift(heldCode, HELD_SHIFT))
-			buffer.writei8(buf, rOff + 55, clampI8(rk.lap or -1))
-			buffer.writeu16(buf, rOff + 56, clampU16(rk.trackNodeIdx or 1))
-			buffer.writeu8(buf, rOff + 58, clampU8(math.max(0, rk.slipstreamTime or 0) * (255 / 8.0)))
-			buffer.writeu8(buf, rOff + 59, clampU8(math.max(0, rk.slipstreamBonusTime or 0) * (255 / 8.0)))
-			buffer.writei16(buf, rOff + 60, clampI16(rk.attachmentTicksLeft or 0))
-			buffer.writeu8(buf, rOff + 62, clampU8(rk.nextCheckpoint or 0))
-			buffer.writei32(buf, rOff + 63, clampI32(rk.finishTick or -1))
-			local kartIdxByte = bit32.band(KART_ID_TO_IDX[rk.kartId or "tux"] or 16, 31)
-			local varBits = bit32.lshift(math.clamp((rk.skinVariantIdx or 1) - 1, 0, 7), 5)
-			buffer.writeu8(buf, rOff + 67, kartIdxByte + varBits)
-			buffer.writei32(buf, rOff + 68, clampI32(rk.bestLapTicks or -1))
-			buffer.writeu16(buf, rOff + 72, clampU16(rk.rescueTicks or 0))
-			-- Bits 0-3 held powerup (ids <= 10), bit 4 in a cannon, bit 5 gum from Nolok, bit 6 gum stuck,
-			-- bit 7 exploding.
-			local hpByte = bit32.band(clampU8(rk.heldPowerup or 0), 15)
-				+ (if rk.isCannon then 16 else 0)
-				+ (if rk.bubblegumNolok then 32 else 0)
-				+ (if rk.bubblegumStuck then 64 else 0)
-				+ (if rk.isExploding then 128 else 0)
-			buffer.writeu8(buf, rOff + 74, hpByte)
-			buffer.writeu8(buf, rOff + 75, clampU8(rk.heldPowerupCount or 0))
-			buffer.writei32(buf, rOff + 76, clampI32(rk.lapStartTick or 240))
-			off = rOff + REMOTE_KART_FIXED_BYTES
-			if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
-				-- Bit 3 says a target exists, so a bearing of exactly 0 is not mistaken for "no target".
-				local rSwFlags = bit32.band(rk.swatterPhase or 0, 3)
-					+ (if rk.swatterBombMode then 4 else 0)
-					+ (if rk.swatterHasTarget then 8 else 0)
-				buffer.writeu8(buf, off, rSwFlags)
-				buffer.writei16(buf, off + 1, clampI16(rk.swatterAnimTicks or 0))
-				local clampedYaw = math.clamp(rk.swatterTargetYawRad or 0.0, -math.pi, math.pi)
-				buffer.writei16(buf, off + 3, clampI16(clampedYaw * 10000.0))
-				off += REMOTE_SWATTER_BYTES
-			end
+			off = writeRemoteKart(buf, off, remoteKarts[idx])
 		end
 	end
 
@@ -848,6 +1151,24 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 	local resetSeq = buffer.readu16(buf, off + 8)
 	local serverTime = buffer.readf64(buf, off + 10)
 	off += 18
+
+	local holdRaw = buffer.readu16(buf, off + 4)
+	local netInfo: SnapshotNetInfo = {
+		minDepth = buffer.readi8(buf, off),
+		epoch = buffer.readu8(buf, off + 1),
+		echoMs = if holdRaw ~= NO_ECHO then buffer.readu16(buf, off + 2) else nil,
+		holdMs = if holdRaw ~= NO_ECHO then holdRaw else 0,
+	}
+	local extFlags = buffer.readu8(buf, off + 6)
+	off += 7
+	local ball: { number }? = nil
+	if bit32.btest(extFlags, EXT_BALL) then
+		if bufLen < CORE_HEADER_BYTES + BALL_BYTES + 1 then
+			return nil
+		end
+		ball = readBall(buf, off)
+		off += BALL_BYTES
+	end
 
 	local pos = { buffer.readf64(buf, off), buffer.readf64(buf, off + 8), buffer.readf64(buf, off + 16) }
 	local rot = {
@@ -1444,92 +1765,12 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		off += 1
 		local rList: { RemoteKartState } = table.create(nRem)
 		for _ = 1, nRem do
-			if off + 1 > bufLen then
+			local rk, nextOff = readRemoteKart(buf, off, bufLen)
+			if rk == nil then
 				return nil
 			end
-			local idLen = buffer.readu8(buf, off)
-			if off + 1 + idLen + REMOTE_KART_FIXED_BYTES > bufLen then
-				return nil
-			end
-			local rid = buffer.readstring(buf, off + 1, idLen)
-			local rOff = off + 1 + idLen
-			local rkFlags = buffer.readu8(buf, rOff + 53)
-			local rAttachType = buffer.readu8(buf, rOff + 48)
-			local rNextOff = rOff + REMOTE_KART_FIXED_BYTES
-			local rRankByte = buffer.readu8(buf, rOff + 54)
-			local heldCode = bit32.rshift(rRankByte, HELD_SHIFT)
-			local rSwPhase: number? = nil
-			local rSwAnimTicks: number? = nil
-			local rSwBombMode: boolean? = nil
-			local rSwHasTarget: boolean? = nil
-			local rSwTargetYawRad: number? = nil
-			if rAttachType == ItemTuning.ATTACHMENT_SWATTER then
-				if rNextOff + REMOTE_SWATTER_BYTES > bufLen then
-					return nil
-				end
-				local rSwFlags = buffer.readu8(buf, rNextOff)
-				rSwPhase = bit32.band(rSwFlags, 3)
-				rSwBombMode = bit32.btest(rSwFlags, 4)
-				rSwHasTarget = bit32.btest(rSwFlags, 8)
-				rSwAnimTicks = buffer.readi16(buf, rNextOff + 1)
-				rSwTargetYawRad = buffer.readi16(buf, rNextOff + 3) / 10000.0
-				rNextOff += REMOTE_SWATTER_BYTES
-			end
-			table.insert(rList, {
-				id = rid,
-				pos = { buffer.readf32(buf, rOff), buffer.readf32(buf, rOff + 4), buffer.readf32(buf, rOff + 8) },
-				rot = {
-					buffer.readf32(buf, rOff + 12),
-					buffer.readf32(buf, rOff + 16),
-					buffer.readf32(buf, rOff + 20),
-					buffer.readf32(buf, rOff + 24),
-				},
-				linVel = {
-					buffer.readf32(buf, rOff + 28),
-					buffer.readf32(buf, rOff + 32),
-					buffer.readf32(buf, rOff + 36),
-				},
-				speed = buffer.readf32(buf, rOff + 40),
-				steer = buffer.readf32(buf, rOff + 44),
-				attachmentType = rAttachType,
-				swatterPhase = rSwPhase,
-				swatterAnimTicks = rSwAnimTicks,
-				swatterBombMode = rSwBombMode,
-				swatterHasTarget = rSwHasTarget,
-				swatterTargetYawRad = rSwTargetYawRad,
-				plungerFaceTicks = buffer.readi16(buf, rOff + 49),
-				timedImpulseTicks = buffer.readi16(buf, rOff + 51),
-				isSquashed = bit32.btest(rkFlags, 1),
-				raceFinished = bit32.btest(rkFlags, 2),
-				nitroActive = bit32.btest(rkFlags, 4),
-				skidTier = bit32.band(bit32.rshift(rkFlags, 3), 3),
-				skidState = SKID_STATES[bit32.band(bit32.rshift(rkFlags, 5), 7)] or "SKID_NONE",
-				rank = bit32.band(rRankByte, RANK_MASK),
-				heldAccel = if heldCode == HELD_FULL_THROTTLE
-					then 1.0
-					elseif heldCode == HELD_HALF_THROTTLE then 0.5
-					else 0.0,
-				heldBrake = heldCode == HELD_BRAKE,
-				lap = buffer.readi8(buf, rOff + 55),
-				trackNodeIdx = buffer.readu16(buf, rOff + 56),
-				slipstreamTime = buffer.readu8(buf, rOff + 58) * (8.0 / 255),
-				slipstreamBonusTime = buffer.readu8(buf, rOff + 59) * (8.0 / 255),
-				attachmentTicksLeft = buffer.readi16(buf, rOff + 60),
-				nextCheckpoint = buffer.readu8(buf, rOff + 62),
-				finishTick = buffer.readi32(buf, rOff + 63),
-				kartId = KartTuning.KART_ORDER[bit32.band(buffer.readu8(buf, rOff + 67), 31)] or "tux",
-				bestLapTicks = buffer.readi32(buf, rOff + 68),
-				rescueTicks = buffer.readu16(buf, rOff + 72),
-				heldPowerup = bit32.band(buffer.readu8(buf, rOff + 74), 15),
-				isCannon = bit32.btest(buffer.readu8(buf, rOff + 74), 16),
-				heldPowerupCount = buffer.readu8(buf, rOff + 75),
-				lapStartTick = buffer.readi32(buf, rOff + 76),
-				isExploding = bit32.btest(buffer.readu8(buf, rOff + 74), 128),
-				bubblegumStuck = bit32.btest(buffer.readu8(buf, rOff + 74), 64),
-				bubblegumNolok = bit32.btest(buffer.readu8(buf, rOff + 74), 32),
-				skinVariantIdx = math.clamp(bit32.rshift(buffer.readu8(buf, rOff + 67), 5) + 1, 1, 6),
-			})
-			off = rNextOff
+			table.insert(rList, rk :: RemoteKartState)
+			off = nextOff
 		end
 		remoteKarts = rList
 	end
@@ -1612,6 +1853,8 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		resetNotice = if type(rawNotice) == "string" then rawNotice else "",
 		netState = netState,
 		remoteKarts = remoteKarts,
+		net = netInfo,
+		ball = ball,
 	}
 end
 

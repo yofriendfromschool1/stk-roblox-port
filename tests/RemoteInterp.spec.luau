@@ -48,7 +48,7 @@ table.insert(tests, {
 })
 
 table.insert(tests, {
-	name = "out-of-order insert sorts cleanly, stale snapshots drop, extrapolation caps at 200ms",
+	name = "out-of-order insert sorts cleanly, stale snapshots drop, extrapolation caps at 60ms",
 	fn = function()
 		local buf1 = RemoteInterp.createBuffer(3)
 		RemoteInterp.push(buf1, {
@@ -85,15 +85,15 @@ table.insert(tests, {
 			error("expected stale snapshot to be dropped")
 		end
 
-		-- Extrapolation at +0.10s and capped at +0.20s (vs +0.50s)
-		local e10 = RemoteInterp.sample(buf1, 3.10) :: RemoteInterp.SampledPose
-		assertNear(e10.pos.x, 31.0, 1e-5, "extrap 100ms")
+		-- Extrapolation at +0.04s and capped at +0.06s (vs +0.50s)
+		local e04 = RemoteInterp.sample(buf1, 3.04) :: RemoteInterp.SampledPose
+		assertNear(e04.pos.x, 30.4, 1e-5, "extrap 40ms")
 
-		local e20 = RemoteInterp.sample(buf1, 3.20) :: RemoteInterp.SampledPose
-		assertNear(e20.pos.x, 32.0, 1e-5, "extrap 200ms cap")
+		local e06 = RemoteInterp.sample(buf1, 3.06) :: RemoteInterp.SampledPose
+		assertNear(e06.pos.x, 30.6, 1e-5, "extrap 60ms cap")
 
 		local e50 = RemoteInterp.sample(buf1, 3.50) :: RemoteInterp.SampledPose
-		assertNear(e50.pos.x, 32.0, 1e-5, "extrap holds at 200ms")
+		assertNear(e50.pos.x, 30.6, 1e-5, "extrap holds at 60ms")
 
 		-- Identical output for identical buffers
 		local buf2 = RemoteInterp.createBuffer(3)
@@ -121,6 +121,40 @@ table.insert(tests, {
 		local a = RemoteInterp.sample(buf1, 2.35) :: RemoteInterp.SampledPose
 		local b = RemoteInterp.sample(buf2, 2.35) :: RemoteInterp.SampledPose
 		assertNear(a.pos.x, b.pos.x, 1e-6, "identical buffers produce identical output")
+	end,
+})
+
+local function sample(t: number, x: number, vx: number)
+	return {
+		serverTime = t,
+		pos = { x = x, y = 0, z = 0 },
+		rot = { w = 1, x = 0, y = 0, z = 0 },
+		vel = { x = vx, y = 0, z = 0 },
+		speed = vx,
+		steer = 0,
+	}
+end
+
+table.insert(tests, {
+	name = "replicated velocity makes the curve follow acceleration between snapshots",
+	fn = function()
+		-- x(t) = 15 t^2: a Hermite segment reproduces a parabola exactly, a lerp does not
+		local buf = RemoteInterp.createBuffer(4)
+		RemoteInterp.push(buf, sample(0.0, 0.0, 0.0))
+		RemoteInterp.push(buf, sample(0.2, 0.6, 6.0))
+		local mid = RemoteInterp.sample(buf, 0.1) :: RemoteInterp.SampledPose
+		assertNear(mid.pos.x, 0.15, 1e-9, "parabola midpoint")
+	end,
+})
+
+table.insert(tests, {
+	name = "a teleport holds the old pose instead of sliding across the map",
+	fn = function()
+		local buf = RemoteInterp.createBuffer(4)
+		RemoteInterp.push(buf, sample(1.0, 0.0, 10.0))
+		RemoteInterp.push(buf, sample(1.0 + 1 / 30, 80.0, 0.0))
+		local mid = RemoteInterp.sample(buf, 1.0 + 1 / 60) :: RemoteInterp.SampledPose
+		assertNear(mid.pos.x, 0.0, 1e-9, "held")
 	end,
 })
 

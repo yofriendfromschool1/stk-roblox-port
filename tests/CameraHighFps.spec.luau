@@ -5,11 +5,11 @@
 -- at 540 FPS and 60 FPS, including published-server correction bursts, and guards the 120 Hz solver
 -- against tick-to-tick chatter.
 
+local ServerInputBuffer = require("../src/shared/net/ServerInputBuffer")
 local CameraNormal = require("../src/shared/camera/CameraNormal")
 local CorrectionSpring = require("../src/shared/net/CorrectionSpring")
 local FixedStep = require("../src/shared/sim/FixedStep")
 local FrameTrace = require("../src/shared/camera/FrameTrace")
-local InputAckClock = require("../src/shared/net/InputAckClock")
 local KartSolver = require("../src/shared/sim/KartSolver")
 local KartTuning = require("../src/shared/KartTuning")
 local Math3D = require("../src/shared/sim/Math3D")
@@ -29,6 +29,9 @@ local DURATION = 4.0
 local SETTLE_SEC = 2.5
 -- Largest one-frame camera velocity change tolerated at 540 FPS, m/s
 local MAX_VELOCITY_STEP = 1.5
+-- The same while correcting 1.5 m errors: the spring's first-frame acceleration is omega^2 * error, so the
+-- 0.12 s decay chosen for 150 ms ping (omega 30) allows twice the old limit. A discontinuity is far above it.
+local MAX_BURST_VELOCITY_STEP = 3.0
 
 type MotionSample = { speed: number, yawRate: number, pitch: number, skid: number }
 type Motion = (t: number) -> MotionSample
@@ -381,10 +384,11 @@ type NetScenario = {
 -- The client reconciles at the start of a frame, then steps and sends every 4 or 5 ticks; the
 -- server simulates two ticks per Heartbeat and snapshots every four. Returns the largest
 -- correction after warm-up.
-local function largestCorrection(ackMode: "latestPacket" | "ackClock", net: NetScenario): number
-	local clock = InputAckClock.new()
-	local packets: { { seq: number, arrives: number } } = {}
+local function largestCorrection(ackMode: "latestPacket" | "buffer", net: NetScenario): number
+	local buffered = ServerInputBuffer.new()
+	local packets: { { packet: any, arrives: number } } = {}
 	local snapshots: { { pos: number, ack: number, arrives: number } } = {}
+	local frames: { any } = {}
 	local serverTick = 0
 	local latestSeq = 0
 	local clientSeq = 0
@@ -392,6 +396,7 @@ local function largestCorrection(ackMode: "latestPacket" | "ackClock", net: NetS
 	local nextSend = 1
 	local sent = 0
 	local largest = 0
+	local input = { accel = 1, brake = false, steer = 0, drift = false }
 	for tick = 1, 2400 do
 		if tick % net.clientStride == 0 then
 			while snapshots[1] ~= nil and snapshots[1].arrives <= tick do
@@ -402,26 +407,34 @@ local function largestCorrection(ackMode: "latestPacket" | "ackClock", net: NetS
 				end
 				clientPos = reconciled
 			end
-			clientSeq += net.clientStride
+			for _ = 1, net.clientStride do
+				clientSeq += 1
+				table.insert(frames, { seq = clientSeq, input = input })
+				if #frames > 32 then
+					table.remove(frames, 1)
+				end
+			end
 			clientPos += net.clientStride
 			if clientSeq >= nextSend then
 				sent += 1
 				local delay = net.latency + (sent * 7) % (net.jitter + 1)
-				table.insert(packets, { seq = clientSeq, arrives = tick + delay })
+				local packet = { newestSeq = clientSeq, clientTimeMs = 0, frames = table.clone(frames) }
+				table.insert(packets, { packet = packet, arrives = tick + delay })
 				nextSend = clientSeq + 4 + sent % 2
 			end
 		end
 		while packets[1] ~= nil and packets[1].arrives <= tick do
-			local packet = table.remove(packets, 1) :: { seq: number, arrives: number }
-			if packet.seq > latestSeq then
-				latestSeq = packet.seq
-				InputAckClock.observe(clock, packet.seq, serverTick)
-			end
+			local arrived = table.remove(packets, 1) :: { packet: any, arrives: number }
+			latestSeq = math.max(latestSeq, arrived.packet.newestSeq)
+			ServerInputBuffer.receive(buffered, arrived.packet, serverTick, 0)
 		end
 		if tick % 2 == net.serverPhase then
-			serverTick += 2
+			for _ = 1, 2 do
+				serverTick += 1
+				ServerInputBuffer.consume(buffered, serverTick)
+			end
 			if serverTick % 4 == 0 then
-				local ack = if ackMode == "ackClock" then InputAckClock.ackSeq(clock, serverTick) else latestSeq
+				local ack = if ackMode == "buffer" then ServerInputBuffer.ackSeq(buffered, serverTick) else latestSeq
 				table.insert(snapshots, { pos = serverTick, ack = ack, arrives = tick + net.latency })
 			end
 		end
@@ -431,7 +444,7 @@ end
 
 local tests: { TestCase } = {
 	{
-		name = "InputAckClock removes snapshot-rate prediction pulses",
+		name = "tick-tagged inputs remove snapshot-rate prediction pulses",
 		fn = function()
 			local lan = { latency = 3, jitter = 3, clientStride = 1, serverPhase = 0 }
 			local before = largestCorrection("latestPacket", lan)
@@ -440,7 +453,7 @@ local tests: { TestCase } = {
 				for _, stride in { 1, 2 } do
 					for _, phase in { 0, 1 } do
 						local net = { latency = latency, jitter = 3, clientStride = stride, serverPhase = phase }
-						local after = largestCorrection("ackClock", net)
+						local after = largestCorrection("buffer", net)
 						assert(
 							after == 0,
 							string.format("latency %d stride %d phase %d: %g ticks", latency, stride, phase, after)
@@ -451,26 +464,16 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "InputAckClock holds a steady offset, drops on late packets and recovers after the window",
+		name = "server debt shed advances the acknowledged tick at once",
 		fn = function()
-			local lag = InputAckClock.SAFETY_TICKS
-			local clock = InputAckClock.new()
-			assert(InputAckClock.ackSeq(clock, 500) == 0, "no input yet")
-			InputAckClock.observe(clock, 101, 40)
-			assert(InputAckClock.ackSeq(clock, 40) == 100 - lag, "ack trails the packet by the safety lag")
-			assert(InputAckClock.ackSeq(clock, 46) == 106 - lag, "ack advances with server ticks")
-			InputAckClock.observe(clock, 109, 46)
-			assert(InputAckClock.ackSeq(clock, 46) == 106 - lag, "an earlier arrival does not move the ack")
-			InputAckClock.observe(clock, 100, 50)
-			assert(InputAckClock.ackSeq(clock, 50) == 99 - lag, "a late packet pulls the ack back at once")
-			for i = 1, InputAckClock.WINDOW_PACKETS do
-				InputAckClock.observe(clock, 63 + 50 + i * 4, 50 + i * 4)
-			end
-			assert(InputAckClock.ackSeq(clock, 400) == 462 - lag, "offset recovers once the late sample expires")
-			InputAckClock.shift(clock, 8)
-			assert(InputAckClock.ackSeq(clock, 400) == 470 - lag, "server debt shed advances the ack at once")
-			InputAckClock.observe(clock, 475, 404)
-			assert(InputAckClock.ackSeq(clock, 404) == 474 - lag, "packets after the shed agree with the shift")
+			local buffered = ServerInputBuffer.new()
+			assert(ServerInputBuffer.ackSeq(buffered, 500) == 0, "no input yet")
+			local input = { accel = 1, brake = false, steer = 0, drift = false }
+			local packet = { newestSeq = 101, clientTimeMs = 0, frames = { { seq = 101, input = input } } }
+			ServerInputBuffer.receive(buffered, packet, 40, 0)
+			local ack = ServerInputBuffer.ackSeq(buffered, 46)
+			ServerInputBuffer.shift(buffered, 8)
+			assert(ServerInputBuffer.ackSeq(buffered, 46) == ack + 8, "ack follows the shed")
 		end,
 	},
 	{
@@ -519,10 +522,11 @@ local tests: { TestCase } = {
 						local bursts = { hz = hz, min = 0.3, max = 1.5, seed = seed }
 						local frames = runPipeline(pacing, { corrections = bursts })
 						local label = string.format("%d Hz seed %d pacing %d", hz, seed, pacingIndex)
-						assertSmooth(frames, label, 0.5, 1.6)
+						-- drawn speed may briefly run further from true speed while a stiffer spring closes the gap
+						assertSmooth(frames, label, 0.35, 1.9)
 						local step = maxCameraVelocityStep(frames)
 						print(string.format("  [camera] %s: worst velocity step %.3f m/s", label, step))
-						assert(step < MAX_VELOCITY_STEP, string.format("%s: velocity step %.3f m/s", label, step))
+						assert(step < MAX_BURST_VELOCITY_STEP, string.format("%s: velocity step %.3f m/s", label, step))
 					end
 				end
 			end
@@ -535,7 +539,7 @@ local tests: { TestCase } = {
 			local frames = runPipeline(constantDt(540), { corrections = bursts, smoother = "exponential" })
 			local step = maxCameraVelocityStep(frames)
 			print(string.format("  [camera] exponential smoother: worst velocity step %.3f m/s", step))
-			assert(step > 3 * MAX_VELOCITY_STEP, string.format("harness missed the hitch (%.3f m/s)", step))
+			assert(step > 3 * MAX_BURST_VELOCITY_STEP, string.format("harness missed the hitch (%.3f m/s)", step))
 		end,
 	},
 	{

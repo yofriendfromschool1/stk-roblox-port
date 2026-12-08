@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArenaHudState = require(Shared.hud.ArenaHudState)
+local BallCamHud = require("./BallCamHud")
 local ClientModeState = require("../ClientModeState")
 local ClientSessionState = require("../ClientSessionState")
 local ResponsiveUI = require("../ui/ResponsiveUI")
@@ -31,6 +32,7 @@ export type Hud = {
 	list: Frame,
 	listLabel: TextLabel,
 	banner: TextLabel,
+	ballCam: BallCamHud.Widgets,
 	state: ArenaHudState.State,
 	setClockLayout: (centered: boolean) -> (),
 	setBannerColor: (r: number, g: number, b: number) -> (),
@@ -203,6 +205,7 @@ function ArenaHud.create(): Hud
 		list = list,
 		listLabel = listLabel,
 		banner = banner,
+		ballCam = BallCamHud.create(gui),
 		state = ArenaHudState.createState(),
 		setClockLayout = function(centered: boolean)
 			if centered then
@@ -238,6 +241,7 @@ function ArenaHud.step(hud: Hud)
 	local view =
 		ArenaHudState.compute(phase, snap :: any, localSid, Workspace:GetServerTimeNow(), os.clock(), hud.state)
 	ArenaHudState.applyToWidgets(hud, view)
+	BallCamHud.step(hud.ballCam, hud.gui)
 end
 
 return ArenaHud

@@ -82,7 +82,7 @@ local tests = {
 			CorrectionSpring.recordCorrection(spring, along(0.1), IDENTITY, ZERO, IDENTITY, along(30), ZERO)
 			assertNear(spring.errVel.x, CorrectionSpring.DEFAULT_MAX_VELOCITY_CARRY, 1e-9, "carry cap")
 			local snapped =
-				CorrectionSpring.recordCorrection(spring, along(8), IDENTITY, ZERO, IDENTITY, along(25), along(25))
+				CorrectionSpring.recordCorrection(spring, along(20), IDENTITY, ZERO, IDENTITY, along(25), along(25))
 			assert(snapped, "beyond the threshold must snap")
 			assert(spring.errPos.x == 0 and spring.errVel.x == 0 and spring.errRot.y == 0, "snap clears state")
 		end,

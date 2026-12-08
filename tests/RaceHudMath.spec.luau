@@ -102,6 +102,96 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
+		name = "ball cam pill and touch button overlap nothing in the soccer HUD",
+		fn = function()
+			local screens = {
+				{ 640, 360, 36 },
+				{ 666, 374, 58 },
+				{ 667, 375, 58 },
+				{ 750, 362, 58 },
+				{ 844, 390, 58 },
+				{ 874, 402, 58 },
+				{ 932, 430, 36 },
+				{ 1024, 768, 58 },
+				{ 1180, 820, 58 },
+				{ 1920, 1080, 58 },
+				{ 2560, 1440, 58 },
+			}
+			for _, screen in screens do
+				local fullW, fullH, inset = screen[1], screen[2], screen[3]
+				local safeH = fullH - inset
+				local label = string.format("%dx%d", fullW, fullH)
+				local touchMap = RaceHudMath.computeMinimapLayout(fullW, safeH, 0, true, inset)
+				local topRow = RaceHudMath.computeTouchTopRowBounds(fullW, fullH, inset)
+				local pill = RaceHudMath.computeBallCamPillRect(fullW, touchMap.x, topRow.y + topRow.height + 6)
+				local pillRect = { x = pill.x, y = pill.y + inset, width = pill.width, height = pill.height }
+				-- score bar (360x48 at y 12) and its info line (to y 84), src/client/arena/ArenaHud.lua
+				local scoreStrip = { x = fullW / 2 - 180, y = inset + 12, width = 360, height = 72 }
+				local map = RaceHudMath.computeMinimapLayout(fullW, safeH, 0, true, inset)
+				local mapRect = { x = map.x, y = map.y + inset, width = map.width, height = map.height }
+				local timer = RaceHudMath.computeTimerRect(fullW, safeH)
+				local others = {
+					scoreStrip,
+					mapRect,
+					{ x = timer.x, y = timer.y + inset, width = timer.width, height = timer.height },
+					RaceHudMath.computeTouchEnergyMeterRect(fullW, fullH),
+				}
+				assert(not intersects(pillRect, scoreStrip), label .. " pill under the score strip")
+				assert(not intersects(pillRect, mapRect), label .. " pill under the minimap")
+				for _, mode in { "steering_wheel", "accelerometer", "gyroscope", "buttons" } do
+					local button = RaceHudMath.computeBallCamTouchRect(fullW, fullH, mode)
+					local where = label .. " " .. mode
+					assert(button.x >= 0 and button.y >= 0 and button.x + button.width <= fullW, where .. " on screen")
+					assert(button.height >= 30, where .. " usable size")
+					assert(not intersects(button, pillRect), where .. " button under the pill")
+					for index, other in others do
+						assert(not intersects(button, other), where .. " touch button overlaps HUD " .. index)
+					end
+					local area = RaceHudMath.computeBallArrowArea(fullW, safeH, fullH, mode)
+					assert(area.width >= 40 and area.height >= 40, where .. " arrow has room")
+					local arrowRect =
+						{ x = area.x - 22, y = area.y + inset - 22, width = area.width + 44, height = area.height + 44 }
+					assert(not intersects(arrowRect, button), where .. " arrow over the toggle")
+					for index, control in RaceHudMath.computeTouchControlRects(fullW, fullH, mode) do
+						local at = string.format("%s control %d", where, index)
+						assert(not intersects(button, control), at .. " under the ball cam button")
+						assert(not intersects(pillRect, control), at .. " under the ball cam pill")
+						if index > 2 then
+							assert(not intersects(arrowRect, control), at .. " under the ball arrow area")
+						end
+					end
+				end
+				local desktopMap = RaceHudMath.computeMinimapLayout(fullW, safeH, 0, false, inset)
+				assert(not intersects(RaceHudMath.computeBallCamPillRect(fullW), {
+					x = desktopMap.x,
+					y = desktopMap.y,
+					width = desktopMap.width,
+					height = desktopMap.height,
+				}), label .. " pill under the desktop minimap")
+			end
+		end,
+	},
+	{
+		name = "ball arrow appears only off screen and points at the ball",
+		fn = function()
+			local area = { x = 40, y = 120, width = 1000, height = 500 }
+			local tanFov = math.tan(math.rad(40))
+			local function arrow(r: number, u: number, f: number)
+				return RaceHudMath.computeBallArrow(r, u, f, tanFov, 16 / 9, area)
+			end
+			assert(arrow(0, 0, 10) == nil, "dead ahead is on screen")
+			assert(arrow(5, 1, 10) == nil, "inside the frustum")
+			local right = assert(arrow(40, 0, 10), "far right")
+			assert(math.abs(right.x - 1040) < 1e-6 and math.abs(right.rotationDeg - 90) < 1e-6, "right edge")
+			local left = assert(arrow(-40, 0, 10), "far left")
+			assert(math.abs(left.x - 40) < 1e-6 and math.abs(left.rotationDeg + 90) < 1e-6, "left edge")
+			local behind = assert(arrow(0, 3, -10), "behind")
+			assert(math.abs(behind.y - 620) < 1e-6 and math.abs(behind.rotationDeg - 180) < 1e-6, "bottom edge")
+			local exact = assert(arrow(0, 0, 0), "degenerate")
+			assert(exact.x == exact.x and exact.y == exact.y, "no NaN")
+		end,
+	},
+	{
 		name = "touch HUD never overlaps the on-screen controls on phone and tablet screens",
 		fn = function()
 			-- { viewport width, viewport height, top bar inset }

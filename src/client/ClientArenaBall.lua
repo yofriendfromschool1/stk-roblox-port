@@ -2,12 +2,14 @@
 -- src/client/ClientArenaBall.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Client-side 120 Hz prediction & server reconciliation for the soccer ball / hockey puck.
--- Prevents the local kart from visually overlapping/clipping through the puck before the next server snapshot.
+-- The ball is predicted at the local kart's own tick, so dribbling contact lines up at any ping: it is
+-- rewound and replayed together with the kart, and only the drawn ball is smoothed.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArenaData = require(Shared.track.ArenaData)
+local CorrectionSpring = require(Shared.net.CorrectionSpring)
 local Flyable = require(Shared.sim.Flyable)
 local KartSolver = require(Shared.sim.KartSolver)
 local Math3D = require(Shared.sim.Math3D)
@@ -27,6 +29,19 @@ local prevRot: Quat = Math3D.quatIdentity()
 local currRot: Quat = Math3D.quatIdentity()
 local hasServerPose = false
 local activeTrackId = ""
+local visualError = CorrectionSpring.new()
+local drawnBefore: Vec3? = nil
+local velocityBefore: Vec3 = { x = 0, y = 0, z = 0 }
+local renderAlpha = 1.0
+
+-- Divergence below this keeps the prediction (studs, m/s).
+local POSITION_DEADBAND = 0.15
+local VELOCITY_DEADBAND = 0.5
+
+export type Predicted = {
+	pos: Vec3,
+	vel: Vec3,
+}
 
 local function cloneV3(v: Vec3): Vec3
 	return { x = v.x, y = v.y, z = v.z }
@@ -36,6 +51,8 @@ function ClientArenaBall.clear()
 	ball = nil
 	hasServerPose = false
 	activeTrackId = ""
+	drawnBefore = nil
+	CorrectionSpring.reset(visualError)
 end
 
 function ClientArenaBall.initForTrack(trackId: string, raceType: string?)
@@ -56,42 +73,133 @@ function ClientArenaBall.initForTrack(trackId: string, raceType: string?)
 	currRot = b.rot
 	hasServerPose = false
 	activeTrackId = trackId
+	drawnBefore = nil
+	CorrectionSpring.reset(visualError)
 end
 
-function ClientArenaBall.onServerBall(net: { number })
+function ClientArenaBall.isActive(): boolean
+	return ball ~= nil and hasServerPose
+end
+
+function ClientArenaBall.capturePredicted(): Predicted?
 	local b = ball
-	if b == nil or #net < 14 then
+	if b == nil then
+		return nil
+	end
+	return { pos = cloneV3(b.pos), vel = cloneV3(b.linVel) }
+end
+
+-- Whether the server's ball at an acknowledged tick matches what was predicted for that tick.
+function ClientArenaBall.matches(predicted: Predicted?, net: { number }?): boolean
+	if ball == nil or net == nil then
+		return true
+	end
+	if predicted == nil or not hasServerPose then
+		return false
+	end
+	local p, v = predicted.pos, predicted.vel
+	return Math3D.len({ x = p.x - net[1], y = p.y - net[2], z = p.z - net[3] }) < POSITION_DEADBAND
+		and Math3D.len({ x = v.x - net[4], y = v.y - net[5], z = v.z - net[6] }) < VELOCITY_DEADBAND
+end
+
+local function drawnPos(alpha: number): Vec3
+	return Math3D.add(Math3D.vecLerp(prevPos, currPos, math.clamp(alpha, 0, 1)), visualError.errPos)
+end
+
+-- Bracket a rewind: remember where the ball is drawn, then turn the jump into a decaying offset.
+function ClientArenaBall.beginCorrection(alpha: number)
+	local b = ball
+	if b == nil then
 		return
 	end
+	drawnBefore = if hasServerPose then drawnPos(alpha) else nil
+	velocityBefore = cloneV3(b.linVel)
+end
+
+function ClientArenaBall.endCorrection(alpha: number)
+	local b = ball
+	local before = drawnBefore
+	drawnBefore = nil
+	if b == nil or before == nil then
+		return
+	end
+	local identity = Math3D.quatIdentity()
+	CorrectionSpring.recordCorrection(
+		visualError,
+		before,
+		identity,
+		Math3D.vecLerp(prevPos, currPos, math.clamp(alpha, 0, 1)),
+		identity,
+		velocityBefore,
+		b.linVel
+	)
+end
+
+-- Rewinds the predicted ball to the server's state; the caller replays forward from there.
+function ClientArenaBall.applyAuthoritative(net: { number }?)
+	local b = ball
+	if b == nil or net == nil or #net < 14 then
+		return
+	end
+	SoccerBall.apply(b, net)
+	prevPos = cloneV3(b.pos)
+	currPos = cloneV3(b.pos)
+	prevRot = b.rot
+	currRot = b.rot
+	hasServerPose = true
+end
+
+-- Goal resets and race starts must not glide.
+function ClientArenaBall.snap()
+	drawnBefore = nil
+	CorrectionSpring.reset(visualError)
+end
+
+-- Call once per render frame with the local kart's interpolation alpha, so ball and kart share a time.
+function ClientArenaBall.stepVisual(dt: number, alpha: number)
+	CorrectionSpring.step(visualError, dt)
+	renderAlpha = alpha
+end
+
+local function inGoalPhase(): boolean
 	local snap = ClientModeState.get()
 	local a = if snap ~= nil then snap.arena else nil
-	local inGoalPhase = a ~= nil and a.goalPhase == true
-	local serverPos = { x = net[1], y = net[2], z = net[3] }
-	local err = Math3D.len(Math3D.sub(serverPos, b.pos))
+	return a ~= nil and a.goalPhase == true
+end
 
-	if not hasServerPose or inGoalPhase or err > 1.5 then
-		SoccerBall.apply(b, net)
-		prevPos = cloneV3(b.pos)
-		currPos = cloneV3(b.pos)
-		prevRot = b.rot
-		currRot = b.rot
-		hasServerPose = true
+export type GoalHold = { pos: Vec3, rot: Quat }
+
+-- The server puts the karts back one tick before the phase ends, and the mode state that says it has
+-- ended can trail by half a second: the kart reset itself releases the hold.
+local holdReleased = false
+
+function ClientArenaBall.releaseGoalHold()
+	holdReleased = inGoalPhase()
+end
+
+-- The server pins every kart where it is during the goal phase (ArenaSession freezeKarts), so the
+-- prediction must too or every snapshot rewinds. Take before a tick, apply after it.
+function ClientArenaBall.goalHold(state: KartSolver.KartState): GoalHold?
+	if not inGoalPhase() then
+		holdReleased = false
+		return nil
+	end
+	if ball == nil or holdReleased then
+		return nil
+	end
+	local rot = state.rot
+	return { pos = cloneV3(state.pos), rot = { w = rot.w, x = rot.x, y = rot.y, z = rot.z } }
+end
+
+function ClientArenaBall.applyGoalHold(state: KartSolver.KartState, hold: GoalHold?)
+	if hold == nil then
 		return
 	end
-
-	local posAlpha = 0.45
-	local velAlpha = 0.55
-	b.pos.x += (net[1] - b.pos.x) * posAlpha
-	b.pos.y += (net[2] - b.pos.y) * posAlpha
-	b.pos.z += (net[3] - b.pos.z) * posAlpha
-	b.linVel.x += (net[4] - b.linVel.x) * velAlpha
-	b.linVel.y += (net[5] - b.linVel.y) * velAlpha
-	b.linVel.z += (net[6] - b.linVel.z) * velAlpha
-	b.rot = { w = net[7], x = net[8], y = net[9], z = net[10] }
-	b.angVel = { x = net[11], y = net[12], z = net[13] }
-	b.hitter = if net[14] >= 0 then net[14] else nil
-	currPos = cloneV3(b.pos)
-	currRot = b.rot
+	state.pos = cloneV3(hold.pos)
+	state.rot = { w = hold.rot.w, x = hold.rot.x, y = hold.rot.y, z = hold.rot.z }
+	state.linVel = { x = 0, y = 0, z = 0 }
+	state.angVel = { x = 0, y = 0, z = 0 }
+	state.speed = 0
 end
 
 function ClientArenaBall.stepAndCollideLocalKart(
@@ -105,10 +213,7 @@ function ClientArenaBall.stepAndCollideLocalKart(
 	if b == nil or worldQuery == nil then
 		return
 	end
-	local snap = ClientModeState.get()
-	local a = if snap ~= nil then snap.arena else nil
-	local goalPhase = a ~= nil and a.goalPhase == true
-	local shouldEnable = active and not goalPhase
+	local shouldEnable = active and not inGoalPhase()
 	if b.enabled ~= shouldEnable then
 		SoccerBall.setEnabled(b, shouldEnable)
 	end
@@ -123,15 +228,22 @@ function ClientArenaBall.stepAndCollideLocalKart(
 	currRot = b.rot
 end
 
-function ClientArenaBall.getRenderPose(alpha: number): (Vec3?, Quat?)
+function ClientArenaBall.getRenderPose(): (Vec3?, Quat?)
 	if ball == nil or activeTrackId == "" then
 		return nil, nil
 	end
-	local t = math.clamp(alpha, 0, 1)
-	local p = Math3D.vecLerp(prevPos, currPos, t)
-	local r = Math3D.quatSlerp(prevRot, currRot, t)
+	local p = drawnPos(renderAlpha)
+	local r = Math3D.quatSlerp(prevRot, currRot, math.clamp(renderAlpha, 0, 1))
 	-- Sim frame -> Roblox world frame (Z mirrored)
 	return { x = p.x, y = p.y, z = -p.z }, { w = r.w, x = -r.x, y = -r.y, z = r.z }
+end
+
+-- Drawn ball position in the sim (STK) frame, for the ball camera.
+function ClientArenaBall.getSimRenderPos(): Vec3?
+	if not ClientArenaBall.isActive() then
+		return nil
+	end
+	return drawnPos(renderAlpha)
 end
 
 function ClientArenaBall.flyableObjects(): { Flyable.ObjectProxy }?

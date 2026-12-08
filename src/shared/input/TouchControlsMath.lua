@@ -18,6 +18,7 @@ export type ButtonKind =
 	| "drift"
 	| "fire"
 	| "lookBack"
+	| "ballCam"
 	| "up"
 	| "down"
 	| "left"
@@ -90,7 +91,8 @@ local LINKED: { [string]: boolean } = {
 }
 
 -- Creation order from race_gui_multitouch.cpp:L240-L271
-local COMMON: { ButtonKind } = { "escape", "rescue", "nitro", "drift", "fire", "lookBack" }
+-- ballCam is OpenKart's soccer toggle; it has no hit rect outside soccer.
+local COMMON: { ButtonKind } = { "escape", "rescue", "nitro", "drift", "fire", "lookBack", "ballCam" }
 
 function TouchControlsMath.isLinked(kind: ButtonKind): boolean
 	return LINKED[kind] == true

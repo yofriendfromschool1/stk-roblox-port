@@ -3,7 +3,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Exponential residual visual error smoother for server-reconciled client prediction poses.
 -- Smooths both position and shortest-hemisphere quaternion rotation residuals (tau = 0.10 s)
--- while snapping cleanly on large desyncs (> 3.0 m). Pure Luau (zero Roblox API).
+-- while snapping cleanly on large desyncs (> 8.0 m). Pure Luau (zero Roblox API).
 
 local Math3D = require("../sim/Math3D")
 
@@ -20,7 +20,7 @@ export type ReconciliationSmootherState = {
 local ReconciliationSmoother = {}
 
 ReconciliationSmoother.DEFAULT_TAU_SEC = 0.10
-ReconciliationSmoother.DEFAULT_SNAP_THRESHOLD_METERS = 3.0
+ReconciliationSmoother.DEFAULT_SNAP_THRESHOLD_METERS = 8.0
 
 local IDENTITY_QUAT: Quat = { w = 1.0, x = 0.0, y = 0.0, z = 0.0 }
 local ZERO_VEC: Vec3 = { x = 0.0, y = 0.0, z = 0.0 }

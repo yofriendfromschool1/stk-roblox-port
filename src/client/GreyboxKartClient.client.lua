@@ -19,7 +19,9 @@ local CameraNormal = require(Shared.camera.CameraNormal)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
+local BallCamState = require("./BallCamState")
 local ClientArenaBall = require("./ClientArenaBall")
+local ClientNet = require("./net/ClientNet")
 local ClientModeState = require("./ClientModeState")
 local ClientRankingState = require("./ClientRankingState")
 local ClientSessionState = require("./ClientSessionState")
@@ -48,7 +50,10 @@ local RefereePresentation = require("./kart/RefereePresentation")
 local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
 local Math3D = require(Shared.sim.Math3D)
+local ClientLeadClock = require(Shared.net.ClientLeadClock)
+local NetCodec = require(Shared.net.NetCodec)
 local Nitro = require(Shared.kart.Nitro)
+local PredictionCheck = require(Shared.net.PredictionCheck)
 local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
@@ -73,7 +78,6 @@ local TrackSfxPresenter = require("./track/TrackSfxPresenter")
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local Units = require(Shared.Units)
 
-type ClientInputPacket = GreyboxProtocol.ClientInputPacket
 type TelemetryPacket = GreyboxProtocol.TelemetryPacket
 
 type SnapshotPose = {
@@ -89,10 +93,14 @@ type SnapshotPose = {
 type InputHistoryEntry = {
 	seq: number,
 	input: KartSolver.KartInput,
+	-- What this tick was predicted to produce, compared with the server's answer for the same seq
+	pose: PredictionCheck.Pose?,
+	digest: PredictionCheck.Digest?,
+	ball: ClientArenaBall.Predicted?,
 }
 
 local remotesFolder = ReplicatedStorage:WaitForChild(GreyboxProtocol.REMOTES_FOLDER)
-local inputRemote = remotesFolder:WaitForChild(GreyboxProtocol.INPUT_REMOTE) :: RemoteEvent
+local inputRemote = remotesFolder:WaitForChild(GreyboxProtocol.INPUT_REMOTE) :: UnreliableRemoteEvent
 local telemetryRemote = remotesFolder:WaitForChild(GreyboxProtocol.TELEMETRY_REMOTE) :: UnreliableRemoteEvent
 
 local IS_STUDIO = RunService:IsStudio()
@@ -114,7 +122,7 @@ local function createDebugHud()
 	-- Capped at the original 680x344 but never larger than the screen (phones are ~667x375)
 	panel.Size = UDim2.new(1, -32, 1, -64)
 	local panelCap = Instance.new("UISizeConstraint")
-	panelCap.MaxSize = Vector2.new(680, 344)
+	panelCap.MaxSize = Vector2.new(680, 392)
 	panelCap.Parent = panel
 	panel.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
 	panel.BackgroundTransparency = 0.2
@@ -164,6 +172,9 @@ local function createDebugHud()
 	local airLbl = makeRow("Airborne", 8, 15, Color3.fromRGB(115, 240, 145))
 	local camDiagLbl = makeRow("CamDiag", 9, 14, Color3.fromRGB(195, 220, 255))
 
+	local netLbl = makeRow("Net", 10, 14, Color3.fromRGB(140, 235, 215))
+	local netBufferLbl = makeRow("NetBuffer", 10, 14, Color3.fromRGB(140, 235, 215))
+
 	local controlsLbl = makeRow("Controls", 11, 12, Color3.fromRGB(165, 172, 185))
 	controlsLbl.Text = if IS_STUDIO
 		then "Arrows/WASD: Drive | V/Shift: Drift | N: Nitro | Space: Fire | B: Look-Back | G: +3 Nitro | [/]: Cycle Item | R: Reset | F3: Debug | F8: Local"
@@ -199,6 +210,8 @@ local function createDebugHud()
 		mat = matLbl,
 		air = airLbl,
 		camDiag = camDiagLbl,
+		net = netLbl,
+		netBuffer = netBufferLbl,
 		switcherFrame = switcherFrame,
 	}
 end
@@ -437,18 +450,8 @@ end
 Workspace:GetAttributeChangedSignal("OpenKartActiveTrack"):Connect(reloadOrientedTrack)
 Workspace:GetAttributeChangedSignal("OpenKartActiveTrackReverse"):Connect(reloadOrientedTrack)
 
-local lastSent: ClientInputPacket = {
-	seq = 0,
-	accel = 0,
-	brake = false,
-	steer = 0,
-	drift = false,
-	nitro = false,
-	fire = false,
-	reset = false,
-	debugGrantNitro = false,
-}
-local lastSentTime = 0.0
+-- One-shot requests wait here for the next simulated tick; epoch/rewind drive the reconcile gate.
+local netGate = { reset = false, grant = false, epoch = -1, lastRewindAt = 0.0, why = "-" }
 local inputMapper: any = nil
 local touchControls: TouchControls.Controller? = nil
 local function triggerPauseMenu()
@@ -498,6 +501,9 @@ inputMapper = InputMapper.createLive({
 	isStudio = IS_STUDIO,
 	getTouchState = touch.getState,
 	onPause = triggerPauseMenu,
+	onToggleBallCam = function()
+		BallCamState.toggle()
+	end,
 	onToggleDebugHud = function()
 		hud.gui.Enabled = not hud.gui.Enabled
 	end,
@@ -648,6 +654,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	pendingSnapshot = nil
 	lastAppliedServerTick = 0
 	lastReceivedServerTick = 0
+	ClientNet.reset()
 	CameraNormal.reset(camState)
 	CorrectionSpring.reset(reconciler)
 	SkidVisualSmoothing.reset(skidSmoothing)
@@ -839,7 +846,7 @@ telemetryRemote.OnClientEvent:Connect(function(rawPayload: any, rawNotice: any)
 	if localOnlyMode then
 		return
 	end
-	local snapshot = GreyboxProtocol.unpackSnapshot(rawPayload, rawNotice)
+	local snapshot = ClientNet.onPacket(rawPayload, rawNotice, Workspace:GetServerTimeNow())
 	if snapshot == nil then
 		return
 	end
@@ -1000,6 +1007,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	end
 	local frameReplayed = -1
 	local solverInput, wantsReset, wantsGrantNitro, lookBack = sampleInput()
+	netGate.reset = netGate.reset or wantsReset
+	netGate.grant = netGate.grant or wantsGrantNitro
 	if matchAudioReady then
 		local hornFired = SfxEvents.stepHorn(localHornTracker, {
 			fireDown = solverInput.fire == true,
@@ -1153,6 +1162,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					CameraNormal.reset(camState)
 				end
 				table.clear(remotePrediction.smoothers)
+				ClientArenaBall.applyAuthoritative(snapshot.ball)
+				ClientArenaBall.snap()
+				ClientArenaBall.releaseGoalHold()
 				lastCorrectionErrMeters = 0.0
 				lastReplayedTicks = 0
 				if snapshot.resetNotice ~= "" then
@@ -1160,170 +1172,255 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					resetNoticeExpirySec = now + 1.5
 				end
 			else
-				local oldCurrPos = currPose.pos
-				local oldCurrRot = currPose.rot
-				local prePos = localState.pos
+				local acked: InputHistoryEntry? = nil
 				local retained: { InputHistoryEntry } = {}
 				for _, entry in inputHistory do
-					if entry.seq > snapshot.lastInputSeq then
+					if entry.seq == snapshot.lastInputSeq then
+						acked = entry
+					elseif entry.seq > snapshot.lastInputSeq then
 						table.insert(retained, entry)
 					end
 				end
 				inputHistory = retained
 
-				KartSolver.applyNetState(localState, snapshot.netState, localItemWorld, localFlyableWorld)
-				localRaceTick = localState.race.raceTick
-				if
-					(localState.race.phase == "DELAY_FINISH_PHASE" or localState.race.phase == "RESULT_DISPLAY_PHASE")
-					and localDelayFinishStartTick < 0
-				then
-					localDelayFinishStartTick = localRaceTick
-				elseif
-					RaceState.isActiveRacePhase(localState.race.phase) or RaceState.isStartPhase(localState.race.phase)
-				then
-					localDelayFinishStartTick = -1
-				end
-				local replayCount = #inputHistory
-				if replayCount > 0 then
-					RemoteKartPrediction.resetToSnapshotBase(remotePrediction)
-					for idx, entry in inputHistory do
-						if idx == replayCount then
-							prevPose = capturePose(localState)
-						end
-						localRaceTick += 1
-						TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
-						local rPhase: RaceState.RacePhase = RaceState.phaseAtTick(
-							localRaceTick,
-							if localDelayFinishStartTick >= 0 then localDelayFinishStartTick else nil
-						) :: RaceState.RacePhase
-						local rRawInput = if localState.race.raceFinished
-							then AIController.computeCoastInput(
-								localProgress,
-								localState,
-								activeTrack.drivelineQuadCenters,
-								FixedStep.FIXED_DT
-							)
-							else entry.input
-						local rFilteredInput = KartSolver.stepRaceInput(localState, rRawInput, localRaceTick, rPhase)
-						local _, myRank, proxies = buildClientStandingsAndProxies()
-						KartSolver.stepWithItems(
-							localState,
-							rFilteredInput,
-							worldQuery,
-							FixedStep.FIXED_DT,
-							localItemWorld,
-							{
-								isServer = false,
-								kartId = localKartId,
-								flyableWorld = localFlyableWorld,
-								allKartProxies = proxies,
-								drivelineCenters = activeTrack.drivelineQuadCenters,
-								rank = myRank,
-								difficulty = "best",
-							}
-						)
-						if not KartSolver.isRescuing(localState) then
-							CheckManager.stepKart(
-								localState.race,
-								activeTrack.checkpoints,
-								KartSolver.getCheckPrevPos(localState),
-								localState.pos,
-								localRaceTick,
-								localTotalLaps
-							)
-							KartSolver.stepCannons(localState, activeTrack.cannons)
-							TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
-							CheckTrigger.stepKart(
-								localTrackTriggers,
-								"local",
-								KartSolver.getCheckPrevPos(localState),
-								localState.pos,
-								localRaceTick
-							)
-							KartSolver.updateLastRescuePose(
-								localState,
-								activeTrack.checkpoints,
-								activeTrack.drivelineQuadCenters,
-								worldQuery,
-								activeTrack.drivelineBranches
-							)
-						end
-						RemoteKartPrediction.advance(remotePrediction, FixedStep.FIXED_DT, localState.pos, worldQuery)
-						local rParticipants =
-							RemoteKartPrediction.buildParticipants(remotePrediction, localKartId, localState)
-						KartSolver.resolveKartKartCollisions(
-							rParticipants,
-							{ numKarts = #rParticipants, applyAttachments = false }
-						)
-						if localState.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
-							KartSolver.checkSwatterHits(
-								localState,
-								rParticipants,
-								localItemWorld.elapsedTicks,
-								localItemWorld.isBattle or (sessionState.config.raceType == "SOCCER")
-							)
-						end
-						AIController.updateProgress(localProgress, localState.pos, activeTrack.drivelineQuadCenters)
-						-- Only projectiles read these proxies; with none in flight Flyable.step does nothing
-						if #localFlyableWorld.entries > 0 then
-							local _, _, postProxies = buildClientStandingsAndProxies()
-							for _, proxy in postProxies do
-								local pState = (proxy :: any)._state
-								if pState ~= nil then
-									KartSolver.refreshFlyableProxy(proxy, pState, proxy.rank)
-								end
+				-- Keep the prediction when the server agrees with it. Anything the client cannot predict
+				-- on its own (projectiles, a kart close enough to touch) still takes the full rewind, and a
+				-- once-a-second rewind bounds any state the comparison does not cover.
+				local netState = snapshot.netState
+				local why = PredictionCheck.rewindReason(
+					if acked ~= nil then acked.pose else nil,
+					if acked ~= nil then acked.digest else nil,
+					netState
+				)
+				local flyables = netState.flyableSnapshot
+				if why == nil then
+					if netGate.epoch ~= ClientNet.epoch() then
+						why = "input mapping"
+					elseif now - netGate.lastRewindAt >= 1.0 then
+						why = "resync"
+					elseif #localFlyableWorld.entries > 0 or (flyables ~= nil and #flyables.entries > 0) then
+						why = "projectile"
+					elseif not ClientArenaBall.matches(if acked ~= nil then acked.ball else nil, snapshot.ball) then
+						why = "ball"
+					else
+						for _, rk in latestRemoteKarts do
+							local dx, dz = rk.pos[1] - netState.pos[1], rk.pos[3] - netState.pos[3]
+							if dx * dx + dz * dz < 25 then
+								why = "kart nearby"
+								break
 							end
-							Flyable.step(
-								localFlyableWorld,
-								postProxies,
-								worldQuery,
-								FixedStep.FIXED_DT,
-								activeTrack.drivelineQuadCenters,
-								localItemWorld.elapsedTicks,
-								ClientArenaBall.flyableObjects()
-							)
-							TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, FixedStep.FIXED_DT)
 						end
 					end
-					currPose = capturePose(localState)
-				else
-					currPose = capturePose(localState)
-					-- Preserve previous-tick span when 0 unacked ticks exist so alpha stays continuous
-					local posShift = Math3D.sub(currPose.pos, oldCurrPos)
-					local rotShift =
-						Math3D.quatNormalize(Math3D.quatMul(currPose.rot, Math3D.quatConjugate(oldCurrRot)))
-					prevPose.pos = Math3D.add(prevPose.pos, posShift)
-					prevPose.rot = Math3D.quatNormalize(Math3D.quatMul(rotShift, prevPose.rot))
 				end
+				local keep = why == nil
+				if why ~= nil then
+					netGate.why = why
+					if IS_STUDIO then
+						local key = "OpenKartRewind_" .. (string.match(why, "^[%a]+") or "other")
+						Workspace:SetAttribute(key, ((Workspace:GetAttribute(key) :: number?) or 0) + 1)
+						Workspace:SetAttribute("OpenKartRewindLast", why)
+					end
+				end
+				netGate.epoch = ClientNet.epoch()
 
-				RemoteKartPrediction.recordCorrections(remotePrediction, remotesBefore, remoteAlpha)
-				local postInterpPos = Math3D.vecLerp(prevPose.pos, currPose.pos, preAlpha)
-				local postInterpRot = Math3D.quatSlerp(prevPose.rot, currPose.rot, preAlpha)
-				CorrectionSpring.recordCorrection(
-					reconciler,
-					renderedBeforePos,
-					renderedBeforeRot,
-					postInterpPos,
-					postInterpRot,
-					preVelocity,
-					Math3D.vecLerp(prevPose.linVel, currPose.linVel, preAlpha)
-				)
-				-- src/karts/kart_rewinder.cpp:L103-L106: no skid smoothing during kart animations
-				if
-					KartSolver.isRescuing(localState)
-					or localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION
-				then
-					SkidVisualSmoothing.reset(skidSmoothing)
+				if keep then
+					-- Remotes were rewound to the snapshot by sync(): bring them back up to the present.
+					for _ = 1, #inputHistory do
+						RemoteKartPrediction.advance(remotePrediction, FixedStep.FIXED_DT, localState.pos, worldQuery)
+					end
+					RemoteKartPrediction.recordCorrections(remotePrediction, remotesBefore, remoteAlpha)
+					lastReplayedTicks = 0
+					frameReplayed = 0
 				else
-					SkidVisualSmoothing.check(
-						skidSmoothing,
-						prevPose.visualSkidYaw + (currPose.visualSkidYaw - prevPose.visualSkidYaw) * preAlpha,
-						KartTuning.turn.timeFullSteer
+					netGate.lastRewindAt = now
+					local pose = if acked ~= nil then acked.pose else nil
+					if pose == nil or not PredictionCheck.poseWithinDeadband(pose, netState) then
+						ClientNet.noteRewind()
+					end
+					local oldCurrPos = currPose.pos
+					local oldCurrRot = currPose.rot
+					local prePos = localState.pos
+					ClientArenaBall.beginCorrection(preAlpha)
+					ClientArenaBall.applyAuthoritative(snapshot.ball)
+					KartSolver.applyNetState(localState, snapshot.netState, localItemWorld, localFlyableWorld)
+					localRaceTick = localState.race.raceTick
+					if
+						(
+							localState.race.phase == "DELAY_FINISH_PHASE"
+							or localState.race.phase == "RESULT_DISPLAY_PHASE"
+						) and localDelayFinishStartTick < 0
+					then
+						localDelayFinishStartTick = localRaceTick
+					elseif
+						RaceState.isActiveRacePhase(localState.race.phase)
+						or RaceState.isStartPhase(localState.race.phase)
+					then
+						localDelayFinishStartTick = -1
+					end
+					local replayCount = #inputHistory
+					if replayCount > 0 then
+						RemoteKartPrediction.resetToSnapshotBase(remotePrediction)
+						for idx, entry in inputHistory do
+							if idx == replayCount then
+								prevPose = capturePose(localState)
+							end
+							local rHold = ClientArenaBall.goalHold(localState)
+							localRaceTick += 1
+							TrackObjectWorld.setMoverTick(
+								localTrackObjects,
+								TrackObjectWorld.ticksSinceGo(localRaceTick)
+							)
+							local rPhase: RaceState.RacePhase = RaceState.phaseAtTick(
+								localRaceTick,
+								if localDelayFinishStartTick >= 0 then localDelayFinishStartTick else nil
+							) :: RaceState.RacePhase
+							local rRawInput = if localState.race.raceFinished
+								then AIController.computeCoastInput(
+									localProgress,
+									localState,
+									activeTrack.drivelineQuadCenters,
+									FixedStep.FIXED_DT
+								)
+								else entry.input
+							local rFilteredInput =
+								KartSolver.stepRaceInput(localState, rRawInput, localRaceTick, rPhase)
+							local _, myRank, proxies = buildClientStandingsAndProxies()
+							KartSolver.stepWithItems(
+								localState,
+								rFilteredInput,
+								worldQuery,
+								FixedStep.FIXED_DT,
+								localItemWorld,
+								{
+									isServer = false,
+									kartId = localKartId,
+									flyableWorld = localFlyableWorld,
+									allKartProxies = proxies,
+									drivelineCenters = activeTrack.drivelineQuadCenters,
+									rank = myRank,
+									difficulty = "best",
+								}
+							)
+							if not KartSolver.isRescuing(localState) then
+								CheckManager.stepKart(
+									localState.race,
+									activeTrack.checkpoints,
+									KartSolver.getCheckPrevPos(localState),
+									localState.pos,
+									localRaceTick,
+									localTotalLaps
+								)
+								KartSolver.stepCannons(localState, activeTrack.cannons)
+								TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
+								CheckTrigger.stepKart(
+									localTrackTriggers,
+									"local",
+									KartSolver.getCheckPrevPos(localState),
+									localState.pos,
+									localRaceTick
+								)
+								KartSolver.updateLastRescuePose(
+									localState,
+									activeTrack.checkpoints,
+									activeTrack.drivelineQuadCenters,
+									worldQuery,
+									activeTrack.drivelineBranches
+								)
+							end
+							RemoteKartPrediction.advance(
+								remotePrediction,
+								FixedStep.FIXED_DT,
+								localState.pos,
+								worldQuery
+							)
+							local rParticipants =
+								RemoteKartPrediction.buildParticipants(remotePrediction, localKartId, localState)
+							KartSolver.resolveKartKartCollisions(
+								rParticipants,
+								{ numKarts = #rParticipants, applyAttachments = false }
+							)
+							ClientArenaBall.stepAndCollideLocalKart(
+								localState,
+								localKartId,
+								worldQuery,
+								FixedStep.FIXED_DT,
+								RaceState.isActiveRacePhase(rPhase)
+							)
+							if localState.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
+								KartSolver.checkSwatterHits(
+									localState,
+									rParticipants,
+									localItemWorld.elapsedTicks,
+									localItemWorld.isBattle or (sessionState.config.raceType == "SOCCER")
+								)
+							end
+							AIController.updateProgress(localProgress, localState.pos, activeTrack.drivelineQuadCenters)
+							-- Only projectiles read these proxies; with none in flight Flyable.step does nothing
+							if #localFlyableWorld.entries > 0 then
+								local _, _, postProxies = buildClientStandingsAndProxies()
+								for _, proxy in postProxies do
+									local pState = (proxy :: any)._state
+									if pState ~= nil then
+										KartSolver.refreshFlyableProxy(proxy, pState, proxy.rank)
+									end
+								end
+								Flyable.step(
+									localFlyableWorld,
+									postProxies,
+									worldQuery,
+									FixedStep.FIXED_DT,
+									activeTrack.drivelineQuadCenters,
+									localItemWorld.elapsedTicks,
+									ClientArenaBall.flyableObjects()
+								)
+								TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, FixedStep.FIXED_DT)
+							end
+							ClientArenaBall.applyGoalHold(localState, rHold)
+							entry.pose = capturePose(localState)
+							entry.digest = PredictionCheck.digestState(localState, localItemWorld)
+							entry.ball = ClientArenaBall.capturePredicted()
+						end
+						currPose = capturePose(localState)
+					else
+						currPose = capturePose(localState)
+						-- Preserve previous-tick span when 0 unacked ticks exist so alpha stays continuous
+						local posShift = Math3D.sub(currPose.pos, oldCurrPos)
+						local rotShift =
+							Math3D.quatNormalize(Math3D.quatMul(currPose.rot, Math3D.quatConjugate(oldCurrRot)))
+						prevPose.pos = Math3D.add(prevPose.pos, posShift)
+						prevPose.rot = Math3D.quatNormalize(Math3D.quatMul(rotShift, prevPose.rot))
+					end
+
+					RemoteKartPrediction.recordCorrections(remotePrediction, remotesBefore, remoteAlpha)
+					local postInterpPos = Math3D.vecLerp(prevPose.pos, currPose.pos, preAlpha)
+					local postInterpRot = Math3D.quatSlerp(prevPose.rot, currPose.rot, preAlpha)
+					CorrectionSpring.recordCorrection(
+						reconciler,
+						renderedBeforePos,
+						renderedBeforeRot,
+						postInterpPos,
+						postInterpRot,
+						preVelocity,
+						Math3D.vecLerp(prevPose.linVel, currPose.linVel, preAlpha)
 					)
+					-- src/karts/kart_rewinder.cpp:L103-L106: no skid smoothing during kart animations
+					if
+						KartSolver.isRescuing(localState)
+						or localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION
+					then
+						SkidVisualSmoothing.reset(skidSmoothing)
+					else
+						SkidVisualSmoothing.check(
+							skidSmoothing,
+							prevPose.visualSkidYaw + (currPose.visualSkidYaw - prevPose.visualSkidYaw) * preAlpha,
+							KartTuning.turn.timeFullSteer
+						)
+					end
+					ClientArenaBall.endCorrection(preAlpha)
+					lastReplayedTicks = replayCount
+					frameReplayed = replayCount
+					lastCorrectionErrMeters = Math3D.len(Math3D.sub(localState.pos, prePos))
 				end
-				lastReplayedTicks = replayCount
-				frameReplayed = replayCount
-				lastCorrectionErrMeters = Math3D.len(Math3D.sub(localState.pos, prePos))
 			end
 		end
 	end
@@ -1332,8 +1429,11 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local frameSteps = 0
 	if worldQuery ~= nil then
 		debug.profilebegin("OpenKart_ClientSim")
-		frameSteps = localStepper:advance(dt, function(fixedDt: number)
+		local simRate = if localOnlyMode then 1.0 else ClientNet.leadRate()
+		local droppedDebt
+		frameSteps, droppedDebt = localStepper:advance(dt * simRate, function(fixedDt: number)
 			steppedThisFrame = true
+			local goalHold = ClientArenaBall.goalHold(localState)
 			inputSeq += 1
 			prevPose = capturePose(localState)
 			local lPhase: RaceState.RacePhase = RaceState.phaseAtTick(
@@ -1452,7 +1552,11 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					activeTrack.drivelineQuadCenters,
 					fixedDt
 				)
-				else solverInput
+				-- predict with exactly the values the server will receive
+				else NetCodec.quantizeInput(solverInput)
+			ClientNet.push(inputSeq, NetCodec.quantizeInput(solverInput), netGate.reset, netGate.grant)
+			netGate.reset = false
+			netGate.grant = false
 			table.insert(inputHistory, {
 				seq = inputSeq,
 				input = {
@@ -1541,7 +1645,14 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				ClientArenaBall.flyableObjects()
 			)
 			TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, fixedDt)
+			ClientArenaBall.applyGoalHold(localState, goalHold)
 			currPose = capturePose(localState)
+			local predicted = inputHistory[#inputHistory]
+			if predicted ~= nil then
+				predicted.pose = capturePose(localState)
+				predicted.digest = PredictionCheck.digestState(localState, localItemWorld)
+				predicted.ball = ClientArenaBall.capturePredicted()
+			end
 			if tracing then
 				local fwd = Math3D.quatRotateVec(currPose.rot, { x = 0, y = 0, z = 1 })
 				FrameTraceProbe.pushTick({
@@ -1553,6 +1664,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				})
 			end
 		end)
+		-- Dropped sim time still counts as input ticks, so the server mapping stays put.
+		inputSeq += math.floor(droppedDebt * FixedStep.PHYSICS_FPS + 0.5)
 		debug.profileend()
 	end
 	local simMs = (os.clock() - simStart) * 1000
@@ -1579,7 +1692,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		KartTuning.suspension.rest,
 		KartTuning.suspension.rest,
 	}
-	local remoteRenderTime = Workspace:GetServerTimeNow() - RemoteInterp.DEFAULT_INTERP_DELAY_SEC
+	local remoteRenderTime = Workspace:GetServerTimeNow() - ClientNet.stepInterpDelay(dt)
 	local function resolveRemoteNametag(remoteId: string): string
 		local modeSnap = ClientModeState.get()
 		if modeSnap ~= nil and modeSnap.ftl ~= nil and modeSnap.ftl.leaderId == remoteId then
@@ -1749,40 +1862,15 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		end
 	end
 
-	local changed = solverInput.accel ~= lastSent.accel
-		or solverInput.brake ~= lastSent.brake
-		or solverInput.steer ~= lastSent.steer
-		or solverInput.drift ~= lastSent.drift
-		or solverInput.nitro ~= lastSent.nitro
-		or (solverInput.fire == true) ~= (lastSent.fire == true)
-		or (solverInput.lookBack == true) ~= (lastSent.lookBack == true)
-		or wantsReset
-		or wantsGrantNitro
-
-	if (changed or (now - lastSentTime) >= INPUT_HEARTBEAT_SEC) and (steppedThisFrame or changed) then
-		local pkt: ClientInputPacket = {
-			seq = inputSeq,
-			accel = solverInput.accel,
-			brake = solverInput.brake,
-			steer = solverInput.steer,
-			drift = solverInput.drift,
-			nitro = solverInput.nitro == true,
-			fire = solverInput.fire == true,
-			lookBack = solverInput.lookBack == true,
-			reset = wantsReset,
-			debugGrantNitro = wantsGrantNitro,
-		}
-		if not localOnlyMode then
-			inputRemote:FireServer(pkt)
-		end
-		lastSent = pkt
-		lastSentTime = now
+	if steppedThisFrame and not localOnlyMode then
+		ClientNet.send(inputRemote)
 	end
 
 	-- Accumulator-remainder interpolation (alpha in [0, 1]) split cleanly:
 	-- renderPose = interpolated physical pose (no visualSkidYaw / no hop) -> camera ONLY
 	-- bodyCFrame = renderPose + hop + visualSkidYaw -> kart chassis presentation ONLY
 	local alpha = localStepper:getAlpha()
+	ClientArenaBall.stepVisual(dt, alpha)
 	local interpPos = Math3D.vecLerp(prevPose.pos, currPose.pos, alpha)
 	local interpRot = Math3D.quatSlerp(prevPose.rot, currPose.rot, alpha)
 	CorrectionSpring.step(reconciler, dt)
@@ -2073,6 +2161,16 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		if p2Part ~= nil then
 			camOut = CameraNormal.applyPartnerFraming(camOut, toVec3(renderPose.Position), toVec3(p2Part.Position))
 		end
+		-- Soccer ball camera (camera_normal.cpp:L371-L386), blended over the follow camera
+		camOut = BallCamState.applyCamera(
+			camOut,
+			finalPos,
+			finalRot,
+			lookBack,
+			localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION,
+			if worldQuery ~= nil then worldQuery.raycast else nil,
+			dt
+		)
 		local camPos = Vector3.new(camOut.position.x, camOut.position.y, camOut.position.z)
 		camera.CFrame = CFrame.lookAt(
 			camPos,
@@ -2116,6 +2214,29 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		then "LOCAL-ONLY [F8]"
 		else string.format("REPLAY (err %.3fm | %dt)", lastCorrectionErrMeters, lastReplayedTicks)
 	hud.title.Text = string.format("OPENKART TELEMETRY (120 Hz) | %s", modeLabel)
+	local netStats = ClientNet.stats()
+	hud.net.Text = string.format(
+		"NET: RTT %3.0f ms | Reconciles/s %4.1f | Snapshot Rate %4.1f Hz (%4.0f B, loss %4.1f%%)",
+		netStats.rttMs,
+		netStats.rewindsPerSec,
+		netStats.snapshotHz,
+		netStats.snapshotBytes,
+		netStats.lossPct
+	)
+	hud.netBuffer.Text = string.format(
+		"Input Buffer %d ticks (target %d) | rate %.3f | input %d B | interp +%.0f ms | rewind: %s",
+		netStats.minDepth,
+		ClientLeadClock.TARGET_DEPTH_TICKS,
+		netStats.leadRate,
+		netStats.inputBytes,
+		netStats.interpDelayMs,
+		netGate.why
+	)
+	if IS_STUDIO then
+		for key, value in netStats do
+			Workspace:SetAttribute("OpenKartNet_" .. tostring(key), value :: number)
+		end
+	end
 
 	local sps = Units.mpsToStudsPerSec(tel.speedMps)
 	hud.speed.Text =

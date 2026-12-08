@@ -408,4 +408,20 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "ball cam button presses once per tap and is inert without a rect (outside soccer)",
+	fn = function()
+		for _, mode: any in { "steering_wheel", "accelerometer", "gyroscope", "buttons" } do
+			assertEqual(table.find(TouchControlsMath.buttonsForMode(mode), "ballCam") ~= nil, true, mode)
+		end
+		local state = TouchControlsMath.new(TouchControlsMath.buttonsForMode("steering_wheel"))
+		assertEqual(TouchControlsMath.update(state, 1, 5, 5, true).pressed.ballCam, nil, "no rect, no press")
+		TouchControlsMath.update(state, 1, 5, 5, false)
+		TouchControlsMath.setRect(state, "ballCam", { x = 0, y = 0, width = 10, height = 10 })
+		assertEqual(TouchControlsMath.update(state, 1, 5, 5, true).pressed.ballCam, true, "press edge")
+		assertEqual(TouchControlsMath.update(state, 1, 6, 6, true).pressed.ballCam, nil, "no repeat while held")
+		assertEqual(TouchControlsMath.update(state, 1, 6, 6, false).released.ballCam, true, "released")
+	end,
+})
+
 return tests

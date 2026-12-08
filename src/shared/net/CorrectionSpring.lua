@@ -24,9 +24,10 @@ export type State = {
 
 local CorrectionSpring = {}
 
--- An error is down to 10% after about 0.26 s; a 0.5 m error moves at most 2.8 m/s while decaying.
-CorrectionSpring.DEFAULT_OMEGA = 15.0
-CorrectionSpring.DEFAULT_SNAP_THRESHOLD_METERS = 3.0
+-- An error is down to 10% after about 0.13 s; a 2 m error moves at most 0.37 m per 60 FPS frame.
+CorrectionSpring.DEFAULT_OMEGA = 30.0
+-- Moderate corrections at high ping glide; only teleports (rescue, goal reset) jump.
+CorrectionSpring.DEFAULT_SNAP_THRESHOLD_METERS = 8.0
 -- Largest physics velocity change hidden by one correction, so a mispredicted wall hit
 -- cannot carry the drawn kart far past it.
 CorrectionSpring.DEFAULT_MAX_VELOCITY_CARRY = 8.0

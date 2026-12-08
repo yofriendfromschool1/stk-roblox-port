@@ -69,6 +69,7 @@ export type LiveOptions = {
 	onToggleDebugHud: (() -> ())?,
 	onToggleLocalMode: (() -> ())?,
 	onPause: (() -> ())?,
+	onToggleBallCam: (() -> ())?,
 }
 
 export type KeyboardBindings = {
@@ -81,6 +82,7 @@ export type KeyboardBindings = {
 	nitro: string,
 	lookBack: string,
 	rescue: string,
+	ballCam: string,
 }
 
 export type GamepadBindings = {
@@ -91,6 +93,7 @@ export type GamepadBindings = {
 	nitro: string,
 	lookBack: string,
 	rescue: string,
+	ballCam: string,
 }
 
 export type InputBindings = {
@@ -441,6 +444,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			nitro = "LeftShift",
 			lookBack = "B",
 			rescue = "R",
+			ballCam = "C",
 		},
 		gamepad = {
 			accelerate = "ButtonR2",
@@ -450,6 +454,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			nitro = "ButtonB",
 			lookBack = "ButtonX",
 			rescue = "ButtonY",
+			ballCam = "ButtonL1",
 		},
 	}
 	local suppressed = false
@@ -491,6 +496,13 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				end
 				return
 			end
+			local ballCamBtn = resolveKeyCode(currentBindings.gamepad.ballCam)
+			if not suppressed and ballCamBtn ~= nil and inputObj.KeyCode == ballCamBtn then
+				if options.onToggleBallCam then
+					options.onToggleBallCam()
+				end
+				return
+			end
 			local rescueBtn = resolveKeyCode(currentBindings.gamepad.rescue)
 			local fireBtn = resolveKeyCode(currentBindings.gamepad.fire)
 			if
@@ -508,6 +520,13 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			return
 		end
 		if gameProcessed then
+			return
+		end
+		local ballCamKey = resolveKeyCode(currentBindings.keyboard.ballCam)
+		if not suppressed and ballCamKey ~= nil and inputObj.KeyCode == ballCamKey then
+			if options.onToggleBallCam then
+				options.onToggleBallCam()
+			end
 			return
 		end
 		local rescueKey = resolveKeyCode(currentBindings.keyboard.rescue)

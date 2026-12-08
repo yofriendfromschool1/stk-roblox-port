@@ -2,6 +2,13 @@
 -- tests/Reconciliation.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+local CorrectionSpring = require("../src/shared/net/CorrectionSpring")
+local ItemWorld = require("../src/shared/items/ItemWorld")
+local MaxSpeed = require("../src/shared/kart/MaxSpeed")
+local KartSolver = require("../src/shared/sim/KartSolver")
+local KartTuning = require("../src/shared/KartTuning")
+local PredictionCheck = require("../src/shared/net/PredictionCheck")
+local GreyboxProtocol = require("../src/shared/net/GreyboxProtocol")
 local Math3D = require("../src/shared/sim/Math3D")
 local ReconciliationSmoother = require("../src/shared/net/ReconciliationSmoother")
 
@@ -89,6 +96,89 @@ return {
 			assert(not snapped, "zero-delta does not trigger snap")
 			assertNear(Math3D.len(s.errPos), 0.0, 1e-8, "errPos is zero")
 			assertNear(s.errRot.w, 1.0, 1e-8, "errRot is identity")
+		end,
+	},
+	{
+		name = "a 2 stud correction glides out in about 0.12 s with no visible snap",
+		fn = function()
+			local spring = CorrectionSpring.new()
+			local id = Math3D.quatIdentity()
+			local zero = { x = 0, y = 0, z = 0 }
+			local target = { x = 2, y = 0, z = 0 }
+			local snapped = CorrectionSpring.recordCorrection(spring, zero, id, target, id, zero, zero)
+			assert(not snapped, "2 studs must not snap")
+			local previous = CorrectionSpring.apply(spring, target, id)
+			assertNear(previous.x, 0, 1e-9, "drawn pose is unchanged on the correction frame")
+			local at013 = 0
+			for frame = 1, 30 do
+				CorrectionSpring.step(spring, 1 / 60)
+				local drawn = CorrectionSpring.apply(spring, target, id)
+				assert(drawn.x >= previous.x - 1e-9 and drawn.x <= 2 + 1e-9, "monotonic, no overshoot")
+				assert(drawn.x - previous.x < 0.5, "per-frame step " .. (drawn.x - previous.x))
+				previous = drawn
+				if frame == 8 then
+					at013 = 2 - drawn.x
+				end
+			end
+			assert(at013 < 0.2, "under 10% left at 0.133 s, got " .. at013)
+			assertNear(previous.x, 2, 0.001, "settled")
+		end,
+	},
+	{
+		name = "a 20 stud rescue teleport snaps cleanly",
+		fn = function()
+			local spring = CorrectionSpring.new()
+			local id = Math3D.quatIdentity()
+			local zero = { x = 0, y = 0, z = 0 }
+			local target = { x = 20, y = 0, z = 0 }
+			assert(CorrectionSpring.recordCorrection(spring, zero, id, target, id, zero, zero))
+			assertNear(CorrectionSpring.apply(spring, target, id).x, 20, 1e-12, "snapped")
+		end,
+	},
+	{
+		name = "sub-deadband noise keeps the prediction; real divergence or state change does not",
+		fn = function()
+			local items = ItemWorld.createEmpty()
+			local state =
+				KartSolver.createState(KartTuning.buildProfileForKart("tux", "best"), { x = 4, y = 1, z = 9 }, 1.2)
+			local function wire()
+				local buf = GreyboxProtocol.packSnapshot(1, 1, 1, KartSolver.captureNetState(state, items), "")
+				return (assert(GreyboxProtocol.unpackSnapshot(buf, nil))).netState
+			end
+			local function pose()
+				return {
+					pos = table.clone(state.pos),
+					rot = table.clone(state.rot),
+					linVel = table.clone(state.linVel),
+				}
+			end
+			-- a busy kart: boost, squash, drift timer, partial nitro, impulse and lap progress
+			MaxSpeed.increaseMaxSpeed(state.maxSpeedState, "NITRO", 5, 100, 200, 100)
+			MaxSpeed.setSlowdown(state.maxSpeedState, "SQUASH", 0.5, 10, 120)
+			MaxSpeed.update(state.maxSpeedState, 1 / 120, true)
+			state.skid.skidTimeTicks = 37
+			state.nitro.energy = 3.3333
+			state.timedImpulseTicks = 5
+			state.race.raceTick = 4321
+			state.race.lap = 2
+			state.race.nextCheckpoint = 3
+			state.rngState = 987654
+			local digest = PredictionCheck.digestState(state, items)
+			local ns = wire()
+			assert(
+				PredictionCheck.firstDifference(digest, PredictionCheck.digestNet(ns)) == nil,
+				"the wire digest of a state must equal its local digest, field "
+					.. tostring(PredictionCheck.firstDifference(digest, PredictionCheck.digestNet(ns)))
+			)
+			local predicted = pose()
+			assert(PredictionCheck.poseWithinDeadband(predicted, ns))
+			predicted.pos.x += 0.1
+			assert(PredictionCheck.poseWithinDeadband(predicted, ns), "0.1 stud is noise")
+			predicted.pos.x += 0.1
+			assert(not PredictionCheck.poseWithinDeadband(predicted, ns), "0.2 stud is divergence")
+			state.heldPowerup = 3
+			state.heldPowerupCount = 1
+			assert(PredictionCheck.firstDifference(digest, PredictionCheck.digestNet(wire())) ~= nil, "powerup change")
 		end,
 	},
 }

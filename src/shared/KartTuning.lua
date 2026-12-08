@@ -543,6 +543,25 @@ KartTuning.camera = {
 	guardClearance = 0.3, -- m kept between the camera and the surface hit
 	guardMinFraction = 0.25, -- never closer than this fraction of the wanted distance
 	guardReleaseTau = 0.2, -- s, ease back out once the view is clear
+	-- Soccer ball camera (camera_normal.cpp:L371-L386). Divergences in docs/divergences.md.
+	ballCam = {
+		aboveKart = 0.75, -- camera_normal.cpp:L226, L366
+		-- STK uses the 2.0 m reverse distance; this is the follow camera's own full-speed distance,
+		-- (distanceBase + distanceSpeedFactor) * sqrt(Standard smoothPosition), camera_normal.cpp:L107
+		followDistance = (2.8 + 5.6) * math.sqrt(0.2),
+		upAngleDeg = 5.0, -- user_config.hpp:L1110-L1113 (backward-up-angle)
+		-- The remaining values are OpenKart presentation constants, no STK equivalent
+		holdYawDistance = 2.5, -- m, closer than this the bearing is held
+		fullYawDistance = 4.0, -- m, followed at full rate from here
+		yawTau = 0.08, -- s
+		maxYawRateDeg = 360.0,
+		minPitchDeg = -25.0,
+		maxPitchDeg = 16.0, -- higher would push the kart out of an 80 degree view
+		blendSec = 0.15,
+		wallClearance = 0.35, -- m
+		minDistance = 1.0, -- m
+		releaseTau = 0.2, -- s
+	},
 	presets = {
 		Standard = {
 			distance = 1.0, -- user_config.hpp:L1085-L1088

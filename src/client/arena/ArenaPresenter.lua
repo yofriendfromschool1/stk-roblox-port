@@ -14,8 +14,6 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArenaData = require(Shared.track.ArenaData)
 local ArenaModeTuning = require(Shared.race.modes.ArenaModeTuning)
-local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
-local RemoteInterp = require(Shared.net.RemoteInterp)
 
 local ClientArenaBall = require("../ClientArenaBall")
 local ClientModeState = require("../ClientModeState")
@@ -31,7 +29,6 @@ export type FlagVisual = {
 
 export type Controller = {
 	folder: Folder,
-	ballBuffer: RemoteInterp.Buffer,
 	ballPart: Part?,
 	ballKey: string,
 	flags: { [string]: FlagVisual },
@@ -46,7 +43,6 @@ local ArenaPresenter = {}
 -- ctf_flag.cpp:L29 (STK frame, kart-local): the carried flag sits behind the kart. Roblox kart models face -Z.
 local CARRY_OFFSET = Vector3.new(0, 0.2, 0.5)
 local POLE_HEIGHT = 3.2
-local INTERP_DELAY_SEC = 0.10
 local TEAM_COLORS = {
 	[ArenaModeTuning.TEAM_RED] = Color3.fromRGB(226, 42, 38),
 	[ArenaModeTuning.TEAM_BLUE] = Color3.fromRGB(38, 102, 236),
@@ -66,7 +62,6 @@ function ArenaPresenter.create(): Controller
 	folder.Parent = Workspace
 	return {
 		folder = folder,
-		ballBuffer = RemoteInterp.createBuffer(16),
 		ballPart = nil,
 		ballKey = "",
 		flags = {},
@@ -83,28 +78,6 @@ function ArenaPresenter.connect(ctrl: Controller)
 	end
 	ctrl.connected = true
 	ClientModeState.init()
-	task.spawn(function()
-		local remotes = ReplicatedStorage:WaitForChild(GreyboxProtocol.REMOTES_FOLDER, 30)
-		local remote = if remotes ~= nil then remotes:WaitForChild("ArenaBall", 30) else nil
-		if remote == nil or not remote:IsA("UnreliableRemoteEvent") then
-			return
-		end
-		remote.OnClientEvent:Connect(function(net: any)
-			if type(net) ~= "table" or #net < 14 then
-				return
-			end
-			ClientArenaBall.onServerBall(net)
-			-- sim frame -> Roblox frame (z mirrored): rotation q = (w, -x, -y, z)
-			RemoteInterp.push(ctrl.ballBuffer, {
-				serverTime = Workspace:GetServerTimeNow(),
-				pos = { x = net[1], y = net[2], z = -net[3] },
-				rot = { w = net[7], x = -net[8], y = -net[9], z = net[10] },
-				vel = { x = net[4], y = net[5], z = -net[6] },
-				speed = 0,
-				steer = 0,
-			})
-		end)
-	end)
 end
 
 local function clearBall(ctrl: Controller)
@@ -113,7 +86,6 @@ local function clearBall(ctrl: Controller)
 		ctrl.ballPart = nil
 	end
 	ctrl.ballKey = ""
-	table.clear(ctrl.ballBuffer.samples)
 end
 
 local function ensureBall(ctrl: Controller, trackId: string)
@@ -152,24 +124,15 @@ local function ensureBall(ctrl: Controller, trackId: string)
 	ctrl.ballKey = trackId
 end
 
+-- The ball rides the kart snapshots and is predicted at the local kart's tick (ClientArenaBall).
 local function stepBall(ctrl: Controller)
 	local part = ctrl.ballPart
 	if part == nil then
 		return
 	end
-	local predPos, predRot = ClientArenaBall.getRenderPose(1.0)
-	local pos: { x: number, y: number, z: number }
-	local r: { w: number, x: number, y: number, z: number }
-	if predPos ~= nil and predRot ~= nil then
-		pos = predPos
-		r = predRot
-	else
-		local pose = RemoteInterp.sample(ctrl.ballBuffer, Workspace:GetServerTimeNow() - INTERP_DELAY_SEC)
-		if pose == nil then
-			return
-		end
-		pos = pose.pos
-		r = pose.rot
+	local pos, r = ClientArenaBall.getRenderPose()
+	if pos == nil or r == nil then
+		return
 	end
 	local cf = CFrame.new(pos.x, pos.y, pos.z, r.x, r.y, r.z, r.w)
 	if part:GetAttribute("Shape") == "cylinderY" then

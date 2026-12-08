@@ -234,3 +234,12 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - **`hole_drop` (Hole Drop soccer field):**
   - `HOLE_DROP_PROFILE` lifts `ambient` to `(58, 66, 92)`, sets `exposureCompensation = 0.35`, `sunTintStrength = 0.45`, and exports `scene.xml` `<light>` nodes as non-shadowing `PointLight`s (`export_scene_lights=true`, `headlights=true`) because upstream `ambient="1 1 3"` + `sun-diffuse="16 44 133"` renders near-black in Roblox PBR without deferred point-light accumulation (**engine limit**).
   - `SoccerBall.collideMover` (`SoccerBall.lua`) enforces minimum horizontal half-extents (`0.25` x `0.35`) on kinematic movers so the 2-triangle `pusher_blue` / `pusher_red` chute planes sweep the `cylinderY` puck across the goal lines without tunnelling (**engine limit / faithful gameplay**).
+
+## Soccer ball camera (`src/shared/camera/BallCam.lua`, camera_normal.cpp:L371-L386)
+
+- **Toggle, not look-back substitution:** STK shows the ball camera while look-back is held when `reverse-look-use-soccer-cam` is set (`user_config.hpp:L1070-L1072`, default off). OpenKart toggles it and keeps look-back as the reverse view (**presentation, user request**).
+- **Distance:** STK uses the 2.0 m reverse distance; OpenKart uses the follow camera's full-speed distance, about 3.76 m, with STK's reverse height formula (**presentation, user request**).
+- **Yaw and aim:** STK normalizes the full 3D vector to the ball and looks at the kart. OpenKart uses the horizontal bearing, holds it within 2.5 m (undefined overhead), limits the turn rate, and pitches the view at the ball within -25..+16 deg (**presentation, user request**).
+- **Blend and wall clamp:** 0.15 s blend with the follow camera and a raycast against arena walls; STK has neither (**presentation**).
+- **HUD and controls:** the "BALL CAM" pill, the off-screen ball arrow, the `C` / `ButtonL1` bindings and the touch button are OpenKart additions (**platform, user request**).
+- **Netcode presentation:** correction smoothing, snapshot quantization of remote karts and client ball prediction are OpenKart netcode with no STK counterpart; see decisions.md section 33 (**engine limit**).

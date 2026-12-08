@@ -437,6 +437,93 @@ function RaceHudMath.computeTouchTopRowBounds(viewportW: number, fullH: number, 
 	return { x = left, y = top, width = right - left, height = small }
 end
 
+-- Soccer ball camera widgets (OpenKart, no STK equivalent) ----------------------------------------
+
+-- "BALL CAM" pill, safe-area coordinates: centred under the arena score bar and its info line.
+-- On touch, rightLimit is the minimap's left edge (it reaches the centre on narrow phones) and minY the
+-- bottom of the Pause/Reset row, which grows past the score bar on tablets.
+function RaceHudMath.computeBallCamPillRect(viewportW: number, rightLimit: number?, minY: number?): HudRect
+	local width = 112
+	local x = math.floor(viewportW / 2) - width // 2
+	if rightLimit ~= nil then
+		x = math.min(x, math.floor(rightLimit) - width - 6)
+	end
+	return { x = x, y = math.max(88, math.ceil(minY or 0)), width = width, height = 24 }
+end
+
+-- Column of the touch toggle, counted leftwards from nitro: next to fire, past the "buttons" pedals.
+function RaceHudMath.ballCamTouchColumn(mode: string): number
+	return if mode == "buttons" then 3 else 2
+end
+
+-- Touch toggle, full-viewport coordinates: a small button in the fire button's row, so it stays below
+-- the touch minimap.
+function RaceHudMath.computeBallCamTouchRect(fullW: number, fullH: number, mode: string): HudRect
+	local size = 0.75 * TOUCH_BTN * fullH
+	local right = 0.97 * fullW - RaceHudMath.ballCamTouchColumn(mode) * TOUCH_COL * fullH
+	local bottom = (1.0 - TOUCH_MARGIN - TOUCH_COL) * fullH
+	return { x = right - size, y = bottom - size, width = size, height = size }
+end
+
+-- Where the off-screen ball arrow's centre may sit, safe-area coordinates: below the score strip and,
+-- on touch, above the control rows, or between the two control blocks where the screen is too short.
+function RaceHudMath.computeBallArrowArea(safeW: number, safeH: number, fullH: number, mode: string?): HudRect
+	local top = 136
+	if mode ~= nil then
+		top = math.max(top, (0.75 * TOUCH_MARGIN + 0.75 * TOUCH_BTN) * fullH - (fullH - safeH) + 56)
+	end
+	local left, right, bottom = 40, safeW - 40, safeH - 40
+	if mode ~= nil then
+		-- the tilt slider is the tallest control
+		local aboveControls = (1.0 - TOUCH_MARGIN - 0.35 * TOUCH_SCALE) * fullH - (fullH - safeH) - 24
+		if aboveControls - top >= 80 then
+			bottom = aboveControls
+		else
+			left = 0.03 * safeW + 0.35 * TOUCH_SCALE * fullH + 24
+			right = RaceHudMath.computeBallCamTouchRect(safeW, fullH, mode).x - 24
+		end
+	end
+	return { x = left, y = top, width = math.max(0, right - left), height = math.max(0, bottom - top) }
+end
+
+export type BallArrow = { x: number, y: number, rotationDeg: number }
+
+-- right / up / forward are the ball's camera-space coordinates. Returns nil while the ball is on
+-- screen, otherwise the arrow position on the edge of area and its clockwise rotation from "up".
+function RaceHudMath.computeBallArrow(
+	right: number,
+	up: number,
+	forward: number,
+	tanHalfFovY: number,
+	aspect: number,
+	area: HudRect
+): BallArrow?
+	if forward > 0 then
+		local limit = forward * tanHalfFovY
+		if math.abs(right) <= limit * aspect and math.abs(up) <= limit then
+			return nil
+		end
+	end
+	-- Screen direction, y down. A ball behind the camera points towards the bottom edge.
+	local dx, dy = right, -up
+	if forward <= 0 then
+		dy = math.max(0, -up) - forward
+	end
+	if math.abs(dx) < 1e-6 and math.abs(dy) < 1e-6 then
+		dx, dy = 0, 1
+	end
+	local halfW, halfH = area.width / 2, area.height / 2
+	local reach = math.min(
+		if math.abs(dx) > 1e-9 then halfW / math.abs(dx) else math.huge,
+		if math.abs(dy) > 1e-9 then halfH / math.abs(dy) else math.huge
+	)
+	return {
+		x = area.x + halfW + dx * reach,
+		y = area.y + halfH + dy * reach,
+		rotationDeg = math.deg(math.atan2(dx, -dy)),
+	}
+end
+
 export type FpsPillContext = "menu" | "menuMain" | "race" | "touchRace" | "arenaRace"
 
 -- FPS pill rect in safe-area coordinates. OpenKart-original (STK's counter is a plain text line,

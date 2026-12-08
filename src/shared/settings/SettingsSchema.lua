@@ -18,6 +18,7 @@ export type KeyboardBindings = {
 	nitro: string,
 	lookBack: string,
 	rescue: string,
+	ballCam: string, -- soccer ball camera toggle
 }
 
 export type GamepadBindings = {
@@ -28,6 +29,7 @@ export type GamepadBindings = {
 	nitro: string,
 	lookBack: string,
 	rescue: string,
+	ballCam: string, -- soccer ball camera toggle
 }
 
 -- user_config.hpp:L557-L560. "buttons" is an OpenKart layout (docs/divergences.md).
@@ -397,6 +399,7 @@ function SettingsSchema.defaults(): UserSettings
 				nitro = "LeftShift",
 				lookBack = "B",
 				rescue = "R",
+				ballCam = "C",
 			},
 			gamepad = {
 				accelerate = "ButtonR2",
@@ -406,6 +409,7 @@ function SettingsSchema.defaults(): UserSettings
 				nitro = "ButtonB",
 				lookBack = "ButtonX",
 				rescue = "ButtonY",
+				ballCam = "ButtonL1",
 			},
 			touch = {
 				-- init_android_dialog.cpp:L192-L198 resolves "undefined" to the steering wheel
@@ -645,6 +649,28 @@ function SettingsSchema.getMinimapLabel(mode: number): string
 end
 
 -- Applied as in src/states_screens/options/options_screen_display.cpp:L451-L472
+-- Binds name to action. Whatever already used it takes the action's old binding, so two actions never
+-- share a key. Returns false (nothing changed) for a name that would not survive sanitize().
+function SettingsSchema.assignBinding(
+	bindings: { [string]: string },
+	device: "keyboard" | "gamepad",
+	action: string,
+	name: string
+): boolean
+	local valid = if device == "keyboard" then VALID_KEYBOARD_NAMES else VALID_GAMEPAD_NAMES
+	local previous = bindings[action]
+	if previous == nil or not valid[name] then
+		return false
+	end
+	for other, bound in bindings do
+		if other ~= action and bound == name then
+			bindings[other] = previous
+		end
+	end
+	bindings[action] = name
+	return true
+end
+
 function SettingsSchema.getCameraPreset(preset: CameraPreset)
 	if preset == "Drone" then
 		return KartTuning.camera.presets.Drone
