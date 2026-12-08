@@ -32,6 +32,7 @@ TOS_HARD_BLOCKED_FILENAMES: frozenset[str] = frozenset({
     "terminal_text.png",
     "battle_for_wesnoth.png",
     "stkflag_valverdepresident_a.png",
+    "stkflag_lasdunasarena_a.png",
 })
 TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     # Raw upstream stk-assets/textures/stkflag_valverdePresident_a.png (head-of-state portrait propaganda poster)
@@ -55,6 +56,8 @@ TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     "24df41359a57ea86bfce40e3bd551641ae3b9fdfc741c17ea35e0f8dfa0094ae",
     # Raw upstream stktex_beachball_a.png (project mascots; replaced by a plain CC0 ball)
     "543f121f02d1c7386d0922231382765c149b3f928b3ac9628f9263ac5fc2f5ce",
+    # Raw upstream stk-assets/textures/stkflag_lasDunasArena_a.png (row 3: "SHARE YOUR SCORE AND FOLLOW US #SUPERTUXKART")
+    "6ebe1a8f02f904e75892c30f2c384b394e8af37cf5cf13e02ce95cf5ce277521",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",

@@ -646,7 +646,45 @@ BATTLEISLAND_PROFILE = TrackProfile(
     display_name="Battle Island",
 )
 
+CAVE_PROFILE = TrackProfile(
+    track_id="cave",
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Cave X",
+    export_scene_lights=True,
+)
+
+LASDUNASARENA_PROFILE = TrackProfile(
+    track_id="lasdunasarena",
+    invisible_textures=frozenset({"transparence.png"}),
+    texture_aliases={
+        # Phone number ("Call 1-331-555-0101"), off-platform social hashtag ("FOLLOW US #SUPERTUXKART"),
+        # and "CASINO" signage (ToS gate): repainted copies.
+        "stkflag_oceanicairlinesad_a.png": "stkflag_oceanicAirlinesAD_a_sanitized.png",
+        "stkflag_lasdunasarena_a.png": "stkflag_lasDunasArena_a_sanitized.png",
+        "stktex_lasdunaslocationatlas_a.png": "stktex_LasDunasLocationAtlas_a_sanitized.png",
+        # Hard-blocked upstream beachball (stklib_inflatableFence_a/c) and ungranted WoodA diffuse.
+        "stktex_beachball_a.png": "beachball_substitute_cc0.png",
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "stkflag_oceanicAirlinesAD_a_sanitized.png",
+            "stkflag_lasDunasArena_a_sanitized.png",
+            "stktex_LasDunasLocationAtlas_a_sanitized.png",
+            "beachball_substitute_cc0.png",
+            "wood_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Las Dunas Arena",
+    export_scene_lights=True,
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "cave": CAVE_PROFILE,
+    "lasdunasarena": LASDUNASARENA_PROFILE,
     "arena_candela_city": ARENA_CANDELA_CITY_PROFILE,
     "battleisland": BATTLEISLAND_PROFILE,
     "alien_signal": ALIEN_SIGNAL_PROFILE,

@@ -1013,13 +1013,23 @@ class TestStk2Rbx(unittest.TestCase):
                 "ancient_colosseum_labyrinth",
                 "arena_candela_city",
                 "battleisland",
+                "cave",
+                "lasdunasarena",
             ],
         )
         # Arena and soccer cards carry a menu thumbnail like every race track.
         self.assertTrue(all(t["screenshotId"].startswith("rbxassetid://") for t in catalog["tracks"]))
         self.assertEqual(
             [t["id"] for t in catalog["tracks"] if t.get("arena")],
-            ["icy_soccer_field", "alien_signal", "ancient_colosseum_labyrinth", "arena_candela_city", "battleisland"],
+            [
+                "icy_soccer_field",
+                "alien_signal",
+                "ancient_colosseum_labyrinth",
+                "arena_candela_city",
+                "battleisland",
+                "cave",
+                "lasdunasarena",
+            ],
         )
         expected_karts = [
             "adiumy",

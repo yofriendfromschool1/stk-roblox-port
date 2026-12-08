@@ -21,7 +21,7 @@ return {
 	{
 		name = "catalog contains all 21 racing tracks, the arena tracks and all 18 official karts",
 		fn = function()
-			assertEqual(#CatalogData.tracks, 26, "track count (21 racing + 5 arenas/fields)")
+			assertEqual(#CatalogData.tracks, 28, "track count (21 racing + 7 arenas/fields)")
 			local expectedTracks = {
 				"sandtrack",
 				"zengarden",
@@ -61,6 +61,10 @@ return {
 			assertEqual(CatalogData.tracks[25].arena, "battle", "arena_candela_city is a battle arena")
 			assertEqual(CatalogData.tracks[26].id, "battleisland", "battleisland at 26")
 			assertEqual(CatalogData.tracks[26].arena, "battle", "battleisland is a battle arena")
+			assertEqual(CatalogData.tracks[27].id, "cave", "cave at 27")
+			assertEqual(CatalogData.tracks[27].arena, "battle", "cave is a battle arena")
+			assertEqual(CatalogData.tracks[28].id, "lasdunasarena", "lasdunasarena at 28")
+			assertEqual(CatalogData.tracks[28].arena, "battle", "lasdunasarena is a battle arena")
 			assertEqual(#CatalogData.karts, 18, "kart count")
 			local byId: { [string]: boolean } = {}
 			for _, k in ipairs(CatalogData.karts) do
@@ -84,11 +88,13 @@ return {
 			assertEqual(#soccer, 1, "soccer fields")
 			assertEqual(soccer[1].id, "icy_soccer_field", "icy is the soccer field")
 			local threeStrikes = MenuFlow.tracksFor("THREE_STRIKES")
-			assertEqual(#threeStrikes, 4, "four battle arenas ported")
+			assertEqual(#threeStrikes, 6, "six battle arenas ported")
 			assertEqual(threeStrikes[1].id, "alien_signal", "alien_signal in 3-strikes")
 			assertEqual(threeStrikes[2].id, "ancient_colosseum_labyrinth", "ancient_colosseum_labyrinth in 3-strikes")
 			assertEqual(threeStrikes[3].id, "arena_candela_city", "arena_candela_city in 3-strikes")
 			assertEqual(threeStrikes[4].id, "battleisland", "battleisland in 3-strikes")
+			assertEqual(threeStrikes[5].id, "cave", "cave in 3-strikes")
+			assertEqual(threeStrikes[6].id, "lasdunasarena", "lasdunasarena in 3-strikes")
 			-- a racing config can never point at an arena, and soccer never at a racing track
 			local cfg = MenuFlow.sanitizeSessionConfig({ raceType = "NORMAL_RACE", trackId = "icy_soccer_field" })
 			assertEqual(cfg.trackId, "sandtrack", "arena rejected in a race")
@@ -159,7 +165,7 @@ return {
 			local back = LobbyState.create({ raceType = "NORMAL_RACE", trackId = "icy_soccer_field" })
 			assertEqual(back.settings.trackId, "sandtrack", "an arena is never a racing lobby track")
 			local ctfTracks = MenuFlow.tracksFor("CAPTURE_THE_FLAG")
-			assertEqual(#ctfTracks, 4, "CTF track list")
+			assertEqual(#ctfTracks, 5, "CTF track list")
 			assertEqual(ctfTracks[1].id, "olivermath", "olivermath ships CTF flag bases")
 			assertEqual(ctfTracks[2].id, "alien_signal", "alien_signal ships CTF flag bases")
 			assertEqual(
@@ -168,6 +174,7 @@ return {
 				"ancient_colosseum_labyrinth ships CTF flag bases"
 			)
 			assertEqual(ctfTracks[4].id, "arena_candela_city", "arena_candela_city ships CTF flag bases")
+			assertEqual(ctfTracks[5].id, "lasdunasarena", "lasdunasarena ships CTF flag bases")
 			assertEqual(MenuFlow.arenaHasNavmesh("olivermath"), false, "no navmesh -> no AI karts")
 			assertEqual(MenuFlow.arenaHasNavmesh("alien_signal"), true, "alien_signal has navmesh")
 			assertEqual(
@@ -177,6 +184,8 @@ return {
 			)
 			assertEqual(MenuFlow.arenaHasNavmesh("arena_candela_city"), true, "arena_candela_city has navmesh")
 			assertEqual(MenuFlow.arenaHasNavmesh("battleisland"), true, "battleisland has navmesh")
+			assertEqual(MenuFlow.arenaHasNavmesh("cave"), true, "cave has navmesh")
+			assertEqual(MenuFlow.arenaHasNavmesh("lasdunasarena"), true, "lasdunasarena has navmesh")
 		end,
 	},
 	{

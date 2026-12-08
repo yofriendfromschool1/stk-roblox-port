@@ -235,6 +235,24 @@ local CatalogData = {
 			playable = true,
 			arena = "battle",
 		},
+		{
+			id = "cave",
+			name = "Cave X",
+			designer = "MacIO, MiniBjorn & Typhon306",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://133028879742779",
+			playable = true,
+			arena = "battle",
+		},
+		{
+			id = "lasdunasarena",
+			name = "Las Dunas Arena",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://99971869310031",
+			playable = true,
+			arena = "battle",
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

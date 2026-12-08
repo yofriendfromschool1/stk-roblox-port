@@ -1,0 +1,302 @@
+{
+  "track_id": "cave",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_bison": {
+      "modelAssetId": "122631222711109",
+      "glbFile": "build/tracks/cave/submesh_00_bison.glb",
+      "texture": "bison.png",
+      "meshId": "rbxassetid://123606398167694",
+      "meshSize": [
+        50.560203552246094,
+        10.662054061889648,
+        36.24384689331055
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_stk_karstRock_a": {
+      "modelAssetId": "72208215713891",
+      "glbFile": "build/tracks/cave/submesh_01_stk_karstRock_a.glb",
+      "texture": "stk_karstRock_a.png",
+      "meshId": "rbxassetid://81181453312892",
+      "meshSize": [
+        138.09396362304688,
+        38.24781799316406,
+        134.38119506835938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_stktex_generic_earth_a": {
+      "modelAssetId": "140261414989791",
+      "glbFile": "build/tracks/cave/submesh_02_stktex_generic_earth_a.glb",
+      "texture": "stktex_generic_earth_a.png",
+      "meshId": "rbxassetid://118083527513536",
+      "meshSize": [
+        135.4637451171875,
+        12.59235668182373,
+        133.32589721679688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_stktex_jungleLiana_a": {
+      "modelAssetId": "122362190896562",
+      "glbFile": "build/tracks/cave/submesh_03_stktex_jungleLiana_a.glb",
+      "texture": "stktex_jungleLiana_a.png",
+      "meshId": "rbxassetid://117371628485528",
+      "meshSize": [
+        141.7847900390625,
+        51.314781188964844,
+        175.3009490966797
+      ],
+      "importFlipY180": true
+    },
+    "AuxDinosaurSkull_00_Ground010_1K_Color": {
+      "modelAssetId": "100740070047756",
+      "glbFile": "build/tracks/cave/auxdinosaurskull_00_Ground010_1K_Color.glb",
+      "texture": "Ground010_1K_Color.png",
+      "meshId": "rbxassetid://112074507424087",
+      "meshSize": [
+        5.925502777099609,
+        5.510120391845703,
+        9.342906951904297
+      ],
+      "importFlipY180": true
+    },
+    "AuxDinosaurArm_00_Ground010_1K_Color": {
+      "modelAssetId": "87633805208255",
+      "glbFile": "build/tracks/cave/auxdinosaurarm_00_Ground010_1K_Color.glb",
+      "texture": "Ground010_1K_Color.png",
+      "meshId": "rbxassetid://115602814415245",
+      "meshSize": [
+        17.346660614013672,
+        2.099318504333496,
+        5.264805793762207
+      ],
+      "importFlipY180": true
+    },
+    "AuxStoneageSpear_00_stk_endLog_a": {
+      "modelAssetId": "102095570462108",
+      "glbFile": "build/tracks/cave/auxstoneagespear_00_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://139246766016526",
+      "meshSize": [
+        0.16313081979751587,
+        5.167595863342285,
+        0.25080257654190063
+      ],
+      "importFlipY180": true
+    },
+    "AuxStoneageSpear_01_stktex_aztecRope_a": {
+      "modelAssetId": "123635758587541",
+      "glbFile": "build/tracks/cave/auxstoneagespear_01_stktex_aztecRope_a.glb",
+      "texture": "stktex_aztecRope_a.png",
+      "meshId": "rbxassetid://135563740596079",
+      "meshSize": [
+        0.24247075617313385,
+        0.1739664077758789,
+        0.2799810767173767
+      ],
+      "importFlipY180": true
+    },
+    "AuxStoneageSpear_02_stktex_generic_WoodC": {
+      "modelAssetId": "95634403936020",
+      "glbFile": "build/tracks/cave/auxstoneagespear_02_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://80547100616433",
+      "meshSize": [
+        0.16313081979751587,
+        5.167595863342285,
+        0.18836724758148193
+      ],
+      "importFlipY180": true
+    },
+    "AuxStoneageSpear_03_stktex_generic_concreteA": {
+      "modelAssetId": "105959702592185",
+      "glbFile": "build/tracks/cave/auxstoneagespear_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://116215864973917",
+      "meshSize": [
+        0.17769967019557953,
+        1.1294231414794922,
+        0.33888188004493713
+      ],
+      "importFlipY180": true
+    },
+    "AuxFire_00_gfxGlow_yellow_a": {
+      "modelAssetId": "103225057523742",
+      "glbFile": "build/tracks/cave/auxfire_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://124832312323231",
+      "meshSize": [
+        1.0295255184173584,
+        1.5531220436096191,
+        1.0295255184173584
+      ],
+      "importFlipY180": true
+    },
+    "AuxFire_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "91226347059099",
+      "glbFile": "build/tracks/cave/auxfire_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://108779017386443",
+      "meshSize": [
+        2.103372097015381,
+        2.9253759384155273,
+        2.103372097015381
+      ],
+      "importFlipY180": true
+    },
+    "AuxFire_02_stk_endLog_a": {
+      "modelAssetId": "77122539725218",
+      "glbFile": "build/tracks/cave/auxfire_02_stk_endLog_a.glb",
+      "texture": "stk_endLog_a.png",
+      "meshId": "rbxassetid://81040631377855",
+      "meshSize": [
+        1.289775013923645,
+        1.1729458570480347,
+        1.6082491874694824
+      ],
+      "importFlipY180": true
+    },
+    "AuxFire_03_stktex_animatedFire_a": {
+      "modelAssetId": "112953791462605",
+      "glbFile": "build/tracks/cave/auxfire_03_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://112231400920915",
+      "meshSize": [
+        4.329568862915039,
+        3.3599443435668945,
+        4.329568862915039
+      ],
+      "importFlipY180": true
+    },
+    "AuxFire_04_stktex_generic_WoodC": {
+      "modelAssetId": "135949255058274",
+      "glbFile": "build/tracks/cave/auxfire_04_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://94521608516390",
+      "meshSize": [
+        1.289775013923645,
+        1.1729458570480347,
+        1.6082491874694824
+      ],
+      "importFlipY180": true
+    },
+    "AuxGrass_00_edges": {
+      "modelAssetId": "135562767419564",
+      "glbFile": "build/tracks/cave/auxgrass_00_edges.glb",
+      "texture": "edges.png",
+      "meshId": "rbxassetid://89870001605112",
+      "meshSize": [
+        133.91636657714844,
+        11.09542179107666,
+        128.66844177246094
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_00_stk_generic_wickerA": {
+      "modelAssetId": "82626670897986",
+      "glbFile": "build/tracks/cave/lib_stklib_bambootorch_a_00_stk_generic_wickerA.glb",
+      "texture": "stk_generic_wickerA.png",
+      "meshId": "rbxassetid://104863824481924",
+      "meshSize": [
+        0.7432100772857666,
+        1.522749900817871,
+        0.7432100176811218
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_01_stktex_animatedFire_a": {
+      "modelAssetId": "106314552435654",
+      "glbFile": "build/tracks/cave/lib_stklib_bambootorch_a_01_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://109955496276975",
+      "meshSize": [
+        0.7732009887695312,
+        0.7732009887695312,
+        0.7732009887695312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_02_stktex_generic_bambooB": {
+      "modelAssetId": "122256254809837",
+      "glbFile": "build/tracks/cave/lib_stklib_bambootorch_a_02_stktex_generic_bambooB.glb",
+      "texture": "stktex_generic_bambooB.png",
+      "meshId": "rbxassetid://94448994999455",
+      "meshSize": [
+        0.5936018228530884,
+        6.733172416687012,
+        0.5988767743110657
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bambooTorch_a_03_stktex_rope_a": {
+      "modelAssetId": "99699968157801",
+      "glbFile": "build/tracks/cave/lib_stklib_bambootorch_a_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://102738028853108",
+      "meshSize": [
+        0.2595426142215729,
+        0.24741172790527344,
+        0.2595426142215729
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "generic_purple_skybox_bottom.png": "rbxassetid://106518519300323",
+    "generic_purple_skybox_east.png": "rbxassetid://120635097028320",
+    "generic_purple_skybox_north.png": "rbxassetid://96198545368578",
+    "generic_purple_skybox_south.png": "rbxassetid://83554339778981",
+    "generic_purple_skybox_top.png": "rbxassetid://111176357717178",
+    "generic_purple_skybox_west.png": "rbxassetid://126203994918563",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "stk_endLog_a.png": "rbxassetid://131063693530251",
+    "stk_generic_wickerA.png": "rbxassetid://133260575603227",
+    "stk_karstRock_a.png": "rbxassetid://99523852227523",
+    "stk_karstRock_a_nm.jpg": "rbxassetid://113839197241992",
+    "stktex_animatedFire_a.png": "rbxassetid://107555308787970",
+    "stktex_aztecRope_a.png": "rbxassetid://87259766871011",
+    "stktex_generic_WoodC.png": "rbxassetid://91044775014425",
+    "stktex_generic_bambooB.png": "rbxassetid://134727241260450",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_earth_a.png": "rbxassetid://73218273690509",
+    "stktex_jungleLiana_a.png": "rbxassetid://112186293081931",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "bison.png": "rbxassetid://133886201103669",
+    "edges.png": "rbxassetid://118407577958701",
+    "Ground010_1K_Color.png": "rbxassetid://78385944298638",
+    "Ground010_1K_Normal.png": "rbxassetid://105461555995072",
+    "sshot-cave.png": "rbxassetid://133028879742779"
+  },
+  "textureDecalIds": {
+    "Ground010_1K_Color.png": "107195740051761",
+    "Ground010_1K_Normal.png": "121037440675389",
+    "bison.png": "77028783629183",
+    "edges.png": "74696412004889",
+    "generic_purple_skybox_bottom.png": "90267927935784",
+    "generic_purple_skybox_east.png": "84391734884003",
+    "generic_purple_skybox_north.png": "100376696556096",
+    "generic_purple_skybox_south.png": "117509661773956",
+    "generic_purple_skybox_top.png": "113099890794405",
+    "generic_purple_skybox_west.png": "91823504254213",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "sshot-cave.png": "104785614102987",
+    "stk_endLog_a.png": "109485035120034",
+    "stk_generic_wickerA.png": "133237410756579",
+    "stk_karstRock_a.png": "82522350763498",
+    "stk_karstRock_a_nm.jpg": "76668581215391",
+    "stktex_animatedFire_a.png": "92431654671447",
+    "stktex_aztecRope_a.png": "129590534414101",
+    "stktex_generic_WoodC.png": "110469929728512",
+    "stktex_generic_bambooB.png": "113806465135979",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_earth_a.png": "119611883511382",
+    "stktex_jungleLiana_a.png": "96142024361919",
+    "stktex_rope_a.png": "85635238234555"
+  }
+}

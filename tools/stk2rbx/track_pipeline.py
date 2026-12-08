@@ -107,6 +107,11 @@ def _recipes(track_id: str) -> dict[str, Any]:
             # Fictional head-of-state portrait poster: replaced by a neutral poster (ToS gate, divergences.md).
             "valverde_poster_substitute_cc0.png": lambda: (1024, 512, sub.plain_poster(1024, 512, 71)),
         }
+    if track_id == "lasdunasarena":
+        return {
+            # Hard-blocked upstream beachball (stklib_inflatableFence_a/c): identical bytes to olivermath / gran_paradiso_island.
+            "beachball_substitute_cc0.png": lambda: (512, 512, sub.beach_quads(512)),
+        }
     if track_id == "gran_paradiso_island":
         return {
             # Raw stktex_beachball_a.png is hard-blocked in open_cloud_upload.py (ToS gate).
@@ -161,7 +166,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth", "lasdunasarena") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)
@@ -205,6 +210,21 @@ SANITIZE_JOBS: dict[str, list[tuple[str, str, int, int, int, int, str]]] = {
             44,
             "fill:29,78,158",
         ),
+    ],
+    # Phone number ("Call 1-331-555-0101"), off-platform social hashtag ("FOLLOW US #SUPERTUXKART"), and "CASINO" signage.
+    "lasdunasarena": [
+        (
+            "textures/stkflag_oceanicAirlinesAD_a.png",
+            "stkflag_oceanicAirlinesAD_a_sanitized.png",
+            398,
+            98,
+            364,
+            44,
+            "fill:29,78,158",
+        ),
+        ("textures/stkflag_lasDunasArena_a.png", "stkflag_lasDunasArena_a_sanitized.png", 0, 145, 1024, 55, "clear"),
+        ("textures/stktex_LasDunasLocationAtlas_a.png", "stktex_LasDunasLocationAtlas_a_sanitized.png", 24, 460, 370, 44, "clear"),
+        ("stktex_LasDunasLocationAtlas_a_sanitized.png", "stktex_LasDunasLocationAtlas_a_sanitized.png", 755, 625, 45, 255, "clear"),
     ],
 }
 

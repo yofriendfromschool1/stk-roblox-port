@@ -136,6 +136,16 @@ local ENTRIES: { [string]: MusicEntry } = table.freeze({
 		1.0,
 		true
 	),
+	las_dunas = entry("las_dunas", "rbxassetid://116271492894378", "Las Dunas Champions", "ALBatross", nil, 1.0),
+	beneath_the_rabbit_hole = entry(
+		"beneath_the_rabbit_hole",
+		"rbxassetid://115344012958098",
+		"Beneath the Rabbit Hole",
+		"Jason Lavallée",
+		nil,
+		1.0,
+		true
+	),
 	race_win_theme = entry("race_win_theme", "rbxassetid://112241056700187", "Race Win Theme", "Weirwood"),
 	race_summary = entry("race_summary", "rbxassetid://93383565331094", "Race Summary", "Dundersylt"),
 	lose_theme = entry("lose_theme", "rbxassetid://102250528363980", "Lose Theme", "Weirwood"),

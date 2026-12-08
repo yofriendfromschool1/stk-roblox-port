@@ -295,6 +295,19 @@
     "resolvedId": "rbxassetid://76047389513589"
    }
   },
+  "023ec6d6d013f3dc7fba534b7d0f0b9e8fbfcea902fdebb85e6e3230fc5e097e": {
+   "Model": {
+    "assetId": "96594829481095",
+    "firstUsedBy": "lasdunasarena/Submesh_04_stk_emptyPanel_a_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     304.4179382324219,
+     89.59281158447266,
+     311.40765380859375
+    ],
+    "resolvedId": "rbxassetid://71277161349831"
+   }
+  },
   "0248e8989e3f9e10333084bfec3636f1ad5df900b6db0f501c33b283a79ff0f7": {
    "Model": {
     "assetId": "100293168211203",
@@ -557,6 +570,32 @@
      7.031674385070801
     ],
     "resolvedId": "rbxassetid://102767739755504"
+   }
+  },
+  "043f389f9bbd019d2a7a45002d1f40aba3cab557630f575b8a3f0b90a158bcd1": {
+   "Model": {
+    "assetId": "139973072042169",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_a_00_stk_emptyPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     73.52653503417969,
+     317.3565673828125,
+     73.40973663330078
+    ],
+    "resolvedId": "rbxassetid://115852167511308"
+   }
+  },
+  "044287824866a68186e4e0c8b863cff85b0e18cf67b5f15aff5f3490495080e0": {
+   "Model": {
+    "assetId": "89865273363853",
+    "firstUsedBy": "lasdunasarena/Submesh_00_submesh_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     994.3966674804688,
+     161.64906311035156,
+     1372.668701171875
+    ],
+    "resolvedId": "rbxassetid://116943880139870"
    }
   },
   "0456a1d624bfe59fc7c1642f2084096970f7c4e0832b2af4eed5798b1b4fc803": {
@@ -1111,6 +1150,19 @@
     "resolvedId": "rbxassetid://94484710228229"
    }
   },
+  "07b409bd99c6d1b38d0faaf215e44186d4c3545a85c2b2dd4eec621771d5442f": {
+   "Model": {
+    "assetId": "115737895418477",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_tiresBarrier_a_00_stktex_whiteTires_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.095080375671387,
+     0.632012128829956,
+     1.007289171218872
+    ],
+    "resolvedId": "rbxassetid://126627651594218"
+   }
+  },
   "07c1841e742e0684945c57d989d4be8a2d94f6f063c674408590e2246010e6eb": {
    "Model": {
     "assetId": "110321602412746",
@@ -1122,6 +1174,19 @@
      8.549805641174316
     ],
     "resolvedId": "rbxassetid://88461210714573"
+   }
+  },
+  "07c79af0aa362f4453504a3cee122baba8ce22022a7a7fca87fe019b06850154": {
+   "Model": {
+    "assetId": "84473098938510",
+    "firstUsedBy": "lasdunasarena/Submesh_45_stktex_generic_tilesB",
+    "importFlipY180": true,
+    "meshSize": [
+     535.56591796875,
+     167.28343200683594,
+     656.2281494140625
+    ],
+    "resolvedId": "rbxassetid://109194560658705"
    }
   },
   "07c7b088f41c0e5ab38070da55756f0e6d223d72582c659ceec9504c511f1f1d": {
@@ -1188,6 +1253,19 @@
     "assetId": "85814676111249",
     "firstUsedBy": "black_forest/door_nm.jpg",
     "resolvedId": "rbxassetid://87533224392937"
+   }
+  },
+  "08456858bcd2287869a3f91d67ffaeb4ba34f9461f62da4422b02c8d953b5d66": {
+   "Model": {
+    "assetId": "73891338300003",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t0_0_4",
+    "importFlipY180": true,
+    "meshSize": [
+     254.3662109375,
+     244.31236267089844,
+     693.83837890625
+    ],
+    "resolvedId": "rbxassetid://72125946890246"
    }
   },
   "08603b2dd5fd5e10c892f951a059499d6c8e121111decb86f6fecaca55503b7e": {
@@ -1393,6 +1471,19 @@
      306.409912109375
     ],
     "resolvedId": "rbxassetid://108730122406820"
+   }
+  },
+  "09eb5cffb1099991eda79be4b1617b1e6c44513d28a52634c5e9c30f165a70bd": {
+   "Model": {
+    "assetId": "105304951756040",
+    "firstUsedBy": "lasdunasarena/Submesh_06_stk_generic_Stucco_b",
+    "importFlipY180": true,
+    "meshSize": [
+     535.56591796875,
+     275.4629821777344,
+     656.2281494140625
+    ],
+    "resolvedId": "rbxassetid://78824869271251"
    }
   },
   "09f63200321eb6053c98bb32e7bef32530a037fafc7f795f0bd3ff57a09b38bf": {
@@ -1691,6 +1782,13 @@
     "resolvedId": "rbxassetid://124877699717727"
    }
   },
+  "0b8c01e94856efcf7245fc899ac8dbf5021fc5c627334231d3a3ef2b76dfaafd": {
+   "Decal": {
+    "assetId": "94242334360664",
+    "firstUsedBy": "lasdunasarena/stkflag_arenaSport_a.png",
+    "resolvedId": "rbxassetid://135833763131322"
+   }
+  },
   "0b92f4886cd5bc1609acaf1e332ca996a328650b24078d3f8fbbfd6047efe992": {
    "Decal": {
     "assetId": "113641261962147",
@@ -1736,6 +1834,19 @@
      293.7038879394531
     ],
     "resolvedId": "rbxassetid://117015603670757"
+   }
+  },
+  "0bf292798772f9f9f37f222dff4932de6d651ff3296e4787bc851805adffc0ac": {
+   "Model": {
+    "assetId": "136836247522544",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_watertower_a_01_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     5.233224868774414,
+     16.654207229614258,
+     5.233225345611572
+    ],
+    "resolvedId": "rbxassetid://102872806910368"
    }
   },
   "0bf692f4c761b9d7c1efc46235d940b06e8c4404fd323ae88f16e57413ba5071": {
@@ -1849,6 +1960,13 @@
     "assetId": "133871701873722",
     "firstUsedBy": "scotland/zipper_collect.png",
     "resolvedId": "rbxassetid://113143377835824"
+   }
+  },
+  "0cbc2363b74a79888156b9fe00c6b2a48b7917130b208021654c91b9960a01c3": {
+   "Decal": {
+    "assetId": "139230322816964",
+    "firstUsedBy": "lasdunasarena/stkflag_caldeiraFashion_a.jpg",
+    "resolvedId": "rbxassetid://98102017740109"
    }
   },
   "0cbeffbf5a714361384d6aab18c91d46e647252d9ab765384626e9fccc7096af": {
@@ -2440,6 +2558,19 @@
     "resolvedId": "rbxassetid://75437578399384"
    }
   },
+  "107586b204d4829584549534f87f7e793a0e0750455c7cd34d8169916db03b95": {
+   "Model": {
+    "assetId": "115665282360561",
+    "firstUsedBy": "lasdunasarena/Submesh_32_stkflag_canyonJunctionRailway_a",
+    "importFlipY180": true,
+    "meshSize": [
+     179.99473571777344,
+     4.184964179992676,
+     25.92001724243164
+    ],
+    "resolvedId": "rbxassetid://120804671904898"
+   }
+  },
   "10787cb49330c9d18791dc20b38e55a9d6ceca14e509b3b4347c37b409af95c6": {
    "Model": {
     "assetId": "76071019061928",
@@ -2465,6 +2596,19 @@
     "assetId": "74350896001941",
     "firstUsedBy": "lighthouse/stktex_waterLily_a.png",
     "resolvedId": "rbxassetid://87513586718792"
+   }
+  },
+  "1095f4d3d13e8938bc97bb5fb48b23d6e1c8d4ea4500d5cac9224367d0f2c982": {
+   "Model": {
+    "assetId": "76028293670200",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_showProjector_a_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.2507070302963257,
+     0.5376430749893188,
+     0.5932234525680542
+    ],
+    "resolvedId": "rbxassetid://127338244587728"
    }
   },
   "10a9b79b952f24af24ff4f96beb92172e4200d1b7ae709ae8a4900a929763c0d": {
@@ -2750,6 +2894,19 @@
     "resolvedId": "rbxassetid://99514789194517"
    }
   },
+  "1323640da1a2933529d414f389b11435ba247a1070e3d0c35885d3e0e5dda884": {
+   "Model": {
+    "assetId": "119948995727120",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_showProjector_a_StklibShowprojectorARedglow_00_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.2507069706916809,
+     0.5376430749893188,
+     0.5932234525680542
+    ],
+    "resolvedId": "rbxassetid://110388469936638"
+   }
+  },
   "132845851f92fe073842e18edbdcb99c036725cf31109e1d9d053765e34a67b3": {
    "Model": {
     "assetId": "113649901499008",
@@ -3031,6 +3188,19 @@
      33.97698974609375
     ],
     "resolvedId": "rbxassetid://104432541563312"
+   }
+  },
+  "14f5b15389ae18f552a9993c5c1fac0335e4f540359190f0df55020bfe9b64de": {
+   "Model": {
+    "assetId": "129427805100677",
+    "firstUsedBy": "lasdunasarena/AuxRamp_02_stkflag_redBooster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.973977565765381,
+     0.877500057220459,
+     8.666667938232422
+    ],
+    "resolvedId": "rbxassetid://127630134554841"
    }
   },
   "14f6600501d7b104bbf30ef21f37b56b0fa74db831de7a3bf1d7aee247027f0b": {
@@ -3561,6 +3731,19 @@
     "resolvedId": "rbxassetid://85121691694989"
    }
   },
+  "1935029a78a02553711a580089ae3eadda33e8bf92faeebfcc357a2ce0c6d5b4": {
+   "Model": {
+    "assetId": "122022054576666",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_showProjector_a_03_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.08811166137456894,
+     0.708397626876831,
+     0.7994909286499023
+    ],
+    "resolvedId": "rbxassetid://73609970732507"
+   }
+  },
   "195564ff45b619f2975a70ca679f88529858b203ca20690247831a283b6fe575": {
    "Model": {
     "assetId": "96873249661360",
@@ -3765,6 +3948,19 @@
     "resolvedId": "rbxassetid://82659982378164"
    }
   },
+  "1a8eed2b47a963d88114ecebc97eac3e7464317d71a77b4064aa13be6d8a020d": {
+   "Model": {
+    "assetId": "132473855020219",
+    "firstUsedBy": "lasdunasarena/Submesh_27_stk_plasticBarrier_a",
+    "importFlipY180": true,
+    "meshSize": [
+     32.04899978637695,
+     1.8728872537612915,
+     44.34374237060547
+    ],
+    "resolvedId": "rbxassetid://118752819784127"
+   }
+  },
   "1a975d243dfcf48f5e7ab23d43c9eb410b6b06898409a2798a341a3c808e3765": {
    "Model": {
     "assetId": "113975254509480",
@@ -3803,6 +3999,13 @@
     "assetId": "73628579750543",
     "firstUsedBy": "ravenbridge_mansion/swamp_water.png",
     "resolvedId": "rbxassetid://87538849676391"
+   }
+  },
+  "1abe066b4391b03e7dfb33aa46d7e5706e2567aa3a8e488eb56562b2867803f4": {
+   "Decal": {
+    "assetId": "86288792704766",
+    "firstUsedBy": "lasdunasarena/stk_generic_cloudsPattern_a.png",
+    "resolvedId": "rbxassetid://114656838285483"
    }
   },
   "1ac462b0c60f1cbb0d005b48cd35b136a9914f64ae4def252f016532c1a173b0": {
@@ -3895,6 +4098,19 @@
      9.53462446773301e-08
     ],
     "resolvedId": "rbxassetid://88630400631422"
+   }
+  },
+  "1b4d09982cbebb325cfd9536c34359ea9a3708f2c20da3aad7f4daecd626f7f0": {
+   "Model": {
+    "assetId": "108974728110364",
+    "firstUsedBy": "lasdunasarena/Submesh_14_stk_generic_modernWindows_a",
+    "importFlipY180": true,
+    "meshSize": [
+     510.37579345703125,
+     241.31307983398438,
+     578.1689453125
+    ],
+    "resolvedId": "rbxassetid://79090880110103"
    }
   },
   "1b58193248b7fe3d74d2b7206468ab90eedf6f06147ccb7eb304e2dc5c9060aa": {
@@ -3995,6 +4211,19 @@
     "resolvedId": "rbxassetid://71579768092542"
    }
   },
+  "1c01504d232722aa351720c1a0f6bb04a2a19a899715031214c99614638a8341": {
+   "Model": {
+    "assetId": "123488704888339",
+    "firstUsedBy": "lasdunasarena/AuxArrow_00_stkflag_redBooster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     29.26803970336914,
+     0.7570545673370361,
+     63.981468200683594
+    ],
+    "resolvedId": "rbxassetid://99852728539830"
+   }
+  },
   "1c05a18a45f6b0dd7b141b6eb25d19b7ff592c9c4a83c94bbcc74690367d3810": {
    "Model": {
     "assetId": "83603102453997",
@@ -4013,6 +4242,19 @@
     "assetId": "88840149332595",
     "firstUsedBy": "black_forest/stktex_jungleVines_a.png",
     "resolvedId": "rbxassetid://93857931550233"
+   }
+  },
+  "1c26575d93d6374421d2ee36d73f7469293bbcbc43d8b1352d1482dcc88de36e": {
+   "Model": {
+    "assetId": "135175046789395",
+    "firstUsedBy": "lasdunasarena/AuxBigWheel_01_stktex_warning_a",
+    "importFlipY180": true,
+    "meshSize": [
+     17.778596878051758,
+     31.59014892578125,
+     31.590150833129883
+    ],
+    "resolvedId": "rbxassetid://82782652167440"
    }
   },
   "1c2a13a8053e5a38399244c5b4e487c8b7e4c0d0dc3fd62bf4fa767edec7b3c1": {
@@ -4341,6 +4583,19 @@
     "resolvedId": "rbxassetid://126680601068249"
    }
   },
+  "1e900828ba4eecb11798693d3b6a9c37b7a396f866fda4aeaf11711a284f9266": {
+   "Model": {
+    "assetId": "135266396111480",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_tvVan_a_01_stktex_tvVan_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.571011543273926,
+     4.3116350173950195,
+     2.0400004386901855
+    ],
+    "resolvedId": "rbxassetid://138292052202225"
+   }
+  },
   "1eaf7284471be8c8323a79010e168436f98619f652bfbf8b52e33a1f1fe6f5f5": {
    "Model": {
     "assetId": "101807849728697",
@@ -4488,6 +4743,19 @@
     "resolvedId": "rbxassetid://84434573355234"
    }
   },
+  "1ff0ad5a4563023f1f343860b4214773d75a4a72e7c614afc260fcdba0c262ac": {
+   "Model": {
+    "assetId": "77744843627017",
+    "firstUsedBy": "lasdunasarena/Submesh_44_stktex_generic_concreteA_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     783.8863525390625,
+     212.43362426757812,
+     1477.9200439453125
+    ],
+    "resolvedId": "rbxassetid://74276164324368"
+   }
+  },
   "201625acd8665c75aaea46d41ef1695aeb732384e0ebb1bcce2ba8d9f719f7e2": {
    "Model": {
     "assetId": "79427128879990",
@@ -4599,6 +4867,19 @@
      43.896263122558594
     ],
     "resolvedId": "rbxassetid://70736129799683"
+   }
+  },
+  "213405f1be0fa343ca8e7f8535ec0d483ac8520595f6bd328fcffa120bc481d9": {
+   "Model": {
+    "assetId": "108037806578895",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_blimp_a_00_stktex_blimp_a",
+    "importFlipY180": true,
+    "meshSize": [
+     36.29340362548828,
+     40.749603271484375,
+     115.10231018066406
+    ],
+    "resolvedId": "rbxassetid://73672461737041"
    }
   },
   "2144e14d7ef277c3592da20c39e6b827f64467a04c84a2ff4ea0186323d66af2": {
@@ -5438,6 +5719,19 @@
     "resolvedId": "rbxassetid://134912028317710"
    }
   },
+  "26a936ea29eab1e93c198e8fc8378391b84029b7d1d2893b6a5ee6ca08f2ca4c": {
+   "Model": {
+    "assetId": "111640626016420",
+    "firstUsedBy": "lasdunasarena/AuxRamp_00_stk_emptyPanel_b",
+    "importFlipY180": true,
+    "meshSize": [
+     1.1496846354930312e-06,
+     5.691747665405273,
+     8.666667938232422
+    ],
+    "resolvedId": "rbxassetid://117962817408082"
+   }
+  },
   "26d11ab620ca45f69090a67196e83a97e46229092c9ebe542957af5ed4e8b45a": {
    "Model": {
     "assetId": "85958904826903",
@@ -5655,6 +5949,19 @@
     "resolvedId": "rbxassetid://138506983026361"
    }
   },
+  "28c482fc216f649ce9344aeeb5099682461963398750768be6019c2baed41448": {
+   "Model": {
+    "assetId": "93678569564002",
+    "firstUsedBy": "lasdunasarena/Submesh_21_stk_lightGrayMetal_a_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     553.7404174804688,
+     33.54098892211914,
+     610.8901977539062
+    ],
+    "resolvedId": "rbxassetid://116699135682826"
+   }
+  },
   "28d205399aa55bdd82d457a8ab5807c40730beb624874e6a07474a56534c1333": {
    "Model": {
     "assetId": "121241949477249",
@@ -5744,6 +6051,19 @@
      552.0343627929688
     ],
     "resolvedId": "rbxassetid://121750994373902"
+   }
+  },
+  "29c94c26b43ef75f33bc6e21cb11bc078edc7633c200badf46435e98cbad2fc7": {
+   "Model": {
+    "assetId": "121537910328000",
+    "firstUsedBy": "lasdunasarena/Submesh_15_stk_generic_modernWindows_b_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     601.7745971679688,
+     322.9061584472656,
+     601.7745971679688
+    ],
+    "resolvedId": "rbxassetid://112056538825669"
    }
   },
   "29cd2d564b2f0d55b5db1db6215f25969ca3e8bce5eaff79ce918f0397cd698d": {
@@ -5865,6 +6185,19 @@
     "resolvedId": "rbxassetid://140037965267875"
    }
   },
+  "2a3382f665b8fab4f7d607cbd21cf96fa0f18860e02a200f34839960b0c42908": {
+   "Model": {
+    "assetId": "79049741934778",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t1_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     385.00933837890625,
+     317.5849304199219,
+     651.2870483398438
+    ],
+    "resolvedId": "rbxassetid://104506864640352"
+   }
+  },
   "2a3bc71bc1fb5dbdfdf2199d98a37748b28ba690a392fb9c3dba627501cc4970": {
    "Model": {
     "assetId": "119810738531067",
@@ -5977,6 +6310,19 @@
     "resolvedId": "rbxassetid://126762759678630"
    }
   },
+  "2aee3aeeff21e5ab69e5a77ab3fe3ae790ab8842ba1d85a5807c01864aa201fb": {
+   "Model": {
+    "assetId": "92352194722473",
+    "firstUsedBy": "lasdunasarena/Submesh_05_stk_emptyPanel_b",
+    "importFlipY180": true,
+    "meshSize": [
+     695.4482421875,
+     274.4011535644531,
+     1372.9842529296875
+    ],
+    "resolvedId": "rbxassetid://86862010376549"
+   }
+  },
   "2af49acd34e9e80873fdac0ce2f09c1adf93aa8ae9347ce5ceb675aeb5912db3": {
    "Decal": {
     "assetId": "120877346399908",
@@ -6048,6 +6394,19 @@
      586.22998046875
     ],
     "resolvedId": "rbxassetid://95279561122617"
+   }
+  },
+  "2b948c1ae72d8ea8efb4cd7756ee7f3d821be569d597ae1c013909f6e9683532": {
+   "Model": {
+    "assetId": "110038845559818",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t2_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     1498.397216796875,
+     622.36376953125,
+     1686.723388671875
+    ],
+    "resolvedId": "rbxassetid://74522851110430"
    }
   },
   "2ba1618ff4aece00d5958c1eeb695dbfc4870cd4f01947c17654c7d7e01e2017": {
@@ -6398,6 +6757,13 @@
     "resolvedId": "rbxassetid://112414366704986"
    }
   },
+  "2db286e973b0c8c1bbe26323f58496a1b3207852b521c436442795e0c926eb30": {
+   "Decal": {
+    "assetId": "97615027651499",
+    "firstUsedBy": "lasdunasarena/stktex_LasDunasLocationAtlas_a_sanitized.png",
+    "resolvedId": "rbxassetid://136857547850439"
+   }
+  },
   "2db6b25e55239c883128b0b0cf66c817b808dfd604d378ed735441972d3784f6": {
    "Model": {
     "assetId": "112102126410607",
@@ -6520,6 +6886,13 @@
      310.397705078125
     ],
     "resolvedId": "rbxassetid://137391438168649"
+   }
+  },
+  "2e765ff8c489df17fc7291ee5a54a7378ea3ecc1da1eaf8f7dd01740f42b5dc9": {
+   "Decal": {
+    "assetId": "140018111614388",
+    "firstUsedBy": "lasdunasarena/stktex_cliff_a.png",
+    "resolvedId": "rbxassetid://101448699207127"
    }
   },
   "2e7d2f7e0da357554369983cecfc8f78c93522b9b04741948feaf7c83bc6c6da": {
@@ -6732,6 +7105,19 @@
     "resolvedId": "rbxassetid://94876019729018"
    }
   },
+  "2f6e71ea0c3f20638c9ee7bd98f64e11f444e3a5cbf7eaa7cb53bf21cff326b0": {
+   "Model": {
+    "assetId": "135949255058274",
+    "firstUsedBy": "cave/AuxFire_04_stktex_generic_WoodC",
+    "importFlipY180": true,
+    "meshSize": [
+     1.289775013923645,
+     1.1729458570480347,
+     1.6082491874694824
+    ],
+    "resolvedId": "rbxassetid://94521608516390"
+   }
+  },
   "2f7a21dc98c55d04f408a439afe94be4d48f5ad7f588023a0ee77e409c487485": {
    "Model": {
     "assetId": "137975085062008",
@@ -6855,6 +7241,19 @@
      18.02947
     ],
     "resolvedId": "rbxassetid://107445471553250"
+   }
+  },
+  "308ca9ed16aee94bbd306294f024a3a6f1cabd1e76ccba126f51fa369814a8c2": {
+   "Model": {
+    "assetId": "117086951443850",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t3_0_2",
+    "importFlipY180": true,
+    "meshSize": [
+     869.4197998046875,
+     269.2955017089844,
+     1686.723388671875
+    ],
+    "resolvedId": "rbxassetid://117052646268163"
    }
   },
   "308cd8be456befcaf29803ec2f0000696796729c73d28e0c392d1a2cd0d08447": {
@@ -7340,6 +7739,19 @@
     "resolvedId": "rbxassetid://114390610400845"
    }
   },
+  "345ed4863fd09b02798f4f2a4b683551804589852ad50140fac770d8ed28f62d": {
+   "Model": {
+    "assetId": "71896448958556",
+    "firstUsedBy": "lasdunasarena/Submesh_28_stkcrowd_lowPoly_a",
+    "importFlipY180": true,
+    "meshSize": [
+     226.70240783691406,
+     4.323598861694336,
+     57.5550422668457
+    ],
+    "resolvedId": "rbxassetid://118340261290981"
+   }
+  },
   "346a07306c8be67925050a15f4ef37dc0bb668250be95245780f4541f07517f7": {
    "Model": {
     "assetId": "87052444676022",
@@ -7439,6 +7851,19 @@
     "resolvedId": "rbxassetid://91202323755470"
    }
   },
+  "3540f3f6cb608a02dc870c89471f10b6360dfc176d1c5518ecfd4af9357b9a96": {
+   "Model": {
+    "assetId": "128438504976028",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_a_01_stk_generic_modernWindows_a",
+    "importFlipY180": true,
+    "meshSize": [
+     71.80802154541016,
+     311.8630065917969,
+     71.80802154541016
+    ],
+    "resolvedId": "rbxassetid://104996177128330"
+   }
+  },
   "357411258125f4b1e12e0703561ec7aca0e75a53dd9da726b45c2080ee21ddf0": {
    "Decal": {
     "assetId": "92255039221190",
@@ -7522,6 +7947,19 @@
      17.975555
     ],
     "resolvedId": "rbxassetid://118901490764586"
+   }
+  },
+  "35c5476ff34cc47a387d32cd137aa7e130f1b14c5552a032c1a9f98225cf13e3": {
+   "Model": {
+    "assetId": "98014092022689",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_a_00_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.326910972595215,
+     7.916197299957275,
+     18.516197204589844
+    ],
+    "resolvedId": "rbxassetid://102695247700227"
    }
   },
   "35de5d8bf34ae6863fd7eb7bf11647bbd8d0900b42091a015615fa6a48e10b35": {
@@ -7832,6 +8270,19 @@
     "resolvedId": "rbxassetid://80005797375549"
    }
   },
+  "379a61049ddae532c281715fc18c507600fd3c1cad86fb5789391cd35160d985": {
+   "Model": {
+    "assetId": "104131776971595",
+    "firstUsedBy": "lasdunasarena/Submesh_15_stk_generic_modernWindows_b_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     516.5755615234375,
+     263.3755187988281,
+     581.06494140625
+    ],
+    "resolvedId": "rbxassetid://94648717655897"
+   }
+  },
   "37b30a529609679e47079915c059771e01f66e571c5f72252d7cce9e204aa417": {
    "Model": {
     "assetId": "92330292358007",
@@ -8041,6 +8492,19 @@
     "assetId": "130506336718517",
     "firstUsedBy": "alien_signal/stk_transcriptDataSignal_a.png",
     "resolvedId": "rbxassetid://80870167246323"
+   }
+  },
+  "39129ae706ef63e6bd2c3f29ba4bb1e97dd8e7c4d2bd77ed7855f671e564a2c4": {
+   "Model": {
+    "assetId": "118334246557538",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t3_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     85.69511413574219,
+     244.86993408203125,
+     307.876220703125
+    ],
+    "resolvedId": "rbxassetid://99422390105794"
    }
   },
   "392f782f1641b632457b62f604d4c72554fe8aea92501f822ec9c44a828307d5": {
@@ -8325,6 +8789,19 @@
      0.6437243819236755
     ],
     "resolvedId": "rbxassetid://139410118604075"
+   }
+  },
+  "3a77a4f31eb947a61316cb6c6d0c9f6a0338243b9e5f0ca2ff38fab52b44d9b0": {
+   "Model": {
+    "assetId": "77732931387784",
+    "firstUsedBy": "lasdunasarena/AuxCrowdB_00_stkcrowd_lowPoly_b",
+    "importFlipY180": true,
+    "meshSize": [
+     9.24901008605957,
+     1.9889538288116455,
+     8.015567779541016
+    ],
+    "resolvedId": "rbxassetid://107382149604015"
    }
   },
   "3a7a09a9c6389d067089281d4f934192703aa1ad92620213bd40b9d12d4d4ddf": {
@@ -9281,6 +9758,19 @@
     "resolvedId": "rbxassetid://116382689419862"
    }
   },
+  "41b13146a631ba76131ecf4d28cecf7f700122e5f432c5c2f8314412df576f41": {
+   "Model": {
+    "assetId": "91226347059099",
+    "firstUsedBy": "cave/AuxFire_01_gfx_distord_AlphaTested",
+    "importFlipY180": true,
+    "meshSize": [
+     2.103372097015381,
+     2.9253759384155273,
+     2.103372097015381
+    ],
+    "resolvedId": "rbxassetid://108779017386443"
+   }
+  },
   "41c65faba32f15dec9ecce0f10be697d2a34ada94c55f97142bffbeda06d5af2": {
    "Model": {
     "assetId": "110549677167668",
@@ -9581,6 +10071,19 @@
     "resolvedId": "rbxassetid://90596397596586"
    }
   },
+  "43872c79da89ff06ae810d43e4ed657b4a14f5a5843b8bbb831900841716d7cd": {
+   "Model": {
+    "assetId": "95232433188738",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_b_03_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     46.28370666503906,
+     354,
+     146.6767578125
+    ],
+    "resolvedId": "rbxassetid://127974137661199"
+   }
+  },
   "43b4fd910d040e4f4734e4f5a5702c9a9e80d3adf6abf672f546d7e362ea94ee": {
    "Model": {
     "assetId": "77589438435813",
@@ -9876,6 +10379,19 @@
     "resolvedId": "rbxassetid://93358913400130"
    }
   },
+  "453e1130b77e7d800008fa4c3afcdb8d886931b8324e2c4a707deb828fb1360b": {
+   "Model": {
+    "assetId": "117796557942496",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_wilbertSecurity_a_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     1.3462392091751099,
+     2.047553539276123,
+     0.961050808429718
+    ],
+    "resolvedId": "rbxassetid://82239776358325"
+   }
+  },
   "453f87f05c27299ea3dbee1573c7321c596dd2aade27bb60908e63a5e000264a": {
    "Model": {
     "assetId": "80323827078006",
@@ -9985,6 +10501,19 @@
      0.300623
     ],
     "resolvedId": "rbxassetid://112950436304257"
+   }
+  },
+  "464c3a98ab51859a9683936d6fb8e3d5dafd5dc701fd5f524266397172c4c940": {
+   "Model": {
+    "assetId": "74965910363004",
+    "firstUsedBy": "lasdunasarena/Submesh_35_stkflag_oceanicAirlinesAD_a",
+    "importFlipY180": true,
+    "meshSize": [
+     179.9947509765625,
+     4.184964179992676,
+     113.28614807128906
+    ],
+    "resolvedId": "rbxassetid://84514149070317"
    }
   },
   "46604634735e9010b5e6cf6e8635ce540ca9678f4f314c6c3e40906931daf319": {
@@ -10180,6 +10709,19 @@
     "resolvedId": "rbxassetid://113450770985041"
    }
   },
+  "489ec7799952b669e6eb42d9af038233e37b12a6ba794d9269cf94d0d38054ea": {
+   "Model": {
+    "assetId": "108546483820309",
+    "firstUsedBy": "lasdunasarena/Submesh_40_stklama_road_a",
+    "importFlipY180": true,
+    "meshSize": [
+     178.0824432373047,
+     29.3779239654541,
+     236.3933563232422
+    ],
+    "resolvedId": "rbxassetid://132372327221743"
+   }
+  },
   "491063688657a2bc9c97c5e433b39add9920229266c20ede8b0f3a58709e3ce8": {
    "Model": {
     "assetId": "91377729520085",
@@ -10204,6 +10746,13 @@
      29.932296752929688
     ],
     "resolvedId": "rbxassetid://137939937585436"
+   }
+  },
+  "4973e6f6bf6997e4dd52a7752c3e8ff12ee1b171223b1228b7ed0ae106272c08": {
+   "Decal": {
+    "assetId": "113415566593077",
+    "firstUsedBy": "lasdunasarena/stk_generic_rockStrata_b.png",
+    "resolvedId": "rbxassetid://91895485835361"
    }
   },
   "49953e6338741147361aa1e627902522eafefec93709802d32f1b071aa06051a": {
@@ -10238,6 +10787,19 @@
      96.63969421386719
     ],
     "resolvedId": "rbxassetid://113911308736540"
+   }
+  },
+  "49c92d95dc6699cd7a19d47a066d93a6233487db4034c66ffdb0404647feffa4": {
+   "Model": {
+    "assetId": "87633805208255",
+    "firstUsedBy": "cave/AuxDinosaurArm_00_Ground010_1K_Color",
+    "importFlipY180": true,
+    "meshSize": [
+     17.346660614013672,
+     2.099318504333496,
+     5.264805793762207
+    ],
+    "resolvedId": "rbxassetid://115602814415245"
    }
   },
   "49fd0873c247db67631e13f5b2fafb9d1b896045647a03e57a71aa2cc2bb358c": {
@@ -10297,6 +10859,19 @@
      127.28585815429688
     ],
     "resolvedId": "rbxassetid://126704555818392"
+   }
+  },
+  "4a7652f958bca71de7ffe86ac91c2cc2cd97d7a49c4c7ba1479b71640a5846c9": {
+   "Model": {
+    "assetId": "113970666263968",
+    "firstUsedBy": "lasdunasarena/Submesh_11_stk_generic_dirtA",
+    "importFlipY180": true,
+    "meshSize": [
+     2.6385470846435055e-05,
+     247.56723022460938,
+     127.2744140625
+    ],
+    "resolvedId": "rbxassetid://80811085825235"
    }
   },
   "4a8cae96aeec3bff842c8a062fa90ab38d056b1bdb1145f8b4444f4caeaa754d": {
@@ -10377,6 +10952,19 @@
      5.373421669006348
     ],
     "resolvedId": "rbxassetid://79804573894092"
+   }
+  },
+  "4adfc0e32064cf0fcf6e8e228c159f1be0658bf3216bb792c59ef9b537dd92b4": {
+   "Model": {
+    "assetId": "82112479716018",
+    "firstUsedBy": "lasdunasarena/Submesh_13_stk_generic_grid_b",
+    "importFlipY180": true,
+    "meshSize": [
+     180.51962280273438,
+     3.8514528274536133,
+     238.3303680419922
+    ],
+    "resolvedId": "rbxassetid://75856063207803"
    }
   },
   "4b05a43c4fc99cf3dec8c1c3a7929481a0688b34829b4253a20c0c1db06da6f6": {
@@ -10982,6 +11570,19 @@
     "resolvedId": "rbxassetid://83148078338808"
    }
   },
+  "4e5e3caecf027d3db088cc787297674cfc946fca9650d7e51a5726ffe893fda0": {
+   "Model": {
+    "assetId": "130637627581862",
+    "firstUsedBy": "lasdunasarena/Lib_gfx_advertisingScreenArena_a_AdscreenOceanicBack_00_stk_generic_cloudsPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     304.0391845703125,
+     76.95441436767578,
+     311.4076232910156
+    ],
+    "resolvedId": "rbxassetid://82403898704033"
+   }
+  },
   "4e621c59c4b71c4c11983efbef966606969c2f28cf179f2c598025ee61ddca6c": {
    "Model": {
     "assetId": "113965811833266",
@@ -11157,6 +11758,13 @@
     "resolvedId": "rbxassetid://75879361868118"
    }
   },
+  "4fa0ca2ab198ae49860d633a02f2df36c20d05957f8ed357056f7adf29afd209": {
+   "Decal": {
+    "assetId": "74671117308266",
+    "firstUsedBy": "lasdunasarena/stkflag_lasDunasArena_a_sanitized.png",
+    "resolvedId": "rbxassetid://92048349400540"
+   }
+  },
   "4fa1e2b81cd4b07e790d964999df541369ff3832a712d3f07fe350e70cc0cd7c": {
    "Model": {
     "assetId": "85301143309962",
@@ -11215,6 +11823,19 @@
      18.672279
     ],
     "resolvedId": "rbxassetid://139931621709019"
+   }
+  },
+  "4fe377dee4cc36c3852378c23ba938cb61ccd75753b5ecc7cd5c5c3c7ec1de10": {
+   "Model": {
+    "assetId": "138149837477210",
+    "firstUsedBy": "lasdunasarena/AuxCrowdA_00_stkcrowd_lowPoly_b",
+    "importFlipY180": true,
+    "meshSize": [
+     7.161233425140381,
+     1.0102040767669678,
+     7.149157524108887
+    ],
+    "resolvedId": "rbxassetid://109697400383442"
    }
   },
   "4fed4a271ae3450eba8726117be7b52f8a4687293b9811abf9da7e89fee9958b": {
@@ -11288,6 +11909,19 @@
      0.012054156512022018
     ],
     "resolvedId": "rbxassetid://140655345703776"
+   }
+  },
+  "50256c7a68ef678528e524edf0cdbbcc6ae1377736833b1ad6f1ed60453b02e8": {
+   "Model": {
+    "assetId": "106069212951227",
+    "firstUsedBy": "lasdunasarena/Submesh_10_stk_generic_carpet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     258.2828674316406,
+     2.0000076293945312,
+     310.2484436035156
+    ],
+    "resolvedId": "rbxassetid://98147259581929"
    }
   },
   "5033b1f045c3de00b7504ad0e9625229d354f645530393b467008d69a3df8140": {
@@ -11413,6 +12047,13 @@
     "assetId": "129739019027037",
     "firstUsedBy": "lighthouse/grass-anim.png",
     "resolvedId": "rbxassetid://140645598126682"
+   }
+  },
+  "515f21b692b5a8251311a9def7d2d919f2b3e0d933c81eecf51288a4dd1ba481": {
+   "Decal": {
+    "assetId": "136329099554971",
+    "firstUsedBy": "lasdunasarena/stkflag_canyonJunctionRailway_a.png",
+    "resolvedId": "rbxassetid://140236417032146"
    }
   },
   "5171784a9f69d748397e07755d9ef9caf78e959820538f3f2768fec032251bca": {
@@ -12126,6 +12767,19 @@
     "resolvedId": "rbxassetid://102453353629247"
    }
   },
+  "55a8bb79ebd8373402217d8d6d1969bad9be643ebeaea58d6acee2a281538757": {
+   "Model": {
+    "assetId": "73919308392062",
+    "firstUsedBy": "lasdunasarena/AuxRamp_03_stkflag_yellowCheckBoard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.973977565765381,
+     0.877500057220459,
+     8.666667938232422
+    ],
+    "resolvedId": "rbxassetid://76115133220422"
+   }
+  },
   "55aa9956af9ed9106923af42c6ac625a4486f48176f6ea4eff83dc85eedc8709": {
    "Model": {
     "assetId": "81810471160191",
@@ -12302,6 +12956,19 @@
     "assetId": "108385350559634",
     "firstUsedBy": "ancient_colosseum_labyrinth/3td_BrickOldRound_01_NRM.png",
     "resolvedId": "rbxassetid://139273551709219"
+   }
+  },
+  "571d5b178def06f9a33580463a8778cb233e892df234b56af7ca3f8499f9d060": {
+   "Model": {
+    "assetId": "124564434168461",
+    "firstUsedBy": "lasdunasarena/Submesh_30_stkflag_arenaSport_a",
+    "importFlipY180": true,
+    "meshSize": [
+     219.6551513671875,
+     3.999429225921631,
+     107.35840606689453
+    ],
+    "resolvedId": "rbxassetid://90038513328775"
    }
   },
   "572bd8499100d9329df79fcaa1cc83dcd8034e26eb5b7b2533da7a56177a74b5": {
@@ -12633,6 +13300,13 @@
     "resolvedId": "rbxassetid://129541238977452"
    }
   },
+  "5903a77ad067e32f94930580f9026df1eaeda19beb7578d952f42a60430066da": {
+   "Decal": {
+    "assetId": "86305660826918",
+    "firstUsedBy": "lasdunasarena/stkflag_lasDunasArena_anime_a.png",
+    "resolvedId": "rbxassetid://109009775698332"
+   }
+  },
   "5939cce182eb9fef3484a2c3b3f6acffad1f2b34873934e31e6ffe1e6644144a": {
    "Model": {
     "assetId": "112668043085690",
@@ -12658,6 +13332,13 @@
     "assetId": "78483922310860",
     "firstUsedBy": "candela_city/gfx_lightBlinker_a.png",
     "resolvedId": "rbxassetid://106514275707812"
+   }
+  },
+  "595102fed1ed1ca6e02adb39b7fe7a078cc76051b14885d68eaada944f68056a": {
+   "Decal": {
+    "assetId": "104413975842095",
+    "firstUsedBy": "lasdunasarena/stkflag_redBooster_a.png",
+    "resolvedId": "rbxassetid://89663802926803"
    }
   },
   "595d25e2acf776465c21e4f84a9bd51d9f74cfcb1762e3622238b2e0c7800cf7": {
@@ -12942,6 +13623,19 @@
      18.029476
     ],
     "resolvedId": "rbxassetid://129433559913517"
+   }
+  },
+  "5b23fad1b02473cb5f3d23df7eb3fe2e330fb9fbb3f8f039dd64aa3373f6dd7b": {
+   "Model": {
+    "assetId": "96513518650260",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_showProjector_a_01_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.2294894456863403,
+     0.9478659629821777,
+     0.9703061580657959
+    ],
+    "resolvedId": "rbxassetid://99280294867032"
    }
   },
   "5b3567b0950cce891a3b7bd25dd77da70648d95b40e18c078e617184e3693d02": {
@@ -13261,6 +13955,19 @@
     "resolvedId": "rbxassetid://127628810875878"
    }
   },
+  "5ccebbb102b69bf1c1d20ee57d867c189d9981fd0bb065b869c86977d77f6580": {
+   "Model": {
+    "assetId": "100740070047756",
+    "firstUsedBy": "cave/AuxDinosaurSkull_00_Ground010_1K_Color",
+    "importFlipY180": true,
+    "meshSize": [
+     5.925502777099609,
+     5.510120391845703,
+     9.342906951904297
+    ],
+    "resolvedId": "rbxassetid://112074507424087"
+   }
+  },
   "5cde253959b24c847e332edb921f0c5866f507a24bcf4d7d6ceb9fabd6a5163b": {
    "Model": {
     "assetId": "106327806990106",
@@ -13298,6 +14005,19 @@
      11.496939659118652
     ],
     "resolvedId": "rbxassetid://101780542281357"
+   }
+  },
+  "5d3e558fb291a58f30098576088f894c28fbb93f0773fbf32398000b60c75cab": {
+   "Model": {
+    "assetId": "85398413525031",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_watertower_a_02_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.493780612945557,
+     19.460784912109375,
+     5.493780612945557
+    ],
+    "resolvedId": "rbxassetid://80996014289611"
    }
   },
   "5d4a49e94fa6147b9e0e73fb3e762c6436a6cb111c496457aa0e7a0789a7f9f6": {
@@ -13372,6 +14092,26 @@
     "resolvedId": "rbxassetid://123923640401071"
    }
   },
+  "5dc596306a208be20c6f36f41b27688a5414d2c77d63d644c5dd7bef426a9fd7": {
+   "Model": {
+    "assetId": "89839376751701",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_c_01_stkflag_leatherPatern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.7899746894836426,
+     0.4542199373245239,
+     20.793487548828125
+    ],
+    "resolvedId": "rbxassetid://98689089995727"
+   }
+  },
+  "5dc816ee42e1a801f47486df0472852bdf1a8cd9c019eeef5287f5fe0753ff27": {
+   "Decal": {
+    "assetId": "104785614102987",
+    "firstUsedBy": "cave/sshot-cave.png",
+    "resolvedId": "rbxassetid://133028879742779"
+   }
+  },
   "5dd3cb62d5a6b3058d999b592cf1464dd2c1d9e3f70b7c2de3933ec098974e14": {
    "Model": {
     "assetId": "127063944837059",
@@ -13438,6 +14178,19 @@
     "resolvedId": "rbxassetid://125939847589802"
    }
   },
+  "5e4742f62901b4ed8a01de2835ce72fb159aaac15ca4a2dd639e75fee566c83c": {
+   "Model": {
+    "assetId": "125935878785371",
+    "firstUsedBy": "lasdunasarena/Submesh_46_stktex_lowPalmLeaf_a",
+    "importFlipY180": true,
+    "meshSize": [
+     794.0498046875,
+     115.84716796875,
+     1661.097412109375
+    ],
+    "resolvedId": "rbxassetid://80991121378512"
+   }
+  },
   "5e51ee96c5507df0cfd9c943cfe28effe2beff28da408894e2b152817c2dec7d": {
    "Model": {
     "assetId": "138478339157107",
@@ -13449,6 +14202,19 @@
      2.3571600914001465
     ],
     "resolvedId": "rbxassetid://108277911151339"
+   }
+  },
+  "5e89a298ff2e0f1116349dcee3b42e696545a6fa4978292504b0298a47b65d14": {
+   "Model": {
+    "assetId": "135562767419564",
+    "firstUsedBy": "cave/AuxGrass_00_edges",
+    "importFlipY180": true,
+    "meshSize": [
+     133.91636657714844,
+     11.09542179107666,
+     128.66844177246094
+    ],
+    "resolvedId": "rbxassetid://89870001605112"
    }
   },
   "5e8f4de51c87190f04e8cc35195de716f37b3edddf18fedf884213c4e897e0f0": {
@@ -13475,6 +14241,19 @@
      6.651800155639648
     ],
     "resolvedId": "rbxassetid://128004782904920"
+   }
+  },
+  "5ea7fe8fda75ee97bc8408bc127ba5353e768e23fae317881caf229bd00a9f15": {
+   "Model": {
+    "assetId": "73032972148297",
+    "firstUsedBy": "lasdunasarena/Submesh_47_stktex_lowPalmTree_a",
+    "importFlipY180": true,
+    "meshSize": [
+     758.4356689453125,
+     93.30909729003906,
+     1623.5418701171875
+    ],
+    "resolvedId": "rbxassetid://115673973602752"
    }
   },
   "5eb7792b328da3ec3d713cb93b234f53e64100e8cf024a8a73b258d9cc9b45b5": {
@@ -13615,6 +14394,19 @@
     "resolvedId": "rbxassetid://137296769818852"
    }
   },
+  "5fc4f3ffd83ab59733d8aaab41582f90a85b2aedbd1babe8a5e73c95611b08ad": {
+   "Model": {
+    "assetId": "91841506282857",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_a_03_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     21.211902618408203,
+     9.202980995178223,
+     17.982215881347656
+    ],
+    "resolvedId": "rbxassetid://80149206960782"
+   }
+  },
   "5fce53a095864c4fc4f45469aa2af56cc502c4501eac17ac04023f9540bee153": {
    "Model": {
     "assetId": "93567985638446",
@@ -13666,6 +14458,19 @@
     "assetId": "114506888297554",
     "firstUsedBy": "abyss/stktex_generic_waterConcreteA.png",
     "resolvedId": "rbxassetid://135546163273479"
+   }
+  },
+  "601ac7ad06a104c20c4ed2fc4817f0cccf884697e018866bafa7c2bea0561c03": {
+   "Model": {
+    "assetId": "79502071046919",
+    "firstUsedBy": "lasdunasarena/Submesh_38_stkflag_yellowCheckBoard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     44.77473449707031,
+     1.0000011920928955,
+     97.98313903808594
+    ],
+    "resolvedId": "rbxassetid://73295626062309"
    }
   },
   "6028e06ccaa7c68aa51f94cddfe623bf0a2e7961185f424d2c09f705bdc23517": {
@@ -13958,6 +14763,19 @@
     "resolvedId": "rbxassetid://126708772805802"
    }
   },
+  "621914aa98b232604e263d3a5ab197c063b255f72efda74fae1038a1980a1bc0": {
+   "Model": {
+    "assetId": "138724212604176",
+    "firstUsedBy": "lasdunasarena/Submesh_36_stkflag_stkVertical_a",
+    "importFlipY180": true,
+    "meshSize": [
+     177.66078186035156,
+     2.366122007369995,
+     100.00001525878906
+    ],
+    "resolvedId": "rbxassetid://111227226757452"
+   }
+  },
   "623eb8a7763b5359f2875016b348c2e2d09f4d4f5b336559c2f95cf880f8f700": {
    "Model": {
     "assetId": "135369282741347",
@@ -14062,6 +14880,19 @@
     "resolvedId": "rbxassetid://137719123331551"
    }
   },
+  "63023a074330f18076c3e651117dcca5288e1f8431ed4a55fdbd0d35108d7b33": {
+   "Model": {
+    "assetId": "122537689188481",
+    "firstUsedBy": "lasdunasarena/Submesh_20_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     410.00421142578125,
+     311.05377197265625,
+     795.326904296875
+    ],
+    "resolvedId": "rbxassetid://70486870414961"
+   }
+  },
   "631a4812460369954898aab7152b6a2f6afd3456837ddbdc067c819516eb78d3": {
    "Model": {
     "assetId": "76334290913573",
@@ -14146,6 +14977,19 @@
     "assetId": "108858469387150",
     "firstUsedBy": "black_forest/roof_3.jpg",
     "resolvedId": "rbxassetid://108714328029313"
+   }
+  },
+  "63fa342269e2afc1d2d351a9386a4d4b4b969ac6670f341b08fc87a84d7213fa": {
+   "Model": {
+    "assetId": "72208215713891",
+    "firstUsedBy": "cave/Submesh_01_stk_karstRock_a",
+    "importFlipY180": true,
+    "meshSize": [
+     138.09396362304688,
+     38.24781799316406,
+     134.38119506835938
+    ],
+    "resolvedId": "rbxassetid://81181453312892"
    }
   },
   "6449b43f42e5de3a05c3936582f08f025212758b40ef9a76d0bb69633d2d1a16": {
@@ -14529,6 +15373,19 @@
     "resolvedId": "rbxassetid://78470214895502"
    }
   },
+  "67004bc9a288ae42025790afe46c78f034864b93b8e267d268dcb484852baa5f": {
+   "Model": {
+    "assetId": "71504295631532",
+    "firstUsedBy": "lasdunasarena/Submesh_03_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     766.2433471679688,
+     333.95623779296875,
+     1186.375732421875
+    ],
+    "resolvedId": "rbxassetid://123292737910867"
+   }
+  },
   "6701883baec34dbbc290bfed536a86a707c7d75f9c94bfc8b1e35cc725da5ac0": {
    "Model": {
     "assetId": "76995838100981",
@@ -14619,6 +15476,19 @@
      15.23204231262207
     ],
     "resolvedId": "rbxassetid://139200478862540"
+   }
+  },
+  "677d541f96feddd441c285eecb85721bce1eadfb8128cbbb7ff86d9ce36f6233": {
+   "Model": {
+    "assetId": "126226841879473",
+    "firstUsedBy": "lasdunasarena/Submesh_07_stk_generic_asianRoof_a",
+    "importFlipY180": true,
+    "meshSize": [
+     20.35643196105957,
+     20.74090576171875,
+     20.356447219848633
+    ],
+    "resolvedId": "rbxassetid://94583562101963"
    }
   },
   "679d6682f7b7a212ca6c852e594d79aaeb4ad84f0a196ea40ffed845b41da9e2": {
@@ -15020,6 +15890,13 @@
     "resolvedId": "rbxassetid://139547819099837"
    }
   },
+  "6b0c6645c3b34a6ab7b98ac4d3d2c6d77c60011bd72650987643bfc8bbb54ef6": {
+   "Decal": {
+    "assetId": "115615310512369",
+    "firstUsedBy": "lasdunasarena/stk_lowPolyCarsDay_a.png",
+    "resolvedId": "rbxassetid://80944100566941"
+   }
+  },
   "6b11490a4e811a903cbaf282ad8d223330ab4a0fa53e0095dad13d0c16ecfd71": {
    "Decal": {
     "assetId": "86033621805965",
@@ -15105,6 +15982,19 @@
      226.43865966796875
     ],
     "resolvedId": "rbxassetid://131220708262978"
+   }
+  },
+  "6bcb8b4aa420d70c5f7782d139e7262f921fa51795214bdfd2a81bdcbe6b3444": {
+   "Model": {
+    "assetId": "76797076003344",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t3_0_4",
+    "importFlipY180": true,
+    "meshSize": [
+     300.4730529785156,
+     312.86834716796875,
+     628.7767944335938
+    ],
+    "resolvedId": "rbxassetid://130879992284474"
    }
   },
   "6bcd8aead59195346ec3853aeef69431bb0e40b8eb3876e07b6bf73128e38b1d": {
@@ -15203,6 +16093,13 @@
      747.7733764648438
     ],
     "resolvedId": "rbxassetid://101838317549448"
+   }
+  },
+  "6c136a22c2008d338bcdeef6c62e57ed33f229400e87d227b42fd6ee38868800": {
+   "Decal": {
+    "assetId": "79553384307112",
+    "firstUsedBy": "lasdunasarena/stktex_whiteTires_a.png",
+    "resolvedId": "rbxassetid://76835222113481"
    }
   },
   "6c54719edaa1591c9950b79c2e008feed88d81845ca93b3a967e4f6d63559042": {
@@ -15976,6 +16873,19 @@
     "resolvedId": "rbxassetid://135401852952072"
    }
   },
+  "72253de31c909964caa6ca207ab7432490b947b1b2365416c8eb84906871972d": {
+   "Model": {
+    "assetId": "98487949064146",
+    "firstUsedBy": "lasdunasarena/Lib_gfx_advertisingScreenArena_a_AdscreenCaldeiraBack_00_stk_generic_sunsetPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     304.0391845703125,
+     76.95441436767578,
+     311.4076232910156
+    ],
+    "resolvedId": "rbxassetid://82403898704033"
+   }
+  },
   "722f7727607c19344cd658bb8bec10d65a7d026fb2409ac7b977d681686bce93": {
    "Model": {
     "assetId": "128058126546213",
@@ -16423,6 +17333,19 @@
      145.8833770751953
     ],
     "resolvedId": "rbxassetid://89065637830522"
+   }
+  },
+  "7575617e3e5eaf85ef5d32ea049275742d93612feb761ddf78e8afd10c33e553": {
+   "Model": {
+    "assetId": "72712817380134",
+    "firstUsedBy": "lasdunasarena/Submesh_23_stk_lowPolyCarsDay_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.000010967254639,
+     203.64979553222656,
+     127.2744140625
+    ],
+    "resolvedId": "rbxassetid://76751205924193"
    }
   },
   "757b72d5c716eb2c9a6b98a19e9a26d8cac52964dfe08bc2c7ab554b08da4322": {
@@ -16887,6 +17810,19 @@
     "resolvedId": "rbxassetid://84138731488644"
    }
   },
+  "782a6b9bb30e5f523d8a587bb617e61d583e2874cf4ed7d973bc994b8689f624": {
+   "Model": {
+    "assetId": "111936453688424",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t1_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1028.7666015625,
+     551.2681884765625,
+     1574.5989990234375
+    ],
+    "resolvedId": "rbxassetid://74333160988817"
+   }
+  },
   "783bdfef4cbf7f3fcd506826c0e95328d802ad712ec2818fec0c57e07a5801be": {
    "Model": {
     "assetId": "81333768621430",
@@ -17227,6 +18163,13 @@
     "resolvedId": "rbxassetid://103642329096108"
    }
   },
+  "7a9b79febd169fc8795633a8f39685c26f60018bfb981ef16200fbb8dd7f6359": {
+   "Decal": {
+    "assetId": "131915687799875",
+    "firstUsedBy": "lasdunasarena/stktex_tvVan_a.png",
+    "resolvedId": "rbxassetid://109695737178787"
+   }
+  },
   "7ab397f8f153dbfa1de6c2e6e2557f33dce0326680cfb21690b4a5be48af13ad": {
    "Decal": {
     "assetId": "91823504254213",
@@ -17336,6 +18279,19 @@
      114.19020080566406
     ],
     "resolvedId": "rbxassetid://101780751335186"
+   }
+  },
+  "7b930569df9f2da63fce087fccac294b25a86b26b74bfdaefda1a85863940eb5": {
+   "Model": {
+    "assetId": "109688852677029",
+    "firstUsedBy": "lasdunasarena/Submesh_22_stk_longEmptyPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     56.80263137817383,
+     8.183355331420898,
+     135.65383911132812
+    ],
+    "resolvedId": "rbxassetid://101966607157943"
    }
   },
   "7b96550cff219673696b04e18c8ebcd62dfaa6fcc16ad18fffd153d9497de457": {
@@ -17699,6 +18655,19 @@
     "resolvedId": "rbxassetid://84387837489566"
    }
   },
+  "7e33c347b512bd3e81f073807d5dfefbca1ac13382a92a06adec7807b995291f": {
+   "Model": {
+    "assetId": "95108622336074",
+    "firstUsedBy": "lasdunasarena/AuxBigWheel_00_stkkart_wheel_c",
+    "importFlipY180": true,
+    "meshSize": [
+     17.778596878051758,
+     34.00614929199219,
+     34.00614929199219
+    ],
+    "resolvedId": "rbxassetid://129912572074489"
+   }
+  },
   "7e34e9470615ee86548a4576d3c495507a257b6d4d97eac54f4f3fd6d71d03ee": {
    "Model": {
     "assetId": "138749113501308",
@@ -17778,6 +18747,32 @@
     "resolvedId": "rbxassetid://94541430327208"
    }
   },
+  "7e931a1d674fb6b78681d662e1ea8f8e617802334d661a8ceb5a655b20d7adcf": {
+   "Model": {
+    "assetId": "134409884172511",
+    "firstUsedBy": "lasdunasarena/AuxRamp_01_stkflag_jumpRamp_a",
+    "importFlipY180": true,
+    "meshSize": [
+     13.140469551086426,
+     4.556591510772705,
+     8.666672706604004
+    ],
+    "resolvedId": "rbxassetid://100336250781902"
+   }
+  },
+  "7ea31dc835c1d72ba37a1c3092d5cf09ace7026863c279e5905de54ba9b29725": {
+   "Model": {
+    "assetId": "84406673867348",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_b_04_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     89.76002502441406,
+     358.1124572753906,
+     164.76002502441406
+    ],
+    "resolvedId": "rbxassetid://108058047151079"
+   }
+  },
   "7eb9f663b385f1bad15c80886a2c9e171972cfa045e434f7186b23f037145a32": {
    "Model": {
     "assetId": "95844850407189",
@@ -17815,6 +18810,19 @@
      657.855224609375
     ],
     "resolvedId": "rbxassetid://71818061396335"
+   }
+  },
+  "7f00a0f4b5a3ab5e08afa78defb9f88197f5f8f1edb5a0f530434d327b19af84": {
+   "Model": {
+    "assetId": "125565687585374",
+    "firstUsedBy": "lasdunasarena/Submesh_04_stk_emptyPanel_a_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     31.499080657958984,
+     176.23281860351562,
+     42.940921783447266
+    ],
+    "resolvedId": "rbxassetid://129292362153196"
    }
   },
   "7f020fde892b5b54994e48675c41e15fbc5ff785998c73b1b1f20337d4b181de": {
@@ -18030,6 +19038,19 @@
     "resolvedId": "rbxassetid://120063844377354"
    }
   },
+  "807821814ebea293ae752459d7a587968938d54b025f3b3434db8bf875934367": {
+   "Model": {
+    "assetId": "76496169533136",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_tvVan_a_00_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.9679999351501465,
+     1.824361801147461,
+     1.5412315130233765
+    ],
+    "resolvedId": "rbxassetid://86524891858167"
+   }
+  },
   "80923655eb675033dc77d6da83f8dd0a9ca375d4892cd33b681f2f02fad9bf43": {
    "Model": {
     "assetId": "99168994585975",
@@ -18080,6 +19101,19 @@
      4.976795196533203
     ],
     "resolvedId": "rbxassetid://98310629756675"
+   }
+  },
+  "80da61701baa90e3122a39676c41c2df50313ad3ea97517479fa77354976efbd": {
+   "Model": {
+    "assetId": "109444473286953",
+    "firstUsedBy": "lasdunasarena/Submesh_24_stk_metalDoor_a",
+    "importFlipY180": true,
+    "meshSize": [
+     23.65692138671875,
+     118.85562133789062,
+     5.291200637817383
+    ],
+    "resolvedId": "rbxassetid://104701083659681"
    }
   },
   "80fdf43141f3476f63f553e89f077cb855c8a343038ec86bbd8113198d986ecd": {
@@ -18510,6 +19544,19 @@
     "resolvedId": "rbxassetid://108363042938834"
    }
   },
+  "8353285f6765fe1c98408670e051bc35762e032366d18c4d76511666ca34c8c2": {
+   "Model": {
+    "assetId": "94555568183803",
+    "firstUsedBy": "lasdunasarena/Submesh_09_stk_generic_cardboard_a",
+    "importFlipY180": true,
+    "meshSize": [
+     85.86528015136719,
+     13.619690895080566,
+     152.19436645507812
+    ],
+    "resolvedId": "rbxassetid://87208159900373"
+   }
+  },
   "8363105a68db93d77bcca27c2d2cabccd208a67d31881c1ede1fe7bbaee4c52f": {
    "Model": {
     "assetId": "105892026013778",
@@ -18549,6 +19596,19 @@
     "resolvedId": "rbxassetid://78130629818201"
    }
   },
+  "83ac02ff8a884bbee6acf56b67dad9f7a0e37e4f435e60db368ff803ec77bfc9": {
+   "Model": {
+    "assetId": "105741891567974",
+    "firstUsedBy": "lasdunasarena/Submesh_34_stkflag_mandaravaMotors_a",
+    "importFlipY180": true,
+    "meshSize": [
+     179.99473571777344,
+     4.184964179992676,
+     73.59330749511719
+    ],
+    "resolvedId": "rbxassetid://118711812685484"
+   }
+  },
   "83cf28943a800f637b256d2da7ccba2b7b6ef145e86d71b5e6c780f976ab9331": {
    "Model": {
     "assetId": "75878382145610",
@@ -18573,6 +19633,13 @@
      2.0000009536743164
     ],
     "resolvedId": "rbxassetid://73694592086488"
+   }
+  },
+  "83f8ca16def2134f9be4e5e136a46fb88cacfcc5e3fb3d36f5f5b4b1af36d7d7": {
+   "Decal": {
+    "assetId": "124321450209423",
+    "firstUsedBy": "lasdunasarena/lib_stklib_wilbertsecurity_a_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://138103088807040"
    }
   },
   "840bfd775e091677a37dc0eb557e6da78f715adcb8f178b2347b2945762ed8dc": {
@@ -19056,6 +20123,19 @@
     "resolvedId": "rbxassetid://76127195060955"
    }
   },
+  "8864eb8e937a6e755aa963e5d504c325cd16947fb258cf7f61de73f20f4b0605": {
+   "Model": {
+    "assetId": "85125374634534",
+    "firstUsedBy": "lasdunasarena/Submesh_25_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.5253762006759644,
+     2.2545509338378906,
+     9.571723937988281
+    ],
+    "resolvedId": "rbxassetid://86126642794493"
+   }
+  },
   "8867cef5d370d5d7ced85b739b203002b80bcaa1974532cbb23b6c33345502f5": {
    "Decal": {
     "assetId": "117670086091797",
@@ -19422,6 +20502,19 @@
     "resolvedId": "rbxassetid://139527434145956"
    }
   },
+  "8b694e05c60cd159bc89d277e7de3677ee9d71159890ee63444fa40781ce1c0b": {
+   "Model": {
+    "assetId": "133780289072043",
+    "firstUsedBy": "lasdunasarena/Submesh_12_stk_generic_greyWall_a",
+    "importFlipY180": true,
+    "meshSize": [
+     343.56719970703125,
+     251,
+     726.8692626953125
+    ],
+    "resolvedId": "rbxassetid://113121259746793"
+   }
+  },
   "8b6e4226d30aaea354f33dc9f67fa89f9a009ed06470cf47777f2e9d9d920cde": {
    "Model": {
     "assetId": "132609039212404",
@@ -19552,6 +20645,19 @@
     "resolvedId": "rbxassetid://125587760227317"
    }
   },
+  "8c68fd0ef0b1a1f3660f00dd2f52366f63015f444be0d7e6ad63fe7c5ab5c1f4": {
+   "Model": {
+    "assetId": "127141862068769",
+    "firstUsedBy": "lasdunasarena/Lib_gfx_advertisingScreenArena_a_00_stkflag_lasDunasArena_a",
+    "importFlipY180": true,
+    "meshSize": [
+     303.71234130859375,
+     76.77250671386719,
+     311.4076232910156
+    ],
+    "resolvedId": "rbxassetid://86819137348104"
+   }
+  },
   "8c805d9e5c77478974018fa4bfd90632dc630da4a21e60cd426f46979df76d74": {
    "Model": {
     "assetId": "122633020870794",
@@ -19583,6 +20689,13 @@
      0.20832733809947968
     ],
     "resolvedId": "rbxassetid://110562086329974"
+   }
+  },
+  "8cc4a94ffddc59dc4847165e8263760a70ca81042c4845ed08ce39e5f415d2de": {
+   "Decal": {
+    "assetId": "137982372647309",
+    "firstUsedBy": "lasdunasarena/stktex_screenLed_a.png",
+    "resolvedId": "rbxassetid://126879880186430"
    }
   },
   "8ccc8a06893cc8357383ee0638f7a97015328236c9453b06831ac6e3316e0aff": {
@@ -19747,6 +20860,13 @@
      494.712158203125
     ],
     "resolvedId": "rbxassetid://133442315670676"
+   }
+  },
+  "8d80c5ca92d63c7abb57139e918f02da3d49b22d4c4d9853cb17bda7dc2720f7": {
+   "Decal": {
+    "assetId": "87742720741841",
+    "firstUsedBy": "lasdunasarena/stkflag_jumpRamp_a.png",
+    "resolvedId": "rbxassetid://71126697056737"
    }
   },
   "8d9216b91134133d4d9559e9a9424a7a5a60bbd3ff82b6b3975a26cef3c986eb": {
@@ -20302,6 +21422,19 @@
     "resolvedId": "rbxassetid://76852135483910"
    }
   },
+  "90beb37f8b58f63e0b0dccb40899c41e3ca08495b6b55734731609fd433e7018": {
+   "Model": {
+    "assetId": "79918895869691",
+    "firstUsedBy": "lasdunasarena/Submesh_44_stktex_generic_concreteA_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1002.8260498046875,
+     471.444091796875,
+     1823.3594970703125
+    ],
+    "resolvedId": "rbxassetid://104468014622606"
+   }
+  },
   "90c37826d3982b35e4ec7a804f1b0279f4f48f87188b88fc35fb9b2b987da5d6": {
    "Model": {
     "assetId": "103948838255172",
@@ -20326,6 +21459,32 @@
      0.142199
     ],
     "resolvedId": "rbxassetid://107772499659562"
+   }
+  },
+  "912431c190dd8121e30c9d7df4dc37029973f4c70ec1ab29703da39647a8a919": {
+   "Model": {
+    "assetId": "97171339666174",
+    "firstUsedBy": "lasdunasarena/Submesh_26_stk_metalTriangleStructure_a_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     61.020263671875,
+     221.62545776367188,
+     69.43506622314453
+    ],
+    "resolvedId": "rbxassetid://114835009277081"
+   }
+  },
+  "9136bd4716438b7393510de9700bd114f2fb4c5f86ca65c0d54f957069cbee76": {
+   "Model": {
+    "assetId": "122631222711109",
+    "firstUsedBy": "cave/Submesh_00_bison",
+    "importFlipY180": true,
+    "meshSize": [
+     50.560203552246094,
+     10.662054061889648,
+     36.24384689331055
+    ],
+    "resolvedId": "rbxassetid://123606398167694"
    }
   },
   "91426eca075767b74686b1554f84c5ca187a68dccd11a112f3f00310bdf7e484": {
@@ -20753,6 +21912,19 @@
      312.0518798828125
     ],
     "resolvedId": "rbxassetid://107781317827495"
+   }
+  },
+  "9467de80cb22a8278fa1cfa189c22a84b5c360b139b8ed0f9a36d59058b8dad8": {
+   "Model": {
+    "assetId": "94764320038013",
+    "firstUsedBy": "lasdunasarena/Submesh_00_submesh_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1746.9390869140625,
+     265.1279296875,
+     1372.66845703125
+    ],
+    "resolvedId": "rbxassetid://71761911691145"
    }
   },
   "947bf0ff82d0a82dcb192482c67786ac94efad4a7275b61ed469915dd2d13e3b": {
@@ -21185,6 +22357,13 @@
     "resolvedId": "rbxassetid://80006016503478"
    }
   },
+  "975f1abbad061b34f1c52fdce259b37b2edd22ba8308688b8b7a7cd5c6223fd7": {
+   "Decal": {
+    "assetId": "135247398251951",
+    "firstUsedBy": "lasdunasarena/stktex_wilberSecurityGuy_a.png",
+    "resolvedId": "rbxassetid://86336990537301"
+   }
+  },
   "97712bb7741cded34a863053dc325be93f479b9d1039e09a47c5dda224926118": {
    "Decal": {
     "assetId": "72644301672324",
@@ -21389,6 +22568,19 @@
     "resolvedId": "rbxassetid://111999329169395"
    }
   },
+  "989faefda09b4608b191bc296e9256b354ad75fc389e49ae2d9c948b2b9412eb": {
+   "Model": {
+    "assetId": "105557243889150",
+    "firstUsedBy": "lasdunasarena/Lib_gfx_advertisingScreenArena_a_AdscreenOceanic_00_stkflag_lasDunasArena_a",
+    "importFlipY180": true,
+    "meshSize": [
+     303.71234130859375,
+     76.77250671386719,
+     311.4076232910156
+    ],
+    "resolvedId": "rbxassetid://87808809552994"
+   }
+  },
   "98ab35aa42fce25a8de7b381969d1df6623a02b6928b42b4f15a70e1a44e54ab": {
    "Model": {
     "assetId": "128737721960961",
@@ -21539,6 +22731,32 @@
     "assetId": "85930650943045",
     "firstUsedBy": "black_forest/stk_generic_grassB_Normal.png",
     "resolvedId": "rbxassetid://90765358774109"
+   }
+  },
+  "9a0a1071ed9faeeec4b3d3ea2576c1a2abe94f15a619997844da1492ad846c28": {
+   "Model": {
+    "assetId": "128731855109882",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_watertower_a_00_stk_blueMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.7418241500854492,
+     16.948902130126953,
+     0.7800000905990601
+    ],
+    "resolvedId": "rbxassetid://85332471357923"
+   }
+  },
+  "9a18aa897d166f3b1e4572b05a723d0401d803cab17e4999f5861c7734a9d81b": {
+   "Model": {
+    "assetId": "102095570462108",
+    "firstUsedBy": "cave/AuxStoneageSpear_00_stk_endLog_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.16313081979751587,
+     5.167595863342285,
+     0.25080257654190063
+    ],
+    "resolvedId": "rbxassetid://139246766016526"
    }
   },
   "9a51ed1c2246af04177167215b50d939c205e438e1ca21668dbe90f742f43e86": {
@@ -21715,6 +22933,19 @@
      213.29287719726562
     ],
     "resolvedId": "rbxassetid://120283818284077"
+   }
+  },
+  "9b5f09b058bc0ca822a4029863be2d3d1c507a3631f90e39588466f25f3973c3": {
+   "Model": {
+    "assetId": "139438403167603",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     789.1922607421875,
+     479.8243713378906,
+     464.5938720703125
+    ],
+    "resolvedId": "rbxassetid://102290695486643"
    }
   },
   "9b81604ba00f8d6a54d0ead0987751c6a8a445909a6620f477882abd4490c791": {
@@ -22020,6 +23251,19 @@
     "resolvedId": "rbxassetid://85535912660349"
    }
   },
+  "9df2df1d102e89edd57071cb7c5bf57047b61d05c3dc05c9cb55d983453f2bcc": {
+   "Model": {
+    "assetId": "87860360299201",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_b_00_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.0141373872756958,
+     0.94256591796875,
+     1.0141297578811646
+    ],
+    "resolvedId": "rbxassetid://125680158713041"
+   }
+  },
   "9e0471a1e183d185de005dc9e80587eac128b1c5383f2aa5e6e1bbe880ebe1c2": {
    "Model": {
     "assetId": "116098979214079",
@@ -22118,6 +23362,19 @@
     "resolvedId": "rbxassetid://98976204970356"
    }
   },
+  "9e89c9ec1443e7c460abf4dee562b20c3f0f401f47f1624d4febf67fec0ec697": {
+   "Model": {
+    "assetId": "78996700080679",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t1_0_4",
+    "importFlipY180": true,
+    "meshSize": [
+     1593.82373046875,
+     614.011962890625,
+     1273.702880859375
+    ],
+    "resolvedId": "rbxassetid://94729396942839"
+   }
+  },
   "9e8cf34621323d88c8be042d9fec9d51737a13bec7c91d3fbd9ee804011ac6f5": {
    "Decal": {
     "assetId": "133500061709370",
@@ -22204,6 +23461,19 @@
     "resolvedId": "rbxassetid://76463728830737"
    }
   },
+  "9f357f03be43f9046df51517a29095e3f2fd1789adae2eb442fb718946e27e58": {
+   "Model": {
+    "assetId": "81077803886122",
+    "firstUsedBy": "lasdunasarena/Submesh_43_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     66.22260284423828,
+     10.671906471252441,
+     124.57872009277344
+    ],
+    "resolvedId": "rbxassetid://72675411620441"
+   }
+  },
   "9f36cc3bbb2ac9bbe17d6881f9e3169e7e980c88400a6871e3ed4b23606578a5": {
    "Model": {
     "assetId": "94778598246826",
@@ -22222,6 +23492,19 @@
     "assetId": "113830195031197",
     "firstUsedBy": "volcano_island/tourist.jpg",
     "resolvedId": "rbxassetid://111825644877545"
+   }
+  },
+  "9f4b3d72dc6b653529f5316b45173d1940e101a5207cdb7564e5049fd7ad715d": {
+   "Model": {
+    "assetId": "123635758587541",
+    "firstUsedBy": "cave/AuxStoneageSpear_01_stktex_aztecRope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.24247075617313385,
+     0.1739664077758789,
+     0.2799810767173767
+    ],
+    "resolvedId": "rbxassetid://135563740596079"
    }
   },
   "9f5062312ce2b8074b6f62b6c8423feca23c95392fec473c85e6acde6473e6fb": {
@@ -22281,6 +23564,19 @@
      148.64846801757812
     ],
     "resolvedId": "rbxassetid://81163036931083"
+   }
+  },
+  "9fc569fc722742e21a968bcfa8cc5f49ef73cb9eeb28d4361d2f32ebf5d9ad48": {
+   "Model": {
+    "assetId": "96487825160684",
+    "firstUsedBy": "lasdunasarena/AuxShredder_00_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.3908677101135254,
+     2.390867233276367,
+     9.600000381469727
+    ],
+    "resolvedId": "rbxassetid://96572433935482"
    }
   },
   "9fcd20c2a258b929b6c2f1382b300f06595766f5d6c8777b059120aef1075a5d": {
@@ -22347,6 +23643,19 @@
      0.6664990782737732
     ],
     "resolvedId": "rbxassetid://129867210570324"
+   }
+  },
+  "a0431ece9c57f405ed21b36737c993f4c4013d512e4e4aac6a0cbf4c2d7947f2": {
+   "Model": {
+    "assetId": "116559998194302",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_b_02_stk_generic_modernWindows_b",
+    "importFlipY180": true,
+    "meshSize": [
+     63.391502380371094,
+     354,
+     146.6767578125
+    ],
+    "resolvedId": "rbxassetid://126374080574164"
    }
   },
   "a0538604e6493d791dae4794b9897449cfd6d0f14f262d003df28925a513d629": {
@@ -22550,6 +23859,19 @@
      9.617517471313477
     ],
     "resolvedId": "rbxassetid://118585360723593"
+   }
+  },
+  "a12910c74353f81ff7b0934ac6cb41d79c8444c1e8237d89131c252c81791c41": {
+   "Model": {
+    "assetId": "136812939350158",
+    "firstUsedBy": "lasdunasarena/Submesh_49_stktex_screenLed_a",
+    "importFlipY180": true,
+    "meshSize": [
+     268.1002197265625,
+     99.73483276367188,
+     379.2536315917969
+    ],
+    "resolvedId": "rbxassetid://125552255797043"
    }
   },
   "a133daa0cdfb095c11498465bce23a7b24b12bb2f64e433872ed8a003b53d51e": {
@@ -22781,6 +24103,19 @@
     "resolvedId": "rbxassetid://126077346533882"
    }
   },
+  "a2b18980b58b2ac5ede8937638acb5e44a0e1e23855c2d1d547de81704b53986": {
+   "Model": {
+    "assetId": "113315411492229",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_c_02_stktex_beachball_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.4027609825134277,
+     13.558672904968262,
+     24.07329559326172
+    ],
+    "resolvedId": "rbxassetid://108644429219256"
+   }
+  },
   "a2b31daecdc83f593ff4ccd4185d51dfce1b0f2a972736b27dbe9bb7389eab67": {
    "Model": {
     "assetId": "86067134531065",
@@ -22848,6 +24183,19 @@
     "resolvedId": "rbxassetid://135775419516177"
    }
   },
+  "a3c2b33254d57edea132c06268df6daa0e8ed1f9ed6c36f61b44f14bd01beec1": {
+   "Model": {
+    "assetId": "134810443282881",
+    "firstUsedBy": "lasdunasarena/Submesh_48_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     180.852294921875,
+     113.69649505615234,
+     511.63165283203125
+    ],
+    "resolvedId": "rbxassetid://101349675815483"
+   }
+  },
   "a3d11354675092a3db68b50a649979885f909cd0ab13948c7a120034faf0e42a": {
    "Model": {
     "assetId": "135865397293895",
@@ -22859,6 +24207,19 @@
      143.38299560546875
     ],
     "resolvedId": "rbxassetid://95093575455188"
+   }
+  },
+  "a3e6763772a6dfa6257358da164c6675577399d31e755deac5506e3ee2f88d01": {
+   "Model": {
+    "assetId": "122362190896562",
+    "firstUsedBy": "cave/Submesh_03_stktex_jungleLiana_a",
+    "importFlipY180": true,
+    "meshSize": [
+     141.7847900390625,
+     51.314781188964844,
+     175.3009490966797
+    ],
+    "resolvedId": "rbxassetid://117371628485528"
    }
   },
   "a3eca05e6c0ec26aa7536f80a2768c11c8d11520a103daaa82858009212e2d34": {
@@ -22998,6 +24359,19 @@
     "assetId": "100880247491584",
     "firstUsedBy": "abyss/stk_spiralBlueShell_a.png",
     "resolvedId": "rbxassetid://75695314017484"
+   }
+  },
+  "a585a3a6627e39c090b7f89ac98e9f9e1d37871572a1fa7a80d0c60e25af9651": {
+   "Model": {
+    "assetId": "87908737041811",
+    "firstUsedBy": "lasdunasarena/Submesh_26_stk_metalTriangleStructure_a_t0_0_0",
+    "importFlipY180": true,
+    "meshSize": [
+     181.84381103515625,
+     19.38713836669922,
+     100.80668640136719
+    ],
+    "resolvedId": "rbxassetid://118618530159621"
    }
   },
   "a588b97738f4d8e5168451d73026e69c88963d50b47d721e3e1888e12f415d47": {
@@ -23679,6 +25053,19 @@
     "resolvedId": "rbxassetid://125707901822756"
    }
   },
+  "a9204d377e8efedc436c98a274dd9b7f05fd25605d7f595aa431ebdd23587e3c": {
+   "Model": {
+    "assetId": "127228654361501",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t3_0_3",
+    "importFlipY180": true,
+    "meshSize": [
+     1589.9007568359375,
+     656.3699951171875,
+     1686.7235107421875
+    ],
+    "resolvedId": "rbxassetid://94566579890033"
+   }
+  },
   "a922a9fc96d995985fbf2fd1bdb24a724385a3fd789ff9bb9c841dbab41b3695": {
    "Model": {
     "assetId": "91641219935029",
@@ -23796,6 +25183,13 @@
     "assetId": "140024537209010",
     "firstUsedBy": "black_forest/stk_wheatA.png",
     "resolvedId": "rbxassetid://105630082822976"
+   }
+  },
+  "aa313e9b30b338ebfe58cd3bbbe88179407e18cfdb2c8c5ef8bf85384306a2d5": {
+   "Decal": {
+    "assetId": "125195120637755",
+    "firstUsedBy": "lasdunasarena/stkflag_yellowCheckBoard_a.png",
+    "resolvedId": "rbxassetid://92368543400169"
    }
   },
   "aa32df59542bdf858116bd5dcdb620457e023dffa01d982c09d8cdfcfa86974c": {
@@ -24109,6 +25503,19 @@
     "resolvedId": "rbxassetid://73914329790784"
    }
   },
+  "ac11641793cad654f0023f97fce77eb629920b188c94b7c55257e1f1716d7c37": {
+   "Model": {
+    "assetId": "108461212678283",
+    "firstUsedBy": "lasdunasarena/Lib_gfx_advertisingScreenArena_a_GfxAdvertisingscreenarenaAMain_00_gfx_resetWaterSplash_AlphaTested",
+    "importFlipY180": true,
+    "meshSize": [
+     304.0391845703125,
+     76.95441436767578,
+     311.4076232910156
+    ],
+    "resolvedId": "rbxassetid://113807541129203"
+   }
+  },
   "ac1298a93946a878117d2b95953b995dfdd841eb3eb8b617246c7b2fcbc6b245": {
    "Decal": {
     "assetId": "136666077666291",
@@ -24352,6 +25759,19 @@
     "resolvedId": "rbxassetid://119828656424330"
    }
   },
+  "adfcc2fad0c21dca29ee6768810d0d201467af289e23b5cf46a5ad460dbb2baf": {
+   "Model": {
+    "assetId": "116221941411442",
+    "firstUsedBy": "lasdunasarena/AuxCrowdC_00_stkcrowd_lowPoly_b",
+    "importFlipY180": true,
+    "meshSize": [
+     7.2236104011535645,
+     1.0190033912658691,
+     7.211429595947266
+    ],
+    "resolvedId": "rbxassetid://83872375346470"
+   }
+  },
   "adfda90458e8f49d36c0af58e1afc61209717b2050853577ffcfe6625389b084": {
    "Model": {
     "assetId": "70578499806903",
@@ -24383,6 +25803,13 @@
      18.66904640197754
     ],
     "resolvedId": "rbxassetid://92058177061541"
+   }
+  },
+  "ae2a84cf3d9552c4858887fe9df0aa349b23b90b54960b87c4f719259eb18f6f": {
+   "Decal": {
+    "assetId": "101710121322093",
+    "firstUsedBy": "lasdunasarena/stktex_blimp_a.png",
+    "resolvedId": "rbxassetid://102581879968133"
    }
   },
   "ae570e3fa56d36ff1fe10b22fbcbf555000fbadbc5caa74972eed8cb0a21b000": {
@@ -24463,6 +25890,13 @@
      28.064727783203125
     ],
     "resolvedId": "rbxassetid://76669920988690"
+   }
+  },
+  "aee2b6249d8c5598d5c7b1977dfb1a23492060dfa4e35a1ed704b9641e3adbbb": {
+   "Decal": {
+    "assetId": "94153825372457",
+    "firstUsedBy": "lasdunasarena/stkflag_mandaravaMotors_a.png",
+    "resolvedId": "rbxassetid://90128313429906"
    }
   },
   "af02eb72d23f3b3067080dd30ddfa34bab91d615af3b185e99c149432f1350ca": {
@@ -24624,6 +26058,19 @@
     "resolvedId": "rbxassetid://81921827373972"
    }
   },
+  "b036afa6917b8a3887ac49461b0806092a8e92dff7902832edbfac617a82a055": {
+   "Model": {
+    "assetId": "116720109798808",
+    "firstUsedBy": "lasdunasarena/Submesh_21_stk_lightGrayMetal_a_t0_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     250.17996215820312,
+     283.38616943359375,
+     469.4912414550781
+    ],
+    "resolvedId": "rbxassetid://107134041788930"
+   }
+  },
   "b04678961d35f886339b6f260ea5c74b910af4f0e582a5ebec762d3ca22698f7": {
    "Decal": {
     "assetId": "121321296473135",
@@ -24760,6 +26207,19 @@
      4.219294548034668
     ],
     "resolvedId": "rbxassetid://111197532772773"
+   }
+  },
+  "b10b2901b3dd88a9de09235e72047e8ec2078cdb83fcc9a9f7325f58524e4ba7": {
+   "Model": {
+    "assetId": "120391249382055",
+    "firstUsedBy": "lasdunasarena/Lib_gfx_advertisingScreenArena_a_AdscreenFollowUsBack_00_stk_generic_racingPattern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     304.0391845703125,
+     76.95441436767578,
+     311.4076232910156
+    ],
+    "resolvedId": "rbxassetid://73126212286467"
    }
   },
   "b113c06e0140a139a98b6ab7fd530b4ff2189e6ef1e8da2cf81501682106e00d": {
@@ -25919,6 +27379,19 @@
     "resolvedId": "rbxassetid://80595779333878"
    }
   },
+  "b85e58cb0676aed90d2db6571f4085cfeedd8787c4600b7ea2688fcc08f9e5d9": {
+   "Model": {
+    "assetId": "105959702592185",
+    "firstUsedBy": "cave/AuxStoneageSpear_03_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     0.17769967019557953,
+     1.1294231414794922,
+     0.33888188004493713
+    ],
+    "resolvedId": "rbxassetid://116215864973917"
+   }
+  },
   "b86662e06de48f24c40a340a941b65e090edd93f234c05066daba4f4401f3d68": {
    "Model": {
     "assetId": "88633352329013",
@@ -26124,6 +27597,13 @@
     "resolvedId": "rbxassetid://89134380655993"
    }
   },
+  "b97bef2654b3f812ae0122b26e84bc6635960468ba260a9acd6a16b827912801": {
+   "Decal": {
+    "assetId": "121527827568916",
+    "firstUsedBy": "lasdunasarena/stklama_road_a.png",
+    "resolvedId": "rbxassetid://138831979488910"
+   }
+  },
   "b9a0ab41a25f3a0dbe6a1601d524f0a4b2e5403261d828cfc59359d94f5c25fc": {
    "Model": {
     "assetId": "113825713141594",
@@ -26155,6 +27635,19 @@
     "assetId": "117118671064512",
     "firstUsedBy": "ravenbridge_mansion/stk_wallpaperOld_a.png",
     "resolvedId": "rbxassetid://138297198373688"
+   }
+  },
+  "b9c8a4147d37e0d2ac831bdcbf2b3c2fcb5f240f963214fe3f5f75656ede5dcc": {
+   "Model": {
+    "assetId": "109154866191258",
+    "firstUsedBy": "lasdunasarena/Submesh_31_stkflag_caldeiraFashion_a",
+    "importFlipY180": true,
+    "meshSize": [
+     179.9947509765625,
+     4.184964179992676,
+     93.43970489501953
+    ],
+    "resolvedId": "rbxassetid://77131312486980"
    }
   },
   "b9d2e2788798545e65d437dea24e7bf0aa2644f63fef19c39da0e38e2d818477": {
@@ -26322,6 +27815,13 @@
     "resolvedId": "rbxassetid://109698628921701"
    }
   },
+  "bb0837bc59f4e0208df5156d10ac43452ef6abc0153353e5841f4b84663560e2": {
+   "Decal": {
+    "assetId": "74696412004889",
+    "firstUsedBy": "cave/edges.png",
+    "resolvedId": "rbxassetid://118407577958701"
+   }
+  },
   "bb19f0c59c995f00612f49c971bfab8d3488d764dc1edac060f03bb6376dd2f0": {
    "Decal": {
     "assetId": "109265971279267",
@@ -26400,6 +27900,19 @@
     "assetId": "71005519496181",
     "firstUsedBy": "zengarden/stk_pineBranch_a.png",
     "resolvedId": "rbxassetid://87200819497423"
+   }
+  },
+  "bbc63944c1e831c1801736d285776bc9e0b8bc29d600de87f988f5199da4e474": {
+   "Model": {
+    "assetId": "112953791462605",
+    "firstUsedBy": "cave/AuxFire_03_stktex_animatedFire_a",
+    "importFlipY180": true,
+    "meshSize": [
+     4.329568862915039,
+     3.3599443435668945,
+     4.329568862915039
+    ],
+    "resolvedId": "rbxassetid://112231400920915"
    }
   },
   "bbdb76652589e0873e89aafa2db4602f49d9a13b21dd26932ac94282fce15f91": {
@@ -26507,6 +28020,19 @@
      1.1172429323196411
     ],
     "resolvedId": "rbxassetid://105808435557109"
+   }
+  },
+  "bca16a9b09735a298faf93f1a35a38d5e341f4214881fbca26aa936b7c0f6619": {
+   "Model": {
+    "assetId": "136060147392773",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_c_03_stktex_rope_a",
+    "importFlipY180": true,
+    "meshSize": [
+     21.211902618408203,
+     9.202980995178223,
+     17.982215881347656
+    ],
+    "resolvedId": "rbxassetid://80149206960782"
    }
   },
   "bcbebc1f743634a4e751da7a0fc6af3ba489cda4ce9d3a619b01e61c85afd9b9": {
@@ -26741,6 +28267,19 @@
     "resolvedId": "rbxassetid://79555750448005"
    }
   },
+  "be3a2069e86beb6b0a7d3bad8287a2bda08fea832700236ed3b53c15e2543c7c": {
+   "Model": {
+    "assetId": "97188166410978",
+    "firstUsedBy": "lasdunasarena/Submesh_50_stktex_warning_a",
+    "importFlipY180": true,
+    "meshSize": [
+     122.880615234375,
+     6.207831382751465,
+     197.73287963867188
+    ],
+    "resolvedId": "rbxassetid://85552354686171"
+   }
+  },
   "be4656fd2e4dfb97e305ee2e575a730a3bc37fc37c2840b727ff5617d4c029f6": {
    "Model": {
     "assetId": "83644914699575",
@@ -26833,6 +28372,19 @@
     "resolvedId": "rbxassetid://129242890783554"
    }
   },
+  "bed83ef39e0b9f612b79de3a94ab1180528d4fc19e07bdbd172011c948cff36b": {
+   "Model": {
+    "assetId": "79380100551311",
+    "firstUsedBy": "lasdunasarena/Submesh_39_stklama_gravelSide_a",
+    "importFlipY180": true,
+    "meshSize": [
+     136.990234375,
+     15.672486305236816,
+     200.39627075195312
+    ],
+    "resolvedId": "rbxassetid://106549068973231"
+   }
+  },
   "beebe3c65cbdb3bb476c6b70ac74683c49870d55c7501488631a6168a21dea51": {
    "Model": {
     "assetId": "71298546441536",
@@ -26903,6 +28455,19 @@
     "assetId": "129923630544634",
     "firstUsedBy": "lighthouse/fence_chain.png",
     "resolvedId": "rbxassetid://80534747628218"
+   }
+  },
+  "bf6e0f6010522740d162966457ba415085d0ec4680e1885ab579f2a7a22b92c3": {
+   "Model": {
+    "assetId": "97164883515023",
+    "firstUsedBy": "lasdunasarena/Submesh_08_stk_generic_brickA",
+    "importFlipY180": true,
+    "meshSize": [
+     525.74267578125,
+     241.31307983398438,
+     648.3409423828125
+    ],
+    "resolvedId": "rbxassetid://98367903084623"
    }
   },
   "bf7bb644a9ec8a6ac64827c1da967b7642be4972a5e8581004dc0c3f94915e08": {
@@ -27141,6 +28706,19 @@
     "resolvedId": "rbxassetid://120305077274510"
    }
   },
+  "c1144074784db2b0d7858d16ccb717a50d3988580ddf016200a3c6fd40bcb42e": {
+   "Model": {
+    "assetId": "130286774209252",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_watertower_a_03_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.480390548706055,
+     4.298543930053711,
+     5.480389595031738
+    ],
+    "resolvedId": "rbxassetid://94871321353116"
+   }
+  },
   "c1294ab3577587715f17bbde314af1d5c9de96fa3d045cad4ce323e9d9d6d4f7": {
    "Model": {
     "assetId": "138362559993894",
@@ -27369,6 +28947,19 @@
      716.8790893554688
     ],
     "resolvedId": "rbxassetid://101189625496613"
+   }
+  },
+  "c387ea2a4859edb5d7caeb43696dd12dec1845cf3b3c1aa811ad35fcd5d24014": {
+   "Model": {
+    "assetId": "104819384695789",
+    "firstUsedBy": "lasdunasarena/Submesh_01_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     31.180355072021484,
+     148.8568115234375,
+     42.492679595947266
+    ],
+    "resolvedId": "rbxassetid://91135002935066"
    }
   },
   "c38f22be89c7efff8ebaf03f2a461df11a05fb6addaf56cd1f7c17788bd21bea": {
@@ -27891,6 +29482,19 @@
     "resolvedId": "rbxassetid://94487121306401"
    }
   },
+  "c6bb999102a24c2cf0c9ba9ea1b72351bbd20e3c1c5947040bd88240fbb77eed": {
+   "Model": {
+    "assetId": "99979323282263",
+    "firstUsedBy": "lasdunasarena/Submesh_17_stk_generic_runway_a",
+    "importFlipY180": true,
+    "meshSize": [
+     322.4932556152344,
+     219.49087524414062,
+     451.4175109863281
+    ],
+    "resolvedId": "rbxassetid://119819545067826"
+   }
+  },
   "c6c44fb1bffb652f3a393431f0f609ad03afeb6aa6600331248e8bb58b468bc7": {
    "Model": {
     "assetId": "114765751605782",
@@ -28225,6 +29829,19 @@
     "resolvedId": "rbxassetid://107577037072826"
    }
   },
+  "c95efb1e406f921b3ce598e0d986792c836e0fe3cdfb4121b3246133e956ba68": {
+   "Model": {
+    "assetId": "136153443685399",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_a_01_stkflag_leatherPatern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.7899746894836426,
+     0.4542199373245239,
+     20.793487548828125
+    ],
+    "resolvedId": "rbxassetid://98689089995727"
+   }
+  },
   "c97924a815c7f9c68354d77dc6dca84fa2bd6283920bfbb07ed95a749c6672f2": {
    "Model": {
     "assetId": "97375022069041",
@@ -28455,6 +30072,19 @@
     "resolvedId": "rbxassetid://131063693530251"
    }
   },
+  "cb36f70206ba32864bfb70be122c0f2f2653312b79f7d192255171791186bf37": {
+   "Model": {
+    "assetId": "110059555659677",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t3_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1593.82373046875,
+     608.7860717773438,
+     1686.723388671875
+    ],
+    "resolvedId": "rbxassetid://130760364847551"
+   }
+  },
   "cb53e61a24c2f90b3b8fa0303f6088d50bff06a0f77d15793c0bd8ca36b8c341": {
    "Model": {
     "assetId": "101011325341715",
@@ -28481,6 +30111,19 @@
     "resolvedId": "rbxassetid://132778601614254"
    }
   },
+  "cb75e77d1eeafe7fedf65f0b82ef50c247eb538fbbabfd0740763fa58497de79": {
+   "Model": {
+    "assetId": "72717904778519",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_b_01_stk_emptyPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     33.91505432128906,
+     31.404510498046875,
+     108.41000366210938
+    ],
+    "resolvedId": "rbxassetid://98837406325674"
+   }
+  },
   "cbbf442c9a67d35c7d13e4a1781063c7df22e3d18726e9aa3d5d0d9f99493a36": {
    "Model": {
     "assetId": "137688026881399",
@@ -28492,6 +30135,19 @@
      0.7590705156326294
     ],
     "resolvedId": "rbxassetid://91717735714377"
+   }
+  },
+  "cbd5ff9a6ed3ceddb5d05af11b69114144ac7d43a2ccaa604bd3c9cf5dbbe3bc": {
+   "Model": {
+    "assetId": "119577804038609",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_showProjector_a_02_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.2588133811950684,
+     0.9691928029060364,
+     0.7037524580955505
+    ],
+    "resolvedId": "rbxassetid://123258659016313"
    }
   },
   "cbd7fa915d952e6c1ddae82a183100c2f4a5fef4339900823489960114f0e056": {
@@ -28643,6 +30299,13 @@
      3.393756
     ],
     "resolvedId": "rbxassetid://129280280251806"
+   }
+  },
+  "cd60f67b7d6782b05bc5d1bdaeaa67df655a97e8187c6fdaccf14c078fb6afb5": {
+   "Decal": {
+    "assetId": "94637125799757",
+    "firstUsedBy": "lasdunasarena/stk_generic_sunsetPattern_a.png",
+    "resolvedId": "rbxassetid://124706155082992"
    }
   },
   "cd88ad526063d2778b5e803f4e7513805c34c14b51a13ac702c5a6c7f87d49c4": {
@@ -29038,6 +30701,19 @@
     "resolvedId": "rbxassetid://75872897010427"
    }
   },
+  "d0129955ad24dbae68e9acc4817813ec763c7c2855035e26880174257589c923": {
+   "Model": {
+    "assetId": "88152992787916",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_wilbertSecurity_a_01_stktex_wilberSecurityGuy_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.6426576375961304,
+     0.6912028193473816,
+     0.46494293212890625
+    ],
+    "resolvedId": "rbxassetid://139853171614685"
+   }
+  },
   "d01615f7f983732cb689015f0e5652e4e6bedeeb0986c4f3005fee808b73c7a3": {
    "Model": {
     "assetId": "82396163914416",
@@ -29176,6 +30852,13 @@
     "resolvedId": "rbxassetid://78188453973327"
    }
   },
+  "d12487c5a8306fda88151d06ff04bec2e53e23458eea803ccd942e016f6d65c2": {
+   "Decal": {
+    "assetId": "77028783629183",
+    "firstUsedBy": "cave/bison.png",
+    "resolvedId": "rbxassetid://133886201103669"
+   }
+  },
   "d126ec928e16da460f815517871b609ab330aa91ede7aad6ad7f70bf7fe7402f": {
    "Model": {
     "assetId": "97433123408234",
@@ -29279,6 +30962,19 @@
      254.48330688476562
     ],
     "resolvedId": "rbxassetid://126163972113017"
+   }
+  },
+  "d18a9011ebef4d914956da0dd22baf5505e554055c7e38e14897fe9ff4e1ea7a": {
+   "Model": {
+    "assetId": "96889818642586",
+    "firstUsedBy": "lasdunasarena/Submesh_02_stk_blueMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     413.4150695800781,
+     126.93585968017578,
+     415.04803466796875
+    ],
+    "resolvedId": "rbxassetid://127998526275056"
    }
   },
   "d1a11964b7433b722f297642a55aa284f8379fec79a3f1da87a1179394857982": {
@@ -29423,6 +31119,13 @@
      8
     ],
     "resolvedId": "rbxassetid://117334163494092"
+   }
+  },
+  "d2f637d32a0671533068980c771a006409df91efa55e53b1bee1ae970c350349": {
+   "Decal": {
+    "assetId": "88288619459087",
+    "firstUsedBy": "lasdunasarena/sshot-lasdunasarena.jpg",
+    "resolvedId": "rbxassetid://99971869310031"
    }
   },
   "d2fccaccce19c6203bacac17fe5765f07668738941a2c826d7cc68889d2f2906": {
@@ -29767,6 +31470,19 @@
     "resolvedId": "rbxassetid://73290001793016"
    }
   },
+  "d578865ca7223f9d53cbf4dcca3c07ed6d9f1cc6c6632129d390cd5635686d11": {
+   "Model": {
+    "assetId": "111402038268960",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_modernHousing_a_02_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     89.7600326538086,
+     316.568115234375,
+     89.76004028320312
+    ],
+    "resolvedId": "rbxassetid://131469651612377"
+   }
+  },
   "d57dfba1c0969be782f82bfcc67bba6c0666d499b3cff4c92eeea796b27e977e": {
    "Model": {
     "assetId": "85131988776003",
@@ -30010,6 +31726,13 @@
     "resolvedId": "rbxassetid://138291965737273"
    }
   },
+  "d721b336ab583c7691f5280bb3a9b004e49bd84801590e769ee5aa7c3f200ed5": {
+   "Decal": {
+    "assetId": "121037440675389",
+    "firstUsedBy": "cave/Ground010_1K_Normal.png",
+    "resolvedId": "rbxassetid://105461555995072"
+   }
+  },
   "d732eed42a1063c506f0bd2b81f081ba9e383d53c00f19c307d749f2317842e2": {
    "Model": {
     "assetId": "111554968991505",
@@ -30101,6 +31824,19 @@
     "assetId": "80268022389786",
     "firstUsedBy": "snowtuxpeak/snowsky_e.jpg",
     "resolvedId": "rbxassetid://133916376400935"
+   }
+  },
+  "d82c312085f68a302167d4f5d3f2bce519e7090f3f4074764717a934d3b80af9": {
+   "Model": {
+    "assetId": "134356203028212",
+    "firstUsedBy": "lasdunasarena/AuxShredder_01_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     2.3908677101135254,
+     2.390867233276367,
+     9.600000381469727
+    ],
+    "resolvedId": "rbxassetid://131063515248430"
    }
   },
   "d84f3500d8bbc1a2764ad9fa08453d5912fa58e95f960a8d643935efc1841c5f": {
@@ -30285,6 +32021,13 @@
    "Decal": {
     "firstUsedBy": "sandtrack/bumpy_surface_nm.png",
     "resolvedId": "rbxassetid://110938507515932"
+   }
+  },
+  "d9a1af31bb4f9584be0c76061405f05ca9983f0e858ac104cf79d40cd4bd3cdf": {
+   "Decal": {
+    "assetId": "72694781476341",
+    "firstUsedBy": "lasdunasarena/stk_generic_racingPattern_a.png",
+    "resolvedId": "rbxassetid://130721780640593"
    }
   },
   "d9bc23341387eee0aaec670199e377e193ecb3f2a1634185edf4032430c6e384": {
@@ -30756,6 +32499,19 @@
     "resolvedId": "rbxassetid://136839172172219"
    }
   },
+  "dc00d2e70d4f62f2f6778f7c80edcc21905cc02700220a84b555d0ee338ec0f3": {
+   "Model": {
+    "assetId": "139447881781333",
+    "firstUsedBy": "lasdunasarena/Lib_gfx_advertisingScreenArena_a_AdscreenFollowUs_00_stkflag_lasDunasArena_a",
+    "importFlipY180": true,
+    "meshSize": [
+     303.71234130859375,
+     76.77250671386719,
+     311.4076232910156
+    ],
+    "resolvedId": "rbxassetid://106017450660182"
+   }
+  },
   "dc018d8910a8bba741885218cc64ba5e90438c3752dede8f3731fa52980eb7c8": {
    "Model": {
     "assetId": "103586894454105",
@@ -30819,6 +32575,19 @@
      28.62881088256836
     ],
     "resolvedId": "rbxassetid://101090581416909"
+   }
+  },
+  "dc2c135bf781b10c864ae7cd5038d990d8dc64a4654035b0c2c2c2e25f4e19bf": {
+   "Model": {
+    "assetId": "98036944882520",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t2_0_3",
+    "importFlipY180": true,
+    "meshSize": [
+     1493.2623291015625,
+     568.8138427734375,
+     1379.878662109375
+    ],
+    "resolvedId": "rbxassetid://94726050965669"
    }
   },
   "dc37f3eedbeb29bfd4817ea836fdbfcb28d881161c9c5fcb4f387d8d8512f07d": {
@@ -31072,6 +32841,19 @@
     "resolvedId": "rbxassetid://128277416389709"
    }
   },
+  "de64f95818c8ff198f2cb5b824d8f8bd9f9198b0031ed8838435ac1c8293297a": {
+   "Model": {
+    "assetId": "90590170256736",
+    "firstUsedBy": "lasdunasarena/Submesh_33_stkflag_lasDunasArena_anime_a",
+    "importFlipY180": true,
+    "meshSize": [
+     147.2678985595703,
+     75.36592864990234,
+     378.2652893066406
+    ],
+    "resolvedId": "rbxassetid://80941961539559"
+   }
+  },
   "de71fa48648432d93c50ac5ec4efcd0ae40a2f49580b98523258149a181b8193": {
    "Model": {
     "assetId": "80674088497031",
@@ -31110,6 +32892,13 @@
      9.520977973937988
     ],
     "resolvedId": "rbxassetid://139024029884071"
+   }
+  },
+  "de9b3a05449587a00bec7670ec2876e1c2c1ea4a8c22d037ce6995f2a58630d1": {
+   "Decal": {
+    "assetId": "106703497518938",
+    "firstUsedBy": "lasdunasarena/stk_plasticBarrier_a.png",
+    "resolvedId": "rbxassetid://114261798168576"
    }
   },
   "dea928b4b9ec003a1ce55073bb5ae98921220a4bf682bdc91e02f2375e889d25": {
@@ -31449,6 +33238,19 @@
     "resolvedId": "rbxassetid://130546955462721"
    }
   },
+  "e1aa07402403ac843d021c7485e72982b0fb8172d333cd98b9abcb7a28d0fb7c": {
+   "Model": {
+    "assetId": "101751795091493",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t0_0_3",
+    "importFlipY180": true,
+    "meshSize": [
+     1593.8236083984375,
+     357.5739440917969,
+     605.1744995117188
+    ],
+    "resolvedId": "rbxassetid://123170087879034"
+   }
+  },
   "e1c7c8461ffd321786fd45666dd3597587cb5d8451e10b28f2cc81a9ffc0986e": {
    "Model": {
     "assetId": "77248757173105",
@@ -31572,6 +33374,19 @@
      113.94378662109375
     ],
     "resolvedId": "rbxassetid://119105971766835"
+   }
+  },
+  "e2f35dd8cfa8da8de5a5605689d50218207fc104a16fd8e2cca245e7003e3e3b": {
+   "Model": {
+    "assetId": "132352755352625",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_a_02_stktex_beachball_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.4027609825134277,
+     13.558672904968262,
+     24.07329559326172
+    ],
+    "resolvedId": "rbxassetid://70909715149302"
    }
   },
   "e2fbb666158fd5e8501ffda89e88ffecd06464f41bdfe4439edd971ef1984aa4": {
@@ -32045,6 +33860,19 @@
     "resolvedId": "rbxassetid://105473191342591"
    }
   },
+  "e603789e4d48eb78ee32b29965a7702cd38edcc7b366324c3c5ee2f8e8e80d47": {
+   "Model": {
+    "assetId": "75131252549452",
+    "firstUsedBy": "lasdunasarena/AuxRamp_04_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     16.990478515625,
+     5.691747665405273,
+     10.400009155273438
+    ],
+    "resolvedId": "rbxassetid://119129829621876"
+   }
+  },
   "e61c94e7dc7d4121fc1ed0e2576f6d9397551379ee7904d0a3929c287f8c53ac": {
    "Model": {
     "assetId": "139688635192028",
@@ -32110,6 +33938,19 @@
      0.8157263994216919
     ],
     "resolvedId": "rbxassetid://106665330880665"
+   }
+  },
+  "e682f071389cef51d77be57775ad0d4d9e9683a4b35f2bf9dd6abe99828ecee3": {
+   "Model": {
+    "assetId": "89681952880096",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_watertower_a_04_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     6.000000476837158,
+     2.632972478866577,
+     6.000000476837158
+    ],
+    "resolvedId": "rbxassetid://118560320436891"
    }
   },
   "e6ada7a1bb7483dad45533632f09d0926a686c8424d2bdf98f293dacaa32cec7": {
@@ -32304,6 +34145,13 @@
     "resolvedId": "rbxassetid://101631202373835"
    }
   },
+  "e7caf97b2b415f33f00a503f2a193bd2ad6944149311825d74a8cb37ca2d6871": {
+   "Decal": {
+    "assetId": "89119246002798",
+    "firstUsedBy": "lasdunasarena/submesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://118902870485388"
+   }
+  },
   "e83b80f73389841695115d701e2f41756ef3d98b9b7e6f1915df34b86c9d2dc8": {
    "Decal": {
     "assetId": "77854309038735",
@@ -32368,6 +34216,19 @@
      12.390449523925781
     ],
     "resolvedId": "rbxassetid://123285965681148"
+   }
+  },
+  "e88a9accf9128bfd633360c84672796213e2490ec04e926cb65b8f8e3bffb9b2": {
+   "Model": {
+    "assetId": "95634403936020",
+    "firstUsedBy": "cave/AuxStoneageSpear_02_stktex_generic_WoodC",
+    "importFlipY180": true,
+    "meshSize": [
+     0.16313081979751587,
+     5.167595863342285,
+     0.18836724758148193
+    ],
+    "resolvedId": "rbxassetid://80547100616433"
    }
   },
   "e88d8b6e27f5e2303b3b5216b1888ab7fb57cbf5a82dfaab75375e290e8479a5": {
@@ -32699,6 +34560,19 @@
     "resolvedId": "rbxassetid://139280030572387"
    }
   },
+  "eab5b5a0e4c53c110e1187ff2ce71b3fc55b8491292a15a5e95da2cc4d9fb95d": {
+   "Model": {
+    "assetId": "134210276098264",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t2_0_1",
+    "importFlipY180": true,
+    "meshSize": [
+     1198.0362548828125,
+     541.2649536132812,
+     1224.4339599609375
+    ],
+    "resolvedId": "rbxassetid://128972983644766"
+   }
+  },
   "eaccc75e0a046813a88fb338422eeceffa215ccef4d537c84eddb003986e87a0": {
    "Decal": {
     "assetId": "131706646643801",
@@ -32751,6 +34625,19 @@
      43.87945556640625
     ],
     "resolvedId": "rbxassetid://130552206875640"
+   }
+  },
+  "eb3eb996bb8f542a9fc01b3ee0a5aa21d4474bcdfc38cdb71b90ab5a7c63c453": {
+   "Model": {
+    "assetId": "126778531959173",
+    "firstUsedBy": "lasdunasarena/Submesh_29_stkcrowd_lowPoly_b",
+    "importFlipY180": true,
+    "meshSize": [
+     312.8016662597656,
+     68.38134765625,
+     360.9358215332031
+    ],
+    "resolvedId": "rbxassetid://128530296097504"
    }
   },
   "eb41052040cf726c1f6dac280d019b45bcfa852e10227a12d0bfce01cd9e1f9c": {
@@ -33314,6 +35201,19 @@
     "resolvedId": "rbxassetid://119392364981714"
    }
   },
+  "ee82d11e4a849873ae4b9b88403a3bd483aa5f05c78f516ac0729edc24686115": {
+   "Model": {
+    "assetId": "135410961899603",
+    "firstUsedBy": "lasdunasarena/Submesh_18_stk_glassPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     220.9501953125,
+     4.810588359832764,
+     54.33047866821289
+    ],
+    "resolvedId": "rbxassetid://110150973800856"
+   }
+  },
   "eea4ba88f0c94e58c7454c51db2764f50f1780fb9f98532aa52177ec3e9668bb": {
    "Model": {
     "assetId": "131850791927004",
@@ -33782,6 +35682,19 @@
     "resolvedId": "rbxassetid://75289276336905"
    }
   },
+  "f232fd475d96cb16e2baa8e227e55053d10bb9feef282c8cc6621f7f1ed6d64b": {
+   "Model": {
+    "assetId": "76854992040314",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t1_0_3",
+    "importFlipY180": true,
+    "meshSize": [
+     581.696044921875,
+     484.8910827636719,
+     567.0872802734375
+    ],
+    "resolvedId": "rbxassetid://104180185039797"
+   }
+  },
   "f24eaca88645dcd4bd2682e24265b41a8f3f2f315616248ebbd928a521299514": {
    "Decal": {
     "assetId": "135765694346798",
@@ -33880,6 +35793,13 @@
     "resolvedId": "rbxassetid://109061869725197"
    }
   },
+  "f2e75fdb0c3b908e0ee0d9ad0599f6bdc4faafe9c679f25193b59ed4e30aaadb": {
+   "Decal": {
+    "assetId": "107195740051761",
+    "firstUsedBy": "cave/Ground010_1K_Color.png",
+    "resolvedId": "rbxassetid://78385944298638"
+   }
+  },
   "f2ebde02b1934b50582d4131f492c9f0a07cdb4cfc5ae7d861649e66a039439b": {
    "Model": {
     "assetId": "75259722400419",
@@ -33917,6 +35837,19 @@
      0.7331093549728394
     ],
     "resolvedId": "rbxassetid://99381911706872"
+   }
+  },
+  "f3102a39c3c70c9fb6227aad7106e3415b6957dd5a144c6fce61d9a225f2fb16": {
+   "Model": {
+    "assetId": "118120497511137",
+    "firstUsedBy": "lasdunasarena/Submesh_42_stktex_cliff_a_t2_0_4",
+    "importFlipY180": true,
+    "meshSize": [
+     1593.8236083984375,
+     652.093994140625,
+     1686.723388671875
+    ],
+    "resolvedId": "rbxassetid://113738608013815"
    }
   },
   "f311bf58754398bb22286aa894276b1d4fffa4ea15f75f40d717f3b3ac3cce1a": {
@@ -33963,6 +35896,32 @@
      0.7898898124694824
     ],
     "resolvedId": "rbxassetid://87527883351172"
+   }
+  },
+  "f3655e6a7b34af9ac7c09411420d78b2cac243361a9da0349b41a2f05454ceb4": {
+   "Model": {
+    "assetId": "103225057523742",
+    "firstUsedBy": "cave/AuxFire_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.0295255184173584,
+     1.5531220436096191,
+     1.0295255184173584
+    ],
+    "resolvedId": "rbxassetid://124832312323231"
+   }
+  },
+  "f38c9e6c661a0542fe317b056f0a925a7e34dccfa71b4e192f616396f96a9fa6": {
+   "Model": {
+    "assetId": "140261414989791",
+    "firstUsedBy": "cave/Submesh_02_stktex_generic_earth_a",
+    "importFlipY180": true,
+    "meshSize": [
+     135.4637451171875,
+     12.59235668182373,
+     133.32589721679688
+    ],
+    "resolvedId": "rbxassetid://118083527513536"
    }
   },
   "f3a43df2d78061b51aaf29f503ccb76cdd2e66014f274e47c5d8ef71fd02abf6": {
@@ -34031,6 +35990,19 @@
     "resolvedId": "rbxassetid://70922965857615"
    }
   },
+  "f406a6f2b11ac3210c40d1ca8e7a7968bd0ae0e4aa31f1bf8242c03279c941c8": {
+   "Model": {
+    "assetId": "80618388280756",
+    "firstUsedBy": "lasdunasarena/Lib_stklib_inflatableFence_c_00_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.326910972595215,
+     7.916197299957275,
+     18.516197204589844
+    ],
+    "resolvedId": "rbxassetid://102695247700227"
+   }
+  },
   "f42025d82afaade076451e6544fe0e902147580a7033a8f55c5cf39f098794e4": {
    "Decal": {
     "assetId": "137272397934004",
@@ -34062,6 +36034,19 @@
      1.282804250717163
     ],
     "resolvedId": "rbxassetid://91286454690422"
+   }
+  },
+  "f44969c9ebc2780d03d485bea7f5a22618b6579fe99a933fd136325d35716491": {
+   "Model": {
+    "assetId": "104469612832071",
+    "firstUsedBy": "lasdunasarena/Submesh_19_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     340.81787109375,
+     241.7769317626953,
+     684.5738525390625
+    ],
+    "resolvedId": "rbxassetid://100783952542733"
    }
   },
   "f47a230d55c85d0a85a1f2e237d098455bee54e082e3bfaefbacb15dd369fbbe": {
@@ -34279,6 +36264,19 @@
      240.31381225585938
     ],
     "resolvedId": "rbxassetid://84887200980132"
+   }
+  },
+  "f630d1684f4ec8adb42f9f6fcb862378b825dac33b59246db11656f26236cf7d": {
+   "Model": {
+    "assetId": "95881836217841",
+    "firstUsedBy": "lasdunasarena/Submesh_41_stktex_LasDunasLocationAtlas_a",
+    "importFlipY180": true,
+    "meshSize": [
+     850.920654296875,
+     321.5554504394531,
+     1907.743896484375
+    ],
+    "resolvedId": "rbxassetid://100590262534759"
    }
   },
   "f6655e0043f57992316af8cc6533785374e1413988382c02065af4a05a70f8fa": {
@@ -34916,6 +36914,19 @@
     "resolvedId": "rbxassetid://89216917674336"
    }
   },
+  "fbb2215065d42eb68e10fdd3c1aa7ad8832cf9af22e5b92a56b96eed69e2b8ec": {
+   "Model": {
+    "assetId": "138154794412200",
+    "firstUsedBy": "lasdunasarena/Submesh_37_stkflag_transContPostAD_a",
+    "importFlipY180": true,
+    "meshSize": [
+     179.99473571777344,
+     4.184964179992676,
+     33.202274322509766
+    ],
+    "resolvedId": "rbxassetid://111692402132241"
+   }
+  },
   "fbb5e6340f53b985eb0e9720e42466e46d1aa64a9f814c437a18349bd78939f8": {
    "Decal": {
     "assetId": "93353059307001",
@@ -35168,6 +37179,19 @@
     "resolvedId": "rbxassetid://101070188167336"
    }
   },
+  "fd45fd6a3353250a2acc6d5380eb638d6d5cf1b613b9cfa06a02b7cf0304ecc1": {
+   "Model": {
+    "assetId": "72005812716634",
+    "firstUsedBy": "lasdunasarena/Submesh_16_stk_generic_rockStrata_b",
+    "importFlipY180": true,
+    "meshSize": [
+     98.81172180175781,
+     13.5656099319458,
+     153.95779418945312
+    ],
+    "resolvedId": "rbxassetid://95689105647771"
+   }
+  },
   "fd62124741d783d769c6b1309fcd443fae894642cf9169e0742b01198a80fe79": {
    "Decal": {
     "assetId": "109390973325148",
@@ -35293,6 +37317,19 @@
     "assetId": "104192139915635",
     "firstUsedBy": "gran_paradiso_island/stktex_trijetTCPlivery_a.png",
     "resolvedId": "rbxassetid://84653284742788"
+   }
+  },
+  "feeca7578a566af3ebca547ce5b8864eb09f2cb3f7707768c419e0ed1178c98d": {
+   "Model": {
+    "assetId": "77122539725218",
+    "firstUsedBy": "cave/AuxFire_02_stk_endLog_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.289775013923645,
+     1.1729458570480347,
+     1.6082491874694824
+    ],
+    "resolvedId": "rbxassetid://81040631377855"
    }
   },
   "fef250e6eff7515653807becabd06e5dd93a9c0cad20f6c26dd460273ce7b8c7": {

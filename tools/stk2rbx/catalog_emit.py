@@ -171,6 +171,20 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-battleisland.jpg",
         "arena": "battle",
     },
+    "cave": {
+        "name": "Cave X",
+        "designer": "MacIO, MiniBjorn & Typhon306",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-cave.png",
+        "arena": "battle",
+    },
+    "lasdunasarena": {
+        "name": "Las Dunas Arena",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-lasdunasarena.jpg",
+        "arena": "battle",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

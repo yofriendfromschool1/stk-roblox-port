@@ -452,6 +452,26 @@
       "gain": 1.0,
       "assetId": "101340702827174",
       "moderationState": "Approved"
+    },
+    "las_dunas": {
+      "file": "las_dunas.ogg",
+      "musicFile": "las_dunas.music",
+      "title": "Las Dunas Champions",
+      "composer": "ALBatross",
+      "license": "CC-BY-SA 4.0",
+      "gain": 1.0,
+      "assetId": "116271492894378",
+      "moderationState": "Approved"
+    },
+    "beneath_the_rabbit_hole": {
+      "file": "beneath_the_rabbit_hole.ogg",
+      "musicFile": "beneath_the_rabbit_hole.music",
+      "title": "Beneath the Rabbit Hole",
+      "composer": "Jason Lavall\u00e9e",
+      "license": "GPL-2.0-or-later / CC-BY-SA",
+      "gain": 1.0,
+      "assetId": "115344012958098",
+      "moderationState": "Approved"
     }
   }
 }

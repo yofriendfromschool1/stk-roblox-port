@@ -17,8 +17,8 @@ Source: `stk-assets` SVN revision **18627** (`stk2rbx fetch-meta`, which also pu
 | `ancient_colosseum_labyrinth` | Ancient Colosseum Labyrinth | 10 | 10 | yes (16 ctf-starts) | (-41.88, 1.79, -90.77) / (68.98, 1.65, 78.94) | 1052 | `BattleTheme1.music` | `.music` missing from checkout | arena data emitted; track already ported |
 | `arena_candela_city` | Candela City | 10 | 10 | yes (16 ctf-starts) | (-134.53, -13.79, -192.64) / (-135.31, -13.79, 193.42) | 862 | `theGreatFair.music` | **NOT FOUND in `music/licenses.txt`** | arena data emitted; track already ported |
 | `battleisland` | Battle Island | 6 | 6 | no | - | 383 | `gran_paradiso_-_tk5a_remix.music` | `.music` missing from checkout | arena data emitted; track already ported |
-| `cave` | Cave X | 4 | 4 | no | - | 288 | `beneath_the_rabbit_hole.music` | `.music` missing from checkout | not ported |
-| `lasdunasarena` | Las Dunas Arena | 10 | 10 | yes (16 ctf-starts) | (8.92, -2.59, -141.61) / (-4.22, -2.81, 141.25) | 1316 | `las_dunas.music` | CC-BY-SA 4.0 | not ported |
+| `cave` | Cave X | 4 | 4 | no | - | 288 | `beneath_the_rabbit_hole.music` | `.music` missing from checkout | arena data emitted; track already ported |
+| `lasdunasarena` | Las Dunas Arena | 10 | 10 | yes (16 ctf-starts) | (8.92, -2.59, -141.61) / (-4.22, -2.81, 141.25) | 1316 | `las_dunas.music` | CC-BY-SA 4.0 | arena data emitted; track already ported |
 | `olivermath` | Oliver's Math Class | - | 0 | yes (16 ctf-starts) | (45.1, 2.38, -83.13) / (-86.32, 1.08, 70.12) | **none upstream** | `Boom_boom_boom.music` | CC-BY-SA v4.0 | arena data emitted; track already ported |
 | `pumpkin_park` | Pumpkin Park | 10 | 10 | no | - | 529 | `demonhill.music` | CC-SA v3.0 | not ported |
 | `stadium` | The Stadium | 10 | 10 | yes (16 ctf-starts) | (-36.87, -61.2, -114.49) / (-36.87, -61.2, 67.89) | 513 | `Penguin_Party.music` | CC-BY-SA 3.0+ (listed as penguin_party.ogg) | not ported |

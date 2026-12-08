@@ -8,7 +8,9 @@ local data: { [string]: any } = {
 	ancient_colosseum_labyrinth = require("./AncientColosseumLabyrinthArenaData"),
 	arena_candela_city = require("./ArenaCandelaCityArenaData"),
 	battleisland = require("./BattleislandArenaData"),
+	cave = require("./CaveArenaData"),
 	icy_soccer_field = require("./IcySoccerFieldArenaData"),
+	lasdunasarena = require("./LasdunasarenaArenaData"),
 	olivermath = require("./OlivermathArenaData"),
 }
 
@@ -18,7 +20,9 @@ return table.freeze({
 		"ancient_colosseum_labyrinth",
 		"arena_candela_city",
 		"battleisland",
+		"cave",
 		"icy_soccer_field",
+		"lasdunasarena",
 		"olivermath",
 	}),
 	data = data,

@@ -96,6 +96,13 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 	battleisland = function()
 		return require("./BattleislandCollisionData")
 	end,
+	cave = function()
+		return require("./CaveCollisionData")
+	end,
+	lasdunasarena = function()
+		-- Its chunks also carry `modeCond` (race-mode-gated objects), a superset of CollisionChunk.
+		return require("./LasdunasarenaCollisionData") :: any
+	end,
 }
 
 local TrackCollisionRegistry = {}
