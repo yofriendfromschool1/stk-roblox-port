@@ -253,6 +253,24 @@ local CatalogData = {
 			playable = true,
 			arena = "battle",
 		},
+		{
+			id = "pumpkin_park",
+			name = "Pumpkin Park",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://92944964097599",
+			playable = true,
+			arena = "battle",
+		},
+		{
+			id = "stadium",
+			name = "The Stadium",
+			designer = "Thomas Oppl & Wayne Dennis",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://106989984644968",
+			playable = true,
+			arena = "battle",
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

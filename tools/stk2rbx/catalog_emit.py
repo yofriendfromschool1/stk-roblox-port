@@ -185,6 +185,20 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-lasdunasarena.jpg",
         "arena": "battle",
     },
+    "pumpkin_park": {
+        "name": "Pumpkin Park",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-pumpkin_park.jpg",
+        "arena": "battle",
+    },
+    "stadium": {
+        "name": "The Stadium",
+        "designer": "Thomas Oppl & Wayne Dennis",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-stadium.png",
+        "arena": "battle",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

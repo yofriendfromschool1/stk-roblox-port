@@ -1151,7 +1151,7 @@ def export_track_glbs(
     items = parse_scene_items(scene_root, track_tris=track_tris, strict=track_id == "sandtrack")
     # An arena's <checks> hold goal lines (and an unused lap line), not race checkpoints.
     checkpoints = [] if is_arena_track else parse_scene_checkpoints(scene_root, quads)
-    cannons = [] if is_arena_track else parse_scene_cannons(scene_root, quads)
+    cannons = parse_scene_cannons(scene_root, quads)
     track_objects, object_notes = parse_scene_track_objects(
         track_dir, scene_root, library_root=library_root, ignored_libraries=profile.ignored_libraries
     )

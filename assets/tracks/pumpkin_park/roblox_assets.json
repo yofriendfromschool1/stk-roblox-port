@@ -1,0 +1,1601 @@
+{
+  "track_id": "pumpkin_park",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "139530697985308",
+      "glbFile": "build/tracks/pumpkin_park/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://92669133482753",
+      "meshSize": [
+        286.3447265625,
+        13.56450366973877,
+        225.83859252929688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_gfxGlow_blue_a": {
+      "modelAssetId": "107370309668100",
+      "glbFile": "build/tracks/pumpkin_park/submesh_01_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://109904972949479",
+      "meshSize": [
+        6.192169189453125,
+        0.156646728515625,
+        2.884528636932373
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_gfxGlow_red_a": {
+      "modelAssetId": "124746657654531",
+      "glbFile": "build/tracks/pumpkin_park/submesh_02_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://75262891564455",
+      "meshSize": [
+        0.04059611260890961,
+        0.3085618019104004,
+        1.4834213256835938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_gfxGlow_yellow_a": {
+      "modelAssetId": "88969041938673",
+      "glbFile": "build/tracks/pumpkin_park/submesh_03_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://103647001365329",
+      "meshSize": [
+        187.08912658691406,
+        16.096967697143555,
+        169.6512451171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_gfx_lightBlinker_b": {
+      "modelAssetId": "94673754841958",
+      "glbFile": "build/tracks/pumpkin_park/submesh_04_gfx_lightBlinker_b.glb",
+      "texture": "gfx_lightBlinker_b.png",
+      "meshId": "rbxassetid://89760573117389",
+      "meshSize": [
+        6.240966796875,
+        0.1578812599182129,
+        2.9072623252868652
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_stk_darkGrayMetal_a": {
+      "modelAssetId": "110633543580785",
+      "glbFile": "build/tracks/pumpkin_park/submesh_05_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://138482430093069",
+      "meshSize": [
+        193.564697265625,
+        161.36294555664062,
+        294.19952392578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_stk_genericMineEarth_a": {
+      "modelAssetId": "85042839466837",
+      "glbFile": "build/tracks/pumpkin_park/submesh_06_stk_genericMineEarth_a.glb",
+      "texture": "stk_genericMineEarth_a.png",
+      "meshId": "rbxassetid://99432428614989",
+      "meshSize": [
+        69.51184844970703,
+        16.86192512512207,
+        64.66648864746094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_stk_generic_brownRock_a": {
+      "modelAssetId": "86306803458682",
+      "glbFile": "build/tracks/pumpkin_park/submesh_07_stk_generic_brownRock_a.glb",
+      "texture": "stk_generic_brownRock_a.png",
+      "meshId": "rbxassetid://106820268727462",
+      "meshSize": [
+        323.48687744140625,
+        29.062034606933594,
+        215.43109130859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_stk_generic_grassC": {
+      "modelAssetId": "102040502927978",
+      "glbFile": "build/tracks/pumpkin_park/submesh_08_stk_generic_grassC.glb",
+      "texture": "stk_generic_grassC.png",
+      "meshId": "rbxassetid://77521879784521",
+      "meshSize": [
+        417.2330017089844,
+        21.716806411743164,
+        350.3669128417969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_stk_generic_ironA": {
+      "modelAssetId": "102964695152996",
+      "glbFile": "build/tracks/pumpkin_park/submesh_09_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://85880809811035",
+      "meshSize": [
+        187.7943115234375,
+        1.622410774230957,
+        1.308488130569458
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_stk_generic_oldbricks_a": {
+      "modelAssetId": "102352702564610",
+      "glbFile": "build/tracks/pumpkin_park/submesh_10_stk_generic_oldbricks_a.glb",
+      "texture": "stk_generic_oldbricks_a.png",
+      "meshId": "rbxassetid://100615115959926",
+      "meshSize": [
+        247.93882751464844,
+        9.082768440246582,
+        63.11241912841797
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_stk_generic_plaster_a": {
+      "modelAssetId": "75094529087710",
+      "glbFile": "build/tracks/pumpkin_park/submesh_11_stk_generic_plaster_a.glb",
+      "texture": "stk_generic_plaster_a.png",
+      "meshId": "rbxassetid://124236106649430",
+      "meshSize": [
+        86.73616027832031,
+        15.277139663696289,
+        67.09830474853516
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_stk_generic_wallRock_a": {
+      "modelAssetId": "100911211595851",
+      "glbFile": "build/tracks/pumpkin_park/submesh_12_stk_generic_wallRock_a.glb",
+      "texture": "stk_generic_wallRock_a.png",
+      "meshId": "rbxassetid://106258127123040",
+      "meshSize": [
+        298.62384033203125,
+        34.56190872192383,
+        219.9378662109375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_grassAlpha": {
+      "modelAssetId": "133636717417811",
+      "glbFile": "build/tracks/pumpkin_park/submesh_13_stk_grassAlpha.glb",
+      "texture": "stk_grassAlpha.png",
+      "meshId": "rbxassetid://124072538191944",
+      "meshSize": [
+        256.0042724609375,
+        17.388574600219727,
+        191.1723175048828
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_lightGrayMetal_a": {
+      "modelAssetId": "74648271305172",
+      "glbFile": "build/tracks/pumpkin_park/submesh_14_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://88851616389634",
+      "meshSize": [
+        180.79818725585938,
+        105.42993927001953,
+        192.05300903320312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stk_metalRustedBlue_a": {
+      "modelAssetId": "105399702404150",
+      "glbFile": "build/tracks/pumpkin_park/submesh_15_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://80288844561463",
+      "meshSize": [
+        231.20254516601562,
+        11.800214767456055,
+        45.27604293823242
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stk_wallpaperOld_a": {
+      "modelAssetId": "113924409377653",
+      "glbFile": "build/tracks/pumpkin_park/submesh_16_stk_wallpaperOld_a.glb",
+      "texture": "stk_wallpaperOld_a.png",
+      "meshId": "rbxassetid://73595177148209",
+      "meshSize": [
+        1.050004005432129,
+        17.662498474121094,
+        15.449999809265137
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stkflag_pumpkin_a": {
+      "modelAssetId": "89534894474929",
+      "glbFile": "build/tracks/pumpkin_park/submesh_17_stkflag_pumpkin_a.glb",
+      "texture": "stkflag_pumpkin_a.png",
+      "meshId": "rbxassetid://90027755995390",
+      "meshSize": [
+        298.42535400390625,
+        9.477474212646484,
+        229.81280517578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stkkart_wheel_b": {
+      "modelAssetId": "103831903728291",
+      "glbFile": "build/tracks/pumpkin_park/submesh_18_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://134327324244461",
+      "meshSize": [
+        2.8949778079986572,
+        0.5582084655761719,
+        2.39497971534729
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stkt_rustedMetal_a": {
+      "modelAssetId": "72970298089288",
+      "glbFile": "build/tracks/pumpkin_park/submesh_19_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://109083017181431",
+      "meshSize": [
+        100.79220581054688,
+        34.87419509887695,
+        142.46505737304688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stktex_churchRosette_a": {
+      "modelAssetId": "105623337001983",
+      "glbFile": "build/tracks/pumpkin_park/submesh_20_stktex_churchRosette_a.glb",
+      "texture": "stktex_churchRosette_a.png",
+      "meshId": "rbxassetid://134317111821326",
+      "meshSize": [
+        190.4222869873047,
+        9.211978912353516,
+        71.22807312011719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stktex_generic_WoodA": {
+      "modelAssetId": "119927575193252",
+      "glbFile": "build/tracks/pumpkin_park/submesh_21_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://73518662471240",
+      "meshSize": [
+        115.41708374023438,
+        20.99799919128418,
+        20.185951232910156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stktex_generic_cobbleStoneA": {
+      "modelAssetId": "125942116036834",
+      "glbFile": "build/tracks/pumpkin_park/submesh_22_stktex_generic_cobbleStoneA.glb",
+      "texture": "stktex_generic_cobbleStoneA.png",
+      "meshId": "rbxassetid://129802820807390",
+      "meshSize": [
+        311.3551025390625,
+        17.232044219970703,
+        218.5517578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stktex_generic_concreteA": {
+      "modelAssetId": "124606355122021",
+      "glbFile": "build/tracks/pumpkin_park/submesh_23_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://127527248875446",
+      "meshSize": [
+        305.8714599609375,
+        19.556943893432617,
+        227.64044189453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stktex_generic_earth_a": {
+      "modelAssetId": "78450273261729",
+      "glbFile": "build/tracks/pumpkin_park/submesh_24_stktex_generic_earth_a.glb",
+      "texture": "stktex_generic_earth_a.png",
+      "meshId": "rbxassetid://122258120857269",
+      "meshSize": [
+        13.283402442932129,
+        2.275367259979248,
+        13.258540153503418
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stktex_mansionLocationAtlas_a": {
+      "modelAssetId": "130853179709044",
+      "glbFile": "build/tracks/pumpkin_park/submesh_25_stktex_mansionLocationAtlas_a.glb",
+      "texture": "stktex_mansionLocationAtlas_a.png",
+      "meshId": "rbxassetid://90114241141738",
+      "meshSize": [
+        230.25901794433594,
+        16.41354751586914,
+        44.153541564941406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_stktex_pupleCarpet_a": {
+      "modelAssetId": "118814993030864",
+      "glbFile": "build/tracks/pumpkin_park/submesh_26_stktex_pupleCarpet_a.glb",
+      "texture": "stktex_pupleCarpet_a.png",
+      "meshId": "rbxassetid://71073365748158",
+      "meshSize": [
+        227.5670623779297,
+        17.160621643066406,
+        65.3373031616211
+      ],
+      "importFlipY180": true
+    },
+    "AuxBalloonsA_00_stk_spiderWeb_a": {
+      "modelAssetId": "76408987675259",
+      "glbFile": "build/tracks/pumpkin_park/auxballoonsa_00_stk_spiderWeb_a.glb",
+      "texture": "stk_spiderWeb_a.png",
+      "meshId": "rbxassetid://140728910752592",
+      "meshSize": [
+        3.030543327331543,
+        7.436420917510986,
+        2.2339529991149902
+      ],
+      "importFlipY180": true
+    },
+    "AuxBalloonsA_01_stkflag_leatherPatern_a": {
+      "modelAssetId": "123417420501961",
+      "glbFile": "build/tracks/pumpkin_park/auxballoonsa_01_stkflag_leatherPatern_a.glb",
+      "texture": "stkflag_leatherPatern_a.png",
+      "meshId": "rbxassetid://76351918161949",
+      "meshSize": [
+        5.271063804626465,
+        4.336677074432373,
+        4.516812324523926
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollerCoaster_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "72378464734301",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoaster_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://138595539188252",
+      "meshSize": [
+        138.98684692382812,
+        26.64385223388672,
+        59.43000030517578
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollerCoaster_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "123542143357417",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoaster_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://140288537697380",
+      "meshSize": [
+        137.63719177246094,
+        25.748523712158203,
+        58.36916732788086
+      ],
+      "importFlipY180": true
+    },
+    "AuxAttraction_00_stktex_generic_WoodA": {
+      "modelAssetId": "85709382394432",
+      "glbFile": "build/tracks/pumpkin_park/auxattraction_00_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://70474888697499",
+      "meshSize": [
+        43.44775390625,
+        0,
+        43.44775390625
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_00_gfxGlow_blue_a": {
+      "modelAssetId": "89172742535937",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://131430469247905",
+      "meshSize": [
+        6.19216775894165,
+        0.156646728515625,
+        2.884528875350952
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_01_gfxGlow_red_a": {
+      "modelAssetId": "134804106221214",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_01_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://114687352859896",
+      "meshSize": [
+        0.04059706628322601,
+        0.3085618019104004,
+        1.4834213256835938
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_02_gfxGlow_yellow_a": {
+      "modelAssetId": "132345942093080",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_02_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://103331380357911",
+      "meshSize": [
+        0.0380784273147583,
+        0.28374147415161133,
+        1.4837416410446167
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_03_gfx_lightBlinker_b": {
+      "modelAssetId": "130099072736169",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_03_gfx_lightBlinker_b.glb",
+      "texture": "gfx_lightBlinker_b.png",
+      "meshId": "rbxassetid://79158359648315",
+      "meshSize": [
+        6.240969181060791,
+        0.1578812599182129,
+        2.9072623252868652
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_04_stk_darkGrayMetal_a": {
+      "modelAssetId": "123651492249388",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_04_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://133216192639225",
+      "meshSize": [
+        6.371143341064453,
+        1.5947628021240234,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_05_stk_generic_plaster_a": {
+      "modelAssetId": "79308301635888",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_05_stk_generic_plaster_a.glb",
+      "texture": "stk_generic_plaster_a.png",
+      "meshId": "rbxassetid://120454243093011",
+      "meshSize": [
+        6.371143341064453,
+        0.8851122856140137,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_06_stk_lightGrayMetal_a": {
+      "modelAssetId": "94518229239426",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_06_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://89593255713806",
+      "meshSize": [
+        6.371143341064453,
+        0.16117429733276367,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainA_07_stkkart_wheel_b": {
+      "modelAssetId": "83174599505260",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertraina_07_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://101964080446071",
+      "meshSize": [
+        2.894979953765869,
+        0.5582084655761719,
+        2.394979953765869
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_00_gfxGlow_blue_a": {
+      "modelAssetId": "116978712318393",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://131430469247905",
+      "meshSize": [
+        6.19216775894165,
+        0.156646728515625,
+        2.884528875350952
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_01_gfxGlow_red_a": {
+      "modelAssetId": "112277329085776",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_01_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://89374982954603",
+      "meshSize": [
+        0.04023277014493942,
+        0.3122844696044922,
+        1.483317494392395
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_02_gfxGlow_yellow_a": {
+      "modelAssetId": "84804463416409",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_02_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://103331380357911",
+      "meshSize": [
+        0.0380784273147583,
+        0.28374147415161133,
+        1.4837416410446167
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_03_gfx_lightBlinker_b": {
+      "modelAssetId": "83868327061986",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_03_gfx_lightBlinker_b.glb",
+      "texture": "gfx_lightBlinker_b.png",
+      "meshId": "rbxassetid://88924073914042",
+      "meshSize": [
+        6.264343738555908,
+        0.15847301483154297,
+        2.9181506633758545
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_04_stk_darkGrayMetal_a": {
+      "modelAssetId": "135747868052475",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_04_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://133216192639225",
+      "meshSize": [
+        6.371143341064453,
+        1.5947628021240234,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_05_stk_generic_plaster_a": {
+      "modelAssetId": "95007789993640",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_05_stk_generic_plaster_a.glb",
+      "texture": "stk_generic_plaster_a.png",
+      "meshId": "rbxassetid://86198016304445",
+      "meshSize": [
+        6.371143341064453,
+        0.8851122856140137,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_06_stk_lightGrayMetal_a": {
+      "modelAssetId": "110991925019035",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_06_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://89593255713806",
+      "meshSize": [
+        6.371143341064453,
+        0.16117429733276367,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainB_07_stkkart_wheel_b": {
+      "modelAssetId": "91880649064711",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainb_07_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://101964080446071",
+      "meshSize": [
+        2.894979953765869,
+        0.5582084655761719,
+        2.394979953765869
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_00_gfxGlow_blue_a": {
+      "modelAssetId": "85472389341166",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://131430469247905",
+      "meshSize": [
+        6.19216775894165,
+        0.156646728515625,
+        2.884528875350952
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_01_gfxGlow_red_a": {
+      "modelAssetId": "100425703391665",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_01_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://71570449740567",
+      "meshSize": [
+        0.038079142570495605,
+        0.2895326614379883,
+        1.4837243556976318
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_02_gfxGlow_yellow_a": {
+      "modelAssetId": "123014568591128",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_02_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://103331380357911",
+      "meshSize": [
+        0.0380784273147583,
+        0.28374147415161133,
+        1.4837416410446167
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_03_gfx_lightBlinker_b": {
+      "modelAssetId": "132759365566477",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_03_gfx_lightBlinker_b.glb",
+      "texture": "gfx_lightBlinker_b.png",
+      "meshId": "rbxassetid://73610663403727",
+      "meshSize": [
+        6.2726521492004395,
+        0.15868282318115234,
+        2.9220216274261475
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_04_stk_darkGrayMetal_a": {
+      "modelAssetId": "96280450678605",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_04_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://133216192639225",
+      "meshSize": [
+        6.371143341064453,
+        1.5947628021240234,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_05_stk_generic_plaster_a": {
+      "modelAssetId": "124529864643210",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_05_stk_generic_plaster_a.glb",
+      "texture": "stk_generic_plaster_a.png",
+      "meshId": "rbxassetid://115591528270615",
+      "meshSize": [
+        6.371143341064453,
+        0.8851122856140137,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_06_stk_lightGrayMetal_a": {
+      "modelAssetId": "111075376081254",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_06_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://89593255713806",
+      "meshSize": [
+        6.371143341064453,
+        0.16117429733276367,
+        2.9679019451141357
+      ],
+      "importFlipY180": true
+    },
+    "AuxRollercoastertrainC_07_stkkart_wheel_b": {
+      "modelAssetId": "131494395512004",
+      "glbFile": "build/tracks/pumpkin_park/auxrollercoastertrainc_07_stkkart_wheel_b.glb",
+      "texture": "stkkart_wheel_b.png",
+      "meshId": "rbxassetid://101964080446071",
+      "meshSize": [
+        2.894979953765869,
+        0.5582084655761719,
+        2.394979953765869
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnSmallBush_a_00_stk_autumnSmallBush_a": {
+      "modelAssetId": "123101851471450",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_autumnsmallbush_a_00_stk_autumnSmallBush_a.glb",
+      "texture": "stk_autumnSmallBush_a.png",
+      "meshId": "rbxassetid://139257955758719",
+      "meshSize": [
+        3.8825998306274414,
+        4.407317638397217,
+        3.85665225982666
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_a_00_stktex_autumnLeaf_a": {
+      "modelAssetId": "84819360205111",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_autumntree_a_00_stktex_autumnLeaf_a.glb",
+      "texture": "stktex_autumnLeaf_a.png",
+      "meshId": "rbxassetid://122745486610786",
+      "meshSize": [
+        15.722835540771484,
+        15.845489501953125,
+        20.884443283081055
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_autumnTree_a_StklibAutumntreeAMain_00_stktex_treeBark_b": {
+      "modelAssetId": "114976188489712",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_autumntree_a_stklibautumntreeamain_00_stktex_treeBark_b.glb",
+      "texture": "stktex_treeBark_b.png",
+      "meshId": "rbxassetid://112475604042720",
+      "meshSize": [
+        7.037095546722412,
+        15.699850082397461,
+        15.68936538696289
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "86067134531065",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_aztektorch_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://98633586222337",
+      "meshSize": [
+        0.463071,
+        1.020295,
+        0.534708
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_01_gfx_distord_AlphaTested": {
+      "modelAssetId": "113758111059169",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_aztektorch_a_01_gfx_distord_AlphaTested.glb",
+      "texture": "gfx_distord_AlphaTested.png",
+      "meshId": "rbxassetid://71421623981918",
+      "meshSize": [
+        1.675466,
+        1.716555,
+        1.675466
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_02_stktex_animatedFire_a": {
+      "modelAssetId": "128347971292348",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_aztektorch_a_02_stktex_animatedFire_a.glb",
+      "texture": "stktex_animatedFire_a.png",
+      "meshId": "rbxassetid://120833047401548",
+      "meshSize": [
+        2.156924,
+        2.156924,
+        2.156924
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_aztekTorch_a_03_stktex_generic_aztekWall_a": {
+      "modelAssetId": "86189439186091",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_aztektorch_a_03_stktex_generic_aztekWall_a.glb",
+      "texture": "stktex_generic_aztekWall_a.png",
+      "meshId": "rbxassetid://72712533280041",
+      "meshSize": [
+        2.286921,
+        2.003019,
+        2.263077
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bench_a_00_stk_metalRustedBlue_a": {
+      "modelAssetId": "111793306030091",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_bench_a_00_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://135447701453918",
+      "meshSize": [
+        4.579116,
+        1.805945,
+        1.360351
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bench_a_01_stktex_generic_WoodA": {
+      "modelAssetId": "108249302354728",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_bench_a_01_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://73914329790784",
+      "meshSize": [
+        5.466027,
+        1.02422,
+        1.066067
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_00_stk_metalRustedBlue_a": {
+      "modelAssetId": "78350182014508",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_00_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://120530575530996",
+      "meshSize": [
+        27.443578720092773,
+        2.7635467052459717,
+        27.443578720092773
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_01_stk_plasticPanel_a": {
+      "modelAssetId": "89535632464087",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_01_stk_plasticPanel_a.glb",
+      "texture": "stk_plasticPanel_a.png",
+      "meshId": "rbxassetid://86023715338244",
+      "meshSize": [
+        31.616037368774414,
+        7.1772141456604,
+        31.616037368774414
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAHorseb_00_stk_metalRustedBlue_a": {
+      "modelAssetId": "112206285603963",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselahorseb_00_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://135017691425034",
+      "meshSize": [
+        35.36137771606445,
+        2.7635467052459717,
+        35.36137771606445
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAHorseb_01_stk_plasticPanel_a": {
+      "modelAssetId": "103243476139031",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselahorseb_01_stk_plasticPanel_a.glb",
+      "texture": "stk_plasticPanel_a.png",
+      "meshId": "rbxassetid://87832140161060",
+      "meshSize": [
+        33.90360641479492,
+        7.1772141456604,
+        33.90360641479492
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_00_gfxGlow_yellow_a": {
+      "modelAssetId": "77681704104541",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://88370217346531",
+      "meshSize": [
+        43.62628936767578,
+        2.4009323120117188,
+        43.62628936767578
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_01_gfx_lightBlinker_b": {
+      "modelAssetId": "95498526428856",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_01_gfx_lightBlinker_b.glb",
+      "texture": "gfx_lightBlinker_b.png",
+      "meshId": "rbxassetid://139784718291124",
+      "meshSize": [
+        43.9216194152832,
+        2.70371150970459,
+        43.9216194152832
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_02_stk_generic_asianRoof_b": {
+      "modelAssetId": "107065917249372",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_02_stk_generic_asianRoof_b.glb",
+      "texture": "stk_generic_asianRoof_b.png",
+      "meshId": "rbxassetid://84528107867160",
+      "meshSize": [
+        43.62628936767578,
+        9.53758716583252,
+        43.62628936767578
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_03_stk_goldMetal_a": {
+      "modelAssetId": "91872984036177",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_03_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://105393991270716",
+      "meshSize": [
+        32.72303009033203,
+        11.939897537231445,
+        32.72303009033203
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_04_stk_metalRustedBlue_a": {
+      "modelAssetId": "140641448213420",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_04_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://78853767545118",
+      "meshSize": [
+        34.90984344482422,
+        23.319992065429688,
+        34.90984344482422
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_05_stktex_generic_WoodA": {
+      "modelAssetId": "71646789353199",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_05_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://93924660463945",
+      "meshSize": [
+        46.92911911010742,
+        0.12390714883804321,
+        46.92911911010742
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_06_stktex_generic_WoodD": {
+      "modelAssetId": "74975757034873",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_06_stktex_generic_WoodD.glb",
+      "texture": "stktex_generic_WoodD.png",
+      "meshId": "rbxassetid://128885430315371",
+      "meshSize": [
+        46.92911911010742,
+        15.265262603759766,
+        46.92911911010742
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_07_stktex_generic_WoodF": {
+      "modelAssetId": "107249707531646",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_07_stktex_generic_WoodF.glb",
+      "texture": "stktex_generic_WoodF.png",
+      "meshId": "rbxassetid://88169822194215",
+      "meshSize": [
+        15.319303512573242,
+        14.437873840332031,
+        15.319303512573242
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAMain_08_stktex_pupleCarpet_a": {
+      "modelAssetId": "71552188983064",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselamain_08_stktex_pupleCarpet_a.glb",
+      "texture": "stktex_pupleCarpet_a.png",
+      "meshId": "rbxassetid://131809456006625",
+      "meshSize": [
+        43.62628936767578,
+        14.12975025177002,
+        43.62628936767578
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_carousel_a_StklibCarouselAStaticbase_00_stktex_generic_concreteA": {
+      "modelAssetId": "84055131293642",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_carousel_a_stklibcarouselastaticbase_00_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://121718130741581",
+      "meshSize": [
+        47.396820068359375,
+        0.713677704334259,
+        47.396820068359375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_deadTree_a_00_stktex_deadTree_a": {
+      "modelAssetId": "124858599803926",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_deadtree_a_00_stktex_deadTree_a.glb",
+      "texture": "stktex_deadTree_a.png",
+      "meshId": "rbxassetid://109286435019283",
+      "meshSize": [
+        56.91402053833008,
+        44.58501052856445,
+        50.44732666015625
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_deadTree_a_01_stktex_generic_WoodC": {
+      "modelAssetId": "133975312535792",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_deadtree_a_01_stktex_generic_WoodC.glb",
+      "texture": "stktex_generic_WoodC.png",
+      "meshId": "rbxassetid://113333177566622",
+      "meshSize": [
+        42.49617004394531,
+        41.322940826416016,
+        22.584659576416016
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "93590864730390",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://122348450282986",
+      "meshSize": [
+        23.288476943969727,
+        41.288475036621094,
+        8.378929138183594
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "110574578411529",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsapoda_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://74695153978378",
+      "meshSize": [
+        11.949332237243652,
+        10.193316459655762,
+        11.949332237243652
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "122084870133605",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsapoda_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://135579311475789",
+      "meshSize": [
+        14.503293991088867,
+        2.3872673511505127,
+        14.503293991088867
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_02_stk_metalRustedBlue_a": {
+      "modelAssetId": "130730353738356",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsapoda_02_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://80463479401282",
+      "meshSize": [
+        0.6099115014076233,
+        14.79782485961914,
+        0.6099115014076233
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_03_stk_plasticPanel_a": {
+      "modelAssetId": "115245389438678",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsapoda_03_stk_plasticPanel_a.glb",
+      "texture": "stk_plasticPanel_a.png",
+      "meshId": "rbxassetid://89718063437185",
+      "meshSize": [
+        13.379895210266113,
+        9.433440208435059,
+        13.379895210266113
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_00_gfxGlow_blue_a": {
+      "modelAssetId": "88747371028675",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsawheel_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://73272935067666",
+      "meshSize": [
+        6.0246148109436035,
+        69.73353576660156,
+        69.73353576660156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_01_gfxGlow_red_a": {
+      "modelAssetId": "111937063147906",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsawheel_01_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://88135259085155",
+      "meshSize": [
+        6.024613857269287,
+        70.98193359375,
+        70.98194122314453
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_02_gfxGlow_yellow_a": {
+      "modelAssetId": "93516779746778",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsawheel_02_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://110508526104665",
+      "meshSize": [
+        9.954379493137822e-06,
+        66.92083740234375,
+        66.92083740234375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_03_gfx_lightBlinker_a": {
+      "modelAssetId": "92043358214398",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsawheel_03_gfx_lightBlinker_a.glb",
+      "texture": "gfx_lightBlinker_a.png",
+      "meshId": "rbxassetid://124186366717754",
+      "meshSize": [
+        9.993067578761838e-06,
+        66.92083740234375,
+        66.92083740234375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_04_stk_darkGrayMetal_a": {
+      "modelAssetId": "132984883142010",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsawheel_04_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://73741192814597",
+      "meshSize": [
+        6.1854987144470215,
+        73.31194305419922,
+        73.31193542480469
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_05_stk_metalRustedBlue_a": {
+      "modelAssetId": "98342924655888",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_ferrywheels_a_stklibferrywheelsawheel_05_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://122384625486283",
+      "meshSize": [
+        6.024611473083496,
+        70.12592315673828,
+        70.12590789794922
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_00_submesh": {
+      "modelAssetId": "75878382145610",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_industriallamp_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://87527055469153",
+      "meshSize": [
+        1.6233327388763428,
+        0.8116663694381714,
+        0.09113236516714096
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_01_gfxGlow_green_a": {
+      "modelAssetId": "77360458116923",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_industriallamp_a_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://90736721633889",
+      "meshSize": [
+        1.4292877912521362,
+        0.6337254047393799,
+        3.1649460792541504
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "121300341922831",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_industriallamp_a_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://125241863454885",
+      "meshSize": [
+        1.6659245491027832,
+        0.8116663694381714,
+        3.8169758319854736
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_industrialLamp_a_03_stkt_rustedMetal_a": {
+      "modelAssetId": "123526350310583",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_industriallamp_a_03_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://111710767610905",
+      "meshSize": [
+        2.000000238418579,
+        0.11227795481681824,
+        4
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jackOLantern_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "103109070706566",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_jackolantern_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://130536237469901",
+      "meshSize": [
+        1.253270149230957,
+        0.8304210901260376,
+        0.729837954044342
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jackOLantern_a_01_stklib_jackOLantern_a": {
+      "modelAssetId": "108148114963912",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_jackolantern_a_01_stklib_jackOLantern_a.glb",
+      "texture": "stklib_jackOLantern_a.png",
+      "meshId": "rbxassetid://112061483631164",
+      "meshSize": [
+        2.114320993423462,
+        2.0548572540283203,
+        2.276750087738037
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_00_stktex_jungleLeaf_a": {
+      "modelAssetId": "122321510880451",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_jungletree_a_00_stktex_jungleLeaf_a.glb",
+      "texture": "stktex_jungleLeaf_a.png",
+      "meshId": "rbxassetid://114166317351708",
+      "meshSize": [
+        41.323333740234375,
+        23.99594497680664,
+        33.33636474609375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_jungleTree_a_StklibJungletreeA_00_stktex_generic_WoodB": {
+      "modelAssetId": "96208144437176",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_jungletree_a_stklibjungletreea_00_stktex_generic_WoodB.glb",
+      "texture": "stktex_generic_WoodB.png",
+      "meshId": "rbxassetid://129822272765777",
+      "meshSize": [
+        31.955036163330078,
+        33.845027923583984,
+        28.019451141357422
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "113353348216360",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_metalpostlamp_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://100068080839379",
+      "meshSize": [
+        1.4705532789230347,
+        4.831669330596924,
+        0.6000000238418579
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_metalPostLamp_a_01_stktex_generic_concreteA": {
+      "modelAssetId": "117616752930902",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_metalpostlamp_a_01_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://126612051466823",
+      "meshSize": [
+        0.8476627469062805,
+        0.48575618863105774,
+        0.8476628065109253
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_00_stklib_oldLantern_ao_a": {
+      "modelAssetId": "132879848357281",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_oldlantern_a_00_stklib_oldLantern_ao_a.glb",
+      "texture": "stklib_oldLantern_ao_a.png",
+      "meshId": "rbxassetid://76220768314771",
+      "meshSize": [
+        0.726926863193512,
+        1.0583715438842773,
+        0.7269265651702881
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLantern_a_StklibOldlanternGlowA_00_gfxGlow_yellow_a": {
+      "modelAssetId": "94699538438346",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_oldlantern_a_stkliboldlanternglowa_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://118992190597824",
+      "meshSize": [
+        0.39569202065467834,
+        0.5727113485336304,
+        0.39569202065467834
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_00_stk_goldMetal_a": {
+      "modelAssetId": "133674023966804",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_oldlibrarylamp_a_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://89991275009333",
+      "meshSize": [
+        0.35409948229789734,
+        0.05443517863750458,
+        0.408878892660141
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_01_stkflag_asianPaperLantern_a": {
+      "modelAssetId": "136543632228743",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_oldlibrarylamp_a_01_stkflag_asianPaperLantern_a.glb",
+      "texture": "stkflag_asianPaperLantern_a.png",
+      "meshId": "rbxassetid://94584101338307",
+      "meshSize": [
+        1.351941704750061,
+        1.2059135437011719,
+        1.4215154647827148
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_oldLibraryLamp_a_02_stktex_generic_WoodA": {
+      "modelAssetId": "121241949477249",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_oldlibrarylamp_a_02_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://73729234468147",
+      "meshSize": [
+        1.4069517850875854,
+        2.240039587020874,
+        1.4793567657470703
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_00_stk_pineBranch_a": {
+      "modelAssetId": "78548210293326",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_pinetree_a_00_stk_pineBranch_a.glb",
+      "texture": "stk_pineBranch_a.png",
+      "meshId": "rbxassetid://126679250698186",
+      "meshSize": [
+        13.68326187133789,
+        14.537571907043457,
+        13.518630027770996
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pinetree_a_01_stktex_treeBark_a": {
+      "modelAssetId": "120638886788773",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_pinetree_a_01_stktex_treeBark_a.glb",
+      "texture": "stktex_treeBark_a.png",
+      "meshId": "rbxassetid://123689757826248",
+      "meshSize": [
+        1.5895686149597168,
+        16.049583435058594,
+        1.615762710571289
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pumpkin_a_00_stklib_pumpkin_diff_a": {
+      "modelAssetId": "102226242957155",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_pumpkin_a_00_stklib_pumpkin_diff_a.glb",
+      "texture": "stklib_pumpkin_diff_a.png",
+      "meshId": "rbxassetid://72173314238481",
+      "meshSize": [
+        2.1167831420898438,
+        1.677138090133667,
+        2.276750087738037
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_roots_a_00_stktex_branches_diff_a": {
+      "modelAssetId": "137975085062008",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_roots_a_00_stktex_branches_diff_a.glb",
+      "texture": "stktex_branches_diff_a.png",
+      "meshId": "rbxassetid://123869399479061",
+      "meshSize": [
+        2.1445260047912598,
+        2.092407464981079,
+        4.976794242858887
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "91490161095136",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_silviankiosk_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://111204907238407",
+      "meshSize": [
+        3.730988,
+        3.887184,
+        3.730988
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_01_stk_emptyPanel_a": {
+      "modelAssetId": "122173946909836",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_silviankiosk_a_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://123034327974825",
+      "meshSize": [
+        2.86999,
+        7.112434,
+        2.86999
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_02_stk_greyMetal_a": {
+      "modelAssetId": "117286842740450",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_silviankiosk_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://83765706594240",
+      "meshSize": [
+        3.048007,
+        1.281579,
+        3.048007
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_03_stkflag_stkVertical_a": {
+      "modelAssetId": "100403136908784",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_silviankiosk_a_03_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://105762245830629",
+      "meshSize": [
+        2.923097,
+        4.168855,
+        2.699747
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "93939761360555",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_silviankiosk_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://118908495580559",
+      "meshSize": [
+        3.6,
+        0.361098,
+        3.6
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_silvianKiosk_a_05_stktex_lasDunasSponsors_a": {
+      "modelAssetId": "74466838032536",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_silviankiosk_a_05_stktex_lasDunasSponsors_a.glb",
+      "texture": "stktex_lasDunasSponsors_a.png",
+      "meshId": "rbxassetid://76707817402713",
+      "meshSize": [
+        3.548515,
+        0.894834,
+        3.548515
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stormLantern_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "86599705266779",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_stormlantern_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://105364660062646",
+      "meshSize": [
+        0.15680520236492157,
+        0.4441925287246704,
+        0.18106305599212646
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stormLantern_a_01_oceanicWater": {
+      "modelAssetId": "110672958235408",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_stormlantern_a_01_oceanicWater.glb",
+      "texture": "oceanicWater.png",
+      "meshId": "rbxassetid://125265545605813",
+      "meshSize": [
+        1.1072702407836914,
+        1.3906313180923462,
+        1.1072702407836914
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stormLantern_a_02_stk_generic_ironA": {
+      "modelAssetId": "74543806988838",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_stormlantern_a_02_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://134386360169400",
+      "meshSize": [
+        1.197037696838379,
+        2.8541622161865234,
+        0.8531683683395386
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stormLantern_a_03_stkt_rustedMetal_a": {
+      "modelAssetId": "136128731580818",
+      "glbFile": "build/tracks/pumpkin_park/lib_stklib_stormlantern_a_03_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://103477987482550",
+      "meshSize": [
+        1.9186310768127441,
+        2.8054697513580322,
+        1.9186310768127441
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "generic_dark_skybox_bottom.png": "rbxassetid://133072492595944",
+    "generic_dark_skybox_east.png": "rbxassetid://71972526418122",
+    "generic_dark_skybox_north.png": "rbxassetid://92213622644346",
+    "generic_dark_skybox_south.png": "rbxassetid://127813990655125",
+    "generic_dark_skybox_top.png": "rbxassetid://71825283874676",
+    "generic_dark_skybox_west.png": "rbxassetid://86397370516330",
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_distord_AlphaTested.png": "rbxassetid://127877806551093",
+    "gfx_lightBlinker_a.png": "rbxassetid://106514275707812",
+    "gfx_lightBlinker_b.png": "rbxassetid://89411451856005",
+    "lasDunasSponsors_substitute_cc0.png": "rbxassetid://83678371459266",
+    "oceanicWater.png": "rbxassetid://136428203366099",
+    "stk_autumnSmallBush_a.png": "rbxassetid://131845824312701",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_generic_asianRoof_b.png": "rbxassetid://129665732322315",
+    "stk_generic_brownRock_a.png": "rbxassetid://130600183089908",
+    "stk_generic_grassC.png": "rbxassetid://91486222874086",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_oldbricks_a.png": "rbxassetid://138815964853678",
+    "stk_generic_plaster_a.png": "rbxassetid://71796923411070",
+    "stk_generic_wallRock_a.png": "rbxassetid://123967937017144",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_grassAlpha.png": "rbxassetid://80997198026785",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_pineBranch_a.png": "rbxassetid://87200819497423",
+    "stk_plasticPanel_a.png": "rbxassetid://104782169113943",
+    "stk_spiderWeb_a.png": "rbxassetid://109409514208302",
+    "stk_wallpaperOld_a.png": "rbxassetid://138297198373688",
+    "stkflag_asianPaperLantern_a.png": "rbxassetid://116100222345593",
+    "stkflag_leatherPatern_a.png": "rbxassetid://71295496574046",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stkkart_wheel_b.png": "rbxassetid://73040822936434",
+    "stklib_jackOLantern_a.png": "rbxassetid://81427148942768",
+    "stklib_oldLantern_ao_a.png": "rbxassetid://85082580878896",
+    "stklib_pumpkin_diff_a.png": "rbxassetid://85329592987701",
+    "stkt_rustedMetal_a.png": "rbxassetid://140724136725021",
+    "stktex_animatedFire_a.png": "rbxassetid://107555308787970",
+    "stktex_autumnLeaf_a.png": "rbxassetid://129676902200534",
+    "stktex_branches_diff_a.png": "rbxassetid://113058669511856",
+    "stktex_churchRosette_a.png": "rbxassetid://102629562607889",
+    "stktex_deadTree_a.png": "rbxassetid://112047237851535",
+    "stktex_generic_WoodB.png": "rbxassetid://139782260836980",
+    "stktex_generic_WoodB_Normal.png": "rbxassetid://89733439352243",
+    "stktex_generic_WoodC.png": "rbxassetid://91044775014425",
+    "stktex_generic_WoodD.png": "rbxassetid://70750905598090",
+    "stktex_generic_WoodF.png": "rbxassetid://113267968201324",
+    "stktex_generic_aztekWall_a.png": "rbxassetid://71299176132630",
+    "stktex_generic_aztekWall_a_Normal.png": "rbxassetid://99290929654960",
+    "stktex_generic_cobbleStoneA.png": "rbxassetid://83145038510116",
+    "stktex_generic_cobbleStoneA_Normal.png": "rbxassetid://73543381394483",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_earth_a.png": "rbxassetid://73218273690509",
+    "stktex_jungleLeaf_a.png": "rbxassetid://90968824073017",
+    "stktex_mansionLocationAtlas_a.png": "rbxassetid://105061041646619",
+    "stktex_pupleCarpet_a.png": "rbxassetid://137897975223833",
+    "stktex_treeBark_a.png": "rbxassetid://85602074044802",
+    "stktex_treeBark_b.png": "rbxassetid://140177194340036",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "mine_earth_substitute_cc0.png": "rbxassetid://87922045759962",
+    "sshot-pumpkin_park.jpg": "rbxassetid://92944964097599",
+    "stkflag_pumpkin_a.png": "rbxassetid://89001397882890",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://134718639634937"
+  },
+  "textureDecalIds": {
+    "generic_dark_skybox_bottom.png": "74800565665904",
+    "generic_dark_skybox_east.png": "128868840007300",
+    "generic_dark_skybox_north.png": "114786833435582",
+    "generic_dark_skybox_south.png": "99958961658975",
+    "generic_dark_skybox_top.png": "110647357497758",
+    "generic_dark_skybox_west.png": "114666018830566",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "gfxGlow_green_a.png": "128178114151219",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_distord_AlphaTested.png": "125741060032585",
+    "gfx_lightBlinker_a.png": "78483922310860",
+    "gfx_lightBlinker_b.png": "130525065138697",
+    "lasDunasSponsors_substitute_cc0.png": "95563685387933",
+    "mine_earth_substitute_cc0.png": "86487499449536",
+    "oceanicWater.png": "91131845082563",
+    "sshot-pumpkin_park.jpg": "102176141606738",
+    "stk_autumnSmallBush_a.png": "95749061111395",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_generic_asianRoof_b.png": "116295592210145",
+    "stk_generic_brownRock_a.png": "104040019930565",
+    "stk_generic_grassC.png": "140144413767544",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_oldbricks_a.png": "89477562584363",
+    "stk_generic_plaster_a.png": "134122128173875",
+    "stk_generic_wallRock_a.png": "123926853660632",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_grassAlpha.png": "135834150767550",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_pineBranch_a.png": "71005519496181",
+    "stk_plasticPanel_a.png": "124673895988999",
+    "stk_spiderWeb_a.png": "109282887905927",
+    "stk_wallpaperOld_a.png": "117118671064512",
+    "stkflag_asianPaperLantern_a.png": "90382898119809",
+    "stkflag_leatherPatern_a.png": "105501956653044",
+    "stkflag_pumpkin_a.png": "94727942884975",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stkkart_wheel_b.png": "129199168965320",
+    "stklib_jackOLantern_a.png": "89717097368544",
+    "stklib_oldLantern_ao_a.png": "117005788505222",
+    "stklib_pumpkin_diff_a.png": "124973645258763",
+    "stkt_rustedMetal_a.png": "84761689681417",
+    "stktex_animatedFire_a.png": "92431654671447",
+    "stktex_autumnLeaf_a.png": "83271627232178",
+    "stktex_branches_diff_a.png": "100256156807654",
+    "stktex_churchRosette_a.png": "100740795661945",
+    "stktex_deadTree_a.png": "105889008702482",
+    "stktex_generic_WoodB.png": "114094283101755",
+    "stktex_generic_WoodB_Normal.png": "131581478769944",
+    "stktex_generic_WoodC.png": "110469929728512",
+    "stktex_generic_WoodD.png": "123534595187982",
+    "stktex_generic_WoodF.png": "95196351367089",
+    "stktex_generic_aztekWall_a.png": "112259053801504",
+    "stktex_generic_aztekWall_a_Normal.png": "131299402908419",
+    "stktex_generic_cobbleStoneA.png": "92763949631596",
+    "stktex_generic_cobbleStoneA_Normal.png": "80289593113241",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_earth_a.png": "119611883511382",
+    "stktex_jungleLeaf_a.png": "84445239718375",
+    "stktex_mansionLocationAtlas_a.png": "70792363399740",
+    "stktex_pupleCarpet_a.png": "110291061307541",
+    "stktex_treeBark_a.png": "106378861135502",
+    "stktex_treeBark_b.png": "122968108775931",
+    "submesh_00_submesh_vcol_cc0.png": "140110697176407"
+  }
+}

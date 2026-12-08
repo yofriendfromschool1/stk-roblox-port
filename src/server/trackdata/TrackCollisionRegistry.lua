@@ -103,6 +103,12 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 		-- Its chunks also carry `modeCond` (race-mode-gated objects), a superset of CollisionChunk.
 		return require("./LasdunasarenaCollisionData") :: any
 	end,
+	pumpkin_park = function()
+		return require("./PumpkinParkCollisionData") :: any
+	end,
+	stadium = function()
+		return require("./StadiumCollisionData") :: any
+	end,
 }
 
 local TrackCollisionRegistry = {}

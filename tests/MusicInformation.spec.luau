@@ -135,6 +135,15 @@ local IMPORTED: { [string]: string } = {
        composer = "Jason Lavall&#233;e"
        file     = "beneath_the_rabbit_hole.ogg"
        fast     = "true"/>]],
+	demonhill = [[<?xml version="1.0"?>
+<music title    = "Demon Hill"
+       composer = "0zone0ne"
+       gain     = "0.75"
+       file     = "demonhill.ogg"/>]],
+	Penguin_Party = [[<?xml version="1.0"?>
+<music title    = "Penguin Party"
+       composer = "Magne Djupvik"
+       file     = "Penguin_Party.ogg"/>]],
 }
 
 -- data/music/lava.music, a track upstream that declares a loop point (not imported)
@@ -169,7 +178,7 @@ table.insert(tests, {
 				else id .. ".ogg"
 			assertEqual(fields.file, expectedFile, id .. " file")
 		end
-		assertEqual(count, 24, "imported tracks")
+		assertEqual(count, 26, "imported tracks")
 	end,
 })
 

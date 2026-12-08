@@ -363,6 +363,7 @@ local tests: { TestCase } = {
 					{ id = "ancient_colosseum_labyrinth", quads = 1052, battle = 10, ctf = 16 },
 					{ id = "arena_candela_city", quads = 862, battle = 10, ctf = 16 },
 					{ id = "lasdunasarena", quads = 1316, battle = 10, ctf = 16 },
+					{ id = "stadium", quads = 513, battle = 10, ctf = 16 },
 				}
 			do
 				local arena = ArenaData.get(spec.id) :: ArenaData.SimArena
@@ -429,6 +430,25 @@ local tests: { TestCase } = {
 				humans = { p1 = true },
 			})
 			check(ArenaSession.snapshot(ts).kind == "THREE_STRIKES", "cave 3-strikes")
+		end,
+	},
+	{
+		name = "pumpkin_park loads as battle-only arena with navmesh and 10 battle starts",
+		fn = function()
+			local arena = ArenaData.get("pumpkin_park") :: ArenaData.SimArena
+			check(arena ~= nil, "pumpkin_park present")
+			check(arena.kind == "battle" and not arena.isCtf, "pumpkin_park is battle-only (no CTF)")
+			check(arena.navmesh ~= nil and #(arena.navmesh :: any).quads == 529, "pumpkin_park navmesh quads")
+			check(#arena.battleStarts == 10, "pumpkin_park battleStarts")
+			check(#arena.ctfStarts == 0, "pumpkin_park ctfStarts")
+			local ts = ArenaSession.new({
+				arena = arena,
+				raceType = "THREE_STRIKES",
+				difficulty = "medium",
+				ids = { "p1", "ai1" },
+				humans = { p1 = true },
+			})
+			check(ArenaSession.snapshot(ts).kind == "THREE_STRIKES", "pumpkin_park 3-strikes")
 		end,
 	},
 }

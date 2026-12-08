@@ -1015,6 +1015,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "battleisland",
                 "cave",
                 "lasdunasarena",
+                "pumpkin_park",
+                "stadium",
             ],
         )
         # Arena and soccer cards carry a menu thumbnail like every race track.
@@ -1029,6 +1031,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "battleisland",
                 "cave",
                 "lasdunasarena",
+                "pumpkin_park",
+                "stadium",
             ],
         )
         expected_karts = [

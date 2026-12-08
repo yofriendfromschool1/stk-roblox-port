@@ -54,7 +54,14 @@ def _recipes(track_id: str) -> dict[str, Any]:
         return {
             "stkflag_pinkStartingLine_sanitized_cc0.png": lambda: (1024, 512, sub.start_banner(1024, 512)),
         }
-    if track_id in ("candela_city", "arena_candela_city"):
+    if track_id in ("candela_city", "arena_candela_city", "pumpkin_park"):
+        if track_id == "pumpkin_park":
+            return {
+                # LED ticker naming third-party brands and software (ToS gate): text-free dark LED strip.
+                "lasDunasSponsors_substitute_cc0.png": lambda: (2048, 64, sub.led_strip(2048, 64, 75)),
+                # No upstream license stanza for stk_genericMineEarth_a.png: self-authored CC0 dark earth.
+                "mine_earth_substitute_cc0.png": lambda: (256, 256, sub.tiled_noise(256, 76, (92, 68, 48), 28)),
+            }
         return {
             # Raw stkflag_pinkStartingLine_a.png is hard-blocked in open_cloud_upload.py (donation URL).
             "stkflag_pinkStartingLine_sanitized_cc0.png": lambda: (1024, 512, sub.start_banner(1024, 512)),
@@ -166,7 +173,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth", "lasdunasarena") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth", "lasdunasarena", "pumpkin_park") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)

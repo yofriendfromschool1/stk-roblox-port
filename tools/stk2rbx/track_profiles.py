@@ -682,7 +682,38 @@ LASDUNASARENA_PROFILE = TrackProfile(
     export_scene_lights=True,
 )
 
+PUMPKIN_PARK_PROFILE = TrackProfile(
+    track_id="pumpkin_park",
+    texture_aliases={
+        # LED ticker naming third-party brands and software (ToS gate): self-authored stand-in shared with candela_city.
+        "stktex_lasdunassponsors_a.png": "lasDunasSponsors_substitute_cc0.png",
+        # No upstream license stanza for these shared diffuse maps.
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+        "stk_genericmineearth_a.png": "mine_earth_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "lasDunasSponsors_substitute_cc0.png",
+            "wood_substitute_cc0.png",
+            "mine_earth_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Pumpkin Park",
+    export_scene_lights=True,
+)
+
+STADIUM_PROFILE = TrackProfile(
+    track_id="stadium",
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="The Stadium",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "pumpkin_park": PUMPKIN_PARK_PROFILE,
+    "stadium": STADIUM_PROFILE,
     "cave": CAVE_PROFILE,
     "lasdunasarena": LASDUNASARENA_PROFILE,
     "arena_candela_city": ARENA_CANDELA_CITY_PROFILE,

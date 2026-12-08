@@ -1,0 +1,150 @@
+{
+  "track_id": "stadium",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "108867463817065",
+      "glbFile": "build/tracks/stadium/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://105116476171247",
+      "meshSize": [
+        6.056674957275391,
+        0,
+        6.056674957275391
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_city_concrete": {
+      "modelAssetId": "96127388596624",
+      "glbFile": "build/tracks/stadium/submesh_01_city_concrete.glb",
+      "texture": "city_concrete.png",
+      "meshId": "rbxassetid://126575278849324",
+      "meshSize": [
+        278.4211730957031,
+        61.75987243652344,
+        373.4450378417969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_city_metal": {
+      "modelAssetId": "101015795323450",
+      "glbFile": "build/tracks/stadium/submesh_02_city_metal.glb",
+      "texture": "city_metal.png",
+      "meshId": "rbxassetid://82343896755976",
+      "meshSize": [
+        283.3685302734375,
+        77.96073150634766,
+        377.6899108886719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_racetrack_asphalt": {
+      "modelAssetId": "130165172915975",
+      "glbFile": "build/tracks/stadium/submesh_03_racetrack_asphalt.glb",
+      "texture": "racetrack_asphalt.jpg",
+      "meshId": "rbxassetid://123714104297380",
+      "meshSize": [
+        88.71339416503906,
+        0,
+        156.01319885253906
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_racetrack_curbs": {
+      "modelAssetId": "91538166246716",
+      "glbFile": "build/tracks/stadium/submesh_04_racetrack_curbs.glb",
+      "texture": "racetrack_curbs.jpg",
+      "meshId": "rbxassetid://132584791108313",
+      "meshSize": [
+        121.38719940185547,
+        2.9367218017578125,
+        169.02488708496094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_racetrack_grass": {
+      "modelAssetId": "133250212345122",
+      "glbFile": "build/tracks/stadium/submesh_05_racetrack_grass.glb",
+      "texture": "racetrack_grass.jpg",
+      "meshId": "rbxassetid://133538170377054",
+      "meshSize": [
+        140.71780395507812,
+        0,
+        197.31082153320312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_racetrack_red": {
+      "modelAssetId": "93394202057242",
+      "glbFile": "build/tracks/stadium/submesh_06_racetrack_red.glb",
+      "texture": "racetrack_red.png",
+      "meshId": "rbxassetid://139706765878894",
+      "meshSize": [
+        278.4211730957031,
+        60.10903549194336,
+        373.4450378417969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_racetrack_roof": {
+      "modelAssetId": "104606483527164",
+      "glbFile": "build/tracks/stadium/submesh_07_racetrack_roof.glb",
+      "texture": "racetrack_roof.jpg",
+      "meshId": "rbxassetid://98038936579470",
+      "meshSize": [
+        275.117431640625,
+        64.24073791503906,
+        367.39276123046875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_racetrack_stadium": {
+      "modelAssetId": "107230617083881",
+      "glbFile": "build/tracks/stadium/submesh_08_racetrack_stadium.glb",
+      "texture": "racetrack_stadium.jpg",
+      "meshId": "rbxassetid://81458675692380",
+      "meshSize": [
+        278.4211730957031,
+        69.5176773071289,
+        373.4450378417969
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "city_concrete.png": "rbxassetid://134223380502274",
+    "genericskybox_bottom.jpg": "rbxassetid://110618877417596",
+    "genericskybox_east.jpg": "rbxassetid://74271616815149",
+    "genericskybox_north.jpg": "rbxassetid://117044909931404",
+    "genericskybox_south.jpg": "rbxassetid://112056169033490",
+    "genericskybox_top.jpg": "rbxassetid://129070682195866",
+    "genericskybox_west.jpg": "rbxassetid://133853570793007",
+    "city_metal.png": "rbxassetid://107587401049161",
+    "racetrack_asphalt.jpg": "rbxassetid://132623137076100",
+    "racetrack_curbs.jpg": "rbxassetid://93203589340166",
+    "racetrack_grass.jpg": "rbxassetid://87220044960336",
+    "racetrack_red.png": "rbxassetid://86749111939917",
+    "racetrack_roof.jpg": "rbxassetid://139796825546362",
+    "racetrack_stadium.jpg": "rbxassetid://117314243994631",
+    "sshot-stadium.png": "rbxassetid://106989984644968"
+  },
+  "textureDecalIds": {
+    "city_concrete.png": "132573715728189",
+    "city_metal.png": "121782745292772",
+    "genericskybox_bottom.jpg": "74711447373926",
+    "genericskybox_east.jpg": "115850303408077",
+    "genericskybox_north.jpg": "77828596529376",
+    "genericskybox_south.jpg": "93738758149484",
+    "genericskybox_top.jpg": "107617180472737",
+    "genericskybox_west.jpg": "122530668431540",
+    "racetrack_asphalt.jpg": "133559089758436",
+    "racetrack_curbs.jpg": "123384235144147",
+    "racetrack_grass.jpg": "135916358237568",
+    "racetrack_red.png": "85809465199196",
+    "racetrack_roof.jpg": "133946256108388",
+    "racetrack_stadium.jpg": "91264062351609",
+    "sshot-stadium.png": "82413641130769"
+  }
+}

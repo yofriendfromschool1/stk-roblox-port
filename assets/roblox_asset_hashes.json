@@ -467,6 +467,19 @@
     "resolvedId": "rbxassetid://140114180640738"
    }
   },
+  "03ce7758bb224d06c7cb8b330bf9d82a49c0e1b7a12de15dd48b7753d41d3e82": {
+   "Model": {
+    "assetId": "79308301635888",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_05_stk_generic_plaster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     0.8851122856140137,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://120454243093011"
+   }
+  },
   "03dace205a54919bd028aa212bfa63959d3d5b78346854deee26ff1ab99686b7": {
    "Decal": {
     "assetId": "107408211918285",
@@ -674,6 +687,19 @@
      115.79212951660156
     ],
     "resolvedId": "rbxassetid://89968281988027"
+   }
+  },
+  "04aa0a1441e9a094ae8856de701ad1178885d8a3d8f6e81d1df95e32d54ff59b": {
+   "Model": {
+    "assetId": "71552188983064",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_08_stktex_pupleCarpet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     43.62628936767578,
+     14.12975025177002,
+     43.62628936767578
+    ],
+    "resolvedId": "rbxassetid://131809456006625"
    }
   },
   "04b6a25e75cbfca56e4022a1fe6423f55f2054610e4be64fd1fddf4688e57ea2": {
@@ -1255,6 +1281,19 @@
     "resolvedId": "rbxassetid://87533224392937"
    }
   },
+  "082f976eebbb69eb939cb21d4f27eb42785e8b63ad3f70d7cad6c128bfc27d0e": {
+   "Model": {
+    "assetId": "105623337001983",
+    "firstUsedBy": "pumpkin_park/Submesh_20_stktex_churchRosette_a",
+    "importFlipY180": true,
+    "meshSize": [
+     190.4222869873047,
+     9.211978912353516,
+     71.22807312011719
+    ],
+    "resolvedId": "rbxassetid://134317111821326"
+   }
+  },
   "08456858bcd2287869a3f91d67ffaeb4ba34f9461f62da4422b02c8d953b5d66": {
    "Model": {
     "assetId": "73891338300003",
@@ -1411,6 +1450,19 @@
      6.771478176116943
     ],
     "resolvedId": "rbxassetid://95103493625873"
+   }
+  },
+  "09410ec2fea7bcf00ab987785195a2c6d411bf9ccb69cf51ad1da3c09a8cc42e": {
+   "Model": {
+    "assetId": "93516779746778",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_02_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     9.954379493137822e-06,
+     66.92083740234375,
+     66.92083740234375
+    ],
+    "resolvedId": "rbxassetid://110508526104665"
    }
   },
   "095b5e4ac39eebade09aeedd4562f5ce983bf3ad00f202fad098c124e0c558ee": {
@@ -2272,6 +2324,19 @@
     "resolvedId": "rbxassetid://93375504136176"
    }
   },
+  "0eafd317f20ad41472c1ef2ed77e5e2eeaa1d8e1bcda37a8ab02be4ac7ec7036": {
+   "Model": {
+    "assetId": "131494395512004",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_07_stkkart_wheel_b",
+    "importFlipY180": true,
+    "meshSize": [
+     2.894979953765869,
+     0.5582084655761719,
+     2.394979953765869
+    ],
+    "resolvedId": "rbxassetid://101964080446071"
+   }
+  },
   "0ec74a40326d764a185bfdd4d54357dc1308c439c611516f2ae4c2bfa89c8f47": {
    "Model": {
     "assetId": "78254839264597",
@@ -2461,6 +2526,19 @@
     "assetId": "81506067814654",
     "firstUsedBy": "candela_city/stktex_generic_lavaA.png",
     "resolvedId": "rbxassetid://73941397671283"
+   }
+  },
+  "0fa1d8ac4b728c29d44317689ae307e7fe902ea85a08d17e0bac3f6d464298da": {
+   "Model": {
+    "assetId": "91538166246716",
+    "firstUsedBy": "stadium/Submesh_04_racetrack_curbs",
+    "importFlipY180": true,
+    "meshSize": [
+     121.38719940185547,
+     2.9367218017578125,
+     169.02488708496094
+    ],
+    "resolvedId": "rbxassetid://132584791108313"
    }
   },
   "0fa207ea818684847214fc3f4505207973c8bd4519e1a9bdba58250cea136db1": {
@@ -2867,6 +2945,32 @@
     "resolvedId": "rbxassetid://128826377645989"
    }
   },
+  "12b33e907344f18efa8fa3b994e29df28b8d0f73af6687f01ae560fe7c2dd570": {
+   "Model": {
+    "assetId": "89172742535937",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_00_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.19216775894165,
+     0.156646728515625,
+     2.884528875350952
+    ],
+    "resolvedId": "rbxassetid://131430469247905"
+   }
+  },
+  "12c722fa5a58d90310383c5d8004df22e42b2aef6d9e4297680ed393b18f4095": {
+   "Model": {
+    "assetId": "102964695152996",
+    "firstUsedBy": "pumpkin_park/Submesh_09_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     187.7943115234375,
+     1.622410774230957,
+     1.308488130569458
+    ],
+    "resolvedId": "rbxassetid://85880809811035"
+   }
+  },
   "12e6cdb5609bca709e7913ff29ac70d13d98d3d1bbf844f8f15af5f802ad8df7": {
    "Model": {
     "assetId": "124965901258292",
@@ -3030,6 +3134,19 @@
      104.71940612792969
     ],
     "resolvedId": "rbxassetid://83525803494955"
+   }
+  },
+  "13b23eba66083ea2b4365aefe0c59b0762baca4ba09b44cca8715aa4aece7d7d": {
+   "Model": {
+    "assetId": "130165172915975",
+    "firstUsedBy": "stadium/Submesh_03_racetrack_asphalt",
+    "importFlipY180": true,
+    "meshSize": [
+     88.71339416503906,
+     0,
+     156.01319885253906
+    ],
+    "resolvedId": "rbxassetid://123714104297380"
    }
   },
   "13b2980a85981152794f6e3d0ce993ed3db3f4c80ee73dea52bf428cde1f2be7": {
@@ -5394,6 +5511,19 @@
     "resolvedId": "rbxassetid://76102211828470"
    }
   },
+  "245c5279aba9b28848cc3fcfe52f339106d1d3104e47c803fe8ed076619d7ad0": {
+   "Model": {
+    "assetId": "107370309668100",
+    "firstUsedBy": "pumpkin_park/Submesh_01_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.192169189453125,
+     0.156646728515625,
+     2.884528636932373
+    ],
+    "resolvedId": "rbxassetid://109904972949479"
+   }
+  },
   "2478b68b2a50f110f9cd4469ad9d135f5b1a629ab445d4fac56be8628d52c03b": {
    "Model": {
     "assetId": "117734096449737",
@@ -5745,6 +5875,19 @@
     "resolvedId": "rbxassetid://125498235774576"
    }
   },
+  "26e1e128e017f30e8dcfd2047f9f9e3a1671c1807bfc939870d29a02cb1f0e04": {
+   "Model": {
+    "assetId": "84055131293642",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAStaticbase_00_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     47.396820068359375,
+     0.713677704334259,
+     47.396820068359375
+    ],
+    "resolvedId": "rbxassetid://121718130741581"
+   }
+  },
   "26e8d8e28fed7bfde648642a8474b7f6857b52350fc1fe6f0244a8116e214dc3": {
    "Model": {
     "assetId": "103444156555649",
@@ -5756,6 +5899,19 @@
      11.439163
     ],
     "resolvedId": "rbxassetid://107844823163831"
+   }
+  },
+  "26ef0b68dfbd4892b0429d40599d97bb90310971a176eb887006ea7ae07e1d1e": {
+   "Model": {
+    "assetId": "132984883142010",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_04_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.1854987144470215,
+     73.31194305419922,
+     73.31193542480469
+    ],
+    "resolvedId": "rbxassetid://73741192814597"
    }
   },
   "26f264b7ac4ae85f0dc2d5d292e904daaa0e998b4f3f6a99dd161858b6b04b29": {
@@ -5782,6 +5938,19 @@
      813.8221435546875
     ],
     "resolvedId": "rbxassetid://110513104206529"
+   }
+  },
+  "278e5141af2ae936b76a8c29384a2e26fff933de8e0e03c5244909985c4ee69a": {
+   "Model": {
+    "assetId": "110574578411529",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_00_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     11.949332237243652,
+     10.193316459655762,
+     11.949332237243652
+    ],
+    "resolvedId": "rbxassetid://74695153978378"
    }
   },
   "279a4df806f9cff597c7cce01bb21bff0a71595552f9627138adc26fad2d5cca": {
@@ -6455,6 +6624,19 @@
     "resolvedId": "rbxassetid://77916096434425"
    }
   },
+  "2be8236602525591bb83ce295a4497ec37549aeee38a55e76a2d73e71c009827": {
+   "Model": {
+    "assetId": "102040502927978",
+    "firstUsedBy": "pumpkin_park/Submesh_08_stk_generic_grassC",
+    "importFlipY180": true,
+    "meshSize": [
+     417.2330017089844,
+     21.716806411743164,
+     350.3669128417969
+    ],
+    "resolvedId": "rbxassetid://77521879784521"
+   }
+  },
   "2be8c0db05a9fb139cbf6d49aff5e51ded96774ac53c961a0e95240d567367d0": {
    "Decal": {
     "assetId": "136735380766111",
@@ -6888,6 +7070,19 @@
     "resolvedId": "rbxassetid://137391438168649"
    }
   },
+  "2e55195a71bfd780a88a037e30a2163641a43dd13175c12923822fe295b855bb": {
+   "Model": {
+    "assetId": "85709382394432",
+    "firstUsedBy": "pumpkin_park/AuxAttraction_00_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     43.44775390625,
+     0,
+     43.44775390625
+    ],
+    "resolvedId": "rbxassetid://70474888697499"
+   }
+  },
   "2e765ff8c489df17fc7291ee5a54a7378ea3ecc1da1eaf8f7dd01740f42b5dc9": {
    "Decal": {
     "assetId": "140018111614388",
@@ -6906,6 +7101,19 @@
      0.085319
     ],
     "resolvedId": "rbxassetid://79152520557900"
+   }
+  },
+  "2e7d9c4c16ae9a55a612589e461dd50055e3adea191f153406160c7aee6ed27c": {
+   "Model": {
+    "assetId": "111075376081254",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_06_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     0.16117429733276367,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://89593255713806"
    }
   },
   "2e7ff23a0c597466913f9d3722b8e678701dc52ea21d702e5753874d07355f26": {
@@ -7414,6 +7622,19 @@
     "resolvedId": "rbxassetid://135840617376812"
    }
   },
+  "31fdbb60b54cafcc4eee9fb1641a0ae22ea72d036bee7b28dabdf97e394902ad": {
+   "Model": {
+    "assetId": "132345942093080",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_02_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.0380784273147583,
+     0.28374147415161133,
+     1.4837416410446167
+    ],
+    "resolvedId": "rbxassetid://103331380357911"
+   }
+  },
   "321e5707dda04e9f24bc6c3eff04d387d6ae2219b526ba882119a5bdeb8e147f": {
    "Decal": {
     "assetId": "139344222599416",
@@ -7552,6 +7773,19 @@
      0.4185389280319214
     ],
     "resolvedId": "rbxassetid://127191703573919"
+   }
+  },
+  "335e182f68d7bc3e3759bb2aad134ecb751ac0d7eb85273e01798aa492fd63ae": {
+   "Model": {
+    "assetId": "76408987675259",
+    "firstUsedBy": "pumpkin_park/AuxBalloonsA_00_stk_spiderWeb_a",
+    "importFlipY180": true,
+    "meshSize": [
+     3.030543327331543,
+     7.436420917510986,
+     2.2339529991149902
+    ],
+    "resolvedId": "rbxassetid://140728910752592"
    }
   },
   "33750d16616fd9bb06f2ce9ac494a2f6a02d5e8621ce934c2462ccdcfd7ff69f": {
@@ -7923,6 +8157,13 @@
     "resolvedId": "rbxassetid://94417732438579"
    }
   },
+  "358dc9186c29c408631e87e5c81dfc875924681573aa5e53db00afb12c0e1408": {
+   "Decal": {
+    "assetId": "91264062351609",
+    "firstUsedBy": "stadium/racetrack_stadium.jpg",
+    "resolvedId": "rbxassetid://117314243994631"
+   }
+  },
   "35a3e33f5fe61ad1df43d28797f79674b720376315d8f06c5124c1c33fa64e82": {
    "Model": {
     "assetId": "78533809998099",
@@ -8041,6 +8282,19 @@
     "resolvedId": "rbxassetid://102738028853108"
    }
   },
+  "366d2889629b49e7d63ec37ed0b3997ce39157f3adf53197728d3dfa2addf99c": {
+   "Model": {
+    "assetId": "105399702404150",
+    "firstUsedBy": "pumpkin_park/Submesh_15_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     231.20254516601562,
+     11.800214767456055,
+     45.27604293823242
+    ],
+    "resolvedId": "rbxassetid://80288844561463"
+   }
+  },
   "369704e57a17a08084482cf7cb1e86794aee1ab6dd8f45e05d8e860af7e5ddda": {
    "Model": {
     "assetId": "101610936360816",
@@ -8065,6 +8319,19 @@
      3.272027015686035
     ],
     "resolvedId": "rbxassetid://82809320900776"
+   }
+  },
+  "36a7d470e8ca3b6510bd4271454dc58ec454e3c369dd38cc23784ae2ca509882": {
+   "Model": {
+    "assetId": "89535632464087",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_01_stk_plasticPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     31.616037368774414,
+     7.1772141456604,
+     31.616037368774414
+    ],
+    "resolvedId": "rbxassetid://86023715338244"
    }
   },
   "36abfb843268c6aad31def073f06cb6cdc1c02d2cb0b0113f49775fb9b4c2708": {
@@ -8209,6 +8476,19 @@
      237.8668212890625
     ],
     "resolvedId": "rbxassetid://120179808895284"
+   }
+  },
+  "375423e1f1b30fb0fae8b210bb76b3b4a43023d21d46d2e12b4678825c48ceec": {
+   "Model": {
+    "assetId": "123651492249388",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_04_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     1.5947628021240234,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://133216192639225"
    }
   },
   "37718e37b2499c0369911266ea9b487e4ecf04b40ee58b45e7c801e5cfd00e20": {
@@ -8659,6 +8939,19 @@
     "resolvedId": "rbxassetid://113302009276052"
    }
   },
+  "3a00c16798df223f911c5681f8f2c883353a3c7df33e9cb4713b1896ef0067c8": {
+   "Model": {
+    "assetId": "89534894474929",
+    "firstUsedBy": "pumpkin_park/Submesh_17_stkflag_pumpkin_a",
+    "importFlipY180": true,
+    "meshSize": [
+     298.42535400390625,
+     9.477474212646484,
+     229.81280517578125
+    ],
+    "resolvedId": "rbxassetid://90027755995390"
+   }
+  },
   "3a082f0e7d32a9896388aa999fa88156f7e0205d76a9d8c2feccf892b4af6056": {
    "Decal": {
     "assetId": "131622652900776",
@@ -8941,6 +9234,19 @@
      29.63996124267578
     ],
     "resolvedId": "rbxassetid://77485659014570"
+   }
+  },
+  "3b31d21cfe7f5dcc6df21db691a8cf2753e281c37057436930f9cc9c3e278c99": {
+   "Model": {
+    "assetId": "95498526428856",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_01_gfx_lightBlinker_b",
+    "importFlipY180": true,
+    "meshSize": [
+     43.9216194152832,
+     2.70371150970459,
+     43.9216194152832
+    ],
+    "resolvedId": "rbxassetid://139784718291124"
    }
   },
   "3b6672c23885928d6bc04a951b66ef9843af4e4b124134b827860af972d4dace": {
@@ -10084,6 +10390,19 @@
     "resolvedId": "rbxassetid://127974137661199"
    }
   },
+  "43a523ad8d87633dda811c46d74caa5e106dd1b413f8d17be82271de1ebb4e51": {
+   "Model": {
+    "assetId": "110991925019035",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_06_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     0.16117429733276367,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://89593255713806"
+   }
+  },
   "43b4fd910d040e4f4734e4f5a5702c9a9e80d3adf6abf672f546d7e362ea94ee": {
    "Model": {
     "assetId": "77589438435813",
@@ -10528,6 +10847,19 @@
     "assetId": "92702994149503",
     "firstUsedBy": "gran_paradiso_island/stkflag_transContPostAD_a.png",
     "resolvedId": "rbxassetid://138508608762691"
+   }
+  },
+  "46da3cd2ffe50fb7f0eb2b836621cb725b7657ab27681670d518024cbe5e3c55": {
+   "Model": {
+    "assetId": "74543806988838",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_stormLantern_a_02_stk_generic_ironA",
+    "importFlipY180": true,
+    "meshSize": [
+     1.197037696838379,
+     2.8541622161865234,
+     0.8531683683395386
+    ],
+    "resolvedId": "rbxassetid://134386360169400"
    }
   },
   "46e77485c831a555374672a184f684e7e879504d14710a2e2482f81681d0128a": {
@@ -11000,6 +11332,19 @@
     "resolvedId": "rbxassetid://120833047401548"
    }
   },
+  "4b2a4e19853b32f71b30f8af52e083333c290bdcf4b42961c8dea82f0b13434c": {
+   "Model": {
+    "assetId": "123542143357417",
+    "firstUsedBy": "pumpkin_park/AuxRollerCoaster_01_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     137.63719177246094,
+     25.748523712158203,
+     58.36916732788086
+    ],
+    "resolvedId": "rbxassetid://140288537697380"
+   }
+  },
   "4b32da5ee77a8ca3336d93387d38758a3bce0968331dd32e599850baefb6d5e8": {
    "Model": {
     "assetId": "133162535976977",
@@ -11183,6 +11528,19 @@
     "resolvedId": "rbxassetid://73569086891077"
    }
   },
+  "4bf3b76f96e7869b3b0428259ec5f8e05e1297aeb07f4c73bbecd026c8ee2b72": {
+   "Model": {
+    "assetId": "130730353738356",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_02_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.6099115014076233,
+     14.79782485961914,
+     0.6099115014076233
+    ],
+    "resolvedId": "rbxassetid://80463479401282"
+   }
+  },
   "4c022e5f0208e5484d03d7ee740e8f80883c20b1aae8c35e637666bfc7e2e0f5": {
    "Model": {
     "assetId": "100272705217030",
@@ -11319,6 +11677,19 @@
     "assetId": "126459013177462",
     "firstUsedBy": "black_forest/ekasia.png",
     "resolvedId": "rbxassetid://84098464665214"
+   }
+  },
+  "4c95f5088c2ba9c95aeec0dd62882fb7b63adedaf88c1f65bc416c7bcfb76f1e": {
+   "Model": {
+    "assetId": "108867463817065",
+    "firstUsedBy": "stadium/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     6.056674957275391,
+     0,
+     6.056674957275391
+    ],
+    "resolvedId": "rbxassetid://105116476171247"
    }
   },
   "4c964c78884782c7d5e6d40fa74e976abedc4e472c79fcf135ade4d854961cd0": {
@@ -12027,6 +12398,19 @@
      121.03402709960938
     ],
     "resolvedId": "rbxassetid://71242508457991"
+   }
+  },
+  "5131581429e5d9879ccb1f9056213529d0b037ac817af670caa6eaee8bbee566": {
+   "Model": {
+    "assetId": "95007789993640",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_05_stk_generic_plaster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     0.8851122856140137,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://86198016304445"
    }
   },
   "5135ba578323503d974e5fa86cf3640efdf7f413f890e54f32be4724f0faf222": {
@@ -12819,6 +13203,13 @@
     "resolvedId": "rbxassetid://95547337004062"
    }
   },
+  "55ed98faaf9da1237f1929685ee0d3057ab5e7711371759d9bcb6147e7219bd5": {
+   "Decal": {
+    "assetId": "85809465199196",
+    "firstUsedBy": "stadium/racetrack_red.png",
+    "resolvedId": "rbxassetid://86749111939917"
+   }
+  },
   "55fb0e410284ed85aeb21e922c35624ef2f489bdeb42a7d8650a30361fc7fc50": {
    "Model": {
     "assetId": "103313506762739",
@@ -12949,6 +13340,19 @@
      3.742990255355835
     ],
     "resolvedId": "rbxassetid://128600234499895"
+   }
+  },
+  "56f826445c10621d8f192c104687a67a66e7b11ac4859b1d6c8864e62aba3a22": {
+   "Model": {
+    "assetId": "116978712318393",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_00_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.19216775894165,
+     0.156646728515625,
+     2.884528875350952
+    ],
+    "resolvedId": "rbxassetid://131430469247905"
    }
   },
   "570a5b26d7c30b0f951ffe8a9be378dc6913cce5d57cbc3f6d928b5e2a41536b": {
@@ -13212,6 +13616,19 @@
      0.408878892660141
     ],
     "resolvedId": "rbxassetid://89991275009333"
+   }
+  },
+  "585b007a59faca09aa07c9f8ecb988e450494e9df5223aee7b30d4beb83a50a2": {
+   "Model": {
+    "assetId": "93590864730390",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_00_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     23.288476943969727,
+     41.288475036621094,
+     8.378929138183594
+    ],
+    "resolvedId": "rbxassetid://122348450282986"
    }
   },
   "5863815fea31adc3b54e69d3fe2dcc4ebd0ee55cac4a8bba5305006548d5dc7d": {
@@ -13612,6 +14029,19 @@
     "resolvedId": "rbxassetid://137408893867545"
    }
   },
+  "5acd7847003bfcc7b9ba93443bde27d1cf4f0eb873c209402440ad65a8213b6c": {
+   "Model": {
+    "assetId": "102352702564610",
+    "firstUsedBy": "pumpkin_park/Submesh_10_stk_generic_oldbricks_a",
+    "importFlipY180": true,
+    "meshSize": [
+     247.93882751464844,
+     9.082768440246582,
+     63.11241912841797
+    ],
+    "resolvedId": "rbxassetid://100615115959926"
+   }
+  },
   "5aeef94f370af6bb20b76197ddd5e22f5b5e1be766cc5697dc1e1a31d97c1ce3": {
    "Model": {
     "assetId": "93231624319514",
@@ -13623,6 +14053,13 @@
      18.029476
     ],
     "resolvedId": "rbxassetid://129433559913517"
+   }
+  },
+  "5b0bf7309ccd3fd260b45c3d790f0c9c9ce8b5dbc9e289ebb9afdb92469123a3": {
+   "Decal": {
+    "assetId": "133559089758436",
+    "firstUsedBy": "stadium/racetrack_asphalt.jpg",
+    "resolvedId": "rbxassetid://132623137076100"
    }
   },
   "5b23fad1b02473cb5f3d23df7eb3fe2e330fb9fbb3f8f039dd64aa3373f6dd7b": {
@@ -13770,6 +14207,13 @@
     "resolvedId": "rbxassetid://98825115701120"
    }
   },
+  "5bde3cb318f24c8c523e046ae628fff94d2f7eddaf8d458dbc33b9d8da107c50": {
+   "Decal": {
+    "assetId": "140110697176407",
+    "firstUsedBy": "pumpkin_park/submesh_00_submesh_vcol_cc0.png",
+    "resolvedId": "rbxassetid://134718639634937"
+   }
+  },
   "5be3ef3dc194f32c5b2a38c888f1dadce39023ea161cc354d7e4d968c2fda729": {
    "Decal": {
     "assetId": "98994508061154",
@@ -13828,6 +14272,19 @@
      472.04345703125
     ],
     "resolvedId": "rbxassetid://104184390128451"
+   }
+  },
+  "5c22bf041156796533f014a8b39693e0ef76643b358f2875a8319b05f37f76d3": {
+   "Model": {
+    "assetId": "125942116036834",
+    "firstUsedBy": "pumpkin_park/Submesh_22_stktex_generic_cobbleStoneA",
+    "importFlipY180": true,
+    "meshSize": [
+     311.3551025390625,
+     17.232044219970703,
+     218.5517578125
+    ],
+    "resolvedId": "rbxassetid://129802820807390"
    }
   },
   "5c2fae2fab3cec4240f64d5dcd81b7941df68677cd5f89600327e650c9d3e1ab": {
@@ -14381,6 +14838,19 @@
     "resolvedId": "rbxassetid://131076344969332"
    }
   },
+  "5f75d93ce38ada49b4367111fefb52fa12536477f5a6d4f5aad650838624d7b0": {
+   "Model": {
+    "assetId": "124746657654531",
+    "firstUsedBy": "pumpkin_park/Submesh_02_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.04059611260890961,
+     0.3085618019104004,
+     1.4834213256835938
+    ],
+    "resolvedId": "rbxassetid://75262891564455"
+   }
+  },
   "5fb173c2e5378a1dc076bc4af032aa6c81437f484e86f1b125560b43062e07c5": {
    "Model": {
     "assetId": "126988727680522",
@@ -14519,6 +14989,32 @@
     "resolvedId": "rbxassetid://92968115837774"
    }
   },
+  "605138220021230c695dbe172ca3ed24a5a86f820cf0660e698bbb6f5cb165e8": {
+   "Model": {
+    "assetId": "122084870133605",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_01_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     14.503293991088867,
+     2.3872673511505127,
+     14.503293991088867
+    ],
+    "resolvedId": "rbxassetid://135579311475789"
+   }
+  },
+  "606f9b9e7ccf0bcdda0d0871b6c6c020ae04d5c85ed8e88b72e6502e4fb90bb5": {
+   "Model": {
+    "assetId": "85042839466837",
+    "firstUsedBy": "pumpkin_park/Submesh_06_stk_genericMineEarth_a",
+    "importFlipY180": true,
+    "meshSize": [
+     69.51184844970703,
+     16.86192512512207,
+     64.66648864746094
+    ],
+    "resolvedId": "rbxassetid://99432428614989"
+   }
+  },
   "6071cef0bf5ded260d2874a1219a13e7a61a9e352f0231f6f02ca31df96de8a3": {
    "Model": {
     "assetId": "127787213745024",
@@ -14603,6 +15099,19 @@
     "assetId": "70542102276953",
     "firstUsedBy": "hacienda/wallDark.jpg",
     "resolvedId": "rbxassetid://78716573973210"
+   }
+  },
+  "6108bc8fb4a116420d7b475b01edda77479364bbee5fc51093962a27e9d07dad": {
+   "Model": {
+    "assetId": "107249707531646",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_07_stktex_generic_WoodF",
+    "importFlipY180": true,
+    "meshSize": [
+     15.319303512573242,
+     14.437873840332031,
+     15.319303512573242
+    ],
+    "resolvedId": "rbxassetid://88169822194215"
    }
   },
   "6123669aebe77bc321d4bf0628d210a07d04af1c8519f0d71f8bce46e386edc4": {
@@ -15058,6 +15567,19 @@
     "resolvedId": "rbxassetid://137799747843813"
    }
   },
+  "64bf929e6904b601a6b706c10235cc9dada2cd0145041305e0f3e7c143a43ea9": {
+   "Model": {
+    "assetId": "115245389438678",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAPodA_03_stk_plasticPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     13.379895210266113,
+     9.433440208435059,
+     13.379895210266113
+    ],
+    "resolvedId": "rbxassetid://89718063437185"
+   }
+  },
   "64c3d4cc79b1d05fb1a2860bffa8f81a4173ee847772ca88726c057e7179ab21": {
    "Model": {
     "assetId": "107903158246244",
@@ -15154,6 +15676,19 @@
      191.67872619628906
     ],
     "resolvedId": "rbxassetid://107245066070927"
+   }
+  },
+  "6551d161ea6dd9bcaf6b4ec5fdecb7c73eca6458c78e93a4f54778ca6889bd42": {
+   "Model": {
+    "assetId": "104606483527164",
+    "firstUsedBy": "stadium/Submesh_07_racetrack_roof",
+    "importFlipY180": true,
+    "meshSize": [
+     275.117431640625,
+     64.24073791503906,
+     367.39276123046875
+    ],
+    "resolvedId": "rbxassetid://98038936579470"
    }
   },
   "655e6a90823ef498dbeecedae95fc41321afe372d09751ba1d7d8753b7788f54": {
@@ -15496,6 +16031,19 @@
     "assetId": "111925134714157",
     "firstUsedBy": "stk_enterprise/trak2_holes1a.png",
     "resolvedId": "rbxassetid://125895068988371"
+   }
+  },
+  "679d80bde9bfba0a15b3523de76d7059c796209e7be90aa94f56ddd077ab2ea8": {
+   "Model": {
+    "assetId": "74648271305172",
+    "firstUsedBy": "pumpkin_park/Submesh_14_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     180.79818725585938,
+     105.42993927001953,
+     192.05300903320312
+    ],
+    "resolvedId": "rbxassetid://88851616389634"
    }
   },
   "67eb6e252f209243f48675c7430f009be8cdc689cc05383ddfea41ed9bee74d3": {
@@ -16175,6 +16723,13 @@
     "resolvedId": "rbxassetid://129840150540561"
    }
   },
+  "6d05ed3013548bdda94b982f7bec3ff75a0cd8eaabb78c0b9fcf6d0af95b23ef": {
+   "Decal": {
+    "assetId": "121782745292772",
+    "firstUsedBy": "stadium/city_metal.png",
+    "resolvedId": "rbxassetid://107587401049161"
+   }
+  },
   "6d1fb9c0c02f0efaf9955a35cf6a5a0ef2eb7134a0dc999cc6844b12215e80d7": {
    "Decal": {
     "assetId": "71369191256529",
@@ -16648,6 +17203,32 @@
     "resolvedId": "rbxassetid://117545565309958"
    }
   },
+  "7077f34be742b7a835ef7f29284e422383bfb9e357e0461752522d0f8612b395": {
+   "Model": {
+    "assetId": "110633543580785",
+    "firstUsedBy": "pumpkin_park/Submesh_05_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     193.564697265625,
+     161.36294555664062,
+     294.19952392578125
+    ],
+    "resolvedId": "rbxassetid://138482430093069"
+   }
+  },
+  "7078178f6ab1b760cc1b7588db758f53c32d50f1bff652d11cf40b7e4c324af5": {
+   "Model": {
+    "assetId": "113924409377653",
+    "firstUsedBy": "pumpkin_park/Submesh_16_stk_wallpaperOld_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.050004005432129,
+     17.662498474121094,
+     15.449999809265137
+    ],
+    "resolvedId": "rbxassetid://73595177148209"
+   }
+  },
   "707ac0e66293472c890c9689a00fd00b5f2efc5fc8dee06e60e1674746293b49": {
    "Decal": {
     "assetId": "109106680930819",
@@ -16952,6 +17533,19 @@
     "resolvedId": "rbxassetid://82709100904934"
    }
   },
+  "727e89eeba6abb90f9afeb7e155c2c825691cfcd7c438a8c3f6c8398750955ca": {
+   "Model": {
+    "assetId": "72970298089288",
+    "firstUsedBy": "pumpkin_park/Submesh_19_stkt_rustedMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     100.79220581054688,
+     34.87419509887695,
+     142.46505737304688
+    ],
+    "resolvedId": "rbxassetid://109083017181431"
+   }
+  },
   "72a3575113c2f3f8e91610870c7bb2204f2402c5608b8a804e66825e5beb479b": {
    "Decal": {
     "assetId": "82827107213751",
@@ -17010,6 +17604,19 @@
     "assetId": "76353255194047",
     "firstUsedBy": "xr591/mars_nose.jpg",
     "resolvedId": "rbxassetid://138798844174783"
+   }
+  },
+  "73238ef8a8536b30581467614c3745a031fa42749beb4db2cbfce636c83f09bf": {
+   "Model": {
+    "assetId": "94518229239426",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_06_stk_lightGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     0.16117429733276367,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://89593255713806"
    }
   },
   "733723a62c1faac3ff755cc2fce0a410ed7a7f6733136461bc45985122657011": {
@@ -17676,6 +18283,19 @@
      16.000003814697266
     ],
     "resolvedId": "rbxassetid://119119298743557"
+   }
+  },
+  "77011e7325da051218b4f6e23e1a2847280d56df4c583ada0644ec4b1f446ab2": {
+   "Model": {
+    "assetId": "98342924655888",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_05_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.024611473083496,
+     70.12592315673828,
+     70.12590789794922
+    ],
+    "resolvedId": "rbxassetid://122384625486283"
    }
   },
   "770721b4df52b5fcb0b6e375a3fe5637a63887816c50eef3de261ecb4911ad35": {
@@ -18524,6 +19144,19 @@
     "resolvedId": "rbxassetid://129070682195866"
    }
   },
+  "7d303e9186da99a7b64910370a2604d2888c615bd9b610dbd8206a88f350e2ae": {
+   "Model": {
+    "assetId": "96127388596624",
+    "firstUsedBy": "stadium/Submesh_01_city_concrete",
+    "importFlipY180": true,
+    "meshSize": [
+     278.4211730957031,
+     61.75987243652344,
+     373.4450378417969
+    ],
+    "resolvedId": "rbxassetid://126575278849324"
+   }
+  },
   "7d60c5d2f606deabf641e473ea142cb1af9b74804990cfdb420a6aca84acf306": {
    "Model": {
     "assetId": "92618069971413",
@@ -19077,6 +19710,19 @@
     "resolvedId": "rbxassetid://105949465248188"
    }
   },
+  "80af33b61427a2674e0954d49070a45f5df54bc2191afe71d7bb7ce60d0a155a": {
+   "Model": {
+    "assetId": "139530697985308",
+    "firstUsedBy": "pumpkin_park/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     286.3447265625,
+     13.56450366973877,
+     225.83859252929688
+    ],
+    "resolvedId": "rbxassetid://92669133482753"
+   }
+  },
   "80d8dc6066799855f0c9dab22331dd6065efa80de9b76e268949717d5c617d19": {
    "Model": {
     "assetId": "76108596541441",
@@ -19405,6 +20051,19 @@
     "resolvedId": "rbxassetid://123314570841647"
    }
   },
+  "826682ffed5594c144582dfa649f15aa35e2e01f5ab39ada3638446b0249bce5": {
+   "Model": {
+    "assetId": "124606355122021",
+    "firstUsedBy": "pumpkin_park/Submesh_23_stktex_generic_concreteA",
+    "importFlipY180": true,
+    "meshSize": [
+     305.8714599609375,
+     19.556943893432617,
+     227.64044189453125
+    ],
+    "resolvedId": "rbxassetid://127527248875446"
+   }
+  },
   "826fdee802ea8c10ff0d0bd2557b7a70b5cca3f665d06bf50fe1adaec0c2ce1a": {
    "Decal": {
     "assetId": "113475280722446",
@@ -19443,6 +20102,19 @@
      0.27360016107559204
     ],
     "resolvedId": "rbxassetid://86410621214918"
+   }
+  },
+  "82e928441d1ef660f6ed7b0f339fa4717c00e9c675037a6a4bfcd56df851b210": {
+   "Model": {
+    "assetId": "107065917249372",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_02_stk_generic_asianRoof_b",
+    "importFlipY180": true,
+    "meshSize": [
+     43.62628936767578,
+     9.53758716583252,
+     43.62628936767578
+    ],
+    "resolvedId": "rbxassetid://84528107867160"
    }
   },
   "82ea3d170e1c26e5b591adb1b67e02ed0a0e43a810ee039b5f09e2d92ed4453e": {
@@ -20044,6 +20716,19 @@
     "resolvedId": "rbxassetid://104385762664936"
    }
   },
+  "87258c89c6de7900b8bcc44612370c83b007ef4d79c8b8a610ccf148c3e7f6aa": {
+   "Model": {
+    "assetId": "135747868052475",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_04_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     1.5947628021240234,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://133216192639225"
+   }
+  },
   "8734f5a6858eda12a806ce72b40e7f9e633e00bac11cf9af3c85d3487f730cfb": {
    "Model": {
     "assetId": "124245583249701",
@@ -20101,6 +20786,13 @@
      14.632444381713867
     ],
     "resolvedId": "rbxassetid://129915812922849"
+   }
+  },
+  "879de48258f73d983227bc54afe6a54b4682844d60fe07d9c5371e4dd4d79e64": {
+   "Decal": {
+    "assetId": "102176141606738",
+    "firstUsedBy": "pumpkin_park/sshot-pumpkin_park.jpg",
+    "resolvedId": "rbxassetid://92944964097599"
    }
   },
   "881372ea9f33d80f1f908168d80fe16c47fae401b980dc9cb6fcc8401e875af9": {
@@ -20242,6 +20934,13 @@
     "resolvedId": "rbxassetid://126503575962425"
    }
   },
+  "8997f0d7fa0fef9582cce7c3d5a092eaef74dd40c45e858eb4e08da18cb4c7e2": {
+   "Decal": {
+    "assetId": "82413641130769",
+    "firstUsedBy": "stadium/sshot-stadium.png",
+    "resolvedId": "rbxassetid://106989984644968"
+   }
+  },
   "899f76e89b3b94749b92509bbe65457b349a3b7f3516a3a6f404d4c249b8fac7": {
    "Decal": {
     "assetId": "122968108775931",
@@ -20327,6 +21026,19 @@
      17.816727
     ],
     "resolvedId": "rbxassetid://71086334146784"
+   }
+  },
+  "8a5d61a9d81001fe41d7967ed6c604a3b32d80450da3828ed00984ebfab3adc3": {
+   "Model": {
+    "assetId": "71646789353199",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_05_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     46.92911911010742,
+     0.12390714883804321,
+     46.92911911010742
+    ],
+    "resolvedId": "rbxassetid://93924660463945"
    }
   },
   "8a68102de51edd139632efef8f682d519eeeca390e1fd08117afbbab6bf43540": {
@@ -21086,6 +21798,19 @@
     "resolvedId": "rbxassetid://113151137600238"
    }
   },
+  "8ecac29874eed40e9725bf8dc76a8284b4eea78ac03a8f60a6a1a5b76dcbccd8": {
+   "Model": {
+    "assetId": "85472389341166",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_00_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.19216775894165,
+     0.156646728515625,
+     2.884528875350952
+    ],
+    "resolvedId": "rbxassetid://131430469247905"
+   }
+  },
   "8ed037dd2e52586ff0f20d371392fe84182d8149a202c535972dd0ed49cb3453": {
    "Decal": {
     "assetId": "129199168965320",
@@ -21318,6 +22043,19 @@
     "resolvedId": "rbxassetid://111053117519952"
    }
   },
+  "8ff98ca4e22471b6c1159fd7dec7a547406f04eaab04542bbbc977482189aeaf": {
+   "Model": {
+    "assetId": "107230617083881",
+    "firstUsedBy": "stadium/Submesh_08_racetrack_stadium",
+    "importFlipY180": true,
+    "meshSize": [
+     278.4211730957031,
+     69.5176773071289,
+     373.4450378417969
+    ],
+    "resolvedId": "rbxassetid://81458675692380"
+   }
+  },
   "900fdbbcbbc3b8230246ea582499994af56752892ddc6c945e835b125c982c06": {
    "Model": {
     "assetId": "110950376170799",
@@ -21396,6 +22134,19 @@
     "resolvedId": "rbxassetid://120722743935196"
    }
   },
+  "908d3ff3ed363a0831d8e96cd83965024cb24947eedb96373496031324c3d689": {
+   "Model": {
+    "assetId": "83174599505260",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_07_stkkart_wheel_b",
+    "importFlipY180": true,
+    "meshSize": [
+     2.894979953765869,
+     0.5582084655761719,
+     2.394979953765869
+    ],
+    "resolvedId": "rbxassetid://101964080446071"
+   }
+  },
   "90918736ee2b8e98f3948dae5d2e67230b64932e10022a509ccfec855a93da73": {
    "Model": {
     "assetId": "86118462059845",
@@ -21407,6 +22158,19 @@
      65.86473083496094
     ],
     "resolvedId": "rbxassetid://103319489936805"
+   }
+  },
+  "90a00679026be0b1ee3ef2030b14564e1fcb0c8e056f46e2c7c6717ba51e752b": {
+   "Model": {
+    "assetId": "100425703391665",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_01_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.038079142570495605,
+     0.2895326614379883,
+     1.4837243556976318
+    ],
+    "resolvedId": "rbxassetid://71570449740567"
    }
   },
   "90a00a90d5f62f0c0d0daebf32d4cd80b1aa18dd205e8e0d0f59d82f70144a03": {
@@ -21592,6 +22356,19 @@
     "resolvedId": "rbxassetid://140077305143501"
    }
   },
+  "91ec7db0d3a3681578769d4a7af1f223edeb9d2b99eddb1ce19de1b5eb4c7787": {
+   "Model": {
+    "assetId": "124529864643210",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_05_stk_generic_plaster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     0.8851122856140137,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://115591528270615"
+   }
+  },
   "91fb3d091e993f228fb2fdd3166bad6a81857b945a85160ea74dbc7b1dddd7b1": {
    "Model": {
     "assetId": "109126951875807",
@@ -21656,6 +22433,32 @@
      16.70484161376953
     ],
     "resolvedId": "rbxassetid://138054471294874"
+   }
+  },
+  "92810f2989e8c0e83479ab6ef1616bed06260baa2be69493c862bf485f1fbbb2": {
+   "Model": {
+    "assetId": "88969041938673",
+    "firstUsedBy": "pumpkin_park/Submesh_03_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     187.08912658691406,
+     16.096967697143555,
+     169.6512451171875
+    ],
+    "resolvedId": "rbxassetid://103647001365329"
+   }
+  },
+  "929b4d9f8897350ac426b16cc5d5788e150e6c3d11ea1a7ea89653618b3d62c4": {
+   "Model": {
+    "assetId": "86306803458682",
+    "firstUsedBy": "pumpkin_park/Submesh_07_stk_generic_brownRock_a",
+    "importFlipY180": true,
+    "meshSize": [
+     323.48687744140625,
+     29.062034606933594,
+     215.43109130859375
+    ],
+    "resolvedId": "rbxassetid://106820268727462"
    }
   },
   "92a07acaff13dc2b3c2cf42dedc4326543e63528faa3265aaf5e68c6590253d4": {
@@ -21729,6 +22532,19 @@
      178.45791625976562
     ],
     "resolvedId": "rbxassetid://126680601068249"
+   }
+  },
+  "9333f38ea6d6626f053193d93d1c66b5790b512eb2c1b9e48c814f7138f3fc37": {
+   "Model": {
+    "assetId": "133250212345122",
+    "firstUsedBy": "stadium/Submesh_05_racetrack_grass",
+    "importFlipY180": true,
+    "meshSize": [
+     140.71780395507812,
+     0,
+     197.31082153320312
+    ],
+    "resolvedId": "rbxassetid://133538170377054"
    }
   },
   "93411a67243a1050175f3203f220010db0c6ab9b92c7a06a0a9f2829acf60ad9": {
@@ -21951,6 +22767,13 @@
      469.335327
     ],
     "resolvedId": "rbxassetid://98359968153162"
+   }
+  },
+  "949d9c02a512e9a5e7c92da588aa073b4c0f24489ccf4782590742dedb23501e": {
+   "Decal": {
+    "assetId": "135916358237568",
+    "firstUsedBy": "stadium/racetrack_grass.jpg",
+    "resolvedId": "rbxassetid://87220044960336"
    }
   },
   "94b1a9b78c15e6de7741d17c2e6ccf230e7bbaeee74b4a6baac3e31b5a6f73e1": {
@@ -22759,6 +23582,19 @@
     "resolvedId": "rbxassetid://139246766016526"
    }
   },
+  "9a456bff2c5889e1c3bb41c5ee41d7cde9d07fe392365c395450ce8dbe0d4803": {
+   "Model": {
+    "assetId": "96280450678605",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_04_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.371143341064453,
+     1.5947628021240234,
+     2.9679019451141357
+    ],
+    "resolvedId": "rbxassetid://133216192639225"
+   }
+  },
   "9a51ed1c2246af04177167215b50d939c205e438e1ca21668dbe90f742f43e86": {
    "Model": {
     "assetId": "107296882339137",
@@ -23177,6 +24013,19 @@
      31.396400451660156
     ],
     "resolvedId": "rbxassetid://103812211673252"
+   }
+  },
+  "9d597c4114fc03ef003c7bd8ae1485c8c07365c6c54422e921ca01ee1a12c22c": {
+   "Model": {
+    "assetId": "136128731580818",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_stormLantern_a_03_stkt_rustedMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     1.9186310768127441,
+     2.8054697513580322,
+     1.9186310768127441
+    ],
+    "resolvedId": "rbxassetid://103477987482550"
    }
   },
   "9d6d797a6802b515c2e12f6e0ceb33b28fc0d0e2e3a6659811aab1d4d71df157": {
@@ -24141,6 +24990,19 @@
     "assetId": "126522545684009",
     "firstUsedBy": "abyss/stk_lowPolyFish_a.png",
     "resolvedId": "rbxassetid://138526429538491"
+   }
+  },
+  "a2ef9ece23ef6d7131de748d32b2ada775903f059075ea7330178582f892bf67": {
+   "Model": {
+    "assetId": "130099072736169",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_03_gfx_lightBlinker_b",
+    "importFlipY180": true,
+    "meshSize": [
+     6.240969181060791,
+     0.1578812599182129,
+     2.9072623252868652
+    ],
+    "resolvedId": "rbxassetid://79158359648315"
    }
   },
   "a2f178c561d0d25b58184ccf7edd25d546d7a6e56378de7284dfe3383952c604": {
@@ -25205,6 +26067,19 @@
     "resolvedId": "rbxassetid://94208199422329"
    }
   },
+  "aa52d627f6a9b40e7b4b4886ea4c40845254a9c1864a049de3da81bc0c9eae59": {
+   "Model": {
+    "assetId": "88747371028675",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_00_gfxGlow_blue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.0246148109436035,
+     69.73353576660156,
+     69.73353576660156
+    ],
+    "resolvedId": "rbxassetid://73272935067666"
+   }
+  },
   "aa538033e8f806a6b02d0e68ba7059e15ee3b414dbac4f6a827aa12e8e1c181c": {
    "Model": {
     "assetId": "140736210203391",
@@ -25243,6 +26118,19 @@
     "assetId": "84044946979195",
     "firstUsedBy": "ancient_colosseum_labyrinth/dynamic_clouds.png",
     "resolvedId": "rbxassetid://104636001279263"
+   }
+  },
+  "aaa2759af23f0f34022d598fd42e1dd9d48ae82da24285b2218b99bc5468b579": {
+   "Model": {
+    "assetId": "112206285603963",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAHorseb_00_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     35.36137771606445,
+     2.7635467052459717,
+     35.36137771606445
+    ],
+    "resolvedId": "rbxassetid://135017691425034"
    }
   },
   "aab83cab2301f8049f7fd100feb21a17e294b0a6c07e7d65ce95b2e809198eda": {
@@ -25290,6 +26178,19 @@
      33.94207000732422
     ],
     "resolvedId": "rbxassetid://128597557865336"
+   }
+  },
+  "ab0dbf4828576add6ad31592df225f2f5dfb91d395b0c86f9207492d06e64a6d": {
+   "Model": {
+    "assetId": "110672958235408",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_stormLantern_a_01_oceanicWater",
+    "importFlipY180": true,
+    "meshSize": [
+     1.1072702407836914,
+     1.3906313180923462,
+     1.1072702407836914
+    ],
+    "resolvedId": "rbxassetid://125265545605813"
    }
   },
   "ab13bdaf2f52fa3d722d22258bea7d949ebe045cfa7067371bef6002d14fa496": {
@@ -25810,6 +26711,19 @@
     "assetId": "101710121322093",
     "firstUsedBy": "lasdunasarena/stktex_blimp_a.png",
     "resolvedId": "rbxassetid://102581879968133"
+   }
+  },
+  "ae2c5f2cee1bd5ebfeaad9c52adcf5eb855c36cb47e0d7ebee37e0bb739c3c88": {
+   "Model": {
+    "assetId": "101015795323450",
+    "firstUsedBy": "stadium/Submesh_02_city_metal",
+    "importFlipY180": true,
+    "meshSize": [
+     283.3685302734375,
+     77.96073150634766,
+     377.6899108886719
+    ],
+    "resolvedId": "rbxassetid://82343896755976"
    }
   },
   "ae570e3fa56d36ff1fe10b22fbcbf555000fbadbc5caa74972eed8cb0a21b000": {
@@ -26615,6 +27529,19 @@
     "resolvedId": "rbxassetid://133599582091295"
    }
   },
+  "b339c1200eb5a3dbdc3a955d1e3f818d62cff7feb81f8b3939edd18cc4d10d6f": {
+   "Model": {
+    "assetId": "111937063147906",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_01_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     6.024613857269287,
+     70.98193359375,
+     70.98194122314453
+    ],
+    "resolvedId": "rbxassetid://88135259085155"
+   }
+  },
   "b352e40381cbc131b7f0a44336a40bf653d69119747dcc5c694f1f7d460f0195": {
    "Model": {
     "assetId": "117827367102727",
@@ -26964,6 +27891,19 @@
     "resolvedId": "rbxassetid://106275829176511"
    }
   },
+  "b553618307dfa170bd312b1204f2ff9d03c61f444c63611605d4e0364c9fbdb8": {
+   "Model": {
+    "assetId": "72378464734301",
+    "firstUsedBy": "pumpkin_park/AuxRollerCoaster_00_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     138.98684692382812,
+     26.64385223388672,
+     59.43000030517578
+    ],
+    "resolvedId": "rbxassetid://138595539188252"
+   }
+  },
   "b55c0b7926a1b2444b723a846d3828f96140e3011429e9c15a3e713a06237248": {
    "Model": {
     "assetId": "127879273218237",
@@ -27254,6 +28194,19 @@
     "resolvedId": "rbxassetid://87470700032949"
    }
   },
+  "b7883b019517acad6b7a25b1c2d4212e859e40fd5c4b617c605849705dd81902": {
+   "Model": {
+    "assetId": "130853179709044",
+    "firstUsedBy": "pumpkin_park/Submesh_25_stktex_mansionLocationAtlas_a",
+    "importFlipY180": true,
+    "meshSize": [
+     230.25901794433594,
+     16.41354751586914,
+     44.153541564941406
+    ],
+    "resolvedId": "rbxassetid://90114241141738"
+   }
+  },
   "b78a5da3941713fb630479ef214da5147cb4a5fc6c246990372fac04ffb90e65": {
    "Model": {
     "assetId": "96208144437176",
@@ -27311,6 +28264,13 @@
      10.509805679321289
     ],
     "resolvedId": "rbxassetid://97497820262672"
+   }
+  },
+  "b7be60c55913441f136ada1b44ef7f530e806b1bb46b5e45162f4aea3344b997": {
+   "Decal": {
+    "assetId": "86487499449536",
+    "firstUsedBy": "pumpkin_park/mine_earth_substitute_cc0.png",
+    "resolvedId": "rbxassetid://87922045759962"
    }
   },
   "b7c086e95d2b26a2d4859e7a37a656956e669af73286b4a7fd76d8b7ad094e58": {
@@ -28042,6 +29002,19 @@
     "resolvedId": "rbxassetid://121781105585907"
    }
   },
+  "bcc29a15c9bfe28d2a250103655262560ab72ce9ec8ed50077b770a390be8f35": {
+   "Model": {
+    "assetId": "75094529087710",
+    "firstUsedBy": "pumpkin_park/Submesh_11_stk_generic_plaster_a",
+    "importFlipY180": true,
+    "meshSize": [
+     86.73616027832031,
+     15.277139663696289,
+     67.09830474853516
+    ],
+    "resolvedId": "rbxassetid://124236106649430"
+   }
+  },
   "bcc351f5e056948c9d2a157d04a3a7299b7ad27a8ed62ac6ea4057ce78bdf57d": {
    "Decal": {
     "assetId": "111608427269603",
@@ -28205,6 +29178,19 @@
      23.21912384033203
     ],
     "resolvedId": "rbxassetid://127037003948036"
+   }
+  },
+  "bdd87d5e43686a96a7d1f050acf4889aabf37b1b7e61a0c2140abec37541a1ee": {
+   "Model": {
+    "assetId": "132759365566477",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_03_gfx_lightBlinker_b",
+    "importFlipY180": true,
+    "meshSize": [
+     6.2726521492004395,
+     0.15868282318115234,
+     2.9220216274261475
+    ],
+    "resolvedId": "rbxassetid://73610663403727"
    }
   },
   "bde19f60c7b21a43de5148ffd3d9263ee459dc1eef4b72157a4cf922de01c267": {
@@ -29691,6 +30677,19 @@
     "resolvedId": "rbxassetid://85396849922962"
    }
   },
+  "c866971ba9caeae13575818913f3f1d6c3925433f0728053a83033e96f76c096": {
+   "Model": {
+    "assetId": "83868327061986",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_03_gfx_lightBlinker_b",
+    "importFlipY180": true,
+    "meshSize": [
+     6.264343738555908,
+     0.15847301483154297,
+     2.9181506633758545
+    ],
+    "resolvedId": "rbxassetid://88924073914042"
+   }
+  },
   "c89fac51e21ca14c9abfb56fc1eae60bdbee9e20786605a9f1f4a2f5a0b7719a": {
    "Model": {
     "assetId": "120920588824764",
@@ -30098,6 +31097,19 @@
     "resolvedId": "rbxassetid://110452498281136"
    }
   },
+  "cb684d19a3a04431bf089225027c430a7b24f86f9352f98c13c6fc8722e214f0": {
+   "Model": {
+    "assetId": "118814993030864",
+    "firstUsedBy": "pumpkin_park/Submesh_26_stktex_pupleCarpet_a",
+    "importFlipY180": true,
+    "meshSize": [
+     227.5670623779297,
+     17.160621643066406,
+     65.3373031616211
+    ],
+    "resolvedId": "rbxassetid://71073365748158"
+   }
+  },
   "cb6c1b2ceb22dff350ee5a85c93016bb71186d079d6b8aeee39ea7b695c6774d": {
    "Model": {
     "assetId": "115234622762233",
@@ -30175,6 +31187,19 @@
     "assetId": "96957368382634",
     "firstUsedBy": "fortmagma/mansion_windows.png",
     "resolvedId": "rbxassetid://128437737785980"
+   }
+  },
+  "cbf0def0b9694d1b92906aa2582ea38eae25dd13f57054efedde0d5e2dcfa7ad": {
+   "Model": {
+    "assetId": "84804463416409",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_02_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.0380784273147583,
+     0.28374147415161133,
+     1.4837416410446167
+    ],
+    "resolvedId": "rbxassetid://103331380357911"
    }
   },
   "cc13e32876dcbaca4d6953f05f93977a89a55e20a28db57189422e4ff7f15dba": {
@@ -30675,6 +31700,19 @@
     "resolvedId": "rbxassetid://82648898804895"
    }
   },
+  "cfeb0febd954bbeb22c74cfea8cb04fa8891a2c1727dcec40e7880d762841283": {
+   "Model": {
+    "assetId": "78350182014508",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_00_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     27.443578720092773,
+     2.7635467052459717,
+     27.443578720092773
+    ],
+    "resolvedId": "rbxassetid://120530575530996"
+   }
+  },
   "d00e8d09e898c327132d6299d339b891f55274ebb8a2120b1a705382fb7114e0": {
    "Model": {
     "assetId": "139572920013311",
@@ -31119,6 +32157,19 @@
      8
     ],
     "resolvedId": "rbxassetid://117334163494092"
+   }
+  },
+  "d2dfcb768509aed741ac80b77eda0da4b946618e19f0bb1e45b14794870b3224": {
+   "Model": {
+    "assetId": "74975757034873",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_06_stktex_generic_WoodD",
+    "importFlipY180": true,
+    "meshSize": [
+     46.92911911010742,
+     15.265262603759766,
+     46.92911911010742
+    ],
+    "resolvedId": "rbxassetid://128885430315371"
    }
   },
   "d2f637d32a0671533068980c771a006409df91efa55e53b1bee1ae970c350349": {
@@ -31581,6 +32632,19 @@
     "resolvedId": "rbxassetid://75849770160376"
    }
   },
+  "d6048a368c6350b9df48ed127d10acac8a5e496f7ec233ecc8a71fc0e910b7b4": {
+   "Model": {
+    "assetId": "140641448213420",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_04_stk_metalRustedBlue_a",
+    "importFlipY180": true,
+    "meshSize": [
+     34.90984344482422,
+     23.319992065429688,
+     34.90984344482422
+    ],
+    "resolvedId": "rbxassetid://78853767545118"
+   }
+  },
   "d649d5754b846556c311f4572787c458d16c1f879fca76965854f92303771fea": {
    "Model": {
     "assetId": "80098608396799",
@@ -31839,6 +32903,13 @@
     "resolvedId": "rbxassetid://131063515248430"
    }
   },
+  "d836d544e2cf872553539c831b3dd7eca4ca7e7eaa6ed1fb53c2a131f7a416c1": {
+   "Decal": {
+    "assetId": "94727942884975",
+    "firstUsedBy": "pumpkin_park/stkflag_pumpkin_a.png",
+    "resolvedId": "rbxassetid://89001397882890"
+   }
+  },
   "d84f3500d8bbc1a2764ad9fa08453d5912fa58e95f960a8d643935efc1841c5f": {
    "Model": {
     "assetId": "75365970273944",
@@ -31863,6 +32934,19 @@
      397.4303283691406
     ],
     "resolvedId": "rbxassetid://111996058821381"
+   }
+  },
+  "d85e43254cb61ec901327e427dfc3bf76b1e7a54191f344df124bef5d6680599": {
+   "Model": {
+    "assetId": "91880649064711",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_07_stkkart_wheel_b",
+    "importFlipY180": true,
+    "meshSize": [
+     2.894979953765869,
+     0.5582084655761719,
+     2.394979953765869
+    ],
+    "resolvedId": "rbxassetid://101964080446071"
    }
   },
   "d8962d5084faf586e2fb95745c025602e9dbdf4465ebc277962279fd7362f215": {
@@ -32781,6 +33865,19 @@
     "resolvedId": "rbxassetid://84371262610209"
    }
   },
+  "ddd79f7f46c2b67e3427c84fbf993d6e1e3f8fbf2a28a60c71bc1c1cf8b0eb21": {
+   "Model": {
+    "assetId": "100911211595851",
+    "firstUsedBy": "pumpkin_park/Submesh_12_stk_generic_wallRock_a",
+    "importFlipY180": true,
+    "meshSize": [
+     298.62384033203125,
+     34.56190872192383,
+     219.9378662109375
+    ],
+    "resolvedId": "rbxassetid://106258127123040"
+   }
+  },
   "dde807bc363327bcc428f5d0cf65f15f30e641a70d267d87f2a0c49ca2a69fd7": {
    "Model": {
     "assetId": "112397809381915",
@@ -33013,6 +34110,19 @@
     "resolvedId": "rbxassetid://102349880199158"
    }
   },
+  "df700b21328aaa21bca343621797664da38c1efe37084f13e3a1c1626612b128": {
+   "Model": {
+    "assetId": "91872984036177",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_03_stk_goldMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     32.72303009033203,
+     11.939897537231445,
+     32.72303009033203
+    ],
+    "resolvedId": "rbxassetid://105393991270716"
+   }
+  },
   "df763a63caa4821b7f4f658836a57cc1513a86cfaaac17eece2d52e53382f77d": {
    "Model": {
     "assetId": "125058594724160",
@@ -33191,6 +34301,19 @@
     "resolvedId": "rbxassetid://104320094418814"
    }
   },
+  "e10aece4dfd24aa85b02403e50d395e179716579f2836f2db6eeb1cc3e136e05": {
+   "Model": {
+    "assetId": "119927575193252",
+    "firstUsedBy": "pumpkin_park/Submesh_21_stktex_generic_WoodA",
+    "importFlipY180": true,
+    "meshSize": [
+     115.41708374023438,
+     20.99799919128418,
+     20.185951232910156
+    ],
+    "resolvedId": "rbxassetid://73518662471240"
+   }
+  },
   "e121220621684bf8982067ebd6fcf6a46378997c9f580607774df6c990987321": {
    "Decal": {
     "assetId": "131122746979541",
@@ -33216,6 +34339,19 @@
      24.723432540893555
     ],
     "resolvedId": "rbxassetid://77421232931088"
+   }
+  },
+  "e15d8cbdadff3f05094c8fea563542368eb4f81a67db845a7c0f16e12812693e": {
+   "Model": {
+    "assetId": "86599705266779",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_stormLantern_a_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.15680520236492157,
+     0.4441925287246704,
+     0.18106305599212646
+    ],
+    "resolvedId": "rbxassetid://105364660062646"
    }
   },
   "e1960431ccbbd148e5608223bfc8d507a0107b19ef01bbe72932cb1e60e98dbe": {
@@ -33308,6 +34444,19 @@
      77.63471221923828
     ],
     "resolvedId": "rbxassetid://136537467914770"
+   }
+  },
+  "e2588fe9a2db513a88cb5ae6481c5b0a83b4d48e9341b14aa58b582dbd9fa449": {
+   "Model": {
+    "assetId": "92043358214398",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_ferryWheels_a_StklibFerrywheelsAWheel_03_gfx_lightBlinker_a",
+    "importFlipY180": true,
+    "meshSize": [
+     9.993067578761838e-06,
+     66.92083740234375,
+     66.92083740234375
+    ],
+    "resolvedId": "rbxassetid://124186366717754"
    }
   },
   "e2596ce079c4794324211c63a7bd073ca9d98f348a783d089fd207b2c707a8e9": {
@@ -33426,6 +34575,19 @@
      7.000002
     ],
     "resolvedId": "rbxassetid://72899649326934"
+   }
+  },
+  "e3358402cf7a6a8a793bc608feecd83097847e8e5c245651d94cebdd06459144": {
+   "Model": {
+    "assetId": "103831903728291",
+    "firstUsedBy": "pumpkin_park/Submesh_18_stkkart_wheel_b",
+    "importFlipY180": true,
+    "meshSize": [
+     2.8949778079986572,
+     0.5582084655761719,
+     2.39497971534729
+    ],
+    "resolvedId": "rbxassetid://134327324244461"
    }
   },
   "e338a611128705e7e171baf5442c8291bc5a5c9b22ecced222cd6758181b709f": {
@@ -33727,6 +34889,19 @@
      164
     ],
     "resolvedId": "rbxassetid://80068124587571"
+   }
+  },
+  "e4be3f83240048bb25e729d3d21096bc78ed4c11f24f71b71eb5e2eaed97538e": {
+   "Model": {
+    "assetId": "123417420501961",
+    "firstUsedBy": "pumpkin_park/AuxBalloonsA_01_stkflag_leatherPatern_a",
+    "importFlipY180": true,
+    "meshSize": [
+     5.271063804626465,
+     4.336677074432373,
+     4.516812324523926
+    ],
+    "resolvedId": "rbxassetid://76351918161949"
    }
   },
   "e4dffba32e2f6e1545c7e6a6979a45c3968b61cb8afca8e1d2aa8949bbbeb2c8": {
@@ -34172,6 +35347,19 @@
     "resolvedId": "rbxassetid://108980258175961"
    }
   },
+  "e84f8c11345bcaf75d8997181365c1e6feb9bfed7652876e0c2da58e6339f0d4": {
+   "Model": {
+    "assetId": "77681704104541",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAMain_00_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     43.62628936767578,
+     2.4009323120117188,
+     43.62628936767578
+    ],
+    "resolvedId": "rbxassetid://88370217346531"
+   }
+  },
   "e854aba76166ceb1357fd6d7c048ca80070cafd650af10866f8af0054a5de252": {
    "Model": {
     "assetId": "86119966091807",
@@ -34249,6 +35437,19 @@
     "assetId": "110875822307835",
     "firstUsedBy": "snowmountain/tux_statue_substitute_cc0.png",
     "resolvedId": "rbxassetid://117379118400161"
+   }
+  },
+  "e8c91251bf7c1c8fbbe263f6a7d5fd5170f64b70d9b2708c64494629b0d2d85f": {
+   "Model": {
+    "assetId": "112277329085776",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainB_01_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.04023277014493942,
+     0.3122844696044922,
+     1.483317494392395
+    ],
+    "resolvedId": "rbxassetid://89374982954603"
    }
   },
   "e8d942e89939def744b2e37f6da165e3a427dc39855f3c6e775249a03285fb59": {
@@ -35201,6 +36402,13 @@
     "resolvedId": "rbxassetid://119392364981714"
    }
   },
+  "ee7ee810826f55e9b38f4e476235ff88f8f27b550aeeddafbc4e4c4184bb8208": {
+   "Decal": {
+    "assetId": "133946256108388",
+    "firstUsedBy": "stadium/racetrack_roof.jpg",
+    "resolvedId": "rbxassetid://139796825546362"
+   }
+  },
   "ee82d11e4a849873ae4b9b88403a3bd483aa5f05c78f516ac0729edc24686115": {
    "Model": {
     "assetId": "135410961899603",
@@ -35258,6 +36466,19 @@
      445.98248291015625
     ],
     "resolvedId": "rbxassetid://136290018873795"
+   }
+  },
+  "eeeb331e97a9ef9d15f1c966b6e2a29e09f5bcbf7970226cc68f5d847cdb94a9": {
+   "Model": {
+    "assetId": "78450273261729",
+    "firstUsedBy": "pumpkin_park/Submesh_24_stktex_generic_earth_a",
+    "importFlipY180": true,
+    "meshSize": [
+     13.283402442932129,
+     2.275367259979248,
+     13.258540153503418
+    ],
+    "resolvedId": "rbxassetid://122258120857269"
    }
   },
   "eeefcd81e4c1d360f8dac3f95e49caeff82b9d18e946d3b5e14f14b97763cccc": {
@@ -35970,6 +37191,19 @@
     "resolvedId": "rbxassetid://131875065941005"
    }
   },
+  "f3e121ef4e96c2e76cbfd71be6fd8f5e7a2f62f4ed9428b1113c1c6f1ac95453": {
+   "Model": {
+    "assetId": "103243476139031",
+    "firstUsedBy": "pumpkin_park/Lib_stklib_carousel_a_StklibCarouselAHorseb_01_stk_plasticPanel_a",
+    "importFlipY180": true,
+    "meshSize": [
+     33.90360641479492,
+     7.1772141456604,
+     33.90360641479492
+    ],
+    "resolvedId": "rbxassetid://87832140161060"
+   }
+  },
   "f3e790cdfbcc3e4aceef19b91afa122ccebb7b44abd45d396078b6e049c040d5": {
    "Decal": {
     "assetId": "123444136410206",
@@ -36128,6 +37362,19 @@
     "resolvedId": "rbxassetid://79075859888701"
    }
   },
+  "f4d8b150cfba7a10e74546b10e25d1e01639769e27268e457e0a33d7c3dd9855": {
+   "Model": {
+    "assetId": "134804106221214",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainA_01_gfxGlow_red_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.04059706628322601,
+     0.3085618019104004,
+     1.4834213256835938
+    ],
+    "resolvedId": "rbxassetid://114687352859896"
+   }
+  },
   "f4ddb10af25ef796a9e94d54a40ff64a13459e66341cae4ce0c3b283eff2edb9": {
    "Model": {
     "assetId": "89955301229812",
@@ -36205,6 +37452,13 @@
      15.329227447509766
     ],
     "resolvedId": "rbxassetid://133952453263499"
+   }
+  },
+  "f54a74856df643069f9c301930d8e742bc41d5c29650b9252190f4bb8fbb5f78": {
+   "Decal": {
+    "assetId": "123384235144147",
+    "firstUsedBy": "stadium/racetrack_curbs.jpg",
+    "resolvedId": "rbxassetid://93203589340166"
    }
   },
   "f5be815dbaeeb9dd38ac990e01ad4ebeb5b918f5fa7a34c9ebfb4da294c2bf80": {
@@ -36297,6 +37551,19 @@
     "assetId": "100854833090309",
     "firstUsedBy": "lighthouse/natural_rope.jpg",
     "resolvedId": "rbxassetid://122375680306832"
+   }
+  },
+  "f6a329c2d390eae8451aa3c2db3739488d53476357934bdb67ddc9a7fb0ff2b0": {
+   "Model": {
+    "assetId": "93394202057242",
+    "firstUsedBy": "stadium/Submesh_06_racetrack_red",
+    "importFlipY180": true,
+    "meshSize": [
+     278.4211730957031,
+     60.10903549194336,
+     373.4450378417969
+    ],
+    "resolvedId": "rbxassetid://139706765878894"
    }
   },
   "f6b5cd8465140bc798dc364a4044f6e34236372429f11fbf740c0079abfec2ec": {
@@ -36564,6 +37831,19 @@
     "assetId": "109282887905927",
     "firstUsedBy": "ravenbridge_mansion/stk_spiderWeb_a.png",
     "resolvedId": "rbxassetid://109409514208302"
+   }
+  },
+  "f8b930e9c812e8085466466c31c6f139825c5e0f9551db36835cef3567711c7b": {
+   "Model": {
+    "assetId": "133636717417811",
+    "firstUsedBy": "pumpkin_park/Submesh_13_stk_grassAlpha",
+    "importFlipY180": true,
+    "meshSize": [
+     256.0042724609375,
+     17.388574600219727,
+     191.1723175048828
+    ],
+    "resolvedId": "rbxassetid://124072538191944"
    }
   },
   "f8c6c23ddb05b1d71139c2abb8c3226005f784821d8058b3eeb47a5418cc4d09": {
@@ -36988,6 +38268,19 @@
     "resolvedId": "rbxassetid://127259101854070"
    }
   },
+  "fc0d4d216b9b57498f84148cf84f80a9bb430805ea211f107bd0e083f13faddc": {
+   "Model": {
+    "assetId": "94673754841958",
+    "firstUsedBy": "pumpkin_park/Submesh_04_gfx_lightBlinker_b",
+    "importFlipY180": true,
+    "meshSize": [
+     6.240966796875,
+     0.1578812599182129,
+     2.9072623252868652
+    ],
+    "resolvedId": "rbxassetid://89760573117389"
+   }
+  },
   "fc1c001d2b64a25f93152eafd274eebf54a478a1702e55e7dd924275ec131849": {
    "Model": {
     "assetId": "97871724196429",
@@ -37409,6 +38702,19 @@
      13.639154434204102
     ],
     "resolvedId": "rbxassetid://85108451999090"
+   }
+  },
+  "ff77d9d7a14c6afe468a988976447cd070a683c98cb4fffac80c7958c1f88163": {
+   "Model": {
+    "assetId": "123014568591128",
+    "firstUsedBy": "pumpkin_park/AuxRollercoastertrainC_02_gfxGlow_yellow_a",
+    "importFlipY180": true,
+    "meshSize": [
+     0.0380784273147583,
+     0.28374147415161133,
+     1.4837416410446167
+    ],
+    "resolvedId": "rbxassetid://103331380357911"
    }
   },
   "ffa010a23459869bc24ea7b1a1d0a8ecefa9fd4f5bc1bb10595e4384c1456ee0": {

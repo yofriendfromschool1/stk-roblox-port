@@ -20,8 +20,8 @@ Source: `stk-assets` SVN revision **18627** (`stk2rbx fetch-meta`, which also pu
 | `cave` | Cave X | 4 | 4 | no | - | 288 | `beneath_the_rabbit_hole.music` | `.music` missing from checkout | arena data emitted; track already ported |
 | `lasdunasarena` | Las Dunas Arena | 10 | 10 | yes (16 ctf-starts) | (8.92, -2.59, -141.61) / (-4.22, -2.81, 141.25) | 1316 | `las_dunas.music` | CC-BY-SA 4.0 | arena data emitted; track already ported |
 | `olivermath` | Oliver's Math Class | - | 0 | yes (16 ctf-starts) | (45.1, 2.38, -83.13) / (-86.32, 1.08, 70.12) | **none upstream** | `Boom_boom_boom.music` | CC-BY-SA v4.0 | arena data emitted; track already ported |
-| `pumpkin_park` | Pumpkin Park | 10 | 10 | no | - | 529 | `demonhill.music` | CC-SA v3.0 | not ported |
-| `stadium` | The Stadium | 10 | 10 | yes (16 ctf-starts) | (-36.87, -61.2, -114.49) / (-36.87, -61.2, 67.89) | 513 | `Penguin_Party.music` | CC-BY-SA 3.0+ (listed as penguin_party.ogg) | not ported |
+| `pumpkin_park` | Pumpkin Park | 10 | 10 | no | - | 529 | `demonhill.music` | CC-SA v3.0 | arena data emitted; track already ported |
+| `stadium` | The Stadium | 10 | 10 | yes (16 ctf-starts) | (-36.87, -61.2, -114.49) / (-36.87, -61.2, 67.89) | 513 | `Penguin_Party.music` | CC-BY-SA 3.0+ (listed as penguin_party.ogg) | arena data emitted; track already ported |
 | `temple` | Temple | 10 | 10 | yes (16 ctf-starts) | (93.48, 4.29, -165.35) / (-91.22, 4.77, 161.2) | 1260 | `cocoa_river.music` | **NOT FOUND in `music/licenses.txt`** | not ported |
 
 ## Soccer fields

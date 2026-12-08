@@ -472,6 +472,26 @@
       "gain": 1.0,
       "assetId": "115344012958098",
       "moderationState": "Approved"
+    },
+    "demonhill": {
+      "file": "demonhill.ogg",
+      "musicFile": "demonhill.music",
+      "title": "Demon Hill",
+      "composer": "0zone0ne",
+      "license": "CC-SA 3.0",
+      "gain": 0.75,
+      "assetId": "86758764480747",
+      "moderationState": "Approved"
+    },
+    "Penguin_Party": {
+      "file": "Penguin_Party.ogg",
+      "musicFile": "Penguin_Party.music",
+      "title": "Penguin Party",
+      "composer": "Magne Djupvik",
+      "license": "CC-BY-SA 3.0+",
+      "gain": 1.0,
+      "assetId": "92729218224455",
+      "moderationState": "Approved"
     }
   }
 }
