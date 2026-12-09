@@ -234,6 +234,7 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - **`hole_drop` (Hole Drop soccer field):**
   - `HOLE_DROP_PROFILE` lifts `ambient` to `(58, 66, 92)`, sets `exposureCompensation = 0.35`, `sunTintStrength = 0.45`, and exports `scene.xml` `<light>` nodes as non-shadowing `PointLight`s (`export_scene_lights=true`, `headlights=true`) because upstream `ambient="1 1 3"` + `sun-diffuse="16 44 133"` renders near-black in Roblox PBR without deferred point-light accumulation (**engine limit**).
   - `SoccerBall.collideMover` (`SoccerBall.lua`) enforces minimum horizontal half-extents (`0.25` x `0.35`) on kinematic movers so the 2-triangle `pusher_blue` / `pusher_red` chute planes sweep the `cylinderY` puck across the goal lines without tunnelling (**engine limit / faithful gameplay**).
+  - `HOLE_DROP_PROFILE.chunk_rules` (`tools/stk2rbx/track_profiles.py`, `track_emit.py`) uses fine `4.0`-stud cells, `max_floor_tris = 6`, and `split_concave_bands = True` on the deck/rim/trench materials (`stk_genericmetal_a_light.png`, `gfxglow_white_a.png`, `stk_lightgraymetal_a.png`) so Roblox `PreciseConvexDecomposition` / `Hull` never bridges across the 4 circular goal openings with an invisible floor/underside lid (**engine limit**).
 
 ## Soccer ball camera (`src/shared/camera/BallCam.lua`, camera_normal.cpp:L371-L386)
 

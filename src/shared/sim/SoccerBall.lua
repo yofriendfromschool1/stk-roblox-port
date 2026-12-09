@@ -629,7 +629,13 @@ function SoccerBall.collideMover(ball: Ball, pos: Vec3, half: Vec3, linVel: Vec3
 	end
 	ball.pos.x += nx * depth
 	ball.pos.z += nz * depth
-	local vn = (ball.linVel.x - linVel.x) * nx + (ball.linVel.z - linVel.z) * nz
+	-- Cyclic IPO movers (hole_drop/scene.xml:L18-L29 pusher_blue / pusher_red) wrap ±75 -> ±41.5 in 1 tick (~4020 m/s);
+	-- depenetrate without imparting a wrap-tick impulse spike (real sweeps are <= ~50.25 m/s).
+	local mvx, mvz = linVel.x, linVel.z
+	if mvx * mvx + mvz * mvz > 200.0 * 200.0 then
+		mvx, mvz = 0.0, 0.0
+	end
+	local vn = (ball.linVel.x - mvx) * nx + (ball.linVel.z - mvz) * nz
 	if vn < 0 then
 		local j = -(1.0 + ball.spec.restitution) * vn
 		ball.linVel.x += nx * j

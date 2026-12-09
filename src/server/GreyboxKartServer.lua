@@ -2487,6 +2487,38 @@ function GreyboxKartServer.start()
 				nextConfig.trackId = TrackRegistry.get(a).trackId
 				applySessionStart(nextConfig, localP2Owner, inLobbySession)
 				return activeTrack.trackId
+			elseif op == "startSoccer" and type(a) == "string" then
+				local nextConfig = table.clone(sessionConfig)
+				nextConfig.trackId = TrackRegistry.get(a).trackId
+				nextConfig.raceType = "SOCCER"
+				nextConfig.aiCount = tonumber(b) or 1
+				nextConfig.arena = { goalTarget = tonumber(c) or 3 }
+				applySessionStart(nextConfig, localP2Owner, false)
+				return activeTrack.trackId
+			elseif op == "setBall" and type(a) == "table" then
+				local sess = arena.session
+				if sess == nil or sess.ball == nil then
+					return false
+				end
+				local ballBody = sess.ball
+				if type(a.pos) == "table" then
+					local px, py, pz = tonumber(a.pos[1]) or 0, tonumber(a.pos[2]) or 0, tonumber(a.pos[3]) or 0
+					ballBody.pos = { x = px, y = py, z = pz }
+					ballBody.prevPos = { x = px, y = py, z = pz }
+				end
+				if type(a.vel) == "table" then
+					ballBody.linVel = {
+						x = tonumber(a.vel[1]) or 0,
+						y = tonumber(a.vel[2]) or 0,
+						z = tonumber(a.vel[3]) or 0,
+					}
+				end
+				ballBody.enabled = true
+				if a.hitter ~= nil and sess.soccer ~= nil then
+					local hitterId = if a.hitter == "first" then sess.ids[1] else tostring(a.hitter)
+					SoccerWorld.setBallHitter(sess.soccer, hitterId)
+				end
+				return true
 			end
 			return nil
 		end

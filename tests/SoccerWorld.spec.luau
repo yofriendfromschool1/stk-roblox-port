@@ -3,12 +3,16 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Soccer rules driven by the real ball solver: kick -> goal line -> score -> 3 s goal phase -> center-drop reset.
 
+local ArenaData = require("../src/shared/track/ArenaData")
 local ArenaModeTuning = require("../src/shared/race/modes/ArenaModeTuning")
 local BallWorld = require("./support/BallWorld")
 local CheckGoal = require("../src/shared/race/modes/CheckGoal")
 local ContactWorld = require("./support/ContactWorld")
+local HoleDropData = require("../src/shared/track/HoleDropData")
+local KartSolver = require("../src/shared/sim/KartSolver")
 local SoccerBall = require("../src/shared/sim/SoccerBall")
 local SoccerWorld = require("../src/shared/race/modes/SoccerWorld")
+local TrackObjectWorld = require("../src/shared/sim/TrackObjectWorld")
 
 local function check(cond: any, msg: string?)
 	if not cond then
@@ -327,6 +331,141 @@ local tests: { TestCase } = {
 				tickSim(sim2, false)
 			end
 			check(count(sim2, "kartsReset") == 0)
+		end,
+	},
+	{
+		name = "hole_drop: dropping puck into Red pit scores Blue+1 and Blue pit scores Red+1, resetting cleanly",
+		fn = function()
+			local arena = ArenaData.get("hole_drop") :: ArenaData.SimArena
+			check(arena ~= nil and arena.ball ~= nil, "hole_drop arena data missing")
+			local holeQuery: KartSolver.WorldQuery = {
+				raycast = function(origin: any, dir: any, length: number): any
+					if dir.y >= -1e-9 then
+						return nil
+					end
+					local function tryPlane(yPlane: number, mat: string, cutHoles: boolean): any
+						local t = (yPlane - origin.y) / dir.y
+						if t < 0 or t > length then
+							return nil
+						end
+						local hx = origin.x + dir.x * t
+						local hz = origin.z + dir.z * t
+						if cutHoles then
+							if math.abs(hz) > 64.5 then
+								return nil
+							end
+							for _, cx in { -11.33, 11.33 } do
+								for _, cz in { -47.73, 47.73 } do
+									local dx, dz = hx - cx, hz - cz
+									if dx * dx + dz * dz < 5.65 * 5.65 then
+										return nil
+									end
+								end
+							end
+						end
+						return {
+							distance = t,
+							point = { x = hx, y = yPlane, z = hz },
+							normal = { x = 0, y = 1, z = 0 },
+							materialName = mat,
+						}
+					end
+					return tryPlane(-0.01, "stk_genericMetal_a_light.png", true)
+						or tryPlane(-5.0, "stk_lightGrayMetal_a_reset.png", false)
+				end,
+			}
+			local goals: { SoccerWorld.Goal } = {}
+			for _, g in arena.goals do
+				table.insert(goals, { p1 = g.p1, p2 = g.p2, firstGoal = g.firstGoal })
+			end
+			local world = SoccerWorld.create({ goalTarget = 3 }, goals, { red1 = RED, blue1 = BLUE })
+			local ball = SoccerBall.create(arena.ball :: any)
+			SoccerBall.setEnabled(ball, true)
+			local tow = TrackObjectWorld.create(HoleDropData.trackObjects :: any, false, "SOCCER")
+
+			local function stepHoleDrop(tickIdx: number): { SoccerWorld.Event }
+				TrackObjectWorld.setMoverTick(tow, tickIdx)
+				SoccerBall.step(ball, holeQuery, DT)
+				for _, body in tow.collidable do
+					if body.kind == "mover" then
+						SoccerBall.collideMover(ball, body.pos, body.half, body.linVel)
+					end
+				end
+				local evs = SoccerWorld.step(world, ball.prevPos, ball.pos, true)
+				for _, e in evs do
+					if e.kind == "ballReset" then
+						SoccerBall.reset(ball)
+						SoccerBall.setEnabled(ball, false)
+						SoccerWorld.clearHitter(world)
+					elseif e.kind == "kartsReset" then
+						SoccerBall.reset(ball)
+						SoccerBall.setEnabled(ball, true)
+					end
+				end
+				return evs
+			end
+
+			-- 1. Drop into Red pit (STK +11.33, -47.73): pusher_red sweeps to Z=-65 -> Blue scores 1
+			ball.pos = { x = 11.33, y = 0.37, z = -40.5 }
+			ball.prevPos = { x = 11.33, y = 0.37, z = -40.5 }
+			ball.linVel = { x = 0, y = 0, z = -14.0 }
+			SoccerWorld.setBallHitter(world, "blue1")
+			local minYRed = math.huge
+			local scoredBlue = false
+			local tickIdx = 0
+			for _ = 1, 5 * TPS do
+				tickIdx += 1
+				local evs = stepHoleDrop(tickIdx)
+				if ball.enabled then
+					minYRed = math.min(minYRed, ball.pos.y)
+				end
+				for _, e in evs do
+					if e.kind == "goal" and e.team == BLUE then
+						scoredBlue = true
+					end
+				end
+				if scoredBlue then
+					break
+				end
+			end
+			check(minYRed < -4.0, "puck should drop into Red trench, minY=" .. tostring(minYRed))
+			check(scoredBlue, "Red pit should score for Blue")
+			check(SoccerWorld.score(world, BLUE) == 1 and SoccerWorld.score(world, RED) == 0)
+			check(ball.pos.x == 0 and ball.pos.y == 3 and ball.pos.z == 0 and not ball.enabled, "puck reset to center")
+
+			-- Advance past 3 s goal phase
+			while SoccerWorld.isGoalPhase(world) do
+				tickIdx += 1
+				stepHoleDrop(tickIdx)
+			end
+			check(ball.enabled, "puck re-enabled after goal phase")
+
+			-- 2. Drop into Blue pit (STK +11.33, +47.73): pusher_blue sweeps to Z=+65 -> Red scores 1
+			ball.pos = { x = 11.33, y = 0.37, z = 40.5 }
+			ball.prevPos = { x = 11.33, y = 0.37, z = 40.5 }
+			ball.linVel = { x = 0, y = 0, z = 14.0 }
+			SoccerWorld.setBallHitter(world, "red1")
+			local minYBlue = math.huge
+			local scoredRed = false
+			for _ = 1, 5 * TPS do
+				tickIdx += 1
+				local evs = stepHoleDrop(tickIdx)
+				if ball.enabled then
+					minYBlue = math.min(minYBlue, ball.pos.y)
+				end
+				for _, e in evs do
+					if e.kind == "goal" and e.team == RED then
+						scoredRed = true
+					end
+				end
+				if scoredRed then
+					break
+				end
+			end
+			check(minYBlue < -2.0, "puck should drop into Blue trench below deck, minY=" .. tostring(minYBlue))
+			check(scoredRed, "Blue pit should score for Red")
+			check(SoccerWorld.score(world, RED) == 1 and SoccerWorld.score(world, BLUE) == 1)
+			check(ball.pos.x == 0 and ball.pos.y == 3 and ball.pos.z == 0 and not ball.enabled, "puck reset to center")
 		end,
 	},
 }

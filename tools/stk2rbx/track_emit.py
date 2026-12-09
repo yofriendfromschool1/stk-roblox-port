@@ -1644,6 +1644,7 @@ def _chunk_submesh_per_material(
     road_dist_sq = road_dist_m * road_dist_m
     cells: dict[tuple[int, int, int, int, int, int], list[tuple[int, int, int]]] = defaultdict(list)
     fine_floor_keys: set[tuple[int, int, int, int, int, int]] = set()
+    fine_split_keys: set[tuple[int, int, int, int, int, int]] = set()
 
     pos = list(sub_rbx.positions_studs)
     orig_vert_count = len(pos)
@@ -1700,6 +1701,8 @@ def _chunk_submesh_per_material(
                     math.floor(cy_studs / cell_y),
                     math.floor(cz_studs / cell_xz),
                 )
+                if rules.split_concave_bands:
+                    fine_split_keys.add(key)
             elif rules.zone_everything and band == 0 and (road_near or was_sub):
                 cell_xz = min(near_xz, 12.0)
                 cell_y = min(near_y or 4.0, 4.0)
@@ -1712,6 +1715,7 @@ def _chunk_submesh_per_material(
                     math.floor(cz_studs / cell_xz),
                 )
                 fine_floor_keys.add(key)
+                fine_split_keys.add(key)
             else:
                 cx_m = cx_studs * METERS_PER_STUD
                 cz_m = -cz_studs * METERS_PER_STUD
@@ -1727,6 +1731,8 @@ def _chunk_submesh_per_material(
                     math.floor(cy_studs / cell_y) if cell_y else 0,
                     math.floor(cz_studs / cell_xz),
                 )
+                if rules.split_concave_bands and near:
+                    fine_split_keys.add(key)
         else:
             cell = rules.cell_by_material.get(mat_lower, rules.default_cell)
             key = (0, band, wdir, math.floor(cx_studs / cell), 0, math.floor(cz_studs / cell))
@@ -1736,10 +1742,13 @@ def _chunk_submesh_per_material(
     for key in sorted(cells.keys()):
         raw_tris = cells[key]
         is_fine_floor = key in fine_floor_keys
-        should_split = (is_slowdown and rules.split_slowdown_components) or (is_fine_floor and len(raw_tris) > 1)
+        is_fine_split = key in fine_split_keys
+        should_split = (is_slowdown and rules.split_slowdown_components) or (is_fine_split and len(raw_tris) > 1)
         groups = _split_connected_components(raw_tris, pos) if should_split else [raw_tris]
-        if is_fine_floor:
-            groups = [sub_grp for grp in groups for sub_grp in _split_large_floor_group(grp, pos, max_tris=24)]
+        if is_fine_split:
+            groups = [
+                sub_grp for grp in groups for sub_grp in _split_large_floor_group(grp, pos, max_tris=rules.max_floor_tris)
+            ]
         for tri_list in groups:
             remap: dict[int, int] = {}
             local_world: list[Vec3] = []

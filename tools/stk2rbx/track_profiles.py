@@ -40,6 +40,8 @@ class ChunkRules:
     excise_buried_slowdown: bool = True
     split_slowdown_components: bool = True
     extrude_floor_thickness_studs: float = 0.5
+    max_floor_tris: int = 24
+    split_concave_bands: bool = False
 
 
 SANDTRACK_CHUNK_RULES = ChunkRules(
@@ -731,7 +733,16 @@ TEMPLE_PROFILE = TrackProfile(
 HOLE_DROP_PROFILE = TrackProfile(
     track_id="hole_drop",
     alpha_from_materials=True,
-    chunk_rules=ChunkRules(zone_everything=True),
+    chunk_rules=ChunkRules(
+        zone_everything=True,
+        zoned_cells={
+            "stk_genericmetal_a_light.png": (4.0, 4.0, 40.0, 20.0),
+            "gfxglow_white_a.png": (4.0, 4.0, 40.0, 20.0),
+            "stk_lightgraymetal_a.png": (4.0, 4.0, 40.0, 20.0),
+        },
+        max_floor_tris=6,
+        split_concave_bands=True,
+    ),
     display_name="Hole Drop",
     # Upstream scene.xml ambient (1, 1, 3) + sun-diffuse (16, 44, 133) is near-black in Roblox PBR
     # without STK's deferred point-light accumulation (docs/divergences.md).

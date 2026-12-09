@@ -364,6 +364,82 @@ local tests: { TestCase } = {
 			check(puck.linVel.z > 0, "expected positive Z velocity from pusher")
 		end,
 	},
+	{
+		name = "collideMover ignores cyclic IPO wrap-teleport velocity while depenetrating",
+		fn = function()
+			local puck = SoccerBall.create(puckSpec(0, -4.6, 44))
+			SoccerBall.setEnabled(puck, true)
+			local wrapped = SoccerBall.collideMover(puck, { x = 0, y = -5, z = 43.2 }, { x = 20, y = 3, z = 0 }, {
+				x = 0,
+				y = 0,
+				z = -4020,
+			})
+			check(wrapped, "expected depenetration contact")
+			check(puck.pos.z > 44, "expected puck depenetrated forward")
+			check(
+				math.abs(puck.linVel.z) < 1e-6,
+				"expected no wrap-teleport velocity spike, got " .. tostring(puck.linVel.z)
+			)
+		end,
+	},
+	{
+		name = "hole_drop cylinderY puck drops cleanly through recessed pit opening under gravity",
+		fn = function()
+			-- hole_drop/scene.xml:L14-L15 puck, deck at Y=-0.01 with r=5.65m pit at (11.33, 47.73) over trench Y=-5.00
+			local holeQuery: KartSolver.WorldQuery = {
+				raycast = function(origin: any, dir: any, length: number): any
+					if dir.y >= -1e-9 then
+						return nil
+					end
+					local function tryPlane(yPlane: number, mat: string, inHoleCheck: boolean): any
+						local t = (yPlane - origin.y) / dir.y
+						if t < 0 or t > length then
+							return nil
+						end
+						local hx = origin.x + dir.x * t
+						local hz = origin.z + dir.z * t
+						if inHoleCheck then
+							local dx, dz = hx - 11.33, hz - 47.73
+							if dx * dx + dz * dz < 5.65 * 5.65 then
+								return nil
+							end
+						end
+						return {
+							distance = t,
+							point = { x = hx, y = yPlane, z = hz },
+							normal = { x = 0, y = 1, z = 0 },
+							materialName = mat,
+						}
+					end
+					local deckHit = tryPlane(-0.01, "stk_genericMetal_a_light.png", true)
+					if deckHit ~= nil then
+						return deckHit
+					end
+					return tryPlane(-5.0, "stk_lightGrayMetal_a_reset.png", false)
+				end,
+			}
+			local hdPuck = SoccerBall.create({
+				id = "Puck",
+				shape = "cylinderY",
+				mass = 20,
+				friction = 0.5,
+				restitution = 0.6,
+				linearDamping = 0,
+				angularDamping = 0.9,
+				linearFactor = { x = 1, y = 1, z = 1 },
+				angularFactor = { x = 0, y = 1, z = 0 },
+				pos = { x = 11.33, y = 0.368, z = 39.0 },
+				halfExtents = { x = 0.893745, y = 0.377799, z = 0.893745 },
+			})
+			SoccerBall.setEnabled(hdPuck, true)
+			hdPuck.linVel.z = 12.0
+			for _ = 1, math.floor(4.5 / DT + 0.5) do
+				SoccerBall.step(hdPuck, holeQuery, DT)
+			end
+			check(hdPuck.pos.y < -4.0, "expected puck to drop below deck into trench, got Y=" .. tostring(hdPuck.pos.y))
+			approx(hdPuck.pos.y, -5.0 + 0.377799, 0.02, "puck settled on trench floor")
+		end,
+	},
 }
 
 return tests

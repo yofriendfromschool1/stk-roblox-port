@@ -3643,6 +3643,68 @@ class TestArenaSoccerExport(unittest.TestCase):
         self.assertTrue(_skip_for_forward_track(flood_el))
         self.assertFalse(_skip_for_forward_track(no_flood_el))
 
+    def test_hole_drop_goal_openings_have_no_convex_hull_bridge(self) -> None:
+        """No hole_drop collision chunk convex hull may bridge across the 4 goal pit openings."""
+        import math
+        from tools.stk2rbx.track_emit import build_track_collision_chunks
+        from tools.stk2rbx.track_profiles import get_profile
+
+        track_dir = Path(__file__).resolve().parents[3] / "stk-assets" / "tracks" / "hole_drop"
+        assets_root = track_dir.parents[1]
+        if not track_dir.is_dir():
+            self.skipTest("stk-assets/tracks/hole_drop not present")
+
+        def convex_hull_2d(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+            pts = sorted({(round(x, 4), round(z, 4)) for x, z in pts})
+            if len(pts) <= 2:
+                return pts
+            def cross(o: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+                return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+            lower: list[tuple[float, float]] = []
+            for p in pts:
+                while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+                    lower.pop()
+                lower.append(p)
+            upper: list[tuple[float, float]] = []
+            for p in reversed(pts):
+                while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+                    upper.pop()
+                upper.append(p)
+            return lower[:-1] + upper[:-1]
+
+        def pt_in_convex(x: float, z: float, hull: list[tuple[float, float]]) -> bool:
+            if len(hull) < 3:
+                return False
+            for i in range(len(hull)):
+                a, b = hull[i], hull[(i + 1) % len(hull)]
+                if (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) < -1e-6:
+                    return False
+            return True
+
+        chunks = build_track_collision_chunks(track_dir, get_profile("hole_drop"), assets_root)
+        holes_rbx = [(-11.33, -47.73), (11.33, -47.73), (-11.33, 47.73), (11.33, 47.73)]
+        intrusions: list[tuple[str, float, tuple[float, float]]] = []
+        for ch in chunks:
+            cx, cy, cz = ch["center"]
+            vs = ch["verts"]
+            ys = [cy + vs[i + 1] for i in range(0, len(vs), 3)]
+            if max(ys) < -4.8 or min(ys) > 2.0:
+                continue
+            pts2d = [(cx + vs[i], cz + vs[i + 2]) for i in range(0, len(vs), 3)]
+            xs = [p[0] for p in pts2d]
+            zs = [p[1] for p in pts2d]
+            hull = convex_hull_2d(pts2d)
+            for hx, hz in holes_rbx:
+                if max(xs) < hx - 5.5 or min(xs) > hx + 5.5 or max(zs) < hz - 5.5 or min(zs) > hz + 5.5:
+                    continue
+                for ix in range(-10, 11):
+                    for iz in range(-10, 11):
+                        r = math.hypot(ix * 0.5, iz * 0.5)
+                        if r <= 5.4 and pt_in_convex(hx + ix * 0.5, hz + iz * 0.5, hull):
+                            intrusions.append((ch["material"], round(r, 2), (hx, hz)))
+                            break
+        self.assertEqual(intrusions, [], f"Convex hull bridged hole opening: {intrusions[:5]}")
+
 
 if __name__ == "__main__":
     unittest.main()
