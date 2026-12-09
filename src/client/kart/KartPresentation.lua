@@ -69,7 +69,6 @@ export type OriginalPartColor = {
 export type HeadlightLampVisual = {
 	lensPart: Part,
 	spotLight: SpotLight,
-	beam: Beam,
 	localCf: CFrame,
 	localPos: Vector3,
 }
@@ -585,10 +584,10 @@ function KartPresentation.create(
 	for i, spec in headlightSpecs do
 		local lampColor = Color3.fromRGB(spec.color[1], spec.color[2], spec.color[3])
 		local lensPart = Instance.new("Part")
-		lensPart.Name = "HeadlightLens_" .. tostring(i)
-		lensPart.Shape = Enum.PartType.Ball
-		lensPart.Size = Vector3.new(0.14, 0.14, 0.10)
-		lensPart.Material = Enum.Material.Neon
+		lensPart.Name = "HeadlightAnchor_" .. tostring(i)
+		lensPart.Shape = Enum.PartType.Block
+		lensPart.Size = Vector3.new(0.05, 0.05, 0.05)
+		lensPart.Material = Enum.Material.SmoothPlastic
 		lensPart.Color = lampColor
 		lensPart.Anchored = true
 		lensPart.CanCollide = false
@@ -610,44 +609,16 @@ function KartPresentation.create(
 		spot.Enabled = false
 		spot.Parent = lensPart
 
-		local att0 = Instance.new("Attachment")
-		att0.Name = "BeamStart"
-		att0.Position = Vector3.zero
-		att0.Parent = lensPart
-
-		local att1 = Instance.new("Attachment")
-		att1.Name = "BeamEnd"
-		att1.Position = Vector3.new(0, -0.35, -6.5)
-		att1.Parent = lensPart
-
-		local beam = Instance.new("Beam")
-		beam.Name = "HeadlightBeam_" .. tostring(i)
-		beam.Attachment0 = att0
-		beam.Attachment1 = att1
-		beam.FaceCamera = true
-		beam.LightEmission = 1.0
-		beam.LightInfluence = 0.0
-		beam.Width0 = 0.22
-		beam.Width1 = 2.4
-		beam.Color = ColorSequence.new(lampColor)
-		beam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0.0, 0.74),
-			NumberSequenceKeypoint.new(1.0, 1.0),
-		})
-		beam.Enabled = false
-		beam.Parent = lensPart
-
 		local lPos = Vector3.new(
 			Units.metersToStuds(spec.pos[1]),
 			Units.metersToStuds(spec.pos[2]),
-			Units.metersToStuds(spec.pos[3])
+			Units.metersToStuds(spec.pos[3]) - HeadlightState.SPOT_FORWARD_OFFSET
 		)
 		table.insert(headlights, {
 			lensPart = lensPart,
 			spotLight = spot,
-			beam = beam,
 			localPos = lPos,
-			localCf = CFrame.new(lPos) * CFrame.Angles(math.rad(-6), 0, 0),
+			localCf = CFrame.new(lPos) * CFrame.Angles(math.rad(HeadlightState.SPOT_PITCH_DEG), 0, 0),
 		})
 	end
 
@@ -993,7 +964,8 @@ function KartPresentation.update(
 	end
 	for _, lamp in visuals.headlights do
 		local lp = lamp.localPos
-		local posCf = CFrame.new(lp.X, lp.Y * squashScaleY, lp.Z) * CFrame.Angles(math.rad(-6), 0, 0)
+		local posCf = CFrame.new(lp.X, lp.Y * squashScaleY, lp.Z)
+			* CFrame.Angles(math.rad(HeadlightState.SPOT_PITCH_DEG), 0, 0)
 		lamp.lensPart.CFrame = kartOriginCf * posCf
 	end
 end
@@ -1006,8 +978,7 @@ function KartPresentation.setHeadlights(visual: VisualKart, enabled: boolean)
 	visual.model:SetAttribute("OpenKartHeadlightsOn", enabled)
 	for _, lamp in visual.headlights do
 		lamp.spotLight.Enabled = enabled
-		lamp.beam.Enabled = enabled
-		lamp.lensPart.Transparency = if enabled then 0.12 else 1.0
+		lamp.lensPart.Transparency = 1.0
 	end
 end
 

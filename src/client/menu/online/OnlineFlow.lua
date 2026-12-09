@@ -51,6 +51,10 @@ export type Handle = {
 	confirmKart: (kartId: string) -> (),
 	-- Leaves the lobby room and returns to the hub (back button / gamepad B).
 	leaveLobby: () -> (),
+	-- Back from Kart Select -> returns to the Lobby Room without leaving the server.
+	backToLobby: () -> (),
+	-- Back from Track Voting -> returns to Kart Select without leaving the server.
+	backToKartSelect: () -> (),
 	getSnapshot: () -> LobbyState.PublicLobbySnapshot?,
 	destroy: () -> (),
 }
@@ -64,12 +68,14 @@ function OnlineFlow.create(args: Args): Handle
 	local latest: LobbyState.PublicLobbySnapshot? = nil
 	local activeScreen = ""
 	local destroyed = false
+	local backedOutToLobby = false
+	local unbindKartBack: (() -> ())? = nil
 
-	local function localPlayerAdmitted(snap: LobbyState.PublicLobbySnapshot): boolean
+	local function localPlayerSelecting(snap: LobbyState.PublicLobbySnapshot): boolean
 		local uid = OnlineNet.localUserId()
 		for _, p in ipairs(snap.players) do
 			if p.userId == uid then
-				return p.admitted
+				return p.admitted and p.waitingInLobby ~= true
 			end
 		end
 		return false
@@ -98,11 +104,28 @@ function OnlineFlow.create(args: Args): Handle
 	end
 
 	local function leaveLobby()
+		backedOutToLobby = false
 		OnlineNet.fire("LEAVE_LOBBY")
 		latest = nil
 		navigate(function()
 			menuState.onlineSelection = false
 			menuState.screen = "ONLINE_HUB"
+		end)
+	end
+
+	local function backToKartSelect()
+		OnlineNet.fire("RETRACT_VOTE")
+		navigate(function()
+			menuState.onlineSelection = true
+			MenuFlow.back(menuState)
+		end)
+	end
+
+	local function backToLobby()
+		backedOutToLobby = true
+		OnlineNet.fire("BACK_TO_LOBBY")
+		navigate(function()
+			MenuFlow.endOnlineSelection(menuState)
 		end)
 	end
 
@@ -118,7 +141,7 @@ function OnlineFlow.create(args: Args): Handle
 	local serverList = ServerSelectionScreen.build(args.frames.serverList, ctx, args.goBack)
 	local create = CreateServerScreen.build(args.frames.create, ctx, args.goBack)
 	local lobbyScreen = NetworkLobbyScreen.build(args.frames.lobby, ctx, leaveLobby)
-	local tracks = OnlineTracksScreen.build(args.frames.tracks, ctx, leaveLobby)
+	local tracks = OnlineTracksScreen.build(args.frames.tracks, ctx, backToKartSelect)
 
 	-- Online kart select (network_karts.stkgui:L70): the existing KART screen plus a "Remaining time" bar.
 	local kartTimer = OnlineWidgets.timerBar(
@@ -147,8 +170,16 @@ function OnlineFlow.create(args: Args): Handle
 	local function onSnapshot(snap: LobbyState.PublicLobbySnapshot)
 		latest = snap
 		local selecting = snap.phase == "VOTING" and snap.voting.active
+		if not selecting then
+			backedOutToLobby = false
+		end
 		if selecting then
-			if localPlayerAdmitted(snap) and not menuState.onlineSelection and menuState.screen == "LOBBY" then
+			if
+				localPlayerSelecting(snap)
+				and not backedOutToLobby
+				and not menuState.onlineSelection
+				and menuState.screen == "LOBBY"
+			then
 				navigate(function()
 					MenuFlow.beginOnlineSelection(menuState)
 				end)
@@ -204,6 +235,10 @@ function OnlineFlow.create(args: Args): Handle
 			end)
 		end,
 		onScreenChanged = function(screen: string)
+			if unbindKartBack ~= nil and (screen ~= "KART" or not menuState.onlineSelection) then
+				unbindKartBack()
+				unbindKartBack = nil
+			end
 			if screen ~= activeScreen then
 				local previous = screenHandles[activeScreen]
 				if previous ~= nil then
@@ -217,6 +252,9 @@ function OnlineFlow.create(args: Args): Handle
 					OnlineGamepad.focus(nil)
 				end
 			end
+			if screen == "KART" and menuState.onlineSelection and unbindKartBack == nil then
+				unbindKartBack = OnlineGamepad.bindBack("OpenKartOnlineKartBack", backToLobby)
+			end
 			applyKartMode()
 		end,
 		confirmKart = function(kartId: string)
@@ -227,11 +265,17 @@ function OnlineFlow.create(args: Args): Handle
 			end)
 		end,
 		leaveLobby = leaveLobby,
+		backToLobby = backToLobby,
+		backToKartSelect = backToKartSelect,
 		getSnapshot = function()
 			return latest
 		end,
 		destroy = function()
 			destroyed = true
+			if unbindKartBack ~= nil then
+				unbindKartBack()
+				unbindKartBack = nil
+			end
 			stopListening()
 			heartbeat:Disconnect()
 			for _, handle in pairs(screenHandles) do

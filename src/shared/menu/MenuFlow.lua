@@ -769,11 +769,16 @@ function MenuFlow.back(state: MenuState): ()
 		state.config.gpId = nil
 		state.screen = "MODE"
 	elseif state.screen == "KART" then
-		-- Back from a chosen cup returns to the cup list
-		if state.config.gpId ~= nil then
-			state.config.gpId = ""
+		if state.onlineSelection then
+			state.onlineSelection = false
+			state.screen = "LOBBY"
+		else
+			-- Back from a chosen cup returns to the cup list
+			if state.config.gpId ~= nil then
+				state.config.gpId = ""
+			end
+			state.screen = "TRACK"
 		end
-		state.screen = "TRACK"
 	elseif state.screen == "CONFIG" or state.screen == "ONLINE_TRACKS" then
 		state.screen = "KART"
 	end

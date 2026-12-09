@@ -115,6 +115,7 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 	local profileStoreCache: DataStoreLike? = nil
 	local leaderboardStoreCache: OrderedDataStoreLike? = nil
 	local warnedOnce = false
+	local cloudDisabled = false
 
 	local sessionProfiles: { [number]: RankingEngine.RankingProfile } = {}
 	local rankByUid: { [number]: number } = {}
@@ -142,12 +143,34 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 		end
 	end
 
+	local function isPermanentCloudError(err: any): boolean
+		local s = tostring(err)
+		return string.find(s, "Studio", 1, true) ~= nil
+			or string.find(s, "API Services", 1, true) ~= nil
+			or string.find(s, "not published", 1, true) ~= nil
+			or string.find(s, "403", 1, true) ~= nil
+	end
+
 	local function withRetry<T>(opName: string, fn: () -> T): (boolean, T?)
+		if cloudDisabled then
+			return false, nil
+		end
 		local attempts = #RETRY_DELAYS + 1
 		for attempt = 1, attempts do
 			local ok, res = pcall(fn)
 			if ok then
 				return true, res
+			end
+			if isPermanentCloudError(res) then
+				cloudDisabled = true
+				logWarnOnce(
+					string.format(
+						"[RankingStore] DataStore %s unavailable; using session fallback (%s)",
+						opName,
+						tostring(res)
+					)
+				)
+				return false, nil
 			end
 			if attempt < attempts then
 				backend.wait(RETRY_DELAYS[attempt])
@@ -165,6 +188,9 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 	end
 
 	local function getProfileStore(): DataStoreLike?
+		if cloudDisabled then
+			return nil
+		end
 		if profileStoreCache ~= nil then
 			return profileStoreCache
 		end
@@ -177,6 +203,9 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 	end
 
 	local function getLeaderboardStore(): OrderedDataStoreLike?
+		if cloudDisabled then
+			return nil
+		end
 		if leaderboardStoreCache ~= nil then
 			return leaderboardStoreCache
 		end

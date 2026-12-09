@@ -622,7 +622,7 @@ makeBackButton(modeScreen, goBack)
 makeBackButton(trackScreen, goBack)
 makeBackButton(kartScreen, function()
 	if menuState.onlineSelection and onlineFlow ~= nil then
-		onlineFlow.leaveLobby()
+		onlineFlow.backToLobby()
 	else
 		goBack()
 	end

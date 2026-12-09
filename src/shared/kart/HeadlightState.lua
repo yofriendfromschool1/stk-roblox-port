@@ -21,6 +21,10 @@ export type Controller = {
 
 local HeadlightState = {}
 
+-- Forward SpotLight placement & pitch (kart_model.cpp:L595-L619, STK 1.5 rev 18627).
+HeadlightState.SPOT_PITCH_DEG = -8
+HeadlightState.SPOT_FORWARD_OFFSET = 0.08
+
 -- Dark/cave tracks where STK track.xml has is-during-day="Y" or dim enclosed lighting (divergences.md).
 HeadlightState.DARK_TRACK_IDS = table.freeze({
 	ancient_colosseum_labyrinth = true,
@@ -72,10 +76,10 @@ function HeadlightState.resolveSpecs(kartId: string, widthM: number, heightM: nu
 	if xmlLamps ~= nil and #xmlLamps > 0 then
 		local out: { LampSpec } = {}
 		local count = #xmlLamps
-		local brightness = math.clamp(2.4 / math.max(1, count * 0.55), 1.75, 2.8)
+		local brightness = math.clamp(1.65 / math.max(1, count * 0.65), 1.1, 1.75)
 		for _, xl in xmlLamps do
-			local angleDeg = math.clamp(xl.outerConeDeg, 55, 80)
-			local range = math.clamp(xl.radius * 9.0, 42, 56)
+			local angleDeg = math.clamp(xl.outerConeDeg, 55, 72)
+			local range = math.clamp(xl.radius * 8.5, 38, 50)
 			local c = xl.color
 			-- Ensure very dark tinted xml colors stay readable as actual illumination
 			local peak = math.max(c[1] or 0, c[2] or 0, c[3] or 0, 1)
@@ -102,16 +106,16 @@ function HeadlightState.resolveSpecs(kartId: string, widthM: number, heightM: nu
 		{
 			pos = { -xOff, yOff, zOff },
 			color = { DEFAULT_COLOR[1], DEFAULT_COLOR[2], DEFAULT_COLOR[3] },
-			angleDeg = 65,
-			range = 48,
-			brightness = 2.1,
+			angleDeg = 64,
+			range = 44,
+			brightness = 1.3,
 		},
 		{
 			pos = { xOff, yOff, zOff },
 			color = { DEFAULT_COLOR[1], DEFAULT_COLOR[2], DEFAULT_COLOR[3] },
-			angleDeg = 65,
-			range = 48,
-			brightness = 2.1,
+			angleDeg = 64,
+			range = 44,
+			brightness = 1.3,
 		},
 	}
 end

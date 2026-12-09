@@ -126,10 +126,11 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		battleSpinner.setText(OnlineLayoutMath.BATTLE_MODES[battleIndex].label)
 
 		local eligible = canBeRanked()
-		rankedCheck.button.Visible = not isBattle
-		rankedCaption.Visible = not isBattle
+		rankedCheck.button.Visible = true
+		rankedCaption.Visible = true
 		rankedCheck.setChecked(eligible and ranked)
 		rankedCheck.button.Active = eligible
+		rankedCheck.button.Selectable = eligible
 		if #passwordBox.Text > 0 then
 			rankedCaption.Text = "Unranked (private server)"
 			rankedCaption.TextColor3 = OnlineWidgets.DIM
@@ -137,7 +138,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 			rankedCaption.Text = "Unranked (mode not ranked)"
 			rankedCaption.TextColor3 = OnlineWidgets.DIM
 		else
-			rankedCaption.Text = if ranked then "Ranked server (affects rating)" else "Unranked server"
+			rankedCaption.Text = if ranked then "Ranked Match (affects rating)" else "Unranked Match"
 			rankedCaption.TextColor3 = OnlineWidgets.WHITE
 		end
 	end
@@ -193,8 +194,8 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"DifficultyRibbon",
 		CreateServerScreen.DIFFICULTIES,
-		UDim2.fromScale(0.52, 0.085),
-		UDim2.fromScale(0.45, 0.235),
+		UDim2.fromScale(0.52, 0.08),
+		UDim2.fromScale(0.45, 0.21),
 		ctx,
 		function(id: string)
 			difficulty = id :: MenuFlow.Difficulty
@@ -205,8 +206,8 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"Caption_Mode",
 		"Game mode",
-		UDim2.fromScale(0.52, 0.33),
-		UDim2.fromScale(0.45, 0.06),
+		UDim2.fromScale(0.52, 0.30),
+		UDim2.fromScale(0.45, 0.055),
 		{ maxSize = 16 }
 	)
 	local modeRibbon: OnlineWidgets.Ribbon
@@ -214,8 +215,8 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"GameModeRibbon",
 		CreateServerScreen.MODES,
-		UDim2.fromScale(0.52, 0.39),
-		UDim2.fromScale(0.45, 0.265),
+		UDim2.fromScale(0.52, 0.355),
+		UDim2.fromScale(0.45, 0.22),
 		ctx,
 		function(id: string)
 			raceType = if id == OnlineLayoutMath.BATTLE_RIBBON_ID
@@ -230,15 +231,15 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		panel,
 		"Caption_BattleMode",
 		"Battle mode",
-		UDim2.fromScale(0.52, 0.655),
-		UDim2.fromScale(0.45, 0.055),
+		UDim2.fromScale(0.52, 0.585),
+		UDim2.fromScale(0.45, 0.05),
 		{ maxSize = 16 }
 	)
 	battleSpinner = SkinWidgets.makeSpinner(
 		panel,
 		"BattleModeSpinner",
-		UDim2.fromScale(0.52, 0.71),
-		UDim2.new(0.45, 0, 0, 42),
+		UDim2.fromScale(0.52, 0.64),
+		UDim2.new(0.45, 0, 0, 38),
 		false,
 		ctx.trackConn,
 		function(step: number)
@@ -251,7 +252,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	rankedCheck = SkinWidgets.makeCheckbox(
 		panel,
 		"RankedCheckbox",
-		UDim2.fromScale(0.52, 0.70),
+		UDim2.fromScale(0.52, 0.80),
 		28,
 		ctx.trackConn,
 		function()
@@ -266,8 +267,8 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	rankedCaption = OnlineWidgets.label(
 		panel,
 		"Caption_Ranked",
-		"Ranked server (affects rating)",
-		UDim2.new(0.52, 36, 0.695, 0),
+		"Ranked Match (affects rating)",
+		UDim2.new(0.52, 36, 0.795, 0),
 		UDim2.new(0.45, -36, 0, 32),
 		{ maxSize = 15 }
 	)

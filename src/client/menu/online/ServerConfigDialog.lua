@@ -66,8 +66,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"DifficultyRibbon",
 		CreateServerScreen.DIFFICULTIES,
-		UDim2.fromScale(0.05, 0.20),
-		UDim2.fromScale(0.90, 0.22),
+		UDim2.fromScale(0.05, 0.18),
+		UDim2.fromScale(0.90, 0.20),
 		ctx,
 		function(id: string)
 			difficulty = id :: MenuFlow.Difficulty
@@ -79,8 +79,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"ModeCaption",
 		"Game mode",
-		UDim2.fromScale(0.05, 0.44),
-		UDim2.fromScale(0.4, 0.06),
+		UDim2.fromScale(0.05, 0.39),
+		UDim2.fromScale(0.4, 0.055),
 		{ maxSize = 16 }
 	)
 	local aiSpinner: SkinWidgets.Spinner
@@ -112,15 +112,16 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		battleSpinner.setText(OnlineLayoutMath.BATTLE_MODES[battleIndex].label)
 
 		local eligible = canBeRanked()
-		rankedCheck.button.Visible = not isBattle
-		rankedCaption.Visible = not isBattle
+		rankedCheck.button.Visible = true
+		rankedCaption.Visible = true
 		rankedCheck.setChecked(eligible and ranked)
 		rankedCheck.button.Active = eligible
+		rankedCheck.button.Selectable = eligible
 		rankedCaption.Text = if hasPassword
-			then "Unranked (private)"
-			elseif raceType ~= "NORMAL_RACE" and raceType ~= "TIME_TRIAL" then "Unranked (mode)"
-			elseif ranked then "Ranked server"
-			else "Unranked server"
+			then "Unranked (private server)"
+			elseif raceType ~= "NORMAL_RACE" and raceType ~= "TIME_TRIAL" then "Unranked (mode not ranked)"
+			elseif ranked then "Ranked Match (affects rating)"
+			else "Unranked Match"
 		rankedCaption.TextColor3 = if eligible then OnlineWidgets.WHITE else OnlineWidgets.DIM
 	end
 	local modeRibbon: OnlineWidgets.Ribbon
@@ -128,8 +129,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"GameModeRibbon",
 		CreateServerScreen.MODES,
-		UDim2.fromScale(0.05, 0.50),
-		UDim2.fromScale(0.90, 0.22),
+		UDim2.fromScale(0.05, 0.445),
+		UDim2.fromScale(0.90, 0.20),
 		ctx,
 		function(id: string)
 			raceType = if id == OnlineLayoutMath.BATTLE_RIBBON_ID
@@ -143,23 +144,23 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"AiCaption",
 		"Number of AI karts",
-		UDim2.fromScale(0.05, 0.745),
-		UDim2.fromScale(0.40, 0.06),
-		{ maxSize = 16 }
+		UDim2.fromScale(0.05, 0.655),
+		UDim2.fromScale(0.40, 0.05),
+		{ maxSize = 15 }
 	)
 	battleCaption = OnlineWidgets.label(
 		card,
 		"BattleCaption",
 		"Battle mode",
-		UDim2.fromScale(0.55, 0.745),
-		UDim2.fromScale(0.40, 0.06),
-		{ maxSize = 16 }
+		UDim2.fromScale(0.55, 0.655),
+		UDim2.fromScale(0.40, 0.05),
+		{ maxSize = 15 }
 	)
 	battleSpinner = SkinWidgets.makeSpinner(
 		card,
 		"BattleModeSpinner",
-		UDim2.fromScale(0.55, 0.805),
-		UDim2.new(0.40, 0, 0, 42),
+		UDim2.fromScale(0.55, 0.705),
+		UDim2.new(0.40, 0, 0, 38),
 		false,
 		ctx.trackConn,
 		function(step: number)
@@ -172,8 +173,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 	aiSpinner = SkinWidgets.makeSpinner(
 		card,
 		"AiKartsSpinner",
-		UDim2.fromScale(0.05, 0.805),
-		UDim2.new(0.40, 0, 0, 42),
+		UDim2.fromScale(0.05, 0.705),
+		UDim2.new(0.40, 0, 0, 38),
 		false,
 		ctx.trackConn,
 		function(step: number)
@@ -186,7 +187,7 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 	rankedCheck = SkinWidgets.makeCheckbox(
 		card,
 		"RankedCheckbox",
-		UDim2.fromScale(0.55, 0.81),
+		UDim2.fromScale(0.05, 0.815),
 		28,
 		ctx.trackConn,
 		function()
@@ -201,9 +202,9 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 	rankedCaption = OnlineWidgets.label(
 		card,
 		"RankedCaption",
-		"Ranked server",
-		UDim2.new(0.55, 36, 0.805, 0),
-		UDim2.new(0.40, -36, 0, 32),
+		"Ranked Match (affects rating)",
+		UDim2.new(0.05, 36, 0.81, 0),
+		UDim2.new(0.90, -36, 0, 32),
 		{ maxSize = 15 }
 	)
 

@@ -23,6 +23,7 @@ local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OnlineLayoutMath = require(Shared.ui.OnlineLayoutMath)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
+local VoteResolver = require(Shared.net.VoteResolver)
 
 local OnlineTracksScreen = {}
 
@@ -33,7 +34,7 @@ export type Handle = {
 	tick: () -> (),
 }
 
-local VOTE_ROW_HEIGHT = 40
+local VOTE_ROW_HEIGHT = 44
 local IDLE_BANNER = "If all players vote the same track, laps, and direction, the race starts in 5 seconds!"
 
 type TrackCell = { id: string, name: string, image: string }
@@ -196,8 +197,16 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		"VotesTitle",
 		"Votes",
 		UDim2.fromScale(0.05, 0.02),
-		UDim2.fromScale(0.9, 0.09),
+		UDim2.fromScale(0.45, 0.09),
 		{ title = true, maxSize = 20 }
+	)
+	OnlineWidgets.label(
+		right,
+		"VotesCopyHint",
+		"Tap to copy",
+		UDim2.fromScale(0.50, 0.02),
+		UDim2.fromScale(0.45, 0.09),
+		{ align = Enum.TextXAlignment.Right, color = OnlineWidgets.DIM, maxSize = 13 }
 	)
 	local voteScroll = Instance.new("ScrollingFrame")
 	voteScroll.Name = "VoteList"
@@ -375,7 +384,8 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	end))
 
 	local function renderVotes(s: LobbyState.PublicLobbySnapshot, force: boolean?)
-		local keyParts: { string } = {}
+		local localUid = localVoteId()
+		local keyParts: { string } = { tostring(localUid) }
 		for _, p in ipairs(s.players) do
 			local vote = s.voting.votes[p.userId]
 			table.insert(
@@ -397,7 +407,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		end
 		lastVotesKey = votesKey
 		for _, child in ipairs(voteScroll:GetChildren()) do
-			if child:IsA("Frame") then
+			if child:IsA("GuiObject") then
 				child:Destroy()
 			end
 		end
@@ -406,18 +416,71 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			if p.admitted then
 				order += 1
 				local vote = s.voting.votes[p.userId]
-				local row = Instance.new("Frame")
+				local canCopy = (vote ~= nil) and (p.userId ~= localUid)
+				local baseTransp = if order % 2 == 0 then 0.9 else 0.95
+				local row = Instance.new("TextButton")
 				row.Name = "Vote_" .. tostring(p.userId)
 				row.LayoutOrder = order
 				row.Size = UDim2.new(1, -8, 0, VOTE_ROW_HEIGHT)
 				row.BackgroundColor3 = OnlineWidgets.WHITE
-				row.BackgroundTransparency = if order % 2 == 0 then 0.9 else 0.95
+				row.BackgroundTransparency = baseTransp
 				row.BorderSizePixel = 0
+				row.Text = ""
+				row.AutoButtonColor = false
+				row.Active = canCopy
+				row.Selectable = canCopy
 				row.ZIndex = 11
 				row.Parent = voteScroll
 				local corner = Instance.new("UICorner")
 				corner.CornerRadius = UDim.new(0, 6)
 				corner.Parent = row
+				local stroke = Instance.new("UIStroke")
+				stroke.Color = OnlineWidgets.ACCENT
+				stroke.Thickness = 2
+				stroke.Transparency = 1
+				stroke.Parent = row
+				if canCopy then
+					ctx.enforceMinTarget(row)
+					local function setHover(hovered: boolean)
+						stroke.Transparency = if hovered then 0 else 1
+						row.BackgroundColor3 = if hovered then OnlineWidgets.ACCENT else OnlineWidgets.WHITE
+						row.BackgroundTransparency = if hovered then 0.78 else baseTransp
+					end
+					ctx.trackConn(row.MouseEnter:Connect(function()
+						setHover(true)
+					end))
+					ctx.trackConn(row.MouseLeave:Connect(function()
+						setHover(false)
+					end))
+					ctx.trackConn(row.SelectionGained:Connect(function()
+						setHover(true)
+					end))
+					ctx.trackConn(row.SelectionLost:Connect(function()
+						setHover(false)
+					end))
+					local targetUid = p.userId
+					ctx.trackConn(row.Activated:Connect(function()
+						local currentSnap = snap
+						if currentSnap == nil then
+							return
+						end
+						local copied = VoteResolver.copyVote(currentSnap.voting.votes, localVoteId(), targetUid)
+						if copied == nil then
+							return
+						end
+						myTrack = copied.trackId
+						laps = math.clamp(copied.laps, OnlineLayoutMath.LAPS_MIN, OnlineLayoutMath.LAPS_MAX)
+						reverse = copied.reverse
+						lapsSpinner.setText(tostring(laps))
+						reverseCheck.setChecked(reverse)
+						local idx = table.find(currentSnap.voting.candidates, copied.trackId)
+						if idx ~= nil then
+							page = math.ceil(idx / math.max(perPage(), 1))
+						end
+						cast()
+						renderGrid(true)
+					end))
+				end
 
 				local kart = Instance.new("ImageLabel")
 				kart.Name = "KartIcon"
@@ -427,6 +490,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				kart.BackgroundTransparency = 1
 				kart.Image = SkinIconResolver.getKartIcon(p.kartId, ClassicSkin.getSkin())
 				kart.ScaleType = Enum.ScaleType.Fit
+				kart.Active = false
 				kart.ZIndex = 13
 				kart.Parent = row
 
@@ -439,6 +503,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 					{ maxSize = 15, color = if vote ~= nil then OnlineWidgets.WHITE else OnlineWidgets.DIM }
 				)
 				who.TextTruncate = Enum.TextTruncate.AtEnd
+				who.Active = false
 
 				if vote ~= nil then
 					local thumb = Instance.new("ImageLabel")
@@ -448,6 +513,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 					thumb.Size = UDim2.fromOffset(44, 30)
 					thumb.BackgroundTransparency = 1
 					thumb.ScaleType = Enum.ScaleType.Crop
+					thumb.Active = false
 					thumb.ZIndex = 13
 					thumb.Image = MenuIcons.RandomKart
 					for _, cell in ipairs(trackCells({ vote.trackId })) do
@@ -458,7 +524,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 					thumbCorner.Parent = thumb
 					thumb.Parent = row
 
-					OnlineWidgets.label(
+					local lapsLbl = OnlineWidgets.label(
 						row,
 						"Laps",
 						tostring(vote.laps),
@@ -466,7 +532,8 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 						UDim2.fromOffset(24, VOTE_ROW_HEIGHT),
 						{ align = Enum.TextXAlignment.Center, maxSize = 15, title = true }
 					)
-					OnlineWidgets.label(
+					lapsLbl.Active = false
+					local dirLbl = OnlineWidgets.label(
 						row,
 						"Direction",
 						if vote.reverse then "Rev" else "Fwd",
@@ -478,8 +545,9 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 							color = if vote.reverse then OnlineWidgets.ACCENT else OnlineWidgets.DIM,
 						}
 					)
+					dirLbl.Active = false
 				else
-					OnlineWidgets.label(
+					local pendingLbl = OnlineWidgets.label(
 						row,
 						"Pending",
 						"...",
@@ -487,6 +555,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 						UDim2.fromOffset(54, VOTE_ROW_HEIGHT),
 						{ align = Enum.TextXAlignment.Center, maxSize = 15, color = OnlineWidgets.DIM }
 					)
+					pendingLbl.Active = false
 				end
 			end
 		end

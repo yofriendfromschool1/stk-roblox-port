@@ -30,6 +30,7 @@ type ServerEntry = {
 	aiCount: number,
 	hasPassword: boolean,
 	ranked: boolean?,
+	isRanked: boolean?,
 	hostName: string,
 	playerCount: number,
 }
@@ -114,18 +115,26 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 		end)
 		local rows: { OnlineWidgets.Row } = {}
 		for _, entry in ipairs(visible) do
+			local isRanked = (entry.isRanked == true or entry.ranked == true)
+				and not entry.hasPassword
+				and (entry.raceType == "NORMAL_RACE" or entry.raceType == "TIME_TRIAL")
 			table.insert(rows, {
 				id = entry.lobbyId,
 				cells = {
-					if entry.ranked == true and not entry.hasPassword
-						then ("[Ranked] " .. entry.serverName)
-						else entry.serverName,
+					entry.serverName,
 					MODE_LABELS[entry.raceType] or entry.raceType,
+					if isRanked then "Ranked" else "Unranked",
 					string.format("%d/%d", entry.playerCount, entry.maxPlayers),
 					DIFFICULTY_LABELS[entry.difficulty] or entry.difficulty,
 				},
 				locked = entry.hasPassword,
 				dim = entry.playerCount >= entry.maxPlayers,
+				cellColors = {
+					[3] = if isRanked then Color3.fromRGB(255, 215, 90) else OnlineWidgets.DIM,
+				},
+				cellBold = {
+					[3] = isRanked,
+				},
 			})
 		end
 		serverTable.setRows(rows)

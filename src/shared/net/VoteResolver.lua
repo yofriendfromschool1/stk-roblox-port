@@ -180,4 +180,21 @@ function VoteResolver.pickWinner(
 	return nil, nil
 end
 
+-- ported from tracks_screen.cpp:L69-L96 (STK 1.5 rev 18627): clicking another player's row in the
+-- vote list copies their { trackId, laps, reverse }. Clicking your own row or an unvoted row is a no-op.
+function VoteResolver.copyVote(votes: { [number]: VoteChoice }, localUserId: number, targetUserId: number): VoteChoice?
+	if targetUserId == localUserId then
+		return nil
+	end
+	local target = votes[targetUserId]
+	if target == nil then
+		return nil
+	end
+	return {
+		trackId = target.trackId,
+		laps = VoteResolver.sanitizeLaps(target.laps, VoteResolver.RESET_LAPS),
+		reverse = target.reverse == true,
+	}
+end
+
 return table.freeze(VoteResolver)

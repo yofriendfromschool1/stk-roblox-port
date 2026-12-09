@@ -450,7 +450,9 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				then "Waiting for admission..."
 				else "A race is in progress. You will join the next one."
 		elseif not inLobby then
-			hint.Text = "The race is being set up..."
+			hint.Text = if me ~= nil and me.waitingInLobby == true
+				then "Voting is in progress. You will join the next race."
+				else "The race is being set up..."
 		elseif isHost then
 			hint.Text = if everyoneReady
 				then "Everyone is ready. Start the race when you like!"

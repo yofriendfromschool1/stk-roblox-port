@@ -44,6 +44,7 @@ export type PublicReservedServerSummary = {
 	aiCount: number,
 	hasPassword: boolean,
 	ranked: boolean?,
+	isRanked: boolean?,
 	hostName: string,
 	playerCount: number,
 	createdAt: number,
@@ -94,7 +95,12 @@ local function getRegistryMap(): MemoryStoreSortedMap?
 	return nil
 end
 
+local function isModeRankedEligible(raceType: string, hasPassword: boolean): boolean
+	return (not hasPassword) and (raceType == "NORMAL_RACE" or raceType == "TIME_TRIAL")
+end
+
 local function makePublicSummary(v: ReservedServerEntry): PublicReservedServerSummary
+	local isRanked = (v.ranked == true) and isModeRankedEligible(v.raceType, v.hasPassword)
 	return {
 		lobbyId = v.lobbyId,
 		serverName = v.serverName,
@@ -104,7 +110,8 @@ local function makePublicSummary(v: ReservedServerEntry): PublicReservedServerSu
 		maxPlayers = v.maxPlayers,
 		aiCount = v.aiCount or 0,
 		hasPassword = v.hasPassword,
-		ranked = v.ranked == true and not v.hasPassword,
+		ranked = isRanked,
+		isRanked = isRanked,
 		hostName = v.hostName,
 		playerCount = v.playerCount or 1,
 		createdAt = v.createdAt,
@@ -230,7 +237,7 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -
 			entry.raceType = status.raceType
 			entry.maxPlayers = status.maxPlayers
 			entry.aiCount = status.aiCount
-			entry.ranked = status.ranked == true and not entry.hasPassword
+			entry.ranked = (status.ranked == true) and isModeRankedEligible(status.raceType, entry.hasPassword)
 			if canUseLiveServices() then
 				local map = getRegistryMap()
 				if map ~= nil then
@@ -243,6 +250,38 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -
 			end
 		end
 	end)
+end
+
+function ReservedLobbyService.syncLobbyStatus(lobbyId: string, status: LobbyStatus)
+	local function applySync()
+		local entry = fetchEntry(lobbyId)
+		if entry == nil then
+			return
+		end
+		entry.playerCount = status.playerCount
+		entry.serverName = status.serverName
+		entry.trackId = status.trackId
+		entry.difficulty = status.difficulty
+		entry.raceType = status.raceType
+		entry.maxPlayers = status.maxPlayers
+		entry.aiCount = status.aiCount
+		entry.ranked = (status.ranked == true) and isModeRankedEligible(status.raceType, entry.hasPassword)
+		if canUseLiveServices() then
+			local map = getRegistryMap()
+			if map ~= nil then
+				pcall(function()
+					map:SetAsync(lobbyId, entry, ENTRY_TTL_SEC)
+				end)
+			end
+		else
+			studioDevRegistry[lobbyId] = entry
+		end
+	end
+	if canUseLiveServices() then
+		task.spawn(applySync)
+	else
+		applySync()
+	end
 end
 
 function ReservedLobbyService.stopTtlRefresh(lobbyId: string)

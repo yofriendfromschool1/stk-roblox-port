@@ -306,11 +306,21 @@ local tests: { TestCase } = {
 				HeadlightState.onTrackChanged(ctrl, "ancient_colosseum_labyrinth", AncientColosseumData.environment)
 			check(onColosseum == true and HeadlightState.isEnabled(ctrl) == true, "ON on ancient_colosseum_labyrinth")
 
-			-- XML specs + fallback
+			-- XML specs + fallback (clean forward SpotLights with sensible brightness & downward pitch)
+			check(HeadlightState.SPOT_PITCH_DEG < 0, "SpotLights pitch downward onto road")
+			check(HeadlightState.SPOT_FORWARD_OFFSET > 0, "SpotLights clear the front bumper")
 			local tuxLamps = HeadlightState.resolveSpecs("tux", 1.0, 0.8, 1.5)
 			check(#tuxLamps == 2 and tuxLamps[1].pos[3] < 0, "tux has 2 forward headlight lamps")
+			check(
+				tuxLamps[1].brightness <= 1.8 and tuxLamps[1].angleDeg <= 75,
+				"tux SpotLight brightness & angle stay natural"
+			)
 			local fallbackLamps = HeadlightState.resolveSpecs("gavroche", 1.0, 0.8, 1.5)
 			check(#fallbackLamps == 2 and fallbackLamps[1].pos[3] < 0, "gavroche falls back to 2 front-bumper lamps")
+			check(
+				fallbackLamps[1].brightness <= 1.8 and fallbackLamps[1].angleDeg <= 75,
+				"fallback SpotLight brightness & angle stay natural"
+			)
 		end,
 	},
 }

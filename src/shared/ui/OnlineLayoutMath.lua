@@ -70,19 +70,21 @@ function OnlineLayoutMath.stepBattleIndex(index: number, step: number): number
 	return ((index - 1 + step) % count) + 1
 end
 
--- server_selection.cpp:L132-L142 column weights: Name 7, Game mode 3, Players 2, Difficulty 3.
+-- server_selection.cpp:L132-L142 column weights + OpenKart Ranked status column.
 local DESKTOP_COLUMNS: { Column } = {
-	{ id = "name", label = "Name", weight = 7 },
+	{ id = "name", label = "Name", weight = 6 },
 	{ id = "mode", label = "Game mode", weight = 3 },
+	{ id = "ranked", label = "Ranked", weight = 2 },
 	{ id = "players", label = "Players", weight = 2 },
-	{ id = "difficulty", label = "Difficulty", weight = 3 },
+	{ id = "difficulty", label = "Difficulty", weight = 2 },
 }
 
 -- Phones drop the text column labels' room: the difficulty and mode become icons-only cells, so the
 -- weights give the name most of the row while every column stays present.
 local PHONE_COLUMNS: { Column } = {
-	{ id = "name", label = "Name", weight = 6 },
+	{ id = "name", label = "Name", weight = 5 },
 	{ id = "mode", label = "Mode", weight = 2 },
+	{ id = "ranked", label = "Rank", weight = 2 },
 	{ id = "players", label = "Players", weight = 2 },
 	{ id = "difficulty", label = "Diff.", weight = 2 },
 }

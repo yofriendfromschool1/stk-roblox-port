@@ -52,7 +52,14 @@ export type TimerBar = {
 }
 
 export type Column = { id: string, label: string, weight: number }
-export type Row = { id: string, cells: { string }, locked: boolean?, dim: boolean? }
+export type Row = {
+	id: string,
+	cells: { string },
+	locked: boolean?,
+	dim: boolean?,
+	cellColors: { [number]: Color3 }?,
+	cellBold: { [number]: boolean }?,
+}
 export type Table = {
 	root: Frame,
 	setColumns: ({ Column }) -> (),
@@ -552,12 +559,16 @@ function OnlineWidgets.table(
 		texts: { string },
 		isHeader: boolean,
 		locked: boolean?,
-		dim: boolean?
+		dim: boolean?,
+		cellColors: { [number]: Color3 }?,
+		cellBold: { [number]: boolean }?
 	)
 		local sum = totalWeight()
 		local x = 0
 		for i, col in ipairs(columns) do
 			local w = col.weight / sum
+			local customColor = if not isHeader and cellColors ~= nil then cellColors[i] else nil
+			local isBold = isHeader or (cellBold ~= nil and cellBold[i] == true)
 			local lbl = OnlineWidgets.label(
 				container,
 				"Cell_" .. col.id,
@@ -566,8 +577,8 @@ function OnlineWidgets.table(
 				UDim2.new(w, if i == 1 and locked == true then -30 else -10, 1, 0),
 				{
 					maxSize = if isHeader then 15 else 16,
-					title = isHeader,
-					color = if dim == true then OnlineWidgets.DIM else OnlineWidgets.WHITE,
+					title = isBold,
+					color = if dim == true then OnlineWidgets.DIM else (customColor or OnlineWidgets.WHITE),
 					z = 12,
 				}
 			)
@@ -628,7 +639,7 @@ function OnlineWidgets.table(
 				addCorner(button, UDim.new(0, 6))
 				button.Parent = scroll
 				ctx.enforceMinTarget(button)
-				placeCells(button, row.cells, false, row.locked, row.dim)
+				placeCells(button, row.cells, false, row.locked, row.dim, row.cellColors, row.cellBold)
 				if row.locked == true then
 					local lock = Instance.new("ImageLabel")
 					lock.Name = "LockIcon"

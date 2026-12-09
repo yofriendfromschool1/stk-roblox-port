@@ -54,6 +54,7 @@ export type LobbyPlayer = {
 	kartId: string,
 	ready: boolean,
 	admitted: boolean,
+	waitingInLobby: boolean?,
 	rank: number?,
 	points: number?,
 }
@@ -314,6 +315,7 @@ function LobbyState.addPlayer(
 		kartId = defaultKartId(),
 		ready = false,
 		admitted = canAdmitWithoutPw,
+		waitingInLobby = false,
 		rank = rank,
 		points = points,
 	}
@@ -372,9 +374,17 @@ function LobbyState.removePlayer(state: Lobby, userId: number): number?
 			end
 		end
 	end
-	-- Nobody left to vote: drop back to the lobby instead of launching an empty race.
-	if state.phase == "VOTING" and countAdmitted(state) == 0 then
-		LobbyState.returnToLobby(state)
+	-- Nobody left to select/vote: drop back to the lobby instead of launching an empty race.
+	if state.phase == "VOTING" then
+		local activeSelectors = 0
+		for _, p in ipairs(state.players) do
+			if p.admitted and p.waitingInLobby ~= true then
+				activeSelectors += 1
+			end
+		end
+		if activeSelectors == 0 then
+			LobbyState.returnToLobby(state)
+		end
 	end
 	return state.hostUserId
 end
@@ -680,8 +690,54 @@ function LobbyState.beginVoting(
 	state.voting.candidates = buildPlayableTrackCandidates(state.settings.raceType)
 	table.clear(state.voting.votes)
 	state.voting.resolved = nil
+	for _, p in ipairs(state.players) do
+		p.waitingInLobby = false
+	end
 	addLog(state, "Voting has started. Pick a kart and vote for a track!")
 	return true, nil
+end
+
+function LobbyState.retractVote(state: Lobby, userId: number): boolean
+	if state.phase ~= "VOTING" or not state.voting.active then
+		return false
+	end
+	if state.voting.votes[userId] ~= nil then
+		state.voting.votes[userId] = nil
+		return true
+	end
+	return false
+end
+
+-- ported from src/network/protocols/server_lobby.cpp:L4345-L4385 (STK 1.5 rev 18627):
+-- Kart Select -> Back returns the player to the Lobby Room without disconnecting them.
+function LobbyState.clientBackToLobby(state: Lobby, userId: number): (boolean, string?)
+	local idx = findPlayerIndex(state, userId)
+	if idx == nil then
+		return false, "NOT_IN_LOBBY"
+	end
+	if state.phase ~= "VOTING" or not state.voting.active then
+		return true, nil
+	end
+	local player = state.players[idx]
+	if userId == state.hostUserId then
+		LobbyState.returnToLobby(state)
+		addLog(state, string.format("%s returned to the lobby.", player.name))
+		return true, "HOST_RETURNED"
+	end
+	player.ready = false
+	player.waitingInLobby = true
+	state.voting.votes[userId] = nil
+	addLog(state, string.format("%s returned to the lobby.", player.name))
+	local activeSelectors = 0
+	for _, p in ipairs(state.players) do
+		if p.admitted and p.waitingInLobby ~= true then
+			activeSelectors += 1
+		end
+	end
+	if activeSelectors == 0 then
+		LobbyState.returnToLobby(state)
+	end
+	return true, "PLAYER_RETURNED"
 end
 
 function LobbyState.submitVote(state: Lobby, userId: number, rawVote: { [string]: any }): (boolean, string?)
@@ -777,7 +833,7 @@ function LobbyState.evaluateVoting(state: Lobby, nowSec: number, rng: ((number) 
 	local ordered: { VoteChoice } = {}
 	local admittedCount = 0
 	for _, p in ipairs(state.players) do
-		if p.admitted then
+		if p.admitted and p.waitingInLobby ~= true then
 			admittedCount += 1
 			local vote = voting.votes[p.userId]
 			if vote ~= nil then
@@ -787,7 +843,7 @@ function LobbyState.evaluateVoting(state: Lobby, nowSec: number, rng: ((number) 
 	end
 	for uid in pairs(voting.votes) do
 		local idx = findPlayerIndex(state, uid)
-		if idx == nil or not state.players[idx].admitted then
+		if idx == nil or not state.players[idx].admitted or state.players[idx].waitingInLobby == true then
 			voting.votes[uid] = nil
 		end
 	end
@@ -855,6 +911,7 @@ function LobbyState.returnToLobby(state: Lobby): ()
 	table.clear(state.voting.votes)
 	for _, p in ipairs(state.players) do
 		p.ready = false
+		p.waitingInLobby = false
 	end
 end
 
@@ -868,6 +925,7 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 			kartId = p.kartId,
 			ready = p.ready,
 			admitted = p.admitted,
+			waitingInLobby = p.waitingInLobby == true,
 			rank = p.rank,
 			points = p.points,
 		}

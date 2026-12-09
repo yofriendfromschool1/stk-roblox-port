@@ -39,15 +39,22 @@ return {
 		end,
 	},
 	{
-		name = "server columns keep STK's 7/3/2/3 weights on desktop and sum to the width",
+		name = "server columns keep STK weights plus Ranked column on desktop and phone and sum to the width",
 		fn = function()
 			local cols = OnlineLayoutMath.serverColumns("desktop")
-			assert(#cols == 4, "four columns")
+			assert(#cols == 5, "five columns")
 			assert(
-				cols[1].weight == 7 and cols[2].weight == 3 and cols[3].weight == 2 and cols[4].weight == 3,
+				cols[1].weight == 6
+					and cols[2].weight == 3
+					and cols[3].weight == 2
+					and cols[4].weight == 2
+					and cols[5].weight == 2,
 				"desktop weights"
 			)
-			assert(cols[1].label == "Name" and cols[2].label == "Game mode", "desktop labels")
+			assert(
+				cols[1].label == "Name" and cols[2].label == "Game mode" and cols[3].label == "Ranked",
+				"desktop labels"
+			)
 			local widths = OnlineLayoutMath.columnWidths(cols, 1500)
 			local sum = 0
 			for _, w in widths do
@@ -55,7 +62,10 @@ return {
 			end
 			assert(math.abs(sum - 1500) < 1e-6, "widths sum to the total")
 			local phone = OnlineLayoutMath.serverColumns("phone")
-			assert(#phone == 4 and phone[1].weight > phone[2].weight, "phone keeps all columns, name widest")
+			assert(
+				#phone == 5 and phone[3].id == "ranked" and phone[1].weight > phone[2].weight,
+				"phone keeps all 5 columns, name widest"
+			)
 		end,
 	},
 	{
