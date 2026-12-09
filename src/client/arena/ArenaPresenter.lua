@@ -5,7 +5,8 @@
 -- src/modes/world.cpp:L313-L343 (team arrow above the kart) (STK 1.5 rev 18627)
 -- Draws what the server simulates in the battle / soccer modes: the soccer ball or hockey puck (interpolated from the
 -- ArenaBall remote), the CTF flags, 3-Strikes spare tires and red / blue team arrows. Presentation only: the server
--- is authoritative. Visuals are neutral primitives (docs/divergences.md): no texture is uploaded for these.
+-- is authoritative. The sphere soccer ball uses the hydrated STK 1.5 MeshPart (ReplicatedStorage.Assets.Items.soccer_ball);
+-- the hockey puck, CTF flags, 3-Strikes spare tires and team arrows remain neutral primitives (docs/divergences.md).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,7 +30,7 @@ export type FlagVisual = {
 
 export type Controller = {
 	folder: Folder,
-	ballPart: Part?,
+	ballPart: BasePart?,
 	ballKey: string,
 	flags: { [string]: FlagVisual },
 	tires: { Part },
@@ -88,6 +89,45 @@ local function clearBall(ctrl: Controller)
 	ctrl.ballKey = ""
 end
 
+local function createSoccerBallMesh(spec: ArenaData.SimBall): MeshPart?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local items = if assets then assets:FindFirstChild("Items") else nil
+	local template = if items then items:FindFirstChild("soccer_ball") else nil
+	if not (template and template:IsA("Model")) then
+		return nil
+	end
+	if template:GetAttribute("MeshesHydrated") ~= true then
+		return nil
+	end
+	local main = template:FindFirstChild("Main")
+	if not (main and main:IsA("MeshPart")) then
+		return nil
+	end
+	if main.MeshId == "" or main.TextureID == "" or main.MeshSize.Magnitude <= 1e-4 then
+		return nil
+	end
+	local part = main:Clone()
+	part.Name = "SoccerBall"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Massless = true
+	part.CastShadow = true
+	part.Material = Enum.Material.SmoothPlastic
+	part.Color = Color3.fromRGB(255, 255, 255)
+	part.Reflectance = 0
+	local d = spec.halfExtents.x * 2
+	local ms = part.MeshSize
+	local maxAxis = math.max(ms.X, ms.Y, ms.Z)
+	if maxAxis > 1e-4 then
+		part.Size = ms * (d / maxAxis)
+	else
+		part.Size = Vector3.new(d, d, d)
+	end
+	return part
+end
+
 local function ensureBall(ctrl: Controller, trackId: string)
 	if ctrl.ballKey == trackId and ctrl.ballPart ~= nil then
 		return
@@ -98,24 +138,28 @@ local function ensureBall(ctrl: Controller, trackId: string)
 		return
 	end
 	local spec = data.ball
-	local part = Instance.new("Part")
-	part.Name = "SoccerBall"
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanTouch = false
-	part.CanQuery = false
-	part.CastShadow = true
-	part.Material = Enum.Material.SmoothPlastic
+	local part: BasePart
 	if spec.shape == "cylinderY" then
 		-- hockey puck: a flat disc, axis along Y (a Cylinder part's axis is its X)
-		part.Shape = Enum.PartType.Cylinder
-		part.Size = Vector3.new(spec.halfExtents.y * 2, spec.halfExtents.x * 2, spec.halfExtents.z * 2)
-		part.Color = Color3.fromRGB(36, 40, 48)
+		local puck = Instance.new("Part")
+		puck.Name = "SoccerBall"
+		puck.Anchored = true
+		puck.CanCollide = false
+		puck.CanTouch = false
+		puck.CanQuery = false
+		puck.CastShadow = true
+		puck.Material = Enum.Material.SmoothPlastic
+		puck.Shape = Enum.PartType.Cylinder
+		puck.Size = Vector3.new(spec.halfExtents.y * 2, spec.halfExtents.x * 2, spec.halfExtents.z * 2)
+		puck.Color = Color3.fromRGB(36, 40, 48)
+		part = puck
 	else
-		part.Shape = Enum.PartType.Ball
-		local d = spec.halfExtents.x * 2
-		part.Size = Vector3.new(d, d, d)
-		part.Color = Color3.fromRGB(240, 240, 240)
+		local meshPart = createSoccerBallMesh(spec)
+		if meshPart == nil then
+			-- Wait for server boot hydration to replicate before creating the soccer ball visual.
+			return
+		end
+		part = meshPart
 	end
 	part:SetAttribute("Shape", spec.shape)
 	part.CFrame = CFrame.new(simToWorld(spec.pos.x, spec.pos.y, spec.pos.z))

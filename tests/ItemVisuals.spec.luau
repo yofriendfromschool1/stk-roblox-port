@@ -54,4 +54,31 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "PERMANENT: every sphere soccer track uses textured soccer_ball MeshPart (no white PartType.Ball fallback)",
+	fn = function()
+		local ArenaIndex = require("../src/shared/track/arena/ArenaIndex")
+		local sbRbxmx = fs.readFile("assets/roblox/items/soccer_ball.rbxmx")
+		if string.find(sbRbxmx, '<Content name="MeshId"><url>rbxassetid://', 1, true) == nil then
+			error("assets/roblox/items/soccer_ball.rbxmx missing MeshId")
+		end
+		if string.find(sbRbxmx, '<Content name="TextureID"><url>rbxassetid://', 1, true) == nil then
+			error("assets/roblox/items/soccer_ball.rbxmx missing TextureID")
+		end
+		for _, id in ArenaIndex.order do
+			local data = ArenaIndex.data[id]
+			if data ~= nil and data.kind == "soccer" then
+				assert(data.ball ~= nil, "soccer track missing ball: " .. id)
+				if data.ball.shape == "sphere" and data.ball.model ~= "soccer_ball.spm" then
+					error(string.format("Unexpected sphere ball model '%s' on %s", tostring(data.ball.model), id))
+				end
+			end
+		end
+		local presenter = fs.readFile("src/client/arena/ArenaPresenter.lua")
+		if string.find(presenter, "Enum.PartType.Ball", 1, true) ~= nil then
+			error("ArenaPresenter.lua must not fall back to untextured Enum.PartType.Ball")
+		end
+	end,
+})
+
 return tests

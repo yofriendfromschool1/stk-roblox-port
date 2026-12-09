@@ -1494,6 +1494,12 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 4.0",
 		scope = "per-file",
 	},
+	{
+		asset = "assets/roblox/items/soccer_ball.rbxmx (shared Soccer Ball mesh + texture)",
+		author = "Jean-Manuel Clémençon, CrystalDaEevee",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
 } :: { LedgerCredit }
 
 return CreditsData
