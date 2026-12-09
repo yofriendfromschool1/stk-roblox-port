@@ -55,6 +55,7 @@ export type LobbyPlayer = {
 	ready: boolean,
 	admitted: boolean,
 	waitingInLobby: boolean?,
+	spectating: boolean?, -- watching the running match without a kart (server_lobby.cpp:L1453-L1458)
 	rank: number?,
 	points: number?,
 }
@@ -333,6 +334,28 @@ function LobbyState.addPlayer(
 		addLog(state, string.format("%s joined the server.", name))
 	end
 	return player, player.admitted
+end
+
+-- A player who arrives while a match runs can only watch. Settings are locked then, which keeps addPlayer from
+-- admitting anybody, so this admits them when the server has room and no password stands in the way (a
+-- password server admits only teleport arrivals the registry already vetted, `preAdmitted`).
+function LobbyState.admitSpectator(state: Lobby, userId: number, preAdmitted: boolean?): boolean
+	local idx = findPlayerIndex(state, userId)
+	if idx == nil then
+		return false
+	end
+	local player = state.players[idx]
+	if player.admitted then
+		return true
+	end
+	if state.settings.hasPassword and preAdmitted ~= true then
+		return false
+	end
+	if countAdmitted(state) >= state.settings.maxPlayers then
+		return false
+	end
+	player.admitted = true
+	return true
 end
 
 function LobbyState.setPlayerRanking(state: Lobby, userId: number, rank: number?, points: number?): boolean
@@ -912,7 +935,18 @@ function LobbyState.returnToLobby(state: Lobby): ()
 	for _, p in ipairs(state.players) do
 		p.ready = false
 		p.waitingInLobby = false
+		p.spectating = false
 	end
+end
+
+-- Marks a player as watching the running match (or back among the racers). Returns false for an unknown player.
+function LobbyState.setSpectating(state: Lobby, userId: number, on: boolean): boolean
+	local idx = findPlayerIndex(state, userId)
+	if idx == nil then
+		return false
+	end
+	state.players[idx].spectating = on
+	return true
 end
 
 function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobbySnapshot
@@ -926,6 +960,7 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 			ready = p.ready,
 			admitted = p.admitted,
 			waitingInLobby = p.waitingInLobby == true,
+			spectating = p.spectating == true,
 			rank = p.rank,
 			points = p.points,
 		}

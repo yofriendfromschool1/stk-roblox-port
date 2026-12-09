@@ -43,6 +43,8 @@ local ItemPresentation = require("./items/ItemPresentation")
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
 local LoadingScreen = require("./menu/LoadingScreen")
+local LiveJoinHold = require(Shared.sim.LiveJoinHold)
+local SpectateController = require("./spectate/SpectateController")
 local KartPresentation = require("./kart/KartPresentation")
 local KartEffects = require("./kart/KartEffects")
 local RankingEngine = require(Shared.ranking.RankingEngine)
@@ -385,6 +387,15 @@ local inputSeq = 0
 local lastReceivedServerTick = 0
 local lastAppliedServerTick = 0
 local lastResetSeq = 0
+-- Live join: a new kart hovers above its start for 3 s (kart.cpp:L1427-L1440). The server and this prediction
+-- apply the same hold after each kart step, so a replay matches.
+local liveJoin: { hold: LiveJoinHold.Hold?, pendingUntil: number? } = { hold = nil, pendingUntil = nil }
+local function applyLiveJoinHold()
+	local hold = liveJoin.hold
+	if hold ~= nil and not LiveJoinHold.apply(hold, localState, localState.race.raceTick) then
+		liveJoin.hold = nil
+	end
+end
 local pendingSnapshot: TelemetryPacket? = nil
 local reconciler = CorrectionSpring.new()
 local skidSmoothing = SkidVisualSmoothing.new()
@@ -655,6 +666,8 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	pendingSnapshot = nil
 	lastAppliedServerTick = 0
 	lastReceivedServerTick = 0
+	liveJoin.hold = nil
+	liveJoin.pendingUntil = nil
 	ClientNet.reset()
 	CameraNormal.reset(camState)
 	CorrectionSpring.reset(reconciler)
@@ -724,6 +737,11 @@ local function prepareMatchWorldForRace(cfg: any)
 	raceStateSynced = false
 end
 
+SpectateController.init(
+	remotesFolder:WaitForChild("LobbyCommand", 10) :: RemoteEvent?,
+	remotesFolder:WaitForChild("LobbyState", 10) :: RemoteEvent?
+)
+
 if sessionStateRemote then
 	sessionStateRemote.OnClientEvent:Connect(function(payload: any)
 		if type(payload) ~= "table" then
@@ -749,6 +767,7 @@ if sessionStateRemote then
 				config = cfg,
 				localP2Active = payload.localP2Active == true,
 				inLobbySession = payload.inLobbySession == true,
+				spectator = payload.spectator == true,
 			})
 			prepareMatchWorldForRace(cfg)
 			preparedForLoadSeq = loadSeq
@@ -795,22 +814,44 @@ if sessionStateRemote then
 				matchAudioReady = true
 				raceStateSynced = false
 			end
+			local wasSpectator = ClientSessionState.get().spectator == true
+			local isSpectator = payload.spectator == true
+			local hoverUntil = if type(payload.liveJoinUntilTick) == "number" then payload.liveJoinUntilTick else nil
 			ClientSessionState.set({
 				phase = "RACING",
 				config = cfg,
 				localP2Active = payload.localP2Active == true,
 				inLobbySession = payload.inLobbySession == true,
+				spectator = isSpectator,
+				liveJoinUntilTick = hoverUntil,
 			})
+			SpectateController.onSessionState(payload)
+			if isSpectator then
+				-- A spectator owns no kart: the local one stays hidden and takes no input.
+				visuals.model.Parent = nil
+			elseif wasSpectator then
+				-- Live join: the local kart takes over; the first snapshot places it (reset path) and starts the hover.
+				visuals.model.Parent = Workspace
+				lastResetSeq = 0
+				raceStateSynced = false
+				pendingSnapshot = nil
+				table.clear(inputHistory)
+				liveJoin.hold = nil
+				liveJoin.pendingUntil = hoverUntil
+				CameraNormal.reset(camState)
+				CorrectionSpring.reset(reconciler)
+			end
 			if ghostLoadedForSeq ~= loadSeq then
 				ghostReplay:loadForSession(cfg, activeTrack)
 				ghostLoadedForSeq = loadSeq
 			end
 			inputMapper.setLocalTwoPlayer(cfg ~= nil and cfg.playMode == "LOCAL_2P")
-			inputMapper.setSuppressed(false)
+			inputMapper.setSuppressed(isSpectator)
 			LoadingScreen.hide()
 		else
 			activeLoadSeq += 1
 			preparedForLoadSeq = -1
+			SpectateController.onSessionState(payload)
 			localPlayer:SetAttribute("OpenKartSessionPhase", phase)
 			LoadingScreen.hideImmediate()
 			MusicPlayer.setSession(phase :: any)
@@ -989,12 +1030,333 @@ local function signedYawAngleDeg(fromDir: Vector3, toDir: Vector3): number
 	return math.deg(math.atan2(crossY, dot))
 end
 
+-- Display name of a remote kart: bot number, leader tag or the player's name.
+local function resolveRemoteNametag(remoteId: string): string
+	local modeSnap = ClientModeState.get()
+	if modeSnap ~= nil and modeSnap.ftl ~= nil and modeSnap.ftl.leaderId == remoteId then
+		return "Leader" -- follow_the_leader.cpp:L64 setOnScreenText(_("Leader"))
+	end
+	if remoteId == "dummy" then
+		return "Bot 1"
+	elseif remoteId == "local_p2" then
+		return "Player 2"
+	end
+	local dummyNum = string.match(remoteId, "^Dummy_(%d+)$")
+	if dummyNum ~= nil then
+		return "Bot " .. dummyNum
+	end
+	local aiNum = string.match(remoteId, "^ai_(%d+)$")
+	if aiNum ~= nil then
+		return "Bot " .. aiNum
+	end
+	local uid = tonumber(remoteId)
+	if uid ~= nil then
+		local p = Players:GetPlayerByUserId(uid)
+		if p ~= nil then
+			return if #p.DisplayName > 0 then p.DisplayName else p.Name
+		end
+	end
+	return remoteId
+end
+
+-- Creates, poses and removes the visuals of every remote kart (players, bots, the test dummy) from the latest
+-- snapshots, and returns what the HUD and projectile visuals need. Shared by the racing and spectating frames.
+local function syncRemoteKarts(
+	dt: number,
+	sessionState: ClientSessionState.ReplicatedSessionState,
+	worldQuery: KartSolver.WorldQuery?
+): ({ [number]: Vector3 }, { HudState.RemoteMinimapPose }, {
+	[string]: RemoteKartPrediction.Pose,
+}, any)
+	-- Sync remote karts (including TestDummyKart) and Flyable projectiles
+	local kartPositionsById: { [number]: Vector3 } = {}
+	local remoteMinimapPoses: { HudState.RemoteMinimapPose } = {}
+	local seenRemotes: { [string]: boolean } = {}
+	local defaultSusp = {
+		KartTuning.suspension.rest,
+		KartTuning.suspension.rest,
+		KartTuning.suspension.rest,
+		KartTuning.suspension.rest,
+	}
+	local remoteRenderTime = Workspace:GetServerTimeNow() - ClientNet.stepInterpDelay(dt)
+	-- Nearby remotes are drawn on the local kart's predicted time base so separated karts never look overlapped
+	RemoteKartPrediction.decaySmoothers(remotePrediction, dt)
+	local remoteRenderAlpha = localStepper:getAlpha()
+	local localPredictedPos = Math3D.vecLerp(prevPose.pos, currPose.pos, remoteRenderAlpha)
+	local drawnRemotes: { [string]: RemoteKartPrediction.Pose } = {}
+	local activeModeSnap = ClientModeState.get()
+	local activeArenaSnap = if activeModeSnap ~= nil then activeModeSnap.arena else nil
+	for idx, rk in latestRemoteKarts do
+		seenRemotes[rk.id] = true
+		local rv = remoteKartVisuals[rk.id]
+		if rv == nil then
+			local rKartId = rk.kartId or "tux"
+			local rProf = KartTuning.buildProfileForKart(rKartId, "best")
+			rv = KartPresentation.create(
+				rk.id,
+				rProf,
+				rKartId,
+				resolveRemoteNametag(rk.id),
+				rk.skinVariantIdx,
+				KartEffects.isAIKart(rk.id)
+			)
+			remoteKartVisuals[rk.id] = rv
+			remoteKartProfiles[rk.id] = rProf
+			KartPresentation.applyVisualSettings(rv, ClientSettingsState.get().graphics)
+			KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
+		else
+			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
+		end
+		local rankPillText: string? = nil
+		if not KartEffects.isAIKart(rk.id) and rk.id ~= "local_p2" then
+			local rUid = tonumber(rk.id)
+			if rUid ~= nil then
+				local prof = ClientRankingState.getProfile(rUid)
+				if prof ~= nil then
+					rankPillText = RankingEngine.formatCompactPill(prof.rank, prof.points)
+				end
+			end
+		end
+		KartPresentation.setNametagRank(rv, rankPillText)
+		KartPresentation.applyTeamColor(rv, TeamColorState.resolve(sessionState.phase, activeArenaSnap, rk.id))
+		KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
+		local ibuf = remoteInterpBuffers[rk.id]
+		-- Karts sent less often are drawn further back, by their own arrival interval.
+		local sampled = if ibuf
+			then RemoteInterp.sample(ibuf, remoteRenderTime - RemoteInterp.stepLag(ibuf, dt))
+			else nil
+		local drawn: RemoteKartPrediction.Pose = {
+			pos = if sampled then sampled.pos else { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
+			rot = if sampled then sampled.rot else { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] },
+		}
+		local predicted = if localOnlyMode
+			then nil
+			else RemoteKartPrediction.predictedPose(remotePrediction, rk.id, remoteRenderAlpha)
+		if predicted ~= nil then
+			drawn = RemoteKartPrediction.blendRenderPose(drawn, predicted, localPredictedPos)
+		end
+		drawnRemotes[rk.id] = drawn
+		local rPos, rRot = drawn.pos, drawn.rot
+		local rSpeed = if sampled then sampled.speed else rk.speed
+		local rSteer = if sampled then sampled.steer else rk.steer
+		local rCf = RobloxWorldQuery.stkPoseToRobloxCFrame(rPos, rRot, 0, 0)
+		local rPredictedState = remoteKartStates[rk.id]
+		local rEffects = KartEffects.remoteInput(
+			kartEffects,
+			rv,
+			rk,
+			idx,
+			remoteKartProfiles[rk.id] or profile,
+			if rPredictedState then rPredictedState.isOnGround else true,
+			#latestRemoteKarts + 1,
+			worldQuery
+		)
+		KartPresentation.update(
+			rv,
+			rCf,
+			rSpeed,
+			dt,
+			rSteer,
+			defaultSusp,
+			rk.skidTier or 0,
+			rk.skidState or "SKID_NONE",
+			rk.nitroActive == true,
+			rk.attachmentType,
+			rk.isSquashed,
+			rk.plungerFaceTicks,
+			rEffects,
+			rk.attachmentTicksLeft,
+			if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER
+				then {
+					phase = rk.swatterPhase or 0,
+					animTicks = rk.swatterAnimTicks or 0,
+					bombMode = rk.swatterBombMode == true,
+					hasTarget = rk.swatterHasTarget == true,
+					targetYawRad = rk.swatterTargetYawRad or 0.0,
+				}
+				else nil,
+			rk.rescueTicks
+		)
+		local numericId = GreyboxProtocol.resolveNumericKartId(rk.id, idx)
+		kartPositionsById[numericId] =
+			Vector3.new(Units.metersToStuds(rPos.x), Units.metersToStuds(rPos.y), Units.metersToStuds(-rPos.z))
+		table.insert(remoteMinimapPoses, { id = rk.id, kartId = rk.kartId, x = rPos.x, z = rPos.z })
+
+		local rTr = remoteAudioTrackers[rk.id]
+		if not rTr then
+			rTr = SfxEvents.createTracker()
+			remoteAudioTrackers[rk.id] = rTr
+		end
+		local rRs = remoteKartStates[rk.id]
+		local rStep = SfxEvents.step(rTr, {
+			speedMps = rk.speed,
+			maxSpeedMps = profile.maxSpeed,
+			isOnGround = if rRs then rRs.isOnGround else true,
+			skidState = rk.skidState or "SKID_NONE",
+			nitroActive = rk.nitroActive == true,
+			nitroEnergy = 0.0,
+			nitroMax = profile.nitro.max,
+			heldPowerup = 0,
+			heldPowerupCount = 0,
+			attachmentType = rk.attachmentType,
+			swatterPhase = rk.swatterPhase,
+			swatterBombMode = rk.swatterBombMode,
+			kartIdent = rk.kartId,
+			itemEffectType = if rk.isExploding
+				then ItemEffectState.EFFECT_EXPLOSION
+				elseif rk.isSquashed then ItemEffectState.EFFECT_SQUASH
+				elseif rRs then rRs.itemEffect.effectType
+				else 0,
+			plungerFaceTicks = rk.plungerFaceTicks,
+			bounceBackTicks = if rRs then rRs.bounceBackTicks else 0,
+		}, dt, false)
+		SfxPlayer.applyStep(sfxPlayer, rk.id, rStep, rv.model.PrimaryPart or rv.staticParts[1].part)
+	end
+	for id, rv in remoteKartVisuals do
+		if not seenRemotes[id] then
+			SfxPlayer.removeKartLoops(sfxPlayer, id)
+			KartPresentation.destroy(rv)
+			remoteKartVisuals[id] = nil
+			remoteKartProfiles[id] = nil
+			kartEffects.wakes[id] = nil
+			remoteAudioTrackers[id] = nil
+			remoteInterpBuffers[id] = nil
+		end
+	end
+	return kartPositionsById, remoteMinimapPoses, drawnRemotes, activeArenaSnap
+end
+
+-- Watching a match without a kart. Karts, items, projectiles and the ball come from the spectator snapshots and
+-- nothing is predicted; the camera follows the kart chosen in SpectateController (client_lobby.cpp:L1541-L1624).
+local spectatorClock = { snapshotAt = 0.0, raceTick = 0 }
+local SPECTATOR_SNAPSHOT_SEC = 1 / GreyboxProtocol.SNAPSHOT_RATE_HZ
+
+local function describeSpectated(id: string): string
+	local name = resolveRemoteNametag(id)
+	local modeSnap = ClientModeState.get()
+	local team = TeamColorState.resolve("RACING", if modeSnap ~= nil then modeSnap.arena else nil, id)
+	if team ~= nil then
+		return string.format("%s (%s)", name, if team == TeamColorState.TEAM_RED then "Red" else "Blue")
+	end
+	for _, rk in latestRemoteKarts do
+		if rk.id == id and rk.rank ~= nil then
+			return string.format("%s (P%d)", name, rk.rank)
+		end
+	end
+	return name
+end
+
+local function spectatorFrame(dt: number, sessionState: ClientSessionState.ReplicatedSessionState)
+	local now = os.clock()
+	local worldQuery = resolveWorldQuery()
+	local snapshot = pendingSnapshot
+	pendingSnapshot = nil
+	if snapshot ~= nil and snapshot.spectator == true and snapshot.tick > lastAppliedServerTick then
+		lastAppliedServerTick = snapshot.tick
+		raceStateSynced = true
+		local snapServerTime = snapshot.serverTime or Workspace:GetServerTimeNow()
+		local knownRemoteKarts = ClientNet.remotes(snapServerTime)
+		latestRemoteKarts = {}
+		for _, rk in knownRemoteKarts do
+			if not ClientModeState.isEliminated(rk.id) then
+				table.insert(latestRemoteKarts, rk)
+			end
+		end
+		for _, sample in ClientNet.takeRemoteSamples() do
+			local rk = sample.kart
+			local ibuf = remoteInterpBuffers[rk.id]
+			if not ibuf then
+				ibuf = RemoteInterp.createBuffer()
+				remoteInterpBuffers[rk.id] = ibuf
+			end
+			RemoteInterp.push(ibuf, {
+				serverTime = sample.serverTime,
+				pos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
+				rot = { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] },
+				vel = if rk.linVel then { x = rk.linVel[1], y = rk.linVel[2], z = rk.linVel[3] } else nil,
+				speed = rk.speed,
+				steer = rk.steer,
+			})
+		end
+		local net = snapshot.netState
+		if net.itemWorldSnapshot ~= nil then
+			ItemWorld.applySnapshot(localItemWorld, net.itemWorldSnapshot)
+		end
+		if net.flyableSnapshot ~= nil then
+			Flyable.applySnapshot(localFlyableWorld, net.flyableSnapshot)
+		end
+		ClientArenaBall.pushAuthoritative(snapshot.ball)
+		spectatorClock.snapshotAt = now
+		if net.race ~= nil then
+			spectatorClock.raceTick = net.race.raceTick
+		end
+	end
+	-- The race clock only moves track objects: the server's tick plus the time since that snapshot arrived.
+	localRaceTick = spectatorClock.raceTick + math.floor((now - spectatorClock.snapshotAt) * FixedStep.PHYSICS_FPS)
+	TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
+	TrackObjectPresenter.update(trackObjectVisuals, localTrackObjects, localRaceTick)
+	if Workspace.CurrentCamera ~= nil then
+		BillboardPresenter.update(trackBillboardVisuals, Workspace.CurrentCamera.CFrame.Position)
+	end
+	ItemPresentation.sync(itemVisuals, localItemWorld, now)
+
+	local kartPositionsById, _, drawnRemotes, _ = syncRemoteKarts(dt, sessionState, worldQuery)
+	FlyablePresentation.sync(flyableVisuals, localFlyableWorld, now, kartPositionsById)
+	ClientArenaBall.stepVisual(dt, math.clamp((now - spectatorClock.snapshotAt) / SPECTATOR_SNAPSHOT_SEC, 0, 1))
+
+	local karts: { { id: string, rank: number? } } = {}
+	for _, rk in latestRemoteKarts do
+		table.insert(karts, { id = rk.id, rank = rk.rank })
+	end
+	local targetId = SpectateController.update(karts, ClientModeState.isEliminated, describeSpectated)
+	local pose = if targetId ~= nil then drawnRemotes[targetId] else nil
+	local camera = Workspace.CurrentCamera
+	if camera == nil or pose == nil then
+		return
+	end
+	local target: GreyboxProtocol.RemoteKartState? = nil
+	for _, rk in latestRemoteKarts do
+		if rk.id == targetId then
+			target = rk
+			break
+		end
+	end
+	if camera.CameraType ~= Enum.CameraType.Scriptable then
+		camera.CameraType = Enum.CameraType.Scriptable
+	end
+	local preset = SettingsSchema.getCameraPreset(activeCameraPreset)
+	camera.FieldOfView = preset.fovDeg
+	if SpectateController.consumeCameraReset() then
+		CameraNormal.reset(camState)
+	end
+	local targetProfile = if targetId ~= nil then remoteKartProfiles[targetId] else nil
+	local camOut = CameraNormal.step(camState, {
+		kartPos = pose.pos,
+		kartRot = pose.rot,
+		speedMps = if target ~= nil then target.speed else 0,
+		engineMaxSpeed = if targetProfile ~= nil then targetProfile.maxSpeed else profile.maxSpeed,
+		visualSkidRotation = 0,
+		lookBack = false,
+		exploding = target ~= nil and target.isExploding == true,
+		raycast = if worldQuery ~= nil then worldQuery.raycast else nil,
+	}, dt, KartTuning.camera, preset)
+	camera.CFrame = CFrame.lookAt(
+		Vector3.new(camOut.position.x, camOut.position.y, camOut.position.z),
+		Vector3.new(camOut.target.x, camOut.target.y, camOut.target.z),
+		Vector3.new(camOut.up.x, camOut.up.y, camOut.up.z)
+	)
+	lastCamCFrame = camera.CFrame
+end
 RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Value + 1, function(dt: number)
 	local sessionState = ClientSessionState.get()
 	if sessionState.phase ~= "RACING" then
 		SfxPlayer.stopAllLoops(sfxPlayer)
 		KartPresentation.applyTeamColor(visuals, nil)
 		lastCamCFrame = nil
+		return
+	end
+	if sessionState.spectator == true then
+		spectatorFrame(dt, sessionState)
 		return
 	end
 	local now = os.clock()
@@ -1141,6 +1503,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				ghostReplay:reset()
 				KartSolver.applyNetState(localState, snapshot.netState, localItemWorld, localFlyableWorld)
 				localRaceTick = localState.race.raceTick
+				local hoverUntil = liveJoin.pendingUntil
+				if hoverUntil ~= nil then
+					liveJoin.pendingUntil = nil
+					if localState.race.raceTick < hoverUntil then
+						liveJoin.hold = LiveJoinHold.fromNet(snapshot.netState.pos, snapshot.netState.rot, hoverUntil)
+					end
+				end
 				if
 					(localState.race.phase == "DELAY_FINISH_PHASE" or localState.race.phase == "RESULT_DISPLAY_PHASE")
 					and localDelayFinishStartTick < 0
@@ -1302,6 +1671,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 									difficulty = "best",
 								}
 							)
+							applyLiveJoinHold()
 							if not KartSolver.isRescuing(localState) then
 								CheckManager.stepKart(
 									localState.race,
@@ -1584,6 +1954,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				rank = myRank,
 				difficulty = "best",
 			})
+			applyLiveJoinHold()
 			if not KartSolver.isRescuing(localState) then
 				CheckManager.stepKart(
 					localState.race,
@@ -1683,188 +2054,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		end)
 	end
 
-	-- Sync remote karts (including TestDummyKart) and Flyable projectiles
-	local kartPositionsById: { [number]: Vector3 } = {}
-	local remoteMinimapPoses: { HudState.RemoteMinimapPose } = {}
-	local seenRemotes: { [string]: boolean } = {}
-	local defaultSusp = {
-		KartTuning.suspension.rest,
-		KartTuning.suspension.rest,
-		KartTuning.suspension.rest,
-		KartTuning.suspension.rest,
-	}
-	local remoteRenderTime = Workspace:GetServerTimeNow() - ClientNet.stepInterpDelay(dt)
-	local function resolveRemoteNametag(remoteId: string): string
-		local modeSnap = ClientModeState.get()
-		if modeSnap ~= nil and modeSnap.ftl ~= nil and modeSnap.ftl.leaderId == remoteId then
-			return "Leader" -- follow_the_leader.cpp:L64 setOnScreenText(_("Leader"))
-		end
-		if remoteId == "dummy" then
-			return "Bot 1"
-		elseif remoteId == "local_p2" then
-			return "Player 2"
-		end
-		local dummyNum = string.match(remoteId, "^Dummy_(%d+)$")
-		if dummyNum ~= nil then
-			return "Bot " .. dummyNum
-		end
-		local aiNum = string.match(remoteId, "^ai_(%d+)$")
-		if aiNum ~= nil then
-			return "Bot " .. aiNum
-		end
-		local uid = tonumber(remoteId)
-		if uid ~= nil then
-			local p = Players:GetPlayerByUserId(uid)
-			if p ~= nil then
-				return if #p.DisplayName > 0 then p.DisplayName else p.Name
-			end
-		end
-		return remoteId
-	end
-	-- Nearby remotes are drawn on the local kart's predicted time base so separated karts never look overlapped
-	RemoteKartPrediction.decaySmoothers(remotePrediction, dt)
-	local remoteRenderAlpha = localStepper:getAlpha()
-	local localPredictedPos = Math3D.vecLerp(prevPose.pos, currPose.pos, remoteRenderAlpha)
-	local drawnRemotes: { [string]: RemoteKartPrediction.Pose } = {}
-	local activeModeSnap = ClientModeState.get()
-	local activeArenaSnap = if activeModeSnap ~= nil then activeModeSnap.arena else nil
-	for idx, rk in latestRemoteKarts do
-		seenRemotes[rk.id] = true
-		local rv = remoteKartVisuals[rk.id]
-		if rv == nil then
-			local rKartId = rk.kartId or "tux"
-			local rProf = KartTuning.buildProfileForKart(rKartId, "best")
-			rv = KartPresentation.create(
-				rk.id,
-				rProf,
-				rKartId,
-				resolveRemoteNametag(rk.id),
-				rk.skinVariantIdx,
-				KartEffects.isAIKart(rk.id)
-			)
-			remoteKartVisuals[rk.id] = rv
-			remoteKartProfiles[rk.id] = rProf
-			KartPresentation.applyVisualSettings(rv, ClientSettingsState.get().graphics)
-			KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
-		else
-			KartPresentation.applySkinVariant(rv, rk.skinVariantIdx)
-		end
-		local rankPillText: string? = nil
-		if not KartEffects.isAIKart(rk.id) and rk.id ~= "local_p2" then
-			local rUid = tonumber(rk.id)
-			if rUid ~= nil then
-				local prof = ClientRankingState.getProfile(rUid)
-				if prof ~= nil then
-					rankPillText = RankingEngine.formatCompactPill(prof.rank, prof.points)
-				end
-			end
-		end
-		KartPresentation.setNametagRank(rv, rankPillText)
-		KartPresentation.applyTeamColor(rv, TeamColorState.resolve(sessionState.phase, activeArenaSnap, rk.id))
-		KartPresentation.setHeadlights(rv, HeadlightState.isEnabled(headlightCtrl))
-		local ibuf = remoteInterpBuffers[rk.id]
-		-- Karts sent less often are drawn further back, by their own arrival interval.
-		local sampled = if ibuf
-			then RemoteInterp.sample(ibuf, remoteRenderTime - RemoteInterp.stepLag(ibuf, dt))
-			else nil
-		local drawn: RemoteKartPrediction.Pose = {
-			pos = if sampled then sampled.pos else { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] },
-			rot = if sampled then sampled.rot else { w = rk.rot[1], x = rk.rot[2], y = rk.rot[3], z = rk.rot[4] },
-		}
-		local predicted = if localOnlyMode
-			then nil
-			else RemoteKartPrediction.predictedPose(remotePrediction, rk.id, remoteRenderAlpha)
-		if predicted ~= nil then
-			drawn = RemoteKartPrediction.blendRenderPose(drawn, predicted, localPredictedPos)
-		end
-		drawnRemotes[rk.id] = drawn
-		local rPos, rRot = drawn.pos, drawn.rot
-		local rSpeed = if sampled then sampled.speed else rk.speed
-		local rSteer = if sampled then sampled.steer else rk.steer
-		local rCf = RobloxWorldQuery.stkPoseToRobloxCFrame(rPos, rRot, 0, 0)
-		local rPredictedState = remoteKartStates[rk.id]
-		local rEffects = KartEffects.remoteInput(
-			kartEffects,
-			rv,
-			rk,
-			idx,
-			remoteKartProfiles[rk.id] or profile,
-			if rPredictedState then rPredictedState.isOnGround else true,
-			#latestRemoteKarts + 1,
-			worldQuery
-		)
-		KartPresentation.update(
-			rv,
-			rCf,
-			rSpeed,
-			dt,
-			rSteer,
-			defaultSusp,
-			rk.skidTier or 0,
-			rk.skidState or "SKID_NONE",
-			rk.nitroActive == true,
-			rk.attachmentType,
-			rk.isSquashed,
-			rk.plungerFaceTicks,
-			rEffects,
-			rk.attachmentTicksLeft,
-			if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER
-				then {
-					phase = rk.swatterPhase or 0,
-					animTicks = rk.swatterAnimTicks or 0,
-					bombMode = rk.swatterBombMode == true,
-					hasTarget = rk.swatterHasTarget == true,
-					targetYawRad = rk.swatterTargetYawRad or 0.0,
-				}
-				else nil,
-			rk.rescueTicks
-		)
-		local numericId = GreyboxProtocol.resolveNumericKartId(rk.id, idx)
-		kartPositionsById[numericId] =
-			Vector3.new(Units.metersToStuds(rPos.x), Units.metersToStuds(rPos.y), Units.metersToStuds(-rPos.z))
-		table.insert(remoteMinimapPoses, { id = rk.id, kartId = rk.kartId, x = rPos.x, z = rPos.z })
-
-		local rTr = remoteAudioTrackers[rk.id]
-		if not rTr then
-			rTr = SfxEvents.createTracker()
-			remoteAudioTrackers[rk.id] = rTr
-		end
-		local rRs = remoteKartStates[rk.id]
-		local rStep = SfxEvents.step(rTr, {
-			speedMps = rk.speed,
-			maxSpeedMps = profile.maxSpeed,
-			isOnGround = if rRs then rRs.isOnGround else true,
-			skidState = rk.skidState or "SKID_NONE",
-			nitroActive = rk.nitroActive == true,
-			nitroEnergy = 0.0,
-			nitroMax = profile.nitro.max,
-			heldPowerup = 0,
-			heldPowerupCount = 0,
-			attachmentType = rk.attachmentType,
-			swatterPhase = rk.swatterPhase,
-			swatterBombMode = rk.swatterBombMode,
-			kartIdent = rk.kartId,
-			itemEffectType = if rk.isExploding
-				then ItemEffectState.EFFECT_EXPLOSION
-				elseif rk.isSquashed then ItemEffectState.EFFECT_SQUASH
-				elseif rRs then rRs.itemEffect.effectType
-				else 0,
-			plungerFaceTicks = rk.plungerFaceTicks,
-			bounceBackTicks = if rRs then rRs.bounceBackTicks else 0,
-		}, dt, false)
-		SfxPlayer.applyStep(sfxPlayer, rk.id, rStep, rv.model.PrimaryPart or rv.staticParts[1].part)
-	end
-	for id, rv in remoteKartVisuals do
-		if not seenRemotes[id] then
-			SfxPlayer.removeKartLoops(sfxPlayer, id)
-			KartPresentation.destroy(rv)
-			remoteKartVisuals[id] = nil
-			remoteKartProfiles[id] = nil
-			kartEffects.wakes[id] = nil
-			remoteAudioTrackers[id] = nil
-			remoteInterpBuffers[id] = nil
-		end
-	end
+	local kartPositionsById, remoteMinimapPoses, drawnRemotes, activeArenaSnap =
+		syncRemoteKarts(dt, sessionState, worldQuery)
 
 	if steppedThisFrame and not localOnlyMode then
 		ClientNet.send(inputRemote)

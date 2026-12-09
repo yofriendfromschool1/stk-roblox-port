@@ -89,6 +89,9 @@ export type TelemetryPacket = {
 	net: SnapshotNetInfo?,
 	-- Soccer ball / puck at the same tick as netState (SoccerBall.capture layout, 14 numbers)
 	ball: { number }?,
+	-- Spectator packet (docs/decisions.md section 35): netState is an all-zero block, only remoteKarts, the ball,
+	-- item world and flyables carry data.
+	spectator: boolean?,
 }
 
 export type SnapshotNetInfo = {
@@ -101,6 +104,7 @@ export type SnapshotNetInfo = {
 export type SnapshotExtra = {
 	net: SnapshotNetInfo?,
 	ball: { number }?,
+	spectator: boolean?,
 }
 
 local SKID_CONTROLS: { Skidding.SkidControl } = { "NONE", "NO_DIRECTION", "LEFT", "RIGHT" }
@@ -157,6 +161,7 @@ local CORE_HEADER_BYTES = 313
 local BALL_BYTES = 36
 local NO_ECHO = 65535
 local EXT_BALL = 1
+local EXT_SPECTATOR = 2
 local VELOCITY_SCALE = 100 -- 0.01 m/s steps
 local STEER_SCALE = 10000
 local BALL_SPIN_SCALE = 200 -- 0.005 rad/s steps
@@ -791,7 +796,11 @@ function GreyboxProtocol.packSnapshot(
 	buffer.writeu16(buf, off + 2, if echoMs ~= nil then clampU16(echoMs) else 0)
 	local holdMs = if net ~= nil and echoMs ~= nil then math.clamp(net.holdMs, 0, NO_ECHO - 1) else NO_ECHO
 	buffer.writeu16(buf, off + 4, clampU16(holdMs))
-	buffer.writeu8(buf, off + 6, if ball ~= nil then EXT_BALL else 0)
+	buffer.writeu8(
+		buf,
+		off + 6,
+		(if ball ~= nil then EXT_BALL else 0) + (if extra ~= nil and extra.spectator == true then EXT_SPECTATOR else 0)
+	)
 	off += 7
 	if ball ~= nil then
 		writeBall(buf, off, ball)
@@ -1888,7 +1897,93 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		remoteKarts = remoteKarts,
 		net = netInfo,
 		ball = ball,
+		spectator = bit32.btest(extFlags, EXT_SPECTATOR),
 	}
+end
+
+-- A spectator owns no kart, so its snapshot has no own-kart state. The block stays in the layout (the player
+-- packet is unchanged) but is all zeros, which NetCodec's zero-packing reduces to a few bytes per 8. The item
+-- world and flyables ride the block's sections unchanged.
+function GreyboxProtocol.blankNetState(
+	itemWorldSnapshot: ItemWorld.ItemWorldSnapshot?,
+	flyableSnapshot: Flyable.FlyableSnapshot?,
+	raceTick: number?,
+	racePhase: string?
+): KartSolver.NetState
+	-- The race clock is the one own-kart field a spectator needs: it moves the track objects.
+	local race: KartSolver.KartRaceState? = if raceTick ~= nil
+		then {
+			raceTick = raceTick,
+			phase = (racePhase or "RACE_PHASE") :: any,
+			lap = 0,
+			nextCheckpoint = 0,
+			raceFinished = false,
+			finishTick = -1,
+			startupHasPressed = false,
+			startupBoostMps = 0,
+			startupPenaltyTicks = 0,
+			startupBoostFired = false,
+			lapStartTick = 0,
+			bestLapTicks = -1,
+		}
+		else nil
+	return {
+		race = race,
+		pos = { 0, 0, 0 },
+		rot = { 1, 0, 0, 0 },
+		linVel = { 0, 0, 0 },
+		angVel = { 0, 0, 0 },
+		steer = 0,
+		latchedSkidControl = "NONE",
+		brakeTicks = 0,
+		skidState = "SKID_NONE",
+		skidTimeTicks = 0,
+		skidFactor = 0,
+		steeringFraction = 0,
+		visualRotation = 0,
+		hopHeight = 0,
+		remainingJumpTime = 0,
+		bonusReady = false,
+		currentTier = 0,
+		nitroEnergy = 0,
+		minNitroTicks = 0,
+		energyToMinRatio = 0,
+		nitroActive = false,
+		timedImpulsePerSec = { 0, 0, 0 },
+		timedImpulseTicks = 0,
+		timedRotationTicks = 0,
+		timedRotationRate = 0,
+		bounceBackTicks = 0,
+		terrainFraction = 0,
+		terrainTargetFraction = 0,
+		terrainFadeTicks = 0,
+		increases = {},
+		itemWorldSnapshot = itemWorldSnapshot,
+		flyableSnapshot = flyableSnapshot,
+	}
+end
+
+-- Spectator snapshot: the same wire format with the spectator flag set and a blank own-kart block.
+function GreyboxProtocol.packSpectatorSnapshot(
+	tick: number,
+	serverTime: number,
+	remoteKarts: { RemoteKartState },
+	itemWorldSnapshot: ItemWorld.ItemWorldSnapshot?,
+	flyableSnapshot: Flyable.FlyableSnapshot?,
+	ball: { number }?,
+	raceTick: number?,
+	racePhase: string?
+): (buffer, string?)
+	return GreyboxProtocol.packSnapshot(
+		tick,
+		0,
+		0,
+		GreyboxProtocol.blankNetState(itemWorldSnapshot, flyableSnapshot, raceTick, racePhase),
+		"",
+		remoteKarts,
+		serverTime,
+		{ spectator = true, ball = ball }
+	)
 end
 
 return table.freeze(GreyboxProtocol)

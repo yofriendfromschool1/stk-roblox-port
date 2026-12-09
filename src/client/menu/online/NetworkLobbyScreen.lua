@@ -174,6 +174,20 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		ctx,
 		function() end
 	)
+	-- A match is running without this player: watch it (docs/decisions.md section 35).
+	local spectateBtn = OnlineWidgets.circleButton(
+		frame,
+		"SpectateButton",
+		MenuIcons.FindServer,
+		"Spectate",
+		UDim2.new(0.76, 0, 1, -56),
+		80,
+		ctx,
+		function()
+			OnlineNet.fire("SPECTATE")
+		end
+	)
+	spectateBtn.root.Visible = false
 
 	local dialog = ServerConfigDialog.build(frame, ctx)
 	ctx.trackConn(configBtn.button.Activated:Connect(function()
@@ -431,6 +445,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		configBtn.root.Visible = isHost and inLobby
 		startBtn.root.Visible = isHost and inLobby
 		readyBtn.root.Visible = (not isHost) and me ~= nil and me.admitted and inLobby
+		spectateBtn.root.Visible = s.phase == "RACING" and me ~= nil and me.admitted and me.spectating ~= true
 		if me ~= nil then
 			readyBtn.caption.Text = if me.ready then "Not ready" else "Ready"
 		end
@@ -449,6 +464,8 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			hint.Text = if s.phase == "LOBBY"
 				then "Waiting for admission..."
 				else "A race is in progress. You will join the next one."
+		elseif s.phase == "RACING" then
+			hint.Text = "A match is in progress. Press Spectate to watch it, or wait for the next round."
 		elseif not inLobby then
 			hint.Text = if me ~= nil and me.waitingInLobby == true
 				then "Voting is in progress. You will join the next race."
@@ -496,6 +513,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			local target = if startBtn.root.Visible
 				then startBtn.button
 				elseif readyBtn.root.Visible then readyBtn.button
+				elseif spectateBtn.root.Visible then spectateBtn.button
 				else nil
 			OnlineGamepad.focus(target)
 		end,

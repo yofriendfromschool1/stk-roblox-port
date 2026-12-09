@@ -150,6 +150,23 @@ function ModeDirector.attachArena(d: Director, session: ArenaSession.Session?)
 	d.dirty = true
 end
 
+-- A player joined a running match (live join): list them with the other human racers.
+function ModeDirector.addRacer(d: Director, id: string, name: string?, kartId: string?)
+	for _, h in d.humans do
+		if h == id then
+			return
+		end
+	end
+	table.insert(d.humans, id)
+	if name ~= nil then
+		d.names[id] = name
+	end
+	if kartId ~= nil then
+		d.kartIds[id] = kartId
+	end
+	d.dirty = true
+end
+
 function ModeDirector.leaderHit(d: Director)
 	if d.ftl ~= nil and not d.ftl.raceOver then
 		FollowTheLeader.leaderHit(d.ftl)

@@ -100,6 +100,39 @@ function TeamAssign.build(aiIds: { string }, redAi: number, humans: { Human }): 
 	return out
 end
 
+-- Live join (server_lobby.cpp:L1351): with team choosing off the joiner takes the smaller team, red on a tie.
+-- `teams` maps every kart already in the match (AI and humans) to its team.
+function TeamAssign.liveJoinTeam(teams: { [string]: number }): number
+	local red, blue = 0, 0
+	for _, team in teams do
+		if team == ArenaModeTuning.TEAM_RED then
+			red += 1
+		elseif team == ArenaModeTuning.TEAM_BLUE then
+			blue += 1
+		end
+	end
+	-- upstream: target_team = red_count > blue_count ? BLUE : RED
+	return if red > blue then ArenaModeTuning.TEAM_BLUE else ArenaModeTuning.TEAM_RED
+end
+
+-- First start slot of `team` that no kart in the match uses (same stride and first slots as `build`).
+function TeamAssign.nextSlot(slots: { [string]: number }, teams: { [string]: number }, team: number): number
+	local used: { [number]: boolean } = {}
+	for id, slot in slots do
+		if teams[id] == team then
+			used[slot] = true
+		end
+	end
+	local first = if team == ArenaModeTuning.TEAM_BLUE
+		then ArenaModeTuning.SOCCER_BLUE_FIRST_SLOT - 1
+		else ArenaModeTuning.SOCCER_RED_FIRST_SLOT - 1
+	local slot = first
+	while used[slot] do
+		slot += ArenaModeTuning.SOCCER_SLOT_STRIDE
+	end
+	return slot
+end
+
 function TeamAssign.teamOf(entries: { Entry }, id: string): number?
 	for _, e in entries do
 		if e.id == id then

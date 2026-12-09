@@ -149,6 +149,22 @@ function ClientArenaBall.applyAuthoritative(net: { number }?)
 	hasServerPose = true
 end
 
+-- A spectator does not predict the ball: it draws it between the last two server snapshots.
+function ClientArenaBall.pushAuthoritative(net: { number }?)
+	local b = ball
+	if b == nil or net == nil or #net < 14 then
+		return
+	end
+	local fromPos, fromRot = currPos, currRot
+	SoccerBall.apply(b, net)
+	local first = not hasServerPose
+	prevPos = if first then cloneV3(b.pos) else fromPos
+	prevRot = if first then b.rot else fromRot
+	currPos = cloneV3(b.pos)
+	currRot = b.rot
+	hasServerPose = true
+end
+
 -- Goal resets and race starts must not glide.
 function ClientArenaBall.snap()
 	drawnBefore = nil

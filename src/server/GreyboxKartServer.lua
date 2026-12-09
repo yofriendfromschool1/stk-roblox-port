@@ -32,6 +32,7 @@ local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local NetCodec = require(Shared.net.NetCodec)
 local ServerInputBuffer = require(Shared.net.ServerInputBuffer)
 local SnapshotThrottle = require(Shared.net.SnapshotThrottle)
+local SpectatorRoster = require(Shared.net.SpectatorRoster)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
@@ -39,6 +40,8 @@ local KartAssetHydrator = require("./KartAssetHydrator")
 local AiDebugStats = require("./AiDebugStats")
 local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
+local LiveJoinHold = require(Shared.sim.LiveJoinHold)
+local LiveJoinPolicy = require(Shared.net.LiveJoinPolicy)
 local LobbyState = require(Shared.net.LobbyState)
 local Math3D = require(Shared.sim.Math3D)
 local MenuFlow = require(Shared.menu.MenuFlow)
@@ -362,6 +365,35 @@ local function fireSnapshotPacket(
 	end
 end
 
+-- A spectator owns no kart: the same snapshot stream without own-kart state (docs/decisions.md section 35).
+local function fireSpectatorPacket(
+	telemetryRemote: UnreliableRemoteEvent,
+	player: Player,
+	currentTick: number,
+	itemWorld: ItemWorld.ItemWorldState,
+	flyableWorld: Flyable.FlyableWorldState,
+	remoteKarts: { GreyboxProtocol.RemoteKartState },
+	ballNet: { number }?,
+	raceTick: number,
+	racePhase: string
+)
+	local payload = GreyboxProtocol.packSpectatorSnapshot(
+		currentTick,
+		Workspace:GetServerTimeNow(),
+		remoteKarts,
+		ItemWorld.captureSnapshot(itemWorld),
+		Flyable.captureSnapshot(flyableWorld),
+		ballNet,
+		raceTick,
+		racePhase
+	)
+	local id = (snapshotIds[player] or 0) + 1
+	snapshotIds[player] = id
+	for _, packet in NetCodec.fragment(payload, id) do
+		telemetryRemote:FireClient(player, packet, nil)
+	end
+end
+
 local function buildChunkMeshPart(chunk: TrackCollisionRegistry.CollisionChunk): (boolean, MeshPart | string)
 	local minY, maxY = math.huge, -math.huge
 	for i = 2, #chunk.verts, 3 do
@@ -677,6 +709,18 @@ function GreyboxKartServer.start()
 	local sessionPhase: "MENU" | "LOBBY" | "LOADING" | "RACING" = "MENU"
 	local inLobbySession = false
 	local lobbyFinishReturnAt: number? = nil
+	-- Spectate / live join (docs/decisions.md section 35): players watching the running match own no kart entry.
+	local spectators = SpectatorRoster.new()
+	local spectatorPlayers: { [number]: Player } = {}
+	local spectatorThrottles: { [number]: SnapshotThrottle.State } = {}
+	local spectatorForce: { [number]: boolean } = {}
+	local spectatorLoading: { [number]: boolean } = {} -- arrived mid-match and still loading the track
+	local liveJoinHolds: { [Player]: LiveJoinHold.Hold } = {}
+	-- Defined after the fixed stepper and the kart helpers exist; the lobby handlers below only call them.
+	local beginSpectating: (player: Player, preAdmitted: boolean) -> boolean
+	local endSpectating: (player: Player) -> ()
+	local liveJoinPlayer: (player: Player) -> (boolean, string?)
+	local promoteWaitingPlayers: () -> ()
 	local raceLoadSeq = 0
 	local raceLoadGate: RaceLoadState.ServerLoadGate? = nil
 	local lobby = LobbyState.create({
@@ -723,7 +767,8 @@ function GreyboxKartServer.start()
 		activeTrack.drivelineBranches,
 		sessionConfig.difficulty
 	)
-	local extraAIs: { { id: number, sid: string, state: KartSolver.KartState, ai: AIController.AIState } } = {}
+	type ExtraAI = { id: number, sid: string, state: KartSolver.KartState, ai: AIController.AIState }
+	local extraAIs: { ExtraAI } = {}
 	-- Battle / soccer match (ArenaSession); `session` is nil in the racing modes. Kart states stay in the STK frame.
 	local arena: {
 		session: ArenaSession.Session?,
@@ -824,6 +869,40 @@ function GreyboxKartServer.start()
 	}? =
 		nil
 
+	-- Whether a player arriving now may only watch, or may also drive (LiveJoinPolicy, server_lobby.cpp:L1158-L1293).
+	-- Ranked is checked first and also looks at the lobby setting, so the answer cannot be loosened mid-match.
+	local function liveJoinDecision(): LiveJoinPolicy.Decision
+		local session = arena.session
+		local kartCount, kartCapacity = 0, 0
+		if session ~= nil then
+			local starts = if session.raceType == "CAPTURE_THE_FLAG"
+				then session.arena.ctfStarts
+				else session.arena.battleStarts
+			kartCount = #session.ids
+			kartCapacity = #starts
+		end
+		local ranked = (activeRankedMatch ~= nil and activeRankedMatch.isRanked)
+			or (inLobbySession and lobby.settings.ranked == true)
+		return LiveJoinPolicy.evaluate({
+			isRanked = ranked,
+			raceType = sessionConfig.raceType,
+			phase = sessionPhase,
+			racePhaseActive = RaceState.isActiveRacePhase(raceClock.phase),
+			matchOver = modeDirector.ended or (session ~= nil and session.over),
+			leaderProgress = nil,
+			kartCount = kartCount,
+			kartCapacity = kartCapacity,
+		})
+	end
+
+	-- "LOBBY" | "IN_RACE" | "IN_MATCH" for the Find Servers list (arena modes are matches, the rest races).
+	local function matchStatusOf(): string
+		if not inLobbySession or (sessionPhase ~= "LOADING" and sessionPhase ~= "RACING") then
+			return "LOBBY"
+		end
+		return if ArenaSession.isArenaRaceType(sessionConfig.raceType) then "IN_MATCH" else "IN_RACE"
+	end
+
 	local function lobbyRegistryStatus(): ReservedLobbyService.LobbyStatus
 		local admitted = 0
 		for _, lp in ipairs(lobby.players) do
@@ -840,6 +919,7 @@ function GreyboxKartServer.start()
 			maxPlayers = lobby.settings.maxPlayers,
 			aiCount = lobby.settings.aiCount,
 			ranked = lobby.settings.ranked,
+			matchStatus = matchStatusOf(),
 		}
 	end
 
@@ -852,12 +932,26 @@ function GreyboxKartServer.start()
 				cfg = table.clone(sessionConfig)
 				cfg.kartId = lobbyKartFor(recipient)
 			end
+			local spectatorUid = if recipient ~= nil then getLobbyUserId(recipient) else nil
+			local spectating = spectatorUid ~= nil and SpectatorRoster.has(spectators, spectatorUid)
+			local decision = if spectating then liveJoinDecision() else nil
+			local hold = if recipient ~= nil then liveJoinHolds[recipient] else nil
 			return {
-				phase = sessionPhase,
+				-- A spectator still loading the track is shown the LOADING phase whatever the race is doing.
+				phase = if spectating and spectatorLoading[spectatorUid :: number] then "LOADING" else sessionPhase,
 				config = cfg,
 				localP2Active = localP2State ~= nil,
 				inLobbySession = inLobbySession,
 				loadSeq = raceLoadSeq,
+				spectator = spectating,
+				liveJoin = if decision ~= nil
+					then {
+						allowed = decision.allowed,
+						reason = decision.reason,
+						text = LiveJoinPolicy.reasonText(decision.reason),
+					}
+					else nil,
+				liveJoinUntilTick = if hold ~= nil then hold.untilTick else nil,
 			}
 		end
 		if targetPlayer ~= nil then
@@ -1395,6 +1489,7 @@ function GreyboxKartServer.start()
 			end
 		elseif cmd == "RETURN_TO_MENU" then
 			if inLobbySession then
+				endSpectating(player)
 				LobbyState.removePlayer(lobby, getLobbyUserId(player))
 				broadcastLobbyState(nil)
 			end
@@ -1403,12 +1498,27 @@ function GreyboxKartServer.start()
 			teardownMatchWorld()
 			modeDirector = ModeDirector.new()
 			sessionPhase = "MENU"
+			promoteWaitingPlayers()
 			broadcastSessionState(nil)
 			broadcastModeState(nil)
 		end
 	end)
 
 	clientAssetsLoadedRemote.OnServerEvent:Connect(function(player: Player, seq: any)
+		-- A spectator who arrived mid-match finished loading the track: start streaming the match to them. They are
+		-- not part of the race load gate, so this never delays the racers.
+		local spectatorUid = getLobbyUserId(player)
+		if spectatorLoading[spectatorUid] then
+			if type(seq) == "number" and seq ~= raceLoadSeq then
+				return
+			end
+			spectatorLoading[spectatorUid] = nil
+			spectatorForce[spectatorUid] = true
+			if sessionPhase == "RACING" then
+				broadcastSessionState(player)
+			end
+			return
+		end
 		if sessionPhase ~= "LOADING" or raceLoadGate == nil then
 			return
 		end
@@ -1426,9 +1536,13 @@ function GreyboxKartServer.start()
 		teardownMatchWorld()
 		modeDirector = ModeDirector.new()
 		sessionPhase = "LOBBY"
+		promoteWaitingPlayers()
 		broadcastLobbyState(nil)
 		broadcastSessionState(nil)
 		broadcastModeState(nil)
+		if hostedLobbyId ~= nil then
+			ReservedLobbyService.syncLobbyStatus(hostedLobbyId, lobbyRegistryStatus())
+		end
 	end
 
 	-- Re-evaluates the running vote (unanimous 5 s fast-start, majority end, timeout). Returns true when
@@ -1480,6 +1594,7 @@ function GreyboxKartServer.start()
 			broadcastLobbyState(nil)
 			broadcastSessionState(player)
 		elseif cmd == "LEAVE_LOBBY" then
+			endSpectating(player)
 			LobbyState.removePlayer(lobby, uid)
 			if not inLobbySession and sessionPhase == "LOBBY" then
 				sessionPhase = "MENU"
@@ -1569,6 +1684,43 @@ function GreyboxKartServer.start()
 					end
 				end
 			end
+		elseif cmd == "SPECTATE" then
+			-- A player in the lobby room while a match runs asks to watch it.
+			if
+				inLobbySession
+				and (sessionPhase == "RACING" or sessionPhase == "LOADING")
+				and entries[player] == nil
+				and not SpectatorRoster.has(spectators, uid)
+			then
+				beginSpectating(player, false)
+			end
+		elseif cmd == "LEAVE_SPECTATE" then
+			if SpectatorRoster.has(spectators, uid) then
+				endSpectating(player)
+				sessionStateRemote:FireClient(player, {
+					phase = "LOBBY",
+					config = sessionConfig,
+					localP2Active = false,
+					inLobbySession = true,
+					loadSeq = raceLoadSeq,
+					spectator = false,
+				})
+				broadcastLobbyState(nil)
+			end
+		elseif cmd == "SPECTATE_TARGET" then
+			local sid = if type(payload) == "table" then payload.sid else payload
+			if SpectatorRoster.has(spectators, uid) and type(sid) == "string" and #sid <= 32 then
+				SpectatorRoster.setTarget(spectators, uid, sid)
+				spectatorForce[uid] = true
+			end
+		elseif cmd == "LIVE_JOIN" then
+			local ok, reason = liveJoinPlayer(player)
+			lobbyStateRemote:FireClient(player, {
+				type = "LIVE_JOIN_RESULT",
+				ok = ok,
+				reason = reason,
+				text = LiveJoinPolicy.reasonText(reason),
+			})
 		elseif cmd == "CREATE_SERVER" then
 			local function reply(ok: boolean, reason: string?, mode: string?)
 				lobbyStateRemote:FireClient(player, { type = "CREATE_RESULT", ok = ok, reason = reason, mode = mode })
@@ -1745,6 +1897,72 @@ function GreyboxKartServer.start()
 					broadcastLobbyState(nil)
 				end
 				return true, nil
+			elseif op == "forceSpectate" then
+				-- Studio audit: turn a racer into a late arrival (as if they left and came back mid-match).
+				local target: Player? = nil
+				for _, p in Players:GetPlayers() do
+					if a == nil or p.Name == a or p.UserId == tonumber(a) then
+						target = p
+						break
+					end
+				end
+				if target == nil or not (sessionPhase == "RACING" or sessionPhase == "LOADING") then
+					return false, "NO_TARGET_OR_MATCH"
+				end
+				entries[target] = nil
+				liveJoinHolds[target] = nil
+				return beginSpectating(target, true), nil
+			elseif op == "getSpectators" then
+				local out = {}
+				for _, spec in SpectatorRoster.list(spectators) do
+					table.insert(out, {
+						userId = spec.userId,
+						targetSid = spec.targetSid,
+						loading = spectatorLoading[spec.userId] == true,
+					})
+				end
+				return {
+					spectators = out,
+					count = spectators.count,
+					phase = sessionPhase,
+					entries = (function()
+						local n = 0
+						for _ in entries do
+							n += 1
+						end
+						return n
+					end)(),
+					holds = (function()
+						local n = 0
+						for _ in liveJoinHolds do
+							n += 1
+						end
+						return n
+					end)(),
+				},
+					nil
+			elseif op == "getKartState" then
+				for _, e in entries do
+					local hold = liveJoinHolds[e.player]
+					return {
+						y = e.state.pos.y,
+						speed = e.state.speed,
+						kartRaceTick = e.state.race.raceTick,
+						clockTick = raceClock.raceTick,
+						holdUntil = if hold ~= nil then hold.untilTick else nil,
+					},
+						nil
+				end
+				return nil, "NO_ENTRY"
+			elseif op == "liveJoin" then
+				for _, p in Players:GetPlayers() do
+					return liveJoinPlayer(p)
+				end
+				return false, "NO_PLAYER"
+			elseif op == "setRankedForAudit" then
+				-- Studio audit: flip the lobby's ranked flag to prove the live-join ranked gate.
+				lobby.settings.ranked = a == true
+				return lobby.settings.ranked, nil
 			elseif op == "simulateRankedFinish" then
 				if type(a) ~= "table" or type(a.participants) ~= "table" then
 					return { ok = false, reason = "INVALID_ARGS" }, nil
@@ -2615,6 +2833,156 @@ function GreyboxKartServer.start()
 		end
 	)
 
+	-- One kart entry for a connected player (arrival, return to the lobby, live join).
+	local function newEntry(
+		player: Player,
+		entryProfile: typeof(profile),
+		pos: { x: number, y: number, z: number },
+		yaw: number,
+		seed: number?
+	): PlayerKartEntry
+		player.ReplicationFocus = arenaPrimaryPart
+		local state = KartSolver.createState(entryProfile, pos, yaw, seed)
+		initRaceProgress(state, pos, yaw)
+		return {
+			player = player,
+			state = state,
+			progress = AIController.createState(activeTrack.drivelineQuadCenters, state.pos),
+			input = {
+				accel = 0,
+				brake = false,
+				steer = 0,
+				drift = false,
+				nitro = false,
+				fire = false,
+				lookBack = false,
+			},
+			inputBuffer = ServerInputBuffer.new(),
+			throttle = SnapshotThrottle.new(),
+			resetSeq = 1,
+			resetRequested = false,
+			forceSnapshot = true,
+			resetNoticeText = "",
+			resetNoticeExpirySec = 0,
+			lastDiagLogSec = 0,
+			lastLoggedSweepCount = 0,
+			lastHornSec = -10.0,
+			ghostRecorder = nil,
+		}
+	end
+
+	local function displayNameOf(player: Player): string
+		return if #player.DisplayName > 0 then player.DisplayName else player.Name
+	end
+
+	-- A player who arrives while a match runs only watches (server_lobby.cpp:L1453-L1458). They own no kart entry,
+	-- are not in the load gate, the ranked roster or the arena, and are sent the track through the normal
+	-- LOADING phase first. False when the lobby cannot admit them (password / full): they wait in the lobby room.
+	beginSpectating = function(player: Player, preAdmitted: boolean): boolean
+		local uid = getLobbyUserId(player)
+		local cached = RankingStore.getCachedSummary(uid, displayNameOf(player))
+		LobbyState.addPlayer(lobby, uid, player.Name, preAdmitted, cached.rank, cached.points)
+		if not LobbyState.admitSpectator(lobby, uid, preAdmitted) then
+			broadcastLobbyState(nil)
+			return false
+		end
+		SpectatorRoster.add(spectators, uid, os.clock())
+		spectatorPlayers[uid] = player
+		spectatorThrottles[uid] = SnapshotThrottle.new()
+		spectatorLoading[uid] = true
+		spectatorForce[uid] = true
+		LobbyState.setSpectating(lobby, uid, true)
+		player.ReplicationFocus = arenaPrimaryPart
+		broadcastLobbyState(nil)
+		broadcastSessionState(player)
+		return true
+	end
+
+	endSpectating = function(player: Player)
+		local uid = getLobbyUserId(player)
+		SpectatorRoster.remove(spectators, uid)
+		spectatorPlayers[uid] = nil
+		spectatorThrottles[uid] = nil
+		spectatorLoading[uid] = nil
+		spectatorForce[uid] = nil
+		LobbyState.setSpectating(lobby, uid, false)
+	end
+
+	-- Live join (server_lobby.cpp:L1400-L1493): STK reuses a reserved kart slot; OpenKart registers the kart in the
+	-- running arena session. The race clock and every other kart's tick are untouched, the new kart reaches the
+	-- other receivers through its first full record, and it hovers for 3 s (kart.cpp:L1427-L1440) so every client
+	-- has it before it can touch anyone.
+	liveJoinPlayer = function(player: Player): (boolean, string?)
+		local uid = getLobbyUserId(player)
+		if not SpectatorRoster.has(spectators, uid) or entries[player] ~= nil then
+			return false, "NOT_SPECTATING"
+		end
+		if spectatorLoading[uid] then
+			return false, "STILL_LOADING"
+		end
+		local decision = liveJoinDecision()
+		if not decision.allowed then
+			return false, decision.reason
+		end
+		local session = arena.session
+		if session == nil then
+			return false, "NO_GAME"
+		end
+		local sid = tostring(uid)
+		local rt = session.raceType
+		local team: number? = nil
+		local slot: number? = nil
+		if rt == "SOCCER" or rt == "CAPTURE_THE_FLAG" then
+			if session.teams[sid] ~= nil then
+				-- Back after leaving this match: the same team and start slot.
+				team, slot = session.teams[sid], session.slots[sid]
+			else
+				team = TeamAssign.liveJoinTeam(session.teams)
+				slot = TeamAssign.nextSlot(session.slots, session.teams, team :: number)
+			end
+		end
+		if not ArenaSession.addLiveKart(session, sid, team, slot) then
+			return false, "NO_GAME"
+		end
+		local pos, yaw = ArenaSession.startPose(session, sid)
+		local kartId = lobbyKartFor(player)
+		local entryProfile = if kartId ~= profile.kartId
+			then KartTuning.buildProfileForKart(kartId, sessionConfig.difficulty)
+			else profile
+		KartAssetHydrator.hydrateKart(entryProfile.kartId)
+		local entry = newEntry(player, entryProfile, pos, yaw, 10007 + math.abs(player.UserId))
+		entry.state.team = team
+		arena.stateBySid[sid] = entry.state
+		arena.sidOfState[entry.state] = sid
+		liveJoinHolds[player] = LiveJoinHold.new(pos, yaw, LiveJoinHold.untilTickFor(raceClock.raceTick))
+		entries[player] = entry
+		endSpectating(player)
+		ModeDirector.addRacer(modeDirector, sid, displayNameOf(player), entryProfile.kartId)
+		broadcastSessionState(player)
+		broadcastModeState(nil)
+		broadcastLobbyState(nil)
+		if hostedLobbyId ~= nil then
+			ReservedLobbyService.syncLobbyStatus(hostedLobbyId, lobbyRegistryStatus())
+		end
+		return true, nil
+	end
+
+	-- The round is over: spectators and anyone else without a kart come back into the roster with a kart on the
+	-- grid, so the next kart select / vote / race treats them like every other lobby member.
+	promoteWaitingPlayers = function()
+		SpectatorRoster.endRound(spectators)
+		table.clear(spectatorPlayers)
+		table.clear(spectatorThrottles)
+		table.clear(spectatorLoading)
+		table.clear(spectatorForce)
+		table.clear(liveJoinHolds)
+		for _, p in Players:GetPlayers() do
+			if entries[p] == nil then
+				entries[p] = newEntry(p, profile, activeTrack.startPos, activeTrack.startYawRad)
+			end
+		end
+	end
+
 	local function spawnForPlayer(player: Player)
 		local arrivalOk, arrivalErr, arrivalEntry = ReservedLobbyService.validateArrival(player)
 		if not arrivalOk then
@@ -2657,35 +3025,14 @@ function GreyboxKartServer.start()
 		if entries[player] then
 			return
 		end
-		player.ReplicationFocus = arenaPrimaryPart
-		local state = KartSolver.createState(profile, activeTrack.startPos, activeTrack.startYawRad)
-		initRaceProgress(state, activeTrack.startPos, activeTrack.startYawRad)
-
-		entries[player] = {
-			player = player,
-			state = state,
-			progress = AIController.createState(activeTrack.drivelineQuadCenters, state.pos),
-			input = {
-				accel = 0,
-				brake = false,
-				steer = 0,
-				drift = false,
-				nitro = false,
-				fire = false,
-				lookBack = false,
-			},
-			inputBuffer = ServerInputBuffer.new(),
-			throttle = SnapshotThrottle.new(),
-			resetSeq = 1,
-			resetRequested = false,
-			forceSnapshot = true,
-			resetNoticeText = "",
-			resetNoticeExpirySec = 0,
-			lastDiagLogSec = 0,
-			lastLoggedSweepCount = 0,
-			lastHornSec = -10.0,
-			ghostRecorder = nil,
-		}
+		-- Arriving while a match runs: watch it, and drive only through a live join (server_lobby.cpp:L1225-L1293).
+		if inLobbySession and (sessionPhase == "RACING" or sessionPhase == "LOADING") and next(entries) ~= nil then
+			if not SpectatorRoster.has(spectators, getLobbyUserId(player)) then
+				beginSpectating(player, arrivalEntry ~= nil)
+			end
+			return
+		end
+		entries[player] = newEntry(player, profile, activeTrack.startPos, activeTrack.startYawRad)
 	end
 
 	local function removeForPlayer(player: Player)
@@ -2699,6 +3046,8 @@ function GreyboxKartServer.start()
 		end
 		local _ = leavingEntry
 		entries[player] = nil
+		endSpectating(player)
+		liveJoinHolds[player] = nil
 		LobbyState.removePlayer(lobby, getLobbyUserId(player))
 		if not pumpVoting() then
 			broadcastLobbyState(nil)
@@ -3754,6 +4103,8 @@ function GreyboxKartServer.start()
 						return powerupMgr:getRandomPowerup(myRank, seed, itemWorld.elapsedTicks * fixedDt)
 					end,
 				})
+				-- A live joiner hovers above its start for 3 s (kart.cpp:L1427-L1440); the client applies the same hold.
+				LiveJoinHold.apply(liveJoinHolds[entry.player], entry.state, entry.state.race.raceTick)
 				local chkChanged = false
 				local justFin = false
 				if not KartSolver.isRescuing(entry.state) then
@@ -4219,6 +4570,101 @@ function GreyboxKartServer.start()
 			skinVariantIdx = resolveVariantIdx(TestDummyKart.DUMMY_STRING_ID, 5, nil),
 		}
 
+		local function buildExtraRecord(extraIdx: number, extra: ExtraAI): GreyboxProtocol.RemoteKartState
+			local eTel = KartSolver.getTelemetry(extra.state)
+			local eSSTime, eSSBonus = getRemoteSlipstreamTimes(extra.state)
+			local defaultBotVar = ((extraIdx + 2) % 6) + 1
+			return {
+				id = extra.sid,
+				kartId = extra.state.profile.kartId,
+				pos = { extra.state.pos.x, extra.state.pos.y, extra.state.pos.z },
+				rot = { extra.state.rot.w, extra.state.rot.x, extra.state.rot.y, extra.state.rot.z },
+				linVel = { extra.state.linVel.x, extra.state.linVel.y, extra.state.linVel.z },
+				speed = extra.state.speed,
+				steer = extra.state.steer,
+				attachmentType = eTel.attachmentType,
+				attachmentTicksLeft = eTel.attachmentTicksLeft,
+				swatterPhase = eTel.swatterPhase,
+				swatterAnimTicks = eTel.swatterAnimTicks,
+				swatterBombMode = eTel.swatterBombMode,
+				swatterHasTarget = eTel.swatterTargetId ~= 0,
+				bubblegumStuck = eTel.bubblegumTicks > 0,
+				bubblegumNolok = eTel.bubblegumNolok,
+				swatterTargetYawRad = eTel.swatterTargetYawRad,
+				plungerFaceTicks = eTel.plungerFaceTicks,
+				timedImpulseTicks = extra.state.timedImpulseTicks,
+				heldAccel = heldAccelOf(extra.state),
+				heldBrake = heldBrakeOf(extra.state),
+				isSquashed = eTel.isSquashed,
+				isExploding = (eTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
+				isCannon = (eTel.effectType == ItemEffectState.EFFECT_CANNON),
+				skidState = eTel.skidState,
+				skidTier = eTel.skidTier,
+				nitroActive = eTel.nitroActive,
+				rank = latestRanks[extra.sid] or 1,
+				lap = extra.state.race.lap,
+				nextCheckpoint = extra.state.race.nextCheckpoint,
+				raceFinished = extra.state.race.raceFinished,
+				finishTick = extra.state.race.finishTick,
+				bestLapTicks = extra.state.race.bestLapTicks,
+				lapStartTick = extra.state.race.lapStartTick,
+				rescueTicks = extra.state.rescueTicks,
+				heldPowerup = extra.state.heldPowerup,
+				heldPowerupCount = extra.state.heldPowerupCount,
+				trackNodeIdx = extra.ai.trackNodeIdx,
+				slipstreamTime = eSSTime,
+				slipstreamBonusTime = eSSBonus,
+				skinVariantIdx = resolveVariantIdx(extra.sid, defaultBotVar, nil),
+			}
+		end
+		local function buildEntryRecord(other: PlayerKartEntry): GreyboxProtocol.RemoteKartState
+			local sid = tostring(if other.player.UserId ~= 0 then other.player.UserId else 1)
+			local oTel = KartSolver.getTelemetry(other.state)
+			local oSSTime, oSSBonus = getRemoteSlipstreamTimes(other.state)
+			return {
+				id = sid,
+				kartId = other.state.profile.kartId,
+				pos = { other.state.pos.x, other.state.pos.y, other.state.pos.z },
+				rot = { other.state.rot.w, other.state.rot.x, other.state.rot.y, other.state.rot.z },
+				linVel = { other.state.linVel.x, other.state.linVel.y, other.state.linVel.z },
+				speed = other.state.speed,
+				steer = other.state.steer,
+				attachmentType = oTel.attachmentType,
+				attachmentTicksLeft = oTel.attachmentTicksLeft,
+				swatterPhase = oTel.swatterPhase,
+				swatterAnimTicks = oTel.swatterAnimTicks,
+				swatterBombMode = oTel.swatterBombMode,
+				swatterHasTarget = oTel.swatterTargetId ~= 0,
+				bubblegumStuck = oTel.bubblegumTicks > 0,
+				bubblegumNolok = oTel.bubblegumNolok,
+				swatterTargetYawRad = oTel.swatterTargetYawRad,
+				plungerFaceTicks = oTel.plungerFaceTicks,
+				timedImpulseTicks = other.state.timedImpulseTicks,
+				heldAccel = heldAccelOf(other.state),
+				heldBrake = heldBrakeOf(other.state),
+				isSquashed = oTel.isSquashed,
+				isExploding = (oTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
+				isCannon = (oTel.effectType == ItemEffectState.EFFECT_CANNON),
+				skidState = oTel.skidState,
+				skidTier = oTel.skidTier,
+				nitroActive = oTel.nitroActive,
+				rank = latestRanks[sid] or 1,
+				lap = other.state.race.lap,
+				nextCheckpoint = other.state.race.nextCheckpoint,
+				raceFinished = other.state.race.raceFinished,
+				finishTick = other.state.race.finishTick,
+				bestLapTicks = other.state.race.bestLapTicks,
+				lapStartTick = other.state.race.lapStartTick,
+				rescueTicks = other.state.rescueTicks,
+				heldPowerup = other.state.heldPowerup,
+				heldPowerupCount = other.state.heldPowerupCount,
+				trackNodeIdx = other.progress.trackNodeIdx,
+				slipstreamTime = oSSTime,
+				slipstreamBonusTime = oSSBonus,
+				skinVariantIdx = resolveVariantIdx(sid, 1, other.player),
+			}
+		end
+
 		for _, entry in entries do
 			local curr = entry.state
 			local currTel = KartSolver.getTelemetry(curr)
@@ -4262,51 +4708,7 @@ function GreyboxKartServer.start()
 					table.insert(remotesForPlayer, dummyRemoteState)
 				end
 				for extraIdx, extra in extraAIs do
-					local eTel = KartSolver.getTelemetry(extra.state)
-					local eSSTime, eSSBonus = getRemoteSlipstreamTimes(extra.state)
-					local defaultBotVar = ((extraIdx + 2) % 6) + 1
-					table.insert(remotesForPlayer, {
-						id = extra.sid,
-						kartId = extra.state.profile.kartId,
-						pos = { extra.state.pos.x, extra.state.pos.y, extra.state.pos.z },
-						rot = { extra.state.rot.w, extra.state.rot.x, extra.state.rot.y, extra.state.rot.z },
-						linVel = { extra.state.linVel.x, extra.state.linVel.y, extra.state.linVel.z },
-						speed = extra.state.speed,
-						steer = extra.state.steer,
-						attachmentType = eTel.attachmentType,
-						attachmentTicksLeft = eTel.attachmentTicksLeft,
-						swatterPhase = eTel.swatterPhase,
-						swatterAnimTicks = eTel.swatterAnimTicks,
-						swatterBombMode = eTel.swatterBombMode,
-						swatterHasTarget = eTel.swatterTargetId ~= 0,
-						bubblegumStuck = eTel.bubblegumTicks > 0,
-						bubblegumNolok = eTel.bubblegumNolok,
-						swatterTargetYawRad = eTel.swatterTargetYawRad,
-						plungerFaceTicks = eTel.plungerFaceTicks,
-						timedImpulseTicks = extra.state.timedImpulseTicks,
-						heldAccel = heldAccelOf(extra.state),
-						heldBrake = heldBrakeOf(extra.state),
-						isSquashed = eTel.isSquashed,
-						isExploding = (eTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
-						isCannon = (eTel.effectType == ItemEffectState.EFFECT_CANNON),
-						skidState = eTel.skidState,
-						skidTier = eTel.skidTier,
-						nitroActive = eTel.nitroActive,
-						rank = latestRanks[extra.sid] or 1,
-						lap = extra.state.race.lap,
-						nextCheckpoint = extra.state.race.nextCheckpoint,
-						raceFinished = extra.state.race.raceFinished,
-						finishTick = extra.state.race.finishTick,
-						bestLapTicks = extra.state.race.bestLapTicks,
-						lapStartTick = extra.state.race.lapStartTick,
-						rescueTicks = extra.state.rescueTicks,
-						heldPowerup = extra.state.heldPowerup,
-						heldPowerupCount = extra.state.heldPowerupCount,
-						trackNodeIdx = extra.ai.trackNodeIdx,
-						slipstreamTime = eSSTime,
-						slipstreamBonusTime = eSSBonus,
-						skinVariantIdx = resolveVariantIdx(extra.sid, defaultBotVar, nil),
-					})
+					table.insert(remotesForPlayer, buildExtraRecord(extraIdx, extra))
 				end
 				if localP2State ~= nil and localP2AI ~= nil then
 					local p2Tel = KartSolver.getTelemetry(localP2State)
@@ -4356,51 +4758,7 @@ function GreyboxKartServer.start()
 				end
 				for _, other in entries do
 					if other ~= entry then
-						local sid = tostring(if other.player.UserId ~= 0 then other.player.UserId else 1)
-						local oTel = KartSolver.getTelemetry(other.state)
-						local oSSTime, oSSBonus = getRemoteSlipstreamTimes(other.state)
-						table.insert(remotesForPlayer, {
-							id = sid,
-							kartId = other.state.profile.kartId,
-							pos = { other.state.pos.x, other.state.pos.y, other.state.pos.z },
-							rot = { other.state.rot.w, other.state.rot.x, other.state.rot.y, other.state.rot.z },
-							linVel = { other.state.linVel.x, other.state.linVel.y, other.state.linVel.z },
-							speed = other.state.speed,
-							steer = other.state.steer,
-							attachmentType = oTel.attachmentType,
-							attachmentTicksLeft = oTel.attachmentTicksLeft,
-							swatterPhase = oTel.swatterPhase,
-							swatterAnimTicks = oTel.swatterAnimTicks,
-							swatterBombMode = oTel.swatterBombMode,
-							swatterHasTarget = oTel.swatterTargetId ~= 0,
-							bubblegumStuck = oTel.bubblegumTicks > 0,
-							bubblegumNolok = oTel.bubblegumNolok,
-							swatterTargetYawRad = oTel.swatterTargetYawRad,
-							plungerFaceTicks = oTel.plungerFaceTicks,
-							timedImpulseTicks = other.state.timedImpulseTicks,
-							heldAccel = heldAccelOf(other.state),
-							heldBrake = heldBrakeOf(other.state),
-							isSquashed = oTel.isSquashed,
-							isExploding = (oTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
-							isCannon = (oTel.effectType == ItemEffectState.EFFECT_CANNON),
-							skidState = oTel.skidState,
-							skidTier = oTel.skidTier,
-							nitroActive = oTel.nitroActive,
-							rank = latestRanks[sid] or 1,
-							lap = other.state.race.lap,
-							nextCheckpoint = other.state.race.nextCheckpoint,
-							raceFinished = other.state.race.raceFinished,
-							finishTick = other.state.race.finishTick,
-							bestLapTicks = other.state.race.bestLapTicks,
-							lapStartTick = other.state.race.lapStartTick,
-							rescueTicks = other.state.rescueTicks,
-							heldPowerup = other.state.heldPowerup,
-							heldPowerupCount = other.state.heldPowerupCount,
-							trackNodeIdx = other.progress.trackNodeIdx,
-							slipstreamTime = oSSTime,
-							slipstreamBonusTime = oSSBonus,
-							skinVariantIdx = resolveVariantIdx(sid, 1, other.player),
-						})
+						table.insert(remotesForPlayer, buildEntryRecord(other))
 					end
 				end
 				entry.state.fastestLapTicks = fastestLapTicks
@@ -4423,6 +4781,69 @@ function GreyboxKartServer.start()
 					flyableWorld,
 					remotesForPlayer,
 					ballNet
+				)
+			end
+		end
+
+		-- Spectators: every kart, the ball, items and projectiles, thinned by distance from the kart they watch.
+		if spectators.count > 0 and sessionPhase == "RACING" then
+			local specBallNet = if arena.session ~= nil then ArenaSession.ballNet(arena.session) else nil
+			local allRemotes: { GreyboxProtocol.RemoteKartState } = {}
+			local builtRemotes = false
+			for _, spec in SpectatorRoster.list(spectators) do
+				local specPlayer: Player? = spectatorPlayers[spec.userId]
+				if
+					specPlayer == nil
+					or specPlayer.Parent == nil
+					or spectatorLoading[spec.userId]
+					or not (periodicDue or spectatorForce[spec.userId])
+				then
+					continue
+				end
+				spectatorForce[spec.userId] = nil
+				if not builtRemotes then
+					builtRemotes = true
+					if dummyEnabled then
+						table.insert(allRemotes, dummyRemoteState)
+					end
+					for extraIdx, extra in extraAIs do
+						table.insert(allRemotes, buildExtraRecord(extraIdx, extra))
+					end
+					for _, other in entries do
+						table.insert(allRemotes, buildEntryRecord(other))
+					end
+				end
+				-- The eye is the watched kart (the first kart until one is chosen): without one every kart would
+				-- fall into the far tier.
+				local eye: SnapshotThrottle.Point? = nil
+				for _, rk in allRemotes do
+					if rk.id == spec.targetSid then
+						eye = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
+						break
+					end
+				end
+				if eye == nil and allRemotes[1] ~= nil then
+					local first = allRemotes[1]
+					eye = { x = first.pos[1], y = first.pos[2], z = first.pos[3] }
+				end
+				local thinned = SnapshotThrottle.select(
+					spectatorThrottles[spec.userId],
+					allRemotes,
+					if eye ~= nil then { eye } else {},
+					periodicDue,
+					now,
+					raceLoadSeq
+				)
+				fireSpectatorPacket(
+					telemetryRemote,
+					specPlayer,
+					currentTick,
+					itemWorld,
+					flyableWorld,
+					thinned,
+					specBallNet,
+					raceClock.raceTick,
+					raceClock.phase
 				)
 			end
 		end

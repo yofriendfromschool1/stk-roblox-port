@@ -689,6 +689,56 @@ function ArenaSession.step(sess: Session, ctx: Context): { Event }
 	return out
 end
 
+-- ===== Live join =====
+
+-- A player joins a running match (WorldWithRank::addReservedKart, world.hpp:L365-L370; FFA score reset to 0,
+-- free_for_all.hpp:L82-L87). Only the modes STK allows live joining in (LiveJoinPolicy.supportsLiveJoining).
+-- STK reserves placeholder karts when the race starts (server_lobby.cpp:L4118-L4164); OpenKart appends the kart on
+-- join instead (docs/divergences.md). `team` / `slot` are required for soccer and CTF.
+function ArenaSession.addLiveKart(sess: Session, sid: string, team: number?, slot: number?): boolean
+	local rt = sess.raceType
+	if rt ~= "SOCCER" and rt ~= "CAPTURE_THE_FLAG" and rt ~= "FREE_FOR_ALL" then
+		return false
+	end
+	if sess.index[sid] ~= nil then
+		-- A player who left and came back: the same kart slot and team, with the score of a fresh reserved kart
+		-- (free_for_all.hpp:L82-L87). Nothing is registered twice.
+		if sess.ffa ~= nil then
+			sess.ffa.scores[sid] = 0
+		end
+		sess.dirty = true
+		return true
+	end
+	if rt ~= "FREE_FOR_ALL" and (team == nil or slot == nil) then
+		return false
+	end
+	table.insert(sess.ids, sid)
+	sess.index[sid] = #sess.ids
+	sess.humans[sid] = true
+	if team ~= nil then
+		sess.teams[sid] = team
+	end
+	if slot ~= nil then
+		sess.slots[sid] = slot
+	end
+	local ffa = sess.ffa
+	if ffa ~= nil then
+		table.insert(ffa.ids, sid)
+		ffa.scores[sid] = 0
+		ffa.humans[sid] = true
+	end
+	local ctf = sess.ctf
+	if ctf ~= nil then
+		table.insert(ctf.ids, sid)
+		ctf.scores[sid] = 0
+		ctf.captures[sid] = 0
+		ctf.returns[sid] = 0
+		ctf.tags[sid] = 0
+	end
+	sess.dirty = true
+	return true
+end
+
 -- ===== Queries for the server / HUD =====
 
 function ArenaSession.isEliminated(sess: Session, sid: string): boolean

@@ -97,6 +97,9 @@ local suites = {
 	{ name = "GhostReplay", tests = require("./GhostReplay.spec") },
 	{ name = "Ranking", tests = require("./Ranking.spec") },
 	{ name = "OnlineParity", tests = require("./OnlineParity.spec") },
+	{ name = "LiveJoin", tests = require("./LiveJoin.spec") },
+	{ name = "SpectateTargets", tests = require("./SpectateTargets.spec") },
+	{ name = "SpectatorRoster", tests = require("./SpectatorRoster.spec") },
 }
 
 local passed = 0

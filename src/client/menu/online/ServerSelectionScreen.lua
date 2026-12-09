@@ -31,6 +31,7 @@ type ServerEntry = {
 	hasPassword: boolean,
 	ranked: boolean?,
 	isRanked: boolean?,
+	matchStatus: string?, -- "LOBBY" | "IN_RACE" | "IN_MATCH"
 	hostName: string,
 	playerCount: number,
 }
@@ -118,10 +119,21 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 			local isRanked = (entry.isRanked == true or entry.ranked == true)
 				and not entry.hasPassword
 				and (entry.raceType == "NORMAL_RACE" or entry.raceType == "TIME_TRIAL")
+			-- A running match can be watched (and, on unranked arena servers, joined) from the list.
+			local statusLabel = if entry.matchStatus == "IN_RACE"
+				then "In Race"
+				elseif entry.matchStatus == "IN_MATCH" then "In Match"
+				else nil
+			local cellColors: { [number]: Color3 } = {
+				[3] = if isRanked then Color3.fromRGB(255, 215, 90) else OnlineWidgets.DIM,
+			}
+			if statusLabel ~= nil then
+				cellColors[4] = Color3.fromRGB(255, 170, 70)
+			end
 			table.insert(rows, {
 				id = entry.lobbyId,
 				cells = {
-					entry.serverName,
+					if statusLabel ~= nil then statusLabel .. " - " .. entry.serverName else entry.serverName,
 					MODE_LABELS[entry.raceType] or entry.raceType,
 					if isRanked then "Ranked" else "Unranked",
 					string.format("%d/%d", entry.playerCount, entry.maxPlayers),
@@ -129,9 +141,7 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 				},
 				locked = entry.hasPassword,
 				dim = entry.playerCount >= entry.maxPlayers,
-				cellColors = {
-					[3] = if isRanked then Color3.fromRGB(255, 215, 90) else OnlineWidgets.DIM,
-				},
+				cellColors = cellColors,
 				cellBold = {
 					[3] = isRanked,
 				},

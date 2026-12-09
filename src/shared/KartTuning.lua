@@ -374,6 +374,14 @@ KartTuning.race = {
 	DELAY_FINISH_TICKS = 120, -- 1.0 s after finish (stk_config.xml:L214)
 }
 
+-- Live join (src/network/protocols/server_lobby.cpp, src/karts/kart.cpp; STK 1.5 rev 18627)
+KartTuning.liveJoin = {
+	holdSec = 3.0, -- server_lobby.cpp:L1438 (time2Ticks(3.0f): "Give 3 seconds for all peers to get new kart info")
+	holdTicks = 360, -- holdSec at 120 Hz
+	hoverHeightM = 3.0, -- kart.cpp:L1427-L1440 (pinned 3.0 m above m_starting_transform while m_live_join_util > ticks)
+	progressCutoff = 0.9, -- server_lobby.cpp:L1186 (no live join once the leader is past 90% of the race)
+}
+
 -- Swept chassis, overlap manifold, & wheel depenetration constants
 KartTuning.collision = {
 	-- Upstream STK speed-dependent kart restitution curve (data/stk_config.xml:L480, src/karts/kart.cpp:L742, L1454)

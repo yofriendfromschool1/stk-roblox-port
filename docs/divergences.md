@@ -244,3 +244,25 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - **Blend and wall clamp:** 0.15 s blend with the follow camera and a raycast against arena walls; STK has neither (**presentation**).
 - **HUD and controls:** the "BALL CAM" pill, the off-screen ball arrow, the `C` / `ButtonL1` bindings and the touch button are OpenKart additions (**platform, user request**).
 - **Netcode presentation:** correction smoothing, snapshot quantization of remote karts and client ball prediction are OpenKart netcode with no STK counterpart; see decisions.md section 33 (**engine limit**).
+
+## Spectate mode and mid-match live join (`LiveJoinPolicy`, `ArenaSession.addLiveKart`, `SpectateController`)
+
+- **Ranked gate:** upstream does not block live join on ranked servers (`server_config.cpp:L356-L361` only turns on validation, auto end and owner-less play). OpenKart refuses every live join in a ranked match and leaves the player spectating until the next round, to protect rank integrity (**platform policy, user request**).
+- **Kart slots:** STK reserves placeholder karts when the race starts (`server_lobby.cpp:L4118-L4172`, 7 per team) and fills them on join. OpenKart appends the kart to the running arena session on join (`ArenaSession.addLiveKart`, the same effect as `WorldWithRank::addReservedKart`, `world.hpp:L365-L370`); the capacity is the arena's start-position count (**implementation**).
+- **Live join modes:** only Soccer, CTF and Free For All can be joined while driving (`race_manager.hpp:L941-L946`), as upstream. The brief's driving join in Normal Race, Time Trial and 3 Strikes was declined by the user in favour of STK's rules. Those modes spectate until the next round.
+- **No spawn invulnerability:** upstream has none either; the 3 s hover is the only protection.
+- **Spectator camera:** STK also cycles camera modes with accelerate (soccer / top view, `camera.cpp:L243-L248`); OpenKart has only the follow camera (gap).
+- **Spectator ball and projectiles:** a spectator draws the ball between the last two snapshots and projectiles at the snapshot rate (30 Hz); nothing is predicted (**engine limit**).
+- **Input:** target cycling uses the Input Action System; racing input is still `UserInputService` (the racing mapper is suppressed while spectating).
+- **Lap-mode progress cutoff:** the 90% rule is implemented in `LiveJoinPolicy` but the server passes no lap progress yet, because lap modes are spectate-only anyway.
+
+## Spectate mode and mid-match live join (`LiveJoinPolicy`, `ArenaSession.addLiveKart`, `SpectateController`)
+
+- **Ranked gate:** upstream does not block live join on ranked servers (`server_config.cpp:L356-L361` only turns on validation, auto end and owner-less play). OpenKart refuses every live join in a ranked match and leaves the player spectating until the next round, to protect rank integrity (**platform policy, user request**).
+- **Kart slots:** STK reserves placeholder karts when the race starts (`server_lobby.cpp:L4118-L4172`, 7 per team) and fills them on join. OpenKart appends the kart to the running arena session on join (`ArenaSession.addLiveKart`, the same effect as `WorldWithRank::addReservedKart`, `world.hpp:L365-L370`); the capacity is the arena's start-position count (**implementation**).
+- **Live join modes:** only Soccer, CTF and Free For All can be joined while driving (`race_manager.hpp:L941-L946`), as upstream. The brief's driving join in Normal Race, Time Trial and 3 Strikes was declined by the user in favour of STK's rules. Those modes spectate until the next round.
+- **No spawn invulnerability:** upstream has none either; the 3 s hover is the only protection.
+- **Spectator camera:** STK also cycles camera modes with accelerate (soccer / top view, `camera.cpp:L243-L248`); OpenKart has only the follow camera (gap).
+- **Spectator ball and projectiles:** a spectator draws the ball between the last two snapshots and projectiles at the snapshot rate (30 Hz); nothing is predicted (**engine limit**).
+- **Input:** target cycling uses the Input Action System; racing input is still `UserInputService` (the racing mapper is suppressed while spectating).
+- **Lap-mode progress cutoff:** the 90% rule is implemented in `LiveJoinPolicy`, but the server passes no lap progress yet, because lap modes are spectate-only anyway.

@@ -2090,7 +2090,8 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		applyWrongWayTheme(activeSkin, userSettings.ui.skinVariant)
 	end
 
-	local inRacing = ClientSessionState.get().phase == "RACING"
+	-- A spectator has no kart HUD: the spectator bar replaces it (docs/decisions.md section 35).
+	local inRacing = ClientSessionState.get().phase == "RACING" and ClientSessionState.get().spectator ~= true
 	if gui.Enabled ~= inRacing then
 		gui.Enabled = inRacing
 	end

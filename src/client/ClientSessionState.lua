@@ -14,6 +14,10 @@ export type ReplicatedSessionState = {
 	config: MenuFlow.SessionConfig,
 	localP2Active: boolean,
 	inLobbySession: boolean,
+	-- Watching a running match without a kart (docs/decisions.md section 35); the HUD is the spectator bar.
+	spectator: boolean?,
+	-- The race tick the live-join hover ends on (kart.cpp:L1427-L1440); nil when this player is not hovering.
+	liveJoinUntilTick: number?,
 }
 
 local ClientSessionState = {}

@@ -26,6 +26,7 @@ export type ReservedServerEntry = {
 	aiCount: number,
 	hasPassword: boolean,
 	ranked: boolean?,
+	matchStatus: string?, -- "LOBBY" | "IN_RACE" | "IN_MATCH" (a match is running; spectators / live join)
 	passwordSalt: string,
 	passwordHash: string,
 	hostUserId: number,
@@ -45,6 +46,7 @@ export type PublicReservedServerSummary = {
 	hasPassword: boolean,
 	ranked: boolean?,
 	isRanked: boolean?,
+	matchStatus: string?,
 	hostName: string,
 	playerCount: number,
 	createdAt: number,
@@ -59,6 +61,7 @@ export type LobbyStatus = {
 	maxPlayers: number,
 	aiCount: number,
 	ranked: boolean?,
+	matchStatus: string?,
 }
 
 export type TeleportFailureCallback = (player: Player, reason: string, retrying: boolean, message: string) -> ()
@@ -112,6 +115,7 @@ local function makePublicSummary(v: ReservedServerEntry): PublicReservedServerSu
 		hasPassword = v.hasPassword,
 		ranked = isRanked,
 		isRanked = isRanked,
+		matchStatus = v.matchStatus or "LOBBY",
 		hostName = v.hostName,
 		playerCount = v.playerCount or 1,
 		createdAt = v.createdAt,
@@ -238,6 +242,7 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -
 			entry.maxPlayers = status.maxPlayers
 			entry.aiCount = status.aiCount
 			entry.ranked = (status.ranked == true) and isModeRankedEligible(status.raceType, entry.hasPassword)
+			entry.matchStatus = status.matchStatus
 			if canUseLiveServices() then
 				local map = getRegistryMap()
 				if map ~= nil then
@@ -266,6 +271,7 @@ function ReservedLobbyService.syncLobbyStatus(lobbyId: string, status: LobbyStat
 		entry.maxPlayers = status.maxPlayers
 		entry.aiCount = status.aiCount
 		entry.ranked = (status.ranked == true) and isModeRankedEligible(status.raceType, entry.hasPassword)
+		entry.matchStatus = status.matchStatus
 		if canUseLiveServices() then
 			local map = getRegistryMap()
 			if map ~= nil then
