@@ -236,6 +236,14 @@ CreditsData.MUSIC = {
 		license = "CC-BY-SA 3.0",
 	},
 	{
+		id = "simple_desert",
+		title = "Simple Desert",
+		composer = "Spring",
+		file = "tracks/oasis/simple_desert.ogg",
+		attribution = "Spring",
+		license = "CC-BY-SA 4.0",
+	},
+	{
 		id = "snowmountain",
 		title = "Snow",
 		composer = "0zone0ne",
@@ -1441,6 +1449,48 @@ CreditsData.LEDGER = {
 	{
 		asset = 'assets/audio/roblox_assets.json music.factory (Hole Drop music, "Factory")',
 		author = "Dernis (aka NobWow) & CrystalDaEevee",
+		license = "CC-BY-SA 4.0",
+		scope = "per-file",
+	},
+	{
+		asset = "lasdunassoccer main geometry, props, local textures and collision (72 track meshes, 9 placed, 108 library meshes, 27 stklib_* / gfx_* packages)",
+		author = "Jean-Manuel Clémençon, GeekPenguinBR & TuxKartDriver (stklib_blimp_a, stklib_tiresBarrier_a, stklib_tvVan_a, stklib_wilbertSecurity_a)",
+		license = "CC-BY-SA 4.0, CC-BY-SA 3.0",
+		scope = "package-level (Files: *) / per-file",
+	},
+	{
+		asset = "lasdunassoccer shared/library/skybox textures (textures/*, library/*, sky_*.jpg)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "assets/tracks/lasdunassoccer/textures/{wood_substitute_cc0,beachball_substitute_cc0}.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "assets/tracks/lasdunassoccer/textures/{stkflag_lasDunasArena_a,stktex_LasDunasLocationAtlas_a}_sanitized.png",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / modified",
+	},
+	{
+		asset = "oasis main geometry, props, local textures and collision (26 track meshes, 13 placed, 4 background_* / field_lining meshes)",
+		author = "CrystalDaEevee",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *)",
+	},
+	{
+		asset = "oasis shared/skybox textures (textures/*, generic_purple_skybox_*.png)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = 'assets/audio/roblox_assets.json music.simple_desert (Oasis music, "Simple Desert")',
+		author = "Spring",
 		license = "CC-BY-SA 4.0",
 		scope = "per-file",
 	},

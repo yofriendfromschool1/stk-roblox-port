@@ -753,7 +753,55 @@ HOLE_DROP_PROFILE = TrackProfile(
     headlights=True,
 )
 
+LASDUNASSOCCER_PROFILE = TrackProfile(
+    track_id="lasdunassoccer",
+    texture_aliases={
+        # Off-platform social hashtag and "CASINO" signage (ToS gate): repainted copies shared with lasdunasarena.
+        "stkflag_lasdunasarena_a.png": "stkflag_lasDunasArena_a_sanitized.png",
+        "stktex_lasdunaslocationatlas_a.png": "stktex_LasDunasLocationAtlas_a_sanitized.png",
+        # Hard-blocked upstream beachball (stklib_inflatableFence_b/c) and ungranted WoodA diffuse.
+        "stktex_beachball_a.png": "beachball_substitute_cc0.png",
+        "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+    },
+    substitute_textures=frozenset(
+        {
+            "stkflag_lasDunasArena_a_sanitized.png",
+            "stktex_LasDunasLocationAtlas_a_sanitized.png",
+            "beachball_substitute_cc0.png",
+            "wood_substitute_cc0.png",
+        }
+    ),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Las Dunas Soccer Stadium",
+    # Upstream scene.xml ambient (75, 36, 14) + sun-diffuse (17, 8, 12) is dim in Roblox PBR
+    # without STK's deferred point-light accumulation (docs/divergences.md).
+    ambient_override=(86, 72, 68),
+    exposure_compensation=0.35,
+    sun_tint_strength=0.45,
+    export_scene_lights=True,
+    headlights=True,
+)
+
+OASIS_PROFILE = TrackProfile(
+    track_id="oasis",
+    alpha_from_materials=True,
+    # Concave U-shaped goal pockets (`untextured` / `goal.png`) bridge across the goal mouths under
+    # default chunking; split_concave_bands + 6 m near cells keep both goal mouths open.
+    chunk_rules=ChunkRules(
+        zone_everything=True,
+        zoned_cells={
+            "untextured": (6.0, 4.0, 40.0, 20.0),
+            "goal.png": (6.0, 4.0, 40.0, 20.0),
+        },
+        split_concave_bands=True,
+    ),
+    display_name="Oasis",
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "lasdunassoccer": LASDUNASSOCCER_PROFILE,
+    "oasis": OASIS_PROFILE,
     "temple": TEMPLE_PROFILE,
     "hole_drop": HOLE_DROP_PROFILE,
     "pumpkin_park": PUMPKIN_PARK_PROFILE,

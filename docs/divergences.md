@@ -266,3 +266,9 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - **Spectator ball and projectiles:** a spectator draws the ball between the last two snapshots and projectiles at the snapshot rate (30 Hz); nothing is predicted (**engine limit**).
 - **Input:** target cycling uses the Input Action System; racing input is still `UserInputService` (the racing mapper is suppressed while spectating).
 - **Lap-mode progress cutoff:** the 90% rule is implemented in `LiveJoinPolicy`, but the server passes no lap progress yet, because lap modes are spectate-only anyway.
+
+## `lasdunassoccer` and `oasis` (Soccer Fields, STK 1.5 rev 18627)
+
+- **`lasdunassoccer` ToS texture sanitization & substitutes:** `stkflag_lasDunasArena_a_sanitized.png`, `stktex_LasDunasLocationAtlas_a_sanitized.png`, `beachball_substitute_cc0.png`, and `wood_substitute_cc0.png` reuse the exact same ToS-sanitized and CC0 substitute bytes as `lasdunasarena` (redacting the `#SUPERTUXKART` social prompt, `CASINO` signage, project-mascot beach ball, and ungranted `stktex_generic_WoodA.png`) (**platform policy, licensing**).
+- **`lasdunassoccer` night stadium lighting:** upstream `scene.xml` sets `ambient="75 36 14"` and `sun-diffuse="17 8 12"`, which renders overly dark in Roblox PBR without STK's deferred point-light accumulation; `LASDUNASSOCCER_PROFILE` applies `ambient_override=(86, 72, 68)`, `exposure_compensation=0.35`, `sun_tint_strength=0.45`, `export_scene_lights=True`, and `headlights=True` (**engine limit**).
+- **`oasis` goal-pocket collision chunking:** under default chunking, `oasis`'s concave U-shaped goal pockets (`untextured` and `goal.png` chunks) form 2D convex hulls that bridge across both goal mouths (`z = -83.14` and `z = +83.14`), blocking the soccer ball; `OASIS_PROFILE` enables `split_concave_bands=True` with 6-stud near cells on `untextured` and `goal.png` so both goal mouths remain open (**engine limit**).

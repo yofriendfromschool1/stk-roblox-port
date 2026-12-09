@@ -115,6 +115,12 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 	hole_drop = function()
 		return require("./HoleDropCollisionData") :: any
 	end,
+	lasdunassoccer = function()
+		return require("./LasdunassoccerCollisionData") :: any
+	end,
+	oasis = function()
+		return require("./OasisCollisionData") :: any
+	end,
 }
 
 local TrackCollisionRegistry = {}

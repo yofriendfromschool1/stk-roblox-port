@@ -1,0 +1,556 @@
+{
+  "track_id": "oasis",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "72192717998144",
+      "glbFile": "build/tracks/oasis/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://132193892114436",
+      "meshSize": [
+        22.780324935913086,
+        9.777366638183594,
+        196.52944946289062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_bumpy_surface": {
+      "modelAssetId": "85193720462506",
+      "glbFile": "build/tracks/oasis/submesh_01_bumpy_surface.glb",
+      "texture": "bumpy_surface.png",
+      "meshId": "rbxassetid://88554255760239",
+      "meshSize": [
+        617.965087890625,
+        1.8429555892944336,
+        351.5382080078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_city_checker": {
+      "modelAssetId": "121573097313485",
+      "glbFile": "build/tracks/oasis/submesh_02_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://90552252579137",
+      "meshSize": [
+        152.29635620117188,
+        3.2280678749084473,
+        134.59738159179688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_city_grass": {
+      "modelAssetId": "92458371342595",
+      "glbFile": "build/tracks/oasis/submesh_03_city_grass.glb",
+      "texture": "city_grass.png",
+      "meshId": "rbxassetid://107779428112082",
+      "meshSize": [
+        416.477783203125,
+        4.816768646240234,
+        248.439208984375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_dark_wall_wood": {
+      "modelAssetId": "85619684691559",
+      "glbFile": "build/tracks/oasis/submesh_04_dark_wall_wood.glb",
+      "texture": "dark-wall-wood.png",
+      "meshId": "rbxassetid://133487161666063",
+      "meshSize": [
+        121.615478515625,
+        1.3883132934570312,
+        148.21815490722656
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_field_sand": {
+      "modelAssetId": "73429847089119",
+      "glbFile": "build/tracks/oasis/submesh_05_field_sand.glb",
+      "texture": "field_sand.png",
+      "meshId": "rbxassetid://120220786462960",
+      "meshSize": [
+        262.5882263183594,
+        0,
+        337.6133728027344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_goal": {
+      "modelAssetId": "119545893476384",
+      "glbFile": "build/tracks/oasis/submesh_06_goal.glb",
+      "texture": "goal.png",
+      "meshId": "rbxassetid://121550847773833",
+      "meshSize": [
+        21.680484771728516,
+        9.464345932006836,
+        195.98049926757812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_oasis_water": {
+      "modelAssetId": "128935340944512",
+      "glbFile": "build/tracks/oasis/submesh_07_oasis_water.glb",
+      "texture": "oasis-water.png",
+      "meshId": "rbxassetid://96986213019652",
+      "meshSize": [
+        360.02349853515625,
+        1.8198281526565552,
+        108.80717468261719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_sand": {
+      "modelAssetId": "100143427719480",
+      "glbFile": "build/tracks/oasis/submesh_08_sand.glb",
+      "texture": "sand.png",
+      "meshId": "rbxassetid://75085586335860",
+      "meshSize": [
+        395.2006530761719,
+        0,
+        275.1535339355469
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_sand2": {
+      "modelAssetId": "109968856594026",
+      "glbFile": "build/tracks/oasis/submesh_09_sand2.glb",
+      "texture": "sand2.jpg",
+      "meshId": "rbxassetid://130579204249501",
+      "meshSize": [
+        1130.4683837890625,
+        80.04634094238281,
+        1123.897705078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_sandtorock": {
+      "modelAssetId": "122446247885870",
+      "glbFile": "build/tracks/oasis/submesh_10_sandtorock.glb",
+      "texture": "sandtorock.jpg",
+      "meshId": "rbxassetid://105161117603744",
+      "meshSize": [
+        722.2188110351562,
+        45.0015869140625,
+        248.08871459960938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_sandtransition": {
+      "modelAssetId": "134949747928388",
+      "glbFile": "build/tracks/oasis/submesh_11_sandtransition.glb",
+      "texture": "sandtransition.png",
+      "meshId": "rbxassetid://108900244834534",
+      "meshSize": [
+        333.99908447265625,
+        0.07494759559631348,
+        405
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_seabed": {
+      "modelAssetId": "105936910909616",
+      "glbFile": "build/tracks/oasis/submesh_12_seabed.glb",
+      "texture": "seabed.jpg",
+      "meshId": "rbxassetid://116971163491291",
+      "meshSize": [
+        131.40000915527344,
+        0.559999942779541,
+        149.39999389648438
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_generic_grassA": {
+      "modelAssetId": "127242923606079",
+      "glbFile": "build/tracks/oasis/submesh_13_stk_generic_grassA.glb",
+      "texture": "stk_generic_grassA.png",
+      "meshId": "rbxassetid://107789376325069",
+      "meshSize": [
+        149.77438354492188,
+        0,
+        166.12249755859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_generic_grassB": {
+      "modelAssetId": "108555480525294",
+      "glbFile": "build/tracks/oasis/submesh_14_stk_generic_grassB.glb",
+      "texture": "stk_generic_grassB.png",
+      "meshId": "rbxassetid://138225537826526",
+      "meshSize": [
+        617.3645629882812,
+        4.885380744934082,
+        351.5381774902344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stk_generic_grid_b": {
+      "modelAssetId": "77320791331933",
+      "glbFile": "build/tracks/oasis/submesh_15_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://140129833606722",
+      "meshSize": [
+        79.6458969116211,
+        14.69110107421875,
+        115.6686782836914
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stk_generic_rock_b": {
+      "modelAssetId": "100153926929762",
+      "glbFile": "build/tracks/oasis/submesh_16_stk_generic_rock_b.glb",
+      "texture": "stk_generic_rock_b.png",
+      "meshId": "rbxassetid://127911986436429",
+      "meshSize": [
+        581.700927734375,
+        39.37161636352539,
+        128.20425415039062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_generic_sand_b": {
+      "modelAssetId": "92317989705174",
+      "glbFile": "build/tracks/oasis/submesh_17_stk_generic_sand_b.glb",
+      "texture": "stk_generic_sand_b.png",
+      "meshId": "rbxassetid://138156989074464",
+      "meshSize": [
+        346.86334228515625,
+        4.501997947692871,
+        74.13880157470703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_greyMetal_a": {
+      "modelAssetId": "102493786124241",
+      "glbFile": "build/tracks/oasis/submesh_18_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://85384672585579",
+      "meshSize": [
+        121.9953842163086,
+        14.69110107421875,
+        148.54188537597656
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stkt_rustedMetal_a": {
+      "modelAssetId": "98375761421200",
+      "glbFile": "build/tracks/oasis/submesh_19_stkt_rustedMetal_a.glb",
+      "texture": "stkt_rustedMetal_a.png",
+      "meshId": "rbxassetid://117767597933247",
+      "meshSize": [
+        152.41012573242188,
+        9.569059371948242,
+        168.58599853515625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stktex_palmLeafDry_a": {
+      "modelAssetId": "73516220642573",
+      "glbFile": "build/tracks/oasis/submesh_20_stktex_palmLeafDry_a.glb",
+      "texture": "stktex_palmLeafDry_a.png",
+      "meshId": "rbxassetid://134997604540790",
+      "meshSize": [
+        211.99375915527344,
+        18.003475189208984,
+        249.40882873535156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stktex_palmLeaf_a": {
+      "modelAssetId": "93943812521412",
+      "glbFile": "build/tracks/oasis/submesh_21_stktex_palmLeaf_a.glb",
+      "texture": "stktex_palmLeaf_a.png",
+      "meshId": "rbxassetid://71901618123985",
+      "meshSize": [
+        225.34506225585938,
+        17.943927764892578,
+        262.7601318359375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stktex_palmTreeBark_a": {
+      "modelAssetId": "123674226082971",
+      "glbFile": "build/tracks/oasis/submesh_22_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://137553986736082",
+      "meshSize": [
+        205.65676879882812,
+        30.561458587646484,
+        243.0718536376953
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stktex_rope_a": {
+      "modelAssetId": "134343577779078",
+      "glbFile": "build/tracks/oasis/submesh_23_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://136051145368102",
+      "meshSize": [
+        152.3101043701172,
+        1.6486873626708984,
+        168.33763122558594
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_wall_rock": {
+      "modelAssetId": "113235176768661",
+      "glbFile": "build/tracks/oasis/submesh_24_wall_rock.glb",
+      "texture": "wall_rock.png",
+      "meshId": "rbxassetid://75440860443447",
+      "meshSize": [
+        80.39320373535156,
+        1.0798630714416504,
+        116.41602325439453
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_zipper_arrows": {
+      "modelAssetId": "83176990762367",
+      "glbFile": "build/tracks/oasis/submesh_25_zipper_arrows.glb",
+      "texture": "zipper_arrows.png",
+      "meshId": "rbxassetid://109291938154079",
+      "meshSize": [
+        121.615478515625,
+        1.3883132934570312,
+        148.21815490722656
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms3_00_stktex_palmLeafDry_a": {
+      "modelAssetId": "123238833052338",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms3_00_stktex_palmLeafDry_a.glb",
+      "texture": "stktex_palmLeafDry_a.png",
+      "meshId": "rbxassetid://76640874179139",
+      "meshSize": [
+        90.04611206054688,
+        14.727498054504395,
+        80.21250915527344
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms3_01_stktex_palmLeaf_a": {
+      "modelAssetId": "90514176152778",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms3_01_stktex_palmLeaf_a.glb",
+      "texture": "stktex_palmLeaf_a.png",
+      "meshId": "rbxassetid://112287510440554",
+      "meshSize": [
+        101.9256820678711,
+        14.278603553771973,
+        89.0002670288086
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms3_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "122166129394896",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms3_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://122540185225445",
+      "meshSize": [
+        86.9045181274414,
+        29.945837020874023,
+        75.59869384765625
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundHouses_00_canyon": {
+      "modelAssetId": "73475499320105",
+      "glbFile": "build/tracks/oasis/auxbackgroundhouses_00_canyon.glb",
+      "texture": "canyon.jpg",
+      "meshId": "rbxassetid://95094304876657",
+      "meshSize": [
+        59.88520812988281,
+        4.916964054107666,
+        59.450469970703125
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundHouses_01_pyramidwall": {
+      "modelAssetId": "112343116907927",
+      "glbFile": "build/tracks/oasis/auxbackgroundhouses_01_pyramidwall.glb",
+      "texture": "pyramidwall.jpg",
+      "meshId": "rbxassetid://111459809561614",
+      "meshSize": [
+        59.709136962890625,
+        3.1251139640808105,
+        59.25829315185547
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundHouses_02_stk_generic_rock_b": {
+      "modelAssetId": "117077785709293",
+      "glbFile": "build/tracks/oasis/auxbackgroundhouses_02_stk_generic_rock_b.glb",
+      "texture": "stk_generic_rock_b.png",
+      "meshId": "rbxassetid://117667147971577",
+      "meshSize": [
+        60.081581115722656,
+        4.766921043395996,
+        60.081573486328125
+      ],
+      "importFlipY180": true
+    },
+    "AuxFieldLining_00_dirt": {
+      "modelAssetId": "118202594651828",
+      "glbFile": "build/tracks/oasis/auxfieldlining_00_dirt.glb",
+      "texture": "dirt.jpg",
+      "meshId": "rbxassetid://92825049445555",
+      "meshSize": [
+        2,
+        0.5353895425796509,
+        166.2821807861328
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms1_00_stktex_palmLeafDry_a": {
+      "modelAssetId": "79767476248013",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms1_00_stktex_palmLeafDry_a.glb",
+      "texture": "stktex_palmLeafDry_a.png",
+      "meshId": "rbxassetid://76685003360072",
+      "meshSize": [
+        336.1793212890625,
+        14.727496147155762,
+        362.1090087890625
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms1_01_stktex_palmLeaf_a": {
+      "modelAssetId": "138233718233821",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms1_01_stktex_palmLeaf_a.glb",
+      "texture": "stktex_palmLeaf_a.png",
+      "meshId": "rbxassetid://120809913822086",
+      "meshSize": [
+        344.95452880859375,
+        14.27860164642334,
+        374.3797607421875
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms1_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "86015440765297",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms1_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://98674097340540",
+      "meshSize": [
+        328.6614990234375,
+        29.94583511352539,
+        355.27764892578125
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms2_00_stktex_lowPalmLeaf_a": {
+      "modelAssetId": "130345873210430",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms2_00_stktex_lowPalmLeaf_a.glb",
+      "texture": "stktex_lowPalmLeaf_a.png",
+      "meshId": "rbxassetid://118735393241945",
+      "meshSize": [
+        632.5697021484375,
+        21.85271453857422,
+        403.88409423828125
+      ],
+      "importFlipY180": true
+    },
+    "AuxBackgroundPalms2_01_stktex_palmTreeBark_a": {
+      "modelAssetId": "127073816056547",
+      "glbFile": "build/tracks/oasis/auxbackgroundpalms2_01_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://82276225906486",
+      "meshSize": [
+        618.7027587890625,
+        30.900114059448242,
+        387.44281005859375
+      ],
+      "importFlipY180": true
+    },
+    "AuxSoccerBall_00_soccer_ball": {
+      "modelAssetId": "111650022395999",
+      "glbFile": "build/tracks/oasis/auxsoccerball_00_soccer_ball.glb",
+      "texture": "soccer_ball.png",
+      "meshId": "rbxassetid://116713967582437",
+      "meshSize": [
+        1.759045124053955,
+        1.838037133216858,
+        1.7856935262680054
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "bumpy_surface.png": "rbxassetid://126756736584197",
+    "bumpy_surface_nm.png": "rbxassetid://110938507515932",
+    "canyon.jpg": "rbxassetid://113207752027442",
+    "city_checker.png": "rbxassetid://84221766999499",
+    "dark-wall-wood.png": "rbxassetid://87680775094116",
+    "dark-wall-wood_nm.jpg": "rbxassetid://110148159345158",
+    "generic_purple_skybox_bottom.png": "rbxassetid://106518519300323",
+    "generic_purple_skybox_east.png": "rbxassetid://120635097028320",
+    "generic_purple_skybox_north.png": "rbxassetid://96198545368578",
+    "generic_purple_skybox_south.png": "rbxassetid://83554339778981",
+    "generic_purple_skybox_top.png": "rbxassetid://111176357717178",
+    "generic_purple_skybox_west.png": "rbxassetid://126203994918563",
+    "oasis-water.png": "rbxassetid://78980673392486",
+    "pyramidwall.jpg": "rbxassetid://124942731068445",
+    "pyramidwall_nm.png": "rbxassetid://125127744897744",
+    "sand2.jpg": "rbxassetid://102901826104229",
+    "seabed.jpg": "rbxassetid://135307595971382",
+    "stk_generic_grassA.png": "rbxassetid://111017937802632",
+    "stk_generic_grassB.png": "rbxassetid://132942063023186",
+    "stk_generic_grassB_Normal.png": "rbxassetid://90765358774109",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_generic_rock_b.png": "rbxassetid://86083285410485",
+    "stk_generic_sand_b.png": "rbxassetid://132580921094167",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stkt_rustedMetal_a.png": "rbxassetid://140724136725021",
+    "stktex_lowPalmLeaf_a.png": "rbxassetid://111717421149209",
+    "stktex_palmLeafDry_a.png": "rbxassetid://110113130487984",
+    "stktex_palmLeaf_a.png": "rbxassetid://114102830983324",
+    "stktex_palmTreeBark_a.png": "rbxassetid://74615528267773",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://70597568354934",
+    "city_grass.png": "rbxassetid://108196920908583",
+    "dirt.jpg": "rbxassetid://87837587832097",
+    "field_sand.png": "rbxassetid://115831808139390",
+    "goal.png": "rbxassetid://104115821793990",
+    "sand.png": "rbxassetid://131580751960482",
+    "sandtorock.jpg": "rbxassetid://102999617479757",
+    "sandtransition.png": "rbxassetid://83616024802804",
+    "soccer_ball.png": "rbxassetid://118554945513470",
+    "sshot-oasis.jpg": "rbxassetid://139360927563025",
+    "wall_rock.png": "rbxassetid://135820486208928",
+    "zipper_arrows.png": "rbxassetid://124923556656619"
+  },
+  "textureDecalIds": {
+    "canyon.jpg": "92766748191426",
+    "city_checker.png": "78351615709700",
+    "city_grass.png": "81757264844464",
+    "dark-wall-wood.png": "92556841862295",
+    "dark-wall-wood_nm.jpg": "138113716617049",
+    "dirt.jpg": "121887195664038",
+    "field_sand.png": "92928952227590",
+    "generic_purple_skybox_bottom.png": "90267927935784",
+    "generic_purple_skybox_east.png": "84391734884003",
+    "generic_purple_skybox_north.png": "100376696556096",
+    "generic_purple_skybox_south.png": "117509661773956",
+    "generic_purple_skybox_top.png": "113099890794405",
+    "generic_purple_skybox_west.png": "91823504254213",
+    "goal.png": "80182565293984",
+    "sand.png": "124795066095340",
+    "sand2.jpg": "106956483315227",
+    "sandtorock.jpg": "127847232168497",
+    "sandtransition.png": "76227031586850",
+    "soccer_ball.png": "103059938443358",
+    "sshot-oasis.jpg": "80888848000086",
+    "stk_generic_grassA.png": "83409486120837",
+    "stk_generic_grassB.png": "98153609567459",
+    "stk_generic_grassB_Normal.png": "85930650943045",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_generic_rock_b.png": "76279167274583",
+    "stk_generic_sand_b.png": "115517755376902",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stkt_rustedMetal_a.png": "84761689681417",
+    "stktex_rope_a.png": "85635238234555",
+    "submesh_00_submesh_vcol_cc0.png": "74429046308581",
+    "wall_rock.png": "124742709717330",
+    "zipper_arrows.png": "93440601926176"
+  }
+}

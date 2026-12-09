@@ -289,6 +289,24 @@ local CatalogData = {
 			playable = true,
 			arena = "soccer",
 		},
+		{
+			id = "lasdunassoccer",
+			name = "Las Dunas Soccer Stadium",
+			designer = "Jean-Manuel Clémençon",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://81921848781835",
+			playable = true,
+			arena = "soccer",
+		},
+		{
+			id = "oasis",
+			name = "Oasis",
+			designer = "CrystalDaEevee",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://139360927563025",
+			playable = true,
+			arena = "soccer",
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

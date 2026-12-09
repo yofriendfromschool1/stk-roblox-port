@@ -1,0 +1,2462 @@
+{
+  "track_id": "lasdunassoccer",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "72547387609103",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://95268631045302",
+      "meshSize": [
+        54.33521270751953,
+        14.711237907409668,
+        107.96807861328125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_gfxGlow_White_a": {
+      "modelAssetId": "112303136299678",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_01_gfxGlow_White_a.glb",
+      "texture": "gfxGlow_White_a.png",
+      "meshId": "rbxassetid://74338527693518",
+      "meshSize": [
+        263.4704284667969,
+        58.41668701171875,
+        309.6647033691406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_gfxGlow_red_a": {
+      "modelAssetId": "70462050436197",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_02_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://122345507576988",
+      "meshSize": [
+        31.180355072021484,
+        148.8568115234375,
+        42.492679595947266
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_gfxGlow_yellow_a": {
+      "modelAssetId": "102532723345925",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_03_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://84373836482342",
+      "meshSize": [
+        74.59413146972656,
+        39.2435417175293,
+        8.000006675720215
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_gfx_booster_AlphaTest": {
+      "modelAssetId": "87261353010235",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_04_gfx_booster_AlphaTest.glb",
+      "texture": "gfx_booster_AlphaTest.png",
+      "meshId": "rbxassetid://105328910319118",
+      "meshSize": [
+        10.400001525878906,
+        6.044591903686523,
+        17
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_gfx_lightBlinker_a": {
+      "modelAssetId": "124585620034192",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_05_gfx_lightBlinker_a.glb",
+      "texture": "gfx_lightBlinker_a.png",
+      "meshId": "rbxassetid://106105549894747",
+      "meshSize": [
+        501.85772705078125,
+        235.60791015625,
+        568.3330688476562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_stk_blueMetal_a": {
+      "modelAssetId": "70625976074118",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_06_stk_blueMetal_a.glb",
+      "texture": "stk_blueMetal_a.png",
+      "meshId": "rbxassetid://76119709948501",
+      "meshSize": [
+        413.4150695800781,
+        126.93585968017578,
+        415.04803466796875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_stk_darkGrayMetal_a": {
+      "modelAssetId": "97211032085131",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_07_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://136569246489988",
+      "meshSize": [
+        1021.9974975585938,
+        379.88958740234375,
+        1442.1298828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_stk_emptyPanel_a_t0_0_0": {
+      "modelAssetId": "113919359822007",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_08_stk_emptyPanel_a_t0_0_0.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://136483048085295",
+      "meshSize": [
+        359.35552978515625,
+        116.20372772216797,
+        368.4585266113281
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_stk_emptyPanel_a_t0_0_1": {
+      "modelAssetId": "77502873867917",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_08_stk_emptyPanel_a_t0_0_1.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://75884168464060",
+      "meshSize": [
+        31.499080657958984,
+        176.23281860351562,
+        42.940921783447266
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_stk_emptyPanel_b": {
+      "modelAssetId": "79451790316303",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_09_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://139502052091199",
+      "meshSize": [
+        695.4482421875,
+        268.6011657714844,
+        1372.9842529296875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_stk_generic_Stucco_b": {
+      "modelAssetId": "127425487081463",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_10_stk_generic_Stucco_b.glb",
+      "texture": "stk_generic_Stucco_b.png",
+      "meshId": "rbxassetid://101050547765249",
+      "meshSize": [
+        535.56591796875,
+        275.4629821777344,
+        656.2281494140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_stk_generic_asianRoof_a": {
+      "modelAssetId": "124595735377363",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_11_stk_generic_asianRoof_a.glb",
+      "texture": "stk_generic_asianRoof_a.png",
+      "meshId": "rbxassetid://114222225487020",
+      "meshSize": [
+        20.35643196105957,
+        20.74090576171875,
+        20.356447219848633
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_stk_generic_brickA": {
+      "modelAssetId": "106594745866223",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_12_stk_generic_brickA.glb",
+      "texture": "stk_generic_brickA.png",
+      "meshId": "rbxassetid://133701783124726",
+      "meshSize": [
+        525.74267578125,
+        241.31307983398438,
+        648.3409423828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_stk_generic_cardboard_a": {
+      "modelAssetId": "94053970442811",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_13_stk_generic_cardboard_a.glb",
+      "texture": "stk_generic_cardboard_a.png",
+      "meshId": "rbxassetid://71288967428688",
+      "meshSize": [
+        52.343994140625,
+        6.759498596191406,
+        0.883983850479126
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_stk_generic_carpet_a": {
+      "modelAssetId": "104998010274895",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_14_stk_generic_carpet_a.glb",
+      "texture": "stk_generic_carpet_a.png",
+      "meshId": "rbxassetid://119181005521183",
+      "meshSize": [
+        258.2828674316406,
+        2.0000076293945312,
+        310.2484436035156
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_stk_generic_greyWall_a": {
+      "modelAssetId": "133327710052128",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_15_stk_generic_greyWall_a.glb",
+      "texture": "stk_generic_greyWall_a.png",
+      "meshId": "rbxassetid://111911499179491",
+      "meshSize": [
+        343.56719970703125,
+        251,
+        726.8692626953125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_stk_generic_grid_b": {
+      "modelAssetId": "94046244938051",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_16_stk_generic_grid_b.glb",
+      "texture": "stk_generic_grid_b.png",
+      "meshId": "rbxassetid://96138663227143",
+      "meshSize": [
+        180.51962280273438,
+        3.8514528274536133,
+        238.3303680419922
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_stk_generic_modernWindows_a": {
+      "modelAssetId": "74258259149662",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_17_stk_generic_modernWindows_a.glb",
+      "texture": "stk_generic_modernWindows_a.png",
+      "meshId": "rbxassetid://75593505936143",
+      "meshSize": [
+        510.37579345703125,
+        241.31307983398438,
+        578.1689453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_generic_modernWindows_b_t0_0_0": {
+      "modelAssetId": "76328186451998",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_18_stk_generic_modernWindows_b_t0_0_0.glb",
+      "texture": "stk_generic_modernWindows_b.png",
+      "meshId": "rbxassetid://77400823987071",
+      "meshSize": [
+        512.8839111328125,
+        15.954635620117188,
+        581.06494140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_generic_modernWindows_b_t0_0_1": {
+      "modelAssetId": "91027341966515",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_18_stk_generic_modernWindows_b_t0_0_1.glb",
+      "texture": "stk_generic_modernWindows_b.png",
+      "meshId": "rbxassetid://77279722890663",
+      "meshSize": [
+        601.7745971679688,
+        322.9061584472656,
+        601.7745971679688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_generic_rockStrata_b": {
+      "modelAssetId": "94242528341651",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_19_stk_generic_rockStrata_b.glb",
+      "texture": "stk_generic_rockStrata_b.png",
+      "meshId": "rbxassetid://100016051011018",
+      "meshSize": [
+        52.34196853637695,
+        6.759124755859375,
+        0.7940027713775635
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stk_generic_runway_a": {
+      "modelAssetId": "80982539804486",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_20_stk_generic_runway_a.glb",
+      "texture": "stk_generic_runway_a.png",
+      "meshId": "rbxassetid://125498133337993",
+      "meshSize": [
+        23.967073440551758,
+        109.66419982910156,
+        23.967103958129883
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stk_glassPanel_a": {
+      "modelAssetId": "129236810624192",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_21_stk_glassPanel_a.glb",
+      "texture": "stk_glassPanel_a.png",
+      "meshId": "rbxassetid://119242477695089",
+      "meshSize": [
+        220.9501953125,
+        4.810588359832764,
+        54.33047866821289
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stk_goldMetal_a": {
+      "modelAssetId": "101035333532439",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_22_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://126278032790274",
+      "meshSize": [
+        340.81787109375,
+        241.7769317626953,
+        684.5738525390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stk_greyMetal_a": {
+      "modelAssetId": "71287582799544",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_23_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://107957263216043",
+      "meshSize": [
+        410.00421142578125,
+        311.05377197265625,
+        795.326904296875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stk_lightGrayMetal_a_t0_0_0": {
+      "modelAssetId": "89114477146078",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_24_stk_lightGrayMetal_a_t0_0_0.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://125148805909055",
+      "meshSize": [
+        553.7404174804688,
+        30.775066375732422,
+        610.8901977539062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stk_lightGrayMetal_a_t0_0_1": {
+      "modelAssetId": "73625637690587",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_24_stk_lightGrayMetal_a_t0_0_1.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://87025594948446",
+      "meshSize": [
+        250.17996215820312,
+        283.38616943359375,
+        469.4912414550781
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_stk_longEmptyPanel_a": {
+      "modelAssetId": "123003640453529",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_25_stk_longEmptyPanel_a.glb",
+      "texture": "stk_longEmptyPanel_a.png",
+      "meshId": "rbxassetid://75372719735440",
+      "meshSize": [
+        50.053443908691406,
+        5.301060676574707,
+        170.1992645263672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_stk_metalDoor_a": {
+      "modelAssetId": "75331255891405",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_26_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://137545749279118",
+      "meshSize": [
+        74.59413146972656,
+        124.93486022949219,
+        11.453432083129883
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_stk_metalRustedBlue_a": {
+      "modelAssetId": "129501143257779",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_27_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://134620361231166",
+      "meshSize": [
+        1.5253762006759644,
+        2.2545509338378906,
+        9.571723937988281
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_stk_metalTriangleStructure_a_t0_0_0": {
+      "modelAssetId": "88727352504172",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_28_stk_metalTriangleStructure_a_t0_0_0.glb",
+      "texture": "stk_metalTriangleStructure_a.png",
+      "meshId": "rbxassetid://87154101650246",
+      "meshSize": [
+        145.84381103515625,
+        12.145544052124023,
+        100.80668640136719
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_stk_metalTriangleStructure_a_t0_0_1": {
+      "modelAssetId": "131057722688506",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_28_stk_metalTriangleStructure_a_t0_0_1.glb",
+      "texture": "stk_metalTriangleStructure_a.png",
+      "meshId": "rbxassetid://73476395518277",
+      "meshSize": [
+        61.020263671875,
+        221.62545776367188,
+        69.43506622314453
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_stk_plasticBarrier_a": {
+      "modelAssetId": "89158126043931",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_29_stk_plasticBarrier_a.glb",
+      "texture": "stk_plasticBarrier_a.png",
+      "meshId": "rbxassetid://127634226545247",
+      "meshSize": [
+        92.09099578857422,
+        2.494342803955078,
+        108.36760711669922
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_stkcrowd_lowPoly_a": {
+      "modelAssetId": "105672098904367",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_30_stkcrowd_lowPoly_a.glb",
+      "texture": "stkcrowd_lowPoly_a.png",
+      "meshId": "rbxassetid://102944099915947",
+      "meshSize": [
+        226.70240783691406,
+        4.323598861694336,
+        57.5550422668457
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_stkcrowd_lowPoly_b": {
+      "modelAssetId": "94815507942009",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_31_stkcrowd_lowPoly_b.glb",
+      "texture": "stkcrowd_lowPoly_b.png",
+      "meshId": "rbxassetid://87913575384420",
+      "meshSize": [
+        312.8016662597656,
+        68.38134765625,
+        360.9358215332031
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_stkflag_arenaSport_a": {
+      "modelAssetId": "108556525945754",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_32_stkflag_arenaSport_a.glb",
+      "texture": "stkflag_arenaSport_a.png",
+      "meshId": "rbxassetid://115536343492048",
+      "meshSize": [
+        2.3410229914588854e-05,
+        3.999429225921631,
+        107.35838317871094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_stkflag_jumpRamp_a": {
+      "modelAssetId": "125943157509389",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_33_stkflag_jumpRamp_a.glb",
+      "texture": "stkflag_jumpRamp_a.png",
+      "meshId": "rbxassetid://121180855638069",
+      "meshSize": [
+        8.666672706604004,
+        3.8648438453674316,
+        13.14046859741211
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_34_stkflag_lasDunasArena_anime_a": {
+      "modelAssetId": "130059420625753",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_34_stkflag_lasDunasArena_anime_a.glb",
+      "texture": "stkflag_lasDunasArena_anime_a.png",
+      "meshId": "rbxassetid://122388617900928",
+      "meshSize": [
+        147.2678985595703,
+        75.36592864990234,
+        378.2652893066406
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_35_stkflag_redBooster_a": {
+      "modelAssetId": "117665302808040",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_35_stkflag_redBooster_a.glb",
+      "texture": "stkflag_redBooster_a.png",
+      "meshId": "rbxassetid://134692375408622",
+      "meshSize": [
+        8.666671752929688,
+        0.877500057220459,
+        2.983502149581909
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_36_stkflag_stkVertical_a": {
+      "modelAssetId": "134008651237603",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_36_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://109843846544315",
+      "meshSize": [
+        110.00000762939453,
+        2.0976881980895996,
+        96.54370880126953
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_37_stkflag_yellowCheckBoard_a": {
+      "modelAssetId": "87995582111721",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_37_stkflag_yellowCheckBoard_a.glb",
+      "texture": "stkflag_yellowCheckBoard_a.png",
+      "meshId": "rbxassetid://116071355676212",
+      "meshSize": [
+        8.666671752929688,
+        0.877500057220459,
+        2.983502149581909
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_38_stklama_gravelSide_a": {
+      "modelAssetId": "119988056198470",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_38_stklama_gravelSide_a.glb",
+      "texture": "stklama_gravelSide_a.png",
+      "meshId": "rbxassetid://127057810796011",
+      "meshSize": [
+        134.99993896484375,
+        0,
+        193.31082153320312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_39_stklama_road_a": {
+      "modelAssetId": "95373392008875",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_39_stklama_road_a.glb",
+      "texture": "stklama_road_a.png",
+      "meshId": "rbxassetid://98863941449674",
+      "meshSize": [
+        178.0824432373047,
+        0.6000051498413086,
+        236.3933563232422
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_40_stktex_LasDunasLocationAtlas_a": {
+      "modelAssetId": "117277206648763",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_40_stktex_LasDunasLocationAtlas_a.glb",
+      "texture": "stktex_LasDunasLocationAtlas_a.png",
+      "meshId": "rbxassetid://131829208912919",
+      "meshSize": [
+        850.920654296875,
+        321.78533935546875,
+        1907.743896484375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t0_0_1": {
+      "modelAssetId": "73466096701425",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t0_0_1.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://100493942293209",
+      "meshSize": [
+        789.1922607421875,
+        479.8243713378906,
+        464.5938720703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t0_0_3": {
+      "modelAssetId": "84351374367557",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t0_0_3.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://109059674227552",
+      "meshSize": [
+        1593.8236083984375,
+        414.4673156738281,
+        593.9494018554688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t0_0_4": {
+      "modelAssetId": "86471645388242",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t0_0_4.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://132491812246672",
+      "meshSize": [
+        254.3662109375,
+        244.31236267089844,
+        695.6104125976562
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t1_0_0": {
+      "modelAssetId": "117065834803706",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t1_0_0.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://72014279000804",
+      "meshSize": [
+        388.7959899902344,
+        326.02740478515625,
+        651.2870483398438
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t1_0_1": {
+      "modelAssetId": "109904770008810",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t1_0_1.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://74359753004799",
+      "meshSize": [
+        1028.7666015625,
+        551.2681884765625,
+        1574.5989990234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t1_0_3": {
+      "modelAssetId": "122078017028582",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t1_0_3.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://111027078013543",
+      "meshSize": [
+        581.696044921875,
+        408.9674072265625,
+        561.5968017578125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t1_0_4": {
+      "modelAssetId": "89857698905492",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t1_0_4.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://133620678594641",
+      "meshSize": [
+        1593.82373046875,
+        614.011962890625,
+        1273.702880859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t2_0_0": {
+      "modelAssetId": "98209015749670",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t2_0_0.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://124110607014437",
+      "meshSize": [
+        1498.397216796875,
+        545.1694946289062,
+        1686.723388671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t2_0_1": {
+      "modelAssetId": "73388048495139",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t2_0_1.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://88701270043519",
+      "meshSize": [
+        1198.03662109375,
+        541.2649536132812,
+        1224.4346923828125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t2_0_3": {
+      "modelAssetId": "91681754173477",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t2_0_3.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://138075951673309",
+      "meshSize": [
+        1477.4625244140625,
+        568.5400390625,
+        1379.878662109375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t2_0_4": {
+      "modelAssetId": "77479774798615",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t2_0_4.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://86559498390257",
+      "meshSize": [
+        1593.8236083984375,
+        564.3928833007812,
+        1686.723388671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t3_0_0": {
+      "modelAssetId": "134502610993443",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t3_0_0.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://106582632331696",
+      "meshSize": [
+        85.69511413574219,
+        205.94635009765625,
+        307.876220703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t3_0_1": {
+      "modelAssetId": "116894182090945",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t3_0_1.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://98394416574108",
+      "meshSize": [
+        1593.82373046875,
+        524.5870361328125,
+        1686.723388671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t3_0_2": {
+      "modelAssetId": "140651516411946",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t3_0_2.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://97115461234432",
+      "meshSize": [
+        864.9613037109375,
+        269.29449462890625,
+        1686.723388671875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t3_0_3": {
+      "modelAssetId": "111911380962297",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t3_0_3.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://135630259010690",
+      "meshSize": [
+        1589.9007568359375,
+        656.3699951171875,
+        1686.7235107421875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_41_stktex_cliff_a_t3_0_4": {
+      "modelAssetId": "83388857500891",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_41_stktex_cliff_a_t3_0_4.glb",
+      "texture": "stktex_cliff_a.png",
+      "meshId": "rbxassetid://117158895824841",
+      "meshSize": [
+        300.4730529785156,
+        322.2996826171875,
+        628.7767944335938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_42_stktex_generic_WoodA": {
+      "modelAssetId": "133443166758116",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_42_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://111871236905513",
+      "meshSize": [
+        51.924659729003906,
+        6.559288024902344,
+        4.928012847900391
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_43_stktex_generic_concreteA_t0_0_0": {
+      "modelAssetId": "135995389199009",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_43_stktex_generic_concreteA_t0_0_0.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://82987561180791",
+      "meshSize": [
+        783.8863525390625,
+        105.19439697265625,
+        1477.9200439453125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_43_stktex_generic_concreteA_t0_0_1": {
+      "modelAssetId": "82694407598867",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_43_stktex_generic_concreteA_t0_0_1.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://76100317875368",
+      "meshSize": [
+        1002.8260498046875,
+        471.444091796875,
+        1823.3594970703125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_44_stktex_generic_tilesB": {
+      "modelAssetId": "129413761378189",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_44_stktex_generic_tilesB.glb",
+      "texture": "stktex_generic_tilesB.png",
+      "meshId": "rbxassetid://130056375564318",
+      "meshSize": [
+        535.56591796875,
+        167.28343200683594,
+        656.2281494140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_45_stktex_lowPalmLeaf_a": {
+      "modelAssetId": "73832719867427",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_45_stktex_lowPalmLeaf_a.glb",
+      "texture": "stktex_lowPalmLeaf_a.png",
+      "meshId": "rbxassetid://124424072281342",
+      "meshSize": [
+        794.0498046875,
+        115.84716796875,
+        1661.097412109375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_46_stktex_lowPalmTree_a": {
+      "modelAssetId": "131998119142431",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_46_stktex_lowPalmTree_a.glb",
+      "texture": "stktex_lowPalmTree_a.png",
+      "meshId": "rbxassetid://110680715520162",
+      "meshSize": [
+        758.4356689453125,
+        93.30909729003906,
+        1623.5418701171875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_47_stktex_rope_a": {
+      "modelAssetId": "71847744058906",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_47_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://133195311962159",
+      "meshSize": [
+        145.3169403076172,
+        113.69649505615234,
+        511.2322692871094
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_48_stktex_screenLed_a": {
+      "modelAssetId": "101843580007777",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_48_stktex_screenLed_a.glb",
+      "texture": "stktex_screenLed_a.png",
+      "meshId": "rbxassetid://103343847234686",
+      "meshSize": [
+        268.1002197265625,
+        99.73483276367188,
+        379.2536315917969
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_49_stktex_warning_a": {
+      "modelAssetId": "75659311756026",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_49_stktex_warning_a.glb",
+      "texture": "stktex_warning_a.png",
+      "meshId": "rbxassetid://87206166709269",
+      "meshSize": [
+        27.95402717590332,
+        5.972760200500488,
+        105.03067779541016
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_50_stktex_whiteTires_a": {
+      "modelAssetId": "97739073861556",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_50_stktex_whiteTires_a.glb",
+      "texture": "stktex_whiteTires_a.png",
+      "meshId": "rbxassetid://109831729800326",
+      "meshSize": [
+        13.541014671325684,
+        1.5800304412841797,
+        182.99905395507812
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_51_stktex_windowsSet_a": {
+      "modelAssetId": "140236303649712",
+      "glbFile": "build/tracks/lasdunassoccer/submesh_51_stktex_windowsSet_a.glb",
+      "texture": "stktex_windowsSet_a.png",
+      "meshId": "rbxassetid://120323903837226",
+      "meshSize": [
+        1379.53564453125,
+        374.2678527832031,
+        581.06494140625
+      ],
+      "importFlipY180": true
+    },
+    "AuxSoccerBall_00_soccer_ball": {
+      "modelAssetId": "111650022395999",
+      "glbFile": "build/tracks/lasdunassoccer/auxsoccerball_00_soccer_ball.glb",
+      "texture": "soccer_ball.png",
+      "meshId": "rbxassetid://116713967582437",
+      "meshSize": [
+        1.759045124053955,
+        1.838037133216858,
+        1.7856935262680054
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrowdC_00_stkcrowd_lowPoly_b": {
+      "modelAssetId": "131134489362041",
+      "glbFile": "build/tracks/lasdunassoccer/auxcrowdc_00_stkcrowd_lowPoly_b.glb",
+      "texture": "stkcrowd_lowPoly_b.png",
+      "meshId": "rbxassetid://134988114332460",
+      "meshSize": [
+        7.2236104011535645,
+        1.0190033912658691,
+        7.211429595947266
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrowdA_00_stkcrowd_lowPoly_b": {
+      "modelAssetId": "123183671889673",
+      "glbFile": "build/tracks/lasdunassoccer/auxcrowda_00_stkcrowd_lowPoly_b.glb",
+      "texture": "stkcrowd_lowPoly_b.png",
+      "meshId": "rbxassetid://116251928055992",
+      "meshSize": [
+        7.161233425140381,
+        1.0102040767669678,
+        7.149157524108887
+      ],
+      "importFlipY180": true
+    },
+    "AuxCrowdB_00_stkcrowd_lowPoly_b": {
+      "modelAssetId": "120895338954664",
+      "glbFile": "build/tracks/lasdunassoccer/auxcrowdb_00_stkcrowd_lowPoly_b.glb",
+      "texture": "stkcrowd_lowPoly_b.png",
+      "meshId": "rbxassetid://113613985417333",
+      "meshSize": [
+        9.24901008605957,
+        1.9889538288116455,
+        8.015567779541016
+      ],
+      "importFlipY180": true
+    },
+    "AuxBlueLight_00_gfxGlow_blue_a": {
+      "modelAssetId": "73551759408170",
+      "glbFile": "build/tracks/lasdunassoccer/auxbluelight_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://115844309675298",
+      "meshSize": [
+        1.4027542647454538e-06,
+        11.540445327758789,
+        16.045639038085938
+      ],
+      "importFlipY180": true
+    },
+    "AuxRedLight_00_gfxGlow_red_a": {
+      "modelAssetId": "107702576410154",
+      "glbFile": "build/tracks/lasdunassoccer/auxredlight_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://83176445506745",
+      "meshSize": [
+        1.4027542647454538e-06,
+        11.540446281433105,
+        16.045639038085938
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightFrame_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "101821179391173",
+      "glbFile": "build/tracks/lasdunassoccer/auxlightframe_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://94786916353093",
+      "meshSize": [
+        170.33120727539062,
+        88.89674377441406,
+        353.0430908203125
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightFrame_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "97786928380186",
+      "glbFile": "build/tracks/lasdunassoccer/auxlightframe_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://82123674310964",
+      "meshSize": [
+        169.99874877929688,
+        19.037979125976562,
+        24.997764587402344
+      ],
+      "importFlipY180": true
+    },
+    "AuxLightFrame_02_stk_metalTriangleStructure_a": {
+      "modelAssetId": "119318191515562",
+      "glbFile": "build/tracks/lasdunassoccer/auxlightframe_02_stk_metalTriangleStructure_a.glb",
+      "texture": "stk_metalTriangleStructure_a.png",
+      "meshId": "rbxassetid://131410801239329",
+      "meshSize": [
+        169.93023681640625,
+        19.38713836669922,
+        24.941301345825195
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_advertisingScreenArena_a_00_stkflag_lasDunasArena_a": {
+      "modelAssetId": "127141862068769",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_advertisingscreenarena_a_00_stkflag_lasDunasArena_a.glb",
+      "texture": "stkflag_lasDunasArena_a.png",
+      "meshId": "rbxassetid://86819137348104",
+      "meshSize": [
+        303.71234130859375,
+        76.77250671386719,
+        311.4076232910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_advertisingScreenArena_a_AdscreenCaldeiraBack_00_stk_generic_sunsetPattern_a": {
+      "modelAssetId": "98487949064146",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_advertisingscreenarena_a_adscreencaldeiraback_00_stk_generic_sunsetPattern_a.glb",
+      "texture": "stk_generic_sunsetPattern_a.png",
+      "meshId": "rbxassetid://82403898704033",
+      "meshSize": [
+        304.0391845703125,
+        76.95441436767578,
+        311.4076232910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_advertisingScreenArena_a_AdscreenFollowUs_00_stkflag_lasDunasArena_a": {
+      "modelAssetId": "139447881781333",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_advertisingscreenarena_a_adscreenfollowus_00_stkflag_lasDunasArena_a.glb",
+      "texture": "stkflag_lasDunasArena_a.png",
+      "meshId": "rbxassetid://106017450660182",
+      "meshSize": [
+        303.71234130859375,
+        76.77250671386719,
+        311.4076232910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_advertisingScreenArena_a_AdscreenFollowUsBack_00_stk_generic_racingPattern_a": {
+      "modelAssetId": "120391249382055",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_advertisingscreenarena_a_adscreenfollowusback_00_stk_generic_racingPattern_a.glb",
+      "texture": "stk_generic_racingPattern_a.png",
+      "meshId": "rbxassetid://73126212286467",
+      "meshSize": [
+        304.0391845703125,
+        76.95441436767578,
+        311.4076232910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_advertisingScreenArena_a_AdscreenOceanic_00_stkflag_lasDunasArena_a": {
+      "modelAssetId": "105557243889150",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_advertisingscreenarena_a_adscreenoceanic_00_stkflag_lasDunasArena_a.glb",
+      "texture": "stkflag_lasDunasArena_a.png",
+      "meshId": "rbxassetid://87808809552994",
+      "meshSize": [
+        303.71234130859375,
+        76.77250671386719,
+        311.4076232910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_advertisingScreenArena_a_AdscreenOceanicBack_00_stk_generic_cloudsPattern_a": {
+      "modelAssetId": "130637627581862",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_advertisingscreenarena_a_adscreenoceanicback_00_stk_generic_cloudsPattern_a.glb",
+      "texture": "stk_generic_cloudsPattern_a.png",
+      "meshId": "rbxassetid://82403898704033",
+      "meshSize": [
+        304.0391845703125,
+        76.95441436767578,
+        311.4076232910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_advertisingScreenArena_a_GfxAdvertisingscreenarenaAMain_00_gfx_resetWaterSplash_AlphaTested": {
+      "modelAssetId": "108461212678283",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_advertisingscreenarena_a_gfxadvertisingscreenarenaamain_00_gfx_resetWaterSplash_AlphaTested.glb",
+      "texture": "gfx_resetWaterSplash_AlphaTested.png",
+      "meshId": "rbxassetid://113807541129203",
+      "meshSize": [
+        304.0391845703125,
+        76.95441436767578,
+        311.4076232910156
+      ],
+      "importFlipY180": true
+    },
+    "Lib_gfx_lightFlash_a_00_gfxGlow_White_a": {
+      "modelAssetId": "85777666426101",
+      "glbFile": "build/tracks/lasdunassoccer/lib_gfx_lightflash_a_00_gfxGlow_White_a.glb",
+      "texture": "gfxGlow_White_a.png",
+      "meshId": "rbxassetid://108301114122350",
+      "meshSize": [
+        5.541833877563477,
+        0.9621239304542542,
+        0.9621241092681885
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_accacia_a_00_stk_accacia_a": {
+      "modelAssetId": "76694475949206",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_accacia_a_00_stk_accacia_a.glb",
+      "texture": "stk_accacia_a.png",
+      "meshId": "rbxassetid://108055460223500",
+      "meshSize": [
+        3.6489,
+        5.1545,
+        4.8
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_agave_a_00_stktex_agave_a": {
+      "modelAssetId": "134410796644800",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_agave_a_00_stktex_agave_a.glb",
+      "texture": "stktex_agave_a.png",
+      "meshId": "rbxassetid://118611578263604",
+      "meshSize": [
+        3.2628,
+        1.5793,
+        3.1618
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_00_stk_greyMetal_a": {
+      "modelAssetId": "133123043344350",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128156450687257",
+      "meshSize": [
+        0.03369308263063431,
+        0.29805803298950195,
+        0.3441677689552307
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_01_stk_metalRustedBlue_a": {
+      "modelAssetId": "78871808705349",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_01_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://131773256062707",
+      "meshSize": [
+        0.6543046236038208,
+        1.1322362422943115,
+        1.0039658546447754
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_00_stk_futureBox_a": {
+      "modelAssetId": "101073766324778",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_stklibairconditioneramain_00_stk_futureBox_a.glb",
+      "texture": "stk_futureBox_a.png",
+      "meshId": "rbxassetid://132845115546088",
+      "meshSize": [
+        0.24393920600414276,
+        0.22186636924743652,
+        0.22186638414859772
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_01_stk_generic_gridA": {
+      "modelAssetId": "134257986056120",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_stklibairconditioneramain_01_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://134336363054212",
+      "meshSize": [
+        0.13529612123966217,
+        1.2213701009750366,
+        1.3842191696166992
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_02_stk_greyMetal_a": {
+      "modelAssetId": "86708477597778",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_stklibairconditioneramain_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://128266477703369",
+      "meshSize": [
+        1.4223875999450684,
+        1.5042248964309692,
+        2.247391700744629
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_03_stk_metalDoor_a": {
+      "modelAssetId": "137745924440276",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_stklibairconditioneramain_03_stk_metalDoor_a.glb",
+      "texture": "stk_metalDoor_a.png",
+      "meshId": "rbxassetid://121250756080192",
+      "meshSize": [
+        0.9000003337860107,
+        1.5,
+        2.5000009536743164
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_04_stk_pipe_a": {
+      "modelAssetId": "137199942281988",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_stklibairconditioneramain_04_stk_pipe_a.glb",
+      "texture": "stk_pipe_a.png",
+      "meshId": "rbxassetid://99951951172267",
+      "meshSize": [
+        0.5429140329360962,
+        1.3547048568725586,
+        1.3547048568725586
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_05_stktex_generic_concreteA": {
+      "modelAssetId": "74549669115154",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_stklibairconditioneramain_05_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://112742737219218",
+      "meshSize": [
+        0.4301631450653076,
+        0.41872477531433105,
+        0.41872480511665344
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_airConditioner_a_StklibAirconditionerAMain_06_stktex_rope_a": {
+      "modelAssetId": "105069931329450",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_airconditioner_a_stklibairconditioneramain_06_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://126578613735046",
+      "meshSize": [
+        0.09867626428604126,
+        1.0129053592681885,
+        0.24533289670944214
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "78512205644002",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_bigairblower_a_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://71957339796313",
+      "meshSize": [
+        1.5239838361740112,
+        1.9937326908111572,
+        1.9937326908111572
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "130118600664913",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_bigairblower_a_stklibbigairbloweramain_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://91540492951252",
+      "meshSize": [
+        4.439998149871826,
+        1.7683974504470825,
+        2.200000524520874
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_01_stk_emptyPanel_b": {
+      "modelAssetId": "76347879934298",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_bigairblower_a_stklibbigairbloweramain_01_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://131531665048871",
+      "meshSize": [
+        2.6000001430511475,
+        2.4000000953674316,
+        2
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_02_stk_generic_gridA": {
+      "modelAssetId": "138764905014609",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_bigairblower_a_stklibbigairbloweramain_02_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://137507544013682",
+      "meshSize": [
+        2.9702179431915283,
+        1.7940988540649414,
+        2.708235025405884
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "95171656975347",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_bigairblower_a_stklibbigairbloweramain_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://131403555081877",
+      "meshSize": [
+        2.9782533645629883,
+        2.923814535140991,
+        2.7485764026641846
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_bigAirBlower_a_StklibBigairblowerAMain_04_stk_metalRustedBlue_a": {
+      "modelAssetId": "76298668682138",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_bigairblower_a_stklibbigairbloweramain_04_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://89636172490633",
+      "meshSize": [
+        3.2428667545318604,
+        3.57318115234375,
+        3.233642578125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_blimp_a_00_stktex_blimp_a": {
+      "modelAssetId": "108037806578895",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_blimp_a_00_stktex_blimp_a.glb",
+      "texture": "stktex_blimp_a.png",
+      "meshId": "rbxassetid://73672461737041",
+      "meshSize": [
+        36.29340362548828,
+        40.749603271484375,
+        115.10231018066406
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_00_stk_greyMetal_a": {
+      "modelAssetId": "109013900546083",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_classchair_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://136640719514257",
+      "meshSize": [
+        7.000123977661133,
+        4.516807556152344,
+        11.645637512207031
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_01_stk_lightGrayMetal_a": {
+      "modelAssetId": "136806536263548",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_classchair_a_01_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://92115521070333",
+      "meshSize": [
+        7.77000617980957,
+        7.812204837799072,
+        12.004110336303711
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_02_stkflag_latexBluePinkPattern_a": {
+      "modelAssetId": "130522769931767",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_classchair_a_02_stkflag_latexBluePinkPattern_a.glb",
+      "texture": "stkflag_latexBluePinkPattern_a.png",
+      "meshId": "rbxassetid://101941598893443",
+      "meshSize": [
+        7.731040000915527,
+        7.653896808624268,
+        7.807186603546143
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_classchair_a_03_stktex_generic_WoodA": {
+      "modelAssetId": "95577140354388",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_classchair_a_03_stktex_generic_WoodA.glb",
+      "texture": "stktex_generic_WoodA.png",
+      "meshId": "rbxassetid://125693384242022",
+      "meshSize": [
+        8.98328971862793,
+        0.24199914932250977,
+        5.7979254722595215
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_00_stk_blueTurbine_a": {
+      "modelAssetId": "139131996906362",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_00_stk_blueTurbine_a.glb",
+      "texture": "stk_blueTurbine_a.png",
+      "meshId": "rbxassetid://97029861475815",
+      "meshSize": [
+        6.571532935595314e-07,
+        0.5006437301635742,
+        0.664614200592041
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerALed_00_gfxGlow_blue_a": {
+      "modelAssetId": "88847275693189",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeraled_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://72039873457290",
+      "meshSize": [
+        3.733696907204376e-09,
+        0.2013002634048462,
+        0.042708516120910645
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerALed_01_gfxGlow_green_a": {
+      "modelAssetId": "112035846935105",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeraled_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://93211627658600",
+      "meshSize": [
+        2.9660922606922213e-09,
+        0.03392815589904785,
+        0.03392814099788666
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_00_gfxGlow_blue_a": {
+      "modelAssetId": "84384759373721",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_00_gfxGlow_blue_a.glb",
+      "texture": "gfxGlow_blue_a.png",
+      "meshId": "rbxassetid://84820842556194",
+      "meshSize": [
+        3.733696907204376e-09,
+        0.042708516120910645,
+        0.042708516120910645
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_01_gfxGlow_green_a": {
+      "modelAssetId": "131973014802983",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_01_gfxGlow_green_a.glb",
+      "texture": "gfxGlow_green_a.png",
+      "meshId": "rbxassetid://98719514282259",
+      "meshSize": [
+        2.966090262290777e-09,
+        0.03392815589904785,
+        0.03392811864614487
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_02_stk_computerConnexion_a": {
+      "modelAssetId": "135400098252057",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_02_stk_computerConnexion_a.glb",
+      "texture": "stk_computerConnexion_a.png",
+      "meshId": "rbxassetid://98821235921940",
+      "meshSize": [
+        4.2018720591840975e-07,
+        0.2678307890892029,
+        0.6480000615119934
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_03_stk_generic_gridA": {
+      "modelAssetId": "101080952570690",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_03_stk_generic_gridA.glb",
+      "texture": "stk_generic_gridA.png",
+      "meshId": "rbxassetid://71995236037833",
+      "meshSize": [
+        6.586057565982628e-07,
+        0.488128662109375,
+        0.6480000019073486
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_04_stk_greyMetal_a": {
+      "modelAssetId": "115127834771186",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_04_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://122507586187896",
+      "meshSize": [
+        1.9173719882965088,
+        2.264017105102539,
+        0.9600005149841309
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_05_stk_lightGrayMetal_a": {
+      "modelAssetId": "120688639372438",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_05_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://93375504136176",
+      "meshSize": [
+        2.0843842029571533,
+        2.3414368629455566,
+        0.9600005149841309
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_06_stk_metalRustedBlue_a": {
+      "modelAssetId": "133502879380975",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_06_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://96872415928489",
+      "meshSize": [
+        1.8091847896575928,
+        1.7711668014526367,
+        0.9600001573562622
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_computer_a_StklibComputerAMain_07_stk_warningPanel_a": {
+      "modelAssetId": "104364184048478",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_computer_a_stklibcomputeramain_07_stk_warningPanel_a.glb",
+      "texture": "stk_warningPanel_a.png",
+      "meshId": "rbxassetid://113705571648484",
+      "meshSize": [
+        2.084427833557129,
+        2.1640172004699707,
+        0.8646054863929749
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_00_submesh": {
+      "modelAssetId": "110144097173138",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfencepost_a_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://96906630718088",
+      "meshSize": [
+        1.1570124626159668,
+        3.4399752616882324,
+        0.9360004663467407
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_01_stk_greyMetal_a": {
+      "modelAssetId": "88511491207464",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfencepost_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://96054275710419",
+      "meshSize": [
+        0.7488004565238953,
+        3.4320006370544434,
+        0.7488002181053162
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "120032140196153",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfencepost_a_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://130537169627492",
+      "meshSize": [
+        0.8380316495895386,
+        0.5999999046325684,
+        0.820526659488678
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_03_stktex_generic_concreteA": {
+      "modelAssetId": "95512660501749",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfencepost_a_03_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://135490139287575",
+      "meshSize": [
+        1.2308472394943237,
+        2.5208640098571777,
+        1.2308472394943237
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFencePost_a_04_stktex_rope_a": {
+      "modelAssetId": "88752705905557",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfencepost_a_04_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://111139178520138",
+      "meshSize": [
+        0.11605554819107056,
+        2.5824642181396484,
+        0.04992002248764038
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_00_submesh": {
+      "modelAssetId": "81634526684130",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfence_a_00_submesh.glb",
+      "texture": "lib_stklib_electricalfence_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://125649788654214",
+      "meshSize": [
+        1.1570124626159668,
+        5.065407752990723,
+        1.5701751708984375
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_01_gfxGlow_yellow_a": {
+      "modelAssetId": "103203079228743",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfence_a_01_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://130647045098110",
+      "meshSize": [
+        0.3325125575065613,
+        0.6352627277374268,
+        0.24147173762321472
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_02_stk_greyMetal_a": {
+      "modelAssetId": "97841953379766",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfence_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://118532267554509",
+      "meshSize": [
+        1.1120469570159912,
+        4.310665607452393,
+        0.7488001585006714
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "81506022997229",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfence_a_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://79152782585903",
+      "meshSize": [
+        0.9847398996353149,
+        0.9299280643463135,
+        0.820526659488678
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "93582799878465",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfence_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://81519075027774",
+      "meshSize": [
+        1.2308472394943237,
+        0.5208638906478882,
+        1.2308472394943237
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_electricalFence_a_05_stktex_rope_a": {
+      "modelAssetId": "123829103118387",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_electricalfence_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://100349419165123",
+      "meshSize": [
+        1.016006350517273,
+        3.722487688064575,
+        0.16145294904708862
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_giantPlasticBag_a_00_stk_generic_plasticFabric_a": {
+      "modelAssetId": "93452888313484",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_giantplasticbag_a_00_stk_generic_plasticFabric_a.glb",
+      "texture": "stk_generic_plasticFabric_a.png",
+      "meshId": "rbxassetid://118232874360208",
+      "meshSize": [
+        2.0583391189575195,
+        1.8766472339630127,
+        2.027340888977051
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_giantPlasticBag_a_01_stktex_generic_earth_a": {
+      "modelAssetId": "123225651917116",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_giantplasticbag_a_01_stktex_generic_earth_a.glb",
+      "texture": "stktex_generic_earth_a.png",
+      "meshId": "rbxassetid://114410474780295",
+      "meshSize": [
+        1.5629940032958984,
+        0.12795710563659668,
+        1.6241459846496582
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_giantPlasticBag_a_02_stktex_rope_a": {
+      "modelAssetId": "79208853984957",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_giantplasticbag_a_02_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://119546095794192",
+      "meshSize": [
+        2.1619458198547363,
+        1.9884498119354248,
+        2.072559118270874
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_b_00_stk_greyMetal_a": {
+      "modelAssetId": "111104243764571",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_b_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://102695247700227",
+      "meshSize": [
+        3.326910972595215,
+        7.916197299957275,
+        18.516197204589844
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_b_01_stkflag_leatherPatern_a": {
+      "modelAssetId": "106252910110046",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_b_01_stkflag_leatherPatern_a.glb",
+      "texture": "stkflag_leatherPatern_a.png",
+      "meshId": "rbxassetid://98689089995727",
+      "meshSize": [
+        2.7899746894836426,
+        0.4542199373245239,
+        20.793487548828125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_b_02_stktex_beachball_a": {
+      "modelAssetId": "98552470031043",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_b_02_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://111203570332090",
+      "meshSize": [
+        3.4027609825134277,
+        13.558672904968262,
+        24.07329559326172
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_b_03_stktex_rope_a": {
+      "modelAssetId": "71070422228071",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_b_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://80149206960782",
+      "meshSize": [
+        21.211902618408203,
+        9.202980995178223,
+        17.982215881347656
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_c_00_stk_greyMetal_a": {
+      "modelAssetId": "80618388280756",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_c_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://102695247700227",
+      "meshSize": [
+        3.326910972595215,
+        7.916197299957275,
+        18.516197204589844
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_c_01_stkflag_leatherPatern_a": {
+      "modelAssetId": "89839376751701",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_c_01_stkflag_leatherPatern_a.glb",
+      "texture": "stkflag_leatherPatern_a.png",
+      "meshId": "rbxassetid://98689089995727",
+      "meshSize": [
+        2.7899746894836426,
+        0.4542199373245239,
+        20.793487548828125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_c_02_stktex_beachball_a": {
+      "modelAssetId": "113315411492229",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_c_02_stktex_beachball_a.glb",
+      "texture": "stktex_beachball_a.png",
+      "meshId": "rbxassetid://108644429219256",
+      "meshSize": [
+        3.4027609825134277,
+        13.558672904968262,
+        24.07329559326172
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_inflatableFence_c_03_stktex_rope_a": {
+      "modelAssetId": "136060147392773",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_inflatablefence_c_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://80149206960782",
+      "meshSize": [
+        21.211902618408203,
+        9.202980995178223,
+        17.982215881347656
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_00_stk_goldMetal_a": {
+      "modelAssetId": "136150547938557",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_loudspeaker_a_00_stk_goldMetal_a.glb",
+      "texture": "stk_goldMetal_a.png",
+      "meshId": "rbxassetid://73401436591944",
+      "meshSize": [
+        0.7554998397827148,
+        0.13676071166992188,
+        1.7810765504837036
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_01_stk_greyMetal_a": {
+      "modelAssetId": "106423461910531",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_loudspeaker_a_01_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://126762759678630",
+      "meshSize": [
+        0.36197522282600403,
+        7.955841541290283,
+        0.3619752526283264
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_02_stk_lightGrayMetal_a": {
+      "modelAssetId": "139555454569847",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_loudspeaker_a_02_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://97828198470387",
+      "meshSize": [
+        2.0701022148132324,
+        1.9381155967712402,
+        4.2602081298828125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "139482754892328",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_loudspeaker_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://113786007263406",
+      "meshSize": [
+        2.1204633712768555,
+        0.7969999313354492,
+        3.115722179412842
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "121460444625302",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_loudspeaker_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://119441642698906",
+      "meshSize": [
+        1.349265217781067,
+        0.9953519701957703,
+        1.3492650985717773
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_loudspeaker_a_05_stktex_rope_a": {
+      "modelAssetId": "80098608396799",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_loudspeaker_a_05_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://94327927635134",
+      "meshSize": [
+        1.0109663009643555,
+        7.520524978637695,
+        0.8582979440689087
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_a_00_stk_emptyPanel_a": {
+      "modelAssetId": "139973072042169",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_a_00_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://115852167511308",
+      "meshSize": [
+        73.52653503417969,
+        317.3565673828125,
+        73.40973663330078
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_a_01_stk_generic_modernWindows_a": {
+      "modelAssetId": "128438504976028",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_a_01_stk_generic_modernWindows_a.glb",
+      "texture": "stk_generic_modernWindows_a.png",
+      "meshId": "rbxassetid://104996177128330",
+      "meshSize": [
+        71.80802154541016,
+        311.8630065917969,
+        71.80802154541016
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_a_02_stktex_generic_concreteA": {
+      "modelAssetId": "111402038268960",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_a_02_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://131469651612377",
+      "meshSize": [
+        89.7600326538086,
+        316.568115234375,
+        89.76004028320312
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_00_gfxGlow_red_a": {
+      "modelAssetId": "87860360299201",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_b_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://125680158713041",
+      "meshSize": [
+        1.0141373872756958,
+        0.94256591796875,
+        1.0141297578811646
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_01_stk_emptyPanel_a": {
+      "modelAssetId": "72717904778519",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_b_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://98837406325674",
+      "meshSize": [
+        33.91505432128906,
+        31.404510498046875,
+        108.41000366210938
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_02_stk_generic_modernWindows_b": {
+      "modelAssetId": "116559998194302",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_b_02_stk_generic_modernWindows_b.glb",
+      "texture": "stk_generic_modernWindows_b.png",
+      "meshId": "rbxassetid://126374080574164",
+      "meshSize": [
+        63.391502380371094,
+        354,
+        146.6767578125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "95232433188738",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_b_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://127974137661199",
+      "meshSize": [
+        46.28370666503906,
+        354,
+        146.6767578125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_modernHousing_b_04_stktex_generic_concreteA": {
+      "modelAssetId": "84406673867348",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_modernhousing_b_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://108058047151079",
+      "meshSize": [
+        89.76002502441406,
+        358.1124572753906,
+        164.76002502441406
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_pallet_a_00_stktex_generic_WoodG": {
+      "modelAssetId": "70662835914150",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_pallet_a_00_stktex_generic_WoodG.glb",
+      "texture": "stktex_generic_WoodG.png",
+      "meshId": "rbxassetid://125499331906682",
+      "meshSize": [
+        2.5840017795562744,
+        0.35534805059432983,
+        3.0400021076202393
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_00_stktex_palmLeafDry_a": {
+      "modelAssetId": "137934255078480",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_palmtree_a_00_stktex_palmLeafDry_a.glb",
+      "texture": "stktex_palmLeafDry_a.png",
+      "meshId": "rbxassetid://102118030358661",
+      "meshSize": [
+        8.5658,
+        14.7275,
+        8.3016
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_01_stktex_palmLeaf_a": {
+      "modelAssetId": "100137676787633",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_palmtree_a_01_stktex_palmLeaf_a.glb",
+      "texture": "stktex_palmLeaf_a.png",
+      "meshId": "rbxassetid://86136166628298",
+      "meshSize": [
+        19.9656,
+        14.2786,
+        17.1968
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_palmTree_a_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "114996636416368",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_palmtree_a_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://117135721855854",
+      "meshSize": [
+        5.693,
+        29.9458,
+        4.026
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_showProjector_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "76028293670200",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_showprojector_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://127338244587728",
+      "meshSize": [
+        0.2507070302963257,
+        0.5376430749893188,
+        0.5932234525680542
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_showProjector_a_01_stk_darkGrayMetal_a": {
+      "modelAssetId": "96513518650260",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_showprojector_a_01_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://99280294867032",
+      "meshSize": [
+        1.2294894456863403,
+        0.9478659629821777,
+        0.9703061580657959
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_showProjector_a_02_stk_greyMetal_a": {
+      "modelAssetId": "119577804038609",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_showprojector_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://123258659016313",
+      "meshSize": [
+        1.2588133811950684,
+        0.9691928029060364,
+        0.7037524580955505
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_showProjector_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "122022054576666",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_showprojector_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://73609970732507",
+      "meshSize": [
+        0.08811166137456894,
+        0.708397626876831,
+        0.7994909286499023
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_showProjector_a_StklibShowprojectorARedglow_00_gfxGlow_red_a": {
+      "modelAssetId": "119948995727120",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_showprojector_a_stklibshowprojectoraredglow_00_gfxGlow_red_a.glb",
+      "texture": "gfxGlow_red_a.png",
+      "meshId": "rbxassetid://110388469936638",
+      "meshSize": [
+        0.2507069706916809,
+        0.5376430749893188,
+        0.5932234525680542
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_00_gfxGlow_yellow_a": {
+      "modelAssetId": "83750340121322",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_00_gfxGlow_yellow_a.glb",
+      "texture": "gfxGlow_yellow_a.png",
+      "meshId": "rbxassetid://125004389083694",
+      "meshSize": [
+        1.411397933959961,
+        0.5964825749397278,
+        1.279160976409912
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_01_gfx_yellowBeam_a": {
+      "modelAssetId": "74085899345065",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_01_gfx_yellowBeam_a.glb",
+      "texture": "gfx_yellowBeam_a.png",
+      "meshId": "rbxassetid://120930785811829",
+      "meshSize": [
+        2.9224305152893066,
+        134.65562438964844,
+        64.1788330078125
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_02_stk_darkGrayMetal_a": {
+      "modelAssetId": "71114900963604",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_02_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://83698675411907",
+      "meshSize": [
+        1.6011722087860107,
+        1.5967637300491333,
+        1.764497995376587
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_03_stk_metalRustedBlue_a": {
+      "modelAssetId": "131841739221431",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_03_stk_metalRustedBlue_a.glb",
+      "texture": "stk_metalRustedBlue_a.png",
+      "meshId": "rbxassetid://116526378916945",
+      "meshSize": [
+        1.9118531942367554,
+        0.76285719871521,
+        1.4511549472808838
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_00_stk_darkGrayMetal_a": {
+      "modelAssetId": "71298546441536",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_stklibskybeamamain_00_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://139071427859514",
+      "meshSize": [
+        1.7732430696487427,
+        1.2777354717254639,
+        0.8053672313690186
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_01_stk_emptyPanel_a": {
+      "modelAssetId": "74702096395935",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_stklibskybeamamain_01_stk_emptyPanel_a.glb",
+      "texture": "stk_emptyPanel_a.png",
+      "meshId": "rbxassetid://131201027168394",
+      "meshSize": [
+        2.0225164890289307,
+        0.3311411142349243,
+        1.57466721534729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_02_stk_emptyPanel_b": {
+      "modelAssetId": "91509666523770",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_stklibskybeamamain_02_stk_emptyPanel_b.glb",
+      "texture": "stk_emptyPanel_b.png",
+      "meshId": "rbxassetid://106799420618830",
+      "meshSize": [
+        2.0225164890289307,
+        0.3311411142349243,
+        1.57466721534729
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_skyBeam_a_StklibSkybeamAMain_03_stktex_rope_a": {
+      "modelAssetId": "85131988776003",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_skybeam_a_stklibskybeamamain_03_stktex_rope_a.glb",
+      "texture": "stktex_rope_a.png",
+      "meshId": "rbxassetid://72815851365752",
+      "meshSize": [
+        0.3130826950073242,
+        1.1501405239105225,
+        0.052761055529117584
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_stkVertical_a_00_stkflag_stkVertical_a": {
+      "modelAssetId": "108540097865004",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_stkvertical_a_00_stkflag_stkVertical_a.glb",
+      "texture": "stkflag_stkVertical_a.png",
+      "meshId": "rbxassetid://88174609819151",
+      "meshSize": [
+        2,
+        9.992947578430176,
+        0.10000026226043701
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_tiresBarrier_a_00_stktex_whiteTires_a": {
+      "modelAssetId": "115737895418477",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_tiresbarrier_a_00_stktex_whiteTires_a.glb",
+      "texture": "stktex_whiteTires_a.png",
+      "meshId": "rbxassetid://126627651594218",
+      "meshSize": [
+        4.095080375671387,
+        0.632012128829956,
+        1.007289171218872
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_tvVan_a_00_stk_greyMetal_a": {
+      "modelAssetId": "76496169533136",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_tvvan_a_00_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://86524891858167",
+      "meshSize": [
+        3.9679999351501465,
+        1.824361801147461,
+        1.5412315130233765
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_tvVan_a_01_stktex_tvVan_a": {
+      "modelAssetId": "135266396111480",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_tvvan_a_01_stktex_tvVan_a.glb",
+      "texture": "stktex_tvVan_a.png",
+      "meshId": "rbxassetid://138292052202225",
+      "meshSize": [
+        6.571011543273926,
+        4.3116350173950195,
+        2.0400004386901855
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_00_stk_generic_thatch_a": {
+      "modelAssetId": "135212893482477",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_umbrellabeach_a_00_stk_generic_thatch_a.glb",
+      "texture": "stk_generic_thatch_a.png",
+      "meshId": "rbxassetid://78968875170196",
+      "meshSize": [
+        4.896531581878662,
+        1.7174451351165771,
+        4.89653205871582
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_01_stktex_hayFiber_a": {
+      "modelAssetId": "82122484302453",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_umbrellabeach_a_01_stktex_hayFiber_a.glb",
+      "texture": "stktex_hayFiber_a.png",
+      "meshId": "rbxassetid://129349775520062",
+      "meshSize": [
+        5.272809982299805,
+        1.6546165943145752,
+        5.272809982299805
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_umbrellaBeach_a_02_stktex_palmTreeBark_a": {
+      "modelAssetId": "84551694386097",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_umbrellabeach_a_02_stktex_palmTreeBark_a.glb",
+      "texture": "stktex_palmTreeBark_a.png",
+      "meshId": "rbxassetid://83044237256655",
+      "meshSize": [
+        0.3352856934070587,
+        4.449432849884033,
+        0.33528566360473633
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_watertower_a_00_stk_blueMetal_a": {
+      "modelAssetId": "128731855109882",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_watertower_a_00_stk_blueMetal_a.glb",
+      "texture": "stk_blueMetal_a.png",
+      "meshId": "rbxassetid://85332471357923",
+      "meshSize": [
+        0.7418241500854492,
+        16.948902130126953,
+        0.7800000905990601
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_watertower_a_01_stk_generic_ironA": {
+      "modelAssetId": "136836247522544",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_watertower_a_01_stk_generic_ironA.glb",
+      "texture": "stk_generic_ironA.png",
+      "meshId": "rbxassetid://102872806910368",
+      "meshSize": [
+        5.233224868774414,
+        16.654207229614258,
+        5.233225345611572
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_watertower_a_02_stk_greyMetal_a": {
+      "modelAssetId": "85398413525031",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_watertower_a_02_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://80996014289611",
+      "meshSize": [
+        5.493780612945557,
+        19.460784912109375,
+        5.493780612945557
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_watertower_a_03_stk_lightGrayMetal_a": {
+      "modelAssetId": "130286774209252",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_watertower_a_03_stk_lightGrayMetal_a.glb",
+      "texture": "stk_lightGrayMetal_a.png",
+      "meshId": "rbxassetid://94871321353116",
+      "meshSize": [
+        5.480390548706055,
+        4.298543930053711,
+        5.480389595031738
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_watertower_a_04_stktex_generic_concreteA": {
+      "modelAssetId": "89681952880096",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_watertower_a_04_stktex_generic_concreteA.glb",
+      "texture": "stktex_generic_concreteA.png",
+      "meshId": "rbxassetid://118560320436891",
+      "meshSize": [
+        6.000000476837158,
+        2.632972478866577,
+        6.000000476837158
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_wilbertSecurity_a_00_submesh": {
+      "modelAssetId": "117796557942496",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_wilbertsecurity_a_00_submesh.glb",
+      "texture": "lib_stklib_wilbertsecurity_a_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://82239776358325",
+      "meshSize": [
+        1.3462392091751099,
+        2.047553539276123,
+        0.961050808429718
+      ],
+      "importFlipY180": true
+    },
+    "Lib_stklib_wilbertSecurity_a_01_stktex_wilberSecurityGuy_a": {
+      "modelAssetId": "88152992787916",
+      "glbFile": "build/tracks/lasdunassoccer/lib_stklib_wilbertsecurity_a_01_stktex_wilberSecurityGuy_a.glb",
+      "texture": "stktex_wilberSecurityGuy_a.png",
+      "meshId": "rbxassetid://139853171614685",
+      "meshSize": [
+        0.6426576375961304,
+        0.6912028193473816,
+        0.46494293212890625
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "beachball_substitute_cc0.png": "rbxassetid://77108158156661",
+    "gfxGlow_White_a.png": "rbxassetid://124607483706796",
+    "gfxGlow_blue_a.png": "rbxassetid://129817646064034",
+    "gfxGlow_green_a.png": "rbxassetid://91012984332191",
+    "gfxGlow_red_a.png": "rbxassetid://90859921172386",
+    "gfxGlow_yellow_a.png": "rbxassetid://90702671202938",
+    "gfx_booster_AlphaTest.png": "rbxassetid://127877806551093",
+    "gfx_lightBlinker_a.png": "rbxassetid://106514275707812",
+    "gfx_resetWaterSplash_AlphaTested.png": "rbxassetid://127877806551093",
+    "gfx_yellowBeam_a.png": "rbxassetid://114390610400845",
+    "lib_stklib_electricalfence_a_00_submesh_vcol_cc0.png": "rbxassetid://114274719167266",
+    "lib_stklib_wilbertsecurity_a_00_submesh_vcol_cc0.png": "rbxassetid://138103088807040",
+    "stk_accacia_a.png": "rbxassetid://129702783931299",
+    "stk_blueMetal_a.png": "rbxassetid://133464744195332",
+    "stk_blueTurbine_a.png": "rbxassetid://137345723936255",
+    "stk_computerConnexion_a.png": "rbxassetid://125640020821140",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_emptyPanel_a.png": "rbxassetid://125892380429322",
+    "stk_emptyPanel_b.png": "rbxassetid://109650420341570",
+    "stk_futureBox_a.png": "rbxassetid://112470871196260",
+    "stk_generic_Stucco_b.png": "rbxassetid://116669863712165",
+    "stk_generic_asianRoof_a.png": "rbxassetid://125459164642319",
+    "stk_generic_brickA.png": "rbxassetid://113246862250991",
+    "stk_generic_brickA_Normal.png": "rbxassetid://117552075295783",
+    "stk_generic_cardboard_a.png": "rbxassetid://73275696757385",
+    "stk_generic_carpet_a.png": "rbxassetid://112758050438050",
+    "stk_generic_cloudsPattern_a.png": "rbxassetid://114656838285483",
+    "stk_generic_greyWall_a.png": "rbxassetid://117735507516081",
+    "stk_generic_gridA.png": "rbxassetid://94672099274949",
+    "stk_generic_grid_b.png": "rbxassetid://119225833607202",
+    "stk_generic_ironA.png": "rbxassetid://96011142986166",
+    "stk_generic_modernWindows_a.png": "rbxassetid://92948707731817",
+    "stk_generic_modernWindows_b.png": "rbxassetid://120922031792911",
+    "stk_generic_plasticFabric_a.png": "rbxassetid://85694727029782",
+    "stk_generic_racingPattern_a.png": "rbxassetid://130721780640593",
+    "stk_generic_rockStrata_b.png": "rbxassetid://91895485835361",
+    "stk_generic_runway_a.png": "rbxassetid://130285462237213",
+    "stk_generic_sunsetPattern_a.png": "rbxassetid://124706155082992",
+    "stk_generic_thatch_a.png": "rbxassetid://120604953003157",
+    "stk_glassPanel_a.png": "rbxassetid://136428203366099",
+    "stk_goldMetal_a.png": "rbxassetid://130415553225556",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stk_lightGrayMetal_a.png": "rbxassetid://101522255763474",
+    "stk_longEmptyPanel_a.png": "rbxassetid://124974596728481",
+    "stk_metalDoor_a.png": "rbxassetid://98428687671157",
+    "stk_metalRustedBlue_a.png": "rbxassetid://80946782871409",
+    "stk_metalTriangleStructure_a.png": "rbxassetid://72235746749690",
+    "stk_pipe_a.png": "rbxassetid://137234165607351",
+    "stk_plasticBarrier_a.png": "rbxassetid://114261798168576",
+    "stk_warningPanel_a.png": "rbxassetid://96781397213161",
+    "stkcrowd_lowPoly_a.png": "rbxassetid://113539031863725",
+    "stkcrowd_lowPoly_b.png": "rbxassetid://89255147584358",
+    "stkflag_arenaSport_a.png": "rbxassetid://135833763131322",
+    "stkflag_jumpRamp_a.png": "rbxassetid://71126697056737",
+    "stkflag_lasDunasArena_a_sanitized.png": "rbxassetid://92048349400540",
+    "stkflag_lasDunasArena_anime_a.png": "rbxassetid://109009775698332",
+    "stkflag_latexBluePinkPattern_a.png": "rbxassetid://96174874667088",
+    "stkflag_leatherPatern_a.png": "rbxassetid://71295496574046",
+    "stkflag_redBooster_a.png": "rbxassetid://89663802926803",
+    "stkflag_stkVertical_a.png": "rbxassetid://138985586289293",
+    "stkflag_yellowCheckBoard_a.png": "rbxassetid://92368543400169",
+    "stklama_gravelSide_a.png": "rbxassetid://134127312357675",
+    "stklama_gravelSide_a_nm.jpg": "rbxassetid://132368970250611",
+    "stklama_road_a.png": "rbxassetid://138831979488910",
+    "stktex_LasDunasLocationAtlas_a_sanitized.png": "rbxassetid://136857547850439",
+    "stktex_agave_a.png": "rbxassetid://138031266468585",
+    "stktex_blimp_a.png": "rbxassetid://102581879968133",
+    "stktex_cliff_a.png": "rbxassetid://101448699207127",
+    "stktex_generic_WoodG.png": "rbxassetid://91846938864672",
+    "stktex_generic_concreteA.png": "rbxassetid://90099912139278",
+    "stktex_generic_earth_a.png": "rbxassetid://73218273690509",
+    "stktex_generic_tilesB.png": "rbxassetid://117867162187237",
+    "stktex_hayFiber_a.png": "rbxassetid://110766100107164",
+    "stktex_lowPalmLeaf_a.png": "rbxassetid://111717421149209",
+    "stktex_lowPalmTree_a.png": "rbxassetid://84058243666350",
+    "stktex_palmLeafDry_a.png": "rbxassetid://110113130487984",
+    "stktex_palmLeaf_a.png": "rbxassetid://114102830983324",
+    "stktex_palmTreeBark_a.png": "rbxassetid://74615528267773",
+    "stktex_rope_a.png": "rbxassetid://74021098661264",
+    "stktex_screenLed_a.png": "rbxassetid://126879880186430",
+    "stktex_tvVan_a.png": "rbxassetid://109695737178787",
+    "stktex_warning_a.png": "rbxassetid://138606431043579",
+    "stktex_whiteTires_a.png": "rbxassetid://76835222113481",
+    "stktex_wilberSecurityGuy_a.png": "rbxassetid://86336990537301",
+    "stktex_windowsSet_a.png": "rbxassetid://114593009114354",
+    "stktex_windowsSet_a_Normal.png": "rbxassetid://108367668464347",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "sky_east.jpg": "rbxassetid://89063838080865",
+    "sky_north.jpg": "rbxassetid://122041104081714",
+    "sky_south.jpg": "rbxassetid://84280604902404",
+    "sky_top.jpg": "rbxassetid://81425606185959",
+    "sky_west.jpg": "rbxassetid://99757038854059",
+    "soccer_ball.png": "rbxassetid://118554945513470",
+    "sshot-lasdunassoccer.jpg": "rbxassetid://81921848781835"
+  },
+  "textureDecalIds": {
+    "beachball_substitute_cc0.png": "114510529759566",
+    "gfxGlow_White_a.png": "71259625573094",
+    "gfxGlow_blue_a.png": "92153322420995",
+    "gfxGlow_green_a.png": "128178114151219",
+    "gfxGlow_red_a.png": "91096562339525",
+    "gfxGlow_yellow_a.png": "89211051951429",
+    "gfx_booster_AlphaTest.png": "125741060032585",
+    "gfx_lightBlinker_a.png": "78483922310860",
+    "gfx_resetWaterSplash_AlphaTested.png": "125741060032585",
+    "gfx_yellowBeam_a.png": "125307799476084",
+    "lib_stklib_electricalfence_a_00_submesh_vcol_cc0.png": "85452066913575",
+    "lib_stklib_wilbertsecurity_a_00_submesh_vcol_cc0.png": "124321450209423",
+    "sky_east.jpg": "111666167547990",
+    "sky_north.jpg": "140452829896304",
+    "sky_south.jpg": "123581149818901",
+    "sky_top.jpg": "125895481832911",
+    "sky_west.jpg": "108852412076168",
+    "soccer_ball.png": "103059938443358",
+    "sshot-lasdunassoccer.jpg": "136506808088797",
+    "stk_blueMetal_a.png": "139236508208151",
+    "stk_blueTurbine_a.png": "71593901035296",
+    "stk_computerConnexion_a.png": "133556020979067",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_emptyPanel_a.png": "111564527591735",
+    "stk_emptyPanel_b.png": "111608427269603",
+    "stk_futureBox_a.png": "129784557765354",
+    "stk_generic_Stucco_b.png": "105741992555566",
+    "stk_generic_asianRoof_a.png": "122607746291293",
+    "stk_generic_brickA.png": "81190043850874",
+    "stk_generic_brickA_Normal.png": "93399063841475",
+    "stk_generic_cardboard_a.png": "96294490126442",
+    "stk_generic_carpet_a.png": "130498204194448",
+    "stk_generic_cloudsPattern_a.png": "86288792704766",
+    "stk_generic_greyWall_a.png": "113275699333706",
+    "stk_generic_gridA.png": "99371355877873",
+    "stk_generic_grid_b.png": "139380003858531",
+    "stk_generic_ironA.png": "113279214253006",
+    "stk_generic_modernWindows_a.png": "119082298619599",
+    "stk_generic_modernWindows_b.png": "92931257011499",
+    "stk_generic_plasticFabric_a.png": "80115075856966",
+    "stk_generic_racingPattern_a.png": "72694781476341",
+    "stk_generic_rockStrata_b.png": "113415566593077",
+    "stk_generic_runway_a.png": "138455985849053",
+    "stk_generic_sunsetPattern_a.png": "94637125799757",
+    "stk_generic_thatch_a.png": "93114783922850",
+    "stk_glassPanel_a.png": "91131845082563",
+    "stk_goldMetal_a.png": "82443672815584",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stk_lightGrayMetal_a.png": "93057113356369",
+    "stk_longEmptyPanel_a.png": "80965075528541",
+    "stk_metalDoor_a.png": "91661723347793",
+    "stk_metalRustedBlue_a.png": "90984363944875",
+    "stk_metalTriangleStructure_a.png": "111306757441263",
+    "stk_pipe_a.png": "117669975470643",
+    "stk_plasticBarrier_a.png": "106703497518938",
+    "stk_warningPanel_a.png": "127009827990886",
+    "stkcrowd_lowPoly_a.png": "85018157095964",
+    "stkcrowd_lowPoly_b.png": "136107528291845",
+    "stkflag_arenaSport_a.png": "94242334360664",
+    "stkflag_jumpRamp_a.png": "87742720741841",
+    "stkflag_lasDunasArena_a_sanitized.png": "74671117308266",
+    "stkflag_lasDunasArena_anime_a.png": "86305660826918",
+    "stkflag_latexBluePinkPattern_a.png": "133270759239103",
+    "stkflag_leatherPatern_a.png": "105501956653044",
+    "stkflag_redBooster_a.png": "104413975842095",
+    "stkflag_stkVertical_a.png": "91750357094550",
+    "stkflag_yellowCheckBoard_a.png": "125195120637755",
+    "stklama_gravelSide_a.png": "135225988519191",
+    "stklama_gravelSide_a_nm.jpg": "92042897042510",
+    "stklama_road_a.png": "121527827568916",
+    "stktex_LasDunasLocationAtlas_a_sanitized.png": "97615027651499",
+    "stktex_blimp_a.png": "101710121322093",
+    "stktex_cliff_a.png": "140018111614388",
+    "stktex_generic_WoodG.png": "133996499939549",
+    "stktex_generic_concreteA.png": "75175477074320",
+    "stktex_generic_earth_a.png": "119611883511382",
+    "stktex_generic_tilesB.png": "71886333386791",
+    "stktex_hayFiber_a.png": "70384823570013",
+    "stktex_rope_a.png": "85635238234555",
+    "stktex_screenLed_a.png": "137982372647309",
+    "stktex_tvVan_a.png": "131915687799875",
+    "stktex_warning_a.png": "120839162372365",
+    "stktex_whiteTires_a.png": "79553384307112",
+    "stktex_wilberSecurityGuy_a.png": "135247398251951",
+    "stktex_windowsSet_a.png": "83129230835720",
+    "stktex_windowsSet_a_Normal.png": "139876934515546"
+  }
+}

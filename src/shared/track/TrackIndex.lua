@@ -37,6 +37,8 @@ return table.freeze({
 		"stadium",
 		"temple",
 		"hole_drop",
+		"lasdunassoccer",
+		"oasis",
 	}),
 	data = table.freeze({
 		sandtrack = require("./SandtrackData") :: any,
@@ -71,5 +73,7 @@ return table.freeze({
 		stadium = require("./StadiumData") :: any,
 		temple = require("./TempleData") :: any,
 		hole_drop = require("./HoleDropData") :: any,
+		lasdunassoccer = require("./LasdunassoccerData") :: any,
+		oasis = require("./OasisData") :: any,
 	}),
 })

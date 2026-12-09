@@ -1019,6 +1019,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "stadium",
                 "temple",
                 "hole_drop",
+                "lasdunassoccer",
+                "oasis",
             ],
         )
         # Arena and soccer cards carry a menu thumbnail like every race track.
@@ -1037,6 +1039,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "stadium",
                 "temple",
                 "hole_drop",
+                "lasdunassoccer",
+                "oasis",
             ],
         )
         expected_karts = [
@@ -3704,6 +3708,66 @@ class TestArenaSoccerExport(unittest.TestCase):
                             intrusions.append((ch["material"], round(r, 2), (hx, hz)))
                             break
         self.assertEqual(intrusions, [], f"Convex hull bridged hole opening: {intrusions[:5]}")
+
+    def test_lasdunassoccer_and_oasis_profiles_and_goal_mouths(self) -> None:
+        from tools.stk2rbx.track_emit import build_track_collision_chunks
+        from tools.stk2rbx.track_profiles import get_profile
+
+        lasdunas = get_profile("lasdunassoccer")
+        self.assertEqual(lasdunas.texture_aliases["stkflag_lasdunasarena_a.png"], "stkflag_lasDunasArena_a_sanitized.png")
+        self.assertEqual(lasdunas.texture_aliases["stktex_beachball_a.png"], "beachball_substitute_cc0.png")
+        self.assertTrue(lasdunas.export_scene_lights)
+        self.assertTrue(lasdunas.headlights)
+        self.assertIsNotNone(lasdunas.ambient_override)
+
+        oasis = get_profile("oasis")
+        self.assertTrue(oasis.chunk_rules.split_concave_bands)
+        track_dir = Path(__file__).resolve().parents[3] / "stk-assets" / "tracks" / "oasis"
+        assets_root = track_dir.parents[1]
+        if not track_dir.is_dir():
+            self.skipTest("stk-assets/tracks/oasis not present")
+
+        def convex_hull_2d(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+            pts = sorted({(round(x, 4), round(z, 4)) for x, z in pts})
+            if len(pts) <= 2:
+                return pts
+            def cross(o: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+                return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+            lower: list[tuple[float, float]] = []
+            for p in pts:
+                while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+                    lower.pop()
+                lower.append(p)
+            upper: list[tuple[float, float]] = []
+            for p in reversed(pts):
+                while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+                    upper.pop()
+                upper.append(p)
+            return lower[:-1] + upper[:-1]
+
+        def pt_in_convex(x: float, z: float, hull: list[tuple[float, float]]) -> bool:
+            if len(hull) < 3:
+                return False
+            for i in range(len(hull)):
+                a, b = hull[i], hull[(i + 1) % len(hull)]
+                if (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) < -1e-6:
+                    return False
+            return True
+
+        chunks = build_track_collision_chunks(track_dir, oasis, assets_root)
+        goal_probes = [(0.0, -83.14), (0.0, -85.0), (-5.0, -85.0), (0.0, 83.14), (0.0, 85.0)]
+        intrusions: list[tuple[str, tuple[float, float]]] = []
+        for ch in chunks:
+            cx, cy, cz = ch["center"]
+            vs = ch["verts"]
+            ys = [cy + vs[i + 1] for i in range(0, len(vs), 3)]
+            if max(ys) < -0.5 or min(ys) > 3.0:
+                continue
+            hull = convex_hull_2d([(cx + vs[i], cz + vs[i + 2]) for i in range(0, len(vs), 3)])
+            for gx, gz in goal_probes:
+                if pt_in_convex(gx, gz, hull):
+                    intrusions.append((ch["material"], (gx, gz)))
+        self.assertEqual(intrusions, [], f"Convex hull bridged oasis goal mouth: {intrusions[:5]}")
 
 
 if __name__ == "__main__":

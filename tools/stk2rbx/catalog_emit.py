@@ -213,6 +213,20 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-hole_drop.jpg",
         "arena": "soccer",
     },
+    "lasdunassoccer": {
+        "name": "Las Dunas Soccer Stadium",
+        "designer": "Jean-Manuel Clémençon",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-lasdunassoccer.jpg",
+        "arena": "soccer",
+    },
+    "oasis": {
+        "name": "Oasis",
+        "designer": "CrystalDaEevee",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-oasis.jpg",
+        "arena": "soccer",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

@@ -502,6 +502,16 @@
       "gain": 1.2,
       "assetId": "89284551177313",
       "moderationState": "Approved"
+    },
+    "simple_desert": {
+      "file": "simple_desert.ogg",
+      "musicFile": "simple_desert.music",
+      "title": "Simple Desert",
+      "composer": "Spring",
+      "license": "CC-BY-SA 4.0",
+      "gain": 1.0,
+      "assetId": "93720632705068",
+      "moderationState": "Approved"
     }
   }
 }
