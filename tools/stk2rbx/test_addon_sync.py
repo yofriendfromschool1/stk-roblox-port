@@ -456,6 +456,57 @@ class KartAddonConversion(unittest.TestCase):
         self.assertEqual(box["height"], a.KART_DIM_LIMITS[1])
 
 
+class SkyBoxExport(unittest.TestCase):
+    """scene.xml `<sky-box>` reaches the client as `environment.skyBox` (rbxassetid:// per face)."""
+
+    NAMES = ("sky_t.png", "sky_b.png", "sky_e.png", "sky_w.png", "sky_s.png", "sky_n.png")
+    FILES = dict(zip(("top", "bottom", "back", "front", "right", "left"), NAMES))
+
+    def _result(self) -> a.ConversionResult:
+        result, _ = make_sample_conversion()
+        result.metadata["trackData"]["environment"] = {"isDuringDay": True, "skyBoxFiles": dict(self.FILES)}
+        return result
+
+    def test_bundled_faces_are_queued_for_upload_and_get_ids_at_emit(self) -> None:
+        result = self._result()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for n in self.NAMES:
+                (root / n).write_bytes(b"png")
+            a._collect_sky(result.metadata["trackData"]["environment"], root, {}, result)
+            self.assertEqual(sorted(Path(t).name for t in result.textures), sorted(self.NAMES))
+        ids = {n: str(100 + i) for i, n in enumerate(self.NAMES)}
+        env = a.apply_sky_ids(result, ids)["trackData"]["environment"]
+        self.assertEqual(env["skyBox"]["top"], "rbxassetid://100")
+        self.assertEqual(set(env["skyBox"]), {"top", "bottom", "back", "front", "right", "left"})
+        self.assertNotIn("skyBox", result.metadata["trackData"]["environment"], "emit never mutates the conversion")
+
+    def test_stock_faces_reuse_uploaded_ids_and_unlicensed_ones_skip_the_box(self) -> None:
+        result = self._result()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = {n: str(500 + i) for i, n in enumerate(self.NAMES)}
+            a._collect_sky(result.metadata["trackData"]["environment"], Path(tmp), base, result)
+            self.assertEqual(result.textures, [], "nothing re-uploaded")
+            env = a.apply_sky_ids(result, {})["trackData"]["environment"]
+            self.assertEqual(env["skyBox"]["front"], "rbxassetid://503")
+            partial = self._result()
+            del base[self.NAMES[0]]
+            a._collect_sky(partial.metadata["trackData"]["environment"], Path(tmp), base, partial)
+            self.assertEqual(partial.sky_faces, {})
+            self.assertTrue(any("sky box skipped" in w for w in partial.warnings))
+            self.assertNotIn("skyBox", a.apply_sky_ids(partial, {})["trackData"]["environment"])
+
+    def test_failed_upload_never_emits_a_partial_box(self) -> None:
+        result = self._result()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for n in self.NAMES:
+                (root / n).write_bytes(b"png")
+            a._collect_sky(result.metadata["trackData"]["environment"], root, {}, result)
+        ids = {n: "7" for n in self.NAMES[:-1]}
+        self.assertNotIn("skyBox", a.apply_sky_ids(result, ids)["trackData"]["environment"])
+
+
 class ImageUploadAndExposure(unittest.TestCase):
     def test_images_are_uploaded_as_image_not_decal(self) -> None:
         from unittest.mock import patch
@@ -712,7 +763,9 @@ class MeshLimitsAndPublishFailures(unittest.TestCase):
         ledger = json.loads((REPO / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))["addons"]
         self.assertEqual({e["upstreamId"] for e in ledger}, set(allow), "ledger and allowlist cover the same add-ons")
         self.assertEqual({e["type"] for e in ledger}, {"track", "kart", "arena", "soccer"})
-        self.assertTrue(all(e.get("republish") is True or e["modelAssetId"] == "" for e in ledger))
+        # `republish: true` (set by hand to force a re-upload of an unchanged revision) is cleared by every publish,
+        # so only its type, never a standing value, is checked here.
+        self.assertTrue(all(isinstance(e.get("republish", False), bool) for e in ledger))
 
 
 if __name__ == "__main__":

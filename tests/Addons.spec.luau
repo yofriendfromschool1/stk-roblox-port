@@ -687,7 +687,17 @@ return {
 					cannons = {},
 					items = {},
 					drivelineQuadNormals = {},
-					environment = { isDuringDay = true },
+					environment = {
+						isDuringDay = true,
+						skyBox = {
+							top = "rbxassetid://1",
+							bottom = "rbxassetid://2",
+							left = "rbxassetid://3",
+							right = "rbxassetid://4",
+							front = "rbxassetid://5",
+							back = "rbxassetid://6",
+						},
+					},
 					drivelineQuadCenters = { { x = 0, y = 0, z = 0 } },
 					checkpoints = {},
 					drivelineBranches = {},
@@ -697,6 +707,9 @@ return {
 				assertTrue(TrackRegistry.registerDynamic(data), "registerDynamic " .. id)
 				assertTrue(TrackRegistry.has(id), "registered " .. id)
 				assertEqual(TrackRegistry.get(id).trackId, id, "config " .. id)
+				local env = TrackRegistry.get(id).environment :: any
+				assertEqual(env.skyBox.top, "rbxassetid://1", "add-on sky box reaches the client environment " .. id)
+				assertEqual(env.skyBox.back, "rbxassetid://6", "sky box back face " .. id)
 				TrackRegistry.unregisterDynamic(id)
 				assertTrue(not TrackRegistry.has(id), "unregistered " .. id)
 			end

@@ -302,3 +302,13 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - **Add-on helper materials (implementation choice):** meshes textured with `invisible*`, `transparence*`, `transparent*` or `*AlphaTested` / `*distord*` effect sheets, or with a fully transparent PNG, are not drawn (collision-only), as the built-in profiles' `invisible_textures` do.
 - **Add-on lighting (engine limit):** add-on environments get `sunTintStrength = 0.4` and the same bloom / sun-ray caps as the built-in tracks (`track_profiles.py` `post_fx`) so Roblox PBR does not turn warm STK suns neon; track visuals use Concrete material, the default matte RoughnessMap and per-shader DoubleSided / AlphaMode.
 - **Add-on animated track objects (scope):** movers and other animated `<object>` entries of an add-on (for example the flying cubes of `altura-geohatia`) are not animated; the conversion warns with their count.
+
+## Add-on maps: sky box and unlicensed stock textures (2026-12-10)
+- `addon_sync.py` now exports each add-on's `<sky-box>` as `environment.skyBox`. Faces bundled in the add-on archive are
+  uploaded (add-on's own licence); stock faces reuse the already-uploaded Image ids (`genericskybox_*`, used by
+  battle-island). All six faces must resolve, otherwise the box is skipped with a converter warning.
+- `advanced-course` names `summersky_*.jpg`, `altura-geohatia` and `advanced-course` name `stk_generic_bedRock_a.png`,
+  `stk_generic_dirtGrassA.png`, `stktex_generic_WoodA.png`, `lscales.png`, `stk_futureYellowBox_a.png`: no stanza in
+  `stk-assets/textures/licenses.txt` or the root `licenses.txt` covers them, so they are NOT uploaded (cause: licence).
+  Their surfaces use the flat vertex-colour tint and `advanced-course` keeps the default sky until a grant or a CC0
+  substitute exists.

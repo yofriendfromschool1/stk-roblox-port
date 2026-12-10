@@ -178,7 +178,16 @@ local function hydratePlaceholder(placeholder: Instance)
 			local ok, wrapper = pcall(function()
 				return AssetService:LoadAssetAsync(tonumber(meshModelId) :: number)
 			end)
-			if ok then
+			if not ok then
+				warn(
+					string.format(
+						"[AddonService] mesh asset %s for '%s' failed to load: %s",
+						meshModelId,
+						placeholder.Name,
+						tostring(wrapper)
+					)
+				)
+			else
 				source = wrapper:FindFirstChildWhichIsA("MeshPart", true)
 				if source ~= nil then
 					source.Parent = nil

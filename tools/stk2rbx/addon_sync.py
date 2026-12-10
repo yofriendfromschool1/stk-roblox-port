@@ -323,6 +323,9 @@ class ConversionResult:
     visuals: list[dict[str, Any]] = field(default_factory=list)  # placeholder parts (mesh ids filled at publish)
     textures: list[str] = field(default_factory=list)  # absolute paths of textures the visuals reference
     glbs: dict[str, str] = field(default_factory=dict)  # part name -> glb path
+    # Sky-box faces that can be shown: face -> {"file": texture name, "baseId": reused Image id or ""}. A face whose
+    # texture is neither bundled in the archive nor already uploaded (no license grant) is absent, and so is the box.
+    sky_faces: dict[str, dict[str, str]] = field(default_factory=dict)
     icon_path: str = ""  # menu thumbnail inside the archive (track screenshot / kart icon-file), "" when none
     work_dir: str = ""
 
@@ -832,6 +835,7 @@ def _convert_track(
         res.icon_path = str(root / shot)
     _attach_mode_data(root, work_dir, repo_root, res)
     ctx = VisualContext(root, assets_arg, repo_root, res)
+    _collect_sky(env, root, ctx.base_ids, res)
     _track_visuals(report, ctx)
     ctx.summarize()
     validate_visual_limits(res)
@@ -840,6 +844,36 @@ def _convert_track(
         res.warnings.append(f"{len(movers)} animated track object(s) are not animated in add-ons (divergences.md)")
     if report.get("unsupported"):
         res.warnings.append("unsupported scene features: " + "; ".join(map(str, report["unsupported"][:5])))
+
+
+def _collect_sky(env: Optional[dict[str, Any]], root: Path, base_ids: dict[str, str], res: ConversionResult) -> None:
+    """Resolve the scene.xml `<sky-box>` faces to uploadable (bundled) or already-uploaded (base) images.
+
+    The environment keeps `skyBoxFiles` (names); `emit_addon_rbxmx` writes the `skyBox` asset ids once the bundled
+    faces are uploaded. The box is all-or-nothing: a partial box would render black seams.
+    """
+    files = (env or {}).get("skyBoxFiles")
+    if not files:
+        return
+    faces: dict[str, dict[str, str]] = {}
+    missing: list[str] = []
+    for face, name in files.items():
+        if (root / name).is_file():
+            faces[face] = {"file": name, "baseId": ""}
+        elif base_ids.get(name.lower()):
+            faces[face] = {"file": name, "baseId": base_ids[name.lower()]}
+        else:
+            missing.append(name)
+    if missing:
+        res.warnings.append(
+            "sky box skipped (no bundled or already-uploaded copy; stock texture without a license grant): "
+            + ", ".join(sorted(set(missing)))
+        )
+        return
+    res.sky_faces = faces
+    for info in faces.values():
+        if not info["baseId"]:
+            res.textures.append(str(root / info["file"]))
 
 
 def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
@@ -964,6 +998,22 @@ def _collision_batches(chunks: list[dict[str, Any]]) -> list[str]:
     return batches
 
 
+def apply_sky_ids(result: ConversionResult, texture_ids: dict[str, str]) -> dict[str, Any]:
+    """A copy of the metadata whose environment carries `skyBox` (rbxassetid:// per face) when every face resolved."""
+    metadata = json.loads(json.dumps(result.metadata))
+    env = (metadata.get("trackData") or {}).get("environment")
+    if not isinstance(env, dict) or not result.sky_faces:
+        return metadata
+    box: dict[str, str] = {}
+    for face, info in result.sky_faces.items():
+        image_id = info["baseId"] or str(texture_ids.get(Path(info["file"]).name, ""))
+        if not re.fullmatch(r"\d+", image_id):
+            return metadata  # dry run / failed upload: no partial box
+        box[face] = "rbxassetid://" + image_id
+    env["skyBox"] = box
+    return metadata
+
+
 def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Optional[dict[str, Any]] = None) -> str:
     """One standalone Model: Visuals, Collision (StringValue JSON chunks), Metadata (StringValue JSON chunks)."""
     asset_ids = asset_ids or {}
@@ -973,7 +1023,8 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
         ref[0] += 1
         return f"RBX{ref[0]}"
 
-    meta_json = json.dumps(result.metadata, separators=(",", ":"), ensure_ascii=True)
+    metadata = apply_sky_ids(result, asset_ids.get("textures", {}))
+    meta_json = json.dumps(metadata, separators=(",", ":"), ensure_ascii=True)
     model_attrs = {
         "AddonId": addon.roblox_id,
         "AddonType": result.kind,
