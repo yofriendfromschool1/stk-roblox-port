@@ -7,6 +7,7 @@ local serde = require("@lune/serde")
 
 local AddonCatalog = require("../src/shared/addons/AddonCatalog")
 local AddonImage = require("../src/shared/addons/AddonImage")
+local AddonKartPreview = require("../src/shared/addons/AddonKartPreview")
 local AddonLibrary = require("../src/shared/addons/AddonLibrary")
 local AddonLoader = require("../src/shared/addons/AddonLoader")
 local AddonLru = require("../src/shared/addons/AddonLru")
@@ -16,6 +17,7 @@ local CatalogData = require("../src/shared/menu/CatalogData")
 local KartSelectMath = require("../src/shared/menu/KartSelectMath")
 local KartTuning = require("../src/shared/KartTuning")
 local MenuFlow = require("../src/shared/menu/MenuFlow")
+local SkinIconResolver = require("../src/shared/menu/SkinIconResolver")
 local TrackRegistry = require("../src/shared/track/TrackRegistry")
 
 local function assertTrue(cond: boolean, msg: string)
@@ -547,6 +549,124 @@ return {
 			assertEqual(AddonImage.resolve(resolver, nil), "", "nil rejected")
 			assertEqual(AddonImage.resolveDigits(resolver, "111"), "222", "digits form for iconAssetId")
 			assertEqual(AddonImage.resolveDigits(resolver, ""), "", "no icon stays empty")
+		end,
+	},
+	{
+		name = "kart select preview shows Tux only while an add-on kart streams in, then swaps to the add-on model",
+		fn = function()
+			assertEqual(AddonKartPreview.initialShowId("addon_wilber", false), "tux", "placeholder while loading")
+			assertEqual(AddonKartPreview.initialShowId("addon_wilber", true), "addon_wilber", "own model once hydrated")
+			assertEqual(AddonKartPreview.initialShowId("gnu", false), "gnu", "stock karts never use the placeholder")
+			local hydrated: { [string]: boolean } = {}
+			local prepareCalls = 0
+			local waited = 0.0
+			local function deps(
+				refusals: number,
+				replicateAfter: number,
+				current: (() -> boolean)?
+			): AddonKartPreview.Deps
+				return {
+					isHydrated = function(id: string): boolean
+						return hydrated[id] == true
+					end,
+					prepare = function(id: string): (boolean, string?)
+						prepareCalls += 1
+						if prepareCalls <= refusals then
+							return false, "slow down"
+						end
+						hydrated[id] = replicateAfter <= 0
+						return true, nil
+					end,
+					wait = function(seconds: number)
+						waited += seconds
+						if waited >= replicateAfter and replicateAfter > 0 then
+							hydrated["addon_wilber"] = true
+						end
+					end,
+					isCurrent = current or function()
+						return true
+					end,
+				}
+			end
+			-- Server throttles the first request: the preview waits out the cooldown and retries.
+			assertTrue(AddonKartPreview.hydrate(deps(1, 0, nil), "addon_wilber"), "hydrates after a throttled attempt")
+			assertEqual(prepareCalls, 2, "one retry")
+			assertTrue(waited >= AddonKartPreview.RETRY_SECONDS, "waited the server cooldown")
+			-- Model replicates a moment after PrepareAddon returned.
+			hydrated = {}
+			prepareCalls, waited = 0, 0.0
+			assertTrue(
+				AddonKartPreview.hydrate(deps(0, 0.6, nil), "addon_wilber"),
+				"polls until the template replicates"
+			)
+			-- A hard refusal (not installed) keeps Tux and does not spin.
+			hydrated = {}
+			prepareCalls = 0
+			local refused = {
+				isHydrated = function(_id: string): boolean
+					return false
+				end,
+				prepare = function(_id: string): (boolean, string?)
+					prepareCalls += 1
+					return false, "not installed"
+				end,
+				wait = function(_seconds: number) end,
+				isCurrent = function()
+					return true
+				end,
+			}
+			assertTrue(not AddonKartPreview.hydrate(refused, "addon_wilber"), "refusal keeps the placeholder")
+			assertEqual(prepareCalls, 1, "no retry on a hard refusal")
+			-- The player moved to another kart: stop asking.
+			prepareCalls = 0
+			assertTrue(not AddonKartPreview.hydrate(
+				deps(0, 0, function()
+					return false
+				end),
+				"addon_wilber"
+			), "stale preview abandoned")
+			assertEqual(prepareCalls, 0, "no request for a kart that is no longer highlighted")
+			-- Already hydrated: no request at all.
+			hydrated = { addon_wilber = true }
+			assertTrue(AddonKartPreview.hydrate(deps(0, 0, nil), "addon_wilber"), "ready")
+			assertEqual(prepareCalls, 0, "cached template needs no request")
+		end,
+	},
+	{
+		name = "HUD and kart-select portraits resolve an add-on kart's published iconAssetId",
+		fn = function()
+			local withIcon = AddonCatalog.normalizeEntry(entry("addon_iconkart", "kart", "21")) :: any
+			withIcon.iconAssetId = "135114728085962"
+			local noIcon = AddonCatalog.normalizeEntry(entry("addon_plainkart", "kart", "22")) :: any
+			AddonRegistry.registerKart(withIcon, "medium")
+			AddonRegistry.registerKart(noIcon, "medium")
+			assertEqual(
+				SkinIconResolver.getKartIcon("addon_iconkart", "Classic"),
+				"rbxassetid://135114728085962",
+				"portrait uses the add-on icon (registered after the resolver loaded)"
+			)
+			assertEqual(
+				SkinIconResolver.getKartIcon("addon_iconkart", "Cartoon"),
+				"rbxassetid://135114728085962",
+				"same icon on the Cartoon skin"
+			)
+			assertEqual(
+				SkinIconResolver.getKartIcon("addon_plainkart", "Classic"),
+				SkinIconResolver.getKartIcon("tux", "Classic"),
+				"an add-on without a thumbnail falls back to Tux"
+			)
+			assertEqual(
+				SkinIconResolver.getKartIcon("tux", "Classic"),
+				SkinIconResolver.getKartIcon(nil, "Classic"),
+				"stock lookup unchanged"
+			)
+			AddonRegistry.unregister("addon_iconkart")
+			AddonRegistry.unregister("addon_plainkart")
+			assertEqual(
+				SkinIconResolver.getKartIcon("addon_iconkart", "Classic"),
+				SkinIconResolver.getKartIcon("tux", "Classic"),
+				"unregistered add-on no longer has a portrait"
+			)
 		end,
 	},
 }

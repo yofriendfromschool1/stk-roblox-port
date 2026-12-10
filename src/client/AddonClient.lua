@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
 local AddonRegistry = require(Shared.addons.AddonRegistry)
+local ArenaData = require(Shared.track.ArenaData)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
 export type State = {
@@ -84,6 +85,11 @@ local function applyRuntime(payload: any)
 		payload.trackData.trackId = entry.id
 		payload.trackData.name = entry.name
 		TrackRegistry.registerDynamic(payload.trackData)
+		-- Arena / soccer add-ons: the HUD minimap is the navmesh, so it must exist on the client as well.
+		if (entry.type == "arena" or entry.type == "soccer") and type(payload.arenaData) == "table" then
+			payload.arenaData.trackId = entry.id
+			ArenaData.registerDynamic(entry.id, payload.arenaData)
+		end
 		AddonRegistry.registerTrack(entry, tonumber(payload.trackData.defaultLaps) or 3)
 	elseif payload.kind == "kart" and type(payload.kartData) == "table" then
 		AddonRegistry.registerKart(
@@ -161,13 +167,27 @@ function AddonClient.setInstalled(addonId: string, want: boolean): (boolean, str
 	return true, nil
 end
 
--- Yields until the server has the add-on loaded; call before selecting an add-on track or kart.
+local PREPARED_TTL_SECONDS = 20
+local PREPARE_RETRY_SECONDS = 1.6 -- AddonService PREPARE_COOLDOWN_SECONDS (1.5) plus a margin
+local preparedAt: { [string]: number } = {}
+
+-- Yields until the server has the add-on loaded; call before selecting an add-on track or kart. A recent success
+-- (the Kart Select preview asks for it on highlight) is reused, and the server's request cooldown is waited out once.
 function AddonClient.prepare(addonId: string): (boolean, string?)
 	bind()
+	local last = preparedAt[addonId]
+	if last ~= nil and os.clock() - last < PREPARED_TTL_SECONDS then
+		return true, nil
+	end
 	local res = invoke("PrepareAddon", addonId)
+	if type(res) == "table" and res.ok ~= true and res.reason == "slow down" then
+		task.wait(PREPARE_RETRY_SECONDS)
+		res = invoke("PrepareAddon", addonId)
+	end
 	if type(res) ~= "table" or res.ok ~= true then
 		return false, if type(res) == "table" and type(res.reason) == "string" then res.reason else "request failed"
 	end
+	preparedAt[addonId] = os.clock()
 	applyRuntime(res.payload)
 	return true, nil
 end

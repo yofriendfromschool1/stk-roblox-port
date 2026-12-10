@@ -131,6 +131,34 @@ end, function(wrapper: any)
 	(wrapper :: Instance):Destroy()
 end)
 
+-- Same non-glossy look as the built-in tracks (track_emit.py: Concrete material + SurfaceAppearance with the default
+-- matte RoughnessMap, DoubleSided per material shader). A surface whose stock texture was never uploaded gets a flat
+-- tint instead of the untextured clay white.
+local function applyTrackAppearance(mesh: MeshPart, placeholder: Part, imageUrl: string)
+	mesh.Material = Enum.Material.Concrete
+	mesh.DoubleSided = placeholder:GetAttribute("DoubleSided") == true
+	if imageUrl ~= "" then
+		-- ColorMap / RoughnessMap are not in the bundled type definitions yet (they are real SurfaceAppearance properties).
+		local appearance = Instance.new("SurfaceAppearance") :: any
+		appearance.ColorMap = imageUrl
+		if placeholder:GetAttribute("AlphaMode") == 1 then
+			appearance.AlphaMode = Enum.AlphaMode.Transparency
+		end
+		local rough = placeholder:GetAttribute("RoughnessImageId")
+		if type(rough) == "string" and string.match(rough, "^%d+$") ~= nil then
+			appearance.RoughnessMap = "rbxassetid://" .. rough
+		end
+		appearance.Parent = mesh
+		return
+	end
+	local r = placeholder:GetAttribute("FlatR")
+	local g = placeholder:GetAttribute("FlatG")
+	local b = placeholder:GetAttribute("FlatB")
+	if type(r) == "number" and type(g) == "number" and type(b) == "number" then
+		mesh.Color = Color3.fromRGB(r, g, b)
+	end
+end
+
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
 local meshCache: { [string]: MeshPart? } = {}
 local function hydrateVisuals(visuals: Instance)
@@ -163,8 +191,15 @@ local function hydrateVisuals(visuals: Instance)
 			mesh.CanCollide = false
 			mesh.CanQuery = false -- visuals never take part in the kart raycasts (assert in loadTrackGeometry)
 			mesh.CanTouch = false
-			mesh.CastShadow = false
+			mesh.CastShadow = placeholder:GetAttribute("CastShadow") == true
+			-- The placeholder CFrame already carries the 180-degree glb-import turn (addon_sync.py FLIP_Y180).
 			mesh.CFrame = placeholder.CFrame
+			local sx = placeholder:GetAttribute("PropScaleX")
+			local sy = placeholder:GetAttribute("PropScaleY")
+			local sz = placeholder:GetAttribute("PropScaleZ")
+			if type(sx) == "number" and type(sy) == "number" and type(sz) == "number" then
+				mesh.Size = mesh.Size * Vector3.new(sx, sy, sz)
+			end
 			for attrName, attrValue in placeholder:GetAttributes() do
 				if
 					attrName ~= "MeshModelAssetId"
@@ -176,17 +211,27 @@ local function hydrateVisuals(visuals: Instance)
 				end
 			end
 			local imageId = placeholder:GetAttribute("TextureImageId") -- published as an Image: usable as-is
+			local imageUrl = ""
 			if type(imageId) == "string" and string.match(imageId, "^%d+$") ~= nil then
-				mesh.TextureID = "rbxassetid://" .. imageId
+				imageUrl = "rbxassetid://" .. imageId
 			else
-				local legacy = AddonImage.resolve(imageResolver, placeholder:GetAttribute("TextureDecalId"))
-				if legacy ~= "" then
-					mesh.TextureID = legacy
-				end
+				imageUrl = AddonImage.resolve(imageResolver, placeholder:GetAttribute("TextureDecalId"))
+			end
+			if placeholder:GetAttribute("KartRole") ~= nil then
+				mesh.TextureID = imageUrl
+			else
+				applyTrackAppearance(mesh, placeholder, imageUrl)
 			end
 			mesh.Parent = placeholder.Parent
 			placeholder:Destroy()
 		else
+			-- Never drop a mesh silently: an invisible placeholder means its glb upload failed or was never made.
+			warn(
+				string.format(
+					"[OpenKart] Add-on visual '%s' has no uploaded mesh and stays invisible",
+					placeholder.Name
+				)
+			)
 			placeholder.Transparency = 1
 		end
 	end
@@ -339,6 +384,7 @@ function AddonService.ensureLoaded(addonId: any): ({ [string]: any }?, string?)
 	}
 	if loaded.hydrated.kind == "track" then
 		payload.trackData = loaded.hydrated.trackData
+		payload.arenaData = loaded.hydrated.arenaData -- arena / soccer navmesh: clients draw the minimap from it
 	else
 		payload.kartData = loaded.hydrated.kartData
 	end
@@ -516,6 +562,7 @@ function AddonService.start(remotesFolder: Folder)
 			for id, loaded in loader.cache do
 				local payload: { [string]: any } = { id = id, kind = loaded.hydrated.kind, entry = loaded.entry }
 				payload.trackData = loaded.hydrated.trackData
+				payload.arenaData = loaded.hydrated.arenaData
 				payload.kartData = loaded.hydrated.kartData
 				re:FireClient(player, payload)
 			end

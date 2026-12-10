@@ -23,6 +23,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,6 +39,18 @@ ASSETS_ENDPOINT = f"{OPEN_CLOUD_BASE}/assets/v1/assets"
 IMAGE_ASSET_TYPE = "Image"
 ADDON_BRIGHT_SUN_PEAK = 240  # sun-diffuse channel at or above which an add-on gets the default exposure trim
 ADDON_BRIGHT_SUN_EXPOSURE = -0.4  # official profiles span -0.3..+0.35 (track_profiles.py); divergences.md
+# Built-in tracks cap the sun tint and the global bloom / sun-rays so Roblox PBR does not blow STK suns out to neon
+# (track_profiles.py:L457 / L613 sun_tint_strength 0.35-0.45; L541 post_fx). Add-ons have no hand-tuned profile.
+ADDON_SUN_TINT_STRENGTH = 0.4
+ADDON_POST_FX = {"sunRaysIntensity": 0.02, "sunRaysSpread": 0.3, "bloomIntensity": 0.15, "bloomThreshold": 1.6}
+# Open Cloud glb Model imports come back turned 180 degrees about Y: every built-in manifest records importFlipY180
+# = true (track_upload.py:L171, kart_roster_upload.py:L92) and its emitters rotate each part by FLIP_Y180_MAT3.
+ADDON_IMPORT_FLIP_Y180 = True
+MAX_MESH_TRIANGLES = 20000  # Roblox MeshPart import cap; a bigger submesh must be split, never silently dropped
+MAX_PART_STUDS = 2048.0  # BasePart size cap (coords.MAX_PART_SIZE_STUDS)
+HIDDEN_TEXTURE_PREFIXES = ("invisible", "transparence", "transparent")  # collision-only helper materials
+HIDDEN_TEXTURE_PARTS = ("alphatested", "distord")  # STK effect-sheet textures (water splash / heat haze meshes)
+FLAT_FALLBACK_RGB = (150, 146, 138)  # tint of a surface whose stock texture was never uploaded (no clay-white)
 DATASTORE_NAME = "OpenKart_AddonCatalog_v1"
 DATASTORE_ENTRY = "catalog"
 SCHEMA = 1
@@ -227,7 +240,9 @@ def classify(
             addon.license = eff_license
         if prior is None:
             state, prev = "new", None
-        elif addon.revision > int(prior.get("revision", 0)):
+        elif addon.revision > int(prior.get("revision", 0)) or prior.get("republish") is True:
+            # `republish: true` in the ledger forces a re-upload of the same upstream revision (converter fixes);
+            # the flag is dropped when the fresh entry is written.
             state, prev = "revision_bump", int(prior.get("revision", 0))
         else:
             state, prev = "up_to_date", int(prior.get("revision", 0))
@@ -380,6 +395,8 @@ def report_to_track_data(
         if "exposureCompensation" not in env and max(diffuse) >= ADDON_BRIGHT_SUN_PEAK:
             # Add-ons have no hand-tuned profile: a full-white STK sun (Roblox Brightness 3) blows out light floors.
             env["exposureCompensation"] = ADDON_BRIGHT_SUN_EXPOSURE
+        env.setdefault("sunTintStrength", ADDON_SUN_TINT_STRENGTH)
+        env.setdefault("postFx", dict(ADDON_POST_FX))
         data["environment"] = env
     return data
 
@@ -406,6 +423,258 @@ def convert_addon_zip(
     return res
 
 
+# ----------------------------------------------------------------------------- visuals (placement, textures, limits)
+
+IDENTITY_MAT3 = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+
+
+def flip_y180_mat3() -> list[list[float]]:
+    from .kart_emit import FLIP_Y180_MAT3
+
+    return [list(row) for row in FLIP_Y180_MAT3]
+
+
+def load_base_texture_ids(repo_root: Path) -> dict[str, str]:
+    """Lower-case texture file name -> Image asset id (digits) of every base-STK texture already uploaded.
+
+    Read from the per-track upload ledgers (assets/tracks/*/roblox_assets.json `textures`), so an add-on that names a
+    stock texture (grass, sand, road...) reuses the verified upload instead of shipping a copy or rendering blank.
+    """
+    out: dict[str, str] = {}
+    for ledger in sorted((repo_root / "assets" / "tracks").glob("*/roblox_assets.json")):
+        try:
+            doc = json.loads(ledger.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for name, ref in (doc.get("textures") or {}).items():
+            m = re.fullmatch(r"(?:rbxassetid://)?(\d+)", str(ref).strip())
+            if m:
+                out.setdefault(str(name).lower(), m.group(1))
+    return out
+
+
+def matte_roughness_id() -> str:
+    from .track_emit import DEFAULT_MATTE_ROUGHNESS_ID
+
+    return re.sub(r"\D", "", DEFAULT_MATTE_ROUGHNESS_ID)
+
+
+def load_material_meta(root: Path, assets_root: Optional[Path]) -> dict[str, dict[str, Any]]:
+    """shader / backface-culling per lower-case texture name: stock materials.xml, then the add-on's own."""
+    meta: dict[str, dict[str, Any]] = {}
+    sources = []
+    if assets_root is not None:
+        sources.append(assets_root / "textures" / "materials.xml")
+    sources.append(root / "materials.xml")
+    for src in sources:
+        if not src.is_file():
+            continue
+        try:
+            tree = ET.parse(src).getroot()
+        except ET.ParseError:
+            continue
+        for el in tree.iter("material"):
+            entry = meta.setdefault(el.get("name", "").lower(), {})
+            entry["shader"] = (el.get("shader") or entry.get("shader") or "solid").strip().lower()
+            if el.get("backface-culling") is not None:
+                entry["backface_culling"] = el.get("backface-culling", "").strip().lower() in ("true", "1", "yes", "y")
+    return meta
+
+
+def png_alpha_max(path: Path, max_pixels: int = 262144) -> Optional[int]:
+    """Highest alpha value of an 8-bit non-interlaced PNG (255 when it has no alpha); None when it cannot be told."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    pos, idat, header = 8, bytearray(), None
+    while pos + 8 <= len(data):
+        length = int.from_bytes(data[pos : pos + 4], "big")
+        kind = data[pos + 4 : pos + 8]
+        body = data[pos + 8 : pos + 8 + length]
+        pos += 12 + length
+        if kind == b"IHDR":
+            header = (int.from_bytes(body[0:4], "big"), int.from_bytes(body[4:8], "big"), body[8], body[9], body[12])
+        elif kind == b"IDAT":
+            idat += body
+    if header is None:
+        return None
+    w, h, depth, ctype, interlace = header
+    if depth != 8 or interlace != 0:
+        return None
+    if ctype in (0, 2):
+        return 255
+    if ctype not in (4, 6) or w * h > max_pixels:
+        return None
+    bpp = 2 if ctype == 4 else 4
+    stride = w * bpp
+    try:
+        raw = zlib.decompress(bytes(idat))
+    except zlib.error:
+        return None
+    prev = bytearray(stride)
+    best = 0
+    off = 0
+    for _ in range(h):
+        ftype = raw[off]
+        row = bytearray(raw[off + 1 : off + 1 + stride])
+        off += 1 + stride
+        if ftype == 1:
+            for i in range(bpp, stride):
+                row[i] = (row[i] + row[i - bpp]) & 255
+        elif ftype == 2:
+            for i in range(stride):
+                row[i] = (row[i] + prev[i]) & 255
+        elif ftype == 3:
+            for i in range(stride):
+                left = row[i - bpp] if i >= bpp else 0
+                row[i] = (row[i] + ((left + prev[i]) >> 1)) & 255
+        elif ftype == 4:
+            for i in range(stride):
+                a = row[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                pred = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+                row[i] = (row[i] + pred) & 255
+        elif ftype != 0:
+            return None
+        best = max(best, max(row[bpp - 1 :: bpp]))
+        if best > 0:
+            return best
+        prev = row
+    return best
+
+
+def hidden_reason(tex_name: str, tex_path: Optional[Path]) -> str:
+    """Why a surface must not be drawn ("" = draw it): invisible helper materials render as opaque grey slabs otherwise."""
+    stem = Path(tex_name).stem.lower()
+    if stem.startswith(HIDDEN_TEXTURE_PREFIXES) or any(part in stem for part in HIDDEN_TEXTURE_PARTS):
+        return "invisible helper texture"
+    if tex_path is not None and tex_path.suffix.lower() == ".png" and png_alpha_max(tex_path) == 0:
+        return "fully transparent texture"
+    return ""
+
+
+class VisualContext:
+    """Per-add-on lookups shared by every visual placeholder the converter creates."""
+
+    def __init__(self, root: Path, assets_root: Optional[Path], repo_root: Path, res: "ConversionResult") -> None:
+        self.root = root
+        self.assets_root = assets_root
+        self.res = res
+        self.base_ids = load_base_texture_ids(repo_root)
+        self.mats = load_material_meta(root, assets_root)
+        self.hidden: dict[str, str] = {}
+        self.untextured: set[str] = set()
+
+    def texture_path(self, tex_name: str) -> Optional[Path]:
+        if not tex_name:
+            return None
+        own = self.root / tex_name
+        if own.is_file():
+            return own
+        if self.assets_root is not None:
+            shared = self.assets_root / "textures" / tex_name
+            if shared.is_file():
+                return shared
+        return None
+
+    def add(
+        self,
+        sp: dict[str, Any],
+        name: str,
+        center: list[float],
+        orient: list[list[float]],
+        scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
+        extra: Optional[dict[str, Any]] = None,
+        role_texture_ok: bool = True,
+    ) -> bool:
+        """Append one placeholder for submesh `sp`; False when its material is hidden (collision-only)."""
+        from .coords import stk_to_rbx_size
+
+        tex_name = str(sp.get("texture_1") or "")
+        mat = self.mats.get(tex_name.lower(), {})
+        why = hidden_reason(tex_name, self.texture_path(tex_name))
+        if why:
+            self.hidden[tex_name or sp["part_name"]] = why
+            return False
+        from .track_emit import ALPHA_SHADERS, TRANSPARENT_SHADERS
+
+        shader = str(mat.get("shader") or "solid")
+        bundled = bool(tex_name) and (self.root / tex_name).is_file()
+        base_id = "" if bundled or not tex_name else self.base_ids.get(tex_name.lower(), "")
+        backface = mat.get("backface_culling")
+        attrs: dict[str, Any] = {
+            "ImportFlipY180": ADDON_IMPORT_FLIP_Y180,
+            "AlphaMode": 1 if shader in ALPHA_SHADERS else 0,
+            "DoubleSided": (not backface) if backface is not None else shader in TRANSPARENT_SHADERS,
+            "CastShadow": shader not in TRANSPARENT_SHADERS,
+        }
+        if base_id:
+            attrs["TextureImageId"] = base_id
+        elif not bundled:
+            rgb = sp.get("vertex_color_rgb") or FLAT_FALLBACK_RGB
+            attrs["FlatR"], attrs["FlatG"], attrs["FlatB"] = (int(c) for c in rgb)
+            if tex_name:
+                self.untextured.add(tex_name)
+        if any(abs(c - 1.0) > 1e-4 for c in scale):
+            attrs["PropScaleX"], attrs["PropScaleY"], attrs["PropScaleZ"] = scale
+        attrs.update(extra or {})
+        size, raw, _ = stk_to_rbx_size(
+            sp["size_studs"][0] * scale[0], sp["size_studs"][1] * scale[1], sp["size_studs"][2] * scale[2], min_studs=0.05
+        )
+        self.res.visuals.append(
+            {
+                "name": name,
+                "mesh": sp["part_name"],
+                "center": list(center),
+                "orient": [list(r) for r in orient],
+                "size": size,
+                "rawSize": raw,
+                "triangles": int(sp.get("triangle_count") or 0),
+                "texture": tex_name if bundled else "",
+                "attrs": attrs,
+            }
+        )
+        glb = sp.get("glb_file", "")
+        if glb:
+            self.res.glbs.setdefault(sp["part_name"], glb)
+        if bundled:
+            self.res.textures.append(str(self.root / tex_name))
+        return True
+
+    def summarize(self) -> None:
+        if self.hidden:
+            self.res.warnings.append(
+                "hidden (collision-only) materials: " + ", ".join(f"{k} ({v})" for k, v in sorted(self.hidden.items())[:6])
+            )
+        if self.untextured:
+            self.res.warnings.append(
+                "stock textures with no uploaded copy (flat tint used): " + ", ".join(sorted(self.untextured)[:8])
+            )
+        self.res.textures = sorted(set(self.res.textures))
+
+
+def validate_visual_limits(res: "ConversionResult") -> None:
+    """Fail the conversion loudly when a mesh could not upload; nothing may be dropped without a message."""
+    problems: list[str] = []
+    for v in res.visuals:
+        if v["triangles"] > MAX_MESH_TRIANGLES:
+            problems.append(f"{v['mesh']}: {v['triangles']} triangles exceeds {MAX_MESH_TRIANGLES}")
+        if max(v.get("rawSize") or v["size"]) > MAX_PART_STUDS:
+            problems.append(f"{v['mesh']}: size {v.get('rawSize')} exceeds {int(MAX_PART_STUDS)} studs")
+    for key, glb in res.glbs.items():
+        path = Path(glb)
+        if not (path.is_file() or (res.work_dir and (Path(res.work_dir) / glb).is_file())):
+            problems.append(f"{key}: glb file is missing")
+    if problems:
+        extra = f" (+{len(problems) - 6} more)" if len(problems) > 6 else ""
+        raise ValueError("visual mesh limits: " + "; ".join(problems[:6]) + extra)
+
+
 KART_DIM_LIMITS = (0.3, 3.0)  # metres: a malformed mesh must not give the physics a degenerate hitbox
 
 
@@ -424,8 +693,11 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
 
     def add(name: str, role: str, entry: dict[str, Any], texture: str, extra: Optional[dict[str, Any]] = None) -> None:
         glb = entry.get("glb_file", "")
+        # KartPresentation re-applies `ImportFlipY180` itself (KartPresentation.lua:L354, L383), exactly as for the
+        # built-in kart template (kart_emit.py:L1019-L1074), so the add-on kart faces -Z like every stock kart.
         attrs: dict[str, Any] = {
             "KartRole": role,
+            "ImportFlipY180": ADDON_IMPORT_FLIP_Y180,
             "LocalPosX": entry["world_center_studs"][0],
             "LocalPosY": entry["world_center_studs"][1],
             "LocalPosZ": entry["world_center_studs"][2],
@@ -434,8 +706,11 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
         res.visuals.append(
             {
                 "name": name,
+                "mesh": name,
                 "center": entry["world_center_studs"],
+                "orient": flip_y180_mat3() if ADDON_IMPORT_FLIP_Y180 else IDENTITY_MAT3,
                 "size": entry["size_studs"],
+                "triangles": int(entry.get("triangle_count") or 0),
                 "texture": texture,
                 "attrs": attrs,
             }
@@ -490,6 +765,7 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_di
     out_dir = (work_dir or root.parent) / "kart_out"
     report = convert_kart(root, out_dir / "model.json", out_dir / "glb", revision=str(addon.revision))
     _kart_visuals(root, report, res)
+    validate_visual_limits(res)
     chassis = report["body_driver_combined_bounds_studs"]
     return {
         "schema": SCHEMA,
@@ -555,24 +831,67 @@ def _convert_track(
     if shot and (root / shot).is_file():
         res.icon_path = str(root / shot)
     _attach_mode_data(root, work_dir, repo_root, res)
-    for sub in report.get("submeshes", []):
-        glb = sub.get("glb_file", "")
-        res.visuals.append(
-            {
-                "name": sub["part_name"],
-                "center": sub["world_center_studs"],
-                "size": sub["size_studs"],
-                "texture": sub.get("texture_1", ""),
-            }
-        )
-        if glb:
-            res.glbs[sub["part_name"]] = glb
-        tex = root / sub.get("texture_1", "")
-        if sub.get("texture_1") and tex.is_file():
-            res.textures.append(str(tex))
-    res.textures = sorted(set(res.textures))
+    ctx = VisualContext(root, assets_arg, repo_root, res)
+    _track_visuals(report, ctx)
+    ctx.summarize()
+    validate_visual_limits(res)
+    movers = [o for o in report.get("trackObjects", []) if o.get("kind") == "mover"]
+    if movers:
+        res.warnings.append(f"{len(movers)} animated track object(s) are not animated in add-ons (divergences.md)")
     if report.get("unsupported"):
         res.warnings.append("unsupported scene features: " + "; ".join(map(str, report["unsupported"][:5])))
+
+
+def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
+    """Placeholders for the track mesh, placed track-dir models and library props, mirroring emit_track_rbxmx.
+
+    Every part is rotated by FLIP_Y180_MAT3 (the Open Cloud glb import turn), composed with the scene transform.
+    """
+    from .track_emit import _transform_local_center, compose_stk_transforms
+
+    flip = flip_y180_mat3() if ADDON_IMPORT_FLIP_Y180 else IDENTITY_MAT3
+    for sp in report.get("submeshes", []):
+        ctx.add(sp, sp["part_name"], sp["world_center_studs"], flip)
+
+    aux_by_model: dict[str, list[dict[str, Any]]] = {}
+    for sp in report.get("auxMeshes", []):
+        if sp.get("model") is not None:
+            aux_by_model.setdefault(sp["model"], []).append(sp)
+    for n, inst in enumerate(report.get("auxInstances", []), 1):
+        if not inst.get("visual", True):
+            continue
+        scl = inst["scale"]
+        eff = [1.0, 1.0, 1.0] if inst.get("objectId") and any(abs(c) <= 1e-4 for c in scl) else scl
+        for sp in aux_by_model.get(inst["model"], []):
+            wpos, worient = _transform_local_center(
+                inst["posStk"], inst["hprDeg"], eff, sp["world_center_studs"], ADDON_IMPORT_FLIP_Y180
+            )
+            ctx.add(sp, f"Aux_{n:03d}_{sp['part_name']}", wpos, worient, (eff[0], eff[1], eff[2]))
+
+    lib_by_key: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for sp in report.get("libraryMeshes", []):
+        lib_by_key.setdefault((sp["library_name"], sp.get("model", "")), []).append(sp)
+    for proxy in report.get("libraryProxies", []):
+        subs = lib_by_key.get((proxy["library_name"], proxy.get("model", "")), [])
+        if not subs:
+            continue
+        pos, hpr, scl = compose_stk_transforms(
+            (tuple(proxy["posStk"]), tuple(proxy["hprDeg"]), tuple(proxy["scale"])),  # type: ignore[arg-type]
+            (
+                tuple(proxy.get("childPosStk", (0, 0, 0))),  # type: ignore[arg-type]
+                tuple(proxy.get("childHprDeg", (0, 0, 0))),  # type: ignore[arg-type]
+                tuple(proxy.get("childScale", (1, 1, 1))),  # type: ignore[arg-type]
+            ),
+        )
+        for sp in subs:
+            wpos, worient = _transform_local_center(pos, hpr, scl, sp["world_center_studs"], ADDON_IMPORT_FLIP_Y180)
+            ctx.add(
+                sp,
+                f"Prop_{proxy['index']:03d}_{proxy['library_name']}_{sp['submesh_index']}",
+                wpos,
+                worient,
+                (float(scl[0]), float(scl[1]), float(scl[2])),
+            )
 
 
 def _attach_mode_data(root: Path, work_dir: Path, repo_root: Path, res: ConversionResult) -> None:
@@ -673,15 +992,18 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
     # Visuals: anchored, non-colliding, non-queryable (CanQuery = false) placeholder parts; AddonService swaps in
     # the MeshPart found inside the glb Model named by `MeshModelAssetId` (uploaded by --publish) at load time.
     for v in result.visuals:
-        attrs: dict[str, Any] = {"TextureName": Path(v["texture"]).name}
+        attrs: dict[str, Any] = {"TextureName": Path(v["texture"]).name if v["texture"] else ""}
         attrs.update(v.get("attrs", {}))
-        mesh_id = asset_ids.get("meshes", {}).get(v["name"])
+        if "KartRole" not in attrs:
+            attrs["RoughnessImageId"] = matte_roughness_id()  # same default matte map the built-in tracks use
+        mesh_id = asset_ids.get("meshes", {}).get(v.get("mesh", v["name"]))
         if mesh_id:
             attrs["MeshModelAssetId"] = str(mesh_id)
-        tex_id = asset_ids.get("textures", {}).get(Path(v["texture"]).name)
+        tex_id = asset_ids.get("textures", {}).get(Path(v["texture"]).name) if v["texture"] else None
         if tex_id:
             attrs["TextureImageId"] = str(tex_id)  # an Image asset id: valid for MeshPart.TextureID as-is
         cx, cy, cz = v["center"]
+        o = v.get("orient") or IDENTITY_MAT3
         sx, sy, sz = (max(0.2, float(s)) for s in v["size"])
         out.append(
             f'<Item class="Part" referent="{next_ref()}"><Properties>'
@@ -690,8 +1012,9 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
             '<bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool>'
             f'<Vector3 name="size"><X>{sx}</X><Y>{sy}</Y><Z>{sz}</Z></Vector3>'
             f'<CoordinateFrame name="CFrame"><X>{cx}</X><Y>{cy}</Y><Z>{cz}</Z>'
-            "<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12>"
-            "<R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>"
+            f"<R00>{o[0][0]}</R00><R01>{o[0][1]}</R01><R02>{o[0][2]}</R02>"
+            f"<R10>{o[1][0]}</R10><R11>{o[1][1]}</R11><R12>{o[1][2]}</R12>"
+            f"<R20>{o[2][0]}</R20><R21>{o[2][1]}</R21><R22>{o[2][2]}</R22></CoordinateFrame>"
             f'<BinaryString name="AttributesSerialize">{encode_attrs(attrs)}</BinaryString>'
             "</Properties></Item>"
         )
@@ -1057,6 +1380,41 @@ def run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _upload_addon(
+    api_key: str, a: OnlineAddon, conv: ConversionResult, prior: Optional[dict[str, Any]]
+) -> tuple[str, str]:
+    """Upload textures, icon, meshes and the Model for one add-on. Raises on ANY failed mesh or texture upload."""
+    textures: dict[str, str] = {}
+    for tex in conv.textures:
+        tpath = Path(tex)
+        if tpath.suffix.lower() not in (".png", ".jpg", ".jpeg"):
+            continue
+        textures[tpath.name] = upload_image(api_key, a.id, tpath)
+    icon_id = ""
+    if conv.icon_path and Path(conv.icon_path).suffix.lower() in (".png", ".jpg", ".jpeg"):
+        try:
+            icon_id = upload_image(api_key, a.id, Path(conv.icon_path), "icon")
+        except Exception as exc:  # a failed thumbnail must not block the add-on itself
+            print(f"[addon_sync] {a.id}: icon upload failed ({type(exc).__name__}); keeping the previous icon")
+    meshes: dict[str, str] = {}
+    for part, glb in conv.glbs.items():
+        gpath = Path(glb) if Path(glb).is_file() else Path(conv.work_dir) / glb
+        if not gpath.is_file():
+            raise RuntimeError(f"mesh '{part}' has no glb file at {gpath.name}")
+        try:
+            meshes[part] = upload_asset(api_key, "Model", f"{a.id}:{part}", gpath.name, "model/gltf-binary", gpath.read_bytes())
+        except Exception as exc:
+            raise RuntimeError(f"mesh '{part}' upload failed: {exc}") from exc
+    data = emit_addon_rbxmx(conv, a, {"textures": textures, "meshes": meshes}).encode("utf-8")
+    if not icon_id and prior:
+        icon_id = str(prior.get("iconAssetId", ""))
+    if prior and prior.get("modelAssetId"):
+        model_id = update_model_asset(api_key, str(prior["modelAssetId"]), f"{a.roblox_id}.rbxmx", data)
+    else:
+        model_id = upload_asset(api_key, "Model", a.name, f"{a.roblox_id}.rbxmx", "model/x-rbxm", data)
+    return model_id, icon_id
+
+
 def publish(
     args: argparse.Namespace,
     repo: Path,
@@ -1072,13 +1430,15 @@ def publish(
         return 2
     by_id = {e["addonId"]: e for e in ledger.get("addons", [])}
     published = 0
+    failed: list[str] = []
     for c in classified:
         conv = conversions.get(c.addon.roblox_id)
         a = c.addon
         if conv is None or not c.publishable:  # the allowlist / tos_verified gate: nothing else may upload
             continue
         if not conv.ok:
-            print(f"[addon_sync] skip {a.id}: conversion failed")
+            print(f"[addon_sync] FAILED {a.id}: conversion failed: {conv.error}", file=sys.stderr)
+            failed.append(a.id)
             continue
         try:
             assert_zero_script(emit_addon_rbxmx(conv, a))
@@ -1088,31 +1448,12 @@ def publish(
         if dry:
             print(f"[addon_sync] dry-run: would publish {a.roblox_id} rev {a.revision} ({len(conv.collision_chunks)} collision chunks)")
             continue
-        textures: dict[str, str] = {}
-        for tex in conv.textures:
-            tpath = Path(tex)
-            if tpath.suffix.lower() not in (".png", ".jpg", ".jpeg"):
-                continue
-            textures[tpath.name] = upload_image(api_key, a.id, tpath)
-        icon_id = ""
-        if conv.icon_path and Path(conv.icon_path).suffix.lower() in (".png", ".jpg", ".jpeg"):
-            try:
-                icon_id = upload_image(api_key, a.id, Path(conv.icon_path), "icon")
-            except Exception as exc:  # a failed thumbnail must not block the add-on itself
-                print(f"[addon_sync] {a.id}: icon upload failed ({type(exc).__name__}); keeping the previous icon")
-        meshes: dict[str, str] = {}
-        for part, glb in conv.glbs.items():
-            gpath = Path(glb) if Path(glb).is_file() else Path(conv.work_dir) / glb
-            if gpath.is_file():
-                meshes[part] = upload_asset(api_key, "Model", f"{a.id}:{part}", gpath.name, "model/gltf-binary", gpath.read_bytes())
-        data = emit_addon_rbxmx(conv, a, {"textures": textures, "meshes": meshes}).encode("utf-8")
-        prior = by_id.get(a.roblox_id)
-        if not icon_id and prior:
-            icon_id = str(prior.get("iconAssetId", ""))
-        if prior and prior.get("modelAssetId"):
-            model_id = update_model_asset(api_key, str(prior["modelAssetId"]), f"{a.roblox_id}.rbxmx", data)
-        else:
-            model_id = upload_asset(api_key, "Model", a.name, f"{a.roblox_id}.rbxmx", "model/x-rbxm", data)
+        try:
+            model_id, icon_id = _upload_addon(api_key, a, conv, by_id.get(a.roblox_id))
+        except Exception as exc:  # one bad add-on must not hide, or lose, the others
+            print(f"[addon_sync] FAILED {a.id}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            failed.append(a.id)
+            continue
         by_id[a.roblox_id] = {
             "addonId": a.roblox_id,
             "upstreamId": a.id,
@@ -1132,12 +1473,16 @@ def publish(
         write_json(repo / "assets" / "addons_ledger.json", ledger)
         write_json(repo / "assets" / "addons_catalog.json", catalog)
         lua = repo / "src" / "shared" / "addons" / "AddonCatalogFallback.lua"
+        lua.parent.mkdir(parents=True, exist_ok=True)
         lua.write_text(emit_fallback_lua(catalog), encoding="utf-8", newline="\n")
         update_credits(repo / "assets" / "CREDITS.md", catalog)
         if args.push_datastore:
             push_datastore(api_key, universe, catalog)
             print(f"[addon_sync] pushed {len(catalog['addons'])} add-on(s) to {DATASTORE_NAME}/{DATASTORE_ENTRY}")
     print(f"[addon_sync] publish done: {published} add-on(s)")
+    if failed:
+        print(f"[addon_sync] {len(failed)} add-on(s) FAILED and were not published: {', '.join(failed)}", file=sys.stderr)
+        return 1
     return 0
 
 

@@ -501,5 +501,219 @@ class ImageUploadAndExposure(unittest.TestCase):
         self.assertEqual(out[2]["exposureCompensation"], 0.3)
 
 
+def _rgba_png(path: Path, pixels: list[tuple[int, int, int, int]], width: int, height: int) -> None:
+    """Minimal 8-bit RGBA PNG (filter 0) for alpha-extrema tests."""
+    import struct
+    import zlib
+
+    raw = b"".join(
+        b"\x00" + b"".join(bytes(px) for px in pixels[y * width : (y + 1) * width]) for y in range(height)
+    )
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+    path.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
+
+
+def _sub(name: str, tex: str, center: list[float], size: list[float], tris: int = 100) -> dict:
+    return {
+        "part_name": name,
+        "submesh_index": 0,
+        "texture_1": tex,
+        "triangle_count": tris,
+        "world_center_studs": center,
+        "size_studs": size,
+        "glb_file": f"{name}.glb",
+    }
+
+
+class OrientationAndPlacement(unittest.TestCase):
+    """The Open Cloud glb import turns every mesh 180 degrees about Y; every placeholder must carry that turn."""
+
+    def test_kart_visuals_carry_the_import_flip_and_the_attribute(self) -> None:
+        addon = next(x for x in parsed() if x.id == "zoomer")
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath)
+            res = a.convert_addon_zip(zpath, addon, Path(tmp) / "work")
+            self.assertTrue(res.ok, res.error)
+            flip = a.flip_y180_mat3()
+            self.assertEqual(flip, [[-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, -1.0]])
+            for v in res.visuals:
+                self.assertEqual(v["orient"], flip, v["name"])
+                self.assertIs(v["attrs"]["ImportFlipY180"], True, v["name"])
+            xml = a.emit_addon_rbxmx(res, addon, {})
+            self.assertIn("<R00>-1.0</R00>", xml)
+            self.assertIn("<R22>-1.0</R22>", xml)
+
+    def test_track_submesh_and_props_are_flipped_and_scaled(self) -> None:
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = a.VisualContext(Path(tmp), None, Path(tmp), res)
+            report = {
+                "submeshes": [_sub("Submesh_00_road", "road.png", [5.0, 1.0, -7.0], [10.0, 2.0, 30.0])],
+                "libraryMeshes": [
+                    {**_sub("Lib_palm_00_leaf", "leaf.png", [0.0, 3.0, 0.0], [4.0, 6.0, 4.0]), "library_name": "palm", "model": "m"}
+                ],
+                "libraryProxies": [
+                    {
+                        "index": 2,
+                        "library_name": "palm",
+                        "model": "m",
+                        "posStk": [10.0, 0.0, 20.0],
+                        "hprDeg": [0.0, 90.0, 0.0],
+                        "scale": [2.0, 2.0, 2.0],
+                    }
+                ],
+            }
+            a._track_visuals(report, ctx)
+        by_name = {v["name"]: v for v in res.visuals}
+        flip = a.flip_y180_mat3()
+        self.assertEqual(by_name["Submesh_00_road"]["orient"], flip)
+        self.assertEqual(by_name["Submesh_00_road"]["center"], [5.0, 1.0, -7.0])
+        prop = by_name["Prop_002_palm_0"]
+        self.assertNotEqual(prop["orient"], flip, "the 90 degree heading is composed with the import flip")
+        self.assertEqual(prop["size"], [8.0, 12.0, 8.0], "instance scale multiplies the mesh size")
+        self.assertEqual((prop["attrs"]["PropScaleX"], prop["attrs"]["PropScaleY"]), (2.0, 2.0))
+        # Prop centre = scene position + rotated, scaled local centre: 3 studs up scaled by 2.
+        self.assertAlmostEqual(prop["center"][1], 6.0, places=3)
+        self.assertEqual(res.glbs["Lib_palm_00_leaf"], "Lib_palm_00_leaf.glb")
+        self.assertEqual(prop["mesh"], "Lib_palm_00_leaf", "instances share one uploaded mesh")
+
+
+class SharedTexturesAndHiddenMaterials(unittest.TestCase):
+    def _repo_with_ledger(self, tmp: str) -> Path:
+        repo = Path(tmp) / "repo"
+        d = repo / "assets" / "tracks" / "sandtrack"
+        d.mkdir(parents=True)
+        (d / "roblox_assets.json").write_text(
+            json.dumps({"textures": {"stk_generic_sand_a.png": "rbxassetid://1234", "Road.JPG": "rbxassetid://5678"}}),
+            encoding="utf-8",
+        )
+        return repo
+
+    def test_base_texture_ledger_lookup_is_case_insensitive(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ids = a.load_base_texture_ids(self._repo_with_ledger(tmp))
+        self.assertEqual(ids["stk_generic_sand_a.png"], "1234")
+        self.assertEqual(ids["road.jpg"], "5678")
+
+    def test_unbundled_stock_texture_reuses_ledger_id_and_bundled_wins(self) -> None:
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="arena")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo_with_ledger(tmp)
+            addon_root = Path(tmp) / "addon"
+            addon_root.mkdir()
+            (addon_root / "road.jpg").write_bytes(b"x")  # the add-on ships its own road.jpg
+            ctx = a.VisualContext(addon_root, None, repo, res)
+            ctx.add(_sub("S_sand", "stk_generic_sand_a.png", [0, 0, 0], [1, 1, 1]), "S_sand", [0, 0, 0], a.IDENTITY_MAT3)
+            ctx.add(_sub("S_road", "road.jpg", [0, 0, 0], [1, 1, 1]), "S_road", [0, 0, 0], a.IDENTITY_MAT3)
+            ctx.add(_sub("S_new", "never_uploaded.png", [0, 0, 0], [1, 1, 1]), "S_new", [0, 0, 0], a.IDENTITY_MAT3)
+            ctx.summarize()
+        by_name = {v["name"]: v["attrs"] for v in res.visuals}
+        self.assertEqual(by_name["S_sand"]["TextureImageId"], "1234")
+        self.assertNotIn("TextureImageId", by_name["S_road"], "a bundled texture is uploaded, not looked up")
+        self.assertEqual(
+            (by_name["S_new"]["FlatR"], by_name["S_new"]["FlatG"], by_name["S_new"]["FlatB"]), a.FLAT_FALLBACK_RGB
+        )
+        self.assertTrue(any("never_uploaded.png" in w for w in res.warnings))
+        result, addon = make_sample_conversion()
+        result.visuals = res.visuals
+        from unittest.mock import patch
+
+        with patch.object(a, "encode_attrs", side_effect=lambda attrs: json.dumps(attrs)):
+            xml = a.emit_addon_rbxmx(result, addon, {"textures": {"road.jpg": "999"}})
+        self.assertIn(a.matte_roughness_id(), xml, "track visuals get the built-in matte roughness map")
+        self.assertIn("1234", xml.replace("&quot;", '"'), "the shared texture id reaches the Model")
+
+    def test_invisible_and_fully_transparent_textures_are_not_drawn(self) -> None:
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="soccer")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "addon"
+            root.mkdir()
+            _rgba_png(root / "ghost.png", [(10, 20, 30, 0)] * 4, 2, 2)
+            _rgba_png(root / "solid.png", [(10, 20, 30, 255)] * 4, 2, 2)
+            self.assertEqual(a.png_alpha_max(root / "ghost.png"), 0)
+            self.assertEqual(a.png_alpha_max(root / "solid.png"), 255)
+            ctx = a.VisualContext(root, None, Path(tmp), res)
+            for tex in ("invisible.png", "ghost.png", "gfx_distord_AlphaTested.png", "solid.png"):
+                ctx.add(_sub("S_" + tex, tex, [0, 0, 0], [1, 1, 1]), "S_" + tex, [0, 0, 0], a.IDENTITY_MAT3)
+            ctx.summarize()
+        self.assertEqual([v["name"] for v in res.visuals], ["S_solid.png"])
+        self.assertTrue(any("invisible.png" in w for w in res.warnings))
+
+    def test_add_on_environment_gets_tint_cap_and_post_fx_caps(self) -> None:
+        addon = next(x for x in parsed() if x.id == "zoomer")
+        report = {"startTransforms": [], "voidResetYMeters": -10, "minimapBounds": {}, "drivelineQuadCenters": []}
+        info = type("I", (), {"laps": 3})()
+        env = a.report_to_track_data(report, addon, info, "", {"sunDiffuse": [145, 103, 57]})["environment"]
+        self.assertEqual(env["sunTintStrength"], a.ADDON_SUN_TINT_STRENGTH)
+        self.assertLessEqual(env["postFx"]["sunRaysIntensity"], 0.05)
+        kept = a.report_to_track_data(report, addon, info, "", {"sunDiffuse": [1, 1, 1], "sunTintStrength": 0.9})
+        self.assertEqual(kept["environment"]["sunTintStrength"], 0.9, "an explicit value is never overridden")
+
+
+class MeshLimitsAndPublishFailures(unittest.TestCase):
+    def test_oversized_submesh_fails_the_conversion_loudly(self) -> None:
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "big.glb"
+            glb.write_bytes(b"glTF")
+            ctx = a.VisualContext(Path(tmp), None, Path(tmp), res)
+            sub = _sub("Submesh_00_big", "t.png", [0, 0, 0], [10, 10, 10], tris=a.MAX_MESH_TRIANGLES + 1)
+            sub["glb_file"] = str(glb)
+            ctx.add(sub, "Submesh_00_big", [0, 0, 0], a.IDENTITY_MAT3)
+            with self.assertRaisesRegex(ValueError, "exceeds"):
+                a.validate_visual_limits(res)
+            res.visuals[0]["triangles"] = 10
+            a.validate_visual_limits(res)  # within limits and the glb exists
+            glb.unlink()
+            with self.assertRaisesRegex(ValueError, "glb file is missing"):
+                a.validate_visual_limits(res)
+
+    def test_failed_mesh_upload_is_reported_not_silently_dropped(self) -> None:
+        import argparse
+        import os
+        from unittest.mock import patch
+
+        result, addon = make_sample_conversion()
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "Part_A.glb"
+            glb.write_bytes(b"glTF")
+            result.glbs = {"Part_A": str(glb)}
+            result.textures = []
+            cls = a.classify([addon], {"addons": []}, {"addons": {"sand-run": {"tos_verified": True}}}, BLOCKLIST)
+            args = argparse.Namespace(dry_run=False, push_datastore=False)
+            env = {"ROBLOX_OPEN_CLOUD_API_KEY": "k", "ROBLOX_UNIVERSE_ID": "1", "ROBLOX_CREATOR_ID": "2"}
+            with patch.dict(os.environ, env), patch.object(a, "upload_asset", side_effect=RuntimeError("moderated")):
+                code = a.publish(args, Path(tmp), cls, {addon.roblox_id: result}, {"addons": []})
+            self.assertEqual(code, 1, "a failed upload turns the run red")
+            ledger = json.loads((Path(tmp) / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))
+            self.assertEqual(ledger["addons"], [], "a half-uploaded add-on is never recorded as published")
+
+    def test_republish_flag_forces_a_reupload_of_the_same_revision(self) -> None:
+        addon = next(x for x in parsed() if x.id == "sand-run")
+        prior = {"addonId": addon.roblox_id, "revision": addon.revision, "modelAssetId": "1", "republish": True}
+        rule = {"addons": {"sand-run": {"tos_verified": True, "auto_update": True}}}
+        c = a.classify([addon], {"addons": [prior]}, rule, BLOCKLIST)[0]
+        self.assertEqual((c.state, c.publishable), ("revision_bump", True))
+        prior.pop("republish")
+        c = a.classify([addon], {"addons": [prior]}, rule, BLOCKLIST)[0]
+        self.assertEqual(c.state, "up_to_date")
+
+    def test_ledger_republishes_every_allowlisted_add_on_across_all_categories(self) -> None:
+        allow = json.loads((REPO / "assets" / "addons_allowlist.json").read_text(encoding="utf-8"))["addons"]
+        ledger = json.loads((REPO / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))["addons"]
+        self.assertEqual({e["upstreamId"] for e in ledger}, set(allow), "ledger and allowlist cover the same add-ons")
+        self.assertEqual({e["type"] for e in ledger}, {"track", "kart", "arena", "soccer"})
+        self.assertTrue(all(e.get("republish") is True or e["modelAssetId"] == "" for e in ledger))
+
+
 if __name__ == "__main__":
     unittest.main()

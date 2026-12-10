@@ -301,6 +301,15 @@ function SkinIconResolver.getKartIcon(kartId: string?, _skin: SettingsSchema.Ski
 	if kartId ~= nil and KART_ICON_BY_ID[kartId] ~= nil then
 		return KART_ICON_BY_ID[kartId]
 	end
+	if kartId ~= nil then
+		-- Add-on karts join CatalogData.karts after this module loaded (AddonRegistry.registerKart): use the thumbnail
+		-- the add-on published (`iconAssetId`), and only fall back to Tux while it has none.
+		for _, kart in ipairs(CatalogData.karts) do
+			if kart.id == kartId and kart.iconId ~= "" then
+				return kart.iconId
+			end
+		end
+	end
 	return KART_ICON_BY_ID["tux"] or MenuIcons.TuxIcon
 end
 

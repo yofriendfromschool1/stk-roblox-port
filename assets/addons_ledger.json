@@ -14,7 +14,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "puck field, enjoy"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_altura_geohatia",
@@ -30,7 +31,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A high hill with random cubes dropping, why not?"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_ancestral_wilber",
@@ -46,7 +48,8 @@
         "designer": "Auria (& Ludsky)",
         "license": "CC-BY-SA-3.0",
         "description": "Ancestral Wilber come back !"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_battle_island_redesign",
@@ -62,7 +65,8 @@
         "designer": "qubodup & Typhon306",
         "license": "CC-BY-SA-3.0",
         "description": "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)"
-      }
+      },
+      "republish": true
     }
   ]
 }

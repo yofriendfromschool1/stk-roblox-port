@@ -102,6 +102,9 @@ function CreditsLedger.parseRaw(markdown: string): { RawRow }
 	local rows: { RawRow } = {}
 	local seenSeparator = false
 	for line in string.gmatch(markdown, "[^\r\n]+") do
+		if string.find(line, "^## Add%-ons") then
+			break -- the generated add-on table (addon_sync.py) has its own, shorter columns
+		end
 		if string.sub(line, 1, 1) ~= "|" then
 			continue
 		end

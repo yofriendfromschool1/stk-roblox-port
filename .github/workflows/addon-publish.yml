@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'assets/addons_allowlist.json'
+      - 'assets/addons_ledger.json'  # `republish: true` forces a re-upload after a converter fix
   workflow_dispatch:
     inputs:
       dry_run:
@@ -54,7 +55,7 @@ jobs:
           python tools/stk2rbx/addon_sync.py $ARGS
 
       - name: Validate generated Luau syntax
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ !cancelled() && github.event.inputs.dry_run != 'true' }}
         run: |
           python -I -c "import sys; sys.path.insert(0, '.'); from tools.stk2rbx.addon_sync import check_lua_strings; check_lua_strings(open('src/shared/addons/AddonCatalogFallback.lua', encoding='utf-8', newline='').read())"
           curl -fsSL -o luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
@@ -62,8 +63,10 @@ jobs:
           ./luau-analyze src/shared/addons/AddonCatalogFallback.lua
           rm -f luau.zip luau-analyze
 
+      # `!cancelled()`: a failed add-on turns the publish step red, but the add-ons that did publish still need their
+      # ledger / catalog entries committed.
       - name: Commit ledger, catalog, fallback and credits
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ !cancelled() && github.event.inputs.dry_run != 'true' }}
         run: |
           git config user.name "openkart-addon-bot"
           git config user.email "addon-bot@users.noreply.github.com"
