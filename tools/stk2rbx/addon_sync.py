@@ -759,7 +759,31 @@ def build_catalog(ledger: dict[str, Any]) -> dict[str, Any]:
 
 
 def _lua_str(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
+    """Single-line, double-quoted Luau string literal. Control chars use 3-digit decimal escapes so a following
+    digit can never be absorbed; non-ASCII stays as UTF-8."""
+    out = []
+    for ch in text:
+        if ch in _LUA_ESCAPES:
+            out.append(_LUA_ESCAPES[ch])
+        elif ord(ch) < 0x20 or ord(ch) == 0x7F:
+            out.append(f"\\{ord(ch):03d}")
+        else:
+            out.append(ch)
+    return '"' + "".join(out) + '"'
+
+
+_LUA_STR_RE = re.compile(r'"(?:[^"\\\r\n]|\\.)*"')
+
+
+def check_lua_strings(text: str) -> None:
+    """Raise ValueError if any line of generated Luau has an unterminated or malformed double-quoted string."""
+    for n, line in enumerate(text.split("\n"), 1):
+        if line.lstrip().startswith("--") or "\r" in line:
+            if "\r" in line:
+                raise ValueError(f"line {n}: raw carriage return in generated Luau")
+            continue
+        if '"' in _LUA_STR_RE.sub("", line):
+            raise ValueError(f"line {n}: unterminated or malformed string in generated Luau")
 
 
 def emit_fallback_lua(catalog: dict[str, Any]) -> str:
@@ -833,6 +857,9 @@ def staging_report(
         f"- Blocked by the IP filter: {sum(1 for c in classified if c.state == 'blocked')}",
         f"- Not approved/final upstream: {sum(1 for c in classified if c.state == 'unapproved')}",
         f"- Already up to date: {sum(1 for c in classified if c.state == 'up_to_date')}",
+_LUA_ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+
+
         "",
         "To publish a candidate, inspect its textures, then add its id to `assets/addons_allowlist.json` with "
         '`"tos_verified": true` (and `"auto_update": true` to follow future revisions).',
@@ -863,7 +890,9 @@ def staging_report(
     blocked = [c for c in classified if c.state == "blocked"]
     if blocked:
         lines += ["## Blocked", ""] + [f"- `{c.addon.id}`: {c.reason}" for c in blocked[:50]] + [""]
-    return "\n".join(lines)
+    out = "\n".join(lines)
+    check_lua_strings(out)
+    return out
 
 
 # ----------------------------------------------------------------------------- orchestration

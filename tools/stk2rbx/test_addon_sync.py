@@ -258,6 +258,74 @@ class PublishPayloads(unittest.TestCase):
             self.assertEqual(a.publish(args, Path("."), [], {}, {"addons": []}), 2)
 
 
+class LuaStringEmitter(unittest.TestCase):
+    NASTY = [
+        "line1\r\nline2\rline3\nline4",
+        'say "hi" and \\ back\\slash \\" tricky',
+        "close ]] and [[ open ]=] and [==[",
+        "tab\there \x00 nul \x01 ctl \x1b esc \x7f del \x0b \x0c 7",
+        "caf\u00e9 \u65e5\u672c\u8a9e \U0001f3ce \u2028 \u2029",
+        "trailing backslash\\",
+        "",
+    ]
+
+    def test_each_value_is_one_valid_line(self) -> None:
+        for text in self.NASTY:
+            lit = a._lua_str(text)
+            self.assertNotRegex(lit, r"[\r\n]", repr(text))
+            self.assertRegex(lit, r'^"(?:[^"\\\x00-\x1f]|\\.|\\\d{3})*"$', repr(text))
+
+    def test_roundtrip(self) -> None:
+        esc = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", '"': '"'}
+
+        def unescape(lit: str) -> str:
+            body, out, i = lit[1:-1], [], 0
+            while i < len(body):
+                if body[i] == "\\":
+                    nxt = body[i + 1]
+                    if nxt.isdigit():
+                        out.append(chr(int(body[i + 1 : i + 4])))
+                        i += 4
+                    else:
+                        out.append(esc[nxt])
+                        i += 2
+                else:
+                    out.append(body[i])
+                    i += 1
+            return "".join(out)
+
+        for text in self.NASTY:
+            self.assertEqual(unescape(a._lua_str(text)), text)
+
+    def test_emitted_fallback_has_no_unterminated_strings(self) -> None:
+        entries = [
+            {
+                "id": f"addon_{i}",
+                "type": "arena",
+                "name": t,
+                "designer": t,
+                "license": "CC-BY-SA-3.0",
+                "modelAssetId": "1",
+                "iconAssetId": "",
+                "description": t,
+                "revision": 1,
+            }
+            for i, t in enumerate(self.NASTY)
+        ]
+        lua = a.emit_fallback_lua({"version": 1, "updatedAt": "x", "addons": entries})
+        a.check_lua_strings(lua)
+        self.assertNotIn("\r", lua)
+        for line in lua.split("\n"):
+            if ' = "' in line and not line.lstrip().startswith("--"):
+                self.assertTrue(line.rstrip().endswith(","), line)
+
+    def test_validator_rejects_broken_strings(self) -> None:
+        with self.assertRaises(ValueError):
+            a.check_lua_strings('x = "abc\r def",\n')
+        with self.assertRaises(ValueError):
+            a.check_lua_strings('x = "abc,\n')
+
+
 class WorkflowFiles(unittest.TestCase):
     FILES = ["addon-weekly-check.yml", "addon-publish.yml"]
 

@@ -16,7 +16,7 @@ return {
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "134859083586039",
 			iconAssetId = "",
-			description = "--Standard Arena-- The battles on this artificial island are just one tourist attraction Gran Paradiso has to offer. (supports 10 players)",
+			description = "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)",
 			revision = 1,
 		},
 		{

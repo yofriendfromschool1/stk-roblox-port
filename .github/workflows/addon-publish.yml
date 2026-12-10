@@ -53,6 +53,15 @@ jobs:
           fi
           python tools/stk2rbx/addon_sync.py $ARGS
 
+      - name: Validate generated Luau syntax
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          python -I -c "import sys; sys.path.insert(0, '.'); from tools.stk2rbx.addon_sync import check_lua_strings; check_lua_strings(open('src/shared/addons/AddonCatalogFallback.lua', encoding='utf-8', newline='').read())"
+          curl -fsSL -o luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
+          unzip -q luau.zip luau-analyze
+          ./luau-analyze src/shared/addons/AddonCatalogFallback.lua
+          rm -f luau.zip luau-analyze
+
       - name: Commit ledger, catalog, fallback and credits
         if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
