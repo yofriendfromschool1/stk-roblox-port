@@ -75,7 +75,10 @@ local templates: { [string]: Instance } = {}
 local kartTemplates: { [string]: Instance } = {}
 local runtimeRemote: RemoteEvent? = nil
 
+local dataRegistered: { [string]: boolean } = {}
+
 local function dropRuntime(id: string)
+	dataRegistered[id] = nil
 	local template: Instance? = templates[id]
 	if template ~= nil then
 		templates[id] = nil
@@ -161,14 +164,14 @@ end
 
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
 local meshCache: { [string]: MeshPart? } = {}
-local function hydrateVisuals(visuals: Instance)
-	for _, placeholder in visuals:GetChildren() do
+local function hydratePlaceholder(placeholder: Instance)
+	do
 		if not placeholder:IsA("Part") then
-			continue
+			return
 		end
 		local meshModelId = placeholder:GetAttribute("MeshModelAssetId")
 		if type(meshModelId) ~= "string" or string.match(meshModelId, "^%d+$") == nil then
-			continue -- no mesh uploaded for this submesh: the placeholder stays as an invisible part
+			return -- no mesh uploaded for this submesh: the placeholder stays as an invisible part
 		end
 		local source = meshCache[meshModelId]
 		if source == nil then
@@ -233,6 +236,21 @@ local function hydrateVisuals(visuals: Instance)
 				)
 			)
 			placeholder.Transparency = 1
+		end
+	end
+end
+
+-- One bad submesh (asset permission, malformed attribute) must not fail the whole add-on: warn and keep going.
+local function hydrateVisuals(visuals: Instance)
+	for _, placeholder in visuals:GetChildren() do
+		local ok, err = pcall(function()
+			hydratePlaceholder(placeholder)
+		end)
+		if not ok then
+			warn(string.format("[AddonService] visual '%s' failed to hydrate: %s", placeholder.Name, tostring(err)))
+			if placeholder:IsA("Part") then
+				placeholder.Transparency = 1
+			end
 		end
 	end
 end
@@ -332,36 +350,88 @@ local function buildKartTemplate(loaded: AddonLoader.Loaded): boolean
 	return true
 end
 
-local function registerLoaded(loaded: AddonLoader.Loaded): boolean
+-- dataRegistered (declared above dropRuntime) is the proof the Model data is registered: AddonRegistry alone is
+-- not, because listCatalogTrack lists a catalog-only entry there before the Model has streamed in.
+
+-- Runs one registration step; a thrown error becomes a server warning plus a `step: message` reason.
+local function runStep(id: string, step: string, fn: () -> any): (boolean, string?)
+	local ok, res = pcall(fn)
+	if not ok then
+		local msg = string.format("%s failed: %s", step, tostring(res))
+		warn(string.format("[AddonService] '%s' %s", id, msg))
+		return false, msg
+	end
+	if res == false then
+		local msg = string.format("%s rejected the add-on data", step)
+		warn(string.format("[AddonService] '%s' %s", id, msg))
+		return false, msg
+	end
+	return true, nil
+end
+
+-- Collision + metadata are critical (the race cannot run without them); template / visual failures only warn.
+local function registerLoaded(loaded: AddonLoader.Loaded): (boolean, string?)
 	local entry = loaded.entry
+	local id = entry.id
 	if loaded.hydrated.kind == "track" then
 		local data = loaded.hydrated.trackData :: any
-		data.trackId = entry.id -- the catalog id is authoritative, whatever the Model claims
+		data.trackId = id -- the catalog id is authoritative, whatever the Model claims
 		data.name = entry.name
-		if not TrackRegistry.registerDynamic(data) then
-			return false
+		local ok, why = runStep(id, "track metadata", function()
+			return TrackRegistry.registerDynamic(data)
+		end)
+		if not ok then
+			return false, why
 		end
-		TrackCollisionRegistry.registerDynamic(entry.id, loaded.hydrated.collision :: any)
+		ok, why = runStep(id, "track collision", function()
+			TrackCollisionRegistry.registerDynamic(id, loaded.hydrated.collision :: any)
+			return true
+		end)
+		if not ok then
+			return false, why
+		end
 		local arenaRaw = loaded.hydrated.arenaData
 		if (entry.type == "arena" or entry.type == "soccer") and type(arenaRaw) == "table" then
-			arenaRaw.trackId = entry.id
-			ArenaData.registerDynamic(entry.id, arenaRaw)
+			arenaRaw.trackId = id
+			ok, why = runStep(id, "arena data", function()
+				return ArenaData.registerDynamic(id, arenaRaw)
+			end)
+			if not ok then
+				return false, why
+			end
 		end
-		buildTrackTemplate(loaded)
+		local templateOk = runStep(id, "track visuals", function()
+			buildTrackTemplate(loaded)
+			return true
+		end)
+		local existing: Instance? = templates[id]
+		if not templateOk and existing == nil then
+			-- Degrade to an invisible-visuals track: collision + metadata are intact.
+			local fallback = Instance.new("Model")
+			fallback.Name = id
+			local surfaces = Instance.new("Folder")
+			surfaces.Name = "Surfaces"
+			surfaces.Parent = fallback
+			fallback:SetAttribute("AddonId", id)
+			fallback:SetAttribute("Revision", entry.revision)
+			fallback.Parent = cacheFolder
+			templates[id] = fallback
+		end
 		AddonRegistry.registerTrack(entry, tonumber(data.defaultLaps) or 3)
 	else
 		local kd = loaded.hydrated.kartData :: any
 		AddonRegistry.registerKart(entry, tostring(kd.kartType), AddonRegistry.dimsFromKartData(kd))
-		if not buildKartTemplate(loaded) then
-			warn(
-				string.format(
-					"[OpenKart] Add-on kart '%s' has no hydrated meshes; clients use the greybox kart",
-					entry.id
-				)
-			)
+		local built = false
+		runStep(id, "kart visuals", function()
+			built = buildKartTemplate(loaded)
+			return true
+		end)
+		if not built then
+			warn(string.format("[OpenKart] Add-on kart '%s' has no hydrated meshes; clients use the greybox kart", id))
 		end
 	end
-	return true
+	dataRegistered[id] = true
+	return true, nil
 end
 
 -- Yields. Loads `addonId` (a catalog id) and registers it for this server. Returns the runtime payload clients
@@ -371,10 +441,12 @@ function AddonService.ensureLoaded(addonId: any): ({ [string]: any }?, string?)
 	if loaded == nil then
 		return nil, err
 	end
-	if not AddonRegistry.isRegistered(loaded.entry.id) then
-		if not registerLoaded(loaded) then
+	if not dataRegistered[loaded.entry.id] then
+		local ok, why = registerLoaded(loaded)
+		if not ok then
+			dropRuntime(loaded.entry.id)
 			AddonLoader.pin(loader, loaded.entry.id, false)
-			return nil, "add-on data rejected"
+			return nil, "add-on data rejected: " .. tostring(why)
 		end
 	end
 	local payload: { [string]: any } = {
@@ -538,9 +610,14 @@ function AddonService.bindRemotes(remotesFolder: Folder)
 		if type(addonId) ~= "string" or not AddonLibrary.isInstalled(library, userIdOf(player), addonId) then
 			return { ok = false, reason = "not installed" }
 		end
-		local payload, err = AddonService.ensureLoaded(addonId)
+		local callOk, payload, err = pcall(AddonService.ensureLoaded, addonId)
+		if not callOk then
+			warn(string.format("[AddonService] PrepareAddon('%s') threw: %s", addonId, tostring(payload)))
+			return { ok = false, reason = "server error: " .. tostring(payload), code = "EXCEPTION" }
+		end
 		if payload == nil then
-			return { ok = false, reason = err or "load failed" }
+			warn(string.format("[AddonService] PrepareAddon('%s') failed: %s", addonId, tostring(err)))
+			return { ok = false, reason = err or "load failed", code = "LOAD_FAILED" }
 		end
 		-- Every client in the session needs the same registration (online lobbies stream it for everyone).
 		re:FireAllClients(payload)

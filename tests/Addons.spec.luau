@@ -669,4 +669,37 @@ return {
 			)
 		end,
 	},
+	{
+		name = "converted map metadata (track and arena shapes) registers cleanly",
+		fn = function()
+			-- Key shape of the published altura-geohatia / advanced-course / battle-island Models: no
+			-- `materials`, `trackObjects` or `cannons` entries.
+			for _, id in { "addon_zz_track", "addon_zz_arena" } do
+				local data = {
+					defaultLaps = 3,
+					startTransforms = {
+						{ pos = { x = 0, y = 1, z = 0 }, yawRad = 0 },
+						{ pos = { x = 0, y = 1, z = 4 }, yawRad = 0 },
+					},
+					trackId = "claimed_by_model",
+					name = "Zz",
+					minimapBounds = { minX = -1, maxX = 1, minZ = -1, maxZ = 1, range = 2 },
+					cannons = {},
+					items = {},
+					drivelineQuadNormals = {},
+					environment = { isDuringDay = true },
+					drivelineQuadCenters = { { x = 0, y = 0, z = 0 } },
+					checkpoints = {},
+					drivelineBranches = {},
+					voidResetYMeters = -20,
+				}
+				data.trackId = id -- AddonService.registerLoaded: the catalog id wins
+				assertTrue(TrackRegistry.registerDynamic(data), "registerDynamic " .. id)
+				assertTrue(TrackRegistry.has(id), "registered " .. id)
+				assertEqual(TrackRegistry.get(id).trackId, id, "config " .. id)
+				TrackRegistry.unregisterDynamic(id)
+				assertTrue(not TrackRegistry.has(id), "unregistered " .. id)
+			end
+		end,
+	},
 }
