@@ -715,26 +715,48 @@ class SharedTexturesAndHiddenMaterials(unittest.TestCase):
                 ("Submesh_01_sand", "stk_generic_sand_a.png"),
                 ("Prop_001_road_0", "Road.JPG"),
                 ("Submesh_02_ungranted", "stk_generic_bedRock_a.png"),
+                ("Submesh_03_unknown", "never_uploaded.png"),
             ):
                 ctx.add(_sub(name, tex, [0, 0, 0], [1, 1, 1]), name, [0, 0, 0], a.IDENTITY_MAT3)
             ctx.summarize()
+            self.assertTrue((root / "bedrock_substitute_cc0.png").is_file(), "CC0 substitute written for upload")
+        by_name = {v["name"]: v for v in res.visuals}
+        self.assertEqual(by_name["Submesh_02_ungranted"]["texture"], "bedrock_substitute_cc0.png")
+        self.assertIn("FlatR", by_name["Submesh_03_unknown"]["attrs"], "an unknown stock texture still gets a flat tint")
         result, addon = make_sample_conversion()
         result.visuals = res.visuals
         from unittest.mock import patch
 
         with patch.object(a, "encode_attrs", side_effect=lambda attrs: json.dumps(attrs)):
-            xml = a.emit_addon_rbxmx(result, addon, {"textures": {"own.png": "4242"}}).replace("&quot;", '"')
-        attrs = {v["name"]: dict(v["attrs"]) for v in res.visuals}
-        for v in res.visuals:  # the emitter adds the uploaded id for bundled textures
-            if v["texture"] == "own.png":
-                attrs[v["name"]]["TextureImageId"] = "4242"
+            xml = a.emit_addon_rbxmx(
+                result, addon, {"textures": {"own.png": "4242", "bedrock_substitute_cc0.png": "777"}}
+            ).replace("&quot;", '"')
         self.assertIn('"TextureImageId": "4242"', xml)
-        for name, at in attrs.items():
-            if "FlatR" in at:
-                self.assertEqual(name, "Submesh_02_ungranted", "only the ungranted stock texture may fall back to flat")
-            else:
-                self.assertRegex(at.get("TextureImageId", ""), r"^\d+$", f"{name} has no Image id")
-        self.assertEqual(sum("FlatR" not in at for at in attrs.values()), 3)
+        self.assertIn('"TextureImageId": "777"', xml)
+        flat = [n for n, v in by_name.items() if "FlatR" in v["attrs"]]
+        self.assertEqual(flat, ["Submesh_03_unknown"])
+
+    def test_ungranted_stock_textures_resolve_to_cc0_substitutes(self) -> None:
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo_with_ledger(tmp)
+            ledger = repo / "assets" / "tracks" / "sandtrack" / "roblox_assets.json"
+            ledger.write_text(json.dumps({"textures": {"wood_substitute_cc0.png": "rbxassetid://81075329731998"}}))
+            root = Path(tmp) / "addon"
+            root.mkdir()
+            ctx = a.VisualContext(root, None, repo, res)
+            for i, tex in enumerate(
+                ("lscales.png", "stk_generic_bedRock_a.png", "stk_generic_dirtGrassA.png", "stk_futureYellowBox_a.png")
+            ):
+                ctx.add(_sub(f"S{i}", tex, [0, 0, 0], [1, 1, 1]), f"S{i}", [0, 0, 0], a.IDENTITY_MAT3)
+            ctx.add(_sub("W", "stktex_generic_WoodA.png", [0, 0, 0], [1, 1, 1]), "W", [0, 0, 0], a.IDENTITY_MAT3)
+            ctx.summarize()
+        by_name = {v["name"]: v for v in res.visuals}
+        for i in range(4):
+            self.assertTrue(by_name[f"S{i}"]["texture"].endswith("_substitute_cc0.png"))
+            self.assertNotIn("FlatR", by_name[f"S{i}"]["attrs"])
+        self.assertEqual(by_name["W"]["attrs"]["TextureImageId"], "81075329731998")
+        self.assertEqual(len(res.textures), 4)
 
     def test_invisible_and_fully_transparent_textures_are_not_drawn(self) -> None:
         res = a.ConversionResult(ok=True, addon_id="addon_t", kind="soccer")

@@ -13,10 +13,10 @@ local OnlineLayoutMath = require(Shared.ui.OnlineLayoutMath)
 
 local ServerNameFilter = {}
 
--- Returns (name, wasFiltered). Invalid or unfilterable input falls back to "<DisplayName>'s Server",
+-- Returns (name, wasFiltered). Invalid or unfilterable input falls back to "<Username>'s Server",
 -- so an unfiltered custom string is never stored, listed or broadcast.
 function ServerNameFilter.filterServerName(player: Player, raw: any): (string, boolean)
-	local fallback = OnlineLayoutMath.defaultServerName(player.DisplayName)
+	local fallback = OnlineLayoutMath.defaultServerName(player.Name)
 	local valid = OnlineLayoutMath.validateServerName(raw)
 	if not valid then
 		return fallback, false

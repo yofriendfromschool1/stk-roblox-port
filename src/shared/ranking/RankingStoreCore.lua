@@ -28,6 +28,8 @@ export type Backend = {
 	epochTime: (() -> number)?,
 	wait: (sec: number) -> (),
 	warnOnce: ((msg: string) -> ())?,
+	-- Roblox username for a userId (Players:GetNameFromUserIdAsync); resolves names of legacy entries that stored a DisplayName.
+	resolveName: ((userId: number) -> string?)?,
 }
 
 export type PlayerSummary = {
@@ -118,6 +120,9 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 	local cloudDisabled = false
 
 	local sessionProfiles: { [number]: RankingEngine.RankingProfile } = {}
+	-- userIds whose displayName is already a Roblox username (set by a live player's Name or a resolved lookup).
+	local usernameKnown: { [number]: boolean } = {}
+	local usernameLookups: { [number]: string } = {} -- "" = lookup failed, keep the stored name
 	local rankByUid: { [number]: number } = {}
 	local leaderboardCache: {
 		entries: { LeaderboardEntry },
@@ -217,6 +222,26 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 		return nil
 	end
 
+	-- Legacy profiles stored a DisplayName; show the Roblox username instead (cached, pcalled, one lookup per userId).
+	local function usernameFor(prof: RankingEngine.RankingProfile): string
+		local uid = prof.userId
+		if usernameKnown[uid] or backend.resolveName == nil then
+			return prof.displayName
+		end
+		local cachedLookup = usernameLookups[uid]
+		if cachedLookup == nil then
+			local resolve = backend.resolveName :: (number) -> string?
+			local ok, name = pcall(resolve, uid)
+			cachedLookup = if ok and type(name) == "string" and #name > 0 then string.sub(name, 1, 48) else ""
+			usernameLookups[uid] = cachedLookup
+		end
+		if cachedLookup ~= "" then
+			prof.displayName = cachedLookup
+			usernameKnown[uid] = true
+		end
+		return prof.displayName
+	end
+
 	local function makeSummary(prof: RankingEngine.RankingProfile): PlayerSummary
 		return {
 			userId = prof.userId,
@@ -252,7 +277,7 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 				table.insert(out, {
 					rank = i,
 					userId = prof.userId,
-					displayName = prof.displayName,
+					displayName = usernameFor(prof),
 					points = prof.score,
 					maxPoints = prof.maxScore,
 					racesPlayed = prof.racesPlayed,
@@ -280,6 +305,7 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 					else RankingEngine.createDefaultProfile(uid, displayName)
 				if type(displayName) == "string" and #displayName > 0 then
 					prof.displayName = string.sub(displayName, 1, 48)
+					usernameKnown[uid] = true
 				end
 				sessionProfiles[uid] = prof
 				return prof, "cloud"
@@ -289,6 +315,7 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 		if existing ~= nil then
 			if type(displayName) == "string" and #displayName > 0 then
 				existing.displayName = string.sub(displayName, 1, 48)
+				usernameKnown[uid] = true
 			end
 			return existing, "session"
 		end
@@ -314,6 +341,7 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 				sessionProfiles[uid] = prof
 			elseif type(displayName) == "string" and #displayName > 0 then
 				prof.displayName = string.sub(displayName, 1, 48)
+				usernameKnown[uid] = true
 			end
 			return makeSummary(prof)
 		end,
@@ -382,7 +410,7 @@ function RankingStoreCore.new(backend: Backend): StoreInstance
 								table.insert(entries, {
 									rank = rankNum,
 									userId = pUid,
-									displayName = cachedProf.displayName,
+									displayName = usernameFor(cachedProf),
 									points = pts,
 									maxPoints = math.max(pts, cachedProf.maxScore),
 									racesPlayed = cachedProf.racesPlayed,

@@ -2471,7 +2471,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			raceType = cfgRaceType,
 			arenaSnap = arenaSnap,
 			localSid = localSid,
-			localDisplayName = if #localPlayer.DisplayName > 0 then localPlayer.DisplayName else localPlayer.Name,
+			localDisplayName = localPlayer.Name,
 			localKartId = renderHud.localKartSpecId,
 			trackName = activeHudTrack.name or ClientSessionState.get().config.trackId,
 		})

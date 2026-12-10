@@ -159,7 +159,7 @@ function OnlineLayoutMath.defaultMaxPlayers(robloxMax: number): number
 	return OnlineLayoutMath.clampMaxPlayers(OnlineLayoutMath.MAX_PLAYERS_DEFAULT, robloxMax)
 end
 
--- Default server name "<DisplayName>'s Server" (create_server_screen.cpp:L111-L116), clipped to 30.
+-- Default server name "<Username>'s Server" (Roblox player.Name) (create_server_screen.cpp:L111-L116), clipped to 30.
 function OnlineLayoutMath.defaultServerName(displayName: string): string
 	local name = string.format("%s's Server", displayName)
 	if #name > OnlineLayoutMath.NAME_MAX then

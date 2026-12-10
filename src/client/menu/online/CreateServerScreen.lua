@@ -81,7 +81,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		UDim2.fromScale(0.03, 0.085),
 		UDim2.new(0.46, 0, 0, 34)
 	)
-	nameBox.Text = OnlineLayoutMath.defaultServerName(Players.LocalPlayer.DisplayName)
+	nameBox.Text = OnlineLayoutMath.defaultServerName(Players.LocalPlayer.Name)
 	nameBox.TextTruncate = Enum.TextTruncate.AtEnd
 
 	caption("Password for private server (optional)", 0.03, 0.255, 0.46)

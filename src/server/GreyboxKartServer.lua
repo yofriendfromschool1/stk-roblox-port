@@ -1115,7 +1115,7 @@ function GreyboxKartServer.start()
 		for _, entry in entries do
 			local uid = getLobbyUserId(entry.player)
 			if activeLobbySet == nil or activeLobbySet[uid] == true then
-				local dName = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+				local dName = entry.player.Name
 				rankedParticipants[uid] = {
 					userId = uid,
 					displayName = dName,
@@ -1223,7 +1223,7 @@ function GreyboxKartServer.start()
 			local sid = tostring(if entry.player.UserId ~= 0 then entry.player.UserId else humanIdx)
 			table.insert(modeRacers, sid)
 			table.insert(modeHumans, sid)
-			modeNames[sid] = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+			modeNames[sid] = entry.player.Name
 			modeKartIds[sid] = entry.state.profile.kartId
 		end
 		local eggPositions: { { number } }? = nil
@@ -1248,7 +1248,7 @@ function GreyboxKartServer.start()
 		end
 		for _, entry in entries do
 			if rt == "TIME_TRIAL" then
-				local pName = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+				local pName = entry.player.Name
 				entry.ghostRecorder = GhostRecorder.create({
 					userId = entry.player.UserId,
 					displayName = pName,
@@ -1657,7 +1657,7 @@ function GreyboxKartServer.start()
 		if cmd == "REQUEST_LOBBY_STATE" then
 			broadcastLobbyState(player)
 		elseif cmd == "JOIN_LOBBY" then
-			local dName = if #player.DisplayName > 0 then player.DisplayName else player.Name
+			local dName = player.Name
 			local cachedSum = RankingStore.getCachedSummary(uid, dName)
 			LobbyState.addPlayer(lobby, uid, player.Name, false, cachedSum.rank, cachedSum.points)
 			if sessionPhase ~= "RACING" then
@@ -1844,7 +1844,7 @@ function GreyboxKartServer.start()
 				reply(true, nil, "TELEPORT")
 			else
 				-- Studio / single-server fallback: this server becomes the created server.
-				local dName = if #player.DisplayName > 0 then player.DisplayName else player.Name
+				local dName = player.Name
 				local cachedSum = RankingStore.getCachedSummary(uid, dName)
 				LobbyState.addPlayer(lobby, uid, player.Name, false, cachedSum.rank, cachedSum.points)
 				local patch = {
@@ -1905,7 +1905,7 @@ function GreyboxKartServer.start()
 			local localJoin = ok and not ReservedLobbyService.isLive() and lid == hostedLobbyId
 			if localJoin then
 				-- Studio fallback: the listed server is this one, so enter its lobby in place.
-				local dName = if #player.DisplayName > 0 then player.DisplayName else player.Name
+				local dName = player.Name
 				local cachedSum = RankingStore.getCachedSummary(uid, dName)
 				LobbyState.addPlayer(lobby, uid, player.Name, false, cachedSum.rank, cachedSum.points)
 				LobbyState.submitPassword(lobby, uid, candPw)
@@ -2768,9 +2768,7 @@ function GreyboxKartServer.start()
 			elseif op == "simulateTimeTrialGhostRun" then
 				local targetPlayer = if firstEntry ~= nil then firstEntry.player else nil
 				local uid = if targetPlayer ~= nil then targetPlayer.UserId else 1
-				local dName = if targetPlayer ~= nil
-					then (if #targetPlayer.DisplayName > 0 then targetPlayer.DisplayName else targetPlayer.Name)
-					else "StudioPlayer"
+				local dName = if targetPlayer ~= nil then targetPlayer.Name else "StudioPlayer"
 				local tId = if type(a) == "string" and #a > 0 then a else activeTrack.trackId
 				local trk = TrackRegistry.getOriented(tId, false)
 				local pts = trk.drivelineQuadCenters
@@ -2944,7 +2942,7 @@ function GreyboxKartServer.start()
 	end
 
 	local function displayNameOf(player: Player): string
-		return if #player.DisplayName > 0 then player.DisplayName else player.Name
+		return player.Name
 	end
 
 	-- A player who arrives while a match runs only watches (server_lobby.cpp:L1453-L1458). They own no kart entry,
@@ -3080,7 +3078,7 @@ function GreyboxKartServer.start()
 				ReservedLobbyService.startTtlRefresh(arrivalEntry.lobbyId, lobbyRegistryStatus)
 			end
 			local uid = getLobbyUserId(player)
-			local dName = if #player.DisplayName > 0 then player.DisplayName else player.Name
+			local dName = player.Name
 			local cachedSum = RankingStore.getCachedSummary(uid, dName)
 			LobbyState.addPlayer(lobby, uid, player.Name, true, cachedSum.rank, cachedSum.points)
 			if sessionPhase ~= "RACING" and sessionPhase ~= "LOADING" then
@@ -4279,7 +4277,7 @@ function GreyboxKartServer.start()
 						raceTick
 					)
 					chkChanged = stepChanged
-					local holder = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+					local holder = entry.player.Name
 					recordLapCompletion(tostring(kartId), holder, pLapTicks)
 					local pBrIdx, pQIdx = AIController.getCurrentBranchAndNode(
 						entry.progress,

@@ -2,6 +2,7 @@
 -- tests/Ranking.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+local fs = require("@lune/fs")
 local LobbyState = require("../src/shared/net/LobbyState")
 local MenuFlow = require("../src/shared/menu/MenuFlow")
 local RankingEngine = require("../src/shared/ranking/RankingEngine")
@@ -347,6 +348,67 @@ return {
 			assertTrue(m.screen == "RANKINGS", "openRankings enters RANKINGS")
 			MenuFlow.back(m)
 			assertTrue(m.screen == "MENU", "back from RANKINGS returns to MENU")
+		end,
+	},
+	{
+		name = "leaderboard shows Roblox usernames: live names refresh stored entries, legacy DisplayNames resolve once",
+		fn = function()
+			local backend = makeMockBackend(false)
+			local writer = RankingStoreCore.new(backend)
+			-- Legacy data: stored under a DisplayName.
+			writer:commitRace({
+				{ userId = 11, displayName = "Fancy Display", isEliminated = false, timeSec = 80.0 },
+				{ userId = 22, displayName = "Other Display", isEliminated = false, timeSec = 90.0 },
+			}, true, 1700000100)
+			local lookups: { [number]: number } = {}
+			local names: { [number]: string } = { [11] = "realuser11", [22] = "realuser22" }
+			backend.resolveName = function(uid: number): string?
+				lookups[uid] = (lookups[uid] or 0) + 1
+				return names[uid]
+			end
+			local reader = RankingStoreCore.new(backend)
+			local lb = reader:getLeaderboard(99, "me_username", true)
+			assertTrue(lb.entries[1].displayName == "realuser11", "legacy entry resolved to username")
+			assertTrue(lb.entries[2].displayName == "realuser22", "second legacy entry resolved")
+			assertTrue(lb.localPlayer.displayName == "me_username", "local entry uses the username it was given")
+			reader:getLeaderboard(99, "me_username", true)
+			assertTrue(lookups[11] == 1, "lookup cached per userId")
+			-- A live player's Name replaces the stored value without any lookup.
+			local summary = reader:getCachedSummary(11, "live_name")
+			assertTrue(summary.displayName == "live_name", "live Name refreshes the stored name")
+			-- A failing lookup keeps the stored name instead of erroring.
+			backend.resolveName = function(_uid: number): string?
+				error("HTTP 429")
+			end
+			local failing = RankingStoreCore.new(backend)
+			local lb2 = failing:getLeaderboard(99, "me_username", true)
+			assertTrue(lb2.entries[1].displayName == "Fancy Display", "pcalled lookup falls back to stored name")
+		end,
+	},
+	{
+		name = "no Player.DisplayName reads remain in src (names shown everywhere are Player.Name)",
+		fn = function()
+			local offenders: { string } = {}
+			local function scan(dir: string)
+				for _, entry in fs.readDir(dir) do
+					local path = dir .. "/" .. entry
+					if fs.isDir(path) then
+						scan(path)
+					elseif
+						(string.match(entry, "%.lua$") or string.match(entry, "%.luau$"))
+						and not string.match(entry, "CollisionData")
+					then
+						local text = fs.readFile(path)
+						for lineNo, line in string.split(text, "\n") do
+							if string.match(line, "%.DisplayName%f[%W]") and not string.match(line, "^%s*%-%-") then
+								table.insert(offenders, path .. ":" .. tostring(lineNo))
+							end
+						end
+					end
+				end
+			end
+			scan("src")
+			assertTrue(#offenders == 0, "Player.DisplayName still read at: " .. table.concat(offenders, ", "))
 		end,
 	},
 }

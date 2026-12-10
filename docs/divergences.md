@@ -317,3 +317,12 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - Cause: ToS/license gate. `lscales.png`, `stk_generic_bedRock_a.png`, `stk_generic_dirtGrassA.png`, `stktex_generic_WoodA.png` and
   `stk_futureYellowBox_a.png` have no grant in stk-assets `textures/licenses.txt` or the root `licenses.txt` (only their gloss/normal
   maps are listed), so they are NOT uploaded. Visuals using them (7 of 47 on altura-geohatia) keep the flat vertex-colour tint.
+
+## Add-on stock textures replaced by CC0 substitutes (2026-12-10)
+- Cause: ToS/license gate. `lscales.png`, `stk_generic_bedRock_a.png`, `stk_generic_dirtGrassA.png` and `stk_futureYellowBox_a.png`
+  have no grant in stk-assets `textures/licenses.txt` (only gloss/normal maps are listed) or the root `licenses.txt`, and none is
+  bundled in the `altura-geohatia`, `advanced-course` or `battle-island--redesign-` archives (their `license.txt` covers the add-on
+  only). Instead of the flat vertex tint, `addon_sync.py` (`UNGRANTED_STOCK_SUBSTITUTES`) generates self-authored CC0 colour-noise
+  textures (`*_substitute_cc0.png`) and uploads them like bundled textures; `stktex_generic_WoodA.png` reuses the already uploaded
+  `wood_substitute_cc0.png`. Look differs from upstream (no real detail). altura-geohatia, advanced-course and battle-island
+  re-publish via `"republish": true` in `assets/addons_ledger.json`.

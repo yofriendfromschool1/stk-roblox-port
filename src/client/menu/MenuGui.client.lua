@@ -678,7 +678,7 @@ makeBackButton(achievementsScreen, goBack)
 
 local function refreshPlayerNameBar()
 	local prof = ClientRankingState.getLocalProfile()
-	local baseName = if #localPlayer.DisplayName > 0 then localPlayer.DisplayName else localPlayer.Name
+	local baseName = localPlayer.Name
 	if prof ~= nil then
 		playerNameLbl.Text =
 			string.format("%s  •  %s", baseName, RankingEngine.formatCompactPill(prof.rank, prof.points))

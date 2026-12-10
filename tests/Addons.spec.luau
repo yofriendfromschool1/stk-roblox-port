@@ -14,6 +14,7 @@ local AddonLoader = require("../src/shared/addons/AddonLoader")
 local AddonLru = require("../src/shared/addons/AddonLru")
 local AddonMetadata = require("../src/shared/addons/AddonMetadata")
 local AddonRegistry = require("../src/shared/addons/AddonRegistry")
+local AddonVisualPlan = require("../src/shared/addons/AddonVisualPlan")
 local CatalogData = require("../src/shared/menu/CatalogData")
 local KartSelectMath = require("../src/shared/menu/KartSelectMath")
 local KartTuning = require("../src/shared/KartTuning")
@@ -550,6 +551,37 @@ return {
 			assertEqual(AddonImage.resolve(resolver, nil), "", "nil rejected")
 			assertEqual(AddonImage.resolveDigits(resolver, "111"), "222", "digits form for iconAssetId")
 			assertEqual(AddonImage.resolveDigits(resolver, ""), "", "no icon stays empty")
+		end,
+	},
+	{
+		name = "visual plan: Image id -> url + roughness, flat tint only without an id, prop scale, copied attributes",
+		fn = function()
+			local resolver = AddonImage.new(function(_id: number): any
+				error("not loadable")
+			end, function(_w: any): string?
+				return nil
+			end, function(_w: any) end)
+			local textured = AddonVisualPlan.build({
+				TextureImageId = "87680775094116",
+				RoughnessImageId = "95967558727570",
+				AlphaMode = 1,
+				DoubleSided = true,
+				PropScaleX = 3,
+				PropScaleY = 3,
+				PropScaleZ = 3,
+			}, resolver)
+			assertEqual(textured.imageUrl, "rbxassetid://87680775094116", "image id becomes the url")
+			assertTrue(textured.wantsTexture, "textured visual wants a texture")
+			assertEqual(textured.roughnessUrl, "rbxassetid://95967558727570", "matte roughness map")
+			assertTrue(textured.alphaTransparency and textured.doubleSided, "alpha + double sided flags")
+			assertTrue(textured.propScale ~= nil and (textured.propScale :: any).y == 3, "prop scale kept")
+			local flat = AddonVisualPlan.build({ FlatR = 150, FlatG = 146, FlatB = 138 }, resolver)
+			assertEqual(flat.imageUrl, "", "no id, no url")
+			assertTrue(not flat.wantsTexture, "flat visual does not want a texture")
+			assertEqual((flat.flat :: any).r, 150, "flat tint red")
+			assertTrue(AddonVisualPlan.build({ TextureImageId = "abc" }, resolver).imageUrl == "", "junk id rejected")
+			assertTrue(not AddonVisualPlan.isCopiedAttribute("TextureImageId"), "id plumbing not copied")
+			assertTrue(AddonVisualPlan.isCopiedAttribute("ImportFlipY180"), "other attributes copied")
 		end,
 	},
 	{

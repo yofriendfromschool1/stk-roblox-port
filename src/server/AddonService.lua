@@ -19,6 +19,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
 local AddonHydrationReport = require(Shared.addons.AddonHydrationReport)
 local AddonImage = require(Shared.addons.AddonImage)
+local AddonVisualPlan = require(Shared.addons.AddonVisualPlan)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
 local AddonLibrary = require(Shared.addons.AddonLibrary)
 local AddonLoader = require(Shared.addons.AddonLoader)
@@ -138,28 +139,25 @@ end)
 -- Same non-glossy look as the built-in tracks (track_emit.py: Concrete material + SurfaceAppearance with the default
 -- matte RoughnessMap, DoubleSided per material shader). A surface whose stock texture was never uploaded gets a flat
 -- tint instead of the untextured clay white.
-local function applyTrackAppearance(mesh: MeshPart, placeholder: Part, imageUrl: string)
+local function applyTrackAppearance(mesh: MeshPart, plan: AddonVisualPlan.Plan)
 	mesh.Material = Enum.Material.Concrete
-	mesh.DoubleSided = placeholder:GetAttribute("DoubleSided") == true
-	if imageUrl ~= "" then
+	mesh.DoubleSided = plan.doubleSided
+	if plan.imageUrl ~= "" then
 		-- ColorMap / RoughnessMap are not in the bundled type definitions yet (they are real SurfaceAppearance properties).
 		local appearance = Instance.new("SurfaceAppearance") :: any
-		appearance.ColorMap = imageUrl
-		if placeholder:GetAttribute("AlphaMode") == 1 then
+		appearance.ColorMap = plan.imageUrl
+		if plan.alphaTransparency then
 			appearance.AlphaMode = Enum.AlphaMode.Transparency
 		end
-		local rough = placeholder:GetAttribute("RoughnessImageId")
-		if type(rough) == "string" and string.match(rough, "^%d+$") ~= nil then
-			appearance.RoughnessMap = "rbxassetid://" .. rough
+		if plan.roughnessUrl ~= nil then
+			appearance.RoughnessMap = plan.roughnessUrl
 		end
 		appearance.Parent = mesh
 		return
 	end
-	local r = placeholder:GetAttribute("FlatR")
-	local g = placeholder:GetAttribute("FlatG")
-	local b = placeholder:GetAttribute("FlatB")
-	if type(r) == "number" and type(g) == "number" and type(b) == "number" then
-		mesh.Color = Color3.fromRGB(r, g, b)
+	local flat = plan.flat
+	if flat ~= nil then
+		mesh.Color = Color3.fromRGB(flat.r, flat.g, flat.b)
 	end
 end
 
@@ -214,29 +212,16 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 			mesh.CastShadow = placeholder:GetAttribute("CastShadow") == true
 			-- The placeholder CFrame already carries the 180-degree glb-import turn (addon_sync.py FLIP_Y180).
 			mesh.CFrame = placeholder.CFrame
-			local sx = placeholder:GetAttribute("PropScaleX")
-			local sy = placeholder:GetAttribute("PropScaleY")
-			local sz = placeholder:GetAttribute("PropScaleZ")
-			if type(sx) == "number" and type(sy) == "number" and type(sz) == "number" then
-				mesh.Size = mesh.Size * Vector3.new(sx, sy, sz)
+			local plan = AddonVisualPlan.build(placeholder:GetAttributes(), imageResolver)
+			if plan.propScale ~= nil then
+				mesh.Size = mesh.Size * Vector3.new(plan.propScale.x, plan.propScale.y, plan.propScale.z)
 			end
 			for attrName, attrValue in placeholder:GetAttributes() do
-				if
-					attrName ~= "MeshModelAssetId"
-					and attrName ~= "TextureDecalId"
-					and attrName ~= "TextureImageId"
-					and attrName ~= "TextureName"
-				then
+				if AddonVisualPlan.isCopiedAttribute(attrName) then
 					mesh:SetAttribute(attrName, attrValue)
 				end
 			end
-			local imageId = placeholder:GetAttribute("TextureImageId") -- published as an Image: usable as-is
-			local imageUrl = ""
-			if type(imageId) == "string" and string.match(imageId, "^%d+$") ~= nil then
-				imageUrl = "rbxassetid://" .. imageId
-			else
-				imageUrl = AddonImage.resolve(imageResolver, placeholder:GetAttribute("TextureDecalId"))
-			end
+			local imageUrl = plan.imageUrl
 			-- A SurfaceAppearance the glb import left on the MeshPart overrides TextureID and a second one is ignored:
 			-- drop any before applying ours so the resolved Image id is the one that renders.
 			for _, child in mesh:GetChildren() do
@@ -244,11 +229,11 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 					child:Destroy()
 				end
 			end
-			local wantsTexture = type(imageId) == "string" or placeholder:GetAttribute("TextureDecalId") ~= nil
+			local wantsTexture = plan.wantsTexture
 			if placeholder:GetAttribute("KartRole") ~= nil then
 				mesh.TextureID = imageUrl
 			else
-				applyTrackAppearance(mesh, placeholder, imageUrl)
+				applyTrackAppearance(mesh, plan)
 				-- The SurfaceAppearance ColorMap wins when it loads; TextureID keeps the mesh textured (and probe-visible)
 				-- if it does not.
 				if imageUrl ~= "" then

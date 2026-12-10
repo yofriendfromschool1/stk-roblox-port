@@ -927,7 +927,7 @@ local function remoteLapDistance(rk: GreyboxProtocol.RemoteKartState): number
 end
 
 local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, number, { Flyable.KartProxy })
-	local localName = if #localPlayer.DisplayName > 0 then localPlayer.DisplayName else localPlayer.Name
+	local localName = localPlayer.Name
 	local entries: { Standings.StandingsEntry } = {
 		{
 			id = "local",
@@ -1060,7 +1060,7 @@ local function resolveRemoteNametag(remoteId: string): string
 	if uid ~= nil then
 		local p = Players:GetPlayerByUserId(uid)
 		if p ~= nil then
-			return if #p.DisplayName > 0 then p.DisplayName else p.Name
+			return p.Name
 		end
 	end
 	return remoteId

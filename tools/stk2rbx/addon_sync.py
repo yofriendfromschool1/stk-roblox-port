@@ -50,6 +50,16 @@ MAX_MESH_TRIANGLES = 20000  # Roblox MeshPart import cap; a bigger submesh must 
 MAX_PART_STUDS = 2048.0  # BasePart size cap (coords.MAX_PART_SIZE_STUDS)
 HIDDEN_TEXTURE_PREFIXES = ("invisible", "transparence", "transparent")  # collision-only helper materials
 HIDDEN_TEXTURE_PARTS = ("alphatested", "distord")  # STK effect-sheet textures (water splash / heat haze meshes)
+# Stock textures with no license grant in stk-assets (docs/divergences.md "Add-on stock textures with no license grant"):
+# lower-case upstream name -> (substitute file, seed, base RGB, spread, noise cells). The substitutes are self-authored CC0
+# colour noise (substitute_textures.tiled_noise), uploaded like a bundled texture; WoodA reuses the stock-track upload.
+UNGRANTED_STOCK_SUBSTITUTES: dict[str, tuple[str, int, tuple[int, int, int], float, int]] = {
+    "lscales.png": ("lscales_substitute_cc0.png", 81, (74, 62, 58), 30.0, 10),
+    "stk_generic_bedrock_a.png": ("bedrock_substitute_cc0.png", 82, (112, 104, 94), 36.0, 8),
+    "stk_generic_dirtgrassa.png": ("dirtgrass_substitute_cc0.png", 83, (98, 106, 62), 34.0, 8),
+    "stk_futureyellowbox_a.png": ("yellowbox_substitute_cc0.png", 84, (204, 172, 44), 22.0, 6),
+}
+WOOD_SUBSTITUTE_NAME = "wood_substitute_cc0.png"
 FLAT_FALLBACK_RGB = (150, 146, 138)  # tint of a surface whose stock texture was never uploaded (no clay-white)
 DATASTORE_NAME = "OpenKart_AddonCatalog_v1"
 DATASTORE_ENTRY = "catalog"
@@ -587,6 +597,27 @@ class VisualContext:
                 return shared
         return None
 
+    def _substitute(self, tex_name: str) -> tuple[str, bool, str]:
+        """CC0 stand-in for an ungranted stock texture -> (tex_name, bundled, base_id); unchanged when none applies."""
+        key = tex_name.lower()
+        if key == "stktex_generic_wooda.png":
+            wood = self.base_ids.get(WOOD_SUBSTITUTE_NAME, "")
+            return (tex_name, False, wood) if wood else (tex_name, False, "")
+        spec = UNGRANTED_STOCK_SUBSTITUTES.get(key)
+        if spec is None:
+            return tex_name, False, ""
+        from .substitute_textures import tiled_noise, write_png
+
+        name, seed, base, spread, cells = spec
+        self.res.warnings.append(f"CC0 substitute {name} used for ungranted stock texture {tex_name}")
+        known = self.base_ids.get(name, "")
+        if known:
+            return tex_name, False, known
+        out = self.root / name
+        if not out.is_file():
+            write_png(out, 256, 256, tiled_noise(256, seed, base, spread, cells))
+        return name, True, ""
+
     def add(
         self,
         sp: dict[str, Any],
@@ -611,6 +642,8 @@ class VisualContext:
         shader = str(mat.get("shader") or "solid")
         bundled = bool(tex_name) and (self.root / tex_name).is_file()
         base_id = "" if bundled or not tex_name else self.base_ids.get(tex_name.lower(), "")
+        if tex_name and not bundled and not base_id:
+            tex_name, bundled, base_id = self._substitute(tex_name)
         backface = mat.get("backface_culling")
         attrs: dict[str, Any] = {
             "ImportFlipY180": ADDON_IMPORT_FLIP_Y180,

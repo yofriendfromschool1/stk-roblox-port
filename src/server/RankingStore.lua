@@ -25,6 +25,9 @@ local core = RankingStoreCore.new({
 	epochTime = os.time,
 	wait = task.wait,
 	warnOnce = warn,
+	resolveName = function(userId: number): string?
+		return Players:GetNameFromUserIdAsync(userId)
+	end,
 })
 
 local rankingUpdateRemote: RemoteEvent? = nil
@@ -34,7 +37,7 @@ local function normalizeUserId(player: Player): number
 end
 
 local function playerDisplayName(player: Player): string
-	return if #player.DisplayName > 0 then player.DisplayName else player.Name
+	return player.Name
 end
 
 function RankingStore.getCachedSummary(userId: number, displayName: string?): RankingStoreCore.PlayerSummary
