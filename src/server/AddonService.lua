@@ -249,6 +249,11 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 				mesh.TextureID = imageUrl
 			else
 				applyTrackAppearance(mesh, placeholder, imageUrl)
+				-- The SurfaceAppearance ColorMap wins when it loads; TextureID keeps the mesh textured (and probe-visible)
+				-- if it does not.
+				if imageUrl ~= "" then
+					mesh.TextureID = imageUrl
+				end
 			end
 			if wantsTexture and imageUrl == "" then
 				warn(string.format("[AddonService] visual '%s' texture id did not resolve", placeholder.Name))

@@ -701,6 +701,41 @@ class SharedTexturesAndHiddenMaterials(unittest.TestCase):
         self.assertIn(a.matte_roughness_id(), xml, "track visuals get the built-in matte roughness map")
         self.assertIn("1234", xml.replace("&quot;", '"'), "the shared texture id reaches the Model")
 
+    def test_emitted_visuals_carry_image_ids_unless_flat_fallback(self) -> None:
+        """Regression for `WithTex: 0`: every Submesh_/Prop_ part is textured by Image id or an explicit flat tint."""
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo_with_ledger(tmp)
+            root = Path(tmp) / "addon"
+            root.mkdir()
+            (root / "own.png").write_bytes(b"x")
+            ctx = a.VisualContext(root, None, repo, res)
+            for name, tex in (
+                ("Submesh_00_own", "own.png"),
+                ("Submesh_01_sand", "stk_generic_sand_a.png"),
+                ("Prop_001_road_0", "Road.JPG"),
+                ("Submesh_02_ungranted", "stk_generic_bedRock_a.png"),
+            ):
+                ctx.add(_sub(name, tex, [0, 0, 0], [1, 1, 1]), name, [0, 0, 0], a.IDENTITY_MAT3)
+            ctx.summarize()
+        result, addon = make_sample_conversion()
+        result.visuals = res.visuals
+        from unittest.mock import patch
+
+        with patch.object(a, "encode_attrs", side_effect=lambda attrs: json.dumps(attrs)):
+            xml = a.emit_addon_rbxmx(result, addon, {"textures": {"own.png": "4242"}}).replace("&quot;", '"')
+        attrs = {v["name"]: dict(v["attrs"]) for v in res.visuals}
+        for v in res.visuals:  # the emitter adds the uploaded id for bundled textures
+            if v["texture"] == "own.png":
+                attrs[v["name"]]["TextureImageId"] = "4242"
+        self.assertIn('"TextureImageId": "4242"', xml)
+        for name, at in attrs.items():
+            if "FlatR" in at:
+                self.assertEqual(name, "Submesh_02_ungranted", "only the ungranted stock texture may fall back to flat")
+            else:
+                self.assertRegex(at.get("TextureImageId", ""), r"^\d+$", f"{name} has no Image id")
+        self.assertEqual(sum("FlatR" not in at for at in attrs.values()), 3)
+
     def test_invisible_and_fully_transparent_textures_are_not_drawn(self) -> None:
         res = a.ConversionResult(ok=True, addon_id="addon_t", kind="soccer")
         with tempfile.TemporaryDirectory() as tmp:

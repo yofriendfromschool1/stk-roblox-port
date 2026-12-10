@@ -312,3 +312,8 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
   `stk-assets/textures/licenses.txt` or the root `licenses.txt` covers them, so they are NOT uploaded (cause: licence).
   Their surfaces use the flat vertex-colour tint and `advanced-course` keeps the default sky until a grant or a CC0
   substitute exists.
+
+## Add-on stock textures with no license grant (2026-12-10)
+- Cause: ToS/license gate. `lscales.png`, `stk_generic_bedRock_a.png`, `stk_generic_dirtGrassA.png`, `stktex_generic_WoodA.png` and
+  `stk_futureYellowBox_a.png` have no grant in stk-assets `textures/licenses.txt` or the root `licenses.txt` (only their gloss/normal
+  maps are listed), so they are NOT uploaded. Visuals using them (7 of 47 on altura-geohatia) keep the flat vertex-colour tint.
