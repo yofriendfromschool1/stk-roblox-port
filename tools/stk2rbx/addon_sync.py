@@ -32,6 +32,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 ONLINE_ASSETS_URL = "https://online.supertuxkart.net/dl/xml/online_assets.xml"
 OPEN_CLOUD_BASE = "https://apis.roblox.com"
 ASSETS_ENDPOINT = f"{OPEN_CLOUD_BASE}/assets/v1/assets"
+# Open Cloud "Decal" uploads return a Decal id that ImageLabel.Image / MeshPart.TextureID cannot use (they need the
+# separate Image the Decal wraps); uploading as "Image" returns the usable id directly
+# (create.roblox.com/docs/cloud/guides/usage-assets). Old Decal ids are resolved at runtime by AddonImage.lua.
+IMAGE_ASSET_TYPE = "Image"
+ADDON_BRIGHT_SUN_PEAK = 240  # sun-diffuse channel at or above which an add-on gets the default exposure trim
+ADDON_BRIGHT_SUN_EXPOSURE = -0.4  # official profiles span -0.3..+0.35 (track_profiles.py); divergences.md
 DATASTORE_NAME = "OpenKart_AddonCatalog_v1"
 DATASTORE_ENTRY = "catalog"
 SCHEMA = 1
@@ -302,6 +308,7 @@ class ConversionResult:
     visuals: list[dict[str, Any]] = field(default_factory=list)  # placeholder parts (mesh ids filled at publish)
     textures: list[str] = field(default_factory=list)  # absolute paths of textures the visuals reference
     glbs: dict[str, str] = field(default_factory=dict)  # part name -> glb path
+    icon_path: str = ""  # menu thumbnail inside the archive (track screenshot / kart icon-file), "" when none
     work_dir: str = ""
 
 
@@ -368,6 +375,11 @@ def report_to_track_data(
     if music_id:
         data["musicId"] = music_id
     if env:
+        env = dict(env)
+        diffuse = env.get("sunDiffuse") or [0]
+        if "exposureCompensation" not in env and max(diffuse) >= ADDON_BRIGHT_SUN_PEAK:
+            # Add-ons have no hand-tuned profile: a full-white STK sun (Roblox Brightness 3) blows out light floors.
+            env["exposureCompensation"] = ADDON_BRIGHT_SUN_EXPOSURE
         data["environment"] = env
     return data
 
@@ -474,7 +486,7 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_di
         raise ValueError(f"unsupported legacy kart mesh format ({Path(model_file).suffix or 'unknown'}); only .spm karts convert")
     icon = kart.get("icon-file", "")
     if icon and (root / icon).is_file():
-        res.textures.append(str(root / icon))
+        res.icon_path = str(root / icon)
     out_dir = (work_dir or root.parent) / "kart_out"
     report = convert_kart(root, out_dir / "model.json", out_dir / "glb", revision=str(addon.revision))
     _kart_visuals(root, report, res)
@@ -539,6 +551,9 @@ def _convert_track(
         "credits": credit_line(addon),
     }
     res.collision_chunks = chunks
+    shot = ET.parse(root / "track.xml").getroot().get("screenshot", "")
+    if shot and (root / shot).is_file():
+        res.icon_path = str(root / shot)
     _attach_mode_data(root, work_dir, repo_root, res)
     for sub in report.get("submeshes", []):
         glb = sub.get("glb_file", "")
@@ -665,7 +680,7 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
             attrs["MeshModelAssetId"] = str(mesh_id)
         tex_id = asset_ids.get("textures", {}).get(Path(v["texture"]).name)
         if tex_id:
-            attrs["TextureDecalId"] = str(tex_id)
+            attrs["TextureImageId"] = str(tex_id)  # an Image asset id: valid for MeshPart.TextureID as-is
         cx, cy, cz = v["center"]
         sx, sy, sz = (max(0.2, float(s)) for s in v["size"])
         out.append(
@@ -774,6 +789,16 @@ def upload_asset(
     }
     body, ctype = _multipart(req, filename, content_type, data)
     return _await_operation(_call(ASSETS_ENDPOINT, api_key, "POST", body, ctype), api_key)
+
+
+def upload_image(api_key: str, addon_id: str, path: Path, label: str = "") -> str:
+    """Tos-gated image upload returning an Image asset id (usable in ImageLabel.Image / MeshPart.TextureID)."""
+    from .open_cloud_upload import check_image_tos_gate
+
+    check_image_tos_gate(path, tos_verified=True)  # an allowlist entry means inspected and cleared
+    ctype = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    name = f"{addon_id}:{label or path.stem}"
+    return upload_asset(api_key, IMAGE_ASSET_TYPE, name, path.name, ctype, path.read_bytes())
 
 
 def update_model_asset(api_key: str, asset_id: str, filename: str, data: bytes) -> str:
@@ -1039,8 +1064,6 @@ def publish(
     conversions: dict[str, ConversionResult],
     ledger: dict[str, Any],
 ) -> int:
-    from .open_cloud_upload import check_image_tos_gate
-
     dry = args.dry_run
     api_key = os.environ.get("ROBLOX_OPEN_CLOUD_API_KEY", "")
     universe = os.environ.get("ROBLOX_UNIVERSE_ID", "")
@@ -1070,9 +1093,13 @@ def publish(
             tpath = Path(tex)
             if tpath.suffix.lower() not in (".png", ".jpg", ".jpeg"):
                 continue
-            check_image_tos_gate(tpath, tos_verified=True)  # an allowlist entry means inspected and cleared
-            ctype = "image/png" if tpath.suffix.lower() == ".png" else "image/jpeg"
-            textures[tpath.name] = upload_asset(api_key, "Decal", f"{a.id}:{tpath.stem}", tpath.name, ctype, tpath.read_bytes())
+            textures[tpath.name] = upload_image(api_key, a.id, tpath)
+        icon_id = ""
+        if conv.icon_path and Path(conv.icon_path).suffix.lower() in (".png", ".jpg", ".jpeg"):
+            try:
+                icon_id = upload_image(api_key, a.id, Path(conv.icon_path), "icon")
+            except Exception as exc:  # a failed thumbnail must not block the add-on itself
+                print(f"[addon_sync] {a.id}: icon upload failed ({type(exc).__name__}); keeping the previous icon")
         meshes: dict[str, str] = {}
         for part, glb in conv.glbs.items():
             gpath = Path(glb) if Path(glb).is_file() else Path(conv.work_dir) / glb
@@ -1080,7 +1107,8 @@ def publish(
                 meshes[part] = upload_asset(api_key, "Model", f"{a.id}:{part}", gpath.name, "model/gltf-binary", gpath.read_bytes())
         data = emit_addon_rbxmx(conv, a, {"textures": textures, "meshes": meshes}).encode("utf-8")
         prior = by_id.get(a.roblox_id)
-        icon_id = str(prior.get("iconAssetId", "")) if prior else ""
+        if not icon_id and prior:
+            icon_id = str(prior.get("iconAssetId", ""))
         if prior and prior.get("modelAssetId"):
             model_id = update_model_asset(api_key, str(prior["modelAssetId"]), f"{a.roblox_id}.rbxmx", data)
         else:

@@ -305,6 +305,10 @@ function KartPresentation.create(
 
 	local resolvedKartId = kartId or "tux"
 	local template = resolveHydratedKartTemplate(resolvedKartId)
+	if template == nil and resolvedKartId ~= "tux" and string.sub(resolvedKartId, 1, 6) == "addon_" then
+		-- An add-on kart whose meshes did not hydrate shows the stock Tux, never the raw collision box.
+		template = resolveHydratedKartTemplate("tux")
+	end
 	local model: Model
 	local staticParts: { StaticSubpart } = {}
 	local wheels: { WheelVisual } = {}

@@ -6,6 +6,7 @@
 local serde = require("@lune/serde")
 
 local AddonCatalog = require("../src/shared/addons/AddonCatalog")
+local AddonImage = require("../src/shared/addons/AddonImage")
 local AddonLibrary = require("../src/shared/addons/AddonLibrary")
 local AddonLoader = require("../src/shared/addons/AddonLoader")
 local AddonLru = require("../src/shared/addons/AddonLru")
@@ -516,6 +517,36 @@ return {
 			assertEqual(KartTuning.getKartSpec("addon_dimkart").dims.length, 1.6, "measured length applied")
 			assertEqual(KartTuning.getKartSpec("addon_dimkart").dims.width, 0.9, "measured width applied")
 			AddonRegistry.unregister("addon_dimkart")
+		end,
+	},
+	{
+		name = "decal ids resolve to their image id once, image ids and junk pass through safely",
+		fn = function()
+			local loads = 0
+			local destroyed = 0
+			local resolver = AddonImage.new(function(assetId: number): any
+				loads += 1
+				if assetId == 111 then
+					return { texture = "http://www.roblox.com/asset/?id=222" }
+				elseif assetId == 333 then
+					return { texture = nil } -- already an Image: no Decal inside
+				end
+				error("asset not loadable")
+			end, function(wrapper: any): string?
+				return wrapper.texture
+			end, function(_wrapper: any)
+				destroyed += 1
+			end)
+			assertEqual(AddonImage.resolve(resolver, "111"), "rbxassetid://222", "decal -> image")
+			assertEqual(AddonImage.resolve(resolver, "111"), "rbxassetid://222", "cached")
+			assertEqual(loads, 1, "one load per decal id")
+			assertEqual(destroyed, 1, "wrapper destroyed")
+			assertEqual(AddonImage.resolve(resolver, "333"), "rbxassetid://333", "image id kept")
+			assertEqual(AddonImage.resolve(resolver, "999"), "rbxassetid://999", "load failure keeps the id")
+			assertEqual(AddonImage.resolve(resolver, "abc"), "", "non-digit rejected")
+			assertEqual(AddonImage.resolve(resolver, nil), "", "nil rejected")
+			assertEqual(AddonImage.resolveDigits(resolver, "111"), "222", "digits form for iconAssetId")
+			assertEqual(AddonImage.resolveDigits(resolver, ""), "", "no icon stays empty")
 		end,
 	},
 }

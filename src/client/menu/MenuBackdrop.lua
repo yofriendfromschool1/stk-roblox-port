@@ -73,6 +73,12 @@ function MenuBackdrop.create(parent: Instance): Backdrop
 			local assets = ReplicatedStorage:FindFirstChild("Assets") or ReplicatedStorage:WaitForChild("Assets", 5)
 			local kartsFolder = if assets then assets:FindFirstChild("Karts") else nil
 			local template = if kartsFolder then kartsFolder:FindFirstChild(kartId) else nil
+			local hydrateId = kartId
+			if template == nil and string.sub(kartId, 1, 6) == "addon_" and kartsFolder ~= nil then
+				-- Add-on kart without hydrated meshes: preview the stock Tux instead of an empty stage.
+				hydrateId = "tux"
+				template = kartsFolder:FindFirstChild("tux")
+			end
 			if template == nil then
 				return
 			end
@@ -81,7 +87,7 @@ function MenuBackdrop.create(parent: Instance): Backdrop
 				local hydrateRf = if remotes then remotes:FindFirstChild("HydrateKart") else nil
 				if hydrateRf and hydrateRf:IsA("RemoteFunction") then
 					pcall(function()
-						(hydrateRf :: RemoteFunction):InvokeServer(kartId)
+						(hydrateRf :: RemoteFunction):InvokeServer(hydrateId)
 					end)
 				end
 			end

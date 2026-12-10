@@ -17,6 +17,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
+local AddonImage = require(Shared.addons.AddonImage)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
 local AddonLibrary = require(Shared.addons.AddonLibrary)
 local AddonLoader = require(Shared.addons.AddonLoader)
@@ -117,31 +118,18 @@ local loader = AddonLoader.new({
 	end,
 })
 
--- Open Cloud uploads textures as Decal assets, but MeshPart.TextureID needs the Image the Decal points at.
--- Loading the Decal asset yields a Decal whose Texture is that Image; cached per Decal id for the server's life.
-local imageIdCache: { [string]: string } = {}
-local function resolveImageId(decalId: string): string
-	local cached = imageIdCache[decalId]
-	if cached ~= nil then
-		return cached
+-- Old publishes stored Decal ids; AddonImage resolves them to the Image the Decal wraps (cached per id).
+local imageResolver = AddonImage.new(function(assetId: number): any
+	return AssetService:LoadAssetAsync(assetId)
+end, function(wrapper: any): string?
+	local decal = (wrapper :: Instance):FindFirstChildWhichIsA("Decal", true)
+	if decal ~= nil and decal.Texture ~= "" then
+		return decal.Texture
 	end
-	local resolved = "rbxassetid://" .. decalId -- fallback: an asset that is already an Image still works
-	local ok, wrapper = pcall(function()
-		return AssetService:LoadAssetAsync(tonumber(decalId) :: number)
-	end)
-	if ok and wrapper ~= nil then
-		local decal = (wrapper :: Instance):FindFirstChildWhichIsA("Decal", true)
-		if decal ~= nil and decal.Texture ~= "" then
-			local imageId = string.match(decal.Texture, "(%d+)%s*$")
-			if imageId ~= nil then
-				resolved = "rbxassetid://" .. imageId
-			end
-		end
-		(wrapper :: Instance):Destroy()
-	end
-	imageIdCache[decalId] = resolved
-	return resolved
-end
+	return nil
+end, function(wrapper: any)
+	(wrapper :: Instance):Destroy()
+end)
 
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
 local meshCache: { [string]: MeshPart? } = {}
@@ -178,13 +166,23 @@ local function hydrateVisuals(visuals: Instance)
 			mesh.CastShadow = false
 			mesh.CFrame = placeholder.CFrame
 			for attrName, attrValue in placeholder:GetAttributes() do
-				if attrName ~= "MeshModelAssetId" and attrName ~= "TextureDecalId" and attrName ~= "TextureName" then
+				if
+					attrName ~= "MeshModelAssetId"
+					and attrName ~= "TextureDecalId"
+					and attrName ~= "TextureImageId"
+					and attrName ~= "TextureName"
+				then
 					mesh:SetAttribute(attrName, attrValue)
 				end
 			end
-			local decal = placeholder:GetAttribute("TextureDecalId")
-			if type(decal) == "string" and string.match(decal, "^%d+$") ~= nil then
-				mesh.TextureID = resolveImageId(decal)
+			local imageId = placeholder:GetAttribute("TextureImageId") -- published as an Image: usable as-is
+			if type(imageId) == "string" and string.match(imageId, "^%d+$") ~= nil then
+				mesh.TextureID = "rbxassetid://" .. imageId
+			else
+				local legacy = AddonImage.resolve(imageResolver, placeholder:GetAttribute("TextureDecalId"))
+				if legacy ~= "" then
+					mesh.TextureID = legacy
+				end
 			end
 			mesh.Parent = placeholder.Parent
 			placeholder:Destroy()
@@ -435,8 +433,18 @@ end
 
 local function catalogPayload(player: Player): { [string]: any }
 	local installed = AddonLibrary.load(library, userIdOf(player))
+	-- Thumbnails published as Decals are resolved to their Image here so the client's ImageLabels render them.
+	local addons = {}
+	for _, e in ipairs(holder.merged.addons) do
+		local copy = table.clone(e :: any)
+		local icon = AddonImage.resolveDigits(imageResolver, copy.iconAssetId)
+		copy.iconAssetId = icon
+		table.insert(addons, copy)
+	end
+	local catalog = table.clone(holder.merged :: any)
+	catalog.addons = addons
 	return {
-		catalog = holder.merged,
+		catalog = catalog,
 		installed = installed,
 		live = holder.lastRefreshOk,
 	}

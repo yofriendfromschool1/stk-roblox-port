@@ -428,6 +428,19 @@ class KartAddonConversion(unittest.TestCase):
             self.assertIn("WheelFrontLeft", rbxmx)
             self.assertRegex(a.scrub_urls(json.dumps(res.metadata)), r"^[^\n]*$")
 
+    def test_kart_icon_recorded_and_rbxmx_uses_image_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath)
+            res = a.convert_addon_zip(zpath, self.addon, Path(tmp) / "work")
+            self.assertTrue(res.ok, res.error)
+            body = next(v for v in res.visuals if v["attrs"]["KartRole"] == "body")
+            tex = Path(body["texture"]).name
+            rbxmx = a.emit_addon_rbxmx(res, self.addon, {"textures": {tex: "777"}, "meshes": {body["name"]: "555"}})
+            a.assert_zero_script(rbxmx)
+            self.assertNotIn("TextureDecalId", rbxmx)
+            self.assertTrue(res.icon_path.endswith(".png"), "kart icon-file feeds the thumbnail upload")
+
     def test_legacy_b3d_kart_is_skipped_cleanly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             zpath = Path(tmp) / "k.zip"
@@ -441,6 +454,51 @@ class KartAddonConversion(unittest.TestCase):
         box = a._kart_hitbox({"body_driver_combined_bounds_studs": {"truncated_3dp": [0.0, 99.0, 1.5]}})
         self.assertEqual(box["width"], a.KART_DIM_LIMITS[0])
         self.assertEqual(box["height"], a.KART_DIM_LIMITS[1])
+
+
+class ImageUploadAndExposure(unittest.TestCase):
+    def test_images_are_uploaded_as_image_not_decal(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            png = Path(tmp) / "tex.png"
+            png.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 32)
+            with patch.object(a, "upload_asset", return_value="4242") as up:
+                self.assertEqual(a.upload_image("k", "sand-run", png, "icon"), "4242")
+            self.assertEqual(up.call_args.args[1], "Image")
+            self.assertEqual(up.call_args.args[2], "sand-run:icon")
+            self.assertEqual(a.IMAGE_ASSET_TYPE, "Image")
+
+    def test_image_gate_blocks_denylisted_texture(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "donate_banner.png"
+            bad.write_bytes(b"x")
+            from tools.stk2rbx.open_cloud_upload import TOSComplianceError, TOS_HARD_BLOCKED_FILENAMES
+
+            name = sorted(TOS_HARD_BLOCKED_FILENAMES)[0]
+            bad = Path(tmp) / name
+            bad.write_bytes(b"x")
+            with patch.object(a, "upload_asset") as up:
+                with self.assertRaises(TOSComplianceError):
+                    a.upload_image("k", "sand-run", bad)
+                up.assert_not_called()
+
+    def test_bright_sun_gets_default_exposure_and_explicit_one_is_kept(self) -> None:
+        addon = next(x for x in parsed() if x.id == "zoomer")
+        report = {"startTransforms": [], "voidResetYMeters": -10, "minimapBounds": {}, "drivelineQuadCenters": []}
+        info = type("I", (), {"laps": 3})()
+        bright = {"sunDiffuse": [255, 255, 255], "ambient": [95, 95, 95]}
+        dim = {"sunDiffuse": [200, 190, 180]}
+        tuned = {"sunDiffuse": [255, 255, 255], "exposureCompensation": 0.3}
+        try:
+            out = [a.report_to_track_data(report, addon, info, "", e).get("environment") for e in (bright, dim, tuned)]
+        except Exception as exc:  # report shape drifted: fail loudly with the cause
+            self.fail(f"report_to_track_data signature drift: {exc}")
+        self.assertEqual(out[0]["exposureCompensation"], a.ADDON_BRIGHT_SUN_EXPOSURE)
+        self.assertNotIn("exposureCompensation", out[1])
+        self.assertEqual(out[2]["exposureCompensation"], 0.3)
 
 
 if __name__ == "__main__":
