@@ -103,6 +103,7 @@ local suites = {
 	{ name = "LiveJoin", tests = require("./LiveJoin.spec") },
 	{ name = "SpectateTargets", tests = require("./SpectateTargets.spec") },
 	{ name = "SpectatorRoster", tests = require("./SpectatorRoster.spec") },
+	{ name = "Addons", tests = require("./Addons.spec") },
 }
 
 local passed = 0

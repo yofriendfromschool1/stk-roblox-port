@@ -175,8 +175,25 @@ end
 
 local cache: { [string]: SimArena } = {}
 
+-- Add-on arenas / soccer fields (src/server/AddonService.lua) register their generated-format data at runtime.
+local dynamicArenas: { [string]: any } = {}
+
+function ArenaData.registerDynamic(trackId: string, raw: any): boolean
+	if (ArenaIndex.data :: any)[trackId] ~= nil or type(raw) ~= "table" then
+		return false
+	end
+	dynamicArenas[trackId] = raw
+	cache[trackId] = nil
+	return true
+end
+
+function ArenaData.unregisterDynamic(trackId: string)
+	dynamicArenas[trackId] = nil
+	cache[trackId] = nil
+end
+
 function ArenaData.has(trackId: string): boolean
-	return (ArenaIndex.data :: any)[trackId] ~= nil
+	return (ArenaIndex.data :: any)[trackId] ~= nil or dynamicArenas[trackId] ~= nil
 end
 
 function ArenaData.ids(): { string }
@@ -189,7 +206,7 @@ function ArenaData.get(trackId: string): SimArena?
 	if hit ~= nil then
 		return hit
 	end
-	local raw = (ArenaIndex.data :: any)[trackId]
+	local raw = (ArenaIndex.data :: any)[trackId] or dynamicArenas[trackId]
 	if raw == nil then
 		return nil
 	end

@@ -1,0 +1,299 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Offline tests for tools/stk2rbx/addon_sync.py (no network, no Open Cloud)."""
+
+from __future__ import annotations
+
+import json
+import re
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from tools.stk2rbx import addon_sync as a
+
+REPO = Path(__file__).resolve().parents[2]
+
+FIXTURE_XML = """<?xml version="1.0"?>
+<assets version="1" mtime="1" frequency="0">
+  <track id="sand-run" name="Sand Run" file="https://example.invalid/a.zip" designer="Ada" revision="3"
+         format="7" status="321" license="CC-BY-SA 4.0" description="Dunes" size="100"/>
+  <track id="sand-run" name="Sand Run" file="https://example.invalid/old.zip" designer="Ada" revision="2"
+         format="7" status="1" license="CC-BY-SA 4.0" size="90"/>
+  <track id="mario-circuit" name="Mario Circuit" file="https://example.invalid/m.zip" designer="Fan" revision="1"
+         format="7" status="257" license="CC0" size="10"/>
+  <track id="pit" name="The Pit" arena="1" file="https://example.invalid/p.zip" designer="Bo" revision="1"
+         format="7" status="257" license="CC0" size="10"/>
+  <track id="beta-track" name="Beta" file="https://example.invalid/b.zip" revision="1" status="261" license="CC0"/>
+  <track id="hidden" name="Hidden" file="https://example.invalid/h.zip" revision="1" status="273" license="CC0"/>
+  <track id="nolicense" name="No License" file="https://example.invalid/n.zip" revision="1" status="257"/>
+  <kart id="zoomer" name="Zoomer" file="https://example.invalid/k.zip" designer="Kay" revision="1"
+        format="3" status="257" license="CC-BY-SA 3.0" icon="https://example.invalid/i.png"/>
+  <kart id="blocked_by_id" name="Plain Kart" file="https://example.invalid/x.zip" revision="1" status="257" license="CC0"/>
+</assets>
+"""
+
+BLOCKLIST = {"keywords": a.DEFAULT_BLOCK_KEYWORDS, "blocked_ids": ["blocked_by_id"]}
+
+
+def parsed() -> list[a.OnlineAddon]:
+    return a.parse_online_assets_xml(FIXTURE_XML)
+
+
+def by_id(items: list[a.Classified]) -> dict[str, a.Classified]:
+    return {c.addon.id: c for c in items}
+
+
+class ParsingAndFiltering(unittest.TestCase):
+    def test_parses_tracks_arenas_karts_and_keeps_highest_revision(self) -> None:
+        addons = parsed()
+        ids = {x.id: x for x in addons}
+        self.assertEqual(ids["sand-run"].revision, 3, "the superseded revision is dropped")
+        self.assertEqual(ids["pit"].type, "arena", "arena=1 on a <track> makes it an arena (addon.cpp:L56-L61)")
+        self.assertEqual(ids["zoomer"].type, "kart")
+        self.assertEqual(ids["sand-run"].roblox_id, "addon_sand_run")
+        self.assertEqual(sum(1 for x in addons if x.id == "sand-run"), 1)
+
+    def test_status_bitmask(self) -> None:
+        ids = {x.id: x for x in parsed()}
+        self.assertIsNone(a.status_rejection(ids["sand-run"]))  # 321 = approved | dfsg | latest
+        self.assertEqual(a.status_rejection(ids["beta-track"]), "alpha/beta/RC upstream")
+        self.assertEqual(a.status_rejection(ids["hidden"]), "invisible upstream")
+        unapproved = a.OnlineAddon("x", "track", "x", "", 1, 7, "f", "", a.AS_LATEST, "CC0", "", 0)
+        self.assertEqual(a.status_rejection(unapproved), "not approved upstream")
+        stale = a.OnlineAddon("x", "track", "x", "", 1, 7, "f", "", a.AS_APPROVED, "CC0", "", 0)
+        self.assertEqual(a.status_rejection(stale), "superseded revision upstream")
+
+    def test_ip_blocklist_and_explicit_ids(self) -> None:
+        got = by_id(a.classify(parsed(), {"addons": []}, {"addons": {}}, BLOCKLIST))
+        self.assertEqual(got["mario-circuit"].state, "blocked")
+        self.assertIn("mario", got["mario-circuit"].reason)
+        self.assertEqual(got["blocked_by_id"].state, "blocked")
+        self.assertEqual(got["blocked_by_id"].reason, "explicitly blocked id")
+        self.assertEqual(got["sand-run"].state, "new")
+        self.assertEqual(got["beta-track"].state, "unapproved")
+
+    def test_keyword_match_is_whole_word(self) -> None:
+        addon = a.OnlineAddon("segal-bay", "track", "Segal Bay", "", 1, 7, "f", "", 257, "CC0", "", 0)
+        self.assertIsNone(a.block_reason(addon, BLOCKLIST), "'sega' must not match inside 'Segal'")
+        addon2 = a.OnlineAddon("x", "track", "Sonic Speedway", "", 1, 7, "f", "", 257, "CC0", "", 0)
+        self.assertIsNotNone(a.block_reason(addon2, BLOCKLIST))
+
+    def test_allowlist_gate(self) -> None:
+        allow = {"addons": {"sand-run": {"tos_verified": True}, "nolicense": {"tos_verified": True}, "pit": {"tos_verified": False}}}
+        got = by_id(a.classify(parsed(), {"addons": []}, allow, BLOCKLIST))
+        self.assertTrue(got["sand-run"].publishable)
+        self.assertFalse(got["pit"].publishable, "tos_verified must be true")
+        self.assertFalse(got["zoomer"].publishable, "not on the allowlist")
+        self.assertFalse(got["nolicense"].publishable, "empty upstream license needs a reviewed license on the allowlist")
+        allow["addons"]["nolicense"]["license"] = "CC0"
+        got = by_id(a.classify(parsed(), {"addons": []}, allow, BLOCKLIST))
+        self.assertTrue(got["nolicense"].publishable)
+
+
+class WeeklyDiff(unittest.TestCase):
+    def test_new_bump_and_up_to_date(self) -> None:
+        ledger = {
+            "addons": [
+                {"addonId": "addon_sand_run", "revision": 2},
+                {"addonId": "addon_zoomer", "revision": 1},
+            ]
+        }
+        allow = {"addons": {"sand-run": {"tos_verified": True}, "zoomer": {"tos_verified": True}, "pit": {"tos_verified": True}}}
+        got = by_id(a.classify(parsed(), ledger, allow, BLOCKLIST))
+        self.assertEqual(got["sand-run"].state, "revision_bump")
+        self.assertEqual(got["sand-run"].ledger_revision, 2)
+        self.assertFalse(got["sand-run"].publishable, "bumps need auto_update")
+        self.assertEqual(got["zoomer"].state, "up_to_date")
+        self.assertFalse(got["zoomer"].publishable)
+        self.assertEqual(got["pit"].state, "new")
+        self.assertTrue(got["pit"].publishable)
+        allow["addons"]["sand-run"]["auto_update"] = True
+        got = by_id(a.classify(parsed(), ledger, allow, BLOCKLIST))
+        self.assertTrue(got["sand-run"].publishable)
+
+    def test_staging_report_lists_candidates_without_urls(self) -> None:
+        cls = a.classify(parsed(), {"addons": []}, {"addons": {}}, BLOCKLIST)
+        report = a.staging_report(cls, {}, len(parsed()))
+        self.assertIn("`sand-run`", report)
+        self.assertIn("Blocked", report)
+        self.assertNotRegex(report, r"https?://|www\.")
+
+
+def make_sample_conversion() -> tuple[a.ConversionResult, a.OnlineAddon]:
+    addon = a.OnlineAddon("sand-run", "track", "Sand Run", "Ada", 3, 7, "f", "", 321, "CC-BY-SA 4.0", "", 0)
+    result = a.ConversionResult(
+        ok=True,
+        addon_id=addon.roblox_id,
+        kind="track",
+        metadata={"schema": 1, "kind": "track", "trackData": {"trackId": addon.roblox_id, "name": "Sand Run"}, "credits": a.credit_line(addon)},
+        collision_chunks=[
+            {"material": "m", "materialStem": "m", "center": [0, 0, 0], "verts": [0.5] * 40, "tris": [1, 2, 3] * 10}
+            for _ in range(5000)
+        ],
+        visuals=[{"name": "Part_A", "center": [1, 2, 3], "size": [4, 5, 6], "texture": "sand.png"}],
+    )
+    return result, addon
+
+
+class ModelEmission(unittest.TestCase):
+    def test_zero_script_model_with_chunked_json(self) -> None:
+        result, addon = make_sample_conversion()
+        xml = a.emit_addon_rbxmx(result, addon, {"meshes": {"Part_A": "123"}, "textures": {"sand.png": "456"}})
+        a.assert_zero_script(xml)
+        for cls in ("Script", "LocalScript", "ModuleScript"):
+            self.assertNotIn(f'class="{cls}"', xml)
+        self.assertEqual(xml.count('class="Model"'), 1)
+        self.assertEqual(len(re.findall(r'class="Folder"', xml)), 3)
+        self.assertNotRegex(xml, r"https?://[^w]*example|donate", "no upstream URL in the Model")
+        # Reassemble Metadata the way AddonMetadata.lua does and check it round-trips.
+        meta_block = xml.split('<string name="Name">Metadata</string>')[1]
+        parts = re.findall(r'<string name="Name">(Part_\d+)</string><string name="Value">(.*?)</string>', meta_block)
+        text = "".join(v for _, v in sorted(parts)).replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        self.assertEqual(json.loads(text)["trackData"]["trackId"], "addon_sand_run")
+        chunks = re.findall(r'<string name="Name">(Chunk_\d+)</string>', xml)
+        self.assertGreater(len(chunks), 1, "5000 collision chunks span several StringValues")
+        longest = max(len(v) for v in re.findall(r'<string name="Value">(.*?)</string>', xml))
+        self.assertLessEqual(longest, a.CHUNK_CHARS * 6 + 10, "chunks stay far below StringValue limits even with escaping")
+
+    def test_assert_zero_script_rejects_scripts(self) -> None:
+        with self.assertRaises(ValueError):
+            a.assert_zero_script('<Item class="Script" referent="RBX1"></Item>')
+        with self.assertRaises(ValueError):
+            a.assert_zero_script('<Item class="ModuleScript" referent="RBX1"></Item>')
+
+    def test_scrub_urls_everywhere(self) -> None:
+        dirty = {"a": "visit www.example.com", "b": ["x@y.z", "fine"], "c": {"d": "https://q", "e": "ok"}}
+        clean = a.scrub_urls(dirty)
+        self.assertEqual(clean, {"a": "", "b": ["", "fine"], "c": {"d": "", "e": "ok"}})
+        addon = a.OnlineAddon("x", "track", "Name", "see www.bad.com", 1, 7, "f", "", 257, "CC0", "", 0)
+        self.assertEqual(a.credit_line(addon), "")
+
+
+class PublishPayloads(unittest.TestCase):
+    def test_datastore_v2_url_and_body(self) -> None:
+        url = a.datastore_entry_url("12345")
+        self.assertEqual(
+            url,
+            "https://apis.roblox.com/cloud/v2/universes/12345/data-stores/OpenKart_AddonCatalog_v1/entries/catalog?allowMissing=true",
+        )
+        catalog = {"version": 1, "updatedAt": "t", "addons": []}
+        self.assertEqual(a.datastore_payload(catalog), {"value": catalog})
+
+    def test_catalog_ledger_fallback_and_credits(self) -> None:
+        ledger = {
+            "addons": [
+                {
+                    "addonId": "addon_sand_run",
+                    "upstreamId": "sand-run",
+                    "type": "track",
+                    "revision": 3,
+                    "modelAssetId": "999",
+                    "iconAssetId": "",
+                    "status": "published",
+                    "meta": {"name": "Sand Run", "designer": "Ada", "license": "CC-BY-SA 4.0", "description": "see www.x.com"},
+                },
+                {"addonId": "addon_failed", "type": "track", "revision": 1, "modelAssetId": "", "status": "failed"},
+            ]
+        }
+        catalog = a.build_catalog(ledger)
+        self.assertEqual(len(catalog["addons"]), 1)
+        self.assertEqual(catalog["addons"][0]["description"], "", "URL text scrubbed")
+        lua = a.emit_fallback_lua(catalog)
+        self.assertIn('id = "addon_sand_run"', lua)
+        self.assertIn('modelAssetId = "999"', lua)
+        self.assertNotRegex(lua, r"https?://|www\.")
+        with tempfile.TemporaryDirectory() as tmp:
+            credits = Path(tmp) / "CREDITS.md"
+            credits.write_text("# Credits\n\nbase\n", encoding="utf-8")
+            a.update_credits(credits, catalog)
+            a.update_credits(credits, catalog)  # idempotent
+            text = credits.read_text(encoding="utf-8")
+            self.assertEqual(text.count(a.ADDON_CREDITS_MARK), 1)
+            self.assertIn("| Sand Run | track | Ada | CC-BY-SA 4.0 | per-add-on |", text)
+            self.assertTrue(text.startswith("# Credits"))
+            added = text.split(a.ADDON_CREDITS_MARK)[1]
+            self.assertNotRegex(added, r"https?://|www\.")
+
+    def test_music_maps_only_to_verified_existing_tracks(self) -> None:
+        ids = a.load_music_ids(REPO)
+        self.assertTrue(ids, "assets/audio/roblox_assets.json lists verified music")
+        some = next(iter(ids.values()))
+        self.assertEqual(a.pick_music(["nope.music", some + ".music"], ids), some)
+        self.assertEqual(a.pick_music(["unknown_song"], ids), "")
+
+    def test_safe_extract_blocks_traversal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.zip"
+            with zipfile.ZipFile(bad, "w") as zf:
+                zf.writestr("../evil.txt", "x")
+            with self.assertRaises(ValueError):
+                a.safe_extract(bad, Path(tmp) / "out")
+            good = Path(tmp) / "good.zip"
+            with zipfile.ZipFile(good, "w") as zf:
+                zf.writestr("t/track.xml", "<track/>")
+            a.safe_extract(good, Path(tmp) / "out2")
+            root, kind = a.find_addon_root(Path(tmp) / "out2")
+            self.assertEqual((root.name, kind), ("t", "track"))
+
+    def test_publish_dry_run_makes_no_calls_and_writes_nothing(self) -> None:
+        import argparse
+        from unittest.mock import patch
+
+        result, addon = make_sample_conversion()
+        cls = a.classify([addon], {"addons": []}, {"addons": {"sand-run": {"tos_verified": True}}}, BLOCKLIST)
+        args = argparse.Namespace(dry_run=True, push_datastore=True)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(a, "_call") as call:
+            self.assertEqual(a.publish(args, Path(tmp), cls, {addon.roblox_id: result}, {"addons": []}), 0)
+            call.assert_not_called()
+            self.assertFalse((Path(tmp) / "assets").exists())
+
+    def test_publish_requires_credentials_when_live(self) -> None:
+        import argparse
+        import os
+        from unittest.mock import patch
+
+        args = argparse.Namespace(dry_run=False, push_datastore=True)
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(a.publish(args, Path("."), [], {}, {"addons": []}), 2)
+
+
+class WorkflowFiles(unittest.TestCase):
+    FILES = ["addon-weekly-check.yml", "addon-publish.yml"]
+
+    def test_yaml_parses_with_expected_triggers(self) -> None:
+        try:
+            import yaml  # type: ignore[import-not-found]
+        except ImportError:
+            yaml = None
+        for name in self.FILES:
+            text = (REPO / ".github" / "workflows" / name).read_text(encoding="utf-8")
+            self.assertNotIn("\t", text, f"{name}: tabs are not valid YAML indentation")
+            if yaml is None:
+                self.assertRegex(text, r"(?m)^name: .+")
+                self.assertRegex(text, r"(?m)^jobs:")
+                continue
+            doc = yaml.safe_load(text)
+            self.assertIn("jobs", doc)
+            triggers = doc.get("on", doc.get(True))  # PyYAML reads bare `on` as boolean True
+            self.assertIn("workflow_dispatch", triggers)
+            if name == "addon-weekly-check.yml":
+                self.assertEqual(triggers["schedule"][0]["cron"], "0 6 * * 0")
+                self.assertIn("max_candidates", triggers["workflow_dispatch"]["inputs"])
+            else:
+                self.assertEqual(triggers["push"]["paths"], ["assets/addons_allowlist.json"])
+                self.assertIn("dry_run", triggers["workflow_dispatch"]["inputs"])
+                self.assertIn("max_batch", triggers["workflow_dispatch"]["inputs"])
+                joined = json.dumps(doc)
+                for secret in ("ROBLOX_OPEN_CLOUD_API_KEY", "ROBLOX_UNIVERSE_ID", "ROBLOX_CREATOR_ID", "ROBLOX_CREATOR_TYPE"):
+                    self.assertIn(secret, joined)
+                self.assertIn("[skip ci]", joined)
+
+    def test_setup_doc_has_no_urls(self) -> None:
+        text = (REPO / "docs" / "addons-setup.md").read_text(encoding="utf-8")
+        for secret in ("ROBLOX_OPEN_CLOUD_API_KEY", "ROBLOX_UNIVERSE_ID", "ROBLOX_CREATOR_ID"):
+            self.assertIn(secret, text)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -37,6 +37,7 @@ local SpectatorRoster = require(Shared.net.SpectatorRoster)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
+local AddonService = require("./AddonService")
 local KartAssetHydrator = require("./KartAssetHydrator")
 local AiDebugStats = require("./AiDebugStats")
 local KartSolver = require(Shared.sim.KartSolver)
@@ -579,9 +580,17 @@ local function loadTrackGeometry(trackId: string): (Folder, BasePart)
 		return createGreyboxArena()
 	end
 
+	-- Add-on tracks stream in on demand (AddonService); their template lives in ServerStorage.AddonCache.
+	local isAddon = AddonService.isAddonId(trackId)
+	if isAddon and not AddonService.prepareForRace(trackId) then
+		warn(string.format("[OpenKart] Add-on track '%s' failed to load; falling back to openkart_arena", trackId))
+		return createGreyboxArena()
+	end
 	KartAssetHydrator.hydrateTrack(trackId)
 	KartAssetHydrator.hydrateBallVisual(trackId)
-	local template = KartAssetHydrator.getTrackTemplate(trackId)
+	local template = if isAddon
+		then AddonService.getTrackTemplate(trackId)
+		else KartAssetHydrator.getTrackTemplate(trackId)
 	if template then
 		local cloned = template:Clone()
 		cloned.Name = TrackRegistry.ACTIVE_TRACK_MODEL_NAME
@@ -672,6 +681,8 @@ function GreyboxKartServer.start()
 	local lobbyStateRemote = Instance.new("RemoteEvent")
 	lobbyStateRemote.Name = "LobbyState"
 	lobbyStateRemote.Parent = remotesFolder
+
+	AddonService.start(remotesFolder)
 
 	local hydrateKartRemote = Instance.new("RemoteFunction")
 	hydrateKartRemote.Name = "HydrateKart"

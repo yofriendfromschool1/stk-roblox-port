@@ -971,9 +971,19 @@ KartTuning.karts = {
 	},
 } :: { [string]: KartRosterSpec }
 
+-- Add-on karts (src/shared/addons/AddonRegistry.lua) register here at runtime: the module table is deep-frozen on
+-- return, so they live in this upvalue, which the freeze never reaches. Built-in ids always win.
+local addonKartSpecs: { [string]: KartRosterSpec } = {}
+
+function KartTuning.setAddonKartSpec(kartId: string, spec: KartRosterSpec?)
+	if KartTuning.karts[kartId] == nil then
+		addonKartSpecs[kartId] = spec :: any
+	end
+end
+
 function KartTuning.getKartSpec(kartId: string?): KartRosterSpec
 	if type(kartId) == "string" then
-		local found = KartTuning.karts[kartId]
+		local found = KartTuning.karts[kartId] or addonKartSpecs[kartId]
 		if found ~= nil then
 			return found
 		end

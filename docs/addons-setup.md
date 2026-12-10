@@ -1,0 +1,61 @@
+# Add-ons: weekly sync and live publishing
+
+Official SuperTuxKart add-ons are checked weekly, converted to standalone zero-script `.rbxmx` Models, published
+through Open Cloud and streamed into the game on demand (`src/server/AddonService.lua`). Players install them from
+the main menu's Add-Ons screen; no republish of the place is needed.
+
+## Flow
+
+1. **Weekly check** (`.github/workflows/addon-weekly-check.yml`, Sundays 06:00 UTC): fetches the official catalog,
+   keeps approved final releases that pass `assets/addons_blocklist.json`, diffs against `assets/addons_ledger.json`,
+   dry-run converts the first candidates and opens/updates the PR `addons/weekly-sync` with
+   `docs/addon-staging-report.md`. Nothing is uploaded.
+2. **Review**: inspect textures and the license (AGENTS.md ToS gate). Add the upstream id to
+   `assets/addons_allowlist.json`:
+   `{"addons": {"some-track": {"tos_verified": true, "license": "CC-BY-SA 4.0", "auto_update": true}}}`.
+   `license` is required when upstream left it empty. `auto_update` lets later revisions publish without a new review.
+3. **Publish** (`.github/workflows/addon-publish.yml`, on a push to `main` touching the allowlist, or manually):
+   uploads textures, meshes and the Model, updates `assets/addons_ledger.json` / `addons_catalog.json` /
+   `src/shared/addons/AddonCatalogFallback.lua` / `assets/CREDITS.md`, and pushes the catalog to the DataStore
+   `OpenKart_AddonCatalog_v1`, entry `catalog`. Running servers pick it up within 10 minutes.
+
+## GitHub secrets (Settings > Secrets and variables > Actions)
+
+| Secret | Value |
+| --- | --- |
+| `ROBLOX_OPEN_CLOUD_API_KEY` | Open Cloud API key (scopes below) |
+| `ROBLOX_UNIVERSE_ID` | Universe id of the experience that reads the catalog |
+| `ROBLOX_CREATOR_ID` | User id (or group id) that owns the uploaded assets |
+| `ROBLOX_CREATOR_TYPE` | Optional: `User` (default) or `Group` |
+
+## API key scopes
+
+Create the key at the Creator Hub (Open Cloud > API Keys):
+
+- **Assets**: `asset:read` and `asset:write` (shown as `assets:read` / `assets:write` in some views).
+- **DataStores** on the experience: `universe-datastores.objects:read` and `universe-datastores.objects:update`
+  (v2 read/update). No create scope is needed: the entry is written with `allowMissing=true`.
+- Add the GitHub runner's access (leave the IP allowlist empty or use `0.0.0.0/0`; runner IPs change).
+
+In Studio, enable *Game Settings > Security > Enable Studio Access to API Services* to test the live catalog;
+without it the game uses `AddonCatalogFallback.lua`.
+
+## Local commands
+
+    python tools/stk2rbx/addon_sync.py --check --dry-run            # counts only
+    python tools/stk2rbx/addon_sync.py --check --stage --dry-run    # staging report
+    python tools/stk2rbx/addon_sync.py --publish --dry-run          # convert allowlisted add-ons, no uploads
+
+## Rules that hold everywhere
+
+- No URL, e-mail address or donation text may appear in a Model, the catalog, the Lua fallback, CREDITS or any UI.
+  `addon_sync.py` blanks such strings and `AddonCatalog.lua` does it again at runtime.
+- Add-on music maps to an already-uploaded verified STK track; add-ons never consume audio upload quota.
+- A Model never contains a Script or ModuleScript; `AddonLoader` also strips any it finds.
+
+## Known gaps (see docs/divergences.md)
+
+- Add-on kart meshes are not converted yet (the Model carries kart class and credits; the kart renders as the
+  fallback kart until a kart hydrator is added).
+- Track visuals are uploaded as one glb Model per submesh and swapped in at load time; texture decal ids are applied
+  as `TextureID` and still need a human check in a published server.

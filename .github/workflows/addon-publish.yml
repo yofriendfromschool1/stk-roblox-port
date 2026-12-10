@@ -1,0 +1,68 @@
+name: Add-on publish
+
+# Publishes allowlisted, ToS-verified add-ons that are missing from, or behind upstream in, the ledger:
+# converts them to zero-script .rbxmx Models, uploads through Open Cloud and pushes the catalog to the
+# OpenKart_AddonCatalog_v1 DataStore. Setup: docs/addons-setup.md.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/addons_allowlist.json'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Convert only: no Open Cloud calls, nothing committed'
+        type: boolean
+        required: false
+        default: true
+      max_batch:
+        description: 'Maximum add-ons published this run'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: addon-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+      ROBLOX_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID }}
+      ROBLOX_CREATOR_ID: ${{ secrets.ROBLOX_CREATOR_ID }}
+      ROBLOX_CREATOR_TYPE: ${{ secrets.ROBLOX_CREATOR_TYPE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Publish allowlisted add-ons
+        run: |
+          ARGS="--publish --max-batch ${{ github.event.inputs.max_batch || '5' }}"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          else
+            ARGS="$ARGS --push-datastore"
+          fi
+          python tools/stk2rbx/addon_sync.py $ARGS
+
+      - name: Commit ledger, catalog, fallback and credits
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "openkart-addon-bot"
+          git config user.email "addon-bot@users.noreply.github.com"
+          git add assets/addons_ledger.json assets/addons_catalog.json \
+            src/shared/addons/AddonCatalogFallback.lua assets/CREDITS.md
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "addons: publish catalog update [skip ci]"
+            git push
+          fi

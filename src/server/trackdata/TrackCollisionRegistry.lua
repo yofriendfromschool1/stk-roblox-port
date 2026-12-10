@@ -144,7 +144,26 @@ function TrackCollisionRegistry.trackIds(): { string }
 	return ids
 end
 
+-- Add-on tracks hand over the collision chunks parsed from their Model's `Collision` folder (src/server/AddonService.lua).
+local dynamicChunks: { [string]: { CollisionChunk } } = {}
+
+function TrackCollisionRegistry.registerDynamic(trackId: string, chunks: { CollisionChunk }): boolean
+	if loaders[trackId] ~= nil then
+		return false
+	end
+	dynamicChunks[trackId] = chunks
+	return true
+end
+
+function TrackCollisionRegistry.unregisterDynamic(trackId: string)
+	dynamicChunks[trackId] = nil
+end
+
 function TrackCollisionRegistry.load(trackId: string): { CollisionChunk }?
+	local dynamic = dynamicChunks[trackId]
+	if dynamic ~= nil then
+		return dynamic
+	end
 	local loader = loaders[trackId]
 	if loader == nil then
 		return nil

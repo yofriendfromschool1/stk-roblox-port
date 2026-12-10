@@ -39,13 +39,18 @@ function KartSelectMath.getClassForEntry(entry: FilterableKart): string
 	return "medium"
 end
 
-function KartSelectMath.filterKarts<T>(karts: { T }, classFilter: KartClassFilter, searchQuery: string?): { T }
+function KartSelectMath.filterKarts<T>(
+	karts: { T },
+	classFilter: KartClassFilter,
+	searchQuery: string?,
+	addonOnly: boolean?
+): { T }
 	local trimmed = if type(searchQuery) == "string" then string.gsub(searchQuery, "^%s*(.-)%s*$", "%1") else ""
 	local q = string.lower(trimmed)
 	local out: { T } = {}
 	for _, entry in ipairs(karts) do
 		local k = entry :: any
-		if k.playable then
+		if k.playable and (addonOnly ~= true or k.addon == true) then
 			local cls = KartSelectMath.getClassForEntry(k)
 			local classOk = (classFilter == "all") or (cls == classFilter)
 			local searchOk = (q == "") or (string.find(string.lower(k.name or k.id), q, 1, true) ~= nil)

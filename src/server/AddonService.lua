@@ -1,0 +1,386 @@
+--!strict
+-- src/server/AddonService.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Official STK add-ons, streamed on demand without republishing the place (docs/addons-setup.md):
+--   * the catalog is read from DataStore `OpenKart_AddonCatalog_v1` / `catalog` at start and every 10 minutes,
+--     merged over the bundled AddonCatalogFallback;
+--   * each player's installed list lives in `InstalledAddons_<userId>`;
+--   * a picked add-on's Model is loaded with AssetService:LoadAssetAsync from the id the *server's* catalog
+--     holds (a client can only name an add-on id), stripped of scripts, hydrated and cached (LRU 6 tracks / 16 karts).
+
+local AssetService = game:GetService("AssetService")
+local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AddonCatalog = require(Shared.addons.AddonCatalog)
+local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
+local AddonLibrary = require(Shared.addons.AddonLibrary)
+local AddonLoader = require(Shared.addons.AddonLoader)
+local AddonRegistry = require(Shared.addons.AddonRegistry)
+local ArenaData = require(Shared.track.ArenaData)
+local TrackRegistry = require(Shared.track.TrackRegistry)
+local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
+
+local AddonService = {}
+
+local CACHE_FOLDER_NAME = "AddonCache"
+local REMOTE_COOLDOWN_SECONDS = 0.4
+local PREPARE_COOLDOWN_SECONDS = 1.5
+
+local holder = AddonCatalog.newHolder(AddonCatalogFallback)
+local catalogStore: DataStore? = nil
+local started = false
+local lastRefreshAt = 0.0
+local lastCallAt: { [Player]: number } = {}
+local lastPrepareAt: { [Player]: number } = {}
+
+local function getCatalogStore(): DataStore?
+	if catalogStore == nil then
+		local ok, store = pcall(function()
+			return DataStoreService:GetDataStore(AddonCatalog.DATASTORE_NAME)
+		end)
+		if ok then
+			catalogStore = store
+		end
+	end
+	return catalogStore
+end
+
+local library = AddonLibrary.new(function(): any
+	local ok, store = pcall(function()
+		return DataStoreService:GetDataStore("OpenKart_InstalledAddons_v1")
+	end)
+	return if ok then store else nil
+end, function()
+	return holder.merged
+end)
+
+local cacheFolder: Folder = (function()
+	local existing = ServerStorage:FindFirstChild(CACHE_FOLDER_NAME) :: Instance?
+	if existing ~= nil and existing:IsA("Folder") then
+		return existing
+	end
+	local f = Instance.new("Folder")
+	f.Name = CACHE_FOLDER_NAME
+	f.Parent = ServerStorage
+	return f
+end)()
+
+local templates: { [string]: Instance } = {}
+local runtimeRemote: RemoteEvent? = nil
+
+local function dropRuntime(id: string)
+	local template: Instance? = templates[id]
+	if template ~= nil then
+		templates[id] = nil
+		template:Destroy()
+	end
+	TrackRegistry.unregisterDynamic(id)
+	TrackCollisionRegistry.unregisterDynamic(id)
+	ArenaData.unregisterDynamic(id)
+	AddonRegistry.unregister(id)
+end
+
+local loader = AddonLoader.new({
+	getCatalog = function()
+		return holder.merged
+	end,
+	loadAsset = function(assetId: number): any
+		local wrapper = AssetService:LoadAssetAsync(assetId)
+		local inner = wrapper:FindFirstChildWhichIsA("Model")
+		if inner == nil then
+			wrapper:Destroy()
+			error("asset holds no Model")
+		end
+		inner.Parent = nil
+		wrapper:Destroy()
+		return inner
+	end,
+	jsonDecode = function(text: string): any
+		return HttpService:JSONDecode(text)
+	end,
+	isScript = function(inst: any): boolean
+		return (inst :: Instance):IsA("LuaSourceContainer")
+	end,
+	onEvict = function(loaded)
+		dropRuntime(loaded.entry.id)
+	end,
+})
+
+-- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
+local meshCache: { [string]: MeshPart? } = {}
+local function hydrateVisuals(visuals: Instance)
+	for _, placeholder in visuals:GetChildren() do
+		if not placeholder:IsA("Part") then
+			continue
+		end
+		local meshModelId = placeholder:GetAttribute("MeshModelAssetId")
+		if type(meshModelId) ~= "string" or string.match(meshModelId, "^%d+$") == nil then
+			continue -- no mesh uploaded for this submesh: the placeholder stays as an invisible part
+		end
+		local source = meshCache[meshModelId]
+		if source == nil then
+			local ok, wrapper = pcall(function()
+				return AssetService:LoadAssetAsync(tonumber(meshModelId) :: number)
+			end)
+			if ok then
+				source = wrapper:FindFirstChildWhichIsA("MeshPart", true)
+				if source ~= nil then
+					source.Parent = nil
+				end
+				wrapper:Destroy()
+				meshCache[meshModelId] = source
+			end
+		end
+		if source ~= nil then
+			local mesh = source:Clone()
+			mesh.Name = placeholder.Name
+			mesh.Anchored = true
+			mesh.CanCollide = false
+			mesh.CanQuery = false -- visuals never take part in the kart raycasts (assert in loadTrackGeometry)
+			mesh.CanTouch = false
+			mesh.CastShadow = false
+			mesh.CFrame = placeholder.CFrame
+			local decal = placeholder:GetAttribute("TextureDecalId")
+			if type(decal) == "string" and string.match(decal, "^%d+$") ~= nil then
+				mesh.TextureID = "rbxassetid://" .. decal
+			end
+			mesh.Parent = placeholder.Parent
+			placeholder:Destroy()
+		else
+			placeholder.Transparency = 1
+		end
+	end
+end
+
+local function buildTrackTemplate(loaded: AddonLoader.Loaded)
+	local id = loaded.entry.id
+	local source = loaded.model :: any
+	local template = Instance.new("Model")
+	template.Name = id
+	local visuals = source:FindFirstChild("Visuals") :: Instance?
+	local visualsClone: Instance = if visuals ~= nil then visuals:Clone() else Instance.new("Folder")
+	visualsClone.Name = "Visuals"
+	hydrateVisuals(visualsClone)
+	visualsClone.Parent = template
+	local surfaces = Instance.new("Folder")
+	surfaces.Name = "Surfaces" -- GreyboxKartServer.buildCollisionChunks fills it from TrackCollisionRegistry
+	surfaces.Parent = template
+	template:SetAttribute("AddonId", id)
+	template:SetAttribute("Revision", loaded.entry.revision)
+	template.Parent = cacheFolder
+	templates[id] = template
+end
+
+local function registerLoaded(loaded: AddonLoader.Loaded): boolean
+	local entry = loaded.entry
+	if loaded.hydrated.kind == "track" then
+		local data = loaded.hydrated.trackData :: any
+		data.trackId = entry.id -- the catalog id is authoritative, whatever the Model claims
+		data.name = entry.name
+		if not TrackRegistry.registerDynamic(data) then
+			return false
+		end
+		TrackCollisionRegistry.registerDynamic(entry.id, loaded.hydrated.collision :: any)
+		local arenaRaw = loaded.hydrated.arenaData
+		if (entry.type == "arena" or entry.type == "soccer") and type(arenaRaw) == "table" then
+			arenaRaw.trackId = entry.id
+			ArenaData.registerDynamic(entry.id, arenaRaw)
+		end
+		buildTrackTemplate(loaded)
+		AddonRegistry.registerTrack(entry, tonumber(data.defaultLaps) or 3)
+	else
+		local kd = loaded.hydrated.kartData :: any
+		AddonRegistry.registerKart(entry, tostring(kd.kartType))
+	end
+	return true
+end
+
+-- Yields. Loads `addonId` (a catalog id) and registers it for this server. Returns the runtime payload clients
+-- need to register the same add-on locally, or nil + reason.
+function AddonService.ensureLoaded(addonId: any): ({ [string]: any }?, string?)
+	local loaded, err = AddonLoader.request(loader, addonId, nil)
+	if loaded == nil then
+		return nil, err
+	end
+	if not AddonRegistry.isRegistered(loaded.entry.id) then
+		if not registerLoaded(loaded) then
+			AddonLoader.pin(loader, loaded.entry.id, false)
+			return nil, "add-on data rejected"
+		end
+	end
+	local payload: { [string]: any } = {
+		id = loaded.entry.id,
+		kind = loaded.hydrated.kind,
+		entry = loaded.entry,
+	}
+	if loaded.hydrated.kind == "track" then
+		payload.trackData = loaded.hydrated.trackData
+	else
+		payload.kartData = loaded.hydrated.kartData
+	end
+	return payload, nil
+end
+
+function AddonService.isAddonId(id: any): boolean
+	return type(id) == "string" and string.sub(id, 1, #AddonCatalog.ID_PREFIX) == AddonCatalog.ID_PREFIX
+end
+
+-- Called by the race loader right before it clones the track template; yields while the Model streams in.
+function AddonService.prepareForRace(trackId: string): boolean
+	if not AddonService.isAddonId(trackId) then
+		return true
+	end
+	local payload = AddonService.ensureLoaded(trackId)
+	if payload == nil then
+		return false
+	end
+	AddonLoader.pin(loader, trackId, true)
+	return true
+end
+
+function AddonService.releaseRace(trackId: string)
+	if AddonService.isAddonId(trackId) then
+		AddonLoader.pin(loader, trackId, false)
+	end
+end
+
+function AddonService.getTrackTemplate(trackId: string): Model?
+	local template = templates[trackId] :: Instance?
+	if template ~= nil and template:IsA("Model") then
+		return template
+	end
+	return nil
+end
+
+function AddonService.refreshCatalog(): boolean
+	local ok = AddonCatalog.refresh(holder, function()
+		local store = getCatalogStore()
+		if store == nil then
+			return false, nil
+		end
+		local readOk, value = pcall(function()
+			return store:GetAsync(AddonCatalog.DATASTORE_KEY)
+		end)
+		return readOk, if readOk then value else nil
+	end)
+	lastRefreshAt = os.clock()
+	return ok
+end
+
+function AddonService.getCatalog(): AddonCatalog.Catalog
+	return holder.merged
+end
+
+local function throttled(player: Player, cooldown: number, table_: { [Player]: number }): boolean
+	local now = os.clock()
+	local last = table_[player]
+	if last ~= nil and now - last < cooldown then
+		return true
+	end
+	table_[player] = now
+	return false
+end
+
+local function userIdOf(player: Player): number
+	return if player.UserId ~= 0 then player.UserId else 1 -- Studio test players
+end
+
+local function catalogPayload(player: Player): { [string]: any }
+	local installed = AddonLibrary.load(library, userIdOf(player))
+	return {
+		catalog = holder.merged,
+		installed = installed,
+		live = holder.lastRefreshOk,
+	}
+end
+
+function AddonService.bindRemotes(remotesFolder: Folder)
+	local function rf(name: string): RemoteFunction
+		local r = Instance.new("RemoteFunction")
+		r.Name = name
+		r.Parent = remotesFolder
+		return r
+	end
+	local re = Instance.new("RemoteEvent")
+	re.Name = "AddonRuntime"
+	re.Parent = remotesFolder
+	runtimeRemote = re
+
+	rf("GetAddonCatalog").OnServerInvoke = function(player: Player, refresh: any): any
+		if throttled(player, REMOTE_COOLDOWN_SECONDS, lastCallAt) then
+			return nil
+		end
+		if refresh == true and os.clock() - lastRefreshAt > 20 then
+			AddonService.refreshCatalog()
+		end
+		return catalogPayload(player)
+	end
+
+	rf("ToggleInstallAddon").OnServerInvoke = function(player: Player, addonId: any, want: any): any
+		if throttled(player, REMOTE_COOLDOWN_SECONDS, lastCallAt) then
+			return { ok = false, reason = "slow down" }
+		end
+		if type(addonId) ~= "string" or type(want) ~= "boolean" then
+			return { ok = false, reason = "bad request" }
+		end
+		local ok, reason = AddonLibrary.setInstalled(library, userIdOf(player), addonId, want)
+		return { ok = ok, reason = reason, installed = AddonLibrary.list(library, userIdOf(player)) }
+	end
+
+	-- Solo and lobby pickers call this before choosing an add-on track/kart: the server streams the Model in and
+	-- returns the runtime data the client registers locally. Only the id is read from the client.
+	rf("PrepareAddon").OnServerInvoke = function(player: Player, addonId: any): any
+		if throttled(player, PREPARE_COOLDOWN_SECONDS, lastPrepareAt) then
+			return { ok = false, reason = "slow down" }
+		end
+		if type(addonId) ~= "string" or not AddonLibrary.isInstalled(library, userIdOf(player), addonId) then
+			return { ok = false, reason = "not installed" }
+		end
+		local payload, err = AddonService.ensureLoaded(addonId)
+		if payload == nil then
+			return { ok = false, reason = err or "load failed" }
+		end
+		-- Every client in the session needs the same registration (online lobbies stream it for everyone).
+		re:FireAllClients(payload)
+		return { ok = true, payload = payload }
+	end
+end
+
+function AddonService.start(remotesFolder: Folder)
+	if started then
+		return
+	end
+	started = true
+	AddonService.bindRemotes(remotesFolder)
+	Players.PlayerAdded:Connect(function(player)
+		task.spawn(AddonLibrary.load, library, userIdOf(player))
+		-- Late joiners learn about add-ons already streamed in.
+		local re = runtimeRemote
+		if re ~= nil then
+			for id, loaded in loader.cache do
+				local payload: { [string]: any } = { id = id, kind = loaded.hydrated.kind, entry = loaded.entry }
+				payload.trackData = loaded.hydrated.trackData
+				payload.kartData = loaded.hydrated.kartData
+				re:FireClient(player, payload)
+			end
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		AddonLibrary.release(library, userIdOf(player))
+		lastCallAt[player] = nil
+		lastPrepareAt[player] = nil
+	end)
+	task.spawn(function()
+		while true do
+			AddonService.refreshCatalog()
+			task.wait(AddonCatalog.REFRESH_SECONDS)
+		end
+	end)
+end
+
+return AddonService

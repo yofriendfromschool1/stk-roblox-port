@@ -226,6 +226,49 @@ function TrackRegistry.trackIds(): { string }
 	return table.clone(TrackIndex.order :: any)
 end
 
+-- Add-on tracks (src/shared/addons) are registered at runtime from the hydrated Model metadata; they never
+-- shadow a base STK 1.5 track id.
+local dynamicIds: { [string]: boolean } = {}
+
+function TrackRegistry.registerDynamic(data: any): boolean
+	if type(data) ~= "table" or type(data.trackId) ~= "string" or type(data.name) ~= "string" then
+		return false
+	end
+	if TRACKS[data.trackId] ~= nil and not dynamicIds[data.trackId] then
+		return false
+	end
+	if type(data.startTransforms) ~= "table" or data.startTransforms[1] == nil or data.startTransforms[2] == nil then
+		return false
+	end
+	if type(data.drivelineQuadCenters) ~= "table" or type(data.checkpoints) ~= "table" then
+		return false
+	end
+	if
+		type(data.minimapBounds) ~= "table"
+		or type(data.items) ~= "table"
+		or type(data.voidResetYMeters) ~= "number"
+	then
+		return false
+	end
+	TRACKS[data.trackId] = configFromData(data)
+	dynamicIds[data.trackId] = true
+	if data.materials ~= nil then
+		SurfaceMaterials.register(data.trackId, data.materials)
+	end
+	return true
+end
+
+function TrackRegistry.unregisterDynamic(trackId: string)
+	if dynamicIds[trackId] then
+		dynamicIds[trackId] = nil
+		TRACKS[trackId] = nil
+	end
+end
+
+function TrackRegistry.isDynamic(trackId: string?): boolean
+	return type(trackId) == "string" and dynamicIds[trackId] == true
+end
+
 function TrackRegistry.has(trackId: string?): boolean
 	return type(trackId) == "string" and TRACKS[trackId] ~= nil
 end

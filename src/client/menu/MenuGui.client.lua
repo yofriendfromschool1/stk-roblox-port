@@ -9,6 +9,9 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AboutPanel = require("./AboutPanel")
+local AddonClient = require("../AddonClient")
+local AddonsPanel = require("./AddonsPanel")
+local AddonRegistry = require(Shared.addons.AddonRegistry)
 local CatalogData = require(Shared.menu.CatalogData)
 local ClassicSkin = require("./ClassicSkin")
 local ClientRankingState = require("../ClientRankingState")
@@ -65,12 +68,16 @@ local function minTargetUnits(scale: number): Vector2
 	return Vector2.new(px, px)
 end
 local rankingsPanelApplyLayout: (() -> ())? = nil
+local addonsPanelApplyLayout: (() -> ())? = nil
 local responsive = ResponsiveUI.bindScaledRoot(menuSafeRoot, gui, function(info)
 	for _, constraint in minTargetConstraints do
 		constraint.MinSize = minTargetUnits(info.scale)
 	end
 	if rankingsPanelApplyLayout ~= nil then
 		rankingsPanelApplyLayout()
+	end
+	if addonsPanelApplyLayout ~= nil then
+		addonsPanelApplyLayout()
 	end
 end)
 local function enforceMinTarget(btn: GuiObject)
@@ -261,7 +268,7 @@ local subtitle = Instance.new("TextLabel")
 subtitle.Name = "Attribution"
 subtitle.BackgroundTransparency = 1
 subtitle.Position = UDim2.fromScale(0.03, 0.22)
-subtitle.Size = UDim2.fromScale(0.52, 0.62)
+subtitle.Size = UDim2.fromScale(0.45, 0.62)
 subtitle.Font = ClassicSkin.FONT_BODY
 subtitle.TextSize = 15
 subtitle.TextWrapped = true
@@ -276,8 +283,8 @@ subtitle.Parent = bottomBar
 -- main_menu.stkgui:L41-L69 -> 42 % wide icon bar, 64 px icons, label on hover
 local bottomRow = Instance.new("Frame")
 bottomRow.Name = "BottomRow"
-bottomRow.Position = UDim2.fromScale(0.56, 0.06)
-bottomRow.Size = UDim2.fromScale(0.42, 0.90)
+bottomRow.Position = UDim2.fromScale(0.49, 0.06)
+bottomRow.Size = UDim2.fromScale(0.49, 0.90)
 bottomRow.BackgroundTransparency = 1
 bottomRow.ZIndex = 10
 bottomRow.Parent = bottomBar
@@ -444,6 +451,12 @@ local rankingsPanel = RankingsPanel.create(rankingsScreen, trackConn, enforceMin
 end)
 rankingsPanelApplyLayout = rankingsPanel.applyLayout
 
+-- Screen 10: ADD-ONS (official STK add-ons streamed on demand; src/server/AddonService.lua)
+local addonsScreen = makeScreenFrame("Screen_ADDONS")
+makeHeader(addonsScreen, "Add-Ons")
+local addonsPanel = AddonsPanel.create(addonsScreen, trackConn, enforceMinTarget)
+addonsPanelApplyLayout = addonsPanel.applyLayout
+
 local screens: { [MenuFlow.Screen]: Frame } = {
 	MENU = menuScreen,
 	MODE = modeScreen,
@@ -459,6 +472,7 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 	OPTIONS = optionsScreen,
 	ABOUT = aboutScreen,
 	RANKINGS = rankingsScreen,
+	ADDONS = addonsScreen,
 }
 
 local summaryLabel: TextLabel
@@ -581,6 +595,8 @@ local function renderScreen()
 		optionsPanel.refresh()
 	elseif menuState.screen == "RANKINGS" then
 		rankingsPanel.refresh(false)
+	elseif menuState.screen == "ADDONS" then
+		addonsPanel.refresh(false)
 	end
 	if onlineFlow ~= nil then
 		onlineFlow.onScreenChanged(menuState.screen)
@@ -604,11 +620,15 @@ makeMainBottomBtn("RankingsBtn", "Rankings", "ModeGP", 1, function()
 	MenuFlow.openRankings(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 2, function()
+makeMainBottomBtn("AddonsBtn", "Add-Ons", "MainRace", 2, function()
+	MenuFlow.openAddons(menuState)
+	renderScreen()
+end)
+makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 3, function()
 	MenuFlow.openOptions(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AboutBtn", "About", "MainAbout", 3, function()
+makeMainBottomBtn("AboutBtn", "About", "MainAbout", 4, function()
 	MenuFlow.openAbout(menuState)
 	renderScreen()
 end)
@@ -620,6 +640,7 @@ end
 
 makeBackButton(modeScreen, goBack)
 makeBackButton(trackScreen, goBack)
+makeBackButton(addonsScreen, goBack)
 makeBackButton(kartScreen, function()
 	if menuState.onlineSelection and onlineFlow ~= nil then
 		onlineFlow.backToLobby()
@@ -849,6 +870,8 @@ trackGridLayout.CellPadding = UDim2.fromOffset(18, 14)
 trackGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 trackGridLayout.Parent = trackGrid
 
+local addonTrackPrepare: { [string]: boolean } = {}
+
 local function makeTrackCard(
 	trackId: string,
 	titleText: string,
@@ -923,6 +946,28 @@ local function makeTrackCard(
 		local cupId = card:GetAttribute("OpenKartCup")
 		if type(cupId) == "string" then
 			MenuFlow.selectGrandPrixCup(menuState, cupId)
+		elseif AddonClient.isAddonId(trackId) then
+			if addonTrackPrepare[trackId] then
+				return
+			end
+			addonTrackPrepare[trackId] = true
+			local metaLabel = card:FindFirstChild("TrackMeta")
+			local before = if metaLabel ~= nil and metaLabel:IsA("TextLabel") then metaLabel.Text else ""
+			if metaLabel ~= nil and metaLabel:IsA("TextLabel") then
+				metaLabel.Text = "Loading add-on..."
+			end
+			task.spawn(function()
+				local ok, reason = AddonClient.prepare(trackId)
+				addonTrackPrepare[trackId] = nil
+				if metaLabel ~= nil and metaLabel:IsA("TextLabel") then
+					metaLabel.Text = if ok then before else ("Could not load: " .. (reason or "try again"))
+				end
+				if ok then
+					MenuFlow.selectTrack(menuState, trackId)
+					renderScreen()
+				end
+			end)
+			return
 		else
 			MenuFlow.selectTrack(menuState, trackId)
 		end
@@ -933,20 +978,28 @@ end
 
 local randomTrackCard = makeTrackCard(MenuFlow.RANDOM_TRACK_ID, "Random Track", "The server picks one", "", 0)
 local trackCards: { [string]: TextButton } = {}
+
+local function trackMetaText(track: CatalogData.TrackEntry): string
+	local isAddon = (track :: any).addon == true
+	local base = if track.arena ~= nil
+		then string.format(
+			"By %s | %s",
+			track.designer,
+			if track.arena == "soccer" then "Soccer Field" else "Battle Arena"
+		)
+		else string.format("By %s | %d Laps", track.designer, track.defaultLaps)
+	return if isAddon then "Add-On | " .. base else base
+end
+
+local function addTrackCard(track: CatalogData.TrackEntry, idx: number)
+	local card = makeTrackCard(track.id, track.name, trackMetaText(track), track.screenshotId, idx)
+	trackCards[track.id] = card
+	if (track :: any).addon == true then
+		card:SetAttribute("OpenKartAddon", true)
+	end
+end
 for idx, track in ipairs(CatalogData.tracks) do
-	trackCards[track.id] = makeTrackCard(
-		track.id,
-		track.name,
-		if track.arena ~= nil
-			then string.format(
-				"By %s | %s",
-				track.designer,
-				if track.arena == "soccer" then "Soccer Field" else "Battle Arena"
-			)
-			else string.format("By %s | %d Laps", track.designer, track.defaultLaps),
-		track.screenshotId,
-		idx
-	)
+	addTrackCard(track, idx)
 end
 
 -- Grand Prix cups (grandprix.stkgui): one card per official cup, shown instead of tracks while choosing a cup.
@@ -975,6 +1028,24 @@ for cupIdx, cup in ipairs(GrandPrixData) do
 	cupCards[cup.id] = card
 end
 
+local addonTracksOnly = false
+local addonTrackPill = ClassicSkin.makeGlassButton(
+	trackScreen,
+	"AddonTrackFilterPill",
+	"Add-Ons: All",
+	UDim2.fromScale(0.84, 0.012),
+	UDim2.fromScale(0.14, 0.07),
+	trackConn
+)
+enforceMinTarget(addonTrackPill)
+addonTrackPill.TextScaled = true
+trackConn(addonTrackPill.Activated:Connect(function()
+	addonTracksOnly = not addonTracksOnly
+	addonTrackPill.Text = if addonTracksOnly then "Add-Ons: Only" else "Add-Ons: All"
+	ClassicSkin.setButtonSelected(addonTrackPill, addonTracksOnly)
+	renderScreen()
+end))
+
 refreshTrackGrid = function()
 	local cfg = menuState.config
 	local choosingCup = cfg.gpId ~= nil and cfg.gpId ~= ""
@@ -985,10 +1056,11 @@ refreshTrackGrid = function()
 	for _, entry in ipairs(MenuFlow.tracksFor(cfg.raceType)) do
 		allowed[entry.id] = true
 	end
-	randomTrackCard.Visible = not choosingCupPending and not eggMode
+	randomTrackCard.Visible = not choosingCupPending and not eggMode and not addonTracksOnly
 	for trackId, card in pairs(trackCards) do
 		card.Visible = not choosingCupPending
 			and allowed[trackId] == true
+			and (not addonTracksOnly or card:GetAttribute("OpenKartAddon") == true)
 			and (not eggMode or MenuFlow.trackHasEasterEggs(trackId))
 	end
 	for _, card in pairs(cupCards) do
@@ -1001,6 +1073,7 @@ end
 local highlightedKartId = menuState.config.kartId
 local activeClassFilter: KartSelectMath.KartClassFilter = "all"
 local kartSearchQuery = ""
+local addonKartsOnly = false
 local randomPickCounter = 0
 
 local statsPanel = Instance.new("Frame")
@@ -1165,6 +1238,23 @@ kartSearchBox.Text = ""
 kartSearchBox.ZIndex = 13
 kartSearchBox.Parent = kartFilterBar
 
+local addonKartPill = ClassicSkin.makeGlassButton(
+	kartFilterBar,
+	"AddonKartFilterPill",
+	"Add-Ons",
+	UDim2.fromScale(0.69, 0.12),
+	UDim2.fromScale(0.07, 0.76),
+	trackConn
+)
+addonKartPill.TextScaled = true
+local addonKartPillLimit = Instance.new("UITextSizeConstraint")
+addonKartPillLimit.MaxTextSize = 13
+addonKartPillLimit.Parent = addonKartPill
+local onAddonKartPill: () -> () = function() end
+trackConn(addonKartPill.Activated:Connect(function()
+	onAddonKartPill()
+end))
+
 local kartConfirmBtn = ClassicSkin.makeGlassButton(
 	kartFilterBar,
 	"KartConfirmBtn",
@@ -1224,7 +1314,7 @@ end
 
 local function refreshKartGridFilter()
 	classSpinner.setText(KartSelectMath.CLASS_LABELS[activeClassFilter] or "All")
-	local filtered = KartSelectMath.filterKarts(CatalogData.karts, activeClassFilter, kartSearchQuery)
+	local filtered = KartSelectMath.filterKarts(CatalogData.karts, activeClassFilter, kartSearchQuery, addonKartsOnly)
 	local allowed: { [string]: boolean } = {}
 	for _, entry in ipairs(filtered) do
 		allowed[entry.id] = true
@@ -1239,6 +1329,13 @@ end
 
 -- Online lobbies confirm the kart with the server and continue to the track vote (network_karts.stkgui).
 local function confirmKart(kartId: string)
+	if AddonClient.isAddonId(kartId) then
+		-- Stream the add-on kart in on the server (and for every client) before it is chosen.
+		local ok = AddonClient.prepare(kartId)
+		if not ok then
+			return
+		end
+	end
 	if menuState.onlineSelection and onlineFlow ~= nil then
 		onlineFlow.confirmKart(kartId)
 	else
@@ -1247,9 +1344,10 @@ local function confirmKart(kartId: string)
 	end
 end
 
-for idx, kart in ipairs(CatalogData.karts) do
+local function makeKartTile(kart: CatalogData.KartEntry, idx: number)
 	local card = Instance.new("TextButton")
 	card.Name = "KartTile_" .. kart.id
+	card:SetAttribute("OpenKartAddon", (kart :: any).addon == true)
 	card.LayoutOrder = idx
 	card.BackgroundColor3 = Color3.fromRGB(240, 244, 250)
 	card.BackgroundTransparency = 0.85
@@ -1283,6 +1381,57 @@ for idx, kart in ipairs(CatalogData.karts) do
 		end
 	end))
 end
+for idx, kart in ipairs(CatalogData.karts) do
+	makeKartTile(kart, idx)
+end
+
+-- Installed add-ons appear in / vanish from the select screens as AddonRegistry changes (install, uninstall,
+-- the server streaming a Model in): cards and tiles are created or destroyed, never rebuilt wholesale.
+local function syncAddonEntries()
+	local nextOrder = 500
+	local seenTracks: { [string]: boolean } = {}
+	for _, track in ipairs(CatalogData.tracks) do
+		if (track :: any).addon == true then
+			seenTracks[track.id] = true
+			local existingCard: TextButton? = trackCards[track.id]
+			if existingCard == nil then
+				nextOrder += 1
+				addTrackCard(track, nextOrder)
+			end
+		end
+	end
+	for id, card in pairs(trackCards) do
+		if card:GetAttribute("OpenKartAddon") == true and not seenTracks[id] then
+			card:Destroy()
+			trackCards[id] = nil
+		end
+	end
+	local seenKarts: { [string]: boolean } = {}
+	for _, kart in ipairs(CatalogData.karts) do
+		if (kart :: any).addon == true then
+			seenKarts[kart.id] = true
+			local existingTile: TextButton? = kartTileButtons[kart.id]
+			if existingTile == nil then
+				nextOrder += 1
+				makeKartTile(kart, nextOrder)
+			end
+		end
+	end
+	for id, btn in pairs(kartTileButtons) do
+		if btn:GetAttribute("OpenKartAddon") == true and not seenKarts[id] then
+			btn:Destroy()
+			kartTileButtons[id] = nil
+			kartTileStrokes[id] = nil
+			if highlightedKartId == id then
+				highlightedKartId = menuState.config.kartId
+			end
+		end
+	end
+	refreshTrackGrid()
+	refreshKartGridFilter()
+end
+AddonRegistry.onChanged(syncAddonEntries)
+task.spawn(AddonClient.refresh, false) -- installed add-ons join the select screens without opening the browser
 
 local randomTile = Instance.new("TextButton")
 randomTile.Name = "KartRandomBtn"
@@ -1308,12 +1457,17 @@ randIco.Parent = randomTile
 
 trackConn(randomTile.Activated:Connect(function()
 	randomPickCounter += 1
-	local filtered = KartSelectMath.filterKarts(CatalogData.karts, activeClassFilter, kartSearchQuery)
+	local filtered = KartSelectMath.filterKarts(CatalogData.karts, activeClassFilter, kartSearchQuery, addonKartsOnly)
 	local picked = KartSelectMath.pickRandomKartId(filtered, math.floor(os.clock() * 1000) + randomPickCounter)
 	if picked ~= nil then
 		refreshHighlightedKartUI(picked)
 	end
 end))
+onAddonKartPill = function()
+	addonKartsOnly = not addonKartsOnly
+	ClassicSkin.setButtonSelected(addonKartPill, addonKartsOnly)
+	refreshKartGridFilter()
+end
 onClassStep = function(step)
 	activeClassFilter = KartSelectMath.stepClassFilter(activeClassFilter, step)
 	refreshKartGridFilter()

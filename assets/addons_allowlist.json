@@ -1,0 +1,4 @@
+{
+  "_comment": "Add an upstream add-on id once its textures and license were inspected (AGENTS.md ToS gate). tos_verified must be true; license is required when the upstream entry has none; auto_update follows revision bumps.",
+  "addons": {}
+}
