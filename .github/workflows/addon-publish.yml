@@ -44,6 +44,18 @@ jobs:
         with:
           python-version: '3.12'
 
+      # The converter needs the pinned stk-assets library props and shared textures next to the repo
+      # (../stk-assets). Without them every prop and shared material was silently dropped from the published Model.
+      - name: Fetch pinned stk-assets (library + textures)
+        run: |
+          sudo apt-get install -y --no-install-recommends subversion >/dev/null
+          mkdir -p ../stk-assets
+          BASE=https://svn.code.sf.net/p/supertuxkart/code/stk-assets
+          for d in library textures; do
+            svn export -q --force -r 18627 "$BASE/$d" "../stk-assets/$d"
+          done
+          ls ../stk-assets/library | wc -l
+
       - name: Publish allowlisted add-ons
         run: |
           ARGS="--publish --max-batch ${{ github.event.inputs.max_batch || '5' }}"

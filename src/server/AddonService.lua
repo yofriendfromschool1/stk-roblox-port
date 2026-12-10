@@ -17,6 +17,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
+local AddonHydrationReport = require(Shared.addons.AddonHydrationReport)
 local AddonImage = require(Shared.addons.AddonImage)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
 local AddonLibrary = require(Shared.addons.AddonLibrary)
@@ -164,14 +165,21 @@ end
 
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
 local meshCache: { [string]: MeshPart? } = {}
-local function hydratePlaceholder(placeholder: Instance)
+-- Returns (meshOk, wantsTexture, textureOk) for the load report; nil when the child is not a mesh placeholder.
+local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, boolean)
 	do
 		if not placeholder:IsA("Part") then
-			return
+			return nil, false, false
 		end
 		local meshModelId = placeholder:GetAttribute("MeshModelAssetId")
 		if type(meshModelId) ~= "string" or string.match(meshModelId, "^%d+$") == nil then
-			return -- no mesh uploaded for this submesh: the placeholder stays as an invisible part
+			warn(
+				string.format(
+					"[AddonService] visual '%s' has no MeshModelAssetId (glb never uploaded)",
+					placeholder.Name
+				)
+			)
+			return false, false, false
 		end
 		local source = meshCache[meshModelId]
 		if source == nil then
@@ -229,13 +237,25 @@ local function hydratePlaceholder(placeholder: Instance)
 			else
 				imageUrl = AddonImage.resolve(imageResolver, placeholder:GetAttribute("TextureDecalId"))
 			end
+			-- A SurfaceAppearance the glb import left on the MeshPart overrides TextureID and a second one is ignored:
+			-- drop any before applying ours so the resolved Image id is the one that renders.
+			for _, child in mesh:GetChildren() do
+				if child:IsA("SurfaceAppearance") then
+					child:Destroy()
+				end
+			end
+			local wantsTexture = type(imageId) == "string" or placeholder:GetAttribute("TextureDecalId") ~= nil
 			if placeholder:GetAttribute("KartRole") ~= nil then
 				mesh.TextureID = imageUrl
 			else
 				applyTrackAppearance(mesh, placeholder, imageUrl)
 			end
+			if wantsTexture and imageUrl == "" then
+				warn(string.format("[AddonService] visual '%s' texture id did not resolve", placeholder.Name))
+			end
 			mesh.Parent = placeholder.Parent
 			placeholder:Destroy()
+			return true, wantsTexture, imageUrl ~= ""
 		else
 			-- Never drop a mesh silently: an invisible placeholder means its glb upload failed or was never made.
 			warn(
@@ -245,23 +265,36 @@ local function hydratePlaceholder(placeholder: Instance)
 				)
 			)
 			placeholder.Transparency = 1
+			return false, false, false
 		end
 	end
 end
 
 -- One bad submesh (asset permission, malformed attribute) must not fail the whole add-on: warn and keep going.
-local function hydrateVisuals(visuals: Instance)
+local function hydrateVisuals(visuals: Instance): AddonHydrationReport.Report
+	local report = AddonHydrationReport.new()
 	for _, placeholder in visuals:GetChildren() do
-		local ok, err = pcall(function()
-			hydratePlaceholder(placeholder)
-		end)
+		local name = placeholder.Name
+		local ok, meshOk, wantsTexture, textureOk = pcall(hydratePlaceholder, placeholder)
 		if not ok then
-			warn(string.format("[AddonService] visual '%s' failed to hydrate: %s", placeholder.Name, tostring(err)))
+			local err = tostring(meshOk)
+			warn(string.format("[AddonService] visual '%s' failed to hydrate: %s", name, err))
 			if placeholder:IsA("Part") then
 				placeholder.Transparency = 1
 			end
+			AddonHydrationReport.record(report, name, false, false, false, err)
+		elseif meshOk ~= nil then
+			AddonHydrationReport.record(
+				report,
+				name,
+				meshOk,
+				wantsTexture,
+				textureOk,
+				if meshOk then nil else "no mesh"
+			)
 		end
 	end
+	return report
 end
 
 local function buildTrackTemplate(loaded: AddonLoader.Loaded)
@@ -272,7 +305,7 @@ local function buildTrackTemplate(loaded: AddonLoader.Loaded)
 	local visuals = source:FindFirstChild("Visuals") :: Instance?
 	local visualsClone: Instance = if visuals ~= nil then visuals:Clone() else Instance.new("Folder")
 	visualsClone.Name = "Visuals"
-	hydrateVisuals(visualsClone)
+	local report = hydrateVisuals(visualsClone)
 	visualsClone.Parent = template
 	local surfaces = Instance.new("Folder")
 	surfaces.Name = "Surfaces" -- GreyboxKartServer.buildCollisionChunks fills it from TrackCollisionRegistry
@@ -281,6 +314,9 @@ local function buildTrackTemplate(loaded: AddonLoader.Loaded)
 	template:SetAttribute("Revision", loaded.entry.revision)
 	template.Parent = cacheFolder
 	templates[id] = template
+	local env = (loaded.hydrated.trackData :: any).environment
+	local sky = type(env) == "table" and type(env.skyBox) == "table"
+	print(AddonHydrationReport.format(id, loaded.entry.revision, report, sky))
 end
 
 local function childFolder(parent: Instance, name: string): Folder

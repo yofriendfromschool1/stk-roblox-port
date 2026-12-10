@@ -248,6 +248,21 @@ class PublishPayloads(unittest.TestCase):
             call.assert_not_called()
             self.assertFalse((Path(tmp) / "assets").exists())
 
+    def test_live_publish_refuses_a_conversion_made_without_stk_assets(self) -> None:
+        import argparse
+        import os
+        from unittest.mock import patch
+
+        result, addon = make_sample_conversion()
+        result.kind = "track"
+        result.warnings.append(a.MISSING_STK_ASSETS_WARNING)
+        cls = a.classify([addon], {"addons": []}, {"addons": {"sand-run": {"tos_verified": True}}}, BLOCKLIST)
+        args = argparse.Namespace(dry_run=False, push_datastore=False)
+        env = {"ROBLOX_OPEN_CLOUD_API_KEY": "k", "ROBLOX_UNIVERSE_ID": "1"}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, env), patch.object(a, "_upload_addon") as up:
+            self.assertEqual(a.publish(args, Path(tmp), cls, {addon.roblox_id: result}, {"addons": []}), 1)
+            up.assert_not_called()
+
     def test_publish_requires_credentials_when_live(self) -> None:
         import argparse
         import os
@@ -349,7 +364,10 @@ class WorkflowFiles(unittest.TestCase):
                 self.assertEqual(triggers["schedule"][0]["cron"], "0 6 * * 0")
                 self.assertIn("max_candidates", triggers["workflow_dispatch"]["inputs"])
             else:
-                self.assertEqual(triggers["push"]["paths"], ["assets/addons_allowlist.json"])
+                self.assertIn("assets/addons_allowlist.json", triggers["push"]["paths"])
+                self.assertIn("assets/addons_ledger.json", triggers["push"]["paths"])
+                self.assertIn("-r 18627", text)
+                self.assertIn("../stk-assets", text)
                 self.assertIn("dry_run", triggers["workflow_dispatch"]["inputs"])
                 self.assertIn("max_batch", triggers["workflow_dispatch"]["inputs"])
                 joined = json.dumps(doc)

@@ -54,6 +54,8 @@ FLAT_FALLBACK_RGB = (150, 146, 138)  # tint of a surface whose stock texture was
 DATASTORE_NAME = "OpenKart_AddonCatalog_v1"
 DATASTORE_ENTRY = "catalog"
 SCHEMA = 1
+# Emitted by the converter when ../stk-assets is absent; a live publish refuses to upload such a (prop-less) Model.
+MISSING_STK_ASSETS_WARNING = "stk-assets checkout not found; library props and shared materials are skipped"
 ID_PREFIX = "addon_"
 CHUNK_CHARS = 60000  # StringValue JSON chunk size (src/shared/addons/AddonMetadata.lua)
 USER_AGENT = "OpenKart-addon-sync/1.0"
@@ -806,7 +808,7 @@ def _convert_track(
     assets_root = repo_root.parent / "stk-assets"
     assets_arg = assets_root if assets_root.is_dir() else None
     if assets_arg is None:
-        res.warnings.append("stk-assets checkout not found; library props and shared materials are skipped")
+        res.warnings.append(MISSING_STK_ASSETS_WARNING)
     glb_dir = work_dir / "glb"
     glb_dir.mkdir(parents=True, exist_ok=True)
     profile = get_profile(root.name)
@@ -1489,6 +1491,11 @@ def publish(
             continue
         if not conv.ok:
             print(f"[addon_sync] FAILED {a.id}: conversion failed: {conv.error}", file=sys.stderr)
+            failed.append(a.id)
+            continue
+        if MISSING_STK_ASSETS_WARNING in conv.warnings and not dry and conv.kind != "kart":
+            # Publishing without the library/textures checkout silently drops every prop and shared material.
+            print(f"[addon_sync] FAILED {a.id}: {MISSING_STK_ASSETS_WARNING}", file=sys.stderr)
             failed.append(a.id)
             continue
         try:

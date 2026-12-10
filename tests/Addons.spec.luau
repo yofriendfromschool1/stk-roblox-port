@@ -6,6 +6,7 @@
 local serde = require("@lune/serde")
 
 local AddonCatalog = require("../src/shared/addons/AddonCatalog")
+local AddonHydrationReport = require("../src/shared/addons/AddonHydrationReport")
 local AddonImage = require("../src/shared/addons/AddonImage")
 local AddonKartPreview = require("../src/shared/addons/AddonKartPreview")
 local AddonLibrary = require("../src/shared/addons/AddonLibrary")
@@ -713,6 +714,33 @@ return {
 				TrackRegistry.unregisterDynamic(id)
 				assertTrue(not TrackRegistry.has(id), "unregistered " .. id)
 			end
+		end,
+	},
+	{
+		name = "hydration report counts meshes, props, textures and prints the load line",
+		fn = function()
+			local r = AddonHydrationReport.new()
+			AddonHydrationReport.record(r, "Submesh_00_ground", true, true, true, nil)
+			AddonHydrationReport.record(r, "Submesh_01_wall", false, false, false, "no mesh")
+			AddonHydrationReport.record(r, "Prop_001_tree_0", true, true, false, nil)
+			AddonHydrationReport.record(r, "Aux_002_sign_0", true, false, false, "boom")
+			assertEqual(r.visualsOk, 1, "visualsOk")
+			assertEqual(r.visualsTotal, 2, "visualsTotal")
+			assertEqual(r.propsOk, 2, "propsOk")
+			assertEqual(r.propsTotal, 2, "propsTotal")
+			assertEqual(r.texturesOk, 1, "texturesOk")
+			assertEqual(r.texturesTotal, 2, "texturesTotal")
+			assertEqual(r.firstErr, "no mesh", "first error wins")
+			assertEqual(
+				AddonHydrationReport.format("addon_x", 3, r, true),
+				"[AddonService] loaded addon_x rev=3 visuals=1/2 props=2/2 textures=1/2 sky=yes firstErr=no mesh",
+				"load line"
+			)
+			assertEqual(
+				AddonHydrationReport.format("addon_y", 1, AddonHydrationReport.new(), false),
+				"[AddonService] loaded addon_y rev=1 visuals=0/0 props=0/0 textures=0/0 sky=no firstErr=none",
+				"empty load line"
+			)
 		end,
 	},
 }
