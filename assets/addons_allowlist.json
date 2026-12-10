@@ -1,4 +1,20 @@
 {
   "_comment": "Add an upstream add-on id once its textures and license were inspected (AGENTS.md ToS gate). tos_verified must be true; license is required when the upstream entry has none; auto_update follows revision bumps.",
-  "addons": {}
+  "addons": {
+    "altura-geohatia": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "ancestral-wilber": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "battle-island--redesign-": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    }
+  }
 }

@@ -35,7 +35,13 @@
     "lego",
     "transformers",
     "pacman",
-    "pac-man"
+    "pac-man",
+    "among us",
+    "casino"
   ],
-  "blocked_ids": []
+  "blocked_ids": [
+    "among-us",
+    "car-park",
+    "casino-city"
+  ]
 }
