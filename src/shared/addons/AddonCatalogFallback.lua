@@ -6,7 +6,40 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-10T07:48:07Z",
+	updatedAt = "2026-12-10T08:22:26Z",
 	addons = {
+		{
+			id = "addon_battle_island_redesign",
+			type = "arena",
+			name = "Battle Island (Redesign)",
+			designer = "qubodup & Typhon306",
+			license = "CC-BY-SA-3.0",
+			modelAssetId = "134859083586039",
+			iconAssetId = "",
+			description = "--Standard Arena-- The battles on this artificial island are just one tourist attraction Gran Paradiso has to offer. (supports 10 players)",
+			revision = 1,
+		},
+		{
+			id = "addon_ancestral_wilber",
+			type = "kart",
+			name = "Ancestral Wilber",
+			designer = "Auria (& Ludsky)",
+			license = "CC-BY-SA-3.0",
+			modelAssetId = "124728753419238",
+			iconAssetId = "",
+			description = "Ancestral Wilber come back !",
+			revision = 1,
+		},
+		{
+			id = "addon_altura_geohatia",
+			type = "track",
+			name = "Altura Geohatia",
+			designer = "skindoormimiz",
+			license = "CC-BY-4.0",
+			modelAssetId = "109770352936369",
+			iconAssetId = "",
+			description = "A high hill with random cubes dropping, why not?",
+			revision = 1,
+		},
 	},
 }

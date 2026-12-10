@@ -1,3 +1,52 @@
 {
-  "addons": []
+  "addons": [
+    {
+      "addonId": "addon_altura_geohatia",
+      "upstreamId": "altura-geohatia",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "109770352936369",
+      "iconAssetId": "",
+      "status": "published",
+      "updatedAt": "2026-12-10T08:19:05Z",
+      "meta": {
+        "name": "Altura Geohatia",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "A high hill with random cubes dropping, why not?"
+      }
+    },
+    {
+      "addonId": "addon_ancestral_wilber",
+      "upstreamId": "ancestral-wilber",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "124728753419238",
+      "iconAssetId": "",
+      "status": "published",
+      "updatedAt": "2026-12-10T08:17:31Z",
+      "meta": {
+        "name": "Ancestral Wilber",
+        "designer": "Auria (& Ludsky)",
+        "license": "CC-BY-SA-3.0",
+        "description": "Ancestral Wilber come back !"
+      }
+    },
+    {
+      "addonId": "addon_battle_island_redesign",
+      "upstreamId": "battle-island--redesign-",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "134859083586039",
+      "iconAssetId": "",
+      "status": "published",
+      "updatedAt": "2026-12-10T08:22:26Z",
+      "meta": {
+        "name": "Battle Island (Redesign)",
+        "designer": "qubodup & Typhon306",
+        "license": "CC-BY-SA-3.0",
+        "description": "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)"
+      }
+    }
+  ]
 }
