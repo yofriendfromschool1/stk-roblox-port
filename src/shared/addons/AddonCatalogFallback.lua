@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-10T15:51:25Z",
+	updatedAt = "2026-12-10T18:15:15Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -15,7 +15,7 @@ return {
 			designer = "qubodup & Typhon306",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "134859083586039",
-			iconAssetId = "82129177768717",
+			iconAssetId = "109039269818574",
 			description = "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)",
 			revision = 1,
 		},
@@ -37,7 +37,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "116854637457573",
-			iconAssetId = "87982194993400",
+			iconAssetId = "88656666214093",
 			description = "puck field, enjoy",
 			revision = 5,
 		},
@@ -48,7 +48,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "109770352936369",
-			iconAssetId = "76208939833460",
+			iconAssetId = "135642976169389",
 			description = "A high hill with random cubes dropping, why not?",
 			revision = 1,
 		},
