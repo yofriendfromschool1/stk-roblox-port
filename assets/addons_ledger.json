@@ -6,16 +6,15 @@
       "type": "soccer",
       "revision": 5,
       "modelAssetId": "116854637457573",
-      "iconAssetId": "121415798635709",
+      "iconAssetId": "133954826802235",
       "status": "published",
-      "updatedAt": "2026-12-10T08:50:56Z",
+      "updatedAt": "2026-12-10T09:23:03Z",
       "meta": {
         "name": "Advanced Course",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "puck field, enjoy"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_altura_geohatia",
@@ -23,16 +22,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "109770352936369",
-      "iconAssetId": "101175437413920",
+      "iconAssetId": "88442256025121",
       "status": "published",
-      "updatedAt": "2026-12-10T08:52:28Z",
+      "updatedAt": "2026-12-10T09:24:30Z",
       "meta": {
         "name": "Altura Geohatia",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A high hill with random cubes dropping, why not?"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_ancestral_wilber",
@@ -40,16 +38,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "124728753419238",
-      "iconAssetId": "135114728085962",
+      "iconAssetId": "134066213215603",
       "status": "published",
-      "updatedAt": "2026-12-10T08:49:14Z",
+      "updatedAt": "2026-12-10T09:22:01Z",
       "meta": {
         "name": "Ancestral Wilber",
         "designer": "Auria (& Ludsky)",
         "license": "CC-BY-SA-3.0",
         "description": "Ancestral Wilber come back !"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_battle_island_redesign",
@@ -57,16 +54,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "134859083586039",
-      "iconAssetId": "95635401242567",
+      "iconAssetId": "113246101929256",
       "status": "published",
-      "updatedAt": "2026-12-10T08:55:08Z",
+      "updatedAt": "2026-12-10T09:27:23Z",
       "meta": {
         "name": "Battle Island (Redesign)",
         "designer": "qubodup & Typhon306",
         "license": "CC-BY-SA-3.0",
         "description": "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)"
-      },
-      "republish": true
+      }
     }
   ]
 }
