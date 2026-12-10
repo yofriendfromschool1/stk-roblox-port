@@ -3457,6 +3457,34 @@ class TestArenaSoccerExport(unittest.TestCase):
             self.assertEqual(goals[1]["p1"], [-10.0, 0.07, 64.5])
             self.assertFalse(goals[1]["firstGoal"])
 
+    def test_glow_ball_exports_glow_and_own_visual(self) -> None:
+        from tools.stk2rbx.arena_emit_data import ball_visual
+        from tools.stk2rbx.arena_scene import parse_arena_scene
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._track(td, self.TRACK_SOCCER, self.SCENE_SOCCER.format(shape="sphere", extra='glow="18 255 0"'))
+            ball = parse_arena_scene(d / "scene.xml")["ball"]
+            self.assertEqual(ball["glow"], [18, 255, 0])
+            plain = parse_arena_scene(self._track(td + "/p", self.TRACK_SOCCER, self.SCENE_SOCCER.format(shape="sphere", extra="")) / "scene.xml")["ball"]
+            self.assertNotIn("glow", plain)
+
+            repo = Path(td) / "repo"
+            (repo / "assets" / "tracks" / "t").mkdir(parents=True)
+            manifest = {
+                "submeshes": {"AuxSoccerBall_00_ball": {"texture": "ball.png", "meshId": "rbxassetid://1", "meshSize": [1, 2, 3]}},
+                "textures": {"ball.png": "rbxassetid://2", "soccer_ball.png": "rbxassetid://3"},
+            }
+            (repo / "assets" / "tracks" / "t" / "roblox_assets.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(
+                ball_visual("t", ball, repo),
+                {"meshId": "rbxassetid://1", "textureId": "rbxassetid://2", "meshSize": [1.0, 2.0, 3.0]},
+            )
+            # a stock ball (shared soccer_ball.png, no glow) keeps the shared item
+            manifest["submeshes"]["AuxSoccerBall_00_ball"]["texture"] = "soccer_ball.png"
+            (repo / "assets" / "tracks" / "t" / "roblox_assets.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertIsNone(ball_visual("t", plain, repo))
+            self.assertIsNone(ball_visual("t", {"shape": "cylinderY"}, repo))
+
     def test_sphere_ball_geometry_and_defaults(self) -> None:
         from tools.stk2rbx.arena_scene import parse_arena_scene
 

@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ArenaData = require(Shared.track.ArenaData)
 local ItemBoundsData = require(Shared.items.ItemBoundsData)
 local KartBoundsData = require(Shared.kart.KartBoundsData)
 
@@ -375,6 +376,62 @@ function KartAssetHydrator.hydrateTrack(trackId: string): boolean
 		)
 	)
 	return ready
+end
+
+-- A soccer ball with its own look (xr_soccer: green geodesic mesh and texture, scene.xml glow) is published as
+-- ReplicatedStorage.Assets.Items["soccer_ball_<trackId>"] for ArenaPresenter. If the mesh cannot be fetched, the shared
+-- soccer ball is published under that name so the field still has a ball. Returns whether the own mesh was hydrated.
+function KartAssetHydrator.hydrateBallVisual(trackId: string): boolean
+	local data = ArenaData.get(trackId)
+	local visual = if data ~= nil and data.ball ~= nil then data.ball.visual else nil
+	if visual == nil then
+		return false
+	end
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local items = if assets then assets:FindFirstChild("Items") else nil
+	if items == nil then
+		return false
+	end
+	local name = "soccer_ball_" .. trackId
+	if items:FindFirstChild(name) ~= nil then
+		return true
+	end
+	local ok, createdOrErr = getOrFetchMeshTemplate(visual.meshId, Enum.CollisionFidelity.Box)
+	if not ok then
+		warn(
+			string.format(
+				"[OpenKart] Failed to hydrate ball mesh %s for %s: %s",
+				visual.meshId,
+				trackId,
+				tostring(createdOrErr)
+			)
+		)
+		local shared = items:FindFirstChild("soccer_ball")
+		if shared ~= nil and items:FindFirstChild(name) == nil then
+			local fallback = shared:Clone()
+			fallback.Name = name
+			fallback.Parent = items
+		end
+		return false
+	end
+	if items:FindFirstChild(name) ~= nil then
+		return true -- another thread hydrated it while this one waited on the fetch
+	end
+	local main = createdOrErr :: MeshPart
+	main.Name = "Main"
+	main.Anchored = true
+	main.CanCollide = false
+	main.CanTouch = false
+	main.CanQuery = false
+	main.Massless = true
+	main.TextureID = visual.textureId
+	local model = Instance.new("Model")
+	model.Name = name
+	main.Parent = model
+	model.PrimaryPart = main
+	model:SetAttribute("MeshesHydrated", main.MeshSize.Magnitude > 1e-4)
+	model.Parent = items
+	return true
 end
 
 function KartAssetHydrator.hydrateAll(): number

@@ -37,6 +37,8 @@ export type SimBall = {
 	halfExtents: Vec3, -- collision shape half extents (metres)
 	stkRadius: number, -- PhysicalObject::m_radius (soccer AI aiming)
 	meshOffset: Vec3, -- visual mesh offset from the body centre (STK frame)
+	glow: { number }?, -- scene.xml glow="r g b" (0-255)
+	visual: ArenaTypes.BallVisual?, -- own mesh and texture (xr_soccer); nil uses the shared soccer ball
 }
 
 export type SimItem = {
@@ -132,6 +134,8 @@ local function convertBall(b: ArenaTypes.Ball): SimBall
 		halfExtents = { x = half[1], y = half[2], z = half[3] },
 		stkRadius = b.stkRadiusM or half[1],
 		meshOffset = ArenaData.studsToSim(off),
+		glow = b.glow,
+		visual = b.visual,
 	}
 end
 

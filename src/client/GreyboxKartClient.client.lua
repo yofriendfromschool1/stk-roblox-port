@@ -1605,11 +1605,19 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 						end
 					end
 				end
+				local ballMismatch = divergence == nil
+					and not ClientArenaBall.matches(if acked ~= nil then acked.ball else nil, snapshot.ball)
 				local why = RewindGate.reason({
 					divergence = divergence,
 					epochChanged = netGate.epoch ~= ClientNet.epoch(),
-					ballMismatch = divergence == nil
-						and not ClientArenaBall.matches(if acked ~= nil then acked.ball else nil, snapshot.ball),
+					ballMismatch = ballMismatch,
+					ballNear = not ballMismatch or RewindGate.ballWithinReach(
+						netState.pos,
+						netState.linVel,
+						snapshot.ball,
+						#inputHistory * FixedStep.FIXED_DT
+							+ RewindGate.PRECAUTION_MIN_SNAPSHOTS["ball far"] / GreyboxProtocol.SNAPSHOT_RATE_HZ
+					),
 					flyableMandatory = flyableMandatory,
 					flyableAny = flyableAny,
 					kartNearby = kartNearby,

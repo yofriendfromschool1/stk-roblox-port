@@ -5,6 +5,7 @@
 -- the local kart. Also the replay-cost bound a Soccer match with projectiles in the air must keep.
 
 local FlyableReach = require("../src/shared/net/FlyableReach")
+local BallSnapshotGate = require("../src/shared/net/BallSnapshotGate")
 local RewindGate = require("../src/shared/net/RewindGate")
 local WindowStats = require("../src/shared/net/WindowStats")
 
@@ -214,6 +215,66 @@ local tests: { TestCase } = {
 			end
 			_, _, n = WindowStats.roll(w)
 			check(n == WindowStats.MAX_SAMPLES, "bounded at " .. n)
+		end,
+	},
+	{
+		name = "sphere ball mismatch: a ball the kart cannot reach rewinds once per 4 snapshots, a reachable ball every snapshot",
+		fn = function()
+			local budget = RewindGate.newBudget()
+			local rewinds = 0
+			for _ = 1, 120 do
+				local rewind =
+					RewindGate.decide(RewindGate.reason(facts({ ballMismatch = true, ballNear = false })), budget)
+				if rewind then
+					rewinds += 1
+				end
+			end
+			check(rewinds == 30, "far ball rewinds " .. rewinds)
+			budget = RewindGate.newBudget()
+			for _ = 1, 20 do
+				local rewind, deferred =
+					RewindGate.decide(RewindGate.reason(facts({ ballMismatch = true, ballNear = true })), budget)
+				check(rewind and not deferred, "reachable ball must rewind every snapshot")
+			end
+			check(RewindGate.reason(facts({ ballMismatch = true })) == "ball", "unknown reach counts as near")
+			check(
+				RewindGate.reason(facts({ ballMismatch = true, ballNear = false, flyableMandatory = true }))
+					== "projectile near",
+				"a mandatory projectile still wins"
+			)
+			check(RewindGate.reason(facts({ divergence = "pose", ballMismatch = true, ballNear = false })) == "pose")
+		end,
+	},
+	{
+		name = "ballWithinReach: bumper margin plus both speeds over the replay window",
+		fn = function()
+			local kart, still = { 0, 0, 0 }, { 0, 0, 0 }
+			local ball = { 15, 0, 0, 0, 0, 0 }
+			check(not RewindGate.ballWithinReach(kart, still, ball, 0.3), "15 m, nothing moving")
+			check(RewindGate.ballWithinReach(kart, { 40, 0, 0 }, ball, 0.3), "kart at 40 m/s covers 12 m + 4 m margin")
+			check(RewindGate.ballWithinReach(kart, still, { 15, 0, 0, -60, 0, 0 }, 0.3), "ball rolling in at 60 m/s")
+			check(RewindGate.ballWithinReach(kart, still, { 3, 50, 0, 0, 0, 0 }, 0.3), "height is ignored")
+			check(RewindGate.ballWithinReach(kart, still, nil, 0.3), "no ball in the snapshot counts as near")
+		end,
+	},
+	{
+		name = "BallSnapshotGate: a dribbled ball forces one snapshot at contact start, not one per 120 Hz tick",
+		fn = function()
+			local gate = BallSnapshotGate.new()
+			local forced = 0
+			for tick = 100, 219 do -- one second of continuous contact
+				if BallSnapshotGate.shouldForce(gate, true, tick) then
+					forced += 1
+				end
+			end
+			check(forced == 1, "continuous contact forced " .. forced)
+			check(not BallSnapshotGate.shouldForce(gate, false, 220))
+			check(BallSnapshotGate.shouldForce(gate, true, 221), "a fresh contact forces again")
+			check(BallSnapshotGate.shouldForce(gate, true, 221), "same tick, second check (projectile hit) agrees")
+			check(not BallSnapshotGate.shouldForce(gate, true, 222), "next tick of the same contact")
+			check(BallSnapshotGate.shouldForce(gate, true, 230), "bounced off and hit again")
+			BallSnapshotGate.reset(gate)
+			check(BallSnapshotGate.shouldForce(gate, true, 231), "reset forgets the contact")
 		end,
 	},
 }

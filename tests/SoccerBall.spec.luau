@@ -3,6 +3,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Soccer ball / hockey puck physics: bounce, wall deflection, kart kick, slide vs roll, determinism.
 
+local ArenaData = require("../src/shared/track/ArenaData")
 local ArenaModeTuning = require("../src/shared/race/modes/ArenaModeTuning")
 local BallWorld = require("./support/BallWorld")
 local KartSolver = require("../src/shared/sim/KartSolver")
@@ -103,6 +104,57 @@ local tests: { TestCase } = {
 			SoccerBall.setEnabled(b, true)
 			run(b, 0.5)
 			check(b.pos.y < 5)
+		end,
+	},
+	{
+		name = "per-track restitution drives the bounce: xr_soccer rebounds like oasis (0.6), lasdunassoccer (0.3) lower",
+		fn = function()
+			-- the scene.xml restitution of each sphere field flows through ArenaData into the 120 Hz solver
+			local function reboundSpeed(trackId: string): (number, number)
+				local arena = ArenaData.get(trackId)
+				check(arena ~= nil and arena.ball ~= nil, trackId .. " has a ball")
+				local spec: any = table.clone((arena :: any).ball)
+				spec.pos = { x = 0, y = 3, z = 0 }
+				local b = SoccerBall.create(spec)
+				SoccerBall.setEnabled(b, true)
+				local impactV, rebound, bounced = 0.0, 0.0, false
+				for _ = 1, 400 do
+					local before = b.linVel.y
+					SoccerBall.step(b, WORLD, DT)
+					if not bounced and before < -1 and b.linVel.y > 0 then
+						bounced = true
+						impactV = -before
+					end
+					if bounced then
+						rebound = math.max(rebound, b.linVel.y)
+					end
+				end
+				check(bounced, trackId .. " bounces")
+				return rebound / impactV, spec.restitution
+			end
+			local xr, xrRest = reboundSpeed("xr_soccer")
+			local oasis, oasisRest = reboundSpeed("oasis")
+			local dunas, dunasRest = reboundSpeed("lasdunassoccer")
+			-- STK 1.5 rev 18627 stk-assets/tracks/xr_soccer/scene.xml:L5, oasis/scene.xml:L18, lasdunassoccer/scene.xml:L12
+			check(xrRest == 0.6 and oasisRest == 0.6 and dunasRest == 0.3, "exported restitutions")
+			approx(xr, oasis, 0.01, "xr_soccer rebounds like oasis")
+			check(
+				xr > dunas * 1.5,
+				string.format("xr_soccer %.3f must clearly out-bounce lasdunassoccer %.3f", xr, dunas)
+			)
+		end,
+	},
+	{
+		name = "xr_soccer ball carries its own mesh, texture and green glow; stock soccer balls and the puck do not",
+		fn = function()
+			local xr: any = (ArenaData.get("xr_soccer") :: any).ball
+			check(xr.visual ~= nil and xr.visual.meshId == "rbxassetid://134892108288272", "own mesh")
+			check(xr.visual.textureId == "rbxassetid://105820366213831", "own texture")
+			check(xr.glow ~= nil and xr.glow[1] == 18 and xr.glow[2] == 255 and xr.glow[3] == 0, "glow 18 255 0")
+			for _, id in { "oasis", "lasdunassoccer", "icy_soccer_field", "hole_drop" } do
+				local ball: any = (ArenaData.get(id) :: any).ball
+				check(ball.visual == nil and ball.glow == nil, id .. " keeps the stock look")
+			end
 		end,
 	},
 	{

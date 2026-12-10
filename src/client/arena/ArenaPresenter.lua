@@ -89,10 +89,26 @@ local function clearBall(ctrl: Controller)
 	ctrl.ballKey = ""
 end
 
-local function createSoccerBallMesh(spec: ArenaData.SimBall): MeshPart?
+-- The glowing balls (xr_soccer scene.xml glow="18 255 0") light the field around them in their own colour.
+local function applyBallGlow(part: MeshPart, glow: { number })
+	local colour = Color3.fromRGB(glow[1], glow[2], glow[3])
+	-- Neon draws the texture at full brightness: the black faces stay dark and the green lines glow.
+	part.Material = Enum.Material.Neon
+	local light = Instance.new("PointLight")
+	light.Name = "BallGlow"
+	light.Color = colour
+	light.Brightness = 1.5
+	light.Range = 14
+	light.Shadows = false
+	light.Parent = part
+end
+
+local function createSoccerBallMesh(trackId: string, spec: ArenaData.SimBall): MeshPart?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local items = if assets then assets:FindFirstChild("Items") else nil
-	local template = if items then items:FindFirstChild("soccer_ball") else nil
+	local template = if items
+		then items:FindFirstChild(if spec.visual ~= nil then "soccer_ball_" .. trackId else "soccer_ball")
+		else nil
 	if not (template and template:IsA("Model")) then
 		return nil
 	end
@@ -117,6 +133,9 @@ local function createSoccerBallMesh(spec: ArenaData.SimBall): MeshPart?
 	part.Material = Enum.Material.SmoothPlastic
 	part.Color = Color3.fromRGB(255, 255, 255)
 	part.Reflectance = 0
+	if spec.glow ~= nil then
+		applyBallGlow(part, spec.glow)
+	end
 	local d = spec.halfExtents.x * 2
 	local ms = part.MeshSize
 	local maxAxis = math.max(ms.X, ms.Y, ms.Z)
@@ -154,7 +173,7 @@ local function ensureBall(ctrl: Controller, trackId: string)
 		puck.Color = Color3.fromRGB(36, 40, 48)
 		part = puck
 	else
-		local meshPart = createSoccerBallMesh(spec)
+		local meshPart = createSoccerBallMesh(trackId, spec)
 		if meshPart == nil then
 			-- Wait for server boot hydration to replicate before creating the soccer ball visual.
 			return
