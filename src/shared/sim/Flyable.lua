@@ -613,6 +613,14 @@ end
 -- Physical objects of the current Flyable.step (nil outside a step): explosions push them too.
 local activeObjects: { ObjectProxy }? = nil
 
+-- Server-only observer for achievements (achievements_status.cpp:L631 addKartHit; bowling/cake hit counters). Never
+-- set on clients, so predicted copies of the sim stay side-effect free.
+local hitObserver: ((ownerId: number, victimId: number, kind: string) -> ())? = nil
+
+function Flyable.setHitObserver(fn: ((ownerId: number, victimId: number, kind: string) -> ())?)
+	hitObserver = fn
+end
+
 local function triggerExplosionHit(
 	entry: FlyableEntry,
 	directKart: KartProxy?,
@@ -661,6 +669,9 @@ local function triggerExplosionHit(
 				k.onShieldHit()
 			else
 				k.onExplode(isDirect, worldTicks, entry.ownerId)
+				if hitObserver ~= nil and k.id ~= entry.ownerId then
+					hitObserver(entry.ownerId, k.id, entry.kind)
+				end
 			end
 		end
 	end

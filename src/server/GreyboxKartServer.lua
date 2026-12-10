@@ -23,6 +23,7 @@ local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
 local GhostCodec = require(Shared.replay.GhostCodec)
 local GhostRecorder = require(Shared.replay.GhostRecorder)
+local AchievementService = require("./AchievementService")
 local GhostStore = require("./GhostStore")
 local GhostStoreCore = require(Shared.replay.GhostStoreCore)
 local RankingEngine = require(Shared.ranking.RankingEngine)
@@ -657,6 +658,11 @@ function GreyboxKartServer.start()
 	SettingsStore.bindRemotes(remotesFolder)
 	GhostStore.bindRemotes(remotesFolder)
 	RankingStore.bindRemotes(remotesFolder)
+	AchievementService.start(remotesFolder)
+	-- Bowling / cake hits credit the owner (achievements_status.cpp:L631 addKartHit); server-only observer.
+	Flyable.setHitObserver(function(ownerId: number, victimId: number, kind: string)
+		AchievementService.onKartHit(ownerId, kind, tostring(victimId))
+	end)
 
 	local sessionCommandRemote = Instance.new("RemoteEvent")
 	sessionCommandRemote.Name = "SessionCommand"
@@ -825,6 +831,9 @@ function GreyboxKartServer.start()
 	local modeDirector = ModeDirector.new()
 	local ftlLeaderHitLatched = false
 	local modeLastFinish: { order: { string }, times: { [string]: number } }? = nil
+	-- Achievement bookkeeping (one local: this function is close to the Luau local-variable limit).
+	local ach: { ghostSlots: { { totalTimeMs: number? } }?, prev: { [Player]: { held: number, count: number, skid: string } } } =
+		{ ghostSlots = nil, prev = {} }
 	local eggBestTime: number? = nil
 	local eggNewBest = false
 	local modeBroadcastAccum = 0.0
@@ -1266,6 +1275,26 @@ function GreyboxKartServer.start()
 		eggNewBest = false
 		eggBestTime = nil
 		if rt == "EASTER_EGG_HUNT" and requestingPlayer ~= nil then
+		do
+			-- World::reset: a new race (or restart) clears the per-race counters; an open race counts as aborted.
+			local aiTotal = if hasAI or MenuFlow.isArenaRaceType(rt) then sessionConfig.aiCount else 0
+			local ghostRun = rt == "TIME_TRIAL" and sessionConfig.ghostSlots ~= nil and #sessionConfig.ghostSlots > 0
+			-- OpenKart time trials have no AI karts: ghost opponents stand in for them (docs/divergences.md).
+			ach.ghostSlots = if ghostRun then sessionConfig.ghostSlots :: any else nil
+			if ghostRun then
+				aiTotal = #(sessionConfig.ghostSlots :: any)
+			end
+			for _, achEntry in entries do
+				AchievementService.onRaceStart(achEntry.player.UserId, {
+					raceType = rt,
+					difficulty = sessionConfig.difficulty,
+					trackId = sessionConfig.trackId,
+					ghost = ghostRun,
+					numKarts = playerTotal + (if rt == "TIME_TRIAL" then 0 else aiTotal),
+					numAIs = aiTotal,
+				})
+			end
+		end
 			eggBestTime =
 				EggHuntRecords.getBest(requestingPlayer.UserId, sessionConfig.trackId, sessionConfig.difficulty)
 		end
@@ -3489,6 +3518,11 @@ function GreyboxKartServer.start()
 						-- A goal reset teleports the kart: the client snaps to it instead of reconciling.
 						local st = arena.stateBySid[ev.id]
 						for _, e in entries do
+					if ev.kind == "goal" and ev.correct == true and type(ev.scorerId) == "string" then
+						AchievementService.onSoccerGoal(tonumber(ev.scorerId) or 0)
+					elseif ev.kind == "capture" and type(ev.id) == "string" then
+						AchievementService.onCtfCapture(tonumber(ev.id) or 0)
+					end
 							if e.state == st then
 								e.resetSeq += 1
 							end
@@ -3504,6 +3538,16 @@ function GreyboxKartServer.start()
 			-- Debug label for the rescue log (KartSolver.debugDrop): which trigger fired.
 			local function rescueReason(
 				kState: KartSolver.KartState,
+						for i, sid in ev.order do
+							local uidNum = tonumber(sid)
+							if uidNum ~= nil and uidNum > 0 then
+								AchievementService.onRaceEnd(uidNum, {
+									finished = true,
+									position = i,
+									won = i == 1,
+								})
+							end
+						end
 				stuck: boolean,
 				edge: boolean,
 				requested: boolean
@@ -4146,6 +4190,37 @@ function GreyboxKartServer.start()
 					CheckTrigger.stepKart(
 						trackTriggerWorld,
 						tostring(kartId),
+				if entry.player.UserId ~= 0 then
+					-- Achievement events derived from authoritative state transitions (never client-reported).
+					local achUid = entry.player.UserId
+					local achSt = entry.state
+					for _, achEv in events do
+						if achEv.isBanana then
+							AchievementService.onBananaHit(achUid)
+						end
+					end
+					local achPrev = ach.prev[entry.player]
+					if achPrev ~= nil and racePhase == "RACE_PHASE" then
+						if
+							achPrev.held ~= ItemTuning.POWERUP_NONE
+							and (
+								achSt.heldPowerup == ItemTuning.POWERUP_NONE
+								or (achSt.heldPowerup == achPrev.held and achSt.heldPowerupCount < achPrev.count)
+							)
+						then
+							AchievementService.onPowerupUsed(achUid)
+						end
+						if
+							achPrev.skid == "SKID_NONE"
+							and achSt.skid.state ~= "SKID_NONE"
+							and achSt.skid.state ~= "SKID_BREAK"
+						then
+							AchievementService.onSkid(achUid)
+						end
+					end
+					ach.prev[entry.player] =
+						{ held = achSt.heldPowerup, count = achSt.heldPowerupCount, skid = achSt.skid.state }
+				end
 						KartSolver.getCheckPrevPos(entry.state),
 						entry.state.pos,
 						raceTick
@@ -4160,6 +4235,40 @@ function GreyboxKartServer.start()
 					)
 					KartSolver.updateLastRescuePose(
 						entry.state,
+					if entry.player.UserId ~= 0 then
+						if pLapTicks ~= nil and pLapTicks > 0 then
+							AchievementService.onLapEnd(entry.player.UserId)
+						end
+						if finNow then
+							local finPos = rankById[tostring(kartId)] or 1
+							local finAIs = if sessionConfig.raceType == "TIME_TRIAL"
+								then (if ach.ghostSlots ~= nil then #ach.ghostSlots else 0)
+								else sessionConfig.aiCount
+							local finTimeMs = RaceState.getRaceElapsedSec(entry.state.race.finishTick) * 1000
+							local beat = false
+							if ach.ghostSlots ~= nil then
+								-- Time trial: the player's place is 1 + the ghosts that were faster.
+								local slower = 0
+								for _, gs in ach.ghostSlots do
+									if gs.totalTimeMs ~= nil and gs.totalTimeMs <= finTimeMs then
+										slower += 1
+									end
+								end
+								finPos = 1 + slower
+								beat = slower == 0
+							end
+							local trackDefaultLaps = TrackRegistry.get(sessionConfig.trackId).defaultLaps
+							AchievementService.onRaceEnd(entry.player.UserId, {
+								finished = true,
+								position = finPos,
+								laps = sessionConfig.laps,
+								defaultLaps = trackDefaultLaps,
+								reverse = sessionConfig.reverse == true,
+								numAIs = finAIs,
+								beatGhost = beat,
+							})
+						end
+					end
 						activeTrack.checkpoints,
 						activeTrack.drivelineQuadCenters,
 						worldQuery,
@@ -4281,6 +4390,15 @@ function GreyboxKartServer.start()
 						table.insert(participantsList, {
 							userId = rp.userId,
 							displayName = rp.displayName,
+					if modeDirector.gp ~= nil and GrandPrix.isFinished(modeDirector.gp) then
+						for _, gpEntry in entries do
+							AchievementService.onGpFinished(
+								gpEntry.player.UserId,
+								modeDirector.gp.cup.id,
+								sessionConfig.difficulty
+							)
+						end
+					end
 							isAI = false,
 							isEliminated = rp.eliminated or not rp.finished,
 							timeSec = rp.finishTimeSec,
@@ -4313,6 +4431,11 @@ function GreyboxKartServer.start()
 									eliminated = d.eliminated,
 								}
 							end
+						for _, rankedHuman in humans do
+							if not rankedHuman.isEliminated then
+								AchievementService.onRankedFinished(rankedHuman.userId)
+							end
+						end
 							broadcastLobbyState(nil)
 							RankingStore.broadcastProfiles(nil, extraSummaries)
 							RankingStore.broadcastRaceResult({
@@ -4392,6 +4515,11 @@ function GreyboxKartServer.start()
 							for vsid, vst in arena.stateBySid do
 								local eff = vst.itemEffect.effectType
 								if
+			-- Effect types before the swatter pass, to credit squashed victims to the swinging human.
+			local swatterPreEffects: { [any]: number } = {}
+			for _, cpPre in sortedSwatterAttackers do
+				swatterPreEffects[cpPre] = cpPre.state.itemEffect.effectType
+			end
 									attackerSid ~= nil
 									and vsid ~= attackerSid
 									and eff ~= (arena.prevEffect[vsid] or 0)
@@ -4406,6 +4534,13 @@ function GreyboxKartServer.start()
 						end
 					end
 				end
+						for _, victimCp in sortedSwatterAttackers do
+							local effNow = victimCp.state.itemEffect.effectType
+							if victimCp ~= attackerCp and effNow ~= swatterPreEffects[victimCp] and effNow ~= 0 then
+								AchievementService.onKartHit(attackerCp.id, "swatter", tostring(victimCp.id))
+							end
+							swatterPreEffects[victimCp] = effNow
+						end
 			end
 
 			if arena.session ~= nil then

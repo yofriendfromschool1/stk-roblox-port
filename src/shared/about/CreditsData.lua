@@ -1524,6 +1524,12 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
 		scope = "package-level / per-file",
 	},
+	{
+		asset = "assets/gui/menu/{cup_bronze,cup_silver,cup_platinum}.png & assets/badge_icons/*.png (achievement and Grand Prix cup tiers, Roblox Badge icons)",
+		author = "SuperTuxKart dev team (art by onyum, DEP-5 wildcard *.png)",
+		license = "CC-BY-SA 3.0+",
+		scope = "package-level",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

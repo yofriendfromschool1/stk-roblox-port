@@ -24,9 +24,12 @@ local MenuBackdrop = require("./MenuBackdrop")
 local GrandPrixData = require(Shared.race.modes.GrandPrixData)
 local GhostPickerPanel = require("./GhostPickerPanel")
 local MenuFlow = require(Shared.menu.MenuFlow)
+local AchievementViewModel = require(Shared.achievements.AchievementViewModel)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local OptionsPanel = require("./OptionsPanel")
 local RankingEngine = require(Shared.ranking.RankingEngine)
+local AchievementsPanel = require("./AchievementsPanel")
+local ClientAchievementState = require("../ClientAchievementState")
 local RankingsPanel = require("./RankingsPanel")
 local ResponsiveMath = require(Shared.ui.ResponsiveMath)
 local ResponsiveUI = require("../ui/ResponsiveUI")
@@ -68,10 +71,14 @@ local function minTargetUnits(scale: number): Vector2
 	return Vector2.new(px, px)
 end
 local rankingsPanelApplyLayout: (() -> ())? = nil
+local achievementsPanelApplyLayout: (() -> ())? = nil
 local addonsPanelApplyLayout: (() -> ())? = nil
 local responsive = ResponsiveUI.bindScaledRoot(menuSafeRoot, gui, function(info)
 	for _, constraint in minTargetConstraints do
 		constraint.MinSize = minTargetUnits(info.scale)
+	end
+	if achievementsPanelApplyLayout ~= nil then
+		achievementsPanelApplyLayout()
 	end
 	if rankingsPanelApplyLayout ~= nil then
 		rankingsPanelApplyLayout()
@@ -451,6 +458,14 @@ local rankingsPanel = RankingsPanel.create(rankingsScreen, trackConn, enforceMin
 end)
 rankingsPanelApplyLayout = rankingsPanel.applyLayout
 
+-- Screen: ACHIEVEMENTS & cup trophies (server-authoritative snapshot, src/server/AchievementService.lua)
+local achievementsScreen = makeScreenFrame("Screen_ACHIEVEMENTS")
+makeHeader(achievementsScreen, "Achievements")
+local achievementsPanel = AchievementsPanel.create(achievementsScreen, trackConn, enforceMinTarget, function()
+	return responsive.info().class
+end)
+achievementsPanelApplyLayout = achievementsPanel.applyLayout
+
 -- Screen 10: ADD-ONS (official STK add-ons streamed on demand; src/server/AddonService.lua)
 local addonsScreen = makeScreenFrame("Screen_ADDONS")
 makeHeader(addonsScreen, "Add-Ons")
@@ -472,6 +487,7 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 	OPTIONS = optionsScreen,
 	ABOUT = aboutScreen,
 	RANKINGS = rankingsScreen,
+	ACHIEVEMENTS = achievementsScreen,
 	ADDONS = addonsScreen,
 }
 
@@ -595,6 +611,8 @@ local function renderScreen()
 		optionsPanel.refresh()
 	elseif menuState.screen == "RANKINGS" then
 		rankingsPanel.refresh(false)
+	elseif menuState.screen == "ACHIEVEMENTS" then
+		achievementsPanel.refresh()
 	elseif menuState.screen == "ADDONS" then
 		addonsPanel.refresh(false)
 	end
@@ -620,15 +638,19 @@ makeMainBottomBtn("RankingsBtn", "Rankings", "ModeGP", 1, function()
 	MenuFlow.openRankings(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AddonsBtn", "Add-Ons", "MainRace", 2, function()
+makeMainBottomBtn("AchievementsBtn", "Achievements", "CupGold", 2, function()
+	MenuFlow.openAchievements(menuState)
+	renderScreen()
+end)
+makeMainBottomBtn("AddonsBtn", "Add-Ons", "MainRace", 3, function()
 	MenuFlow.openAddons(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 3, function()
+makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 4, function()
 	MenuFlow.openOptions(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AboutBtn", "About", "MainAbout", 4, function()
+makeMainBottomBtn("AboutBtn", "About", "MainAbout", 5, function()
 	MenuFlow.openAbout(menuState)
 	renderScreen()
 end)
@@ -652,6 +674,7 @@ makeBackButton(configScreen, goBack)
 makeBackButton(optionsScreen, goBack)
 makeBackButton(aboutScreen, goBack)
 makeBackButton(rankingsScreen, goBack)
+makeBackButton(achievementsScreen, goBack)
 
 local function refreshPlayerNameBar()
 	local prof = ClientRankingState.getLocalProfile()
@@ -1028,6 +1051,37 @@ for cupIdx, cup in ipairs(GrandPrixData) do
 	cupCards[cup.id] = card
 end
 
+-- Earned Bronze / Silver / Gold / Platinum cup icon on each cup card (best difficulty completed, never downgraded).
+local function updateCupTierBadges()
+	local cups = ClientAchievementState.getSnapshot().cups or {}
+	for cupId, card in pairs(cupCards) do
+		local tier = cups[cupId]
+		local badge = card:FindFirstChild("CupTierBadge")
+		if tier == nil then
+			if badge ~= nil then
+				badge:Destroy()
+			end
+		else
+			if badge == nil or not badge:IsA("ImageLabel") then
+				local img = Instance.new("ImageLabel")
+				img.Name = "CupTierBadge"
+				img.BackgroundTransparency = 1
+				img.AnchorPoint = Vector2.new(1, 0)
+				img.Position = UDim2.new(1, -6, 0, 6)
+				img.Size = UDim2.fromOffset(44, 44)
+				img.ScaleType = Enum.ScaleType.Fit
+				img.ZIndex = 30
+				img.Parent = card
+				badge = img
+			end
+			local iconKey = AchievementViewModel.TIER_ICON_KEY[tier] or "CupBronze"
+			ClassicSkin.setMenuIcon(badge :: ImageLabel, iconKey)
+		end
+	end
+end
+ClientAchievementState.onChanged(updateCupTierBadges)
+ClientAchievementState.init()
+
 local addonTracksOnly = false
 local addonTrackPill = ClassicSkin.makeGlassButton(
 	trackScreen,
@@ -1065,6 +1119,10 @@ refreshTrackGrid = function()
 	end
 	for _, card in pairs(cupCards) do
 		card.Visible = choosingCupPending
+	end
+	if choosingCupPending then
+		updateCupTierBadges()
+		ClientAchievementState.refresh()
 	end
 	local _ = choosingCup
 end

@@ -369,6 +369,11 @@ GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/menu/mode_easter.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/menu/mode_ftl.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/menu/cup_gold.png", "assets/gui/menu/roblox_assets.json"),
+    # Achievement / Grand Prix cup tiers (data/gui/icons/{cup_bronze,cup_silver,cup_platinum}.png, CC-BY-SA 3.0+ via the
+    # icons licenses.txt `*.png` wildcard). Inspected: plain trophy artwork, no text, URLs or logos.
+    ("assets/gui/menu/cup_bronze.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/cup_silver.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/cup_platinum.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/cartoon/mode_easter.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/mode_ftl.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/cup_gold.png", "assets/gui/cartoon/roblox_assets.json"),

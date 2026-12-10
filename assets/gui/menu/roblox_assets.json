@@ -41,6 +41,9 @@
     "mode_easter.png": "rbxassetid://119291893306826",
     "mode_ftl.png": "rbxassetid://70671060539265",
     "cup_gold.png": "rbxassetid://104235313237827",
+    "cup_bronze.png": "rbxassetid://71417335208956",
+    "cup_silver.png": "rbxassetid://122053665194805",
+    "cup_platinum.png": "rbxassetid://125878415557938",
     "mode_soccer.png": "rbxassetid://100660771420299",
     "mode_3strikes.png": "rbxassetid://125720336519084",
     "mode_weapons.png": "rbxassetid://133969761112915",
@@ -69,7 +72,10 @@
     "mode_soccer.png": "97634168147612",
     "mode_3strikes.png": "93253211243837",
     "mode_weapons.png": "127393152180705",
-    "soccer_ball_normal.png": "77939111380608"
+    "soccer_ball_normal.png": "77939111380608",
+    "cup_bronze.png": "78742015810725",
+    "cup_silver.png": "139622547914592",
+    "cup_platinum.png": "114348348830243"
   },
   "tosVerified": [
     "menu_find_server.png",
@@ -81,6 +87,9 @@
     "mode_easter.png",
     "mode_ftl.png",
     "cup_gold.png",
+    "cup_bronze.png",
+    "cup_silver.png",
+    "cup_platinum.png",
     "mode_soccer.png",
     "mode_3strikes.png",
     "mode_weapons.png",

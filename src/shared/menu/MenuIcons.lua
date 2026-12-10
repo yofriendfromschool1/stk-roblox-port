@@ -30,6 +30,11 @@ local MenuIcons = {
 	ModeFTL = "rbxassetid://70671060539265",
 	ModeEaster = "rbxassetid://119291893306826",
 	ModeGP = "rbxassetid://104235313237827",
+	-- Achievement / cup tiers (data/gui/icons/cup_*.png); CupGold is the same art as ModeGP
+	CupBronze = "rbxassetid://71417335208956",
+	CupSilver = "rbxassetid://122053665194805",
+	CupGold = "rbxassetid://104235313237827",
+	CupPlatinum = "rbxassetid://125878415557938",
 	-- Arena modes (race_manager.hpp:L174-L178): soccer, 3 strikes, and mode_weapons for both Free For All and CTF
 	ModeSoccer = "rbxassetid://100660771420299",
 	Mode3Strikes = "rbxassetid://125720336519084",

@@ -1,0 +1,75 @@
+--!strict
+-- src/shared/achievements/BadgeConfig.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Achievement id -> Roblox Badge id. A missing entry (nil) means "no Roblox Badge yet": the achievement still unlocks
+-- in game. After creating each badge on the Creator Dashboard, uncomment its line and paste the real badge id
+-- (names, descriptions and icons: docs/roblox-badges-checklist.md, assets/badge_icons/). Players who already earned an
+-- achievement are awarded newly configured badges the next time they join (AchievementService retro sync).
+-- Achievement "10" (It's secret) has no goals upstream and never unlocks, so it has no badge.
+
+local ids: { [string]: number } = {
+	-- ["1"] = 0,
+	-- ["2"] = 0,
+	-- ["3"] = 0,
+	-- ["4"] = 0,
+	-- ["5"] = 0,
+	-- ["6"] = 0,
+	-- ["7"] = 0,
+	-- ["8"] = 0,
+	-- ["9"] = 0,
+	-- ["11"] = 0,
+	-- ["12"] = 0,
+	-- ["trophy_bronze"] = 0,
+	-- ["trophy_silver"] = 0,
+	-- ["trophy_gold"] = 0,
+	-- ["trophy_platinum"] = 0,
+	-- ["first_win"] = 0,
+	-- ["ranked_debut"] = 0,
+	-- ["soccer_hat_trick"] = 0,
+	-- ["ctf_capture"] = 0,
+	-- ["ghost_beater"] = 0,
+	-- ["battle_victor"] = 0,
+	-- ["platinum_master"] = 0,
+}
+
+local BadgeConfig = {}
+
+-- Ids that should get a Roblox Badge, in checklist order.
+BadgeConfig.BADGEABLE = table.freeze({
+	"1",
+	"2",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"11",
+	"12",
+	"trophy_bronze",
+	"trophy_silver",
+	"trophy_gold",
+	"trophy_platinum",
+	"first_win",
+	"ranked_debut",
+	"soccer_hat_trick",
+	"ctf_capture",
+	"ghost_beater",
+	"battle_victor",
+	"platinum_master",
+})
+
+function BadgeConfig.get(achievementId: string): number?
+	local id = ids[achievementId]
+	if type(id) == "number" and id > 0 then
+		return id
+	end
+	return nil
+end
+
+function BadgeConfig.hasBadge(achievementId: string): boolean
+	return BadgeConfig.get(achievementId) ~= nil
+end
+
+return BadgeConfig

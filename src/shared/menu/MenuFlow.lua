@@ -26,6 +26,7 @@ export type Screen =
 	| "OPTIONS"
 	| "ABOUT"
 	| "RANKINGS"
+	| "ACHIEVEMENTS"
 	| "ADDONS"
 
 export type PlayMode = "SINGLEPLAYER" | "LOCAL_2P" | "ONLINE"
@@ -702,6 +703,13 @@ function MenuFlow.openRankings(state: MenuState): ()
 	state.screen = "RANKINGS"
 end
 
+function MenuFlow.openAchievements(state: MenuState): ()
+	if state.screen ~= "ACHIEVEMENTS" then
+		state.previousScreen = state.screen
+	end
+	state.screen = "ACHIEVEMENTS"
+end
+
 function MenuFlow.openAddons(state: MenuState): ()
 	if state.screen ~= "ADDONS" then
 		state.previousScreen = state.screen
@@ -766,11 +774,13 @@ function MenuFlow.back(state: MenuState): ()
 		state.screen == "OPTIONS"
 		or state.screen == "ABOUT"
 		or state.screen == "RANKINGS"
+		or state.screen == "ACHIEVEMENTS"
 		or state.screen == "ADDONS"
 	then
 		state.screen = if state.previousScreen == "OPTIONS"
 				or state.previousScreen == "ABOUT"
 				or state.previousScreen == "RANKINGS"
+				or state.previousScreen == "ACHIEVEMENTS"
 				or state.previousScreen == "ADDONS"
 			then "MENU"
 			else state.previousScreen
