@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-10T08:22:26Z",
+	updatedAt = "2026-12-10T08:55:08Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -15,7 +15,7 @@ return {
 			designer = "qubodup & Typhon306",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "134859083586039",
-			iconAssetId = "",
+			iconAssetId = "95635401242567",
 			description = "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)",
 			revision = 1,
 		},
@@ -26,9 +26,20 @@ return {
 			designer = "Auria (& Ludsky)",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "124728753419238",
-			iconAssetId = "",
+			iconAssetId = "135114728085962",
 			description = "Ancestral Wilber come back !",
 			revision = 1,
+		},
+		{
+			id = "addon_advanced_course",
+			type = "soccer",
+			name = "Advanced Course",
+			designer = "skindoormimiz",
+			license = "CC-BY-4.0",
+			modelAssetId = "116854637457573",
+			iconAssetId = "121415798635709",
+			description = "puck field, enjoy",
+			revision = 5,
 		},
 		{
 			id = "addon_altura_geohatia",
@@ -37,7 +48,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "109770352936369",
-			iconAssetId = "",
+			iconAssetId = "101175437413920",
 			description = "A high hill with random cubes dropping, why not?",
 			revision = 1,
 		},
