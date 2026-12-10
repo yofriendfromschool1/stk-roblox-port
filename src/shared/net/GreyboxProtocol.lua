@@ -99,6 +99,10 @@ export type SnapshotNetInfo = {
 	epoch: number,
 	echoMs: number?,
 	holdMs: number,
+	-- Cumulative server input-buffer counters (ticks held on the last input, inputs that arrived after their tick),
+	-- sent as two wrapping bytes; nil when the packet does not carry them.
+	missed: number?,
+	late: number?,
 }
 
 export type SnapshotExtra = {
@@ -162,6 +166,7 @@ local BALL_BYTES = 36
 local NO_ECHO = 65535
 local EXT_BALL = 1
 local EXT_SPECTATOR = 2
+local EXT_INPUT_STATS = 4 -- two bytes after the ball block: missed % 256, late % 256
 local VELOCITY_SCALE = 100 -- 0.01 m/s steps
 local STEER_SCALE = 10000
 local BALL_SPIN_SCALE = 200 -- 0.005 rad/s steps
@@ -776,6 +781,11 @@ function GreyboxProtocol.packSnapshot(
 	if ball ~= nil then
 		totalBytes += BALL_BYTES
 	end
+	local netForStats = if extra ~= nil then extra.net else nil
+	local hasInputStats = netForStats ~= nil and netForStats.missed ~= nil and netForStats.late ~= nil
+	if hasInputStats then
+		totalBytes += 2
+	end
 
 	local buf = buffer.create(totalBytes)
 	local off = 0
@@ -799,12 +809,19 @@ function GreyboxProtocol.packSnapshot(
 	buffer.writeu8(
 		buf,
 		off + 6,
-		(if ball ~= nil then EXT_BALL else 0) + (if extra ~= nil and extra.spectator == true then EXT_SPECTATOR else 0)
+		(if ball ~= nil then EXT_BALL else 0)
+			+ (if extra ~= nil and extra.spectator == true then EXT_SPECTATOR else 0)
+			+ (if hasInputStats then EXT_INPUT_STATS else 0)
 	)
 	off += 7
 	if ball ~= nil then
 		writeBall(buf, off, ball)
 		off += BALL_BYTES
+	end
+	if hasInputStats and net ~= nil then
+		buffer.writeu8(buf, off, (net.missed :: number) % 256)
+		buffer.writeu8(buf, off + 1, (net.late :: number) % 256)
+		off += 2
 	end
 
 	-- 13 f64 kinematics for exact deterministic replay (104 B)
@@ -1210,6 +1227,14 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		end
 		ball = readBall(buf, off)
 		off += BALL_BYTES
+	end
+	if bit32.btest(extFlags, EXT_INPUT_STATS) then
+		if off + 2 > bufLen then
+			return nil
+		end
+		netInfo.missed = buffer.readu8(buf, off)
+		netInfo.late = buffer.readu8(buf, off + 1)
+		off += 2
 	end
 
 	local pos = { buffer.readf64(buf, off), buffer.readf64(buf, off + 8), buffer.readf64(buf, off + 16) }

@@ -14,6 +14,7 @@ local InputRedundancy = require(Shared.net.InputRedundancy)
 local JitterEstimator = require(Shared.net.JitterEstimator)
 local NetCodec = require(Shared.net.NetCodec)
 local RemoteRoster = require(Shared.net.RemoteRoster)
+local WindowStats = require(Shared.net.WindowStats)
 
 export type RemoteSample = { serverTime: number, kart: GreyboxProtocol.RemoteKartState }
 
@@ -27,6 +28,21 @@ export type Stats = {
 	lossPct: number,
 	interpDelayMs: number,
 	inputBytes: number,
+	-- Input -> sim: from the key press (or first changed input) to the fixed tick that carried it.
+	inputToSimMsP50: number,
+	inputToSimMsMax: number,
+	-- Rollback replay: render-frame time spent re-simulating, and how many ticks.
+	replayMsP50: number,
+	replayMsMax: number,
+	replayTicksMax: number,
+	-- Every full rewind per second (rewindsPerSec counts only pose divergences) and the ones the gate deferred.
+	rewindsAllPerSec: number,
+	deferredPerSec: number,
+	-- Since the race started: ticks the server input buffer had to hold the last input (missed) or received after
+	-- their tick (late), and fire presses the client discarded (suppression, queue overflow).
+	srvMissed: number,
+	srvLate: number,
+	pulsesDropped: number,
 }
 
 local ClientNet = {}
@@ -48,6 +64,11 @@ local samples: { RemoteSample } = {}
 
 local windowStart = os.clock()
 local received, skipped, rewinds, bytes, inputBytes = 0, 0, 0, 0, 0
+local rewindsAll, deferred, pulsesDropped, srvMissed, srvLate = 0, 0, 0, 0, 0
+local lastSrvMissed: number?, lastSrvLate: number? = nil, nil -- last cumulative u8 counters from the server
+local inputToSim = WindowStats.new()
+local replayMs = WindowStats.new()
+local replayTicksMax = 0
 local stats: Stats = {
 	rttMs = 0,
 	rewindsPerSec = 0,
@@ -58,6 +79,16 @@ local stats: Stats = {
 	lossPct = 0,
 	interpDelayMs = 0,
 	inputBytes = 0,
+	inputToSimMsP50 = 0,
+	inputToSimMsMax = 0,
+	replayMsP50 = 0,
+	replayMsMax = 0,
+	replayTicksMax = 0,
+	rewindsAllPerSec = 0,
+	deferredPerSec = 0,
+	srvMissed = 0,
+	srvLate = 0,
+	pulsesDropped = 0,
 }
 
 -- Call when the race is rebuilt; the connection estimates (RTT, jitter) stay.
@@ -65,6 +96,8 @@ function ClientNet.reset()
 	table.clear(frames)
 	ackSeq = 0
 	lastTick = 0
+	pulsesDropped, srvMissed, srvLate = 0, 0, 0
+	lastSrvMissed, lastSrvLate = nil, nil
 	ClientNet.clearRemotes()
 end
 
@@ -128,6 +161,17 @@ function ClientNet.onPacket(raw: any, notice: any, serverNow: number): GreyboxPr
 	local net = snapshot.net
 	if net ~= nil then
 		ClientLeadClock.observeDepth(lead, net.minDepth, net.epoch)
+		if net.missed ~= nil and net.late ~= nil then
+			-- Cumulative u8 counters: the first packet only sets the baseline, later ones add the wrapped difference.
+			-- A jump above 64 in one snapshot is a replaced server buffer (counters back at 0), not 64 missed ticks.
+			if lastSrvMissed ~= nil and lastSrvLate ~= nil then
+				local dMissed = (net.missed - lastSrvMissed) % 256
+				local dLate = (net.late - lastSrvLate) % 256
+				srvMissed += if dMissed <= 64 then dMissed else 0
+				srvLate += if dLate <= 64 then dLate else 0
+			end
+			lastSrvMissed, lastSrvLate = net.missed, net.late
+		end
 		if net.echoMs ~= nil then
 			ClientLeadClock.observeEcho(lead, os.clock() * 1000, net.echoMs, net.holdMs)
 		end
@@ -165,6 +209,30 @@ function ClientNet.noteRewind()
 	rewinds += 1
 end
 
+--- Any rewind the gate allowed or deferred (not only pose divergences), for the F3 diagnosis row.
+function ClientNet.noteRewindAny(wasDeferred: boolean)
+	if wasDeferred then
+		deferred += 1
+	else
+		rewindsAll += 1
+	end
+end
+
+--- Frame time and tick count of one rollback replay.
+function ClientNet.noteReplay(ms: number, ticks: number)
+	WindowStats.push(replayMs, ms)
+	replayTicksMax = math.max(replayTicksMax, ticks)
+end
+
+--- Milliseconds between an input event and the fixed tick that carried it.
+function ClientNet.noteInputLatency(ms: number)
+	WindowStats.push(inputToSim, ms)
+end
+
+function ClientNet.notePulsesDropped(count: number)
+	pulsesDropped += count
+end
+
 -- How far behind the synced server clock to draw interpolated entities.
 function ClientNet.stepInterpDelay(dt: number): number
 	return JitterEstimator.step(jitter, dt)
@@ -175,7 +243,19 @@ function ClientNet.stats(): Stats
 	local span = now - windowStart
 	if span >= 1.0 then
 		local count = math.max(1, received)
+		local inP50, inMax = WindowStats.roll(inputToSim)
+		local rpP50, rpMax = WindowStats.roll(replayMs)
 		stats = {
+			inputToSimMsP50 = inP50,
+			inputToSimMsMax = inMax,
+			replayMsP50 = rpP50,
+			replayMsMax = rpMax,
+			replayTicksMax = replayTicksMax,
+			rewindsAllPerSec = (rewindsAll + deferred) / span,
+			deferredPerSec = deferred / span,
+			srvMissed = srvMissed,
+			srvLate = srvLate,
+			pulsesDropped = pulsesDropped,
 			rttMs = lead.rttMs or 0,
 			rewindsPerSec = rewinds / span,
 			minDepth = lead.minDepth,
@@ -188,6 +268,8 @@ function ClientNet.stats(): Stats
 		}
 		windowStart = now
 		received, skipped, rewinds, bytes = 0, 0, 0, 0
+		rewindsAll, deferred = 0, 0
+		replayTicksMax = 0
 	end
 	return stats
 end

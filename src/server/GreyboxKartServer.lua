@@ -354,6 +354,8 @@ local function fireSnapshotPacket(
 				epoch = inputBuffer.epoch,
 				echoMs = echoMs,
 				holdMs = math.floor((os.clock() - inputBuffer.echoReceivedAt) * 1000),
+				missed = inputBuffer.missed,
+				late = inputBuffer.late,
 			},
 			ball = ballNet,
 		}
@@ -3262,7 +3264,7 @@ function GreyboxKartServer.start()
 			local raceTick = raceClock.raceTick
 			ItemWorld.tick(itemWorld)
 			-- IPO movers are a pure function of the ticks since GO (three_d_animation.cpp:L86-L92).
-			TrackObjectWorld.setMoverTick(trackObjectWorld, TrackObjectWorld.ticksSinceGo(raceTick))
+			TrackObjectWorld.setSimMoverTick(trackObjectWorld, TrackObjectWorld.ticksSinceGo(raceTick))
 			local activeHazards = TrackObjectWorld.getActiveHazardPositions(trackObjectWorld)
 			local rankById, preProxies = computeStandingsAndProxies()
 

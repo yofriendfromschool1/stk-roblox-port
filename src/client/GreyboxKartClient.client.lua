@@ -36,6 +36,7 @@ local GhostReplayClient = require("./GhostReplayClient")
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local HeadlightState = require(Shared.kart.HeadlightState)
 local HudState = require("./HudState")
+local InputLatch = require(Shared.input.InputLatch)
 local InputMapper = require("./InputMapper")
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local EasterEggPresenter = require("./items/EasterEggPresenter")
@@ -53,9 +54,11 @@ local KartSolver = require(Shared.sim.KartSolver)
 local KartTuning = require(Shared.KartTuning)
 local Math3D = require(Shared.sim.Math3D)
 local ClientLeadClock = require(Shared.net.ClientLeadClock)
+local FlyableReach = require(Shared.net.FlyableReach)
 local NetCodec = require(Shared.net.NetCodec)
 local Nitro = require(Shared.kart.Nitro)
 local PredictionCheck = require(Shared.net.PredictionCheck)
+local RewindGate = require(Shared.net.RewindGate)
 local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
@@ -124,7 +127,7 @@ local function createDebugHud()
 	-- Capped at the original 680x344 but never larger than the screen (phones are ~667x375)
 	panel.Size = UDim2.new(1, -32, 1, -64)
 	local panelCap = Instance.new("UISizeConstraint")
-	panelCap.MaxSize = Vector2.new(680, 392)
+	panelCap.MaxSize = Vector2.new(680, 416)
 	panelCap.Parent = panel
 	panel.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
 	panel.BackgroundTransparency = 0.2
@@ -176,6 +179,7 @@ local function createDebugHud()
 
 	local netLbl = makeRow("Net", 10, 14, Color3.fromRGB(140, 235, 215))
 	local netBufferLbl = makeRow("NetBuffer", 10, 14, Color3.fromRGB(140, 235, 215))
+	local netInputLbl = makeRow("NetInput", 10, 14, Color3.fromRGB(140, 235, 215))
 
 	local controlsLbl = makeRow("Controls", 11, 12, Color3.fromRGB(165, 172, 185))
 	controlsLbl.Text = if IS_STUDIO
@@ -214,6 +218,7 @@ local function createDebugHud()
 		camDiag = camDiagLbl,
 		net = netLbl,
 		netBuffer = netBufferLbl,
+		netInput = netInputLbl,
 		switcherFrame = switcherFrame,
 	}
 end
@@ -461,8 +466,10 @@ end
 Workspace:GetAttributeChangedSignal("OpenKartActiveTrack"):Connect(reloadOrientedTrack)
 Workspace:GetAttributeChangedSignal("OpenKartActiveTrackReverse"):Connect(reloadOrientedTrack)
 
--- One-shot requests wait here for the next simulated tick; epoch/rewind drive the reconcile gate.
-local netGate = { reset = false, grant = false, epoch = -1, lastRewindAt = 0.0, why = "-" }
+-- One-shot requests (fire taps, rescue, nitro grant) wait in `inputLatch` for the next simulated tick, so a frame that
+-- runs no tick cannot swallow them. Epoch/rewind drive the reconcile gate.
+local inputLatch = InputLatch.new()
+local netGate = { epoch = -1, lastRewindAt = 0.0, why = "-", budget = RewindGate.newBudget() }
 local inputMapper: any = nil
 local touchControls: TouchControls.Controller? = nil
 local function triggerPauseMenu()
@@ -529,7 +536,7 @@ inputMapper = InputMapper.createLive({
 	end,
 })
 
-local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean)
+local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean, number, number?)
 	return inputMapper.sample()
 end
 
@@ -1353,6 +1360,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		SfxPlayer.stopAllLoops(sfxPlayer)
 		KartPresentation.applyTeamColor(visuals, nil)
 		lastCamCFrame = nil
+		ClientNet.notePulsesDropped(InputLatch.drop(inputLatch))
 		return
 	end
 	if sessionState.spectator == true then
@@ -1369,12 +1377,14 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			or frameCamera.CFrame.LookVector:Dot(previous.LookVector) < 0.99999
 	end
 	local frameReplayed = -1
-	local solverInput, wantsReset, wantsGrantNitro, lookBack = sampleInput()
-	netGate.reset = netGate.reset or wantsReset
-	netGate.grant = netGate.grant or wantsGrantNitro
+	local solverInput, wantsReset, wantsGrantNitro, lookBack, firePresses, edgeAt = sampleInput()
+	if inputMapper.isSuppressed() then
+		ClientNet.notePulsesDropped(InputLatch.drop(inputLatch))
+	end
+	InputLatch.noteFrame(inputLatch, solverInput, firePresses, wantsReset, wantsGrantNitro, now, edgeAt)
 	if matchAudioReady then
 		local hornFired = SfxEvents.stepHorn(localHornTracker, {
-			fireDown = solverInput.fire == true,
+			fireDown = solverInput.fire == true or firePresses > 0,
 			heldPowerup = localState.heldPowerup,
 			heldPowerupCount = localState.heldPowerupCount,
 			racePhase = localState.race.phase,
@@ -1557,38 +1567,69 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				-- on its own (projectiles, a kart close enough to touch) still takes the full rewind, and a
 				-- once-a-second rewind bounds any state the comparison does not cover.
 				local netState = snapshot.netState
-				local why = PredictionCheck.rewindReason(
+				local divergence = PredictionCheck.rewindReason(
 					if acked ~= nil then acked.pose else nil,
 					if acked ~= nil then acked.digest else nil,
 					netState
 				)
 				local flyables = netState.flyableSnapshot
-				if why == nil then
-					if netGate.epoch ~= ClientNet.epoch() then
-						why = "input mapping"
-					elseif now - netGate.lastRewindAt >= 1.0 then
-						why = "resync"
-					elseif #localFlyableWorld.entries > 0 or (flyables ~= nil and #flyables.entries > 0) then
-						why = "projectile"
-					elseif not ClientArenaBall.matches(if acked ~= nil then acked.ball else nil, snapshot.ball) then
-						why = "ball"
-					else
-						for _, rk in latestRemoteKarts do
-							local dx, dz = rk.pos[1] - netState.pos[1], rk.pos[3] - netState.pos[3]
-							if dx * dx + dz * dz < 25 then
-								why = "kart nearby"
+				local flyableAny = #localFlyableWorld.entries > 0 or (flyables ~= nil and #flyables.entries > 0)
+				local flyableMandatory = false
+				if flyableAny and divergence == nil then
+					-- A projectile the kart owns (predicted here, not in the snapshot yet) or one that can reach it
+					-- inside the replay window plus the rewinds the budget may defer needs the replay's hit timing.
+					local horizonSec = #inputHistory * FixedStep.FIXED_DT
+						+ RewindGate.PRECAUTION_MIN_SNAPSHOTS["projectile far"] / GreyboxProtocol.SNAPSHOT_RATE_HZ
+					for _, e in localFlyableWorld.entries do
+						if e.ownerId == localKartId then
+							flyableMandatory = true
+							break
+						end
+					end
+					if not flyableMandatory and flyables ~= nil then
+						for _, e in flyables.entries do
+							if FlyableReach.mayInteract(e, localKartId, netState.pos, netState.linVel, horizonSec) then
+								flyableMandatory = true
 								break
 							end
 						end
 					end
 				end
-				local keep = why == nil
+				local kartNearby = false
+				if divergence == nil then
+					for _, rk in latestRemoteKarts do
+						local dx, dz = rk.pos[1] - netState.pos[1], rk.pos[3] - netState.pos[3]
+						if dx * dx + dz * dz < 25 then
+							kartNearby = true
+							break
+						end
+					end
+				end
+				local why = RewindGate.reason({
+					divergence = divergence,
+					epochChanged = netGate.epoch ~= ClientNet.epoch(),
+					ballMismatch = divergence == nil
+						and not ClientArenaBall.matches(if acked ~= nil then acked.ball else nil, snapshot.ball),
+					flyableMandatory = flyableMandatory,
+					flyableAny = flyableAny,
+					kartNearby = kartNearby,
+					secondsSinceRewind = now - netGate.lastRewindAt,
+				})
+				local doRewind, wasDeferred = RewindGate.decide(why, netGate.budget)
+				local keep = not doRewind
 				if why ~= nil then
-					netGate.why = why
+					if wasDeferred then
+						ClientNet.noteRewindAny(true)
+					else
+						netGate.why = why
+					end
 					if IS_STUDIO then
-						local key = "OpenKartRewind_" .. (string.match(why, "^[%a]+") or "other")
+						local prefix = if wasDeferred then "OpenKartRewindDeferred_" else "OpenKartRewind_"
+						local key = prefix .. string.gsub(string.match(why, "^[%a ]+") or "other", " ", "_")
 						Workspace:SetAttribute(key, ((Workspace:GetAttribute(key) :: number?) or 0) + 1)
-						Workspace:SetAttribute("OpenKartRewindLast", why)
+						if not wasDeferred then
+							Workspace:SetAttribute("OpenKartRewindLast", why)
+						end
 					end
 				end
 				netGate.epoch = ClientNet.epoch()
@@ -1603,6 +1644,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					frameReplayed = 0
 				else
 					netGate.lastRewindAt = now
+					local replayStart = os.clock()
+					ClientNet.noteRewindAny(false)
 					local pose = if acked ~= nil then acked.pose else nil
 					if pose == nil or not PredictionCheck.poseWithinDeadband(pose, netState) then
 						ClientNet.noteRewind()
@@ -1636,7 +1679,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 							end
 							local rHold = ClientArenaBall.goalHold(localState)
 							localRaceTick += 1
-							TrackObjectWorld.setMoverTick(
+							TrackObjectWorld.setSimMoverTick(
 								localTrackObjects,
 								TrackObjectWorld.ticksSinceGo(localRaceTick)
 							)
@@ -1790,6 +1833,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					ClientArenaBall.endCorrection(preAlpha)
 					lastReplayedTicks = replayCount
 					frameReplayed = replayCount
+					ClientNet.noteReplay((os.clock() - replayStart) * 1000, replayCount)
 					lastCorrectionErrMeters = Math3D.len(Math3D.sub(localState.pos, prePos))
 				end
 			end
@@ -1874,7 +1918,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw, verifiedUp)
 			end
 			localRaceTick += 1
-			TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
+			TrackObjectWorld.setSimMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
+			-- Held state from the newest frame plus any fire press / rescue / grant still waiting for a tick.
+			local tickReset, tickGrant, tickLatencyMs
+			solverInput, tickReset, tickGrant, tickLatencyMs = InputLatch.consumeTick(inputLatch, os.clock())
+			if tickLatencyMs ~= nil then
+				ClientNet.noteInputLatency(tickLatencyMs)
+			end
 			if
 				IS_STUDIO
 				and Workspace:GetAttribute("OpenKartAutopilot") == true
@@ -1925,9 +1975,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				)
 				-- predict with exactly the values the server will receive
 				else NetCodec.quantizeInput(solverInput)
-			ClientNet.push(inputSeq, NetCodec.quantizeInput(solverInput), netGate.reset, netGate.grant)
-			netGate.reset = false
-			netGate.grant = false
+			ClientNet.push(inputSeq, NetCodec.quantizeInput(solverInput), tickReset, tickGrant)
 			table.insert(inputHistory, {
 				seq = inputSeq,
 				input = {
@@ -2426,6 +2474,19 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		netStats.inputBytes,
 		netStats.interpDelayMs,
 		netGate.why
+	)
+	hud.netInput.Text = string.format(
+		"Input->Sim %.1f/%.1f ms (p50/max) | Replay %.1f/%.1f ms (%dt) | Rewinds/s %.1f (deferred %.1f) | Late/Drop srv M%d L%d cli D%d",
+		netStats.inputToSimMsP50,
+		netStats.inputToSimMsMax,
+		netStats.replayMsP50,
+		netStats.replayMsMax,
+		netStats.replayTicksMax,
+		netStats.rewindsAllPerSec,
+		netStats.deferredPerSec,
+		netStats.srvMissed,
+		netStats.srvLate,
+		netStats.pulsesDropped
 	)
 	if IS_STUDIO then
 		for key, value in netStats do

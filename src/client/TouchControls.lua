@@ -105,7 +105,7 @@ function TouchControls.create(options: Options?): Controller
 	local touchModel = TouchControlsMath.new(TouchControlsMath.buttonsForMode(activeMode))
 	local fingers: { [InputObject]: number } = {}
 	local resetPulse = false
-	local firePulse = false
+	local firePresses = 0
 	local tiltAxisX = 0.0
 	local orientation = 0.0
 	local lastDeviceCFrame: CFrame? = nil
@@ -411,7 +411,7 @@ function TouchControls.create(options: Options?): Controller
 			resetPulse = true
 		end
 		if edges.pressed.fire then
-			firePulse = true
+			firePresses += 1
 		end
 		if edges.pressed.ballCam then
 			BallCamState.toggle()
@@ -428,7 +428,7 @@ function TouchControls.create(options: Options?): Controller
 		table.clear(fingers)
 		TouchControlsMath.reset(touchModel)
 		resetPulse = false
-		firePulse = false
+		firePresses = 0
 		tiltAxisX = 0.0
 		orientation = 0.0
 		lastDeviceCFrame = nil
@@ -664,6 +664,9 @@ function TouchControls.create(options: Options?): Controller
 
 	local function getState(): InputMapper.TouchState?
 		if not gui.Enabled then
+			-- Taps made while the controls are hidden must not fire when they come back.
+			resetPulse = false
+			firePresses = 0
 			return nil
 		end
 		local readout = TouchControlsMath.readout(touchModel)
@@ -680,12 +683,13 @@ function TouchControls.create(options: Options?): Controller
 			upDownAxisY = if usesTilt then readout.upDownAxisY else nil,
 			drift = readout.drift,
 			nitro = readout.nitro,
-			fire = readout.fire or firePulse,
+			fire = readout.fire,
+			firePresses = firePresses,
 			lookBack = readout.lookBack,
 			reset = resetPulse,
 		}
 		resetPulse = false
-		firePulse = false
+		firePresses = 0
 		return snapshot
 	end
 

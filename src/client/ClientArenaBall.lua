@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArenaData = require(Shared.track.ArenaData)
 local CorrectionSpring = require(Shared.net.CorrectionSpring)
 local Flyable = require(Shared.sim.Flyable)
+local GoalHoldPrediction = require(Shared.race.modes.GoalHoldPrediction)
 local KartSolver = require(Shared.sim.KartSolver)
 local Math3D = require(Shared.sim.Math3D)
 local SoccerBall = require(Shared.sim.SoccerBall)
@@ -186,21 +187,20 @@ end
 export type GoalHold = { pos: Vec3, rot: Quat }
 
 -- The server puts the karts back one tick before the phase ends, and the mode state that says it has
--- ended can trail by half a second: the kart reset itself releases the hold.
-local holdReleased = false
+-- ended can trail: the kart reset itself releases the hold, for the kart and the ball (GoalHoldPrediction).
+local goalGate = GoalHoldPrediction.new()
 
 function ClientArenaBall.releaseGoalHold()
-	holdReleased = inGoalPhase()
+	GoalHoldPrediction.onKartsReset(goalGate, inGoalPhase())
 end
 
 -- The server pins every kart where it is during the goal phase (ArenaSession freezeKarts), so the
 -- prediction must too or every snapshot rewinds. Take before a tick, apply after it.
 function ClientArenaBall.goalHold(state: KartSolver.KartState): GoalHold?
-	if not inGoalPhase() then
-		holdReleased = false
+	if not GoalHoldPrediction.active(goalGate, inGoalPhase()) then
 		return nil
 	end
-	if ball == nil or holdReleased then
+	if ball == nil then
 		return nil
 	end
 	local rot = state.rot
@@ -229,7 +229,7 @@ function ClientArenaBall.stepAndCollideLocalKart(
 	if b == nil or worldQuery == nil then
 		return
 	end
-	local shouldEnable = active and not inGoalPhase()
+	local shouldEnable = active and not GoalHoldPrediction.active(goalGate, inGoalPhase())
 	if b.enabled ~= shouldEnable then
 		SoccerBall.setEnabled(b, shouldEnable)
 	end

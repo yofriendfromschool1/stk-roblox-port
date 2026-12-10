@@ -55,6 +55,7 @@ export type TouchState = {
 	drift: boolean,
 	nitro: boolean,
 	fire: boolean,
+	firePresses: number?, -- fire taps since the last read; the live mapper latches them for the fixed ticks
 	lookBack: boolean,
 	reset: boolean?,
 	steerLeft: boolean?, -- "buttons" layout
@@ -102,10 +103,13 @@ export type InputBindings = {
 }
 
 export type LiveMapper = {
-	sample: () -> (KartInput, boolean, boolean, boolean),
+	-- kartInput (held state only), reset, grantNitro, lookBack, fire presses since the last sample, time of the newest
+	-- bound InputBegan. Presses are not merged into kartInput.fire: the caller latches them for the fixed ticks.
+	sample: () -> (KartInput, boolean, boolean, boolean, number, number?),
 	samplePlayer2: () -> (KartInput, boolean),
 	setBindings: (bindings: InputBindings) -> (),
 	setSuppressed: (suppressed: boolean) -> (),
+	isSuppressed: () -> boolean,
 	setLocalTwoPlayer: (enabled: boolean) -> (),
 	destroy: () -> (),
 }
@@ -385,7 +389,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 
 	local resetPulse = false
 	local grantNitroPulse = false
-	local firePulse = false
+	local firePresses = 0
+	local lastEdgeAt: number? = nil
 	local connectedGamepads: { Enum.UserInputType } = UserInputService:GetConnectedGamepads()
 	local lastActiveSlot: Enum.UserInputType? = nil
 	local gamepadButtonsBySlot: { [Enum.UserInputType]: { [string]: boolean } } = {}
@@ -514,8 +519,10 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				)
 			then
 				resetPulse = true
+				lastEdgeAt = os.clock()
 			elseif not suppressed and fireBtn ~= nil and inputObj.KeyCode == fireBtn then
-				firePulse = true
+				firePresses += 1
+				lastEdgeAt = os.clock()
 			end
 			return
 		end
@@ -536,8 +543,10 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			and ((rescueKey ~= nil and inputObj.KeyCode == rescueKey) or inputObj.KeyCode == Enum.KeyCode.Backspace)
 		then
 			resetPulse = true
+			lastEdgeAt = os.clock()
 		elseif not suppressed and fireKey ~= nil and inputObj.KeyCode == fireKey then
-			firePulse = true
+			firePresses += 1
+			lastEdgeAt = os.clock()
 		elseif inputObj.KeyCode == Enum.KeyCode.P or inputObj.KeyCode == Enum.KeyCode.ButtonStart then
 			if options.onPause then
 				options.onPause()
@@ -571,18 +580,23 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				if localPlayer:GetAttribute("SimulatedFirePulse") == true then
 					localPlayer:SetAttribute("SimulatedFirePulse", nil)
 					if not suppressed then
-						firePulse = true
+						firePresses += 1
+						lastEdgeAt = os.clock()
 					end
 				end
 			end)
 		end
 	end
 
-	local function sample(): (KartInput, boolean, boolean, boolean)
+	local function sample(): (KartInput, boolean, boolean, boolean, number, number?)
 		if suppressed then
 			resetPulse = false
 			grantNitroPulse = false
-			firePulse = false
+			firePresses = 0
+			-- Drain the touch taps too: otherwise a tap made during a menu or pause fires on the first driving frame.
+			if options.getTouchState then
+				options.getTouchState()
+			end
 			return {
 				accel = 0,
 				brake = false,
@@ -594,7 +608,9 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			},
 				false,
 				false,
-				false
+				false,
+				0,
+				nil
 		end
 
 		local kb = currentBindings.keyboard
@@ -648,19 +664,21 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		end
 
 		local touchMapped = EMPTY_MAPPED
+		local touchPresses = 0
 		if options.getTouchState then
 			local touchState = options.getTouchState()
 			if touchState ~= nil then
 				touchMapped = InputMapper.fromTouch(touchState, false)
+				touchPresses = touchState.firePresses or 0
 			end
 		end
 
 		local combined = InputMapper.combine(kbMapped, gpMapped, touchMapped)
-		if firePulse then
-			combined.kartInput.fire = true
-			firePulse = false
-		end
-		return combined.kartInput, combined.reset, combined.grantNitro, combined.lookBack
+		local presses = firePresses + touchPresses
+		firePresses = 0
+		local edgeAt = lastEdgeAt
+		lastEdgeAt = nil
+		return combined.kartInput, combined.reset, combined.grantNitro, combined.lookBack, presses, edgeAt
 	end
 
 	local function samplePlayer2(): (KartInput, boolean)
@@ -712,6 +730,9 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		samplePlayer2 = samplePlayer2,
 		setBindings = setBindings,
 		setSuppressed = setSuppressed,
+		isSuppressed = function(): boolean
+			return suppressed
+		end,
 		setLocalTwoPlayer = setLocalTwoPlayer,
 		destroy = destroy,
 	}

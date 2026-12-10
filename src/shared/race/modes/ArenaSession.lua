@@ -77,6 +77,7 @@ export type Session = {
 	rng: number,
 	over: boolean,
 	dirty: boolean,
+	goalPhaseShown: boolean, -- the goal phase flag last put into the mode state (soccer)
 	lastEvents: { { [string]: any } },
 }
 
@@ -169,6 +170,7 @@ function ArenaSession.new(opts: Options): Session
 		rng = (opts.seed or 24681357) % 4294967296,
 		over = false,
 		dirty = true,
+		goalPhaseShown = false,
 		lastEvents = {},
 	}
 	local rt = opts.raceType
@@ -600,8 +602,15 @@ local function stepSoccer(sess: Session, ctx: Context, out: { Event })
 			endMatch(sess, out)
 		end
 	end
-	if SoccerWorld.isGoalPhase(world) then
+	local inGoalPhase = SoccerWorld.isGoalPhase(world)
+	if inGoalPhase then
 		freezeKarts(sess, ctx)
+	end
+	-- The phase ends on a tick with no event of its own; without this the clients' mode state kept saying "goal
+	-- phase" until the periodic refresh, up to half a second after the karts were already racing again.
+	if inGoalPhase ~= sess.goalPhaseShown then
+		sess.goalPhaseShown = inGoalPhase
+		sess.dirty = true
 	end
 end
 

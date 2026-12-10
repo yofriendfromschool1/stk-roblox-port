@@ -630,4 +630,41 @@ return {
 			assertTrue(misses > 150, "sweep exercises misses: " .. misses)
 		end,
 	},
+	{
+		name = "setSimMoverTick poses exactly the movers kart contact can touch; visual-only movers are left out, the rest match setMoverTick",
+		fn = function()
+			local mover = flameSpec("Lib_mover", { -259, -11, 1 }, { 0, 0, 0 }, { 1, 1, 1 }, 0, true)
+			local visual = flameSpec("Lib_visual", { 10, 2, -5 }, { 0, 30, 0 }, { 2, 2, 2 }, 3, false)
+			visual.kind = "visual"
+			local full = TrackObjectWorld.create({ mover, visual })
+			local sim = TrackObjectWorld.create({ mover, visual })
+			assertEq(#sim.animated, 2, "both are animated")
+			assertEq(#sim.animatedSim, 1, "only the mover is in the per-tick list")
+			local restVisual = {
+				x = sim.byId["Lib_visual"].pos.x,
+				y = sim.byId["Lib_visual"].pos.y,
+				z = sim.byId["Lib_visual"].pos.z,
+			}
+			for tick = 0, 120 do
+				TrackObjectWorld.setMoverTick(full, tick)
+				TrackObjectWorld.setSimMoverTick(sim, tick)
+				local a, b = full.byId["Lib_mover"], sim.byId["Lib_mover"]
+				assertNear(a.pos.x, b.pos.x, 0, "mover x " .. tick)
+				assertNear(a.pos.y, b.pos.y, 0, "mover y " .. tick)
+				assertNear(a.pos.z, b.pos.z, 0, "mover z " .. tick)
+				assertNear(a.linVel.y, b.linVel.y, 0, "mover vel " .. tick)
+				assertNear(a.rot.w, b.rot.w, 0, "mover rot " .. tick)
+			end
+			local v = sim.byId["Lib_visual"]
+			assertNear(v.pos.y, restVisual.y, 0, "visual body is not re-posed per tick")
+			assertEq(#TrackObjectWorld.getActiveHazardPositions(sim), 0, "no hazards from visual movers")
+			-- the presenter's pose comes from the clock, not from the body, so it still animates
+			local pos0 = TrackObjectWorld.getMoverNodePoseAtTime(v, 0)
+			local pos1 = TrackObjectWorld.getMoverNodePoseAtTime(v, 0.4)
+			assertTrue(
+				pos0 ~= nil and pos1 ~= nil and (pos0 :: any).y ~= (pos1 :: any).y,
+				"visual pose still follows the clock"
+			)
+		end,
+	},
 }

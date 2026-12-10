@@ -112,6 +112,10 @@ export type World = {
 	collidable: { Body }, -- enabled, not "visual": kart contact
 	dynamic: { Body }, -- enabled movables with mass: stepped, synced, reset
 	animated: { Body }, -- enabled IPO movers: posed from the race tick
+	-- `animated` minus "visual" bodies. Nothing in the simulation reads a visual body's pose (contact, sync and the
+	-- presenter use `collidable`, `dynamic` and the time-based `getMoverNodePoseAtTime`), so the per-tick update
+	-- skips them. Las Dunas has 126 of them.
+	animatedSim: { Body },
 }
 
 export type SyncEntry = {
@@ -298,6 +302,7 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 		collidable = {},
 		dynamic = {},
 		animated = {},
+		animatedSim = {},
 	}
 	local dynamicCount = 0
 	local list: { ObjectSpec } = specs or {}
@@ -396,6 +401,9 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			end
 			if anim ~= nil then
 				table.insert(world.animated, body)
+				if spec.kind ~= "visual" then
+					table.insert(world.animatedSim, body)
+				end
 			end
 		end
 	end
@@ -429,10 +437,9 @@ end
 
 --- Poses every mover for `ticksSinceGo` (World::getTicksSinceStart: 0 until GO) and derives its velocity from the
 --- previous tick, as Bullet does for kinematic bodies (btRigidBody.cpp:L108-L124).
-function TrackObjectWorld.setMoverTick(world: World, ticksSinceGo: number)
-	local tick = math.max(0, ticksSinceGo)
+local function poseMovers(world: World, bodies: { Body }, tick: number)
 	world.moverTick = tick
-	for _, body in world.animated do
+	for _, body in bodies do
 		if body.anim ~= nil and body.enabled then
 			local t = ThreeDAnimation.ticksToTime(tick)
 			local pos, rot = moverBodyPose(body, t)
@@ -457,6 +464,16 @@ function TrackObjectWorld.setMoverTick(world: World, ticksSinceGo: number)
 			end
 		end
 	end
+end
+
+function TrackObjectWorld.setMoverTick(world: World, ticksSinceGo: number)
+	poseMovers(world, world.animated, math.max(0, ticksSinceGo))
+end
+
+--- Per-tick variant for the simulation loops (client live and replay ticks, server): poses only the movers that
+--- kart contact can touch. Visual-only movers keep their last pose; the presenter animates them from the clock.
+function TrackObjectWorld.setSimMoverTick(world: World, ticksSinceGo: number)
+	poseMovers(world, world.animatedSim, math.max(0, ticksSinceGo))
 end
 
 --- Race tick (from tick 0 of the race clock) -> ticks since GO, the clock IPO animations run on.

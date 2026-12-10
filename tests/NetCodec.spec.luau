@@ -182,6 +182,34 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
+		name = "server input-buffer counters ride the snapshot as two wrapping bytes; packets without them are unchanged",
+		fn = function()
+			local ball = { 3.25, 1.5, -40.75, 12.5, 0, -3.5, 1, 0, 0, 0, 2, -4, 6, 7 }
+			local base = { minDepth = 4, epoch = 1, echoMs = 100, holdMs = 3 }
+			local plain = GreyboxProtocol.packSnapshot(900, 77, 2, netState(), "", nil, 5, { net = base, ball = ball })
+			local withStats = GreyboxProtocol.packSnapshot(900, 77, 2, netState(), "", nil, 5, {
+				net = { minDepth = 4, epoch = 1, echoMs = 100, holdMs = 3, missed = 300, late = 5 },
+				ball = ball,
+			})
+			expect(
+				buffer.len(withStats) == buffer.len(plain) + 2,
+				"two bytes, got " .. buffer.len(withStats) - buffer.len(plain)
+			)
+			local got = expect(GreyboxProtocol.unpackSnapshot(withStats, nil))
+			expect(got.net.missed == 300 % 256 and got.net.late == 5, "counters " .. tostring(got.net.missed))
+			expect(got.net.minDepth == 4 and got.net.echoMs == 100, "net header intact")
+			expect(math.abs(got.ball[1] - ball[1]) < 0.02, "ball block still decodes")
+			local back = expect(GreyboxProtocol.unpackSnapshot(plain, nil))
+			expect(back.net.missed == nil and back.net.late == nil, "no counters without the flag")
+			-- a snapshot without a ball (the usual race) carries them too
+			local noBall = GreyboxProtocol.packSnapshot(901, 77, 2, netState(), "", nil, 5, {
+				net = { minDepth = 4, epoch = 1, echoMs = 100, holdMs = 3, missed = 9, late = 8 },
+			})
+			local nb = expect(GreyboxProtocol.unpackSnapshot(noBall, nil))
+			expect(nb.net.missed == 9 and nb.net.late == 8 and nb.ball == nil, "race snapshot")
+		end,
+	},
+	{
 		name = "a full 20-kart snapshot fragments under the packet limit and reassembles",
 		fn = function()
 			local remotes: { GreyboxProtocol.RemoteKartState } = {}
