@@ -8,6 +8,7 @@ committed ``<Id>Data.lua`` (olivermath keeps its file and only gains an ``Oliver
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -70,7 +71,31 @@ def _minimap_bounds(data: dict[str, Any]) -> dict[str, float]:
     }
 
 
-def build_arena_data(track_id: str, assets_root: Path) -> dict[str, Any]:
+def ball_visual(track_id: str, ball: dict[str, Any], repo_root: Path) -> Optional[dict[str, Any]]:
+    """The uploaded mesh and texture of a ball whose look is its own: ``glow`` set, or a texture other than the shared
+    ``soccer_ball.png`` (xr_soccer: ``ball.png`` on its own ``soccer_ball.spm``). None for a puck or a stock ball."""
+    if ball["shape"] != "sphere":
+        return None
+    manifest_path = repo_root / "assets" / "tracks" / track_id / "roblox_assets.json"
+    if not manifest_path.is_file():
+        return None
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for name, sub in manifest.get("submeshes", {}).items():
+        if not name.startswith("AuxSoccerBall_"):
+            continue
+        texture = sub.get("texture", "")
+        if "glow" not in ball and texture == "soccer_ball.png":
+            return None
+        tex_id = manifest.get("textures", {}).get(texture)
+        mesh_id = sub.get("meshId")
+        size = sub.get("meshSize")
+        if not (tex_id and mesh_id and size):
+            return None
+        return {"meshId": mesh_id, "textureId": tex_id, "meshSize": [round(float(v), 6) for v in size]}
+    return None
+
+
+def build_arena_data(track_id: str, assets_root: Path, repo_root: Optional[Path] = None) -> dict[str, Any]:
     track_dir = assets_root / "tracks" / track_id
     flags = classify_track(track_dir / "track.xml")
     kind = arena_kind(flags)
@@ -98,6 +123,10 @@ def build_arena_data(track_id: str, assets_root: Path) -> dict[str, Any]:
         "navmesh": navmesh,
     }
     data["minimapBounds"] = _minimap_bounds(data)
+    if repo_root is not None and data.get("ball") is not None:
+        visual = ball_visual(track_id, data["ball"], repo_root)
+        if visual is not None:
+            data["ball"]["visual"] = visual
     return data
 
 
@@ -209,7 +238,7 @@ def existing_arena_ids(repo_root: Path) -> list[str]:
 
 
 def run_emit_arena(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any]:
-    data = build_arena_data(track_id, assets_root)
+    data = build_arena_data(track_id, assets_root, repo_root)
     out = repo_root / ARENA_DIR / f"{arena_module_name(track_id)}.lua"
     emit_arena_lua(data, out)
     ids = sorted(set(existing_arena_ids(repo_root)) | {track_id})

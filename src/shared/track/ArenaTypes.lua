@@ -20,6 +20,12 @@ export type Goal = {
 	firstGoal: boolean,
 }
 
+export type BallVisual = {
+	meshId: string,
+	textureId: string,
+	meshSize: { number },
+}
+
 export type Ball = {
 	id: string,
 	shape: string, -- "sphere" | "cylinderY"
@@ -38,6 +44,10 @@ export type Ball = {
 	stkRadiusM: number?,
 	-- Visual mesh offset from the physics body centre (physical_object.cpp:L300).
 	meshOffsetM: Vec3?,
+	-- scene.xml glow="r g b" (0-255): the ball emits this colour (xr_soccer).
+	glow: { number }?,
+	-- The uploaded mesh and texture when the ball does not use the shared soccer ball (xr_soccer).
+	visual: BallVisual?,
 }
 
 export type ArenaItem = {

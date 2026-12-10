@@ -28,6 +28,7 @@ local GhostStoreCore = require(Shared.replay.GhostStoreCore)
 local RankingEngine = require(Shared.ranking.RankingEngine)
 local RankingStore = require("./RankingStore")
 local GreyboxArenaData = require(Shared.track.GreyboxArenaData)
+local BallSnapshotGate = require(Shared.net.BallSnapshotGate)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local NetCodec = require(Shared.net.NetCodec)
 local ServerInputBuffer = require(Shared.net.ServerInputBuffer)
@@ -579,6 +580,7 @@ local function loadTrackGeometry(trackId: string): (Folder, BasePart)
 	end
 
 	KartAssetHydrator.hydrateTrack(trackId)
+	KartAssetHydrator.hydrateBallVisual(trackId)
 	local template = KartAssetHydrator.getTrackTemplate(trackId)
 	if template then
 		local cloned = template:Clone()
@@ -778,8 +780,16 @@ function GreyboxKartServer.start()
 		sidOfState: { [KartSolver.KartState]: string },
 		prevEffect: { [string]: number },
 		hitter: { [string]: string }, -- victim sid -> attacker sid of the hit that just landed
+		ballGate: BallSnapshotGate.State, -- forced snapshots only when a ball contact starts
 	} =
-		{ session = nil, stateBySid = {}, sidOfState = {}, prevEffect = {}, hitter = {} }
+		{
+			session = nil,
+			stateBySid = {},
+			sidOfState = {},
+			prevEffect = {},
+			hitter = {},
+			ballGate = BallSnapshotGate.new(),
+		}
 	local aiDebug: AiDebugStats.Stats? = if RunService:IsStudio() then {} else nil
 	local localP2State: KartSolver.KartState? = nil
 	local localP2AI: AIController.AIState? = nil
@@ -1034,6 +1044,7 @@ function GreyboxKartServer.start()
 		arena.sidOfState = {}
 		arena.prevEffect = {}
 		arena.hitter = {}
+		BallSnapshotGate.reset(arena.ballGate)
 	end
 
 	-- Swaps the Workspace geometry (and the world query karts raycast against) when a race needs another track.
@@ -4418,7 +4429,12 @@ function GreyboxKartServer.start()
 				if modeDirector.dirty then
 					broadcastModeState(nil)
 				end
-				local ballTouchedThisTick = sess.ball ~= nil and sess.ball.lastKartContactTick == sess.ball.tick
+				local ballTouchedThisTick = sess.ball ~= nil
+					and BallSnapshotGate.shouldForce(
+						arena.ballGate,
+						sess.ball.lastKartContactTick == sess.ball.tick,
+						sess.ball.tick
+					)
 				if ballTouchedThisTick then
 					for _, entry in entries do
 						entry.forceSnapshot = true
@@ -4459,7 +4475,11 @@ function GreyboxKartServer.start()
 			local flyChanged = (#flyableWorld.entries ~= preFlyCount)
 			local ballHitByFlyable = arena.session ~= nil
 				and arena.session.ball ~= nil
-				and arena.session.ball.lastKartContactTick == arena.session.ball.tick
+				and BallSnapshotGate.shouldForce(
+					arena.ballGate,
+					arena.session.ball.lastKartContactTick == arena.session.ball.tick,
+					arena.session.ball.tick
+				)
 			for player, entry in entries do
 				if flyChanged or ballHitByFlyable or entry.state.itemEffect.effectType ~= preEffects[player] then
 					entry.forceSnapshot = true

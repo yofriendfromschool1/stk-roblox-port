@@ -136,6 +136,9 @@ def parse_ball(
         "angularFactor": _floats(el.get("angular-factor"), 3, 1.0),
         "pos": stk_to_rbx_pos(*_xyz(el)),
     }
+    # track_object.cpp: ``glow="r g b"`` (0-255) makes the object emit that colour (xr_soccer's green ball).
+    if el.get("glow"):
+        ball["glow"] = [int(round(c)) for c in _floats(el.get("glow"), 3, 0.0)]
     if mesh_bbox is not None and model:
         ball.update(
             ball_geometry(

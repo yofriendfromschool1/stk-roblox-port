@@ -96,9 +96,15 @@ local data: ArenaTypes.ArenaData = {
 		linearFactor = { 1, 1, 1 },
 		angularFactor = { 1, 1, 1 },
 		pos = { -0.1, 7, 0.1 },
+		glow = { 18, 255, 0 },
 		halfExtentsM = { 0.919019, 0.919019, 0.919019 },
 		stkRadiusM = 0.919019,
 		meshOffsetM = { 0, 0, 0 },
+		visual = {
+			meshId = "rbxassetid://134892108288272",
+			textureId = "rbxassetid://105820366213831",
+			meshSize = { 1.759045, 1.838037, 1.785694 },
+		},
 	},
 	items = {
 		{
