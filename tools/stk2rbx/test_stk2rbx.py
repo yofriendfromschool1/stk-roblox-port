@@ -1021,6 +1021,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "hole_drop",
                 "lasdunassoccer",
                 "oasis",
+                "soccer_field",
+                "xr_soccer",
             ],
         )
         # Arena and soccer cards carry a menu thumbnail like every race track.
@@ -1041,6 +1043,8 @@ class TestStk2Rbx(unittest.TestCase):
                 "hole_drop",
                 "lasdunassoccer",
                 "oasis",
+                "soccer_field",
+                "xr_soccer",
             ],
         )
         expected_karts = [

@@ -111,6 +111,19 @@
     "resolvedId": "rbxassetid://124381099443796"
    }
   },
+  "00af54220e7eedfc381d513969dbcf74a8364e50b93dc7d7ac3e3d53ac4074a1": {
+   "Model": {
+    "assetId": "90705739378715",
+    "firstUsedBy": "soccer_field/AuxFieldLining_00_city_checker",
+    "importFlipY180": true,
+    "meshSize": [
+     92.10130310058594,
+     3.725290298461914e-09,
+     129.58255004882812
+    ],
+    "resolvedId": "rbxassetid://82771644664093"
+   }
+  },
   "00beceb74329a845a1f2511543d85e8fb27af320dddc3bb97c7a61159bf7706c": {
    "Decal": {
     "assetId": "106522858094754",
@@ -295,6 +308,13 @@
     "resolvedId": "rbxassetid://76047389513589"
    }
   },
+  "023d967e5b691743dbf12b3d44086cb0e10d05abeeaef44f9d0746fe00a804d8": {
+   "Decal": {
+    "assetId": "136930718993477",
+    "firstUsedBy": "soccer_field/city_concrete.png",
+    "resolvedId": "rbxassetid://102278003695626"
+   }
+  },
   "023ec6d6d013f3dc7fba534b7d0f0b9e8fbfcea902fdebb85e6e3230fc5e097e": {
    "Model": {
     "assetId": "96594829481095",
@@ -392,6 +412,19 @@
      0.24533289670944214
     ],
     "resolvedId": "rbxassetid://126578613735046"
+   }
+  },
+  "03227b4e5422748e5ec4a3b49890fc123f61b23df1e752f7a4af3824dab256d5": {
+   "Model": {
+    "assetId": "121399594145148",
+    "firstUsedBy": "xr_soccer/Submesh_14_road_dirt_red",
+    "importFlipY180": true,
+    "meshSize": [
+     21.258560180664062,
+     0,
+     172.18081665039062
+    ],
+    "resolvedId": "rbxassetid://88999569692459"
    }
   },
   "0322f8f278b1288c8eeede7129890108fa4b898230b123c79dc142bf3e76c1ec": {
@@ -707,6 +740,19 @@
      351.5382080078125
     ],
     "resolvedId": "rbxassetid://88554255760239"
+   }
+  },
+  "0492da1e20df299b4c4bcdbe7832424fb963d3faa3126b956bf4219233ee8fea": {
+   "Model": {
+    "assetId": "108747916565054",
+    "firstUsedBy": "xr_soccer/Submesh_15_sandred",
+    "importFlipY180": true,
+    "meshSize": [
+     1272.9842529296875,
+     5,
+     1272.984130859375
+    ],
+    "resolvedId": "rbxassetid://127188984208394"
    }
   },
   "049eefa598a0a244f093b93ecc595646f8bef56b7589d3178ee506ddfd20c7f6": {
@@ -2442,6 +2488,19 @@
     "resolvedId": "rbxassetid://114831248006513"
    }
   },
+  "0eca8ede6c435bb459726c533986057711f6ab241624dfd1f9c94d93c97c81c7": {
+   "Model": {
+    "assetId": "105016642130190",
+    "firstUsedBy": "xr_soccer/Submesh_17_seating",
+    "importFlipY180": true,
+    "meshSize": [
+     887.0859985351562,
+     45,
+     722.794677734375
+    ],
+    "resolvedId": "rbxassetid://101836317419243"
+   }
+  },
   "0ed0fbd24ec1b6270d87349bf7737f6988bf4acc362a274e4ca0183e2b46c003": {
    "Decal": {
     "assetId": "133546040584043",
@@ -2585,6 +2644,19 @@
     "assetId": "111012046098656",
     "firstUsedBy": "mines/mine_rail.jpg",
     "resolvedId": "rbxassetid://84141988683328"
+   }
+  },
+  "0f5a0a19ab528f32aff8fd8ba1c95d8645ae9d46d0ae73defe9d53d05d7a7369": {
+   "Model": {
+    "assetId": "87424833971293",
+    "firstUsedBy": "xr_soccer/Submesh_23_stkflag_mandaravaMotors_a",
+    "importFlipY180": true,
+    "meshSize": [
+     854.5140380859375,
+     42.44334411621094,
+     67.97069549560547
+    ],
+    "resolvedId": "rbxassetid://139784350709835"
    }
   },
   "0f62a34246335d461662824608c7a0a750ad45ee4ea62496c7c8247043712646": {
@@ -3569,6 +3641,19 @@
     "resolvedId": "rbxassetid://94123895047608"
    }
   },
+  "15182c7cf87e170e419a53f85131b2344ed6ac594c8bd2d19e7d2df03528fb62": {
+   "Model": {
+    "assetId": "120500507317801",
+    "firstUsedBy": "xr_soccer/Submesh_08_glassWindows",
+    "importFlipY180": true,
+    "meshSize": [
+     300.5096435546875,
+     5,
+     300.5096435546875
+    ],
+    "resolvedId": "rbxassetid://79815779048475"
+   }
+  },
   "153ead2e065a698a5f76bfdfe5d0ae86cfe75952388447be2aae3d8b1a6b6e00": {
    "Model": {
     "assetId": "79450419766783",
@@ -4129,6 +4214,13 @@
     "resolvedId": "rbxassetid://106190260605948"
    }
   },
+  "18ee3207da24570713dd9a8eaa1966076d5a8a79780cd116ff571ca29cee6762": {
+   "Decal": {
+    "assetId": "137360700650481",
+    "firstUsedBy": "xr_soccer/ball.png",
+    "resolvedId": "rbxassetid://105820366213831"
+   }
+  },
   "191917f84b6f2851a6b21845311f8bec2a11511f1793f52a0d28ec7b0309359b": {
    "Decal": {
     "assetId": "98742448424884",
@@ -4239,6 +4331,19 @@
      4.238677
     ],
     "resolvedId": "rbxassetid://133069740769971"
+   }
+  },
+  "19965c39e865b6a040efc90dd36188f11417d34120d026a3de82fa82a3a4e3d9": {
+   "Model": {
+    "assetId": "121489793780626",
+    "firstUsedBy": "xr_soccer/Submesh_13_metal_ground",
+    "importFlipY180": true,
+    "meshSize": [
+     887.0859985351562,
+     35.88175964355469,
+     924.621337890625
+    ],
+    "resolvedId": "rbxassetid://113121712675914"
    }
   },
   "19a9c1460607ea12d0eb53feda35d8186c95208125a83c7aebde5530fab3b387": {
@@ -5350,6 +5455,13 @@
      0.9600001573562622
     ],
     "resolvedId": "rbxassetid://96872415928489"
+   }
+  },
+  "214763cdd1f254fbed62870f7a28e7acee122099a25e0c583841d6056fc0b090": {
+   "Decal": {
+    "assetId": "72091135285986",
+    "firstUsedBy": "xr_soccer/barrier_grid.png",
+    "resolvedId": "rbxassetid://128355999408385"
    }
   },
   "21afc1b8faeec260587b90802682c343a318349e59d75a16f97d62fff8de60ba": {
@@ -6832,6 +6944,19 @@
     "resolvedId": "rbxassetid://76656263113322"
    }
   },
+  "2ab8a98e772921fff0617ec9443c6aadb03da9ce53a133f3702382de249c8851": {
+   "Model": {
+    "assetId": "84681455617113",
+    "firstUsedBy": "soccer_field/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     22.78032112121582,
+     9.777366638183594,
+     159.74978637695312
+    ],
+    "resolvedId": "rbxassetid://97260690042414"
+   }
+  },
   "2ad985c683998a941917b1c016ca04efb42d26137499a2296ba5654a6c542011": {
    "Decal": {
     "assetId": "88069591791951",
@@ -7838,6 +7963,13 @@
     "resolvedId": "rbxassetid://137932597423026"
    }
   },
+  "30095a1f6056acc1169b93f06afc48d95e02c2a4bfbb1b28fa17d83aacfc7132": {
+   "Decal": {
+    "assetId": "126705957734302",
+    "firstUsedBy": "xr_soccer/metal_ground.jpg",
+    "resolvedId": "rbxassetid://74340922378366"
+   }
+  },
   "3020eab05054ca3e437dcd3c99ef1395abb15475ed6c4c918403de6236266397": {
    "Model": {
     "assetId": "120041160181578",
@@ -7849,6 +7981,19 @@
      768.2510375976562
     ],
     "resolvedId": "rbxassetid://122705092274557"
+   }
+  },
+  "3047fa7c9aabf9028835f2011a3fbdf084ed233cd4af37032b4bb0f98b640568": {
+   "Model": {
+    "assetId": "124112014085198",
+    "firstUsedBy": "xr_soccer/Submesh_03_arrowsneutral",
+    "importFlipY180": true,
+    "meshSize": [
+     128.4931640625,
+     2.000000238418579,
+     26.611827850341797
+    ],
+    "resolvedId": "rbxassetid://114566601924123"
    }
   },
   "304a40be33420db44e6f321ee38b001b10d19dd12827ff47bd781e9c627cd346": {
@@ -9832,6 +9977,13 @@
     "resolvedId": "rbxassetid://132814167062565"
    }
   },
+  "3c2f2e291a382b4736b19e2083b58819332341a6b42a5ac979d3216a7f115ecb": {
+   "Decal": {
+    "assetId": "119645024956647",
+    "firstUsedBy": "xr_soccer/arrowsneutral.png",
+    "resolvedId": "rbxassetid://136864618282601"
+   }
+  },
   "3c82b2a40ae48854b2d3d5412ec3eed65a2e5bc4b6c118b01cd1308559a6151c": {
    "Decal": {
     "assetId": "122686270583085",
@@ -11708,6 +11860,19 @@
     "resolvedId": "rbxassetid://91895485835361"
    }
   },
+  "49925a55af80fa2f03d53e866b017ec99cfcbef06b284d91e19bc02e33eebaaf": {
+   "Model": {
+    "assetId": "77473016405879",
+    "firstUsedBy": "xr_soccer/Submesh_21_stk_greyMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     861.1546630859375,
+     108.68470001220703,
+     75.58139038085938
+    ],
+    "resolvedId": "rbxassetid://89970792994097"
+   }
+  },
   "49953e6338741147361aa1e627902522eafefec93709802d32f1b071aa06051a": {
    "Decal": {
     "assetId": "77406103924679",
@@ -12319,6 +12484,13 @@
     "resolvedId": "rbxassetid://134556976311191"
    }
   },
+  "4c6adc4a13681ead450d2d79c5df44f51b163a1f56899cbcc60b1683fafac8f6": {
+   "Decal": {
+    "assetId": "111055086661358",
+    "firstUsedBy": "soccer_field/sshot-soccer_field.png",
+    "resolvedId": "rbxassetid://120392971755225"
+   }
+  },
   "4c6f89f67dbe4d4523ed552d9d97e0ecb10a4d3de9e9aa7d77d6aa17b616cabb": {
    "Decal": {
     "assetId": "79346529216101",
@@ -12665,6 +12837,19 @@
      267.70721435546875
     ],
     "resolvedId": "rbxassetid://92158193924887"
+   }
+  },
+  "4e7c8c5f37e4d9b9d66056268bc034ebcc8877dfcfdae3a35fa13fc92bc51336": {
+   "Model": {
+    "assetId": "124921445753442",
+    "firstUsedBy": "soccer_field/Submesh_01_city_concrete",
+    "importFlipY180": true,
+    "meshSize": [
+     233.70899963378906,
+     39.29873275756836,
+     337.43255615234375
+    ],
+    "resolvedId": "rbxassetid://93431948729631"
    }
   },
   "4e96b29526d3ccd5e8d0ec22b23b9916f9a967da2174b1073fd85acda1813fbb": {
@@ -13724,6 +13909,13 @@
     "resolvedId": "rbxassetid://85458773228125"
    }
   },
+  "548388fa4633c71cfca0ecfe1081476f981314be1d0e7b3642c47fe9f2032778": {
+   "Decal": {
+    "assetId": "127850472232313",
+    "firstUsedBy": "xr_soccer/SKY0006.png",
+    "resolvedId": "rbxassetid://110974196479847"
+   }
+  },
   "5489754f9b05c850a53dfe67fc8e2e1522b894b0749f73c22df68c7686059a82": {
    "Model": {
     "assetId": "129507552520793",
@@ -14305,6 +14497,13 @@
     "resolvedId": "rbxassetid://120481483401829"
    }
   },
+  "579e652931dc0147082c1eb07635e48ca7202fa5ab10f28baa63d3055e07d630": {
+   "Decal": {
+    "assetId": "136708134238458",
+    "firstUsedBy": "xr_soccer/ground_pattern.png",
+    "resolvedId": "rbxassetid://120668024216909"
+   }
+  },
   "57abc8fdd1591b902c5d448b34a8fdda1540131e9bd3337509d21e7bc9185eac": {
    "Model": {
     "assetId": "115677203159204",
@@ -14520,6 +14719,13 @@
     "assetId": "116295592210145",
     "firstUsedBy": "candela_city/stk_generic_asianRoof_b.png",
     "resolvedId": "rbxassetid://129665732322315"
+   }
+  },
+  "58ebe9475a51129a28e920cc050b0482cc303825b5ebd1696931c943b2b8d9a2": {
+   "Decal": {
+    "assetId": "76659809006880",
+    "firstUsedBy": "xr_soccer/arrowsblue.png",
+    "resolvedId": "rbxassetid://119339262972851"
    }
   },
   "58f72712b227afd1384dcc8d39fd5916a54cf7c9520965ae9d6637e6289fc3c1": {
@@ -14904,6 +15110,19 @@
      13.005125999450684
     ],
     "resolvedId": "rbxassetid://97370084275201"
+   }
+  },
+  "5b3b6fb47a1d57a547cbcba5b3b9f6669a768e748812353c15788df752499111": {
+   "Model": {
+    "assetId": "113531164735413",
+    "firstUsedBy": "soccer_field/Submesh_04_racetrack_red",
+    "importFlipY180": true,
+    "meshSize": [
+     233.70899963378906,
+     39.29873275756836,
+     337.43255615234375
+    ],
+    "resolvedId": "rbxassetid://101176113181685"
    }
   },
   "5b74bde2cd5e25a2c1452ea289d03cf655ddd15d353df56e03407f7e44b24a2b": {
@@ -15490,6 +15709,19 @@
      1661.097412109375
     ],
     "resolvedId": "rbxassetid://80991121378512"
+   }
+  },
+  "5e4b4da03440d02e61c3c890f0c7601099c7207c62d662548fb5339427bb01b6": {
+   "Model": {
+    "assetId": "136645860314031",
+    "firstUsedBy": "xr_soccer/Submesh_00_submesh",
+    "importFlipY180": true,
+    "meshSize": [
+     22.78032112121582,
+     9.777366638183594,
+     159.20762634277344
+    ],
+    "resolvedId": "rbxassetid://85317479458568"
    }
   },
   "5e51ee96c5507df0cfd9c943cfe28effe2beff28da408894e2b152817c2dec7d": {
@@ -16397,6 +16629,19 @@
     "resolvedId": "rbxassetid://87025594948446"
    }
   },
+  "63d9b1d882c0a54d37a7a4985a5df45a5b3f285a922e932a5d74887e18fae103": {
+   "Model": {
+    "assetId": "101031978471689",
+    "firstUsedBy": "xr_soccer/AuxSoccerBall_00_ball",
+    "importFlipY180": true,
+    "meshSize": [
+     1.759044885635376,
+     1.8380370140075684,
+     1.785693883895874
+    ],
+    "resolvedId": "rbxassetid://134892108288272"
+   }
+  },
   "63de4031c302875db903a2078090d844cd2c4095e439a942311aecc5a4f98cc6": {
    "Model": {
     "assetId": "106314552435654",
@@ -16449,6 +16694,19 @@
     "assetId": "129050954899180",
     "firstUsedBy": "snowmountain/stk_generic_snow_a_Normal.png",
     "resolvedId": "rbxassetid://83809749442059"
+   }
+  },
+  "64511a1a77aec5dcd787537f57b1e77b2cecba795009353e9b70d0f0cbc3874e": {
+   "Model": {
+    "assetId": "117049897537260",
+    "firstUsedBy": "soccer_field/Submesh_03_racetrack_grass",
+    "importFlipY180": true,
+    "meshSize": [
+     118.11967468261719,
+     0,
+     178.2835235595703
+    ],
+    "resolvedId": "rbxassetid://86545887882813"
    }
   },
   "64682a99930e05a1fe87ccae14cdffc53788552d3f62b64e02ec49e44047bfbd": {
@@ -16829,6 +17087,19 @@
      0.284398
     ],
     "resolvedId": "rbxassetid://113033298331189"
+   }
+  },
+  "6618b7a25faf0d1deeab3952143721798c742b281921cff00953b97273e5095e": {
+   "Model": {
+    "assetId": "72361117560948",
+    "firstUsedBy": "xr_soccer/AuxFieldLining_00_city_checker",
+    "importFlipY180": true,
+    "meshSize": [
+     128.49317932128906,
+     0.000324983149766922,
+     129.58255004882812
+    ],
+    "resolvedId": "rbxassetid://131199624593106"
    }
   },
   "6653ec27c2da448cdcc8e08797e974f335a9d9fde889380756d19d9566cfe0eb": {
@@ -18850,6 +19121,13 @@
     "resolvedId": "rbxassetid://96142385336137"
    }
   },
+  "73936f365c185cf800e25c8beb538f3436b00c438a9d30eca9a3848c2cd03175": {
+   "Decal": {
+    "assetId": "105937625515938",
+    "firstUsedBy": "xr_soccer/satellite.png",
+    "resolvedId": "rbxassetid://92358461438702"
+   }
+  },
   "739b005aa9ad6673d52302f4320c78343570865e6c7f629e7a32ac6491b3bd22": {
    "Model": {
     "assetId": "114540982036244",
@@ -19547,6 +19825,19 @@
     "assetId": "114666018830566",
     "firstUsedBy": "ravenbridge_mansion/generic_dark_skybox_west.png",
     "resolvedId": "rbxassetid://86397370516330"
+   }
+  },
+  "776cf149b9fe274147babbdd510c0a01629b96da089799c9d8b2e720ee89e19e": {
+   "Model": {
+    "assetId": "93522139701177",
+    "firstUsedBy": "xr_soccer/Submesh_18_stk_blueFutureSquareLight_a",
+    "importFlipY180": true,
+    "meshSize": [
+     173.40541076660156,
+     88.48497009277344,
+     832.2591552734375
+    ],
+    "resolvedId": "rbxassetid://120978691100277"
    }
   },
   "77960610c6e8e7eb3fe8b2b999b6a613ddc74d768be85e76ff0022ba06f1bc11": {
@@ -21045,6 +21336,19 @@
     "resolvedId": "rbxassetid://97029861475815"
    }
   },
+  "8144815e61859ff1357638437beacf8a8f71037b2d826a73438e9d664f00091b": {
+   "Model": {
+    "assetId": "94841850250328",
+    "firstUsedBy": "xr_soccer/Submesh_24_stktex_tvVan_a",
+    "importFlipY180": true,
+    "meshSize": [
+     173.07630920410156,
+     8.623270034790039,
+     74.70684051513672
+    ],
+    "resolvedId": "rbxassetid://105083960633182"
+   }
+  },
   "814841463172d67997880102b0a9a1258d4cbd40880c366dc98265c2447b25b2": {
    "Model": {
     "assetId": "80607246727572",
@@ -22188,6 +22492,19 @@
      908.776611328125
     ],
     "resolvedId": "rbxassetid://86393306783895"
+   }
+  },
+  "8881084e8c1b60eb69a23a08463476753d86f2d7c5897e62a16dfa54f4057d0b": {
+   "Model": {
+    "assetId": "111272619543734",
+    "firstUsedBy": "xr_soccer/Submesh_02_arrowsblue",
+    "importFlipY180": true,
+    "meshSize": [
+     53.223628997802734,
+     2,
+     2.9120339604560286e-05
+    ],
+    "resolvedId": "rbxassetid://89088719935685"
    }
   },
   "88d1a99175a2450dfe6443f1a6a748ac2e4a1e2dbda98130f7de524a9006ff68": {
@@ -23415,6 +23732,19 @@
     "assetId": "108882757563909",
     "firstUsedBy": "xr591/acid_lake.jpg",
     "resolvedId": "rbxassetid://73339993334273"
+   }
+  },
+  "8fdfd1b178aa6da15d8eee03f5db34243c6139f20517ecd90f38dd931c365a12": {
+   "Model": {
+    "assetId": "136769149410025",
+    "firstUsedBy": "xr_soccer/Submesh_06_basic_wall",
+    "importFlipY180": true,
+    "meshSize": [
+     1165.073486328125,
+     248.6646270751953,
+     1179.7783203125
+    ],
+    "resolvedId": "rbxassetid://113853468207633"
    }
   },
   "8ff540a6b1d6d17e10145db722a96b78c0498392fabbd02850d4f05f13fea2a2": {
@@ -24988,6 +25318,19 @@
     "resolvedId": "rbxassetid://124574688194552"
    }
   },
+  "98f52281eaf7fd5efd061e308d9f10ac169f5e06444511aba157f99316dd8d16": {
+   "Model": {
+    "assetId": "78597131241547",
+    "firstUsedBy": "soccer_field/Submesh_05_racetrack_stadium",
+    "importFlipY180": true,
+    "meshSize": [
+     233.70899963378906,
+     44.00083923339844,
+     337.43255615234375
+    ],
+    "resolvedId": "rbxassetid://86870889119093"
+   }
+  },
   "99185cb350e0a1fa93e5208d0e65c40eb92f396560b1cf26dd7f99e7aa062a4a": {
    "Model": {
     "assetId": "96780909019932",
@@ -25756,6 +26099,13 @@
     "resolvedId": "rbxassetid://98976204970356"
    }
   },
+  "9e68010735ee8401f4473a57766c8ae509bfdf20c1ae150efbdd76c5fc0e6811": {
+   "Decal": {
+    "assetId": "114801225232388",
+    "firstUsedBy": "xr_soccer/sshot-xr_soccer.jpg",
+    "resolvedId": "rbxassetid://114842774657859"
+   }
+  },
   "9e89c9ec1443e7c460abf4dee562b20c3f0f401f47f1624d4febf67fec0ec697": {
    "Model": {
     "assetId": "78996700080679",
@@ -25787,6 +26137,19 @@
      0.1
     ],
     "resolvedId": "rbxassetid://120575863659220"
+   }
+  },
+  "9e9b66f9b2d1380971e0a59a22c924a6549a943a4279788e414936057b676fa5": {
+   "Model": {
+    "assetId": "94905134071221",
+    "firstUsedBy": "xr_soccer/Submesh_07_columnred",
+    "importFlipY180": true,
+    "meshSize": [
+     1165.073486328125,
+     163.43153381347656,
+     1179.7783203125
+    ],
+    "resolvedId": "rbxassetid://132189990000390"
    }
   },
   "9ea7e33a6d2b23f6ffad934ea6ce50324414950492c0e71df1db7fb3760edd8e": {
@@ -25853,6 +26216,19 @@
     "assetId": "99958961658975",
     "firstUsedBy": "ravenbridge_mansion/generic_dark_skybox_south.png",
     "resolvedId": "rbxassetid://127813990655125"
+   }
+  },
+  "9eee437c6d6da4449ea2e6ccd9eda66c11fecc79ecd450bc761cf67d540d18d7": {
+   "Model": {
+    "assetId": "85951435197579",
+    "firstUsedBy": "xr_soccer/Submesh_04_arrowsred",
+    "importFlipY180": true,
+    "meshSize": [
+     53.2236328125,
+     2,
+     4.652957613870967e-06
+    ],
+    "resolvedId": "rbxassetid://106448912944394"
    }
   },
   "9f29d46ae071ea51691c8fd44e61044758ffb2db6e42bf3e171f46a1efd84035": {
@@ -26168,6 +26544,19 @@
      0.222468763589859
     ],
     "resolvedId": "rbxassetid://94083302385683"
+   }
+  },
+  "a0a8112aa5ab1e059f3b7e4e791ab738507a414ff12608506057b189b1933bfa": {
+   "Model": {
+    "assetId": "77116715478141",
+    "firstUsedBy": "xr_soccer/Submesh_01_acid_lake",
+    "importFlipY180": true,
+    "meshSize": [
+     300.0000305175781,
+     0,
+     300.0000305175781
+    ],
+    "resolvedId": "rbxassetid://94159143505185"
    }
   },
   "a0b708992a5cc04548b59eae9bedbba007edae59606514bd72ecac2cfed9f631": {
@@ -26800,6 +27189,19 @@
     "resolvedId": "rbxassetid://129676902200534"
    }
   },
+  "a4e9ad4f272279ba8ff2e8d2db35168844546f3fb66a714249996aa475a33381": {
+   "Model": {
+    "assetId": "140287246302237",
+    "firstUsedBy": "xr_soccer/Submesh_10_ground_pattern",
+    "importFlipY180": true,
+    "meshSize": [
+     21.258556365966797,
+     0,
+     128.4931182861328
+    ],
+    "resolvedId": "rbxassetid://79127493996241"
+   }
+  },
   "a4f8f040d132c501a0f8a0e73bb5efeee92eadce8f8339d02402f21b24d83665": {
    "Decal": {
     "assetId": "79691619106865",
@@ -26943,6 +27345,19 @@
      0.8413405418395996
     ],
     "resolvedId": "rbxassetid://124618122445896"
+   }
+  },
+  "a610bcd9c4747b600d7c6a62490b47f3a0e1e02e7dc299cc167211645d05720a": {
+   "Model": {
+    "assetId": "111913674893968",
+    "firstUsedBy": "xr_soccer/Submesh_09_goal",
+    "importFlipY180": true,
+    "meshSize": [
+     21.68048095703125,
+     9.464345932006836,
+     158.65191650390625
+    ],
+    "resolvedId": "rbxassetid://90627513826085"
    }
   },
   "a629ce67d5fbb82ff498af764bebd684160bd7129c9da27968b6c2f4bae00f36": {
@@ -29206,6 +29621,13 @@
     "resolvedId": "rbxassetid://135630259010690"
    }
   },
+  "b2d84d27ff09ab11798052026af313663093e3426a3d02fb2bd64b2d7d64a4e2": {
+   "Decal": {
+    "assetId": "122901143380833",
+    "firstUsedBy": "xr_soccer/road_dirt_red.jpg",
+    "resolvedId": "rbxassetid://128875721790049"
+   }
+  },
   "b2f84783087afe9e03ccd66ccac53853b874b1bc887f37555387c7e0cec8d96e": {
    "Model": {
     "assetId": "97754961973848",
@@ -29742,6 +30164,13 @@
      129.03802490234375
     ],
     "resolvedId": "rbxassetid://87733906864765"
+   }
+  },
+  "b5736f538a502b0b70fe92104328e3d5421bc3fe460c1db29d3d09ea0367e5cd": {
+   "Decal": {
+    "assetId": "124763130401698",
+    "firstUsedBy": "xr_soccer/light_goal.png",
+    "resolvedId": "rbxassetid://140339343344173"
    }
   },
   "b57fd8b1821735d6a8349396bc4b5dba5875cfb871750a2ee52d11c4073cf5b8": {
@@ -31165,6 +31594,13 @@
     "resolvedId": "rbxassetid://105408382066051"
    }
   },
+  "be25716c392dba98a89520b059b5d113ac0b4999aba6535833b951123bf820c1": {
+   "Decal": {
+    "assetId": "82163187501684",
+    "firstUsedBy": "xr_soccer/stk_blueFutureSquareLight_a.png",
+    "resolvedId": "rbxassetid://83099674666717"
+   }
+  },
   "be27e3bb706d176ae77a4b0a7616ccbac2aaafd52883460addce60d8be531601": {
    "Decal": {
     "assetId": "73076744370002",
@@ -31694,6 +32130,19 @@
      173.60174560546875
     ],
     "resolvedId": "rbxassetid://109337794145717"
+   }
+  },
+  "c1b80e61cf1381b06f6a6e80b6922402c9baf59af5d39d20d2ef6a7185f98aa8": {
+   "Model": {
+    "assetId": "100268494787956",
+    "firstUsedBy": "xr_soccer/Submesh_05_barrier_grid",
+    "importFlipY180": true,
+    "meshSize": [
+     128.49317932128906,
+     3,
+     128.4931640625
+    ],
+    "resolvedId": "rbxassetid://96906934382448"
    }
   },
   "c1c82787269147530f2d764033d56cf99bfc0dbb6df5830286bfbdcdc6d0e2e4": {
@@ -33212,6 +33661,19 @@
     "resolvedId": "rbxassetid://91717735714377"
    }
   },
+  "cbcbba2724f45ec3975fd7e585d3566dbedf8f3e5a00caf2b1615cea82e6e0b4": {
+   "Model": {
+    "assetId": "92994335277209",
+    "firstUsedBy": "xr_soccer/Submesh_20_stk_darkGrayMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     907.834716796875,
+     160.87939453125,
+     1045.31005859375
+    ],
+    "resolvedId": "rbxassetid://131255415278567"
+   }
+  },
   "cbd539d83a97dc8087af63e1aeea4d5cbd18a5f92007b78aabe914f403ed69e8": {
    "Decal": {
     "assetId": "103059938443358",
@@ -33401,6 +33863,19 @@
     "assetId": "94637125799757",
     "firstUsedBy": "lasdunasarena/stk_generic_sunsetPattern_a.png",
     "resolvedId": "rbxassetid://124706155082992"
+   }
+  },
+  "cd7225732223b1ee944b36b05377bef7d27d41492566502f6d1f56cc90ca2787": {
+   "Model": {
+    "assetId": "81446716061111",
+    "firstUsedBy": "soccer_field/Submesh_02_goal",
+    "importFlipY180": true,
+    "meshSize": [
+     21.68048095703125,
+     9.464345932006836,
+     159.19406127929688
+    ],
+    "resolvedId": "rbxassetid://135764543889121"
    }
   },
   "cd88ad526063d2778b5e803f4e7513805c34c14b51a13ac702c5a6c7f87d49c4": {
@@ -35510,6 +35985,19 @@
      3.8654465675354004
     ],
     "resolvedId": "rbxassetid://80138363612753"
+   }
+  },
+  "da418818a9cda924daf7341c413e1c9bc0abaf647b483e9a27580363a32f5adf": {
+   "Model": {
+    "assetId": "74913610751654",
+    "firstUsedBy": "xr_soccer/Submesh_12_light_goal",
+    "importFlipY180": true,
+    "meshSize": [
+     20.458560943603516,
+     2.499999523162842,
+     172.18087768554688
+    ],
+    "resolvedId": "rbxassetid://94488859705275"
    }
   },
   "da4ab8632626f5dd1254ddb2955b499978c8e449f9df184f616f338dcc0f2684": {
@@ -38125,6 +38613,19 @@
     "resolvedId": "rbxassetid://112385644108455"
    }
   },
+  "ea8021761931477137709d3fbb3df720bc0d28691bdad374f0289a834477ff5b": {
+   "Model": {
+    "assetId": "106245335001720",
+    "firstUsedBy": "xr_soccer/Submesh_19_stk_corrugMetal_a",
+    "importFlipY180": true,
+    "meshSize": [
+     720.1414794921875,
+     32.374107360839844,
+     810.4781494140625
+    ],
+    "resolvedId": "rbxassetid://83615643654446"
+   }
+  },
   "ea855425b405516077e3731d95cf4488b94a4782642ec5d07945729c95a0724d": {
    "Model": {
     "assetId": "140471765211189",
@@ -38302,6 +38803,19 @@
      143.1894073486328
     ],
     "resolvedId": "rbxassetid://140703716815851"
+   }
+  },
+  "eb97aba9d4bcf158a405f7f026ee8a9fac6f34aa6bb2199ddb0e55f44ee2d8a0": {
+   "Model": {
+    "assetId": "90689599877917",
+    "firstUsedBy": "xr_soccer/Submesh_22_stkcrowd_lowPoly_b",
+    "importFlipY180": true,
+    "meshSize": [
+     712.06884765625,
+     34.557777404785156,
+     804.7705078125
+    ],
+    "resolvedId": "rbxassetid://83864042886773"
    }
   },
   "eba053240b634de8d41fb0d15fb3da1be73b9debc951bf6219e93dfc0aafcaa5": {
@@ -38823,6 +39337,13 @@
      182.150543
     ],
     "resolvedId": "rbxassetid://98562204153334"
+   }
+  },
+  "ee677675447c350610d773ec3155308d33bb15b3dfc9d06a1783a4fa7f3b8a87": {
+   "Decal": {
+    "assetId": "74672596463788",
+    "firstUsedBy": "xr_soccer/seating.png",
+    "resolvedId": "rbxassetid://108702096561506"
    }
   },
   "ee762188f465fd53807bc8db5379f89ba1e40d5dfff296bb91e65bf6a72088b2": {
@@ -39529,6 +40050,13 @@
     "resolvedId": "rbxassetid://126522341790318"
    }
   },
+  "f2fab044989095c09b5865780feca23b782bc0cd1b6bda72ea8e2e1cdc2c4938": {
+   "Decal": {
+    "assetId": "125020924285737",
+    "firstUsedBy": "xr_soccer/light.png",
+    "resolvedId": "rbxassetid://97248756388111"
+   }
+  },
   "f30303c2a909f12aa617a238d8f149b9c71a6d869548d4d1f93807e956688afd": {
    "Model": {
     "assetId": "74462220549712",
@@ -39704,6 +40232,19 @@
      1.7874906063079834
     ],
     "resolvedId": "rbxassetid://70922965857615"
+   }
+  },
+  "f4012db5032810b1f1bcf06c0a62f2022a541ceab07a776ef7383ae7f1cb6750": {
+   "Model": {
+    "assetId": "109879270910704",
+    "firstUsedBy": "xr_soccer/Submesh_11_light",
+    "importFlipY180": true,
+    "meshSize": [
+     1046.135986328125,
+     68.82559204101562,
+     1059.709228515625
+    ],
+    "resolvedId": "rbxassetid://118634370387531"
    }
   },
   "f406a6f2b11ac3210c40d1ca8e7a7968bd0ae0e4aa31f1bf8242c03279c941c8": {
@@ -40861,6 +41402,19 @@
     "resolvedId": "rbxassetid://133976364483525"
    }
   },
+  "fc2fd974cccd0d7cf96d340a1b4927837037ff612a0215102b23ce05dc141d4e": {
+   "Model": {
+    "assetId": "134928446293317",
+    "firstUsedBy": "xr_soccer/Submesh_16_satellite",
+    "importFlipY180": true,
+    "meshSize": [
+     146.63233947753906,
+     12.144691467285156,
+     146.6309051513672
+    ],
+    "resolvedId": "rbxassetid://109154283024036"
+   }
+  },
   "fc333d0e1d5abfa4f6e2f4dc328387541b859e6fa0d82f7edca6f0a99cf3ade2": {
    "Model": {
     "assetId": "131678602569208",
@@ -41163,6 +41717,13 @@
     "assetId": "139178333935896",
     "firstUsedBy": "scotland/gnu_bar.png",
     "resolvedId": "rbxassetid://119995331912584"
+   }
+  },
+  "feae3e8e1e12d3cec17a38285b96d5533495a871b63883fbd74c2ff0b84c2981": {
+   "Decal": {
+    "assetId": "137949866364579",
+    "firstUsedBy": "xr_soccer/stktex_tvVan_a.png",
+    "resolvedId": "rbxassetid://110148463421989"
    }
   },
   "feae64b3ec84111a275e12d63d379337455ebe2d2b1a4079800f092290173b00": {

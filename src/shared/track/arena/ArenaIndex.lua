@@ -16,8 +16,10 @@ local data: { [string]: any } = {
 	oasis = require("./OasisArenaData"),
 	olivermath = require("./OlivermathArenaData"),
 	pumpkin_park = require("./PumpkinParkArenaData"),
+	soccer_field = require("./SoccerFieldArenaData"),
 	stadium = require("./StadiumArenaData"),
 	temple = require("./TempleArenaData"),
+	xr_soccer = require("./XrSoccerArenaData"),
 }
 
 return table.freeze({
@@ -34,8 +36,10 @@ return table.freeze({
 		"oasis",
 		"olivermath",
 		"pumpkin_park",
+		"soccer_field",
 		"stadium",
 		"temple",
+		"xr_soccer",
 	}),
 	data = data,
 })

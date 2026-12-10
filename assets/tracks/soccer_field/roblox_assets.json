@@ -1,0 +1,138 @@
+{
+  "track_id": "soccer_field",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "84681455617113",
+      "glbFile": "build/tracks/soccer_field/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://97260690042414",
+      "meshSize": [
+        22.78032112121582,
+        9.777366638183594,
+        159.74978637695312
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_city_concrete": {
+      "modelAssetId": "124921445753442",
+      "glbFile": "build/tracks/soccer_field/submesh_01_city_concrete.glb",
+      "texture": "city_concrete.png",
+      "meshId": "rbxassetid://93431948729631",
+      "meshSize": [
+        233.70899963378906,
+        39.29873275756836,
+        337.43255615234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_goal": {
+      "modelAssetId": "81446716061111",
+      "glbFile": "build/tracks/soccer_field/submesh_02_goal.glb",
+      "texture": "goal.png",
+      "meshId": "rbxassetid://135764543889121",
+      "meshSize": [
+        21.68048095703125,
+        9.464345932006836,
+        159.19406127929688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_racetrack_grass": {
+      "modelAssetId": "117049897537260",
+      "glbFile": "build/tracks/soccer_field/submesh_03_racetrack_grass.glb",
+      "texture": "racetrack_grass.jpg",
+      "meshId": "rbxassetid://86545887882813",
+      "meshSize": [
+        118.11967468261719,
+        0,
+        178.2835235595703
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_racetrack_red": {
+      "modelAssetId": "113531164735413",
+      "glbFile": "build/tracks/soccer_field/submesh_04_racetrack_red.glb",
+      "texture": "racetrack_red.png",
+      "meshId": "rbxassetid://101176113181685",
+      "meshSize": [
+        233.70899963378906,
+        39.29873275756836,
+        337.43255615234375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_racetrack_stadium": {
+      "modelAssetId": "78597131241547",
+      "glbFile": "build/tracks/soccer_field/submesh_05_racetrack_stadium.glb",
+      "texture": "racetrack_stadium.jpg",
+      "meshId": "rbxassetid://86870889119093",
+      "meshSize": [
+        233.70899963378906,
+        44.00083923339844,
+        337.43255615234375
+      ],
+      "importFlipY180": true
+    },
+    "AuxSoccerBall_00_soccer_ball": {
+      "modelAssetId": "111650022395999",
+      "glbFile": "build/tracks/soccer_field/auxsoccerball_00_soccer_ball.glb",
+      "texture": "soccer_ball.png",
+      "meshId": "rbxassetid://116713967582437",
+      "meshSize": [
+        1.759045124053955,
+        1.838037133216858,
+        1.7856935262680054
+      ],
+      "importFlipY180": true
+    },
+    "AuxFieldLining_00_city_checker": {
+      "modelAssetId": "90705739378715",
+      "glbFile": "build/tracks/soccer_field/auxfieldlining_00_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://82771644664093",
+      "meshSize": [
+        92.10130310058594,
+        3.725290298461914e-09,
+        129.58255004882812
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "city_checker.png": "rbxassetid://84221766999499",
+    "genericskybox_bottom.jpg": "rbxassetid://110618877417596",
+    "genericskybox_east.jpg": "rbxassetid://74271616815149",
+    "genericskybox_north.jpg": "rbxassetid://117044909931404",
+    "genericskybox_south.jpg": "rbxassetid://112056169033490",
+    "genericskybox_top.jpg": "rbxassetid://129070682195866",
+    "genericskybox_west.jpg": "rbxassetid://133853570793007",
+    "goal.png": "rbxassetid://104115821793990",
+    "racetrack_grass.jpg": "rbxassetid://87220044960336",
+    "racetrack_red.png": "rbxassetid://86749111939917",
+    "racetrack_stadium.jpg": "rbxassetid://117314243994631",
+    "soccer_ball.png": "rbxassetid://118554945513470",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://70597568354934",
+    "city_concrete.png": "rbxassetid://102278003695626",
+    "sshot-soccer_field.png": "rbxassetid://120392971755225"
+  },
+  "textureDecalIds": {
+    "city_checker.png": "78351615709700",
+    "city_concrete.png": "136930718993477",
+    "genericskybox_bottom.jpg": "74711447373926",
+    "genericskybox_east.jpg": "115850303408077",
+    "genericskybox_north.jpg": "77828596529376",
+    "genericskybox_south.jpg": "93738758149484",
+    "genericskybox_top.jpg": "107617180472737",
+    "genericskybox_west.jpg": "122530668431540",
+    "goal.png": "80182565293984",
+    "racetrack_grass.jpg": "135916358237568",
+    "racetrack_red.png": "85809465199196",
+    "racetrack_stadium.jpg": "91264062351609",
+    "soccer_ball.png": "103059938443358",
+    "sshot-soccer_field.png": "111055086661358",
+    "submesh_00_submesh_vcol_cc0.png": "74429046308581"
+  }
+}

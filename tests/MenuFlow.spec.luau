@@ -21,7 +21,7 @@ return {
 	{
 		name = "catalog contains all 21 racing tracks, the arena tracks and all 18 official karts",
 		fn = function()
-			assertEqual(#CatalogData.tracks, 34, "track count (21 racing + 13 arenas/fields)")
+			assertEqual(#CatalogData.tracks, 36, "track count (21 racing + 15 arenas/fields)")
 			local expectedTracks = {
 				"sandtrack",
 				"zengarden",
@@ -75,6 +75,10 @@ return {
 			assertEqual(CatalogData.tracks[33].arena, "soccer", "lasdunassoccer is a soccer field")
 			assertEqual(CatalogData.tracks[34].id, "oasis", "oasis at 34")
 			assertEqual(CatalogData.tracks[34].arena, "soccer", "oasis is a soccer field")
+			assertEqual(CatalogData.tracks[35].id, "soccer_field", "soccer_field at 35")
+			assertEqual(CatalogData.tracks[35].arena, "soccer", "soccer_field is a soccer field")
+			assertEqual(CatalogData.tracks[36].id, "xr_soccer", "xr_soccer at 36")
+			assertEqual(CatalogData.tracks[36].arena, "soccer", "xr_soccer is a soccer field")
 			assertEqual(CatalogData.tracks[28].id, "lasdunasarena", "lasdunasarena at 28")
 			assertEqual(CatalogData.tracks[28].arena, "battle", "lasdunasarena is a battle arena")
 			assertEqual(#CatalogData.karts, 18, "kart count")
@@ -97,11 +101,13 @@ return {
 				assertTrue(t.arena == nil, "no arena in racing list: " .. t.id)
 			end
 			local soccer = MenuFlow.tracksFor("SOCCER")
-			assertEqual(#soccer, 4, "soccer fields")
+			assertEqual(#soccer, 6, "soccer fields")
 			assertEqual(soccer[1].id, "icy_soccer_field", "icy is the first soccer field")
 			assertEqual(soccer[2].id, "hole_drop", "hole_drop is the second soccer field")
 			assertEqual(soccer[3].id, "lasdunassoccer", "lasdunassoccer is the third soccer field")
 			assertEqual(soccer[4].id, "oasis", "oasis is the fourth soccer field")
+			assertEqual(soccer[5].id, "soccer_field", "soccer_field is the fifth soccer field")
+			assertEqual(soccer[6].id, "xr_soccer", "xr_soccer is the sixth soccer field")
 			local threeStrikes = MenuFlow.tracksFor("THREE_STRIKES")
 			assertEqual(#threeStrikes, 9, "nine battle arenas ported")
 			assertEqual(threeStrikes[1].id, "alien_signal", "alien_signal in 3-strikes")
@@ -178,11 +184,13 @@ return {
 			assertTrue(LobbyState.addPlayer(lobby, 1, "host"), "host joins")
 			assertTrue(LobbyState.setPlayerReady(lobby, 1, true), "host ready")
 			assertTrue(LobbyState.beginVoting(lobby, 1, 0, 25), "voting starts")
-			assertEqual(#lobby.voting.candidates, 5, "four soccer fields + Random")
+			assertEqual(#lobby.voting.candidates, 7, "six soccer fields + Random")
 			assertEqual(lobby.voting.candidates[1], "icy_soccer_field", "icy_soccer_field is offered")
 			assertEqual(lobby.voting.candidates[2], "hole_drop", "hole_drop is offered")
 			assertEqual(lobby.voting.candidates[3], "lasdunassoccer", "lasdunassoccer is offered")
 			assertEqual(lobby.voting.candidates[4], "oasis", "oasis is offered")
+			assertEqual(lobby.voting.candidates[5], "soccer_field", "soccer_field is offered")
+			assertEqual(lobby.voting.candidates[6], "xr_soccer", "xr_soccer is offered")
 			local back = LobbyState.create({ raceType = "NORMAL_RACE", trackId = "icy_soccer_field" })
 			assertEqual(back.settings.trackId, "sandtrack", "an arena is never a racing lobby track")
 			local ctfTracks = MenuFlow.tracksFor("CAPTURE_THE_FLAG")

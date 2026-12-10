@@ -227,6 +227,20 @@ TRACK_METADATA: dict[str, dict[str, Any]] = {
         "screenshotAssetKey": "sshot-oasis.jpg",
         "arena": "soccer",
     },
+    "soccer_field": {
+        "name": "Soccer Field",
+        "designer": "Lionel Fuentes & Thomas Oppl & Wayne Dennis",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-soccer_field.png",
+        "arena": "soccer",
+    },
+    "xr_soccer": {
+        "name": "XR-4R3N4",
+        "designer": "CrystalDaEevee",
+        "defaultLaps": 1,
+        "screenshotAssetKey": "sshot-xr_soccer.jpg",
+        "arena": "soccer",
+    },
 }
 
 KART_METADATA: dict[str, dict[str, Any]] = {

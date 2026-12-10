@@ -307,6 +307,24 @@ local CatalogData = {
 			playable = true,
 			arena = "soccer",
 		},
+		{
+			id = "soccer_field",
+			name = "Soccer Field",
+			designer = "Lionel Fuentes & Thomas Oppl & Wayne Dennis",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://120392971755225",
+			playable = true,
+			arena = "soccer",
+		},
+		{
+			id = "xr_soccer",
+			name = "XR-4R3N4",
+			designer = "CrystalDaEevee",
+			defaultLaps = 1,
+			screenshotId = "rbxassetid://114842774657859",
+			playable = true,
+			arena = "soccer",
+		},
 	} :: { TrackEntry },
 	karts = {
 		{

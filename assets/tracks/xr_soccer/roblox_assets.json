@@ -1,0 +1,404 @@
+{
+  "track_id": "xr_soccer",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "136645860314031",
+      "glbFile": "build/tracks/xr_soccer/submesh_00_submesh.glb",
+      "texture": "submesh_00_submesh_vcol_cc0.png",
+      "meshId": "rbxassetid://85317479458568",
+      "meshSize": [
+        22.78032112121582,
+        9.777366638183594,
+        159.20762634277344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_acid_lake": {
+      "modelAssetId": "77116715478141",
+      "glbFile": "build/tracks/xr_soccer/submesh_01_acid_lake.glb",
+      "texture": "acid_lake.jpg",
+      "meshId": "rbxassetid://94159143505185",
+      "meshSize": [
+        300.0000305175781,
+        0,
+        300.0000305175781
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_arrowsblue": {
+      "modelAssetId": "111272619543734",
+      "glbFile": "build/tracks/xr_soccer/submesh_02_arrowsblue.glb",
+      "texture": "arrowsblue.png",
+      "meshId": "rbxassetid://89088719935685",
+      "meshSize": [
+        53.223628997802734,
+        2,
+        2.9120339604560286e-05
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_arrowsneutral": {
+      "modelAssetId": "124112014085198",
+      "glbFile": "build/tracks/xr_soccer/submesh_03_arrowsneutral.glb",
+      "texture": "arrowsneutral.png",
+      "meshId": "rbxassetid://114566601924123",
+      "meshSize": [
+        128.4931640625,
+        2.000000238418579,
+        26.611827850341797
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_arrowsred": {
+      "modelAssetId": "85951435197579",
+      "glbFile": "build/tracks/xr_soccer/submesh_04_arrowsred.glb",
+      "texture": "arrowsred.png",
+      "meshId": "rbxassetid://106448912944394",
+      "meshSize": [
+        53.2236328125,
+        2,
+        4.652957613870967e-06
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_barrier_grid": {
+      "modelAssetId": "100268494787956",
+      "glbFile": "build/tracks/xr_soccer/submesh_05_barrier_grid.glb",
+      "texture": "barrier_grid.png",
+      "meshId": "rbxassetid://96906934382448",
+      "meshSize": [
+        128.49317932128906,
+        3,
+        128.4931640625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_basic_wall": {
+      "modelAssetId": "136769149410025",
+      "glbFile": "build/tracks/xr_soccer/submesh_06_basic_wall.glb",
+      "texture": "basic-wall.png",
+      "meshId": "rbxassetid://113853468207633",
+      "meshSize": [
+        1165.073486328125,
+        248.6646270751953,
+        1179.7783203125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_columnred": {
+      "modelAssetId": "94905134071221",
+      "glbFile": "build/tracks/xr_soccer/submesh_07_columnred.glb",
+      "texture": "columnred.png",
+      "meshId": "rbxassetid://132189990000390",
+      "meshSize": [
+        1165.073486328125,
+        163.43153381347656,
+        1179.7783203125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_glassWindows": {
+      "modelAssetId": "120500507317801",
+      "glbFile": "build/tracks/xr_soccer/submesh_08_glassWindows.glb",
+      "texture": "glassWindows.png",
+      "meshId": "rbxassetid://79815779048475",
+      "meshSize": [
+        300.5096435546875,
+        5,
+        300.5096435546875
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_goal": {
+      "modelAssetId": "111913674893968",
+      "glbFile": "build/tracks/xr_soccer/submesh_09_goal.glb",
+      "texture": "goal.png",
+      "meshId": "rbxassetid://90627513826085",
+      "meshSize": [
+        21.68048095703125,
+        9.464345932006836,
+        158.65191650390625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_ground_pattern": {
+      "modelAssetId": "140287246302237",
+      "glbFile": "build/tracks/xr_soccer/submesh_10_ground_pattern.glb",
+      "texture": "ground_pattern.png",
+      "meshId": "rbxassetid://79127493996241",
+      "meshSize": [
+        21.258556365966797,
+        0,
+        128.4931182861328
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_light": {
+      "modelAssetId": "109879270910704",
+      "glbFile": "build/tracks/xr_soccer/submesh_11_light.glb",
+      "texture": "light.png",
+      "meshId": "rbxassetid://118634370387531",
+      "meshSize": [
+        1046.135986328125,
+        68.82559204101562,
+        1059.709228515625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_light_goal": {
+      "modelAssetId": "74913610751654",
+      "glbFile": "build/tracks/xr_soccer/submesh_12_light_goal.glb",
+      "texture": "light_goal.png",
+      "meshId": "rbxassetid://94488859705275",
+      "meshSize": [
+        20.458560943603516,
+        2.499999523162842,
+        172.18087768554688
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_metal_ground": {
+      "modelAssetId": "121489793780626",
+      "glbFile": "build/tracks/xr_soccer/submesh_13_metal_ground.glb",
+      "texture": "metal_ground.jpg",
+      "meshId": "rbxassetid://113121712675914",
+      "meshSize": [
+        887.0859985351562,
+        35.88175964355469,
+        924.621337890625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_road_dirt_red": {
+      "modelAssetId": "121399594145148",
+      "glbFile": "build/tracks/xr_soccer/submesh_14_road_dirt_red.glb",
+      "texture": "road_dirt_red.jpg",
+      "meshId": "rbxassetid://88999569692459",
+      "meshSize": [
+        21.258560180664062,
+        0,
+        172.18081665039062
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_sandred": {
+      "modelAssetId": "108747916565054",
+      "glbFile": "build/tracks/xr_soccer/submesh_15_sandred.glb",
+      "texture": "sandred.jpg",
+      "meshId": "rbxassetid://127188984208394",
+      "meshSize": [
+        1272.9842529296875,
+        5,
+        1272.984130859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_satellite": {
+      "modelAssetId": "134928446293317",
+      "glbFile": "build/tracks/xr_soccer/submesh_16_satellite.glb",
+      "texture": "satellite.png",
+      "meshId": "rbxassetid://109154283024036",
+      "meshSize": [
+        146.63233947753906,
+        12.144691467285156,
+        146.6309051513672
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_seating": {
+      "modelAssetId": "105016642130190",
+      "glbFile": "build/tracks/xr_soccer/submesh_17_seating.glb",
+      "texture": "seating.png",
+      "meshId": "rbxassetid://101836317419243",
+      "meshSize": [
+        887.0859985351562,
+        45,
+        722.794677734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_stk_blueFutureSquareLight_a": {
+      "modelAssetId": "93522139701177",
+      "glbFile": "build/tracks/xr_soccer/submesh_18_stk_blueFutureSquareLight_a.glb",
+      "texture": "stk_blueFutureSquareLight_a.png",
+      "meshId": "rbxassetid://120978691100277",
+      "meshSize": [
+        173.40541076660156,
+        88.48497009277344,
+        832.2591552734375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_stk_corrugMetal_a": {
+      "modelAssetId": "106245335001720",
+      "glbFile": "build/tracks/xr_soccer/submesh_19_stk_corrugMetal_a.glb",
+      "texture": "stk_corrugMetal_a.png",
+      "meshId": "rbxassetid://83615643654446",
+      "meshSize": [
+        720.1414794921875,
+        32.374107360839844,
+        810.4781494140625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_stk_darkGrayMetal_a": {
+      "modelAssetId": "92994335277209",
+      "glbFile": "build/tracks/xr_soccer/submesh_20_stk_darkGrayMetal_a.glb",
+      "texture": "stk_darkGrayMetal_a.png",
+      "meshId": "rbxassetid://131255415278567",
+      "meshSize": [
+        907.834716796875,
+        160.87939453125,
+        1045.31005859375
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_stk_greyMetal_a": {
+      "modelAssetId": "77473016405879",
+      "glbFile": "build/tracks/xr_soccer/submesh_21_stk_greyMetal_a.glb",
+      "texture": "stk_greyMetal_a.png",
+      "meshId": "rbxassetid://89970792994097",
+      "meshSize": [
+        861.1546630859375,
+        108.68470001220703,
+        75.58139038085938
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_stkcrowd_lowPoly_b": {
+      "modelAssetId": "90689599877917",
+      "glbFile": "build/tracks/xr_soccer/submesh_22_stkcrowd_lowPoly_b.glb",
+      "texture": "stkcrowd_lowPoly_b.png",
+      "meshId": "rbxassetid://83864042886773",
+      "meshSize": [
+        712.06884765625,
+        34.557777404785156,
+        804.7705078125
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_stkflag_mandaravaMotors_a": {
+      "modelAssetId": "87424833971293",
+      "glbFile": "build/tracks/xr_soccer/submesh_23_stkflag_mandaravaMotors_a.glb",
+      "texture": "stkflag_mandaravaMotors_a.png",
+      "meshId": "rbxassetid://139784350709835",
+      "meshSize": [
+        854.5140380859375,
+        42.44334411621094,
+        67.97069549560547
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_stktex_tvVan_a": {
+      "modelAssetId": "94841850250328",
+      "glbFile": "build/tracks/xr_soccer/submesh_24_stktex_tvVan_a.glb",
+      "texture": "stktex_tvVan_a.png",
+      "meshId": "rbxassetid://105083960633182",
+      "meshSize": [
+        173.07630920410156,
+        8.623270034790039,
+        74.70684051513672
+      ],
+      "importFlipY180": true
+    },
+    "AuxSoccerBall_00_ball": {
+      "modelAssetId": "101031978471689",
+      "glbFile": "build/tracks/xr_soccer/auxsoccerball_00_ball.glb",
+      "texture": "ball.png",
+      "meshId": "rbxassetid://134892108288272",
+      "meshSize": [
+        1.759044885635376,
+        1.8380370140075684,
+        1.785693883895874
+      ],
+      "importFlipY180": true
+    },
+    "AuxFieldLining_00_city_checker": {
+      "modelAssetId": "72361117560948",
+      "glbFile": "build/tracks/xr_soccer/auxfieldlining_00_city_checker.glb",
+      "texture": "city_checker.png",
+      "meshId": "rbxassetid://131199624593106",
+      "meshSize": [
+        128.49317932128906,
+        0.000324983149766922,
+        129.58255004882812
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "SKY0002.png": "rbxassetid://75282157359682",
+    "SKY0003.png": "rbxassetid://95273501367142",
+    "SKY0004.png": "rbxassetid://80006016503478",
+    "SKY0005.png": "rbxassetid://129710657028873",
+    "acid_lake.jpg": "rbxassetid://73339993334273",
+    "arrowsred.png": "rbxassetid://109937107574806",
+    "basic-wall.png": "rbxassetid://132115856262149",
+    "city_checker.png": "rbxassetid://84221766999499",
+    "columnred.png": "rbxassetid://128862415148525",
+    "glassWindows.png": "rbxassetid://117788997892771",
+    "goal.png": "rbxassetid://104115821793990",
+    "sandred.jpg": "rbxassetid://122308711614634",
+    "stk_corrugMetal_a.png": "rbxassetid://82709100904934",
+    "stk_darkGrayMetal_a.png": "rbxassetid://127351306293860",
+    "stk_greyMetal_a.png": "rbxassetid://71563395970644",
+    "stk_greyMetal_a_Normal.png": "rbxassetid://102206759129316",
+    "stkcrowd_lowPoly_b.png": "rbxassetid://89255147584358",
+    "stkflag_mandaravaMotors_a.png": "rbxassetid://90128313429906",
+    "submesh_00_submesh_vcol_cc0.png": "rbxassetid://70597568354934",
+    "arrowsblue.png": "rbxassetid://119339262972851",
+    "arrowsneutral.png": "rbxassetid://136864618282601",
+    "ball.png": "rbxassetid://105820366213831",
+    "barrier_grid.png": "rbxassetid://128355999408385",
+    "ground_pattern.png": "rbxassetid://120668024216909",
+    "light.png": "rbxassetid://97248756388111",
+    "light_goal.png": "rbxassetid://140339343344173",
+    "metal_ground.jpg": "rbxassetid://74340922378366",
+    "road_dirt_red.jpg": "rbxassetid://128875721790049",
+    "satellite.png": "rbxassetid://92358461438702",
+    "seating.png": "rbxassetid://108702096561506",
+    "SKY0006.png": "rbxassetid://110974196479847",
+    "sshot-xr_soccer.jpg": "rbxassetid://114842774657859",
+    "stktex_tvVan_a.png": "rbxassetid://110148463421989",
+    "stk_blueFutureSquareLight_a.png": "rbxassetid://83099674666717"
+  },
+  "textureDecalIds": {
+    "SKY0002.png": "125365739515152",
+    "SKY0003.png": "98994508061154",
+    "SKY0004.png": "99247306734997",
+    "SKY0005.png": "116486120562955",
+    "SKY0006.png": "127850472232313",
+    "acid_lake.jpg": "108882757563909",
+    "arrowsblue.png": "76659809006880",
+    "arrowsneutral.png": "119645024956647",
+    "arrowsred.png": "134438308166063",
+    "ball.png": "137360700650481",
+    "barrier_grid.png": "72091135285986",
+    "basic-wall.png": "81638440481335",
+    "city_checker.png": "78351615709700",
+    "columnred.png": "126018373362432",
+    "glassWindows.png": "115482260937453",
+    "goal.png": "80182565293984",
+    "ground_pattern.png": "136708134238458",
+    "light.png": "125020924285737",
+    "light_goal.png": "124763130401698",
+    "metal_ground.jpg": "126705957734302",
+    "road_dirt_red.jpg": "122901143380833",
+    "sandred.jpg": "70987738174157",
+    "satellite.png": "105937625515938",
+    "seating.png": "74672596463788",
+    "sshot-xr_soccer.jpg": "114801225232388",
+    "stk_blueFutureSquareLight_a.png": "82163187501684",
+    "stk_corrugMetal_a.png": "129385662581796",
+    "stk_darkGrayMetal_a.png": "125244549353644",
+    "stk_greyMetal_a.png": "113461420117837",
+    "stk_greyMetal_a_Normal.png": "89960919196006",
+    "stkcrowd_lowPoly_b.png": "136107528291845",
+    "stkflag_mandaravaMotors_a.png": "94153825372457",
+    "stktex_tvVan_a.png": "137949866364579",
+    "submesh_00_submesh_vcol_cc0.png": "74429046308581"
+  }
+}

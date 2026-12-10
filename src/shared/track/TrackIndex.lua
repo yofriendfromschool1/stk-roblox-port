@@ -39,6 +39,8 @@ return table.freeze({
 		"hole_drop",
 		"lasdunassoccer",
 		"oasis",
+		"soccer_field",
+		"xr_soccer",
 	}),
 	data = table.freeze({
 		sandtrack = require("./SandtrackData") :: any,
@@ -75,5 +77,7 @@ return table.freeze({
 		hole_drop = require("./HoleDropData") :: any,
 		lasdunassoccer = require("./LasdunassoccerData") :: any,
 		oasis = require("./OasisData") :: any,
+		soccer_field = require("./SoccerFieldData") :: any,
+		xr_soccer = require("./XrSoccerData") :: any,
 	}),
 })

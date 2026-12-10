@@ -1500,6 +1500,30 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 4.0",
 		scope = "package-level (Files: *)",
 	},
+	{
+		asset = "soccer_field main geometry, props, local textures and collision (6 track meshes, 2 placed, invisible_wall.spm, field_lining.spm)",
+		author = "Thomas Oppl, Lionel Fuentes, Wayne Dennis & Benau (soccer_field/*), STKRudy85 (soccer_ball.{spm, png})",
+		license = "CC-BY-SA 3.0, CC0",
+		scope = "per-file",
+	},
+	{
+		asset = "soccer_field shared/skybox textures (textures/*, genericskybox_*.jpg)",
+		author = "Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
+	{
+		asset = "xr_soccer main geometry, props, local textures and collision (25 track meshes, 2 placed, barrier.spm, field_lining.spm, soccer_ball.spm)",
+		author = "CrystalDaEevee & STK team (xr_soccer/*)",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level (Files: *) / per-file",
+	},
+	{
+		asset = "xr_soccer shared/skybox textures (textures/*, SKY0002..6.png)",
+		author = "CrystalDaEevee & STK team, Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
+		scope = "package-level / per-file",
+	},
 } :: { LedgerCredit }
 
 return CreditsData
