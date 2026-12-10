@@ -6,16 +6,15 @@
       "type": "soccer",
       "revision": 5,
       "modelAssetId": "116854637457573",
-      "iconAssetId": "88656666214093",
+      "iconAssetId": "106638184225792",
       "status": "published",
-      "updatedAt": "2026-12-10T18:07:48Z",
+      "updatedAt": "2026-12-10T23:47:27Z",
       "meta": {
         "name": "Advanced Course",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "puck field, enjoy"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_altura_geohatia",
@@ -23,16 +22,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "109770352936369",
-      "iconAssetId": "135642976169389",
+      "iconAssetId": "101142539415314",
       "status": "published",
-      "updatedAt": "2026-12-10T18:11:10Z",
+      "updatedAt": "2026-12-10T23:50:55Z",
       "meta": {
         "name": "Altura Geohatia",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A high hill with random cubes dropping, why not?"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_ancestral_wilber",
@@ -56,16 +54,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "134859083586039",
-      "iconAssetId": "109039269818574",
+      "iconAssetId": "121821948849298",
       "status": "published",
-      "updatedAt": "2026-12-10T18:15:15Z",
+      "updatedAt": "2026-12-10T23:54:38Z",
       "meta": {
         "name": "Battle Island (Redesign)",
         "designer": "qubodup & Typhon306",
         "license": "CC-BY-SA-3.0",
         "description": "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)"
-      },
-      "republish": true
+      }
     }
   ]
 }
