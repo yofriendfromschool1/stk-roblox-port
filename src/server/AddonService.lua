@@ -71,6 +71,7 @@ local cacheFolder: Folder = (function()
 end)()
 
 local templates: { [string]: Instance } = {}
+local kartTemplates: { [string]: Instance } = {}
 local runtimeRemote: RemoteEvent? = nil
 
 local function dropRuntime(id: string)
@@ -78,6 +79,11 @@ local function dropRuntime(id: string)
 	if template ~= nil then
 		templates[id] = nil
 		template:Destroy()
+	end
+	local kartTemplate: Instance? = kartTemplates[id]
+	if kartTemplate ~= nil then
+		kartTemplates[id] = nil
+		kartTemplate:Destroy()
 	end
 	TrackRegistry.unregisterDynamic(id)
 	TrackCollisionRegistry.unregisterDynamic(id)
@@ -110,6 +116,32 @@ local loader = AddonLoader.new({
 		dropRuntime(loaded.entry.id)
 	end,
 })
+
+-- Open Cloud uploads textures as Decal assets, but MeshPart.TextureID needs the Image the Decal points at.
+-- Loading the Decal asset yields a Decal whose Texture is that Image; cached per Decal id for the server's life.
+local imageIdCache: { [string]: string } = {}
+local function resolveImageId(decalId: string): string
+	local cached = imageIdCache[decalId]
+	if cached ~= nil then
+		return cached
+	end
+	local resolved = "rbxassetid://" .. decalId -- fallback: an asset that is already an Image still works
+	local ok, wrapper = pcall(function()
+		return AssetService:LoadAssetAsync(tonumber(decalId) :: number)
+	end)
+	if ok and wrapper ~= nil then
+		local decal = (wrapper :: Instance):FindFirstChildWhichIsA("Decal", true)
+		if decal ~= nil and decal.Texture ~= "" then
+			local imageId = string.match(decal.Texture, "(%d+)%s*$")
+			if imageId ~= nil then
+				resolved = "rbxassetid://" .. imageId
+			end
+		end
+		(wrapper :: Instance):Destroy()
+	end
+	imageIdCache[decalId] = resolved
+	return resolved
+end
 
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
 local meshCache: { [string]: MeshPart? } = {}
@@ -145,9 +177,14 @@ local function hydrateVisuals(visuals: Instance)
 			mesh.CanTouch = false
 			mesh.CastShadow = false
 			mesh.CFrame = placeholder.CFrame
+			for attrName, attrValue in placeholder:GetAttributes() do
+				if attrName ~= "MeshModelAssetId" and attrName ~= "TextureDecalId" and attrName ~= "TextureName" then
+					mesh:SetAttribute(attrName, attrValue)
+				end
+			end
 			local decal = placeholder:GetAttribute("TextureDecalId")
 			if type(decal) == "string" and string.match(decal, "^%d+$") ~= nil then
-				mesh.TextureID = "rbxassetid://" .. decal
+				mesh.TextureID = resolveImageId(decal)
 			end
 			mesh.Parent = placeholder.Parent
 			placeholder:Destroy()
@@ -176,6 +213,82 @@ local function buildTrackTemplate(loaded: AddonLoader.Loaded)
 	templates[id] = template
 end
 
+local function childFolder(parent: Instance, name: string): Folder
+	local existing = parent:FindFirstChild(name)
+	if existing ~= nil and existing:IsA("Folder") then
+		return existing
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	folder.Parent = parent
+	return folder
+end
+
+local function kartsFolder(): Folder
+	return childFolder(childFolder(ReplicatedStorage, "Assets"), "Karts")
+end
+
+-- Rebuilds the stock-kart template shape KartPresentation clones (ChassisRoot + body MeshParts + four WheelXxx
+-- parts with LocalPos*/WheelRadiusStuds attributes) from the Model's kart visuals. It lives in
+-- ReplicatedStorage.Assets.Karts so every client receives it. Returns false when no mesh hydrated, in which case
+-- no template is made and the client keeps its greybox kart rather than an invisible one.
+local function buildKartTemplate(loaded: AddonLoader.Loaded): boolean
+	local id = loaded.entry.id
+	local source = loaded.model :: any
+	local visuals = source:FindFirstChild("Visuals") :: Instance?
+	if visuals == nil then
+		return false
+	end
+	local visualsClone = visuals:Clone()
+	hydrateVisuals(visualsClone)
+	local template = Instance.new("Model")
+	template.Name = id
+	local meshCount = 0
+	for _, child in visualsClone:GetChildren() do
+		if child:IsA("MeshPart") then
+			meshCount += 1
+			child.Parent = template
+		end
+	end
+	visualsClone:Destroy()
+	if meshCount == 0 then
+		template:Destroy()
+		return false
+	end
+	local chassis = (loaded.hydrated.kartData :: any).chassis
+	local size = Vector3.new(0.82, 0.68, 1.44)
+	local center = Vector3.zero
+	if type(chassis) == "table" and type(chassis.size) == "table" and type(chassis.min) == "table" then
+		local sx, sy, sz = tonumber(chassis.size[1]), tonumber(chassis.size[2]), tonumber(chassis.size[3])
+		local mx, my, mz = tonumber(chassis.min[1]), tonumber(chassis.min[2]), tonumber(chassis.min[3])
+		if sx and sy and sz and mx and my and mz then
+			size = Vector3.new(math.max(sx, 0.1), math.max(sy, 0.1), math.max(sz, 0.1))
+			center = Vector3.new(mx + sx * 0.5, my + sy * 0.5, mz + sz * 0.5)
+		end
+	end
+	local root = Instance.new("Part")
+	root.Name = "ChassisRoot"
+	root.Size = size
+	root.CFrame = CFrame.new(center)
+	root.Transparency = 1
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanQuery = false
+	root.CanTouch = false
+	root.Parent = template
+	template.PrimaryPart = root
+	template:SetAttribute("AddonId", id)
+	template:SetAttribute("Revision", loaded.entry.revision)
+	template:SetAttribute("MeshesHydrated", true)
+	local old: Instance? = kartTemplates[id]
+	if old ~= nil then
+		old:Destroy()
+	end
+	template.Parent = kartsFolder()
+	kartTemplates[id] = template
+	return true
+end
+
 local function registerLoaded(loaded: AddonLoader.Loaded): boolean
 	local entry = loaded.entry
 	if loaded.hydrated.kind == "track" then
@@ -195,7 +308,15 @@ local function registerLoaded(loaded: AddonLoader.Loaded): boolean
 		AddonRegistry.registerTrack(entry, tonumber(data.defaultLaps) or 3)
 	else
 		local kd = loaded.hydrated.kartData :: any
-		AddonRegistry.registerKart(entry, tostring(kd.kartType))
+		AddonRegistry.registerKart(entry, tostring(kd.kartType), AddonRegistry.dimsFromKartData(kd))
+		if not buildKartTemplate(loaded) then
+			warn(
+				string.format(
+					"[OpenKart] Add-on kart '%s' has no hydrated meshes; clients use the greybox kart",
+					entry.id
+				)
+			)
+		end
 	end
 	return true
 end
@@ -240,6 +361,28 @@ function AddonService.prepareForRace(trackId: string): boolean
 		return false
 	end
 	AddonLoader.pin(loader, trackId, true)
+	-- Nobody may have pre-loaded this add-on (an online vote can pick one straight from the catalog), so the
+	-- clients get the runtime data now, before the session state that names the track reaches them.
+	local re = runtimeRemote
+	if re ~= nil then
+		re:FireAllClients(payload)
+	end
+	return true
+end
+
+-- No yield. Lists a catalog add-on track/arena in the server's menu catalog without loading its Model, so
+-- MenuFlow.sanitizeSessionConfig and lobby vote candidates accept it; prepareForRace streams it in afterwards.
+function AddonService.listCatalogTrack(addonId: any): boolean
+	if not AddonService.isAddonId(addonId) then
+		return false
+	end
+	local entry = AddonCatalog.find(holder.merged, addonId)
+	if entry == nil or (entry.type ~= "track" and entry.type ~= "arena" and entry.type ~= "soccer") then
+		return false
+	end
+	if not AddonRegistry.isRegistered(entry.id) then
+		AddonRegistry.registerTrack(entry, 3)
+	end
 	return true
 end
 

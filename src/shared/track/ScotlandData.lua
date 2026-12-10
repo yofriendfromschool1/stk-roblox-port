@@ -37,10 +37,10 @@ ScotlandData.environment = table.freeze({
 	skyBox = {
 		top = "rbxassetid://129070682195866",
 		bottom = "rbxassetid://110618877417596",
-		left = "rbxassetid://74271616815149",
-		right = "rbxassetid://133853570793007",
-		front = "rbxassetid://112056169033490",
-		back = "rbxassetid://117044909931404",
+		left = "rbxassetid://117044909931404",
+		right = "rbxassetid://112056169033490",
+		front = "rbxassetid://133853570793007",
+		back = "rbxassetid://74271616815149",
 	},
 })
 
@@ -246,6 +246,32 @@ ScotlandData.checkpoints = table.freeze({
 		p2 = table.freeze({ x = 225.09, y = 1.73, z = -14.63 }),
 	}),
 })
+
+ScotlandData.trackObjects = table.freeze({
+	table.freeze({
+		id = "Sphere.099",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 19.49263, 5.59728, 7.30378 }),
+		center = table.freeze({ -96.5082, -1.79146, 106.1685 }),
+		pos = table.freeze({ 148.61, 0.0, -181.44 }),
+		hpr = table.freeze({ 0.0, -0.0, 0.0 }),
+		scale = table.freeze({ 0.13, 0.13, 0.13 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "LocY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ -0.014, 0.002, 0.002, 0.002 }),
+					table.freeze({ 61.504, 4.044, 4.044, 4.044 }),
+					table.freeze({ 198.081, 0.019, 0.019, 0.019 }),
+				}),
+			}),
+		}),
+	}),
+} :: { any })
 
 ScotlandData.items = table.freeze({
 	table.freeze({ id = 1, itemType = "banana", pos = table.freeze({ -84.26, -4.0578, -47.05 }) }),

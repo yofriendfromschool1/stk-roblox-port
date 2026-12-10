@@ -1095,6 +1095,11 @@ function GreyboxKartServer.start()
 		gpContinue: boolean?
 	)
 		inLobbySession = (fromLobby == true)
+		-- sanitizeSessionConfig drops tracks the server has not listed; an add-on picked from the catalog (vote or
+		-- solo) is listed here, and ensureTrackLoaded below streams its Model in before the race starts.
+		if type(rawConfig) == "table" then
+			AddonService.listCatalogTrack(rawConfig.trackId)
+		end
 		sessionConfig = MenuFlow.sanitizeSessionConfig(rawConfig)
 		local rankedParticipants: { [number]: ActiveRankedParticipant } = {}
 		local activeLobbySet: { [number]: boolean }? = nil
@@ -1270,11 +1275,6 @@ function GreyboxKartServer.start()
 			eggPositions = eggPositions,
 			eggSet = eggSetName,
 		})
-		ftlLeaderHitLatched = false
-		modeLastFinish = nil
-		eggNewBest = false
-		eggBestTime = nil
-		if rt == "EASTER_EGG_HUNT" and requestingPlayer ~= nil then
 		do
 			-- World::reset: a new race (or restart) clears the per-race counters; an open race counts as aborted.
 			local aiTotal = if hasAI or MenuFlow.isArenaRaceType(rt) then sessionConfig.aiCount else 0
@@ -1295,6 +1295,11 @@ function GreyboxKartServer.start()
 				})
 			end
 		end
+		ftlLeaderHitLatched = false
+		modeLastFinish = nil
+		eggNewBest = false
+		eggBestTime = nil
+		if rt == "EASTER_EGG_HUNT" and requestingPlayer ~= nil then
 			eggBestTime =
 				EggHuntRecords.getBest(requestingPlayer.UserId, sessionConfig.trackId, sessionConfig.difficulty)
 		end
@@ -1600,6 +1605,20 @@ function GreyboxKartServer.start()
 
 	-- Re-evaluates the running vote (unanimous 5 s fast-start, majority end, timeout). Returns true when
 	-- the vote resolved and the race load began; callers broadcast the lobby state otherwise.
+	-- An add-on track/arena may win a vote even if nobody pre-selected it: list it from the catalog, and only
+	-- accept it when it suits the lobby's mode (the same rule the menu applies).
+	local function isVotableAddonTrack(trackId: string, raceType: string): boolean
+		if not AddonService.listCatalogTrack(trackId) then
+			return false
+		end
+		for _, entry in ipairs(MenuFlow.tracksFor(raceType)) do
+			if entry.id == trackId then
+				return true
+			end
+		end
+		return false
+	end
+
 	local function pumpVoting(): boolean
 		if lobby.phase ~= "VOTING" or not lobby.voting.active then
 			return false
@@ -1700,7 +1719,7 @@ function GreyboxKartServer.start()
 			end
 		elseif cmd == "SUBMIT_VOTE" then
 			-- No instant "everyone voted" resolve: pumpVoting applies the unanimous 5 s fast-start / STK rules.
-			local ok = LobbyState.submitVote(lobby, uid, payload)
+			local ok = LobbyState.submitVote(lobby, uid, payload, isVotableAddonTrack)
 			if ok and not pumpVoting() then
 				broadcastLobbyState(nil)
 			end
@@ -3499,6 +3518,11 @@ function GreyboxKartServer.start()
 					return
 				end
 				for _, ev in evs do
+					if ev.kind == "goal" and ev.correct == true and type(ev.scorerId) == "string" then
+						AchievementService.onSoccerGoal(tonumber(ev.scorerId) or 0)
+					elseif ev.kind == "capture" and type(ev.id) == "string" then
+						AchievementService.onCtfCapture(tonumber(ev.id) or 0)
+					end
 					if ev.kind == "eliminate" and ev.id ~= nil then
 						local st = arena.stateBySid[ev.id]
 						if st ~= nil then
@@ -3514,15 +3538,20 @@ function GreyboxKartServer.start()
 							end
 						end
 						modeLastFinish = { order = ev.order, times = ev.times or {} }
+						for i, sid in ev.order do
+							local uidNum = tonumber(sid)
+							if uidNum ~= nil and uidNum > 0 then
+								AchievementService.onRaceEnd(uidNum, {
+									finished = true,
+									position = i,
+									won = i == 1,
+								})
+							end
+						end
 					elseif ev.kind == "place" and ev.id ~= nil then
 						-- A goal reset teleports the kart: the client snaps to it instead of reconciling.
 						local st = arena.stateBySid[ev.id]
 						for _, e in entries do
-					if ev.kind == "goal" and ev.correct == true and type(ev.scorerId) == "string" then
-						AchievementService.onSoccerGoal(tonumber(ev.scorerId) or 0)
-					elseif ev.kind == "capture" and type(ev.id) == "string" then
-						AchievementService.onCtfCapture(tonumber(ev.id) or 0)
-					end
 							if e.state == st then
 								e.resetSeq += 1
 							end
@@ -3538,16 +3567,6 @@ function GreyboxKartServer.start()
 			-- Debug label for the rescue log (KartSolver.debugDrop): which trigger fired.
 			local function rescueReason(
 				kState: KartSolver.KartState,
-						for i, sid in ev.order do
-							local uidNum = tonumber(sid)
-							if uidNum ~= nil and uidNum > 0 then
-								AchievementService.onRaceEnd(uidNum, {
-									finished = true,
-									position = i,
-									won = i == 1,
-								})
-							end
-						end
 				stuck: boolean,
 				edge: boolean,
 				requested: boolean
@@ -4171,25 +4190,6 @@ function GreyboxKartServer.start()
 						return powerupMgr:getRandomPowerup(myRank, seed, itemWorld.elapsedTicks * fixedDt)
 					end,
 				})
-				-- A live joiner hovers above its start for 3 s (kart.cpp:L1427-L1440); the client applies the same hold.
-				LiveJoinHold.apply(liveJoinHolds[entry.player], entry.state, entry.state.race.raceTick)
-				local chkChanged = false
-				local justFin = false
-				if not KartSolver.isRescuing(entry.state) then
-					local stepChanged, _, finNow, pLapTicks = CheckManager.stepKart(
-						entry.state.race,
-						activeTrack.checkpoints,
-						KartSolver.getCheckPrevPos(entry.state),
-						entry.state.pos,
-						raceTick,
-						raceClock.totalLaps
-					)
-					justFin = finNow
-					KartSolver.stepCannons(entry.state, activeTrack.cannons)
-					TrackObjectWorld.collideKart(trackObjectWorld, entry.state, itemWorld.elapsedTicks)
-					CheckTrigger.stepKart(
-						trackTriggerWorld,
-						tostring(kartId),
 				if entry.player.UserId ~= 0 then
 					-- Achievement events derived from authoritative state transitions (never client-reported).
 					local achUid = entry.player.UserId
@@ -4221,20 +4221,20 @@ function GreyboxKartServer.start()
 					ach.prev[entry.player] =
 						{ held = achSt.heldPowerup, count = achSt.heldPowerupCount, skid = achSt.skid.state }
 				end
+				-- A live joiner hovers above its start for 3 s (kart.cpp:L1427-L1440); the client applies the same hold.
+				LiveJoinHold.apply(liveJoinHolds[entry.player], entry.state, entry.state.race.raceTick)
+				local chkChanged = false
+				local justFin = false
+				if not KartSolver.isRescuing(entry.state) then
+					local stepChanged, _, finNow, pLapTicks = CheckManager.stepKart(
+						entry.state.race,
+						activeTrack.checkpoints,
 						KartSolver.getCheckPrevPos(entry.state),
 						entry.state.pos,
-						raceTick
+						raceTick,
+						raceClock.totalLaps
 					)
-					chkChanged = stepChanged
-					local holder = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
-					recordLapCompletion(tostring(kartId), holder, pLapTicks)
-					local pBrIdx, pQIdx = AIController.getCurrentBranchAndNode(
-						entry.progress,
-						activeTrack.drivelineQuadCenters,
-						activeTrack.drivelineBranches :: any
-					)
-					KartSolver.updateLastRescuePose(
-						entry.state,
+					justFin = finNow
 					if entry.player.UserId ~= 0 then
 						if pLapTicks ~= nil and pLapTicks > 0 then
 							AchievementService.onLapEnd(entry.player.UserId)
@@ -4269,6 +4269,25 @@ function GreyboxKartServer.start()
 							})
 						end
 					end
+					KartSolver.stepCannons(entry.state, activeTrack.cannons)
+					TrackObjectWorld.collideKart(trackObjectWorld, entry.state, itemWorld.elapsedTicks)
+					CheckTrigger.stepKart(
+						trackTriggerWorld,
+						tostring(kartId),
+						KartSolver.getCheckPrevPos(entry.state),
+						entry.state.pos,
+						raceTick
+					)
+					chkChanged = stepChanged
+					local holder = if #entry.player.DisplayName > 0 then entry.player.DisplayName else entry.player.Name
+					recordLapCompletion(tostring(kartId), holder, pLapTicks)
+					local pBrIdx, pQIdx = AIController.getCurrentBranchAndNode(
+						entry.progress,
+						activeTrack.drivelineQuadCenters,
+						activeTrack.drivelineBranches :: any
+					)
+					KartSolver.updateLastRescuePose(
+						entry.state,
 						activeTrack.checkpoints,
 						activeTrack.drivelineQuadCenters,
 						worldQuery,
@@ -4371,6 +4390,15 @@ function GreyboxKartServer.start()
 						end
 					end
 					ModeDirector.recordRace(modeDirector, order, times)
+					if modeDirector.gp ~= nil and GrandPrix.isFinished(modeDirector.gp) then
+						for _, gpEntry in entries do
+							AchievementService.onGpFinished(
+								gpEntry.player.UserId,
+								modeDirector.gp.cup.id,
+								sessionConfig.difficulty
+							)
+						end
+					end
 					broadcastModeState(nil)
 				end
 				if activeRankedMatch ~= nil and not activeRankedMatch.evaluated then
@@ -4390,15 +4418,6 @@ function GreyboxKartServer.start()
 						table.insert(participantsList, {
 							userId = rp.userId,
 							displayName = rp.displayName,
-					if modeDirector.gp ~= nil and GrandPrix.isFinished(modeDirector.gp) then
-						for _, gpEntry in entries do
-							AchievementService.onGpFinished(
-								gpEntry.player.UserId,
-								modeDirector.gp.cup.id,
-								sessionConfig.difficulty
-							)
-						end
-					end
 							isAI = false,
 							isEliminated = rp.eliminated or not rp.finished,
 							timeSec = rp.finishTimeSec,
@@ -4412,6 +4431,11 @@ function GreyboxKartServer.start()
 						participants = participantsList,
 					})
 					if eligible then
+						for _, rankedHuman in humans do
+							if not rankedHuman.isEliminated then
+								AchievementService.onRankedFinished(rankedHuman.userId)
+							end
+						end
 						local isTT = (activeRankedMatch.raceType == "TIME_TRIAL")
 						task.spawn(function()
 							local res = RankingStore.commitRace(humans, isTT)
@@ -4431,11 +4455,6 @@ function GreyboxKartServer.start()
 									eliminated = d.eliminated,
 								}
 							end
-						for _, rankedHuman in humans do
-							if not rankedHuman.isEliminated then
-								AchievementService.onRankedFinished(rankedHuman.userId)
-							end
-						end
 							broadcastLobbyState(nil)
 							RankingStore.broadcastProfiles(nil, extraSummaries)
 							RankingStore.broadcastRaceResult({
@@ -4496,6 +4515,11 @@ function GreyboxKartServer.start()
 			end
 
 			local sortedSwatterAttackers = table.clone(collisionParticipants)
+			-- Effect types before the swatter pass, to credit squashed victims to the swinging human.
+			local swatterPreEffects: { [any]: number } = {}
+			for _, cpPre in sortedSwatterAttackers do
+				swatterPreEffects[cpPre] = cpPre.state.itemEffect.effectType
+			end
 			table.sort(sortedSwatterAttackers, function(a, b)
 				return a.id < b.id
 			end)
@@ -4510,16 +4534,18 @@ function GreyboxKartServer.start()
 							itemWorld.isBattle or (sessionConfig.raceType == "SOCCER")
 						) > 0
 					then
+						for _, victimCp in sortedSwatterAttackers do
+							local effNow = victimCp.state.itemEffect.effectType
+							if victimCp ~= attackerCp and effNow ~= swatterPreEffects[victimCp] and effNow ~= 0 then
+								AchievementService.onKartHit(attackerCp.id, "swatter", tostring(victimCp.id))
+							end
+							swatterPreEffects[victimCp] = effNow
+						end
 						if arena.session ~= nil then
 							local attackerSid = arena.sidOfState[attackerState]
 							for vsid, vst in arena.stateBySid do
 								local eff = vst.itemEffect.effectType
 								if
-			-- Effect types before the swatter pass, to credit squashed victims to the swinging human.
-			local swatterPreEffects: { [any]: number } = {}
-			for _, cpPre in sortedSwatterAttackers do
-				swatterPreEffects[cpPre] = cpPre.state.itemEffect.effectType
-			end
 									attackerSid ~= nil
 									and vsid ~= attackerSid
 									and eff ~= (arena.prevEffect[vsid] or 0)
@@ -4534,13 +4560,6 @@ function GreyboxKartServer.start()
 						end
 					end
 				end
-						for _, victimCp in sortedSwatterAttackers do
-							local effNow = victimCp.state.itemEffect.effectType
-							if victimCp ~= attackerCp and effNow ~= swatterPreEffects[victimCp] and effNow ~= 0 then
-								AchievementService.onKartHit(attackerCp.id, "swatter", tostring(victimCp.id))
-							end
-							swatterPreEffects[victimCp] = effNow
-						end
 			end
 
 			if arena.session ~= nil then

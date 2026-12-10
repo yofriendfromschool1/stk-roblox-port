@@ -483,4 +483,39 @@ return {
 			assertTrue(not TrackRegistry.has("addon_demo"), "dynamic track gone")
 		end,
 	},
+	{
+		name = "add-on kart hitbox from converter dims applies on both register paths and is clamped",
+		fn = function()
+			local k = AddonCatalog.normalizeEntry(entry("addon_dimkart", "kart", "11")) :: any
+			local dims = AddonRegistry.dimsFromKartData({ dims = { width = 0.9, height = 0.7, length = 1.6 } })
+			assertTrue(dims ~= nil, "valid dims parse")
+			assertEqual((dims :: any).cogShiftY, 0.35, "cogShiftY is half the height")
+			assertTrue(
+				AddonRegistry.dimsFromKartData({ dims = { width = "x", height = 1, length = 1 } }) == nil,
+				"junk"
+			)
+			assertTrue(AddonRegistry.dimsFromKartData({}) == nil, "absent dims keep the standard box")
+			assertEqual(
+				(AddonRegistry.dimsFromKartData({ dims = { width = 99, height = 0, length = 1 } }) :: any).width,
+				3,
+				"max clamp"
+			)
+			assertEqual(
+				(AddonRegistry.dimsFromKartData({ dims = { width = 99, height = 0, length = 1 } }) :: any).height,
+				0.3,
+				"min clamp"
+			)
+			-- Client path: listed from the catalog with the standard box, then the runtime payload measures it.
+			AddonRegistry.registerKart(k, "medium")
+			assertEqual(
+				KartTuning.getKartSpec("addon_dimkart").dims.length,
+				KartTuning.karts.tux.dims.length,
+				"standard box first"
+			)
+			AddonRegistry.registerKart(k, "medium", dims)
+			assertEqual(KartTuning.getKartSpec("addon_dimkart").dims.length, 1.6, "measured length applied")
+			assertEqual(KartTuning.getKartSpec("addon_dimkart").dims.width, 0.9, "measured width applied")
+			AddonRegistry.unregister("addon_dimkart")
+		end,
+	},
 }

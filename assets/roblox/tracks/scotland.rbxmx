@@ -1515,10 +1515,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>33.8826</X><Y>10.0372</Y><Z>12.2147</Z></Vector3>
+          <Vector3 name="InitialSize"><X>260.6351</X><Y>77.2089</Y><Z>93.9589</Z></Vector3>
           <Vector3 name="size"><X>33.8826</X><Y>10.0372</Y><Z>12.2147</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>54.46025</X><Y>-1.21276</Y><Z>75.58958</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExMjQ5NjA1MzY5MjEyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAgExACwAAAFZlcnRleENvdW50BgAAAAAAIGBACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExMjQ5NjA1MzY5MjEyMg0AAABUcmlhbmdsZUNvdW50BgAAAAAAgExACwAAAFZlcnRleENvdW50BgAAAAAAIGBACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBgkbnl4pSnBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBpoIG55eTVNAEQAAAEV4cGVjdGVkTWVzaFNpemVaBpoIG55efVdADQAAAFRyYWNrT2JqZWN0SWQCCgAAAFNwaGVyZS4wOTk=</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX100">
           <Properties>
@@ -1545,10 +1545,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>38.9853</X><Y>9.9493</Y><Z>14.6076</Z></Vector3>
+          <Vector3 name="InitialSize"><X>299.8866</X><Y>76.5332</Y><Z>112.3658</Z></Vector3>
           <Vector3 name="size"><X>38.9853</X><Y>9.9493</Y><Z>14.6076</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>52.1018</X><Y>-2.41409</Y><Z>75.2715</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg1Njk1NDA2NDI4NDU4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAADAiUALAAAAVmVydGV4Q291bnQGAAAAAAAMmUALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg1Njk1NDA2NDI4NDU4DQAAAFRyaWFuZ2xlQ291bnQGAAAAAADAiUALAAAAVmVydGV4Q291bnQGAAAAAAAMmUALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGI0p7gy++ckARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGio7k8h8iU0ARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGHThnRGkXXEANAAAAVHJhY2tPYmplY3RJZAIKAAAAU3BoZXJlLjA5OQ==</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX102">
           <Properties>
@@ -1571,20 +1571,20 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://93349518062795</url></Content>
-          <Content name="TextureID"><url>rbxassetid://79112299409506</url></Content>
+          <Content name="TextureID"><url>rbxassetid://125153217704003</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.7105</X><Y>3.5524</Y><Z>2.5913</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.1579</X><Y>27.3263</Y><Z>19.9333</Z></Vector3>
           <Vector3 name="size"><X>1.7105</X><Y>3.5524</Y><Z>2.5913</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>70.29471</X><Y>-0.08576</Y><Z>81.18001</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkzMzQ5NTE4MDYyNzk1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAUEALAAAAVmVydGV4Q291bnQGAAAAAAAAVEALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+          <BinaryString name="AttributesSerialize">CgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkzMzQ5NTE4MDYyNzk1DQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAUEALAAAAVmVydGV4Q291bnQGAAAAAAAAVEALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGqRPQRNhQKkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGT6+UZYhTO0ARAAAARXhwZWN0ZWRNZXNoU2l6ZVoGV1uxv+zuM0ANAAAAVHJhY2tPYmplY3RJZAIKAAAAU3BoZXJlLjA5OQ==</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX104">
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://79112299409506</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://125153217704003</url></Content>
             <Content name="NormalMap"><url></url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
@@ -1638,10 +1638,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>3.14</X><Y>4.8959</Y><Z>1.256</Z></Vector3>
+          <Vector3 name="InitialSize"><X>2.0</X><Y>3.1184</Y><Z>0.8</Z></Vector3>
           <Vector3 name="size"><X>3.14</X><Y>4.8959</Y><Z>1.256</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>4.88</X><Y>16.50793</Y><Z>-79.11</Z><R00>-0.906308</R00><R01>0.0</R01><R02>-0.422618</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.422618</R20><R21>0.0</R21><R22>-0.906308</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNTQ3MzE5MTM0MjU5MQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHJACwAAAFZlcnRleENvdW50BgAAAAAAoHJACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNTQ3MzE5MTM0MjU5MQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHJACwAAAFZlcnRleENvdW50BgAAAAAAoHJACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBgAAAAAAAABAEQAAAEV4cGVjdGVkTWVzaFNpemVZBm3F/rJ78ghAEQAAAEV4cGVjdGVkTWVzaFNpemVaBpqZmZmZmek/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX108">
           <Properties>
@@ -1668,10 +1668,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>3.6994</X><Y>1.1806</Y><Z>1.8154</Z></Vector3>
+          <Vector3 name="InitialSize"><X>2.3563</X><Y>0.752</Y><Z>1.1563</Z></Vector3>
           <Vector3 name="size"><X>3.6994</X><Y>1.1806</Y><Z>1.8154</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>4.88</X><Y>17.61591</Y><Z>-79.11</Z><R00>-0.906308</R00><R01>0.0</R01><R02>-0.422618</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.422618</R20><R21>0.0</R21><R22>-0.906308</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgwNDM0MzMzMzY2MjQxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAASUALAAAAVmVydGV4Q291bnQGAAAAAAAATkALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgwNDM0MzMzMzY2MjQxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAASUALAAAAVmVydGV4Q291bnQGAAAAAAAATkALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGtoR80LPZAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGqvHSTWIQ6D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGOdbFbTSA8j8=</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX110">
           <Properties>
@@ -1698,10 +1698,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>3.6994</X><Y>0.3996</Y><Z>1.8154</Z></Vector3>
+          <Vector3 name="InitialSize"><X>2.3563</X><Y>0.2545</Y><Z>1.1563</Z></Vector3>
           <Vector3 name="size"><X>3.6994</X><Y>0.3996</Y><Z>1.8154</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>4.88</X><Y>17.22534</Y><Z>-79.11</Z><R00>-0.906308</R00><R01>0.0</R01><R02>-0.422618</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.422618</R20><R21>0.0</R21><R22>-0.906308</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1MjEwMTk3NzMyOTU0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAIEALAAAAVmVydGV4Q291bnQGAAAAAAAAMEALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1MjEwMTk3NzMyOTU0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAIEALAAAAVmVydGV4Q291bnQGAAAAAAAAMEALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGtoR80LPZAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGfT81XrpJ0D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGOdbFbTSA8j8=</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX112">
           <Properties>
@@ -1728,10 +1728,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>3.14</X><Y>4.8959</Y><Z>1.256</Z></Vector3>
+          <Vector3 name="InitialSize"><X>2.0</X><Y>3.1184</Y><Z>0.8</Z></Vector3>
           <Vector3 name="size"><X>3.14</X><Y>4.8959</Y><Z>1.256</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-40.29</X><Y>14.83793</Y><Z>-68.54</Z><R00>-0.965926</R00><R01>0.0</R01><R02>-0.258819</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.258819</R20><R21>0.0</R21><R22>-0.965926</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNTQ3MzE5MTM0MjU5MQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHJACwAAAFZlcnRleENvdW50BgAAAAAAoHJACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNTQ3MzE5MTM0MjU5MQ0AAABUcmlhbmdsZUNvdW50BgAAAAAAAHJACwAAAFZlcnRleENvdW50BgAAAAAAoHJACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBgAAAAAAAABAEQAAAEV4cGVjdGVkTWVzaFNpemVZBm3F/rJ78ghAEQAAAEV4cGVjdGVkTWVzaFNpemVaBpqZmZmZmek/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX114">
           <Properties>
@@ -1758,10 +1758,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>3.6994</X><Y>1.1806</Y><Z>1.8154</Z></Vector3>
+          <Vector3 name="InitialSize"><X>2.3563</X><Y>0.752</Y><Z>1.1563</Z></Vector3>
           <Vector3 name="size"><X>3.6994</X><Y>1.1806</Y><Z>1.8154</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-40.29</X><Y>15.94591</Y><Z>-68.54</Z><R00>-0.965926</R00><R01>0.0</R01><R02>-0.258819</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.258819</R20><R21>0.0</R21><R22>-0.965926</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgwNDM0MzMzMzY2MjQxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAASUALAAAAVmVydGV4Q291bnQGAAAAAAAATkALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgwNDM0MzMzMzY2MjQxDQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAASUALAAAAVmVydGV4Q291bnQGAAAAAAAATkALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGtoR80LPZAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGqvHSTWIQ6D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGOdbFbTSA8j8=</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX116">
           <Properties>
@@ -1788,10 +1788,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>3.6994</X><Y>0.3996</Y><Z>1.8154</Z></Vector3>
+          <Vector3 name="InitialSize"><X>2.3563</X><Y>0.2545</Y><Z>1.1563</Z></Vector3>
           <Vector3 name="size"><X>3.6994</X><Y>0.3996</Y><Z>1.8154</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-40.29</X><Y>15.55534</Y><Z>-68.54</Z><R00>-0.965926</R00><R01>0.0</R01><R02>-0.258819</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.258819</R20><R21>0.0</R21><R22>-0.965926</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1MjEwMTk3NzMyOTU0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAIEALAAAAVmVydGV4Q291bnQGAAAAAAAAMEALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3g=</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1MjEwMTk3NzMyOTU0DQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAIEALAAAAVmVydGV4Q291bnQGAAAAAAAAMEALAAAAU291cmNlVHJhY2sCCAAAAHNjb3RsYW5kDgAAAEltcG9ydEZsaXBZMTgwAwEYAAAARGVzaXJlZENvbGxpc2lvbkZpZGVsaXR5AgMAAABCb3gRAAAARXhwZWN0ZWRNZXNoU2l6ZVgGtoR80LPZAkARAAAARXhwZWN0ZWRNZXNoU2l6ZVkGfT81XrpJ0D8RAAAARXhwZWN0ZWRNZXNoU2l6ZVoGOdbFbTSA8j8=</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX118">
           <Properties>
@@ -1998,10 +1998,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-21.04777</X><Y>8.705</Y><Z>3.7</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX132">
           <Properties>
@@ -2028,10 +2028,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-26.62932</X><Y>7.745</Y><Z>15.07384</Z><R00>-0.335452</R00><R01>0.0</R01><R02>0.942057</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.942057</R20><R21>0.0</R21><R22>-0.335452</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX134">
           <Properties>
@@ -2058,10 +2058,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.8168</X><Y>12.87</Y><Z>9.36</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>9.8168</X><Y>12.87</Y><Z>9.36</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-27.81712</X><Y>6.585</Y><Z>24.60999</Z><R00>-0.335452</R00><R01>0.0</R01><R02>0.942057</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.942057</R20><R21>0.0</R21><R22>-0.335452</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX136">
           <Properties>
@@ -2088,10 +2088,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.8168</X><Y>12.87</Y><Z>9.36</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>9.8168</X><Y>12.87</Y><Z>9.36</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-40.53712</X><Y>6.835</Y><Z>47.49999</Z><R00>-0.335452</R00><R01>0.0</R01><R02>0.942057</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.942057</R20><R21>0.0</R21><R22>-0.335452</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX138">
           <Properties>
@@ -2118,10 +2118,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>12.3339</X><Y>16.17</Y><Z>11.76</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>12.3339</X><Y>16.17</Y><Z>11.76</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-42.23428</X><Y>8.205</Y><Z>58.85894</Z><R00>-0.909961</R00><R01>0.0</R01><R02>0.414693</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.414693</R20><R21>0.0</R21><R22>-0.909961</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX140">
           <Properties>
@@ -2148,10 +2148,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>12.3339</X><Y>16.17</Y><Z>11.76</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>12.3339</X><Y>16.17</Y><Z>11.76</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-61.17428</X><Y>7.915</Y><Z>77.17894</Z><R00>-0.909961</R00><R01>0.0</R01><R02>0.414693</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.414693</R20><R21>0.0</R21><R22>-0.909961</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX142">
           <Properties>
@@ -2178,10 +2178,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>15.1866</X><Y>19.91</Y><Z>14.48</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>15.1866</X><Y>19.91</Y><Z>14.48</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-58.19284</X><Y>9.705</Y><Z>84.12069</Z><R00>-0.999781</R00><R01>0.0</R01><R02>-0.020942</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.020942</R20><R21>0.0</R21><R22>-0.999781</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX144">
           <Properties>
@@ -2208,10 +2208,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.1455</X><Y>11.99</Y><Z>8.72</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>9.1455</X><Y>11.99</Y><Z>8.72</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-49.46978</X><Y>5.655</Y><Z>104.56041</Z><R00>-0.999781</R00><R01>0.0</R01><R02>-0.020942</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.020942</R20><R21>0.0</R21><R22>-0.999781</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX146">
           <Properties>
@@ -2238,10 +2238,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.4109</X><Y>14.96</Y><Z>10.88</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.4109</X><Y>14.96</Y><Z>10.88</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-64.31468</X><Y>7.82</Y><Z>103.15052</Z><R00>-0.999781</R00><R01>0.0</R01><R02>-0.020942</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.020942</R20><R21>0.0</R21><R22>-0.999781</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX148">
           <Properties>
@@ -2268,10 +2268,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>13.7603</X><Y>18.04</Y><Z>13.12</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>13.7603</X><Y>18.04</Y><Z>13.12</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-47.97976</X><Y>9.13</Y><Z>117.22062</Z><R00>-0.999781</R00><R01>0.0</R01><R02>-0.020942</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.020942</R20><R21>0.0</R21><R22>-0.999781</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX150">
           <Properties>
@@ -2298,10 +2298,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-36.04559</X><Y>8.325</Y><Z>173.57054</Z><R00>-0.999781</R00><R01>0.0</R01><R02>-0.020942</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.020942</R20><R21>0.0</R21><R22>-0.999781</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX152">
           <Properties>
@@ -2328,10 +2328,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-49.78597</X><Y>8.385</Y><Z>166.98</Z><R00>-0.62388</R00><R01>0.0</R01><R02>-0.78152</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.78152</R20><R21>0.0</R21><R22>-0.62388</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX154">
           <Properties>
@@ -2358,10 +2358,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>12.94403</X><Y>9.155</Y><Z>100.35</Z><R00>-0.62388</R00><R01>0.0</R01><R02>-0.78152</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.78152</R20><R21>0.0</R21><R22>-0.62388</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX156">
           <Properties>
@@ -2388,10 +2388,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>10.15013</X><Y>8.26733</Y><Z>93.84198</Z><R00>-0.591344</R00><R01>-0.109493</R01><R02>-0.798952</R02><R10>0.06424</R10><R11>0.981195</R11><R12>-0.182017</R12><R20>0.803857</R20><R21>-0.158959</R21><R22>-0.573189</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX158">
           <Properties>
@@ -2418,10 +2418,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>49.44403</X><Y>7.535</Y><Z>106.87</Z><R00>-0.62388</R00><R01>0.0</R01><R02>-0.78152</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.78152</R20><R21>0.0</R21><R22>-0.62388</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX160">
           <Properties>
@@ -2448,10 +2448,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>58.72403</X><Y>7.935</Y><Z>103.81</Z><R00>-0.62388</R00><R01>0.0</R01><R02>-0.78152</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.78152</R20><R21>0.0</R21><R22>-0.62388</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX162">
           <Properties>
@@ -2478,10 +2478,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>105.18403</X><Y>8.035</Y><Z>149.57</Z><R00>-0.62388</R00><R01>0.0</R01><R02>-0.78152</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.78152</R20><R21>0.0</R21><R22>-0.62388</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX164">
           <Properties>
@@ -2508,10 +2508,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>88.65403</X><Y>8.045</Y><Z>159.91</Z><R00>-0.62388</R00><R01>0.0</R01><R02>-0.78152</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.78152</R20><R21>0.0</R21><R22>-0.62388</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX166">
           <Properties>
@@ -2538,10 +2538,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.8305</X><Y>15.51</Y><Z>11.28</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>40.27403</X><Y>6.395</Y><Z>184.82</Z><R00>-0.62388</R00><R01>0.0</R01><R02>-0.78152</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.78152</R20><R21>0.0</R21><R22>-0.62388</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX168">
           <Properties>
@@ -2568,10 +2568,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.0616</X><Y>11.88</Y><Z>8.64</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>9.0616</X><Y>11.88</Y><Z>8.64</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-5.7796</X><Y>6.2</Y><Z>173.26041</Z><R00>-0.999781</R00><R01>0.0</R01><R02>-0.020942</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.020942</R20><R21>0.0</R21><R22>-0.999781</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX170">
           <Properties>
@@ -2598,10 +2598,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>11.4109</X><Y>14.96</Y><Z>10.88</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>11.4109</X><Y>14.96</Y><Z>10.88</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-10.54468</X><Y>8.35</Y><Z>193.54052</Z><R00>-0.999781</R00><R01>0.0</R01><R02>-0.020942</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.020942</R20><R21>0.0</R21><R22>-0.999781</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX172">
           <Properties>
@@ -2628,10 +2628,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>12.3339</X><Y>16.17</Y><Z>11.76</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>12.3339</X><Y>16.17</Y><Z>11.76</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>26.46572</X><Y>4.015</Y><Z>-186.96106</Z><R00>-0.909961</R00><R01>0.0</R01><R02>0.414693</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.414693</R20><R21>0.0</R21><R22>-0.909961</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX174">
           <Properties>
@@ -2658,10 +2658,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>22.88068</X><Y>7.835</Y><Z>31.86384</Z><R00>-0.335452</R00><R01>0.0</R01><R02>0.942057</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.942057</R20><R21>0.0</R21><R22>-0.335452</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX176">
           <Properties>
@@ -2688,10 +2688,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.3904</X><Y>11.0</Y><Z>8.0</Z></Vector3>
           <Vector3 name="size"><X>12.8373</X><Y>16.83</Y><Z>12.24</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>24.88068</X><Y>7.905</Y><Z>11.12384</Z><R00>-0.335452</R00><R01>0.0</R01><R02>0.942057</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.942057</R20><R21>0.0</R21><R22>-0.335452</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNzMzNDE2MzQ5NDA5Mg0AAABUcmlhbmdsZUNvdW50BgAAAAAAwFVACwAAAFZlcnRleENvdW50BgAAAAAAwF9ACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBoC3QILixyBAEQAAAEV4cGVjdGVkTWVzaFNpemVZBgAAAAAAACZAEQAAAEV4cGVjdGVkTWVzaFNpemVaBgAAAAAAACBA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX178">
           <Properties>
@@ -2838,10 +2838,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-14.13693</X><Y>8.75597</Y><Z>16.36083</Z><R00>-0.04885</R00><R01>0.0</R01><R02>-0.998806</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.998806</R20><R21>0.0</R21><R22>-0.04885</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX188">
           <Properties>
@@ -2868,10 +2868,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-14.27647</X><Y>7.85491</Y><Z>16.19588</Z><R00>-0.04885</R00><R01>0.0</R01><R02>-0.998806</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.998806</R20><R21>0.0</R21><R22>-0.04885</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX190">
           <Properties>
@@ -2898,10 +2898,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-17.3073</X><Y>8.74597</Y><Z>25.92817</Z><R00>0.95424</R00><R01>0.0</R01><R02>-0.299041</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.299041</R20><R21>-0.0</R21><R22>0.95424</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX192">
           <Properties>
@@ -2928,10 +2928,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>-17.5021</X><Y>7.84491</Y><Z>26.02163</Z><R00>0.95424</R00><R01>0.0</R01><R02>-0.299041</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.299041</R20><R21>-0.0</R21><R22>0.95424</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX194">
           <Properties>
@@ -2958,10 +2958,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>16.80307</X><Y>8.76597</Y><Z>8.35083</Z><R00>-0.04885</R00><R01>0.0</R01><R02>-0.998806</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.998806</R20><R21>0.0</R21><R22>-0.04885</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX196">
           <Properties>
@@ -2988,10 +2988,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>16.66353</X><Y>7.86491</Y><Z>8.18588</Z><R00>-0.04885</R00><R01>0.0</R01><R02>-0.998806</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.998806</R20><R21>0.0</R21><R22>-0.04885</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX198">
           <Properties>
@@ -3018,10 +3018,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.1678</X><Y>9.7402</Y><Z>9.0575</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.1678</X><Y>9.7402</Y><Z>9.0575</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>16.66597</X><Y>5.50071</Y><Z>23.62124</Z><R00>-0.998342</R00><R01>0.0</R01><R02>0.057564</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.057564</R20><R21>0.0</R21><R22>-0.998342</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX200">
           <Properties>
@@ -3048,10 +3048,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.065</X><Y>10.7532</Y><Z>1.0826</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.065</X><Y>10.7532</Y><Z>1.0826</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>16.77842</X><Y>4.8909</Y><Z>23.52778</Z><R00>-0.998342</R00><R01>0.0</R01><R02>0.057564</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.057564</R20><R21>0.0</R21><R22>-0.998342</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX202">
           <Properties>
@@ -3078,10 +3078,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>13.5465</X><Y>14.3922</Y><Z>13.3834</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>12.3627</X><Y>8.83597</Y><Z>36.42817</Z><R00>0.95424</R00><R01>0.0</R01><R02>-0.299041</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.299041</R20><R21>-0.0</R21><R22>0.95424</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX204">
           <Properties>
@@ -3108,10 +3108,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.5737</X><Y>15.8891</Y><Z>1.5996</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>12.1679</X><Y>7.93491</Y><Z>36.52163</Z><R00>0.95424</R00><R01>0.0</R01><R02>-0.299041</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.299041</R20><R21>-0.0</R21><R22>0.95424</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX206">
           <Properties>
@@ -3258,10 +3258,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>5.79553</X><Y>5.06398</Y><Z>153.08189</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX216">
           <Properties>
@@ -3288,10 +3288,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>5.82012</X><Y>4.46328</Y><Z>153.22381</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX218">
           <Properties>
@@ -3318,10 +3318,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>22.20553</X><Y>5.22398</Y><Z>155.15189</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX220">
           <Properties>
@@ -3348,10 +3348,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>22.23012</X><Y>4.62328</Y><Z>155.29381</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX222">
           <Properties>
@@ -3378,10 +3378,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>38.15021</X><Y>4.83107</Y><Z>156.27103</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX224">
           <Properties>
@@ -3408,10 +3408,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>38.17741</X><Y>4.16665</Y><Z>156.42801</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX226">
           <Properties>
@@ -3438,10 +3438,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>82.02021</X><Y>6.42107</Y><Z>144.70103</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX228">
           <Properties>
@@ -3468,10 +3468,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>82.04741</X><Y>5.75665</Y><Z>144.85801</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX230">
           <Properties>
@@ -3498,10 +3498,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>103.01021</X><Y>5.44107</Y><Z>120.24103</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX232">
           <Properties>
@@ -3528,10 +3528,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>103.03741</X><Y>4.77665</Y><Z>120.39801</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX234">
           <Properties>
@@ -3558,10 +3558,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>107.56175</X><Y>6.07107</Y><Z>90.25457</Z><R00>-0.969016</R00><R01>0.0</R01><R02>-0.246999</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.246999</R20><R21>0.0</R21><R22>-0.969016</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX236">
           <Properties>
@@ -3588,10 +3588,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>107.64775</X><Y>5.40665</Y><Z>90.12046</Z><R00>-0.969016</R00><R01>0.0</R01><R02>-0.246999</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.246999</R20><R21>0.0</R21><R22>-0.969016</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX238">
           <Properties>
@@ -3618,10 +3618,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>115.31817</X><Y>6.26107</Y><Z>73.13555</Z><R00>-0.361625</R00><R01>0.0</R01><R02>-0.932324</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.932324</R20><R21>0.0</R21><R22>-0.361625</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX240">
           <Properties>
@@ -3648,10 +3648,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>115.25893</X><Y>5.59665</Y><Z>72.98766</Z><R00>-0.361625</R00><R01>0.0</R01><R02>-0.932324</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.932324</R20><R21>0.0</R21><R22>-0.361625</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX242">
           <Properties>
@@ -3678,10 +3678,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>132.27706</X><Y>5.91107</Y><Z>55.82922</Z><R00>-0.323917</R00><R01>0.0</R01><R02>-0.946085</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.946085</R20><R21>0.0</R21><R22>-0.323917</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX244">
           <Properties>
@@ -3708,10 +3708,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>132.21193</X><Y>5.24665</Y><Z>55.68383</Z><R00>-0.323917</R00><R01>0.0</R01><R02>-0.946085</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.946085</R20><R21>0.0</R21><R22>-0.323917</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX246">
           <Properties>
@@ -3738,10 +3738,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>99.71817</X><Y>6.35107</Y><Z>45.35555</Z><R00>-0.361625</R00><R01>0.0</R01><R02>-0.932324</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.932324</R20><R21>0.0</R21><R22>-0.361625</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX248">
           <Properties>
@@ -3768,10 +3768,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>99.65893</X><Y>5.68665</Y><Z>45.20766</Z><R00>-0.361625</R00><R01>0.0</R01><R02>-0.932324</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.932324</R20><R21>0.0</R21><R22>-0.361625</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX250">
           <Properties>
@@ -3798,10 +3798,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>115.7712</X><Y>5.38107</Y><Z>35.465</Z><R00>0.916363</R00><R01>0.0</R01><R02>0.400349</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.400349</R20><R21>0.0</R21><R22>0.916363</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX252">
           <Properties>
@@ -3828,10 +3828,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>115.70801</X><Y>4.71665</Y><Z>35.61124</Z><R00>0.916363</R00><R01>0.0</R01><R02>0.400349</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.400349</R20><R21>0.0</R21><R22>0.916363</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX254">
           <Properties>
@@ -3858,10 +3858,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>125.3712</X><Y>5.51107</Y><Z>25.165</Z><R00>0.916363</R00><R01>0.0</R01><R02>0.400349</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.400349</R20><R21>0.0</R21><R22>0.916363</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX256">
           <Properties>
@@ -3888,10 +3888,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>125.30801</X><Y>4.84665</Y><Z>25.31124</Z><R00>0.916363</R00><R01>0.0</R01><R02>0.400349</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.400349</R20><R21>0.0</R21><R22>0.916363</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX258">
           <Properties>
@@ -3918,10 +3918,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>4.08553</X><Y>6.47398</Y><Z>101.94189</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX260">
           <Properties>
@@ -3948,10 +3948,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>4.11012</X><Y>5.87328</Y><Z>102.08381</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX262">
           <Properties>
@@ -3978,10 +3978,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.9888</X><Y>10.6124</Y><Z>9.8686</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>58.52021</X><Y>5.66107</Y><Z>155.46103</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX264">
           <Properties>
@@ -4008,10 +4008,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.1604</X><Y>11.7162</Y><Z>1.1795</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>58.54741</X><Y>4.99665</Y><Z>155.61801</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX266">
           <Properties>
@@ -4038,10 +4038,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
+          <Vector3 name="InitialSize"><X>13.6833</X><Y>14.5376</Y><Z>13.5186</Z></Vector3>
           <Vector3 name="size"><X>9.031</X><Y>9.5948</Y><Z>8.9223</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>60.22553</X><Y>5.49398</Y><Z>111.81189</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNjY3OTI1MDY5ODE4Ng0AAABUcmlhbmdsZUNvdW50BgAAAAAAGKVACwAAAFZlcnRleENvdW50BgAAAAAAX7FACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBq62Yn/ZXStAEQAAAEV4cGVjdGVkTWVzaFNpemVZBsGopE5AEy1AEQAAAEV4cGVjdGVkTWVzaFNpemVaBkRpb/CFCStA</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX268">
           <Properties>
@@ -4068,10 +4068,10 @@
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
-          <Vector3 name="InitialSize"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
+          <Vector3 name="InitialSize"><X>1.5896</X><Y>16.0496</Y><Z>1.6158</Z></Vector3>
           <Vector3 name="size"><X>1.0491</X><Y>10.5927</Y><Z>1.0664</Z></Vector3>
           <CoordinateFrame name="CFrame"><X>60.25012</X><Y>4.89328</Y><Z>111.95381</Z><R00>0.547563</R00><R01>0.0</R01><R02>0.836764</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>-0.836764</R20><R21>0.0</R21><R22>0.547563</R22></CoordinateFrame>
-          <BinaryString name="AttributesSerialize">BgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94</BinaryString>
+          <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzY4OTc1NzgyNjI0OA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAFtACwAAAFZlcnRleENvdW50BgAAAAAAgFNACwAAAFNvdXJjZVRyYWNrAggAAABzY290bGFuZA4AAABJbXBvcnRGbGlwWTE4MAMBGAAAAERlc2lyZWRDb2xsaXNpb25GaWRlbGl0eQIDAAAAQm94EQAAAEV4cGVjdGVkTWVzaFNpemVYBqyL22gAb/k/EQAAAEV4cGVjdGVkTWVzaFNpemVZBrHh6ZWyDDBAEQAAAEV4cGVjdGVkTWVzaFNpemVaBl8HzhlR2vk/</BinaryString>
         </Properties>
         <Item class="SurfaceAppearance" referent="RBX270">
           <Properties>

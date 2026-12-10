@@ -763,7 +763,15 @@ function LobbyState.clientBackToLobby(state: Lobby, userId: number): (boolean, s
 	return true, "PLAYER_RETURNED"
 end
 
-function LobbyState.submitVote(state: Lobby, userId: number, rawVote: { [string]: any }): (boolean, string?)
+-- `isVotable(trackId, raceType)` lets the server accept a track that is not in the candidate list yet (an add-on
+-- picked straight from the catalog: AddonService lists it first); an accepted one joins the candidates, before the
+-- trailing random entry so the deterministic tiebreak still never prefers it.
+function LobbyState.submitVote(
+	state: Lobby,
+	userId: number,
+	rawVote: { [string]: any },
+	isVotable: ((trackId: string, raceType: string) -> boolean)?
+): (boolean, string?)
 	if state.phase ~= "VOTING" or not state.voting.active then
 		return false, "NOT_VOTING"
 	end
@@ -773,6 +781,15 @@ function LobbyState.submitVote(state: Lobby, userId: number, rawVote: { [string]
 	end
 	if type(rawVote) ~= "table" then
 		return false, "INVALID_VOTE"
+	end
+	if
+		type(rawVote.trackId) == "string"
+		and table.find(state.voting.candidates, rawVote.trackId) == nil
+		and isVotable ~= nil
+		and isVotable(rawVote.trackId, state.settings.raceType)
+	then
+		local randomAt = table.find(state.voting.candidates, MenuFlow.RANDOM_TRACK_ID)
+		table.insert(state.voting.candidates, randomAt or (#state.voting.candidates + 1), rawVote.trackId)
 	end
 	local trackId = if type(rawVote.trackId) == "string"
 			and table.find(state.voting.candidates, rawVote.trackId) ~= nil

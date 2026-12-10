@@ -86,7 +86,11 @@ local function applyRuntime(payload: any)
 		TrackRegistry.registerDynamic(payload.trackData)
 		AddonRegistry.registerTrack(entry, tonumber(payload.trackData.defaultLaps) or 3)
 	elseif payload.kind == "kart" and type(payload.kartData) == "table" then
-		AddonRegistry.registerKart(entry, tostring(payload.kartData.kartType))
+		AddonRegistry.registerKart(
+			entry,
+			tostring(payload.kartData.kartType),
+			AddonRegistry.dimsFromKartData(payload.kartData)
+		)
 	end
 end
 

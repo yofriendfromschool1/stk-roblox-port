@@ -363,5 +363,85 @@ class WorkflowFiles(unittest.TestCase):
             self.assertIn(secret, text)
 
 
+def build_spm_kart_zip(path: Path, model_file: str = "zoomer.spm") -> None:
+    """Zip a minimal SPMN add-on kart: body + driver sub-meshes and four box wheels."""
+    from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+
+    with tempfile.TemporaryDirectory() as tmp:
+        kdir = Path(tmp) / "zoomer"
+        kdir.mkdir()
+        (kdir / "kart.xml").write_text(
+            f'<kart name="Zoomer" version="3" model-file="{model_file}" type="heavy" icon-file="icon.png">'
+            "<wheels>"
+            '<front-left position="-0.32 0.11 0.41" model="wl.spm"/>'
+            '<front-right position="0.32 0.11 0.41" model="wr.spm"/>'
+            '<rear-left position="-0.36 0.14 -0.34" model="wl.spm"/>'
+            '<rear-right position="0.36 0.14 -0.34" model="wr.spm"/>'
+            "</wheels></kart>",
+            encoding="utf-8",
+        )
+        bv, bi = build_box_geometry((0.0, 0.4, 0.0), (0.8, 0.5, 1.4), (0.0, 0.0, 0.0))
+        dv, di = build_box_geometry((0.0, 0.8, -0.1), (0.3, 0.4, 0.3), (0.0, 0.0, 0.0))
+        write_spmn(kdir / "zoomer.spm", [SpmSubmesh("zoomerkart.png", bv, bi), SpmSubmesh("zoomer_body.png", dv, di)])
+        wv, wi = build_box_geometry((0.0, 0.0, 0.0), (0.2, 0.22, 0.22), (0.0, 0.0, 0.0))
+        for wf in ("wl.spm", "wr.spm"):
+            write_spmn(kdir / wf, [SpmSubmesh("wheel.png", wv, wi)])
+        for tex in ("zoomerkart.png", "zoomer_body.png", "wheel.png", "icon.png"):
+            (kdir / tex).write_bytes(b"\x89PNG\r\n\x1a\n")
+        if model_file != "zoomer.spm":
+            (kdir / model_file).write_bytes(b"BB3D")
+        with zipfile.ZipFile(path, "w") as zf:
+            for f in kdir.rglob("*"):
+                if f.is_file():
+                    zf.write(f, f"zoomer/{f.relative_to(kdir).as_posix()}")
+
+
+class KartAddonConversion(unittest.TestCase):
+    def setUp(self) -> None:
+        self.addon = next(x for x in parsed() if x.id == "zoomer")
+
+    def test_spm_kart_exports_meshes_wheels_and_hitbox(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath)
+            res = a.convert_addon_zip(zpath, self.addon, Path(tmp) / "work")
+            self.assertTrue(res.ok, res.error)
+            self.assertEqual(res.kind, "kart")
+            kd = res.metadata["kartData"]
+            self.assertEqual(kd["kartType"], "heavy")
+            self.assertEqual(set(kd["dims"]), {"width", "height", "length", "cogShiftY"})
+            self.assertAlmostEqual(kd["dims"]["cogShiftY"], kd["dims"]["height"] / 2, places=3)
+            self.assertGreater(kd["dims"]["length"], kd["dims"]["width"])
+            roles = {v["name"]: v["attrs"]["KartRole"] for v in res.visuals}
+            self.assertEqual(sorted(r for r in roles.values() if r == "wheel"), ["wheel"] * 4)
+            self.assertIn("Driver", roles)
+            self.assertTrue(any(r == "body" for r in roles.values()))
+            for slot in ("WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"):
+                self.assertIn(slot, res.glbs)
+                self.assertTrue(Path(res.glbs[slot]).is_file(), slot)
+            wheel = next(v for v in res.visuals if v["name"] == "WheelFrontLeft")
+            self.assertEqual(wheel["attrs"]["WheelSlot"], "front-left")
+            self.assertGreater(wheel["attrs"]["WheelRadiusStuds"], 0)
+            # The rbxmx carries the placeholders (zero script) with the kart attributes.
+            rbxmx = a.emit_addon_rbxmx(res, self.addon, {"meshes": {"Driver": "555"}})
+            a.assert_zero_script(rbxmx)
+            self.assertIn("WheelFrontLeft", rbxmx)
+            self.assertRegex(a.scrub_urls(json.dumps(res.metadata)), r"^[^\n]*$")
+
+    def test_legacy_b3d_kart_is_skipped_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath, model_file="zoomer.b3d")
+            res = a.convert_addon_zip(zpath, self.addon, Path(tmp) / "work")
+            self.assertFalse(res.ok)
+            self.assertIn("legacy", res.error)
+            self.assertEqual(res.visuals, [])
+
+    def test_hitbox_is_clamped(self) -> None:
+        box = a._kart_hitbox({"body_driver_combined_bounds_studs": {"truncated_3dp": [0.0, 99.0, 1.5]}})
+        self.assertEqual(box["width"], a.KART_DIM_LIMITS[0])
+        self.assertEqual(box["height"], a.KART_DIM_LIMITS[1])
+
+
 if __name__ == "__main__":
     unittest.main()

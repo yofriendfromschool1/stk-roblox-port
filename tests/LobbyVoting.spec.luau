@@ -4,6 +4,8 @@
 -- Deterministic tests of the lobby voting state machine: STK majority/timeout picker
 -- (server_lobby.cpp:L3276-L3440) plus OpenKart's unanimous 5 s fast-start.
 
+local AddonCatalog = require("../src/shared/addons/AddonCatalog")
+local AddonRegistry = require("../src/shared/addons/AddonRegistry")
 local CatalogData = require("../src/shared/menu/CatalogData")
 local LobbyState = require("../src/shared/net/LobbyState")
 local MenuFlow = require("../src/shared/menu/MenuFlow")
@@ -345,6 +347,77 @@ table.insert(tests, {
 			lobby.voting.candidates[#lobby.voting.candidates],
 			"random is a candidate"
 		)
+	end,
+})
+
+table.insert(tests, {
+	name = "an add-on track nobody pre-listed is voted in via the catalog and survives sanitising",
+	fn = function()
+		local lobby = votingLobby(2)
+		local id = "addon_vote_demo"
+		local entry = AddonCatalog.normalizeEntry({
+			id = id,
+			type = "track",
+			name = "Vote Demo",
+			modelAssetId = "9",
+			revision = 1,
+		}) :: any
+		assertTrue(entry ~= nil, "catalog entry normalises")
+		assertTrue(table.find(lobby.voting.candidates, id) == nil, "not a candidate before the vote")
+
+		-- Without the server hook the vote falls back to the lobby's current track (the old behaviour).
+		local okPlain = LobbyState.submitVote(lobby, 1, { trackId = id, laps = 3, reverse = false })
+		assertTrue(okPlain, "plain vote accepted")
+		assertTrue(lobby.voting.votes[1].trackId ~= id, "unlisted add-on is ignored without the hook")
+
+		local calls = 0
+		local function isVotable(trackId: string, raceType: string): boolean
+			calls += 1
+			if trackId ~= id then
+				return false
+			end
+			AddonRegistry.registerTrack(entry, 3) -- what AddonService.listCatalogTrack does server-side
+			for _, e in ipairs(MenuFlow.tracksFor(raceType)) do
+				if e.id == trackId then
+					return true
+				end
+			end
+			return false
+		end
+		assertTrue(LobbyState.submitVote(lobby, 1, { trackId = id, laps = 3, reverse = false }, isVotable), "vote ok")
+		assertTrue(LobbyState.submitVote(lobby, 2, { trackId = id, laps = 3, reverse = false }, isVotable), "vote ok")
+		assertEqual(lobby.voting.votes[1].trackId, id, "add-on vote kept")
+		assertEqual(calls, 1, "hook consulted once; the second voter finds it already a candidate")
+		local count = 0
+		for _, c in ipairs(lobby.voting.candidates) do
+			if c == id then
+				count += 1
+			end
+		end
+		assertEqual(count, 1, "joined the candidates once")
+		assertEqual(
+			lobby.voting.candidates[#lobby.voting.candidates],
+			MenuFlow.RANDOM_TRACK_ID,
+			"random stays the last candidate"
+		)
+		assertTrue(
+			LobbyState.submitVote(lobby, 2, { trackId = "addon_bogus", laps = 3, reverse = false }, isVotable),
+			"bogus vote still accepted as a fallback vote"
+		)
+		assertTrue(lobby.voting.votes[2].trackId ~= "addon_bogus", "an id the hook rejects is never a candidate")
+
+		vote(lobby, 2, id, 3, false)
+		local cfg = LobbyState.evaluateVoting(lobby, 1.0, keepFirst)
+		assertTrue(cfg == nil, "fast-start is a countdown, not instant")
+		local resolved = LobbyState.evaluateVoting(lobby, 100.0, keepFirst)
+		assertTrue(resolved ~= nil, "resolves")
+		assertEqual((resolved :: any).trackId, id, "the add-on wins the unanimous vote")
+		assertEqual(
+			MenuFlow.sanitizeSessionConfig({ trackId = id, raceType = "NORMAL_RACE" }).trackId,
+			id,
+			"listed add-on is not replaced by the default track"
+		)
+		AddonRegistry.unregister(id)
 	end,
 })
 

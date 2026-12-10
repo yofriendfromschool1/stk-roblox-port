@@ -30,10 +30,10 @@ Xr591Data.environment = table.freeze({
 	skyBox = {
 		top = "rbxassetid://105669499125099",
 		bottom = "rbxassetid://122308711614634",
-		left = "rbxassetid://75282157359682",
-		right = "rbxassetid://80006016503478",
-		front = "rbxassetid://129710657028873",
-		back = "rbxassetid://95273501367142",
+		left = "rbxassetid://95273501367142",
+		right = "rbxassetid://129710657028873",
+		front = "rbxassetid://80006016503478",
+		back = "rbxassetid://75282157359682",
 	},
 	lightshaft = { color = { 255, 95, 52 }, opacity = 0.5 },
 })
@@ -340,6 +340,333 @@ Xr591Data.checkpoints = table.freeze({
 		p2 = table.freeze({ x = 5.41, y = -5.49, z = -95.49 }),
 	}),
 })
+
+Xr591Data.trackObjects = table.freeze({
+	table.freeze({
+		id = "Circle.040",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 6.3037, 6.30371, 90.5723 }),
+		center = table.freeze({ 0.0, 0.0, -87.88562 }),
+		pos = table.freeze({ 239.89, 102.36, 138.5 }),
+		hpr = table.freeze({ -25.0, 60.0, 0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 100.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 200.0, -25.0, -25.0, -25.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 100.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 200.0, 0.0, 0.0, -0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 60.0, -10.274, 130.274 }),
+					table.freeze({ 100.0, 240.0, 170.077, 310.629 }),
+					table.freeze({ 200.0, 420.0, 349.726, 490.274 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Circle.043",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 6.3037, 6.30371, 90.5723 }),
+		center = table.freeze({ 0.0, 0.0, -87.88562 }),
+		pos = table.freeze({ 239.89, 102.36, -138.5 }),
+		hpr = table.freeze({ -25.0, 120.0, 0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 100.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 200.0, -25.0, -25.0, -25.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 100.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 200.0, 0.0, 0.0, -0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 120.0, 49.726, 190.274 }),
+					table.freeze({ 100.0, 300.0, 230.077, 370.629 }),
+					table.freeze({ 200.0, 480.0, 409.726, 550.274 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Circle.044",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 6.3037, 6.30371, 90.5723 }),
+		center = table.freeze({ 0.0, 0.0, -87.88562 }),
+		pos = table.freeze({ -0.0, 102.36, -277.0 }),
+		hpr = table.freeze({ -25.0, -180.0, 0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 100.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 200.0, -25.0, -25.0, -25.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 100.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 200.0, 0.0, 0.0, -0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 180.0, 109.726, 250.274 }),
+					table.freeze({ 100.0, 360.0, 290.077, 430.629 }),
+					table.freeze({ 200.0, 540.0, 469.726, 610.274 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Circle.045",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 6.3037, 6.30371, 90.5723 }),
+		center = table.freeze({ 0.0, 0.0, -87.88562 }),
+		pos = table.freeze({ -239.89, 102.36, -138.5 }),
+		hpr = table.freeze({ -25.0, -120.0, -0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 100.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 200.0, -25.0, -25.0, -25.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 100.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 200.0, 0.0, 0.0, -0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 240.0, 169.726, 310.274 }),
+					table.freeze({ 100.0, 420.0, 350.077, 490.629 }),
+					table.freeze({ 200.0, 600.0, 529.726, 670.274 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Circle.046",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 6.3037, 6.30371, 90.5723 }),
+		center = table.freeze({ 0.0, 0.0, -87.88562 }),
+		pos = table.freeze({ -0.0, 102.36, 277.0 }),
+		hpr = table.freeze({ -25.0, -0.0, 0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 100.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 200.0, -25.0, -25.0, -25.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 100.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 200.0, -0.0, -0.0, -0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -70.274, 70.274 }),
+					table.freeze({ 100.0, 180.0, 110.077, 250.629 }),
+					table.freeze({ 200.0, 360.0, 289.726, 430.274 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Circle.047",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 6.3037, 6.30371, 90.5723 }),
+		center = table.freeze({ 0.0, 0.0, -87.88562 }),
+		pos = table.freeze({ -239.89, 102.36, 138.5 }),
+		hpr = table.freeze({ -25.0, -60.0, 0.0 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 100.0, -25.0, -25.0, -25.0 }),
+					table.freeze({ 200.0, -25.0, -25.0, -25.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.0, -0.0, -0.0 }),
+					table.freeze({ 100.0, 0.0, 0.0, 0.0 }),
+					table.freeze({ 200.0, -0.0, -0.0, -0.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 300.0, 229.726, 370.274 }),
+					table.freeze({ 100.0, 480.0, 410.077, 550.629 }),
+					table.freeze({ 200.0, 660.0, 589.726, 730.274 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Sphere.012",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 3.18405, 1.74717, 4.27363 }),
+		center = table.freeze({ -0.10254, 0.0104, 4.18954 }),
+		pos = table.freeze({ -60.0, -13.14, -35.13 }),
+		hpr = table.freeze({ -90.0, 0.0, 20.0 }),
+		scale = table.freeze({ 1.18, 1.18, 1.18 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, 20.0, 35.565, 4.435 }),
+					table.freeze({ 50.0, -20.0, -20.0, -20.0 }),
+					table.freeze({ 100.0, 20.0, 4.433, 35.567 }),
+				}),
+			}),
+		}),
+	}),
+	table.freeze({
+		id = "Sphere.020",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 3.33001, 2.66166, 4.85066 }),
+		center = table.freeze({ -0.09743, -0.06496, 4.75521 }),
+		pos = table.freeze({ 37.43, -16.93, 137.83 }),
+		hpr = table.freeze({ -95.1, -0.1, -18.7 }),
+		scale = table.freeze({ 1.0, 1.0, 1.0 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -95.079, -99.729, -90.43 }),
+					table.freeze({ 50.0, -83.167, -83.167, -83.167 }),
+					table.freeze({ 100.0, -93.575, -89.513, -97.638 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -18.712, -30.791, -6.633 }),
+					table.freeze({ 50.0, 12.289, 12.289, 12.289 }),
+					table.freeze({ 100.0, -17.646, -5.98, -29.311 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -0.078, 1.587, -1.743 }),
+					table.freeze({ 50.0, -4.343, -4.343, -4.343 }),
+					table.freeze({ 100.0, -0.163, -1.795, 1.469 }),
+				}),
+			}),
+		}),
+	}),
+} :: { any })
 
 Xr591Data.items = table.freeze({
 	table.freeze({ id = 1, itemType = "banana", pos = table.freeze({ 2.36, -1.0672, 41.11 }) }),

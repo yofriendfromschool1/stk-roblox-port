@@ -26,10 +26,10 @@ SnowmountainData.environment = table.freeze({
 	skyBox = {
 		top = "rbxassetid://110054901217416",
 		bottom = "rbxassetid://140516484264152",
-		left = "rbxassetid://139195993050297",
-		right = "rbxassetid://115912769855550",
-		front = "rbxassetid://120882730134313",
-		back = "rbxassetid://102621803142224",
+		left = "rbxassetid://102621803142224",
+		right = "rbxassetid://120882730134313",
+		front = "rbxassetid://115912769855550",
+		back = "rbxassetid://139195993050297",
 	},
 	lightshaft = { color = { 60, 130, 255 }, opacity = 0.5 },
 })
@@ -289,6 +289,40 @@ SnowmountainData.checkpoints = table.freeze({
 		p2 = table.freeze({ x = 51.88, y = 1.78, z = -5.62 }),
 	}),
 })
+
+SnowmountainData.trackObjects = table.freeze({
+	table.freeze({
+		id = "aurora",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 257.75203, 65.52106, 330.3174 }),
+		center = table.freeze({ -71.46889, 46.38684, -153.39983 }),
+		pos = table.freeze({ -30.88, 65.8, -556.61 }),
+		hpr = table.freeze({ 0.0, -0.0, 0.0 }),
+		scale = table.freeze({ 1.07, 1.07, 1.07 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "LocX",
+				interpolation = "linear",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -30.885, -30.885, -30.885 }),
+					table.freeze({ 400.0, -30.885, -30.885, -30.885 }),
+				}),
+			}),
+			table.freeze({
+				channel = "LocZ",
+				interpolation = "linear",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 1.0, -556.609, -556.609, -556.609 }),
+					table.freeze({ 2196.0, 730.597, 730.597, 730.597 }),
+				}),
+			}),
+		}),
+	}),
+} :: { any })
 
 SnowmountainData.items = table.freeze({
 	table.freeze({ id = 1, itemType = "banana", pos = table.freeze({ -2.88, -0.2497, -39.38 }) }),

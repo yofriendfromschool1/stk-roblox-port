@@ -76,20 +76,42 @@ function AddonRegistry.registerTrack(entry: AddonCatalog.AddonEntry, defaultLaps
 	fire()
 end
 
-function AddonRegistry.registerKart(entry: AddonCatalog.AddonEntry, kartType: string)
+local DIM_MIN, DIM_MAX = 0.3, 3.0 -- metres; mirrors addon_sync.KART_DIM_LIMITS
+
+-- Hitbox from the converter's `kartData.dims` (chassis bounds, abstract_kart.cpp:L119-L140; cogShiftY is half the
+-- height in every official_karts.xml row). Anything malformed returns nil and the standard kart box stays.
+function AddonRegistry.dimsFromKartData(kartData: any): KartTuning.KartDimensions?
+	local d = if type(kartData) == "table" then kartData.dims else nil
+	if type(d) ~= "table" then
+		return nil
+	end
+	local w, h, l = d.width, d.height, d.length
+	if type(w) ~= "number" or type(h) ~= "number" or type(l) ~= "number" then
+		return nil
+	end
+	if w ~= w or h ~= h or l ~= l then
+		return nil
+	end
+	w, h, l = math.clamp(w, DIM_MIN, DIM_MAX), math.clamp(h, DIM_MIN, DIM_MAX), math.clamp(l, DIM_MIN, DIM_MAX)
+	return { width = w, height = h, length = l, cogShiftY = h * 0.5 }
+end
+
+function AddonRegistry.registerKart(entry: AddonCatalog.AddonEntry, kartType: string, dims: KartTuning.KartDimensions?)
 	local className: "light" | "medium" | "heavy" = if kartType == "light" or kartType == "heavy"
 		then kartType
 		else "medium"
 	if registered[entry.id] ~= nil then
 		-- The class must match the server's (client prediction uses it): update in place.
 		local spec = KartTuning.getKartSpec(entry.id)
-		if spec.id == entry.id and spec.className ~= className then
+		local dimsChanged = dims ~= nil
+			and (spec.dims.width ~= dims.width or spec.dims.height ~= dims.height or spec.dims.length ~= dims.length)
+		if spec.id == entry.id and (spec.className ~= className or dimsChanged) then
 			KartTuning.setAddonKartSpec(entry.id, {
 				id = spec.id,
 				name = spec.name,
 				className = className,
 				hasWheels = spec.hasWheels,
-				dims = spec.dims,
+				dims = dims or spec.dims,
 			})
 			for _, existing in ipairs(CatalogData.karts) do
 				if existing.id == entry.id then
@@ -107,7 +129,7 @@ function AddonRegistry.registerKart(entry: AddonCatalog.AddonEntry, kartType: st
 		name = entry.name,
 		className = className,
 		hasWheels = true,
-		dims = base.dims, -- add-on kart hitboxes use the standard kart box until the converter measures them
+		dims = dims or base.dims, -- the converter's measured chassis box; the standard box when absent
 	})
 	table.insert(
 		CatalogData.karts,

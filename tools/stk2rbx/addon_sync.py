@@ -384,7 +384,7 @@ def convert_addon_zip(
         root, root_kind = find_addon_root(extract_dir)
         if root_kind == "kart":
             res.kind = "kart"
-            res.metadata = _convert_kart(root, addon, res)
+            res.metadata = _convert_kart(root, addon, res, work_dir)
         else:
             _convert_track(root, addon, work_dir, repo_root, load_music_ids(repo_root), res)
         res.metadata = scrub_urls(res.metadata)
@@ -394,7 +394,73 @@ def convert_addon_zip(
     return res
 
 
-def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult) -> dict[str, Any]:
+KART_DIM_LIMITS = (0.3, 3.0)  # metres: a malformed mesh must not give the physics a degenerate hitbox
+
+
+def _kart_hitbox(report: dict[str, Any]) -> dict[str, float]:
+    """Chassis box in metres (1 stud = 1 m here) from the body+driver bounds, as abstract_kart.cpp:L119-L140.
+
+    Mirrors the `official_karts.xml` rows: [width, height, length], truncated to 3 decimals, cogShiftY = height / 2.
+    """
+    lo, hi = KART_DIM_LIMITS
+    width, height, length = (min(hi, max(lo, float(v))) for v in report["body_driver_combined_bounds_studs"]["truncated_3dp"])
+    return {"width": width, "height": height, "length": length, "cogShiftY": round(height * 0.5, 4)}
+
+
+def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> None:
+    """One placeholder per body sub-mesh, the driver and each wheel; AddonService rebuilds a kart template from them."""
+
+    def add(name: str, role: str, entry: dict[str, Any], texture: str, extra: Optional[dict[str, Any]] = None) -> None:
+        glb = entry.get("glb_file", "")
+        attrs: dict[str, Any] = {
+            "KartRole": role,
+            "LocalPosX": entry["world_center_studs"][0],
+            "LocalPosY": entry["world_center_studs"][1],
+            "LocalPosZ": entry["world_center_studs"][2],
+        }
+        attrs.update(extra or {})
+        res.visuals.append(
+            {
+                "name": name,
+                "center": entry["world_center_studs"],
+                "size": entry["size_studs"],
+                "texture": texture,
+                "attrs": attrs,
+            }
+        )
+        if glb:
+            res.glbs[name] = str(Path(report["assembly_glb"]).parent / glb)
+        if texture and (root / texture).is_file():
+            res.textures.append(str(root / texture))
+
+    for part in report.get("parts", []):
+        if part.get("subparts"):
+            for sp in part["subparts"]:
+                add(sp["part_name"], "body", sp, sp.get("texture_1", ""))
+        elif "wheel_slot" in part:
+            tex = part["materials"][0] if part.get("materials") else ""
+            add(
+                part["node_name"],
+                "wheel",
+                part,
+                tex,
+                {
+                    "WheelSlot": part["wheel_slot"],
+                    "WheelRadiusStuds": part["wheel_radius_studs"],
+                    "WheelOriginX": part["origin_studs"][0],
+                    "WheelOriginY": part["origin_studs"][1],
+                    "WheelOriginZ": part["origin_studs"][2],
+                },
+            )
+        else:
+            tex = part["materials"][0] if part.get("materials") else ""
+            add(part["node_name"], "driver", part, tex)
+    res.textures = sorted(set(res.textures))
+
+
+def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_dir: Optional[Path] = None) -> dict[str, Any]:
+    from .kart_emit import convert_kart
+
     kart = ET.parse(root / "kart.xml").getroot()
     kart_type = (kart.get("type") or "medium").lower()
     if kart_type not in ("light", "medium", "heavy"):
@@ -403,10 +469,16 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult) -> dict
     model_file = kart.get("model-file", "")
     if not model_file or not (root / model_file).is_file():
         raise ValueError("kart.xml names no readable model-file")
+    if not model_file.lower().endswith(".spm"):
+        # Legacy Irrlicht b3d karts have no converter: a clean skip, never a stock-look stand-in.
+        raise ValueError(f"unsupported legacy kart mesh format ({Path(model_file).suffix or 'unknown'}); only .spm karts convert")
     icon = kart.get("icon-file", "")
     if icon and (root / icon).is_file():
         res.textures.append(str(root / icon))
-    res.warnings.append("kart mesh needs the kart hydrator before it renders (visuals pending)")
+    out_dir = (work_dir or root.parent) / "kart_out"
+    report = convert_kart(root, out_dir / "model.json", out_dir / "glb", revision=str(addon.revision))
+    _kart_visuals(root, report, res)
+    chassis = report["body_driver_combined_bounds_studs"]
     return {
         "schema": SCHEMA,
         "kind": "kart",
@@ -416,6 +488,8 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult) -> dict
             "kartType": kart_type,
             "modelFile": model_file,
             "iconFile": icon,
+            "dims": _kart_hitbox(report),
+            "chassis": {"min": chassis["min"], "max": chassis["max"], "size": chassis["size"]},
         },
         "credits": credit_line(addon),
     }
@@ -585,6 +659,7 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
     # the MeshPart found inside the glb Model named by `MeshModelAssetId` (uploaded by --publish) at load time.
     for v in result.visuals:
         attrs: dict[str, Any] = {"TextureName": Path(v["texture"]).name}
+        attrs.update(v.get("attrs", {}))
         mesh_id = asset_ids.get("meshes", {}).get(v["name"])
         if mesh_id:
             attrs["MeshModelAssetId"] = str(mesh_id)
@@ -758,6 +833,9 @@ def build_catalog(ledger: dict[str, Any]) -> dict[str, Any]:
     return {"version": SCHEMA, "updatedAt": now_iso(), "addons": entries}
 
 
+_LUA_ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+
+
 def _lua_str(text: str) -> str:
     """Single-line, double-quoted Luau string literal. Control chars use 3-digit decimal escapes so a following
     digit can never be absorbed; non-ASCII stays as UTF-8."""
@@ -806,7 +884,9 @@ def emit_fallback_lua(catalog: dict[str, Any]) -> str:
         lines.append(f"\t\t\trevision = {int(e.get('revision', 0))},")
         lines.append("\t\t},")
     lines += ["\t},", "}", ""]
-    return "\n".join(lines)
+    out = "\n".join(lines)
+    check_lua_strings(out)
+    return out
 
 
 ADDON_CREDITS_MARK = "## Add-ons (weekly sync)"
@@ -857,9 +937,6 @@ def staging_report(
         f"- Blocked by the IP filter: {sum(1 for c in classified if c.state == 'blocked')}",
         f"- Not approved/final upstream: {sum(1 for c in classified if c.state == 'unapproved')}",
         f"- Already up to date: {sum(1 for c in classified if c.state == 'up_to_date')}",
-_LUA_ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t"}
-
-
         "",
         "To publish a candidate, inspect its textures, then add its id to `assets/addons_allowlist.json` with "
         '`"tos_verified": true` (and `"auto_update": true` to follow future revisions).',
@@ -890,9 +967,7 @@ _LUA_ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t"}
     blocked = [c for c in classified if c.state == "blocked"]
     if blocked:
         lines += ["## Blocked", ""] + [f"- `{c.addon.id}`: {c.reason}" for c in blocked[:50]] + [""]
-    out = "\n".join(lines)
-    check_lua_strings(out)
-    return out
+    return "\n".join(lines)
 
 
 # ----------------------------------------------------------------------------- orchestration

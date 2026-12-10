@@ -26,10 +26,10 @@ SnowtuxpeakData.environment = table.freeze({
 	skyBox = {
 		top = "rbxassetid://102314699320862",
 		bottom = "rbxassetid://114605863843967",
-		left = "rbxassetid://133916376400935",
-		right = "rbxassetid://106313789981893",
-		front = "rbxassetid://131892320587539",
-		back = "rbxassetid://101213403638071",
+		left = "rbxassetid://101213403638071",
+		right = "rbxassetid://131892320587539",
+		front = "rbxassetid://106313789981893",
+		back = "rbxassetid://133916376400935",
 	},
 })
 
@@ -180,6 +180,70 @@ SnowtuxpeakData.checkpoints = table.freeze({
 		p2 = table.freeze({ x = -133.91, y = 1.4, z = -46.01 }),
 	}),
 })
+
+SnowtuxpeakData.trackObjects = table.freeze({
+	table.freeze({
+		id = "Balloon",
+		kind = "visual",
+		shape = "box",
+		half = table.freeze({ 8.54479, 8.54466, 12.18958 }),
+		center = table.freeze({ 0.0, 0.0, 0.0 }),
+		pos = table.freeze({ -39.99, 41.51, -180.02 }),
+		hpr = table.freeze({ -63.4, 89.6, 3.0 }),
+		scale = table.freeze({ 7.33, 7.33, 7.33 }),
+		fps = 25.0,
+		curves = table.freeze({
+			table.freeze({
+				channel = "LocX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 0.172, -40.0, -40.0, -40.0 }),
+					table.freeze({ 169.894, 99.158, 99.158, 99.158 }),
+					table.freeze({ 529.782, -151.64, -151.64, -151.64 }),
+					table.freeze({ 680.088, -40.0, -40.0, -40.0 }),
+				}),
+			}),
+			table.freeze({
+				channel = "LocZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 0.896, -180.019, -180.008, -180.027 }),
+					table.freeze({ 340.106, 98.386, 98.386, 98.386 }),
+					table.freeze({ 680.029, -179.989, -179.987, -179.992 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotX",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 0.422, -66.375, -66.375, -66.375 }),
+					table.freeze({ 451.004, -66.334, -66.334, -66.334 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotZ",
+				interpolation = "bezier",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 0.762, 0.023, 0.023, 0.023 }),
+					table.freeze({ 368.177, 0.065, 0.065, 0.065 }),
+				}),
+			}),
+			table.freeze({
+				channel = "RotY",
+				interpolation = "linear",
+				extend = "cyclic",
+				points = table.freeze({
+					table.freeze({ 0.013, 90.084, 90.084, 90.084 }),
+					table.freeze({ 679.984, -269.997, -269.997, -269.997 }),
+				}),
+			}),
+		}),
+	}),
+} :: { any })
 
 SnowtuxpeakData.items = table.freeze({
 	table.freeze({ id = 1, itemType = "item", pos = table.freeze({ -258.4, -9.3015, -66.7 }) }),
