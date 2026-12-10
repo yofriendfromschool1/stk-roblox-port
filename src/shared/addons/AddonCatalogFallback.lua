@@ -6,6 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "",
-	addons = {},
+	updatedAt = "2026-12-10T07:48:07Z",
+	addons = {
+	},
 }
