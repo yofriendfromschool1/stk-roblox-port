@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-10T23:54:38Z",
+	updatedAt = "2026-12-11T01:18:08Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
