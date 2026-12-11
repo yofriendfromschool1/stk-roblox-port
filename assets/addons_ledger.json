@@ -3,13 +3,12 @@
     {
       "addonId": "addon_advanced_course",
       "upstreamId": "advanced-course",
-      "republish": true,
       "type": "soccer",
       "revision": 5,
       "modelAssetId": "116854637457573",
-      "iconAssetId": "106638184225792",
+      "iconAssetId": "91101167894673",
       "status": "published",
-      "updatedAt": "2026-12-10T23:47:27Z",
+      "updatedAt": "2026-12-11T01:41:12Z",
       "meta": {
         "name": "Advanced Course",
         "designer": "skindoormimiz",
@@ -20,13 +19,12 @@
     {
       "addonId": "addon_altura_geohatia",
       "upstreamId": "altura-geohatia",
-      "republish": true,
       "type": "track",
       "revision": 1,
       "modelAssetId": "109770352936369",
-      "iconAssetId": "101142539415314",
+      "iconAssetId": "88344415518288",
       "status": "published",
-      "updatedAt": "2026-12-10T23:50:55Z",
+      "updatedAt": "2026-12-11T01:45:22Z",
       "meta": {
         "name": "Altura Geohatia",
         "designer": "skindoormimiz",
@@ -53,13 +51,12 @@
     {
       "addonId": "addon_battle_island_redesign",
       "upstreamId": "battle-island--redesign-",
-      "republish": true,
       "type": "arena",
       "revision": 1,
       "modelAssetId": "134859083586039",
-      "iconAssetId": "121821948849298",
+      "iconAssetId": "77764697176683",
       "status": "published",
-      "updatedAt": "2026-12-10T23:54:38Z",
+      "updatedAt": "2026-12-11T01:52:45Z",
       "meta": {
         "name": "Battle Island (Redesign)",
         "designer": "qubodup & Typhon306",
