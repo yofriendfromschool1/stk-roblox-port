@@ -19,6 +19,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
 local AddonHydrationReport = require(Shared.addons.AddonHydrationReport)
 local AddonImage = require(Shared.addons.AddonImage)
+local AddonAppearance = require(Shared.addons.AddonAppearance)
 local AddonVisualPlan = require(Shared.addons.AddonVisualPlan)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
 local AddonLibrary = require(Shared.addons.AddonLibrary)
@@ -137,24 +138,12 @@ end, function(wrapper: any)
 end)
 
 -- SurfaceAppearance.ColorMap/NormalMap/MetalnessMap/RoughnessMap/AlphaMode need Plugin capability: a runtime Script
--- must NEVER write them (guarded by tests/NoPluginWrites.spec.luau). Appearance comes from either a SurfaceAppearance
--- serialized offline in the .rbxmx placeholder (addon_sync.py, alpha cutouts) reparented as-is, or MeshPart.TextureID.
+-- must NEVER write them (guarded by tests/NoPluginWrites.spec.luau). AddonAppearance reparents the SurfaceAppearance
+-- serialized offline in the .rbxmx placeholder (alpha cutouts) as-is, or sets MeshPart.TextureID (opaque meshes).
 -- A surface whose stock texture was never uploaded gets a flat tint instead of the untextured clay white.
 local function applyTrackAppearance(mesh: MeshPart, plan: AddonVisualPlan.Plan, preBaked: Instance?): boolean
-	mesh.Material = Enum.Material.Concrete
-	mesh.DoubleSided = plan.doubleSided
-	if preBaked ~= nil then
-		preBaked.Parent = mesh
-	end
-	if plan.imageUrl ~= "" then
-		mesh.TextureID = plan.imageUrl
-		return true
-	end
-	local flat = plan.flat
-	if flat ~= nil then
-		mesh.Color = Color3.fromRGB(flat.r, flat.g, flat.b)
-	end
-	return false
+	mesh.Material = if plan.glow then Enum.Material.Neon else Enum.Material.Concrete
+	return AddonAppearance.apply(mesh, plan, preBaked)
 end
 
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
@@ -218,6 +207,9 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 				end
 			end
 			local imageUrl = plan.imageUrl
+			if imageUrl ~= "" and mesh:GetAttribute("UvScrollU") ~= nil then
+				mesh:SetAttribute("UvScrollImage", imageUrl) -- AddonVisualEffects tiles it on a scrolling SurfaceGui
+			end
 			-- A SurfaceAppearance the glb import left on the MeshPart overrides TextureID and a second one is ignored:
 			-- drop any before applying ours so the resolved Image id is the one that renders.
 			for _, child in mesh:GetChildren() do

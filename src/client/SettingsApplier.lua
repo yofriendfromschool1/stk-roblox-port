@@ -109,6 +109,7 @@ function SettingsApplier.applyLighting(graphics: SettingsSchema.GraphicsSettings
 	Lighting.EnvironmentDiffuseScale = if graphics.ibl then diffuse else diffuse * DEGRADED_DIFFUSE_FACTOR
 
 	Lighting.GlobalShadows = graphics.shadows > 0
+	TrackEnvironment.setShadows(graphics.shadows > 0)
 	local softness = SHADOW_SOFTNESS[graphics.shadows]
 	if softness ~= nil then
 		Lighting.ShadowSoftness = softness

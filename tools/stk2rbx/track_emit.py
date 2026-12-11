@@ -920,6 +920,9 @@ def _export_spm_submeshes(
                 "size_studs": size_studs,
                 "glb_file": glb_rel,
             }
+            if sub.uv1:
+                us, vs = [uv[0] for uv in sub.uv1], [uv[1] for uv in sub.uv1]
+                entry["uv_span"] = [round(max(us) - min(us), 4), round(max(vs) - min(vs), 4)]
             if uniform_rgb is not None:
                 entry["vertex_color_rgb"] = uniform_rgb
             if tint_rgb is not None:

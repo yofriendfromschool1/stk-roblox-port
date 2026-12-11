@@ -13,6 +13,7 @@ export type Plan = {
 	roughnessUrl: string?,
 	alphaTransparency: boolean,
 	doubleSided: boolean,
+	glow: boolean, -- a zipper pad: bright Neon material (STK draws it with the `ziplight` gloss/emission map)
 	flat: { r: number, g: number, b: number }?, -- tint used only when imageUrl == ""
 	propScale: { x: number, y: number, z: number }?,
 }
@@ -48,6 +49,7 @@ function AddonVisualPlan.build(attrs: { [string]: any }, resolver: AddonImage.Re
 			else nil,
 		alphaTransparency = attrs.AlphaMode == 1,
 		doubleSided = attrs.DoubleSided == true,
+		glow = attrs.Zipper == true,
 		flat = nil,
 		propScale = nil,
 	}

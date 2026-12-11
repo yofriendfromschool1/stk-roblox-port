@@ -326,3 +326,22 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
   textures (`*_substitute_cc0.png`) and uploads them like bundled textures; `stktex_generic_WoodA.png` reuses the already uploaded
   `wood_substitute_cc0.png`. Look differs from upstream (no real detail). altura-geohatia, advanced-course and battle-island
   re-publish via `"republish": true` in `assets/addons_ledger.json`.
+
+## Add-on visual and gameplay gaps: alpha, UV scroll, zippers, animated objects, shadows (2026-12-10)
+- Cause: engine limit. `MeshPart.TextureID` ignores PNG alpha and `SurfaceAppearance.ColorMap` is Plugin-only at runtime, so
+  `addon_sync.py` serializes a `SurfaceAppearance` (`AlphaMode = Transparency`) into the `.rbxmx` placeholder for every alpha
+  material (shader `alphablend`/`alphatest`/`additive`/..., `compositing` blend/test/additive, or - when a texture has no
+  `<material>` entry - a PNG with translucent pixels; STK would draw that last case opaque). `AddonService` reparents it as-is.
+  Alpha cutouts and see-through quads do not cast shadows (a quad shadow would be a solid rectangle) and are double sided.
+- Cause: engine limit. MeshPart UVs cannot scroll, so a flat `<animated-texture>` quad (the START banner) is hidden locally and
+  shown through two tiled, scrolling `SurfaceGui` images (`AddonVisualEffects`, `UvScrollPlan`). Scroll direction/tiling are
+  derived from the UV span and the face aspect; solid objects (falling cubes' texture scroll) are not scrolled. Needs a human look.
+- Zipper pads of add-ons use the same `materials` table and kart-solver trigger as built-in tracks (`trackData.materials`); the
+  pad also gets a Neon material because the `ziplight` gloss map has no Roblox slot.
+- Animated scene objects (`<object>` with IPO curves: falling cubes, windpumps) are exported as `trackObjects` and their meshes
+  carry `TrackObjectId`, so the shared `TrackObjectWorld` / `TrackObjectPresenter` animate and collide them like built-in tracks.
+- Shadows: while real-time shadows are on, the track ambient is scaled so its brightest channel is at most 120/255
+  (`TrackEnvironmentMath.shadowAmbient`); STK's ambient is used unchanged when shadows are off. `Lighting.Technology` cannot be
+  read or set by scripts; the place was migrated to unified lighting, which shadows through `GlobalShadows`.
+- The four CC0 terrain substitutes are now 512 px seamless multi-octave textures (rock strata, cracked dirt, magma-veined rock,
+  yellow panels) instead of 256 px single-octave noise; still self-authored CC0, no text or logos.

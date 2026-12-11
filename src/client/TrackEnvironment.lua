@@ -43,6 +43,7 @@ local baseline: Snapshot? = nil
 local activeEnvironment: TrackRegistry.TrackEnvironment? = nil
 local activeTrackId: string? = nil
 local lightScatterEnabled = true
+local shadowsEnabled = false
 -- Bloom / SunRays values as SettingsApplier wrote them, captured the first time a track overrides them.
 local postFxOriginals: { [string]: number }? = nil
 
@@ -268,8 +269,9 @@ end
 
 local function applyEnvironment(env: TrackRegistry.TrackEnvironment)
 	if env.ambient ~= nil then
-		Lighting.Ambient = rgb(env.ambient)
-		Lighting.OutdoorAmbient = rgb(env.ambient)
+		local ambient = TrackEnvironmentMath.shadowAmbient(env.ambient, shadowsEnabled)
+		Lighting.Ambient = rgb(ambient)
+		Lighting.OutdoorAmbient = rgb(ambient)
 	end
 	if env.sunDiffuse ~= nil then
 		Lighting.Brightness = TrackEnvironmentMath.brightnessFromDiffuse(env.sunDiffuse)
@@ -302,6 +304,17 @@ function TrackEnvironment.apply(trackId: string)
 	activeEnvironment = env
 	if env ~= nil then
 		applyEnvironment(env)
+	end
+end
+
+-- SettingsApplier calls this when real-time shadows are switched: the track's ambient is dimmed so shadows stay visible.
+function TrackEnvironment.setShadows(enabled: boolean)
+	shadowsEnabled = enabled
+	local env = activeEnvironment
+	if env ~= nil and env.ambient ~= nil then
+		local ambient = TrackEnvironmentMath.shadowAmbient(env.ambient, enabled)
+		Lighting.Ambient = rgb(ambient)
+		Lighting.OutdoorAmbient = rgb(ambient)
 	end
 end
 

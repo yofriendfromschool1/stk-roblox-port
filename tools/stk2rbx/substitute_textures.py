@@ -470,3 +470,140 @@ def dimpled_ball(size: int, seed: int, base: tuple[int, int, int], cols: int = 8
                 shade = 0.0
             px.append((_clamp(base[0] + shade), _clamp(base[1] + shade), _clamp(base[2] + shade), 255))
     return px
+
+
+# --------------------------------------------------------------------------- high-detail add-on terrain substitutes
+
+SUBSTITUTE_SIZE = 512  # px; every terrain stand-in is at least this (the old 256 px single-octave noise looked blurry)
+
+
+def _wrap_fbm(size: int, seed: int, octaves: int, base_cells: int = 4, gain: float = 0.5) -> list[float]:
+    """Seamless fractal value noise in 0..1, row-major ``size * size`` (every octave's lattice wraps)."""
+    rng = random.Random(seed)
+    total = [0.0] * (size * size)
+    amp, norm, cells = 1.0, 0.0, base_cells
+    for _ in range(octaves):
+        grid = [[rng.random() for _ in range(cells)] for _ in range(cells)]
+        idx0: list[int] = []
+        idx1: list[int] = []
+        wts: list[float] = []
+        for p in range(size):
+            f = p / size * cells
+            i0 = int(f)
+            t = f - i0
+            idx0.append(i0 % cells)
+            idx1.append((i0 + 1) % cells)
+            wts.append(t * t * (3 - 2 * t))
+        for y in range(size):
+            ra, rb, wy = grid[idx0[y]], grid[idx1[y]], wts[y]
+            row = y * size
+            for x in range(size):
+                x0, x1, wx = idx0[x], idx1[x], wts[x]
+                top = ra[x0] + (ra[x1] - ra[x0]) * wx
+                bot = rb[x0] + (rb[x1] - rb[x0]) * wx
+                total[row + x] += (top + (bot - top) * wy) * amp
+        norm += amp
+        amp *= gain
+        cells *= 2
+    return [v / norm for v in total]
+
+
+def _mix(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[float, float, float]:
+    t = max(0.0, min(1.0, t))
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+
+
+def _px(c: tuple[float, float, float], shade: float = 1.0) -> Pixel:
+    return (_clamp(c[0] * shade), _clamp(c[1] * shade), _clamp(c[2] * shade), 255)
+
+
+def rock_strata(size: int, seed: int, base: tuple[int, int, int]) -> list[Pixel]:
+    """Seamless layered sedimentary rock: warped horizontal bands, fine grain and dark ridged cracks."""
+    warp = _wrap_fbm(size, seed, 5, 3)
+    grain = _wrap_fbm(size, seed + 1, 6, 16)
+    crack = _wrap_fbm(size, seed + 2, 4, 6)
+    dark = (int(base[0] * 0.55), int(base[1] * 0.52), int(base[2] * 0.5))
+    light = (min(255, int(base[0] * 1.25)), min(255, int(base[1] * 1.2)), min(255, int(base[2] * 1.12)))
+    out: list[Pixel] = []
+    bands = 7  # integer, so the pattern tiles vertically
+    for y in range(size):
+        for x in range(size):
+            i = y * size + x
+            band = 0.5 + 0.5 * math.sin((y / size * bands + (warp[i] - 0.5) * 1.8) * 2 * math.pi)
+            c = _mix(dark, light, band * 0.75 + grain[i] * 0.45 - 0.1)
+            ridge = 1.0 - abs(crack[i] * 2 - 1)  # thin where the noise crosses 0.5
+            shade = 1.0 - 0.55 * max(0.0, (ridge - 0.9) / 0.1)
+            out.append(_px(c, shade * (0.88 + 0.24 * grain[i])))
+    return out
+
+
+def cracked_dirt(size: int, seed: int, base: tuple[int, int, int], tint: tuple[int, int, int]) -> list[Pixel]:
+    """Seamless dry earth: mottled soil, dark polygon-like cracks and patchy tinted (grass / ash) areas."""
+    soil = _wrap_fbm(size, seed, 6, 4)
+    crack = _wrap_fbm(size, seed + 1, 3, 5)
+    patch = _wrap_fbm(size, seed + 2, 4, 3)
+    pebbles = _wrap_fbm(size, seed + 3, 3, 40)
+    dark = (int(base[0] * 0.5), int(base[1] * 0.48), int(base[2] * 0.45))
+    out: list[Pixel] = []
+    for i in range(size * size):
+        c = _mix(dark, base, soil[i] * 1.2 - 0.1)
+        c = _mix(c, tint, (patch[i] - 0.5) * 2.2)
+        ridge = 1.0 - abs(crack[i] * 2 - 1)
+        shade = 1.0 - 0.7 * max(0.0, (ridge - 0.86) / 0.14)
+        out.append(_px(c, shade * (0.9 + 0.2 * pebbles[i])))
+    return out
+
+
+def magma_rock(size: int, seed: int, base: tuple[int, int, int]) -> list[Pixel]:
+    """Seamless dark volcanic scales with glowing magma veins running through the cracks."""
+    rock = _wrap_fbm(size, seed, 6, 6)
+    veins = _wrap_fbm(size, seed + 1, 4, 5)
+    heat = _wrap_fbm(size, seed + 2, 3, 3)
+    ember = (255, 120, 24)
+    core = (255, 220, 120)
+    out: list[Pixel] = []
+    for i in range(size * size):
+        c = _mix((int(base[0] * 0.5), int(base[1] * 0.5), int(base[2] * 0.5)), base, rock[i] * 1.4 - 0.2)
+        ridge = 1.0 - abs(veins[i] * 2 - 1)
+        glow = max(0.0, (ridge - 0.9) / 0.1) * (0.55 + 0.45 * heat[i])
+        if glow > 0:
+            c = _mix(c, ember, glow * 1.4)
+            c = _mix(c, core, max(0.0, glow - 0.65) * 2.2)
+        out.append(_px(c))
+    return out
+
+
+def panel_yellow(size: int, seed: int, base: tuple[int, int, int]) -> list[Pixel]:
+    """Seamless painted yellow metal panels: soft wear, a crisp seam grid and rivet dots."""
+    wear = _wrap_fbm(size, seed, 5, 8)
+    fine = _wrap_fbm(size, seed + 1, 3, 64)
+    panels = 4
+    cell = size // panels
+    out: list[Pixel] = []
+    for y in range(size):
+        for x in range(size):
+            i = y * size + x
+            c = _mix((int(base[0] * 0.7), int(base[1] * 0.7), int(base[2] * 0.6)), base, wear[i] * 1.5 - 0.15)
+            shade = 0.94 + 0.12 * fine[i]
+            edge = min(x % cell, y % cell, cell - 1 - x % cell, cell - 1 - y % cell)
+            if edge < 2:
+                shade *= 0.45  # seam
+            elif edge < 4:
+                shade *= 1.12  # bevel highlight
+            dx, dy = (x % cell) - cell // 2, (y % cell) - cell // 2
+            if abs(abs(dx) - cell * 0.38) < 3 and abs(abs(dy) - cell * 0.38) < 3:
+                shade *= 0.55  # rivet
+            out.append(_px(c, shade))
+    return out
+
+
+SUBSTITUTE_KINDS: dict[str, Callable[..., list[Pixel]]] = {
+    "rock_strata": lambda size, seed, base: rock_strata(size, seed, base),
+    "cracked_dirt": lambda size, seed, base: cracked_dirt(size, seed, base, (base[0] - 24, base[1] + 30, base[2] - 30)),
+    "magma_rock": lambda size, seed, base: magma_rock(size, seed, base),
+    "panel_yellow": lambda size, seed, base: panel_yellow(size, seed, base),
+}
+
+
+def render_substitute(kind: str, seed: int, base: tuple[int, int, int], size: int = SUBSTITUTE_SIZE) -> list[Pixel]:
+    return SUBSTITUTE_KINDS[kind](size, seed, base)

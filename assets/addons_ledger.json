@@ -3,6 +3,7 @@
     {
       "addonId": "addon_advanced_course",
       "upstreamId": "advanced-course",
+      "republish": true,
       "type": "soccer",
       "revision": 5,
       "modelAssetId": "116854637457573",
@@ -19,6 +20,7 @@
     {
       "addonId": "addon_altura_geohatia",
       "upstreamId": "altura-geohatia",
+      "republish": true,
       "type": "track",
       "revision": 1,
       "modelAssetId": "109770352936369",
@@ -51,6 +53,7 @@
     {
       "addonId": "addon_battle_island_redesign",
       "upstreamId": "battle-island--redesign-",
+      "republish": true,
       "type": "arena",
       "revision": 1,
       "modelAssetId": "134859083586039",

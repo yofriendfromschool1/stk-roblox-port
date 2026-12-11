@@ -785,6 +785,166 @@ class SharedTexturesAndHiddenMaterials(unittest.TestCase):
         self.assertEqual(kept["environment"]["sunTintStrength"], 0.9, "an explicit value is never overridden")
 
 
+class AlturaGeohatiaGaps(unittest.TestCase):
+    """Alpha SurfaceAppearance, UV scroll, zippers, animated scene objects and high-detail substitutes."""
+
+    def _ctx(self, tmp: str, materials_xml: str = "", scroll: dict | None = None) -> tuple["a.VisualContext", Path, a.ConversionResult]:
+        repo = Path(tmp) / "repo"
+        (repo / "assets" / "tracks" / "sandtrack").mkdir(parents=True)
+        (repo / "assets" / "tracks" / "sandtrack" / "roblox_assets.json").write_text('{"textures": {}}', encoding="utf-8")
+        root = Path(tmp) / "addon"
+        root.mkdir()
+        if materials_xml:
+            (root / "materials.xml").write_text(materials_xml, encoding="utf-8")
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")
+        return a.VisualContext(root, None, repo, res, (), scroll), root, res
+
+    def test_png_translucency_probe(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            clear, solid = Path(tmp) / "clear.png", Path(tmp) / "solid.png"
+            _rgba_png(clear, [(9, 9, 9, 255), (9, 9, 9, 0), (9, 9, 9, 255), (9, 9, 9, 255)], 2, 2)
+            _rgba_png(solid, [(9, 9, 9, 255)] * 4, 2, 2)
+            self.assertTrue(a.png_has_translucency(clear))
+            self.assertFalse(a.png_has_translucency(solid))
+            self.assertEqual(a.png_alpha_max(solid), 255)
+
+    def test_alpha_materials_get_a_preserialized_surface_appearance(self) -> None:
+        xml = '<materials><material name="fence.png" shader="alphablend"/><material name="leaf.png" compositing="test"/></materials>'
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx, root, res = self._ctx(tmp, xml)
+            _rgba_png(root / "fence.png", [(90, 90, 96, 120)] * 4, 2, 2)
+            _rgba_png(root / "leaf.png", [(20, 90, 20, 255), (0, 0, 0, 0)] * 2, 2, 2)
+            _rgba_png(root / "cutout.png", [(1, 1, 1, 0), (1, 1, 1, 255)] * 2, 2, 2)  # no <material>: PNG alpha decides
+            _rgba_png(root / "wall.png", [(1, 1, 1, 255)] * 4, 2, 2)
+            for n, tex in enumerate(("fence.png", "leaf.png", "cutout.png", "wall.png")):
+                ctx.add(_sub(f"P{n}", tex, [0, 0, 0], [1, 1, 1]), f"P{n}", [0, 0, 0], a.IDENTITY_MAT3)
+        by = {v["name"]: v["attrs"] for v in res.visuals}
+        self.assertEqual([by[f"P{n}"]["AlphaMode"] for n in range(4)], [1, 1, 1, 0])
+        self.assertTrue(by["P0"]["DoubleSided"], "a semi-transparent fence shows from both sides")
+        self.assertFalse(by["P0"]["CastShadow"], "see-through quads cast no solid shadow")
+        result, addon = make_sample_conversion()
+        result.visuals = res.visuals
+        for v in result.visuals:
+            v["texture"] = v["texture"] or ""
+        ids = {"textures": {"fence.png": "11", "leaf.png": "22", "cutout.png": "33", "wall.png": "44"}}
+        out = a.emit_addon_rbxmx(result, addon, ids)
+        self.assertEqual(out.count('<Item class="SurfaceAppearance"'), 3, "alpha parts only; the opaque wall keeps TextureID")
+        self.assertIn("<url>rbxassetid://11</url>", out)
+        self.assertEqual(out.count('<token name="AlphaMode">1</token>'), 3)
+        self.assertNotIn("rbxassetid://44</url>", out)
+
+    def test_uv_scroll_attributes_from_scene_xml(self) -> None:
+        scene = ET_fromstring(
+            '<scene><track model="t.spm"><animated-texture name="Start.png" dx="-1.0"/></track>'
+            '<object id="Cube" model="c.spm"><animated-texture name="Cube.png" dy="0.35"/></object>'
+            '<object model="d.spm"><animated-texture name="D.png" dx="0" dy="0"/></object></scene>'
+        )
+        parsed = a.parse_animated_textures(scene)
+        self.assertEqual(parsed["track"], {"start.png": (-1.0, 0.0)})
+        self.assertEqual(parsed["objects"], {"Cube": {"cube.png": (0.0, 0.35)}})
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx, root, res = self._ctx(tmp, '<materials><material name="Start.png" shader="alphablend"/></materials>', parsed)
+            _rgba_png(root / "Start.png", [(255, 255, 255, 0), (255, 255, 255, 255)] * 2, 2, 2)
+            sp = _sub("Banner", "Start.png", [0, 0, 0], [30, 4, 0.1])
+            sp["uv_span"] = [2.0, 0.3]
+            ctx.add(sp, "Banner", [0, 0, 0], a.IDENTITY_MAT3)
+        attrs = res.visuals[0]["attrs"]
+        self.assertEqual((attrs["UvScrollU"], attrs["UvScrollV"]), (-1.0, 0.0))
+        self.assertEqual((attrs["UvSpanU"], attrs["UvSpanV"]), (2.0, 0.3))
+
+    def test_zipper_material_is_exported_to_track_data_and_glows(self) -> None:
+        xml = (
+            '<materials><material name="zipper.png" shader="alphatest"><zipper duration="1.2" max-speed-increase="10.0" '
+            'fade-out-time="0.3" speed-gain="3.0" min-speed="-1.0"/></material>'
+            '<material name="plain.png"/></materials>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "materials.xml").write_text(xml, encoding="utf-8")
+            from tools.stk2rbx.track_emit import load_material_flags
+
+            table = a.materials_json(
+                [{"material": "zipper.png"}, {"material": "plain.png"}, {"material": "zipper.png"}],
+                load_material_flags(root, None),
+            )
+            ctx, croot, res = self._ctx(tmp + "_ctx", xml)
+            _rgba_png(croot / "zipper.png", [(255, 255, 255, 255), (0, 0, 0, 0)] * 2, 2, 2)
+            ctx.add(_sub("Z", "zipper.png", [0, 0, 0], [3, 0.1, 3]), "Z", [0, 0, 0], a.IDENTITY_MAT3)
+        self.assertEqual(list(table), ["zipper.png"], "only gameplay-relevant materials are exported")
+        z = table["zipper.png"]
+        self.assertTrue(z["isZipper"])
+        self.assertAlmostEqual(z["zipperDuration"], 1.2)
+        self.assertAlmostEqual(z["zipperMaxSpeedIncrease"], 10.0)
+        self.assertAlmostEqual(z["zipperSpeedGain"], 3.0)
+        self.assertTrue(res.visuals[0]["attrs"]["Zipper"], "the pad is tagged so the server gives it a glowing material")
+        report = {
+            "voidResetYMeters": -10.0, "startTransforms": [], "minimapBounds": {}, "drivelineQuadCenters": [],
+            "materials": table,
+        }
+        addon = a.OnlineAddon("t", "track", "T", "d", 1, 7, "f", "", 1, "CC0", "", 0)
+        info = type("I", (), {"default_laps": 2})()
+        data = a.report_to_track_data(report, addon, info, "", None)
+        self.assertEqual(data["materials"], table)
+        json.dumps(data)  # the metadata must be pure JSON
+
+    def test_animated_scene_objects_are_exported_with_their_visuals(self) -> None:
+        mover = {
+            "id": "FlyingCube.003", "kind": "mover", "shape": "box", "half": [1, 1, 1], "center": [0, 0, 0],
+            "pos": [1, 2, 3], "hpr": [0, 0, 0], "scale": [2, 2, 2], "fps": 25.0, "explode": True,
+            "curves": [{"channel": "LocX", "interpolation": "bezier", "extend": "cyclic", "points": [[1.0, 0.0, 0, 0, 0, 0]]}],
+        }
+        report = {
+            "voidResetYMeters": -10.0, "startTransforms": [], "minimapBounds": {}, "drivelineQuadCenters": [],
+            "trackObjects": [mover],
+            "submeshes": [],
+            "auxMeshes": [dict(_sub("AuxCube_00", "cube.png", [0, 0, 0], [2, 2, 2]), model="cube.spm")],
+            "auxInstances": [
+                {"model": "cube.spm", "posStk": [5, 6, 7], "hprDeg": [0, 0, 0], "scale": [2, 2, 2],
+                 "objectId": "FlyingCube.003", "visual": True}
+            ],
+            "libraryProxies": [], "libraryMeshes": [],
+        }
+        addon = a.OnlineAddon("t", "track", "T", "d", 1, 7, "f", "", 1, "CC0", "", 0)
+        data = a.report_to_track_data(report, addon, type("I", (), {"default_laps": 2})(), "", None)
+        self.assertEqual(data["trackObjects"][0]["id"], "FlyingCube.003")
+        self.assertEqual(json.loads(json.dumps(data["trackObjects"])), data["trackObjects"])
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx, root, res = self._ctx(tmp)
+            a._track_visuals(report, ctx)
+        self.assertEqual(len(res.visuals), 1)
+        self.assertEqual(res.visuals[0]["attrs"]["TrackObjectId"], "FlyingCube.003", "TrackObjectPresenter animates by id")
+
+    def test_terrain_substitutes_are_high_resolution_and_detailed(self) -> None:
+        import struct
+
+        res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx, root, res = self._ctx(tmp)
+            for n, tex in enumerate(a.UNGRANTED_STOCK_SUBSTITUTES):
+                ctx.add(_sub(f"S{n}", tex, [0, 0, 0], [1, 1, 1]), f"S{n}", [0, 0, 0], a.IDENTITY_MAT3)
+            for name, *_ in a.UNGRANTED_STOCK_SUBSTITUTES.values():
+                data = (root / name).read_bytes()
+                width, height = struct.unpack(">II", data[16:24])
+                self.assertGreaterEqual(min(width, height), 512, f"{name} must not be a blurry 256 px texture")
+            from tools.stk2rbx.substitute_textures import render_substitute
+
+            for kind, seed, base in (("rock_strata", 82, (132, 118, 104)), ("magma_rock", 81, (74, 62, 58))):
+                px = render_substitute(kind, seed, base, 64)
+                lum = [p[0] + p[1] + p[2] for p in px]
+                mean = sum(lum) / len(lum)
+                spread = (sum((v - mean) ** 2 for v in lum) / len(lum)) ** 0.5
+                self.assertGreater(spread, 25, f"{kind} has real contrast, not flat noise")
+                wrap_seam = sum(abs(px[y * 64][0] - px[y * 64 + 63][0]) for y in range(64)) / 64
+                interior = sum(abs(px[y * 64 + 31][0] - px[y * 64 + 32][0]) for y in range(64)) / 64
+                self.assertLess(wrap_seam, interior * 3 + 6, f"{kind} tiles without a visible seam")
+
+
+def ET_fromstring(text: str):
+    import xml.etree.ElementTree as ET
+
+    return ET.fromstring(text)
+
+
 class MeshLimitsAndPublishFailures(unittest.TestCase):
     def test_oversized_submesh_fails_the_conversion_loudly(self) -> None:
         res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")

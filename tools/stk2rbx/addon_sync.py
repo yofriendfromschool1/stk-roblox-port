@@ -27,7 +27,7 @@ import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ONLINE_ASSETS_URL = "https://online.supertuxkart.net/dl/xml/online_assets.xml"
@@ -53,11 +53,11 @@ HIDDEN_TEXTURE_PARTS = ("alphatested", "distord")  # STK effect-sheet textures (
 # Stock textures with no license grant in stk-assets (docs/divergences.md "Add-on stock textures with no license grant"):
 # lower-case upstream name -> (substitute file, seed, base RGB, spread, noise cells). The substitutes are self-authored CC0
 # colour noise (substitute_textures.tiled_noise), uploaded like a bundled texture; WoodA reuses the stock-track upload.
-UNGRANTED_STOCK_SUBSTITUTES: dict[str, tuple[str, int, tuple[int, int, int], float, int]] = {
-    "lscales.png": ("lscales_substitute_cc0.png", 81, (74, 62, 58), 30.0, 10),
-    "stk_generic_bedrock_a.png": ("bedrock_substitute_cc0.png", 82, (112, 104, 94), 36.0, 8),
-    "stk_generic_dirtgrassa.png": ("dirtgrass_substitute_cc0.png", 83, (98, 106, 62), 34.0, 8),
-    "stk_futureyellowbox_a.png": ("yellowbox_substitute_cc0.png", 84, (204, 172, 44), 22.0, 6),
+UNGRANTED_STOCK_SUBSTITUTES: dict[str, tuple[str, str, int, tuple[int, int, int]]] = {
+    "lscales.png": ("lscales_substitute_cc0.png", "magma_rock", 81, (74, 62, 58)),
+    "stk_generic_bedrock_a.png": ("bedrock_substitute_cc0.png", "rock_strata", 82, (132, 118, 104)),
+    "stk_generic_dirtgrassa.png": ("dirtgrass_substitute_cc0.png", "cracked_dirt", 83, (118, 96, 66)),
+    "stk_futureyellowbox_a.png": ("yellowbox_substitute_cc0.png", "panel_yellow", 84, (214, 178, 44)),
 }
 WOOD_SUBSTITUTE_NAME = "wood_substitute_cc0.png"
 FLAT_FALLBACK_RGB = (150, 146, 138)  # tint of a surface whose stock texture was never uploaded (no clay-white)
@@ -363,6 +363,86 @@ def _xyz(p: Any) -> dict[str, float]:
     return {"x": p[0], "y": p[1], "z": p[2]}
 
 
+MATERIAL_FLAG_FIELDS = (
+    ("high_adhesion", "highTireAdhesion"),
+    ("has_gravity", "hasGravity"),
+    ("ignore", "ignore"),
+    ("reset", "reset"),
+    ("falling_effect", "fallingEffect"),
+    ("surface", "surface"),
+    ("below_surface", "belowSurface"),
+    ("collision_detect", "collisionDetect"),
+)
+
+
+def materials_json(chunks: Sequence[dict[str, Any]], mats: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Gameplay materials (zipper, slowdown, reset ...) of every collision chunk, as the `<Id>Data.materials` table.
+
+    Mirrors track_pipeline's Lua emission field-for-field so SurfaceMaterials.register treats an add-on exactly like a
+    built-in track (the kart solver triggers zippers from this table: KartSolver zipper branch)."""
+    out: dict[str, dict[str, Any]] = {}
+    for chunk in chunks:
+        key = str(chunk.get("material", "")).lower()
+        if not key or key in out:
+            continue
+        m = mats.get(key)
+        if m is None:
+            continue
+        fields: dict[str, Any] = {}
+        if m.max_speed_fraction != 1.0:
+            fields["maxSpeedFraction"] = m.max_speed_fraction
+        if m.slowdown_time != 1.0:
+            fields["slowdownTime"] = m.slowdown_time
+        for attr, name in MATERIAL_FLAG_FIELDS:
+            if getattr(m, attr):
+                fields[name] = True
+        if m.is_zipper:
+            fields.update(
+                isZipper=True,
+                zipperDuration=m.zipper_duration,
+                zipperMaxSpeedIncrease=m.zipper_max_speed_increase,
+                zipperFadeOutTime=m.zipper_fade_out_time,
+                zipperSpeedGain=m.zipper_speed_gain,
+                zipperEngineForce=m.zipper_engine_force,
+                zipperMinSpeed=m.zipper_min_speed,
+            )
+        if m.collision_reaction != "normal":
+            fields["collisionReaction"] = m.collision_reaction
+        if m.friction != 1.0:
+            fields["friction"] = m.friction
+        if fields:
+            out[key] = fields
+    return out
+
+
+def parse_animated_textures(scene_root: ET.Element) -> dict[str, Any]:
+    """scene.xml `<animated-texture name dx dy>` (STK: UV units per second) -> {"track": {tex: (dx, dy)}, "objects":
+    {object id: {tex: (dx, dy)}}}. Object ids follow track_scene.track_object_id (id attribute or `object_<n>`)."""
+    from .track_scene import track_object_id
+
+    def read(parent: ET.Element) -> dict[str, tuple[float, float]]:
+        found: dict[str, tuple[float, float]] = {}
+        for el in parent.findall("animated-texture"):
+            name = (el.get("name") or "").strip().lower()
+            try:
+                du, dv = float(el.get("dx") or 0.0), float(el.get("dy") or 0.0)
+            except ValueError:
+                continue
+            if name and (du != 0.0 or dv != 0.0):
+                found[name] = (du, dv)
+        return found
+
+    track: dict[str, tuple[float, float]] = {}
+    for el in scene_root.findall("track"):
+        track.update(read(el))
+    objects: dict[str, dict[str, tuple[float, float]]] = {}
+    for index, el in enumerate(scene_root.findall("object")):
+        scroll = read(el)
+        if scroll:
+            objects[track_object_id(el, index)] = scroll
+    return {"track": track, "objects": objects}
+
+
 def report_to_track_data(
     report: dict[str, Any], addon: OnlineAddon, info: Any, music_id: str, env: Optional[dict[str, Any]]
 ) -> dict[str, Any]:
@@ -402,6 +482,10 @@ def report_to_track_data(
         "items": report.get("items", []),
         "cannons": report.get("cannons", []),
     }
+    if report.get("materials"):
+        data["materials"] = report["materials"]
+    if report.get("trackObjects"):
+        data["trackObjects"] = report["trackObjects"]  # IPO movers / hazards: TrackObjectWorld on server and client
     if music_id:
         data["musicId"] = music_id
     if env:
@@ -474,12 +558,20 @@ def matte_roughness_id() -> str:
     return re.sub(r"\D", "", DEFAULT_MATTE_ROUGHNESS_ID)
 
 
-def load_material_meta(root: Path, assets_root: Optional[Path]) -> dict[str, dict[str, Any]]:
-    """shader / backface-culling per lower-case texture name: stock materials.xml, then the add-on's own."""
+ALPHA_COMPOSITING = frozenset({"blend", "test", "additive", "coverage"})  # materials.xml compositing= values
+
+
+def load_material_meta(
+    root: Path, assets_root: Optional[Path], library_names: Sequence[str] = ()
+) -> dict[str, dict[str, Any]]:
+    """shader / compositing / backface-culling per lower-case texture name.
+
+    Lookup order matches STK (global textures < library packages < the add-on's own materials.xml)."""
     meta: dict[str, dict[str, Any]] = {}
     sources = []
     if assets_root is not None:
         sources.append(assets_root / "textures" / "materials.xml")
+        sources.extend(assets_root / "library" / n / "materials.xml" for n in library_names)
     sources.append(root / "materials.xml")
     for src in sources:
         if not src.is_file():
@@ -491,20 +583,27 @@ def load_material_meta(root: Path, assets_root: Optional[Path]) -> dict[str, dic
         for el in tree.iter("material"):
             entry = meta.setdefault(el.get("name", "").lower(), {})
             entry["shader"] = (el.get("shader") or entry.get("shader") or "solid").strip().lower()
+            comp = (el.get("compositing") or entry.get("compositing") or "").strip().lower()
+            if comp:
+                entry["compositing"] = comp
             if el.get("backface-culling") is not None:
                 entry["backface_culling"] = el.get("backface-culling", "").strip().lower() in ("true", "1", "yes", "y")
+            if el.find("zipper") is not None:
+                entry["zipper"] = True
     return meta
 
 
-def png_alpha_max(path: Path, max_pixels: int = 262144) -> Optional[int]:
-    """Highest alpha value of an 8-bit non-interlaced PNG (255 when it has no alpha); None when it cannot be told."""
+def _png_alpha_rows(path: Path, max_pixels: int = 262144):
+    """Yield the alpha bytes of each row of an 8-bit non-interlaced PNG; None when alpha cannot be read.
+
+    Returns (has_alpha_channel, row_iterator). `has_alpha_channel` is False for opaque colour types (no tRNS)."""
     try:
         data = path.read_bytes()
     except OSError:
         return None
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         return None
-    pos, idat, header = 8, bytearray(), None
+    pos, idat, header, has_trns = 8, bytearray(), None, False
     while pos + 8 <= len(data):
         length = int.from_bytes(data[pos : pos + 4], "big")
         kind = data[pos + 4 : pos + 8]
@@ -514,13 +613,15 @@ def png_alpha_max(path: Path, max_pixels: int = 262144) -> Optional[int]:
             header = (int.from_bytes(body[0:4], "big"), int.from_bytes(body[4:8], "big"), body[8], body[9], body[12])
         elif kind == b"IDAT":
             idat += body
+        elif kind == b"tRNS":
+            has_trns = True
     if header is None:
         return None
     w, h, depth, ctype, interlace = header
     if depth != 8 or interlace != 0:
         return None
     if ctype in (0, 2):
-        return 255
+        return (has_trns, iter(()))  # tRNS colour-key: treated as "has transparency" by callers, extrema unknown
     if ctype not in (4, 6) or w * h > max_pixels:
         return None
     bpp = 2 if ctype == 4 else 4
@@ -529,38 +630,67 @@ def png_alpha_max(path: Path, max_pixels: int = 262144) -> Optional[int]:
         raw = zlib.decompress(bytes(idat))
     except zlib.error:
         return None
-    prev = bytearray(stride)
-    best = 0
-    off = 0
-    for _ in range(h):
-        ftype = raw[off]
-        row = bytearray(raw[off + 1 : off + 1 + stride])
-        off += 1 + stride
-        if ftype == 1:
-            for i in range(bpp, stride):
-                row[i] = (row[i] + row[i - bpp]) & 255
-        elif ftype == 2:
-            for i in range(stride):
-                row[i] = (row[i] + prev[i]) & 255
-        elif ftype == 3:
-            for i in range(stride):
-                left = row[i - bpp] if i >= bpp else 0
-                row[i] = (row[i] + ((left + prev[i]) >> 1)) & 255
-        elif ftype == 4:
-            for i in range(stride):
-                a = row[i - bpp] if i >= bpp else 0
-                b = prev[i]
-                c = prev[i - bpp] if i >= bpp else 0
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
-                pred = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
-                row[i] = (row[i] + pred) & 255
-        elif ftype != 0:
-            return None
-        best = max(best, max(row[bpp - 1 :: bpp]))
+
+    def rows():
+        prev = bytearray(stride)
+        off = 0
+        for _ in range(h):
+            ftype = raw[off]
+            row = bytearray(raw[off + 1 : off + 1 + stride])
+            off += 1 + stride
+            if ftype == 1:
+                for i in range(bpp, stride):
+                    row[i] = (row[i] + row[i - bpp]) & 255
+            elif ftype == 2:
+                for i in range(stride):
+                    row[i] = (row[i] + prev[i]) & 255
+            elif ftype == 3:
+                for i in range(stride):
+                    left = row[i - bpp] if i >= bpp else 0
+                    row[i] = (row[i] + ((left + prev[i]) >> 1)) & 255
+            elif ftype == 4:
+                for i in range(stride):
+                    a = row[i - bpp] if i >= bpp else 0
+                    b = prev[i]
+                    c = prev[i - bpp] if i >= bpp else 0
+                    pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                    pred = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+                    row[i] = (row[i] + pred) & 255
+            elif ftype != 0:
+                return
+            yield bytes(row[bpp - 1 :: bpp])
+            prev = row
+
+    return (True, rows())
+
+
+def png_alpha_max(path: Path, max_pixels: int = 262144) -> Optional[int]:
+    """Highest alpha value of an 8-bit non-interlaced PNG (255 when it has no alpha); None when it cannot be told."""
+    got = _png_alpha_rows(path, max_pixels)
+    if got is None:
+        return None
+    has_alpha, rows = got
+    best, seen = 0, False
+    for row in rows:
+        seen = True
+        best = max(best, max(row))
         if best > 0:
             return best
-        prev = row
-    return best
+    return best if seen else 255
+
+
+def png_has_translucency(path: Path, max_pixels: int = 262144) -> Optional[bool]:
+    """True when some pixel is not fully opaque (alpha < 255); False when opaque; None when it cannot be told."""
+    got = _png_alpha_rows(path, max_pixels)
+    if got is None:
+        return None
+    has_alpha, rows = got
+    seen = False
+    for row in rows:
+        seen = True
+        if min(row) < 255:
+            return True
+    return (not seen) and has_alpha  # colour-key (tRNS) PNGs have no rows to scan
 
 
 def hidden_reason(tex_name: str, tex_path: Optional[Path]) -> str:
@@ -576,12 +706,21 @@ def hidden_reason(tex_name: str, tex_path: Optional[Path]) -> str:
 class VisualContext:
     """Per-add-on lookups shared by every visual placeholder the converter creates."""
 
-    def __init__(self, root: Path, assets_root: Optional[Path], repo_root: Path, res: "ConversionResult") -> None:
+    def __init__(
+        self,
+        root: Path,
+        assets_root: Optional[Path],
+        repo_root: Path,
+        res: "ConversionResult",
+        library_names: Sequence[str] = (),
+        scroll: Optional[dict[str, Any]] = None,
+    ) -> None:
         self.root = root
         self.assets_root = assets_root
         self.res = res
         self.base_ids = load_base_texture_ids(repo_root)
-        self.mats = load_material_meta(root, assets_root)
+        self.mats = load_material_meta(root, assets_root, library_names)
+        self.scroll = scroll or {"track": {}, "objects": {}}  # parse_animated_textures()
         self.hidden: dict[str, str] = {}
         self.untextured: set[str] = set()
 
@@ -606,16 +745,16 @@ class VisualContext:
         spec = UNGRANTED_STOCK_SUBSTITUTES.get(key)
         if spec is None:
             return tex_name, False, ""
-        from .substitute_textures import tiled_noise, write_png
+        from .substitute_textures import SUBSTITUTE_SIZE, render_substitute, write_png
 
-        name, seed, base, spread, cells = spec
+        name, kind, seed, base = spec
         self.res.warnings.append(f"CC0 substitute {name} used for ungranted stock texture {tex_name}")
         known = self.base_ids.get(name, "")
         if known:
             return tex_name, False, known
         out = self.root / name
         if not out.is_file():
-            write_png(out, 256, 256, tiled_noise(256, seed, base, spread, cells))
+            write_png(out, SUBSTITUTE_SIZE, SUBSTITUTE_SIZE, render_substitute(kind, seed, base))
         return name, True, ""
 
     def add(
@@ -627,6 +766,7 @@ class VisualContext:
         scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
         extra: Optional[dict[str, Any]] = None,
         role_texture_ok: bool = True,
+        object_id: str = "",
     ) -> bool:
         """Append one placeholder for submesh `sp`; False when its material is hidden (collision-only)."""
         from .coords import stk_to_rbx_size
@@ -640,6 +780,14 @@ class VisualContext:
         from .track_emit import ALPHA_SHADERS, TRANSPARENT_SHADERS
 
         shader = str(mat.get("shader") or "solid")
+        compositing = str(mat.get("compositing") or "")
+        tex_file = self.texture_path(tex_name)
+        # Alpha: the material's shader/compositing decides (STK). A texture with NO <material> entry that carries
+        # fully transparent pixels is also treated as a cutout (divergences.md: STK would draw it opaque).
+        translucent = shader in ALPHA_SHADERS or compositing in ALPHA_COMPOSITING
+        if not translucent and not mat and tex_file is not None and tex_file.suffix.lower() == ".png":
+            translucent = png_has_translucency(tex_file) is True
+        see_through = shader in TRANSPARENT_SHADERS or compositing in ("blend", "additive")
         bundled = bool(tex_name) and (self.root / tex_name).is_file()
         base_id = "" if bundled or not tex_name else self.base_ids.get(tex_name.lower(), "")
         if tex_name and not bundled and not base_id:
@@ -647,10 +795,19 @@ class VisualContext:
         backface = mat.get("backface_culling")
         attrs: dict[str, Any] = {
             "ImportFlipY180": ADDON_IMPORT_FLIP_Y180,
-            "AlphaMode": 1 if shader in ALPHA_SHADERS else 0,
-            "DoubleSided": (not backface) if backface is not None else shader in TRANSPARENT_SHADERS,
-            "CastShadow": shader not in TRANSPARENT_SHADERS,
+            "AlphaMode": 1 if translucent else 0,
+            "DoubleSided": (not backface) if backface is not None else (see_through or translucent),
+            "CastShadow": not (see_through or translucent),  # a cutout quad would cast a solid rectangle
         }
+        if mat.get("zipper"):
+            attrs["Zipper"] = True  # AddonClient glows the pad (the stock gloss map "ziplight" has no Roblox slot)
+        scroll = self.scroll["objects"].get(object_id, {}).get(tex_name.lower()) if object_id else None
+        scroll = scroll or self.scroll["track"].get(tex_name.lower())
+        if scroll:
+            attrs["UvScrollU"], attrs["UvScrollV"] = float(scroll[0]), float(scroll[1])
+            span = sp.get("uv_span")
+            if span:
+                attrs["UvSpanU"], attrs["UvSpanV"] = float(span[0]), float(span[1])
         if base_id:
             attrs["TextureImageId"] = base_id
         elif not bundled:
@@ -845,8 +1002,14 @@ def _convert_track(
     glb_dir = work_dir / "glb"
     glb_dir.mkdir(parents=True, exist_ok=True)
     profile = get_profile(root.name)
-    report = export_track_glbs(root, glb_dir, assets_root=assets_arg, profile=profile)
+    # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
+    report = export_track_glbs(root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True)
     chunks = build_track_collision_chunks(root, profile=profile, assets_root=assets_arg)
+    from .track_emit import load_material_flags
+
+    library_names = sorted({p["library_name"] for p in report.get("libraryProxies", [])})
+    report["materials"] = materials_json(chunks, load_material_flags(root, assets_arg, library_names))
+    report["libraryNames"] = library_names
     env: Optional[dict[str, Any]] = None
     try:
         env = parse_environment(root / "scene.xml", info.is_during_day)
@@ -869,14 +1032,15 @@ def _convert_track(
     if shot and (root / shot).is_file():
         res.icon_path = str(root / shot)
     _attach_mode_data(root, work_dir, repo_root, res)
-    ctx = VisualContext(root, assets_arg, repo_root, res)
+    scene_scroll = parse_animated_textures(ET.parse(root / "scene.xml").getroot())
+    ctx = VisualContext(root, assets_arg, repo_root, res, report["libraryNames"], scene_scroll)
     _collect_sky(env, root, ctx.base_ids, res)
     _track_visuals(report, ctx)
     ctx.summarize()
     validate_visual_limits(res)
     movers = [o for o in report.get("trackObjects", []) if o.get("kind") == "mover"]
     if movers:
-        res.warnings.append(f"{len(movers)} animated track object(s) are not animated in add-ons (divergences.md)")
+        res.warnings.append(f"{len(movers)} animated track object(s) exported as TrackObjectWorld movers")
     if report.get("unsupported"):
         res.warnings.append("unsupported scene features: " + "; ".join(map(str, report["unsupported"][:5])))
 
@@ -935,7 +1099,13 @@ def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
             wpos, worient = _transform_local_center(
                 inst["posStk"], inst["hprDeg"], eff, sp["world_center_studs"], ADDON_IMPORT_FLIP_Y180
             )
-            ctx.add(sp, f"Aux_{n:03d}_{sp['part_name']}", wpos, worient, (eff[0], eff[1], eff[2]))
+            obj_id = str(inst.get("objectId") or "")
+            extra: dict[str, Any] = {}
+            if obj_id:
+                extra["TrackObjectId"] = obj_id
+                if eff is not scl:
+                    extra["BaseScaleUnit"] = True  # zero-scale IPO keyframes: the presenter rescales from unit size
+            ctx.add(sp, f"Aux_{n:03d}_{sp['part_name']}", wpos, worient, (eff[0], eff[1], eff[2]), extra or None, True, obj_id)
 
     lib_by_key: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for sp in report.get("libraryMeshes", []):
@@ -960,6 +1130,7 @@ def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
                 wpos,
                 worient,
                 (float(scl[0]), float(scl[1]), float(scl[2])),
+                {"TrackObjectId": proxy["objectId"]} if proxy.get("objectId") else None,
             )
 
 

@@ -8,6 +8,20 @@ local TrackEnvironmentMath = {}
 
 export type Rgb = { number }
 
+-- Roblox ambient light is added flat to every surface, so a bright STK ambient floods the sun's shadows. While real-time
+-- shadows are on, the ambient is scaled so its brightest channel is at most this (0-255); STK's own ambient is applied
+-- unchanged when shadows are off (docs/divergences.md).
+TrackEnvironmentMath.SHADOW_AMBIENT_PEAK = 120
+
+function TrackEnvironmentMath.shadowAmbient(ambient: Rgb, shadowsOn: boolean): Rgb
+	local peak = math.max(ambient[1], ambient[2], ambient[3])
+	if not shadowsOn or peak <= TrackEnvironmentMath.SHADOW_AMBIENT_PEAK then
+		return ambient
+	end
+	local k = TrackEnvironmentMath.SHADOW_AMBIENT_PEAK / peak
+	return { ambient[1] * k, ambient[2] * k, ambient[3] * k }
+end
+
 -- STK fog ramps linearly from `start` to `end` and is clamped at `fog-max` (fraction of full fog).
 -- Roblox fog has no clamp, so FogEnd is placed where full fog would be reached if the ramp continued past
 -- `end`: the fog fraction at the STK `end` distance is then exactly `fog-max` (docs/divergences.md).
