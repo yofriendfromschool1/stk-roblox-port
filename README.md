@@ -3,7 +3,7 @@
 # OpenKart
 - https://www.roblox.com/games/90228466903424/OpenKart
 **Unofficial port of [SuperTuxKart](https://supertuxkart.net/) (`1.5`) to Roblox.**
-
+- https://youtu.be/9AQnYQfpDjg
 - **Upstream source:** https://github.com/supertuxkart/stk-code (pinned tag `1.5`, commit `1fb491f507216c5d181ccd85f29ff08eca003827`)
 - **Upstream assets:** `https://svn.code.sf.net/p/supertuxkart/code/stk-assets` (pinned SVN revision `18627`)
 - **License:** GNU General Public License v3.0 or later ([LICENSE](LICENSE)) for all OpenKart source code; imported/converted media carries per-file Creative Commons / open licenses tracked in [assets/CREDITS.md](assets/CREDITS.md).
