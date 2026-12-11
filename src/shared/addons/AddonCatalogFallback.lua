@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-11T01:52:45Z",
+	updatedAt = "2026-12-11T06:49:54Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -48,7 +48,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "109770352936369",
-			iconAssetId = "88344415518288",
+			iconAssetId = "104845645681063",
 			description = "A high hill with random cubes dropping, why not?",
 			revision = 1,
 		},
