@@ -136,29 +136,25 @@ end, function(wrapper: any)
 	(wrapper :: Instance):Destroy()
 end)
 
--- Same non-glossy look as the built-in tracks (track_emit.py: Concrete material + SurfaceAppearance with the default
--- matte RoughnessMap, DoubleSided per material shader). A surface whose stock texture was never uploaded gets a flat
--- tint instead of the untextured clay white.
-local function applyTrackAppearance(mesh: MeshPart, plan: AddonVisualPlan.Plan)
+-- SurfaceAppearance.ColorMap/NormalMap/MetalnessMap/RoughnessMap/AlphaMode need Plugin capability: a runtime Script
+-- must NEVER write them (guarded by tests/NoPluginWrites.spec.luau). Appearance comes from either a SurfaceAppearance
+-- serialized offline in the .rbxmx placeholder (addon_sync.py, alpha cutouts) reparented as-is, or MeshPart.TextureID.
+-- A surface whose stock texture was never uploaded gets a flat tint instead of the untextured clay white.
+local function applyTrackAppearance(mesh: MeshPart, plan: AddonVisualPlan.Plan, preBaked: Instance?): boolean
 	mesh.Material = Enum.Material.Concrete
 	mesh.DoubleSided = plan.doubleSided
+	if preBaked ~= nil then
+		preBaked.Parent = mesh
+	end
 	if plan.imageUrl ~= "" then
-		-- ColorMap / RoughnessMap are not in the bundled type definitions yet (they are real SurfaceAppearance properties).
-		local appearance = Instance.new("SurfaceAppearance") :: any
-		appearance.ColorMap = plan.imageUrl
-		if plan.alphaTransparency then
-			appearance.AlphaMode = Enum.AlphaMode.Transparency
-		end
-		if plan.roughnessUrl ~= nil then
-			appearance.RoughnessMap = plan.roughnessUrl
-		end
-		appearance.Parent = mesh
-		return
+		mesh.TextureID = plan.imageUrl
+		return true
 	end
 	local flat = plan.flat
 	if flat ~= nil then
 		mesh.Color = Color3.fromRGB(flat.r, flat.g, flat.b)
 	end
+	return false
 end
 
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
@@ -229,15 +225,25 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 					child:Destroy()
 				end
 			end
+			-- Offline-serialized SurfaceAppearance (already carries ColorMap): reparent untouched, never write it.
+			local preBaked: Instance? = placeholder:FindFirstChildOfClass("SurfaceAppearance")
+			if preBaked ~= nil then
+				preBaked = preBaked:Clone()
+			end
 			local wantsTexture = plan.wantsTexture
 			if placeholder:GetAttribute("KartRole") ~= nil then
 				mesh.TextureID = imageUrl
 			else
-				applyTrackAppearance(mesh, plan)
-				-- The SurfaceAppearance ColorMap wins when it loads; TextureID keeps the mesh textured (and probe-visible)
-				-- if it does not.
-				if imageUrl ~= "" then
-					mesh.TextureID = imageUrl
+				-- A texture step failure must never keep the mesh from being parented below.
+				local okTex, errTex = pcall(applyTrackAppearance, mesh, plan, preBaked)
+				if not okTex then
+					warn(
+						string.format(
+							"[AddonService] visual '%s' texture step failed: %s",
+							placeholder.Name,
+							tostring(errTex)
+						)
+					)
 				end
 			end
 			if wantsTexture and imageUrl == "" then

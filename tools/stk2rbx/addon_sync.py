@@ -1049,6 +1049,21 @@ def apply_sky_ids(result: ConversionResult, texture_ids: dict[str, str]) -> dict
     return metadata
 
 
+def _alpha_surface_appearance(attrs: dict[str, Any], next_ref: Any) -> str:
+    """Pre-serialized SurfaceAppearance for alpha-cutout props (leaves). SurfaceAppearance.ColorMap needs Plugin
+    capability, so a runtime Script can never write it: it must be deserialized from the .rbxmx instead."""
+    tex = attrs.get("TextureImageId")
+    if "KartRole" in attrs or attrs.get("AlphaMode") != 1 or not tex or not str(tex).isdigit():
+        return ""
+    return (
+        f'<Item class="SurfaceAppearance" referent="{next_ref()}"><Properties>'
+        '<string name="Name">SurfaceAppearance</string>'
+        f'<Content name="ColorMap"><url>rbxassetid://{tex}</url></Content>'
+        '<token name="AlphaMode">1</token>'
+        "</Properties></Item>"
+    )
+
+
 def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Optional[dict[str, Any]] = None) -> str:
     """One standalone Model: Visuals, Collision (StringValue JSON chunks), Metadata (StringValue JSON chunks)."""
     asset_ids = asset_ids or {}
@@ -1102,7 +1117,9 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
             f"<R10>{o[1][0]}</R10><R11>{o[1][1]}</R11><R12>{o[1][2]}</R12>"
             f"<R20>{o[2][0]}</R20><R21>{o[2][1]}</R21><R22>{o[2][2]}</R22></CoordinateFrame>"
             f'<BinaryString name="AttributesSerialize">{encode_attrs(attrs)}</BinaryString>'
-            "</Properties></Item>"
+            "</Properties>"
+            f"{_alpha_surface_appearance(attrs, next_ref)}"
+            "</Item>"
         )
     out.append("</Item>")
     out.append(f'<Item class="Folder" referent="{next_ref()}"><Properties><string name="Name">Collision</string></Properties>')

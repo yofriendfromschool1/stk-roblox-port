@@ -105,6 +105,7 @@ local suites = {
 	{ name = "SpectatorRoster", tests = require("./SpectatorRoster.spec") },
 	{ name = "Addons", tests = require("./Addons.spec") },
 	{ name = "Achievements", tests = require("./Achievements.spec") },
+	{ name = "NoPluginWrites", tests = require("./NoPluginWrites.spec") },
 }
 
 local passed = 0
