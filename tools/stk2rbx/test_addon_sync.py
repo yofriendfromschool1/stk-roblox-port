@@ -44,6 +44,13 @@ def by_id(items: list[a.Classified]) -> dict[str, a.Classified]:
     return {c.addon.id: c for c in items}
 
 
+def mock_creator():
+    import os
+    from unittest import mock
+
+    return mock.patch.dict(os.environ, {"ROBLOX_CREATOR_ID": "1"})
+
+
 class ParsingAndFiltering(unittest.TestCase):
     def test_parses_tracks_arenas_karts_and_keeps_highest_revision(self) -> None:
         addons = parsed()
@@ -155,6 +162,46 @@ class ModelEmission(unittest.TestCase):
         self.assertGreater(len(chunks), 1, "5000 collision chunks span several StringValues")
         longest = max(len(v) for v in re.findall(r'<string name="Value">(.*?)</string>', xml))
         self.assertLessEqual(longest, a.CHUNK_CHARS * 6 + 10, "chunks stay far below StringValue limits even with escaping")
+
+    def test_surface_appearance_only_under_meshpart_with_valid_schema(self) -> None:
+        """Roblox rejects a SurfaceAppearance under a plain Part ("can only be parented to MeshParts"), which fails the
+        whole Open Cloud upload with "Failed to load asset content". Also pins the property tag types."""
+        import xml.etree.ElementTree as ET
+
+        result, addon = make_sample_conversion()
+        result.visuals = [
+            {"name": "Leaf", "center": [0, 0, 0], "size": [1, 1, 1], "texture": "sand.png", "attrs": {"AlphaMode": 1}},
+            {"name": "Rock", "center": [0, 0, 0], "size": [1, 1, 1], "texture": "sand.png", "attrs": {}},
+        ]
+        xml = a.emit_addon_rbxmx(result, addon, {"meshes": {"Leaf": "11", "Rock": "12"}, "textures": {"sand.png": "456"}})
+        root = ET.fromstring(xml)
+        refs = [i.get("referent") for i in root.iter("Item")]
+        self.assertEqual(len(refs), len(set(refs)), "unique referents")
+        found = 0
+        for item in root.iter("Item"):
+            for child in item.findall("Item"):
+                if child.get("class") == "SurfaceAppearance":
+                    found += 1
+                    self.assertEqual(item.get("class"), "MeshPart")
+                    props = child.find("Properties")
+                    self.assertEqual(props.find("Content[@name='ColorMap']/url").text, "rbxassetid://456")
+                    self.assertEqual(props.find("token[@name='AlphaMode']").text, "1")
+        self.assertEqual(found, 1, "only the alpha-cutout visual carries a SurfaceAppearance")
+        self.assertIn('class="Part"', xml, "opaque placeholders stay plain Parts")
+
+    def test_upload_error_names_asset_type_file_and_size(self) -> None:
+        self.assertEqual(a.describe_upload("Model", "altura.rbxmx", 145408), "Model altura.rbxmx (142 KB)")
+        self.assertEqual(a.describe_upload("Model", "foo.glb", 1229), "Model foo.glb (1.2 KB)")
+        orig = a._call
+        a._call = lambda *args, **kw: {"done": True, "error": {"code": "InvalidArgument", "message": "Failed to load asset content"}}
+        try:
+            with self.assertRaises(RuntimeError) as ctx:
+                with mock_creator():
+                    a.upload_asset("k", "Model", "n", "altura.rbxmx", "model/x-rbxm", b"x" * 2048)
+        finally:
+            a._call = orig
+        self.assertIn("Model altura.rbxmx (2.0 KB)", str(ctx.exception))
+        self.assertIn("Failed to load asset content", str(ctx.exception))
 
     def test_assert_zero_script_rejects_scripts(self) -> None:
         with self.assertRaises(ValueError):

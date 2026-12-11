@@ -151,7 +151,7 @@ local meshCache: { [string]: MeshPart? } = {}
 -- Returns (meshOk, wantsTexture, textureOk) for the load report; nil when the child is not a mesh placeholder.
 local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, boolean)
 	do
-		if not placeholder:IsA("Part") then
+		if not placeholder:IsA("BasePart") then
 			return nil, false, false
 		end
 		local meshModelId = placeholder:GetAttribute("MeshModelAssetId")
@@ -267,7 +267,7 @@ local function hydrateVisuals(visuals: Instance): AddonHydrationReport.Report
 		if not ok then
 			local err = tostring(meshOk)
 			warn(string.format("[AddonService] visual '%s' failed to hydrate: %s", name, err))
-			if placeholder:IsA("Part") then
+			if placeholder:IsA("BasePart") then
 				placeholder.Transparency = 1
 			end
 			AddonHydrationReport.record(report, name, false, false, false, err)

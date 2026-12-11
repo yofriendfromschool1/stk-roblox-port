@@ -1277,8 +1277,11 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
         cx, cy, cz = v["center"]
         o = v.get("orient") or IDENTITY_MAT3
         sx, sy, sz = (max(0.2, float(s)) for s in v["size"])
+        surface = _alpha_surface_appearance(attrs, next_ref)
+        # Roblox rejects a SurfaceAppearance under a plain Part ("can only be parented to MeshParts": the whole .rbxmx
+        # then fails Open Cloud with "Failed to load asset content"), so only those placeholders are MeshParts.
         out.append(
-            f'<Item class="Part" referent="{next_ref()}"><Properties>'
+            f'<Item class="{"MeshPart" if surface else "Part"}" referent="{next_ref()}"><Properties>'
             f'<string name="Name">{_xml_escape(v["name"])}</string>'
             '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool>'
             '<bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool>'
@@ -1289,7 +1292,7 @@ def emit_addon_rbxmx(result: ConversionResult, addon: OnlineAddon, asset_ids: Op
             f"<R20>{o[2][0]}</R20><R21>{o[2][1]}</R21><R22>{o[2][2]}</R22></CoordinateFrame>"
             f'<BinaryString name="AttributesSerialize">{encode_attrs(attrs)}</BinaryString>'
             "</Properties>"
-            f"{_alpha_surface_appearance(attrs, next_ref)}"
+            f"{surface}"
             "</Item>"
         )
     out.append("</Item>")
@@ -1385,7 +1388,16 @@ def upload_asset(
         "creationContext": creator_context(),
     }
     body, ctype = _multipart(req, filename, content_type, data)
-    return _await_operation(_call(ASSETS_ENDPOINT, api_key, "POST", body, ctype), api_key)
+    try:
+        return _await_operation(_call(ASSETS_ENDPOINT, api_key, "POST", body, ctype), api_key)
+    except RuntimeError as exc:
+        raise RuntimeError(f"{describe_upload(asset_type, filename, len(data))}: {exc}") from None
+
+
+def describe_upload(asset_type: str, filename: str, size: int) -> str:
+    """`Model altura.rbxmx (142 KB)` / `Image foo.png (12 KB)`: names exactly which upload Open Cloud rejected."""
+    kb = f"{size / 1024:.1f} KB" if size < 10 * 1024 else f"{round(size / 1024)} KB"
+    return f"{asset_type} {filename} ({kb})"
 
 
 def upload_image(api_key: str, addon_id: str, path: Path, label: str = "") -> str:
@@ -1401,7 +1413,10 @@ def upload_image(api_key: str, addon_id: str, path: Path, label: str = "") -> st
 def update_model_asset(api_key: str, asset_id: str, filename: str, data: bytes) -> str:
     """PATCH a new version onto an existing Model asset (upstream revision bump)."""
     body, ctype = _multipart({"assetId": asset_id}, filename, "model/x-rbxm", data)
-    _await_operation(_call(f"{ASSETS_ENDPOINT}/{asset_id}", api_key, "PATCH", body, ctype), api_key)
+    try:
+        _await_operation(_call(f"{ASSETS_ENDPOINT}/{asset_id}", api_key, "PATCH", body, ctype), api_key)
+    except RuntimeError as exc:
+        raise RuntimeError(f"{describe_upload('Model(update ' + asset_id + ')', filename, len(data))}: {exc}") from None
     return asset_id
 
 
