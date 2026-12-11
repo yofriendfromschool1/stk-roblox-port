@@ -13,8 +13,17 @@
 
 ## Current Status
 
-- **All racing tracks and characters ported** from SuperTuxKart 1.5.
-- **Work in progress:** Things might still be a little buggy — more testing is needed, and **contributors are welcome**!
+OpenKart is **live on Roblox** and in the post-launch playtesting stage. Shipped so far:
+
+- **Content:** all official SuperTuxKart 1.5 racing tracks, battle arenas, soccer fields and characters, converted offline by `tools/stk2rbx`.
+- **Game modes:** Normal Race, Time Trial (with ghost replays), Follow the Leader, Grand Prix, Easter Egg Hunt, Battle (3 Strikes / Free-For-All), Capture the Flag, Soccer (with ball cam) and Ranked / multiplayer lobbies with vote fast-start, live join and spectating.
+- **Official Add-Ons:** a weekly sync checks the official STK catalog and opens a staging PR; a maintainer reviews licenses and textures and adds the id to `assets/addons_allowlist.json` (manual ToS/license gate); Open Cloud then publishes the add-on and servers hydrate it at runtime from the in-game Add-Ons browser, with alpha transparency, UV-scrolling banners, add-on zipper pads, animated props and `.spm` karts. Currently allowlisted: `altura-geohatia` (track), `advanced-course` (soccer), `battle-island--redesign-` (battle arena) and `ancestral-wilber` (kart). Details: [docs/addons-setup.md](docs/addons-setup.md).
+- **Achievements & Roblox Badges:** 23 in-game achievements (the official STK set plus OpenKart cup trophies and milestones). 22 of them map to Roblox Badges through `src/shared/achievements/BadgeConfig.lua`; **5 badge ids are wired so far**, the rest roll out at Roblox's free 5-per-day quota. Players who already earned an achievement receive newly wired badges retroactively on their next join. The checklist is generated: [docs/roblox-badges-checklist.md](docs/roblox-badges-checklist.md).
+- **Player display:** HUD, leaderboards and lobbies show the Roblox **username** (`player.Name`), not the display name.
+- **Graphics:** optional real-time shadows, with track ambient scaled so shadowed scenes stay readable.
+- **Input:** keyboard, gamepad and touch (tilt or on-screen wheel) controls.
+
+Things may still be buggy, more playtesting is needed, and **contributors are welcome**. Feel and visuals need human playtests; automated checks do not replace them.
 
 ---
 
@@ -39,11 +48,21 @@
 
 ## Roadmap
 
-- **Remaining Game Content:** Port the rest of SuperTuxKart (excluding Story Mode).
-- **Addons:** Support for official STK addons (ideally via an in-game converter if possible).
-- **Gamemodes:** Easter Egg Hunt, Follow the Leader, Battle, Soccer, and more.
-- **Soccer & Ball Physics:** Implement ball / hockey physics for Soccer mode.
-- **Arenas:** Port all battle tracks/arenas and soccer arenas/balls.
+### Next / upcoming
+1. **Public playtesting & bug hunting:** recruit more testers to catch gameplay, physics, networking and mobile/gamepad edge cases, and reach Roblox's threshold of 100 highly engaged 16+ players to unlock **Kids & Select**, which opens OpenKart to under-16 and unverified accounts.
+2. **Full Roblox Badge rollout (5/day):** create and wire the remaining 17 of the 22 Roblox badges in `BadgeConfig.lua` at Roblox's free 5-badges-per-day quota (ids 6-9, 11, 12, the four cup trophies, First Win, Online Ranked Debut, Soccer Hat-Trick, Flag Capture, Ghost Beater, Battle Victor and Platinum Master).
+3. **Expand ToS-compliant official STK Add-Ons:** review licenses and textures across the official catalog and progressively allowlist more IP-clean tracks, karts, battle arenas and soccer fields.
+4. **Ongoing polish** (open items logged as "Pending" in [docs/divergences.md](docs/divergences.md)): `CM_FALLING`, close-up and leader camera modes, per-class explosion duration, basketball expiry blast, reverse race mode, lightning/weather effects, texture scrolling on solid add-on objects, and the Story mode / overworld, tutorials and challenges that are intentionally out of scope for now.
+
+### Shipped
+- Kart solver, drift/skid tiers, slipstream, items and attachments, STK camera, AI karts with difficulty levels
+- All official tracks, characters, battle arenas and soccer fields
+- Race modes: Normal Race, Time Trial + ghosts, Follow the Leader, Grand Prix, Easter Egg Hunt, Battle, Capture the Flag, Soccer
+- Server-authoritative netcode, ranked lobbies and leaderboard, vote fast-start, live join and spectating
+- Music and sound effects, responsive HUD/menus, touch and gamepad controls
+- Official Add-Ons pipeline (weekly sync, Open Cloud publishing, runtime hydration) with four add-ons live
+- Achievements, cup trophies and Roblox Badge sync (5 of 22 badges wired)
+- Username-first player display and real-time shadows
 
 ---
 
@@ -51,9 +70,9 @@
 
 - `src/` — Luau source (`shared/`, `server/`, `client/`) synced via Rojo
 - `tests/` — Headless Lune test suite (`tests/run.luau`)
-- `tools/stk2rbx/` — Offline Python 3 converter for STK XML tracks, drivelines, checkpoints, and `.spm`/`.b3d` mesh audits
+- `tools/stk2rbx/` — Offline Python 3 converter for STK XML tracks, drivelines, checkpoints, `.spm`/`.b3d` meshes, and the add-on sync/publish pipeline (`addon_sync.py`)
 - `assets/` — Converted Roblox models (`assets/roblox/`) and per-file license ledger ([assets/CREDITS.md](assets/CREDITS.md))
-- `docs/` — Engineering specs ([physics-spec.md](docs/physics-spec.md)), [port-map.md](docs/port-map.md), [upstream.md](docs/upstream.md), [decisions.md](docs/decisions.md), [divergences.md](docs/divergences.md)
+- `docs/` — Engineering specs and generated reports (do not hand-edit `roblox-badges-checklist.md` or `addon-staging-report.md`) ([physics-spec.md](docs/physics-spec.md)), [port-map.md](docs/port-map.md), [upstream.md](docs/upstream.md), [decisions.md](docs/decisions.md), [divergences.md](docs/divergences.md)
 
 ---
 
@@ -86,7 +105,7 @@ Live Studio workflow:
 Run all automated checks before committing (confirm `types/globalTypes.d.luau` loads cleanly with zero definitions errors):
 
 ```powershell
-python -m unittest discover -s tools/stk2rbx -v
+python -m unittest discover -s tools/stk2rbx -v   # or: python -m pytest tools/stk2rbx
 stylua --check src/ tests/
 selene src/ tests/
 luau-lsp analyze --definitions=@roblox=types/globalTypes.d.luau --sourcemap sourcemap.json src/

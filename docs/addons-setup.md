@@ -55,7 +55,16 @@ without it the game uses `AddonCatalogFallback.lua`.
 
 ## Known gaps (see docs/divergences.md)
 
-- Add-on kart meshes are not converted yet (the Model carries kart class and credits; the kart renders as the
-  fallback kart until a kart hydrator is added).
-- Track visuals are uploaded as one glb Model per submesh and swapped in at load time; texture decal ids are applied
-  as `TextureID` and still need a human check in a published server.
+- Add-on karts (`.spm`) are converted and hydrated at runtime; a kart whose meshes fail to load shows the stock Tux.
+  Legacy `.b3d` add-on karts have no converter and are not allowlisted.
+- Track visuals are uploaded as one glb Model per submesh and swapped in at load time. Alpha materials use a
+  serialized `SurfaceAppearance`, flat banners UV-scroll through `SurfaceGui`, and animated objects and zippers work
+  as on built-in tracks (docs/divergences.md, 2026-12-10). Texture scrolling on solid objects and published-server
+  feel still need a human check.
+
+## Currently allowlisted
+
+`altura-geohatia` (track), `advanced-course` (soccer), `battle-island--redesign-` (battle arena) and
+`ancestral-wilber` (kart); see `assets/addons_allowlist.json` and the generated `assets/addons_catalog.json`.
+Rejected in review: `among-us`, `car-park`, `casino-city` (blocklist), `linux-mint-soccer` (logo modelled into the
+field) and `alternative-tux` (legacy `.b3d`).
