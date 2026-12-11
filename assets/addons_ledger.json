@@ -21,6 +21,7 @@
       "upstreamId": "altura-geohatia",
       "type": "track",
       "revision": 1,
+      "republish": true,
       "modelAssetId": "109770352936369",
       "iconAssetId": "88344415518288",
       "status": "published",

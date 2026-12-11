@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -498,6 +499,118 @@ def report_to_track_data(
         env.setdefault("postFx", dict(ADDON_POST_FX))
         data["environment"] = env
     return data
+
+
+# ----------------------------------------------------------------------------- synthetic lap walk
+
+# Mirrors src/shared/race/CheckManager.lua (check_line.cpp:L86-L90 height window, check_structure.cpp:L63-L70 chain).
+LAP_WALK_UNDER_M = 1.0
+LAP_WALK_OVER_M = 4.0
+LAP_WALK_STEP_M = 0.5
+LAP_WALK_RIDE_M = (0.25, 1.5)  # kart origin above the road: resting (altura-geohatia: 0.2) and a small hop
+
+
+def _walk_group(chk: dict[str, Any]) -> int:
+    if chk["kind"] == "lap":
+        return 0
+    key = int(chk["id"])
+    for other in chk["sameGroup"]:
+        if 0 < other < key:
+            key = other
+    return key
+
+
+def _walk_crosses(old: tuple[float, float, float], new: tuple[float, float, float], chk: dict[str, Any]) -> bool:
+    p1, p2 = chk["p1"], chk["p2"]
+    lo = min(p1["y"], p2["y"]) - LAP_WALK_UNDER_M
+    hi = max(p1["y"], p2["y"]) + LAP_WALK_OVER_M
+    if (old[1] < lo and new[1] < lo) or (old[1] > hi and new[1] > hi):
+        return False
+
+    def cross(ax: float, az: float, bx: float, bz: float, cx: float, cz: float) -> float:
+        return (bx - ax) * (cz - az) - (bz - az) * (cx - ax)
+
+    d1 = cross(p1["x"], p1["z"], p2["x"], p2["z"], old[0], old[2])
+    d2 = cross(p1["x"], p1["z"], p2["x"], p2["z"], new[0], new[2])
+    d3 = cross(old[0], old[2], new[0], new[2], p1["x"], p1["z"])
+    d4 = cross(old[0], old[2], new[0], new[2], p2["x"], p2["z"])
+    return d1 * d2 < 0 and d3 * d4 < 0
+
+
+def lap_walk(
+    track_data: dict[str, Any], ground_y: Sequence[Optional[float]], loops: int, ride_m: float
+) -> tuple[int, int, int]:
+    """Walk the main driveline from start slot 0 for ``loops`` loops through the exported check lines.
+
+    Returns ``(lap, nextCheckpoint, lapIncrements)`` with the same state machine as ``CheckManager.stepKart``.
+    The kart rides ``ride_m`` above the road surface (``ground_y``; the quad centre where unknown), not the quad
+    plane: the two differ by metres on steep add-ons, which is what the height window of a check line judges.
+    """
+    cps = track_data["checkpoints"]
+    centers = track_data["drivelineQuadCenters"]
+    start = track_data["startTransforms"][0]
+    by_id = {c["id"]: c for c in cps}
+    groups: dict[int, list[dict[str, Any]]] = {}
+    for c in cps:
+        groups.setdefault(_walk_group(c), []).append(c)
+    max_activate = max((g for g in groups if g != 0), default=0)
+
+    def height(i: int) -> float:
+        g = ground_y[i] if i < len(ground_y) else None
+        return (centers[i]["y"] if g is None else g) + ride_m
+
+    lap_line = next((c for c in cps if c["kind"] == "lap"), None)
+    lap, nxt = -1, 0
+    if lap_line is None:
+        lap = 0
+    else:
+        yaw = float(start["yawRad"])
+        mid_x = 0.5 * (lap_line["p1"]["x"] + lap_line["p2"]["x"])
+        mid_z = 0.5 * (lap_line["p1"]["z"] + lap_line["p2"]["z"])
+        rel = (start["pos"]["x"] - mid_x) * math.sin(yaw) + (start["pos"]["z"] - mid_z) * math.cos(yaw)
+        if rel >= 0.0:
+            lap, nxt = 0, 1 if len(cps) > 1 else 0
+    route = [(start["pos"]["x"], height(0), start["pos"]["z"])]
+    n = len(centers)
+    for _ in range(loops):
+        route.extend((centers[i]["x"], height(i), centers[i]["z"]) for i in range(n))
+        route.append((centers[0]["x"], height(0), centers[0]["z"]))
+    increments = 0
+    prev = route[0]
+    for a, b in zip(route, route[1:]):
+        steps = max(1, math.ceil(math.dist((a[0], a[2]), (b[0], b[2])) / LAP_WALK_STEP_M))
+        for s in range(1, steps + 1):
+            t = s / steps
+            cur = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+            for chk in groups.get(nxt, ()):
+                if not _walk_crosses(prev, cur, chk):
+                    continue
+                target = next((_walk_group(by_id[o]) for o in chk["otherIds"] if o in by_id), 0)
+                if nxt == 0:
+                    lap += 1
+                    increments += 1
+                nxt = target if max_activate > 0 else 0
+                break
+            prev = cur
+    return lap, nxt, increments
+
+
+def lap_walk_problems(track_data: dict[str, Any], ground_y: Sequence[Optional[float]], loops: int = 0) -> list[str]:
+    """Problems that would stop a kart driving the exported loop from counting laps (empty = laps count)."""
+    if not track_data.get("checkpoints"):
+        return ["no check lines were exported: laps can never count"]
+    if len(track_data.get("drivelineQuadCenters", [])) < 2:
+        return ["the driveline has fewer than two quads"]
+    loops = loops or max(2, int(track_data.get("defaultLaps", 2)))
+    problems = []
+    for ride in LAP_WALK_RIDE_M:
+        lap, nxt, _ = lap_walk(track_data, ground_y, loops, ride)
+        if lap < loops:
+            problems.append(
+                f"lap walk at {ride} m above the road ended on lap {lap} of {loops}, still waiting for check line "
+                f"group {nxt} (a full loop did not trigger Lap {max(lap, 0) + 1} -> {max(lap, 0) + 2})"
+            )
+    return problems
 
 
 def convert_addon_zip(
@@ -1003,7 +1116,9 @@ def _convert_track(
     glb_dir.mkdir(parents=True, exist_ok=True)
     profile = get_profile(root.name)
     # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
-    report = export_track_glbs(root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True)
+    report = export_track_glbs(
+        root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True
+    )
     chunks = build_track_collision_chunks(root, profile=profile, assets_root=assets_arg)
     from .track_emit import load_material_flags
 
@@ -1028,6 +1143,10 @@ def _convert_track(
         "credits": credit_line(addon),
     }
     res.collision_chunks = chunks
+    if res.kind == "track":
+        problems = lap_walk_problems(res.metadata["trackData"], report.get("drivelineGroundY", []))
+        if problems:
+            raise ValueError("synthetic lap walk failed: " + "; ".join(problems))
     shot = ET.parse(root / "track.xml").getroot().get("screenshot", "")
     if shot and (root / shot).is_file():
         res.icon_path = str(root / shot)

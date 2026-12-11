@@ -345,3 +345,18 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
   read or set by scripts; the place was migrated to unified lighting, which shadows through `GlobalShadows`.
 - The four CC0 terrain substitutes are now 512 px seamless multi-octave textures (rock strata, cracked dirt, magma-veined rock,
   yellow panels) instead of 256 px single-octave noise; still self-authored CC0, no text or logos.
+
+## Add-on lap line snapped to the road (altura-geohatia counted no laps)
+
+- STK's `<check-lap>` has no `p1`/`p2` (all 23 upstream ones) and `CheckLap::isTriggered` is height-less (check_lap.cpp:L56-L75:
+  distance down track < 10 % of the track, kart on road). Our `CheckManager` has no driveline distance and keeps the
+  `CheckLine` window [-1 m, +4 m] (check_line.cpp:L86-L90) for every line, so the exporter builds the lap line from the first
+  quad's start edge.
+- Cause: engine limit (no per-kart down-track distance in the check step). On `altura-geohatia` that quad edge is y=102.08 while the
+  road is y=99.9 (kart origin 100.1): every kart rode under the window, never crossed the lap line, and no later line armed
+  (HUD stuck on `Lap 1 / 2`, reproduced live with a driven kart).
+- Add-on export now snaps a synthesized lap line to the road under its midpoint (`track_emit.snap_lap_line_to_ground`, only when a
+  surface lies within 8 m of the quad edge). Built-in tracks are not re-exported, so their committed data is unchanged.
+- `addon_sync._convert_track` runs a synthetic lap walk (`lap_walk_problems`: start slot 0, `defaultLaps` loops of the main
+  driveline at kart heights 0.25 m and 1.5 m above the road, same state machine as `CheckManager.stepKart`) and refuses to convert a
+  track whose laps cannot count.

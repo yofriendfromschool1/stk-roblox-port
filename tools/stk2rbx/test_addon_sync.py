@@ -1050,5 +1050,98 @@ class MeshLimitsAndPublishFailures(unittest.TestCase):
         self.assertTrue(all(isinstance(e.get("republish", False), bool) for e in ledger))
 
 
+class CheckLineExportAndLapWalk(unittest.TestCase):
+    """Check line export parity and the synthetic lap walk (altura-geohatia counted no laps: lap line 2 m above the road)."""
+
+    SCENE = """<scene><checks>
+      <check-lap kind="lap" same-group="0" other-ids="1 2"/>
+      <check-line kind="activate" other-ids="3 4" p1="172.31 -247.20" p2="171.45 -311.01" min-height="24.49" same-group="1 2"/>
+      <check-line kind="activate" other-ids="3 4" p1="172.31 -247.20" p2="171.45 -311.01" min-height="28.49" same-group="1 2"/>
+      <cannon p1="0 0 0" p2="1 0 0" target-p1="0 0 9" target-p2="1 0 9"/>
+      <check-sphere kind="activate" xyz="0 0 0" radius="3" same-group="9" other-ids="0"/>
+      <check-line kind="activate" other-ids="0" p1="1 2 3" p2="4 5 6" same-group="3 4"/>
+    </checks></scene>"""
+    QUADS = [[(-8.0, 102.0, 10.0), (8.0, 102.0, 10.0), (8.0, 100.0, -10.0), (-8.0, 100.0, -10.0)]]
+
+    @staticmethod
+    def _ground(y: float):
+        return [
+            ((-500.0, y, -500.0), (500.0, y, -500.0), (0.0, y, 500.0), "road"),
+        ]
+
+    def _parse(self, tris=None):
+        from tools.stk2rbx.track_emit import parse_scene_checkpoints
+
+        return parse_scene_checkpoints(ET_fromstring(self.SCENE), self.QUADS, tris)
+
+    def test_line_export_keeps_orientation_min_height_and_activation_groups(self) -> None:
+        cps = self._parse()
+        self.assertEqual([c["id"] for c in cps], [0, 1, 2, 5], "cannon and check-sphere keep their index slots")
+        line = cps[1]
+        self.assertEqual(line["kind"], "activate")
+        # XML "x z" + min-height -> (x, min-height, z) with no handedness flip: the runtime shares STK space.
+        self.assertEqual(line["p1"], [172.31, 24.49, -247.2])
+        self.assertEqual(line["p2"], [171.45, 24.49, -311.01])
+        self.assertEqual(cps[2]["p1"][1], 28.49)
+        self.assertEqual((line["otherIds"], line["sameGroup"]), ([3, 4], [1, 2]))
+        self.assertEqual(cps[3]["p1"], [1.0, 2.0, 3.0], "3D p1/p2 are taken as written")
+        self.assertEqual(cps[0]["kind"], "lap")
+        self.assertEqual(cps[0]["p1"], [-8.0, 102.0, 10.0], "check-lap has no p1/p2: the first quad's start edge")
+
+    def test_synthesized_lap_line_snaps_to_the_road_only_when_asked(self) -> None:
+        self.assertEqual(self._parse()[0]["p1"][1], 102.0, "built-in export stays byte-identical without triangles")
+        cps = self._parse(self._ground(99.9))
+        self.assertEqual((cps[0]["p1"], cps[0]["p2"]), ([-8.0, 99.9, 10.0], [8.0, 99.9, 10.0]))
+        self.assertEqual(cps[1]["p1"][1], 24.49, "explicit check lines are never moved")
+        far = self._parse(self._ground(50.0))
+        self.assertEqual(far[0]["p1"][1], 102.0, "a surface far below the quad edge is another level: keep the quad")
+        self.assertEqual(self._parse([])[0]["p1"][1], 102.0, "no triangles under the line: keep the quad")
+
+    @staticmethod
+    def _fixture() -> dict:
+        return json.loads((REPO / "tests" / "fixtures" / "AlturaGeohatiaLaps.json").read_text(encoding="utf-8"))
+
+    def test_lap_walk_passes_on_altura_geohatia_as_exported(self) -> None:
+        fx = self._fixture()
+        ground = fx["drivelineGroundY"]
+        self.assertEqual(a.lap_walk_problems(fx, ground), [])
+        lap, nxt, increments = a.lap_walk(fx, ground, loops=2, ride_m=0.25)
+        self.assertEqual((lap, increments), (2, 3), "start line, then Lap 1 -> 2, then the finish on lap 2")
+        self.assertEqual(a.lap_walk(fx, ground, loops=1, ride_m=0.25)[0], 1, "one loop is Lap 1 -> Lap 2")
+
+    def test_lap_walk_catches_the_prefix_lap_line_and_other_broken_exports(self) -> None:
+        fx = self._fixture()
+        ground = fx["drivelineGroundY"]
+        old = json.loads(json.dumps(fx))
+        for key in ("p1", "p2"):
+            old["checkpoints"][0][key]["y"] = 102.076  # quad edge height, 2 m above the road
+        problems = a.lap_walk_problems(old, ground)
+        self.assertTrue(problems and "did not trigger" in problems[0], problems)
+        walked = a.lap_walk(old, ground, loops=2, ride_m=0.25)
+        self.assertEqual((walked[0], walked[2]), (-1, 0), "the kart never crosses the lap line, so no check line arms")
+        # A kart over a quad-plane-only ground (no road heights) still passes: the walk only gets stricter with data.
+        self.assertEqual(a.lap_walk_problems(fx, [None] * len(ground)), [])
+        # Min-height out of band: every stacked line of group 1 raised 30 m leaves the road below all windows.
+        high = json.loads(json.dumps(fx))
+        for chk in high["checkpoints"]:
+            if chk["id"] in range(1, 10):
+                chk["p1"]["y"] += 30.0
+                chk["p2"]["y"] += 30.0
+        self.assertTrue(a.lap_walk_problems(high, ground), "an unreachable activation group locks the lap line")
+        # An activation chain that never returns to the lap line.
+        broken = json.loads(json.dumps(fx))
+        for chk in broken["checkpoints"]:
+            if chk["id"] in range(28, 37):
+                chk["otherIds"] = [10]
+        self.assertTrue(a.lap_walk_problems(broken, ground))
+        self.assertEqual(a.lap_walk_problems({"checkpoints": []}, []), ["no check lines were exported: laps can never count"])
+
+    def test_converting_a_track_whose_laps_cannot_count_fails(self) -> None:
+        # _convert_track raises before anything is published when the walk fails (wired by name, not by running it).
+        src = Path(a.__file__).read_text(encoding="utf-8")
+        self.assertIn("lap_walk_problems(res.metadata[\"trackData\"], report.get(\"drivelineGroundY\", []))", src)
+        self.assertIn("snap_lap_line=True", src)
+
+
 if __name__ == "__main__":
     unittest.main()

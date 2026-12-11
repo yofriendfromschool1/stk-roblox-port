@@ -347,8 +347,40 @@ def parse_scene_cannons(scene_root: ET.Element, quads: list[list[Vec3]]) -> list
     return out
 
 
-def parse_scene_checkpoints(scene_root: ET.Element, quads: list[list[Vec3]]) -> list[dict[str, Any]]:
-    """Extract <checks> checkpoint lines in canonical STK meters."""
+LAP_LINE_GROUND_PROBE_UP_M = 6.0  # downward probe starts this far above the quad edge's highest corner
+LAP_LINE_GROUND_MAX_DELTA_M = 8.0  # a hit further than this from the quad edge is another surface: keep the quad height
+
+
+def snap_lap_line_to_ground(
+    p1: list[float], p2: list[float], track_tris: Sequence[tuple[Vec3, Vec3, Vec3, str]]
+) -> tuple[list[float], list[float]]:
+    """Move a synthesized lap line onto the road surface under its midpoint.
+
+    ``<check-lap>`` carries no ``p1``/``p2`` (all 23 upstream ones), so the line is the first driveline quad's start
+    edge. STK's own ``CheckLap::isTriggered`` is height-less (check_lap.cpp:L56-L75: distance down track < 10 % of the
+    track and on road), but ``CheckManager.crossesCheckLine`` keeps the [-1 m, +4 m] ``CheckLine`` window
+    (check_line.cpp:L86-L90). A quad plane can sit metres above the mesh a kart really drives on (altura-geohatia:
+    quad edge y=102.08, road y=99.9, kart y=100.1), which put every kart under the window so the lap never counted.
+    """
+    mid_x, mid_z = 0.5 * (p1[0] + p2[0]), 0.5 * (p1[2] + p2[2])
+    edge_y = 0.5 * (p1[1] + p2[1])
+    hit = _raycast_down_stk(mid_x, max(p1[1], p2[1]) + LAP_LINE_GROUND_PROBE_UP_M, mid_z, track_tris)
+    if hit is None or abs(hit[0] - edge_y) > LAP_LINE_GROUND_MAX_DELTA_M:
+        return p1, p2
+    ground = round(hit[0], 4)
+    return [p1[0], ground, p1[2]], [p2[0], ground, p2[2]]
+
+
+def parse_scene_checkpoints(
+    scene_root: ET.Element,
+    quads: list[list[Vec3]],
+    track_tris: Optional[Sequence[tuple[Vec3, Vec3, Vec3, str]]] = None,
+) -> list[dict[str, Any]]:
+    """Extract <checks> checkpoint lines in canonical STK meters.
+
+    ``track_tris`` (STK-space collision triangles) opts in to snapping a synthesized lap line to the road
+    (``snap_lap_line_to_ground``); built-in tracks leave it unset so their committed data stays byte-identical.
+    """
     checks_el = scene_root.find("checks")
     if checks_el is None:
         return []
@@ -370,6 +402,8 @@ def parse_scene_checkpoints(scene_root: ET.Element, quads: list[list[Vec3]]) -> 
         elif quads:
             p1 = [round(v, 4) for v in quads[0][0]]
             p2 = [round(v, 4) for v in quads[0][1]]
+            if track_tris is not None and kind == "lap":
+                p1, p2 = snap_lap_line_to_ground(p1, p2, track_tris)
         else:
             p1 = [0.0, 0.0, 0.0]
             p2 = [0.0, 0.0, 0.0]
@@ -991,6 +1025,7 @@ def export_track_glbs(
     profile: Optional[TrackProfile] = None,
     assets_root: Optional[Path] = None,
     vcolor_tex_dir: Optional[Path] = None,
+    snap_lap_line: bool = False,
 ) -> dict[str, Any]:
     """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
 
@@ -1153,7 +1188,18 @@ def export_track_glbs(
     track_tris = _collect_track_collision_tris_stk(track_dir, scene_root, profile, assets_root)
     items = parse_scene_items(scene_root, track_tris=track_tris, strict=track_id == "sandtrack")
     # An arena's <checks> hold goal lines (and an unused lap line), not race checkpoints.
-    checkpoints = [] if is_arena_track else parse_scene_checkpoints(scene_root, quads)
+    checkpoints = (
+        []
+        if is_arena_track
+        else parse_scene_checkpoints(scene_root, quads, track_tris if snap_lap_line else None)
+    )
+    # Road height under every main-loop quad centre: only the add-on lap-walk validator reads it (not emitted).
+    driveline_ground_y: list[Optional[float]] = []
+    for c in driveline_centers:
+        g = _raycast_down_stk(c["x"], c["y"] + LAP_LINE_GROUND_PROBE_UP_M, c["z"], track_tris)
+        driveline_ground_y.append(
+            round(g[0], 4) if g is not None and abs(g[0] - c["y"]) <= LAP_LINE_GROUND_MAX_DELTA_M else None
+        )
     cannons = parse_scene_cannons(scene_root, quads)
     track_objects, object_notes = parse_scene_track_objects(
         track_dir, scene_root, library_root=library_root, ignored_libraries=profile.ignored_libraries
@@ -1192,6 +1238,7 @@ def export_track_glbs(
         "drivelineQuadNormals": driveline_normals,
         "drivelineBranches": driveline_branches,
         "checkpoints": checkpoints,
+        "drivelineGroundY": driveline_ground_y,
         "cannons": cannons,
         "trackObjects": track_objects,
         "actionTriggers": action_triggers,

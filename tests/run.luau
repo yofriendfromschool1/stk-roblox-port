@@ -107,6 +107,7 @@ local suites = {
 	{ name = "Achievements", tests = require("./Achievements.spec") },
 	{ name = "NoPluginWrites", tests = require("./NoPluginWrites.spec") },
 	{ name = "AddonVisualGaps", tests = require("./AddonVisualGaps.spec") },
+	{ name = "AddonLapLoop", tests = require("./AddonLapLoop.spec") },
 }
 
 local passed = 0
