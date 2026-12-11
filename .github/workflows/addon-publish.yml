@@ -39,6 +39,8 @@ jobs:
       ROBLOX_CREATOR_TYPE: ${{ secrets.ROBLOX_CREATOR_TYPE }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -88,10 +90,21 @@ jobs:
             echo "Nothing to commit"
           else
             git commit -m "addons: publish catalog update [skip ci]"
-            git commit -m "addons: publish catalog update [skip ci]"
             for i in 1 2 3; do
-              git pull --rebase origin main && git push origin HEAD:main && break
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "Rebase attempt $i failed"
+                sleep 2
+                continue
+              fi
+              if git push origin HEAD:main; then
+                echo "Pushed on attempt $i"
+                exit 0
+              fi
+              echo "Push attempt $i rejected"
               sleep 2
             done
-            git push
+            echo "::error::Failed to push ledger/catalog commit after 3 attempts"
+            exit 1
           fi
