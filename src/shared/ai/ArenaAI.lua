@@ -70,6 +70,9 @@ export type State = {
 	uturnTime: number,
 	reverseTicks: number,
 	offRoadTicks: number,
+	anchor: Vec3?, -- where the no-progress clock was last reset
+	anchorTicks: number,
+	skipNode: number?, -- item quad this kart last got stuck going for
 	turnRadius: number,
 	steeringAngle: number,
 	prevSteer: number,
@@ -99,6 +102,9 @@ function ArenaAI.create(graph: ArenaGraph.Graph, difficulty: string?): State
 		uturnTime = 0,
 		reverseTicks = 0,
 		offRoadTicks = 0,
+		anchor = nil,
+		anchorTicks = 0,
+		skipNode = nil,
 		turnRadius = 0,
 		steeringAngle = 0,
 		prevSteer = 0,
@@ -163,7 +169,7 @@ function ArenaAI.tryCollectItem(
 	currentTarget: number?
 ): (Vec3?, number?)
 	local items = ctx.items
-	if currentTarget ~= nil then
+	if currentTarget ~= nil and currentTarget ~= ai.skipNode then
 		local selected = itemInNode(items, currentTarget)
 		-- keep the item until it is collected or swapped
 		if selected ~= nil and selected.available and not selected.negative then
@@ -174,7 +180,7 @@ function ArenaAI.tryCollectItem(
 	local bestDist = 999999.9
 	local itemList: { ItemSpot } = items or {}
 	for _, it in itemList do
-		if it.available and not it.negative then
+		if it.available and not it.negative and it.node ~= ai.skipNode then
 			if it.nitro and kart.nitro.energy > KartTuning.nitro.smallContainer then
 				continue -- ignore nitro when the kart already has some
 			end
@@ -431,6 +437,25 @@ function ArenaAI.computeInput(
 	end
 	if ctx.waiting == true then
 		return input(0, false, 0), false
+	end
+
+	-- Wedged under an overhang, or pushing at something it cannot climb: braking does not free a kart whose chassis is
+	-- caught, and upstream only rescues karts that leave the navmesh.
+	local anchor = ai.anchor
+	if target == nil or target.forceBrake == true then
+		ai.anchor = nil -- standing still on purpose
+	elseif
+		anchor == nil
+		or (kart.pos.x - anchor.x) ^ 2 + (kart.pos.z - anchor.z) ^ 2 > ArenaModeTuning.AI_NO_PROGRESS_RADIUS_M ^ 2
+	then
+		ai.anchor, ai.anchorTicks = { x = kart.pos.x, y = kart.pos.y, z = kart.pos.z }, 0
+	else
+		ai.anchorTicks += 1
+		if ai.anchorTicks >= ArenaModeTuning.AI_NO_PROGRESS_SECONDS * TPS then
+			ai.anchor, ai.anchorTicks = nil, 0
+			ai.skipNode = ai.targetNode
+			return input(0, false, 0), true
+		end
 	end
 
 	checkIfStuck(ai, kart, dt, ctx.waiting == true, false)

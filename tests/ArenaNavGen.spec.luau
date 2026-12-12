@@ -108,6 +108,17 @@ return {
 		end,
 	},
 	{
+		name = "a point high above the floor is on no quad",
+		fn = function()
+			local graph = graphOf({ floor }, { { -9 * S, 1 * S, 0 } })
+			local function quadAtHeight(y: number): number?
+				return ArenaGraph.findRoadSector(graph, { x = -9, y = y, z = 0 }, nil, nil, false)
+			end
+			assert(quadAtHeight(1.0) ~= nil, "an item resting on the floor")
+			assert(quadAtHeight(4.0) == nil, "an item on something above it")
+		end,
+	},
+	{
 		name = "no floor under the seeds yields no navmesh",
 		fn = function()
 			assert(ArenaNavGen.generate({}, { { 0, 0, 0 } }) == nil, "nothing to stand on")

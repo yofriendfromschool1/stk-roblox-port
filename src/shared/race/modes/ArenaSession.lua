@@ -256,7 +256,8 @@ local function itemSpots(sess: Session, itemWorld: any?): { ArenaAI.ItemSpot }
 	for _, it in itemWorld.items do
 		local node = sess.itemNodes[it.id]
 		if node == nil then
-			node = ArenaGraph.findRoadSector(graph, it.pos, nil, nil, true) or 0
+			-- Height tested (item.cpp:L309): an item high above a quad is not on it, and no kart can drive to it.
+			node = ArenaGraph.findRoadSector(graph, it.pos, nil, nil, false) or 0
 			sess.itemNodes[it.id] = node
 		end
 		if node ~= 0 then

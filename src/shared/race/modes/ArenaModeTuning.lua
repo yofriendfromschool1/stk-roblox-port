@@ -142,6 +142,9 @@ ArenaModeTuning.TEAM_NONE = -1
 
 -- ===== Arena AI (src/karts/controller/arena_ai.cpp) =====
 ArenaModeTuning.AI_OFFROAD_RESCUE_SECONDS = 5 -- :L111
+-- Not in STK: a bot that has not left this circle for this long is rescued (docs/divergences.md).
+ArenaModeTuning.AI_NO_PROGRESS_SECONDS = 6
+ArenaModeTuning.AI_NO_PROGRESS_RADIUS_M = 3.0
 ArenaModeTuning.AI_STUCK_SECONDS = 1.5 -- checkIfStuck :L305-L339
 ArenaModeTuning.AI_STUCK_SECONDS_EASY = 2.0
 ArenaModeTuning.AI_STUCK_SPEED_MPS = 3.0

@@ -40,9 +40,10 @@ local SAME_LEVEL = 1.0 -- two visits of one grid cell closer in height than this
 local FLOOR_NORMAL_Y = 0.7
 local WALL_NORMAL_Y = 0.5
 local HASH = 4.0
--- graph.cpp:L44-L45 height-testing defaults
+-- Height window of the generated quads: the graph.cpp:L44 floor, and a ceiling under graph.cpp:L45's 5 m so that an
+-- item on a deck or ramp overhead is not taken for one a kart can drive to from here.
 local HEIGHT_MIN = -1.0
-local HEIGHT_MAX = 5.0
+local HEIGHT_MAX = 2.0
 
 -- x0 .. z1: the triangle's bounding box, tested before any vector maths (add-on collision runs to 100k triangles).
 type Tri = { a: Vec3, b: Vec3, c: Vec3, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number }

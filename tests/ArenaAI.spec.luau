@@ -144,6 +144,38 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
+		name = "ArenaAI rescues a bot that has somewhere to go but makes no progress for 6 s, not one standing on purpose",
+		fn = function()
+			local graph = ArenaGraph.new(ArenaFixtures.grid(10, 10, 8, nil))
+			local ai = ArenaAI.create(graph, "hard")
+			local kart = newKart(40, 40, 0) -- never stepped: wedged
+			local target: ArenaAI.Target = { point = { x = 40, y = 0.3, z = 60 }, node = 7 }
+			local function run(seconds: number, t: ArenaAI.Target?): number
+				local rescues = 0
+				for _ = 1, seconds / DT do
+					local _, rescue = ArenaAI.computeInput(ai, kart, DT, t, {})
+					if rescue then
+						rescues += 1
+					end
+				end
+				return rescues
+			end
+			check(run(20, nil) == 0, "no target, no rescue")
+			check(run(20, { point = target.point, node = 7, forceBrake = true }) == 0, "braking on purpose")
+			check(run(5.9, target) == 0, "not yet")
+			check(run(0.2, target) == 1, "rescued after 6 s")
+			check(ai.skipNode == 7, "the unreachable target is remembered")
+			local ctx: ArenaAI.Context = {
+				items = {
+					{ node = 7, pos = { x = 0, y = 0.3, z = 20 }, available = true, negative = false, nitro = false },
+					{ node = 9, pos = { x = 9, y = 0.3, z = 9 }, available = true, negative = false, nitro = false },
+				},
+			}
+			local _, node = ArenaAI.tryCollectItem(ai, kart, ctx, 7)
+			check(node == 9, "and not picked again, got " .. tostring(node))
+		end,
+	},
+	{
 		name = "ArenaAI does nothing during the start countdown or a kart animation",
 		fn = function()
 			local g = ArenaGraph.new(ArenaFixtures.grid(4, 4, 8, nil))
