@@ -40,6 +40,8 @@ export type WheelVisual = {
 	baseOrientCf: CFrame,
 	radiusMeters: number,
 	spinRad: number,
+	slot: number, -- 1: FL, 2: FR, 3: RL, 4: RR
+	offsetCf: CFrame, -- identity unless the wheel is split over several parts (add-on karts over 20k triangles)
 }
 
 export type AttachmentSubpart = {
@@ -78,7 +80,7 @@ export type VisualKart = {
 	model: Model,
 	isTexturedMesh: boolean,
 	staticParts: { StaticSubpart },
-	wheels: { WheelVisual }, -- 1: FL, 2: FR, 3: RL, 4: RR
+	wheels: { WheelVisual }, -- the four slot parts (FL, FR, RL, RR), then any extra wheel chunks
 	attachments: { [number]: AttachmentVisual },
 	plungerFacePart: MeshPart?,
 	plungerFaceLocalCf: CFrame,
@@ -278,6 +280,8 @@ local function buildGreyboxFallback(model: Model, profile: KartTuning.KartProfil
 			baseOrientCf = CFrame.identity,
 			radiusMeters = r,
 			spinRad = 0.0,
+			slot = i,
+			offsetCf = CFrame.identity,
 		})
 	end
 
@@ -339,7 +343,12 @@ function KartPresentation.create(
 		end
 
 		for _, child in model:GetChildren() do
-			if child:IsA("BasePart") and child.Name ~= "ChassisRoot" and not WHEEL_SLOT_SET[child.Name] then
+			if
+				child:IsA("BasePart")
+				and child.Name ~= "ChassisRoot"
+				and not WHEEL_SLOT_SET[child.Name]
+				and KartVisualMath.extraWheelChunkSlot(child.Name) == nil
+			then
 				local p = child :: BasePart
 				p.Anchored = true
 				p.CanCollide = false
@@ -363,34 +372,53 @@ function KartPresentation.create(
 			end
 		end
 
+		local function addWheel(wPart: BasePart, i: number)
+			wPart.Anchored = true
+			wPart.CanCollide = false
+			wPart.CanTouch = false
+			wPart.CanQuery = false
+			wPart.Massless = true
+			local lx = wPart:GetAttribute("LocalPosX")
+			local ly = wPart:GetAttribute("LocalPosY")
+			local lz = wPart:GetAttribute("LocalPosZ")
+			local pos = if type(lx) == "number"
+					and type(ly) == "number"
+					and type(lz) == "number"
+				then Vector3.new(lx, ly, lz)
+				else wPart.Position
+			local rawR = wPart:GetAttribute("WheelRadiusStuds")
+			local radius = if type(rawR) == "number" then Units.studsToMeters(rawR) else (if i <= 2 then 0.11 else 0.14)
+			local orient = if wPart:GetAttribute("ImportFlipY180") == true then FLIP_Y180_CF else CFrame.identity
+			-- A split wheel's chunk sits at this kart-local offset from the pivot (addon_sync.py WheelOffset*).
+			local ox = wPart:GetAttribute("WheelOffsetX")
+			local oy = wPart:GetAttribute("WheelOffsetY")
+			local oz = wPart:GetAttribute("WheelOffsetZ")
+			local offset = if type(ox) == "number"
+					and type(oy) == "number"
+					and type(oz) == "number"
+				then Vector3.new(ox, oy, oz)
+				else Vector3.zero
+			table.insert(wheels, {
+				part = wPart,
+				localPos = pos,
+				baseOrientCf = orient,
+				radiusMeters = radius,
+				spinRad = 0.0,
+				slot = i,
+				offsetCf = CFrame.new(orient:VectorToObjectSpace(offset)),
+			})
+		end
+
 		for i, slotName in WHEEL_SLOT_NAMES do
 			local wPart = model:FindFirstChild(slotName)
 			if wPart and wPart:IsA("BasePart") then
-				wPart.Anchored = true
-				wPart.CanCollide = false
-				wPart.CanTouch = false
-				wPart.CanQuery = false
-				wPart.Massless = true
-				local lx = wPart:GetAttribute("LocalPosX")
-				local ly = wPart:GetAttribute("LocalPosY")
-				local lz = wPart:GetAttribute("LocalPosZ")
-				local pos = if type(lx) == "number"
-						and type(ly) == "number"
-						and type(lz) == "number"
-					then Vector3.new(lx, ly, lz)
-					else wPart.Position
-				local rawR = wPart:GetAttribute("WheelRadiusStuds")
-				local radius = if type(rawR) == "number"
-					then Units.studsToMeters(rawR)
-					else (if i <= 2 then 0.11 else 0.14)
-				local orient = if wPart:GetAttribute("ImportFlipY180") == true then FLIP_Y180_CF else CFrame.identity
-				table.insert(wheels, {
-					part = wPart,
-					localPos = pos,
-					baseOrientCf = orient,
-					radiusMeters = radius,
-					spinRad = 0.0,
-				})
+				addWheel(wPart, i)
+			end
+		end
+		for _, child in model:GetChildren() do
+			local slot = KartVisualMath.extraWheelChunkSlot(child.Name)
+			if slot ~= nil and child:IsA("BasePart") then
+				addWheel(child, slot)
 			end
 		end
 	else
@@ -788,16 +816,17 @@ function KartPresentation.update(
 	end
 
 	local steerAngleRad = KartVisualMath.computeSteerWheelAngleRad(steer)
-	for i, w in visuals.wheels do
+	for _, w in visuals.wheels do
 		w.spinRad = KartVisualMath.advanceWheelSpin(w.spinRad, speedMps, dt, w.radiusMeters)
-		local suspLen = wheelSuspensions[i] or KartVisualMath.DEFAULT_REST_SUSPENSION_M
+		local suspLen = wheelSuspensions[w.slot] or KartVisualMath.DEFAULT_REST_SUSPENSION_M
 		local suspOffsetY = Units.metersToStuds(KartVisualMath.computeWheelSuspensionOffsetY(suspLen))
-		local steerCf = if i <= 2 then CFrame.Angles(0, -steerAngleRad, 0) else CFrame.identity
+		local steerCf = if w.slot <= 2 then CFrame.Angles(0, -steerAngleRad, 0) else CFrame.identity
 		w.part.CFrame = kartOriginCf
 			* CFrame.new(w.localPos.X, w.localPos.Y + suspOffsetY, w.localPos.Z)
 			* steerCf
 			* w.baseOrientCf
 			* CFrame.Angles(w.spinRad, 0, 0)
+			* w.offsetCf
 	end
 
 	KartGfx.update(visuals.gfx, kartOriginCf, {

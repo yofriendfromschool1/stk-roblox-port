@@ -1421,19 +1421,21 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
                 add(sp["part_name"], "body", sp, sp.get("texture_1", ""))
         elif "wheel_slot" in part:
             tex = part["materials"][0] if part.get("materials") else ""
-            add(
-                part["node_name"],
-                "wheel",
-                part,
-                tex,
-                {
-                    "WheelSlot": part["wheel_slot"],
-                    "WheelRadiusStuds": part["wheel_radius_studs"],
-                    "WheelOriginX": part["origin_studs"][0],
-                    "WheelOriginY": part["origin_studs"][1],
-                    "WheelOriginZ": part["origin_studs"][2],
-                },
-            )
+            wheel_attrs = {
+                "WheelSlot": part["wheel_slot"],
+                "WheelRadiusStuds": part["wheel_radius_studs"],
+                "WheelOriginX": part["origin_studs"][0],
+                "WheelOriginY": part["origin_studs"][1],
+                "WheelOriginZ": part["origin_studs"][2],
+            }
+            pivot = part.get("wheel_pivot_studs")
+            if pivot:
+                # A wheel split over several parts: all of them spin about the whole wheel's centre.
+                centre = part["world_center_studs"]
+                for i, axis in enumerate("XYZ"):
+                    wheel_attrs[f"LocalPos{axis}"] = pivot[i]
+                    wheel_attrs[f"WheelOffset{axis}"] = round(centre[i] - pivot[i], 5)
+            add(part["node_name"], "wheel", part, tex, wheel_attrs)
         else:
             tex = part["materials"][0] if part.get("materials") else ""
             add(part["node_name"], "driver", part, tex)
@@ -1458,7 +1460,9 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_di
     if icon and (root / icon).is_file():
         res.icon_path = str(root / icon)
     out_dir = (work_dir or root.parent) / "kart_out"
-    report = convert_kart(root, out_dir / "model.json", out_dir / "glb", revision=str(addon.revision))
+    report = convert_kart(
+        root, out_dir / "model.json", out_dir / "glb", revision=str(addon.revision), max_triangles=MAX_MESH_TRIANGLES
+    )
     _kart_visuals(root, report, res)
     validate_visual_limits(res)
     chassis = report["body_driver_combined_bounds_studs"]
@@ -1506,7 +1510,7 @@ def _convert_track(
     # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
     report = export_track_glbs(
         root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True,
-        alpha_rows=alpha_rows_lookup(root, assets_arg),
+        alpha_rows=alpha_rows_lookup(root, assets_arg), max_triangles=MAX_MESH_TRIANGLES,
     )
     chunks = build_track_collision_chunks(root, profile=profile, assets_root=assets_arg)
     from .track_emit import load_material_flags
@@ -1635,7 +1639,8 @@ def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
             wpos, worient = _transform_local_center(pos, hpr, scl, sp["world_center_studs"], ADDON_IMPORT_FLIP_Y180)
             ctx.add(
                 sp,
-                f"Prop_{proxy['index']:03d}_{proxy['library_name']}_{sp['submesh_index']}",
+                f"Prop_{proxy['index']:03d}_{proxy['library_name']}_{sp['submesh_index']}"
+                + (f"_p{sp['chunk']}" if sp.get("chunk") else ""),
                 wpos,
                 worient,
                 (float(scl[0]), float(scl[1]), float(scl[2])),

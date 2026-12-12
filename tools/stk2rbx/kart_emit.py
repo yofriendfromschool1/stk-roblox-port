@@ -1416,8 +1416,11 @@ def convert_kart(
     revision: str = "",
     assets_manifest_path: Optional[Path] = None,
     official_size: Optional[list[float]] = None,
+    max_triangles: Optional[int] = None,
 ) -> dict[str, Any]:
     """Convert one STK kart directory into `.glb` meshes + Rojo `.model.json` + JSON audit report.
+
+    ``max_triangles`` (add-on karts only) partitions any part above that many triangles into sibling parts.
 
     Parts whose vertices move in a played clip get a real glTF skeleton (`kart_skin`); the rest stay static. The
     returned report carries the per-kart `SkeletonTable` under `_skeleton_table` (not serialised into the report file).
@@ -1528,6 +1531,17 @@ def convert_kart(
             driver_submesh_indices.extend(o for o in origs if rig.submeshes[o].is_driver)
         return skin
 
+    from .mesh_split import partition_by_material, split_by_triangle_limit  # it imports this module
+
+    def rename_part(old: str, names: list[str]) -> None:
+        """The skeleton table keys parts by name: list every chunk of a split part under its joint set."""
+        if old in part_joint_sets:
+            joint_set = part_joint_sets.pop(old)
+            part_joint_sets.update({n: joint_set for n in names})
+        if old in driver_part_names:
+            at = driver_part_names.index(old)
+            driver_part_names[at : at + 1] = names
+
     combined_chassis_bounds = _merge_bboxes(
         [(s.bbox_min_studs, s.bbox_max_studs) for s in main_rbx_subs]
     )
@@ -1548,53 +1562,61 @@ def convert_kart(
         metrics["origin_studs"] = [0.0, 0.0, 0.0]
         metrics["subparts"] = []
         for idx, sub in enumerate(body_subs):
-            sp_name = _body_subpart_name(sub.texture_1, idx)
-            sp_glb_name = f"{kart_id}_{sp_name}.glb"
-            sp_skin = skin_part(sp_name, [sub])
-            write_glb_scene(
-                [GlbNodeSpec(name=sp_name, translation_studs=(0.0, 0.0, 0.0), submeshes=[sub], skin=sp_skin)],
-                out_glb_dir / sp_glb_name,
-                root_name=sp_name,
-            )
-            sp_m = _part_metrics([sub])
-            if sp_skin is not None:
-                sp_m["skinned"] = {"joints": sp_skin.joint_count}
-            sp_m["part_name"] = sp_name
-            sp_m["texture_1"] = sub.texture_1
-            treatment = kart_part_treatment(
-                kart_id,
-                kart_dir,
-                sub.texture_1,
-                materials,
-                source_texture=src_texture_of.get(id(sub), sub.texture_1),
-            )
-            if treatment is not None:
-                sp_m["treatment"] = treatment
-            sp_m["glb_file"] = sp_glb_name
-            if id(sub) in anim_group_of:
-                sp_m["anim_group"] = anim_group_of[id(sub)]
-            metrics["subparts"].append(sp_m)
+            base_name = _body_subpart_name(sub.texture_1, idx)
+            sp_skin = skin_part(base_name, [sub])  # before the split, which carries the skin rows along
+            chunks = split_by_triangle_limit(sub, max_triangles) if max_triangles is not None else [sub]
+            names = [base_name] if len(chunks) == 1 else [f"{base_name}_p{n}" for n in range(1, len(chunks) + 1)]
+            if len(chunks) > 1:
+                rename_part(base_name, names)
+            for sp_name, chunk in zip(names, chunks):
+                sp_glb_name = f"{kart_id}_{sp_name}.glb"
+                write_glb_scene(
+                    [GlbNodeSpec(name=sp_name, translation_studs=(0.0, 0.0, 0.0), submeshes=[chunk], skin=sp_skin)],
+                    out_glb_dir / sp_glb_name,
+                    root_name=sp_name,
+                )
+                sp_m = _part_metrics([chunk])
+                if sp_skin is not None:
+                    sp_m["skinned"] = {"joints": sp_skin.joint_count}
+                sp_m["part_name"] = sp_name
+                sp_m["texture_1"] = sub.texture_1
+                treatment = kart_part_treatment(
+                    kart_id,
+                    kart_dir,
+                    sub.texture_1,
+                    materials,
+                    source_texture=src_texture_of.get(id(sub), sub.texture_1),
+                )
+                if treatment is not None:
+                    sp_m["treatment"] = treatment
+                sp_m["glb_file"] = sp_glb_name
+                if id(sub) in anim_group_of:
+                    sp_m["anim_group"] = anim_group_of[id(sub)]
+                metrics["subparts"].append(sp_m)
         part_entries.append(metrics)
 
     if driver_subs:
-        driver_glb_name = f"{kart_id}_driver.glb"
         driver_skin = skin_part("Driver", driver_subs)
-        driver_node = GlbNodeSpec(
-            name="Driver", translation_studs=(0.0, 0.0, 0.0), submeshes=driver_subs, skin=driver_skin
-        )
-        write_glb_scene([driver_node], out_glb_dir / driver_glb_name, root_name="Driver")
-        # The assembly glb stays a static preview.
-        glb_nodes.append(GlbNodeSpec(name="Driver", translation_studs=(0.0, 0.0, 0.0), submeshes=driver_subs))
-        metrics = _part_metrics(driver_subs)
-        if driver_skin is not None:
-            metrics["skinned"] = {"joints": driver_skin.joint_count}
-        metrics["node_name"] = "Driver"
-        metrics["glb_file"] = driver_glb_name
+        bins = partition_by_material(driver_subs, max_triangles) if max_triangles is not None else [driver_subs]
+        names = ["Driver"] if len(bins) == 1 else [f"Driver_p{n}" for n in range(1, len(bins) + 1)]
+        if len(bins) > 1:
+            rename_part("Driver", names)
         driver_groups = {anim_group_of.get(id(sub)) for sub in driver_subs}
-        if len(driver_groups) == 1 and None not in driver_groups:
-            metrics["anim_group"] = next(iter(driver_groups))
-        metrics["origin_studs"] = [0.0, 0.0, 0.0]
-        part_entries.append(metrics)
+        for name, subs in zip(names, bins):
+            driver_glb_name = f"{kart_id}_driver.glb" if len(bins) == 1 else f"{kart_id}_{name}.glb"
+            driver_node = GlbNodeSpec(name=name, translation_studs=(0.0, 0.0, 0.0), submeshes=subs, skin=driver_skin)
+            write_glb_scene([driver_node], out_glb_dir / driver_glb_name, root_name=name)
+            # The assembly glb stays a static preview.
+            glb_nodes.append(GlbNodeSpec(name=name, translation_studs=(0.0, 0.0, 0.0), submeshes=subs))
+            metrics = _part_metrics(subs)
+            if driver_skin is not None:
+                metrics["skinned"] = {"joints": driver_skin.joint_count}
+            metrics["node_name"] = name
+            metrics["glb_file"] = driver_glb_name
+            if len(driver_groups) == 1 and None not in driver_groups:
+                metrics["anim_group"] = next(iter(driver_groups))
+            metrics["origin_studs"] = [0.0, 0.0, 0.0]
+            part_entries.append(metrics)
 
     for w in spec.wheels:
         if not w.model_file:
@@ -1610,18 +1632,26 @@ def convert_kart(
             sub.texture_1 = resolve_kart_texture_name(sub.texture_1)
         origin_pos = stk_to_rbx_pos(*w.position_m)
         origin_tuple: Vec3 = (origin_pos[0], origin_pos[1], origin_pos[2])
-        w_glb_name = f"{Path(w.model_file).stem}.glb"
-        w_local_node = GlbNodeSpec(name=w.node_name, translation_studs=(0.0, 0.0, 0.0), submeshes=w_subs)
-        write_glb_scene([w_local_node], out_glb_dir / w_glb_name, root_name=w.node_name)
+        whole = _part_metrics(w_subs, origin_studs=origin_tuple)
+        bins = partition_by_material(w_subs, max_triangles) if max_triangles is not None else [w_subs]
+        for n, subs in enumerate(bins):
+            # The first chunk keeps the slot's name (KartPresentation looks wheels up by it).
+            name = w.node_name if n == 0 else f"{w.node_name}_p{n}"
+            stem = Path(w.model_file).stem
+            w_glb_name = f"{stem}.glb" if len(bins) == 1 else f"{stem}_{name}.glb"
+            w_local_node = GlbNodeSpec(name=name, translation_studs=(0.0, 0.0, 0.0), submeshes=subs)
+            write_glb_scene([w_local_node], out_glb_dir / w_glb_name, root_name=name)
 
-        glb_nodes.append(GlbNodeSpec(name=w.node_name, translation_studs=origin_tuple, submeshes=w_subs))
-        metrics = _part_metrics(w_subs, origin_studs=origin_tuple)
-        metrics["node_name"] = w.node_name
-        metrics["glb_file"] = w_glb_name
-        metrics["wheel_slot"] = w.slot
-        metrics["origin_studs"] = list(origin_pos)
-        metrics["wheel_radius_studs"] = round(0.5 * metrics["size_studs"][1], 5)
-        part_entries.append(metrics)
+            glb_nodes.append(GlbNodeSpec(name=name, translation_studs=origin_tuple, submeshes=subs))
+            metrics = _part_metrics(subs, origin_studs=origin_tuple)
+            metrics["node_name"] = name
+            metrics["glb_file"] = w_glb_name
+            metrics["wheel_slot"] = w.slot
+            metrics["origin_studs"] = list(origin_pos)
+            metrics["wheel_radius_studs"] = round(0.5 * whole["size_studs"][1], 5)
+            if len(bins) > 1:
+                metrics["wheel_pivot_studs"] = whole["world_center_studs"]
+            part_entries.append(metrics)
 
     assembly_glb_path = out_glb_dir / f"{kart_id}_assembly.glb"
     write_glb_scene(glb_nodes, assembly_glb_path, root_name=spec.name)

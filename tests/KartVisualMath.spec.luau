@@ -12,6 +12,16 @@ end
 
 return {
 	{
+		name = "extraWheelChunkSlot names only the extra chunks of a split wheel",
+		fn = function()
+			assert(KartVisualMath.extraWheelChunkSlot("WheelFrontLeft_p1") == 1, "front-left chunk")
+			assert(KartVisualMath.extraWheelChunkSlot("WheelRearRight_p12") == 4, "rear-right chunk")
+			assert(KartVisualMath.extraWheelChunkSlot("WheelFrontLeft") == nil, "the slot part is not extra")
+			assert(KartVisualMath.extraWheelChunkSlot("Body_0_p1") == nil, "body chunk")
+			assert(KartVisualMath.extraWheelChunkSlot("Driver_p2") == nil, "driver chunk")
+		end,
+	},
+	{
 		name = "advanceWheelSpin integrates speed / radius and wraps 2*pi",
 		fn = function()
 			local frontR = 0.11

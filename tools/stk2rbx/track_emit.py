@@ -17,6 +17,7 @@ from .coords import METERS_PER_STUD, STUDS_PER_METER, _mat3_mul, stk_hpr_to_rbx_
 from .kart_emit import (
     FLIP_Y180_MAT3,
     GlbNodeSpec,
+    RbxSubmeshGeom,
     SpmSubmeshGeom,
     _encode_rbx_attrs_binary,
     _xml_cf,
@@ -26,6 +27,7 @@ from .kart_emit import (
     verify_submesh_outward_winding,
     write_glb_scene,
 )
+from .mesh_split import split_by_triangle_limit
 from .mesh_tiling import split_by_transparency, tile_oversized_submesh
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
@@ -926,6 +928,7 @@ def _export_spm_submeshes(
     tex_search_dirs: Optional[Sequence[Path]] = None,
     tile_oversized: bool = False,
     alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
+    max_triangles: Optional[int] = None,
 ) -> list[dict[str, Any]]:
     mesh = read_spm_mesh(spm_path)
     only_set = {t.lower() for t in only_textures} if only_textures is not None else None
@@ -972,8 +975,15 @@ def _export_spm_submeshes(
             for cells in [tile_oversized_submesh(piece) if tile_oversized else [((0, 0, 0), piece)]]
             for cell, tile in cells
         ]
-        for cut_suffix, opaque_uvs, cell, tile_rbx, tiled in tiles:
+        parts: list[tuple[str, bool, int, RbxSubmeshGeom]] = []
+        for cut_suffix, opaque_uvs, cell, tile, tiled in tiles:
             tile_suffix = cut_suffix + (f"_t{cell[0]}_{cell[1]}_{cell[2]}" if tiled else "")
+            chunks = split_by_triangle_limit(tile, max_triangles) if max_triangles is not None else [tile]
+            for n, chunk in enumerate(chunks, 1):
+                # chunk 0 = not split (no suffix): names, and so uploaded glbs, stay as before
+                number = n if len(chunks) > 1 else 0
+                parts.append((tile_suffix + (f"_p{number}" if number else ""), opaque_uvs, number, chunk))
+        for tile_suffix, opaque_uvs, chunk_number, tile_rbx in parts:
             tile_name = part_name + tile_suffix
             bmin = tile_rbx.bbox_min_studs
             bmax = tile_rbx.bbox_max_studs
@@ -1015,8 +1025,11 @@ def _export_spm_submeshes(
                 "size_studs": size_studs,
                 "glb_file": glb_rel,
             }
+            if chunk_number:
+                entry["chunk"] = chunk_number
             if sub.uv1:
-                us, vs = [uv[0] for uv in sub.uv1], [uv[1] for uv in sub.uv1]
+                span_uvs = tile_rbx.uv1 if chunk_number else sub.uv1  # a chunk scrolls only its own UV range
+                us, vs = [uv[0] for uv in span_uvs], [uv[1] for uv in span_uvs]
                 entry["uv_span"] = [round(max(us) - min(us), 4), round(max(vs) - min(vs), 4)]
             if opaque_uvs:
                 entry["opaque_uvs"] = True  # never samples a non-opaque texel: not a cutout (addon_sync)
@@ -1090,6 +1103,7 @@ def export_track_glbs(
     vcolor_tex_dir: Optional[Path] = None,
     snap_lap_line: bool = False,
     alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
+    max_triangles: Optional[int] = None,
 ) -> dict[str, Any]:
     """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
 
@@ -1120,6 +1134,7 @@ def export_track_glbs(
         tex_search_dirs=tex_search_dirs,
         alpha_rows=alpha_rows,
         tile_oversized=True,
+        max_triangles=max_triangles,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
@@ -1153,6 +1168,7 @@ def export_track_glbs(
                 parts = _export_spm_submeshes(
                     p, out_glb_dir, prefix=aux_prefix, skip_textures=skip_tex if profile.material_culling else [],
                     vcolor_tex_dir=vcolor_tex_dir, mats=mats, tex_search_dirs=tex_search_dirs, alpha_rows=alpha_rows,
+                    max_triangles=max_triangles,
                 )
                 for sp in parts:
                     sp["model"] = aux_spm
@@ -1180,6 +1196,7 @@ def export_track_glbs(
                     mats=mats,
                     tex_search_dirs=tex_search_dirs,
                     alpha_rows=alpha_rows,
+                    max_triangles=max_triangles,
                 )
                 for sp in parts:
                     sp["library_name"] = lname

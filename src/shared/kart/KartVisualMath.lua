@@ -34,6 +34,20 @@ function KartVisualMath.computeSteerWheelAngleRad(steer: number): number
 	return math.clamp(steer, -1.0, 1.0) * KartVisualMath.MAX_VISUAL_STEER_RAD
 end
 
+local WHEEL_SLOT_BY_NAME: { [string]: number } = {
+	WheelFrontLeft = 1,
+	WheelFrontRight = 2,
+	WheelRearLeft = 3,
+	WheelRearRight = 4,
+}
+
+-- Slot of an extra wheel chunk ("WheelRearLeft_p2" -> 3) from tools/stk2rbx/kart_emit.py's triangle-cap split;
+-- nil for every other part name, including the slot part itself. Engine limit, no STK source.
+function KartVisualMath.extraWheelChunkSlot(partName: string): number?
+	local base = string.match(partName, "^(%a+)_p%d+$")
+	return if base ~= nil then WHEEL_SLOT_BY_NAME[base] else nil
+end
+
 -- Compute vertical visual offset for wheel i relative to rest suspension (kart_model.cpp:L1286-L1288).
 function KartVisualMath.computeWheelSuspensionOffsetY(
 	suspensionLength: number,

@@ -428,3 +428,10 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
   (`ghost` mascot) or `stklib_pinetree_c` (scenery pines). Add-ons that place them load without them, so **pine trees
   that are solid upstream have no collision here**. Other absent props are skipped only when every missing mesh is
   `ghost`; anything solid still fails the conversion, and the synthetic lap walk is unchanged.
+
+## Add-on meshes over 20,000 triangles are split (2026-12-12)
+
+- **Upstream:** one mesh buffer per material, any size (`sp_mesh_loader.cpp:L87-L441`).
+- **Port:** `tools/stk2rbx/mesh_split.py` cuts any add-on visual mesh above 20,000 triangles into sibling `MeshPart`s (`..._p1`, `..._p2`): a track or prop submesh spatially by triangle centroid; a kart driver or wheel at texture boundaries first. No triangle is clipped or dropped. Collision chunks and the lap walk are untouched, and built-in tracks and karts are not affected. A split wheel carries `WheelOffsetX/Y/Z` so `KartPresentation` spins every chunk about the whole wheel's centre.
+- **Cause:** engine limit (Roblox `MeshPart` triangle cap).
+

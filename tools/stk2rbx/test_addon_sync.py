@@ -1051,6 +1051,157 @@ class MeshLimitsAndPublishFailures(unittest.TestCase):
         self.assertTrue(all(isinstance(e.get("republish", False), bool) for e in ledger))
 
 
+def _grid(quads_x: int, quads_z: int, y: float = 0.0, size: float = 30.0) -> tuple[list, list[int]]:
+    """A flat upward-facing SPM grid of 2 * quads_x * quads_z triangles."""
+    from tools.stk2rbx.spm_writer import SpmVertex
+
+    verts = [
+        SpmVertex(pos=(size * i / quads_x, y, size * j / quads_z), normal=(0.0, 1.0, 0.0), uv=(i / 8, j / 8))
+        for j in range(quads_z + 1)
+        for i in range(quads_x + 1)
+    ]
+    indices: list[int] = []
+    for j in range(quads_z):
+        for i in range(quads_x):
+            a0 = j * (quads_x + 1) + i
+            b0 = a0 + quads_x + 1
+            indices.extend((a0, b0, a0 + 1, a0 + 1, b0, b0 + 1))  # cross(e1, e2) points +Y
+    return verts, indices
+
+
+def _triangle_soup(subs: list) -> list:
+    """Every triangle as its (position, normal, uv) corners in winding order, comparable across re-indexing."""
+    return sorted(
+        tuple(
+            tuple(round(c, 4) for c in (*s.positions_studs[i], *s.normals_rbx[i], *s.uv1[i]))
+            for i in s.indices_rbx[k : k + 3]
+        )
+        for s in subs
+        for k in range(0, len(s.indices_rbx), 3)
+    )
+
+
+class TriangleLimitSplit(unittest.TestCase):
+    """Roblox caps a MeshPart at 20,000 triangles: oversized visual meshes become several parts."""
+
+    def _rbx(self, tex: str, quads_x: int, quads_z: int, y: float = 0.0):
+        from tools.stk2rbx.kart_emit import RbxSubmeshGeom
+
+        verts, indices = _grid(quads_x, quads_z, y)
+        positions = [v.pos for v in verts]
+        return RbxSubmeshGeom(
+            texture_1=tex,
+            texture_2="",
+            positions_studs=positions,
+            normals_rbx=[v.normal for v in verts],
+            uv1=[v.uv for v in verts],
+            indices_rbx=indices,
+            bbox_min_studs=tuple(min(p[i] for p in positions) for i in range(3)),
+            bbox_max_studs=tuple(max(p[i] for p in positions) for i in range(3)),
+        )
+
+    def test_45000_triangles_split_into_parts_with_every_triangle_and_attribute_kept(self) -> None:
+        from tools.stk2rbx.mesh_split import split_by_triangle_limit, triangle_count
+
+        sub = self._rbx("floor.png", 150, 150)
+        sub.skin_rows = [((int(p[0]) % 4, 0, 0, 0), (1.0, 0.0, 0.0, 0.0)) for p in sub.positions_studs]
+        self.assertEqual(triangle_count(sub), 45_000)
+        parts = split_by_triangle_limit(sub, a.MAX_MESH_TRIANGLES)
+        self.assertEqual([triangle_count(p) for p in parts], [15_000] * 3)
+        self.assertEqual(_triangle_soup(parts), _triangle_soup([sub]))
+        for part in parts:
+            self.assertEqual(part.texture_1, "floor.png")
+            self.assertEqual(len(part.skin_rows), len(part.positions_studs))
+            for pos, row in zip(part.positions_studs, part.skin_rows):
+                self.assertEqual(row[0][0], int(pos[0]) % 4, "skin rows follow their vertices")
+            self.assertEqual(part.bbox_min_studs, tuple(min(p[i] for p in part.positions_studs) for i in range(3)))
+        self.assertIs(split_by_triangle_limit(parts[0], a.MAX_MESH_TRIANGLES)[0], parts[0], "a fitting mesh is untouched")
+
+    def test_multi_submesh_part_splits_at_material_boundaries_first(self) -> None:
+        from tools.stk2rbx.mesh_split import partition_by_material, triangle_count
+
+        subs = [self._rbx("a.png", 100, 60), self._rbx("b.png", 60, 50, 1.0), self._rbx("a.png", 80, 60, 2.0)]
+        parts = partition_by_material(subs, a.MAX_MESH_TRIANGLES)
+        self.assertEqual([(p[0].texture_1, len(p)) for p in parts], [("a.png", 1), ("a.png", 1), ("b.png", 1)])
+        self.assertEqual([triangle_count(p[0]) for p in parts], [12_000, 9_600, 6_000])
+        self.assertEqual(_triangle_soup([p[0] for p in parts]), _triangle_soup(subs))
+        self.assertEqual(partition_by_material(subs[1:], a.MAX_MESH_TRIANGLES), [subs[1:]], "a fitting part is untouched")
+
+    def test_track_exporter_emits_sibling_parts_with_the_same_treatment(self) -> None:
+        import struct
+
+        from tools.stk2rbx.spm_writer import SpmSubmesh, write_spmn
+        from tools.stk2rbx.track_emit import _export_spm_submeshes
+
+        def glb_triangles(path: str) -> int:
+            data = Path(path).read_bytes()
+            doc = json.loads(data[20 : 20 + struct.unpack_from("<I", data, 12)[0]])
+            return sum(doc["accessors"][pr["indices"]]["count"] // 3 for m in doc["meshes"] for pr in m["primitives"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            verts, indices = _grid(150, 150)
+            write_spmn(root / "t.spm", [SpmSubmesh("leaf.png", verts, indices)])
+            (root / "leaf.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            (whole,) = _export_spm_submeshes(root / "t.spm", root / "whole", prefix="Submesh")
+            parts = _export_spm_submeshes(root / "t.spm", root / "glb", prefix="Submesh", max_triangles=a.MAX_MESH_TRIANGLES)
+            self.assertEqual(whole["triangle_count"], 45_000)
+            self.assertNotIn("chunk", whole)
+            self.assertEqual([p["part_name"] for p in parts], [f"Submesh_00_leaf_p{n}" for n in (1, 2, 3)])
+            self.assertEqual([glb_triangles(p["glb_file"]) for p in parts], [p["triangle_count"] for p in parts])
+            self.assertEqual(sum(p["triangle_count"] for p in parts), 45_000)
+            self.assertTrue(all(p["triangle_count"] <= a.MAX_MESH_TRIANGLES for p in parts))
+
+            res = a.ConversionResult(ok=True, addon_id="addon_t", kind="track")
+            ctx = a.VisualContext(root, None, root, res)
+            ctx.mats = {"leaf.png": {"shader": "alphatest", "backface_culling": False}}
+            for p in parts:
+                ctx.add(p, p["part_name"], p["world_center_studs"], a.IDENTITY_MAT3)
+            a.validate_visual_limits(res)
+            self.assertEqual(len(res.glbs), 3)
+            self.assertEqual([v["attrs"] for v in res.visuals], [res.visuals[0]["attrs"]] * 3)
+            self.assertEqual((res.visuals[0]["attrs"]["AlphaMode"], res.visuals[0]["attrs"]["DoubleSided"]), (1, True))
+            self.assertEqual({v["texture"] for v in res.visuals}, {"leaf.png"})
+
+    def test_kart_wheel_and_driver_over_the_cap_split_and_keep_their_pivot(self) -> None:
+        from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+
+        addon = next(x for x in parsed() if x.id == "zoomer")
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath)
+            kdir = Path(tmp) / "src"
+            with zipfile.ZipFile(zpath) as zf:
+                zf.extractall(kdir)
+            root = kdir / "zoomer"
+            wheel, wheel_idx = _grid(105, 105, size=0.2)  # 22,050 triangles
+            driver, driver_idx = _grid(105, 105, 0.9, size=0.3)
+            body, body_idx = build_box_geometry((0.0, 0.4, 0.0), (0.8, 0.5, 1.4), (0.0, 0.0, 0.0))
+            write_spmn(root / "wl.spm", [SpmSubmesh("wheel.png", wheel, wheel_idx)])
+            write_spmn(
+                root / "zoomer.spm",
+                [SpmSubmesh("zoomerkart.png", body, body_idx), SpmSubmesh("zoomer_body.png", driver, driver_idx)],
+            )
+            with zipfile.ZipFile(zpath, "w") as zf:
+                for f in root.iterdir():
+                    zf.write(f, f"zoomer/{f.name}")
+            res = a.convert_addon_zip(zpath, addon, Path(tmp) / "work")
+            self.assertTrue(res.ok, res.error)
+            by_name = {v["name"]: v for v in res.visuals}
+            self.assertEqual(sorted(n for n in by_name if n.startswith("Driver")), ["Driver_p1", "Driver_p2"])
+            self.assertEqual(sum(by_name[n]["triangles"] for n in ("Driver_p1", "Driver_p2")), 22_050)
+            chunks = [by_name["WheelFrontLeft"], by_name["WheelFrontLeft_p1"]]
+            self.assertEqual([c["triangles"] for c in chunks], [11_025, 11_025])
+            self.assertEqual({c["attrs"]["WheelSlot"] for c in chunks}, {"front-left"})
+            pivot = [chunks[0]["attrs"][f"LocalPos{x}"] for x in "XYZ"]
+            for c in chunks:
+                self.assertEqual([c["attrs"][f"LocalPos{x}"] for x in "XYZ"], pivot, "both spin about one centre")
+                for i, x in enumerate("XYZ"):
+                    self.assertAlmostEqual(c["center"][i] - c["attrs"][f"WheelOffset{x}"], pivot[i], places=4)
+                self.assertTrue(Path(res.glbs[c["name"]]).is_file())
+            self.assertNotIn("WheelOffsetX", by_name["WheelFrontRight"]["attrs"], "an unsplit wheel is unchanged")
+
+
 class CheckLineExportAndLapWalk(unittest.TestCase):
     """Check line export parity and the synthetic lap walk (altura-geohatia counted no laps: lap line 2 m above the road)."""
 
