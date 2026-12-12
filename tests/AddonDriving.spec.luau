@@ -96,7 +96,59 @@ local function wallContactCrashes(material: string): boolean
 	return kart.wallCrashed
 end
 
+-- Flat floor, a 25 degree wedge from z = 0 up to y = 4, and a deck beyond it (gogi-kavaro's centre ramp).
+local function wedgeToDeck(): KartSolver.WorldQuery
+	local rise = math.tan(math.rad(25))
+	local top = 4 / rise
+	local slope = Math3D.normalize({ x = 0, y = 1, z = -rise }, { x = 0, y = 1, z = 0 })
+	local function surface(z: number): (number, Math3D.Vec3)
+		if z < 0 then
+			return 0, { x = 0, y = 1, z = 0 }
+		elseif z < top then
+			return z * rise, slope
+		end
+		return 4, { x = 0, y = 1, z = 0 }
+	end
+	return {
+		raycast = function(origin, dir, length)
+			-- Marched: fine enough for wheel rays of under a metre.
+			for i = 0, 100 do
+				local t = length * i / 100
+				local p = Math3D.add(origin, Math3D.scale(dir, t))
+				local y, normal = surface(p.z)
+				if p.y <= y then
+					return { distance = t, point = p, normal = normal, materialName = "ramp.png" }
+				end
+			end
+			return nil
+		end,
+	}
+end
+
 return {
+	{
+		name = "a kart drives from the floor up a wedge ramp and onto its deck",
+		fn = function()
+			withMaterials({ ["ramp.png"] = {} }, function()
+				local kart =
+					KartSolver.createState(KartTuning.buildProfile("medium", "best"), { x = 0, y = 0.3, z = -8 }, 0)
+				local world = wedgeToDeck()
+				for _ = 1, 480 do
+					KartSolver.step(
+						kart,
+						{ accel = 1, brake = false, steer = 0, drift = false },
+						world,
+						FixedStep.FIXED_DT
+					)
+				end
+				assert(
+					kart.pos.z > 15 and kart.pos.y > 4,
+					string.format("on the deck: z %.1f y %.1f", kart.pos.z, kart.pos.y)
+				)
+				assert(kart.speed > 8, "still driving at " .. kart.speed)
+			end)
+		end,
+	},
 	{
 		name = "the AI keeps a banked road's node inside the track's height-testing window",
 		fn = function()

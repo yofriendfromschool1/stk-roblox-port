@@ -84,6 +84,30 @@ return {
 		end,
 	},
 	{
+		name = "scenery far outside the starts and items does not coarsen the graph",
+		fn = function()
+			-- One plane out to 600 m, like an add-on's outer terrain; the arena is the few metres around the seeds.
+			local land = quadChunk("Land.png", { -300, 0, -300 }, { 300, 0, -300 }, { 300, 0, 300 }, { -300, 0, 300 })
+			local seeds = { { -9 * S, 1 * S, 0 }, { 9 * S, 1 * S, 0 } }
+			local graph = graphOf({ land }, seeds)
+			local reach = 9 + ArenaNavGen.PLAY_MARGIN
+			for _, node in graph.nodes do
+				assert(math.abs(node.center.x) <= reach + 1e-6, "node outside the play area: " .. node.center.x)
+			end
+			assert(nodeAt(graph, 0, 0) ~= nil and graph.count < ArenaNavGen.MAX_NODES, "fine cells, " .. graph.count)
+		end,
+	},
+	{
+		name = "no node lies under a ceiling too low for a kart",
+		fn = function()
+			-- The underside of a ramp's low end, 0.8 m over the floor on the +x side.
+			local roof = quadChunk("Ramp.png", { 3, 0.8, -15 }, { 15, 0.8, -15 }, { 15, 0.8, 15 }, { 3, 0.8, 15 })
+			local graph = graphOf({ floor, roof }, { { -9 * S, 1 * S, 0 } })
+			assert(nodeAt(graph, -9, 0) ~= nil, "open floor")
+			assert(nodeAt(graph, 9, 0) == nil, "under the ramp")
+		end,
+	},
+	{
 		name = "no floor under the seeds yields no navmesh",
 		fn = function()
 			assert(ArenaNavGen.generate({}, { { 0, 0, 0 } }) == nil, "nothing to stand on")

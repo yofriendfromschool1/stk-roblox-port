@@ -769,6 +769,11 @@ class AddonDrivingFixes(unittest.TestCase):
         self.assertEqual(flat["material"], "blue.png")
         self.assertEqual(a.split_curved_collision("liz", [chunk], materials), [chunk])
         self.assertEqual(a.split_curved_collision("pipe-arena", [chunk], {}), [chunk])
+        # gogi-kavaro splits everything with a ramp in it, but not its boundary walls or round props.
+        self.assertEqual(len(a.split_curved_collision("gogi-kavaro", [chunk], {})), 2)
+        for kept in ("untextured", "Material_002.png"):
+            other = dict(chunk, material=kept)
+            self.assertEqual(a.split_curved_collision("gogi-kavaro", [other], {}), [other])
 
     def test_a_prism_never_covers_a_notch(self) -> None:
         from tools.stk2rbx.collision_prisms import convex_prisms

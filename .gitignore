@@ -12,3 +12,6 @@ secrets/
 __pycache__/
 *.pyc
 
+
+# Claude Code session worktrees: local checkouts, never part of the repo.
+.claude/worktrees/

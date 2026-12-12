@@ -614,31 +614,32 @@ def apply_slope_grip(
     return materials
 
 
-# Add-ons whose curved surfaces are exported as flat convex prisms (collision_prisms.py), because Roblox's convex
-# decomposition of whole chunks fills their hollows: it stood up to 2 m into pipe-arena's tubes and sealed the mouth of
-# gogi-kavaro's tube ramp. The value names the materials; None means every `has-gravity` one.
-ADDON_PRISM_COLLISION: dict[str, Optional[frozenset[str]]] = {
-    "pipe-arena": None,
-    "gogi-kavaro": frozenset({"material_012.png", "material_009.png"}),
+# Add-ons whose collision is exported as flat convex prisms (collision_prisms.py), because Roblox's convex
+# decomposition of whole chunks fills their hollows: it stood up to 2 m into pipe-arena's tubes, sealed the mouth of
+# gogi-kavaro's tube ramp and put a 1.4 m invisible hump at the top of its centre ramp. Each entry says which chunks,
+# given the material's name and its flags.
+ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
+    "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
+    # Everything but the boundary walls and round props: finely tessellated, 12,800 prisms between them, and no ramps.
+    "gogi-kavaro": lambda key, flags: key not in ("untextured", "material_002.png"),
 }
 # Ramp materials whose low end stands above the ground and gets an apron down to it (collision_prisms.ground_aprons).
-ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset({"material_012.png"})}
+ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset(f"material_{n}.png" for n in ("008", "009", "010", "011", "012", "013"))}
 
 
 def split_curved_collision(
     addon_id: str, chunks: list[dict[str, Any]], materials: dict[str, dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """`chunks`, with the curved ones of a listed add-on replaced by their prisms, plus its ramp aprons."""
+    """`chunks`, with the chosen ones of a listed add-on replaced by their prisms, plus its ramp aprons."""
     if addon_id not in ADDON_PRISM_COLLISION:
         return chunks
     from .collision_prisms import convex_prisms, ground_aprons
 
-    named = ADDON_PRISM_COLLISION[addon_id]
+    wanted = ADDON_PRISM_COLLISION[addon_id]
     out: list[dict[str, Any]] = []
     for chunk in chunks:
         key = str(chunk.get("material", "")).lower()
-        split = key in named if named is not None else materials.get(key, {}).get("hasGravity")
-        out.extend(convex_prisms(chunk) if split else [chunk])
+        out.extend(convex_prisms(chunk) if wanted(key, materials.get(key, {})) else [chunk])
     if addon_id in ADDON_GROUND_APRONS:
         out.extend(ground_aprons(chunks, ADDON_GROUND_APRONS[addon_id]))
     return out
