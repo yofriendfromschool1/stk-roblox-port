@@ -20,6 +20,81 @@
       "tos_verified": true,
       "license": "CC-BY-4.0",
       "auto_update": true
+    },
+    "rv-cardboard-castle": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "waphin": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "roving-city": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "at-the-top-of-the-volcano_1": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "sooth-cavern": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "sea-boardwalk": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "lava-claws": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0 + GPL-3.0",
+      "auto_update": true
+    },
+    "millennial-stones": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true
+    },
+    "a-secret--soccer-": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "tiny": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "force": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "hotrod": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "iron-eagle": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "jalapeno": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "lightning": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
     }
   }
 }
