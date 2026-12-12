@@ -26,6 +26,7 @@ local AddonLibrary = require(Shared.addons.AddonLibrary)
 local AddonLoader = require(Shared.addons.AddonLoader)
 local AddonRegistry = require(Shared.addons.AddonRegistry)
 local ArenaData = require(Shared.track.ArenaData)
+local ArenaNavGen = require(Shared.track.ArenaNavGen)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
 
@@ -426,6 +427,14 @@ local function registerLoaded(loaded: AddonLoader.Loaded): (boolean, string?)
 		local arenaRaw = loaded.hydrated.arenaData
 		if (entry.type == "arena" or entry.type == "soccer") and type(arenaRaw) == "table" then
 			arenaRaw.trackId = id
+			-- A battle / CTF arena without navmesh.xml gets a generated one, or its AI karts could not move.
+			if arenaRaw.navmesh == nil and arenaRaw.kind ~= "soccer" then
+				runStep(id, "arena navmesh", function()
+					arenaRaw.navmesh =
+						ArenaNavGen.generate(loaded.hydrated.collision :: any, ArenaNavGen.seedsFor(arenaRaw))
+					return true
+				end)
+			end
 			ok, why = runStep(id, "arena data", function()
 				return ArenaData.registerDynamic(id, arenaRaw)
 			end)

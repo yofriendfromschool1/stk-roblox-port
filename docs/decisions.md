@@ -281,3 +281,10 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 - **Lap report not reproduced:** a player reported that `waphin` laps never count after `f6fcc21`. Studio races on 2026-12-12 through the real client-input path counted Lap 1 -> 2 -> 3, with 7 AI, at an 18 m/s ramp approach and after a forced rescue on the ramp lip; reversed order also walks cleanly. No lap logic was changed. The server now prints each lap a player finishes and warns when a player passes the start line without it counting (`CheckManager.describeRejectedLapPass`: which check group is still armed, or that the kart went beside or above the line). Lines start with `[OpenKart][Lap]`.
 - **No rescue change:** the climb ramps are `cannon.png` zippers. The earlier soft-lock came from a headless drive that never activated the track materials.
 - **Purged:** `a-secret--soccer-`; its own `license.txt` says the sprites belong to Pizza Tower and the Tour De Pizza team. Removed from allowlist, ledger, catalog, fallback and credits; the id and "pizza tower" are blocklisted. The live catalog drops it at the next *Add-on publish* run; a place built before this commit still lists it from its bundled fallback until republished.
+
+## 43. Playtest fixes resolved at runtime where possible (`ArenaNavGen`, moving decks, reverse tyres)
+
+- **Arena navmesh at load, not at export:** `AddonService` generates a roaming graph for battle / CTF arenas without `navmesh.xml`, so already published arenas work without a re-upload. Soccer is excluded.
+- **Movers as decks:** wheel rays and a per-tick carry are computed from the mover's animation on both sides; no new snapshot state, no physics parts.
+- **Reverse only:** upstream's no-slip side constraint applies while reversing. Forward driving keeps the Pacejka curve.
+- **Needs a re-upload:** the skin-weight fix (`liz`, and built-in karts with unweighted vertices) and the full-path material rule (`usc19`) are converter changes; published Models keep the old data until re-published.

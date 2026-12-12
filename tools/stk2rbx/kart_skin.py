@@ -47,6 +47,10 @@ SIMPLIFY_ROT = 0.01  # radians; keys are dropped when interpolation stays within
 SIMPLIFY_POS = 0.004  # studs
 CHUNK_CHARS = 15000  # Roblox string attributes are limited to 16384 characters
 MAX_CHUNKS = 12
+# A vertex with no bone influence stays in the bind pose upstream. glTF needs a weight on every skinned vertex, so
+# such vertices bind to this extra motionless root joint, never to one of the part's animated joints.
+STATIC_JOINT = -1
+STATIC_JOINT_NAME = "OpenKartStatic"
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -378,7 +382,20 @@ def rbx_world_matrix(w: "RigidWorld") -> Mat4:
     return quat_to_mat4(quat_to_rbx(w.rot), loc_to_rbx(w.loc))
 
 
-def build_part_skin(rig: KartRig, joint_set: list[int]) -> GlbSkin:
+def is_unweighted(rig: KartRig, vertex: int) -> bool:
+    joints, weights = rig.skin[vertex]
+    return not any(w > 0.0 and 0 <= j < rig.joints.count for j, w in zip(joints, weights))
+
+
+def has_unweighted(rig: KartRig, submesh_indices: list[int]) -> bool:
+    return any(
+        is_unweighted(rig, v)
+        for si in submesh_indices
+        for v in range(rig.submeshes[si].vertex_start, rig.submeshes[si].vertex_start + rig.submeshes[si].vertex_count)
+    )
+
+
+def build_part_skin(rig: KartRig, joint_set: list[int], static: bool = False) -> GlbSkin:
     local_of = {g: i for i, g in enumerate(joint_set)}
     names, parents, locs, rots, ibm = [], [], [], [], []
     for g in joint_set:
@@ -389,7 +406,16 @@ def build_part_skin(rig: KartRig, joint_set: list[int]) -> GlbSkin:
         locs.append(rt)
         rots.append(rq)
         ibm.append(rigid_inverse(rbx_world_matrix(rig.joints.bind_world[g])))
-    return GlbSkin(global_joints=list(joint_set), names=names, parents=parents, rest_loc=locs, rest_rot=rots, ibm=ibm)
+    global_joints = list(joint_set)
+    if static:
+        identity = (0.0, 0.0, 0.0, 1.0)
+        global_joints.append(STATIC_JOINT)
+        names.append(STATIC_JOINT_NAME)
+        parents.append(-1)
+        locs.append((0.0, 0.0, 0.0))
+        rots.append(identity)
+        ibm.append(quat_to_mat4(identity, (0.0, 0.0, 0.0)))
+    return GlbSkin(global_joints=global_joints, names=names, parents=parents, rest_loc=locs, rest_rot=rots, ibm=ibm)
 
 
 def local_skin_rows(rig: KartRig, submesh_index: int, skin: GlbSkin) -> list[tuple[tuple[int, ...], tuple[float, ...]]]:
@@ -400,6 +426,9 @@ def local_skin_rows(rig: KartRig, submesh_index: int, skin: GlbSkin) -> list[tup
     rows: list[tuple[tuple[int, ...], tuple[float, ...]]] = []
     for v in range(sm.vertex_start, sm.vertex_start + sm.vertex_count):
         joints, weights = rig.skin[v]
+        if STATIC_JOINT in local_of and is_unweighted(rig, v):
+            rows.append(((local_of[STATIC_JOINT], 0, 0, 0), (1.0, 0.0, 0.0, 0.0)))
+            continue
         pairs = [(local_of[j], w) for j, w in zip(joints, weights) if w >= MIN_INFLUENCE and j in local_of]
         if not pairs:  # every influence was noise: bind to the strongest joint of the part
             best = max(((w, j) for j, w in zip(joints, weights) if j in local_of), default=(1.0, joint_fallback))

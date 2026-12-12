@@ -12,7 +12,9 @@ local TrackObjectRestPose = {}
 export type Cache = { [any]: any }
 
 function TrackObjectRestPose.create(): Cache
-	return setmetatable({}, { __mode = "k" }) :: any
+	-- Strong keys on purpose: Roblox may collect the Luau wrapper of a live Instance from a weak table, and a
+	-- re-collect would then bake the animated pose in as the rest pose. The caller drops the cache with its model.
+	return {}
 end
 
 --- Returns the rest data stored for `part`, calling `capture()` only on the first sight of that part instance.

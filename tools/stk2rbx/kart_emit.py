@@ -37,6 +37,7 @@ from .kart_skin import (
     analyze_rig,
     build_part_skin,
     build_skeleton_table,
+    has_unweighted,
     driver_pivot_of,
     joint_node_dicts,
     local_skin_rows,
@@ -1522,7 +1523,7 @@ def convert_kart(
         joint_set = rig.part_joint_set(origs)
         if not joint_set:
             return None
-        skin = build_part_skin(rig, joint_set)
+        skin = build_part_skin(rig, joint_set, static=has_unweighted(rig, origs))
         for s, o in zip(subs, origs):
             s.skin_rows = local_skin_rows(rig, o, skin)
         part_joint_sets[part_name] = joint_set

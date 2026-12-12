@@ -264,6 +264,13 @@ KartTuning.tire = {
 	slidingRampDivisor = 0.05, -- smooth [0.85, 0.90] ramp (docs/physics-spec.md §4.3; STK literal is 0.5f at kart.cpp:L2951)
 }
 
+-- Reverse gear handling. Upstream never lets a wheel slip (stk_config.xml:L435), so backing up follows the steered
+-- wheels exactly; forward driving keeps the Pacejka curve above.
+KartTuning.reverse = {
+	lateralContactDamping = 0.2, -- lib/bullet/src/BulletDynamics/ConstraintSolver/btContactConstraint.cpp:L165
+	minSpeed = 0.2, -- src/karts/kart.cpp:L1838 (m/s; slower than this upstream reports speed 0)
+}
+
 -- Skidding / drift state machine & charge tiers
 KartTuning.skid = {
 	increase = 1.05, -- data/kart_characteristics.xml:L169

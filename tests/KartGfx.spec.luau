@@ -152,15 +152,26 @@ return {
 	{
 		name = "particle effects follow STK importance gating",
 		fn = function()
-			for _, kind in { "skid0", "skid1", "skid2", "nitro", "nitroSmoke", "zipper" } do
+			for _, kind in { "skid0", "skid1", "skid2", "nitro", "nitroSmoke", "zipper", "exhaust" } do
 				for _, isAI in { false, true } do
 					assert(not KartGfxMath.isEffectEnabled(kind, 0, isAI), kind .. " off at 0")
 					assert(KartGfxMath.isEffectEnabled(kind, 2, isAI), kind .. " on at 2")
 				end
 				assert(not KartGfxMath.isEffectEnabled(kind, 1, true), kind .. " AI at 1")
-				local important = kind ~= "nitroSmoke"
+				local important = kind ~= "nitroSmoke" and kind ~= "exhaust"
 				assert(KartGfxMath.isEffectEnabled(kind, 1, false) == important, kind .. " player at 1")
 			end
+		end,
+	},
+	{
+		name = "exhaust idles at full rate and yields to nitro, zipper and charged drift",
+		fn = function()
+			local idle = KartGfxConfig.kinds.exhaust.rateMax
+			assert(KartGfxMath.exhaustRate(0, 0, 0) == idle, "standing or cruising")
+			assert(KartGfxMath.exhaustRate(600, 0, 0) == 0, "nitro")
+			assert(KartGfxMath.exhaustRate(0, 800, 0) == 0, "zipper")
+			assert(KartGfxMath.exhaustRate(0, 0, 1) == 0, "charged drift")
+			assert(#KartGfxMath.anchorsFor("tux").exhaust == 2, "tux has two pipes")
 		end,
 	},
 	{

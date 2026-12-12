@@ -44,6 +44,12 @@ HeadlightState.DARK_TRACK_IDS = table.freeze({
 	fortmagma = true,
 })
 
+-- Dim scene.xml <sun>: both the brightest ambient and the brightest diffuse channel at or under these (0..255).
+-- Enclosed arenas such as the pipe-arena add-on (ambient 64 98 107, diffuse 165 167 87) are daytime upstream but
+-- render dark here, since nothing lights their insides except the ambient (docs/divergences.md).
+HeadlightState.DIM_AMBIENT_PEAK = 110
+HeadlightState.DIM_DIFFUSE_PEAK = 170
+
 local DEFAULT_COLOR = table.freeze({ 255, 245, 220 })
 
 -- Returns true if headlights should turn on automatically for `trackId` / `env` (kart_model.cpp:L533).
@@ -63,7 +69,7 @@ function HeadlightState.shouldAutoEnable(trackId: string?, env: { [string]: any 
 	if env ~= nil and type(env.ambient) == "table" and type(env.sunDiffuse) == "table" then
 		local ambMax = math.max(env.ambient[1] or 0, env.ambient[2] or 0, env.ambient[3] or 0)
 		local diffMax = math.max(env.sunDiffuse[1] or 0, env.sunDiffuse[2] or 0, env.sunDiffuse[3] or 0)
-		if ambMax <= 85 and diffMax <= 130 then
+		if ambMax <= HeadlightState.DIM_AMBIENT_PEAK and diffMax <= HeadlightState.DIM_DIFFUSE_PEAK then
 			return true
 		end
 	end

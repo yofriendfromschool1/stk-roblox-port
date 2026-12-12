@@ -710,6 +710,7 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 	if KartSolver.isDriverInputSuppressed(state) then
 		return events
 	end
+	TrackObjectWorld.carryKart(world, state)
 	-- Exact horizontal pre-reject: the kart footprint is a rectangle centred on `state.pos` (circumradius
 	-- reach) and the body's outline lies within `boundRadius` of `body.pos`, so shapes that overlap have centres
 	-- no further apart than the sum. Pairs beyond it skip `testContact` (and its per-call outline / hull
@@ -776,6 +777,108 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		table.insert(events, { body = body, nx = nxN, nz = nzN, depth = depth, effect = effect })
 	end
 	return events
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Moving decks
+-- ---------------------------------------------------------------------------------------------
+
+-- Upstream adds every kinematic mover to the Bullet world, so wheel rays hit it and the contact carries the kart
+-- (btKart.cpp:L366-L409 rays, physical_object.cpp:L668-L673). Here the wheels only see the track surfaces, so an
+-- animated box that only pushes (no explode / reset / flatten) also offers its top face to the rays and carries
+-- a kart standing on it (docs/divergences.md).
+local function isDeck(body: Body): boolean
+	return body.enabled
+		and body.anim ~= nil
+		and body.kind ~= "visual"
+		and body.shape ~= "sphere"
+		and not (body.explode or body.reset or body.flatten)
+end
+
+local function toBodyFrame(pos: Vec3, rot: Quat, p: Vec3): Vec3
+	return Math3D.quatRotateVec(Math3D.quatConjugate(rot), Math3D.sub(p, pos))
+end
+
+--- Nearest deck top face crossed by a downward ray, or nil. `dir` is a unit vector.
+function TrackObjectWorld.raycastDecks(world: World, origin: Vec3, dir: Vec3, length: number): KartSolver.RayHit?
+	if dir.y >= -1e-3 then
+		return nil
+	end
+	local best: KartSolver.RayHit? = nil
+	for _, body in world.collidable do
+		if not isDeck(body) then
+			continue
+		end
+		local dx, dz = body.pos.x - origin.x, body.pos.z - origin.z
+		local reach = body.boundRadius + length
+		if dx * dx + dz * dz > reach * reach then
+			continue
+		end
+		local o = toBodyFrame(body.pos, body.rot, origin)
+		local d = Math3D.quatRotateVec(Math3D.quatConjugate(body.rot), dir)
+		-- Only the local +Y face: a ray starting below it is inside or beside the box and hits nothing.
+		if d.y >= -1e-6 or o.y < body.half.y then
+			continue
+		end
+		local t = (body.half.y - o.y) / d.y
+		if t > length or (best ~= nil and t >= best.distance) then
+			continue
+		end
+		if math.abs(o.x + d.x * t) <= body.half.x and math.abs(o.z + d.z * t) <= body.half.z then
+			best = {
+				distance = t,
+				point = { x = origin.x + dir.x * t, y = origin.y + dir.y * t, z = origin.z + dir.z * t },
+				normal = Math3D.quatRotateVec(body.rot, { x = 0, y = 1, z = 0 }),
+			}
+		end
+	end
+	return best
+end
+
+--- `base` with the moving decks of `getWorld()` added to its raycast. The getter is read on every ray because a
+--- race restart builds a new world.
+function TrackObjectWorld.wrapQuery(base: KartSolver.WorldQuery, getWorld: () -> World): KartSolver.WorldQuery
+	local wrapped = table.clone(base) :: any
+	wrapped.raycast = function(origin: Vec3, dir: Vec3, length: number): KartSolver.RayHit?
+		local hit = base.raycast(origin, dir, length)
+		local deck = TrackObjectWorld.raycastDecks(getWorld(), origin, dir, if hit ~= nil then hit.distance else length)
+		return deck or hit
+	end
+	return wrapped
+end
+
+--- Moves a grounded kart standing on a deck by the deck's motion since the previous tick. A pure function of the
+--- kart pose and the mover tick, so client prediction and server agree without extra state.
+function TrackObjectWorld.carryKart(world: World, state: KartSolver.KartState)
+	local tick = world.moverTick
+	if tick <= 0 or not state.isOnGround then
+		return
+	end
+	local tuning = TrackObjectTuning.object
+	for _, body in world.collidable do
+		if not isDeck(body) then
+			continue
+		end
+		local dx, dz = body.pos.x - state.pos.x, body.pos.z - state.pos.z
+		local reach = body.boundRadius + tuning.DECK_CARRY_REACH_M
+		if dx * dx + dz * dz > reach * reach then
+			continue
+		end
+		local prevPos, prevRot = moverBodyPose(body, ThreeDAnimation.ticksToTime(tick - 1))
+		local at = toBodyFrame(prevPos, prevRot, state.pos)
+		local height = at.y - body.half.y
+		if
+			math.abs(at.x) <= body.half.x
+			and math.abs(at.z) <= body.half.z
+			and height >= -tuning.DECK_CARRY_BELOW_M
+			and height <= tuning.DECK_CARRY_ABOVE_M
+		then
+			local turn = Math3D.quatMul(body.rot, Math3D.quatConjugate(prevRot))
+			state.pos = Math3D.add(body.pos, Math3D.quatRotateVec(body.rot, at))
+			state.rot = Math3D.quatNormalize(Math3D.quatMul(turn, state.rot))
+			return
+		end
+	end
 end
 
 -- ---------------------------------------------------------------------------------------------

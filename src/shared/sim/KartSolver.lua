@@ -1413,8 +1413,10 @@ local function resolveSkidControl(state: KartState, input: KartInput): SkidContr
 	end
 end
 
--- Speed-indexed maximum wheel steer angle (src/karts/kart.cpp:L912-L924)
-local function getMaxSteerAngle(profile: KartTuning.KartProfile, speedAbs: number): number
+-- Speed-indexed maximum wheel steer angle (src/karts/kart.cpp:L912-L924). `speed` is SIGNED, as upstream passes
+-- m_speed (kart.hpp:L381): a negative value is below the table's first entry, so InterpolationArray::get returns the
+-- tightest angle (src/utils/interpolation_array.hpp:L103-L104). Reverse steering is therefore never speed-damped.
+local function getMaxSteerAngle(profile: KartTuning.KartProfile, speed: number): number
 	local tbl = profile.turnRadius
 	local n = #tbl
 	if n == 0 then
@@ -1423,16 +1425,16 @@ local function getMaxSteerAngle(profile: KartTuning.KartProfile, speedAbs: numbe
 	local function entryAngle(idx: number): number
 		return math.sin(1.0 / tbl[idx][2]) * profile.wheelBase
 	end
-	if speedAbs <= tbl[1][1] then
+	if speed <= tbl[1][1] then
 		return entryAngle(1)
 	end
 	for i = 2, n do
-		if speedAbs <= tbl[i][1] then
+		if speed <= tbl[i][1] then
 			local x0 = tbl[i - 1][1]
 			local x1 = tbl[i][1]
 			local a0 = entryAngle(i - 1)
 			local a1 = entryAngle(i)
-			local t = (speedAbs - x0) / (x1 - x0)
+			local t = (speed - x0) / (x1 - x0)
 			return a0 + (a1 - a0) * t
 		end
 	end
@@ -2183,7 +2185,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 	MaxSpeed.update(state.maxSpeedState, 0, state.isOnGround)
 
 	-- Front wheel steer angle from speed-indexed R(v) * skidding.steeringFraction (kart.cpp:L2649-L2651)
-	local frontSteerAngle = getMaxSteerAngle(profile, math.abs(rawSignedSpeed)) * state.skid.steeringFraction
+	local frontSteerAngle = getMaxSteerAngle(profile, rawSignedSpeed) * state.skid.steeringFraction
 	state.frontSteerAngleRad = frontSteerAngle
 
 	-- 4. Powertrain: gears, nitro engineMult, air drag, brakes, reverse, parking brake (kart.cpp:L2779-L2893)
@@ -2331,6 +2333,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 	local knockbackGrip = if state.timedImpulseTicks > 0 then 0.0 else 1.0
 	local totalBrakeStopNeeded = 0.0
 	local totalBrakeDesired = 0.0
+	local isReversing = rawSignedSpeed < -KartTuning.reverse.minSpeed
 
 	for i = 1, 4 do
 		local w = state.wheels[i]
@@ -2404,7 +2407,12 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 
 			-- Lateral impulse from Pacejka-lite curve with per-wheel stop cap
 			local jLat = 0.0
-			if alpha ~= 0 and gEff > 0 and w.suspensionForce > 0 then
+			if isReversing and gEff > 0 and w.suspensionForce > 0 then
+				-- Upstream's no-slip side constraint (see KartTuning.reverse): without it the full reverse steer angle
+				-- saturates the Pacejka curve and the kart spins out instead of following the front wheels.
+				local effInvMass = computeEffectiveInvMass(state, relLat, axle)
+				jLat = -vLat * KartTuning.reverse.lateralContactDamping * math.min(gEff, 1.0) / effInvMass
+			elseif alpha ~= 0 and gEff > 0 and w.suspensionForce > 0 then
 				local mu = math.abs(KartSolver.evaluateLateralGrip(alpha))
 				local fLat = -Math3D.sign(vLat) * mu * gEff * w.suspensionForce
 				local effInvMass = computeEffectiveInvMass(state, relLat, axle)

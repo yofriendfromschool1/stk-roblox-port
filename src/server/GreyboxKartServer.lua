@@ -639,7 +639,14 @@ function GreyboxKartServer.start()
 	local surfacesFolder, arenaPrimaryPart = loadTrackGeometry(activeTrack.trackId)
 	Workspace:SetAttribute("OpenKartActiveTrack", activeTrack.trackId)
 	Workspace:SetAttribute("OpenKartRaceStartTime", Workspace:GetServerTimeNow())
-	local worldQuery = RobloxWorldQuery.create(surfacesFolder)
+	-- Movers and movables of the current race; declared here so the wheel rays can see moving decks.
+	local trackObjectWorld = TrackObjectWorld.create({})
+	local function createWorldQuery(): KartSolver.WorldQuery
+		return TrackObjectWorld.wrapQuery(RobloxWorldQuery.create(surfacesFolder), function()
+			return trackObjectWorld
+		end)
+	end
+	local worldQuery = createWorldQuery()
 	local loadedTrackId = activeTrack.trackId
 	local geometryLoading = false
 
@@ -775,8 +782,7 @@ function GreyboxKartServer.start()
 
 	local itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
 	local flyableWorld = Flyable.createWorld()
-	local trackObjectWorld =
-		TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed, sessionConfig.raceType)
+	trackObjectWorld = TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed, sessionConfig.raceType)
 	local trackTriggerWorld = CheckTrigger.create(activeTrack.actionTriggers)
 	local dummyEnabled = true
 	local dummyState =
@@ -1079,7 +1085,7 @@ function GreyboxKartServer.start()
 		geometryLoading = true
 		local ok, err = pcall(function()
 			surfacesFolder, arenaPrimaryPart = loadTrackGeometry(trackId)
-			worldQuery = RobloxWorldQuery.create(surfacesFolder)
+			worldQuery = createWorldQuery()
 			loadedTrackId = if Workspace:FindFirstChild(GreyboxProtocol.ARENA_NAME) then "openkart_arena" else trackId
 		end)
 		geometryLoading = false

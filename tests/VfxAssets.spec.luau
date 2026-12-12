@@ -25,7 +25,10 @@ return {
 		name = "every effect texture resolves",
 		fn = function()
 			for name, kind in KartGfxConfig.kinds do
-				assert(VfxAssets.get(kind.texture) ~= "", name)
+				-- Engine built-ins (rbxasset://) are used as-is and have no uploaded id.
+				if string.sub(kind.texture, 1, 11) ~= "rbxasset://" then
+					assert(VfxAssets.get(kind.texture) ~= "", name)
+				end
 			end
 			local params = SlipstreamVfxMath.evaluate(nil)
 			assert(VfxAssets.get(params.stream.texture) ~= "", "stream")

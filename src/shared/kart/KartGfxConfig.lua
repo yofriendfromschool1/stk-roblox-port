@@ -1,17 +1,17 @@
 --!strict
 -- src/shared/kart/KartGfxConfig.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from data/gfx/{skid0,skid1,skid2,nitro,nitro-smoke,zipper_fire}.xml,
+-- ported from data/gfx/{skid0,skid1,skid2,nitro,nitro-smoke,zipper_fire,kart_exhaust}.xml,
 -- src/karts/kart_gfx.cpp:L56-L129, L460-L510, src/karts/skidding.cpp:L264-L312, L536-L581,
 -- data/kart_characteristics.xml:L174 (STK 1.5)
 -- Particle kinds, kart GFX lights and timing constants. Values are copied verbatim from upstream:
 -- lengths in metres, lifetimes in milliseconds, velocity in metres per millisecond (STK space,
 -- +Z forward). Blend modes come from textures/materials.xml (rev 18627).
 
-export type ParticleKindName = "skid0" | "skid1" | "skid2" | "nitro" | "nitroSmoke" | "zipper"
+export type ParticleKindName = "skid0" | "skid1" | "skid2" | "nitro" | "nitroSmoke" | "zipper" | "exhaust"
 
 export type ParticleKind = {
-	texture: string, -- key in VfxAssets.textures
+	texture: string, -- key in VfxAssets.textures, or a built-in rbxasset:// path
 	rateMin: number,
 	rateMax: number,
 	decayRate: number, -- particles/s lost per second
@@ -27,6 +27,7 @@ export type ParticleKind = {
 	box: { number }?, -- box emitter size; nil for the 3 cm sphere emitters
 	additive: boolean,
 	important: boolean, -- kart_gfx.cpp:L112-L129
+	opacity: number?, -- peak particle opacity on top of the texture alpha; nil means 1
 }
 
 local KartGfxConfig = {}
@@ -125,6 +126,28 @@ KartGfxConfig.kinds = table.freeze({
 		box = { 0.35, 0.2, 0.2 },
 		additive = false,
 		important = false,
+	}),
+	-- data/gfx/kart_exhaust.xml, emitted while driving or idling (kart_gfx.cpp:L124-L129, L490-L492).
+	-- Upstream picks each particle's grey at random from black..white; one mid grey and a low opacity stand in
+	-- (docs/divergences.md).
+	exhaust = kind({
+		texture = "rbxasset://textures/particles/smoke_main.dds", -- engine built-in, nothing to upload
+		rateMin = 200,
+		rateMax = 300,
+		decayRate = 0,
+		lifetimeMinMs = 10,
+		lifetimeMaxMs = 40,
+		sizeMin = 0.05,
+		sizeMax = 0.1,
+		sizeIncrease = 5,
+		spreadDeg = 2,
+		velocity = { 0, 0.005, -0.01 },
+		colorMin = { 128, 128, 128 },
+		colorMax = { 128, 128, 128 },
+		box = { 0.05, 0.05, 0.1 },
+		additive = false,
+		important = false,
+		opacity = 0.4,
 	}),
 	zipper = kind({
 		texture = "zipper-particle.png",

@@ -704,6 +704,28 @@ class OrientationAndPlacement(unittest.TestCase):
         self.assertEqual(prop["mesh"], "Lib_palm_00_leaf", "instances share one uploaded mesh")
 
 
+class TrackLocalTexturesShadowSharedMaterials(unittest.TestCase):
+    def test_a_track_shipping_its_own_snow_png_is_not_slowed_by_the_shared_entry(self) -> None:
+        from tools.stk2rbx.track_emit import load_material_flags
+
+        with tempfile.TemporaryDirectory() as td:
+            assets = Path(td) / "assets"
+            (assets / "textures").mkdir(parents=True)
+            (assets / "textures" / "materials.xml").write_text(
+                '<materials><material name="snow.png" max-speed="0.4"/><material name="grass.png" max-speed="0.6"/>'
+                "</materials>",
+                encoding="utf-8",
+            )
+            track = Path(td) / "usc"
+            track.mkdir()
+            (track / "snow.png").write_bytes(b"x")
+            (track / "materials.xml").write_text('<materials><material name="ice.png" reset="Y"/></materials>', "utf-8")
+            table = load_material_flags(track, assets)
+        self.assertNotIn("snow.png", table)
+        self.assertEqual(table["grass.png"].max_speed_fraction, 0.6)
+        self.assertTrue(table["ice.png"].reset)
+
+
 class SharedTexturesAndHiddenMaterials(unittest.TestCase):
     def _repo_with_ledger(self, tmp: str) -> Path:
         repo = Path(tmp) / "repo"

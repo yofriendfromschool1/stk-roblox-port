@@ -24,6 +24,7 @@ export type KartAnchors = {
 	-- Centres of the emitter volumes. Index 1 is NITRO1 / NITROSMOKE1, index 2 the second of each.
 	nitroFlame: { Vec3 },
 	nitroSmoke: { Vec3 },
+	exhaust: { Vec3 }, -- empty when kart.xml has no <exhaust>
 	zipper: Vec3,
 	nitroLight: Vec3,
 	skidLight: Vec3,
@@ -78,6 +79,7 @@ function KartGfxMath.anchorsFor(kartId: string): KartAnchors
 
 	local flameBox = assert(KartGfxConfig.kinds.nitro.box, "nitro box")
 	local smokeBox = assert(KartGfxConfig.kinds.nitroSmoke.box, "nitro-smoke box")
+	local exhaustBox = assert(KartGfxConfig.kinds.exhaust.box, "exhaust box")
 	local zipperBox = assert(KartGfxConfig.kinds.zipper.box, "zipper box")
 
 	-- The +0.6 delta cancels the box offset, so a box ends at the emitter point and extends backwards.
@@ -108,6 +110,8 @@ function KartGfxMath.anchorsFor(kartId: string): KartAnchors
 		-- NITRO1 = emitter a, NITRO2 = b; NITROSMOKE1 = b, NITROSMOKE2 = a (kart_gfx.cpp:L112-L115)
 		nitroFlame = { boxCentre(emitterA, flameBox), boxCentre(emitterB, flameBox) },
 		nitroSmoke = { boxCentre(emitterB, smokeBox), boxCentre(emitterA, smokeBox) },
+		-- EXHAUST1 = emitter a, EXHAUST2 = b, on the nitro emitter points (kart_gfx.cpp:L124-L129)
+		exhaust = if data.hasExhaust then { boxCentre(emitterA, exhaustBox), boxCentre(emitterB, exhaustBox) } else {},
 		zipper = Math3D.vec3(0, data.height * 0.35, zipperZ),
 		nitroLight = Math3D.vec3(0, nitroLight.height, data.length * 0.5 + nitroLight.behind),
 		skidLight = Math3D.vec3(0, skidLight.height, data.length * 0.5 + skidLight.behind),
@@ -193,6 +197,15 @@ function KartGfxMath.nitroRates(nitroActive: boolean, speed: number, engineMaxSp
 		smoke.rateMin + frac * (smoke.rateMax - smoke.rateMin)
 end
 
+-- STK never stops the exhaust (kart_gfx.cpp:L490-L492, relative rate 1 = the maximum). It is held back here while
+-- the nitro flame, zipper fire or charged drift sparks are showing, so the boost effect reads on its own.
+function KartGfxMath.exhaustRate(flameRate: number, zipperRate: number, skidLevel: number): number
+	if flameRate > 0 or zipperRate >= 1 or skidLevel >= 1 then
+		return 0
+	end
+	return KartGfxConfig.kinds.exhaust.rateMax
+end
+
 -- Zipper fire: set to 800/s when triggered, decaying 800/s per second (zipper_fire.xml),
 -- and held at 9/s while a slipstream bonus is ready.
 function KartGfxMath.zipperRate(previous: number, dt: number, triggered: boolean, slipstreamReady: boolean): number
@@ -244,6 +257,10 @@ function KartGfxMath.particleCurves(kindName: string): ParticleCurves
 		local t = fadeStart + KartGfxConfig.ALPHA_FADE_SPAN * step / 4
 		local alpha = if step == 4 then 0 else KartGfxMath.particleAlpha(t)
 		table.insert(transparency, { if step == 4 then 1 else t, 1 - alpha })
+	end
+	local opacity = def.opacity or 1
+	for _, key in transparency do
+		key[2] = 1 - (1 - key[2]) * opacity
 	end
 
 	return {

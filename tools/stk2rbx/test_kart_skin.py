@@ -319,6 +319,38 @@ class TestTuxSkinnedExport(unittest.TestCase):
         self.assertEqual(text.count("\t\t["), len(self.table.tracks) + len(self.table.parts))
 
 
+class TestUnweightedVerticesStayStill(unittest.TestCase):
+    def test_vertices_without_bones_bind_to_a_motionless_joint_not_the_first_one(self) -> None:
+        from .kart_skin import STATIC_JOINT_NAME, KartRig, SubmeshRig, build_part_skin, has_unweighted, local_skin_rows
+        from .kart_skin import JointTable, RigidWorld
+
+        joints = JointTable(
+            arms=[],
+            names=["SteeringArm"],
+            parents=[-1],
+            arm_of=[0],
+            local_of=[0],
+            bind_world=[RigidWorld(rot=(0.0, 0.0, 0.0, 1.0), loc=(0.0, 1.0, 0.0), scale=1.0)],
+        )
+        none = ((-1, -1, -1, -1), (0.0, 0.0, 0.0, 0.0))  # liz.spm's hull vertices
+        rig = KartRig(
+            kart_id="t",
+            joints=joints,
+            skin=[((0, -1, -1, -1), (1.0, 0.0, 0.0, 0.0)), none],
+            positions_stk=[(0.0, 0.0, 0.0)] * 2,
+            frames={},
+            fps=25.0,
+            submeshes={0: SubmeshRig(index=0, vertex_start=0, vertex_count=2, moving=1, steer_weight=0.0)},
+            moving_positions={},
+        )
+        self.assertTrue(has_unweighted(rig, [0]))
+        skin = build_part_skin(rig, [0], static=True)
+        self.assertEqual(skin.names, ["SteeringArm", STATIC_JOINT_NAME])
+        rows = local_skin_rows(rig, 0, skin)
+        self.assertEqual(rows[0][0][0], 0)
+        self.assertEqual(rows[1], ((1, 0, 0, 0), (1.0, 0.0, 0.0, 0.0)))
+
+
 class TestWriteSkinnedGlbGuards(unittest.TestCase):
     def test_skinned_part_needs_skin_rows(self) -> None:
         sub = convert_submesh_to_rbx(

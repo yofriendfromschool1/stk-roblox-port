@@ -80,6 +80,11 @@ TrackObjectTuning.object = table.freeze({
 	-- OpenKart-only contact tolerances (no upstream equivalent; Bullet resolves contacts in 3-D):
 	-- a kart this far above an object's top is driving over it rather than into it.
 	STEP_OVER_CLEARANCE_M = 0.2,
+	-- A grounded kart whose origin is within this height band of a mover's top face rides it (the origin rests
+	-- about 0.29 m above the ground); the reach pads the broad-phase circle.
+	DECK_CARRY_BELOW_M = 0.1,
+	DECK_CARRY_ABOVE_M = 0.7,
+	DECK_CARRY_REACH_M = 1.0,
 	MIN_VERTICAL_OVERLAP_M = 0.05,
 	-- Horizontal penetration below this is treated as touching.
 	CONTACT_TOLERANCE_M = 0.0,

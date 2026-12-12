@@ -18,7 +18,8 @@ local TrackObjectRestPose = require(Shared.track.TrackObjectRestPose)
 local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
--- Survives `reset`: keyed weakly by part instance, so a freshly cloned track model captures fresh rest poses.
+-- Survives `reset` for as long as the same track model is shown; a freshly cloned one captures fresh rest poses.
+local restModel: Instance? = nil
 local restPoses = TrackObjectRestPose.create()
 
 type PartEntry = {
@@ -52,6 +53,10 @@ end
 local function collect(state: State, world: TrackObjectWorld.World, model: Instance)
 	table.clear(state.parts)
 	state.model = model
+	if restModel ~= model then
+		restModel = model
+		restPoses = TrackObjectRestPose.create()
+	end
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			local id = d:GetAttribute("TrackObjectId")

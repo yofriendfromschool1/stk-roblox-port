@@ -243,6 +243,16 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
+		name = "HeadlightState: a dim daytime add-on arena turns headlights on, a bright-sun one does not",
+		fn = function()
+			local pipeArena = { isDuringDay = true, ambient = { 64, 98, 107 }, sunDiffuse = { 165, 167, 87 } }
+			assert(HeadlightState.shouldAutoEnable("addon_pipe_arena", pipeArena), "pipe-arena")
+			local sunny = { isDuringDay = true, ambient = { 85, 85, 85 }, sunDiffuse = { 255, 255, 255 } }
+			assert(not HeadlightState.shouldAutoEnable("addon_sunny", sunny), "full sun stays off")
+			assert(not HeadlightState.shouldAutoEnable("addon_bare", { isDuringDay = true }), "no <sun> node")
+		end,
+	},
+	{
 		name = "HeadlightState is 100% automatic per track lighting (dark/night ON, daylight OFF, zero manual toggle)",
 		fn = function()
 			check(

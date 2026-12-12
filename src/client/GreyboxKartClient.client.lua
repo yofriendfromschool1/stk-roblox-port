@@ -318,7 +318,9 @@ local function resolveWorldQuery(): KartSolver.WorldQuery?
 	local arena = if activeModel then activeModel else Workspace:FindFirstChild(GreyboxProtocol.ARENA_NAME)
 	local surfaces = if arena then arena:FindFirstChild("Surfaces") else nil
 	if surfaces then
-		cachedWorldQuery = RobloxWorldQuery.create(surfaces)
+		cachedWorldQuery = TrackObjectWorld.wrapQuery(RobloxWorldQuery.create(surfaces), function()
+			return localTrackObjects
+		end)
 	end
 	return cachedWorldQuery
 end

@@ -12,6 +12,8 @@ local suites = {
 	{ name = "SnapshotThrottle", tests = require("./SnapshotThrottle.spec") },
 	{ name = "BallCam", tests = require("./BallCam.spec") },
 	{ name = "ArenaGraph", tests = require("./ArenaGraph.spec") },
+	{ name = "ArenaNavGen", tests = require("./ArenaNavGen.spec") },
+	{ name = "MovingDeck", tests = require("./MovingDeck.spec") },
 	{ name = "SoccerBall", tests = require("./SoccerBall.spec") },
 	{ name = "SoccerWorld", tests = require("./SoccerWorld.spec") },
 	{ name = "BattleModes", tests = require("./BattleModes.spec") },

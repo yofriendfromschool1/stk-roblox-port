@@ -611,17 +611,24 @@ def _main_mesh_name(track_dir: Path, scene_root: ET.Element) -> str:
 def load_material_flags(
     track_dir: Path, assets_root: Optional[Path], library_names: Sequence[str] = ()
 ) -> dict[str, Any]:
-    """Merged materials.xml table: global textures < library < track (STK Material lookup order)."""
+    """Merged materials.xml table: global textures < library < track (STK Material lookup order).
+
+    A material is matched by the texture's full path (material_manager.cpp:L100-L124), and a model loads the file
+    beside it when there is one (sp_mesh_loader.cpp:L147-L153). So the shared textures/materials.xml entry does not
+    apply to a track that ships its own file of that name: the `usc19` add-on's own snow.png road is not slow snow.
+    """
     table: dict[str, Any] = {}
-    sources: list[Path] = []
+    local = {f.name.lower() for f in track_dir.iterdir() if f.is_file()} if track_dir.is_dir() else set()
+    sources: list[tuple[Path, set[str]]] = []
     if assets_root is not None:
-        sources.append(assets_root / "textures" / "materials.xml")
-        sources.extend(assets_root / "library" / n / "materials.xml" for n in library_names)
-    sources.append(track_dir / "materials.xml")
-    for src in sources:
+        sources.append((assets_root / "textures" / "materials.xml", local))
+        sources.extend((assets_root / "library" / n / "materials.xml", set()) for n in library_names)
+    sources.append((track_dir / "materials.xml", set()))
+    for src, shadowed in sources:
         if src.is_file():
             for m in parse_materials_xml(src):
-                table[m.name.lower()] = m
+                if m.name.lower() not in shadowed:
+                    table[m.name.lower()] = m
     return table
 
 

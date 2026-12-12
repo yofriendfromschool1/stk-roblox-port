@@ -49,6 +49,7 @@ export type KartGfx = {
 	skidKind: string,
 	flameEmitters: { ParticleEmitter },
 	smoke: { BoxEmitter },
+	exhaust: { BoxEmitter },
 	zipper: BoxEmitter,
 	zipperRate: number,
 	nitroLight: PointLight,
@@ -79,7 +80,9 @@ local function applyKind(emitter: ParticleEmitter, kindName: string)
 		table.insert(color, ColorSequenceKeypoint.new(key[1], Color3.fromRGB(key[2], key[3], key[4])))
 	end
 
-	emitter.Texture = VfxAssets.get(def.texture)
+	emitter.Texture = if string.sub(def.texture, 1, 11) == "rbxasset://"
+		then def.texture
+		else VfxAssets.get(def.texture)
 	emitter.Lifetime = NumberRange.new(curves.lifetimeMin, curves.lifetimeMax)
 	emitter.Speed = NumberRange.new(Units.metersToStuds(curves.speed))
 	emitter.SpreadAngle = Vector2.new(curves.spreadDeg, curves.spreadDeg)
@@ -160,6 +163,10 @@ function KartGfx.create(model: Model, chassisRoot: BasePart, chassisLocalCf: CFr
 	for i, anchor in anchors.nitroSmoke do
 		table.insert(smoke, boxEmitter("NitroSmoke" .. i, "nitroSmoke", anchor))
 	end
+	local exhaust = {}
+	for i, anchor in anchors.exhaust do
+		table.insert(exhaust, boxEmitter("Exhaust" .. i, "exhaust", anchor))
+	end
 	local zipper = boxEmitter("ZipperFire", "zipper", anchors.zipper)
 
 	local function light(name: string, kind: string, position: Vector3): PointLight
@@ -182,6 +189,7 @@ function KartGfx.create(model: Model, chassisRoot: BasePart, chassisLocalCf: CFr
 		skidKind = "skid0",
 		flameEmitters = flameEmitters,
 		smoke = smoke,
+		exhaust = exhaust,
 		zipper = zipper,
 		zipperRate = 0,
 		nitroLight = light("NitroLight", "nitro", toVector3(anchors.nitroLight)),
@@ -238,6 +246,9 @@ function KartGfx.update(gfx: KartGfx, kartOriginCf: CFrame, input: FrameInput, d
 	for _, box in gfx.smoke do
 		box.part.CFrame = kartOriginCf * box.localCf
 	end
+	for _, box in gfx.exhaust do
+		box.part.CFrame = kartOriginCf * box.localCf
+	end
 	gfx.zipper.part.CFrame = kartOriginCf * gfx.zipper.localCf
 
 	-- Skid sparks: one emitter per rear wheel whose particle kind follows the bonus level.
@@ -278,6 +289,12 @@ function KartGfx.update(gfx: KartGfx, kartOriginCf: CFrame, input: FrameInput, d
 	gfx.zipperRate = KartGfxMath.zipperRate(gfx.zipperRate, dt, input.zipperTriggered, input.slipstreamReady)
 	setEmitter(gfx.zipper.emitter, gfx.zipperRate, KartGfxMath.isEffectEnabled("zipper", particles, isAI))
 
+	local exhaustRate = KartGfxMath.exhaustRate(flameRate, gfx.zipperRate, skid.level)
+	local exhaustAllowed = KartGfxMath.isEffectEnabled("exhaust", particles, isAI)
+	for _, box in gfx.exhaust do
+		setEmitter(box.emitter, exhaustRate, exhaustAllowed)
+	end
+
 	-- Skid marks are drawn at every graphics level (kart.cpp:L3030-L3034, L3371-L3386).
 	local contacts = nil
 	local raycast = input.raycast
@@ -309,6 +326,10 @@ function KartGfx.reset(gfx: KartGfx)
 		emitter:Clear()
 	end
 	for _, box in gfx.smoke do
+		box.emitter.Enabled = false
+		box.emitter:Clear()
+	end
+	for _, box in gfx.exhaust do
 		box.emitter.Enabled = false
 		box.emitter:Clear()
 	end
