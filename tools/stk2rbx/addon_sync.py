@@ -98,6 +98,7 @@ DEFAULT_BLOCK_KEYWORDS = [
     "mickey", "star wars", "starwars", "marvel", "minecraft", "fortnite", "donkey kong", "kirby",
     "crash bandicoot", "playstation", "xbox", "coca-cola", "pepsi", "mcdonald", "ferrari", "lamborghini",
     "hello kitty", "spongebob", "simpsons", "harry potter", "lego", "transformers", "pacman", "pac-man",
+    "pizza tower",
 ]
 
 # Text that must never reach a Roblox surface (src/shared/addons/AddonCatalog.lua enforces the same at runtime).

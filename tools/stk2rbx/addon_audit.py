@@ -132,6 +132,7 @@ HARD_KEYWORDS = {
         "game franchise / character",
     ),
     **dict.fromkeys(["stallman"], "real person (name, likeness)"),
+    **dict.fromkeys(["pizza tower"], "game franchise (sprites)"),
     # Purged 2026-12-12: these published kart ports turned out to be copies of copyrighted vehicles (their exact ids are
     # also in addons_blocklist.json blocked_ids). "lightning" alone is an ordinary word, so only the id and the full
     # character name ("lightning mcqueen", above) block it.

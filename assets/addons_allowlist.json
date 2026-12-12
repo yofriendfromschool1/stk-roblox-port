@@ -65,6 +65,76 @@
       "tos_verified": true,
       "license": "CC-BY-4.0",
       "auto_update": true
+    },
+    "usc19": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "a-race-in-the-sky": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "what-a-great-game": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "extreme-run": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "sky-city": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "j-plaza": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC-BY-3.0",
+      "auto_update": true
+    },
+    "pipe-arena": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "marcel-s-fun-house": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "gogi-kavaro": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "kart-corner": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "antarticy": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "liz": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "astronaut": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "mini-tank_1": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
     }
   }
 }
