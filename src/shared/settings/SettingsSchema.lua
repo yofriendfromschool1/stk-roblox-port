@@ -54,6 +54,7 @@ export type GraphicsSettings = {
 	particles: number, -- 0 Disabled / 1 Important only / 2 Enabled
 	geometryDetail: number, -- 0..5 Very Low .. Ultra
 	kartHighlight: boolean, -- OpenKart-only kart rim outline; not part of the effects presets
+	kartAnimations: boolean, -- OpenKart-only: driver / steering Bone animation; independent of the effects presets
 }
 
 export type GfxPreset = {
@@ -355,6 +356,7 @@ function SettingsSchema.defaultGraphics(): GraphicsSettings
 		particles = 2,
 		geometryDetail = 0,
 		kartHighlight = false,
+		kartAnimations = true, -- on at the default (High) level; low-end devices can switch it off independently
 	}
 	copyPresetInto(gfx, SettingsSchema.DEFAULT_GFX_LEVEL)
 	return gfx
@@ -499,6 +501,7 @@ local function readGraphics(out: GraphicsSettings, gfx: any): ()
 	out.particles = clampInt(gfx.particles, 0, 2, out.particles)
 	out.geometryDetail = clampInt(gfx.geometryDetail, 0, 5, out.geometryDetail)
 	out.kartHighlight = readBool(gfx.kartHighlight, out.kartHighlight)
+	out.kartAnimations = readBool(gfx.kartAnimations, out.kartAnimations)
 	normalizeGraphics(out)
 end
 

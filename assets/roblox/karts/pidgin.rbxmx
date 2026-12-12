@@ -103,10 +103,19 @@
         <Vector3 name="InitialSize"><X>0.2484</X><Y>0.0533</Y><Z>0.0601</Z></Vector3>
         <Vector3 name="size"><X>0.2484</X><Y>0.0533</Y><Z>0.0601</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>0.01121</X><Y>0.25112</Y><Z>-0.30005</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <bool name="DoubleSided">true</bool>
+        <bool name="CastShadow">false</bool>
         <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzg2ODgzNTExNzgyNzEwBwAAAEdsYkZpbGUCDwAAAHBpZGdpbl9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAIQAAAAcGlkZ2lud2luZG93LnBuZwsAAABWZXJ0ZXhDb3VudAYAAAAAAAAkQA0AAABUcmlhbmdsZUNvdW50BgAAAAAAABBADgAAAEltcG9ydEZsaXBZMTgwAwEJAAAATG9jYWxQb3NYBqHzGrtE9YY/CQAAAExvY2FsUG9zWQb8xteeWRLQPwkAAABMb2NhbFBvc1oGFYxK6gQ0078=</BinaryString>
       </Properties>
+      <Item class="SurfaceAppearance" referent="RBX8">
+        <Properties>
+          <string name="Name">SurfaceAppearance</string>
+          <token name="AlphaMode">1</token>
+          <Content name="ColorMap"><url>rbxassetid://78579162063619</url></Content>
+        </Properties>
+      </Item>
     </Item>
-    <Item class="MeshPart" referent="RBX8">
+    <Item class="MeshPart" referent="RBX9">
       <Properties>
         <string name="Name">Body_4</string>
         <bool name="Anchored">true</bool>
@@ -122,10 +131,19 @@
         <Vector3 name="InitialSize"><X>0.7538</X><Y>0.05</Y><Z>0.1433</Z></Vector3>
         <Vector3 name="size"><X>0.7538</X><Y>0.05</Y><Z>0.1433</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>0.00932</X><Y>0.45791</Y><Z>0.54142</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <bool name="DoubleSided">true</bool>
+        <bool name="CastShadow">false</bool>
         <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc5ODQ0ODQwOTUwNTQzCwAAAEthcnRTa2lubmVkAwENAAAAS2FydEJvbmVDb3VudAYAAAAAAADwPxAAAABLYXJ0TW9kZWxBc3NldElkAg8AAAAxMTMwNzM5OTc0OTE2NDIHAAAAR2xiRmlsZQIPAAAAcGlkZ2luX2JvZHkuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAhkAAABzdGt0ZXhfYXp0ZWtGZWF0aGVyX2EucG5nCwAAAFZlcnRleENvdW50BgAAAAAAYJFADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAoEAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGg/qWOV0Wgz8JAAAATG9jYWxQb3NZBh+6oL5lTt0/CQAAAExvY2FsUG9zWgZszywJUFPhPw==</BinaryString>
       </Properties>
+      <Item class="SurfaceAppearance" referent="RBX10">
+        <Properties>
+          <string name="Name">SurfaceAppearance</string>
+          <token name="AlphaMode">1</token>
+          <Content name="ColorMap"><url>rbxassetid://126654675328271</url></Content>
+        </Properties>
+      </Item>
     </Item>
-    <Item class="MeshPart" referent="RBX9">
+    <Item class="MeshPart" referent="RBX11">
       <Properties>
         <string name="Name">Body_Steering</string>
         <bool name="Anchored">true</bool>
@@ -144,7 +162,7 @@
         <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc1MjI3MDI5NTAzNDcxBwAAAEdsYkZpbGUCDwAAAHBpZGdpbl9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAIJAAAAd2hlZWwucG5nCwAAAFZlcnRleENvdW50BgAAAAAAAF9ADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAZkAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGWtjTDn9Nhj8JAAAATG9jYWxQb3NZBgk4hCo1e8g/CQAAAExvY2FsUG9zWgaZgcr49xnjPw==</BinaryString>
       </Properties>
     </Item>
-    <Item class="MeshPart" referent="RBX10">
+    <Item class="MeshPart" referent="RBX12">
       <Properties>
         <string name="Name">WheelFrontLeft</string>
         <bool name="Anchored">true</bool>
@@ -163,7 +181,7 @@
         <BinaryString name="AttributesSerialize">DgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzMDAzMzg5MDI0NDY0MgcAAABHbGJGaWxlAhQAAAB3aGVlbC1mcm9udC1sZWZ0LmdsYgsAAABWZXJ0ZXhDb3VudAYAAAAAAByTQA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgJVACQAAAE1hdGVyaWFscwIJAAAAd2hlZWwucG5nCQAAAExvY2FsUG9zWAaTqYJRSZ3UvwkAAABMb2NhbFBvc1kGio7k8h/Svz8JAAAATG9jYWxQb3NaBjEIrBxaZNO/CQAAAFdoZWVsU2xvdAIKAAAAZnJvbnQtbGVmdAwAAABXaGVlbE9yaWdpblgGk6mCUUmd1L8MAAAAV2hlZWxPcmlnaW5ZBoqO5PIf0r8/DAAAAFdoZWVsT3JpZ2luWgYxCKwcWmTTvxAAAABXaGVlbFJhZGl1c1N0dWRzBnDOiNLe4Ls/DgAAAEltcG9ydEZsaXBZMTgwAwE=</BinaryString>
       </Properties>
     </Item>
-    <Item class="MeshPart" referent="RBX11">
+    <Item class="MeshPart" referent="RBX13">
       <Properties>
         <string name="Name">WheelFrontRight</string>
         <bool name="Anchored">true</bool>
@@ -182,7 +200,7 @@
         <BinaryString name="AttributesSerialize">DgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNDY5MjY5MDU5MTgwNQcAAABHbGJGaWxlAhUAAAB3aGVlbC1mcm9udC1yaWdodC5nbGILAAAAVmVydGV4Q291bnQGAAAAAAAck0ANAAAAVHJpYW5nbGVDb3VudAYAAAAAAICVQAkAAABNYXRlcmlhbHMCCQAAAHdoZWVsLnBuZwkAAABMb2NhbFBvc1gGArwFEhQ/1j8JAAAATG9jYWxQb3NZBoqO5PIf0r8/CQAAAExvY2FsUG9zWgYxCKwcWmTTvwkAAABXaGVlbFNsb3QCCwAAAGZyb250LXJpZ2h0DAAAAFdoZWVsT3JpZ2luWAYCvAUSFD/WPwwAAABXaGVlbE9yaWdpblkGio7k8h/Svz8MAAAAV2hlZWxPcmlnaW5aBjEIrBxaZNO/EAAAAFdoZWVsUmFkaXVzU3R1ZHMGak3zjlN0vD8OAAAASW1wb3J0RmxpcFkxODADAQ==</BinaryString>
       </Properties>
     </Item>
-    <Item class="MeshPart" referent="RBX12">
+    <Item class="MeshPart" referent="RBX14">
       <Properties>
         <string name="Name">WheelRearLeft</string>
         <bool name="Anchored">true</bool>
@@ -201,7 +219,7 @@
         <BinaryString name="AttributesSerialize">DgAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyNDk4MDQ3OTczNzk2MQcAAABHbGJGaWxlAhMAAAB3aGVlbC1yZWFyLWxlZnQuZ2xiCwAAAFZlcnRleENvdW50BgAAAAAAHJNADQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAlUAJAAAATWF0ZXJpYWxzAgkAAAB3aGVlbC5wbmcJAAAATG9jYWxQb3NYBkYldQKaCNe/CQAAAExvY2FsUG9zWQb+ZffkYaHGPwkAAABMb2NhbFBvc1oGZqAy/n3G2z8JAAAAV2hlZWxTbG90AgkAAAByZWFyLWxlZnQMAAAAV2hlZWxPcmlnaW5YBkYldQKaCNe/DAAAAFdoZWVsT3JpZ2luWQb+ZffkYaHGPwwAAABXaGVlbE9yaWdpbloGLbKd76fG2z8QAAAAV2hlZWxSYWRpdXNTdHVkcwZhjh6/t+nDPw4AAABJbXBvcnRGbGlwWTE4MAMB</BinaryString>
       </Properties>
     </Item>
-    <Item class="MeshPart" referent="RBX13">
+    <Item class="MeshPart" referent="RBX15">
       <Properties>
         <string name="Name">WheelRearRight</string>
         <bool name="Anchored">true</bool>

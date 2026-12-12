@@ -77,6 +77,7 @@ local suites = {
 	{ name = "MultiTrack", tests = require("./MultiTrack.spec") },
 	{ name = "AttachmentZoom", tests = require("./AttachmentZoom.spec") },
 	{ name = "RefereeVisual", tests = require("./RefereeVisual.spec") },
+	{ name = "KartAnimToggle", tests = require("./KartAnimToggle.spec") },
 	{ name = "Ipo", tests = require("./Ipo.spec") },
 	{ name = "CannonAnimation", tests = require("./CannonAnimation.spec") },
 	{ name = "TrackObjectWorld", tests = require("./TrackObjectWorld.spec") },

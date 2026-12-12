@@ -139,14 +139,12 @@ function RefereePresentation.updateRescueBird(
 	if bird == nil then
 		return
 	end
-	if rescueTicks <= 0 then
+	local totalT = totalRescueTicks or FixedStep.timeToTicks(ItemEffectState.RESCUE_DURATION_SEC)
+	local frame = RefereeVisualMath.rescueFrameForTicks(rescueTicks, totalT)
+	if frame == nil then
 		bird.bodyPart.Transparency = 1.0
 		return
 	end
-	local totalT = totalRescueTicks or FixedStep.timeToTicks(ItemEffectState.RESCUE_DURATION_SEC)
-	local elapsedTicks = math.max(0, totalT - rescueTicks)
-	local elapsedSec = FixedStep.ticksToTime(elapsedTicks)
-	local frame = RefereeVisualMath.rescueFrame(elapsedSec)
 	applyBoneTransforms(bird.bones, RefereeVisualMath.boneTransforms(RefereeVisualMath.newRig(), "rescue", frame))
 	local mountCf = kartOriginCf
 		* CFrame.new(0, Units.metersToStuds(kartHeightM + RefereePresentation.RESCUE_HEIGHT_ABOVE_KART_M), 0)

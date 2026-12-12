@@ -263,7 +263,10 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 			{ field = "bloom", label = "Bloom", gated = true },
 			{ field = "depthOfField", label = "Depth of field", gated = true },
 		},
-		{ { field = "kartHighlight", label = "Kart outline highlight", gated = false } },
+		{
+			{ field = "kartHighlight", label = "Kart outline highlight", gated = false },
+			{ field = "kartAnimations", label = "Kart animations", gated = false },
+		},
 	}
 	local checkboxes: { [string]: { box: SkinWidgets.Checkbox, label: TextLabel, gated: boolean } } = {}
 	for rowIndex, cells in gfxChecks do

@@ -122,6 +122,7 @@
         <Vector3 name="InitialSize"><X>0.777</X><Y>0.3864</Y><Z>0.8612</Z></Vector3>
         <Vector3 name="size"><X>0.777</X><Y>0.3864</Y><Z>0.8612</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>0.00061</X><Y>0.4321</Y><Z>-0.05839</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <float name="Transparency">0.6</float>
         <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNTkzNDMxNDkzNjUwOAsAAABLYXJ0U2tpbm5lZAMBDQAAAEthcnRCb25lQ291bnQGAAAAAAAACEAQAAAAS2FydE1vZGVsQXNzZXRJZAIOAAAANzEwOTg5MzMwNTAyMzkHAAAAR2xiRmlsZQIOAAAAcHVmZnlfYm9keS5nbGIOAAAAU291cmNlTWF0ZXJpYWwCCwAAAHdhdGVyLVAucG5nCwAAAFZlcnRleENvdW50BgAAAAAAAD5ADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANEAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGBcB4Bg39Qz8JAAAATG9jYWxQb3NZBp2AJsKGp9s/CQAAAExvY2FsUG9zWgZortNIS+Wtvw==</BinaryString>
       </Properties>
     </Item>
@@ -141,6 +142,7 @@
         <Vector3 name="InitialSize"><X>0.6962</X><Y>0.424</Y><Z>0.9079</Z></Vector3>
         <Vector3 name="size"><X>0.6962</X><Y>0.424</Y><Z>0.9079</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>-0.06131</X><Y>0.43901</Y><Z>-0.05717</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <float name="Transparency">0.6</float>
         <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwMzUyOTg5MzAyNDg4NwsAAABLYXJ0U2tpbm5lZAMBDQAAAEthcnRCb25lQ291bnQGAAAAAAAAJEAQAAAAS2FydE1vZGVsQXNzZXRJZAIPAAAAMTM3OTkyNDQ1ODU2OTYyBwAAAEdsYkZpbGUCDgAAAHB1ZmZ5X2JvZHkuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAgoAAAB3aW5kb3cucG5nCwAAAFZlcnRleENvdW50BgAAAAAAAEZADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAANkAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGpOTVOQZkr78JAAAATG9jYWxQb3NZBkZ8J2a9GNw/CQAAAExvY2FsUG9zWgZo6J/gYkWtvw==</BinaryString>
       </Properties>
     </Item>

@@ -94,6 +94,91 @@ def is_omitted_texture(raw_tex: str) -> bool:
     return raw_tex.strip().lower() in OMITTED_UNVERIFIED_TEXTURES
 
 
+# --- Per-part render treatments -------------------------------------------------------------------------------------
+# `MeshPart.TextureID` ignores PNG alpha and Roblox has no vertex-alpha blend, so an STK alpha-tested / alpha-blended
+# kart submesh would draw as an opaque rectangle (Pidgin's feather strips, Puffy's canopy). Those parts instead get
+#  * a pre-serialized `SurfaceAppearance` (AlphaMode = Transparency) when the shader is alphatest/alphablend and the
+#    PNG carries an alpha channel (SurfaceAppearance.ColorMap is Plugin-only at runtime, so it must come from the .rbxmx);
+#  * a flat `Transparency` of GLASS_TRANSPARENCY when the shader is alphablend but the PNG has no alpha channel
+#    (STK blends those by vertex colour alpha, which Roblox cannot read): Puffy's windows and bubble water.
+# Scope is limited to the karts below so a re-export never changes a kart nobody asked to touch.
+TREATED_KARTS = frozenset({"kiki", "pidgin", "puffy", "wilber"})
+GLASS_TRANSPARENCY = 0.6
+ALPHA_SHADERS = frozenset({"alphatest", "alphablend"})
+# (kart id, lower-case resolved texture) -> animation modes (KartAnimMath.Mode) in which the part is drawn; () = never.
+#  * wilber: `stk_headLight_a.png` is the flat lens disc of each lamp; as an opaque white disc it floats in front of the
+#    bumper (the CC0 substitute has no glow). The SpotLights (KartHeadlightData) already light the road.
+#  * kiki: `PenTablet.png` is stowed flat under the seat in the bind and drive poses and only raised by her win / lose
+#    clips (kiki.xml frames 245-607), so it is shown only then.
+PROP_VISIBILITY: dict[tuple[str, str], tuple[str, ...]] = {
+    ("wilber", "cc0_headlight_lens.png"): (),
+    ("kiki", "pentablet.png"): ("win", "lose"),
+}
+
+
+# Textures whose alpha-test line upstream left commented out ("texture used for the 0.9 trailer",
+# stk-assets/textures/materials.xml:L100-L106): Pidgin's tail-feather fan is built as flat opaque strips that only read
+# as feathers with the cut-out, so the intended alphatest shader is applied.
+FORCED_SHADERS: dict[str, str] = {"stktex_aztekfeather_a.png": "alphatest"}
+
+
+def _shader_of(kart_dir: Path, texture: str, materials: list[MaterialData]) -> str:
+    """STK shader of a texture: the kart's materials.xml first, then the shared textures/materials.xml."""
+    key = texture.strip().lower()
+    if key in FORCED_SHADERS:
+        return FORCED_SHADERS[key]
+    for m in materials:
+        if m.name.strip().lower() == key:
+            return m.shader
+    shared = kart_dir.parent.parent / "textures" / "materials.xml"
+    if shared.is_file():
+        try:
+            for m in parse_materials_xml(shared):
+                if m.name.strip().lower() == key:
+                    return m.shader
+        except (ET.ParseError, ValueError):
+            pass
+    return "solid"
+
+
+def _texture_file(kart_dir: Path, texture: str) -> Optional[Path]:
+    for cand in (kart_dir / texture, kart_dir.parent.parent / "textures" / texture):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def kart_part_treatment(
+    kart_id: str, kart_dir: Path, texture: str, materials: list[MaterialData], source_texture: str = ""
+) -> Optional[dict[str, Any]]:
+    """Render treatment of one skinned kart part (see the block comment above); None = draw it as is.
+
+    `texture` is the resolved name written to the model (a CC0 substitute may differ from the STK file);
+    `source_texture` is the STK file name the shader and alpha channel are read from (defaults to `texture`).
+    """
+    if kart_id not in TREATED_KARTS:
+        return None
+    modes = PROP_VISIBILITY.get((kart_id, texture.strip().lower()))
+    if modes is not None:
+        out: dict[str, Any] = {"transparency": 1.0, "reason": "hidden prop" if not modes else "mode-only prop"}
+        if modes:
+            out["show_modes"] = list(modes)
+        return out
+    src = source_texture or texture
+    shader = _shader_of(kart_dir, src, materials)
+    if shader not in ALPHA_SHADERS:
+        return None
+    from .addon_sync import png_alpha_max  # lazy: addon_sync imports this module
+
+    png = _texture_file(kart_dir, src)
+    has_alpha = png is not None and png_alpha_max(png) is not None
+    if has_alpha:
+        return {"transparency": 0.0, "alpha_surface": True, "reason": f"{shader} cut-out"}
+    if shader == "alphablend":
+        return {"transparency": GLASS_TRANSPARENCY, "reason": "alphablend without alpha channel (glass)"}
+    return None
+
+
 def _parse_vec3(raw: Optional[str], default: Vec3 = (0.0, 0.0, 0.0)) -> Vec3:
     if not raw:
         return default
@@ -868,6 +953,7 @@ def _make_mesh_part(
     orient: list[list[float]],
     material: str = "SmoothPlastic",
     attributes: Optional[dict[str, Any]] = None,
+    treatment: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     props: dict[str, Any] = {
         "Anchored": True,
@@ -892,6 +978,14 @@ def _make_mesh_part(
     merged_attrs: dict[str, Any] = {"MeshAssetId": mesh_id}
     if attributes:
         merged_attrs.update(attributes)
+    if treatment:
+        props["Transparency"] = float(treatment.get("transparency", 0.0))
+        if treatment.get("alpha_surface"):
+            props["AlphaSurface"] = True  # serialized as a SurfaceAppearance child; quads are seen from both sides
+            props["DoubleSided"] = True
+            props["CastShadow"] = False
+        if treatment.get("show_modes"):
+            merged_attrs["ShowInModes"] = ",".join(treatment["show_modes"])
     props["Attributes"] = _encode_attributes(merged_attrs)
     return {
         "ClassName": "MeshPart",
@@ -1010,6 +1104,12 @@ def emit_kart_rbxmx(kart_id: str, model_doc: dict[str, Any]) -> str:
             lines.append(f'        {_xml_vec3("InitialSize", sz)}')
             lines.append(f'        {_xml_vec3("size", sz)}')
             lines.append(f'        {_xml_cf("CFrame", cf["position"], cf["orientation"])}')
+            if float(cprops.get("Transparency", 0.0)) != 0.0:
+                lines.append(f'        <float name="Transparency">{float(cprops["Transparency"])}</float>')
+            if cprops.get("DoubleSided"):
+                lines.append('        <bool name="DoubleSided">true</bool>')
+            if cprops.get("CastShadow") is False:
+                lines.append('        <bool name="CastShadow">false</bool>')
         else:
             sz = cprops["Size"]
             cf = cprops["CFrame"]["CFrame"]
@@ -1025,6 +1125,14 @@ def emit_kart_rbxmx(kart_id: str, model_doc: dict[str, Any]) -> str:
         if cattrs:
             lines.append(f'        <BinaryString name="AttributesSerialize">{_encode_rbx_attrs_binary(cattrs)}</BinaryString>')
         lines.append("      </Properties>")
+        if cclass == "MeshPart" and cprops.get("AlphaSurface"):
+            lines.append(f'      <Item class="SurfaceAppearance" referent="{next_ref()}">')
+            lines.append("        <Properties>")
+            lines.append('          <string name="Name">SurfaceAppearance</string>')
+            lines.append('          <token name="AlphaMode">1</token>')
+            lines.append(f'          <Content name="ColorMap"><url>{tex_id}</url></Content>')
+            lines.append("        </Properties>")
+            lines.append("      </Item>")
         for subchild in child.get("Children", []):
             scname = subchild["Name"]
             scf = subchild["Properties"]["CFrame"]["CFrame"]
@@ -1118,6 +1226,7 @@ def emit_kart_model_json(
                         pos=sp_pos,
                         orient=orient,
                         material=sp_meta.get("robloxMaterial", "SmoothPlastic"),
+                        treatment=sp.get("treatment"),
                         attributes={
                             **_skin_attrs(sp, sp_meta),
                             "GlbFile": entry["glb_file"],
@@ -1323,8 +1432,10 @@ def convert_kart(
         for s in main_spm.submeshes
         if not is_omitted_texture(s.texture_1)
     ]
+    src_texture_of: dict[int, str] = {}
     for sub in main_rbx_subs:
         verify_submesh_outward_winding(sub)
+        src_texture_of[id(sub)] = sub.texture_1
         sub.texture_1 = resolve_kart_texture_name(sub.texture_1)
 
     # Rigid-fit driver / steering-wheel animation tables (kart_anim.py); metadata only, meshes stay static.
@@ -1440,6 +1551,15 @@ def convert_kart(
                 sp_m["skinned"] = {"joints": sp_skin.joint_count}
             sp_m["part_name"] = sp_name
             sp_m["texture_1"] = sub.texture_1
+            treatment = kart_part_treatment(
+                kart_id,
+                kart_dir,
+                sub.texture_1,
+                materials,
+                source_texture=src_texture_of.get(id(sub), sub.texture_1),
+            )
+            if treatment is not None:
+                sp_m["treatment"] = treatment
             sp_m["glb_file"] = sp_glb_name
             if id(sub) in anim_group_of:
                 sp_m["anim_group"] = anim_group_of[id(sub)]

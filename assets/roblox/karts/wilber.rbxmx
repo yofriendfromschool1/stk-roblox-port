@@ -46,6 +46,7 @@
         <Vector3 name="InitialSize"><X>0.5584</X><Y>0.0904</Y><Z>0.05</Z></Vector3>
         <Vector3 name="size"><X>0.5584</X><Y>0.0904</Y><Z>0.05</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>-0.00929</X><Y>0.33362</Y><Z>-0.60142</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <float name="Transparency">1.0</float>
         <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgxNzM4ODk4NTA2MzI5CwAAAEthcnRTa2lubmVkAwENAAAAS2FydEJvbmVDb3VudAYAAAAAAADwPxAAAABLYXJ0TW9kZWxBc3NldElkAg8AAAAxMTQ2ODk2MTg2OTA0MjkHAAAAR2xiRmlsZQIPAAAAd2lsYmVyX2JvZHkuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAhYAAABjYzBfaGVhZGxpZ2h0X2xlbnMucG5nCwAAAFZlcnRleENvdW50BgAAAAAAAEFADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAASEAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gG9E9wsaIGg78JAAAATG9jYWxQb3NZBkSoUrMHWtU/CQAAAExvY2FsUG9zWgZXIeUn1T7jvw==</BinaryString>
       </Properties>
     </Item>

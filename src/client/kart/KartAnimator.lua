@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local KartAnimData = require(Shared.kart.KartAnimData)
 local KartAnimMath = require(Shared.kart.KartAnimMath)
+local KartAnimToggle = require(Shared.kart.KartAnimToggle)
 local KartSkeletonMath = require(Shared.kart.KartSkeletonMath)
 local KartTuning = require(Shared.KartTuning)
 
@@ -51,7 +52,16 @@ export type Skeleton = {
 	boneCount: number,
 }
 
+-- A part that is drawn only in some animation modes (attribute `ShowInModes`, e.g. Kiki's pen tablet: "win,lose").
+export type ModeProp = {
+	part: BasePart,
+	modes: { [string]: boolean },
+	shown: boolean,
+}
+
 export type Animator = {
+	enabled: boolean, -- Options > Graphics > Kart animations; false = bones at rest, no per-frame work
+	modeProps: { ModeProp },
 	anim: KartAnimMath.KartAnim,
 	state: KartAnimMath.State,
 	partGroup: { [BasePart]: string },
@@ -259,6 +269,43 @@ local function createSkeleton(model: Model, key: string): (Skeleton?, { [BasePar
 		anim
 end
 
+-- Mode-only props ------------------------------------------------------------------------------------------------
+
+function KartAnimator.parseModes(raw: any): { [string]: boolean }
+	return KartAnimToggle.parseModes(raw)
+end
+
+local function collectModeProps(model: Model): { ModeProp }
+	local props: { ModeProp } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			local raw = d:GetAttribute("ShowInModes")
+			if raw ~= nil then
+				table.insert(props, { part = d, modes = KartAnimator.parseModes(raw), shown = false })
+				d.Transparency = 1
+			end
+		end
+	end
+	return props
+end
+
+local function updateModeProps(props: { ModeProp }, mode: string)
+	for _, prop in props do
+		local show = KartAnimToggle.visibleIn(prop.modes, mode)
+		if show ~= prop.shown then
+			prop.shown = show
+			prop.part.Transparency = if show then 0 else 1
+		end
+	end
+end
+
+local function hideModeProps(props: { ModeProp })
+	for _, prop in props do
+		prop.shown = false
+		prop.part.Transparency = 1
+	end
+end
+
 -- Public API --------------------------------------------------------------------------------------------------------
 
 -- Built-in karts come from the generated skeleton / KartAnimData modules by the template's `SourceKart`; add-on karts
@@ -312,6 +359,8 @@ function KartAnimator.create(model: Model, kartId: string): Animator?
 		offsets[part] = CFrame.identity
 	end
 	return {
+		enabled = true,
+		modeProps = collectModeProps(model),
 		anim = resolved,
 		state = KartAnimMath.newState(resolved),
 		partGroup = partGroup,
@@ -367,6 +416,9 @@ function KartAnimator.update(
 	input: Input?,
 	distStuds: number
 )
+	if not an.enabled then
+		return -- "Kart animations" is off: bones stay at rest and no per-frame work is done
+	end
 	-- Vertical speed from the frame-to-frame body height; only the take-off / landing frames use it.
 	local takeoffVy: number? = nil
 	local landingVy: number? = nil
@@ -418,6 +470,7 @@ function KartAnimator.update(
 		KartSkeletonMath.update(skeleton.pose, skeleton.data, an.state, speedMps < 0)
 		applyBones(skeleton)
 	end
+	updateModeProps(an.modeProps, an.state.mode)
 
 	for part, gname in an.partGroup do
 		local pose = an.state.poses[gname]
@@ -456,6 +509,38 @@ function KartAnimator.isSkeletal(an: Animator?): boolean
 	return an ~= nil and an.skeleton ~= nil
 end
 
+-- Rest pose: every active bone back to CFrame.identity, rigid-fit offsets cleared, mode-only props hidden.
+local function restPose(an: Animator)
+	for part in an.offsets do
+		an.offsets[part] = CFrame.identity
+	end
+	local skeleton = an.skeleton
+	if skeleton ~= nil then
+		skeleton.pose = KartSkeletonMath.newPose(skeleton.data)
+		local bones: { KartAnimToggle.BoneLike } = {}
+		for _, b in skeleton.bindings do
+			table.insert(bones, b.bone :: any)
+		end
+		KartAnimToggle.resetBones(bones, CFrame.identity)
+	end
+	hideModeProps(an.modeProps)
+end
+
+-- Options > Graphics > Kart animations. Turning it off resets the bones cleanly; turning it on restarts the state
+-- machine so the first frame does not blend from a stale pose.
+function KartAnimator.setEnabled(an: Animator?, enabled: boolean)
+	if an == nil or an.enabled == enabled then
+		return
+	end
+	an.enabled = enabled
+	an.state = KartAnimMath.newState(an.anim)
+	an.lastY = nil
+	an.vyMps = 0
+	an.onGround = true
+	an.pendingDt = 0
+	restPose(an)
+end
+
 function KartAnimator.reset(an: Animator?)
 	if an == nil then
 		return
@@ -465,16 +550,7 @@ function KartAnimator.reset(an: Animator?)
 	an.vyMps = 0
 	an.onGround = true
 	an.pendingDt = 0
-	for part in an.offsets do
-		an.offsets[part] = CFrame.identity
-	end
-	local skeleton = an.skeleton
-	if skeleton ~= nil then
-		skeleton.pose = KartSkeletonMath.newPose(skeleton.data)
-		for _, b in skeleton.bindings do
-			b.bone.Transform = CFrame.identity
-		end
-	end
+	restPose(an)
 end
 
 return KartAnimator

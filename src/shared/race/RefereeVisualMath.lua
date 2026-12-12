@@ -15,6 +15,7 @@
 -- frames B_j (`RefereeAnimData.boneRest`), so with W_j the part-local rest world of bone j and D_p its parent's
 -- deformation, `Bone.Transform_j = W_j^-1 * D_p^-1 * D_j * W_j` (Roblox: world = parent world * CFrame * Transform).
 
+local FixedStep = require("../sim/FixedStep")
 local RefereeAnimData = require("../items/RefereeAnimData")
 local SpmClipMath = require("../items/SpmClipMath")
 
@@ -63,6 +64,17 @@ function RefereeVisualMath.rescueFrame(elapsedSec: number): number
 	local c = RefereeAnimData.config
 	local dur = math.max(0.0, elapsedSec) * RefereeVisualMath.ANIMATION_FPS
 	return fmod(dur, c.lastRescueFrame - c.firstRescueFrame) + c.firstRescueFrame
+end
+
+-- Rescue bird playback for a kart with `rescueTicks` fixed ticks left of a `totalTicks` rescue (rescue_animation.cpp:
+-- the bird is attached for the whole rescue and plays its loop from the first tick). nil = no rescue running, so the
+-- bird is hidden; otherwise the loop frame to pose.
+function RefereeVisualMath.rescueFrameForTicks(rescueTicks: number, totalTicks: number): number?
+	if rescueTicks <= 0 then
+		return nil
+	end
+	local elapsedTicks = math.max(0, totalTicks - rescueTicks)
+	return RefereeVisualMath.rescueFrame(FixedStep.ticksToTime(elapsedTicks))
 end
 
 local function fromCfArray(cf: { number }): Affine

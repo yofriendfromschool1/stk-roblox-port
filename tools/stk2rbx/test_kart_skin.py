@@ -336,5 +336,98 @@ class TestWriteSkinnedGlbGuards(unittest.TestCase):
                 write_glb_scene([GlbNodeSpec("P", (0.0, 0.0, 0.0), [sub], skin=skin)], Path(tmp) / "p.glb", root_name="P")
 
 
+class TestKartRenderTreatments(unittest.TestCase):
+    """Pidgin feathers / window, Kiki's tablet, Puffy's glass and Wilber's headlight discs (kart_emit.kart_part_treatment)."""
+
+    def _treat(self, kart: str, texture: str, source: str = ""):
+        from .kart_emit import kart_part_treatment
+        from .xml_parser import parse_materials_xml
+
+        kdir = STK_KARTS / kart
+        mats = parse_materials_xml(kdir / "materials.xml") if (kdir / "materials.xml").is_file() else []
+        return kart_part_treatment(kart, kdir, texture, mats, source_texture=source)
+
+    @NEEDS_TUX
+    def test_pidgin_feathers_and_window_get_an_alpha_surface_appearance(self) -> None:
+        feather = self._treat("pidgin", "stktex_aztekFeather_a.png")
+        window = self._treat("pidgin", "pidginwindow.png")
+        for t in (feather, window):
+            self.assertIsNotNone(t)
+            self.assertTrue(t["alpha_surface"])
+            self.assertEqual(t["transparency"], 0.0)
+        # the kart body's own alpha channel is a gloss mask, never a cut-out
+        self.assertIsNone(self._treat("pidgin", "pidgin-kart.png"))
+        self.assertIsNone(self._treat("pidgin", "pidgin.png"))
+
+    @NEEDS_TUX
+    def test_puffy_windows_are_semi_transparent_glass(self) -> None:
+        for tex in ("window.png", "water-P.png"):
+            t = self._treat("puffy", tex)
+            self.assertIsNotNone(t, tex)
+            self.assertFalse(t.get("alpha_surface"), "the PNG has no alpha to cut out")
+            self.assertTrue(0.55 <= t["transparency"] <= 0.65, t)
+        self.assertIsNone(self._treat("puffy", "puffy.png"), "the shell stays opaque")
+
+    @NEEDS_TUX
+    def test_kiki_tablet_is_hidden_outside_win_and_lose(self) -> None:
+        t = self._treat("kiki", "PenTablet.png")
+        self.assertEqual(t["transparency"], 1.0)
+        self.assertEqual(t["show_modes"], ["win", "lose"])
+        self.assertIsNone(self._treat("kiki", "kiki_kart.png"))
+
+    @NEEDS_TUX
+    def test_wilber_headlight_discs_are_hidden_for_good(self) -> None:
+        t = self._treat("wilber", "cc0_headlight_lens.png", source="stk_headLight_a.png")
+        self.assertEqual(t["transparency"], 1.0)
+        self.assertNotIn("show_modes", t)
+        self.assertIsNone(self._treat("wilber", "wilber_diffuse_2.png"))
+
+    @NEEDS_TUX
+    def test_other_karts_are_left_alone(self) -> None:
+        self.assertIsNone(self._treat("tux", "tuxkart.png"))
+        self.assertIsNone(self._treat("amanda", "cc0_headlight_lens.png", source="stk_headLight_a.png"))
+
+    def test_rbxmx_serializes_surface_appearance_transparency_and_mode_attribute(self) -> None:
+        from .kart_emit import _make_mesh_part, emit_kart_rbxmx
+
+        def part(name: str, treatment):
+            return _make_mesh_part(
+                name, "rbxassetid://1", "rbxassetid://987", [1, 1, 1], [0, 0, 0], [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+                treatment=treatment,
+            )
+
+        doc = {
+            "Properties": {},
+            "Children": [
+                part("Cut", {"transparency": 0.0, "alpha_surface": True}),
+                part("Glass", {"transparency": 0.6}),
+                part("Prop", {"transparency": 1.0, "show_modes": ["win", "lose"]}),
+                part("Plain", None),
+            ],
+        }
+        xml = emit_kart_rbxmx("probe", doc)
+        self.assertEqual(xml.count('class="SurfaceAppearance"'), 1, "only the cut-out part")
+        self.assertIn('<token name="AlphaMode">1</token>', xml)
+        self.assertIn('<Content name="ColorMap"><url>rbxassetid://987</url></Content>', xml)
+        self.assertIn('<bool name="DoubleSided">true</bool>', xml)
+        self.assertIn('<float name="Transparency">0.6</float>', xml)
+        self.assertIn('<float name="Transparency">1.0</float>', xml)
+        self.assertEqual(xml.count('name="Transparency"'), 2, "opaque parts write no Transparency")
+        self.assertIsNotNone(doc["Children"][2]["Properties"]["Attributes"])
+        self.assertIn("ShowInModes", json.dumps(doc["Children"][2]["Properties"]["Attributes"]))
+        self.assertNotIn("ShowInModes", json.dumps(doc["Children"][0]["Properties"]["Attributes"]))
+
+    def test_committed_kart_templates_carry_the_treatments(self) -> None:
+        root = Path(__file__).resolve().parents[2] / "assets" / "roblox" / "karts"
+        text = {k: (root / f"{k}.rbxmx").read_text(encoding="utf-8") for k in ("pidgin", "puffy", "kiki", "wilber")}
+        self.assertEqual(text["pidgin"].count('class="SurfaceAppearance"'), 2, "feathers + window")
+        self.assertEqual(text["puffy"].count('name="Transparency">0.6<'), 2, "window + bubble water")
+        self.assertEqual(text["kiki"].count('name="Transparency">1.0<'), 2, "ChassisRoot + the tablet")
+        self.assertEqual(text["wilber"].count('name="Transparency">1.0<'), 2, "ChassisRoot + the headlight discs")
+        self.assertEqual(text["kiki"].count("SurfaceAppearance"), 0)
+        tux = (root / "tux.rbxmx").read_text(encoding="utf-8")
+        self.assertEqual(tux.count("SurfaceAppearance"), 0, "untreated karts are byte-for-byte unaffected")
+
+
 if __name__ == "__main__":
     unittest.main()

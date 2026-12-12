@@ -7,6 +7,7 @@ import json
 import re
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -1141,6 +1142,132 @@ class CheckLineExportAndLapWalk(unittest.TestCase):
         src = Path(a.__file__).read_text(encoding="utf-8")
         self.assertIn("lap_walk_problems(res.metadata[\"trackData\"], report.get(\"drivelineGroundY\", []))", src)
         self.assertIn("snap_lap_line=True", src)
+
+
+class ResilientOnlineXml(unittest.TestCase):
+    """A mid-truncated online_assets.xml must never crash the sync (ParseError: unclosed token)."""
+
+    class _Resp:
+        def __init__(self, body: bytes, declared: "int | None") -> None:
+            self._body = body
+            self.headers = {} if declared is None else {"Content-Length": str(declared)}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc) -> bool:
+            return False
+
+        def read(self, n: int = -1) -> bytes:
+            return self._body if n < 0 else self._body[:n]
+
+    def _opener(self, bodies: list[tuple[bytes, "int | None"]]):
+        calls = {"n": 0}
+
+        def opener(req, timeout=0):
+            i = min(calls["n"], len(bodies) - 1)
+            calls["n"] += 1
+            body, declared = bodies[i]
+            return ResilientOnlineXml._Resp(body, declared)
+
+        opener.calls = calls  # type: ignore[attr-defined]
+        return opener
+
+    FULL = FIXTURE_XML.encode("utf-8")
+    CUT = FULL[: FULL.index(b'<kart id="zoomer"') + 20]  # ends inside an attribute list: "unclosed token"
+
+    def test_the_cut_feed_really_fails_the_strict_parser(self) -> None:
+        with self.assertRaises(ET.ParseError):
+            a.parse_online_assets_xml(self.CUT.decode("utf-8"))
+
+    def test_recover_truncated_xml_keeps_complete_entries_and_drops_the_partial_one(self) -> None:
+        fixed = a.recover_truncated_xml(self.CUT.decode("utf-8"))
+        ids = {x.id for x in a.parse_online_assets_xml(fixed)}
+        self.assertIn("sand-run", ids)
+        self.assertNotIn("zoomer", ids, "the half-received entry is discarded, never guessed")
+        # a cut in the middle of a tag name, an attribute value and a closing tag all recover
+        root = self.FULL.index(b">", self.FULL.index(b"<assets")) + 8  # just inside the first entry
+        for cut in (root, root + 40, len(self.CUT) - 7, len(self.CUT) - 1):
+            a.parse_online_assets_xml(a.recover_truncated_xml(self.FULL[:cut].decode("utf-8", errors="ignore")))
+        with self.assertRaises(ValueError):
+            a.recover_truncated_xml("no markup at all")
+        with self.assertRaises(ValueError, msg="cut inside the root tag: nothing to salvage"):
+            a.recover_truncated_xml('<?xml version="1.0"?>\n<assets version="1" ')
+
+    def test_fetch_retries_with_exponential_backoff_until_a_complete_copy(self) -> None:
+        opener = self._opener([(self.CUT, len(self.FULL)), (self.CUT, len(self.FULL)), (self.FULL, len(self.FULL))])
+        sleeps: list[float] = []
+        text, complete = a.fetch_online_assets_text(opener=opener, sleep=sleeps.append, backoff_s=1.0)
+        self.assertTrue(complete)
+        self.assertEqual(text, self.FULL.decode("utf-8"))
+        self.assertEqual(sleeps, [1.0, 2.0], "backoff doubles after each failed attempt")
+
+    def test_content_length_mismatch_is_a_short_read_even_when_the_xml_parses(self) -> None:
+        opener = self._opener([(self.FULL, len(self.FULL) + 500), (self.FULL, len(self.FULL))])
+        sleeps: list[float] = []
+        _, complete = a.fetch_online_assets_text(opener=opener, sleep=sleeps.append)
+        self.assertTrue(complete)
+        self.assertEqual(opener.calls["n"], 2, "the first body was refused for its length")  # type: ignore[attr-defined]
+
+    def test_persistent_truncation_returns_the_partial_body_flagged_incomplete(self) -> None:
+        opener = self._opener([(self.CUT, None)])
+        text, complete = a.fetch_online_assets_text(opener=opener, sleep=lambda s: None, attempts=3)
+        self.assertFalse(complete)
+        self.assertEqual(opener.calls["n"], 3, "every attempt was made")  # type: ignore[attr-defined]
+        self.assertEqual(text, self.CUT.decode("utf-8"))
+
+    def test_network_errors_retry_then_raise_only_when_nothing_arrived(self) -> None:
+        import urllib.error
+
+        def failing(req, timeout=0):
+            raise urllib.error.URLError("down")
+
+        with self.assertRaises(RuntimeError):
+            a.fetch_online_assets_text(opener=failing, sleep=lambda s: None, attempts=2)
+
+    def _args(self, repo: Path):
+        import argparse
+
+        return argparse.Namespace(xml_file=None, repo_root=str(repo))
+
+    def test_load_catalog_falls_back_to_the_cached_copy_when_the_feed_is_cut(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            cache = repo / "build" / a.XML_CACHE_NAME
+            cache.parent.mkdir(parents=True)
+            cache.write_text(FIXTURE_XML, encoding="utf-8")
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(self.CUT.decode("utf-8"), False)):
+                addons, source = a.load_catalog_source(self._args(repo))
+            self.assertEqual(source, "cache")
+            self.assertIn("zoomer", {x.id for x in addons}, "the complete cached feed, not the cut one")
+
+    def test_load_catalog_uses_a_repaired_partial_feed_when_no_cache_exists_and_never_publishes_it(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(self.CUT.decode("utf-8"), False)):
+                addons, source = a.load_catalog_source(self._args(Path(td)))
+            self.assertEqual(source, "online-partial")
+            self.assertTrue(addons)
+        src = Path(a.__file__).read_text(encoding="utf-8")
+        self.assertIn('source == "online-partial" and args.publish', src, "a partial feed is never published from")
+
+    def test_a_complete_download_refreshes_the_cache(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(FIXTURE_XML, True)):
+                _, source = a.load_catalog_source(self._args(repo))
+            self.assertEqual(source, "online")
+            self.assertEqual((repo / "build" / a.XML_CACHE_NAME).read_text(encoding="utf-8"), FIXTURE_XML)
+
+    def test_ancestral_wilber_stays_flagged_for_republish(self) -> None:
+        ledger = json.loads((Path(a.__file__).resolve().parents[2] / "assets" / "addons_ledger.json").read_text("utf-8"))
+        wilber = next(x for x in ledger["addons"] if x["upstreamId"] == "ancestral-wilber")
+        self.assertIs(wilber.get("republish"), True)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ download add-ons; they never enter a Model, the catalog, the Lua fallback or CRE
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import math
 import os
@@ -1759,11 +1760,117 @@ def staging_report(
 # ----------------------------------------------------------------------------- orchestration
 
 
+XML_FETCH_ATTEMPTS = 4
+XML_FETCH_BACKOFF_S = 1.0  # doubled after each failed attempt: 1 s, 2 s, 4 s
+XML_CACHE_NAME = "online_assets.cache.xml"  # under <repo>/build (gitignored)
+
+_TAG_RE = re.compile(r"<(/?)([A-Za-z_][\w.:-]*)((?:\s+[^<>]*?)?)(/?)>")
+
+
+def recover_truncated_xml(text: str) -> str:
+    """Make a feed cut off mid-stream well-formed: drop the trailing partial token, close every open element.
+
+    Only used after the download was retried and no complete copy was reachable. Whatever entries were fully
+    received survive; the half-received one is discarded (it cannot be trusted).
+    """
+    text = text.replace("\x00", "")
+    cut = text.rfind(">")
+    if cut < 0:
+        raise ValueError("no complete XML token in the downloaded feed")
+    text = text[: cut + 1]
+    stack: list[str] = []
+    opened = 0
+    for m in _TAG_RE.finditer(text):
+        closing, name, _attrs, selfclose = m.groups()
+        if selfclose:
+            continue
+        if closing:
+            if name in stack:
+                while stack and stack.pop() != name:
+                    pass
+        else:
+            stack.append(name)
+            opened += 1
+    if not opened:
+        raise ValueError("the downloaded feed was cut off before its root element was complete")
+    return text + "".join(f"</{n}>" for n in reversed(stack))
+
+
+def fetch_online_assets_text(
+    url: str = ONLINE_ASSETS_URL,
+    attempts: int = XML_FETCH_ATTEMPTS,
+    backoff_s: float = XML_FETCH_BACKOFF_S,
+    opener: Any = None,
+    sleep: Any = time.sleep,
+) -> tuple[str, bool]:
+    """Download the catalog XML, retrying with exponential backoff until a complete, well-formed copy arrives.
+
+    Complete means: the byte count matches `Content-Length` (when sent) and the XML parses. Returns
+    (text, complete). When every attempt came back truncated the longest body is returned with complete=False
+    so the caller can choose between it and a cached copy. Raises only when nothing at all could be downloaded.
+    """
+    opener = opener or urllib.request.urlopen
+    best: Optional[str] = None
+    last_exc: Optional[BaseException] = None
+    for attempt in range(max(1, attempts)):
+        if attempt:
+            sleep(backoff_s * (2 ** (attempt - 1)))
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with opener(req, timeout=60.0) as resp:
+                raw = resp.read(MAX_XML_BYTES + 1)
+                declared = resp.headers.get("Content-Length") if getattr(resp, "headers", None) else None
+            if len(raw) > MAX_XML_BYTES:
+                raise ValueError("online_assets.xml is implausibly large")
+            if declared is not None and str(declared).strip().isdigit() and len(raw) != int(declared):
+                last_exc = ValueError(f"short read: got {len(raw)} of {declared} bytes")
+                body = raw.decode("utf-8", errors="replace")
+                best = body if best is None or len(body) > len(best) else best
+                continue
+            body = raw.decode("utf-8", errors="replace")
+            try:
+                ET.fromstring(body)
+            except ET.ParseError as exc:
+                last_exc = exc
+                best = body if best is None or len(body) > len(best) else best
+                continue
+            return body, True
+        except (urllib.error.URLError, http.client.HTTPException, OSError, TimeoutError) as exc:
+            last_exc = exc
+    if best is not None:
+        return best, False
+    raise RuntimeError(f"could not download online_assets.xml after {attempts} attempts: {last_exc}")
+
+
 def load_catalog_source(args: argparse.Namespace) -> tuple[list[OnlineAddon], str]:
+    """Catalog from --xml-file, else the live feed. A mid-truncated feed never crashes the run: retry, then use
+    the last complete cached copy (<repo>/build/online_assets.cache.xml), then a repaired partial body."""
     if args.xml_file:
         return parse_online_assets_xml(Path(args.xml_file).read_text(encoding="utf-8")), "file"
-    text = fetch_url(ONLINE_ASSETS_URL, max_bytes=MAX_XML_BYTES).decode("utf-8")
-    return parse_online_assets_xml(text), "online"
+    cache = Path(getattr(args, "repo_root", REPO_ROOT)) / "build" / XML_CACHE_NAME
+    try:
+        text, complete = fetch_online_assets_text()
+    except RuntimeError as exc:
+        text, complete = "", False
+        print(f"[addon_sync] WARNING {exc}", file=sys.stderr)
+    if complete:
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(text, encoding="utf-8", newline="\n")
+        except OSError:
+            pass  # the cache is an optimisation only
+        return parse_online_assets_xml(text), "online"
+    if cache.is_file():
+        print("[addon_sync] WARNING the upstream feed arrived truncated; using the last complete cached copy", file=sys.stderr)
+        return parse_online_assets_xml(cache.read_text(encoding="utf-8")), "cache"
+    if text:
+        try:
+            repaired = recover_truncated_xml(text)
+        except ValueError as exc:
+            raise RuntimeError(f"online_assets.xml arrived truncated and no cached copy exists: {exc}") from exc
+        print("[addon_sync] WARNING the upstream feed arrived truncated and no cache exists; using the repaired partial feed", file=sys.stderr)
+        return parse_online_assets_xml(repaired), "online-partial"
+    raise RuntimeError("online_assets.xml is unreachable and no cached copy exists")
 
 
 def obtain_zip(addon: OnlineAddon, args: argparse.Namespace, dest: Path) -> Path:
@@ -1781,6 +1888,9 @@ def run(args: argparse.Namespace) -> int:
     allowlist = load_json(assets / "addons_allowlist.json", {"addons": {}})
     ledger = load_json(assets / "addons_ledger.json", {"addons": []})
     addons, source = load_catalog_source(args)
+    if source == "online-partial" and args.publish:
+        print("[addon_sync] refusing to publish from a repaired partial feed; retry later or provide --xml-file", file=sys.stderr)
+        return 2
     classified = classify(addons, ledger, allowlist, blocklist)
     cands = [c for c in classified if c.state in ("new", "revision_bump")]
     print(

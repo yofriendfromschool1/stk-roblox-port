@@ -1132,6 +1132,7 @@ function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: Sett
 		visual.gfx.nitroLight.Enabled = false
 		visual.gfx.skidLight.Enabled = false
 	end
+	KartAnimator.setEnabled(visual.animator, graphics.kartAnimations)
 	visual.lastKartHighlightSetting = graphics.kartHighlight
 	if not visual.isGhost and visual.variantHighlight ~= nil and visual.appliedTeam == nil then
 		visual.variantHighlight.Enabled = graphics.kartHighlight
