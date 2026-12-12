@@ -116,6 +116,14 @@ PROP_VISIBILITY: dict[tuple[str, str], tuple[str, ...]] = {
 }
 
 
+# Skinned parts thinner than Roblox's 0.05-stud padding whose bones sit far from the part render displaced once the
+# importer has skinned them: measured in Studio on the hydrated pidgin template, `Body_4` (the feather fan, 0.0093 studs
+# thick, one `Kart` bone 0.35 studs below it) drew about 1.1 studs ABOVE the kart (thin dark-red slivers over Pidgin's
+# head) while the very same mesh loaded without Bones sat on the rear deck. Such a part stays a plain static mesh (it is
+# bound to the kart root only, so nothing is lost). Listed by (kart, lower-case texture); kiki's tablet and wilber's
+# lens show the same symptom but are hidden by PROP_VISIBILITY and are left as they are.
+STATIC_THIN_PARTS: frozenset[tuple[str, str]] = frozenset({("pidgin", "stktex_aztekfeather_a.png")})
+
 # Textures whose alpha-test line upstream left commented out ("texture used for the 0.9 trailer",
 # stk-assets/textures/materials.xml:L100-L106): Pidgin's tail-feather fan is built as flat opaque strips that only read
 # as feathers with the cut-out, so the intended alphatest shader is applied.
@@ -1501,6 +1509,8 @@ def convert_kart(
             return None
         origs = [orig_index_of[id(s)] for s in subs if id(s) in orig_index_of]
         if len(origs) != len(subs) or not any(rig.submeshes[o].rigged for o in origs):
+            return None
+        if any((kart_id, s.texture_1.lower()) in STATIC_THIN_PARTS for s in subs):
             return None
         # A zero-thickness quad (window, headlight, plate) has no volume to skin and confuses the importer's mesh origin.
         lo, hi = _merge_bboxes([(s.bbox_min_studs, s.bbox_max_studs) for s in subs])

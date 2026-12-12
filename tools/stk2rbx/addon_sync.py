@@ -1842,6 +1842,18 @@ def fetch_online_assets_text(
     raise RuntimeError(f"could not download online_assets.xml after {attempts} attempts: {last_exc}")
 
 
+def apply_partial_feed_guard(classified: list[Classified], ledger: dict[str, Any]) -> list[str]:
+    """Rules for a feed that upstream itself serves cut off (its Content-Length matches the cut body, so retrying never
+    helps). Entries that arrived whole are trustworthy and the cut tail is simply not seen: nothing is removed because an
+    id is missing, and an entry OLDER than the ledger (a stale duplicate whose newer twin was cut off) is never
+    re-published. Returns the upstream ids of ledger add-ons that were not seen."""
+    for c in classified:
+        if c.ledger_revision is not None and c.addon.revision < c.ledger_revision:
+            c.state, c.publishable = "up_to_date", False
+    seen = {c.addon.roblox_id for c in classified}
+    return sorted(e["upstreamId"] for e in ledger.get("addons", []) if e.get("addonId") not in seen and e.get("upstreamId"))
+
+
 def load_catalog_source(args: argparse.Namespace) -> tuple[list[OnlineAddon], str]:
     """Catalog from --xml-file, else the live feed. A mid-truncated feed never crashes the run: retry, then use
     the last complete cached copy (<repo>/build/online_assets.cache.xml), then a repaired partial body."""
@@ -1888,10 +1900,10 @@ def run(args: argparse.Namespace) -> int:
     allowlist = load_json(assets / "addons_allowlist.json", {"addons": {}})
     ledger = load_json(assets / "addons_ledger.json", {"addons": []})
     addons, source = load_catalog_source(args)
-    if source == "online-partial" and args.publish:
-        print("[addon_sync] refusing to publish from a repaired partial feed; retry later or provide --xml-file", file=sys.stderr)
-        return 2
     classified = classify(addons, ledger, allowlist, blocklist)
+    if source == "online-partial":
+        lost = apply_partial_feed_guard(classified, ledger)
+        print(f"[addon_sync] partial feed: {len(addons)} entries read; ledger add-ons not seen (cut off): {lost or 'none'}")
     cands = [c for c in classified if c.state in ("new", "revision_bump")]
     print(
         f"[addon_sync] source={source} official add-ons={len(addons)} candidates={len(cands)} "

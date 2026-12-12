@@ -73,15 +73,13 @@
     },
     "Body_4": {
       "glbFile": "build/karts/pidgin/pidgin_Body_4.glb",
-      "meshId": "rbxassetid://79844840950543",
+      "meshId": "rbxassetid://97701388611251",
       "textureId": "rbxassetid://126654675328271",
       "material": "stktex_aztekFeather_a.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "skinned": true,
-      "boneCount": 1,
-      "glbSha1": "be92de93ecdd36fda13089531851fb35cba201ee",
-      "modelAssetId": "113073997491642",
+      "skinned": false,
+      "modelAssetId": "80388645746179",
       "meshSize": [
         0.75375,
         0.00926,

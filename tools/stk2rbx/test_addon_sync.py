@@ -1243,7 +1243,7 @@ class ResilientOnlineXml(unittest.TestCase):
             self.assertEqual(source, "cache")
             self.assertIn("zoomer", {x.id for x in addons}, "the complete cached feed, not the cut one")
 
-    def test_load_catalog_uses_a_repaired_partial_feed_when_no_cache_exists_and_never_publishes_it(self) -> None:
+    def test_load_catalog_uses_a_repaired_partial_feed_when_no_cache_exists(self) -> None:
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as td:
@@ -1251,8 +1251,28 @@ class ResilientOnlineXml(unittest.TestCase):
                 addons, source = a.load_catalog_source(self._args(Path(td)))
             self.assertEqual(source, "online-partial")
             self.assertTrue(addons)
-        src = Path(a.__file__).read_text(encoding="utf-8")
-        self.assertIn('source == "online-partial" and args.publish', src, "a partial feed is never published from")
+
+    def test_partial_feed_guard_never_republishes_a_stale_revision_and_names_the_cut_off_ids(self) -> None:
+        # sand-run is in the feed at revision 3; the ledger already holds revision 9 (its newer twin was cut off)
+        ledger = {"addons": [
+            {"addonId": "addon_sand_run", "upstreamId": "sand-run", "revision": 9, "republish": True},
+            {"addonId": "addon_gone", "upstreamId": "gone", "revision": 1},
+        ]}
+        allow = {"addons": {"sand-run": {"tos_verified": True, "license": "CC0", "auto_update": True}}}
+        classified = a.classify(parsed(), ledger, allow, BLOCKLIST)
+        sand = by_id(classified)["sand-run"]
+        self.assertEqual(sand.state, "revision_bump", "republish flag alone would re-upload it")
+        lost = a.apply_partial_feed_guard(classified, ledger)
+        self.assertEqual(sand.state, "up_to_date")
+        self.assertFalse(sand.publishable, "the older feed copy is not re-published over the newer ledger revision")
+        self.assertEqual(lost, ["gone"], "a ledger add-on that was cut off is reported, never removed")
+
+    def test_partial_feed_keeps_a_whole_entry_publishable(self) -> None:
+        ledger = {"addons": [{"addonId": "addon_sand_run", "upstreamId": "sand-run", "revision": 1, "republish": True}]}
+        allow = {"addons": {"sand-run": {"tos_verified": True, "license": "CC0", "auto_update": True}}}
+        classified = a.classify(parsed(), ledger, allow, BLOCKLIST)
+        a.apply_partial_feed_guard(classified, ledger)
+        self.assertTrue(by_id(classified)["sand-run"].publishable, "feed revision >= ledger revision still republishes")
 
     def test_a_complete_download_refreshes_the_cache(self) -> None:
         from unittest import mock

@@ -429,5 +429,32 @@ class TestKartRenderTreatments(unittest.TestCase):
         self.assertEqual(tux.count("SurfaceAppearance"), 0, "untreated karts are byte-for-byte unaffected")
 
 
+class TestStaticThinParts(unittest.TestCase):
+    """Pidgin's feather fan drew ~1.1 studs above the kart when skinned (kart_emit.STATIC_THIN_PARTS)."""
+
+    @unittest.skipUnless((STK_KARTS / "pidgin").is_dir(), r"needs the STK 1.5 karts in C:\dev\stk-assets")
+    def test_pidgin_feather_is_a_plain_mesh_while_the_driver_stays_skinned(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            rep = convert_kart(STK_KARTS / "pidgin", Path(td) / "pidgin.rbxmx", Path(td) / "glb", revision="18627")
+        parts = {sp["part_name"]: sp for p in rep["parts"] for sp in (p.get("subparts") or [])}
+        feather = next(sp for sp in parts.values() if sp["texture_1"].lower() == "stktex_aztekfeather_a.png")
+        self.assertNotIn("skinned", feather, "no Bones on the thin feather fan")
+        self.assertTrue(any("skinned" in sp for sp in parts.values()), "the driver and body keep their Bones")
+        skeleton_parts = rep["skeleton"]["parts"]
+        self.assertNotIn(feather["part_name"], skeleton_parts)
+
+    def test_committed_pidgin_manifest_uses_a_static_feather_mesh(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        doc = json.loads((root / "assets" / "karts" / "pidgin" / "roblox_assets.json").read_text(encoding="utf-8"))
+        feather = next(m for m in doc["parts"].values() if m["material"].lower() == "stktex_aztekfeather_a.png")
+        self.assertIs(feather.get("skinned"), False)
+        self.assertTrue(feather["meshId"].startswith("rbxassetid://"), "resolved to a mesh id")
+        self.assertNotIn("boneCount", feather)
+        driver = doc["parts"]["Body_2"]
+        self.assertIs(driver.get("skinned"), True, "the animated driver is untouched")
+        skel = (root / "src" / "shared" / "kart" / "skeleton" / "pidgin.lua").read_text(encoding="utf-8")
+        self.assertNotIn('["Body_4"]', skel)
+
+
 if __name__ == "__main__":
     unittest.main()
