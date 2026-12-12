@@ -70,7 +70,7 @@ SCHEMA = 1
 MISSING_STK_ASSETS_WARNING = "stk-assets checkout not found; library props and shared materials are skipped"
 ID_PREFIX = "addon_"
 CHUNK_CHARS = 60000  # StringValue JSON chunk size (src/shared/addons/AddonMetadata.lua)
-USER_AGENT = "OpenKart-addon-sync/1.0"
+USER_AGENT = "OpenKart-AddonSync/1.0"
 MAX_ZIP_BYTES = 400 * 1024 * 1024  # uncompressed cap per add-on archive
 MAX_XML_BYTES = 8 * 1024 * 1024
 
@@ -1763,6 +1763,9 @@ def staging_report(
 XML_FETCH_ATTEMPTS = 4
 XML_FETCH_BACKOFF_S = 1.0  # doubled after each failed attempt: 1 s, 2 s, 4 s
 XML_CACHE_NAME = "online_assets.cache.xml"  # under <repo>/build (gitignored)
+XML_SNAPSHOT_REL = Path("assets") / "online_assets_snapshot.xml"  # committed: CI runners start clean every run
+XML_ROOT_CLOSE = "</assets>"
+XML_READ_CHUNK = 64 * 1024
 
 _TAG_RE = re.compile(r"<(/?)([A-Za-z_][\w.:-]*)((?:\s+[^<>]*?)?)(/?)>")
 
@@ -1796,6 +1799,37 @@ def recover_truncated_xml(text: str) -> str:
     return text + "".join(f"</{n}>" for n in reversed(stack))
 
 
+def _decode_body(raw: bytes, encoding: str) -> bytes:
+    """Undo Content-Encoding gzip/deflate (urllib does not). Output is capped at MAX_XML_BYTES + 1."""
+    enc = (encoding or "").strip().lower()
+    if enc in ("", "identity"):
+        return raw
+    if enc in ("gzip", "x-gzip"):
+        wbits_options = [16 + zlib.MAX_WBITS]
+    elif enc == "deflate":
+        wbits_options = [zlib.MAX_WBITS, -zlib.MAX_WBITS]  # zlib-wrapped, then raw deflate
+    else:
+        raise ValueError(f"unsupported Content-Encoding {encoding!r}")
+    last: Optional[zlib.error] = None
+    for wbits in wbits_options:
+        try:
+            return zlib.decompressobj(wbits).decompress(raw, MAX_XML_BYTES + 1)
+        except zlib.error as exc:
+            last = exc
+    raise ValueError(f"undecodable {enc} body: {last}")
+
+
+def is_complete_feed(text: str) -> bool:
+    """A usable feed ends with the closing root tag and parses."""
+    if not text.rstrip().endswith(XML_ROOT_CLOSE):
+        return False
+    try:
+        ET.fromstring(text)
+    except ET.ParseError:
+        return False
+    return True
+
+
 def fetch_online_assets_text(
     url: str = ONLINE_ASSETS_URL,
     attempts: int = XML_FETCH_ATTEMPTS,
@@ -1805,7 +1839,8 @@ def fetch_online_assets_text(
 ) -> tuple[str, bool]:
     """Download the catalog XML, retrying with exponential backoff until a complete, well-formed copy arrives.
 
-    Complete means: the byte count matches `Content-Length` (when sent) and the XML parses. Returns
+    The body is read in chunks until EOF, gzip/deflate is decoded, and complete means: the transferred byte count
+    matches `Content-Length` (when sent), the text ends with the closing root tag and the XML parses. Returns
     (text, complete). When every attempt came back truncated the longest body is returned with complete=False
     so the caller can choose between it and a cached copy. Raises only when nothing at all could be downloaded.
     """
@@ -1816,22 +1851,44 @@ def fetch_online_assets_text(
         if attempt:
             sleep(backoff_s * (2 ** (attempt - 1)))
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            req = urllib.request.Request(
+                url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip, deflate", "Accept": "application/xml, text/xml"}
+            )
+            chunks: list[bytes] = []
+            total = 0
+            short_read: Optional[BaseException] = None
             with opener(req, timeout=60.0) as resp:
-                raw = resp.read(MAX_XML_BYTES + 1)
-                declared = resp.headers.get("Content-Length") if getattr(resp, "headers", None) else None
-            if len(raw) > MAX_XML_BYTES:
+                headers = getattr(resp, "headers", None) or {}
+                declared = headers.get("Content-Length")
+                encoding = headers.get("Content-Encoding") or ""
+                try:
+                    while True:
+                        chunk = resp.read(XML_READ_CHUNK)
+                        if not chunk:
+                            break
+                        chunks.append(chunk)
+                        total += len(chunk)
+                        if total > MAX_XML_BYTES:
+                            raise ValueError("online_assets.xml is implausibly large")
+                except http.client.IncompleteRead as exc:  # connection dropped mid-body: keep what arrived
+                    chunks.append(exc.partial)
+                    total += len(exc.partial)
+                    short_read = exc
+            raw = b"".join(chunks)
+            try:
+                decoded = _decode_body(raw, encoding)
+            except ValueError as exc:
+                last_exc = exc  # a gzip stream cut mid-way fails here; try again
+                continue
+            if len(decoded) > MAX_XML_BYTES:
                 raise ValueError("online_assets.xml is implausibly large")
-            if declared is not None and str(declared).strip().isdigit() and len(raw) != int(declared):
-                last_exc = ValueError(f"short read: got {len(raw)} of {declared} bytes")
-                body = raw.decode("utf-8", errors="replace")
+            body = decoded.decode("utf-8", errors="replace")
+            if short_read is not None or (declared is not None and str(declared).strip().isdigit() and total != int(declared)):
+                last_exc = short_read or ValueError(f"short read: got {total} of {declared} bytes")
                 best = body if best is None or len(body) > len(best) else best
                 continue
-            body = raw.decode("utf-8", errors="replace")
-            try:
-                ET.fromstring(body)
-            except ET.ParseError as exc:
-                last_exc = exc
+            if not is_complete_feed(body):
+                last_exc = ValueError(f"feed is not a complete document (no closing {XML_ROOT_CLOSE}, or malformed)")
                 best = body if best is None or len(body) > len(best) else best
                 continue
             return body, True
@@ -1854,35 +1911,48 @@ def apply_partial_feed_guard(classified: list[Classified], ledger: dict[str, Any
     return sorted(e["upstreamId"] for e in ledger.get("addons", []) if e.get("addonId") not in seen and e.get("upstreamId"))
 
 
+def _write_complete_copy(path: Path, text: str) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            path.write_text(text, encoding="utf-8", newline="\n")
+    except OSError:
+        pass  # cache and snapshot are optimisations only
+
+
 def load_catalog_source(args: argparse.Namespace) -> tuple[list[OnlineAddon], str]:
-    """Catalog from --xml-file, else the live feed. A mid-truncated feed never crashes the run: retry, then use
-    the last complete cached copy (<repo>/build/online_assets.cache.xml), then a repaired partial body."""
+    """Catalog from --xml-file, else the live feed. A truncated feed never crashes the run: retry, then use the
+    last complete copy (<repo>/build/online_assets.cache.xml, then the committed assets/online_assets_snapshot.xml
+    because CI runners start clean), then a repaired partial body. Every complete download refreshes both copies."""
     if args.xml_file:
         return parse_online_assets_xml(Path(args.xml_file).read_text(encoding="utf-8")), "file"
-    cache = Path(getattr(args, "repo_root", REPO_ROOT)) / "build" / XML_CACHE_NAME
+    repo_root = Path(getattr(args, "repo_root", REPO_ROOT))
+    cache = repo_root / "build" / XML_CACHE_NAME
+    snapshot = repo_root / XML_SNAPSHOT_REL
     try:
         text, complete = fetch_online_assets_text()
     except RuntimeError as exc:
         text, complete = "", False
         print(f"[addon_sync] WARNING {exc}", file=sys.stderr)
     if complete:
-        try:
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_text(text, encoding="utf-8", newline="\n")
-        except OSError:
-            pass  # the cache is an optimisation only
+        _write_complete_copy(cache, text)
+        _write_complete_copy(snapshot, text)
         return parse_online_assets_xml(text), "online"
-    if cache.is_file():
-        print("[addon_sync] WARNING the upstream feed arrived truncated; using the last complete cached copy", file=sys.stderr)
-        return parse_online_assets_xml(cache.read_text(encoding="utf-8")), "cache"
+    for path, label, source in ((cache, "last complete cached copy", "cache"), (snapshot, "committed snapshot", "snapshot")):
+        if path.is_file():
+            saved = path.read_text(encoding="utf-8")
+            if is_complete_feed(saved):
+                print(f"[addon_sync] WARNING the upstream feed arrived truncated; using the {label}", file=sys.stderr)
+                return parse_online_assets_xml(saved), source
+            print(f"[addon_sync] WARNING ignoring {path.name}: not a complete feed", file=sys.stderr)
     if text:
         try:
             repaired = recover_truncated_xml(text)
         except ValueError as exc:
-            raise RuntimeError(f"online_assets.xml arrived truncated and no cached copy exists: {exc}") from exc
-        print("[addon_sync] WARNING the upstream feed arrived truncated and no cache exists; using the repaired partial feed", file=sys.stderr)
+            raise RuntimeError(f"online_assets.xml arrived truncated and no complete copy exists: {exc}") from exc
+        print("[addon_sync] WARNING the upstream feed arrived truncated and no complete copy exists; using the repaired partial feed", file=sys.stderr)
         return parse_online_assets_xml(repaired), "online-partial"
-    raise RuntimeError("online_assets.xml is unreachable and no cached copy exists")
+    raise RuntimeError("online_assets.xml is unreachable and no complete copy exists")
 
 
 def obtain_zip(addon: OnlineAddon, args: argparse.Namespace, dest: Path) -> Path:
@@ -1901,7 +1971,7 @@ def run(args: argparse.Namespace) -> int:
     ledger = load_json(assets / "addons_ledger.json", {"addons": []})
     addons, source = load_catalog_source(args)
     classified = classify(addons, ledger, allowlist, blocklist)
-    if source == "online-partial":
+    if source in ("online-partial", "snapshot"):
         lost = apply_partial_feed_guard(classified, ledger)
         print(f"[addon_sync] partial feed: {len(addons)} entries read; ledger add-ons not seen (cut off): {lost or 'none'}")
     cands = [c for c in classified if c.state in ("new", "revision_bump")]

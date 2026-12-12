@@ -1148,9 +1148,12 @@ class ResilientOnlineXml(unittest.TestCase):
     """A mid-truncated online_assets.xml must never crash the sync (ParseError: unclosed token)."""
 
     class _Resp:
-        def __init__(self, body: bytes, declared: "int | None") -> None:
+        def __init__(self, body: bytes, declared: "int | None", encoding: "str | None" = None) -> None:
             self._body = body
+            self._pos = 0
             self.headers = {} if declared is None else {"Content-Length": str(declared)}
+            if encoding:
+                self.headers["Content-Encoding"] = encoding
 
         def __enter__(self):
             return self
@@ -1158,19 +1161,24 @@ class ResilientOnlineXml(unittest.TestCase):
         def __exit__(self, *exc) -> bool:
             return False
 
-        def read(self, n: int = -1) -> bytes:
-            return self._body if n < 0 else self._body[:n]
+        def read(self, n: int = -1) -> bytes:  # streams like a socket: successive reads, then b"" at EOF
+            end = len(self._body) if n < 0 else self._pos + n
+            chunk = self._body[self._pos : end]
+            self._pos += len(chunk)
+            return chunk
 
-    def _opener(self, bodies: list[tuple[bytes, "int | None"]]):
+    def _opener(self, bodies: list[tuple]):
         calls = {"n": 0}
 
         def opener(req, timeout=0):
             i = min(calls["n"], len(bodies) - 1)
             calls["n"] += 1
-            body, declared = bodies[i]
-            return ResilientOnlineXml._Resp(body, declared)
+            body, declared, *enc = bodies[i]
+            opener.requests.append(req)  # type: ignore[attr-defined]
+            return ResilientOnlineXml._Resp(body, declared, enc[0] if enc else None)
 
         opener.calls = calls  # type: ignore[attr-defined]
+        opener.requests = []  # type: ignore[attr-defined]
         return opener
 
     FULL = FIXTURE_XML.encode("utf-8")
@@ -1224,6 +1232,78 @@ class ResilientOnlineXml(unittest.TestCase):
 
         with self.assertRaises(RuntimeError):
             a.fetch_online_assets_text(opener=failing, sleep=lambda s: None, attempts=2)
+
+    def test_request_sends_user_agent_and_accept_encoding(self) -> None:
+        opener = self._opener([(self.FULL, len(self.FULL))])
+        a.fetch_online_assets_text(opener=opener, sleep=lambda s: None)
+        req = opener.requests[0]  # type: ignore[attr-defined]
+        self.assertEqual(req.get_header("User-agent"), "OpenKart-AddonSync/1.0")
+        self.assertEqual(req.get_header("Accept-encoding"), "gzip, deflate")
+
+    def test_gzip_and_deflate_bodies_are_decoded_and_length_checks_use_wire_bytes(self) -> None:
+        import gzip
+        import zlib
+
+        gz = gzip.compress(self.FULL)
+        for body, enc in ((gz, "gzip"), (zlib.compress(self.FULL), "deflate"), (zlib.compress(self.FULL)[2:-4], "deflate")):
+            opener = self._opener([(body, len(body), enc)])
+            text, complete = a.fetch_online_assets_text(opener=opener, sleep=lambda s: None)
+            self.assertTrue(complete, enc)
+            self.assertEqual(text, self.FULL.decode("utf-8"))
+        chunked = self._opener([(gz, None, "gzip")])  # Transfer-Encoding: chunked has no Content-Length
+        self.assertTrue(a.fetch_online_assets_text(opener=chunked, sleep=lambda s: None)[1])
+
+    def test_a_gzip_stream_cut_mid_way_is_retried_not_trusted(self) -> None:
+        import gzip
+
+        gz = gzip.compress(self.FULL)
+        opener = self._opener([(gz[: len(gz) // 2], None, "gzip"), (gz, len(gz), "gzip")])
+        text, complete = a.fetch_online_assets_text(opener=opener, sleep=lambda s: None)
+        self.assertTrue(complete)
+        self.assertEqual(opener.calls["n"], 2)  # type: ignore[attr-defined]
+
+    def test_body_without_closing_root_tag_is_incomplete(self) -> None:
+        self.assertTrue(a.is_complete_feed(FIXTURE_XML))
+        self.assertFalse(a.is_complete_feed(self.CUT.decode("utf-8")))
+        self.assertFalse(a.is_complete_feed(FIXTURE_XML.replace("</assets>", "<!-- x -->")))
+
+    def test_chunked_reads_assemble_a_body_larger_than_one_chunk(self) -> None:
+        big = FIXTURE_XML.replace("</assets>", "<!--" + "x" * (a.XML_READ_CHUNK * 3) + "-->\n</assets>").encode("utf-8")
+        text, complete = a.fetch_online_assets_text(opener=self._opener([(big, len(big))]), sleep=lambda s: None)
+        self.assertTrue(complete)
+        self.assertEqual(len(text.encode("utf-8")), len(big))
+
+    def test_load_catalog_falls_back_to_the_committed_snapshot_when_no_cache_exists(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            snap = repo / a.XML_SNAPSHOT_REL
+            snap.parent.mkdir(parents=True)
+            snap.write_text(FIXTURE_XML, encoding="utf-8")
+            self.assertFalse((repo / "build" / a.XML_CACHE_NAME).exists())
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(self.CUT.decode("utf-8"), False)):
+                addons, source = a.load_catalog_source(self._args(repo))
+            self.assertEqual(source, "snapshot")
+            self.assertIn("zoomer", {x.id for x in addons})
+
+    def test_the_cache_wins_over_the_snapshot_and_a_cut_snapshot_is_ignored(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            snap = repo / a.XML_SNAPSHOT_REL
+            snap.parent.mkdir(parents=True)
+            snap.write_text(self.CUT.decode("utf-8"), encoding="utf-8")
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(self.CUT.decode("utf-8"), False)):
+                _, source = a.load_catalog_source(self._args(repo))
+            self.assertEqual(source, "online-partial", "a cut snapshot is never treated as complete")
+            cache = repo / "build" / a.XML_CACHE_NAME
+            cache.parent.mkdir(parents=True)
+            cache.write_text(FIXTURE_XML, encoding="utf-8")
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(self.CUT.decode("utf-8"), False)):
+                _, source = a.load_catalog_source(self._args(repo))
+            self.assertEqual(source, "cache")
 
     def _args(self, repo: Path):
         import argparse
@@ -1283,6 +1363,7 @@ class ResilientOnlineXml(unittest.TestCase):
                 _, source = a.load_catalog_source(self._args(repo))
             self.assertEqual(source, "online")
             self.assertEqual((repo / "build" / a.XML_CACHE_NAME).read_text(encoding="utf-8"), FIXTURE_XML)
+            self.assertEqual((repo / a.XML_SNAPSHOT_REL).read_text(encoding="utf-8"), FIXTURE_XML, "snapshot refreshed too")
 
     def test_ancestral_wilber_stays_flagged_for_republish(self) -> None:
         ledger = json.loads((Path(a.__file__).resolve().parents[2] / "assets" / "addons_ledger.json").read_text("utf-8"))
