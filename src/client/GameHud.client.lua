@@ -1502,21 +1502,21 @@ powerupCountLabel.Parent = powerupRoot
 -- Bindable Element #6: Bottom-Left Minimap (race_gui.cpp:L171-L266, L564-L784, graph.cpp:L590-L595)
 local minimapRoot = Instance.new("Frame")
 minimapRoot.Name = "MiniMap"
-minimapRoot.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
-minimapRoot.BackgroundTransparency = 0.55
+minimapRoot.BackgroundTransparency = 1 -- native STK draws only the floating track outline + icons (no panel)
 minimapRoot.BorderSizePixel = 0
 minimapRoot.ClipsDescendants = false
 minimapRoot.Parent = hudSafeRoot
 
-local minimapBorder = Instance.new("UIStroke")
-minimapBorder.Color = Color3.fromRGB(225, 232, 245)
-minimapBorder.Transparency = 0.45
-minimapBorder.Thickness = 1.5
-minimapBorder.Parent = minimapRoot
-
-local minimapCorner = Instance.new("UICorner")
-minimapCorner.CornerRadius = UDim.new(0, 6)
-minimapCorner.Parent = minimapRoot
+-- Subtle dark halo keeps the white track legible over snow / bright sand without a backing panel.
+local function addMinimapHalo(gui: GuiObject, thickness: number?)
+	local halo = Instance.new("UIStroke")
+	halo.Name = "Halo"
+	halo.Color = Color3.fromRGB(8, 10, 16)
+	halo.Transparency = 0.2
+	halo.Thickness = thickness or 1.5
+	halo.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	halo.Parent = gui
+end
 
 local function getActiveTrack()
 	local rawId = Workspace:GetAttribute("OpenKartActiveTrack")
@@ -1585,6 +1585,7 @@ local function rebuildMinimapGeometry()
 		seg.BackgroundTransparency = 0.25
 		seg.BorderSizePixel = 0
 		seg.ZIndex = 2
+		addMinimapHalo(seg)
 		seg.Parent = minimapRoot
 		drivelineSegments[i] = seg
 	end
@@ -1600,6 +1601,7 @@ local function rebuildMinimapGeometry()
 				seg.BackgroundTransparency = 0.25
 				seg.BorderSizePixel = 0
 				seg.ZIndex = 2
+				addMinimapHalo(seg)
 				seg.Parent = minimapRoot
 				table.insert(branchSegments, {
 					seg = seg,
@@ -1623,6 +1625,7 @@ local function rebuildMinimapGeometry()
 		local qc = Instance.new("UICorner")
 		qc.CornerRadius = UDim.new(1, 0)
 		qc.Parent = qdot
+		addMinimapHalo(qdot, 1)
 		quadDots[i] = qdot
 	end
 end
@@ -1637,6 +1640,7 @@ startTick.Size = UDim2.fromOffset(10, 3)
 startTick.BackgroundColor3 = Color3.fromRGB(235, 70, 70)
 startTick.BorderSizePixel = 0
 startTick.ZIndex = 3
+addMinimapHalo(startTick, 1)
 startTick.Parent = minimapRoot
 
 -- Player kart dot + icon projected from interpolated renderHud.pos
@@ -1646,6 +1650,7 @@ mmKartMarker.AnchorPoint = Vector2.new(0.5, 0.5)
 mmKartMarker.BackgroundColor3 = Color3.fromRGB(255, 65, 65)
 mmKartMarker.BorderSizePixel = 0
 mmKartMarker.ZIndex = 4
+addMinimapHalo(mmKartMarker, 1)
 mmKartMarker.Parent = minimapRoot
 
 local mmKartCorner = Instance.new("UICorner")
