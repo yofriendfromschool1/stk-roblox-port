@@ -59,6 +59,125 @@ def _area(polygon: list[tuple[float, float]]) -> float:
     return abs(sum(polygon[i][0] * polygon[i - 1][1] - polygon[i - 1][0] * polygon[i][1] for i in range(len(polygon)))) / 2
 
 
+def _unit(a: Vec) -> Any:
+    length = math.sqrt(_dot(a, a))
+    return tuple(v / length for v in a) if length > 1e-6 else None
+
+
+def _triangles(chunk: dict[str, Any]) -> list[tuple[Vec, Vec, Vec]]:
+    verts, center = chunk["verts"], chunk["center"]
+    points = [tuple(verts[i + a] + center[a] for a in range(3)) for i in range(0, len(verts), 3)]
+    tris = chunk["tris"]
+    return [tuple(points[k - 1] for k in tris[i : i + 3]) for i in range(0, len(tris), 3)]
+
+
+def _height_above(point: Vec, ground: list[tuple[Vec, Vec, Vec]]) -> float | None:
+    """Vertical distance from `point` down to the highest of the `ground` triangles under it."""
+    x, y, z = point
+    best = None
+    for a, b, c in ground:
+        det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+        if abs(det) < 1e-9:
+            continue
+        u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / det
+        v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / det
+        if u < -1e-6 or v < -1e-6 or u + v > 1 + 1e-6:
+            continue
+        height = y - (u * a[1] + v * b[1] + (1 - u - v) * c[1])
+        if height >= -1e-6 and (best is None or height < best):
+            best = height
+    return best
+
+
+# A ramp's low end further than this above the ground is a ledge or a bridge, not a lip to drive over.
+APRON_MAX_LIP_STUDS = 1.6
+# Rise over run of the apron: 20 degrees.
+APRON_SLOPE = 0.364
+
+
+def ground_aprons(chunks: list[dict[str, Any]], materials: frozenset[str]) -> list[dict[str, Any]]:
+    """Prisms that carry the low end of each ramp of `materials` down its own slope to the ground below.
+
+    gogi-kavaro's tube ramp starts 0.43 to 1.4 studs above the floor. The chassis bottom rides 0.28 above the ground
+    (kart.cpp:L673-L790 puts STK's hull at the same height), so its flat front stopped against that rim.
+    """
+    ground: list[tuple[Vec, Vec, Vec]] = []
+    ramps: list[tuple[dict[str, Any], tuple[Vec, Vec, Vec], Vec]] = []
+    for chunk in chunks:
+        if str(chunk.get("material", "")).lower() not in materials:
+            ground.extend(_triangles(chunk))
+            continue
+        for tri in _triangles(chunk):
+            normal = _unit(_cross(_sub(tri[1], tri[0]), _sub(tri[2], tri[0])))
+            # Drivable tops only: winding points out of the solid, and 45 degrees is past any ramp here.
+            if normal is not None and 0.7 < normal[1] < 0.996:
+                ramps.append((chunk, tri, normal))
+
+    def key(p: Vec) -> tuple:
+        return tuple(round(c, 1) for c in p)
+
+    shared: dict[frozenset, int] = defaultdict(int)
+    for _, tri, _ in ramps:
+        for j in range(3):
+            shared[frozenset((key(tri[j]), key(tri[(j + 1) % 3])))] += 1
+
+    lips: list[tuple[dict[str, Any], Vec, Vec]] = []  # (ramp chunk, edge start, edge end)
+    downhills: dict[tuple, list[Vec]] = defaultdict(list)
+    heights: dict[tuple, float] = {}
+    for chunk, tri, normal in ramps:
+        downhill = _unit(tuple(normal[1] * normal[i] - (1.0 if i == 1 else 0.0) for i in range(3)))
+        for j in range(3):
+            a, b, other = tri[j], tri[(j + 1) % 3], tri[(j + 2) % 3]
+            if shared[frozenset((key(a), key(b)))] != 1 or downhill is None:
+                continue
+            along = _unit(_sub(b, a))
+            middle = tuple((a[i] + b[i]) / 2 for i in range(3))
+            # The low end: the edge runs across the slope and the rest of the triangle is uphill of it.
+            if along is None or abs(_dot(along, downhill)) > 0.7 or _dot(_sub(other, middle), downhill) > -0.05:
+                continue
+            ends = [_height_above(p, ground) for p in (a, b)]
+            if any(h is None or h > APRON_MAX_LIP_STUDS for h in ends) or max(ends) < 0.05:
+                continue
+            lips.append((chunk, a, b))
+            for p, h in zip((a, b), ends):
+                downhills[key(p)].append(downhill)
+                heights[key(p)] = h
+
+    # One direction per rim (edges joined by shared vertices), so its pieces run side by side. Per-vertex directions
+    # crossed each other round the U of the tube and left a tilted sheet a kart could drive under.
+    rim: dict[tuple, tuple] = {}
+
+    def root(k: tuple) -> tuple:
+        while rim.setdefault(k, k) != k:
+            k = rim[k]
+        return k
+
+    for _, a, b in lips:
+        rim[root(key(a))] = root(key(b))
+    towards: dict[tuple, list[Vec]] = defaultdict(list)
+    for k, slopes in downhills.items():
+        towards[root(k)].extend(slopes)
+
+    def foot(p: Vec) -> Vec:
+        slopes = towards[root(key(p))]
+        away = _unit((sum(d[0] for d in slopes), 0.0, sum(d[2] for d in slopes)))
+        run = heights[key(p)] / APRON_SLOPE
+        return (p[0] + away[0] * run, p[1] - heights[key(p)], p[2] + away[2] * run)
+
+    out: list[dict[str, Any]] = []
+    for chunk, a, b in lips:
+        low_a, low_b = foot(a), foot(b)
+        ground_at = {a: low_a[1], b: low_b[1], low_a: low_a[1], low_b: low_b[1]}
+        for piece in ((b, a, low_a), (b, low_a, low_b)):
+            face = _unit(_cross(_sub(piece[1], piece[0]), _sub(piece[2], piece[0])))
+            if face is None or face[1] <= 0:
+                continue
+            # Solid down to just under the ground: nothing can get beneath the apron.
+            base = [(p[0], ground_at[p] - 0.02, p[2]) for p in piece]
+            out.append(_solid(chunk, list(piece), base))
+    return out
+
+
 def convex_prisms(chunk: dict[str, Any]) -> list[dict[str, Any]]:
     """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface."""
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
@@ -119,6 +238,11 @@ def _prism(
 ) -> dict[str, Any]:
     front = [tuple(origin[i] + u[i] * x + w[i] * y for i in range(3)) for x, y in polygon]
     back = [tuple(p[i] - normal[i] * PRISM_DEPTH_STUDS for i in range(3)) for p in front]
+    return _solid(chunk, front, back)
+
+
+def _solid(chunk: dict[str, Any], front: list, back: list) -> dict[str, Any]:
+    """A closed chunk between two matching convex polygons; `front` runs counter-clockwise seen from outside."""
     points = front + back
     n = len(front)
     tris: list[int] = []

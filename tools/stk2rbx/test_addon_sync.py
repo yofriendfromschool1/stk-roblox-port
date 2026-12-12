@@ -791,6 +791,30 @@ class AddonDrivingFixes(unittest.TestCase):
         self.assertAlmostEqual(covered, sum(area(chunk["tris"][i : i + 3]) for i in (0, 3, 6)), places=4)
 
 
+    def test_a_ramp_that_starts_above_the_ground_gets_a_solid_apron(self) -> None:
+        from tools.stk2rbx.collision_prisms import ground_aprons
+
+        def ramp(lip: float) -> list:
+            # Flat ground, and a 2-wide 30 degree ramp rising along +z from `lip` above it (winding faces up).
+            return [
+                {"material": "floor", "center": [0.0, 0.0, 0.0], "verts": [-9, 0, -9, -9, 0, 9, 9, 0, 9, 9, 0, -9],
+                 "tris": [1, 2, 3, 1, 3, 4]},
+                {"material": "tube.png", "center": [0.0, 0.0, 0.0],
+                 "verts": [-1, lip, 0, -1, lip + 1.155, 2, 1, lip + 1.155, 2, 1, lip, 0], "tris": [1, 2, 3, 1, 3, 4]},
+            ]
+
+        aprons = ground_aprons(ramp(0.5), frozenset({"tube.png"}))
+        self.assertTrue(aprons)
+        points = [
+            [p["verts"][i + k] + p["center"][k] for k in range(3)] for p in aprons for i in range(0, len(p["verts"]), 3)
+        ]
+        self.assertAlmostEqual(max(q[1] for q in points), 0.5, places=3, msg="meets the lip")
+        self.assertAlmostEqual(min(q[1] for q in points), -0.02, places=3, msg="solid down to the ground")
+        self.assertAlmostEqual(min(q[2] for q in points), -0.5 / 0.364, places=2, msg="20 degree run")
+        self.assertEqual(ground_aprons(ramp(0.0), frozenset({"tube.png"})), [], "already on the ground")
+        self.assertEqual(ground_aprons(ramp(3.0), frozenset({"tube.png"})), [], "a ledge, not a lip")
+
+
 class SharedTexturesAndHiddenMaterials(unittest.TestCase):
     def _repo_with_ledger(self, tmp: str) -> Path:
         repo = Path(tmp) / "repo"

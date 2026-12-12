@@ -614,23 +614,33 @@ def apply_slope_grip(
     return materials
 
 
-# Add-ons whose curved `has-gravity` surfaces are exported as flat convex prisms (collision_prisms.py): karts drive round
-# the inside of pipe-arena's tubes, where Roblox's convex decomposition of whole chunks stood up to 2 m into the pipe.
-ADDON_PRISM_COLLISION = frozenset({"pipe-arena"})
+# Add-ons whose curved surfaces are exported as flat convex prisms (collision_prisms.py), because Roblox's convex
+# decomposition of whole chunks fills their hollows: it stood up to 2 m into pipe-arena's tubes and sealed the mouth of
+# gogi-kavaro's tube ramp. The value names the materials; None means every `has-gravity` one.
+ADDON_PRISM_COLLISION: dict[str, Optional[frozenset[str]]] = {
+    "pipe-arena": None,
+    "gogi-kavaro": frozenset({"material_012.png", "material_009.png"}),
+}
+# Ramp materials whose low end stands above the ground and gets an apron down to it (collision_prisms.ground_aprons).
+ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset({"material_012.png"})}
 
 
 def split_curved_collision(
     addon_id: str, chunks: list[dict[str, Any]], materials: dict[str, dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """`chunks`, with the `has-gravity` ones of a listed add-on replaced by their prisms."""
+    """`chunks`, with the curved ones of a listed add-on replaced by their prisms, plus its ramp aprons."""
     if addon_id not in ADDON_PRISM_COLLISION:
         return chunks
-    from .collision_prisms import convex_prisms
+    from .collision_prisms import convex_prisms, ground_aprons
 
+    named = ADDON_PRISM_COLLISION[addon_id]
     out: list[dict[str, Any]] = []
     for chunk in chunks:
-        gravity = materials.get(str(chunk.get("material", "")).lower(), {}).get("hasGravity")
-        out.extend(convex_prisms(chunk) if gravity else [chunk])
+        key = str(chunk.get("material", "")).lower()
+        split = key in named if named is not None else materials.get(key, {}).get("hasGravity")
+        out.extend(convex_prisms(chunk) if split else [chunk])
+    if addon_id in ADDON_GROUND_APRONS:
+        out.extend(ground_aprons(chunks, ADDON_GROUND_APRONS[addon_id]))
     return out
 
 
