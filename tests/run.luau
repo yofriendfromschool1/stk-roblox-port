@@ -112,6 +112,7 @@ local suites = {
 	{ name = "NoPluginWrites", tests = require("./NoPluginWrites.spec") },
 	{ name = "AddonVisualGaps", tests = require("./AddonVisualGaps.spec") },
 	{ name = "AddonLapLoop", tests = require("./AddonLapLoop.spec") },
+	{ name = "WaphinLaps", tests = require("./WaphinLaps.spec") },
 }
 
 local passed = 0

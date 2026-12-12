@@ -275,3 +275,9 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 - **Purged:** `force`, `hotrod`, `iron-eagle`, `jalapeno`, `lightning` were copies of copyrighted vehicles that passed the metadata and license gates. They are removed from the allowlist, ledger, catalog, fallback and credits, their ids are in `blocked_ids`, and every `CrystalDaEevee` kart port now audits as REVIEW.
 - **Why:** a GPL `License.txt` in an archive says nothing about who owns the modelled vehicle; only a person looking at the model can tell.
 - **Add-on rendering and laps:** see the two 2026-12-12 entries in [divergences.md](divergences.md) (cutout split, lap line width, rescue clamp over the `other-ids` graph).
+
+## 42. Lap rejection log for driven karts; "A Secret (Soccer)" purged
+
+- **Lap report not reproduced:** a player reported that `waphin` laps never count after `f6fcc21`. Studio races on 2026-12-12 through the real client-input path counted Lap 1 -> 2 -> 3, with 7 AI, at an 18 m/s ramp approach and after a forced rescue on the ramp lip; reversed order also walks cleanly. No lap logic was changed. The server now prints each lap a player finishes and warns when a player passes the start line without it counting (`CheckManager.describeRejectedLapPass`: which check group is still armed, or that the kart went beside or above the line). Lines start with `[OpenKart][Lap]`.
+- **No rescue change:** the climb ramps are `cannon.png` zippers. The earlier soft-lock came from a headless drive that never activated the track materials.
+- **Purged:** `a-secret--soccer-`; its own `license.txt` says the sprites belong to Pizza Tower and the Tour De Pizza team. Removed from allowlist, ledger, catalog, fallback and credits; the id and "pizza tower" are blocklisted. The live catalog drops it at the next *Add-on publish* run; a place built before this commit still lists it from its bundled fallback until republished.

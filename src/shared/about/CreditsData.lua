@@ -661,6 +661,12 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "assets/karts/_cc0_substitutes/kiki_license_plate.png",
+		author = "OpenKart",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
 		asset = "assets/karts/_cc0_substitutes/{cc0_headlight_lens,cc0_dark_gray_metal,cc0_generic_sand,cc0_underwater_rock}.png",
 		author = "OpenKart",
 		license = "CC0",

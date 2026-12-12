@@ -14,7 +14,7 @@
     "kiki_exhaust_spoiler.png": "rbxassetid://137799951088393",
     "kiki_hair_dif.png": "rbxassetid://88162190774945",
     "kiki_kart.png": "rbxassetid://120665855213323",
-    "kiki_license_plate.png": "rbxassetid://118167890475998",
+    "kiki_license_plate.png": "rbxassetid://71688774678621",
     "Kiki_body.png": "rbxassetid://126137892880427",
     "kiki_wheel.png": "rbxassetid://109704880719200"
   },
@@ -23,7 +23,7 @@
     "Cloth_Kiki01.png": "115755376742979",
     "PenTablet.png": "112831911933894",
     "kiki_exhaust_spoiler.png": "127107274284642",
-    "kiki_license_plate.png": "100526667049031",
+    "kiki_license_plate.png": "110825295883608",
     "kiki_hair_dif.png": "138859147769901",
     "Kiki_body.png": "123271348165139",
     "kiki_kart.png": "137931616986036",
@@ -102,7 +102,7 @@
     "Body_6": {
       "glbFile": "build/karts/kiki/kiki_Body_6.glb",
       "meshId": "rbxassetid://99030923607903",
-      "textureId": "rbxassetid://118167890475998",
+      "textureId": "rbxassetid://71688774678621",
       "material": "kiki_license_plate.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,

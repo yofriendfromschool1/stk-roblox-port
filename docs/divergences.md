@@ -411,3 +411,8 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 
 Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`). No mesh changed, so no mesh was re-uploaded (the glb hashes in `assets/karts/*/roblox_assets.json` are unchanged); only the four `.rbxmx` templates changed. Not human-checked: how the feather cut-outs, the glass and the missing lenses look.
 
+## Kiki license plate replaced (ToS)
+
+| Item | Upstream (STK 1.5 rev 18627) | Divergence and cause |
+| --- | --- | --- |
+| **Kiki license plate** | `karts/kiki/kiki_license_plate.png` is a Krita logo above an off-site URL. | **Platform policy (ToS)** - Roblox refused the upload (asset `118167890475998`, "not approved for the requester"). Replaced by the self-authored `assets/karts/_cc0_substitutes/kiki_license_plate.png` ("OPENKART", image `71688774678621`). The raw file is on the upload gate's hash denylist and `resolve_texture_file` picks the substitute, so a re-export cannot bring it back. |

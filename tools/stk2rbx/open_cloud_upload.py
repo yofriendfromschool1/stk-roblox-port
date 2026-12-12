@@ -58,6 +58,8 @@ TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     "543f121f02d1c7386d0922231382765c149b3f928b3ac9628f9263ac5fc2f5ce",
     # Raw upstream stk-assets/textures/stkflag_lasDunasArena_a.png (row 3: "SHARE YOUR SCORE AND FOLLOW US #SUPERTUXKART")
     "6ebe1a8f02f904e75892c30f2c384b394e8af37cf5cf13e02ce95cf5ce277521",
+    # Raw upstream stk-assets/karts/kiki/kiki_license_plate.png (Krita logo and an off-site URL)
+    "082c4c4145296232eed4ef0e1373f433f1b5881933cf2b7df0ccfc71e3bfc5b3",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",

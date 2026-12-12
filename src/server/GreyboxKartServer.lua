@@ -2364,6 +2364,9 @@ function GreyboxKartServer.start()
 					nitroEnergy = st.nitro.energy,
 					nitroActive = st.nitro.active,
 					minNitroTicks = st.nitro.minNitroTicks,
+					lap = st.race.lap,
+					nextCheckpoint = st.race.nextCheckpoint,
+					trackId = activeTrack.trackId,
 				}
 			elseif op == "driftFire" and firstEntry ~= nil then
 				local st: KartSolver.KartState = firstEntry.state
@@ -4234,6 +4237,34 @@ function GreyboxKartServer.start()
 					)
 					justFin = finNow
 					if entry.player.UserId ~= 0 then
+						-- Readable in a live server's console: why a driven lap did or did not count.
+						if pLapTicks ~= nil then
+							print(
+								string.format(
+									"[OpenKart][Lap] %d finished a lap on %s (now lap %d)",
+									entry.player.UserId,
+									activeTrack.trackId,
+									entry.state.race.lap
+								)
+							)
+						elseif not stepChanged then
+							local why = CheckManager.describeRejectedLapPass(
+								entry.state.race,
+								activeTrack.checkpoints,
+								KartSolver.getCheckPrevPos(entry.state),
+								entry.state.pos
+							)
+							if why ~= nil then
+								warn(
+									string.format(
+										"[OpenKart][Lap] %d on %s: %s",
+										entry.player.UserId,
+										activeTrack.trackId,
+										why
+									)
+								)
+							end
+						end
 						if pLapTicks ~= nil and pLapTicks > 0 then
 							AchievementService.onLapEnd(entry.player.UserId)
 						end

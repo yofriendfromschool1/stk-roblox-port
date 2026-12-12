@@ -1184,6 +1184,33 @@ class PurgedCopyrightedKarts(unittest.TestCase):
         for name in ("Force", "Hotrod", "Iron Eagle", "Jalapeno", "Lightning"):
             self.assertNotIn(f"| {name} | kart |", credits_md)
 
+    def test_the_pizza_tower_sprite_field_is_gone_and_stays_blocked(self) -> None:
+        # its own license.txt says the sprites belong to Pizza Tower, whatever the GPL line above it claims
+        for rel in ("assets/addons_allowlist.json", "assets/addons_ledger.json", "assets/addons_catalog.json",
+                    "assets/CREDITS.md", "src/shared/addons/AddonCatalogFallback.lua"):
+            text = (REPO / rel).read_text(encoding="utf-8")
+            for token in ("a-secret--soccer-", "addon_a_secret_soccer", "A Secret (Soccer)"):
+                self.assertNotIn(token, text, rel)
+        self.assertIn("a-secret--soccer-", self.blocklist["blocked_ids"])
+        renamed = self.kart("fresh-upload", type="soccer", description="Pizza Tower sprites")
+        self.assertIsNotNone(a.block_reason(renamed, self.blocklist))
+
+    def test_kiki_plate_uploads_the_clean_substitute_and_never_the_upstream_logo(self) -> None:
+        from tools.stk2rbx import kart_roster_upload, open_cloud_upload
+
+        picked = kart_roster_upload.resolve_texture_file("kiki", "kiki_license_plate.png", REPO)
+        self.assertEqual(picked.parent.name, "_cc0_substitutes")
+        open_cloud_upload.check_image_tos_gate(picked, tos_verified=True)
+        # sha256 of stk-assets/karts/kiki/kiki_license_plate.png: a Krita logo with an off-site URL
+        self.assertIn(
+            "082c4c4145296232eed4ef0e1373f433f1b5881933cf2b7df0ccfc71e3bfc5b3",
+            open_cloud_upload.TOS_BLOCKED_SHA256S,
+        )
+        manifest = json.loads((REPO / "assets" / "karts" / "kiki" / "roblox_assets.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["parts"]["Body_6"]["textureId"], manifest["textures"]["kiki_license_plate.png"])
+        for rel in ("assets/karts/kiki/roblox_assets.json", "assets/roblox/karts/kiki.rbxmx"):
+            self.assertNotIn("118167890475998", (REPO / rel).read_text(encoding="utf-8"), rel)
+
     def test_publisher_and_auditor_block_the_ids_and_franchise_words(self) -> None:
         for addon_id in self.PURGED:
             self.assertEqual(a.block_reason(self.kart(addon_id), self.blocklist), "explicitly blocked id", addon_id)

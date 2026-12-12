@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-12T08:34:34Z",
+	updatedAt = "2026-12-12T09:04:50Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -50,17 +50,6 @@ return {
 			modelAssetId = "124728753419238",
 			iconAssetId = "110576379906806",
 			description = "Ancestral Wilber come back !",
-			revision = 1,
-		},
-		{
-			id = "addon_a_secret_soccer",
-			type = "soccer",
-			name = "A Secret (Soccer)",
-			designer = "CrystalDaEevee",
-			license = "GPL",
-			modelAssetId = "116277238652954",
-			iconAssetId = "93405343119955",
-			description = "Me when the addon database can't handle long name",
 			revision = 1,
 		},
 		{

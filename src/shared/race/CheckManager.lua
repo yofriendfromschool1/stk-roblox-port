@@ -254,6 +254,67 @@ function CheckManager.stepKart(
 	return false, false, false, nil
 end
 
+-- Why a pass over the start line did not count, or nil when this step is not such a pass. Read-only diagnostics for
+-- the server log (call after stepKart, only when it reported no change): it separates "a check line was skipped"
+-- from "the kart went beside or above the lap line". The line is extended by its own length on both ends so a
+-- near miss is still noticed.
+function CheckManager.describeRejectedLapPass(
+	progress: KartCheckProgress,
+	checkpoints: { TrackRegistry.CheckpointSpec },
+	prevPos: { x: number, y: number, z: number },
+	currPos: { x: number, y: number, z: number }
+): string?
+	local lapChk: TrackRegistry.CheckpointSpec? = nil
+	for _, chk in checkpoints do
+		if chk.kind == "lap" then
+			lapChk = chk
+			break
+		end
+	end
+	if lapChk == nil or progress.raceFinished then
+		return nil
+	end
+	local p1, p2 = lapChk.p1, lapChk.p2
+	if
+		progress.nextCheckpoint == 0
+		and CheckManager.crossesCheckLine(prevPos.x, prevPos.y, prevPos.z, currPos.x, currPos.y, currPos.z, lapChk)
+	then
+		return nil -- a real crossing: stepKart counts it
+	end
+	local dx, dz = p2.x - p1.x, p2.z - p1.z
+	-- Flattened to the line's own height so only the XZ pass is judged here.
+	local widened = table.clone(lapChk :: any) :: TrackRegistry.CheckpointSpec
+	widened.p1 = { x = p1.x - dx, y = p1.y, z = p1.z - dz }
+	widened.p2 = { x = p2.x + dx, y = p1.y, z = p2.z + dz }
+	if not CheckManager.crossesCheckLine(prevPos.x, p1.y, prevPos.z, currPos.x, p1.y, currPos.z, widened) then
+		return nil
+	end
+	if progress.nextCheckpoint ~= 0 then
+		local waiting = CheckManager.buildGraph(checkpoints).byGroup[progress.nextCheckpoint]
+		local first = if waiting ~= nil then waiting[1] else nil
+		return string.format(
+			"start line passed at (%.1f, %.1f, %.1f) but check group %d is still waiting%s",
+			currPos.x,
+			currPos.y,
+			currPos.z,
+			progress.nextCheckpoint,
+			if first ~= nil
+				then string.format(" (line x %.1f..%.1f, z %.1f..%.1f)", first.p1.x, first.p2.x, first.p1.z, first.p2.z)
+				else ""
+		)
+	end
+	return string.format(
+		"start line missed: kart at (%.1f, %.1f, %.1f) passed beside or above it (x %.1f..%.1f, y %.1f, z %.1f)",
+		currPos.x,
+		currPos.y,
+		currPos.z,
+		p1.x,
+		p2.x,
+		p1.y,
+		p1.z
+	)
+end
+
 -- Converts active nextCheckpoint into a monotonic integer within a lap for Standings.compute:
 -- pre-start (lap < 0) -> 0; post-last-activate (nextCheckpoint == 0, lap >= 0) -> maxActivateGroup + 1;
 -- otherwise BFS hop distance from lap group 0 along otherIds (supports both forward & reverse).
