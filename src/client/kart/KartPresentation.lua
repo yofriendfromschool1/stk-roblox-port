@@ -14,6 +14,7 @@ local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local HeadlightState = require(Shared.kart.HeadlightState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemVisuals = require("../items/ItemVisuals")
+local KartAnimator = require("./KartAnimator")
 local KartBoundsData = require(Shared.kart.KartBoundsData)
 local KartGfx = require("./KartGfx")
 local KartTuning = require(Shared.KartTuning)
@@ -107,6 +108,8 @@ export type VisualKart = {
 	lastBombTicksLeft: number,
 	-- Attachment zoom-in (attachment.cpp:L139-L140, L612-L653), anchored to the render clock when the attachment appears.
 	zoomLatch: AttachmentZoomMath.ZoomLatch,
+	-- Driver / steering-wheel animation (kart_model.cpp:L1081-L1405); nil for karts without an animated part.
+	animator: KartAnimator.Animator?,
 	isGhost: boolean?,
 	ghostTransparency: number?,
 }
@@ -661,6 +664,7 @@ function KartPresentation.create(
 		flingLatch = SwatterVisualMath.newFlingLatch(),
 		lastBombTicksLeft = 0,
 		zoomLatch = AttachmentZoomMath.newLatch(),
+		animator = if isTexturedMesh then KartAnimator.create(model, resolvedKartId) else nil,
 	}
 	KartPresentation.applySkinVariant(createdVisual, skinVariant)
 	return createdVisual
@@ -698,6 +702,14 @@ export type EffectsInput = {
 	raycast: KartGfx.Raycast?,
 }
 
+-- Driver-animation inputs the caller knows and the presentation does not: finish state, final rank, look back, hit.
+export type AnimInput = {
+	finished: boolean,
+	rank: number,
+	lookBack: boolean,
+	hit: boolean,
+}
+
 export type SwatterAnimInput = {
 	phase: number,
 	animTicks: number,
@@ -722,16 +734,57 @@ function KartPresentation.update(
 	effects: EffectsInput,
 	attachmentTicksLeft: number?,
 	swatterAnimInput: SwatterAnimInput?,
-	rescueTicks: number?
+	rescueTicks: number?,
+	animInput: AnimInput?
 )
 	local groundOffsetY = Units.metersToStuds(KartVisualMath.computeBodyGroundOffsetY())
 	local kartOriginCf = bodyCFrame * CFrame.new(0, groundOffsetY, 0)
 	local squashScaleY = if isSquashed == true then 0.5 else 1.0
 	visuals.originCf = kartOriginCf
 
+	local animator = visuals.animator
+	if animator ~= nil then
+		local camera = Workspace.CurrentCamera
+		local distStuds = if camera ~= nil then (camera.CFrame.Position - kartOriginCf.Position).Magnitude else 0
+		local hit = isSquashed == true
+			or (plungerFaceTicks or 0) > 0
+			or (rescueTicks or 0) > 0
+			or (animInput ~= nil and animInput.hit)
+		KartAnimator.update(
+			animator,
+			kartOriginCf.Position.Y,
+			dt,
+			steer,
+			speedMps,
+			skidTier,
+			nitroActive,
+			effects.wheelsOnGround,
+			if animInput ~= nil
+				then {
+					finished = animInput.finished,
+					rank = animInput.rank,
+					numKarts = effects.numKarts,
+					lookBack = animInput.lookBack,
+					hit = hit,
+				}
+				else {
+					finished = false,
+					rank = 1,
+					numKarts = effects.numKarts,
+					lookBack = false,
+					hit = hit,
+				},
+			distStuds
+		)
+	end
 	for _, sp in visuals.staticParts do
 		sp.part.Size = Vector3.new(sp.baseSize.X, sp.baseSize.Y * squashScaleY, sp.baseSize.Z)
-		sp.part.CFrame = kartOriginCf * sp.localCf
+		local animOffset = KartAnimator.offsetFor(animator, sp.part)
+		if animOffset ~= nil then
+			sp.part.CFrame = kartOriginCf * animOffset * sp.localCf
+		else
+			sp.part.CFrame = kartOriginCf * sp.localCf
+		end
 	end
 
 	local steerAngleRad = KartVisualMath.computeSteerWheelAngleRad(steer)
@@ -1184,6 +1237,7 @@ function KartPresentation.reset(visual: VisualKart)
 	visual.swatterYawDeg = 0.0
 	visual.lastBombTicksLeft = 0
 	AttachmentZoomMath.resetLatch(visual.zoomLatch)
+	KartAnimator.reset(visual.animator)
 	KartGfx.reset(visual.gfx)
 	SlipstreamVfx.destroy(visual.slipstreamVfx)
 end

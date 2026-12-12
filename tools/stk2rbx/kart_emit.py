@@ -29,6 +29,7 @@ from .coords import (
     stk_to_rbx_pos,
     stk_to_rbx_size,
 )
+from .kart_anim import kart_anim_for_report
 from .rbx_emit import IDENTITY_MAT3, _encode_attributes, _make_part
 from .xml_parser import MaterialData, parse_materials_xml
 
@@ -1172,6 +1173,32 @@ def compute_gfx_anchors(spec: KartSpec, size_3dp: list[float]) -> dict[str, Any]
     return anchors
 
 
+def _anim_report(analysis: Optional[dict[str, Any]], part_entries: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
+    """Per-kart animation block: frame table plus, for each group, the emitted part names and its rigid-fit samples."""
+    if analysis is None:
+        return None
+    names_by_group: dict[str, list[str]] = {}
+    for entry in part_entries:
+        for sp in entry.get("subparts", []):
+            if "anim_group" in sp:
+                names_by_group.setdefault(sp["anim_group"], []).append(sp["part_name"])
+        if "anim_group" in entry:
+            names_by_group.setdefault(entry["anim_group"], []).append(entry["node_name"])
+    groups: dict[str, Any] = {}
+    for gname, g in analysis["groups"].items():
+        if gname not in names_by_group:
+            continue
+        groups[gname] = {
+            "parts": names_by_group[gname],
+            "samples": g["samples"],
+            "clip_rms_m": g["clip_rms_m"],
+            "clip_ok": g["clip_ok"],
+            "fit_vertices": g["fit_vertices"],
+            "pivot": g["pivot"],
+        }
+    return {"fps": analysis["fps"], "frames": analysis["frames"], "stride": analysis["stride"], "groups": groups}
+
+
 def convert_kart(
     kart_dir: Path,
     out_model: Path,
@@ -1203,6 +1230,16 @@ def convert_kart(
     for sub in main_rbx_subs:
         verify_submesh_outward_winding(sub)
         sub.texture_1 = resolve_kart_texture_name(sub.texture_1)
+
+    # Rigid-fit driver / steering-wheel animation tables (kart_anim.py); metadata only, meshes stay static.
+    anim_analysis = kart_anim_for_report(kart_dir, spec.model_file, [len(s.positions_stk) for s in main_spm.submeshes])
+    anim_group_of: dict[int, str] = {}
+    if anim_analysis is not None:
+        kept_indices = [s.submesh_index for s in main_spm.submeshes if not is_omitted_texture(s.texture_1)]
+        group_by_index = {sm["index"]: sm["group"] for sm in anim_analysis["submeshes"] if sm["group"]}
+        for sub, orig_index in zip(main_rbx_subs, kept_indices):
+            if orig_index in group_by_index:
+                anim_group_of[id(sub)] = group_by_index[orig_index]
 
     # Also include structural speed-weighted objects (e.g. Gnu carpet, Xue propeller, Kiki tail, Sara rail)
     root_xml = ET.parse(kart_dir / "kart.xml").getroot()
@@ -1257,6 +1294,8 @@ def convert_kart(
             sp_m["part_name"] = sp_name
             sp_m["texture_1"] = sub.texture_1
             sp_m["glb_file"] = sp_glb_name
+            if id(sub) in anim_group_of:
+                sp_m["anim_group"] = anim_group_of[id(sub)]
             metrics["subparts"].append(sp_m)
         part_entries.append(metrics)
 
@@ -1268,6 +1307,9 @@ def convert_kart(
         metrics = _part_metrics(driver_subs)
         metrics["node_name"] = "Driver"
         metrics["glb_file"] = driver_glb_name
+        driver_groups = {anim_group_of.get(id(sub)) for sub in driver_subs}
+        if len(driver_groups) == 1 and None not in driver_groups:
+            metrics["anim_group"] = next(iter(driver_groups))
         metrics["origin_studs"] = [0.0, 0.0, 0.0]
         part_entries.append(metrics)
 
@@ -1350,6 +1392,7 @@ def convert_kart(
         "materials": [asdict(m) for m in materials],
         "gfx_anchors": compute_gfx_anchors(spec, official_size or trunc_3dp),
         "parts": part_entries,
+        "anim": _anim_report(anim_analysis, part_entries),
         "assembly_glb": str(assembly_glb_path.as_posix()),
         "model_json": str(out_model.as_posix()),
     }

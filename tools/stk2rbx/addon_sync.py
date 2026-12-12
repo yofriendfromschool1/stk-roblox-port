@@ -999,6 +999,18 @@ def _kart_hitbox(report: dict[str, Any]) -> dict[str, float]:
 def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> None:
     """One placeholder per body sub-mesh, the driver and each wheel; AddonService rebuilds a kart template from them."""
 
+    # Rigid-fit driver / steering animation (kart_anim.py): each animated part is tagged with its group and the
+    # first one carries the compact sample table, since an add-on kart has no generated KartAnimData module.
+    from .kart_anim import compact_anim_json
+
+    anim = report.get("anim") or {}
+    anim_group_of: dict[str, str] = {}
+    for gname, g in (anim.get("groups") or {}).items():
+        for part_name in g["parts"]:
+            anim_group_of[part_name] = gname
+    anim_json = compact_anim_json(anim) if anim_group_of else ""
+    anim_json_part = next(iter(anim_group_of), "")
+
     def add(name: str, role: str, entry: dict[str, Any], texture: str, extra: Optional[dict[str, Any]] = None) -> None:
         glb = entry.get("glb_file", "")
         # KartPresentation re-applies `ImportFlipY180` itself (KartPresentation.lua:L354, L383), exactly as for the
@@ -1011,6 +1023,10 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
             "LocalPosZ": entry["world_center_studs"][2],
         }
         attrs.update(extra or {})
+        if name in anim_group_of and anim_json:
+            attrs["KartAnimGroup"] = anim_group_of[name]
+            if name == anim_json_part:
+                attrs["KartAnimJson"] = anim_json
         res.visuals.append(
             {
                 "name": name,

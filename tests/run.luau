@@ -20,6 +20,7 @@ local suites = {
 	{ name = "FixedStep", tests = require("./FixedStep.spec") },
 	{ name = "KartSolver", tests = require("./KartSolver.spec") },
 	{ name = "KartVisualMath", tests = require("./KartVisualMath.spec") },
+	{ name = "KartAnimMath", tests = require("./KartAnimMath.spec") },
 	{ name = "RaceHudMath", tests = require("./RaceHudMath.spec") },
 	{ name = "ArenaMinimap", tests = require("./ArenaMinimap.spec") },
 	{ name = "Standings", tests = require("./Standings.spec") },

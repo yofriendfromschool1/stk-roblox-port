@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
+from .kart_anim import emit_kart_anim_luau
 from .kart_emit import (
     convert_kart,
     emit_kart_bounds_luau,
@@ -118,11 +119,12 @@ def convert_all(repo_root: Path) -> list[dict[str, Any]]:
             }
             manifest_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     emit_kart_bounds_luau(reports, repo_root / "src" / "shared" / "kart" / "KartBoundsData.lua")
+    emit_kart_anim_luau(reports, repo_root / "src" / "shared" / "kart" / "KartAnimData.lua")
     return reports
 
 
 def regenerate_bounds(repo_root: Path) -> list[dict[str, Any]]:
-    """Rewrite only KartBoundsData.lua; meshes, .rbxmx models and manifests are left untouched."""
+    """Rewrite only KartBoundsData.lua and KartAnimData.lua; meshes, .rbxmx models and manifests are left untouched."""
     reports: list[dict[str, Any]] = []
     official = read_official_kart_sizes(STK_OFFICIAL_KARTS)
     with tempfile.TemporaryDirectory() as tmp:
@@ -137,6 +139,7 @@ def regenerate_bounds(repo_root: Path) -> list[dict[str, Any]]:
                 )
             )
     emit_kart_bounds_luau(reports, repo_root / "src" / "shared" / "kart" / "KartBoundsData.lua")
+    emit_kart_anim_luau(reports, repo_root / "src" / "shared" / "kart" / "KartAnimData.lua")
     return reports
 
 

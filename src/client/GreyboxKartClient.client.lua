@@ -265,6 +265,7 @@ local eggVisuals = EasterEggPresenter.create()
 local flyableVisuals = FlyablePresentation.create()
 local flyableHitFx = FlyableHitFx.create()
 local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
+local lastLocalRank = 1 -- previous frame's local rank, read by the driver animation when the kart finishes
 local remotePrediction = RemoteKartPrediction.new("best")
 local remoteKartStates = remotePrediction.states
 local remoteKartVisuals: { [string]: KartPresentation.VisualKart } = {}
@@ -1184,7 +1185,13 @@ local function syncRemoteKarts(
 					targetYawRad = rk.swatterTargetYawRad or 0.0,
 				}
 				else nil,
-			rk.rescueTicks
+			rk.rescueTicks,
+			{
+				finished = (rk.finishTick or -1) >= 0,
+				rank = rk.rank or 1,
+				lookBack = false,
+				hit = rk.isExploding == true,
+			}
 		)
 		local numericId = GreyboxProtocol.resolveNumericKartId(rk.id, idx)
 		kartPositionsById[numericId] =
@@ -2210,7 +2217,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				targetYawRad = tel.swatterTargetYawRad,
 			}
 			else nil,
-		tel.rescueTicks
+		tel.rescueTicks,
+		{
+			finished = localState.race.raceFinished,
+			rank = lastLocalRank,
+			lookBack = lookBack,
+			hit = localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION,
+		}
 	)
 	KartEffects.drawSlipstreams(kartEffects, profile, dt)
 	RefereePresentation.updateStartReferee(
@@ -2245,6 +2258,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	end
 	HudState.setBasketballs(basketballs)
 	local standingsEntries, myRank, _ = buildClientStandingsAndProxies()
+	lastLocalRank = myRank
 	if matchAudioReady then
 		local localAudioStep = SfxEvents.step(localAudioTracker, {
 			speedMps = interpSpeedMps,
