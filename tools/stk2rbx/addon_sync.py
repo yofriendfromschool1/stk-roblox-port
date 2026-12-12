@@ -320,6 +320,203 @@ def find_addon_root(extracted: Path) -> tuple[Path, str]:
     raise ValueError("archive has neither track.xml nor kart.xml")
 
 
+# ----------------------------------------------------------------------------- upstream XML quirks and absent props
+
+# STK reads XML with Irrlicht's non-validating reader, so add-ons ship files a strict parser rejects. Only the
+# extracted work copy is repaired, only a file that fails to parse, and only one that still ends with its root's
+# closing tag: a truncated or corrupted file stays broken and fails the conversion (docs/divergences.md).
+XML_REPAIR_WARNING = "upstream XML repaired: "
+PROP_OMITTED_WARNING = "decorative prop omitted (model missing from pinned stk-assets): "
+# Scenery libraries whose meshes the pinned stk-assets does not ship. Skipped even where upstream makes them solid
+# (the pine trees lose their trunk collision). Every other absent prop must be `ghost` (no collision) to be skipped.
+ABSENT_DECORATIVE_LIBRARIES = frozenset({"stklib_konqi_a", "stklib_pinetree_c"})
+
+_XML_STRAY_DECL_RE = re.compile(r'<\?xml\s+version="[\d.]+"\s*\?>\s*encoding="[\w.-]+"\s*\?>')
+_XML_DECL_RE = re.compile(r"<\?xml\b[^>]*\?>")
+_XML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+_XML_BARE_AMP_RE = re.compile(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)")
+_XML_UNCLOSED_VALUE_RE = re.compile(r'="([^"\s<>=]+) ([A-Za-z_][\w.:-]*)="')
+_XML_UNCLOSED_LAST_VALUE_RE = re.compile(r'="([^"\s<>=/]+)/>')
+_XML_JOINED_ATTRS_RE = re.compile(r'(="[^"<>=]*")(?=[A-Za-z_][\w.:-]*=")')
+_XML_ATTR = r"""\s+([A-Za-z_][\w.:-]*)\s*=\s*("[^"<]*"|'[^'<]*')"""
+_XML_ATTR_RE = re.compile(_XML_ATTR)
+_XML_START_TAG_RE = re.compile(r"""<([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"<]*"|'[^'<]*'))+)(\s*/?>)""")
+_XML_ANY_TAG_RE = re.compile(rf"""<(/?)([A-Za-z_][\w.:-]*)((?:{_XML_ATTR})*)\s*(/?>)?""")
+
+
+def _parses(text: str | bytes) -> bool:
+    try:
+        ET.fromstring(text)
+    except (ET.ParseError, ValueError, LookupError):
+        return False
+    return True
+
+
+def _drop_repeated_attributes(match: re.Match[str]) -> str:
+    seen: set[str] = set()
+    kept = []
+    for attr in _XML_ATTR_RE.finditer(match.group(2)):
+        if attr.group(1) not in seen:  # the first one wins, as in Irrlicht's by-name lookup
+            seen.add(attr.group(1))
+            kept.append(attr.group(0))
+    return f"<{match.group(1)}{''.join(kept)}{match.group(3)}"
+
+
+def _close_materials(text: str) -> Optional[str]:
+    """Rebuild a materials.xml whose `<material>` tags are not closed: each one ends where the next begins.
+
+    None when the file holds anything but whole tags and whitespace."""
+    body = _XML_COMMENT_RE.sub("", _XML_DECL_RE.sub("", text)).strip()
+    outer = re.fullmatch(r"<materials\s*>(.*)</materials>", body, re.DOTALL)
+    if outer is None:
+        return None
+    inner = outer.group(1)
+    items: list[tuple[str, list[str]]] = []  # (material attributes or "" for a stray element, child elements)
+    open_material: Optional[list[str]] = None
+    end = 0
+    for tag in _XML_ANY_TAG_RE.finditer(inner):
+        if inner[end : tag.start()].strip():
+            return None
+        end = tag.end()
+        closing, name, attrs, terminator = tag.group(1), tag.group(2), tag.group(3), tag.group(6)
+        if closing:
+            if name == "material":
+                open_material = None
+        elif name == "material":
+            children: list[str] = []
+            items.append((attrs, children))
+            open_material = children if terminator == ">" else None
+        elif terminator is None:
+            return None
+        elif open_material is not None:
+            open_material.append(f"<{name}{attrs}/>")
+        else:
+            items.append(("", [f"<{name}{attrs}/>"]))
+    if inner[end:].strip():
+        return None
+    lines = [f"<material{a}>{''.join(c)}</material>" if a else "".join(c) for a, c in items]
+    return "<materials>\n" + "\n".join(lines) + "\n</materials>\n"
+
+
+def repair_xml(raw: bytes) -> tuple[bytes, list[str]]:
+    """(repaired bytes, what was fixed); ``(raw, [])`` when the file is fine or cannot be repaired safely."""
+    if b"\x00" in raw or _parses(raw):  # size is bounded by safe_extract
+        return raw, []
+    fixes: list[str] = []
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            text = raw.decode("cp1252")
+        except UnicodeDecodeError:
+            return raw, []
+        fixes.append("non-UTF-8 bytes")
+    if text != text.lstrip():
+        text = text.lstrip()
+        fixes.append("blank lines before the declaration")
+    text, stray = _XML_STRAY_DECL_RE.subn('<?xml version="1.0"?>', text)
+    if stray:
+        fixes.append("malformed declaration")
+    text = _XML_DECL_RE.sub('<?xml version="1.0" encoding="utf-8"?>', text, count=1)  # the bytes written are UTF-8
+
+    body = _XML_COMMENT_RE.sub("", _XML_DECL_RE.sub("", text)).strip()
+    root = re.match(r"<([A-Za-z_][\w.:-]*)", body)
+    if root is None or not body.endswith(f"</{root.group(1)}>"):
+        return raw, []  # truncated
+
+    steps: list[tuple[str, Callable[[str], Optional[str]]]] = [
+        ("unescaped &", lambda t: _XML_BARE_AMP_RE.sub("&amp;", t)),
+        ("missing closing quote", lambda t: _XML_UNCLOSED_LAST_VALUE_RE.sub(r'="\1"/>', _XML_UNCLOSED_VALUE_RE.sub(r'="\1" \2="', t))),
+        ("missing space between attributes", lambda t: _XML_JOINED_ATTRS_RE.sub(r"\1 ", t)),
+        ("repeated attribute", lambda t: _XML_START_TAG_RE.sub(_drop_repeated_attributes, t)),
+    ]
+    if root.group(1) == "materials":
+        steps.append(("unclosed material tags", _close_materials))
+    for label, step in steps:
+        if _parses(text.encode("utf-8")):
+            break
+        changed = step(text)
+        if changed is not None and changed != text:
+            text = changed
+            fixes.append(label)
+    out = text.encode("utf-8")
+    return (out, fixes) if fixes and _parses(out) else (raw, [])
+
+
+def repair_addon_xml(extracted: Path) -> list[str]:
+    """Repair every unparsable XML file of an extracted add-on in place; returns at most one warning."""
+    done: list[str] = []
+    for path in sorted(extracted.rglob("*.xml")):
+        if not path.is_file():
+            continue
+        data, fixes = repair_xml(path.read_bytes())
+        if fixes:
+            path.write_bytes(data)
+            done.append(f"{path.name} ({', '.join(fixes)})")
+    return [XML_REPAIR_WARNING + "; ".join(done)] if done else []
+
+
+def _missing_models(xml_root: ET.Element, model_dir: Path) -> list[ET.Element]:
+    return [el for el in xml_root.iter() if el.get("model") and not (model_dir / el.get("model", "")).is_file()]
+
+
+def _is_ghost(el: ET.Element) -> bool:
+    return (el.get("interaction") or "").strip().lower() in ("ghost", "ghost-interaction")
+
+
+def _absent_decorative_library(name: str, track_dir: Path, assets_root: Optional[Path]) -> bool:
+    """True when the library names models it does not ship and leaving it out cannot remove required geometry."""
+    lib_dir = assets_root / "library" / name if assets_root is not None else track_dir / name
+    if not (lib_dir / "node.xml").is_file():
+        lib_dir = track_dir / name  # track-local library folder (track_audit.py:L319-L322)
+    if not (lib_dir / "node.xml").is_file():
+        return False
+    try:
+        missing = _missing_models(ET.parse(lib_dir / "node.xml").getroot(), lib_dir)
+    except ET.ParseError:
+        return False
+    return bool(missing) and (name in ABSENT_DECORATIVE_LIBRARIES or all(_is_ghost(el) for el in missing))
+
+
+def prune_absent_props(track_dir: Path, assets_root: Optional[Path]) -> list[str]:
+    """Drop decorative placements whose meshes do not exist from the work copy of scene.xml; returns warnings.
+
+    Only `<library>` instances and `ghost` objects can be dropped. A missing road or solid mesh still fails the
+    conversion, and the synthetic lap walk runs on whatever remains."""
+    scene_path = track_dir / "scene.xml"
+    if assets_root is None or not scene_path.is_file():
+        return []
+    tree = ET.parse(scene_path)
+    root = tree.getroot()
+    parents = {child: parent for parent in root.iter() for child in parent}
+    dropped: dict[str, int] = {}
+    empty_upstream = {g.get("name") for g in root.findall("lod/group") if not len(g)}
+
+    def drop(el: ET.Element, label: str) -> None:
+        parents[el].remove(el)
+        dropped[label] = dropped.get(label, 0) + 1
+
+    absent: dict[str, bool] = {}
+    for el in list(root.iter("library")):
+        name = el.get("name", "")
+        if name not in absent:
+            absent[name] = _absent_decorative_library(name, track_dir, assets_root)
+        if absent[name]:
+            drop(el, name)
+    for el in _missing_models(root, track_dir):
+        if el in parents and el.tag in ("static-object", "object") and _is_ghost(el):
+            drop(el, el.get("model", ""))
+    # a level-of-detail group left with no mesh takes the instances that point at it with it
+    emptied = {g.get("name") for g in root.findall("lod/group") if not len(g)} - empty_upstream
+    for el in list(root.iter()):
+        if el in parents and el.get("lod_group") in emptied and not el.get("model"):
+            drop(el, el.get("lod_group", ""))
+    if not dropped:
+        return []
+    tree.write(scene_path, encoding="utf-8", xml_declaration=True)
+    return [PROP_OMITTED_WARNING + ", ".join(f"{k} x{v}" for k, v in sorted(dropped.items()))]
+
+
 # ----------------------------------------------------------------------------- music mapping
 
 
@@ -748,6 +945,7 @@ def convert_addon_zip(
         extract_dir = work_dir / "src"
         extract_dir.mkdir(parents=True, exist_ok=True)
         safe_extract(zip_path, extract_dir)
+        res.warnings.extend(repair_addon_xml(extract_dir))
         root, root_kind = find_addon_root(extract_dir)
         if root_kind == "kart":
             res.kind = "kart"
@@ -1304,6 +1502,7 @@ def _convert_track(
     glb_dir = work_dir / "glb"
     glb_dir.mkdir(parents=True, exist_ok=True)
     profile = get_profile(root.name)
+    res.warnings.extend(prune_absent_props(root, assets_arg))
     # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
     report = export_track_glbs(
         root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True,

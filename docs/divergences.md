@@ -416,3 +416,15 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 | Item | Upstream (STK 1.5 rev 18627) | Divergence and cause |
 | --- | --- | --- |
 | **Kiki license plate** | `karts/kiki/kiki_license_plate.png` is a Krita logo above an off-site URL. | **Platform policy (ToS)** - Roblox refused the upload (asset `118167890475998`, "not approved for the requester"). Replaced by the self-authored `assets/karts/_cc0_substitutes/kiki_license_plate.png` ("OPENKART", image `71688774678621`). The raw file is on the upload gate's hash denylist and `resolve_texture_file` picks the substitute, so a re-export cannot bring it back. |
+
+## Add-on XML repairs and omitted scenery props (2026-12-12)
+
+- **XML repair** (`addon_sync.repair_xml`). STK reads add-on XML leniently; our parser is strict. An unparsable file
+  that still ends with its root's closing tag is repaired in the temporary work copy: stray `encoding=` after the
+  declaration, non-UTF-8 bytes, leading blank lines, bare `&`, a missing closing quote or space between attributes, a repeated
+  attribute (first wins), and unclosed `<material>` tags (each ends where the next begins, so every material the author wrote applies).
+  Truncated or otherwise corrupted files still fail. Cause: engine/tool limit.
+- **Omitted props** (`addon_sync.prune_absent_props`). The pinned `stk-assets` ships no meshes for `stklib_konqi_a`
+  (`ghost` mascot) or `stklib_pinetree_c` (scenery pines). Add-ons that place them load without them, so **pine trees
+  that are solid upstream have no collision here**. Other absent props are skipped only when every missing mesh is
+  `ghost`; anything solid still fails the conversion, and the synthetic lap walk is unchanged.

@@ -198,6 +198,8 @@ IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".tga", ".bmp", ".dds")
 # warnings convert_addon_zip adds that are expected for a clean conversion
 BENIGN_WARNING_PREFIXES = (
     "no verified STK music matches",  # the default music plays
+    sync.XML_REPAIR_WARNING,  # also recorded as a note
+    sync.PROP_OMITTED_WARNING,  # also recorded as a note
 )
 # A failed conversion is BLOCKED only when the content itself cannot work. Everything else is a limit of today's
 # converter (malformed-but-tolerated XML, a library prop missing from the pinned stk-assets, the 20k-triangle and
@@ -440,6 +442,7 @@ def decide(addon: sync.OnlineAddon, rec: Optional[dict[str, Any]], blocklist: di
             review.append("converter limit: " + err[len("conversion failed: "):])
             v.tag = CONVERTER_LIMIT
     else:
+        v.notes += [w[:200] for w in conv.get("warnings", []) if w.startswith((sync.XML_REPAIR_WARNING, sync.PROP_OMITTED_WARNING))]
         bad = [
             w for w in conv.get("warnings", [])
             if not w.startswith(BENIGN_WARNING_PREFIXES) and not BENIGN_WARNING_RE.match(w)
@@ -491,7 +494,7 @@ def archive_facts(zip_path: Path) -> dict[str, Any]:
             base = info.filename.rsplit("/", 1)[-1].lower()
             if info.filename.count("/") <= 2 and base in ("track.xml", "kart.xml") and info.file_size < 4 * 1024 * 1024:
                 try:
-                    root = ET.fromstring(zf.read(info))
+                    root = ET.fromstring(sync.repair_xml(zf.read(info))[0])
                 except ET.ParseError:
                     continue
                 facts["xml_name"] = root.get("name", "")

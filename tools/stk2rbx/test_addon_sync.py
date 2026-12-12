@@ -1669,6 +1669,153 @@ class CompleteFeedFallback(unittest.TestCase):
         self.assertNotIn("|| '5'", text)
 
 
+class UpstreamXmlRepair(unittest.TestCase):
+    """Quirks STK's lenient reader accepts are repaired; truncated or corrupted files still fail."""
+
+    def repaired(self, raw: bytes, fix: str) -> ET.Element:
+        data, fixes = a.repair_xml(raw)
+        self.assertIn(fix, fixes)
+        return ET.fromstring(data)
+
+    def test_stray_encoding_after_the_declaration(self) -> None:
+        raw = b'<?xml version="1.0"?> encoding="utf-8"?>\n<graph><edge-loop from="0" to="9"/></graph>\n'
+        root = self.repaired(raw, "malformed declaration")
+        self.assertEqual(root[0].get("to"), "9")
+
+    def test_unescaped_ampersand_keeps_real_entities(self) -> None:
+        root = self.repaired(b'<track name="Rock & Roll" designer="A &amp; B &#38; C"></track>', "unescaped &")
+        self.assertEqual((root.get("name"), root.get("designer")), ("Rock & Roll", "A & B & C"))
+
+    def test_repeated_attribute_keeps_the_first_value(self) -> None:
+        root = self.repaired(b'<scene><object a="1" b="x>y" a="2"/></scene>', "repeated attribute")
+        self.assertEqual(root[0].attrib, {"a": "1", "b": "x>y"})
+
+    def test_missing_closing_quote(self) -> None:
+        root = self.repaired(b'<materials><material shader="alphablend reset="Y"/></materials>', "missing closing quote")
+        self.assertEqual(root[0].attrib, {"shader": "alphablend", "reset": "Y"})
+
+    def test_missing_quote_before_the_tag_end_and_joined_attributes(self) -> None:
+        root = self.repaired(b'<materials><material max-speed="0.50/></materials>', "missing closing quote")
+        self.assertEqual(root[0].attrib, {"max-speed": "0.50"})
+        root = self.repaired(b'<materials><material name="p.png"a="Y"b=""/></materials>', "missing space between attributes")
+        self.assertEqual(root[0].attrib, {"name": "p.png", "a": "Y", "b": ""})
+
+    def test_a_large_scene_is_repaired_too(self) -> None:
+        raw = b'<scene><o a="1" a="1"/><!--' + b"x" * a.MAX_XML_BYTES + b"--></scene>"
+        self.assertEqual(self.repaired(raw, "repeated attribute")[0].attrib, {"a": "1"})
+
+    def test_encoding_header_quirks(self) -> None:
+        latin = b'<?xml version="1.0" encoding="utf-8"?>\n<track designer="Jos\xe9"></track>'
+        self.assertEqual(self.repaired(latin, "non-UTF-8 bytes").get("designer"), "Jos\u00e9")
+        blank = b'\n\n<?xml version="1.0"?>\n<track name="x"></track>'
+        self.assertEqual(self.repaired(blank, "blank lines before the declaration").get("name"), "x")
+
+    def test_unclosed_material_tags_end_where_the_next_begins(self) -> None:
+        raw = (
+            b'<?xml version="1.0"?>\n<materials>\n  <material name="zip.png" shader="alphablend">\n'
+            b'    <zipper duration="2"/>\n  <material name="wood.png" reset="Y"/>\n'
+            b'      <particles base="smoke.xml"/>\n  </material>\n'
+            b'  <material name="kart.png" colorizable="Y"\n</materials>\n'
+        )
+        root = self.repaired(raw, "unclosed material tags")
+        mats = {m.get("name"): m for m in root.findall("material")}
+        self.assertEqual(sorted(mats), ["kart.png", "wood.png", "zip.png"], "none is nested inside another")
+        self.assertEqual([c.tag for c in mats["zip.png"]], ["zipper"])
+        self.assertEqual(mats["wood.png"].get("reset"), "Y")
+        self.assertEqual(len(mats["wood.png"]), 0, "a stray child after a self-closed material is not adopted")
+
+    def test_truncated_and_corrupted_files_are_left_broken(self) -> None:
+        for raw in (
+            b"<?xml version=\"1.0\"?>\n<materials>\n",
+            b'<materials>\n  <material name="a.png"/>\n',
+            b'<materials>\n  <material name="a.png" colorizable="Y"',
+            b'<scene>\n  <default-start karts-per-row="2"/>\n',
+            b'<?xml version="1.0"?> encoding="utf-8"?>\n<graph><edge-loop from="0"',
+            b'<materials>\x00\x00</materials>',
+            b'<materials> garbage <material name="a.png"> </materials>',
+            b"<scene><object></scene>",
+        ):
+            self.assertEqual(a.repair_xml(raw), (raw, []), raw)
+
+    def test_a_valid_file_is_not_rewritten(self) -> None:
+        raw = b'<?xml version="1.0"?>\n<scene></scene>\n'
+        self.assertEqual(a.repair_xml(raw), (raw, []))
+
+    def test_extracted_add_on_is_repaired_in_place_with_one_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "t").mkdir()
+            graph = Path(tmp) / "t" / "graph.xml"
+            graph.write_bytes(b'<?xml version="1.0"?> encoding="utf-8"?><graph></graph>')
+            warnings = a.repair_addon_xml(Path(tmp))
+            self.assertEqual(warnings, [a.XML_REPAIR_WARNING + "graph.xml (malformed declaration)"])
+            self.assertEqual(ET.parse(graph).getroot().tag, "graph")
+            self.assertEqual(a.repair_addon_xml(Path(tmp)), [])
+
+    def test_conversion_repairs_the_archive_before_reading_it(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            good, bad = Path(tmp) / "good.zip", Path(tmp) / "bad.zip"
+            build_spm_kart_zip(good)
+            with zipfile.ZipFile(good) as src, zipfile.ZipFile(bad, "w") as dst:
+                for info in src.infolist():
+                    body = src.read(info)
+                    if info.filename.endswith("kart.xml"):
+                        body = b'<?xml version="1.0"?> encoding="utf-8"?>\n' + body.split(b"?>", 1)[-1].lstrip()
+                    dst.writestr(info.filename, body)
+            addon = a.OnlineAddon("zoomer", "kart", "Zoomer", "Ada", 1, 7, "f", "", 0x141, "CC0", "", 1)
+            res = a.convert_addon_zip(bad, addon, Path(tmp) / "work")
+            self.assertTrue(res.ok, res.error)
+            self.assertTrue(res.warnings and res.warnings[0].startswith(a.XML_REPAIR_WARNING), res.warnings)
+
+
+class AbsentDecorativeProps(unittest.TestCase):
+    """Props whose meshes the pinned stk-assets does not ship are skipped only when nothing solid is required."""
+
+    SCENE = (
+        '<scene><lod><group name="g_mascot"><static-object lod_group="g_mascot" model="mascot.spm" interaction="ghost"/>'
+        '</group></lod>'
+        '<static-object lod_instance="true" lod_group="g_mascot"/>'
+        '<object model="mascot.spm" interaction="ghost"/>'
+        '<static-object model="road_piece.spm"/>'
+        '<library name="stklib_ghostly"/><library name="stklib_pinetree_c"/><library name="stklib_pinetree_c"/>'
+        '<library name="stklib_bridge"/><library name="stklib_whole"/></scene>'
+    )
+
+    def make_library(self, assets: Path, name: str, interaction: str, ship: bool = False) -> None:
+        lib = assets / "library" / name
+        lib.mkdir(parents=True)
+        (lib / "node.xml").write_text(f'<scene><static-object model="m.spm" interaction="{interaction}"/></scene>')
+        if ship:
+            (lib / "m.spm").write_bytes(b"SP")
+
+    def test_only_ghost_and_listed_scenery_is_dropped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            track, assets = Path(tmp) / "track", Path(tmp) / "assets"
+            track.mkdir()
+            (track / "scene.xml").write_text(self.SCENE)
+            self.make_library(assets, "stklib_ghostly", "ghost")
+            self.make_library(assets, "stklib_pinetree_c", "static")
+            self.make_library(assets, "stklib_bridge", "static")
+            self.make_library(assets, "stklib_whole", "ghost", ship=True)
+            warnings = a.prune_absent_props(track, assets)
+            root = ET.parse(track / "scene.xml").getroot()
+            self.assertEqual([e.get("name") for e in root.iter("library")], ["stklib_bridge", "stklib_whole"])
+            self.assertEqual([e.get("model") for e in root.findall("static-object")], ["road_piece.spm"],
+                             "a solid mesh that is missing still fails the conversion")
+            self.assertEqual(root.findall("object"), [])
+            self.assertEqual(len(warnings), 1)
+            self.assertIn("stklib_pinetree_c x2", warnings[0])
+            self.assertNotIn("stklib_bridge", warnings[0])
+
+    def test_nothing_changes_without_stk_assets_or_without_missing_props(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            track = Path(tmp)
+            (track / "scene.xml").write_text('<scene><!-- keep --><library name="stklib_unknown"/></scene>')
+            before = (track / "scene.xml").read_bytes()
+            self.assertEqual(a.prune_absent_props(track, None), [])
+            self.assertEqual(a.prune_absent_props(track, track / "assets"), [])
+            self.assertEqual((track / "scene.xml").read_bytes(), before)
+
+
 class AddonAuditClassifier(unittest.TestCase):
     """tools/stk2rbx/addon_audit.py: the IP / license / ToS verdict for an add-on that is not yet allowlisted."""
 
@@ -1854,6 +2001,22 @@ class AddonAuditClassifier(unittest.TestCase):
         self.assertGreater(budget["avg_bytes"], 150)
         self.assertGreater(budget["fit_at_avg"], 1000)
         self.assertLessEqual(budget["avg_bytes"], budget["max_bytes"])
+
+    def test_repair_and_omitted_prop_warnings_are_benign_but_noted(self) -> None:
+        warn = [a.XML_REPAIR_WARNING + "graph.xml (malformed declaration)", a.PROP_OMITTED_WARNING + "stklib_konqi_a x1"]
+        v = self.verdict(rec=self.rec(conv={"ran": True, "ok": True, "kind": "track", "warnings": warn, "script_free": True}))
+        self.assertEqual((v.bucket, v.reasons), (self.au.READY, []))
+        self.assertEqual([n for n in v.notes if n in warn], warn)
+
+    def test_name_screen_reads_a_track_xml_the_converter_would_repair(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.zip"
+            with zipfile.ZipFile(path, "w") as zf:
+                zf.writestr("t/track.xml", '<?xml version="1.0"?> encoding="utf-8"?><track name="Mario Kart"></track>')
+            facts = self.au.archive_facts(path)
+            self.assertEqual(facts["xml_name"], "Mario Kart")
+            v = self.verdict(rec=self.rec(xml_name=facts["xml_name"]))
+            self.assertEqual(v.bucket, self.au.BLOCKED)
 
     def test_the_audit_never_edits_the_allowlist(self) -> None:
         src = (REPO / "tools" / "stk2rbx" / "addon_audit.py").read_text(encoding="utf-8")
