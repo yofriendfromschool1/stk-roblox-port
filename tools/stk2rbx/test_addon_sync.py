@@ -1365,10 +1365,14 @@ class ResilientOnlineXml(unittest.TestCase):
             self.assertEqual((repo / "build" / a.XML_CACHE_NAME).read_text(encoding="utf-8"), FIXTURE_XML)
             self.assertEqual((repo / a.XML_SNAPSHOT_REL).read_text(encoding="utf-8"), FIXTURE_XML, "snapshot refreshed too")
 
-    def test_ancestral_wilber_stays_flagged_for_republish(self) -> None:
+    def test_ancestral_wilber_was_republished_and_the_flag_consumed(self) -> None:
+        # `republish: true` is a one-shot request: the publish run re-uploads and writes a fresh entry without it
+        # (9017ed7). A flag left behind would re-upload the Model on every run.
         ledger = json.loads((Path(a.__file__).resolve().parents[2] / "assets" / "addons_ledger.json").read_text("utf-8"))
         wilber = next(x for x in ledger["addons"] if x["upstreamId"] == "ancestral-wilber")
-        self.assertIs(wilber.get("republish"), True)
+        self.assertEqual(wilber["status"], "published")
+        self.assertTrue(wilber["modelAssetId"])
+        self.assertNotIn("republish", wilber)
 
 
 class CompleteFeedFallback(unittest.TestCase):
