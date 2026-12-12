@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-12T23:00:36Z",
+	updatedAt = "2026-12-12T23:11:03Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -26,7 +26,7 @@ return {
 			designer = "Gumbek",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "130340604030563",
-			iconAssetId = "94023559816151",
+			iconAssetId = "131296601565513",
 			description = "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!",
 			revision = 1,
 		},
