@@ -1,6 +1,22 @@
 {
   "addons": [
     {
+      "addonId": "addon_a_race_in_the_sky",
+      "upstreamId": "a-race-in-the-sky",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "124782732025925",
+      "iconAssetId": "110111417195418",
+      "status": "published",
+      "updatedAt": "2026-12-12T09:48:00Z",
+      "meta": {
+        "name": "A Race in the Sky",
+        "designer": "Trecker",
+        "license": "CC0 + CC-BY-SA-4.0",
+        "description": "I built this track with Blender. This track is my first Track in SuperTuxKart.\r\nRevision 3: new music and smooth normals activated"
+      }
+    },
+    {
       "addonId": "addon_advanced_course",
       "upstreamId": "advanced-course",
       "type": "soccer",
@@ -49,6 +65,38 @@
       }
     },
     {
+      "addonId": "addon_antarticy",
+      "upstreamId": "antarticy",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "73899478338856",
+      "iconAssetId": "91740059792041",
+      "status": "published",
+      "updatedAt": "2026-12-12T09:49:46Z",
+      "meta": {
+        "name": "Antarticy",
+        "designer": "skindoormimiz (original by Jean-Manuel Clémençon & Benau)",
+        "license": "CC-BY-SA-3.0",
+        "description": "Upscaled version of Icy Field from the Rocker servers"
+      }
+    },
+    {
+      "addonId": "addon_astronaut",
+      "upstreamId": "astronaut",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "101395561514599",
+      "iconAssetId": "101101858660905",
+      "status": "published",
+      "updatedAt": "2026-12-12T09:44:46Z",
+      "meta": {
+        "name": "Astronaut",
+        "designer": "TwoEyedMike",
+        "license": "GPL",
+        "description": "An astronaut racing in their big and shiny spacecraft."
+      }
+    },
+    {
       "addonId": "addon_at_the_top_of_the_volcano_1",
       "upstreamId": "at-the-top-of-the-volcano_1",
       "type": "track",
@@ -81,6 +129,70 @@
       }
     },
     {
+      "addonId": "addon_extreme_run",
+      "upstreamId": "extreme-run",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "105492005610959",
+      "iconAssetId": "80366543351687",
+      "status": "published",
+      "updatedAt": "2026-12-12T09:51:13Z",
+      "meta": {
+        "name": "Extreme Run",
+        "designer": "skindoormimiz",
+        "license": "GPL",
+        "description": "All my \"failed\" tests in one track"
+      }
+    },
+    {
+      "addonId": "addon_gogi_kavaro",
+      "upstreamId": "gogi-kavaro",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "130340604030563",
+      "iconAssetId": "96894397202955",
+      "status": "published",
+      "updatedAt": "2026-12-12T10:11:35Z",
+      "meta": {
+        "name": "Gogi Kavaro",
+        "designer": "Gumbek",
+        "license": "CC-BY-SA-4.0",
+        "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
+      }
+    },
+    {
+      "addonId": "addon_j_plaza",
+      "upstreamId": "j-plaza",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "107078206813396",
+      "iconAssetId": "115260540241662",
+      "status": "published",
+      "updatedAt": "2026-12-12T10:13:10Z",
+      "meta": {
+        "name": "J Plaza",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0 + CC-BY-3.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_kart_corner",
+      "upstreamId": "kart-corner",
+      "type": "soccer",
+      "revision": 2,
+      "modelAssetId": "114137159649803",
+      "iconAssetId": "131177993755829",
+      "status": "published",
+      "updatedAt": "2026-12-12T09:52:45Z",
+      "meta": {
+        "name": "Kart Corner",
+        "designer": "GumballForAPenny (and others)",
+        "license": "CC-BY-SA-3.0",
+        "description": "Corner kicks!\r\nBlue attacks, Red defends.\r\n\r\n(Some add-on karts have small hitboxes and won't work well)"
+      }
+    },
+    {
       "addonId": "addon_lava_claws",
       "upstreamId": "lava-claws",
       "type": "arena",
@@ -97,6 +209,38 @@
       }
     },
     {
+      "addonId": "addon_liz",
+      "upstreamId": "liz",
+      "type": "kart",
+      "revision": 4,
+      "modelAssetId": "114134116614980",
+      "iconAssetId": "77937770487505",
+      "status": "published",
+      "updatedAt": "2026-12-12T09:47:06Z",
+      "meta": {
+        "name": "Liz",
+        "designer": "Ruenis",
+        "license": "CC-BY-SA-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_marcel_s_fun_house",
+      "upstreamId": "marcel-s-fun-house",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "72784529003343",
+      "iconAssetId": "78727827687981",
+      "status": "published",
+      "updatedAt": "2026-12-12T10:13:49Z",
+      "meta": {
+        "name": "Marcel's Fun House",
+        "designer": "Marcel Therrien",
+        "license": "GPL",
+        "description": "A small, enclosed arena with two arches and a zany atmosphere!"
+      }
+    },
+    {
       "addonId": "addon_millennial_stones",
       "upstreamId": "millennial-stones",
       "type": "arena",
@@ -110,6 +254,38 @@
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0",
         "description": "Rock portal from Lap Catch, scaled by 0.75, includes 16 starting positions"
+      }
+    },
+    {
+      "addonId": "addon_mini_tank_1",
+      "upstreamId": "mini-tank_1",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "103627157642490",
+      "iconAssetId": "124769229132612",
+      "status": "published",
+      "updatedAt": "2026-12-12T09:47:29Z",
+      "meta": {
+        "name": "Mini Tank",
+        "designer": "epic_dude",
+        "license": "GPL",
+        "description": "Small and nimble, but heavy weight."
+      }
+    },
+    {
+      "addonId": "addon_pipe_arena",
+      "upstreamId": "pipe-arena",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "85154157984195",
+      "iconAssetId": "132328203476251",
+      "status": "published",
+      "updatedAt": "2026-12-12T10:15:39Z",
+      "meta": {
+        "name": "Pipe Arena",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
       }
     },
     {
@@ -161,6 +337,22 @@
       }
     },
     {
+      "addonId": "addon_sky_city",
+      "upstreamId": "sky-city",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "139478912222537",
+      "iconAssetId": "106433572275283",
+      "status": "published",
+      "updatedAt": "2026-12-12T10:04:41Z",
+      "meta": {
+        "name": "Sky City",
+        "designer": "Eda & Tomas",
+        "license": "GPL-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_sooth_cavern",
       "upstreamId": "sooth-cavern",
       "type": "track",
@@ -193,6 +385,22 @@
       }
     },
     {
+      "addonId": "addon_usc19",
+      "upstreamId": "usc19",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "140499261384592",
+      "iconAssetId": "108583964231518",
+      "status": "published",
+      "updatedAt": "2026-12-12T10:06:19Z",
+      "meta": {
+        "name": "USC19",
+        "designer": "skindoormimiz",
+        "license": "GPL",
+        "description": "Jumps and shortcuts above the ice"
+      }
+    },
+    {
       "addonId": "addon_waphin",
       "upstreamId": "waphin",
       "type": "track",
@@ -206,6 +414,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Driving on a pinball!?"
+      }
+    },
+    {
+      "addonId": "addon_what_a_great_game",
+      "upstreamId": "what-a-great-game",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "115772069879943",
+      "iconAssetId": "75335731277373",
+      "status": "published",
+      "updatedAt": "2026-12-12T10:07:56Z",
+      "meta": {
+        "name": "What a great game",
+        "designer": "3bOo_onT-Tapd0bq",
+        "license": "CC-BY-SA-4.0",
+        "description": "crazy!"
       }
     }
   ]

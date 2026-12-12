@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T09:21:42Z",
+  "updatedAt": "2026-12-12T10:15:39Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -14,6 +14,28 @@
       "description": "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)"
     },
     {
+      "id": "addon_gogi_kavaro",
+      "type": "arena",
+      "name": "Gogi Kavaro",
+      "designer": "Gumbek",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "130340604030563",
+      "iconAssetId": "96894397202955",
+      "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
+    },
+    {
+      "id": "addon_j_plaza",
+      "type": "arena",
+      "name": "J Plaza",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0 + CC-BY-3.0",
+      "revision": 1,
+      "modelAssetId": "107078206813396",
+      "iconAssetId": "115260540241662",
+      "description": ""
+    },
+    {
       "id": "addon_lava_claws",
       "type": "arena",
       "name": "Lava Claws",
@@ -23,6 +45,17 @@
       "modelAssetId": "72147346120894",
       "iconAssetId": "134443569788509",
       "description": "Lava portal from Lap Catch. Scaled by 0.9"
+    },
+    {
+      "id": "addon_marcel_s_fun_house",
+      "type": "arena",
+      "name": "Marcel's Fun House",
+      "designer": "Marcel Therrien",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "72784529003343",
+      "iconAssetId": "78727827687981",
+      "description": "A small, enclosed arena with two arches and a zany atmosphere!"
     },
     {
       "id": "addon_millennial_stones",
@@ -36,6 +69,17 @@
       "description": "Rock portal from Lap Catch, scaled by 0.75, includes 16 starting positions"
     },
     {
+      "id": "addon_pipe_arena",
+      "type": "arena",
+      "name": "Pipe Arena",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "85154157984195",
+      "iconAssetId": "132328203476251",
+      "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
+    },
+    {
       "id": "addon_ancestral_wilber",
       "type": "kart",
       "name": "Ancestral Wilber",
@@ -45,6 +89,39 @@
       "modelAssetId": "124728753419238",
       "iconAssetId": "110576379906806",
       "description": "Ancestral Wilber come back !"
+    },
+    {
+      "id": "addon_astronaut",
+      "type": "kart",
+      "name": "Astronaut",
+      "designer": "TwoEyedMike",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "101395561514599",
+      "iconAssetId": "101101858660905",
+      "description": "An astronaut racing in their big and shiny spacecraft."
+    },
+    {
+      "id": "addon_liz",
+      "type": "kart",
+      "name": "Liz",
+      "designer": "Ruenis",
+      "license": "CC-BY-SA-4.0",
+      "revision": 4,
+      "modelAssetId": "114134116614980",
+      "iconAssetId": "77937770487505",
+      "description": ""
+    },
+    {
+      "id": "addon_mini_tank_1",
+      "type": "kart",
+      "name": "Mini Tank",
+      "designer": "epic_dude",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "103627157642490",
+      "iconAssetId": "124769229132612",
+      "description": "Small and nimble, but heavy weight."
     },
     {
       "id": "addon_advanced_course",
@@ -58,6 +135,28 @@
       "description": "puck field, enjoy"
     },
     {
+      "id": "addon_antarticy",
+      "type": "soccer",
+      "name": "Antarticy",
+      "designer": "skindoormimiz (original by Jean-Manuel Clémençon & Benau)",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "73899478338856",
+      "iconAssetId": "91740059792041",
+      "description": "Upscaled version of Icy Field from the Rocker servers"
+    },
+    {
+      "id": "addon_kart_corner",
+      "type": "soccer",
+      "name": "Kart Corner",
+      "designer": "GumballForAPenny (and others)",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "114137159649803",
+      "iconAssetId": "131177993755829",
+      "description": "Corner kicks!\r\nBlue attacks, Red defends.\r\n\r\n(Some add-on karts have small hitboxes and won't work well)"
+    },
+    {
       "id": "addon_tiny",
       "type": "soccer",
       "name": "Tiny",
@@ -67,6 +166,17 @@
       "modelAssetId": "88997891739971",
       "iconAssetId": "93334657958788",
       "description": "the smallest field of the game"
+    },
+    {
+      "id": "addon_a_race_in_the_sky",
+      "type": "track",
+      "name": "A Race in the Sky",
+      "designer": "Trecker",
+      "license": "CC0 + CC-BY-SA-4.0",
+      "revision": 3,
+      "modelAssetId": "124782732025925",
+      "iconAssetId": "110111417195418",
+      "description": "I built this track with Blender. This track is my first Track in SuperTuxKart.\r\nRevision 3: new music and smooth normals activated"
     },
     {
       "id": "addon_altura_geohatia",
@@ -102,6 +212,17 @@
       "description": "Tags: RVGL"
     },
     {
+      "id": "addon_extreme_run",
+      "type": "track",
+      "name": "Extreme Run",
+      "designer": "skindoormimiz",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "105492005610959",
+      "iconAssetId": "80366543351687",
+      "description": "All my \"failed\" tests in one track"
+    },
+    {
       "id": "addon_roving_city",
       "type": "track",
       "name": "Roving City",
@@ -124,6 +245,17 @@
       "description": ""
     },
     {
+      "id": "addon_sky_city",
+      "type": "track",
+      "name": "Sky City",
+      "designer": "Eda & Tomas",
+      "license": "GPL-3.0",
+      "revision": 1,
+      "modelAssetId": "139478912222537",
+      "iconAssetId": "106433572275283",
+      "description": ""
+    },
+    {
       "id": "addon_sooth_cavern",
       "type": "track",
       "name": "Sooth Cavern",
@@ -135,6 +267,17 @@
       "description": ""
     },
     {
+      "id": "addon_usc19",
+      "type": "track",
+      "name": "USC19",
+      "designer": "skindoormimiz",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "140499261384592",
+      "iconAssetId": "108583964231518",
+      "description": "Jumps and shortcuts above the ice"
+    },
+    {
       "id": "addon_waphin",
       "type": "track",
       "name": "Waphin",
@@ -144,6 +287,17 @@
       "modelAssetId": "103346332334616",
       "iconAssetId": "78974448603649",
       "description": "Driving on a pinball!?"
+    },
+    {
+      "id": "addon_what_a_great_game",
+      "type": "track",
+      "name": "What a great game",
+      "designer": "3bOo_onT-Tapd0bq",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "115772069879943",
+      "iconAssetId": "75335731277373",
+      "description": "crazy!"
     }
   ]
 }
