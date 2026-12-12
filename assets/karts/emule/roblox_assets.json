@@ -24,39 +24,51 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/emule/emule_Body_0.glb",
-      "meshId": "rbxassetid://101352893161612",
+      "meshId": "rbxassetid://124230720440056",
       "textureId": "rbxassetid://119422723703213",
       "material": "Emule_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "118777531212305"
+      "skinned": true,
+      "boneCount": 33,
+      "glbSha1": "c9cab37bf4eeb28c78e90a7fa3afb5682a1c57cb",
+      "modelAssetId": "87549212310833"
     },
     "Body_1": {
       "glbFile": "build/karts/emule/emule_Body_1.glb",
-      "meshId": "rbxassetid://122264883747731",
+      "meshId": "rbxassetid://80934826510874",
       "textureId": "rbxassetid://135283480030188",
       "material": "Emule_eyes.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "122539939912961"
+      "skinned": true,
+      "boneCount": 7,
+      "glbSha1": "65d454c700305d487f8ff31de6ab789b55c2af59",
+      "modelAssetId": "107400047888757"
     },
     "Body_2": {
       "glbFile": "build/karts/emule/emule_Body_2.glb",
-      "meshId": "rbxassetid://107320710068479",
+      "meshId": "rbxassetid://112148458338513",
       "textureId": "rbxassetid://129646753114782",
       "material": "Emule_properties_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "108094936149449"
+      "skinned": true,
+      "boneCount": 10,
+      "glbSha1": "5108b9c1e2bc09225ec1a9d0c6dfb59cbbe09f44",
+      "modelAssetId": "127231438401654"
     },
     "Body_3": {
       "glbFile": "build/karts/emule/emule_Body_3.glb",
-      "meshId": "rbxassetid://132762745823150",
+      "meshId": "rbxassetid://118745652404445",
       "textureId": "rbxassetid://122645315417391",
       "material": "emule_kart.jpg",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "75473811698329"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "f95373bda8f89f22c2a5f9a135e0f4f8090da5b2",
+      "modelAssetId": "127021944949954"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/emule/wheel-front-left.glb",

@@ -24,21 +24,27 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/adiumy/adiumy_Body_0.glb",
-      "meshId": "rbxassetid://89400358256241",
+      "meshId": "rbxassetid://120641069077304",
       "textureId": "rbxassetid://101609421666089",
       "material": "Adiumy_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "130251660047200"
+      "skinned": true,
+      "boneCount": 27,
+      "glbSha1": "8a64e6404b7f866f4eb91c5bdf0d622634e0734c",
+      "modelAssetId": "88157617485935"
     },
     "Body_1": {
       "glbFile": "build/karts/adiumy/adiumy_Body_1.glb",
-      "meshId": "rbxassetid://74607483968812",
+      "meshId": "rbxassetid://128537960966535",
       "textureId": "rbxassetid://129615143579922",
       "material": "Adiumy_eye_col.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "128900607618321"
+      "skinned": true,
+      "boneCount": 7,
+      "glbSha1": "4dc36c588aacbe7e1979ed08f3c24934ee8162c5",
+      "modelAssetId": "136556906523203"
     },
     "Body_2": {
       "glbFile": "build/karts/adiumy/adiumy_Body_2.glb",
@@ -51,12 +57,15 @@
     },
     "Body_3": {
       "glbFile": "build/karts/adiumy/adiumy_Body_3.glb",
-      "meshId": "rbxassetid://130932606550050",
+      "meshId": "rbxassetid://118721054035625",
       "textureId": "rbxassetid://71983196150045",
       "material": "EggKart_part_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "127032021367154"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "421c3307e897deda053d96f6940f3da3c96c0c5c",
+      "modelAssetId": "124320030002826"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/adiumy/wheel-front-left.glb",

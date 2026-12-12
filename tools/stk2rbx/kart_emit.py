@@ -30,11 +30,25 @@ from .coords import (
     stk_to_rbx_size,
 )
 from .kart_anim import kart_anim_for_report
+from .kart_skin import (
+    GlbSkin,
+    KartRig,
+    SkeletonTable,
+    analyze_rig,
+    build_part_skin,
+    build_skeleton_table,
+    driver_pivot_of,
+    joint_node_dicts,
+    local_skin_rows,
+    pack_ibm,
+)
 from .rbx_emit import IDENTITY_MAT3, _encode_attributes, _make_part
 from .xml_parser import MaterialData, parse_materials_xml
 
 Vec2 = tuple[float, float]
 Vec3 = tuple[float, float, float]
+
+MIN_SKINNED_EXTENT_STUDS = 0.002
 
 WHEEL_SLOTS = (
     ("front-left", "WheelFrontLeft"),
@@ -240,6 +254,8 @@ class RbxSubmeshGeom:
     indices_rbx: list[int]
     bbox_min_studs: Vec3
     bbox_max_studs: Vec3
+    # Per-vertex (local joint indices, weights) when the part is exported with a skeleton (kart_skin.local_skin_rows).
+    skin_rows: Optional[list[tuple[tuple[int, ...], tuple[float, ...]]]] = None
 
 
 def parse_kart_xml(kart_xml_path: Path) -> KartSpec:
@@ -593,6 +609,7 @@ class GlbNodeSpec:
     name: str
     translation_studs: Vec3
     submeshes: list[RbxSubmeshGeom]
+    skin: Optional[GlbSkin] = None
 
 
 def write_glb_scene(
@@ -698,13 +715,43 @@ def write_glb_scene(
                 }
             )
 
+            attributes: dict[str, int] = {
+                "POSITION": acc_pos,
+                "NORMAL": acc_norm,
+                "TEXCOORD_0": acc_uv,
+            }
+            if node.skin is not None:
+                if sub.skin_rows is None or len(sub.skin_rows) != len(sub.positions_studs):
+                    raise ValueError(f"{node.name}: skinned part needs one skin row per vertex")
+                joints_raw = bytearray()
+                weights_raw = bytearray()
+                for joints, weights in sub.skin_rows:
+                    joints_raw.extend(struct.pack("<4B", *joints))
+                    weights_raw.extend(struct.pack("<4f", *weights))
+                acc_joints = len(accessors)
+                accessors.append(
+                    {
+                        "bufferView": _append_view(bytes(joints_raw), 34962),
+                        "componentType": 5121,
+                        "count": len(sub.skin_rows),
+                        "type": "VEC4",
+                    }
+                )
+                acc_weights = len(accessors)
+                accessors.append(
+                    {
+                        "bufferView": _append_view(bytes(weights_raw), 34962),
+                        "componentType": 5126,
+                        "count": len(sub.skin_rows),
+                        "type": "VEC4",
+                    }
+                )
+                attributes["JOINTS_0"] = acc_joints
+                attributes["WEIGHTS_0"] = acc_weights
+
             primitives.append(
                 {
-                    "attributes": {
-                        "POSITION": acc_pos,
-                        "NORMAL": acc_norm,
-                        "TEXCOORD_0": acc_uv,
-                    },
+                    "attributes": attributes,
                     "indices": acc_idx,
                     "material": _get_mat_id(sub.texture_1),
                     "mode": 4,
@@ -716,7 +763,37 @@ def write_glb_scene(
         node_dict: dict[str, Any] = {"name": node.name, "mesh": mesh_idx}
         if any(abs(c) > 1e-7 for c in node.translation_studs):
             node_dict["translation"] = [round(c, 6) for c in node.translation_studs]
+        if node.skin is not None:
+            node_dict["skin"] = 0
         mesh_nodes.append(node_dict)
+
+    skin_json: list[dict[str, Any]] = []
+    scene_roots: list[int] = [0]
+    skinned = len(nodes) == 1 and nodes[0].skin is not None
+    if len(nodes) > 1 and any(n.skin is not None for n in nodes):
+        raise ValueError("a skinned part must be written as a single-node glb")
+    if skinned:
+        part_skin = nodes[0].skin
+        assert part_skin is not None
+        if part_skin.joint_count > 255:
+            raise ValueError("JOINTS_0 is written as UNSIGNED_BYTE")
+        ibm_view = _append_view(pack_ibm(part_skin), 0)
+        del buffer_views[ibm_view]["target"]
+        ibm_acc = len(accessors)
+        accessors.append(
+            {"bufferView": ibm_view, "componentType": 5126, "count": part_skin.joint_count, "type": "MAT4"}
+        )
+        first_joint_node = 1  # node 0 is the mesh node
+        joint_nodes = joint_node_dicts(part_skin, first_joint_node)
+        mesh_nodes.extend(joint_nodes)
+        scene_roots.extend(first_joint_node + j for j, p in enumerate(part_skin.parents) if p < 0)
+        skin_json = [
+            {
+                "name": f"{nodes[0].name}_skin",
+                "joints": [first_joint_node + j for j in range(part_skin.joint_count)],
+                "inverseBindMatrices": ibm_acc,
+            }
+        ]
 
     _pad4()
     if len(nodes) == 1 and root_name == nodes[0].name:
@@ -728,7 +805,7 @@ def write_glb_scene(
     gltf: dict[str, Any] = {
         "asset": {"version": "2.0", "generator": "OpenKart-stk2rbx-kart_emit"},
         "scene": 0,
-        "scenes": [{"nodes": [0]}],
+        "scenes": [{"nodes": scene_roots}],
         "nodes": gltf_nodes,
         "meshes": gltf_meshes,
         "materials": gltf_materials,
@@ -736,6 +813,8 @@ def write_glb_scene(
         "bufferViews": buffer_views,
         "accessors": accessors,
     }
+    if skin_json:
+        gltf["skins"] = skin_json
 
     json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
     while len(json_bytes) % 4 != 0:
@@ -819,6 +898,17 @@ def _make_mesh_part(
         "Name": name,
         "Properties": props,
     }
+
+
+def _skin_attrs(entry: dict[str, Any], meta: dict[str, Any]) -> dict[str, Any]:
+    """MeshPart attributes of a skinned part: the hydrator loads its Model asset so the imported `Bone`s survive."""
+    if "skinned" not in entry:
+        return {}
+    attrs: dict[str, Any] = {"KartSkinned": True, "KartBoneCount": int(entry["skinned"]["joints"])}
+    model_id = str(meta.get("modelAssetId", "") or "")
+    if model_id:
+        attrs["KartModelAssetId"] = model_id
+    return attrs
 
 
 def _body_subpart_name(texture_1: str, index: int) -> str:
@@ -1029,6 +1119,7 @@ def emit_kart_model_json(
                         orient=orient,
                         material=sp_meta.get("robloxMaterial", "SmoothPlastic"),
                         attributes={
+                            **_skin_attrs(sp, sp_meta),
                             "GlbFile": entry["glb_file"],
                             "SourceMaterial": sp["texture_1"],
                             "VertexCount": sp["vertex_count"],
@@ -1065,6 +1156,7 @@ def emit_kart_model_json(
         if p_meta:
             flip_y180 = bool(p_meta.get("importFlipY180", False))
             attrs["ImportFlipY180"] = flip_y180
+            attrs.update(_skin_attrs(entry, p_meta))
             children.append(
                 _make_mesh_part(
                     name=node_name,
@@ -1116,7 +1208,7 @@ def emit_kart_model_json(
                     "MetersPerStud": METERS_PER_STUD,
                     "StaticFirstPass": True,
                     "HasUploadedMeshes": bool(manifest_parts),
-                    "AnimationOmitted": "SPMA bone animation deferred (docs/divergences.md)",
+                    "SkeletalRig": "skinned parts carry Roblox Bones (KartSkinned); tracks in src/shared/kart/skeleton",
                     "HeadlightsExcluded": "headlight.spm excluded (un-audited external textures)",
                     **hat_attrs,
                 }
@@ -1208,7 +1300,11 @@ def convert_kart(
     assets_manifest_path: Optional[Path] = None,
     official_size: Optional[list[float]] = None,
 ) -> dict[str, Any]:
-    """Convert one STK kart directory into static `.glb` meshes + Rojo `.model.json` + JSON audit report."""
+    """Convert one STK kart directory into `.glb` meshes + Rojo `.model.json` + JSON audit report.
+
+    Parts whose vertices move in a played clip get a real glTF skeleton (`kart_skin`); the rest stay static. The
+    returned report carries the per-kart `SkeletonTable` under `_skeleton_table` (not serialised into the report file).
+    """
     kart_id = kart_dir.name
     if not revision and (kart_dir / "svn_revision.txt").exists():
         revision = (kart_dir / "svn_revision.txt").read_text(encoding="utf-8").strip()
@@ -1266,7 +1362,51 @@ def convert_kart(
                     rsub.bbox_min_studs, rsub.bbox_max_studs = _bbox_from_points(rsub.positions_studs)
                 main_rbx_subs.append(rsub)
 
+    # Skeletal rig: which submeshes of the SPMA mesh move in a played clip (kart_skin.analyze_rig).
+    rig: Optional[KartRig] = None
+    orig_index_of: dict[int, int] = {}
+    try:
+        rig = analyze_rig(
+            kart_dir,
+            spec.model_file,
+            kart_id,
+            [len(s.positions_stk) for s in main_spm.submeshes],
+            [s.texture_1 for s in main_spm.submeshes],
+        )
+    except (ValueError, IndexError, KeyError, struct.error, ZeroDivisionError, ET.ParseError):
+        rig = None
+    if rig is not None:
+        kept_for_rig = [s.submesh_index for s in main_spm.submeshes if not is_omitted_texture(s.texture_1)]
+        orig_index_of = {id(sub): orig for sub, orig in zip(main_rbx_subs, kept_for_rig)}
+
     body_subs, driver_subs = _split_body_and_driver(kart_id, main_rbx_subs)
+    part_joint_sets: dict[str, list[int]] = {}
+    driver_part_names: list[str] = []
+    driver_submesh_indices: list[int] = []
+
+    def skin_part(part_name: str, subs: list[RbxSubmeshGeom]) -> Optional[GlbSkin]:
+        """Skeleton for a part when any of its submeshes moves; fills `skin_rows` on the submeshes."""
+        if rig is None:
+            return None
+        origs = [orig_index_of[id(s)] for s in subs if id(s) in orig_index_of]
+        if len(origs) != len(subs) or not any(rig.submeshes[o].rigged for o in origs):
+            return None
+        # A zero-thickness quad (window, headlight, plate) has no volume to skin and confuses the importer's mesh origin.
+        lo, hi = _merge_bboxes([(s.bbox_min_studs, s.bbox_max_studs) for s in subs])
+        if min(hi[i] - lo[i] for i in range(3)) < MIN_SKINNED_EXTENT_STUDS:
+            return None
+        joint_set = rig.part_joint_set(origs)
+        if not joint_set:
+            return None
+        skin = build_part_skin(rig, joint_set)
+        for s, o in zip(subs, origs):
+            s.skin_rows = local_skin_rows(rig, o, skin)
+        part_joint_sets[part_name] = joint_set
+        if any(rig.submeshes[o].is_driver for o in origs):
+            driver_part_names.append(part_name)
+            driver_submesh_indices.extend(o for o in origs if rig.submeshes[o].is_driver)
+        return skin
+
     combined_chassis_bounds = _merge_bboxes(
         [(s.bbox_min_studs, s.bbox_max_studs) for s in main_rbx_subs]
     )
@@ -1289,8 +1429,15 @@ def convert_kart(
         for idx, sub in enumerate(body_subs):
             sp_name = _body_subpart_name(sub.texture_1, idx)
             sp_glb_name = f"{kart_id}_{sp_name}.glb"
-            write_glb_scene([GlbNodeSpec(name=sp_name, translation_studs=(0.0, 0.0, 0.0), submeshes=[sub])], out_glb_dir / sp_glb_name, root_name=sp_name)
+            sp_skin = skin_part(sp_name, [sub])
+            write_glb_scene(
+                [GlbNodeSpec(name=sp_name, translation_studs=(0.0, 0.0, 0.0), submeshes=[sub], skin=sp_skin)],
+                out_glb_dir / sp_glb_name,
+                root_name=sp_name,
+            )
             sp_m = _part_metrics([sub])
+            if sp_skin is not None:
+                sp_m["skinned"] = {"joints": sp_skin.joint_count}
             sp_m["part_name"] = sp_name
             sp_m["texture_1"] = sub.texture_1
             sp_m["glb_file"] = sp_glb_name
@@ -1301,10 +1448,16 @@ def convert_kart(
 
     if driver_subs:
         driver_glb_name = f"{kart_id}_driver.glb"
-        driver_node = GlbNodeSpec(name="Driver", translation_studs=(0.0, 0.0, 0.0), submeshes=driver_subs)
+        driver_skin = skin_part("Driver", driver_subs)
+        driver_node = GlbNodeSpec(
+            name="Driver", translation_studs=(0.0, 0.0, 0.0), submeshes=driver_subs, skin=driver_skin
+        )
         write_glb_scene([driver_node], out_glb_dir / driver_glb_name, root_name="Driver")
-        glb_nodes.append(driver_node)
+        # The assembly glb stays a static preview.
+        glb_nodes.append(GlbNodeSpec(name="Driver", translation_studs=(0.0, 0.0, 0.0), submeshes=driver_subs))
         metrics = _part_metrics(driver_subs)
+        if driver_skin is not None:
+            metrics["skinned"] = {"joints": driver_skin.joint_count}
         metrics["node_name"] = "Driver"
         metrics["glb_file"] = driver_glb_name
         driver_groups = {anim_group_of.get(id(sub)) for sub in driver_subs}
@@ -1342,6 +1495,16 @@ def convert_kart(
 
     assembly_glb_path = out_glb_dir / f"{kart_id}_assembly.glb"
     write_glb_scene(glb_nodes, assembly_glb_path, root_name=spec.name)
+
+    skeleton_table: Optional[SkeletonTable] = None
+    if rig is not None and part_joint_sets:
+        pivot = driver_pivot_of(rig, driver_submesh_indices)
+        skeleton_table = build_skeleton_table(
+            rig,
+            part_joint_sets,
+            [n for n in driver_part_names] if pivot is not None else [],
+            pivot,
+        )
 
     model_doc = emit_kart_model_json(
         kart_id=kart_id,
@@ -1393,13 +1556,22 @@ def convert_kart(
         "gfx_anchors": compute_gfx_anchors(spec, official_size or trunc_3dp),
         "parts": part_entries,
         "anim": _anim_report(anim_analysis, part_entries),
+        "skeleton": None
+        if skeleton_table is None
+        else {
+            "parts": skeleton_table.parts and {k: len(v) for k, v in skeleton_table.parts.items()},
+            "driver_parts": skeleton_table.driver_parts,
+            "stats": skeleton_table.stats,
+        },
+        "_skeleton_table": skeleton_table,
         "assembly_glb": str(assembly_glb_path.as_posix()),
         "model_json": str(out_model.as_posix()),
     }
 
     if report_path is not None:
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        public = {k: v for k, v in report.items() if not k.startswith("_")}
+        report_path.write_text(json.dumps(public, indent=2) + "\n", encoding="utf-8")
 
     return report
 

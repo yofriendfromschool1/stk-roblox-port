@@ -28,57 +28,75 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/gnu/gnu_Body_0.glb",
-      "meshId": "rbxassetid://123624393730177",
+      "meshId": "rbxassetid://112133784083348",
       "textureId": "rbxassetid://86526491515554",
       "material": "gnu_Eyeball.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "79959669903381"
+      "skinned": true,
+      "boneCount": 7,
+      "glbSha1": "eca9333a20d2384cd76438da931ad37d5d9b1b06",
+      "modelAssetId": "123416201502193"
     },
     "Body_1": {
       "glbFile": "build/karts/gnu/gnu_Body_1.glb",
-      "meshId": "rbxassetid://76526750067593",
+      "meshId": "rbxassetid://118683031141145",
       "textureId": "rbxassetid://75480180096794",
       "material": "gnu_accessories.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "101537660386637"
+      "skinned": true,
+      "boneCount": 4,
+      "glbSha1": "420bbd86bd7bd96d589a5dd693f3dbd2ed93488c",
+      "modelAssetId": "74635023844611"
     },
     "Body_2": {
       "glbFile": "build/karts/gnu/gnu_Body_2.glb",
-      "meshId": "rbxassetid://110921836258837",
+      "meshId": "rbxassetid://116273662332369",
       "textureId": "rbxassetid://85291640199616",
       "material": "gnu_cloth_diff.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "85083446987688"
+      "skinned": true,
+      "boneCount": 14,
+      "glbSha1": "52c0dd69be57adbdadb956e99345d38a367d3e4a",
+      "modelAssetId": "108487384230699"
     },
     "Body_3": {
       "glbFile": "build/karts/gnu/gnu_Body_3.glb",
-      "meshId": "rbxassetid://91404600885432",
+      "meshId": "rbxassetid://139308103668550",
       "textureId": "rbxassetid://138172203835064",
       "material": "gnu_diffuse.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "125331652191191"
+      "skinned": true,
+      "boneCount": 29,
+      "glbSha1": "06d25e7600d9a9ea1711453b16f6dbe0b79427fb",
+      "modelAssetId": "88786625636859"
     },
     "Body_4": {
       "glbFile": "build/karts/gnu/gnu_Body_4.glb",
-      "meshId": "rbxassetid://83034057496596",
+      "meshId": "rbxassetid://104350277969187",
       "textureId": "rbxassetid://134412978022099",
       "material": "gnu_hair.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "136035840913111"
+      "skinned": true,
+      "boneCount": 6,
+      "glbSha1": "95f0ff832b37f185dfb4fd8e2230876a95f33743",
+      "modelAssetId": "135967073158837"
     },
     "Body_5": {
       "glbFile": "build/karts/gnu/gnu_Body_5.glb",
-      "meshId": "rbxassetid://71798643653126",
+      "meshId": "rbxassetid://95991836959288",
       "textureId": "rbxassetid://87408072322076",
       "material": "gnu_horn_albed.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "89176964998043"
+      "skinned": true,
+      "boneCount": 5,
+      "glbSha1": "ed82a617a721d5bb349e8ab18f7674cafdec66e4",
+      "modelAssetId": "105090404157496"
     },
     "Body_6": {
       "glbFile": "build/karts/gnu/gnu_Body_6.glb",

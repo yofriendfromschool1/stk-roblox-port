@@ -1011,6 +1011,16 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
     anim_json = compact_anim_json(anim) if anim_group_of else ""
     anim_json_part = next(iter(anim_group_of), "")
 
+    # Skeletal animation (kart_skin.py): the skinned part meshes carry real Bones; their keyframe table travels as
+    # chunked string attributes on the first skinned part (KartAnimator reads `KartSkeletonChunks` / `KartSkeletonJson<n>`).
+    from .kart_skin import compact_skeleton_chunks
+
+    skeleton_table = report.get("_skeleton_table")
+    skeleton_chunks = compact_skeleton_chunks(skeleton_table) if skeleton_table is not None else []
+    if skeleton_table is not None and not skeleton_chunks:
+        res.warnings.append("kart skeleton table too large for string attributes; bones stay at their bind pose")
+    skeleton_part = next(iter(skeleton_table.parts), "") if skeleton_chunks else ""
+
     def add(name: str, role: str, entry: dict[str, Any], texture: str, extra: Optional[dict[str, Any]] = None) -> None:
         glb = entry.get("glb_file", "")
         # KartPresentation re-applies `ImportFlipY180` itself (KartPresentation.lua:L354, L383), exactly as for the
@@ -1027,6 +1037,10 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
             attrs["KartAnimGroup"] = anim_group_of[name]
             if name == anim_json_part:
                 attrs["KartAnimJson"] = anim_json
+        if name == skeleton_part:
+            attrs["KartSkeletonChunks"] = len(skeleton_chunks)
+            for i, chunk_text in enumerate(skeleton_chunks, start=1):
+                attrs[f"KartSkeletonJson{i}"] = chunk_text
         res.visuals.append(
             {
                 "name": name,

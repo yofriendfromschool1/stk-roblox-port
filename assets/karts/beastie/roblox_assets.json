@@ -42,120 +42,159 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/beastie/beastie_Body_0.glb",
-      "meshId": "rbxassetid://91971330588697",
+      "meshId": "rbxassetid://73217834609360",
       "textureId": "rbxassetid://117864922597355",
       "material": "GDBot_screen01.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "88224611260268"
+      "skinned": true,
+      "boneCount": 6,
+      "glbSha1": "e4232d7de61d68e9daf57cddffef11f69e4c24ae",
+      "modelAssetId": "70462345718535"
     },
     "Body_1": {
       "glbFile": "build/karts/beastie/beastie_Body_1.glb",
-      "meshId": "rbxassetid://78851685019344",
+      "meshId": "rbxassetid://83681281774783",
       "textureId": "rbxassetid://125869489553658",
       "material": "GDKart-part_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "89022259355698"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "6222437eda350e307229033ffb38f8f7ff1f8c02",
+      "modelAssetId": "106944777065605"
     },
     "Body_2": {
       "glbFile": "build/karts/beastie/beastie_Body_2.glb",
-      "meshId": "rbxassetid://109797923603179",
+      "meshId": "rbxassetid://121073019337642",
       "textureId": "rbxassetid://84470922574670",
       "material": "GDKartSeat_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "124967262939291"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "f0cc2d1237030c8c02211b7f82b2f8ef315a6076",
+      "modelAssetId": "102363982318720"
     },
     "Body_3": {
       "glbFile": "build/karts/beastie/beastie_Body_3.glb",
-      "meshId": "rbxassetid://137644553261839",
+      "meshId": "rbxassetid://126839666256231",
       "textureId": "rbxassetid://113527819670977",
       "material": "GDKart_01_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "139779766521932"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "3fdd859e08351a95e47fe3b279066c665fbbd619",
+      "modelAssetId": "80235282201695"
     },
     "Body_4": {
       "glbFile": "build/karts/beastie/beastie_Body_4.glb",
-      "meshId": "rbxassetid://108812928152926",
+      "meshId": "rbxassetid://90904804976165",
       "textureId": "rbxassetid://71845964470463",
       "material": "GDKart_02_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "133904933967409"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "bb0379025b0b6347229ce461f5716d22b80c13b1",
+      "modelAssetId": "100235684202247"
     },
     "Body_5": {
       "glbFile": "build/karts/beastie/beastie_Body_5.glb",
-      "meshId": "rbxassetid://82714815798897",
+      "meshId": "rbxassetid://104616408795635",
       "textureId": "rbxassetid://98674885818797",
       "material": "GDbot01_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "70477374355974"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "f144707e87c821e6091c42609b992849162055ba",
+      "modelAssetId": "95152387252071"
     },
     "Body_6": {
       "glbFile": "build/karts/beastie/beastie_Body_6.glb",
-      "meshId": "rbxassetid://86902135994754",
+      "meshId": "rbxassetid://115632612051586",
       "textureId": "rbxassetid://124832101421067",
       "material": "GDbot02_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "82096397236574"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "9e0a4d01820557cd6ec30adee46d9ae90c8eef90",
+      "modelAssetId": "132431465321461"
     },
     "Body_7": {
       "glbFile": "build/karts/beastie/beastie_Body_7.glb",
-      "meshId": "rbxassetid://73956046836704",
+      "meshId": "rbxassetid://89046863641777",
       "textureId": "rbxassetid://111702322207243",
       "material": "Sophia-acce_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "133062888828972"
+      "skinned": true,
+      "boneCount": 19,
+      "glbSha1": "6ed6908e7e182071c36694698559fb12d48d23e9",
+      "modelAssetId": "99499637989739"
     },
     "Body_8": {
       "glbFile": "build/karts/beastie/beastie_Body_8.glb",
-      "meshId": "rbxassetid://98473825632162",
+      "meshId": "rbxassetid://91449740280576",
       "textureId": "rbxassetid://101120678308343",
       "material": "Sophia_Eyes.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "108749460699697"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "2a0fce40cb49b45aacf215d229be84dbb5269631",
+      "modelAssetId": "75839848750934"
     },
     "Body_9": {
       "glbFile": "build/karts/beastie/beastie_Body_9.glb",
-      "meshId": "rbxassetid://81168510835838",
+      "meshId": "rbxassetid://78950991666858",
       "textureId": "rbxassetid://107870651106585",
       "material": "Sophia_Necker_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "72352753568679"
+      "skinned": true,
+      "boneCount": 7,
+      "glbSha1": "f61a9a6d1d50ecec8a96715951dcbfacd0505511",
+      "modelAssetId": "71683030197439"
     },
     "Body_10": {
       "glbFile": "build/karts/beastie/beastie_Body_10.glb",
-      "meshId": "rbxassetid://78755466061207",
+      "meshId": "rbxassetid://101474781359955",
       "textureId": "rbxassetid://109032713743500",
       "material": "Sophia_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "97940789708302"
+      "skinned": true,
+      "boneCount": 36,
+      "glbSha1": "70710ab47388b53764f9a7bd724ec9948ca14d8e",
+      "modelAssetId": "82480886352014"
     },
     "Body_11": {
       "glbFile": "build/karts/beastie/beastie_Body_11.glb",
-      "meshId": "rbxassetid://129932971649242",
+      "meshId": "rbxassetid://70773802574893",
       "textureId": "rbxassetid://109655865242869",
       "material": "Sophia_hair_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "94455962136123"
+      "skinned": true,
+      "boneCount": 8,
+      "glbSha1": "e5279ffb8c61abe8303051d1dc12b67f2a9ab9a7",
+      "modelAssetId": "106311243884553"
     },
     "Body_12": {
       "glbFile": "build/karts/beastie/beastie_Body_12.glb",
-      "meshId": "rbxassetid://98439774288774",
+      "meshId": "rbxassetid://133908523562053",
       "textureId": "rbxassetid://81871944375890",
       "material": "Sophia_shirt_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "98637588380734"
+      "skinned": true,
+      "boneCount": 12,
+      "glbSha1": "598c40ecd7afd2f9014a8c2d70a8237fed9e6460",
+      "modelAssetId": "104254602909967"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/beastie/wheel-front-left.glb",

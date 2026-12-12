@@ -28,48 +28,63 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/amanda/amanda_Body_0.glb",
-      "meshId": "rbxassetid://140639414834774",
+      "meshId": "rbxassetid://130079107865628",
       "textureId": "rbxassetid://132169267722280",
       "material": "attachment.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "138886817118600"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "fad5e189e546cc91d079c7ed5d82052d3d8518dc",
+      "modelAssetId": "104973170304144"
     },
     "Body_1": {
       "glbFile": "build/karts/amanda/amanda_Body_1.glb",
-      "meshId": "rbxassetid://88480922698182",
+      "meshId": "rbxassetid://122534742324174",
       "textureId": "rbxassetid://119122301867854",
       "material": "body.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "90403725329180"
+      "skinned": true,
+      "boneCount": 12,
+      "glbSha1": "70b0f7faf172be49a03b6ab4328ed60422ee48ae",
+      "modelAssetId": "136034690436781"
     },
     "Body_2": {
       "glbFile": "build/karts/amanda/amanda_Body_2.glb",
-      "meshId": "rbxassetid://93541027605136",
+      "meshId": "rbxassetid://110208495965148",
       "textureId": "rbxassetid://105103509428391",
       "material": "car.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "98861367675365"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "a1960a33ba123a318f94cbd70c17f3020f5ba529",
+      "modelAssetId": "92238382193454"
     },
     "Body_3": {
       "glbFile": "build/karts/amanda/amanda_Body_3.glb",
-      "meshId": "rbxassetid://72377937033078",
+      "meshId": "rbxassetid://72970980785832",
       "textureId": "rbxassetid://87651977129034",
       "material": "fender.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "118514202292512"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "a03c6f50b5ae1d0ca867a6cd424da0c29d2b0925",
+      "modelAssetId": "125632827398575"
     },
     "Body_4": {
       "glbFile": "build/karts/amanda/amanda_Body_4.glb",
-      "meshId": "rbxassetid://99612263320724",
+      "meshId": "rbxassetid://94341913528426",
       "textureId": "rbxassetid://86821479179198",
       "material": "motor.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "83767206716339"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "4994c3db957377349feeaa7bb00ddd2e349b73ae",
+      "modelAssetId": "91434280278787"
     },
     "Body_5": {
       "glbFile": "build/karts/amanda/amanda_Body_5.glb",
@@ -78,7 +93,8 @@
       "material": "cc0_headlight_lens.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "137094829908554"
+      "skinned": false,
+      "modelAssetId": "79984345764647"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/amanda/wheel-front-left.glb",

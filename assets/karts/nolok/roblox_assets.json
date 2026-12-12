@@ -31,43 +31,56 @@
       "material": "AAARH.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "95761691707154"
+      "skinned": false,
+      "modelAssetId": "101090160820394"
     },
     "Body_1": {
       "glbFile": "build/karts/nolok/nolok_Body_1.glb",
-      "meshId": "rbxassetid://134437252880595",
+      "meshId": "rbxassetid://85178019582757",
       "textureId": "rbxassetid://80956574553389",
       "material": "Private-sphere.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "97552334135876"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "fd8ebab1364095588f09bd2eac9b468943414a9f",
+      "modelAssetId": "102748396050370"
     },
     "Body_2": {
       "glbFile": "build/karts/nolok/nolok_Body_2.glb",
-      "meshId": "rbxassetid://113872134332496",
+      "meshId": "rbxassetid://116311341867304",
       "textureId": "rbxassetid://106911425859923",
       "material": "nolok_Albedo.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "83113908494353"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "105a446de561a455c9974d895d38d5a1d174dec5",
+      "modelAssetId": "74668312707528"
     },
     "Body_3": {
       "glbFile": "build/karts/nolok/nolok_Body_3.glb",
-      "meshId": "rbxassetid://78626732934639",
+      "meshId": "rbxassetid://75241608879917",
       "textureId": "rbxassetid://105898032833977",
       "material": "nolok_character.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "137095790344809"
+      "skinned": true,
+      "boneCount": 14,
+      "glbSha1": "d45d0289717949cd6388c1fe76734a1f2ed5d898",
+      "modelAssetId": "101718878796772"
     },
     "Body_4": {
       "glbFile": "build/karts/nolok/nolok_Body_4.glb",
-      "meshId": "rbxassetid://124630515919657",
+      "meshId": "rbxassetid://102377122298068",
       "textureId": "rbxassetid://89047064370612",
       "material": "cc0_dark_gray_metal.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "81806597860192"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "1233f9b578f1bd909ac94b61519660de3079b554",
+      "modelAssetId": "111877836064815"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/nolok/wheel-front-left.glb",

@@ -28,21 +28,27 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/hexley/hexley_Body_0.glb",
-      "meshId": "rbxassetid://99607496122951",
+      "meshId": "rbxassetid://126931000513955",
       "textureId": "rbxassetid://140053120508793",
       "material": "hexley_diffuse.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "99294276913737"
+      "skinned": true,
+      "boneCount": 21,
+      "glbSha1": "5066ad24741a105330c90a9ac6832433b9cfe9cc",
+      "modelAssetId": "94234456993096"
     },
     "Body_1": {
       "glbFile": "build/karts/hexley/hexley_Body_1.glb",
-      "meshId": "rbxassetid://100414696394308",
+      "meshId": "rbxassetid://106581870064774",
       "textureId": "rbxassetid://87972279013361",
       "material": "hexley_kart_diffuse.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "116940315168499"
+      "skinned": true,
+      "boneCount": 4,
+      "glbSha1": "f97886a3ed41a7df6e284405e50c6058d48ec8ea",
+      "modelAssetId": "98420477132071"
     },
     "Body_2": {
       "glbFile": "build/karts/hexley/hexley_Body_2.glb",

@@ -28,66 +28,87 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/konqi/konqi_Body_0.glb",
-      "meshId": "rbxassetid://70603892996766",
+      "meshId": "rbxassetid://117876076042154",
       "textureId": "rbxassetid://125906225496978",
       "material": "Konqi_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "93382707385392"
+      "skinned": true,
+      "boneCount": 38,
+      "glbSha1": "08c88f7d551e723060e1ea9d8ca0b2a401ca3bff",
+      "modelAssetId": "86900264237434"
     },
     "Body_1": {
       "glbFile": "build/karts/konqi/konqi_Body_1.glb",
-      "meshId": "rbxassetid://127551492933515",
+      "meshId": "rbxassetid://77063099392083",
       "textureId": "rbxassetid://74523733903420",
       "material": "konqi-eye-iris.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "84039535270876"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "40931784f7e3322ea869a23c319aef988f6798d1",
+      "modelAssetId": "113936502148416"
     },
     "Body_2": {
       "glbFile": "build/karts/konqi/konqi_Body_2.glb",
-      "meshId": "rbxassetid://110318985417945",
+      "meshId": "rbxassetid://127238480829146",
       "textureId": "rbxassetid://125734840004933",
       "material": "konqi_kart01_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "116856410238837"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "648ceeb59a1d8b42c5df221357b80f9067dd7ab3",
+      "modelAssetId": "138178592773244"
     },
     "Body_3": {
       "glbFile": "build/karts/konqi/konqi_Body_3.glb",
-      "meshId": "rbxassetid://104941269082621",
+      "meshId": "rbxassetid://111886281425060",
       "textureId": "rbxassetid://111243115265888",
       "material": "konqi_kart02_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "132909367903583"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "b2eeb936e74de67f19a938c2c4286916ac6f0ccb",
+      "modelAssetId": "126821970267057"
     },
     "Body_4": {
       "glbFile": "build/karts/konqi/konqi_Body_4.glb",
-      "meshId": "rbxassetid://71311760865264",
+      "meshId": "rbxassetid://136164829527937",
       "textureId": "rbxassetid://114551872469120",
       "material": "konqi_kart03_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "111463487496859"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "c1d3dedfe168d197d5c114131f4ae49d6c147a3d",
+      "modelAssetId": "90305171799694"
     },
     "Body_5": {
       "glbFile": "build/karts/konqi/konqi_Body_5.glb",
-      "meshId": "rbxassetid://112911405974432",
+      "meshId": "rbxassetid://120276191520518",
       "textureId": "rbxassetid://99946214319341",
       "material": "konqi_scarf_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "106892949098483"
+      "skinned": true,
+      "boneCount": 7,
+      "glbSha1": "b9093fb08f6880c72a5bf6359def72d8896cf714",
+      "modelAssetId": "96438814764624"
     },
     "Body_6": {
       "glbFile": "build/karts/konqi/konqi_Body_6.glb",
-      "meshId": "rbxassetid://98364227939906",
+      "meshId": "rbxassetid://99242677689401",
       "textureId": "rbxassetid://138605809442747",
       "material": "konqi_wheel_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "104331183913082"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "e1638f027a51e0271320cf011f2ea56ee682620b",
+      "modelAssetId": "75801545574982"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/konqi/wheel-front-left.glb",

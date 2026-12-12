@@ -26,21 +26,27 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/puffy/puffy_Body_0.glb",
-      "meshId": "rbxassetid://123114472612091",
+      "meshId": "rbxassetid://130388651115286",
       "textureId": "rbxassetid://90550589989462",
       "material": "fog.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "123822264628012"
+      "skinned": true,
+      "boneCount": 3,
+      "glbSha1": "1432088d27ce85cda3e107f4068cea82784278b2",
+      "modelAssetId": "92902082446432"
     },
     "Body_1": {
       "glbFile": "build/karts/puffy/puffy_Body_1.glb",
-      "meshId": "rbxassetid://98003042581885",
+      "meshId": "rbxassetid://121864930408198",
       "textureId": "rbxassetid://79395007048513",
       "material": "puffy.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "110977641434657"
+      "skinned": true,
+      "boneCount": 11,
+      "glbSha1": "5f5929749717d9fa360e640d22ef5235d418dd80",
+      "modelAssetId": "89219996053159"
     },
     "Body_2": {
       "glbFile": "build/karts/puffy/puffy_Body_2.glb",
@@ -62,21 +68,27 @@
     },
     "Body_4": {
       "glbFile": "build/karts/puffy/puffy_Body_4.glb",
-      "meshId": "rbxassetid://119863435741556",
+      "meshId": "rbxassetid://115934314936508",
       "textureId": "rbxassetid://79359898159419",
       "material": "water-P.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "80298615200974"
+      "skinned": true,
+      "boneCount": 3,
+      "glbSha1": "bf4bae3034bb21398818af42ad74053601521b27",
+      "modelAssetId": "71098933050239"
     },
     "Body_5": {
       "glbFile": "build/karts/puffy/puffy_Body_5.glb",
-      "meshId": "rbxassetid://117833593887204",
+      "meshId": "rbxassetid://103529893024887",
       "textureId": "rbxassetid://123788659378447",
       "material": "window.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "130509276751230"
+      "skinned": true,
+      "boneCount": 10,
+      "glbSha1": "d893c08e73e1a8cbd28bbe5c31aff3500a882fbc",
+      "modelAssetId": "137992445856962"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/puffy/wheel-front-left.glb",

@@ -40,12 +40,15 @@
     },
     "Body_2": {
       "glbFile": "build/karts/suzanne/suzanne_Body_2.glb",
-      "meshId": "rbxassetid://136472034143344",
+      "meshId": "rbxassetid://108096707925291",
       "textureId": "rbxassetid://121049021984187",
       "material": "stktex_monkey_a.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "97547354096682"
+      "skinned": true,
+      "boneCount": 20,
+      "glbSha1": "3c85a7342bffcb0fbc024f24097cde7f0862b5fa",
+      "modelAssetId": "120019429544495"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/suzanne/wheel-front-left.glb",

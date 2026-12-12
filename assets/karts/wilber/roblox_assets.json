@@ -20,30 +20,39 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/wilber/wilber_Body_0.glb",
-      "meshId": "rbxassetid://132002600675778",
+      "meshId": "rbxassetid://81738898506329",
       "textureId": "rbxassetid://112524452123630",
       "material": "cc0_headlight_lens.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "136440395657215"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "51342d28fccbb54aea2f2358925e5e4997b4f292",
+      "modelAssetId": "114689618690429"
     },
     "Body_1": {
       "glbFile": "build/karts/wilber/wilber_Body_1.glb",
-      "meshId": "rbxassetid://92037832831372",
+      "meshId": "rbxassetid://139638649623381",
       "textureId": "rbxassetid://88485837545565",
       "material": "wilber_diffuse_1.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "106841717268680"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "759d67a4cecf73987f21030789f23394961a8313",
+      "modelAssetId": "86627278412080"
     },
     "Body_2": {
       "glbFile": "build/karts/wilber/wilber_Body_2.glb",
-      "meshId": "rbxassetid://76491987080216",
+      "meshId": "rbxassetid://90135622007843",
       "textureId": "rbxassetid://114133263258474",
       "material": "wilber_diffuse_2.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "109284236794810"
+      "skinned": true,
+      "boneCount": 26,
+      "glbSha1": "d087a20d5484067a1d225d146014deafd9389217",
+      "modelAssetId": "108951227498672"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/wilber/wheel-front-left.glb",

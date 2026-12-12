@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import tempfile
@@ -12,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .kart_anim import emit_kart_anim_luau
+from .kart_skin import emit_skeleton_luau
 from .kart_emit import (
     convert_kart,
     emit_kart_bounds_luau,
@@ -51,6 +53,109 @@ def resolve_texture_file(kart_id: str, tex_name: str, repo_root: Path) -> Path:
                 if f.name.lower() == low and f.is_file():
                     return f
     raise FileNotFoundError(f"Missing texture '{tex_name}' for kart '{kart_id}'")
+
+
+SKELETON_DIR = Path("src") / "shared" / "kart" / "skeleton"
+RESOLVER_LUAU = Path(__file__).parent / "studio" / "resolve_assets.luau"
+
+
+def _glb_sha1(path: Path) -> str:
+    return hashlib.sha1(path.read_bytes()).hexdigest()
+
+
+def _skinned_parts(rep: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """part name -> report entry for every skinned part of one converted kart."""
+    found: dict[str, dict[str, Any]] = {}
+    for p in rep["parts"]:
+        for sp in p.get("subparts") or []:
+            if "skinned" in sp:
+                found[sp["part_name"]] = sp
+        if "skinned" in p and not p.get("subparts"):
+            found[p["node_name"]] = p
+    return found
+
+
+def mark_skinned_parts(repo_root: Path, rep: dict[str, Any]) -> list[str]:
+    """Flag the skinned parts of `rep` in the kart manifest; a part whose glb changed loses its asset ids so the next
+    `upload_pending` sends it again. Returns the names of the parts that need an upload."""
+    kid = rep["kart_id"]
+    mpath = repo_root / "assets" / "karts" / kid / "roblox_assets.json"
+    if not mpath.is_file():
+        return []
+    doc = json.loads(mpath.read_text(encoding="utf-8"))
+    changed: list[str] = []
+    current = _skinned_parts(rep)
+    # A part that used to be skinned and is static now goes back to the plain mesh: its glb changed, so upload it again.
+    for name, meta in doc.get("parts", {}).items():
+        if meta.get("skinned") is True and name not in current:
+            meta["skinned"] = False
+            meta.pop("boneCount", None)
+            meta.pop("glbSha1", None)
+            meta["meshId"] = ""
+            meta.pop("modelAssetId", None)
+            meta.pop("meshSize", None)
+            changed.append(name)
+    for name, entry in current.items():
+        meta = doc.get("parts", {}).get(name)
+        if meta is None:
+            continue
+        sha = _glb_sha1(repo_root / "build" / "karts" / kid / entry["glb_file"])
+        bones = int(entry["skinned"]["joints"])
+        if meta.get("skinned") is not True or meta.get("glbSha1") != sha or meta.get("boneCount") != bones:
+            meta["glbFile"] = f"build/karts/{kid}/{entry['glb_file']}"
+            meta["skinned"] = True
+            meta["boneCount"] = bones
+            meta["glbSha1"] = sha
+            meta["meshId"] = ""
+            meta.pop("modelAssetId", None)
+            meta.pop("meshSize", None)
+            changed.append(name)
+    if changed:
+        mpath.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    return changed
+
+
+def write_resolve_request(repo_root: Path, out_path: Path, karts: list[str] | None = None) -> int:
+    """Luau for MCP `execute_luau`: LoadAsset every uploaded part model that still lacks a meshId."""
+    requests: list[dict[str, str]] = []
+    for kid in karts or ALL_KARTS:
+        doc = json.loads((repo_root / "assets" / "karts" / kid / "roblox_assets.json").read_text(encoding="utf-8"))
+        for name, meta in doc.get("parts", {}).items():
+            if meta.get("modelAssetId") and not meta.get("meshId"):
+                requests.append({"kind": "model", "assetId": str(meta["modelAssetId"]), "key": f"{kid}/{name}"})
+    body = RESOLVER_LUAU.read_text(encoding="utf-8")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        "local REQUEST_JSON = [==[" + json.dumps(requests, separators=(",", ":")) + "]==]\n" + body,
+        encoding="utf-8",
+    )
+    return len(requests)
+
+
+def apply_resolved_meshes(repo_root: Path, resolved: list[dict[str, Any]]) -> int:
+    """Merge `RESOLVED_JSON` results (meshId, meshSize) into the manifests, keyed by the model asset id."""
+    by_asset = {str(r["assetId"]): r for r in resolved if "meshId" in r}
+    applied = 0
+    for kid in ALL_KARTS:
+        mpath = repo_root / "assets" / "karts" / kid / "roblox_assets.json"
+        doc = json.loads(mpath.read_text(encoding="utf-8"))
+        dirty = False
+        for meta in doc.get("parts", {}).values():
+            hit = by_asset.get(str(meta.get("modelAssetId", "")))
+            if hit is not None and not meta.get("meshId"):
+                expected = meta.get("boneCount")
+                if expected is not None and "bones" in hit and int(hit["bones"]) != int(expected):
+                    raise RuntimeError(
+                        f"{kid}: model {meta.get('modelAssetId')} imported with {hit['bones']} Bones, expected {expected}"
+                    )
+                meta["meshId"] = hit["meshId"]
+                if "meshSize" in hit:
+                    meta["meshSize"] = [round(c, 5) for c in hit["meshSize"]]
+                applied += 1
+                dirty = True
+        if dirty:
+            mpath.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    return applied
 
 
 def convert_all(repo_root: Path) -> list[dict[str, Any]]:
@@ -120,7 +225,28 @@ def convert_all(repo_root: Path) -> list[dict[str, Any]]:
             manifest_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     emit_kart_bounds_luau(reports, repo_root / "src" / "shared" / "kart" / "KartBoundsData.lua")
     emit_kart_anim_luau(reports, repo_root / "src" / "shared" / "kart" / "KartAnimData.lua")
+    emit_skeletons(repo_root, reports)
+    for rep in reports:
+        flagged = mark_skinned_parts(repo_root, rep)
+        if flagged:
+            print(f"{rep['kart_id']}: {len(flagged)} skinned part(s) need upload: {', '.join(flagged)}")
     return reports
+
+
+def emit_skeletons(repo_root: Path, reports: list[dict[str, Any]]) -> None:
+    """Write one `src/shared/kart/skeleton/<kart>.lua` per kart with a skeleton; drop stale ones."""
+    out_dir = repo_root / SKELETON_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: set[str] = set()
+    for rep in reports:
+        table = rep.get("_skeleton_table")
+        if table is None:
+            continue
+        emit_skeleton_luau(rep["kart_id"], table, out_dir / f"{rep['kart_id']}.lua")
+        written.add(f"{rep['kart_id']}.lua")
+    for stale in out_dir.glob("*.lua"):
+        if stale.name not in written:
+            stale.unlink()
 
 
 def regenerate_bounds(repo_root: Path) -> list[dict[str, Any]]:
@@ -140,10 +266,11 @@ def regenerate_bounds(repo_root: Path) -> list[dict[str, Any]]:
             )
     emit_kart_bounds_luau(reports, repo_root / "src" / "shared" / "kart" / "KartBoundsData.lua")
     emit_kart_anim_luau(reports, repo_root / "src" / "shared" / "kart" / "KartAnimData.lua")
+    emit_skeletons(repo_root, reports)
     return reports
 
 
-def upload_pending(repo_root: Path, workers: int = 6) -> None:
+def upload_pending(repo_root: Path, workers: int = 6, karts: list[str] | None = None) -> None:
     api_key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
     if not api_key:
         raise RuntimeError("Missing ROBLOX_OPEN_CLOUD_KEY")
@@ -164,7 +291,7 @@ def upload_pending(repo_root: Path, workers: int = 6) -> None:
     # 2. Gather all pending kart textures, icons, and GLB models
     tasks = []
     manifests: dict[str, dict[str, Any]] = {}
-    for kid in ALL_KARTS:
+    for kid in karts or ALL_KARTS:
         mpath = repo_root / "assets" / "karts" / kid / "roblox_assets.json"
         doc = json.loads(mpath.read_text(encoding="utf-8"))
         manifests[kid] = doc
@@ -234,8 +361,21 @@ def main() -> int:
     parser.add_argument("--upload", action="store_true")
     parser.add_argument("--bounds-only", action="store_true", help="Rewrite KartBoundsData.lua and nothing else")
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--karts", help="Comma separated kart ids to upload / resolve (default: all 18)")
+    parser.add_argument("--write-resolve", metavar="OUT", help="Write the Studio execute_luau script that resolves meshIds")
+    parser.add_argument("--apply-resolved", metavar="JSON", help="Merge a RESOLVED_JSON result file into the manifests")
     args = parser.parse_args()
     repo_root = Path(".").resolve()
+    karts = [k for k in (args.karts or "").split(",") if k] or None
+    if args.write_resolve:
+        count = write_resolve_request(repo_root, Path(args.write_resolve), karts)
+        print(f"{count} part model(s) to resolve -> {args.write_resolve}")
+        return 0
+    if args.apply_resolved:
+        text = Path(args.apply_resolved).read_text(encoding="utf-8")
+        payload = text.split("RESOLVED_JSON:", 1)[-1].strip()
+        print(f"Applied {apply_resolved_meshes(repo_root, json.loads(payload))} meshId(s)")
+        return 0
     if args.bounds_only:
         reports = regenerate_bounds(repo_root)
         print(f"Regenerated src/shared/kart/KartBoundsData.lua for {len(reports)} karts")
@@ -243,7 +383,7 @@ def main() -> int:
     reports = convert_all(repo_root)
     print(f"Converted {len(reports)} karts -> build/karts/ & src/shared/kart/KartBoundsData.lua")
     if args.upload and not args.convert_only:
-        upload_pending(repo_root, workers=args.workers)
+        upload_pending(repo_root, workers=args.workers, karts=karts)
     return 0
 
 

@@ -2,7 +2,7 @@
   <Item class="Model" referent="RBX0">
     <Properties>
       <string name="Name">gnu</string>
-      <BinaryString name="AttributesSerialize">DAAAAAoAAABTb3VyY2VLYXJ0AgMAAABnbnUIAAAAS2FydE5hbWUCAwAAAEdudQgAAABLYXJ0VHlwZQIGAAAAbWVkaXVtDgAAAFNvdXJjZVJldmlzaW9uAgUAAAAxODYyNw0AAABNZXRlcnNQZXJTdHVkBgAAAAAAAPA/DwAAAFN0YXRpY0ZpcnN0UGFzcwMBEQAAAEhhc1VwbG9hZGVkTWVzaGVzAwEQAAAAQW5pbWF0aW9uT21pdHRlZAIyAAAAU1BNQSBib25lIGFuaW1hdGlvbiBkZWZlcnJlZCAoZG9jcy9kaXZlcmdlbmNlcy5tZCkSAAAASGVhZGxpZ2h0c0V4Y2x1ZGVkAjUAAABoZWFkbGlnaHQuc3BtIGV4Y2x1ZGVkICh1bi1hdWRpdGVkIGV4dGVybmFsIHRleHR1cmVzKQcAAABIYXRCb25lAgQAAABIZWFkEQAAAEhhdFNvY2tldFBvc1N0dWRzAhQAAAAwLjAwMzcsMS4wODQxLDAuMDM1Ng4AAABIYXRTb2NrZXRSb3QwMAbcKoiBrv3vPw==</BinaryString>
+      <BinaryString name="AttributesSerialize">DAAAAAoAAABTb3VyY2VLYXJ0AgMAAABnbnUIAAAAS2FydE5hbWUCAwAAAEdudQgAAABLYXJ0VHlwZQIGAAAAbWVkaXVtDgAAAFNvdXJjZVJldmlzaW9uAgUAAAAxODYyNw0AAABNZXRlcnNQZXJTdHVkBgAAAAAAAPA/DwAAAFN0YXRpY0ZpcnN0UGFzcwMBEQAAAEhhc1VwbG9hZGVkTWVzaGVzAwELAAAAU2tlbGV0YWxSaWcCUgAAAHNraW5uZWQgcGFydHMgY2FycnkgUm9ibG94IEJvbmVzIChLYXJ0U2tpbm5lZCk7IHRyYWNrcyBpbiBzcmMvc2hhcmVkL2thcnQvc2tlbGV0b24SAAAASGVhZGxpZ2h0c0V4Y2x1ZGVkAjUAAABoZWFkbGlnaHQuc3BtIGV4Y2x1ZGVkICh1bi1hdWRpdGVkIGV4dGVybmFsIHRleHR1cmVzKQcAAABIYXRCb25lAgQAAABIZWFkEQAAAEhhdFNvY2tldFBvc1N0dWRzAhQAAAAwLjAwMzcsMS4wODQxLDAuMDM1Ng4AAABIYXRTb2NrZXRSb3QwMAbcKoiBrv3vPw==</BinaryString>
     </Properties>
     <Item class="Part" referent="RBX1">
       <Properties>
@@ -38,7 +38,7 @@
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
         <bool name="Massless">true</bool>
-        <Content name="MeshId"><url>rbxassetid://123624393730177</url></Content>
+        <Content name="MeshId"><url>rbxassetid://112133784083348</url></Content>
         <Content name="TextureID"><url>rbxassetid://86526491515554</url></Content>
         <token name="Material">256</token>
         <token name="RenderFidelity">1</token>
@@ -46,7 +46,7 @@
         <Vector3 name="InitialSize"><X>0.1354</X><Y>0.05</Y><Z>0.05</Z></Vector3>
         <Vector3 name="size"><X>0.1354</X><Y>0.05</Y><Z>0.05</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>-2e-05</X><Y>1.00336</Y><Z>-0.02706</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEyMzYyNDM5MzczMDE3NwcAAABHbGJGaWxlAgwAAABnbnVfYm9keS5nbGIOAAAAU291cmNlTWF0ZXJpYWwCDwAAAGdudV9FeWViYWxsLnBuZwsAAABWZXJ0ZXhDb3VudAYAAAAAAEBiQA0AAABUcmlhbmdsZUNvdW50BgAAAAAAgHBADgAAAEltcG9ydEZsaXBZMTgwAwEJAAAATG9jYWxQb3NYBvFo44i1+PS+CQAAAExvY2FsUG9zWQY91SE3ww3wPwkAAABMb2NhbFBvc1oGaHke3J21m78=</BinaryString>
+        <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExMjEzMzc4NDA4MzM0OAsAAABLYXJ0U2tpbm5lZAMBDQAAAEthcnRCb25lQ291bnQGAAAAAAAAHEAQAAAAS2FydE1vZGVsQXNzZXRJZAIPAAAAMTIzNDE2MjAxNTAyMTkzBwAAAEdsYkZpbGUCDAAAAGdudV9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAIPAAAAZ251X0V5ZWJhbGwucG5nCwAAAFZlcnRleENvdW50BgAAAAAAQGJADQAAAFRyaWFuZ2xlQ291bnQGAAAAAACAcEAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gG8WjjiLX49L4JAAAATG9jYWxQb3NZBj3VITfDDfA/CQAAAExvY2FsUG9zWgZoeR7cnbWbvw==</BinaryString>
       </Properties>
     </Item>
     <Item class="MeshPart" referent="RBX5">
@@ -57,7 +57,7 @@
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
         <bool name="Massless">true</bool>
-        <Content name="MeshId"><url>rbxassetid://76526750067593</url></Content>
+        <Content name="MeshId"><url>rbxassetid://118683031141145</url></Content>
         <Content name="TextureID"><url>rbxassetid://75480180096794</url></Content>
         <token name="Material">256</token>
         <token name="RenderFidelity">1</token>
@@ -65,7 +65,7 @@
         <Vector3 name="InitialSize"><X>0.1657</X><Y>0.2442</Y><Z>0.1931</Z></Vector3>
         <Vector3 name="size"><X>0.1657</X><Y>0.2442</Y><Z>0.1931</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>-0.05307</X><Y>0.47125</Y><Z>0.11387</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzc2NTI2NzUwMDY3NTkzBwAAAEdsYkZpbGUCDAAAAGdudV9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAITAAAAZ251X2FjY2Vzc29yaWVzLnBuZwsAAABWZXJ0ZXhDb3VudAYAAAAAAICYQA0AAABUcmlhbmdsZUNvdW50BgAAAAAAMKRADgAAAEltcG9ydEZsaXBZMTgwAwEJAAAATG9jYWxQb3NYBgclzLT9K6u/CQAAAExvY2FsUG9zWQYpXI/C9SjePwkAAABMb2NhbFBvc1oGZtr+lZUmvT8=</BinaryString>
+        <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExODY4MzAzMTE0MTE0NQsAAABLYXJ0U2tpbm5lZAMBDQAAAEthcnRCb25lQ291bnQGAAAAAAAAEEAQAAAAS2FydE1vZGVsQXNzZXRJZAIOAAAANzQ2MzUwMjM4NDQ2MTEHAAAAR2xiRmlsZQIMAAAAZ251X2JvZHkuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAhMAAABnbnVfYWNjZXNzb3JpZXMucG5nCwAAAFZlcnRleENvdW50BgAAAAAAgJhADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAwpEAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGByXMtP0rq78JAAAATG9jYWxQb3NZBilcj8L1KN4/CQAAAExvY2FsUG9zWgZm2v6VlSa9Pw==</BinaryString>
       </Properties>
     </Item>
     <Item class="MeshPart" referent="RBX6">
@@ -76,7 +76,7 @@
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
         <bool name="Massless">true</bool>
-        <Content name="MeshId"><url>rbxassetid://110921836258837</url></Content>
+        <Content name="MeshId"><url>rbxassetid://116273662332369</url></Content>
         <Content name="TextureID"><url>rbxassetid://85291640199616</url></Content>
         <token name="Material">256</token>
         <token name="RenderFidelity">1</token>
@@ -84,7 +84,7 @@
         <Vector3 name="InitialSize"><X>0.5986</X><Y>0.6838</Y><Z>0.6237</Z></Vector3>
         <Vector3 name="size"><X>0.5986</X><Y>0.6838</Y><Z>0.6237</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>0.0</X><Y>0.58817</Y><Z>-0.03828</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExMDkyMTgzNjI1ODgzNwcAAABHbGJGaWxlAgwAAABnbnVfYm9keS5nbGIOAAAAU291cmNlTWF0ZXJpYWwCEgAAAGdudV9jbG90aF9kaWZmLnBuZwsAAABWZXJ0ZXhDb3VudAYAAAAAAICFQA0AAABUcmlhbmdsZUNvdW50BgAAAAAAEJFADgAAAEltcG9ydEZsaXBZMTgwAwEJAAAATG9jYWxQb3NYBgAAAAAAAAAACQAAAExvY2FsUG9zWQZRoE/kSdLiPwkAAABMb2NhbFBvc1oG04cuqG+Zo78=</BinaryString>
+        <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzExNjI3MzY2MjMzMjM2OQsAAABLYXJ0U2tpbm5lZAMBDQAAAEthcnRCb25lQ291bnQGAAAAAAAALEAQAAAAS2FydE1vZGVsQXNzZXRJZAIPAAAAMTA4NDg3Mzg0MjMwNjk5BwAAAEdsYkZpbGUCDAAAAGdudV9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAISAAAAZ251X2Nsb3RoX2RpZmYucG5nCwAAAFZlcnRleENvdW50BgAAAAAAgIVADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAQkUAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGAAAAAAAAAAAJAAAATG9jYWxQb3NZBlGgT+RJ0uI/CQAAAExvY2FsUG9zWgbThy6ob5mjvw==</BinaryString>
       </Properties>
     </Item>
     <Item class="MeshPart" referent="RBX7">
@@ -95,7 +95,7 @@
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
         <bool name="Massless">true</bool>
-        <Content name="MeshId"><url>rbxassetid://91404600885432</url></Content>
+        <Content name="MeshId"><url>rbxassetid://139308103668550</url></Content>
         <Content name="TextureID"><url>rbxassetid://138172203835064</url></Content>
         <token name="Material">256</token>
         <token name="RenderFidelity">1</token>
@@ -103,7 +103,7 @@
         <Vector3 name="InitialSize"><X>0.4611</X><Y>0.8439</Y><Z>0.6478</Z></Vector3>
         <Vector3 name="size"><X>0.4611</X><Y>0.8439</Y><Z>0.6478</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>0.0</X><Y>0.68864</Y><Z>-0.08091</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzkxNDA0NjAwODg1NDMyBwAAAEdsYkZpbGUCDAAAAGdudV9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAIPAAAAZ251X2RpZmZ1c2UucG5nCwAAAFZlcnRleENvdW50BgAAAAAAaKRADQAAAFRyaWFuZ2xlQ291bnQGAAAAAADIr0AOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGAAAAAAAAAAAJAAAATG9jYWxQb3NZBkX11sBWCeY/CQAAAExvY2FsUG9zWgYtW+uLhLa0vw==</BinaryString>
+        <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzOTMwODEwMzY2ODU1MAsAAABLYXJ0U2tpbm5lZAMBDQAAAEthcnRCb25lQ291bnQGAAAAAAAAPUAQAAAAS2FydE1vZGVsQXNzZXRJZAIOAAAAODg3ODY2MjU2MzY4NTkHAAAAR2xiRmlsZQIMAAAAZ251X2JvZHkuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAg8AAABnbnVfZGlmZnVzZS5wbmcLAAAAVmVydGV4Q291bnQGAAAAAABopEANAAAAVHJpYW5nbGVDb3VudAYAAAAAAMivQA4AAABJbXBvcnRGbGlwWTE4MAMBCQAAAExvY2FsUG9zWAYAAAAAAAAAAAkAAABMb2NhbFBvc1kGRfXWwFYJ5j8JAAAATG9jYWxQb3NaBi1b64uEtrS/</BinaryString>
       </Properties>
     </Item>
     <Item class="MeshPart" referent="RBX8">
@@ -114,7 +114,7 @@
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
         <bool name="Massless">true</bool>
-        <Content name="MeshId"><url>rbxassetid://83034057496596</url></Content>
+        <Content name="MeshId"><url>rbxassetid://104350277969187</url></Content>
         <Content name="TextureID"><url>rbxassetid://134412978022099</url></Content>
         <token name="Material">256</token>
         <token name="RenderFidelity">1</token>
@@ -122,7 +122,7 @@
         <Vector3 name="InitialSize"><X>0.0756</X><Y>0.424</Y><Z>0.0925</Z></Vector3>
         <Vector3 name="size"><X>0.0756</X><Y>0.424</Y><Z>0.0925</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>0.00205</X><Y>0.89853</Y><Z>-0.01776</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzgzMDM0MDU3NDk2NTk2BwAAAEdsYkZpbGUCDAAAAGdudV9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAIMAAAAZ251X2hhaXIucG5nCwAAAFZlcnRleENvdW50BgAAAAAAOJFADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAC4l0AOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGCRueXinLYD8JAAAATG9jYWxQb3NZBjgyj/zBwOw/CQAAAExvY2FsUG9zWgYBNbVsrS+Svw==</BinaryString>
+        <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEwNDM1MDI3Nzk2OTE4NwsAAABLYXJ0U2tpbm5lZAMBDQAAAEthcnRCb25lQ291bnQGAAAAAAAAGEAQAAAAS2FydE1vZGVsQXNzZXRJZAIPAAAAMTM1OTY3MDczMTU4ODM3BwAAAEdsYkZpbGUCDAAAAGdudV9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAIMAAAAZ251X2hhaXIucG5nCwAAAFZlcnRleENvdW50BgAAAAAAOJFADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAC4l0AOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGCRueXinLYD8JAAAATG9jYWxQb3NZBjgyj/zBwOw/CQAAAExvY2FsUG9zWgYBNbVsrS+Svw==</BinaryString>
       </Properties>
     </Item>
     <Item class="MeshPart" referent="RBX9">
@@ -133,7 +133,7 @@
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
         <bool name="Massless">true</bool>
-        <Content name="MeshId"><url>rbxassetid://71798643653126</url></Content>
+        <Content name="MeshId"><url>rbxassetid://95991836959288</url></Content>
         <Content name="TextureID"><url>rbxassetid://87408072322076</url></Content>
         <token name="Material">256</token>
         <token name="RenderFidelity">1</token>
@@ -141,7 +141,7 @@
         <Vector3 name="InitialSize"><X>0.4928</X><Y>0.1542</Y><Z>0.0913</Z></Vector3>
         <Vector3 name="size"><X>0.4928</X><Y>0.1542</Y><Z>0.0913</Z></Vector3>
         <CoordinateFrame name="CFrame"><X>-0.0</X><Y>1.10552</Y><Z>0.04269</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
-        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzcxNzk4NjQzNjUzMTI2BwAAAEdsYkZpbGUCDAAAAGdudV9ib2R5LmdsYg4AAABTb3VyY2VNYXRlcmlhbAISAAAAZ251X2hvcm5fYWxiZWQucG5nCwAAAFZlcnRleENvdW50BgAAAAAAAHJADQAAAFRyaWFuZ2xlQ291bnQGAAAAAAAAfUAOAAAASW1wb3J0RmxpcFkxODADAQkAAABMb2NhbFBvc1gGAAAAAAAAAIAJAAAATG9jYWxQb3NZBscuUb01sPE/CQAAAExvY2FsUG9zWgbPg7uzdtulPw==</BinaryString>
+        <BinaryString name="AttributesSerialize">DAAAAAsAAABNZXNoQXNzZXRJZAIbAAAAcmJ4YXNzZXRpZDovLzk1OTkxODM2OTU5Mjg4CwAAAEthcnRTa2lubmVkAwENAAAAS2FydEJvbmVDb3VudAYAAAAAAAAUQBAAAABLYXJ0TW9kZWxBc3NldElkAg8AAAAxMDUwOTA0MDQxNTc0OTYHAAAAR2xiRmlsZQIMAAAAZ251X2JvZHkuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAhIAAABnbnVfaG9ybl9hbGJlZC5wbmcLAAAAVmVydGV4Q291bnQGAAAAAAAAckANAAAAVHJpYW5nbGVDb3VudAYAAAAAAAB9QA4AAABJbXBvcnRGbGlwWTE4MAMBCQAAAExvY2FsUG9zWAYAAAAAAAAAgAkAAABMb2NhbFBvc1kGxy5RvTWw8T8JAAAATG9jYWxQb3NaBs+Du7N226U/</BinaryString>
       </Properties>
     </Item>
     <Item class="MeshPart" referent="RBX10">

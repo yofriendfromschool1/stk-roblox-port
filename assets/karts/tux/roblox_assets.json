@@ -10,32 +10,62 @@
   },
   "parts": {
     "Body_Engine": {
-      "meshId": "rbxassetid://119525745345361",
+      "meshId": "rbxassetid://129574738686302",
       "textureId": "rbxassetid://115752305597853",
       "material": "engine.png",
       "robloxMaterial": "Metal",
-      "importFlipY180": true
+      "importFlipY180": true,
+      "glbFile": "build/karts/tux/tux_Body_Engine.glb",
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "d6416937637e7fbf6e0764c383961d174fe9799a",
+      "modelAssetId": "139452464708222"
     },
     "Body_Chassis": {
-      "meshId": "rbxassetid://83054196153937",
+      "meshId": "rbxassetid://83407371197027",
       "textureId": "rbxassetid://120474959811583",
       "material": "tuxkart.png",
       "robloxMaterial": "SmoothPlastic",
-      "importFlipY180": true
+      "importFlipY180": true,
+      "glbFile": "build/karts/tux/tux_Body_Chassis.glb",
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "73c1e21fb0900c08a53b9a7558866d8d4e469c01",
+      "modelAssetId": "104831938842222",
+      "meshSize": [
+        0.82126,
+        0.22952,
+        1.31575
+      ]
     },
     "Body_Steering": {
-      "meshId": "rbxassetid://105285567042087",
+      "meshId": "rbxassetid://125820130385070",
       "textureId": "rbxassetid://100953104512657",
       "material": "wheel.png",
       "robloxMaterial": "Rubber",
-      "importFlipY180": true
+      "importFlipY180": true,
+      "glbFile": "build/karts/tux/tux_Body_Steering.glb",
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "65027844fb2070070bb9cd05a625a958dd1b34ef",
+      "modelAssetId": "138645387481026",
+      "meshSize": [
+        0.51925,
+        0.43313,
+        1.02222
+      ]
     },
     "Driver": {
-      "meshId": "rbxassetid://124416804219019",
+      "meshId": "rbxassetid://111982061291457",
       "textureId": "rbxassetid://106544408146777",
       "material": "tux_body.png",
       "robloxMaterial": "SmoothPlastic",
-      "importFlipY180": true
+      "importFlipY180": true,
+      "glbFile": "build/karts/tux/tux_driver.glb",
+      "skinned": true,
+      "boneCount": 14,
+      "glbSha1": "f17ea94b5062ba4cb6cf36704f4987853e853578",
+      "modelAssetId": "103286144147604"
     },
     "WheelFrontLeft": {
       "meshId": "rbxassetid://102856386606382",
@@ -65,5 +95,6 @@
       "robloxMaterial": "Rubber",
       "importFlipY180": true
     }
-  }
+  },
+  "textureDecalIds": {}
 }

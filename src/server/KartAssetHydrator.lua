@@ -4,6 +4,7 @@
 -- Hydrates MeshPart MeshId/MeshSize in ReplicatedStorage.Assets.Karts via InsertService
 -- when Rojo live-sync cannot write MeshPart.MeshId directly from .model.json.
 
+local AssetService = game:GetService("AssetService")
 local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -18,6 +19,8 @@ local hydratedKartCache: { [string]: boolean } = {}
 local inFlightKarts: { [string]: boolean } = {}
 local meshTemplateCache: { [string]: MeshPart } = {}
 local meshTemplatePending: { [string]: boolean } = {}
+local skinnedTemplateCache: { [string]: MeshPart } = {}
+local skinnedTemplatePending: { [string]: boolean } = {}
 
 local function getTargetCollisionFidelity(placeholder: MeshPart): Enum.CollisionFidelity
 	if placeholder:GetAttribute("DesiredCollisionFidelity") == "PreciseConvexDecomposition" then
@@ -28,6 +31,10 @@ end
 
 local function needsHydration(placeholder: MeshPart): boolean
 	if placeholder.MeshId == "" or placeholder.MeshSize.Magnitude <= 1e-4 then
+		return true
+	end
+	-- A skinned kart part is only complete once its imported Bones are present.
+	if placeholder:GetAttribute("KartSkinned") == true and placeholder:FindFirstChildWhichIsA("Bone", true) == nil then
 		return true
 	end
 	local expX = placeholder:GetAttribute("ExpectedMeshSizeX")
@@ -66,6 +73,55 @@ local function getOrFetchMeshTemplate(rawAssetId: string, targetFidelity: Enum.C
 	return false, createdOrErr
 end
 
+local function countBones(part: MeshPart): number
+	local n = 0
+	for _, d in part:GetDescendants() do
+		if d:IsA("Bone") then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- A skinned kart part must come from its Model asset: InsertService:CreateMeshPartAsync returns the mesh without the
+-- Bone instances the importer created, so Bone.Transform would have nothing to drive (tools/stk2rbx/kart_skin.py).
+local function getOrFetchSkinnedTemplate(modelAssetId: string, expectedBones: number): (boolean, any)
+	while skinnedTemplatePending[modelAssetId] do
+		task.wait()
+	end
+	local cached = skinnedTemplateCache[modelAssetId]
+	if cached then
+		return true, cached:Clone()
+	end
+	skinnedTemplatePending[modelAssetId] = true
+	local ok, resultOrErr = pcall(function(): MeshPart
+		local id = tonumber(modelAssetId)
+		if id == nil then
+			error("bad model asset id " .. modelAssetId)
+		end
+		local container = AssetService:LoadAssetAsync(id)
+		local mesh = container:FindFirstChildWhichIsA("MeshPart", true)
+		if mesh == nil then
+			container:Destroy()
+			error("no MeshPart in model asset " .. modelAssetId)
+		end
+		local bones = countBones(mesh)
+		if bones == 0 or (expectedBones > 0 and bones ~= expectedBones) then
+			container:Destroy()
+			error(string.format("model asset %s has %d Bones, expected %d", modelAssetId, bones, expectedBones))
+		end
+		mesh.Parent = nil
+		container:Destroy()
+		return mesh
+	end)
+	skinnedTemplatePending[modelAssetId] = nil
+	if ok then
+		skinnedTemplateCache[modelAssetId] = resultOrErr :: MeshPart
+		return true, (resultOrErr :: MeshPart):Clone()
+	end
+	return false, resultOrErr
+end
+
 local function hydrateMeshPart(placeholder: MeshPart): MeshPart?
 	local targetFidelity = getTargetCollisionFidelity(placeholder)
 	-- Rojo .model.json writes MeshId without MeshSize; zero MeshSize or stale ExpectedMeshSize distorts Size.
@@ -81,7 +137,38 @@ local function hydrateMeshPart(placeholder: MeshPart): MeshPart?
 		return nil
 	end
 
-	local ok, createdOrErr = getOrFetchMeshTemplate(rawAssetId, targetFidelity)
+	local ok, createdOrErr = false, nil :: any
+	local skinnedModelId = placeholder:GetAttribute("KartModelAssetId")
+	if
+		placeholder:GetAttribute("KartSkinned") == true
+		and type(skinnedModelId) == "string"
+		and skinnedModelId ~= ""
+	then
+		local expected = placeholder:GetAttribute("KartBoneCount")
+		ok, createdOrErr = getOrFetchSkinnedTemplate(skinnedModelId, if type(expected) == "number" then expected else 0)
+		if ok then
+			-- CollisionFidelity / RenderFidelity cannot be written by a runtime Script (PluginOrOpenCloud capability):
+			-- the loaded part keeps the asset defaults, which is fine for a part with CanCollide / CanQuery off.
+			local mesh = createdOrErr :: MeshPart
+			for _, child in mesh:GetChildren() do
+				-- A SurfaceAppearance left by the glb import would override the TextureID applied below.
+				if child:IsA("SurfaceAppearance") then
+					child:Destroy()
+				end
+			end
+		else
+			warn(
+				string.format(
+					"[OpenKart] Skinned kart part %s fell back to its static mesh: %s",
+					placeholder.Name,
+					tostring(createdOrErr)
+				)
+			)
+		end
+	end
+	if not ok then
+		ok, createdOrErr = getOrFetchMeshTemplate(rawAssetId, targetFidelity)
+	end
 	if not ok then
 		warn(
 			string.format(
@@ -150,9 +237,10 @@ function KartAssetHydrator.assertSubmeshBounds(model: Model, expectedByPart: { [
 		local dx = math.abs(mp.Size.X - expX)
 		local dy = math.abs(mp.Size.Y - expY)
 		local dz = math.abs(mp.Size.Z - expZ)
-		local mdx = math.abs(mp.MeshSize.X - expX)
-		local mdy = math.abs(mp.MeshSize.Y - expY)
-		local mdz = math.abs(mp.MeshSize.Z - expZ)
+		-- MeshSize is the raw mesh extent, except that Roblox pads a zero-thickness mesh (a flat quad) to 0.05 studs.
+		local mdx = math.min(math.abs(mp.MeshSize.X - exp[1]), math.abs(mp.MeshSize.X - expX))
+		local mdy = math.min(math.abs(mp.MeshSize.Y - exp[2]), math.abs(mp.MeshSize.Y - expY))
+		local mdz = math.min(math.abs(mp.MeshSize.Z - exp[3]), math.abs(mp.MeshSize.Z - expZ))
 		if
 			dx > tolerance
 			or dy > tolerance

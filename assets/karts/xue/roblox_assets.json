@@ -18,21 +18,27 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/xue/xue_Body_0.glb",
-      "meshId": "rbxassetid://130200996548175",
+      "meshId": "rbxassetid://111872457714946",
       "textureId": "rbxassetid://109046237627689",
       "material": "mouse_texture.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "96180568207487"
+      "skinned": true,
+      "boneCount": 25,
+      "glbSha1": "fe7e238b79cc4f14a15ff276338fec1f8d966ea4",
+      "modelAssetId": "75581949636073"
     },
     "Body_1": {
       "glbFile": "build/karts/xue/xue_Body_1.glb",
-      "meshId": "rbxassetid://133408794627186",
+      "meshId": "rbxassetid://91830311417293",
       "textureId": "rbxassetid://137729876358386",
       "material": "xue-2_Albedo.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "71677205352318"
+      "skinned": true,
+      "boneCount": 8,
+      "glbSha1": "9a0f1d58b7caedb0a6cd62f9c6c32fba14aaabc0",
+      "modelAssetId": "104379578331222"
     },
     "Body_2": {
       "glbFile": "build/karts/xue/xue_Body_2.glb",

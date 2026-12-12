@@ -32,84 +32,111 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_0.glb",
-      "meshId": "rbxassetid://80395219550048",
+      "meshId": "rbxassetid://114210852326186",
       "textureId": "rbxassetid://103188890446888",
       "material": "Pepper_Skirt_dif.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "70758867607210"
+      "skinned": true,
+      "boneCount": 10,
+      "glbSha1": "8bd8d517a9a5af22b35cade57da930a4fb2449af",
+      "modelAssetId": "89634598396367"
     },
     "Body_1": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_1.glb",
-      "meshId": "rbxassetid://83699295946721",
+      "meshId": "rbxassetid://109299799818371",
       "textureId": "rbxassetid://105593675761337",
       "material": "Pepper_broom_diff.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "128060871873994"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "ca8a911eaa9d284cb5a169d8f552dc40b361a4f7",
+      "modelAssetId": "113328086956259"
     },
     "Body_2": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_2.glb",
-      "meshId": "rbxassetid://132075544032079",
+      "meshId": "rbxassetid://130737951615236",
       "textureId": "rbxassetid://115177892363152",
       "material": "Pepper_clothes_diff.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "103289844136047"
+      "skinned": true,
+      "boneCount": 9,
+      "glbSha1": "cb76c4bbaf80abfe630ab07a513c0921ddfff81e",
+      "modelAssetId": "93417220458488"
     },
     "Body_3": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_3.glb",
-      "meshId": "rbxassetid://114909363641168",
+      "meshId": "rbxassetid://85952738226624",
       "textureId": "rbxassetid://78734401572248",
       "material": "Pepper_hair_col.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "86466661638807"
+      "skinned": true,
+      "boneCount": 9,
+      "glbSha1": "5f97b1c5725de843b3d595ebed21f28551b8a568",
+      "modelAssetId": "89799564120573"
     },
     "Body_4": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_4.glb",
-      "meshId": "rbxassetid://119210261122871",
+      "meshId": "rbxassetid://127385161736576",
       "textureId": "rbxassetid://87984137568988",
       "material": "Pepper_hat_diff.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "80013418126900"
+      "skinned": true,
+      "boneCount": 6,
+      "glbSha1": "fb4a53dda30f9622d6dfea981a561a531d614fe7",
+      "modelAssetId": "114408293916405"
     },
     "Body_5": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_5.glb",
-      "meshId": "rbxassetid://92318026353335",
+      "meshId": "rbxassetid://85681768583653",
       "textureId": "rbxassetid://80240419857221",
       "material": "Pepper_lower_cloth_diff.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "77436027289815"
+      "skinned": true,
+      "boneCount": 8,
+      "glbSha1": "eaf4d5f9a1b336ba54969fe71ecc838fa3c01930",
+      "modelAssetId": "79785802249634"
     },
     "Body_6": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_6.glb",
-      "meshId": "rbxassetid://107831400069042",
+      "meshId": "rbxassetid://126128159905467",
       "textureId": "rbxassetid://96638155631271",
       "material": "Pepper_sticks_diff.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "108936148234618"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "d589bbe945768c0ee9f72dd9113374248632a7c7",
+      "modelAssetId": "134283436500047"
     },
     "Body_7": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_7.glb",
-      "meshId": "rbxassetid://104273377611900",
+      "meshId": "rbxassetid://84915488342120",
       "textureId": "rbxassetid://116487611125524",
       "material": "pepper_diff.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "139117972313084"
+      "skinned": true,
+      "boneCount": 30,
+      "glbSha1": "d5701da036a6fd7e4ea358911f5cd5a77be6dcb1",
+      "modelAssetId": "106088964259914"
     },
     "Body_8": {
       "glbFile": "build/karts/sara_the_racer/sara_the_racer_Body_8.glb",
-      "meshId": "rbxassetid://121576570374563",
+      "meshId": "rbxassetid://87435514935905",
       "textureId": "rbxassetid://88296904416109",
       "material": "pepper_eyeball.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "135454444548180"
+      "skinned": true,
+      "boneCount": 7,
+      "glbSha1": "2c231a90299b34d14d0bd5a4de5b93773109feb2",
+      "modelAssetId": "87196532460623"
     }
   }
 }

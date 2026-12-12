@@ -26,48 +26,63 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/gavroche/gavroche_Body_0.glb",
-      "meshId": "rbxassetid://114950382204322",
+      "meshId": "rbxassetid://92971903187307",
       "textureId": "rbxassetid://126380366548126",
       "material": "car.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "86763207138065"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "4d1b84a17547ef8b491bc6af33f86878a1759083",
+      "modelAssetId": "109842864487489"
     },
     "Body_1": {
       "glbFile": "build/karts/gavroche/gavroche_Body_1.glb",
-      "meshId": "rbxassetid://123242608481382",
+      "meshId": "rbxassetid://140240711956273",
       "textureId": "rbxassetid://82470515846247",
       "material": "clothes.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "128466368018277"
+      "skinned": true,
+      "boneCount": 8,
+      "glbSha1": "878b349f096fcdac55177dfdf0254f539798f450",
+      "modelAssetId": "132459897383374"
     },
     "Body_2": {
       "glbFile": "build/karts/gavroche/gavroche_Body_2.glb",
-      "meshId": "rbxassetid://103720134687752",
+      "meshId": "rbxassetid://77798238344602",
       "textureId": "rbxassetid://98584500704144",
       "material": "gavroche.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "88169766122510"
+      "skinned": true,
+      "boneCount": 12,
+      "glbSha1": "481c998db1264113c216956663aea5ff63499622",
+      "modelAssetId": "90394484352962"
     },
     "Body_3": {
       "glbFile": "build/karts/gavroche/gavroche_Body_3.glb",
-      "meshId": "rbxassetid://82072516524967",
+      "meshId": "rbxassetid://97781387324549",
       "textureId": "rbxassetid://107976749320072",
       "material": "motor_steer.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "129817272529714"
+      "skinned": true,
+      "boneCount": 2,
+      "glbSha1": "e963eddb3398f872c5969286cd6d1bd67a6423f7",
+      "modelAssetId": "71713215701720"
     },
     "Body_4": {
       "glbFile": "build/karts/gavroche/gavroche_Body_4.glb",
-      "meshId": "rbxassetid://126713826167846",
+      "meshId": "rbxassetid://86282952205424",
       "textureId": "rbxassetid://133043836077038",
       "material": "seat.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "93887222290713"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "c1d67f30f71da6230f848bf84718bf9b1d30593a",
+      "modelAssetId": "114653004944046"
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/gavroche/wheel-front-left.glb",

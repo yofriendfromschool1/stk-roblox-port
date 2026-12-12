@@ -26,12 +26,20 @@
   "parts": {
     "Body_0": {
       "glbFile": "build/karts/pidgin/pidgin_Body_0.glb",
-      "meshId": "rbxassetid://137639368171317",
+      "meshId": "rbxassetid://76538415545615",
       "textureId": "rbxassetid://99578476283071",
       "material": "pidgin-kart.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "135920332043048"
+      "skinned": true,
+      "boneCount": 3,
+      "glbSha1": "c161694da5c339364c4360433ad4c32520cf0a91",
+      "modelAssetId": "92488002736530",
+      "meshSize": [
+        0.7816,
+        0.44788,
+        1.1804
+      ]
     },
     "Body_1": {
       "glbFile": "build/karts/pidgin/pidgin_Body_1.glb",
@@ -44,12 +52,15 @@
     },
     "Body_2": {
       "glbFile": "build/karts/pidgin/pidgin_Body_2.glb",
-      "meshId": "rbxassetid://72134405751283",
+      "meshId": "rbxassetid://110781439564152",
       "textureId": "rbxassetid://103912562612894",
       "material": "pidgin.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "77577687991550"
+      "skinned": true,
+      "boneCount": 16,
+      "glbSha1": "c331c5adf28210f893dc3663b6ad9f1338a87b8f",
+      "modelAssetId": "120932901566437"
     },
     "Body_3": {
       "glbFile": "build/karts/pidgin/pidgin_Body_3.glb",
@@ -62,12 +73,20 @@
     },
     "Body_4": {
       "glbFile": "build/karts/pidgin/pidgin_Body_4.glb",
-      "meshId": "rbxassetid://97701388611251",
+      "meshId": "rbxassetid://79844840950543",
       "textureId": "rbxassetid://126654675328271",
       "material": "stktex_aztekFeather_a.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "105979673311723"
+      "skinned": true,
+      "boneCount": 1,
+      "glbSha1": "be92de93ecdd36fda13089531851fb35cba201ee",
+      "modelAssetId": "113073997491642",
+      "meshSize": [
+        0.75375,
+        0.00926,
+        0.14326
+      ]
     },
     "Body_Steering": {
       "glbFile": "build/karts/pidgin/pidgin_Body_Steering.glb",

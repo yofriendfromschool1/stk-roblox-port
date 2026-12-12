@@ -40,6 +40,7 @@
       "modelAssetId": "124728753419238",
       "iconAssetId": "134066213215603",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-10T09:22:01Z",
       "meta": {
         "name": "Ancestral Wilber",
