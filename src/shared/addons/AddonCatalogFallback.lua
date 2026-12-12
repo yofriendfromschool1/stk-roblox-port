@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-11T06:49:54Z",
+	updatedAt = "2026-12-12T05:32:02Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -26,7 +26,7 @@ return {
 			designer = "Auria (& Ludsky)",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "124728753419238",
-			iconAssetId = "134066213215603",
+			iconAssetId = "110576379906806",
 			description = "Ancestral Wilber come back !",
 			revision = 1,
 		},
