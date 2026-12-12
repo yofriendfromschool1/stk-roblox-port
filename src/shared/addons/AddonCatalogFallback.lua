@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-12T10:15:39Z",
+	updatedAt = "2026-12-12T22:04:13Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -26,7 +26,7 @@ return {
 			designer = "Gumbek",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "130340604030563",
-			iconAssetId = "96894397202955",
+			iconAssetId = "73759556630030",
 			description = "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!",
 			revision = 1,
 		},
@@ -81,7 +81,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "85154157984195",
-			iconAssetId = "132328203476251",
+			iconAssetId = "134799753933293",
 			description = "A vertical arena, reach the roof using the pipes. Works with FFA and CTF",
 			revision = 1,
 		},
@@ -114,7 +114,7 @@ return {
 			designer = "Ruenis",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "114134116614980",
-			iconAssetId = "77937770487505",
+			iconAssetId = "75430760379154",
 			description = "",
 			revision = 4,
 		},
@@ -279,7 +279,7 @@ return {
 			designer = "skindoormimiz",
 			license = "GPL",
 			modelAssetId = "140499261384592",
-			iconAssetId = "108583964231518",
+			iconAssetId = "104639199439060",
 			description = "Jumps and shortcuts above the ice",
 			revision = 1,
 		},
@@ -301,7 +301,7 @@ return {
 			designer = "3bOo_onT-Tapd0bq",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "115772069879943",
-			iconAssetId = "75335731277373",
+			iconAssetId = "108429208239775",
 			description = "crazy!",
 			revision = 1,
 		},

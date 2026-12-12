@@ -150,16 +150,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "130340604030563",
-      "iconAssetId": "96894397202955",
+      "iconAssetId": "73759556630030",
       "status": "published",
-      "updatedAt": "2026-12-12T10:11:35Z",
+      "updatedAt": "2026-12-12T22:02:15Z",
       "meta": {
         "name": "Gogi Kavaro",
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_j_plaza",
@@ -215,16 +214,15 @@
       "type": "kart",
       "revision": 4,
       "modelAssetId": "114134116614980",
-      "iconAssetId": "77937770487505",
+      "iconAssetId": "75430760379154",
       "status": "published",
-      "updatedAt": "2026-12-12T09:47:06Z",
+      "updatedAt": "2026-12-12T21:55:57Z",
       "meta": {
         "name": "Liz",
         "designer": "Ruenis",
         "license": "CC-BY-SA-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_marcel_s_fun_house",
@@ -280,16 +278,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "85154157984195",
-      "iconAssetId": "132328203476251",
+      "iconAssetId": "134799753933293",
       "status": "published",
-      "updatedAt": "2026-12-12T10:15:39Z",
+      "updatedAt": "2026-12-12T22:04:13Z",
       "meta": {
         "name": "Pipe Arena",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_roving_city",
@@ -393,16 +390,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "140499261384592",
-      "iconAssetId": "108583964231518",
+      "iconAssetId": "104639199439060",
       "status": "published",
-      "updatedAt": "2026-12-12T10:06:19Z",
+      "updatedAt": "2026-12-12T21:57:26Z",
       "meta": {
         "name": "USC19",
         "designer": "skindoormimiz",
         "license": "GPL",
         "description": "Jumps and shortcuts above the ice"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_waphin",
@@ -426,16 +422,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "115772069879943",
-      "iconAssetId": "75335731277373",
+      "iconAssetId": "108429208239775",
       "status": "published",
-      "updatedAt": "2026-12-12T10:07:56Z",
+      "updatedAt": "2026-12-12T21:59:13Z",
       "meta": {
         "name": "What a great game",
         "designer": "3bOo_onT-Tapd0bq",
         "license": "CC-BY-SA-4.0",
         "description": "crazy!"
-      },
-      "republish": true
+      }
     }
   ]
 }
