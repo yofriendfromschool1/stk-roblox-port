@@ -33,6 +33,13 @@ from typing import Any, Optional, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ONLINE_ASSETS_URL = "https://online.supertuxkart.net/dl/xml/online_assets.xml"
+# online_assets.xml is a static file the server serves cut off at a fixed byte count (413,696 = 404 KiB, ~526 of ~1,870
+# entries) with a matching Content-Length, so no HTTP version / Accept-Encoding / retry helps (docs/addon-audit-report.md).
+# The same server's complete export of every revision is dl/xml/assets.xml; its file/image URLs use the legacy
+# http://addons host, which redirects, so they are rewritten to the live download host (normalize_feed_urls).
+ONLINE_ASSETS_FALLBACK_URL = "https://online.supertuxkart.net/dl/xml/assets.xml"
+LEGACY_DL_PREFIX = "http://addons.supertuxkart.net/dl/"
+LIVE_DL_PREFIX = "https://online.supertuxkart.net/dl/"
 OPEN_CLOUD_BASE = "https://apis.roblox.com"
 ASSETS_ENDPOINT = f"{OPEN_CLOUD_BASE}/assets/v1/assets"
 # Open Cloud "Decal" uploads return a Decal id that ImageLabel.Image / MeshPart.TextureID cannot use (they need the
@@ -113,6 +120,7 @@ class OnlineAddon:
     license: str
     description: str
     size: int
+    rating: float = 0.0  # community rating 0..3 (dl/xml feeds only; 0 when absent)
 
     @property
     def roblox_id(self) -> str:
@@ -122,6 +130,13 @@ class OnlineAddon:
 def _int(raw: Optional[str], default: int = 0) -> int:
     try:
         return int(str(raw).strip(), 0)
+    except (TypeError, ValueError):
+        return default
+
+
+def _float(raw: Optional[str], default: float = 0.0) -> float:
+    try:
+        return float(str(raw).strip())
     except (TypeError, ValueError):
         return default
 
@@ -156,12 +171,13 @@ def parse_online_assets_xml(text: str) -> list[OnlineAddon]:
             designer=a.get("designer", ""),
             revision=_int(a.get("revision")),
             format=_int(a.get("format")),
-            file=a.get("file", ""),
-            icon=a.get("image", a.get("icon", "")),
+            file=normalize_feed_urls(a.get("file", "")),
+            icon=normalize_feed_urls(a.get("image", a.get("icon", ""))),
             status=_int(a.get("status")),
             license=a.get("license", ""),
             description=a.get("description", ""),
             size=_int(a.get("size")),
+            rating=_float(a.get("rating")),
         )
         if key in seen:
             out[seen[key]] = entry
@@ -1819,6 +1835,11 @@ def _decode_body(raw: bytes, encoding: str) -> bytes:
     raise ValueError(f"undecodable {enc} body: {last}")
 
 
+def normalize_feed_urls(text: str) -> str:
+    """Point the legacy `http://addons...` download/image URLs of dl/xml/assets.xml at the live download host."""
+    return text.replace(LEGACY_DL_PREFIX, LIVE_DL_PREFIX)
+
+
 def is_complete_feed(text: str) -> bool:
     """A usable feed ends with the closing root tag and parses."""
     if not text.rstrip().endswith(XML_ROOT_CLOSE):
@@ -1938,6 +1959,18 @@ def load_catalog_source(args: argparse.Namespace) -> tuple[list[OnlineAddon], st
         _write_complete_copy(cache, text)
         _write_complete_copy(snapshot, text)
         return parse_online_assets_xml(text), "online"
+    # The primary feed is cut off server-side: the full export of the same catalog is a different, complete file.
+    try:
+        full, full_complete = fetch_online_assets_text(ONLINE_ASSETS_FALLBACK_URL)
+    except RuntimeError as exc:
+        full, full_complete = "", False
+        print(f"[addon_sync] WARNING full-export fallback unreachable: {exc}", file=sys.stderr)
+    if full_complete:
+        full = normalize_feed_urls(full)
+        print("[addon_sync] WARNING the primary feed arrived truncated; using the complete full export instead", file=sys.stderr)
+        _write_complete_copy(cache, full)
+        _write_complete_copy(snapshot, full)
+        return parse_online_assets_xml(full), "online-full"
     for path, label, source in ((cache, "last complete cached copy", "cache"), (snapshot, "committed snapshot", "snapshot")):
         if path.is_file():
             saved = path.read_text(encoding="utf-8")

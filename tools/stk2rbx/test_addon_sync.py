@@ -1371,5 +1371,260 @@ class ResilientOnlineXml(unittest.TestCase):
         self.assertIs(wilber.get("republish"), True)
 
 
+class CompleteFeedFallback(unittest.TestCase):
+    """online_assets.xml is served cut off by upstream itself; the same server's dl/xml/assets.xml is complete."""
+
+    CUT = FIXTURE_XML[: FIXTURE_XML.index('<kart id="zoomer"') + 20]
+    FULL = FIXTURE_XML.replace("https://example.invalid/k.zip", a.LEGACY_DL_PREFIX + "k.zip").replace(
+        'rating="', 'x="'
+    ).replace('<kart id="zoomer"', '<kart id="zoomer" rating="2.5"')
+
+    def _fetch(self, calls: list[str]):
+        def fake(url: str = a.ONLINE_ASSETS_URL, *args, **kwargs):
+            calls.append(url)
+            return (self.CUT, False) if url == a.ONLINE_ASSETS_URL else (self.FULL, True)
+
+        return fake
+
+    def test_a_cut_primary_feed_falls_back_to_the_full_export_with_live_download_urls(self) -> None:
+        from unittest import mock
+
+        calls: list[str] = []
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            args = mock.Mock(xml_file=None, repo_root=str(repo))
+            with mock.patch.object(a, "fetch_online_assets_text", side_effect=self._fetch(calls)):
+                addons, source = a.load_catalog_source(args)
+            snap = (repo / a.XML_SNAPSHOT_REL).read_text(encoding="utf-8")
+        self.assertEqual(calls, [a.ONLINE_ASSETS_URL, a.ONLINE_ASSETS_FALLBACK_URL])
+        self.assertEqual(source, "online-full")
+        zoomer = next(x for x in addons if x.id == "zoomer")
+        self.assertEqual(zoomer.file, a.LIVE_DL_PREFIX + "k.zip", "legacy http addons host rewritten")
+        self.assertEqual(zoomer.rating, 2.5)
+        self.assertNotIn(a.LEGACY_DL_PREFIX, snap)
+        self.assertTrue(a.is_complete_feed(snap), "the committed snapshot is the complete feed")
+
+    def test_a_complete_primary_feed_never_touches_the_fallback(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            args = mock.Mock(xml_file=None, repo_root=td)
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(FIXTURE_XML, True)) as fetch:
+                _, source = a.load_catalog_source(args)
+        self.assertEqual(source, "online")
+        fetch.assert_called_once()
+
+    def test_both_feeds_cut_still_uses_the_cache_chain(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            snap = repo / a.XML_SNAPSHOT_REL
+            snap.parent.mkdir(parents=True)
+            snap.write_text(FIXTURE_XML, encoding="utf-8")
+            args = mock.Mock(xml_file=None, repo_root=str(repo))
+            with mock.patch.object(a, "fetch_online_assets_text", return_value=(self.CUT, False)):
+                _, source = a.load_catalog_source(args)
+        self.assertEqual(source, "snapshot")
+
+    def test_publish_workflow_wave_size_defaults_to_15(self) -> None:
+        text = (REPO / ".github" / "workflows" / "addon-publish.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?s)max_batch:.*?default: '15'")
+        self.assertIn("inputs.max_batch || '15'", text)
+        self.assertNotIn("|| '5'", text)
+
+
+class AddonAuditClassifier(unittest.TestCase):
+    """tools/stk2rbx/addon_audit.py: the IP / license / ToS verdict for an add-on that is not yet allowlisted."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from tools.stk2rbx import addon_audit as au
+
+        cls.au = au
+        cls.blocklist = json.loads((REPO / "assets" / "addons_blocklist.json").read_text(encoding="utf-8"))
+
+    def addon(self, **kw) -> a.OnlineAddon:
+        base = dict(id="sand-run", type="track", name="Sand Run", designer="Ada", revision=1, format=7,
+                    file=a.LIVE_DL_PREFIX + "x.zip", icon="", status=0x1 | 0x40 | 0x100, license="", description="Dunes",
+                    size=100, rating=2.5)
+        base.update(kw)
+        return a.OnlineAddon(**base)
+
+    def rec(self, license_text="License: CC-BY-SA 3.0", conv=None, names=None, **kw) -> dict:
+        r = {"download": {"ok": True}, "license_text": license_text, "extra_text": "", "names": names or ["track.xml", "road.png"],
+             "xml_name": "", "xml_designer": "",
+             "conv": conv if conv is not None else {"ran": True, "ok": True, "kind": "track", "warnings": [], "script_free": True}}
+        r.update(kw)
+        return r
+
+    _DEFAULT = object()
+
+    def verdict(self, addon=None, rec=_DEFAULT):
+        return self.au.decide(addon or self.addon(), self.rec() if rec is self._DEFAULT else rec, self.blocklist)
+
+    # -- licenses
+    def test_open_licenses_are_recognised_with_normalized_labels(self) -> None:
+        cases = {
+            "License: CC-BY-SA 3.0": "CC-BY-SA-3.0",
+            "License: Creative Commons BY 3.0": "CC-BY-3.0",
+            "License: GNU GPL v3": "GPL-3.0",
+            "License: CC0": "CC0",
+            "released under the Creative Commons Attribution 4.0 license": "CC-BY-4.0",
+            "License: Expat": "MIT",
+            "Textures are public domain": "CC0",
+        }
+        for text, label in cases.items():
+            lic = self.au.classify_license(text)
+            self.assertEqual(lic.state, "open", text)
+            self.assertEqual(lic.label, label, text)
+
+    def test_noncommercial_noderivatives_and_proprietary_licenses_are_restricted(self) -> None:
+        for text in ("License: CC-BY-NC-SA 4.0", "License: CC BY-NC 3.0", "License: CC-BY-ND 4.0",
+                     "Free for non-commercial use only", "All files: no derivatives allowed",
+                     "Proprietary. Do not redistribute.", "License: CC-BY-SA 3.0\nFiles: tree.png\nLicense: CC-BY-NC 3.0"):
+            self.assertEqual(self.au.classify_license(text).state, "restricted", text)
+
+    def test_missing_or_unclear_licenses_need_review_not_a_pass(self) -> None:
+        self.assertEqual(self.au.classify_license("").state, "missing")
+        self.assertEqual(self.au.classify_license("   \n").state, "missing")
+        self.assertEqual(self.au.classify_license("Made by me, do what you want").state, "unclear")
+        self.assertEqual(self.au.classify_license("License: CC-BY-SA 3.0\nOriginal model by Kohda Games, permission granted").state, "unclear")
+        self.assertEqual(self.au.classify_license("GPL v3. All rights reserved.").state, "unclear")
+        # the standard MIT grant sentence is not "permission from a third party"
+        self.assertEqual(self.au.classify_license("MIT License\nPermission is hereby granted, free of charge").state, "open")
+
+    # -- IP / ToS keywords
+    def test_keyword_screen_is_accent_punctuation_and_case_insensitive_whole_word(self) -> None:
+        hard, soft = self.au.keyword_hits({"name": "Pokémon Stadium", "description": "PAC-MAN maze"}, self.blocklist)
+        self.assertTrue(any("pokemon" in h for h in hard) and any("pac man" in h for h in hard), hard)
+        hard, _ = self.au.keyword_hits({"name": "Ferrari-style Racer"}, self.blocklist)
+        self.assertTrue(any("ferrari" in h for h in hard))
+        for harmless in ("Seaside Village", "Marioneta Island", "Stratford Docks", "Kartoffel Hills"):
+            self.assertEqual(self.au.keyword_hits({"name": harmless}, self.blocklist), ([], []), harmless)
+
+    def test_nintendo_sega_anime_marque_movie_and_nsfw_terms_are_hard_blocks(self) -> None:
+        for name in ("Mario Kart Circuit", "Sonic Zone", "Naruto Village", "Lamborghini Track", "Star Wars Hoth",
+                     "FNAF Pizzeria", "Minecraft World", "NSFW Beach", "Hello Kitty Land", "Rainbow Road 64"):
+            v = self.verdict(self.addon(name=name), None)
+            self.assertEqual(v.bucket, self.au.BLOCKED, name)
+
+    def test_borderline_themes_go_to_review_not_ready(self) -> None:
+        for desc in ("A tribute to an old arcade game", "inspired by the Frozen lake", "Ford Mustang meetup"):
+            v = self.verdict(self.addon(description=desc))
+            self.assertEqual(v.bucket, self.au.REVIEW, desc)
+
+    def test_ip_keyword_inside_the_archive_text_or_file_names_blocks(self) -> None:
+        v = self.verdict(rec=self.rec(license_text="License: CC-BY-SA 3.0\nModel based on Sonic the Hedgehog"))
+        self.assertEqual(v.bucket, self.au.BLOCKED)
+        v = self.verdict(rec=self.rec(names=["track.xml", "mario_banner.png"]))
+        self.assertEqual(v.bucket, self.au.BLOCKED)
+
+    def test_everyday_words_only_flag_a_title_and_trademarks_go_to_review(self) -> None:
+        # "link" in a License.txt, "windows" in a car's texture names and a Debian copyright header are not IP hits
+        v = self.verdict(rec=self.rec(license_text="Format: Debian copyright 1.0\nSee link\nLicense: CC-BY-SA 3.0",
+                                      names=["track.xml", "car_windows.png", "beetle_shell.png"]))
+        self.assertEqual(v.bucket, self.au.READY, v.reasons)
+        for name in ("Link", "Android Racer", "Mozilla Cup", "Accord"):
+            self.assertEqual(self.verdict(self.addon(name=name)).bucket, self.au.REVIEW, name)
+        self.assertEqual(self.verdict(self.addon(name="Richard Stallman"), None).bucket, self.au.BLOCKED)
+
+    def test_logo_like_texture_names_need_review_and_sign_names_only_note(self) -> None:
+        v = self.verdict(rec=self.rec(names=["track.xml", "Sponsor_logo.png"]))
+        self.assertEqual(v.bucket, self.au.REVIEW)
+        v = self.verdict(rec=self.rec(names=["track.xml", "start_banner.png", "road.png"]))
+        self.assertEqual(v.bucket, self.au.READY)
+        self.assertTrue(any("start_banner.png" in n for n in v.notes), v.notes)
+
+    # -- conversion / verdict
+    def test_clean_open_licensed_conversion_is_ready(self) -> None:
+        v = self.verdict()
+        self.assertEqual((v.bucket, v.reasons, v.license), (self.au.READY, [], "CC-BY-SA-3.0"))
+
+    def test_failed_lap_walk_and_failed_conversion_are_blocked(self) -> None:
+        conv = {"ran": True, "ok": False, "error": "ValueError: synthetic lap walk failed: lap walk ended on lap 0 of 2"}
+        v = self.verdict(rec=self.rec(conv=conv))
+        self.assertEqual(v.bucket, self.au.BLOCKED)
+        self.assertIn("lap walk", v.reasons[0])
+
+    def test_converter_limits_are_review_tagged_but_broken_content_stays_blocked(self) -> None:
+        limits = ["ParseError: not well-formed (invalid token): line 1, column 30",
+                  "FileNotFoundError: [Errno 2] No such file or directory: 'x.spm'",
+                  "ValueError: visual mesh limits: Submesh_00: 32258 triangles exceeds 20000"]
+        for err in limits:
+            v = self.verdict(rec=self.rec(conv={"ran": True, "ok": False, "error": err}))
+            self.assertEqual((v.bucket, v.tag), (self.au.REVIEW, self.au.CONVERTER_LIMIT), err)
+        for err in ("ValueError: unsupported legacy kart mesh format (.b3d); only .spm karts convert",
+                    "ValueError: track.b3d: expected 'BB3D' header",
+                    "AssertionError: Submesh a.png: 4/4 triangles oppose vertex normals"):
+            v = self.verdict(rec=self.rec(conv={"ran": True, "ok": False, "error": err}))
+            self.assertEqual((v.bucket, v.tag), (self.au.BLOCKED, ""), err)
+        # a converter limit never hides a content problem
+        v = self.verdict(rec=self.rec(license_text="", conv={"ran": True, "ok": False, "error": limits[0]}))
+        self.assertEqual((v.bucket, v.tag), (self.au.REVIEW, ""))
+
+    def test_conversion_warnings_review_but_music_and_mover_notes_are_benign(self) -> None:
+        benign = ["no verified STK music matches this add-on; the default music plays",
+                  "3 animated track object(s) exported as TrackObjectWorld movers"]
+        v = self.verdict(rec=self.rec(conv={"ran": True, "ok": True, "kind": "track", "warnings": benign, "script_free": True}))
+        self.assertEqual(v.bucket, self.au.READY)
+        warn = benign + ["unsupported scene features: particle emitter"]
+        v = self.verdict(rec=self.rec(conv={"ran": True, "ok": True, "kind": "track", "warnings": warn, "script_free": True}))
+        self.assertEqual(v.bucket, self.au.REVIEW)
+        self.assertIn("unsupported scene features", v.reasons[0])
+
+    def test_unconverted_missing_license_and_failed_download_never_pass(self) -> None:
+        self.assertEqual(self.verdict(rec=self.rec(conv={"ran": False})).bucket, self.au.REVIEW)
+        self.assertEqual(self.verdict(rec=self.rec(license_text="")).bucket, self.au.REVIEW)
+        self.assertEqual(self.verdict(rec={"download": {"ok": False, "error": "HTTP 404"}}).bucket, self.au.REVIEW)
+        self.assertEqual(self.verdict(rec=None).bucket, self.au.REVIEW)
+
+    def test_open_license_without_the_upstream_dfsg_flag_is_a_note_not_a_demotion(self) -> None:
+        v = self.verdict(self.addon(status=0x1 | 0x100))
+        self.assertEqual(v.bucket, self.au.READY)
+        self.assertTrue(any("DFSG" in n for n in v.notes), v.notes)
+
+    def test_social_and_donation_mentions_are_review_not_a_block(self) -> None:
+        for desc in ("video on YouTube", "support me on Patreon", "join our Discord"):
+            self.assertEqual(self.verdict(self.addon(description=desc)).bucket, self.au.REVIEW, desc)
+
+    def test_soccer_arena_and_kart_types_come_from_the_conversion(self) -> None:
+        conv = {"ran": True, "ok": True, "kind": "soccer", "warnings": [], "script_free": True}
+        self.assertEqual(self.verdict(rec=self.rec(conv=conv)).type, "soccer")
+        self.assertEqual(self.verdict(self.addon(type="kart"), None).type, "kart")
+
+    def test_restricted_license_blocks_even_when_everything_else_is_clean(self) -> None:
+        v = self.verdict(rec=self.rec(license_text="License: CC-BY-NC-SA 4.0"))
+        self.assertEqual(v.bucket, self.au.BLOCKED)
+
+    def test_pool_skips_unapproved_allowlisted_and_published_and_report_has_counts_and_top_list(self) -> None:
+        items = parsed()
+        ledger = {"addons": [{"addonId": "addon_zoomer"}]}
+        pool, skipped = self.au.pool_for_audit(items, ledger, {"addons": {"pit": {}}})
+        ids = {x.id for x in pool}
+        self.assertNotIn("zoomer", ids)
+        self.assertNotIn("pit", ids)
+        self.assertNotIn("beta-track", ids)
+        self.assertGreaterEqual(skipped["unapproved"], 2)
+        verdicts = [self.au.decide(x, None, self.blocklist) for x in pool]
+        budget = self.au.catalog_budget(pool)
+        text = self.au.build_report(verdicts, skipped, "file", len(items), budget, 0)
+        self.assertIn("| track |", text)
+        self.assertIn("Top 25 highest-rated Ready candidates", text)
+        self.assertIn("Blocked / rejected", text)
+        self.assertNotRegex(text, r"https?://|www\.")
+
+    def test_catalog_budget_measures_real_entries_against_the_4_mib_limit(self) -> None:
+        budget = self.au.catalog_budget(parsed())
+        self.assertGreater(budget["avg_bytes"], 150)
+        self.assertGreater(budget["fit_at_avg"], 1000)
+        self.assertLessEqual(budget["avg_bytes"], budget["max_bytes"])
+
+    def test_the_audit_never_edits_the_allowlist(self) -> None:
+        src = (REPO / "tools" / "stk2rbx" / "addon_audit.py").read_text(encoding="utf-8")
+        self.assertNotIn("addons_allowlist.json\", \"w", src)
+        self.assertNotRegex(src, r"write_json\([^)]*allowlist")
+
+
 if __name__ == "__main__":
     unittest.main()

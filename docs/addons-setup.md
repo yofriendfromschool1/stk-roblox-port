@@ -46,6 +46,27 @@ without it the game uses `AddonCatalogFallback.lua`.
     python tools/stk2rbx/addon_sync.py --check --stage --dry-run    # staging report
     python tools/stk2rbx/addon_sync.py --publish --dry-run          # convert allowlisted add-ons, no uploads
 
+## Full catalog and the audit
+
+`online_assets.xml` is served cut off by upstream itself (413,696 bytes, about 526 of roughly 1,870 entries, with a
+matching `Content-Length`): HTTP/1.1, gzip, a cache-busting query and retries all return the same bytes. `addon_sync`
+therefore falls back to the same server's complete export, `dl/xml/assets.xml` (every revision, with community
+ratings), rewrites its legacy `http://addons` download hosts to the live one, and commits that as
+`assets/online_assets_snapshot.xml`. The export can lag the primary feed by up to a day.
+
+`tools/stk2rbx/addon_audit.py` sorts every approved, current add-on that is not yet allowlisted into Ready, Needs
+review and Blocked and writes `docs/addon-audit-report.md` (human) and `build/addon_audit.json` (machine, with the
+allowlist entries it would propose). It never edits `assets/addons_allowlist.json`. Ready means the automated gates
+passed (open license, no IP/ToS keyword, clean dry-run conversion, laps count); a person still looks at every texture
+before adding an id with `tos_verified: true`.
+
+    python -I tools/stk2rbx/addon_audit.py                  # audit (downloads archives, ~2 h for the full catalog)
+    python -I tools/stk2rbx/addon_audit.py --report-only    # rebuild the report from build/addon_audit/cache
+
+Publish in waves: add at most one wave of approved ids to the allowlist, then run *Add-on publish* from the Actions tab.
+`max_batch` (default 15) caps how many publish per run; a push that adds more than 15 ids publishes the first 15 and the
+rest follow on the next run.
+
 ## Rules that hold everywhere
 
 - No URL, e-mail address or donation text may appear in a Model, the catalog, the Lua fallback, CREDITS or any UI.

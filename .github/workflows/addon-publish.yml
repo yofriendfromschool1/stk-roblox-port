@@ -17,9 +17,9 @@ on:
         required: false
         default: true
       max_batch:
-        description: 'Maximum add-ons published this run'
+        description: 'Maximum add-ons published this run (one approved wave fits a run at 15; the job has a 90 minute limit)'
         required: false
-        default: '5'
+        default: '15'
 
 permissions:
   contents: write
@@ -60,7 +60,7 @@ jobs:
 
       - name: Publish allowlisted add-ons
         run: |
-          ARGS="--publish --max-batch ${{ github.event.inputs.max_batch || '5' }}"
+          ARGS="--publish --max-batch ${{ github.event.inputs.max_batch || '15' }}"
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
           else
