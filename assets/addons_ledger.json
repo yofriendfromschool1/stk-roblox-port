@@ -150,16 +150,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "130340604030563",
-      "iconAssetId": "131296601565513",
+      "iconAssetId": "126166483786053",
       "status": "published",
-      "updatedAt": "2026-12-12T23:11:03Z",
+      "updatedAt": "2026-12-12T23:36:12Z",
       "meta": {
         "name": "Gogi Kavaro",
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_j_plaza",
