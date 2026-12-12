@@ -13,6 +13,7 @@ local AddonLibrary = require("../src/shared/addons/AddonLibrary")
 local AddonLoader = require("../src/shared/addons/AddonLoader")
 local AddonLru = require("../src/shared/addons/AddonLru")
 local AddonMetadata = require("../src/shared/addons/AddonMetadata")
+local AddonPaging = require("../src/shared/addons/AddonPaging")
 local AddonRegistry = require("../src/shared/addons/AddonRegistry")
 local AddonVisualPlan = require("../src/shared/addons/AddonVisualPlan")
 local CatalogData = require("../src/shared/menu/CatalogData")
@@ -773,6 +774,41 @@ return {
 				"[AddonService] loaded addon_y rev=1 visuals=0/0 props=0/0 textures=0/0 sky=no firstErr=none",
 				"empty load line"
 			)
+		end,
+	},
+	{
+		name = "add-on browser pages slice the list and clamp the page number",
+		fn = function()
+			local list = {}
+			for i = 1, 30 do
+				list[i] = i
+			end
+			local function check(page: number, wantPage: number, first: number?, count: number, pages: number)
+				local items, current, pageCount = AddonPaging.slice(list, page)
+				assertEqual(current, wantPage, "page for " .. page)
+				assertEqual(pageCount, pages, "page count for " .. page)
+				assertEqual(#items, count, "items on " .. page)
+				assertEqual(items[1], first, "first item on " .. page)
+			end
+			assertEqual(AddonPaging.PAGE_SIZE, 12, "page size")
+			check(1, 1, 1, 12, 3)
+			check(2, 2, 13, 12, 3)
+			check(3, 3, 25, 6, 3) -- short last page
+			check(0, 1, 1, 12, 3) -- Prev on the first page
+			check(4, 3, 25, 6, 3) -- Next on the last page, or the list shrank under the current page
+
+			list = {}
+			check(5, 1, nil, 0, 1) -- empty tab or search
+
+			for i = 1, 24 do
+				list[i] = i
+			end
+			check(3, 2, 13, 12, 2) -- exact multiple has no empty trailing page
+
+			local custom, current, pageCount = AddonPaging.slice(list, 2, 10)
+			assertEqual(custom[#custom], 20, "custom page size")
+			assertEqual(current, 2, "custom page")
+			assertEqual(pageCount, 3, "custom page count")
 		end,
 	},
 }

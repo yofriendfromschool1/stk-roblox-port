@@ -1,7 +1,7 @@
 --!strict
 -- src/client/menu/AddonsPanel.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Add-Ons browser (STK "Add-ons" screen equivalent): tabs, search, Refresh Catalog and a scrolling card grid.
+-- Add-Ons browser (STK "Add-ons" screen equivalent): tabs, search, Refresh Catalog and a paged, scrolling card grid.
 -- Plain text only: no URLs anywhere on this screen (Roblox policy, AGENTS.md).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +10,7 @@ local AddonClient = require("../AddonClient")
 local ClassicSkin = require("./ClassicSkin")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
+local AddonPaging = require(Shared.addons.AddonPaging)
 
 export type Handle = {
 	refresh: (forceLive: boolean?) -> (),
@@ -20,6 +21,7 @@ local AddonsPanel = {}
 
 local TYPE_BADGE: { [string]: string } = { track = "Track", arena = "Arena", soccer = "Soccer", kart = "Kart" }
 local CARD_W, CARD_H = 214, 236
+local PAGER_MIN_H = 40
 
 function AddonsPanel.create(
 	screenFrame: Frame,
@@ -28,6 +30,7 @@ function AddonsPanel.create(
 ): Handle
 	local activeTab: AddonCatalog.Tab = "Tracks"
 	local query = ""
+	local page = 1
 	local busy: { [string]: boolean } = {}
 
 	local box =
@@ -112,6 +115,58 @@ function AddonsPanel.create(
 	gridLayout.CellPadding = UDim2.fromOffset(12, 12)
 	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	gridLayout.Parent = grid
+
+	-- Pager under the grid, shown only when the current list needs more than one page.
+	local pagerRow = Instance.new("Frame")
+	pagerRow.Name = "PagerRow"
+	pagerRow.BackgroundTransparency = 1
+	pagerRow.AnchorPoint = Vector2.new(0, 1)
+	pagerRow.Position = UDim2.new(0, 12, 1, -10)
+	pagerRow.ZIndex = 12
+	pagerRow.Visible = false
+	pagerRow.Parent = box
+
+	local function pagerButton(name: string, text: string, anchorX: number): TextButton
+		local btn = ClassicSkin.makeGlassButton(
+			pagerRow,
+			name,
+			text,
+			UDim2.fromScale(anchorX, 1),
+			UDim2.fromScale(0.3, 1),
+			trackConn
+		)
+		btn.AnchorPoint = Vector2.new(anchorX, 1)
+		enforceMinTarget(btn)
+		return btn
+	end
+	local prevBtn = pagerButton("PrevPageBtn", "Prev", 0)
+	local nextBtn = pagerButton("NextPageBtn", "Next", 1)
+
+	local pageLbl = Instance.new("TextLabel")
+	pageLbl.Name = "PageLabel"
+	pageLbl.BackgroundTransparency = 1
+	pageLbl.Position = UDim2.fromScale(0.3, 0)
+	pageLbl.Size = UDim2.fromScale(0.4, 1)
+	pageLbl.Font = ClassicSkin.FONT_BODY
+	pageLbl.TextSize = 15
+	pageLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+	pageLbl.ZIndex = 13
+	pageLbl.Parent = pagerRow
+
+	-- The row is as tall as the touch target (which grows on phones) and the grid ends above it.
+	local function layoutPager()
+		local target = prevBtn:FindFirstChildOfClass("UISizeConstraint")
+		local height = math.max(PAGER_MIN_H, if target then target.MinSize.Y else 0)
+		pagerRow.Size = UDim2.new(1, -24, 0, height)
+		grid.Size = UDim2.new(1, -24, 1, if pagerRow.Visible then -(136 + height) else -130)
+	end
+
+	local function setPagerEnabled(btn: TextButton, enabled: boolean)
+		local lbl = btn:FindFirstChild("BtnText")
+		if lbl and lbl:IsA("TextLabel") then
+			lbl.TextTransparency = if enabled then 0 else 0.6
+		end
+	end
 
 	local function clearCards()
 		for _, child in grid:GetChildren() do
@@ -212,9 +267,16 @@ function AddonsPanel.create(
 		end
 		clearCards()
 		local entries = AddonCatalog.filter(st.catalog, activeTab, query, st.installed)
-		for i, entry in ipairs(entries) do
+		local shown, current, pageCount = AddonPaging.slice(entries, page)
+		page = current
+		for i, entry in ipairs(shown) do
 			makeCard(entry, st.installed[entry.id] == true, i)
 		end
+		pagerRow.Visible = pageCount > 1
+		pageLbl.Text = string.format("Page %d / %d", current, pageCount)
+		setPagerEnabled(prevBtn, current > 1)
+		setPagerEnabled(nextBtn, current < pageCount)
+		layoutPager()
 		local base = if st.live then "Live catalog" else "Offline catalog"
 		statusLbl.Text = string.format("%s - %d add-on(s)", base, #entries)
 		if #entries == 0 then
@@ -223,6 +285,19 @@ function AddonsPanel.create(
 				else " - nothing published yet"
 		end
 	end
+
+	-- A different page or list starts at the top of the grid.
+	local function showPage(number: number)
+		page = number
+		grid.CanvasPosition = Vector2.zero
+		render()
+	end
+	trackConn(prevBtn.Activated:Connect(function()
+		showPage(page - 1)
+	end))
+	trackConn(nextBtn.Activated:Connect(function()
+		showPage(page + 1)
+	end))
 
 	for i, tab in ipairs(AddonCatalog.TABS) do
 		local btn = ClassicSkin.makeGlassButton(
@@ -238,13 +313,13 @@ function AddonsPanel.create(
 		tabButtons[tab] = btn
 		trackConn(btn.Activated:Connect(function()
 			activeTab = tab :: AddonCatalog.Tab
-			render()
+			showPage(1)
 		end))
 	end
 
 	trackConn(searchBox:GetPropertyChangedSignal("Text"):Connect(function()
 		query = searchBox.Text
-		render()
+		showPage(1)
 	end))
 
 	local refreshing = false
@@ -278,6 +353,7 @@ function AddonsPanel.create(
 			for _, btn in pairs(tabButtons) do
 				btn.TextScaled = w < 700
 			end
+			layoutPager()
 		end,
 	}
 end
