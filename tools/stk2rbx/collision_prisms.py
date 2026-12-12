@@ -189,6 +189,58 @@ def ground_aprons(chunks: list[dict[str, Any]], materials: frozenset[str]) -> li
     return out
 
 
+# Where a ramp sheet's top is lower than this above the ground, its underside (0.1 to 0.5 below the top) leaves no room
+# for a kart, only a place to wedge: hulls hung where the underside was 1.26.
+RAMP_FILL_MAX_STUDS = 1.8
+
+
+def ramp_fills(chunks: list[dict[str, Any]], materials: frozenset[str]) -> list[dict[str, Any]]:
+    """Solids from the low part of each ramp of `materials` straight down to the ground.
+
+    STK's ramps are sheets. A kart that met gogi-kavaro's from the side near the low end rode onto the edge or slid
+    underneath and could not reverse out; with this it meets a wall.
+    """
+    ground = [tri for c in chunks if str(c.get("material", "")).lower() not in materials for tri in _triangles(c)]
+    out: list[dict[str, Any]] = []
+    done: set[frozenset] = set()
+    for chunk in chunks:
+        if str(chunk.get("material", "")).lower() not in materials:
+            continue
+        for tri in _triangles(chunk):
+            normal = _unit(_cross(_sub(tri[1], tri[0]), _sub(tri[2], tri[0])))
+            corners = frozenset(tuple(round(c, 2) for c in p) for p in tri)
+            if normal is None or corners in done or not 0.7 < abs(normal[1]) < 0.996:
+                continue
+            done.add(corners)
+            if normal[1] < 0:
+                tri = (tri[0], tri[2], tri[1])
+            heights = [_height_above(p, ground) for p in tri]
+            if any(h is None for h in heights):
+                continue
+            floor = [p[1] - h for p, h in zip(tri, heights)]
+            if max(floor) - min(floor) > 0.05:  # not over one flat floor
+                continue
+            top = _below(list(tri), floor[0] + RAMP_FILL_MAX_STUDS)
+            footprint = sum(a[0] * b[2] - b[0] * a[2] for a, b in zip(top, top[1:] + top[:1]))
+            if len(top) < 3 or max(p[1] for p in top) - floor[0] < 0.05 or abs(footprint) < 0.5:  # twice the area
+                continue
+            out.append(_solid(chunk, top, [(p[0], floor[0] - 0.05, p[2]) for p in top]))
+    return out
+
+
+def _below(polygon: list[Vec], limit: float) -> list[Vec]:
+    """The part of a convex polygon at or under height `limit`."""
+    out: list[Vec] = []
+    for i, a in enumerate(polygon):
+        b = polygon[(i + 1) % len(polygon)]
+        if a[1] <= limit:
+            out.append(a)
+        if (a[1] <= limit) != (b[1] <= limit):
+            t = (limit - a[1]) / (b[1] - a[1])
+            out.append(tuple(a[k] + (b[k] - a[k]) * t for k in range(3)))
+    return out
+
+
 def convex_prisms(chunk: dict[str, Any], extrude_down: bool = False) -> list[dict[str, Any]]:
     """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface.
 

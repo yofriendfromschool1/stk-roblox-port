@@ -826,6 +826,24 @@ class AddonDrivingFixes(unittest.TestCase):
         high[1]["tris"] = [1, 3, 2, 1, 4, 3]
         self.assertEqual(ground_aprons(high, frozenset({"tube.png"})), [], "a kart may fit under it")
 
+    def test_the_low_end_of_a_ramp_is_filled_down_to_the_ground(self) -> None:
+        from tools.stk2rbx.collision_prisms import ramp_fills
+
+        floor = {"material": "floor", "center": [0.0, 0.0, 0.0], "verts": [-9, 0, -9, -9, 0, 9, 9, 0, 9, 9, 0, -9],
+                 "tris": [1, 2, 3, 1, 3, 4]}
+        # A 2-wide sheet rising 3 over z = 0..5.2.
+        sheet = {"material": "ramp.png", "center": [0.0, 0.0, 0.0],
+                 "verts": [-1, 0, 0, -1, 3, 5.2, 1, 3, 5.2, 1, 0, 0], "tris": [1, 2, 3, 1, 3, 4]}
+        fills = ramp_fills([floor, sheet], frozenset({"ramp.png"}))
+        points = [
+            [p["verts"][i + k] + p["center"][k] for k in range(3)] for p in fills for i in range(0, len(p["verts"]), 3)
+        ]
+        self.assertAlmostEqual(max(q[1] for q in points), 1.8, places=3, msg="only where no kart fits under")
+        self.assertAlmostEqual(min(q[1] for q in points), -0.05, places=3, msg="down into the floor")
+        self.assertAlmostEqual(max(q[2] for q in points), 1.8 / 3 * 5.2, places=2)
+        high = dict(sheet, center=[0.0, 2.0, 0.0])
+        self.assertEqual(ramp_fills([floor, high], frozenset({"ramp.png"})), [], "room to drive under")
+
     def test_prism_depth_goes_below_a_sheet_wound_downwards(self) -> None:
         from tools.stk2rbx.collision_prisms import convex_prisms
 

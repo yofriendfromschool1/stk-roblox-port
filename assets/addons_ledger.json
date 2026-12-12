@@ -158,7 +158,8 @@
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_j_plaza",

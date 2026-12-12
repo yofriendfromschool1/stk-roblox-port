@@ -635,7 +635,7 @@ def split_curved_collision(
     """`chunks`, with the chosen ones of a listed add-on replaced by their prisms, plus its ramp aprons."""
     if addon_id not in ADDON_PRISM_COLLISION:
         return chunks
-    from .collision_prisms import convex_prisms, ground_aprons
+    from .collision_prisms import convex_prisms, ground_aprons, ramp_fills
 
     wanted = ADDON_PRISM_COLLISION[addon_id]
     out: list[dict[str, Any]] = []
@@ -647,6 +647,7 @@ def split_curved_collision(
             out.append(chunk)
     if addon_id in ADDON_GROUND_APRONS:
         out.extend(ground_aprons(chunks, ADDON_GROUND_APRONS[addon_id]))
+        out.extend(ramp_fills(chunks, ADDON_GROUND_APRONS[addon_id]))
     return out
 
 
