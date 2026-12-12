@@ -1508,14 +1508,14 @@ minimapRoot.ClipsDescendants = false
 minimapRoot.Parent = hudSafeRoot
 
 -- Subtle dark halo keeps the white track legible over snow / bright sand without a backing panel.
-local function addMinimapHalo(gui: GuiObject, thickness: number?)
+local function addMinimapHalo(target: GuiObject, thickness: number?)
 	local halo = Instance.new("UIStroke")
 	halo.Name = "Halo"
 	halo.Color = Color3.fromRGB(8, 10, 16)
 	halo.Transparency = 0.2
 	halo.Thickness = thickness or 1.5
 	halo.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	halo.Parent = gui
+	halo.Parent = target
 end
 
 local function getActiveTrack()
