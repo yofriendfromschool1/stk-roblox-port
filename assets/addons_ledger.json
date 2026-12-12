@@ -1,6 +1,22 @@
 {
   "addons": [
     {
+      "addonId": "addon_a_secret_soccer",
+      "upstreamId": "a-secret--soccer-",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "116277238652954",
+      "iconAssetId": "93405343119955",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:44:57Z",
+      "meta": {
+        "name": "A Secret (Soccer)",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Me when the addon database can't handle long name"
+      }
+    },
+    {
       "addonId": "addon_advanced_course",
       "upstreamId": "advanced-course",
       "type": "soccer",
@@ -49,6 +65,22 @@
       }
     },
     {
+      "addonId": "addon_at_the_top_of_the_volcano_1",
+      "upstreamId": "at-the-top-of-the-volcano_1",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "127652987224719",
+      "iconAssetId": "89388356780456",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:47:54Z",
+      "meta": {
+        "name": "At the top of the volcano",
+        "designer": "AlcesAlces",
+        "license": "CC-BY-SA-4.0",
+        "description": "The small track at the top of the big volcano. Have a good fun and don't worry, the volcano is not active :-)\r\n"
+      }
+    },
+    {
       "addonId": "addon_battle_island_redesign",
       "upstreamId": "battle-island--redesign-",
       "type": "arena",
@@ -62,6 +94,214 @@
         "designer": "qubodup & Typhon306",
         "license": "CC-BY-SA-3.0",
         "description": "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)"
+      }
+    },
+    {
+      "addonId": "addon_force",
+      "upstreamId": "force",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "121214525939477",
+      "iconAssetId": "82237505061083",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:35:06Z",
+      "meta": {
+        "name": "Force",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Tags: OEM"
+      }
+    },
+    {
+      "addonId": "addon_hotrod",
+      "upstreamId": "hotrod",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "74916508661145",
+      "iconAssetId": "115711842921393",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:37:09Z",
+      "meta": {
+        "name": "Hotrod",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Tags: OEM"
+      }
+    },
+    {
+      "addonId": "addon_iron_eagle",
+      "upstreamId": "iron-eagle",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "93894653832750",
+      "iconAssetId": "76693964376921",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:38:15Z",
+      "meta": {
+        "name": "Iron Eagle",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Your average sharp vehicle, won't give you better ramming though."
+      }
+    },
+    {
+      "addonId": "addon_jalapeno",
+      "upstreamId": "jalapeno",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "118555472538624",
+      "iconAssetId": "104891248330273",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:40:06Z",
+      "meta": {
+        "name": "Jalapeno",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Your fellow unrusted nostalgic machine."
+      }
+    },
+    {
+      "addonId": "addon_lava_claws",
+      "upstreamId": "lava-claws",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "72147346120894",
+      "iconAssetId": "134443569788509",
+      "status": "published",
+      "updatedAt": "2026-12-12T07:02:35Z",
+      "meta": {
+        "name": "Lava Claws",
+        "designer": "skindoormimiz",
+        "license": "CC0 + CC-BY-4.0 + GPL-3.0",
+        "description": "Lava portal from Lap Catch. Scaled by 0.9"
+      }
+    },
+    {
+      "addonId": "addon_lightning",
+      "upstreamId": "lightning",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "91718812845500",
+      "iconAssetId": "119138378274415",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:41:19Z",
+      "meta": {
+        "name": "Lightning",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Teku electric"
+      }
+    },
+    {
+      "addonId": "addon_millennial_stones",
+      "upstreamId": "millennial-stones",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "139016747342645",
+      "iconAssetId": "127151485422084",
+      "status": "published",
+      "updatedAt": "2026-12-12T07:04:07Z",
+      "meta": {
+        "name": "Millennial Stones",
+        "designer": "skindoormimiz",
+        "license": "CC0 + CC-BY-4.0",
+        "description": "Rock portal from Lap Catch, scaled by 0.75, includes 16 starting positions"
+      }
+    },
+    {
+      "addonId": "addon_roving_city",
+      "upstreamId": "roving-city",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "140273318213761",
+      "iconAssetId": "118571589648219",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:49:36Z",
+      "meta": {
+        "name": "Roving City",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_rv_cardboard_castle",
+      "upstreamId": "rv-cardboard-castle",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "101979667615214",
+      "iconAssetId": "137721208037440",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:52:43Z",
+      "meta": {
+        "name": "Cardboard Castle",
+        "designer": "Paperman, EstebanMz, NotDaijoubu (Ported by CrystalDaEevee)",
+        "license": "CC0 + CC-BY-SA-4.0",
+        "description": "Tags: RVGL"
+      }
+    },
+    {
+      "addonId": "addon_sea_boardwalk",
+      "upstreamId": "sea-boardwalk",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "79369494837600",
+      "iconAssetId": "123610386360812",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:55:02Z",
+      "meta": {
+        "name": "Sea Boardwalk",
+        "designer": "skindoormimiz and Wave",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_sooth_cavern",
+      "upstreamId": "sooth-cavern",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "109720897226760",
+      "iconAssetId": "73653816208819",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:57:18Z",
+      "meta": {
+        "name": "Sooth Cavern",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_tiny",
+      "upstreamId": "tiny",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "88997891739971",
+      "iconAssetId": "93334657958788",
+      "status": "published",
+      "updatedAt": "2026-12-12T06:58:09Z",
+      "meta": {
+        "name": "Tiny",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "the smallest field of the game"
+      }
+    },
+    {
+      "addonId": "addon_waphin",
+      "upstreamId": "waphin",
+      "type": "track",
+      "revision": 5,
+      "modelAssetId": "103346332334616",
+      "iconAssetId": "130918319974383",
+      "status": "published",
+      "updatedAt": "2026-12-12T07:00:34Z",
+      "meta": {
+        "name": "Waphin",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Driving on a pinball!?"
       }
     }
   ]
