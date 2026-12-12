@@ -342,14 +342,17 @@ end
 
 -- Vertical window of Quad::pointInside (src/tracks/quad.cpp:L125-L128).
 local function heightWithin(pos: Vec3, graph: RouteGraph, links: PathLinks, i: number): boolean
-	local y = graph.nodes[i].y
+	local node = graph.nodes[i]
+	-- An add-on's quad carries its quads.xml <height-testing> window when the track sets one (drive_graph.cpp:L117-L121).
+	local window = node :: any
+	local y = node.y
 	if y == nil then
 		return true
 	end
 	local backY = (y + (graph.nodes[links.prevOf[i]].y or y)) * 0.5
 	local frontY = (y + (graph.nodes[links.nextOf[i]].y or y)) * 0.5
-	return pos.y - math.min(y, backY, frontY) >= KartTuning.ai.roadSectorMinHeightM
-		and pos.y - math.max(y, backY, frontY) <= KartTuning.ai.roadSectorMaxHeightM
+	return pos.y - math.min(y, backY, frontY) >= (window.heightMin or KartTuning.ai.roadSectorMinHeightM)
+		and pos.y - math.max(y, backY, frontY) <= (window.heightMax or KartTuning.ai.roadSectorMaxHeightM)
 end
 
 -- Node i's quad is centred on its driveline point and reaches halfway to each neighbour. Only centres are

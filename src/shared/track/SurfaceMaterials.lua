@@ -28,6 +28,8 @@ export type SurfaceMaterial = {
 	collisionDetect: boolean,
 	collisionReaction: CollisionReaction,
 	friction: number,
+	-- Lowest wheel normal . up that keeps full grip on this surface; nil = upstream's 0.85 (kart.cpp:L2940).
+	slopeGripMinDot: number?,
 }
 
 export type MaterialOverrides = {
@@ -50,6 +52,7 @@ export type MaterialOverrides = {
 	collisionDetect: boolean?,
 	collisionReaction: CollisionReaction?,
 	friction: number?,
+	slopeGripMinDot: number?,
 }
 
 local function makeMaterial(name: string, overrides: MaterialOverrides?): SurfaceMaterial
@@ -81,6 +84,7 @@ local function makeMaterial(name: string, overrides: MaterialOverrides?): Surfac
 		collisionDetect = o.collisionDetect == true,
 		collisionReaction = o.collisionReaction or ("normal" :: CollisionReaction),
 		friction = o.friction or 1.0,
+		slopeGripMinDot = o.slopeGripMinDot,
 	})
 end
 

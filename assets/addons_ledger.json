@@ -158,7 +158,8 @@
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_j_plaza",
@@ -222,7 +223,8 @@
         "designer": "Ruenis",
         "license": "CC-BY-SA-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_marcel_s_fun_house",
@@ -286,7 +288,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_roving_city",
@@ -398,7 +401,8 @@
         "designer": "skindoormimiz",
         "license": "GPL",
         "description": "Jumps and shortcuts above the ice"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_waphin",
@@ -430,7 +434,8 @@
         "designer": "3bOo_onT-Tapd0bq",
         "license": "CC-BY-SA-4.0",
         "description": "crazy!"
-      }
+      },
+      "republish": true
     }
   ]
 }

@@ -95,6 +95,22 @@ def _parse_quads(quads_path: Path) -> list[list[Vec3]]:
     return quads
 
 
+def _quad_height_windows(quads_path: Path) -> list[dict[str, float]]:
+    """Per quad, the `<height-testing>` window in force where it is declared, as extra driveline point fields.
+
+    drive_graph.cpp:L104-L121 reads the element in document order and gives its min / max to every quad after it;
+    quad.cpp:L125-L128 tests karts against them. Empty for quads at the graph.cpp:L44-L45 defaults (-1 .. 5).
+    """
+    lo, hi = -1.0, 5.0
+    windows: list[dict[str, float]] = []
+    for el in ET.parse(quads_path).getroot():
+        if el.tag == "height-testing":
+            lo, hi = float(el.get("min", lo)), float(el.get("max", hi))
+        elif el.tag == "quad":
+            windows.append({} if (lo, hi) == (-1.0, 5.0) else {"heightMin": lo, "heightMax": hi})
+    return windows
+
+
 def _parse_main_loop_quad_indices(graph_path: Path, total_quads: int) -> list[int]:
     if not graph_path.exists():
         return list(range(total_quads))
@@ -180,7 +196,9 @@ def compute_start_transforms(
     return transforms
 
 
-def _parse_graph_branches(graph_path: Path, quads: list[list[Vec3]]) -> list[dict[str, Any]]:
+def _parse_graph_branches(
+    graph_path: Path, quads: list[list[Vec3]], windows: Optional[list[dict[str, float]]] = None
+) -> list[dict[str, Any]]:
     """Extract secondary driveline branches (e.g. temple shortcut) from graph.xml."""
     if not graph_path.exists():
         return []
@@ -211,7 +229,7 @@ def _parse_graph_branches(graph_path: Path, quads: list[list[Vec3]]) -> list[dic
             cx = 0.25 * sum(p[0] for p in q)
             cy = 0.25 * sum(p[1] for p in q)
             cz = 0.25 * sum(p[2] for p in q)
-            pts.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4)})
+            pts.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4), **(windows[qi] if windows else {})})
         branch_normals = [_quad_plane_normal(quads[qi]) for qi in seq]
         branches.append(
             {
@@ -616,6 +634,9 @@ def load_material_flags(
     A material is matched by the texture's full path (material_manager.cpp:L100-L124), and a model loads the file
     beside it when there is one (sp_mesh_loader.cpp:L147-L153). So the shared textures/materials.xml entry does not
     apply to a track that ships its own file of that name: the `usc19` add-on's own snow.png road is not slow snow.
+
+    One exception to that rule (docs/divergences.md): a shared entry that rescues the kart (lava, sea, water: `reset`)
+    stays in force for a track's own copy too, so a custom hazard texture cannot silently become solid ground.
     """
     table: dict[str, Any] = {}
     local = {f.name.lower() for f in track_dir.iterdir() if f.is_file()} if track_dir.is_dir() else set()
@@ -627,7 +648,7 @@ def load_material_flags(
     for src, shadowed in sources:
         if src.is_file():
             for m in parse_materials_xml(src):
-                if m.name.lower() not in shadowed:
+                if m.name.lower() not in shadowed or m.reset or m.collision_reaction == "reset":
                     table[m.name.lower()] = m
     return table
 
@@ -1244,7 +1265,8 @@ def export_track_glbs(
     else:
         quads = _parse_quads(track_dir / "quads.xml")
         main_loop = _parse_main_loop_quad_indices(track_dir / "graph.xml", len(quads))
-        driveline_branches = _parse_graph_branches(track_dir / "graph.xml", quads)
+        windows = _quad_height_windows(track_dir / "quads.xml")
+        driveline_branches = _parse_graph_branches(track_dir / "graph.xml", quads, windows)
         start_transforms = compute_start_transforms(quads, main_loop, scene_root)
 
         driveline_centers = []
@@ -1256,7 +1278,7 @@ def export_track_glbs(
             cx = 0.25 * sum(p[0] for p in q)
             cy = 0.25 * sum(p[1] for p in q)
             cz = 0.25 * sum(p[2] for p in q)
-            driveline_centers.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4)})
+            driveline_centers.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4), **windows[qi]})
             driveline_normals.append(_quad_plane_normal(q))
         # Include ALL quads (main loop + shortcut branches) in minimapBounds
         for q in quads:

@@ -594,6 +594,46 @@ MATERIAL_FLAG_FIELDS = (
 )
 
 
+# Add-ons whose driving surfaces need grip past upstream's 31.8 degree limit (normal . up 0.85, kart.cpp:L2940), with the
+# new lowest normal . up that keeps full grip (docs/divergences.md). gogi-kavaro: 34 degree side ramps, and a rounded
+# ramp whose sides curve from 30 to 66 degrees, which threw karts off sideways. 0.64 is 50 degrees; walls stay walls.
+ADDON_SLOPE_GRIP_MIN_DOT = {"gogi-kavaro": 0.64}
+
+
+def apply_slope_grip(
+    addon_id: str, chunks: Sequence[dict[str, Any]], materials: dict[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    """`materials` with `slopeGripMinDot` on every collision material of an add-on listed above."""
+    min_dot = ADDON_SLOPE_GRIP_MIN_DOT.get(addon_id)
+    if min_dot is None:
+        return materials
+    for chunk in chunks:
+        key = str(chunk.get("material", "")).lower()
+        if key:
+            materials.setdefault(key, {})["slopeGripMinDot"] = min_dot
+    return materials
+
+
+# Add-ons whose curved `has-gravity` surfaces are exported as flat convex prisms (collision_prisms.py): karts drive round
+# the inside of pipe-arena's tubes, where Roblox's convex decomposition of whole chunks stood up to 2 m into the pipe.
+ADDON_PRISM_COLLISION = frozenset({"pipe-arena"})
+
+
+def split_curved_collision(
+    addon_id: str, chunks: list[dict[str, Any]], materials: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """`chunks`, with the `has-gravity` ones of a listed add-on replaced by their prisms."""
+    if addon_id not in ADDON_PRISM_COLLISION:
+        return chunks
+    from .collision_prisms import convex_prisms
+
+    out: list[dict[str, Any]] = []
+    for chunk in chunks:
+        gravity = materials.get(str(chunk.get("material", "")).lower(), {}).get("hasGravity")
+        out.extend(convex_prisms(chunk) if gravity else [chunk])
+    return out
+
+
 def materials_json(chunks: Sequence[dict[str, Any]], mats: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Gameplay materials (zipper, slowdown, reset ...) of every collision chunk, as the `<Id>Data.materials` table.
 
@@ -662,6 +702,11 @@ def parse_animated_textures(scene_root: ET.Element) -> dict[str, Any]:
     return {"track": track, "objects": objects}
 
 
+def _driveline_point(p: dict[str, Any]) -> dict[str, float]:
+    """A driveline quad centre, keeping its `<height-testing>` window when quads.xml sets one (the AI reads it)."""
+    return {k: p[k] for k in ("x", "y", "z", "heightMin", "heightMax") if k in p}
+
+
 def report_to_track_data(
     report: dict[str, Any], addon: OnlineAddon, info: Any, music_id: str, env: Optional[dict[str, Any]]
 ) -> dict[str, Any]:
@@ -676,13 +721,13 @@ def report_to_track_data(
             for st in report["startTransforms"]
         ],
         "minimapBounds": report["minimapBounds"],
-        "drivelineQuadCenters": [{"x": p["x"], "y": p["y"], "z": p["z"]} for p in report["drivelineQuadCenters"]],
+        "drivelineQuadCenters": [_driveline_point(p) for p in report["drivelineQuadCenters"]],
         "drivelineQuadNormals": [_xyz(n) for n in report.get("drivelineQuadNormals", [])],
         "drivelineBranches": [
             {
                 "fromQuad": b["fromQuad"],
                 "toQuad": b["toQuad"],
-                "points": [{"x": p["x"], "y": p["y"], "z": p["z"]} for p in b["points"]],
+                "points": [_driveline_point(p) for p in b["points"]],
                 "normals": [_xyz(n) for n in b.get("normals", [])],
             }
             for b in report.get("drivelineBranches", [])
@@ -1517,6 +1562,8 @@ def _convert_track(
 
     library_names = sorted({p["library_name"] for p in report.get("libraryProxies", [])})
     report["materials"] = materials_json(chunks, load_material_flags(root, assets_arg, library_names))
+    apply_slope_grip(addon.id, chunks, report["materials"])
+    chunks = split_curved_collision(addon.id, chunks, report["materials"])
     report["libraryNames"] = library_names
     env: Optional[dict[str, Any]] = None
     try:

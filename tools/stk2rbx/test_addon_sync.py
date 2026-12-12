@@ -713,17 +713,82 @@ class TrackLocalTexturesShadowSharedMaterials(unittest.TestCase):
             (assets / "textures").mkdir(parents=True)
             (assets / "textures" / "materials.xml").write_text(
                 '<materials><material name="snow.png" max-speed="0.4"/><material name="grass.png" max-speed="0.6"/>'
-                "</materials>",
+                '<material name="lava.png" reset="Y"/><material name="sea.jpg" reset="Y"/></materials>',
                 encoding="utf-8",
             )
             track = Path(td) / "usc"
             track.mkdir()
-            (track / "snow.png").write_bytes(b"x")
+            for name in ("snow.png", "lava.png", "sea.jpg"):  # all three are the track's own copies
+                (track / name).write_bytes(b"x")
             (track / "materials.xml").write_text('<materials><material name="ice.png" reset="Y"/></materials>', "utf-8")
             table = load_material_flags(track, assets)
         self.assertNotIn("snow.png", table)
+        self.assertTrue(table["lava.png"].reset, "a hazard still rescues")
+        self.assertTrue(table["sea.jpg"].reset)
         self.assertEqual(table["grass.png"].max_speed_fraction, 0.6)
         self.assertTrue(table["ice.png"].reset)
+
+
+class AddonDrivingFixes(unittest.TestCase):
+    def test_height_testing_applies_to_the_quads_declared_after_it(self) -> None:
+        from tools.stk2rbx.track_emit import _quad_height_windows
+
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "quads.xml"
+            path.write_text(
+                '<quads><quad p0="0 0 0" p1="1 0 0" p2="1 0 1" p3="0 0 1"/><height-testing min="-5.0" max="25.0"/>'
+                '<quad p0="0:3" p1="0:2" p2="1 0 2" p3="0 0 2"/></quads>',
+                encoding="utf-8",
+            )
+            windows = _quad_height_windows(path)
+        self.assertEqual(windows, [{}, {"heightMin": -5.0, "heightMax": 25.0}])
+        point = a._driveline_point({"x": 1.0, "y": 2.0, "z": 3.0, "heightMin": -5.0, "heightMax": 25.0, "extra": 1})
+        self.assertEqual(point, {"x": 1.0, "y": 2.0, "z": 3.0, "heightMin": -5.0, "heightMax": 25.0})
+
+    def test_only_gogi_kavaro_gets_steep_slope_grip(self) -> None:
+        chunks = [{"material": "Material_012.png"}, {"material": ""}]
+        self.assertEqual(a.apply_slope_grip("gogi-kavaro", chunks, {}), {"material_012.png": {"slopeGripMinDot": 0.64}})
+        self.assertEqual(a.apply_slope_grip("liz", chunks, {}), {})
+
+    def test_curved_gravity_chunks_become_prisms_with_the_source_face(self) -> None:
+        # A 2 x 1 rectangle in the plane y = 0 (normal +y), and a triangle folded up from its far edge.
+        chunk = {
+            "material": "blue.png",
+            "materialStem": "blue",
+            "center": [0.0, 0.0, 0.0],
+            "verts": [0, 0, 0, 0, 0, 1, 2, 0, 1, 2, 0, 0, 3, 1, 0],
+            "tris": [1, 2, 3, 1, 3, 4, 4, 3, 5],
+        }
+        materials = {"blue.png": {"hasGravity": True}}
+        prisms = a.split_curved_collision("pipe-arena", [chunk], materials)
+        self.assertEqual(len(prisms), 2, "one per flat patch")
+        flat = max(prisms, key=lambda p: len(p["verts"]))
+        ys = sorted({round(flat["verts"][i] + flat["center"][1], 4) for i in range(1, len(flat["verts"]), 3)})
+        self.assertEqual(len(flat["verts"]), 8 * 3, "the two triangles merge into one box")
+        self.assertEqual(ys, [-0.12, 0.0], "front face on the source surface, depth behind it")
+        self.assertEqual(flat["material"], "blue.png")
+        self.assertEqual(a.split_curved_collision("liz", [chunk], materials), [chunk])
+        self.assertEqual(a.split_curved_collision("pipe-arena", [chunk], {}), [chunk])
+
+    def test_a_prism_never_covers_a_notch(self) -> None:
+        from tools.stk2rbx.collision_prisms import convex_prisms
+
+        # An L of three unit right triangles: one hull over all of them would invent floor in the notch.
+        chunk = {
+            "material": "m",
+            "center": [0.0, 0.0, 0.0],
+            "verts": [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 2, 2, 0, 0],
+            "tris": [1, 2, 3, 2, 4, 3, 3, 2, 5],
+        }
+        covered = 0.0
+        for prism in convex_prisms(chunk):
+            top = [prism["verts"][i : i + 3] for i in range(0, len(prism["verts"]) // 2, 3)]
+            covered += abs(sum(top[i][0] * top[i - 1][2] - top[i - 1][0] * top[i][2] for i in range(len(top)))) / 2
+        def area(t: list[int]) -> float:
+            p = [chunk["verts"][3 * (k - 1) : 3 * k] for k in t]
+            return abs((p[1][0] - p[0][0]) * (p[2][2] - p[0][2]) - (p[2][0] - p[0][0]) * (p[1][2] - p[0][2])) / 2
+
+        self.assertAlmostEqual(covered, sum(area(chunk["tris"][i : i + 3]) for i in (0, 3, 6)), places=4)
 
 
 class SharedTexturesAndHiddenMaterials(unittest.TestCase):

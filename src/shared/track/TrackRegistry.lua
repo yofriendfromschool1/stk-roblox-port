@@ -306,10 +306,9 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 	local origNormals = base.drivelineQuadNormals
 	local revNormals: { QuadNormal }? = if origNormals ~= nil then {} else nil
 	if #origCenters > 0 then
-		table.insert(revCenters, { x = origCenters[1].x, y = origCenters[1].y, z = origCenters[1].z })
+		table.insert(revCenters, table.clone(origCenters[1]))
 		for i = #origCenters, 2, -1 do
-			local p = origCenters[i]
-			table.insert(revCenters, { x = p.x, y = p.y, z = p.z })
+			table.insert(revCenters, table.clone(origCenters[i]))
 		end
 		if origNormals ~= nil and revNormals ~= nil and #origNormals == #origCenters then
 			table.insert(revNormals, origNormals[1])
@@ -351,7 +350,7 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 			local nrms: { QuadNormal }? = if br.normals ~= nil then {} else nil
 			for i = #br.points, 1, -1 do
 				local pt = br.points[i]
-				table.insert(pts, { x = pt.x, y = pt.y, z = pt.z })
+				table.insert(pts, table.clone(pt))
 				if nrms ~= nil and br.normals ~= nil and br.normals[i] ~= nil then
 					table.insert(nrms, br.normals[i])
 				end

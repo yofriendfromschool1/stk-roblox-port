@@ -84,6 +84,7 @@ export type WheelState = {
 	highTireAdhesion: boolean,
 	surfaceGrip: number,
 	materialName: string,
+	slopeGripMinDot: number?, -- per-surface steep-grip limit (SurfaceMaterials)
 }
 
 export type KartRaceState = {
@@ -1629,6 +1630,7 @@ local function raycastWheel(
 			then validHit.highTireAdhesion
 			else mat.highTireAdhesion
 		wheel.surfaceGrip = (validHit.surfaceGrip or 1.0) * mat.friction
+		wheel.slopeGripMinDot = mat.slopeGripMinDot
 
 		local denom = Math3D.dot(normalWS, wheelDirWS)
 		if denom >= susp.minContactDot then
@@ -1655,6 +1657,7 @@ local function raycastWheel(
 	wheel.clippedInvContactDot = 1.0
 	wheel.highTireAdhesion = false
 	wheel.surfaceGrip = 1.0
+	wheel.slopeGripMinDot = nil
 	wheel.materialName = "default"
 	return false
 end
@@ -1666,6 +1669,9 @@ local function computeSlopeGrip(wheel: WheelState, gravityUp: Vec3): (number, bo
 	end
 	local tire = KartTuning.tire
 	local d = Math3D.dot(wheel.contactNormalWS, gravityUp)
+	if wheel.slopeGripMinDot ~= nil and d >= wheel.slopeGripMinDot then
+		return 1.0, false
+	end
 	if d > tire.slidingFullNormalDot then
 		return 1.0, false
 	elseif d < tire.slidingMinNormalDot then
@@ -1763,10 +1769,24 @@ end
 
 -- Bullet reports kart-vs-terrain hits to Kart::crashed (src/physics/physics.cpp:L667); here a chassis
 -- contact steeper than a drivable surface stands in for that terrain hit.
-local function noteWallCrash(state: KartState, normal: Vec3)
+-- A floor, not a wall: faces world up, or is a `has-gravity` surface facing the kart's up. On those the road can be
+-- the inside of a pipe or a loop, where gravity follows the surface normal (kart.cpp:L1513-L1529).
+local function isFloorContact(state: KartState, normal: Vec3, materialName: string?): boolean
+	local minDot = KartTuning.collision.drivableNormalMinY
+	if normal.y > minDot then
+		return true
+	end
+	if not SurfaceMaterials.get(materialName).hasGravity then
+		return false
+	end
+	local _, up, _ = Math3D.quatBasis(state.rot)
+	return Math3D.dot(normal, up) > minDot
+end
+
+local function noteWallCrash(state: KartState, normal: Vec3, materialName: string?)
 	dbgFlags.contact = true
 	dbgFlags.normal = normal
-	if normal.y <= KartTuning.collision.drivableNormalMinY then
+	if not isFloorContact(state, normal, materialName) then
 		state.wallCrashed = true
 	end
 end
@@ -1809,7 +1829,7 @@ local function gatherChassisOverlapContacts(
 				isWheel = false,
 			})
 			state.chassisSweepHitCount += 1
-			noteWallCrash(state, recNormal)
+			noteWallCrash(state, recNormal, recHit.materialName)
 		end
 	end
 
@@ -1864,7 +1884,7 @@ local function gatherChassisOverlapContacts(
 					isWheel = false,
 				})
 				state.chassisSweepHitCount += 1
-				noteWallCrash(state, hitNormal)
+				noteWallCrash(state, hitNormal, hit.materialName)
 			end
 		end
 	end
@@ -1889,7 +1909,7 @@ local function resolveContacts(state: KartState, contacts: { Contact })
 		local vn = Math3D.dot(state.linVel, c.normal)
 		if vn < 0.0 then
 			local noBounce = c.isWheel
-				or (c.normal.y > colCfg.drivableNormalMinY)
+				or isFloorContact(state, c.normal, c.materialName)
 				or (math.abs(vn) < colCfg.restContactBounceVel)
 			local restitution = if noBounce then 0.0 else evalWallRestitution(state.speed)
 			state.linVel = Math3D.sub(state.linVel, Math3D.scale(c.normal, (1.0 + restitution) * vn))
@@ -2586,7 +2606,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 			local hitNormal = Math3D.normalize(sweepHit.normal, { x = 0, y = 1, z = 0 })
 			dbgFlags.slide = true
 			dbgFlags.material = sweepHit.materialName or ""
-			noteWallCrash(state, hitNormal)
+			noteWallCrash(state, hitNormal, sweepHit.materialName)
 			local skinFrac = colCfg.sweepSkinWidth / deltaDist
 			local frac = math.clamp(sweepHit.fraction, 0.0, 1.0)
 			local safeFrac = math.max(0.0, frac - skinFrac)
@@ -2597,7 +2617,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 
 			local vn = Math3D.dot(state.linVel, hitNormal)
 			if vn < 0 then
-				local noBounce = (hitNormal.y > colCfg.drivableNormalMinY)
+				local noBounce = isFloorContact(state, hitNormal, sweepHit.materialName)
 					or (math.abs(vn) < colCfg.restContactBounceVel)
 				local restitution = if noBounce then 0.0 else evalWallRestitution(state.speed)
 				state.linVel = Math3D.sub(state.linVel, Math3D.scale(hitNormal, (1.0 + restitution) * vn))
@@ -2635,13 +2655,15 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 		local overlapped =
 			worldQuery.checkChassisOverlap(computeBoxCenter(state.pos, state.rot, halfExtents), state.rot, halfExtents)
 		local liftNormal = groundNormal
+		local liftMaterial: string? = nil
 		for _, wheel in state.wheels do
 			if wheel.isInContact then
 				liftNormal = wheel.contactNormalWS
+				liftMaterial = wheel.materialName
 				break
 			end
 		end
-		if overlapped and numGrounded > 0 and liftNormal.y > colCfg.drivableNormalMinY then
+		if overlapped and numGrounded > 0 and isFloorContact(state, liftNormal, liftMaterial) then
 			dbgFlags.stuck = true
 			if KartSolver.debugDrop.enabled and (worldQuery :: any).debugOverlap ~= nil then
 				dbgFlags.overlap = (worldQuery :: any).debugOverlap()

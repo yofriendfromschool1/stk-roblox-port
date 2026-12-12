@@ -14,6 +14,7 @@ local suites = {
 	{ name = "ArenaGraph", tests = require("./ArenaGraph.spec") },
 	{ name = "ArenaNavGen", tests = require("./ArenaNavGen.spec") },
 	{ name = "MovingDeck", tests = require("./MovingDeck.spec") },
+	{ name = "AddonDriving", tests = require("./AddonDriving.spec") },
 	{ name = "SoccerBall", tests = require("./SoccerBall.spec") },
 	{ name = "SoccerWorld", tests = require("./SoccerWorld.spec") },
 	{ name = "BattleModes", tests = require("./BattleModes.spec") },

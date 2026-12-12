@@ -288,3 +288,10 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 - **Movers as decks:** wheel rays and a per-tick carry are computed from the mover's animation on both sides; no new snapshot state, no physics parts.
 - **Reverse only:** upstream's no-slip side constraint applies while reversing. Forward driving keeps the Pacejka curve.
 - **Needs a re-upload:** the skin-weight fix (`liz`, and built-in karts with unweighted vertices) and the full-path material rule (`usc19`) are converter changes; published Models keep the old data until re-published.
+
+## 44. Add-on driving fixes live in the converter, keyed per add-on (`collision_prisms`, `slopeGripMinDot`, height windows)
+
+- **Curved collision (`pipe-arena`):** Roblox's convex decomposition of a chunk that wraps part of a pipe stood up to 2.25 m inside it. Its `has-gravity` chunks are exported as one closed prism per flat convex patch (`ADDON_PRISM_COLLISION`); the drivable face is the source triangle. About 5,900 collision parts instead of 2,000. Other add-ons keep their chunks.
+- **Steep ramps (`gogi-kavaro`):** grip is a per-material value the converter writes, not a global tuning change (docs/divergences.md).
+- **AI height window (`what-a-great-game`):** driveline points carry quads.xml `<height-testing>`; without it the AI lost the banked road and drove back for a lower one. Built-in tracks export unchanged.
+- **Pipe walls:** on a `has-gravity` surface, floor-or-wall is judged against the kart's up, not world up.
