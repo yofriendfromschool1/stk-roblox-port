@@ -623,6 +623,8 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     # Everything but the boundary walls and round props: finely tessellated, 12,800 prisms between them, and no ramps.
     "gogi-kavaro": lambda key, flags: key not in ("untextured", "material_002.png"),
 }
+# Models whose sheets are wound either way, so prism depth goes downwards rather than against the winding.
+ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})
 # Ramp materials whose low end stands above the ground and gets an apron down to it (collision_prisms.ground_aprons).
 ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset(f"material_{n}.png" for n in ("008", "009", "010", "011", "012", "013"))}
 
@@ -639,7 +641,10 @@ def split_curved_collision(
     out: list[dict[str, Any]] = []
     for chunk in chunks:
         key = str(chunk.get("material", "")).lower()
-        out.extend(convex_prisms(chunk) if wanted(key, materials.get(key, {})) else [chunk])
+        if wanted(key, materials.get(key, {})):
+            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN))
+        else:
+            out.append(chunk)
     if addon_id in ADDON_GROUND_APRONS:
         out.extend(ground_aprons(chunks, ADDON_GROUND_APRONS[addon_id]))
     return out

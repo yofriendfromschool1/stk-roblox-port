@@ -91,6 +91,9 @@ def _height_above(point: Vec, ground: list[tuple[Vec, Vec, Vec]]) -> float | Non
 
 # A ramp's low end further than this above the ground is a ledge or a bridge, not a lip to drive over.
 APRON_MAX_LIP_STUDS = 1.6
+# A face wound downwards is either a one-sided ramp sheet (STK collides both sides) or a ceiling. A kart is about 0.94
+# tall from the ground, so a higher one may be a passage it drives under: leave that open.
+APRON_MAX_LIP_DOWNFACE_STUDS = 1.0
 # Rise over run of the apron: 20 degrees.
 APRON_SLOPE = 0.364
 
@@ -102,29 +105,37 @@ def ground_aprons(chunks: list[dict[str, Any]], materials: frozenset[str]) -> li
     (kart.cpp:L673-L790 puts STK's hull at the same height), so its flat front stopped against that rim.
     """
     ground: list[tuple[Vec, Vec, Vec]] = []
-    ramps: list[tuple[dict[str, Any], tuple[Vec, Vec, Vec], Vec]] = []
+    # Keyed by corners, so the two windings of a double-sided face count as one.
+    found: dict[frozenset, tuple[dict[str, Any], tuple[Vec, Vec, Vec], Vec, float]] = {}
     for chunk in chunks:
         if str(chunk.get("material", "")).lower() not in materials:
             ground.extend(_triangles(chunk))
             continue
         for tri in _triangles(chunk):
             normal = _unit(_cross(_sub(tri[1], tri[0]), _sub(tri[2], tri[0])))
-            # Drivable tops only: winding points out of the solid, and 45 degrees is past any ramp here.
-            if normal is not None and 0.7 < normal[1] < 0.996:
-                ramps.append((chunk, tri, normal))
+            if normal is None:
+                continue
+            cap = APRON_MAX_LIP_STUDS
+            if normal[1] < 0:  # turn it over, so that edge order and "uphill" read the same for both windings
+                tri, normal, cap = (tri[0], tri[2], tri[1]), tuple(-v for v in normal), APRON_MAX_LIP_DOWNFACE_STUDS
+            if 0.7 < normal[1] < 0.996:  # sloped, and 45 degrees is past any ramp here
+                corners = frozenset(tuple(round(c, 2) for c in p) for p in tri)
+                if corners not in found or found[corners][3] < cap:
+                    found[corners] = (chunk, tri, normal, cap)
+    ramps = list(found.values())
 
     def key(p: Vec) -> tuple:
         return tuple(round(c, 1) for c in p)
 
     shared: dict[frozenset, int] = defaultdict(int)
-    for _, tri, _ in ramps:
+    for _, tri, _, _ in ramps:
         for j in range(3):
             shared[frozenset((key(tri[j]), key(tri[(j + 1) % 3])))] += 1
 
     lips: list[tuple[dict[str, Any], Vec, Vec]] = []  # (ramp chunk, edge start, edge end)
     downhills: dict[tuple, list[Vec]] = defaultdict(list)
     heights: dict[tuple, float] = {}
-    for chunk, tri, normal in ramps:
+    for chunk, tri, normal, cap in ramps:
         downhill = _unit(tuple(normal[1] * normal[i] - (1.0 if i == 1 else 0.0) for i in range(3)))
         for j in range(3):
             a, b, other = tri[j], tri[(j + 1) % 3], tri[(j + 2) % 3]
@@ -136,7 +147,7 @@ def ground_aprons(chunks: list[dict[str, Any]], materials: frozenset[str]) -> li
             if along is None or abs(_dot(along, downhill)) > 0.7 or _dot(_sub(other, middle), downhill) > -0.05:
                 continue
             ends = [_height_above(p, ground) for p in (a, b)]
-            if any(h is None or h > APRON_MAX_LIP_STUDS for h in ends) or max(ends) < 0.05:
+            if any(h is None or h > cap for h in ends) or max(ends) < 0.05:
                 continue
             lips.append((chunk, a, b))
             for p, h in zip((a, b), ends):
@@ -178,8 +189,13 @@ def ground_aprons(chunks: list[dict[str, Any]], materials: frozenset[str]) -> li
     return out
 
 
-def convex_prisms(chunk: dict[str, Any]) -> list[dict[str, Any]]:
-    """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface."""
+def convex_prisms(chunk: dict[str, Any], extrude_down: bool = False) -> list[dict[str, Any]]:
+    """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface.
+
+    The depth goes against the winding normal, which is into the solid on a consistently wound model (pipe-arena). With
+    `extrude_down` it goes downwards on anything that is not a wall, for models with one-sided sheets wound either way
+    (gogi-kavaro): extruding those upwards lifted a ramp 0.12 above its source and left an edge the bumper bounced off.
+    """
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
     points: list[Vec] = [
         (verts[i] + center[0], verts[i + 1] + center[1], verts[i + 2] + center[2]) for i in range(0, len(verts), 3)
@@ -229,14 +245,17 @@ def convex_prisms(chunk: dict[str, Any]) -> list[dict[str, Any]]:
                     done.add(other)
                     patch.append(other)
                     outline, area = grown, area + areas[other]
-        out.append(_prism(chunk, _hull(outline), origin, u, w, normal))
+        out.append(_prism(chunk, _hull(outline), origin, u, w, normal, extrude_down))
     return out
 
 
 def _prism(
-    chunk: dict[str, Any], polygon: list[tuple[float, float]], origin: Vec, u: Vec, w: Vec, normal: Vec
+    chunk: dict[str, Any], polygon: list[tuple[float, float]], origin: Vec, u: Vec, w: Vec, normal: Vec, down: bool
 ) -> dict[str, Any]:
     front = [tuple(origin[i] + u[i] * x + w[i] * y for i in range(3)) for x, y in polygon]
+    if down and normal[1] < -0.3:  # the source face is the top: turn it over so the depth goes below it
+        front.reverse()
+        normal = (-normal[0], -normal[1], -normal[2])
     back = [tuple(p[i] - normal[i] * PRISM_DEPTH_STUDS for i in range(3)) for p in front]
     return _solid(chunk, front, back)
 

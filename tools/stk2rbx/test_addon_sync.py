@@ -818,6 +818,27 @@ class AddonDrivingFixes(unittest.TestCase):
         self.assertAlmostEqual(min(q[2] for q in points), -0.5 / 0.364, places=2, msg="20 degree run")
         self.assertEqual(ground_aprons(ramp(0.0), frozenset({"tube.png"})), [], "already on the ground")
         self.assertEqual(ground_aprons(ramp(3.0), frozenset({"tube.png"})), [], "a ledge, not a lip")
+        # A one-sided sheet wound downwards is still a ramp (STK collides both sides), up to a lower lip.
+        flipped = ramp(0.5)
+        flipped[1]["tris"] = [1, 3, 2, 1, 4, 3]
+        self.assertTrue(ground_aprons(flipped, frozenset({"tube.png"})))
+        high = ramp(1.3)
+        high[1]["tris"] = [1, 3, 2, 1, 4, 3]
+        self.assertEqual(ground_aprons(high, frozenset({"tube.png"})), [], "a kart may fit under it")
+
+    def test_prism_depth_goes_below_a_sheet_wound_downwards(self) -> None:
+        from tools.stk2rbx.collision_prisms import convex_prisms
+
+        sheet = {
+            "material": "m",
+            "center": [0.0, 0.0, 0.0],
+            "verts": [0, 1, 0, 2, 1, 0, 2, 1, 2, 0, 1, 2],
+            "tris": [1, 2, 3, 1, 3, 4],  # wound so the normal points down
+        }
+        for down, expected in ((False, [1.0, 1.12]), (True, [0.88, 1.0])):
+            (prism,) = convex_prisms(sheet, down)
+            ys = sorted({round(prism["verts"][i] + prism["center"][1], 4) for i in range(1, len(prism["verts"]), 3)})
+            self.assertEqual(ys, expected)
 
 
 class SharedTexturesAndHiddenMaterials(unittest.TestCase):
