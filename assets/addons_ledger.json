@@ -150,16 +150,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "101979667615214",
-      "iconAssetId": "137721208037440",
+      "iconAssetId": "136853787692756",
       "status": "published",
-      "updatedAt": "2026-12-12T06:52:43Z",
+      "updatedAt": "2026-12-12T08:32:10Z",
       "meta": {
         "name": "Cardboard Castle",
         "designer": "Paperman, EstebanMz, NotDaijoubu (Ported by CrystalDaEevee)",
         "license": "CC0 + CC-BY-SA-4.0",
         "description": "Tags: RVGL"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_sea_boardwalk",
@@ -215,16 +214,15 @@
       "type": "track",
       "revision": 5,
       "modelAssetId": "103346332334616",
-      "iconAssetId": "130918319974383",
+      "iconAssetId": "78974448603649",
       "status": "published",
-      "updatedAt": "2026-12-12T07:00:34Z",
+      "updatedAt": "2026-12-12T08:34:34Z",
       "meta": {
         "name": "Waphin",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Driving on a pinball!?"
-      },
-      "republish": true
+      }
     }
   ]
 }

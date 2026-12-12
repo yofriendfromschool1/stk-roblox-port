@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-12T08:00:06Z",
+	updatedAt = "2026-12-12T08:34:34Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -114,7 +114,7 @@ return {
 			designer = "Paperman, EstebanMz, NotDaijoubu (Ported by CrystalDaEevee)",
 			license = "CC0 + CC-BY-SA-4.0",
 			modelAssetId = "101979667615214",
-			iconAssetId = "137721208037440",
+			iconAssetId = "136853787692756",
 			description = "Tags: RVGL",
 			revision = 2,
 		},
@@ -158,7 +158,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "103346332334616",
-			iconAssetId = "130918319974383",
+			iconAssetId = "78974448603649",
 			description = "Driving on a pinball!?",
 			revision = 5,
 		},
