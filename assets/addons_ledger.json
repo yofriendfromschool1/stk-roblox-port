@@ -97,70 +97,6 @@
       }
     },
     {
-      "addonId": "addon_force",
-      "upstreamId": "force",
-      "type": "kart",
-      "revision": 1,
-      "modelAssetId": "121214525939477",
-      "iconAssetId": "82237505061083",
-      "status": "published",
-      "updatedAt": "2026-12-12T06:35:06Z",
-      "meta": {
-        "name": "Force",
-        "designer": "CrystalDaEevee",
-        "license": "GPL",
-        "description": "Tags: OEM"
-      }
-    },
-    {
-      "addonId": "addon_hotrod",
-      "upstreamId": "hotrod",
-      "type": "kart",
-      "revision": 2,
-      "modelAssetId": "74916508661145",
-      "iconAssetId": "115711842921393",
-      "status": "published",
-      "updatedAt": "2026-12-12T06:37:09Z",
-      "meta": {
-        "name": "Hotrod",
-        "designer": "CrystalDaEevee",
-        "license": "GPL",
-        "description": "Tags: OEM"
-      }
-    },
-    {
-      "addonId": "addon_iron_eagle",
-      "upstreamId": "iron-eagle",
-      "type": "kart",
-      "revision": 1,
-      "modelAssetId": "93894653832750",
-      "iconAssetId": "76693964376921",
-      "status": "published",
-      "updatedAt": "2026-12-12T06:38:15Z",
-      "meta": {
-        "name": "Iron Eagle",
-        "designer": "CrystalDaEevee",
-        "license": "GPL",
-        "description": "Your average sharp vehicle, won't give you better ramming though."
-      }
-    },
-    {
-      "addonId": "addon_jalapeno",
-      "upstreamId": "jalapeno",
-      "type": "kart",
-      "revision": 1,
-      "modelAssetId": "118555472538624",
-      "iconAssetId": "104891248330273",
-      "status": "published",
-      "updatedAt": "2026-12-12T06:40:06Z",
-      "meta": {
-        "name": "Jalapeno",
-        "designer": "CrystalDaEevee",
-        "license": "GPL",
-        "description": "Your fellow unrusted nostalgic machine."
-      }
-    },
-    {
       "addonId": "addon_lava_claws",
       "upstreamId": "lava-claws",
       "type": "arena",
@@ -174,22 +110,6 @@
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0 + GPL-3.0",
         "description": "Lava portal from Lap Catch. Scaled by 0.9"
-      }
-    },
-    {
-      "addonId": "addon_lightning",
-      "upstreamId": "lightning",
-      "type": "kart",
-      "revision": 1,
-      "modelAssetId": "91718812845500",
-      "iconAssetId": "119138378274415",
-      "status": "published",
-      "updatedAt": "2026-12-12T06:41:19Z",
-      "meta": {
-        "name": "Lightning",
-        "designer": "CrystalDaEevee",
-        "license": "GPL",
-        "description": "Teku electric"
       }
     },
     {
@@ -238,7 +158,8 @@
         "designer": "Paperman, EstebanMz, NotDaijoubu (Ported by CrystalDaEevee)",
         "license": "CC0 + CC-BY-SA-4.0",
         "description": "Tags: RVGL"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_sea_boardwalk",
@@ -302,7 +223,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Driving on a pinball!?"
-      }
+      },
+      "republish": true
     }
   ]
 }

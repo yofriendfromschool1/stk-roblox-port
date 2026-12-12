@@ -20,6 +20,7 @@ import shutil
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 import uuid
@@ -29,7 +30,7 @@ import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional, Sequence
+from typing import Any, Callable, Optional, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ONLINE_ASSETS_URL = "https://online.supertuxkart.net/dl/xml/online_assets.xml"
@@ -222,7 +223,9 @@ def block_reason(addon: OnlineAddon, blocklist: dict[str, Any]) -> Optional[str]
         return "explicitly blocked id"
     haystack = " ".join(
         [addon.id.replace("_", " ").replace("-", " "), addon.name, addon.description, addon.designer]
-    ).lower()
+    )
+    # accents folded so "Jalapeño" matches "jalapeno" (addon_audit.fold does the same)
+    haystack = unicodedata.normalize("NFKD", haystack).encode("ascii", "ignore").decode("ascii").lower()
     for kw in blocklist.get("keywords", DEFAULT_BLOCK_KEYWORDS):
         pattern = r"(?<![a-z0-9])" + re.escape(kw.lower()) + r"(?![a-z0-9])"
         if re.search(pattern, haystack):
@@ -630,6 +633,111 @@ def lap_walk_problems(track_data: dict[str, Any], ground_y: Sequence[Optional[fl
     return problems
 
 
+SURFACE_BAND_M = 1.5  # floor within this of the route height at a crossing is the same road (banking, kerbs)
+SURFACE_SAMPLE_M = 0.5
+SURFACE_HALF_WIDTH_M = 4.0  # each side of the racing line; further out a line may cross terrain STK ignores too
+_SURFACE_CELL_M = 8.0
+
+
+def surface_probe(chunks: Sequence[dict[str, Any]]) -> Callable[[float, float, float], Optional[float]]:
+    """``probe(x, y_from, z)`` -> highest exported collision floor at or below ``y_from`` (STK metres)."""
+    from .track_emit import _raycast_down_stk
+
+    grid: dict[tuple[int, int], list[tuple[Any, Any, Any, str]]] = {}
+    for ch in chunks:
+        if ch.get("modeCond"):
+            continue
+        cx, cy, cz = ch["center"]
+        v, t = ch["verts"], ch["tris"]
+        pts = [(cx + v[i], cy + v[i + 1], -(cz + v[i + 2])) for i in range(0, len(v), 3)]  # chunks are Roblox space
+        for k in range(0, len(t), 3):
+            tri = (pts[t[k] - 1], pts[t[k + 1] - 1], pts[t[k + 2] - 1], str(ch.get("material", "")))
+            xs, zs = [p[0] for p in tri[:3]], [p[2] for p in tri[:3]]
+            for gx in range(math.floor(min(xs) / _SURFACE_CELL_M), math.floor(max(xs) / _SURFACE_CELL_M) + 1):
+                for gz in range(math.floor(min(zs) / _SURFACE_CELL_M), math.floor(max(zs) / _SURFACE_CELL_M) + 1):
+                    grid.setdefault((gx, gz), []).append(tri)
+
+    def probe(x: float, y_from: float, z: float) -> Optional[float]:
+        cell = (math.floor(x / _SURFACE_CELL_M), math.floor(z / _SURFACE_CELL_M))
+        hit = _raycast_down_stk(x, y_from, z, grid.get(cell, ()))
+        return None if hit is None else hit[0]
+
+    return probe
+
+
+def _driveline_crossings(
+    centers: Sequence[dict[str, float]], chk: dict[str, Any]
+) -> list[tuple[float, float, float]]:
+    """Where the closed main driveline crosses a check line in XZ, with the route height there."""
+    p1, p2 = chk["p1"], chk["p2"]
+    out = []
+    for i, a in enumerate(centers):
+        b = centers[(i + 1) % len(centers)]
+        rx, rz = b["x"] - a["x"], b["z"] - a["z"]
+        sx, sz = p2["x"] - p1["x"], p2["z"] - p1["z"]
+        denom = rx * sz - rz * sx
+        if abs(denom) <= 1e-8:
+            continue
+        t = ((p1["x"] - a["x"]) * sz - (p1["z"] - a["z"]) * sx) / denom
+        u = ((p1["x"] - a["x"]) * rz - (p1["z"] - a["z"]) * rx) / denom
+        if -1e-4 <= t <= 1.0 + 1e-4 and -1e-4 <= u <= 1.0 + 1e-4:
+            out.append((a["x"] + t * rx, a["y"] + t * (b["y"] - a["y"]), a["z"] + t * rz))
+    return out
+
+
+def check_line_surface_problems(
+    track_data: dict[str, Any], probe: Callable[[float, float, float], Optional[float]]
+) -> list[str]:
+    """Judge every check line the route crosses against the real road mesh, not the driveline quads.
+
+    Around the racing line (SURFACE_HALF_WIDTH_M), a kart on the road must be inside the height window of the line
+    (or of a same-group line stacked on it). The quad-based lap walk cannot see a banked road, or road that sits off
+    the straight line joining two driveline quads."""
+    groups: dict[int, list[dict[str, Any]]] = {}
+    for c in track_data.get("checkpoints", []):
+        groups.setdefault(_walk_group(c), []).append(c)
+    centers = track_data.get("drivelineQuadCenters", [])
+    problems: list[str] = []
+
+    def footprint(c: dict[str, Any]) -> tuple[float, ...]:
+        return tuple(round(c[k][axis], 1) for k in ("p1", "p2") for axis in ("x", "z"))
+
+    for group, lines in sorted(groups.items()):
+        stacks: dict[tuple[float, ...], list[dict[str, Any]]] = {}
+        for c in lines:
+            stacks.setdefault(footprint(c), []).append(c)
+        for stack in stacks.values():
+            chk = stack[0]
+            p1, p2 = chk["p1"], chk["p2"]
+            length = math.hypot(p2["x"] - p1["x"], p2["z"] - p1["z"])
+            if length < 1e-6:
+                continue
+            ux, uz = (p2["x"] - p1["x"]) / length, (p2["z"] - p1["z"]) / length
+            windows = [
+                (min(c["p1"]["y"], c["p2"]["y"]) - LAP_WALK_UNDER_M, max(c["p1"]["y"], c["p2"]["y"]) + LAP_WALK_OVER_M)
+                for c in stack
+            ]
+            for cross_x, route_y, cross_z in _driveline_crossings(centers, chk):
+                road = probe(cross_x, route_y + 2.5, cross_z)
+                if road is None or abs(road - route_y) > SURFACE_BAND_M + 1.0:
+                    continue  # a jump: the route crosses in mid-air
+                at = (cross_x - p1["x"]) * ux + (cross_z - p1["z"]) * uz
+                first, last = max(0.0, at - SURFACE_HALF_WIDTH_M), min(length, at + SURFACE_HALF_WIDTH_M)
+                steps = max(1, math.ceil((last - first) / SURFACE_SAMPLE_M))
+                for s in range(steps + 1):
+                    d = first + (last - first) * s / steps
+                    y = probe(p1["x"] + ux * d, road + SURFACE_BAND_M, p1["z"] + uz * d)
+                    if y is None or abs(y - road) > SURFACE_BAND_M:
+                        continue
+                    if not all(any(lo <= y + ride <= hi for lo, hi in windows) for ride in LAP_WALK_RIDE_M):
+                        problems.append(
+                            f"check line group {group} misses a kart on the road: road surface y={y:.2f}, "
+                            f"line window {min(w[0] for w in windows):.2f}..{max(w[1] for w in windows):.2f}"
+                        )
+                        break
+    return list(dict.fromkeys(problems))
+
+
 def convert_addon_zip(
     zip_path: Path, addon: OnlineAddon, work_dir: Path, repo_root: Path = REPO_ROOT
 ) -> ConversionResult:
@@ -823,6 +931,35 @@ def png_has_translucency(path: Path, max_pixels: int = 262144) -> Optional[bool]
     return (not seen) and has_alpha  # colour-key (tRNS) PNGs have no rows to scan
 
 
+def alpha_prefix_rows(path: Path) -> Optional[list[list[int]]]:
+    """Per texture row, running count of non-opaque texels; None when the PNG's alpha cannot be read."""
+    got = _png_alpha_rows(path)
+    if got is None:
+        return None
+    rows = []
+    for row in got[1]:
+        acc = [0]
+        for a in row:
+            acc.append(acc[-1] + (a < 255))
+        rows.append(acc)
+    return rows or None
+
+
+def alpha_rows_lookup(root: Path, assets_root: Optional[Path]) -> Callable[[str], Optional[list[list[int]]]]:
+    """Texture name -> alpha_prefix_rows of the add-on's own or shared PNG, cached; None when opaque or unreadable."""
+    cache: dict[str, Optional[list[list[int]]]] = {}
+
+    def lookup(tex_name: str) -> Optional[list[list[int]]]:
+        if tex_name not in cache:
+            dirs = [root] + ([assets_root / "textures"] if assets_root is not None else [])
+            path = next((d / tex_name for d in dirs if tex_name and (d / tex_name).is_file()), None)
+            rows = alpha_prefix_rows(path) if path is not None and path.suffix.lower() == ".png" else None
+            cache[tex_name] = rows if rows and any(r[-1] for r in rows) else None
+        return cache[tex_name]
+
+    return lookup
+
+
 def hidden_reason(tex_name: str, tex_path: Optional[Path]) -> str:
     """Why a surface must not be drawn ("" = draw it): invisible helper materials render as opaque grey slabs otherwise."""
     stem = Path(tex_name).stem.lower()
@@ -918,6 +1055,12 @@ class VisualContext:
         if not translucent and not mat and tex_file is not None and tex_file.suffix.lower() == ".png":
             translucent = png_has_translucency(tex_file) is True
         see_through = shader in TRANSPARENT_SHADERS or compositing in ("blend", "additive")
+        scroll = self.scroll["objects"].get(object_id, {}).get(tex_name.lower()) if object_id else None
+        scroll = scroll or self.scroll["track"].get(tex_name.lower())
+        # An atlas with unused transparent space is not a cutout: as one it was exported double-sided (back faces
+        # STK culls lay on the road and flickered) and in Roblox's sorted transparent pass (rv-cardboard-castle).
+        if translucent and not see_through and not scroll and sp.get("opaque_uvs"):
+            translucent = False
         bundled = bool(tex_name) and (self.root / tex_name).is_file()
         base_id = "" if bundled or not tex_name else self.base_ids.get(tex_name.lower(), "")
         if tex_name and not bundled and not base_id:
@@ -931,8 +1074,6 @@ class VisualContext:
         }
         if mat.get("zipper"):
             attrs["Zipper"] = True  # AddonClient glows the pad (the stock gloss map "ziplight" has no Roblox slot)
-        scroll = self.scroll["objects"].get(object_id, {}).get(tex_name.lower()) if object_id else None
-        scroll = scroll or self.scroll["track"].get(tex_name.lower())
         if scroll:
             attrs["UvScrollU"], attrs["UvScrollV"] = float(scroll[0]), float(scroll[1])
             span = sp.get("uv_span")
@@ -1164,7 +1305,8 @@ def _convert_track(
     profile = get_profile(root.name)
     # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
     report = export_track_glbs(
-        root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True
+        root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True,
+        alpha_rows=alpha_rows_lookup(root, assets_arg),
     )
     chunks = build_track_collision_chunks(root, profile=profile, assets_root=assets_arg)
     from .track_emit import load_material_flags
@@ -1192,6 +1334,7 @@ def _convert_track(
     res.collision_chunks = chunks
     if res.kind == "track":
         problems = lap_walk_problems(res.metadata["trackData"], report.get("drivelineGroundY", []))
+        problems += check_line_surface_problems(res.metadata["trackData"], surface_probe(chunks))
         if problems:
             raise ValueError("synthetic lap walk failed: " + "; ".join(problems))
     shot = ET.parse(root / "track.xml").getroot().get("screenshot", "")

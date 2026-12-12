@@ -70,31 +70,6 @@
       "tos_verified": true,
       "license": "CC-BY-4.0",
       "auto_update": true
-    },
-    "force": {
-      "tos_verified": true,
-      "license": "GPL",
-      "auto_update": true
-    },
-    "hotrod": {
-      "tos_verified": true,
-      "license": "GPL",
-      "auto_update": true
-    },
-    "iron-eagle": {
-      "tos_verified": true,
-      "license": "GPL",
-      "auto_update": true
-    },
-    "jalapeno": {
-      "tos_verified": true,
-      "license": "GPL",
-      "auto_update": true
-    },
-    "lightning": {
-      "tos_verified": true,
-      "license": "GPL",
-      "auto_update": true
     }
   }
 }

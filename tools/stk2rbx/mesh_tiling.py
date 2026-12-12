@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import replace
+from typing import Sequence
 
 from .kart_emit import RbxSubmeshGeom
 
@@ -62,6 +63,82 @@ def _normalise(v: _Vertex) -> _Vertex:
     if length < 1e-9:
         return v
     return (v[0], v[1], v[2], v[3] / length, v[4] / length, v[5] / length, v[6], v[7])
+
+
+def uvs_sample_transparency(
+    triangles: Sequence[Sequence[tuple[float, float]]], prefix: Sequence[Sequence[int]]
+) -> bool:
+    """True when any UV triangle covers a non-opaque texel (texel centres, wrap addressing, V down).
+
+    ``prefix`` holds, per image row, the running count of non-opaque texels (addon_sync.alpha_prefix_rows)."""
+    height, width = len(prefix), len(prefix[0]) - 1
+
+    def count(row: int, first: int, last: int) -> int:
+        acc = prefix[row % height]
+        if last - first + 1 >= width:
+            return acc[width]
+        a, b = first % width, last % width
+        return acc[b + 1] - acc[a] if a <= b else acc[width] - acc[a] + acc[b + 1]
+
+    for tri in triangles:
+        pts = [(u * width, v * height) for u, v in tri]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        if max(xs) - min(xs) >= width and max(ys) - min(ys) >= height:
+            return True  # tiles over the whole image: assume it shows the transparent part
+        cx, cy = sum(xs) / 3.0, sum(ys) / 3.0
+        # a triangle thinner than a texel may contain no texel centre: also test points just inside it
+        for x, y in [(cx, cy)] + [(cx + 0.9 * (px - cx), cy + 0.9 * (py - cy)) for px, py in pts]:
+            if count(math.floor(y), math.floor(x), math.floor(x)):
+                return True
+        for row in range(math.ceil(min(ys) - 0.5), math.floor(max(ys) - 0.5) + 1):
+            y = row + 0.5
+            cuts = [
+                a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
+                for a, b in ((pts[0], pts[1]), (pts[1], pts[2]), (pts[2], pts[0]))
+                if a[1] != b[1] and min(a[1], b[1]) <= y <= max(a[1], b[1])
+            ]
+            if len(cuts) >= 2:
+                first, last = math.ceil(min(cuts) - 0.5), math.floor(max(cuts) - 0.5)
+                if first <= last and count(row, first, last):
+                    return True
+    return False
+
+
+def _with_triangles(sub: RbxSubmeshGeom, triangles: list[tuple[int, int, int]]) -> RbxSubmeshGeom:
+    """``sub`` reduced to ``triangles``, unused vertices dropped and the bbox recomputed."""
+    remap: dict[int, int] = {}
+    indices = [remap.setdefault(i, len(remap)) for tri in triangles for i in tri]
+    order = list(remap)
+    positions = [sub.positions_studs[i] for i in order]
+    return replace(
+        sub,
+        positions_studs=positions,
+        normals_rbx=[sub.normals_rbx[i] for i in order],
+        uv1=[sub.uv1[i] for i in order],
+        indices_rbx=indices,
+        bbox_min_studs=tuple(min(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
+        bbox_max_studs=tuple(max(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
+    )
+
+
+def split_by_transparency(
+    sub: RbxSubmeshGeom, prefix: Sequence[Sequence[int]]
+) -> list[tuple[str, bool, RbxSubmeshGeom]]:
+    """``[(name suffix, opaque_uvs, part), ...]``: triangles that never sample a non-opaque texel apart from the rest.
+
+    One STK material often holds an atlas with both a road and a slotted fence. STK draws it in one alpha-tested
+    pass; Roblox sorts transparent parts whole, so the road must not share a transparent part with the fence."""
+    opaque: list[tuple[int, int, int]] = []
+    cut: list[tuple[int, int, int]] = []
+    idx = sub.indices_rbx
+    for k in range(0, len(idx) - 2, 3):
+        tri = (idx[k], idx[k + 1], idx[k + 2])
+        (cut if uvs_sample_transparency([[sub.uv1[i] for i in tri]], prefix) else opaque).append(tri)
+    if not cut:
+        return [("", True, sub)]
+    if not opaque:
+        return [("", False, sub)]
+    return [("", True, _with_triangles(sub, opaque)), ("_cut", False, _with_triangles(sub, cut))]
 
 
 def grid_counts(

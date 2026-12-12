@@ -37,11 +37,21 @@
     "pacman",
     "pac-man",
     "among us",
-    "casino"
+    "casino",
+    "rocket league",
+    "hotrod",
+    "iron eagle",
+    "jalapeno",
+    "lightning mcqueen"
   ],
   "blocked_ids": [
     "among-us",
     "car-park",
-    "casino-city"
+    "casino-city",
+    "force",
+    "hotrod",
+    "iron-eagle",
+    "jalapeno",
+    "lightning"
   ]
 }

@@ -132,6 +132,10 @@ HARD_KEYWORDS = {
         "game franchise / character",
     ),
     **dict.fromkeys(["stallman"], "real person (name, likeness)"),
+    # Purged 2026-12-12: these published kart ports turned out to be copies of copyrighted vehicles (their exact ids are
+    # also in addons_blocklist.json blocked_ids). "lightning" alone is an ordinary word, so only the id and the full
+    # character name ("lightning mcqueen", above) block it.
+    **dict.fromkeys(["hotrod", "iron eagle", "jalapeno"], "ported copyrighted vehicle"),
 }
 
 SOFT_KEYWORDS = {
@@ -352,6 +356,10 @@ class Verdict:
     tag: str = ""  # "converter-limit": REVIEW only because today's converter cannot handle it
 
 
+# Designers whose kart ports have already turned out to be other games' vehicles: never READY on the automated gates.
+UNVERIFIED_KART_PORTERS = ("crystaldaeevee",)
+
+
 def final_type(addon: sync.OnlineAddon, rec: Optional[dict[str, Any]]) -> str:
     conv = (rec or {}).get("conv") or {}
     kind = conv.get("kind") or ""
@@ -397,6 +405,10 @@ def decide(addon: sync.OnlineAddon, rec: Optional[dict[str, Any]], blocklist: di
     ahard, asoft = keyword_hits(arch_fields, {"keywords": blocklist.get("keywords", [])})
     blocked += ahard
     review += asoft
+
+    designers = fold(f"{addon.designer} {rec.get('xml_designer', '')}")
+    if v.type == "kart" and any(p in designers for p in UNVERIFIED_KART_PORTERS):
+        review.append("unverified CrystalDaEevee kart port: confirm the model is original work, not a ripped vehicle")
 
     lic = classify_license(rec.get("license_text", ""))
     if not rec.get("license_text", "").strip() and addon.license:

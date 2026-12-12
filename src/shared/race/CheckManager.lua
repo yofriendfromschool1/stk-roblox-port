@@ -124,6 +124,34 @@ function CheckManager.buildGraph(checkpoints: { TrackRegistry.CheckpointSpec }):
 	}
 end
 
+local function resolveNextGroup(
+	chk: TrackRegistry.CheckpointSpec,
+	checkpoints: { TrackRegistry.CheckpointSpec }
+): number
+	for _, targetId in chk.otherIds do
+		for _, candidate in checkpoints do
+			if candidate.id == targetId then
+				return groupKey(candidate)
+			end
+		end
+	end
+	return 0
+end
+
+-- Groups whose crossing arms `groupId` (their `other-ids` point into it). Group keys are the smallest check id of a
+-- same-group list, so they are NOT consecutive: waphin's are 0, 1, 4, 7, 10 and "the group before 4" is 1, not 3.
+local function predecessorGroups(checkpoints: { TrackRegistry.CheckpointSpec }, groupId: number): { number }
+	local found: { number } = {}
+	for _, chk in checkpoints do
+		local from = groupKey(chk)
+		if resolveNextGroup(chk, checkpoints) == groupId and not table.find(found, from) then
+			table.insert(found, from)
+		end
+	end
+	table.sort(found)
+	return found
+end
+
 -- Determines whether a kart spawns behind the lap line (lap = -1, nextCheckpoint = 0)
 -- or already past it along start forward (lap = 0, nextCheckpoint = 1).
 function CheckManager.initKartProgress(
@@ -163,20 +191,6 @@ function CheckManager.initKartProgress(
 		lapStartTick = RaceState.GO_TICK,
 		bestLapTicks = 0,
 	}
-end
-
-local function resolveNextGroup(
-	chk: TrackRegistry.CheckpointSpec,
-	checkpoints: { TrackRegistry.CheckpointSpec }
-): number
-	for _, targetId in chk.otherIds do
-		for _, candidate in checkpoints do
-			if candidate.id == targetId then
-				return groupKey(candidate)
-			end
-		end
-	end
-	return 0
 end
 
 -- Evaluates movement from prevPos -> currPos against the kart's currently active checkpoint group.
@@ -334,7 +348,7 @@ function CheckManager.getRescuePose(
 	end
 
 	local graph = CheckManager.buildGraph(checkpoints)
-	local lastCrossedGroup = if nextCheckpoint == 0 then graph.maxActivateGroup else (nextCheckpoint - 1)
+	local lastCrossedGroup = predecessorGroups(checkpoints, nextCheckpoint)[1] or -1
 	local candidates = graph.byGroup[lastCrossedGroup]
 	if candidates == nil or #candidates == 0 then
 		return { x = startPos.x, y = startPos.y, z = startPos.z }, fallbackYaw, -1
@@ -558,17 +572,24 @@ function CheckManager.isQuadAllowedForProgress(
 		-- Evaluate branch sector progress against the branch's main-loop anchor (fromQuad)
 		checkQuad = branches[branchIdx].fromQuad
 	end
-	local graph = CheckManager.buildGraph(checkpoints)
 	local nextQ = CheckManager.getCheckpointQuadIndex(checkpoints, nextCheckpoint, drivelinePoints)
-	local prevGroup = if nextCheckpoint == 0 then graph.maxActivateGroup else (nextCheckpoint - 1)
-	local prevQ = CheckManager.getCheckpointQuadIndex(checkpoints, prevGroup, drivelinePoints)
-	if prevQ == nil or nextQ == nil then
+	if nextQ == nil then
 		return true
 	end
-	if prevQ < nextQ then
-		return checkQuad >= prevQ and checkQuad < nextQ
+	local bounded = false
+	for _, prevGroup in predecessorGroups(checkpoints, nextCheckpoint) do
+		local prevQ = CheckManager.getCheckpointQuadIndex(checkpoints, prevGroup, drivelinePoints)
+		if prevQ ~= nil then
+			bounded = true
+			local inside = if prevQ < nextQ
+				then checkQuad >= prevQ and checkQuad < nextQ
+				else checkQuad >= prevQ or checkQuad < nextQ
+			if inside then
+				return true
+			end
+		end
 	end
-	return checkQuad >= prevQ or checkQuad < nextQ
+	return not bounded
 end
 
 function CheckManager.findNearestQuadIndex(

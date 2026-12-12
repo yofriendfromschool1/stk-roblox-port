@@ -1092,7 +1092,8 @@ class CheckLineExportAndLapWalk(unittest.TestCase):
     def test_synthesized_lap_line_snaps_to_the_road_only_when_asked(self) -> None:
         self.assertEqual(self._parse()[0]["p1"][1], 102.0, "built-in export stays byte-identical without triangles")
         cps = self._parse(self._ground(99.9))
-        self.assertEqual((cps[0]["p1"], cps[0]["p2"]), ([-8.0, 99.9, 10.0], [8.0, 99.9, 10.0]))
+        # snapped to the road, then widened past the quad edge by the cap (the fixture ground has no edge nearby)
+        self.assertEqual((cps[0]["p1"], cps[0]["p2"]), ([-11.0, 99.9, 10.0], [11.0, 99.9, 10.0]))
         self.assertEqual(cps[1]["p1"][1], 24.49, "explicit check lines are never moved")
         far = self._parse(self._ground(50.0))
         self.assertEqual(far[0]["p1"][1], 102.0, "a surface far below the quad edge is another level: keep the quad")
@@ -1142,6 +1143,209 @@ class CheckLineExportAndLapWalk(unittest.TestCase):
         src = Path(a.__file__).read_text(encoding="utf-8")
         self.assertIn("lap_walk_problems(res.metadata[\"trackData\"], report.get(\"drivelineGroundY\", []))", src)
         self.assertIn("snap_lap_line=True", src)
+
+
+class PurgedCopyrightedKarts(unittest.TestCase):
+    """Five published kart ports were copies of copyrighted vehicles: gone from every manifest, never proposed again."""
+
+    PURGED = ("force", "hotrod", "iron-eagle", "jalapeno", "lightning")
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from tools.stk2rbx import addon_audit as au
+
+        cls.au = au
+        cls.blocklist = json.loads((REPO / "assets" / "addons_blocklist.json").read_text(encoding="utf-8"))
+
+    def kart(self, addon_id: str, **kw) -> a.OnlineAddon:
+        base = dict(id=addon_id, type="kart", name=addon_id.replace("-", " ").title(), designer="Kay", revision=1,
+                    format=3, file=a.LIVE_DL_PREFIX + "x.zip", icon="", status=0x1 | 0x40 | 0x100, license="GPL",
+                    description="", size=100, rating=3.0)
+        base.update(kw)
+        return a.OnlineAddon(**base)
+
+    def rec(self) -> dict:
+        return {"download": {"ok": True}, "license_text": "License: CC-BY-SA 3.0", "extra_text": "",
+                "names": ["kart.xml", "body.png"], "xml_name": "", "xml_designer": "",
+                "conv": {"ran": True, "ok": True, "kind": "kart", "warnings": [], "script_free": True}}
+
+    def test_no_manifest_credits_or_fallback_still_lists_them(self) -> None:
+        allow = json.loads((REPO / "assets" / "addons_allowlist.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(allow["addons"]) & set(self.PURGED), set())
+        roblox_ids = {"addon_" + i.replace("-", "_") for i in self.PURGED}
+        ledger = json.loads((REPO / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))
+        self.assertEqual({e["addonId"] for e in ledger["addons"]} & roblox_ids, set())
+        catalog = json.loads((REPO / "assets" / "addons_catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual({e["id"] for e in catalog["addons"]} & roblox_ids, set())
+        lua = (REPO / "src" / "shared" / "addons" / "AddonCatalogFallback.lua").read_text(encoding="utf-8")
+        credits_md = (REPO / "assets" / "CREDITS.md").read_text(encoding="utf-8").split(a.ADDON_CREDITS_MARK)[1]
+        for rbx_id in roblox_ids:
+            self.assertNotIn(f'"{rbx_id}"', lua)
+        for name in ("Force", "Hotrod", "Iron Eagle", "Jalapeno", "Lightning"):
+            self.assertNotIn(f"| {name} | kart |", credits_md)
+
+    def test_publisher_and_auditor_block_the_ids_and_franchise_words(self) -> None:
+        for addon_id in self.PURGED:
+            self.assertEqual(a.block_reason(self.kart(addon_id), self.blocklist), "explicitly blocked id", addon_id)
+            self.assertEqual(self.au.decide(self.kart(addon_id), self.rec(), self.blocklist).bucket, self.au.BLOCKED)
+        for title in ("Rocket League Octane", "Hotrod Deluxe", "Iron Eagle II", "Jalape\u00f1o Racer", "Lightning McQueen"):
+            renamed = self.kart("fresh-upload", name=title)
+            self.assertIsNotNone(a.block_reason(renamed, self.blocklist), title)
+            self.assertEqual(self.au.decide(renamed, self.rec(), self.blocklist).bucket, self.au.BLOCKED, title)
+        self.assertIsNone(a.block_reason(self.kart("thunder", name="Lightning Bug"), self.blocklist))
+
+    def test_crystaldaeevee_kart_ports_always_need_a_person(self) -> None:
+        ported = self.kart("seaside-xt", designer="CrystalDaEevee")
+        verdict = self.au.decide(ported, self.rec(), self.blocklist)
+        self.assertEqual(verdict.bucket, self.au.REVIEW)
+        self.assertIn("CrystalDaEevee", " ".join(verdict.reasons))
+        other = self.au.decide(self.kart("seaside-xt"), self.rec(), self.blocklist)
+        self.assertEqual(other.bucket, self.au.READY)
+
+
+def _quad(y: float, u0: float, u1: float, up: bool) -> tuple[list[tuple[float, float, float]], list, list[int]]:
+    """A 4 x 4 quad at height y sampling texture columns u0..u1, facing up or down."""
+    positions = [(0.0, y, 0.0), (4.0, y, 0.0), (4.0, y, 4.0), (0.0, y, 4.0)]
+    uvs = [(u0, 0.1), (u1, 0.1), (u1, 0.9), (u0, 0.9)]
+    return positions, uvs, [0, 2, 1, 0, 3, 2] if up else [0, 1, 2, 0, 2, 3]
+
+
+class CoplanarFloorTransparency(unittest.TestCase):
+    """rv-cardboard-castle: road and slotted fence share one atlas, so the whole floor shipped as a double-sided
+    transparent mesh: culled back faces lying on the road showed through it and it re-sorted as the camera moved."""
+
+    def atlas(self, folder: Path) -> Path:
+        # 8 x 8 texels; the right quarter is transparent (the fence slots), the rest is road
+        clear, road = (0, 0, 0, 0), (90, 90, 90, 255)
+        path = folder / "atlas.png"
+        _rgba_png(path, [clear if x >= 6 else road for _y in range(8) for x in range(8)], 8, 8)
+        return path
+
+    def submesh(self, quads):
+        from tools.stk2rbx.kart_emit import RbxSubmeshGeom
+
+        pos, uv, idx = [], [], []
+        for p, t, i in quads:
+            idx.extend(n + len(pos) for n in i)
+            pos.extend(p)
+            uv.extend(t)
+        lo = tuple(min(p[k] for p in pos) for k in range(3))
+        hi = tuple(max(p[k] for p in pos) for k in range(3))
+        return RbxSubmeshGeom("atlas.png", "", pos, [(0.0, 1.0, 0.0)] * len(pos), uv, idx, lo, hi)
+
+    def test_only_the_triangles_that_show_transparency_become_the_cutout_part(self) -> None:
+        from tools.stk2rbx.mesh_tiling import split_by_transparency
+
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix = a.alpha_prefix_rows(self.atlas(Path(tmp)))
+        road, underside = _quad(0.0, 0.0, 0.5, True), _quad(0.0, 0.0, 0.5, False)  # coplanar, back to back
+        fence = _quad(2.0, 0.5, 1.0, True)
+        parts = split_by_transparency(self.submesh([road, underside, fence]), prefix)
+        self.assertEqual([(suffix, opaque) for suffix, opaque, _ in parts], [("", True), ("_cut", False)])
+        floor, cutout = parts[0][2], parts[1][2]
+        self.assertEqual((len(floor.indices_rbx), len(cutout.indices_rbx)), (12, 6))
+        self.assertEqual((len(floor.positions_studs), len(cutout.positions_studs)), (8, 4), "unused vertices dropped")
+        self.assertEqual((floor.bbox_max_studs[1], cutout.bbox_min_studs[1]), (0.0, 2.0))
+        only_road = split_by_transparency(self.submesh([road]), prefix)
+        self.assertEqual([(s, o) for s, o, _ in only_road], [("", True)], "unused transparency is not a cutout")
+        only_fence = split_by_transparency(self.submesh([fence]), prefix)
+        self.assertEqual([(s, o) for s, o, _ in only_fence], [("", False)])
+
+    def test_uv_sampling_wraps_and_finds_thin_triangles(self) -> None:
+        from tools.stk2rbx.mesh_tiling import uvs_sample_transparency
+
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix = a.alpha_prefix_rows(self.atlas(Path(tmp)))
+        self.assertFalse(uvs_sample_transparency([[(1.05, -0.9), (1.7, -0.9), (1.05, -0.2)]], prefix))
+        self.assertTrue(uvs_sample_transparency([[(1.8, 0.1), (1.95, 0.1), (1.8, 0.9)]], prefix))
+        self.assertTrue(uvs_sample_transparency([[(0.9, 0.5), (0.91, 0.5), (0.9, 0.51)]], prefix), "sub-texel")
+
+    def test_the_opaque_part_is_exported_single_sided_and_opaque(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.atlas(root)  # no materials.xml entry: translucent pixels alone would mark it as a cutout
+            res = a.ConversionResult(True, "addon_x", "track")
+            ctx = a.VisualContext(root, None, REPO, res)
+            floor = dict(_sub("Submesh_00_atlas", "atlas.png", [0.0, 0.0, 0.0], [4.0, 0.05, 4.0]), opaque_uvs=True)
+            ctx.add(floor, "floor", [0.0, 0.0, 0.0], a.IDENTITY_MAT3)
+            ctx.add(_sub("Submesh_00_atlas_cut", "atlas.png", [0.0, 2.0, 0.0], [4.0, 0.05, 4.0]), "fence",
+                    [0.0, 2.0, 0.0], a.IDENTITY_MAT3)
+        flags = [(v["attrs"]["AlphaMode"], v["attrs"]["DoubleSided"], v["attrs"]["CastShadow"]) for v in res.visuals]
+        self.assertEqual(flags, [(0, False, True), (1, True, False)])
+
+    def test_the_spm_export_emits_the_split_parts_only_for_add_ons(self) -> None:
+        from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+        from tools.stk2rbx.track_emit import _export_spm_submeshes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            verts, indices = build_box_geometry((0.0, 0.0, 0.0), (4.0, 1.0, 4.0), (0.0, 0.0, 0.0))
+            write_spmn(root / "t.spm", [SpmSubmesh("atlas.png", verts, indices)])
+            lookup = a.alpha_rows_lookup(root, None)
+            self.assertIsNone(lookup("atlas.png"))
+            self.atlas(root)
+            lookup = a.alpha_rows_lookup(root, None)
+            base = _export_spm_submeshes(root / "t.spm", root / "base", prefix="Submesh")
+            split = _export_spm_submeshes(root / "t.spm", root / "addon", prefix="Submesh", alpha_rows=lookup)
+        self.assertEqual([p["part_name"] for p in base], ["Submesh_00_atlas"])
+        self.assertNotIn("opaque_uvs", base[0])
+        self.assertEqual(sum(p["triangle_count"] for p in split), base[0]["triangle_count"])
+        self.assertTrue(all(p["part_name"].startswith("Submesh_00_atlas") for p in split))
+
+
+def _strip(x0: float, x1: float, y0: float, y1: float, z0: float = -20.0, z1: float = 20.0) -> list:
+    """Two road triangles spanning x0..x1, sloping from height y0 to y1 (STK space)."""
+    a0, a1 = (x0, y0, z0), (x1, y1, z0)
+    b0, b1 = (x0, y0, z1), (x1, y1, z1)
+    return [(a0, a1, b1, "road"), (a0, b1, b0, "road")]
+
+
+class WaphinLapLine(unittest.TestCase):
+    """waphin: laps stopped counting beside a lap line narrower than the road; the validator now reads the road mesh."""
+
+    def test_the_synthesized_lap_line_grows_to_the_road_edges(self) -> None:
+        from tools.stk2rbx.track_emit import widen_lap_line_to_road
+
+        road = _strip(-6.75, 6.75, -19.86, -19.86)  # waphin: 13.5 m of road, 12.2 m first quad
+        p1, p2 = widen_lap_line_to_road([-6.08, -19.86, 0.0], [6.08, -19.86, 0.0], road)
+        self.assertAlmostEqual(p1[0], -6.75, delta=0.26)
+        self.assertAlmostEqual(p2[0], 6.75, delta=0.26)
+        plaza = _strip(-50.0, 50.0, 0.0, 0.0)
+        p1, p2 = widen_lap_line_to_road([-6.0, 0.0, 0.0], [6.0, 0.0, 0.0], plaza)
+        self.assertEqual((p1[0], p2[0]), (-9.0, 9.0), "capped")
+        cliff = _strip(-6.0, 6.0, 0.0, 0.0) + _strip(6.0, 20.0, -4.0, -4.0)
+        self.assertEqual(widen_lap_line_to_road([-6.0, 0.0, 0.0], [6.0, 0.0, 0.0], cliff)[1], [6.0, 0.0, 0.0])
+        banked = _strip(-9.0, 9.0, -0.9, 0.9)  # the floor under the end is not at the line's height
+        self.assertGreater(widen_lap_line_to_road([-6.0, 0.0, 0.0], [6.0, 0.0, 0.0], banked)[1][0], 6.5)
+
+    def track(self, line_y: float) -> dict:
+        return {
+            "checkpoints": [
+                {"id": 0, "kind": "lap", "otherIds": [0], "sameGroup": [0],
+                 "p1": {"x": -10.0, "y": line_y, "z": 0.0}, "p2": {"x": 10.0, "y": line_y, "z": 0.0}}
+            ],
+            "drivelineQuadCenters": [{"x": 0.0, "y": 0.0, "z": -10.0}, {"x": 0.0, "y": 0.0, "z": 10.0}],
+        }
+
+    @staticmethod
+    def probe(tris):
+        chunks = [{"material": "road", "center": [0.0, 0.0, 0.0], "tris": list(range(1, 3 * len(tris) + 1)),
+                   "verts": [c for t in tris for p in t[:3] for c in (p[0], p[1], -p[2])]}]
+        return a.surface_probe(chunks)
+
+    def test_surface_validator_judges_the_road_mesh_under_each_line(self) -> None:
+        flat = self.probe(_strip(-8.0, 8.0, 0.0, 0.0))
+        self.assertEqual(a.check_line_surface_problems(self.track(0.0), flat), [])
+        above = a.check_line_surface_problems(self.track(2.2), flat)  # window 1.2..6.2, kart at 0.25
+        self.assertTrue(above and "group 0" in above[0], above)
+        banked = self.probe(_strip(-8.0, 8.0, -3.0, 3.0))  # the driveline sees y=0; the low side is 1.5 m under it
+        self.assertTrue(a.check_line_surface_problems(self.track(0.0), banked))
+        jump = self.probe(_strip(-8.0, 8.0, -20.0, -20.0))
+        self.assertEqual(a.check_line_surface_problems(self.track(0.0), jump), [], "the route crosses in mid-air")
+
+    def test_conversion_runs_the_surface_validator(self) -> None:
+        src = Path(a.__file__).read_text(encoding="utf-8")
+        self.assertIn("check_line_surface_problems(res.metadata[\"trackData\"], surface_probe(chunks))", src)
 
 
 class ResilientOnlineXml(unittest.TestCase):

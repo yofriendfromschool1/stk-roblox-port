@@ -333,6 +333,12 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
   material (shader `alphablend`/`alphatest`/`additive`/..., `compositing` blend/test/additive, or - when a texture has no
   `<material>` entry - a PNG with translucent pixels; STK would draw that last case opaque). `AddonService` reparents it as-is.
   Alpha cutouts and see-through quads do not cast shadows (a quad shadow would be a solid rectangle) and are double sided.
+- Cause: engine limit (2026-12-12). Roblox sorts and draws a transparent part as a whole, so one STK material holding
+  both road and a slotted fence (rv-cardboard-castle `pmt_boxh.png`) made the whole floor a double-sided transparent
+  mesh. `mesh_tiling.split_by_transparency` now splits a track submesh by the texels its UVs sample: triangles that never
+  sample a non-opaque texel are exported opaque, single sided and shadow casting; only the rest stay a `_cut` part.
+  A texture whose transparent area no triangle samples (`pmt_boxi.png`) is no longer treated as a cutout at all, so back
+  faces STK culls no longer lie on the road.
 - Cause: engine limit. MeshPart UVs cannot scroll, so a flat `<animated-texture>` quad (the START banner) is hidden locally and
   shown through two tiled, scrolling `SurfaceGui` images (`AddonVisualEffects`, `UvScrollPlan`). Scroll direction/tiling are
   derived from the UV span and the face aspect; solid objects (falling cubes' texture scroll) are not scrolled. Needs a human look.
@@ -360,6 +366,18 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 - `addon_sync._convert_track` runs a synthetic lap walk (`lap_walk_problems`: start slot 0, `defaultLaps` loops of the main
   driveline at kart heights 0.25 m and 1.5 m above the road, same state machine as `CheckManager.stepKart`) and refuses to convert a
   track whose laps cannot count.
+
+## Add-on lap line widened to the road, and a road-mesh check-line validator (waphin)
+
+- STK counts a lap anywhere on road in the first tenth of the track (check_lap.cpp:L56-L75). Our lap line was only as wide
+  as the first driveline quad (waphin: 12.2 m on a 13.3 m road), so a kart could pass beside it. The exporter now grows the
+  synthesized line along the floor, at most `LAP_LINE_MAX_WIDEN_M` (3 m) past each end (`track_emit.widen_lap_line_to_road`).
+  Cause: engine limit (same as the snap above). The cap and probe steps are exporter values with no upstream number.
+- `addon_sync.check_line_surface_problems` also judges each check line against the collision mesh within 4 m of the racing
+  line, so a line whose height window misses the real road surface fails the conversion.
+- Runtime fix, not a divergence: the rescue clamp now follows the `other-ids` graph to find the previous gate. It assumed
+  consecutive group numbers, so on tracks with stacked lines it let rescue place a kart past a line it had not crossed
+  (STK refuses this, track_sector.cpp:L91-L118), and that lap could not count.
 
 ## Kart driver / steering animation (Roblox Bones; rigid-fit fallback)
 

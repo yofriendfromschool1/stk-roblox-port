@@ -11,7 +11,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Optional, Sequence
+from typing import Any, Callable, Optional, Sequence
 
 from .coords import METERS_PER_STUD, STUDS_PER_METER, _mat3_mul, stk_hpr_to_rbx_matrix, stk_to_rbx_pos, stk_to_rbx_size
 from .kart_emit import (
@@ -26,7 +26,7 @@ from .kart_emit import (
     verify_submesh_outward_winding,
     write_glb_scene,
 )
-from .mesh_tiling import tile_oversized_submesh
+from .mesh_tiling import split_by_transparency, tile_oversized_submesh
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
 from .splat_baker import bake_decal_submesh, bake_splatting_submesh
@@ -351,6 +351,58 @@ LAP_LINE_GROUND_PROBE_UP_M = 6.0  # downward probe starts this far above the qua
 LAP_LINE_GROUND_MAX_DELTA_M = 8.0  # a hit further than this from the quad edge is another surface: keep the quad height
 
 
+LAP_LINE_MAX_WIDEN_M = 3.0  # most a synthesized lap line grows past each end of the first quad's start edge
+ROAD_PROBE_STEP_M = 0.25
+ROAD_PROBE_MAX_STEP_M = 0.3  # a height change above this between two probes is an edge or a wall, not the road
+ROAD_END_BAND_M = 1.5  # floor under a line end within this of the line's height is the road (banked roads)
+
+
+def road_reach(
+    probe: Callable[[float, float, float], Optional[float]],
+    start: Sequence[float],
+    direction: tuple[float, float],
+    cap: float = LAP_LINE_MAX_WIDEN_M,
+) -> float:
+    """Metres of continuous floor past ``start`` (STK x, y, z) along the XZ unit ``direction``, at most ``cap``.
+
+    ``probe(x, y_from, z)`` returns the highest floor at or below ``y_from``. 0 when ``start`` is not over the road."""
+    ground = probe(start[0], start[1] + ROAD_END_BAND_M, start[2])
+    if ground is None or abs(ground - start[1]) > ROAD_END_BAND_M:
+        return 0.0
+    y, reach, d = ground, 0.0, ROAD_PROBE_STEP_M
+    while d <= cap + 1e-9:
+        hit = probe(start[0] + direction[0] * d, y + 1.0, start[2] + direction[1] * d)
+        if hit is None or abs(hit - y) > ROAD_PROBE_MAX_STEP_M:
+            break
+        y, reach, d = hit, d, d + ROAD_PROBE_STEP_M
+    return reach
+
+
+def widen_lap_line_to_road(
+    p1: list[float], p2: list[float], track_tris: Sequence[tuple[Vec3, Vec3, Vec3, str]]
+) -> tuple[list[float], list[float]]:
+    """Grow a ground-snapped lap line to the edges of the drivable road.
+
+    STK's lap check is not a finite line: it accepts a kart anywhere on road within the first tenth of the track
+    (check_lap.cpp:L56-L75). A line only as wide as the first quad let a kart pass beside it (waphin: road 13.3 m,
+    line 12.2 m) and then no lap counted."""
+    dx, dz = p2[0] - p1[0], p2[2] - p1[2]
+    length = math.hypot(dx, dz)
+    if length < 1e-6:
+        return p1, p2
+    ux, uz = dx / length, dz / length
+
+    def probe(x: float, y_from: float, z: float) -> Optional[float]:
+        hit = _raycast_down_stk(x, y_from, z, track_tris)
+        return None if hit is None else hit[0]
+
+    out = []
+    for end, sign in ((p1, -1.0), (p2, 1.0)):
+        reach = road_reach(probe, end, (sign * ux, sign * uz))
+        out.append([round(end[0] + sign * ux * reach, 4), end[1], round(end[2] + sign * uz * reach, 4)])
+    return out[0], out[1]
+
+
 def snap_lap_line_to_ground(
     p1: list[float], p2: list[float], track_tris: Sequence[tuple[Vec3, Vec3, Vec3, str]]
 ) -> tuple[list[float], list[float]]:
@@ -404,6 +456,7 @@ def parse_scene_checkpoints(
             p2 = [round(v, 4) for v in quads[0][1]]
             if track_tris is not None and kind == "lap":
                 p1, p2 = snap_lap_line_to_ground(p1, p2, track_tris)
+                p1, p2 = widen_lap_line_to_road(p1, p2, track_tris)
         else:
             p1 = [0.0, 0.0, 0.0]
             p2 = [0.0, 0.0, 0.0]
@@ -872,6 +925,7 @@ def _export_spm_submeshes(
     mats: Optional[dict[str, Any]] = None,
     tex_search_dirs: Optional[Sequence[Path]] = None,
     tile_oversized: bool = False,
+    alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
 ) -> list[dict[str, Any]]:
     mesh = read_spm_mesh(spm_path)
     only_set = {t.lower() for t in only_textures} if only_textures is not None else None
@@ -910,9 +964,16 @@ def _export_spm_submeshes(
         sub_rbx = convert_submesh_to_rbx(baked_sub)
         verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=0.15)
 
-        tiles = tile_oversized_submesh(sub_rbx) if tile_oversized else [((0, 0, 0), sub_rbx)]
-        for cell, tile_rbx in tiles:
-            tile_suffix = f"_t{cell[0]}_{cell[1]}_{cell[2]}" if len(tiles) > 1 else ""
+        rows = alpha_rows(baked_tex or sub.texture_1) if alpha_rows is not None and sub_rbx.uv1 else None
+        pieces = split_by_transparency(sub_rbx, rows) if rows is not None else [("", False, sub_rbx)]
+        tiles = [
+            (cut_suffix, opaque_uvs, cell, tile, len(cells) > 1)
+            for cut_suffix, opaque_uvs, piece in pieces
+            for cells in [tile_oversized_submesh(piece) if tile_oversized else [((0, 0, 0), piece)]]
+            for cell, tile in cells
+        ]
+        for cut_suffix, opaque_uvs, cell, tile_rbx, tiled in tiles:
+            tile_suffix = cut_suffix + (f"_t{cell[0]}_{cell[1]}_{cell[2]}" if tiled else "")
             tile_name = part_name + tile_suffix
             bmin = tile_rbx.bbox_min_studs
             bmax = tile_rbx.bbox_max_studs
@@ -957,6 +1018,8 @@ def _export_spm_submeshes(
             if sub.uv1:
                 us, vs = [uv[0] for uv in sub.uv1], [uv[1] for uv in sub.uv1]
                 entry["uv_span"] = [round(max(us) - min(us), 4), round(max(vs) - min(vs), 4)]
+            if opaque_uvs:
+                entry["opaque_uvs"] = True  # never samples a non-opaque texel: not a cutout (addon_sync)
             if uniform_rgb is not None:
                 entry["vertex_color_rgb"] = uniform_rgb
             if tint_rgb is not None:
@@ -1026,6 +1089,7 @@ def export_track_glbs(
     assets_root: Optional[Path] = None,
     vcolor_tex_dir: Optional[Path] = None,
     snap_lap_line: bool = False,
+    alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
 ) -> dict[str, Any]:
     """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
 
@@ -1054,6 +1118,7 @@ def export_track_glbs(
         vcolor_tex_dir=vcolor_tex_dir,
         mats=mats,
         tex_search_dirs=tex_search_dirs,
+        alpha_rows=alpha_rows,
         tile_oversized=True,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
@@ -1087,7 +1152,7 @@ def export_track_glbs(
             if p.exists():
                 parts = _export_spm_submeshes(
                     p, out_glb_dir, prefix=aux_prefix, skip_textures=skip_tex if profile.material_culling else [],
-                    vcolor_tex_dir=vcolor_tex_dir, mats=mats, tex_search_dirs=tex_search_dirs,
+                    vcolor_tex_dir=vcolor_tex_dir, mats=mats, tex_search_dirs=tex_search_dirs, alpha_rows=alpha_rows,
                 )
                 for sp in parts:
                     sp["model"] = aux_spm
@@ -1114,6 +1179,7 @@ def export_track_glbs(
                     vcolor_tex_dir=vcolor_tex_dir,
                     mats=mats,
                     tex_search_dirs=tex_search_dirs,
+                    alpha_rows=alpha_rows,
                 )
                 for sp in parts:
                     sp["library_name"] = lname

@@ -269,3 +269,9 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 - **Decision:** when `online_assets.xml` arrives cut off, `addon_sync` reads the same server's complete `dl/xml/assets.xml` (legacy `http://addons` URLs rewritten to the live download host) before the cache, the snapshot or the repaired partial feed; `OnlineAddon` carries the community `rating`. `addon_audit.py` classifies every not-yet-allowlisted approved add-on (Ready / Needs review / Blocked) into `docs/addon-audit-report.md` and never edits the allowlist. *Add-on publish* takes `max_batch` (default `15`, was `5`).
 - **Why:** the primary feed lost about 70 % of the catalog to a server-side cut that no client change fixes, so only the ~526 first entries were ever visible; adding hundreds of add-ons by hand-checking each one is not reviewable, while the AGENTS.md texture gate and ToS gate stay human decisions; 15 add-ons fit the 90 minute job limit.
 - **Not changed:** the Add-Ons browser still renders every matching card at once (tabs + search, no paging); the DataStore entry is nowhere near its 4 MiB limit (measured in the audit report).
+
+## 41. Purge of five copyrighted kart ports; cutout split and lap fixes for add-ons (`addons_blocklist.json`, `mesh_tiling.split_by_transparency`, `CheckManager`)
+
+- **Purged:** `force`, `hotrod`, `iron-eagle`, `jalapeno`, `lightning` were copies of copyrighted vehicles that passed the metadata and license gates. They are removed from the allowlist, ledger, catalog, fallback and credits, their ids are in `blocked_ids`, and every `CrystalDaEevee` kart port now audits as REVIEW.
+- **Why:** a GPL `License.txt` in an archive says nothing about who owns the modelled vehicle; only a person looking at the model can tell.
+- **Add-on rendering and laps:** see the two 2026-12-12 entries in [divergences.md](divergences.md) (cutout split, lap line width, rescue clamp over the `other-ids` graph).

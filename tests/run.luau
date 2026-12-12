@@ -46,6 +46,7 @@ local suites = {
 	{ name = "AIController", tests = require("./AIController.spec") },
 	{ name = "Difficulty", tests = require("./Difficulty.spec") },
 	{ name = "FortmagmaLaps", tests = require("./FortmagmaLaps.spec") },
+	{ name = "CheckRescueGroups", tests = require("./CheckRescueGroups.spec") },
 	{ name = "MovablePropDamping", tests = require("./MovablePropDamping.spec") },
 	{ name = "AIRoutes", tests = require("./AIRoutes.spec") },
 	{ name = "LobbyState", tests = require("./LobbyState.spec") },
