@@ -17,6 +17,22 @@
       }
     },
     {
+      "addonId": "addon_a_tunnel_1",
+      "upstreamId": "a-tunnel_1",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "126657399245845",
+      "iconAssetId": "131874071155603",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:26:35Z",
+      "meta": {
+        "name": "A tunnel",
+        "designer": "lwswl",
+        "license": "CC-BY-SA-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_advanced_course",
       "upstreamId": "advanced-course",
       "type": "soccer",
@@ -129,6 +145,38 @@
       }
     },
     {
+      "addonId": "addon_bea_1",
+      "upstreamId": "bea_1",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "137958291673497",
+      "iconAssetId": "125327968634893",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:14:21Z",
+      "meta": {
+        "name": "Bea",
+        "designer": "Mtgames",
+        "license": "GPL",
+        "description": "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes."
+      }
+    },
+    {
+      "addonId": "addon_default_cube_v2",
+      "upstreamId": "default-cube-v2",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "102767376582167",
+      "iconAssetId": "93192036715686",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:14:58Z",
+      "meta": {
+        "name": "Default Cube V2",
+        "designer": "Polygonal",
+        "license": "CC-BY-3.0",
+        "description": "A more lively Default Cube.\r\nTrailer: https://youtu.be/rGMPekRU1go"
+      }
+    },
+    {
       "addonId": "addon_extreme_run",
       "upstreamId": "extreme-run",
       "type": "track",
@@ -142,6 +190,22 @@
         "designer": "skindoormimiz",
         "license": "GPL",
         "description": "All my \"failed\" tests in one track"
+      }
+    },
+    {
+      "addonId": "addon_fan",
+      "upstreamId": "fan",
+      "type": "soccer",
+      "revision": 4,
+      "modelAssetId": "76618798507788",
+      "iconAssetId": "",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:29:07Z",
+      "meta": {
+        "name": "Fan",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
+        "description": "Puck field with some bouncy fans"
       }
     },
     {
@@ -193,6 +257,38 @@
       }
     },
     {
+      "addonId": "addon_kate",
+      "upstreamId": "kate",
+      "type": "kart",
+      "revision": 5,
+      "modelAssetId": "100985444883856",
+      "iconAssetId": "72017617469309",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:15:55Z",
+      "meta": {
+        "name": "Kate",
+        "designer": "Omikron_6",
+        "license": "CC-BY-SA-4.0 + LGPL-3.0",
+        "description": "Kate is the Kate Text Editor's Mascot, by KDE.\r\nThe character was originally designed by Tyson Tan."
+      }
+    },
+    {
+      "addonId": "addon_katie",
+      "upstreamId": "katie",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "89557362611287",
+      "iconAssetId": "85285599802284",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:17:42Z",
+      "meta": {
+        "name": "Katie",
+        "designer": "3DMish | From TysonTan's Images.",
+        "license": "GPL",
+        "description": "Katie is a dragon girl, a Konqi's girl friend.\r\nShe is the mascot of the KDE women's project."
+      }
+    },
+    {
       "addonId": "addon_lava_claws",
       "upstreamId": "lava-claws",
       "type": "arena",
@@ -241,6 +337,22 @@
       }
     },
     {
+      "addonId": "addon_marine_remains",
+      "upstreamId": "marine-remains",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "89752947300343",
+      "iconAssetId": "80282453473337",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:32:17Z",
+      "meta": {
+        "name": "Marine Remains",
+        "designer": "skindoormimiz",
+        "license": "CC0 + CC-BY-4.0",
+        "description": "made under Wave's request"
+      }
+    },
+    {
       "addonId": "addon_millennial_stones",
       "upstreamId": "millennial-stones",
       "type": "arena",
@@ -273,6 +385,22 @@
       }
     },
     {
+      "addonId": "addon_owalkaz",
+      "upstreamId": "owalkaz",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "120810456791555",
+      "iconAssetId": "128958626956316",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:19:25Z",
+      "meta": {
+        "name": "Owalkaz",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "my first kart"
+      }
+    },
+    {
       "addonId": "addon_pipe_arena",
       "upstreamId": "pipe-arena",
       "type": "arena",
@@ -286,6 +414,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
+      }
+    },
+    {
+      "addonId": "addon_rollingbasketball",
+      "upstreamId": "rollingbasketball",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "77634765478137",
+      "iconAssetId": "85235760322758",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:19:57Z",
+      "meta": {
+        "name": "RollingBasketball",
+        "designer": "MRM5686",
+        "license": "CC-BY-SA-3.0",
+        "description": ""
       }
     },
     {
@@ -321,6 +465,22 @@
       }
     },
     {
+      "addonId": "addon_sand_playground",
+      "upstreamId": "sand-playground",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "106402342674788",
+      "iconAssetId": "102073658669222",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:36:36Z",
+      "meta": {
+        "name": "Sand Playground",
+        "designer": "P1ngvin",
+        "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
+        "description": "sand castle..."
+      }
+    },
+    {
       "addonId": "addon_sea_boardwalk",
       "upstreamId": "sea-boardwalk",
       "type": "track",
@@ -334,6 +494,22 @@
         "designer": "skindoormimiz and Wave",
         "license": "CC-BY-4.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_silly_glorbo",
+      "upstreamId": "silly-glorbo",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "73768705934600",
+      "iconAssetId": "89430041731419",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:20:53Z",
+      "meta": {
+        "name": "Silly Glorbo",
+        "designer": "Amy Lily",
+        "license": "CC-BY-4.0",
+        "description": "My first kart, a silly little alien!"
       }
     },
     {
@@ -401,6 +577,38 @@
       }
     },
     {
+      "addonId": "addon_usc74",
+      "upstreamId": "usc74",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "74228059416919",
+      "iconAssetId": "120598302996946",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:38:18Z",
+      "meta": {
+        "name": "USC74",
+        "designer": "skindoormimiz",
+        "license": "GPL",
+        "description": "The perfect track for skilled cheaters, it has infinite shortcuts! Not all of them will make you count the lap\r\n\r\nv2: lava rescue you"
+      }
+    },
+    {
+      "addonId": "addon_valles_marineris",
+      "upstreamId": "valles-marineris",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "76164627595687",
+      "iconAssetId": "76947967807528",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:39:03Z",
+      "meta": {
+        "name": "Valles Marineris",
+        "designer": "Everythingiscute",
+        "license": "CC-BY-SA-4.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_waphin",
       "upstreamId": "waphin",
       "type": "track",
@@ -430,6 +638,38 @@
         "designer": "3bOo_onT-Tapd0bq",
         "license": "CC-BY-SA-4.0",
         "description": "crazy!"
+      }
+    },
+    {
+      "addonId": "addon_xenia",
+      "upstreamId": "xenia",
+      "type": "kart",
+      "revision": 4,
+      "modelAssetId": "133637928414987",
+      "iconAssetId": "96470151428651",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:22:32Z",
+      "meta": {
+        "name": "Xenia",
+        "designer": "Massimo Gismondi",
+        "license": "CC-BY-SA-4.0",
+        "description": "This was an abandoned proposal as a Linux mascot back in the early days.\r\nNow Xenia is back racing directly from the 90s "
+      }
+    },
+    {
+      "addonId": "addon_yeti",
+      "upstreamId": "yeti",
+      "type": "kart",
+      "revision": 4,
+      "modelAssetId": "128302274121922",
+      "iconAssetId": "101956029896337",
+      "status": "published",
+      "updatedAt": "2026-12-13T01:25:11Z",
+      "meta": {
+        "name": "Yeti",
+        "designer": "Ingo Ruhnke, KartOym (redesign)",
+        "license": "GPL",
+        "description": "Yeti was removed in STK version 0.6.0 and I added textures and animationes.\r\nTrailer: https://youtu.be/p5VzrdV51Ck"
       }
     }
   ]

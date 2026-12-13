@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T23:36:12Z",
+  "updatedAt": "2026-12-13T01:39:03Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -102,6 +102,50 @@
       "description": "An astronaut racing in their big and shiny spacecraft."
     },
     {
+      "id": "addon_bea_1",
+      "type": "kart",
+      "name": "Bea",
+      "designer": "Mtgames",
+      "license": "GPL",
+      "revision": 3,
+      "modelAssetId": "137958291673497",
+      "iconAssetId": "125327968634893",
+      "description": "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes."
+    },
+    {
+      "id": "addon_default_cube_v2",
+      "type": "kart",
+      "name": "Default Cube V2",
+      "designer": "Polygonal",
+      "license": "CC-BY-3.0",
+      "revision": 2,
+      "modelAssetId": "102767376582167",
+      "iconAssetId": "93192036715686",
+      "description": ""
+    },
+    {
+      "id": "addon_kate",
+      "type": "kart",
+      "name": "Kate",
+      "designer": "Omikron_6",
+      "license": "CC-BY-SA-4.0 + LGPL-3.0",
+      "revision": 5,
+      "modelAssetId": "100985444883856",
+      "iconAssetId": "72017617469309",
+      "description": "Kate is the Kate Text Editor's Mascot, by KDE.\r\nThe character was originally designed by Tyson Tan."
+    },
+    {
+      "id": "addon_katie",
+      "type": "kart",
+      "name": "Katie",
+      "designer": "3DMish | From TysonTan's Images.",
+      "license": "GPL",
+      "revision": 3,
+      "modelAssetId": "89557362611287",
+      "iconAssetId": "85285599802284",
+      "description": "Katie is a dragon girl, a Konqi's girl friend.\r\nShe is the mascot of the KDE women's project."
+    },
+    {
       "id": "addon_liz",
       "type": "kart",
       "name": "Liz",
@@ -124,6 +168,61 @@
       "description": "Small and nimble, but heavy weight."
     },
     {
+      "id": "addon_owalkaz",
+      "type": "kart",
+      "name": "Owalkaz",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "120810456791555",
+      "iconAssetId": "128958626956316",
+      "description": "my first kart"
+    },
+    {
+      "id": "addon_rollingbasketball",
+      "type": "kart",
+      "name": "RollingBasketball",
+      "designer": "MRM5686",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "77634765478137",
+      "iconAssetId": "85235760322758",
+      "description": ""
+    },
+    {
+      "id": "addon_silly_glorbo",
+      "type": "kart",
+      "name": "Silly Glorbo",
+      "designer": "Amy Lily",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "73768705934600",
+      "iconAssetId": "89430041731419",
+      "description": "My first kart, a silly little alien!"
+    },
+    {
+      "id": "addon_xenia",
+      "type": "kart",
+      "name": "Xenia",
+      "designer": "Massimo Gismondi",
+      "license": "CC-BY-SA-4.0",
+      "revision": 4,
+      "modelAssetId": "133637928414987",
+      "iconAssetId": "96470151428651",
+      "description": "This was an abandoned proposal as a Linux mascot back in the early days.\r\nNow Xenia is back racing directly from the 90s "
+    },
+    {
+      "id": "addon_yeti",
+      "type": "kart",
+      "name": "Yeti",
+      "designer": "Ingo Ruhnke, KartOym (redesign)",
+      "license": "GPL",
+      "revision": 4,
+      "modelAssetId": "128302274121922",
+      "iconAssetId": "101956029896337",
+      "description": ""
+    },
+    {
       "id": "addon_advanced_course",
       "type": "soccer",
       "name": "Advanced Course",
@@ -144,6 +243,17 @@
       "modelAssetId": "73899478338856",
       "iconAssetId": "91740059792041",
       "description": "Upscaled version of Icy Field from the Rocker servers"
+    },
+    {
+      "id": "addon_fan",
+      "type": "soccer",
+      "name": "Fan",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
+      "revision": 4,
+      "modelAssetId": "76618798507788",
+      "iconAssetId": "",
+      "description": "Puck field with some bouncy fans"
     },
     {
       "id": "addon_kart_corner",
@@ -177,6 +287,17 @@
       "modelAssetId": "124782732025925",
       "iconAssetId": "110111417195418",
       "description": "I built this track with Blender. This track is my first Track in SuperTuxKart.\r\nRevision 3: new music and smooth normals activated"
+    },
+    {
+      "id": "addon_a_tunnel_1",
+      "type": "track",
+      "name": "A tunnel",
+      "designer": "lwswl",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "126657399245845",
+      "iconAssetId": "131874071155603",
+      "description": ""
     },
     {
       "id": "addon_altura_geohatia",
@@ -223,6 +344,17 @@
       "description": "All my \"failed\" tests in one track"
     },
     {
+      "id": "addon_marine_remains",
+      "type": "track",
+      "name": "Marine Remains",
+      "designer": "skindoormimiz",
+      "license": "CC0 + CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "89752947300343",
+      "iconAssetId": "80282453473337",
+      "description": "made under Wave's request"
+    },
+    {
       "id": "addon_roving_city",
       "type": "track",
       "name": "Roving City",
@@ -232,6 +364,17 @@
       "modelAssetId": "140273318213761",
       "iconAssetId": "118571589648219",
       "description": ""
+    },
+    {
+      "id": "addon_sand_playground",
+      "type": "track",
+      "name": "Sand Playground",
+      "designer": "P1ngvin",
+      "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
+      "revision": 2,
+      "modelAssetId": "106402342674788",
+      "iconAssetId": "102073658669222",
+      "description": "sand castle..."
     },
     {
       "id": "addon_sea_boardwalk",
@@ -276,6 +419,28 @@
       "modelAssetId": "140499261384592",
       "iconAssetId": "104639199439060",
       "description": "Jumps and shortcuts above the ice"
+    },
+    {
+      "id": "addon_usc74",
+      "type": "track",
+      "name": "USC74",
+      "designer": "skindoormimiz",
+      "license": "GPL",
+      "revision": 2,
+      "modelAssetId": "74228059416919",
+      "iconAssetId": "120598302996946",
+      "description": "The perfect track for skilled cheaters, it has infinite shortcuts! Not all of them will make you count the lap\r\n\r\nv2: lava rescue you"
+    },
+    {
+      "id": "addon_valles_marineris",
+      "type": "track",
+      "name": "Valles Marineris",
+      "designer": "Everythingiscute",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "76164627595687",
+      "iconAssetId": "76947967807528",
+      "description": ""
     },
     {
       "id": "addon_waphin",
