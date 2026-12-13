@@ -440,6 +440,13 @@ def local_skin_rows(rig: KartRig, submesh_index: int, skin: GlbSkin) -> list[tup
     return rows
 
 
+def static_skin_rows(skin: GlbSkin, count: int) -> list[tuple[tuple[int, ...], tuple[float, ...]]]:
+    """Rows binding `count` vertices to the static joint: geometry merged into a skinned part that has no rig of its
+    own (a speed-weighted object such as Kiki's tail) keeps its place while the rest of the part is animated."""
+    row = ((skin.global_joints.index(STATIC_JOINT), 0, 0, 0), (1.0, 0.0, 0.0, 0.0))
+    return [row] * count
+
+
 def pack_ibm(skin: GlbSkin) -> bytes:
     raw = bytearray()
     for m in skin.ibm:

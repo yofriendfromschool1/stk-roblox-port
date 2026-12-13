@@ -36,6 +36,7 @@ from .kart_skin import (
     SkeletonTable,
     analyze_rig,
     build_part_skin,
+    static_skin_rows,
     build_skeleton_table,
     has_unweighted,
     driver_pivot_of,
@@ -1511,8 +1512,12 @@ def convert_kart(
         """Skeleton for a part when any of its submeshes moves; fills `skin_rows` on the submeshes."""
         if rig is None:
             return None
-        origs = [orig_index_of[id(s)] for s in subs if id(s) in orig_index_of]
-        if len(origs) != len(subs) or not any(rig.submeshes[o].rigged for o in origs):
+        # Speed-weighted objects appended to the mesh (Kiki's tail) have no rig index. One of them sharing the
+        # driver's texture must not leave the whole driver unskinned: the eyes and hair turn with the head, so a
+        # static face shows them coming through its forehead.
+        matched = [(s, orig_index_of.get(id(s))) for s in subs]
+        origs = [o for _, o in matched if o is not None]
+        if not any(rig.submeshes[o].rigged for o in origs):
             return None
         if any((kart_id, s.texture_1.lower()) in STATIC_THIN_PARTS for s in subs):
             return None
@@ -1523,16 +1528,18 @@ def convert_kart(
         joint_set = rig.part_joint_set(origs)
         if not joint_set:
             return None
-        skin = build_part_skin(rig, joint_set, static=has_unweighted(rig, origs))
-        for s, o in zip(subs, origs):
-            s.skin_rows = local_skin_rows(rig, o, skin)
+        skin = build_part_skin(rig, joint_set, static=len(origs) != len(subs) or has_unweighted(rig, origs))
+        for s, o in matched:
+            s.skin_rows = (
+                local_skin_rows(rig, o, skin) if o is not None else static_skin_rows(skin, len(s.positions_studs))
+            )
         part_joint_sets[part_name] = joint_set
         if any(rig.submeshes[o].is_driver for o in origs):
             driver_part_names.append(part_name)
             driver_submesh_indices.extend(o for o in origs if rig.submeshes[o].is_driver)
         return skin
 
-    from .mesh_split import partition_by_material, split_by_triangle_limit  # it imports this module
+    from .mesh_split import merge_by_texture, partition_by_material, split_by_triangle_limit  # it imports this module
 
     def rename_part(old: str, names: list[str]) -> None:
         """The skeleton table keys parts by name: list every chunk of a split part under its joint set."""
@@ -1598,6 +1605,8 @@ def convert_kart(
 
     if driver_subs:
         driver_skin = skin_part("Driver", driver_subs)
+        if driver_skin is not None:
+            driver_subs = merge_by_texture(driver_subs)
         bins = partition_by_material(driver_subs, max_triangles) if max_triangles is not None else [driver_subs]
         names = ["Driver"] if len(bins) == 1 else [f"Driver_p{n}" for n in range(1, len(bins) + 1)]
         if len(bins) > 1:

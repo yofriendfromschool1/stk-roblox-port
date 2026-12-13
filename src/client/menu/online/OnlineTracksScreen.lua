@@ -10,6 +10,7 @@
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AddonClient = require("../../AddonClient")
 local ClassicSkin = require("../ClassicSkin")
 local OnlineGamepad = require("./OnlineGamepad")
 local OnlineNet = require("./OnlineNet")
@@ -21,6 +22,7 @@ local CatalogData = require(Shared.menu.CatalogData)
 local LobbyState = require(Shared.net.LobbyState)
 local MenuFlow = require(Shared.menu.MenuFlow)
 local MenuIcons = require(Shared.menu.MenuIcons)
+local OnlineTrackCells = require(Shared.menu.OnlineTrackCells)
 local OnlineLayoutMath = require(Shared.ui.OnlineLayoutMath)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 local VoteResolver = require(Shared.net.VoteResolver)
@@ -37,22 +39,14 @@ export type Handle = {
 local VOTE_ROW_HEIGHT = 44
 local IDLE_BANNER = "If all players vote the same track, laps, and direction, the race starts in 5 seconds!"
 
-type TrackCell = { id: string, name: string, image: string }
-
-local function trackCells(candidates: { string }): { TrackCell }
-	local out: { TrackCell } = {}
-	for _, id in ipairs(candidates) do
-		if id == MenuFlow.RANDOM_TRACK_ID then
-			table.insert(out, { id = id, name = "Random Track", image = MenuIcons.RandomKart })
-		else
-			for _, entry in ipairs(CatalogData.tracks) do
-				if entry.id == id then
-					table.insert(out, { id = id, name = entry.name, image = entry.screenshotId })
-				end
-			end
-		end
-	end
-	return out
+local function trackCells(candidates: { string }): { OnlineTrackCells.Cell }
+	return OnlineTrackCells.build(
+		candidates,
+		CatalogData.tracks,
+		AddonClient.get().catalog,
+		MenuFlow.RANDOM_TRACK_ID,
+		MenuIcons.RandomKart
+	)
 end
 
 function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave: () -> ()): Handle
@@ -578,6 +572,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	end
 
 	local heartbeat: RBXScriptConnection? = nil
+	local unbindAddons: (() -> ())? = nil
 	local unbindBack: (() -> ())? = nil
 	return {
 		show = function()
@@ -586,6 +581,18 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			end
 			if heartbeat == nil then
 				heartbeat = RunService.Heartbeat:Connect(updateTimer)
+			end
+			-- Add-on names and thumbnails arrive with the server catalog; redraw when it does.
+			if unbindAddons == nil then
+				unbindAddons = AddonClient.onChanged(function()
+					lastVotesKey = ""
+					renderGrid(true)
+					local current = snap
+					if current ~= nil then
+						renderVotes(current)
+					end
+				end)
+				task.spawn(AddonClient.refresh, false)
 			end
 			renderGrid(true)
 			local s = snap
@@ -602,6 +609,10 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			if heartbeat ~= nil then
 				heartbeat:Disconnect()
 				heartbeat = nil
+			end
+			if unbindAddons ~= nil then
+				unbindAddons()
+				unbindAddons = nil
 			end
 		end,
 		tick = updateTimer,

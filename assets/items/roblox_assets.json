@@ -290,5 +290,19 @@
         }
       }
     }
+  },
+  "pickupMarkers": {
+    "icon-bonus-box.png": {
+      "decalId": "128048344622372",
+      "imageId": "rbxassetid://98952078401616"
+    },
+    "icon-nitro-big.png": {
+      "decalId": "114307898106626",
+      "imageId": "rbxassetid://80355886312816"
+    },
+    "icon-nitro-small.png": {
+      "decalId": "100051652826042",
+      "imageId": "rbxassetid://97531235847642"
+    }
   }
 }

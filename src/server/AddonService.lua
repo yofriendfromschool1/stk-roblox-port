@@ -80,6 +80,7 @@ local kartTemplates: { [string]: Instance } = {}
 local runtimeRemote: RemoteEvent? = nil
 
 local dataRegistered: { [string]: boolean } = {}
+local listedTracks: { [string]: boolean } = {} -- add-on ids listCatalogTrack put in the menu catalog
 
 local function dropRuntime(id: string)
 	dataRegistered[id] = nil
@@ -199,6 +200,9 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 			-- The placeholder CFrame already carries the 180-degree glb-import turn (addon_sync.py FLIP_Y180).
 			mesh.CFrame = placeholder.CFrame
 			local plan = AddonVisualPlan.build(placeholder:GetAttributes(), imageResolver)
+			if plan.transparency ~= nil then
+				mesh.Transparency = plan.transparency
+			end
 			if plan.propScale ~= nil then
 				mesh.Size = mesh.Size * Vector3.new(plan.propScale.x, plan.propScale.y, plan.propScale.z)
 			end
@@ -541,7 +545,23 @@ function AddonService.listCatalogTrack(addonId: any): boolean
 	if not AddonRegistry.isRegistered(entry.id) then
 		AddonRegistry.registerTrack(entry, 3)
 	end
+	listedTracks[entry.id] = true
 	return true
+end
+
+-- No yield. Lists every catalog track, arena and soccer field, so an online vote offers all of them; the winner
+-- is loaded and streamed to every client by prepareForRace. Ones the catalog has since retracted are dropped.
+function AddonService.listCatalogTracks()
+	local current: { [string]: boolean } = {}
+	for _, entry in ipairs(AddonCatalog.trackEntries(holder.merged)) do
+		current[entry.id] = AddonService.listCatalogTrack(entry.id)
+	end
+	for id in listedTracks do
+		if not current[id] then
+			listedTracks[id] = nil
+			AddonRegistry.unregister(id)
+		end
+	end
 end
 
 function AddonService.releaseRace(trackId: string)

@@ -7,7 +7,7 @@
 -- Two paths share one state machine (KartAnimMath):
 --   * skeleton: parts exported with real Roblox `Bone`s (tools/stk2rbx/kart_skin.py) are posed by
 --     `KartSkeletonMath` every frame (`Bone.Transform`), so head, arms, steering wheel and tail follow STK's own
---     skinned animation. The hit / boost / look-back / landing overlays move the driver parts as one rigid group.
+--     skinned animation. The hit / boost / landing overlays move the driver parts as one rigid group.
 --   * rigid fit (fallback): kart parts without bones (a hydration failure, a stale add-on) are moved as one rigid piece
 --     per sampled frame (KartAnimData), as before.
 -- docs/decisions.md "Kart skeleton animation" and docs/divergences.md "Kart driver / steering animation".
@@ -32,7 +32,6 @@ export type Input = {
 	finished: boolean,
 	rank: number, -- 1-based position, used once to decide win / lose at the finish
 	numKarts: number,
-	lookBack: boolean,
 	hit: boolean,
 }
 
@@ -230,7 +229,7 @@ local function createSkeleton(model: Model, key: string): (Skeleton?, { [BasePar
 		return nil, {}, nil
 	end
 
-	-- The overlays (lean, boost, look-back, hit, landing) move the driver parts as one rigid group about its pivot.
+	-- The overlays (lean, boost, hit, landing) move the driver parts as one rigid group about its pivot.
 	local partGroup: { [BasePart]: string } = {}
 	local groups: { [string]: KartAnimMath.Group } = {}
 	local driver = data.driver
@@ -460,7 +459,6 @@ function KartAnimator.update(
 		finished = finished == true,
 		finishedAsWinner = KartAnimMath.finishWins(rank, numKarts),
 		nitro = nitro,
-		lookBack = input ~= nil and input.lookBack,
 		hit = input ~= nil and input.hit,
 	}, stepDt)
 	an.steps += 1

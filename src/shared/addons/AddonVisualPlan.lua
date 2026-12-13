@@ -12,6 +12,7 @@ export type Plan = {
 	wantsTexture: boolean,
 	roughnessUrl: string?,
 	alphaTransparency: boolean,
+	transparency: number?, -- extra Part.Transparency of a water surface
 	doubleSided: boolean,
 	glow: boolean, -- a zipper pad: bright Neon material (STK draws it with the `ziplight` gloss/emission map)
 	flat: { r: number, g: number, b: number }?, -- tint used only when imageUrl == ""
@@ -48,6 +49,9 @@ function AddonVisualPlan.build(attrs: { [string]: any }, resolver: AddonImage.Re
 			then "rbxassetid://" .. rough
 			else nil,
 		alphaTransparency = attrs.AlphaMode == 1,
+		transparency = if type(attrs.SurfaceTransparency) == "number"
+			then math.clamp(attrs.SurfaceTransparency, 0, 1)
+			else nil,
 		doubleSided = attrs.DoubleSided == true,
 		glow = attrs.Zipper == true,
 		flat = nil,

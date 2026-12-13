@@ -78,8 +78,9 @@ end
 
 local DIM_MIN, DIM_MAX = 0.3, 3.0 -- metres; mirrors addon_sync.KART_DIM_LIMITS
 
--- Hitbox from the converter's `kartData.dims` (chassis bounds, abstract_kart.cpp:L119-L140; cogShiftY is half the
--- height in every official_karts.xml row). Anything malformed returns nil and the standard kart box stays.
+-- Hitbox from the converter's `kartData.dims` (chassis bounds, abstract_kart.cpp:L119-L140). cogShiftY is half the
+-- height, a tall kart's height first capped against its length (kart_properties.cpp:L363-L373): without the cap the
+-- wheels attach above the kart origin and a tall kart rides sunk into the road. Anything malformed returns nil.
 function AddonRegistry.dimsFromKartData(kartData: any): KartTuning.KartDimensions?
 	local d = if type(kartData) == "table" then kartData.dims else nil
 	if type(d) ~= "table" then
@@ -93,7 +94,8 @@ function AddonRegistry.dimsFromKartData(kartData: any): KartTuning.KartDimension
 		return nil
 	end
 	w, h, l = math.clamp(w, DIM_MIN, DIM_MAX), math.clamp(h, DIM_MIN, DIM_MAX), math.clamp(l, DIM_MIN, DIM_MAX)
-	return { width = w, height = h, length = l, cogShiftY = h * 0.5 }
+	local cogShiftY = math.min(h, KartTuning.chassis.maxHeightToLengthRatio * l) * 0.5
+	return { width = w, height = h, length = l, cogShiftY = cogShiftY }
 end
 
 function AddonRegistry.registerKart(entry: AddonCatalog.AddonEntry, kartType: string, dims: KartTuning.KartDimensions?)

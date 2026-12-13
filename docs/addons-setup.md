@@ -15,6 +15,7 @@ the main menu's Add-Ons screen; no republish of the place is needed.
    `{"addons": {"some-track": {"tos_verified": true, "license": "CC-BY-SA 4.0", "auto_update": true}}}`.
    `license` is required when upstream left it empty. `auto_update` lets later revisions publish without a new review.
    `"skip_icon": true` uploads no thumbnail, for an add-on whose only offending image is its screenshot.
+   `"icon_file": "<repo path>"` uploads that image as the thumbnail instead (see `tools/stk2rbx/render_arena_thumbnail.py`).
 3. **Publish** (`.github/workflows/addon-publish.yml`, on a push to `main` touching the allowlist, or manually):
    uploads textures, meshes and the Model, updates `assets/addons_ledger.json` / `addons_catalog.json` /
    `src/shared/addons/AddonCatalogFallback.lua` / `assets/CREDITS.md`, and pushes the catalog to the DataStore

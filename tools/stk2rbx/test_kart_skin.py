@@ -488,5 +488,31 @@ class TestStaticThinParts(unittest.TestCase):
         self.assertNotIn('["Body_4"]', skel)
 
 
+class MergedDriverSkin(unittest.TestCase):
+    """Kiki: a speed-weighted tail shares the body texture, so it joins the driver part without a rig of its own."""
+
+    def test_the_unrigged_submesh_is_static_and_the_part_is_one_primitive(self) -> None:
+        from tools.stk2rbx.kart_emit import RbxSubmeshGeom
+        from tools.stk2rbx.mesh_split import merge_by_texture
+
+        def sub(tex: str, rows: list) -> RbxSubmeshGeom:
+            pts = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)]
+            return RbxSubmeshGeom(tex, "", pts, [(0.0, 0.0, 1.0)] * 3, [(0.0, 0.0)] * 3, [0, 1, 2], (0, 0, 0), (1, 1, 0), rows)
+
+        skin = ks.GlbSkin(global_joints=[4, ks.STATIC_JOINT], names=["Head", "Static"], parents=[-1, -1], rest_loc=[(0, 0, 0)] * 2, rest_rot=[(0, 0, 0, 1)] * 2, ibm=[None, None])
+        tail = ks.static_skin_rows(skin, 3)
+        self.assertEqual(tail, [((1, 0, 0, 0), (1.0, 0.0, 0.0, 0.0))] * 3)
+        merged = merge_by_texture([sub("body.png", [((0, 0, 0, 0), (1.0, 0.0, 0.0, 0.0))] * 3), sub("body.png", tail)])
+        self.assertEqual(len(merged), 1, "the importer makes one MeshPart per primitive")
+        self.assertEqual(len(merged[0].skin_rows), 6)
+        self.assertEqual(merged[0].indices_rbx, [0, 1, 2, 3, 4, 5])
+
+    def test_committed_kiki_skeleton_moves_the_face_with_the_eyes(self) -> None:
+        text = (Path(__file__).resolve().parents[2] / "src/shared/kart/skeleton/kiki.lua").read_text(encoding="utf-8")
+        head = next(i for i, line in enumerate(text.split("joints = {")[1].splitlines()[1:], 1) if '"Head"' in line)
+        driver = text.split('["Driver"] = {')[1].split("}")[0]
+        self.assertIn(head, [int(n) for n in driver.split(",")])
+
+
 if __name__ == "__main__":
     unittest.main()

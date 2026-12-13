@@ -495,7 +495,8 @@ class KartAddonConversion(unittest.TestCase):
             kd = res.metadata["kartData"]
             self.assertEqual(kd["kartType"], "heavy")
             self.assertEqual(set(kd["dims"]), {"width", "height", "length", "cogShiftY"})
-            self.assertAlmostEqual(kd["dims"]["cogShiftY"], kd["dims"]["height"] / 2, places=3)
+            tall = min(kd["dims"]["height"], 0.6 * kd["dims"]["length"])  # kart_properties.cpp:L363-L373
+            self.assertAlmostEqual(kd["dims"]["cogShiftY"], tall / 2, places=3)
             self.assertGreater(kd["dims"]["length"], kd["dims"]["width"])
             roles = {v["name"]: v["attrs"]["KartRole"] for v in res.visuals}
             self.assertEqual(sorted(r for r in roles.values() if r == "wheel"), ["wheel"] * 4)
@@ -2347,6 +2348,96 @@ class AddonAuditClassifier(unittest.TestCase):
         src = (REPO / "tools" / "stk2rbx" / "addon_audit.py").read_text(encoding="utf-8")
         self.assertNotIn("addons_allowlist.json\", \"w", src)
         self.assertNotRegex(src, r"write_json\([^)]*allowlist")
+
+
+class WaveThreePlaytestFixes(unittest.TestCase):
+    def addon(self, upstream: str, kind: str = "track") -> a.OnlineAddon:
+        return a.OnlineAddon(upstream, kind, upstream, "Ada", 1, 7, "f", "", 321, "CC0", "", 0)
+
+    def test_water_surface_planes_have_no_collision(self) -> None:
+        from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+        from tools.stk2rbx.track_emit import collision_submeshes
+        from tools.stk2rbx.track_profiles import get_profile
+
+        verts, idx = build_box_geometry((0.0, 0.0, 0.0), (10.0, 1.0, 10.0), (0.0, 0.0, 0.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            track = Path(tmp) / "pool"
+            track.mkdir()
+            write_spmn(track / "pool_track.spm", [SpmSubmesh(n, verts, idx) for n in ("bed.png", "sea2.png", "lava.png")])
+            (track / "materials.xml").write_text(
+                '<materials><material name="sea2.png" surface="Y" shader="displace"/>'
+                '<material name="lava.png" surface="Y" reset="Y"/></materials>',
+                encoding="utf-8",
+            )
+            scene = ET.fromstring('<scene><track model="pool_track.spm"/></scene>')
+            textures = [m for _, m in collision_submeshes(track, scene, get_profile("pool"), None)]
+        self.assertNotIn("sea2.png", textures, "STK drives through a water surface (track.cpp:L1088-L1095)")
+        self.assertIn("bed.png", textures)
+        self.assertIn("lava.png", textures, "a surface that rescues the kart keeps its trigger")
+
+    def test_water_surface_is_drawn_clear(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "materials.xml").write_text(
+                '<materials><material name="sea2.png" surface="Y" shader="displace"/>'
+                '<material name="glass.png" shader="displace"/></materials>',
+                encoding="utf-8",
+            )
+            ctx = a.VisualContext(root, None, REPO, a.ConversionResult(True, "addon_x", "track"))
+            for tex in ("sea2.png", "glass.png"):
+                sp = {"texture_1": tex, "part_name": tex, "size_studs": [10.0, 0.1, 10.0], "triangle_count": 2}
+                ctx.add(sp, tex, [0.0, 0.0, 0.0], a.IDENTITY_MAT3)
+        clear = [v["attrs"].get("SurfaceTransparency") for v in ctx.res.visuals]
+        self.assertEqual(clear, [a.WATER_SURFACE_TRANSPARENCY, None])
+
+    def test_sand_playground_lap_line_reaches_higher_without_moving(self) -> None:
+        line = {"id": 0, "kind": "lap", "otherIds": [1], "sameGroup": [0], "p1": (1.0, 2.0, 3.0), "p2": (4.0, 2.0, 3.0)}
+        check = {**line, "id": 1, "kind": "activate"}
+        report = {
+            "voidResetYMeters": -10, "startTransforms": [], "minimapBounds": {}, "drivelineQuadCenters": [],
+            "checkpoints": [line, check],
+        }
+        out = a.report_to_track_data(report, self.addon("sand-playground"), None, "", None)["checkpoints"]
+        self.assertEqual(out[0]["overHeight"], 20.0)
+        self.assertEqual(out[0]["p1"], {"x": 1.0, "y": 2.0, "z": 3.0})
+        self.assertNotIn("overHeight", out[1])
+        other = a.report_to_track_data(report, self.addon("sand-run"), None, "", None)["checkpoints"]
+        self.assertNotIn("overHeight", other[0])
+
+    def test_fan_bouncing_box_becomes_updrafts_at_the_end_of_the_object_list(self) -> None:
+        data = {"trackObjects": [{"id": "Air", "kind": "mover"}, {"id": "blades", "kind": "visual"}]}
+        a.apply_updrafts("fan", data)
+        self.assertEqual([o["id"] for o in data["trackObjects"]], ["blades", "updraft_1", "updraft_2"])
+        for zone in data["trackObjects"][1:]:
+            x, half_x = abs(zone["pos"][0]), zone["half"][0]
+            self.assertAlmostEqual(x - half_x, 27.6, places=6)  # the pit under the grate (air.spm)
+            self.assertAlmostEqual(x + half_x, 45.0, places=6)
+            self.assertGreater(zone["accel"], 9.80665, "weaker than gravity would lift nothing")
+        untouched = {"trackObjects": [{"id": "Air"}]}
+        a.apply_updrafts("tiny", untouched)
+        self.assertEqual(untouched["trackObjects"], [{"id": "Air"}])
+
+    def test_fan_has_a_committed_thumbnail_that_replaces_the_screenshot(self) -> None:
+        rule = json.loads((REPO / "assets" / "addons_allowlist.json").read_text(encoding="utf-8"))["addons"]["fan"]
+        self.assertTrue(rule["skip_icon"])
+        self.assertTrue((REPO / rule["icon_file"]).read_bytes().startswith(b"\x89PNG"))
+        addon = self.addon("fan")
+        cls = a.classify([addon], {"addons": []}, {"addons": {"fan": rule}}, BLOCKLIST)
+        self.assertEqual((cls[0].skip_icon, cls[0].icon_file), (True, rule["icon_file"]))
+
+    def test_tall_kart_shift_and_tyre_clearance(self) -> None:
+        report = {"body_driver_combined_bounds_studs": {"truncated_3dp": [0.712, 1.102, 1.188]}}
+        self.assertAlmostEqual(a._kart_hitbox(report)["cogShiftY"], 0.6 * 1.188 / 2, places=3)
+        visuals = [
+            {"center": [0.0, 0.0746, 0.4], "size": [0.1, 0.26, 0.26], "attrs": {"KartRole": "wheel", "LocalPosY": 0.0746, "WheelOriginY": 0.0746}},
+            {"center": [0.0, 0.5, 0.0], "size": [0.7, 1.0, 1.1], "attrs": {"KartRole": "body", "LocalPosY": 0.5}},
+        ]
+        lift = a.lift_to_wheel_clearance(visuals)
+        self.assertAlmostEqual(lift, 0.13 - 0.0746)
+        self.assertAlmostEqual(visuals[0]["center"][1] - 0.13, 0.0)
+        self.assertAlmostEqual(visuals[1]["attrs"]["LocalPosY"], 0.5 + lift)
+        self.assertAlmostEqual(visuals[0]["attrs"]["WheelOriginY"], 0.0746 + lift)
+        self.assertEqual(a.lift_to_wheel_clearance(visuals), 0.0, "already clear: nothing moves")
 
 
 if __name__ == "__main__":

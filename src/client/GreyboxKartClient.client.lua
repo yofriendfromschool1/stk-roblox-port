@@ -1191,7 +1191,6 @@ local function syncRemoteKarts(
 			{
 				finished = (rk.finishTick or -1) >= 0,
 				rank = rk.rank or 1,
-				lookBack = false,
 				hit = rk.isExploding == true,
 			}
 		)
@@ -2223,7 +2222,6 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		{
 			finished = localState.race.raceFinished,
 			rank = lastLocalRank,
-			lookBack = lookBack,
 			hit = localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION,
 		}
 	)

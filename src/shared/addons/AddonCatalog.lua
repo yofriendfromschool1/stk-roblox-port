@@ -177,6 +177,17 @@ function AddonCatalog.merge(fallback: Catalog?, live: Catalog?): Catalog
 	return { version = AddonCatalog.SCHEMA_VERSION, updatedAt = updatedAt, addons = addons }
 end
 
+-- Every add-on that is a place to play (race track, battle arena, soccer field), in catalog order.
+function AddonCatalog.trackEntries(catalog: Catalog): { AddonEntry }
+	local out: { AddonEntry } = {}
+	for _, entry in ipairs(catalog.addons) do
+		if entry.type ~= "kart" then
+			table.insert(out, entry)
+		end
+	end
+	return out
+end
+
 function AddonCatalog.find(catalog: Catalog, id: string): AddonEntry?
 	for _, entry in ipairs(catalog.addons) do
 		if entry.id == id then

@@ -30,6 +30,9 @@ local state: State = {
 }
 local listeners: { () -> () } = {}
 local bound = false
+-- Tracks the server streamed in (another player's pick, or an online vote). They stay registered while this
+-- client plays on them, installed or not; the select screens only card the installed ones.
+local streamed: { [string]: boolean } = {}
 
 local function remotes(): Instance?
 	return ReplicatedStorage:FindFirstChild("OpenKartRemotes") or ReplicatedStorage:WaitForChild("OpenKartRemotes", 10)
@@ -66,7 +69,7 @@ local function syncRegistry()
 			else
 				AddonRegistry.registerTrack(entry, 3)
 			end
-		elseif not wanted and AddonRegistry.isRegistered(entry.id) then
+		elseif not wanted and AddonRegistry.isRegistered(entry.id) and not streamed[entry.id] then
 			TrackRegistry.unregisterDynamic(entry.id)
 			AddonRegistry.unregister(entry.id)
 		end
@@ -90,6 +93,7 @@ local function applyRuntime(payload: any)
 			payload.arenaData.trackId = entry.id
 			ArenaData.registerDynamic(entry.id, payload.arenaData)
 		end
+		streamed[entry.id] = true
 		AddonRegistry.registerTrack(entry, tonumber(payload.trackData.defaultLaps) or 3)
 	elseif payload.kind == "kart" and type(payload.kartData) == "table" then
 		AddonRegistry.registerKart(

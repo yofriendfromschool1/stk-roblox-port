@@ -87,6 +87,15 @@ def _concat(subs: Sequence[RbxSubmeshGeom]) -> RbxSubmeshGeom:
     )
 
 
+def merge_by_texture(subs: Sequence[RbxSubmeshGeom]) -> list[RbxSubmeshGeom]:
+    """One primitive per texture, in first-use order. Roblox's importer makes a separate MeshPart out of every
+    primitive of a skinned mesh, and only the first one is used."""
+    by_texture: dict[str, list[RbxSubmeshGeom]] = {}
+    for s in subs:
+        by_texture.setdefault(s.texture_1, []).append(s)
+    return [_concat(group) for group in by_texture.values()]
+
+
 def partition_by_material(subs: Sequence[RbxSubmeshGeom], max_triangles: int) -> list[list[RbxSubmeshGeom]]:
     """Split a multi-submesh part (a kart driver or wheel) into parts of at most ``max_triangles``.
 

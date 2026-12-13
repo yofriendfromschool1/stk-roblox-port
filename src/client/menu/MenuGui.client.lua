@@ -1449,7 +1449,8 @@ local function syncAddonEntries()
 	local nextOrder = 500
 	local seenTracks: { [string]: boolean } = {}
 	for _, track in ipairs(CatalogData.tracks) do
-		if (track :: any).addon == true then
+		-- A track streamed for an online race is registered without being installed; it gets no card.
+		if (track :: any).addon == true and AddonClient.get().installed[track.id] == true then
 			seenTracks[track.id] = true
 			local existingCard: TextButton? = trackCards[track.id]
 			if existingCard == nil then
@@ -1489,6 +1490,7 @@ local function syncAddonEntries()
 	refreshKartGridFilter()
 end
 AddonRegistry.onChanged(syncAddonEntries)
+AddonClient.onChanged(syncAddonEntries) -- installing a track that is already streamed changes no registration
 task.spawn(AddonClient.refresh, false) -- installed add-ons join the select screens without opening the browser
 
 local randomTile = Instance.new("TextButton")

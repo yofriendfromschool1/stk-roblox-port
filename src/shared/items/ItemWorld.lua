@@ -108,6 +108,11 @@ local function returnTicksForType(itemType: ItemType, isBattle: boolean): number
 	return ticks
 end
 
+-- Ticks a collected item stays away (ItemState::collected, item.cpp:L136-L182).
+function ItemWorld.returnTicks(itemType: ItemType, isBattle: boolean): number
+	return returnTicksForType(itemType, isBattle)
+end
+
 function ItemWorld.createEmpty(modeName: string?): ItemWorldState
 	local resolvedMode = modeName or "NORMAL_RACE"
 	local modeInfo = (ItemTuning.modes :: any)[resolvedMode] or ItemTuning.modes.NORMAL_RACE

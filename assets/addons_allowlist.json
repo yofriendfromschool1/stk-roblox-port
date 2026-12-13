@@ -205,7 +205,8 @@
       "tos_verified": true,
       "license": "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
       "auto_update": true,
-      "skip_icon": true
+      "skip_icon": true,
+      "icon_file": "assets/source/addons/fan_thumbnail.png"
     },
     "yeti": {
       "tos_verified": true,

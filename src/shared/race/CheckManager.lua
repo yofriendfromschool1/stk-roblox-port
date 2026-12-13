@@ -54,7 +54,7 @@ function CheckManager.crossesCheckLine(
 	chk: TrackRegistry.CheckpointSpec
 ): boolean
 	local minY = math.min(chk.p1.y, chk.p2.y) - UNDER_MIN_HEIGHT_M
-	local maxY = math.max(chk.p1.y, chk.p2.y) + OVER_MIN_HEIGHT_M
+	local maxY = math.max(chk.p1.y, chk.p2.y) + (chk.overHeight or OVER_MIN_HEIGHT_M)
 	if (oldY < minY and newY < minY) or (oldY > maxY and newY > maxY) then
 		return false
 	end

@@ -55,6 +55,7 @@ export type WorldQuery = {
 	raycast: (origin: Vec3, dir: Vec3, length: number) -> RayHit?,
 	sweepChassis: ((center: Vec3, rot: Quat, halfExtents: Vec3, delta: Vec3) -> SweepHit?)?,
 	checkChassisOverlap: ((center: Vec3, rot: Quat, halfExtents: Vec3) -> boolean)?,
+	updraft: ((pos: Vec3, vel: Vec3, dt: number) -> ())?, -- rising air adds to vel.y (TrackObjectWorld)
 }
 
 export type KartInput = {
@@ -2292,6 +2293,9 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 		state.linVel.z -= effectiveGravityUp.z * gravity * dt
 	else
 		state.linVel.y -= gravity * dt
+	end
+	if worldQuery.updraft ~= nil then
+		worldQuery.updraft(state.pos, state.linVel, dt)
 	end
 
 	if numGrounded == 0 then

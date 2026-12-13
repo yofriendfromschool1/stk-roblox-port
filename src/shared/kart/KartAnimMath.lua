@@ -25,7 +25,6 @@ export type Mode = "drive" | "jump" | "win" | "lose"
 
 export type Overlay = {
 	boost: number, -- 0..1
-	lookBack: number, -- 0..1
 	lean: number, -- signed roll amount, radians (positive = right side down)
 	hitKick: number, -- decaying kick amplitude 0..1
 	hitTime: number,
@@ -60,7 +59,6 @@ export type StepInput = {
 	finished: boolean,
 	finishedAsWinner: boolean,
 	nitro: boolean,
-	lookBack: boolean,
 	hit: boolean, -- exploding / squashed / plunger / rescue
 }
 
@@ -74,8 +72,6 @@ KartAnimMath.LEAN_DRIFT_RAD = math.rad(2.5) -- per skid tier, capped at 3 tiers
 KartAnimMath.BOOST_PITCH_RAD = math.rad(7)
 KartAnimMath.BOOST_ATTACK_TAU = 0.08
 KartAnimMath.BOOST_RELEASE_TAU = 0.3
-KartAnimMath.LOOKBACK_YAW_RAD = math.rad(35)
-KartAnimMath.LOOKBACK_TAU = 0.08
 KartAnimMath.HIT_KICK_ROLL_RAD = math.rad(14)
 KartAnimMath.HIT_KICK_PITCH_RAD = math.rad(-10)
 KartAnimMath.HIT_HOLD_PITCH_RAD = math.rad(-6)
@@ -337,7 +333,6 @@ function KartAnimMath.newState(anim: KartAnim?): State
 		blendLeft = 0,
 		overlay = {
 			boost = 0,
-			lookBack = 0,
 			lean = 0,
 			hitKick = 0,
 			hitTime = 0,
@@ -375,7 +370,6 @@ local function stepOverlay(state: State, input: StepInput, dt: number)
 		if input.nitro then KartAnimMath.BOOST_ATTACK_TAU else KartAnimMath.BOOST_RELEASE_TAU,
 		dt
 	)
-	o.lookBack = expApproach(o.lookBack, if input.lookBack then 1 else 0, KartAnimMath.LOOKBACK_TAU, dt)
 
 	local speedScale = clamp(math.abs(input.speedMps) / 10, 0, 1)
 	local steer = clamp(state.steer, -1, 1)
@@ -500,10 +494,9 @@ function KartAnimMath.step(state: State, anim: KartAnim, input: StepInput, dt: n
 
 		-- 3. overlays (driver only: the wheel only follows STK's own animation)
 		local px, py, pz = group.pivot[1], group.pivot[2], group.pivot[3]
-		local pitch, yaw, roll, dy = 0, 0, 0, 0
+		local pitch, roll, dy = 0, 0, 0
 		if name == "driver" then
 			pitch = KartAnimMath.BOOST_PITCH_RAD * o.boost
-			yaw = KartAnimMath.LOOKBACK_YAW_RAD * o.lookBack
 			roll = -o.lean
 			dy = o.landY
 			if o.hitKick > 0 then
@@ -519,7 +512,7 @@ function KartAnimMath.step(state: State, anim: KartAnim, input: StepInput, dt: n
 				roll += r
 			end
 		end
-		local ox, oy, oz, ow = eulerQuat(pitch, yaw, roll)
+		local ox, oy, oz, ow = eulerQuat(pitch, 0, roll)
 		-- final(x) = O(C(x)) with O(x) = Ro (x - P) + P + (0, dy, 0)
 		local fx, fy, fz, fw = qmul(ox, oy, oz, ow, base[1], base[2], base[3], base[4])
 		local rx, ry, rz = qrotate(ox, oy, oz, ow, base[5] - px, base[6] - py, base[7] - pz)

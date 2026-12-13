@@ -25,7 +25,6 @@ local function input(overrides: { [string]: any }?): KartAnimMath.StepInput
 		finished = false,
 		finishedAsWinner = false,
 		nitro = false,
-		lookBack = false,
 		hit = false,
 	}
 	for k, v in overrides or {} do
@@ -270,7 +269,7 @@ return {
 		end,
 	},
 	{
-		name = "overlays: boost leans back, look-back yaws, hit kicks then decays, driver only",
+		name = "overlays: boost leans back, look-back is ignored, hit kicks then decays, driver only",
 		fn = function()
 			local boost = KartAnimMath.newState(tux)
 			run(boost, input({ nitro = true }), 0.6)
@@ -279,11 +278,16 @@ return {
 			run(boost, input({ nitro = false }), 2.0)
 			assert(math.abs(boost.poses.driver[1]) < 0.01, "boost lean releases")
 
+			-- Look-back is a camera view only, like STK: no input of it may reach the pose.
 			local look = KartAnimMath.newState(tux)
+			local plain = KartAnimMath.newState(tux)
 			run(look, input({ lookBack = true }), 0.5)
-			assert(yawOf(look.poses.driver) > 0.3, "look back turns the head over the left shoulder")
-			run(look, input({ lookBack = false }), 1.0)
-			assert(math.abs(yawOf(look.poses.driver)) < 0.02, "look back releases")
+			run(plain, input(), 0.5)
+			for name, pose in plain.poses do
+				for i = 1, 7 do
+					assertNear(look.poses[name][i], pose[i], 1e-9, "look back leaves " .. name .. " alone")
+				end
+			end
 
 			local hit = KartAnimMath.newState(tux)
 			run(hit, input(), 0.2)

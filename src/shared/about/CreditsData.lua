@@ -415,6 +415,18 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "assets/items/textures/icon-{bonus-box,nitro-big,nitro-small}.png (pickup respawn marker)",
+		author = "Semphris",
+		license = "CC0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/source/addons/fan_thumbnail.png (add-on fan menu thumbnail)",
+		author = "skindoormimiz (geometry); render by OpenKart",
+		license = "CC-BY-SA 3.0",
+		scope = "package-level",
+	},
+	{
 		asset = "assets/roblox/items/*.rbxmx & build/items/ (powerup & attachment meshes)",
 		author = "MiniBjorn (cake, anchor, parachute, plunger, CC-BY-SA 3.0); Marianne Gagnon (bowling.spm, tnt-bomb.png); Totoplus62 (bowling.png); Lionel Fuentes (swatter); Lionel Fuentes & Marianne Gagnon (swatter_anim.spm, CC-BY-SA 3.0); Fraang (tnt-bomb.png); johannesr1 & Gagnon (bubblegum_shield, CC-BY-SA 3.0); Clémençon (rubber_ball.spm, CC-BY-SA 4.0)",
 		license = "CC-BY-SA 3.0 / CC-BY-SA 4.0",

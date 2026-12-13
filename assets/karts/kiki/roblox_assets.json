@@ -89,15 +89,20 @@
     },
     "Body_5": {
       "glbFile": "build/karts/kiki/kiki_Body_5.glb",
-      "meshId": "rbxassetid://100941010658097",
+      "meshId": "rbxassetid://74487179917487",
       "textureId": "rbxassetid://120665855213323",
       "material": "kiki_kart.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
       "skinned": true,
-      "boneCount": 2,
-      "glbSha1": "7cb558b6b7ebfa18ee4a2989ae70694ebaf80af4",
-      "modelAssetId": "99765054616352"
+      "boneCount": 3,
+      "glbSha1": "6d6b6b3752b413aaf746695fac5c24f21a3ba21d",
+      "modelAssetId": "134388302310670",
+      "meshSize": [
+        0.59604,
+        0.45014,
+        1.11954
+      ]
     },
     "Body_6": {
       "glbFile": "build/karts/kiki/kiki_Body_6.glb",
@@ -110,12 +115,20 @@
     },
     "Driver": {
       "glbFile": "build/karts/kiki/kiki_driver.glb",
-      "meshId": "rbxassetid://87887440764033",
+      "meshId": "rbxassetid://114230792479154",
       "textureId": "rbxassetid://126137892880427",
       "material": "Kiki_body.png",
       "robloxMaterial": "SmoothPlastic",
       "importFlipY180": true,
-      "modelAssetId": "119151330527587"
+      "skinned": true,
+      "boneCount": 34,
+      "glbSha1": "b6418bdf9eb5c9a5d515b3ebf54cce73a76df97f",
+      "modelAssetId": "85017275010015",
+      "meshSize": [
+        0.31702,
+        0.9539,
+        0.59769
+      ]
     },
     "WheelFrontLeft": {
       "glbFile": "build/karts/kiki/wheel-front-left.glb",

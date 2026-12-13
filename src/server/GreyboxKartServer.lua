@@ -1717,6 +1717,7 @@ function GreyboxKartServer.start()
 				broadcastLobbyState(nil)
 			end
 		elseif cmd == "START_LOBBY_RACE" or cmd == "BEGIN_VOTE" then
+			AddonService.listCatalogTracks()
 			local ok, reason = LobbyState.beginVoting(lobby, uid, lobbyNow())
 			if ok then
 				broadcastLobbyState(nil)

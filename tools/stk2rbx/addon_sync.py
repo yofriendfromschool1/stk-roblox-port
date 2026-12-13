@@ -52,6 +52,38 @@ ADDON_BRIGHT_SUN_EXPOSURE = -0.4  # official profiles span -0.3..+0.35 (track_pr
 # Built-in tracks cap the sun tint and the global bloom / sun-rays so Roblox PBR does not blow STK suns out to neon
 # (track_profiles.py:L457 / L613 sun_tint_strength 0.35-0.45; L541 post_fx). Add-ons have no hand-tuned profile.
 ADDON_SUN_TINT_STRENGTH = 0.4
+WATER_SURFACE_TRANSPARENCY = 0.6  # on top of the water texture's own alpha; divergences.md
+# Per-add-on lighting corrections on top of scene.xml (divergences.md). marine-remains drives 30 m under its sea
+# under a dim blue sun (31 57 100), which Roblox renders far darker than STK does.
+ADDON_ENVIRONMENT_OVERRIDES: dict[str, dict[str, float]] = {"marine-remains": {"exposureCompensation": 0.6}}
+# Add-ons whose lap line a kart can clear by more than STK's 4 m (check_line.cpp:L90): the upward reach in metres of
+# their lap line. STK counts a lap from the driveline quad (5 m above), our port from the line (divergences.md).
+ADDON_LAP_OVER_HEIGHT_M = {"sand-playground": 20.0}
+# fan's "fans" are an invisible box (`Air`, air.spm) bouncing under two grates over 3 m pits. It is replaced by smooth
+# airflow over the same two footprints (divergences.md). Metres, STK axes: (x, y, z) centre and half extents,
+# upward acceleration and the rise speed it stops at.
+ADDON_UPDRAFTS: dict[str, dict[str, Any]] = {
+    "fan": {
+        "replaces": ("Air",),
+        "zones": [
+            {"pos": [x, -0.75, 0.0], "half": [8.7, 2.75, 9.375], "accel": 24.0, "riseSpeed": 5.0}
+            for x in (36.3, -36.3)
+        ],
+    }
+}
+
+
+def apply_updrafts(addon_id: str, track_data: dict[str, Any]) -> None:
+    """Swap the replaced track objects for `updraft` specs. They go last, so the other bodies keep their sync index."""
+    spec = ADDON_UPDRAFTS.get(addon_id)
+    if spec is None:
+        return
+    objects = [o for o in track_data.get("trackObjects", []) if o.get("id") not in spec["replaces"]]
+    for i, zone in enumerate(spec["zones"], start=1):
+        objects.append(
+            {"id": f"updraft_{i}", "kind": "updraft", "shape": "box", "center": [0, 0, 0], "hpr": [0, 0, 0], **zone}
+        )
+    track_data["trackObjects"] = objects
 ADDON_POST_FX = {"sunRaysIntensity": 0.02, "sunRaysSpread": 0.3, "bloomIntensity": 0.15, "bloomThreshold": 1.6}
 # Open Cloud glb Model imports come back turned 180 degrees about Y: every built-in manifest records importFlipY180
 # = true (track_upload.py:L171, kart_roster_upload.py:L92) and its emitters rotate each part by FLIP_Y180_MAT3.
@@ -243,6 +275,7 @@ class Classified:
     allowlisted: bool = False
     publishable: bool = False
     skip_icon: bool = False  # allowlist: the thumbnail shows something that must not be uploaded
+    icon_file: str = ""  # allowlist: repo file uploaded as the thumbnail instead of the archive's own
 
 
 def classify(
@@ -282,6 +315,7 @@ def classify(
         else:
             state, prev = "up_to_date", int(prior.get("revision", 0))
         c = Classified(addon, state, ledger_revision=prev, allowlisted=is_allowed, skip_icon=rule.get("skip_icon") is True)
+        c.icon_file = str(rule.get("icon_file") or "")
         c.publishable = is_allowed and (state == "new" or (state == "revision_bump" and rule.get("auto_update") is True))
         out.append(c)
     return out
@@ -758,6 +792,11 @@ def report_to_track_data(
                 "sameGroup": list(c["sameGroup"]),
                 "p1": _xyz(c["p1"]),
                 "p2": _xyz(c["p2"]),
+                **(
+                    {"overHeight": ADDON_LAP_OVER_HEIGHT_M[addon.id]}
+                    if c["kind"] == "lap" and addon.id in ADDON_LAP_OVER_HEIGHT_M
+                    else {}
+                ),
             }
             for c in report.get("checkpoints", [])
         ],
@@ -778,6 +817,7 @@ def report_to_track_data(
             env["exposureCompensation"] = ADDON_BRIGHT_SUN_EXPOSURE
         env.setdefault("sunTintStrength", ADDON_SUN_TINT_STRENGTH)
         env.setdefault("postFx", dict(ADDON_POST_FX))
+        env.update(ADDON_ENVIRONMENT_OVERRIDES.get(addon.id, {}))
         data["environment"] = env
     return data
 
@@ -1090,6 +1130,8 @@ def load_material_meta(
                 entry["backface_culling"] = el.get("backface-culling", "").strip().lower() in ("true", "1", "yes", "y")
             if el.find("zipper") is not None:
                 entry["zipper"] = True
+            if (el.get("surface") or "").strip().lower() in ("true", "1", "yes", "y"):
+                entry["surface"] = True
     return meta
 
 
@@ -1336,6 +1378,9 @@ class VisualContext:
         }
         if mat.get("zipper"):
             attrs["Zipper"] = True  # AddonClient glows the pad (the stock gloss map "ziplight" has no Roblox slot)
+        if mat.get("surface") and shader == "displace":
+            # STK draws water as a refraction of what is behind it (sp_displace), so the plane stays clear.
+            attrs["SurfaceTransparency"] = WATER_SURFACE_TRANSPARENCY
         if scroll:
             attrs["UvScrollU"], attrs["UvScrollV"] = float(scroll[0]), float(scroll[1])
             span = sp.get("uv_span")
@@ -1403,17 +1448,23 @@ def validate_visual_limits(res: "ConversionResult") -> None:
         raise ValueError("visual mesh limits: " + "; ".join(problems[:6]) + extra)
 
 
+KART_MAX_HEIGHT_TO_LENGTH = 0.6  # src/karts/kart.cpp:L668
+# Add-on karts whose kart.xml puts the tyres below the road at rest: the whole model is raised by that depth
+# (divergences.md; STK draws them sunk by the same amount).
+ADDON_WHEEL_CLEARANCE = frozenset({"bea_1"})
 KART_DIM_LIMITS = (0.3, 3.0)  # metres: a malformed mesh must not give the physics a degenerate hitbox
 
 
 def _kart_hitbox(report: dict[str, Any]) -> dict[str, float]:
     """Chassis box in metres (1 stud = 1 m here) from the body+driver bounds, as abstract_kart.cpp:L119-L140.
 
-    Mirrors the `official_karts.xml` rows: [width, height, length], truncated to 3 decimals, cogShiftY = height / 2.
+    Mirrors the `official_karts.xml` rows: [width, height, length], truncated to 3 decimals, and cogShiftY = half the
+    height, a tall kart's height first capped at 0.6 x its length (kart_properties.cpp:L363-L373).
     """
     lo, hi = KART_DIM_LIMITS
     width, height, length = (min(hi, max(lo, float(v))) for v in report["body_driver_combined_bounds_studs"]["truncated_3dp"])
-    return {"width": width, "height": height, "length": length, "cogShiftY": round(height * 0.5, 4)}
+    cog = min(height, KART_MAX_HEIGHT_TO_LENGTH * length) * 0.5
+    return {"width": width, "height": height, "length": length, "cogShiftY": round(cog, 4)}
 
 
 def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> None:
@@ -1505,6 +1556,20 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
     res.textures = sorted(set(res.textures))
 
 
+def lift_to_wheel_clearance(visuals: list[dict[str, Any]]) -> float:
+    """Raise every part of a kart so its lowest tyre touches the road (model y = 0); returns the lift in metres."""
+    bottoms = [v["center"][1] - 0.5 * v["size"][1] for v in visuals if v["attrs"].get("KartRole") == "wheel"]
+    lift = max(0.0, -min(bottoms, default=0.0))
+    if lift <= 0.0:
+        return 0.0
+    for v in visuals:
+        v["center"] = [v["center"][0], v["center"][1] + lift, v["center"][2]]
+        for key in ("LocalPosY", "WheelOriginY"):
+            if key in v["attrs"]:
+                v["attrs"][key] += lift
+    return lift
+
+
 def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_dir: Optional[Path] = None) -> dict[str, Any]:
     from .kart_emit import convert_kart
 
@@ -1527,6 +1592,8 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_di
         root, out_dir / "model.json", out_dir / "glb", revision=str(addon.revision), max_triangles=MAX_MESH_TRIANGLES
     )
     _kart_visuals(root, report, res)
+    if addon.id in ADDON_WHEEL_CLEARANCE:
+        lift_to_wheel_clearance(res.visuals)
     validate_visual_limits(res)
     chassis = report["body_driver_combined_bounds_studs"]
     return {
@@ -1600,6 +1667,7 @@ def _convert_track(
         "trackData": report_to_track_data(report, addon, info, music, env),
         "credits": credit_line(addon),
     }
+    apply_updrafts(addon.id, res.metadata["trackData"])
     res.collision_chunks = chunks
     if res.kind == "track":
         problems = lap_walk_problems(res.metadata["trackData"], report.get("drivelineGroundY", []))
@@ -2531,6 +2599,12 @@ def publish(
             continue
         if c.skip_icon:
             conv.icon_path = ""
+        if c.icon_file:
+            conv.icon_path = str(repo / c.icon_file)
+            if not Path(conv.icon_path).is_file():
+                print(f"[addon_sync] FAILED {a.id}: allowlist icon_file {c.icon_file} is missing", file=sys.stderr)
+                failed.append(a.id)
+                continue
         try:
             model_id, icon_id = _upload_addon(api_key, a, conv, by_id.get(a.roblox_id))
         except Exception as exc:  # one bad add-on must not hide, or lose, the others

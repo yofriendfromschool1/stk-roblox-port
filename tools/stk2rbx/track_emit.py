@@ -683,7 +683,13 @@ def collision_submeshes(
 
     def ignored(texture: str) -> bool:
         flags = mats.get(texture.lower())
-        return bool(flags is not None and flags.ignore and not flags.surface)
+        if flags is None:
+            return False
+        # A `surface` material (water planes) goes to STK's effects-only mesh, never the physics mesh
+        # (track.cpp:L1088-L1095). One that also rescues the kart stays: our rescue trigger is a collision hit.
+        if flags.surface:
+            return not (flags.reset or flags.collision_reaction == "reset")
+        return bool(flags.ignore)
 
     out: list[tuple[SpmSubmeshGeom, str]] = []
     cache: dict[Path, Any] = {}

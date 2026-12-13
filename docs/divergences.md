@@ -397,10 +397,10 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
 | **Mesh origin of skinned parts** | n/a | **Engine limit.** `InsertService:CreateMeshPartAsync` drops Bones, so skinned parts load from their Model asset with `AssetService:LoadAssetAsync`; a Script cannot set `CollisionFidelity` / `RenderFidelity` on them (kept at the asset defaults; the parts never collide). Zero-thickness quads (`< 0.002` studs) are not skinned because the importer shifts their mesh origin toward the bones. |
 | **Bone weights** | Up to four weights per vertex, any size. | Influences under `2%` are dropped and the rest renormalised: the importer discards bones that only carry noise (Sara the Racer `Hand.L` / `Hand.R` carried `0.4%`). |
 | **Steering wheel** | The `Steer` bone turns the wheel with the steering frames. | Animated wherever the wheel joint (`Steer`, `steering`, `Volant`, ...) moves in the steer strip and is skinned into a part; Tux's wheel is the `Steer` bone inside `Body_Engine`. |
-| **Which parts take the overlay** | n/a | The lean / boost / look-back / hit / landing overlays (presentation only, no upstream equivalent) move the driver parts as one rigid group about a pivot: parts with `>= 30%` moving vertices and `< 50%` weight on `car` / `kart` / `main` / `hc.` / steer joints. A hovercraft body (Xue) or a kart with wings (Hexley) can fall on either side of that heuristic. |
+| **Which parts take the overlay** | n/a | The lean / boost / hit / landing overlays (presentation only, no upstream equivalent) move the driver parts as one rigid group about a pivot: parts with `>= 30%` moving vertices and `< 50%` weight on `car` / `kart` / `main` / `hc.` / steer joints. A hovercraft body (Xue) or a kart with wings (Hexley) can fall on either side of that heuristic. |
 | **Win / lose rule** (`kart.cpp:L1068-L1090`) | Win when position `<= 0.5 * numKarts` or first place. | Same rule (top half, not top 3). |
 | **Jump trigger** (`kart.cpp:L1765-L1793`) | Estimated air time `2 * vy / g > 0.5 s` (`kart_characteristics.xml:L195`) or a jump-flagged texture. | Same estimate from the frame-to-frame body height of the presentation. |
-| **Steer smoothing and overlays** | None. Steer maps straight to a frame; there are no hit, boost, look-back or landing reactions. | **Presentation only.** Steer is low-passed with `tau = 0.04 s`; the overlays are tuning constants in `KartAnimMath` with no upstream value. |
+| **Steer smoothing and overlays** | None. Steer maps straight to a frame; there are no hit, boost or landing reactions, and look-back moves only the camera. | **Presentation only.** Steer is low-passed with `tau = 0.04 s`; the overlays are tuning constants in `KartAnimMath` with no upstream value. |
 | **Keyframe thinning** | Every key of every joint. | Keys that linear interpolation reproduces within `0.01 rad` / `0.004` studs are dropped (Douglas-Peucker); static joints have no track. Beastie and Konqi remain `~580 KB` each. |
 | **Distance throttling** | None. | Karts more than `90` / `180` studs from the camera step their animation state every 2nd / 4th frame; only joints that moved are written to their `Bone`. |
 | **Kart select clips** | `selection-start` / `selection-end` play in the kart screen. | **Not ported.** The skeleton tables do not export the selection range and `MenuBackdrop` turns a static clone of the kart (rest pose). Only Adiumy, Emule, Kiki, Sara the Racer and Xue define the markers. |
@@ -445,8 +445,44 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Cause:** engine limit (Roblox `MeshPart` triangle cap).
 
 
-## Add-on `fan` has no thumbnail (2026-12-12)
+## Add-on `fan` thumbnail is a geometry render (2026-12-12)
 
 - **Upstream:** the add-on list shows the archive's `screenshot.png`, in which the match puck carries the STK logo.
-- **Port:** `"skip_icon": true` in `assets/addons_allowlist.json` uploads no thumbnail. `puck.png` is not uploaded either: the built-in ball presenter draws the puck.
+- **Port:** `"skip_icon": true` in `assets/addons_allowlist.json` keeps the screenshot off Roblox, and `"icon_file"` uploads `assets/source/addons/fan_thumbnail.png` instead, a flat-colour render of the arena mesh (`tools/stk2rbx/render_arena_thumbnail.py`: no textures, puck or text). `puck.png` is not uploaded either: the built-in ball presenter draws the puck.
 - **Cause:** platform policy / project ToS gate (no STK logo until the title question in `docs/upstream.md` is settled). Do not remove the flag without sanitising the screenshot.
+
+## Pickup respawn marker lies on the road (2026-12-12)
+
+- **Upstream:** a collected box or nitro shows its `icon-*.png` as a camera-facing billboard 0.5 m up, sized by a curve of the time left (`item.cpp:L542-L557`).
+- **Port:** the same icons (`icon-bonus-box`, `icon-nitro-big`, `icon-nitro-small`, unmodified, CC0) and glow colours (`data/items.xml:L3-L6`) as a flat ring on the ground that grows from 55% to 100% of 1.4 m, pulses and turns (`PickupHologramMath`, presentation-only values).
+- **Cause:** playtest request for a ground hologram.
+
+## Online vote lists the whole add-on catalog (2026-12-12)
+
+- **Upstream:** the server offers the tracks and add-ons it has installed, filtered by what clients have.
+- **Port:** every catalog add-on track, arena and soccer field is a vote candidate, installed or not (the winner streams to all players). "Random Track" can pick one. A Capture the Flag add-on arena is offered only once loaded, as in single player.
+- **Cause:** engine limit (add-on models stream from the cloud on demand).
+
+## Add-on `fan`: smooth airflow instead of the bouncing box (2026-12-12)
+
+- **Upstream:** the "fans" are an invisible physics-only box (`Air`, `air.spm`) whose IPO curve bounces it 3.4 m every 0.56 s under two grates over 3 m pits.
+- **Port:** two updraft zones over the same footprints (`addon_sync.ADDON_UPDRAFTS`: 24 m/s^2 upward until rising at 5 m/s, from 3.5 m below the pitch to 2 m above). Horizontal momentum is untouched. Karts and the puck run the same function on server and client.
+- **Cause:** playtest request; a kinematic box pushes horizontally here and stops a kart dead.
+
+## Add-on water surfaces are clearer; `marine-remains` is lit brighter (2026-12-12)
+
+- **Upstream:** a `surface="Y"` + `displace` plane refracts what is behind it (`sp_displace`); it is never part of the physics mesh (`track.cpp:L1088-L1095`, now matched by the converter except for a surface that also rescues the kart, whose collision hit is our rescue trigger).
+- **Port:** those planes get `Transparency` 0.6 on top of the texture's own alpha. `marine-remains` adds `ExposureCompensation` 0.6.
+- **Cause:** engine limit (no screen-space refraction; Roblox lights the dim blue STK sun much darker).
+
+## `sand-playground` lap line reaches 20 m up (2026-12-12)
+
+- **Upstream:** the lap counts while the kart is on the driveline quad near the start (`check_lap.cpp`, up to 5 m above); check lines reach 4 m up (`check_line.cpp:L90`).
+- **Port:** this add-on's lap line carries `overHeight = 20` (`addon_sync.ADDON_LAP_OVER_HEIGHT_M`). Its footprint and the other lines are unchanged.
+- **Cause:** engine limit (our lap trigger is the line itself, which a fast airborne pass cleared).
+
+## `bea_1` model raised onto its tyres (2026-12-12)
+
+- **Upstream:** its `kart.xml` puts the tyre bottoms 5.5 cm below the model origin, and STK draws them that deep in the road.
+- **Port:** every part is raised by that depth (`addon_sync.ADDON_WHEEL_CLEARANCE`). The larger sink in the playtest was a port bug, fixed for all add-on karts: the centre-of-gravity shift now uses the capped height (`kart_properties.cpp:L363-L373`).
+- **Cause:** playtest request.

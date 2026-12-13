@@ -25,7 +25,9 @@ type Quat = Math3D.Quat
 
 export type ObjectSpec = {
 	id: string,
-	kind: string, -- "mover" | "movable" | "visual"
+	kind: string, -- "mover" | "movable" | "visual" | "updraft"
+	accel: number?, -- updraft: upward acceleration, m/s^2
+	riseSpeed: number?, -- updraft: the air stops adding speed here, m/s
 	shape: string, -- "box" | "sphere"
 	-- Box half extents, or { radius, radius, radius } for a sphere (scaled, STK metres).
 	half: { number },
@@ -101,7 +103,11 @@ export type Body = {
 	sentRot: Quat?,
 }
 
+-- A box of rising air (add-on `fan`): not a body, it only adds upward speed to what is inside.
+export type Updraft = { pos: Vec3, half: Vec3, accel: number, riseSpeed: number }
+
 export type World = {
+	updrafts: { Updraft },
 	bodies: { Body },
 	byId: { [string]: Body },
 	moverTick: number,
@@ -295,6 +301,7 @@ end
 --- Builds the world for one orientation of a track. `specs` is the emitted `trackObjects` list.
 function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, raceType: string?): World
 	local world: World = {
+		updrafts = {},
 		bodies = {},
 		byId = {},
 		moverTick = 0,
@@ -307,6 +314,15 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 	local dynamicCount = 0
 	local list: { ObjectSpec } = specs or {}
 	for i, spec in list do
+		if spec.kind == "updraft" then
+			table.insert(world.updrafts, {
+				pos = vec(spec.pos),
+				half = vec(spec.half),
+				accel = spec.accel or 0,
+				riseSpeed = spec.riseSpeed or 0,
+			})
+			continue
+		end
 		local center = vec(spec.center)
 		local half = vec(spec.half)
 		local scale = vec(spec.scale, 1)
@@ -835,7 +851,22 @@ function TrackObjectWorld.raycastDecks(world: World, origin: Vec3, dir: Vec3, le
 	return best
 end
 
---- `base` with the moving decks of `getWorld()` added to its raycast. The getter is read on every ray because a
+--- Rising air at `pos`: adds upward speed to `vel` until it rises at the zone's speed. Horizontal momentum is
+--- untouched and gravity brings the body down again above the zone.
+function TrackObjectWorld.applyUpdraft(world: World, pos: Vec3, vel: Vec3, dt: number)
+	for _, zone in world.updrafts do
+		if
+			vel.y < zone.riseSpeed
+			and math.abs(pos.x - zone.pos.x) <= zone.half.x
+			and math.abs(pos.y - zone.pos.y) <= zone.half.y
+			and math.abs(pos.z - zone.pos.z) <= zone.half.z
+		then
+			vel.y = math.min(vel.y + zone.accel * dt, zone.riseSpeed)
+		end
+	end
+end
+
+--- `base` with the moving decks of `getWorld()` added to its raycast and its updrafts to the kart and ball step. The getter is read on every ray because a
 --- race restart builds a new world.
 function TrackObjectWorld.wrapQuery(base: KartSolver.WorldQuery, getWorld: () -> World): KartSolver.WorldQuery
 	local wrapped = table.clone(base) :: any
@@ -843,6 +874,9 @@ function TrackObjectWorld.wrapQuery(base: KartSolver.WorldQuery, getWorld: () ->
 		local hit = base.raycast(origin, dir, length)
 		local deck = TrackObjectWorld.raycastDecks(getWorld(), origin, dir, if hit ~= nil then hit.distance else length)
 		return deck or hit
+	end
+	wrapped.updraft = function(pos: Vec3, vel: Vec3, dt: number)
+		TrackObjectWorld.applyUpdraft(getWorld(), pos, vel, dt)
 	end
 	return wrapped
 end

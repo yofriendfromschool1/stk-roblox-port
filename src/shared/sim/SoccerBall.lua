@@ -378,6 +378,9 @@ function SoccerBall.step(ball: Ball, query: KartSolver.WorldQuery, dt: number, g
 	ball.linVel.x *= lin
 	ball.linVel.y *= lin
 	ball.linVel.z *= lin
+	if query.updraft ~= nil then
+		query.updraft(ball.pos, ball.linVel, dt)
+	end
 	ball.angVel.x *= ang
 	ball.angVel.y *= ang
 	ball.angVel.z *= ang

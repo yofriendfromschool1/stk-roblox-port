@@ -147,6 +147,7 @@
     {
       "addonId": "addon_bea_1",
       "upstreamId": "bea_1",
+      "republish": true,
       "type": "kart",
       "revision": 3,
       "modelAssetId": "137958291673497",
@@ -195,6 +196,7 @@
     {
       "addonId": "addon_fan",
       "upstreamId": "fan",
+      "republish": true,
       "type": "soccer",
       "revision": 4,
       "modelAssetId": "76618798507788",
@@ -339,6 +341,7 @@
     {
       "addonId": "addon_marine_remains",
       "upstreamId": "marine-remains",
+      "republish": true,
       "type": "track",
       "revision": 1,
       "modelAssetId": "89752947300343",
@@ -467,6 +470,7 @@
     {
       "addonId": "addon_sand_playground",
       "upstreamId": "sand-playground",
+      "republish": true,
       "type": "track",
       "revision": 2,
       "modelAssetId": "106402342674788",

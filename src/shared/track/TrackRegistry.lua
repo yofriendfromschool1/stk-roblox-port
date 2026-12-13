@@ -29,6 +29,7 @@ export type CheckpointSpec = {
 	sameGroup: { number },
 	p1: { x: number, y: number, z: number },
 	p2: { x: number, y: number, z: number },
+	overHeight: number?, -- metres of upward reach above the line, when more than STK's 4 m (add-on lap lines)
 }
 
 export type PointLightSpec = {

@@ -730,11 +730,10 @@ export type EffectsInput = {
 	raycast: KartGfx.Raycast?,
 }
 
--- Driver-animation inputs the caller knows and the presentation does not: finish state, final rank, look back, hit.
+-- Driver-animation inputs the caller knows and the presentation does not: finish state, final rank, hit.
 export type AnimInput = {
 	finished: boolean,
 	rank: number,
-	lookBack: boolean,
 	hit: boolean,
 }
 
@@ -792,14 +791,12 @@ function KartPresentation.update(
 					finished = animInput.finished,
 					rank = animInput.rank,
 					numKarts = effects.numKarts,
-					lookBack = animInput.lookBack,
 					hit = hit,
 				}
 				else {
 					finished = false,
 					rank = 1,
 					numKarts = effects.numKarts,
-					lookBack = false,
 					hit = hit,
 				},
 			distStuds

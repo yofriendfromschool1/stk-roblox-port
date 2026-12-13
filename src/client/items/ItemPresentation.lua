@@ -16,6 +16,8 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ItemVisuals = require("./ItemVisuals")
 local ItemWorld = require(Shared.items.ItemWorld)
+local PickupHologramMath = require(Shared.items.PickupHologramMath)
+local TrackRegistry = require(Shared.track.TrackRegistry)
 local Units = require(Shared.Units)
 
 export type VisualSubpart = ItemVisuals.VisualSubpart
@@ -27,6 +29,13 @@ export type ItemVisualInstance = {
 	subparts: { VisualSubpart },
 	wasAvailable: boolean,
 	respawnAnimStartSec: number?,
+	hologram: Hologram?, -- only while the item is away
+}
+
+export type Hologram = {
+	part: Part,
+	image: ImageLabel,
+	ground: CFrame, -- on the road under the item, up = road normal
 }
 
 export type ItemPresentationController = {
@@ -55,7 +64,91 @@ local TYPE_TO_MODEL_ID: { [ItemWorld.ItemType]: string } = {
 	["bubblegum"] = "bubblegum",
 }
 
+local HOLOGRAM_LIFT_STUDS = 0.15 -- clear of the road surface
+local GROUND_SEARCH_STUDS = 12
+
 local ItemPresentation = {}
+
+-- The road under an item: a short ray against the active track's collision surfaces, else the item's own height.
+local function groundFrame(originPos: Vector3, tiltCf: CFrame): CFrame
+	local track = Workspace:FindFirstChild(TrackRegistry.ACTIVE_TRACK_MODEL_NAME)
+	local surfaces = if track ~= nil then track:FindFirstChild("Surfaces") else nil
+	if surfaces ~= nil then
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { surfaces }
+		local hit = Workspace:Raycast(originPos + Vector3.yAxis * 2, -Vector3.yAxis * GROUND_SEARCH_STUDS, params)
+		if hit ~= nil and hit.Normal.Y > 0.3 then
+			local axis = Vector3.new(0, 1, 0):Cross(hit.Normal)
+			local tilt = if axis.Magnitude > 1e-4
+				then CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(hit.Normal.Y, -1, 1)))
+				else CFrame.identity
+			return CFrame.new(hit.Position + hit.Normal * HOLOGRAM_LIFT_STUDS) * tilt
+		end
+	end
+	return CFrame.new(originPos + Vector3.yAxis * HOLOGRAM_LIFT_STUDS) * tiltCf
+end
+
+local function createHologram(kind: PickupHologramMath.Kind, ground: CFrame, folder: Folder): Hologram
+	local part = Instance.new("Part")
+	part.Name = "RespawnMarker"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Transparency = 1
+	part.CFrame = ground
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Top
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	gui.CanvasSize = Vector2.new(256, 256)
+	gui.LightInfluence = 0
+	gui.Brightness = 2
+	gui.Parent = part
+	local image = Instance.new("ImageLabel")
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.fromScale(1, 1)
+	image.Image = PickupHologramMath.IMAGES[kind]
+	image.ImageColor3 = GLOW_COLORS[kind]
+	image.Parent = gui
+	part.Parent = folder
+	return { part = part, image = image, ground = ground }
+end
+
+local function removeHologram(vis: ItemVisualInstance)
+	local holo = vis.hologram
+	if holo ~= nil then
+		holo.part:Destroy()
+		vis.hologram = nil
+	end
+end
+
+-- STK shows the icon of a collected box or nitro until it returns (item.cpp:L542-L557).
+local function updateHologram(
+	vis: ItemVisualInstance,
+	entry: ItemWorld.ItemEntry,
+	isBattle: boolean,
+	originPos: Vector3,
+	tiltCf: CFrame,
+	nowSec: number,
+	folder: Folder
+)
+	local kind = PickupHologramMath.kindFor(entry.itemType)
+	local pose = if kind ~= nil
+		then PickupHologramMath.pose(entry.ticksTillReturn, ItemWorld.returnTicks(entry.itemType, isBattle), nowSec)
+		else nil
+	if kind == nil or pose == nil then
+		removeHologram(vis)
+		return
+	end
+	local holo = vis.hologram or createHologram(kind :: PickupHologramMath.Kind, groundFrame(originPos, tiltCf), folder)
+	vis.hologram = holo
+	local studs = Units.metersToStuds(pose.diameterM)
+	holo.part.Size = Vector3.new(studs, 0.05, studs)
+	holo.part.CFrame = holo.ground * CFrame.Angles(0, pose.spinRad, 0)
+	holo.image.ImageTransparency = pose.transparency
+end
 
 local function instantiateVisual(entry: ItemWorld.ItemEntry, folder: Folder): ItemVisualInstance?
 	local modelId = TYPE_TO_MODEL_ID[entry.itemType]
@@ -80,6 +173,7 @@ local function instantiateVisual(entry: ItemWorld.ItemEntry, folder: Folder): It
 		subparts = subparts,
 		wasAvailable = initiallyAvailable,
 		respawnAnimStartSec = nil,
+		hologram = nil,
 	}
 end
 
@@ -175,6 +269,7 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 		local expectedModelId = TYPE_TO_MODEL_ID[entry.itemType]
 		local vis: ItemVisualInstance? = ctrl.instances[entry.id]
 		if vis ~= nil and vis.modelId ~= expectedModelId then
+			removeHologram(vis)
 			vis.container:Destroy()
 			ctrl.instances[entry.id] = nil
 			vis = nil
@@ -218,6 +313,7 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 			activeVis.respawnAnimStartSec = nil
 		end
 		activeVis.wasAvailable = isAvailable
+		updateHologram(activeVis, entry, itemWorld.isBattle, originPos, tiltCf, nowSec, ctrl.folder)
 
 		local factorH = 1.0
 		local factorV = 1.0
@@ -244,6 +340,7 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 
 	for id, vis in ctrl.instances do
 		if not seen[id] then
+			removeHologram(vis)
 			vis.container:Destroy()
 			ctrl.instances[id] = nil
 		end
