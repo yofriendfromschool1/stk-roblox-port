@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T21:13:23Z",
+  "updatedAt": "2026-12-13T21:55:28Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -43,7 +43,7 @@
       "license": "CC0 + CC-BY-4.0 + GPL-3.0",
       "revision": 1,
       "modelAssetId": "72147346120894",
-      "iconAssetId": "134443569788509",
+      "iconAssetId": "112195373353040",
       "description": "Lava portal from Lap Catch. Scaled by 0.9"
     },
     {
@@ -241,7 +241,7 @@
       "license": "CC-BY-SA-3.0",
       "revision": 1,
       "modelAssetId": "73899478338856",
-      "iconAssetId": "91740059792041",
+      "iconAssetId": "83156779528375",
       "description": "Upscaled version of Icy Field from the Rocker servers"
     },
     {
@@ -252,7 +252,7 @@
       "license": "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
       "revision": 4,
       "modelAssetId": "76618798507788",
-      "iconAssetId": "79343351631631",
+      "iconAssetId": "86600337092400",
       "description": "Puck field with some bouncy fans"
     },
     {
@@ -417,7 +417,7 @@
       "license": "GPL",
       "revision": 1,
       "modelAssetId": "140499261384592",
-      "iconAssetId": "104639199439060",
+      "iconAssetId": "92681837080647",
       "description": "Jumps and shortcuts above the ice"
     },
     {
@@ -439,7 +439,7 @@
       "license": "CC-BY-SA-4.0",
       "revision": 1,
       "modelAssetId": "76164627595687",
-      "iconAssetId": "87597590194142",
+      "iconAssetId": "116604255537585",
       "description": ""
     },
     {
