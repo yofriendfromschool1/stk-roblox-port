@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-13T10:26:35Z",
+	updatedAt = "2026-12-13T21:13:23Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -444,7 +444,7 @@ return {
 			designer = "Everythingiscute",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "76164627595687",
-			iconAssetId = "76947967807528",
+			iconAssetId = "87597590194142",
 			description = "",
 			revision = 1,
 		},
