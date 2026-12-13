@@ -25,7 +25,10 @@ type Quat = Math3D.Quat
 
 export type ObjectSpec = {
 	id: string,
-	kind: string, -- "mover" | "movable" | "visual" | "updraft"
+	kind: string, -- "mover" | "movable" | "visual"
+	-- An updraft is a "visual" spec (no contact) with this set, so older code ignores it; it switches off `replaces`.
+	updraft: boolean?,
+	replaces: string?, -- id of the object the updraft stands in for
 	accel: number?, -- updraft: upward acceleration, m/s^2
 	riseSpeed: number?, -- updraft: the air stops adding speed here, m/s
 	shape: string, -- "box" | "sphere"
@@ -313,8 +316,14 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 	}
 	local dynamicCount = 0
 	local list: { ObjectSpec } = specs or {}
+	local replaced: { [string]: boolean } = {}
+	for _, spec in list do
+		if spec.updraft == true and spec.replaces ~= nil then
+			replaced[spec.replaces] = true
+		end
+	end
 	for i, spec in list do
-		if spec.kind == "updraft" then
+		if spec.updraft == true then
 			table.insert(world.updrafts, {
 				pos = vec(spec.pos),
 				half = vec(spec.half),
@@ -331,6 +340,7 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 		local mass = spec.mass or TrackObjectTuning.object.DEFAULT_MASS
 		local dynamic = isMovable and mass > 0
 		local enabled = TrackObjectWorld.evalCondition(spec.ifCond, reversed == true, raceType)
+			and not replaced[spec.id]
 		-- Once more than MAX_MOVEABLE_OBJECTS dynamic objects exist, every later object is disabled
 		-- (track_object_manager.cpp:L78-L90).
 		if dynamicCount > TrackObjectTuning.object.MAX_MOVEABLE_OBJECTS then

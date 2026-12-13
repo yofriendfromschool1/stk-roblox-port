@@ -466,7 +466,7 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 ## Add-on `fan`: smooth airflow instead of the bouncing box (2026-12-12)
 
 - **Upstream:** the "fans" are an invisible physics-only box (`Air`, `air.spm`) whose IPO curve bounces it 3.4 m every 0.56 s under two grates over 3 m pits.
-- **Port:** two updraft zones over the same footprints (`addon_sync.ADDON_UPDRAFTS`: 24 m/s^2 upward until rising at 5 m/s, from 3.5 m below the pitch to 2 m above). Horizontal momentum is untouched. Karts and the puck run the same function on server and client.
+- **Port:** two updraft zones over the same footprints (`addon_sync.ADDON_UPDRAFTS`: 24 m/s^2 upward until rising at 5 m/s, from 3.5 m below the pitch to 2 m above). Horizontal momentum is untouched. Karts and the puck run the same function on server and client. In the published data the updrafts are `visual` objects that name `Air`, which stays listed: a server on older code keeps the bouncing box.
 - **Cause:** playtest request; a kinematic box pushes horizontally here and stops a kart dead.
 
 ## Add-on water surfaces are clearer; `marine-remains` is lit brighter (2026-12-12)

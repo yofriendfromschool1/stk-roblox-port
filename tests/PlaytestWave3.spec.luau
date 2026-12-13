@@ -57,8 +57,19 @@ local EMPTY_QUERY: KartSolver.WorldQuery = {
 local function fanQuery(): KartSolver.WorldQuery
 	local objects = TrackObjectWorld.create({
 		{
+			id = "Air",
+			kind = "mover",
+			shape = "box",
+			pos = { 0, -0.5, 0 },
+			half = { 45, 0.1, 9.375 },
+			center = { 0, -3, 0 },
+			hpr = { 0, 0, 0 },
+		},
+		{
 			id = "updraft_1",
-			kind = "updraft",
+			kind = "visual",
+			updraft = true,
+			replaces = "Air",
 			shape = "box",
 			pos = { 36.3, -0.75, 0 },
 			half = { 8.7, 2.75, 9.375 },
@@ -68,7 +79,8 @@ local function fanQuery(): KartSolver.WorldQuery
 			riseSpeed = 5,
 		},
 	} :: any)
-	check(#objects.bodies == 0 and #objects.updrafts == 1, "an updraft is air, not a body")
+	check(#objects.bodies == 1 and #objects.updrafts == 1, "an updraft is air, not a body")
+	check(#objects.collidable == 0, "the bouncing box it replaces is switched off")
 	return TrackObjectWorld.wrapQuery(EMPTY_QUERY, function()
 		return objects
 	end)

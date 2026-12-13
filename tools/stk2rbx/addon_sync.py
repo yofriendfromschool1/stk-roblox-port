@@ -59,12 +59,12 @@ ADDON_ENVIRONMENT_OVERRIDES: dict[str, dict[str, float]] = {"marine-remains": {"
 # Add-ons whose lap line a kart can clear by more than STK's 4 m (check_line.cpp:L90): the upward reach in metres of
 # their lap line. STK counts a lap from the driveline quad (5 m above), our port from the line (divergences.md).
 ADDON_LAP_OVER_HEIGHT_M = {"sand-playground": 20.0}
-# fan's "fans" are an invisible box (`Air`, air.spm) bouncing under two grates over 3 m pits. It is replaced by smooth
-# airflow over the same two footprints (divergences.md). Metres, STK axes: (x, y, z) centre and half extents,
+# fan's "fans" are an invisible box (`Air`, air.spm) bouncing under two grates over 3 m pits. Smooth airflow over the
+# same two footprints replaces it (divergences.md). Metres, STK axes: (x, y, z) centre and half extents,
 # upward acceleration and the rise speed it stops at.
 ADDON_UPDRAFTS: dict[str, dict[str, Any]] = {
     "fan": {
-        "replaces": ("Air",),
+        "replaces": "Air",
         "zones": [
             {"pos": [x, -0.75, 0.0], "half": [8.7, 2.75, 9.375], "accel": 24.0, "riseSpeed": 5.0}
             for x in (36.3, -36.3)
@@ -74,14 +74,26 @@ ADDON_UPDRAFTS: dict[str, dict[str, Any]] = {
 
 
 def apply_updrafts(addon_id: str, track_data: dict[str, Any]) -> None:
-    """Swap the replaced track objects for `updraft` specs. They go last, so the other bodies keep their sync index."""
+    """Append updraft specs, each naming the object it replaces; they go last so every body keeps its sync index.
+
+    The replaced object stays in the list and the specs are `visual` (no contact), so a server still running code that
+    knows nothing of updrafts behaves as before instead of meeting a solid box over the pits."""
     spec = ADDON_UPDRAFTS.get(addon_id)
     if spec is None:
         return
-    objects = [o for o in track_data.get("trackObjects", []) if o.get("id") not in spec["replaces"]]
+    objects = list(track_data.get("trackObjects", []))
     for i, zone in enumerate(spec["zones"], start=1):
         objects.append(
-            {"id": f"updraft_{i}", "kind": "updraft", "shape": "box", "center": [0, 0, 0], "hpr": [0, 0, 0], **zone}
+            {
+                "id": f"updraft_{i}",
+                "kind": "visual",
+                "updraft": True,
+                "replaces": spec["replaces"],
+                "shape": "box",
+                "center": [0, 0, 0],
+                "hpr": [0, 0, 0],
+                **zone,
+            }
         )
     track_data["trackObjects"] = objects
 ADDON_POST_FX = {"sunRaysIntensity": 0.02, "sunRaysSpread": 0.3, "bloomIntensity": 0.15, "bloomThreshold": 1.6}

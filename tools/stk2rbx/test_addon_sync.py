@@ -2404,11 +2404,13 @@ class WaveThreePlaytestFixes(unittest.TestCase):
         other = a.report_to_track_data(report, self.addon("sand-run"), None, "", None)["checkpoints"]
         self.assertNotIn("overHeight", other[0])
 
-    def test_fan_bouncing_box_becomes_updrafts_at_the_end_of_the_object_list(self) -> None:
+    def test_fan_updrafts_go_last_and_name_the_box_they_replace(self) -> None:
         data = {"trackObjects": [{"id": "Air", "kind": "mover"}, {"id": "blades", "kind": "visual"}]}
         a.apply_updrafts("fan", data)
-        self.assertEqual([o["id"] for o in data["trackObjects"]], ["blades", "updraft_1", "updraft_2"])
-        for zone in data["trackObjects"][1:]:
+        self.assertEqual([o["id"] for o in data["trackObjects"]], ["Air", "blades", "updraft_1", "updraft_2"])
+        for zone in data["trackObjects"][2:]:
+            # `visual`, so code without updrafts gives it no contact and keeps the box it already had
+            self.assertEqual((zone["kind"], zone["updraft"], zone["replaces"]), ("visual", True, "Air"))
             x, half_x = abs(zone["pos"][0]), zone["half"][0]
             self.assertAlmostEqual(x - half_x, 27.6, places=6)  # the pit under the grate (air.spm)
             self.assertAlmostEqual(x + half_x, 45.0, places=6)
