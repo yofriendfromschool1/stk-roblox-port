@@ -710,7 +710,7 @@ function ArenaSession.addLiveKart(sess: Session, sid: string, team: number?, slo
 	if rt ~= "SOCCER" and rt ~= "CAPTURE_THE_FLAG" and rt ~= "FREE_FOR_ALL" then
 		return false
 	end
-	if sess.index[sid] ~= nil then
+	if table.find(sess.ids, sid) ~= nil then
 		-- A player who left and came back: the same kart slot and team, with the score of a fresh reserved kart
 		-- (free_for_all.hpp:L82-L87). Nothing is registered twice.
 		if sess.ffa ~= nil then
@@ -723,7 +723,14 @@ function ArenaSession.addLiveKart(sess: Session, sid: string, team: number?, slo
 		return false
 	end
 	table.insert(sess.ids, sid)
-	sess.index[sid] = #sess.ids
+	-- A removed kart keeps its world index, and a new one never reuses another kart's.
+	if sess.index[sid] == nil then
+		local highest = 0
+		for _, i in sess.index do
+			highest = math.max(highest, i)
+		end
+		sess.index[sid] = highest + 1
+	end
 	sess.humans[sid] = true
 	if team ~= nil then
 		sess.teams[sid] = team
@@ -747,6 +754,44 @@ function ArenaSession.addLiveKart(sess: Session, sid: string, team: number?, slo
 	end
 	sess.dirty = true
 	return true
+end
+
+local function removeFrom(list: { string }, sid: string)
+	local at = table.find(list, sid)
+	if at ~= nil then
+		table.remove(list, at)
+	end
+end
+
+-- A human kart is taken out of the running match (online AFK check): it stops scoring, being targeted and counting
+-- towards the end conditions, and a flag it carried goes back to base. Its team, start slot and world index are kept
+-- for a live join back. Returns the events to apply (the match may be over now).
+function ArenaSession.removeKart(sess: Session, sid: string): { Event }
+	local out: { Event } = {}
+	if table.find(sess.ids, sid) == nil then
+		return out
+	end
+	local ctf = sess.ctf
+	if ctf ~= nil then
+		convertModeEvents(sess, CaptureTheFlag.loseFlagForKart(ctf, sid, nil) :: any, out)
+		removeFrom(ctf.ids, sid)
+	end
+	removeFrom(sess.ids, sid)
+	sess.humans[sid] = nil
+	sess.frozen[sid] = nil
+	sess.ais[sid] = nil
+	local ffa = sess.ffa
+	if ffa ~= nil then
+		removeFrom(ffa.ids, sid)
+		ffa.humans[sid] = nil
+	end
+	local ts = sess.ts
+	if ts ~= nil then
+		convertModeEvents(sess, ThreeStrikes.removeKart(ts, sid) :: any, out)
+	end
+	sess.dirty = true
+	finishIfOver(sess, out)
+	return out
 end
 
 -- ===== Queries for the server / HUD =====

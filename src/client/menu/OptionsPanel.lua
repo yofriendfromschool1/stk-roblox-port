@@ -437,6 +437,12 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end)
 	end)
 
+	local fovGauge = makeUiSpinner(8, "Field of view", "Fov", true, function(step)
+		ClientSettingsState.update(function(s)
+			s.ui.fov = SettingsSchema.sanitizeFov(s.ui.fov + step * SettingsSchema.FOV_STEP)
+		end)
+	end)
+
 	-- 4) Controls page (options_input.stkgui)
 	local inputPage = pages.input
 	local REBIND_PROMPT = "Click any action to rebind (Esc cancels)"
@@ -694,6 +700,8 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		fpsCheck.setChecked(s.ui.showFps)
 		otherPowCheck.setChecked(s.ui.showOtherPowerups)
 		camSpinner.setText(SettingsSchema.getCameraPresetLabel(s.ui.cameraPreset))
+		fovGauge.setText(string.format("%d°", s.ui.fov))
+		fovGauge.setFraction((s.ui.fov - SettingsSchema.FOV_MIN) / (SettingsSchema.FOV_MAX - SettingsSchema.FOV_MIN))
 
 		kbGroup.Visible = (inputDeviceTab == "keyboard")
 		gpGroup.Visible = (inputDeviceTab == "gamepad")

@@ -298,3 +298,10 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 - **Steep ramps (`gogi-kavaro`):** grip is a per-material value the converter writes, not a global tuning change (docs/divergences.md).
 - **AI height window (`what-a-great-game`):** driveline points carry quads.xml `<height-testing>`; without it the AI lost the banked road and drove back for a lower one. Built-in tracks export unchanged.
 - **Pipe walls:** on a `has-gravity` surface, floor-or-wall is judged against the kart's up, not world up.
+
+## 45. Online AFK removal, field of view, upright respawn markers, marine-remains and bea_1 (`AfkPolicy`, `collision_prisms`, `kart_skin.swap_twins`)
+
+- **AFK:** a player idle for 30 s of driving (warned at 20 s) is benched: their kart leaves the match and they see the online lobby. The connection and everyone else's match stay. The countdown and loading do not count. STK's equivalent is a 60 s kick from the server.
+- **Field of view:** the player's setting (60-110, default 70) is the base; each camera preset keeps its offset from Standard.
+- **`marine-remains`:** road, ramp, gantry and glass materials are exported as prisms. Confirmed by driving: with whole chunks the player and all three AI karts stopped at the foot of the water exit ramp.
+- **`bea_1`:** duplicate driver armatures swapped by scale are folded onto the drive copy in the converter.

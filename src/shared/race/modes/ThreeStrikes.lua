@@ -182,6 +182,25 @@ function ThreeStrikes.kartHit(state: State, victimId: string): { Event }
 	return events
 end
 
+-- World::removeKart on an idle player (server_lobby.cpp:L1504-L1560): the kart leaves the roster, which may leave
+-- one kart (or no human) and end the battle.
+function ThreeStrikes.removeKart(state: State, id: string): { Event }
+	local events: { Event } = {}
+	local at = table.find(state.ids, id)
+	if at == nil or state.raceOver then
+		return events
+	end
+	table.remove(state.ids, at)
+	state.humans[id] = nil
+	state.lives[id] = nil
+	state.eliminated[id] = nil
+	state.elimTick[id] = nil
+	if ThreeStrikes.isOver(state) then
+		finish(state, events)
+	end
+	return events
+end
+
 -- spare_tire_ai.cpp:L140-L161: a kart crashing into a spare tire gains a life unless it already has 3.
 -- Returns true when a life was added.
 function ThreeStrikes.addLife(state: State, id: string): (boolean, { Event })

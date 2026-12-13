@@ -669,6 +669,11 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
     # Everything but the boundary walls and round props: finely tessellated, 12,800 prisms between them, and no ramps.
     "gogi-kavaro": lambda key, flags: key not in ("untextured", "material_002.png"),
+    # Road, ramp, gantry and glass-tunnel sheets. The hull of one gantry chunk (pillars under a beam) walled off the
+    # foot of the ramp out of the water, 0.25 to 0.85 studs above the floor. Natural terrain keeps whole chunks.
+    "marine-remains": lambda key, flags: (
+        key in ("sign_backside.jpg", "stk_glasspanel_a.png", "stktex_generic_tilesa.png", "stktex_generic_tilesb.png")
+    ),
 }
 # Models whose sheets are wound either way, so prism depth goes downwards rather than against the winding.
 ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})

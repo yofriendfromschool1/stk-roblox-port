@@ -654,6 +654,44 @@ def simplify_track(rows: list[list[float]], eps_rot: float = SIMPLIFY_ROT, eps_p
     return [r for r, k in zip(rows, keep) if k]
 
 
+def swap_twins(joints: JointTable) -> dict[int, list[int]]:
+    """Primary armature index -> the armatures that are shrunk duplicates of it.
+
+    Some add-on karts (bea_1) carry one full copy of the driver per animation strip and swap them by joint scale: STK
+    shows one copy and collapses the others (ge_animation.hpp:L51-L58 scales the joint matrices). A twin has the same
+    joint names and hierarchy as the primary and is collapsed, on every joint, at the bind frame.
+    """
+
+    def tree(arm: SpmArmature) -> dict[str, Optional[str]]:
+        return {n: arm.joint_names[p] if p >= 0 else None for n, p in zip(arm.joint_names, arm.parents)}
+
+    def shrunk(a: int, b: int) -> bool:
+        """Every joint of armature `a` is collapsed at its bind frame next to the same joint of `b`."""
+        scale_of = {}
+        for g in range(joints.count):
+            if joints.arm_of[g] in (a, b):
+                scale_of[(joints.arm_of[g], joints.arms[joints.arm_of[g]].joint_names[joints.local_of[g]])] = (
+                    joints.bind_world[g].scale
+                )
+        return all(scale_of[(a, n)] < HIDE_SCALE * scale_of[(b, n)] for n in joints.arms[a].joint_names)
+
+    out: dict[int, list[int]] = {}
+    taken: set[int] = set()
+    for p, primary in enumerate(joints.arms):
+        names = tree(primary)
+        if p in taken or len(names) != len(primary.joint_names):
+            continue
+        twins = [
+            t
+            for t, arm in enumerate(joints.arms)
+            if t != p and t not in taken and tree(arm) == names and shrunk(t, p)
+        ]
+        if twins:
+            out[p] = twins
+            taken.update(twins)
+    return out
+
+
 def build_skeleton_table(
     rig: KartRig,
     part_joint_sets: dict[str, list[int]],
@@ -671,28 +709,42 @@ def build_skeleton_table(
     tracks: dict[int, list[float]] = {}
     hidden_joints: set[int] = set()
     raw_keys = 0
+    twins_of = swap_twins(rig.joints)
+    collapsed_copies = {t for twins in twins_of.values() for t in twins}
     for ai, arm in enumerate(rig.joints.arms):
         members = [g for g in union if rig.joints.arm_of[g] == ai]
-        if not members:
+        # A collapsed duplicate driver gets no track: it stays the speck it is in the bind pose, and the copy that is
+        # exported at full size plays its animation instead (below).
+        if not members or ai in collapsed_copies:
             continue
-        frame_list = [f for f, _ in arm.frames]
+        twins = [rig.joints.arms[t] for t in twins_of.get(ai, [])]
+        frame_list = sorted({f for a in (arm, *twins) for f, _ in a.frames})
         needed = _needed_key_frames(frame_list, ranges)
-        worlds_at = {f: rigid_worlds(arm, poses) for f, poses in arm.frames if f in set(needed)}
-        for g in members:
+        worlds_at = {f: rigid_worlds(arm, interpolated_poses(arm, f)) for f in needed}
+        twins_at = [{f: rigid_worlds(t, interpolated_poses(t, f)) for f in needed} for t in twins]
+
+        def shown(g: int, f: int) -> tuple[RigidWorld, bool]:
+            """World pose of joint `g` at frame `f`, from whichever copy STK is showing, and whether none is."""
             local = rig.joints.local_of[g]
+            limit = HIDE_SCALE * rig.joints.bind_world[g].scale
+            own = worlds_at[f][local]
+            if own.scale >= limit:
+                return own, False
+            for twin, at in zip(twins, twins_at):
+                other = at[f][twin.joint_names.index(arm.joint_names[local])]
+                if other.scale >= limit:
+                    return other, False
+            return own, True
+
+        for g in members:
             parent_g = rig.joints.parents[g]
-            bind_scale = rig.joints.bind_world[g].scale
             seq: list[tuple[int, tuple[Quat, Vec3]]] = []
             for f in needed:
-                ws = worlds_at[f]
-                hide = ws[local].scale < HIDE_SCALE * bind_scale
-                hide_parent = False
-                if parent_g >= 0:
-                    plocal = rig.joints.local_of[parent_g]
-                    hide_parent = ws[plocal].scale < HIDE_SCALE * rig.joints.bind_world[parent_g].scale
+                world, hide = shown(g, f)
+                parent_world, hide_parent = shown(parent_g, f) if parent_g >= 0 else (None, False)
                 if hide:
                     hidden_joints.add(g)
-                now = _relative(ws[rig.joints.local_of[parent_g]] if parent_g >= 0 else None, ws[local], hide, hide_parent)
+                now = _relative(parent_world, world, hide, hide_parent)
                 dq, dt = delta_pose(rest_stk[g], now)
                 seq.append((f, (quat_to_rbx(dq), loc_to_rbx(dt))))
             if all(_is_identity(q, t) for _, (q, t) in seq):

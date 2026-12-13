@@ -152,6 +152,7 @@
       "modelAssetId": "137958291673497",
       "iconAssetId": "123863634548343",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-13T06:56:04Z",
       "meta": {
         "name": "Bea",
@@ -344,6 +345,7 @@
       "modelAssetId": "89752947300343",
       "iconAssetId": "120494427214628",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-13T07:00:35Z",
       "meta": {
         "name": "Marine Remains",

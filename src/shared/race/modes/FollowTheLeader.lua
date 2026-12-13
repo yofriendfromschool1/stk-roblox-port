@@ -83,7 +83,17 @@ end
 
 -- follow_the_leader.cpp:L207-L210: over when only the leader plus one kart remain, or no human is left.
 function FollowTheLeader.isOverCondition(state: State): boolean
-	return state.aliveCount == 2 or (next(state.humans) ~= nil and aliveHumans(state) == 0)
+	-- "<=": a removed kart can take the field past STK's two without an elimination.
+	return state.aliveCount <= 2 or (next(state.humans) ~= nil and aliveHumans(state) == 0)
+end
+
+-- A human taken out of the race (online AFK check): no rank and no elimination time, unlike an eliminated kart.
+function FollowTheLeader.removeKart(state: State, id: string)
+	if state.alive[id] then
+		state.alive[id] = false
+		state.aliveCount -= 1
+	end
+	state.humans[id] = nil
 end
 
 -- follow_the_leader.cpp:L125-L201 countdownReachedZero. `ranking` lists the alive karts best-first

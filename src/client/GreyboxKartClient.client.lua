@@ -1342,7 +1342,7 @@ local function spectatorFrame(dt: number, sessionState: ClientSessionState.Repli
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
 	local preset = SettingsSchema.getCameraPreset(activeCameraPreset)
-	camera.FieldOfView = preset.fovDeg
+	camera.FieldOfView = SettingsSchema.getCameraFov(activeCameraPreset, ClientSettingsState.get().ui.fov)
 	if SpectateController.consumeCameraReset() then
 		CameraNormal.reset(camState)
 	end
@@ -2411,7 +2411,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		if camera.CameraType ~= Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Scriptable
 		end
-		camera.FieldOfView = preset.fovDeg
+		camera.FieldOfView = SettingsSchema.getCameraFov(activeCameraPreset, ClientSettingsState.get().ui.fov)
 
 		local camOut = CameraNormal.step(camState, {
 			kartPos = finalPos,

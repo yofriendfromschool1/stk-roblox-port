@@ -30,6 +30,14 @@ export type ItemVisualInstance = {
 	wasAvailable: boolean,
 	respawnAnimStartSec: number?,
 	hologram: Hologram?, -- only while the item is away
+	ticksAway: number, -- ticksTillReturn at the previous sync, to see the timer run out
+	lastBurstSec: number?,
+}
+
+export type Burst = {
+	startSec: number,
+	center: Vector3,
+	dots: { Part },
 }
 
 export type Hologram = {
@@ -43,6 +51,7 @@ export type ItemPresentationController = {
 	instances: { [number]: ItemVisualInstance },
 	glowBudget: number, -- nearest items that get an outline ("Glow (outlines)"); 0 = off
 	nextGlowUpdateSec: number,
+	bursts: { Burst }, -- respawn pop-outs still playing
 }
 
 -- Item outline colours, data/items.xml:L3-L11 (applied by item.cpp:L410)
@@ -100,7 +109,7 @@ local function createHologram(kind: PickupHologramMath.Kind, ground: CFrame, fol
 	part.Transparency = 1
 	part.CFrame = ground
 	local gui = Instance.new("SurfaceGui")
-	gui.Face = Enum.NormalId.Top
+	gui.Face = Enum.NormalId.Front -- the face a CFrame's LookVector points out of
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	gui.CanvasSize = Vector2.new(256, 256)
 	gui.LightInfluence = 0
@@ -145,9 +154,62 @@ local function updateHologram(
 	local holo = vis.hologram or createHologram(kind :: PickupHologramMath.Kind, groundFrame(originPos, tiltCf), folder)
 	vis.hologram = holo
 	local studs = Units.metersToStuds(pose.diameterM)
-	holo.part.Size = Vector3.new(studs, 0.05, studs)
-	holo.part.CFrame = holo.ground * CFrame.Angles(0, pose.spinRad, 0)
+	-- Upright on the road (perpendicular to its surface), turned about the road normal towards the camera.
+	local up = holo.ground.UpVector
+	local center = holo.ground.Position + up * (studs * 0.5)
+	local camera = Workspace.CurrentCamera
+	local viewPos = if camera then camera.CFrame.Position else center + Vector3.zAxis
+	local look = Vector3.new(
+		PickupHologramMath.facing(viewPos.X, viewPos.Y, viewPos.Z, center.X, center.Y, center.Z, up.X, up.Y, up.Z)
+	)
+	holo.part.Size = Vector3.new(studs, studs, 0.05)
+	holo.part.CFrame = CFrame.lookAt(center, center + look, up)
 	holo.image.ImageTransparency = pose.transparency
+end
+
+local function spawnBurst(ctrl: ItemPresentationController, center: Vector3, nowSec: number)
+	local dots: { Part } = {}
+	for _ = 1, PickupHologramMath.BURST_DOTS do
+		local dot = Instance.new("Part")
+		dot.Name = "RespawnDot"
+		dot.Shape = Enum.PartType.Ball
+		dot.Material = Enum.Material.Neon
+		dot.Color = Color3.new(1, 1, 1)
+		dot.Anchored = true
+		dot.CanCollide = false
+		dot.CanQuery = false
+		dot.CanTouch = false
+		dot.CastShadow = false
+		dot.Size = Vector3.one * Units.metersToStuds(PickupHologramMath.BURST_DOT_M)
+		dot.CFrame = CFrame.new(center)
+		dot.Parent = ctrl.folder
+		table.insert(dots, dot)
+	end
+	table.insert(ctrl.bursts, { startSec = nowSec, center = center, dots = dots })
+end
+
+local BURST_DIRECTIONS = PickupHologramMath.burstDirections()
+
+local function updateBursts(ctrl: ItemPresentationController, nowSec: number)
+	for index = #ctrl.bursts, 1, -1 do
+		local burst = ctrl.bursts[index]
+		local pose = PickupHologramMath.burst(nowSec - burst.startSec)
+		if pose == nil then
+			for _, dot in burst.dots do
+				dot:Destroy()
+			end
+			table.remove(ctrl.bursts, index)
+			continue
+		end
+		local radius = Units.metersToStuds(pose.radiusM)
+		local size = Vector3.one * Units.metersToStuds(pose.dotDiameterM)
+		for i, dot in burst.dots do
+			local dir = BURST_DIRECTIONS[i]
+			dot.Size = size
+			dot.CFrame = CFrame.new(burst.center + Vector3.new(dir[1], dir[2], dir[3]) * radius)
+			dot.Transparency = pose.transparency
+		end
+	end
 end
 
 local function instantiateVisual(entry: ItemWorld.ItemEntry, folder: Folder): ItemVisualInstance?
@@ -174,6 +236,8 @@ local function instantiateVisual(entry: ItemWorld.ItemEntry, folder: Folder): It
 		wasAvailable = initiallyAvailable,
 		respawnAnimStartSec = nil,
 		hologram = nil,
+		ticksAway = entry.ticksTillReturn,
+		lastBurstSec = nil,
 	}
 end
 
@@ -190,6 +254,7 @@ function ItemPresentation.create(): ItemPresentationController
 		instances = {},
 		glowBudget = 0,
 		nextGlowUpdateSec = 0,
+		bursts = {},
 	}
 end
 
@@ -253,6 +318,7 @@ function ItemPresentation.clear(ctrl: ItemPresentationController): ()
 		ctrl.instances[id] = nil
 	end
 	table.clear(ctrl.instances)
+	table.clear(ctrl.bursts)
 	for _, child in ctrl.folder:GetChildren() do
 		child:Destroy()
 	end
@@ -313,6 +379,20 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 			activeVis.respawnAnimStartSec = nil
 		end
 		activeVis.wasAvailable = isAvailable
+		-- White dots pop out of the item's centre as its timer runs out (gift boxes and nitro only)
+		if
+			PickupHologramMath.kindFor(entry.itemType) ~= nil
+			and PickupHologramMath.finishedRespawn(activeVis.ticksAway, entry.ticksTillReturn)
+			and nowSec - (activeVis.lastBurstSec or -math.huge) > 1.0 -- a reconcile can replay the last ticks
+		then
+			local center = Vector3.zero
+			for _, sp in activeVis.subparts do
+				center += sp.localPos / #activeVis.subparts
+			end
+			activeVis.lastBurstSec = nowSec
+			spawnBurst(ctrl, (CFrame.new(originPos) * tiltCf):PointToWorldSpace(center), nowSec)
+		end
+		activeVis.ticksAway = entry.ticksTillReturn
 		updateHologram(activeVis, entry, itemWorld.isBattle, originPos, tiltCf, nowSec, ctrl.folder)
 
 		local factorH = 1.0
@@ -345,6 +425,7 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 			ctrl.instances[id] = nil
 		end
 	end
+	updateBursts(ctrl, nowSec)
 	if nowSec >= ctrl.nextGlowUpdateSec then
 		ctrl.nextGlowUpdateSec = nowSec + GLOW_UPDATE_SEC
 		updateGlow(ctrl, itemWorld)

@@ -795,6 +795,26 @@ class AddonDrivingFixes(unittest.TestCase):
             other = dict(chunk, material=kept)
             self.assertEqual(a.split_curved_collision("gogi-kavaro", [other], {}), [other])
 
+    def test_marine_remains_splits_its_road_and_gantry_but_not_its_terrain(self) -> None:
+        # A gantry chunk (two pillars under a beam) as one MeshPart hulls into a wall across the road under it.
+        def quad(x0: float, x1: float, y0: float, y1: float) -> list[float]:
+            return [x0, y0, 0.0, x1, y0, 0.0, x1, y1, 0.0, x0, y1, 0.0]
+
+        verts = quad(-6, -5, -4, 0) + quad(5, 6, -4, 0) + quad(-6, 6, 0, 1)
+        tris = [k + 4 * n for n in range(3) for k in (1, 2, 3, 1, 3, 4)]
+        gantry = {"material": "sign_backside.jpg", "materialStem": "sign_backside", "center": [0, 0, 0],
+                  "verts": verts, "tris": tris}
+        prisms = a.split_curved_collision("marine-remains", [gantry], {})
+        self.assertEqual(len(prisms), 3, "pillar, pillar, beam")
+        for prism in prisms:
+            xs = [prism["verts"][i] + prism["center"][0] for i in range(0, len(prism["verts"]), 3)]
+            ys = [prism["verts"][i] + prism["center"][1] for i in range(1, len(prism["verts"]), 3)]
+            under_beam = min(ys) < -0.5
+            self.assertFalse(under_beam and min(xs) < 0 < max(xs), "nothing spans the road under the beam")
+        sand = {**gantry, "material": "sand2.jpg"}
+        self.assertEqual(a.split_curved_collision("marine-remains", [sand], {}), [sand])
+        self.assertEqual(a.split_curved_collision("some-other-track", [gantry], {}), [gantry])
+
     def test_a_prism_never_covers_a_notch(self) -> None:
         from tools.stk2rbx.collision_prisms import convex_prisms
 

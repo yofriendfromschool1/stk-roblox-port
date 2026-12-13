@@ -46,6 +46,7 @@ local KartTuning = require(Shared.KartTuning)
 local LiveJoinHold = require(Shared.sim.LiveJoinHold)
 local LiveJoinPolicy = require(Shared.net.LiveJoinPolicy)
 local LobbyState = require(Shared.net.LobbyState)
+local AfkPolicy = require(Shared.net.AfkPolicy)
 local Math3D = require(Shared.sim.Math3D)
 local MenuFlow = require(Shared.menu.MenuFlow)
 local EasterEggData = require(Shared.track.EasterEggData)
@@ -723,6 +724,15 @@ function GreyboxKartServer.start()
 
 	-- Soccer ball / puck pose, ~30 Hz, unreliable (docs/decisions.md §32). Separate from the kart snapshot.
 
+	-- Online AFK check (one local: see the local-variable note below). `kicks` are applied after the tick.
+	local afk = {
+		tracker = AfkPolicy.newTracker(),
+		remote = Instance.new("RemoteEvent"),
+		kicks = {} :: { Player },
+	}
+	afk.remote.Name = "AfkNotice"
+	afk.remote.Parent = remotesFolder
+
 	local hornRemote = Instance.new("RemoteEvent")
 	hornRemote.Name = GreyboxProtocol.HORN_REMOTE
 	hornRemote.Parent = remotesFolder
@@ -965,6 +975,22 @@ function GreyboxKartServer.start()
 		-- Lobby races give every player their own kart, so each client gets its own copy of the config.
 		local perPlayerKart = inLobbySession and (sessionPhase == "LOADING" or sessionPhase == "RACING")
 		local function payloadFor(recipient: Player?)
+			local phase = sessionPhase
+			-- No kart and not watching while a lobby match runs: this player is in the lobby room (removed for being
+			-- AFK, or waiting for the next round), so a broadcast must not pull them back into the race view.
+			if
+				inLobbySession
+				and recipient ~= nil
+				and entries[recipient] == nil
+				and (sessionPhase == "LOADING" or sessionPhase == "RACING")
+				and not SpectatorRoster.has(spectators, getLobbyUserId(recipient))
+			then
+				local inRoster = false
+				for _, lp in ipairs(lobby.players) do
+					inRoster = inRoster or lp.userId == getLobbyUserId(recipient)
+				end
+				phase = if inRoster then "LOBBY" else "MENU"
+			end
 			local cfg = sessionConfig
 			if perPlayerKart and recipient ~= nil then
 				cfg = table.clone(sessionConfig)
@@ -976,7 +1002,7 @@ function GreyboxKartServer.start()
 			local hold = if recipient ~= nil then liveJoinHolds[recipient] else nil
 			return {
 				-- A spectator still loading the track is shown the LOADING phase whatever the race is doing.
-				phase = if spectating and spectatorLoading[spectatorUid :: number] then "LOADING" else sessionPhase,
+				phase = if spectating and spectatorLoading[spectatorUid :: number] then "LOADING" else phase,
 				config = cfg,
 				localP2Active = localP2State ~= nil,
 				inLobbySession = inLobbySession,
@@ -1161,6 +1187,7 @@ function GreyboxKartServer.start()
 		activeTrack = TrackRegistry.getOriented(sessionConfig.trackId, sessionConfig.reverse)
 		ItemEffectState.setActiveCannons(activeTrack.cannons)
 		teardownMatchWorld()
+		AfkPolicy.reset(afk.tracker)
 		profile = KartTuning.buildProfileForKart(sessionConfig.kartId, sessionConfig.difficulty)
 		KartAssetHydrator.hydrateKart(profile.kartId)
 		if sessionConfig.raceType == "TIME_TRIAL" and sessionConfig.ghostSlots ~= nil then
@@ -1539,6 +1566,13 @@ function GreyboxKartServer.start()
 	end
 
 	sessionCommandRemote.OnServerEvent:Connect(function(player: Player, cmd: any, payload: any)
+		if cmd == "RETURN_TO_MENU" and afk.tracker.benched[getLobbyUserId(player)] then
+			-- Removed for being AFK: leaving now must not tear the others' match down.
+			LobbyState.removePlayer(lobby, getLobbyUserId(player))
+			broadcastLobbyState(nil)
+			broadcastSessionState(player)
+			return
+		end
 		if cmd == "REQUEST_STATE" then
 			broadcastSessionState(player)
 			broadcastModeState(player)
@@ -1742,7 +1776,8 @@ function GreyboxKartServer.start()
 			end
 		elseif cmd == "RETURN_TO_LOBBY" then
 			if inLobbySession then
-				if uid == lobby.hostUserId then
+				-- A host removed for being AFK is already in the lobby room; the others keep racing.
+				if uid == lobby.hostUserId and not afk.tracker.benched[uid] then
 					handleReturnToLobby()
 				else
 					local inRoster = false
@@ -3036,6 +3071,7 @@ function GreyboxKartServer.start()
 		arena.sidOfState[entry.state] = sid
 		liveJoinHolds[player] = LiveJoinHold.new(pos, yaw, LiveJoinHold.untilTickFor(raceClock.raceTick))
 		entries[player] = entry
+		afk.tracker.benched[uid] = nil
 		endSpectating(player)
 		ModeDirector.addRacer(modeDirector, sid, displayNameOf(player), entryProfile.kartId)
 		broadcastSessionState(player)
@@ -3050,6 +3086,7 @@ function GreyboxKartServer.start()
 	-- The round is over: spectators and anyone else without a kart come back into the roster with a kart on the
 	-- grid, so the next kart select / vote / race treats them like every other lobby member.
 	promoteWaitingPlayers = function()
+		AfkPolicy.reset(afk.tracker)
 		SpectatorRoster.endRound(spectators)
 		table.clear(spectatorPlayers)
 		table.clear(spectatorThrottles)
@@ -3128,6 +3165,8 @@ function GreyboxKartServer.start()
 		entries[player] = nil
 		endSpectating(player)
 		liveJoinHolds[player] = nil
+		afk.tracker.states[player] = nil
+		afk.tracker.benched[getLobbyUserId(player)] = nil
 		LobbyState.removePlayer(lobby, getLobbyUserId(player))
 		if not pumpVoting() then
 			broadcastLobbyState(nil)
@@ -4118,6 +4157,23 @@ function GreyboxKartServer.start()
 				playerFallbackIdx += 1
 				-- Exactly one buffered input per server tick, so the seq mapping never drifts.
 				entry.input = ServerInputBuffer.consume(entry.inputBuffer, stepper:getTick())
+				if inLobbySession then
+					local afkEvent = AfkPolicy.step(
+						afk.tracker,
+						entry.player,
+						RaceState.isActiveRacePhase(racePhase) and not entry.state.race.raceFinished,
+						AfkPolicy.isActive(entry.input, entry.resetRequested),
+						fixedDt
+					)
+					if afkEvent == "KICK" then
+						table.insert(afk.kicks, entry.player)
+					elseif afkEvent ~= nil then
+						afk.remote:FireClient(
+							entry.player,
+							{ state = afkEvent, secondsLeft = AfkPolicy.KICK_SEC - AfkPolicy.WARN_SEC }
+						)
+					end
+				end
 				if
 					ModeDirector.isEliminated(
 						modeDirector,
@@ -4684,6 +4740,52 @@ function GreyboxKartServer.start()
 			for player, entry in entries do
 				if flyChanged or ballHitByFlyable or entry.state.itemEffect.effectType ~= preEffects[player] then
 					entry.forceSnapshot = true
+				end
+			end
+
+			-- Online AFK check: take idle players' karts out of the match and return only them to the lobby room.
+			if #afk.kicks > 0 then
+				for _, player in afk.kicks do
+					local entry = entries[player]
+					if entry == nil then
+						continue
+					end
+					local uid = getLobbyUserId(player)
+					local sid = arena.sidOfState[entry.state] or tostring(uid)
+					local ranked = activeRankedMatch
+					if ranked ~= nil and not ranked.evaluated and ranked.participants[uid] ~= nil then
+						ranked.participants[uid].eliminated = true
+					end
+					entries[player] = nil
+					liveJoinHolds[player] = nil
+					ach.prev[player] = nil
+					afk.tracker.states[player] = nil
+					afk.tracker.benched[uid] = true
+					ModeDirector.removeRacer(modeDirector, sid)
+					if arena.session ~= nil then
+						applyArenaEvents(ArenaSession.removeKart(arena.session, sid))
+						arena.stateBySid[sid] = nil
+						arena.sidOfState[entry.state] = nil
+						arena.prevEffect[sid] = nil
+						arena.hitter[sid] = nil
+					end
+					LobbyState.benchPlayer(lobby, uid)
+					print(
+						string.format(
+							"[OpenKart][AFK] %d returned to the lobby after %ds idle",
+							uid,
+							AfkPolicy.KICK_SEC
+						)
+					)
+					afk.remote:FireClient(player, { state = "REMOVED" })
+					broadcastSessionState(player)
+				end
+				table.clear(afk.kicks)
+				if next(entries) == nil then
+					handleReturnToLobby() -- no human kart is left to finish the match
+				else
+					broadcastModeState(nil)
+					broadcastLobbyState(nil)
 				end
 			end
 

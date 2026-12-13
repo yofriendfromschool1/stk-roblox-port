@@ -956,6 +956,21 @@ function LobbyState.returnToLobby(state: Lobby): ()
 	end
 end
 
+-- Puts a player back in the lobby room while the match runs on without them (online AFK check). The next vote
+-- includes them again (beginVoting / returnToLobby clear waitingInLobby).
+function LobbyState.benchPlayer(state: Lobby, userId: number): boolean
+	local idx = findPlayerIndex(state, userId)
+	if idx == nil then
+		return false
+	end
+	local player = state.players[idx]
+	player.ready = false
+	player.waitingInLobby = true
+	player.spectating = false
+	addLog(state, string.format("%s was returned to the lobby for being AFK.", player.name))
+	return true
+end
+
 -- Marks a player as watching the running match (or back among the racers). Returns false for an unknown player.
 function LobbyState.setSpectating(state: Lobby, userId: number, on: boolean): boolean
 	local idx = findPlayerIndex(state, userId)

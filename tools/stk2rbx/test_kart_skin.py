@@ -14,7 +14,7 @@ from typing import Any
 from . import kart_skin as ks
 from .kart_anim import interpolated_poses, read_animation_frames
 from .kart_emit import GlbNodeSpec, convert_kart, convert_submesh_to_rbx, parse_kart_xml, read_spm_mesh, write_glb_scene
-from .spm_armature import read_spm_armatures
+from .spm_armature import JointPose, SpmArmature, read_spm_armatures
 
 STK_KARTS = Path(r"C:\dev\stk-assets\karts")
 STK_TUX = STK_KARTS / "tux"
@@ -95,6 +95,63 @@ class TestQuaternionAndMatrixHelpers(unittest.TestCase):
         self.assertEqual(ks.ancestors_closure(parents, {3}), [0, 1, 3])
         self.assertEqual(ks.ancestors_closure(parents, {5}), [4, 5])
         self.assertEqual(ks.ancestors_closure(parents, {2, 5}), [0, 1, 2, 4, 5])
+
+
+def _swap_rig(scale_at: dict[int, float], x_at: dict[int, float], frames: list[int], offset: int) -> SpmArmature:
+    """A root + hand armature whose joints take `scale_at[frame]`, the hand also moving to `x_at[frame]`."""
+    keys = [
+        (
+            f,
+            [
+                JointPose(loc=(0.0, 0.0, 0.0), rot=(0.0, 0.0, 0.0, 1.0), scale=(scale_at[f],) * 3),
+                JointPose(loc=(x_at[f], 1.0, 0.0), rot=(0.0, 0.0, 0.0, 1.0), scale=(1.0, 1.0, 1.0)),
+            ],
+        )
+        for f in frames
+    ]
+    return SpmArmature(joint_names=["Main", "Hand"], parents=[-1, 0], bind_frame=9, frames=keys, joint_offset=offset)
+
+
+class TestScaleSwappedDriverCopies(unittest.TestCase):
+    """bea_1: one driver copy per strip, shown by scale; bones cannot scale, so the first copy must play the others."""
+
+    def rig(self) -> ks.KartRig:
+        frames = {"left": 3, "straight": 9, "right": 15, "backpedal-left": 76, "backpedal": 78, "backpedal-right": 80}
+        drive = _swap_rig({3: 0.2, 9: 0.2, 15: 0.2, 21: 0.0}, {3: 0.0, 9: 0.0, 15: 0.0, 21: 0.0}, [3, 9, 15, 21], 0)
+        back = _swap_rig(
+            {3: 0.002, 9: 0.002, 75: 0.002, 76: 0.2, 80: 0.2},
+            {3: 0.0, 9: 0.0, 75: 0.0, 76: -2.0, 80: -2.0},
+            [3, 9, 75, 76, 80],
+            2,
+        )
+        return ks.KartRig(
+            kart_id="swap",
+            joints=ks.build_joint_table([drive, back]),
+            skin=[],
+            positions_stk=[],
+            frames=frames,
+            fps=25.0,
+            submeshes={},
+            moving_positions={},
+        )
+
+    def test_the_first_copy_takes_the_shown_copys_pose_instead_of_vanishing(self) -> None:
+        rig = self.rig()
+        self.assertEqual(ks.swap_twins(rig.joints), {0: [1]})
+        table = ks.build_skeleton_table(rig, {"Driver": [0, 1, 2, 3]}, [], None)
+        self.assertEqual(table.stats["hidden_joints"], [])
+        self.assertTrue(set(table.tracks) <= {1, 2}, "the collapsed copy has no track of its own")
+        rows = [table.tracks[2][i : i + 8] for i in range(0, len(table.tracks[2]), 8)]
+        at = {int(r[0]): r for r in rows}
+        for frame in (76, 80):
+            # the hand reaches the reverse copy's place (2 m along -x, seen at the drive copy's size 0.2): no -300 studs
+            self.assertAlmostEqual(at[frame][5], -2.0 * 0.2, places=4)
+            self.assertAlmostEqual(at[frame][6], 0.0, places=4)
+
+    def test_a_single_rig_is_left_alone(self) -> None:
+        rig = self.rig()
+        rig.joints = ks.build_joint_table(rig.joints.arms[:1])
+        self.assertEqual(ks.swap_twins(rig.joints), {})
 
 
 class TestSimplifyTrack(unittest.TestCase):

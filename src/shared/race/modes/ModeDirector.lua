@@ -167,6 +167,20 @@ function ModeDirector.addRacer(d: Director, id: string, name: string?, kartId: s
 	d.dirty = true
 end
 
+-- A player was taken out of a running match (online AFK check): drop them from the racer list and FTL.
+function ModeDirector.removeRacer(d: Director, id: string)
+	local at = table.find(d.humans, id)
+	if at ~= nil then
+		table.remove(d.humans, at)
+	end
+	d.names[id] = nil
+	d.kartIds[id] = nil
+	if d.ftl ~= nil then
+		FollowTheLeader.removeKart(d.ftl, id)
+	end
+	d.dirty = true
+end
+
 function ModeDirector.leaderHit(d: Director)
 	if d.ftl ~= nil and not d.ftl.raceOver then
 		FollowTheLeader.leaderHit(d.ftl)

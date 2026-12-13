@@ -87,6 +87,7 @@ export type UserSettings = {
 		showFps: boolean,
 		showOtherPowerups: boolean,
 		cameraPreset: CameraPreset,
+		fov: number, -- vertical degrees, FOV_MIN..FOV_MAX in FOV_STEP
 	},
 	input: {
 		keyboard: KeyboardBindings,
@@ -292,6 +293,22 @@ local MINIMAP_LABELS: { [number]: string } = {
 
 SettingsSchema.VERSION = 3
 
+-- OpenKart field-of-view option (docs/divergences.md "Field of view setting"); STK fixes it per camera preset.
+SettingsSchema.FOV_MIN = 60
+SettingsSchema.FOV_MAX = 110
+SettingsSchema.FOV_STEP = 5
+SettingsSchema.FOV_DEFAULT = 70
+local ROBLOX_MAX_FOV = 120
+
+-- Clamps to the slider's range and snaps to its step
+function SettingsSchema.sanitizeFov(value: any): number
+	if type(value) ~= "number" or value ~= value then
+		return SettingsSchema.FOV_DEFAULT
+	end
+	local step = SettingsSchema.FOV_STEP
+	return math.clamp(math.floor(value / step + 0.5) * step, SettingsSchema.FOV_MIN, SettingsSchema.FOV_MAX)
+end
+
 local function copyPresetInto(gfx: GraphicsSettings, level: number): ()
 	local row = SettingsSchema.GFX_PRESETS[level]
 	gfx.gfxLevel = level
@@ -389,6 +406,7 @@ function SettingsSchema.defaults(): UserSettings
 			showFps = false, -- user_config.hpp:L652
 			showOtherPowerups = false, -- user_config.hpp:L491
 			cameraPreset = "Standard",
+			fov = SettingsSchema.FOV_DEFAULT,
 		},
 		input = {
 			keyboard = {
@@ -547,6 +565,7 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		if type(ui.showOtherPowerups) == "boolean" then
 			out.ui.showOtherPowerups = ui.showOtherPowerups
 		end
+		out.ui.fov = SettingsSchema.sanitizeFov(ui.fov)
 		if type(ui.cameraPreset) == "string" then
 			local preset: string = LEGACY_CAMERA_PRESETS[ui.cameraPreset] or ui.cameraPreset
 			if VALID_CAMERA_PRESETS[preset] then
@@ -679,6 +698,14 @@ function SettingsSchema.getCameraPreset(preset: CameraPreset)
 		return KartTuning.camera.presets.Drone
 	end
 	return KartTuning.camera.presets.Standard
+end
+
+-- The camera's FieldOfView: the player's base FOV, plus how much wider the preset is than Standard (the Drone
+-- camera's +20, user_config.hpp:L1115-L1118 and L1161-L1164), plus any dynamic offset of the frame.
+function SettingsSchema.getCameraFov(preset: CameraPreset, baseFov: number, offsetDeg: number?): number
+	local presetOffset = SettingsSchema.getCameraPreset(preset).fovDeg - KartTuning.camera.presets.Standard.fovDeg
+	local fov = SettingsSchema.sanitizeFov(baseFov) + presetOffset + (offsetDeg or 0)
+	return math.clamp(fov, 1, ROBLOX_MAX_FOV)
 end
 
 function SettingsSchema.getCameraPresetLabel(preset: CameraPreset): string

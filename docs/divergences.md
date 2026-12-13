@@ -451,11 +451,11 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Port:** `"skip_icon": true` in `assets/addons_allowlist.json` keeps the screenshot off Roblox, and `"icon_file"` uploads `assets/source/addons/fan_thumbnail.png` instead, a flat-colour render of the arena mesh (`tools/stk2rbx/render_arena_thumbnail.py`: no textures, puck or text). `puck.png` is not uploaded either: the built-in ball presenter draws the puck.
 - **Cause:** platform policy / project ToS gate (no STK logo until the title question in `docs/upstream.md` is settled). Do not remove the flag without sanitising the screenshot.
 
-## Pickup respawn marker lies on the road (2026-12-12)
+## Pickup respawn marker (2026-12-12, upright 2026-12-13)
 
-- **Upstream:** a collected box or nitro shows its `icon-*.png` as a camera-facing billboard 0.5 m up, sized by a curve of the time left (`item.cpp:L542-L557`).
-- **Port:** the same icons (`icon-bonus-box`, `icon-nitro-big`, `icon-nitro-small`, unmodified, CC0) and glow colours (`data/items.xml:L3-L6`) as a flat ring on the ground that grows from 55% to 100% of 1.4 m, pulses and turns (`PickupHologramMath`, presentation-only values).
-- **Cause:** playtest request for a ground hologram.
+- **Upstream:** a collected box or nitro shows its `icon-*.png` as a camera-facing billboard 0.5 m up, sized by a curve of the time left (`item.cpp:L542-L557`); 16 `item_spark.png` billboards fly out for 1 s around the reappearing item (`item.cpp:L514-L540`).
+- **Port:** the same icons (`icon-bonus-box`, `icon-nitro-big`, `icon-nitro-small`, unmodified, CC0) and glow colours (`data/items.xml:L3-L6`) as a ring standing upright on the road, turned about the road normal towards the camera (it does not tip with the camera's pitch), growing from 55% to 100% of 1.4 m and pulsing. When a box or nitro returns, 12 white dots pop out of its centre and fade over 0.4 s (`PickupHologramMath`, presentation-only values).
+- **Cause:** playtest requests (a marker standing on the road; a white-dot pop-out).
 
 ## Online vote lists the whole add-on catalog (2026-12-12)
 
@@ -486,3 +486,27 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Upstream:** its `kart.xml` puts the tyre bottoms 5.5 cm below the model origin, and STK draws them that deep in the road.
 - **Port:** every part is raised by that depth (`addon_sync.ADDON_WHEEL_CLEARANCE`). The larger sink in the playtest was a port bug, fixed for all add-on karts: the centre-of-gravity shift now uses the capped height (`kart_properties.cpp:L363-L373`).
 - **Cause:** playtest request.
+
+## Field of view setting (2026-12-13)
+
+- **Upstream:** each camera preset fixes its vertical FOV: Standard 80°, Drone 100° (`user_config.hpp:L1115-L1118`, `L1161-L1164`); there is no player option.
+- **Port:** Options → Interface → "Field of view", 60°–110° in 5° steps, default **70°**, saved with the other settings. It replaces the Standard preset's 80°; the Drone camera keeps its +20° on top (`SettingsSchema.getCameraFov`). The default view is therefore narrower than STK's.
+- **Cause:** playtest request.
+
+## Online AFK check (2026-12-13)
+
+- **Upstream:** during a game an idle player (no network activity for 60 s) who has not finished is disconnected (`server_lobby.cpp:L1504-L1560`, `server_config.hpp:L344-L351`).
+- **Port:** an online racer with no driving input (throttle, brake, steer beyond 0.2, drift, fire, nitro, look back, rescue) for 20 s of racing is warned, and at 30 s their kart leaves the match and they return to the lobby room, still connected. The clock is frozen during loading, the start countdown and after finishing. A match with no human kart left ends. (`AfkPolicy`.)
+- **Cause:** playtest request; disconnecting a Roblox player would also drop them from the server browser flow.
+
+## `marine-remains` road and gantries collide as flat prisms (2026-12-13)
+
+- **Upstream:** the kart collides with the track triangles (`triangle_mesh.cpp`).
+- **Port:** Roblox hulls each collision chunk, and a gantry chunk (pillars under a beam) became an invisible wall across the foot of the ramp out of the water. Its `sign_backside`, `tilesA`, `tilesB` and glass chunks are exported as flat convex prisms (`addon_sync.ADDON_PRISM_COLLISION`), 508 chunks becoming 2720. Terrain materials keep whole chunks. No bevel is added: the source has no lip there.
+- **Cause:** engine limit (convex decomposition of MeshPart collision).
+
+## Add-on driver copies swapped by scale are retargeted (2026-12-13)
+
+- **Upstream:** `bea_1` carries four copies of its driver (drive, reverse, win, lose), one per armature, and shows one at a time by scaling the other three to 1% (`ge_animation.hpp:L51-L58`).
+- **Port:** bones cannot scale, so only the drive copy is drawn and its bones take the shown copy's pose (`kart_skin.swap_twins`). Before, it was moved 300 studs down while the other copy stayed at 1%, so the driver vanished in reverse. The reverse, win and lose face decals are not shown; the drive face stays.
+- **Cause:** engine limit (Roblox bones cannot scale).
