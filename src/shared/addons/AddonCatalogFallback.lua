@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-13T07:16:40Z",
+	updatedAt = "2026-12-13T10:26:35Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -114,7 +114,7 @@ return {
 			designer = "Mtgames",
 			license = "GPL",
 			modelAssetId = "137958291673497",
-			iconAssetId = "123863634548343",
+			iconAssetId = "124840962054971",
 			description = "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes.",
 			revision = 3,
 		},
@@ -356,7 +356,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC0 + CC-BY-4.0",
 			modelAssetId = "89752947300343",
-			iconAssetId = "120494427214628",
+			iconAssetId = "136039041642317",
 			description = "made under Wave's request",
 			revision = 1,
 		},
