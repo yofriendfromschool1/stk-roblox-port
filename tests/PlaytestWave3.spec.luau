@@ -164,7 +164,7 @@ table.insert(tests, {
 			ItemWorld.tick(world)
 			check(pose() == nil, "marker goes when the item returns")
 		end
-		check(PickupHologramMath.kindFor("banana") == nil, "bananas leave no marker")
+		check(PickupHologramMath.kindFor("bubblegum") == nil, "a dropped gum never respawns: no marker")
 	end,
 })
 

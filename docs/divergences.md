@@ -451,10 +451,10 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Port:** `"skip_icon": true` in `assets/addons_allowlist.json` keeps the screenshot off Roblox, and `"icon_file"` uploads `assets/source/addons/fan_thumbnail.png` instead, a flat-colour render of the arena mesh (`tools/stk2rbx/render_arena_thumbnail.py`: no textures, puck or text). `puck.png` is not uploaded either: the built-in ball presenter draws the puck.
 - **Cause:** platform policy / project ToS gate (no STK logo until the title question in `docs/upstream.md` is settled). Do not remove the flag without sanitising the screenshot.
 
-## Pickup respawn marker (2026-12-12, upright 2026-12-13)
+## Pickup respawn marker (2026-12-12, upright 2026-12-13, banana 2026-12-13)
 
-- **Upstream:** a collected box or nitro shows its `icon-*.png` as a camera-facing billboard 0.5 m up, sized by a curve of the time left (`item.cpp:L542-L557`); 16 `item_spark.png` billboards fly out for 1 s around the reappearing item (`item.cpp:L514-L540`).
-- **Port:** the same icons (`icon-bonus-box`, `icon-nitro-big`, `icon-nitro-small`, unmodified, CC0) and glow colours (`data/items.xml:L3-L6`) as a ring standing upright on the road, turned about the road normal towards the camera (it does not tip with the camera's pitch), growing from 55% to 100% of 1.4 m and pulsing. When a box or nitro returns, 12 white dots pop out of its centre and fade over 0.4 s (`PickupHologramMath`, presentation-only values).
+- **Upstream:** a collected box, banana or nitro shows its `icon-*.png` as a camera-facing billboard 0.5 m up, sized by a curve of the time left (`item.cpp:L542-L557`); 16 `item_spark.png` billboards fly out for 1 s around the reappearing item (`item.cpp:L514-L540`).
+- **Port:** the same icons (`icon-bonus-box`, `icon-banana`, `icon-nitro-big`, `icon-nitro-small`, unmodified, CC0) and glow colours (`data/items.xml:L3-L6`) as a ring standing upright on the road, turned about the road normal towards the camera (it does not tip with the camera's pitch), growing from 55% to 100% of 1.4 m and pulsing. When the item returns, 12 white dots pop out of its centre and fade over 0.4 s (`PickupHologramMath`, presentation-only values).
 - **Cause:** playtest requests (a marker standing on the road; a white-dot pop-out).
 
 ## Online vote lists the whole add-on catalog (2026-12-12)
@@ -510,3 +510,10 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Upstream:** `bea_1` carries four copies of its driver (drive, reverse, win, lose), one per armature, and shows one at a time by scaling the other three to 1% (`ge_animation.hpp:L51-L58`).
 - **Port:** bones cannot scale, so only the drive copy is drawn and its bones take the shown copy's pose (`kart_skin.swap_twins`). Before, it was moved 300 studs down while the other copy stayed at 1%, so the driver vanished in reverse. The reverse, win and lose face decals are not shown; the drive face stays.
 - **Cause:** engine limit (Roblox bones cannot scale).
+
+## Flat sky colour and vertex-painted add-on meshes (2026-12-13)
+
+- **Upstream:** a track with `<sky-color>` and no `<sky-box>` clears the screen to that colour (`track.cpp:L2246`); a scene without `<sun>` is lit by ambient 120 and a white sun at (0, 10, 10) (`track.cpp:L543-L547`); untextured meshes are drawn in their vertex colours.
+- **Port:** Roblox has no clear colour, so the converter uploads a generated one-colour image (`skycolor_cc0.png`) as all six sky faces and `TrackEnvironment` empties the Atmosphere so it stays that colour. An add-on published without that image gets the colour through Atmosphere haze instead, which only approximates it. Vertex colours travel in the glb (`COLOR_0`) on a white SmoothPlastic MeshPart. `valles-marineris` also drops the add-on bright-sun exposure trim, which only dulled its sky. It has no `materials.xml`, so nothing in it glows.
+- **Cause:** engine limit (no clear colour).
+- **Not covered:** vertex colours are kept for untextured add-on meshes only; textured add-on meshes still ignore their vertex tint.

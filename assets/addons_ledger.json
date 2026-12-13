@@ -600,6 +600,7 @@
       "modelAssetId": "76164627595687",
       "iconAssetId": "76947967807528",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-13T01:39:03Z",
       "meta": {
         "name": "Valles Marineris",

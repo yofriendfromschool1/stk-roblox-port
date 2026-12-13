@@ -18,7 +18,7 @@ from .kart_emit import RbxSubmeshGeom
 # Tile edge limit. Slightly under the 2048 cap so float32 rounding in the importer can never trigger a shrink.
 TILE_MAX_STUDS: float = 2000.0
 
-_Vertex = tuple[float, float, float, float, float, float, float, float]  # px py pz nx ny nz u v
+_Vertex = tuple[float, ...]  # px py pz nx ny nz u v [r g b]
 
 
 def _lerp(a: _Vertex, b: _Vertex, t: float) -> _Vertex:
@@ -62,7 +62,7 @@ def _normalise(v: _Vertex) -> _Vertex:
     length = math.sqrt(v[3] * v[3] + v[4] * v[4] + v[5] * v[5])
     if length < 1e-9:
         return v
-    return (v[0], v[1], v[2], v[3] / length, v[4] / length, v[5] / length, v[6], v[7])
+    return (v[0], v[1], v[2], v[3] / length, v[4] / length, v[5] / length, *v[6:])
 
 
 def uvs_sample_transparency(
@@ -115,6 +115,7 @@ def _with_triangles(sub: RbxSubmeshGeom, triangles: list[tuple[int, int, int]]) 
         positions_studs=positions,
         normals_rbx=[sub.normals_rbx[i] for i in order],
         uv1=[sub.uv1[i] for i in order],
+        colors=[sub.colors[i] for i in order] if sub.colors is not None else None,
         indices_rbx=indices,
         bbox_min_studs=tuple(min(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
         bbox_max_studs=tuple(max(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
@@ -158,8 +159,8 @@ def tile_oversized_submesh(
     steps = [(sub.bbox_max_studs[a] - bmin[a]) / counts[a] for a in range(3)]
 
     verts: list[_Vertex] = [
-        (p[0], p[1], p[2], n[0], n[1], n[2], uv[0], uv[1])
-        for p, n, uv in zip(sub.positions_studs, sub.normals_rbx, sub.uv1)
+        (p[0], p[1], p[2], n[0], n[1], n[2], uv[0], uv[1], *(sub.colors[i] if sub.colors is not None else ()))
+        for i, (p, n, uv) in enumerate(zip(sub.positions_studs, sub.normals_rbx, sub.uv1))
     ]
     cells: dict[tuple[int, int, int], tuple[list[_Vertex], dict[_Vertex, int], list[int]]] = {}
 
@@ -220,6 +221,9 @@ def tile_oversized_submesh(
                     positions_studs=positions,
                     normals_rbx=[(v[3], v[4], v[5]) for v in out_verts],
                     uv1=[(v[6], v[7]) for v in out_verts],
+                    colors=[(round(v[8]), round(v[9]), round(v[10])) for v in out_verts]
+                    if sub.colors is not None
+                    else None,
                     indices_rbx=out_idx,
                     bbox_min_studs=lo,  # type: ignore[arg-type]
                     bbox_max_studs=hi,  # type: ignore[arg-type]

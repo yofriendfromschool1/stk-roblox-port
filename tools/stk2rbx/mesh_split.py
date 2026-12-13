@@ -33,6 +33,7 @@ def _take_triangles(sub: RbxSubmeshGeom, ids: Sequence[int]) -> RbxSubmeshGeom:
         bbox_min_studs=tuple(min(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
         bbox_max_studs=tuple(max(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
         skin_rows=[sub.skin_rows[i] for i in order] if sub.skin_rows is not None else None,
+        colors=[sub.colors[i] for i in order] if sub.colors is not None else None,
     )
 
 
@@ -84,6 +85,7 @@ def _concat(subs: Sequence[RbxSubmeshGeom]) -> RbxSubmeshGeom:
         bbox_min_studs=tuple(min(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
         bbox_max_studs=tuple(max(p[a] for p in positions) for a in range(3)),  # type: ignore[arg-type]
         skin_rows=[r for s in subs for r in s.skin_rows or []] if skinned else None,
+        colors=[c for s in subs for c in s.colors or []] if all(s.colors is not None for s in subs) else None,
     )
 
 

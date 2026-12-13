@@ -133,7 +133,7 @@ local function removeHologram(vis: ItemVisualInstance)
 	end
 end
 
--- STK shows the icon of a collected box or nitro until it returns (item.cpp:L542-L557).
+-- STK shows the icon of a collected box, banana or nitro until it returns (item.cpp:L542-L557).
 local function updateHologram(
 	vis: ItemVisualInstance,
 	entry: ItemWorld.ItemEntry,
@@ -379,7 +379,7 @@ function ItemPresentation.sync(ctrl: ItemPresentationController, itemWorld: Item
 			activeVis.respawnAnimStartSec = nil
 		end
 		activeVis.wasAvailable = isAvailable
-		-- White dots pop out of the item's centre as its timer runs out (gift boxes and nitro only)
+		-- White dots pop out of the item's centre as its timer runs out (every item that leaves a marker)
 		if
 			PickupHologramMath.kindFor(entry.itemType) ~= nil
 			and PickupHologramMath.finishedRespawn(activeVis.ticksAway, entry.ticksTillReturn)

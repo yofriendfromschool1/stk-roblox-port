@@ -593,6 +593,113 @@ class SkyBoxExport(unittest.TestCase):
         self.assertNotIn("skyBox", a.apply_sky_ids(result, ids)["trackData"]["environment"])
 
 
+def _write_painted_spm(path: Path, colours: list[tuple[int, int, int]]) -> None:
+    """A one-triangle untextured SPMN with normals and vertex colours, facing +Y."""
+    import struct
+
+    pts = ((0.0, 0.0, 0.0), (0.0, 0.0, 4.0), (4.0, 0.0, 0.0))
+    up = 511 << 10  # 10-bit signed normal (0, 1, 0)
+    buf = bytearray(b"SP\x0a\x03") + struct.pack("<6f", 0, 0, 0, 4, 0, 4)
+    buf += struct.pack("<H", 1) + bytes([0, 0])  # one material, no textures
+    buf += struct.pack("<HHIIH", 1, 1, 3, 3, 0)
+    for p, rgb in zip(pts, colours):
+        buf += struct.pack("<3fI", *p, up)
+        buf += bytes([128]) if rgb == (255, 255, 255) else bytes([0, *rgb])
+    buf += bytes([0, 1, 2])
+    path.write_bytes(bytes(buf))
+
+
+class VertexColourAndSkyColour(unittest.TestCase):
+    """Untextured vertex-painted meshes keep their colours; `<sky-color>` becomes a one-colour sky (valles-marineris)."""
+
+    def _export(self, colours: list[tuple[int, int, int]], tmp: str) -> tuple[dict, dict]:
+        import json
+        import struct
+
+        from tools.stk2rbx.track_emit import _export_spm_submeshes
+
+        spm = Path(tmp) / "m.spm"
+        _write_painted_spm(spm, colours)
+        [entry] = _export_spm_submeshes(spm, Path(tmp) / "glb", "Submesh", keep_vertex_colors=True)
+        data = Path(entry["glb_file"]).read_bytes()
+        size = struct.unpack_from("<I", data, 12)[0]
+        return entry, {"json": json.loads(data[20 : 20 + size]), "bin": data[28 + size :]}
+
+    def test_gradient_colours_are_written_into_the_glb(self) -> None:
+        colours = [(27, 255, 0), (255, 0, 243), (1, 0, 0)]
+        with tempfile.TemporaryDirectory() as tmp:
+            entry, glb = self._export(colours, tmp)
+        self.assertTrue(entry["vertex_colors"])
+        self.assertNotIn("vertex_color_rgb", entry)
+        gltf = glb["json"]
+        accessor = gltf["accessors"][gltf["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"]]
+        self.assertTrue(accessor["normalized"])
+        offset = gltf["bufferViews"][accessor["bufferView"]]["byteOffset"]
+        raw = glb["bin"][offset : offset + 4 * accessor["count"]]
+        self.assertEqual(sorted(tuple(raw[i : i + 3]) for i in range(0, len(raw), 4)), sorted(colours))
+
+    def test_one_colour_stays_a_part_tint_and_white_is_not_greyed(self) -> None:
+        for colour in ((240, 0, 255), (255, 255, 255)):
+            with tempfile.TemporaryDirectory() as tmp:
+                entry, glb = self._export([colour] * 3, tmp)
+            self.assertEqual(entry["vertex_color_rgb"], list(colour))
+            self.assertNotIn("vertex_colors", entry)
+            self.assertNotIn("COLOR_0", glb["json"]["meshes"][0]["primitives"][0]["attributes"])
+
+    def test_painted_placeholder_is_white_and_smooth(self) -> None:
+        result = a.ConversionResult(True, "a")
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = a.VisualContext(Path(tmp), None, Path(tmp), result)
+            sp = {"part_name": "Submesh_00_submesh", "texture_1": "", "vertex_colors": True, "size_studs": [4, 1, 4]}
+            self.assertTrue(ctx.add(sp, "Submesh_00_submesh", [0, 0, 0], a.IDENTITY_MAT3))
+        attrs = result.visuals[0]["attrs"]
+        self.assertTrue(attrs["VertexColors"])
+        self.assertEqual((attrs["FlatR"], attrs["FlatG"], attrs["FlatB"]), (255, 255, 255))
+
+    def test_colours_survive_triangle_splits_and_tiles(self) -> None:
+        import dataclasses
+
+        from tools.stk2rbx.mesh_split import split_by_triangle_limit
+        from tools.stk2rbx.mesh_tiling import tile_oversized_submesh
+
+        sub = TriangleLimitSplit._rbx(self, "", 4, 4)
+        sub = dataclasses.replace(sub, colors=[(10, 20, 30)] * len(sub.positions_studs))
+        pieces = split_by_triangle_limit(sub, 8) + [t for _, t in tile_oversized_submesh(sub, 1.5)]
+        self.assertGreater(len(pieces), 4)
+        for piece in pieces:
+            self.assertEqual(piece.colors, [(10, 20, 30)] * len(piece.positions_studs))
+
+    def test_sky_colour_and_default_sun_are_exported_and_the_box_is_that_colour(self) -> None:
+        from tools.stk2rbx.track_environment import parse_environment
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scene.xml").write_text('<scene><sky-color rgb="255 36 23"/></scene>', encoding="utf-8")
+            env = parse_environment(root / "scene.xml", False)
+            self.assertEqual(env["skyColor"], [255, 36, 23])
+            self.assertEqual(env["ambient"], [120, 120, 120])  # track.cpp:L544
+            self.assertEqual(env["sunDiffuse"], [255, 255, 255])
+            result = a.ConversionResult(True, "a")
+            a._collect_sky(env, root, {}, result)
+            self.assertEqual({i["file"] for i in result.sky_faces.values()}, {a.SKY_COLOR_FILE})
+            self.assertEqual(len(result.sky_faces), 6)
+            self.assertEqual([Path(t).name for t in result.textures], [a.SKY_COLOR_FILE])
+            png = (root / a.SKY_COLOR_FILE).read_bytes()
+        result.metadata = {"trackData": {"environment": env}}
+        box = a.apply_sky_ids(result, {a.SKY_COLOR_FILE: "42"})["trackData"]["environment"]["skyBox"]
+        self.assertEqual(set(box.values()), {"rbxassetid://42"})
+        import zlib
+
+        start = png.index(b"IDAT") + 4
+        self.assertEqual(zlib.decompressobj().decompress(png[start:])[1:5], bytes((255, 36, 23, 255)))
+
+    def test_an_image_sky_box_is_not_replaced_by_the_colour(self) -> None:
+        result = a.ConversionResult(True, "a")
+        with tempfile.TemporaryDirectory() as tmp:
+            a._collect_sky({"skyColor": [1, 2, 3], "skyBoxFiles": {"top": "missing.png"}}, Path(tmp), {}, result)
+        self.assertEqual(result.sky_faces, {})
+
+
 class ImageUploadAndExposure(unittest.TestCase):
     def test_images_are_uploaded_as_image_not_decal(self) -> None:
         from unittest.mock import patch

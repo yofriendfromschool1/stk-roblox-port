@@ -3,6 +3,7 @@
 
 Upstream references (STK 1.5):
   - src/tracks/track.cpp:L2419-L2550  scene.xml ``<sun>``, ``<sky-box>``, ``<sky-color>``, fog attributes
+  - src/tracks/track.cpp:L543-L547    ambient and sun of a scene without a ``<sun>``
   - src/tracks/track.cpp:L2224-L2240  sky box textures: top, bottom, then the four sides
   - src/graphics/irr_driver.cpp:L1722-L1728  addSkyBox(top, bottom, left, right, front, back)
 """
@@ -25,6 +26,15 @@ SKY_FACES = ("top", "bottom", "left", "right", "front", "back")
 STK_SKYBOX_ORDER = ("top", "bottom", "back", "front", "right", "left")
 
 
+# track.cpp:L544-L547 defaults, kept when scene.xml has no <sun>; the position is (0, 10, 10) in STK axes.
+STK_DEFAULT_SUN = {
+    "ambient": (120, 120, 120),
+    "sunDiffuse": (255, 255, 255),
+    "sunSpecular": (255, 255, 255),
+    "sunPosition": (0.0, 10.0, -10.0),
+}
+
+
 def _ints(raw: Optional[str], default: Sequence[int]) -> list[int]:
     if not raw or not raw.strip():
         return list(default)
@@ -42,7 +52,9 @@ def parse_environment(scene_path: Path, is_during_day: bool) -> dict[str, Any]:
     root = ET.parse(scene_path).getroot()
     env: dict[str, Any] = {"isDuringDay": is_during_day}
     sun = root.find("sun")
-    if sun is not None:
+    if sun is None:
+        env.update({key: list(value) for key, value in STK_DEFAULT_SUN.items()})
+    else:
         sx, sy, sz = _floats(sun.get("xyz"), (0.0, 10.0, 10.0))[:3]
         env["ambient"] = _ints(sun.get("ambient"), (255, 255, 255))[:3]
         env["sunDiffuse"] = _ints(sun.get("sun-diffuse"), (255, 255, 255))[:3]

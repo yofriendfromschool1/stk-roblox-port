@@ -226,6 +226,19 @@ local function applyAtmosphere(env: TrackRegistry.TrackEnvironment)
 	if atmo == nil then
 		return
 	end
+	local flat = TrackEnvironmentMath.flatSkyColor(env.skyColor, env.skyBox :: any)
+	if flat ~= nil and env.fog == nil then
+		-- With the one-colour box the air stays clear so the sky keeps its exact colour; an add-on published without
+		-- that box can only be tinted through the haze (docs/divergences.md "Flat sky colour").
+		local hazed = env.skyBox == nil and lightScatterEnabled
+		atmo.Density = if hazed then 0.3 else 0
+		atmo.Offset = 0
+		atmo.Haze = if hazed then 10 else 0
+		atmo.Glare = 0
+		atmo.Color = rgb(flat)
+		atmo.Decay = rgb(flat)
+		return
+	end
 	if not env.isDuringDay and env.fog ~= nil then
 		-- A bright day atmosphere over a night track would wash it out; keep a faint fog-coloured veil.
 		atmo.Density = if lightScatterEnabled then 0.08 else 0

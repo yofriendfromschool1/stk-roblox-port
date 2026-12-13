@@ -55,7 +55,14 @@ ADDON_SUN_TINT_STRENGTH = 0.4
 WATER_SURFACE_TRANSPARENCY = 0.6  # on top of the water texture's own alpha; divergences.md
 # Per-add-on lighting corrections on top of scene.xml (divergences.md). marine-remains drives 30 m under its sea
 # under a dim blue sun (31 57 100), which Roblox renders far darker than STK does.
-ADDON_ENVIRONMENT_OVERRIDES: dict[str, dict[str, float]] = {"marine-remains": {"exposureCompensation": 0.6}}
+# valles-marineris is dark vertex paint under a bright red sky and has no <sun>: the trim only dulled its sky.
+ADDON_ENVIRONMENT_OVERRIDES: dict[str, dict[str, float]] = {
+    "marine-remains": {"exposureCompensation": 0.6},
+    "valles-marineris": {"exposureCompensation": 0.0},
+}
+# STK clears the screen to <sky-color> (track.cpp:L2246); Roblox needs an image, so a one-colour sky box stands in.
+SKY_COLOR_FILE = "skycolor_cc0.png"
+SKY_COLOR_SIZE = 16
 # Add-ons whose lap line a kart can clear by more than STK's 4 m (check_line.cpp:L90): the upward reach in metres of
 # their lap line. STK counts a lap from the driveline quad (5 m above), our port from the line (divergences.md).
 ADDON_LAP_OVER_HEIGHT_M = {"sand-playground": 20.0}
@@ -1405,6 +1412,9 @@ class VisualContext:
                 attrs["UvSpanU"], attrs["UvSpanV"] = float(span[0]), float(span[1])
         if base_id:
             attrs["TextureImageId"] = base_id
+        elif sp.get("vertex_colors"):
+            attrs["VertexColors"] = True  # the mesh carries its own colours: white leaves them as painted
+            attrs["FlatR"] = attrs["FlatG"] = attrs["FlatB"] = 255
         elif not bundled:
             rgb = sp.get("vertex_color_rgb") or FLAT_FALLBACK_RGB
             attrs["FlatR"], attrs["FlatG"], attrs["FlatB"] = (int(c) for c in rgb)
@@ -1658,6 +1668,7 @@ def _convert_track(
     report = export_track_glbs(
         root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True,
         alpha_rows=alpha_rows_lookup(root, assets_arg), max_triangles=MAX_MESH_TRIANGLES,
+        keep_vertex_colors=True,
     )
     chunks = build_track_collision_chunks(root, profile=profile, assets_root=assets_arg)
     from .track_emit import load_material_flags
@@ -1716,6 +1727,7 @@ def _collect_sky(env: Optional[dict[str, Any]], root: Path, base_ids: dict[str, 
     """
     files = (env or {}).get("skyBoxFiles")
     if not files:
+        _solid_sky((env or {}).get("skyColor"), root, res)
         return
     faces: dict[str, dict[str, str]] = {}
     missing: list[str] = []
@@ -1736,6 +1748,20 @@ def _collect_sky(env: Optional[dict[str, Any]], root: Path, base_ids: dict[str, 
     for info in faces.values():
         if not info["baseId"]:
             res.textures.append(str(root / info["file"]))
+
+
+def _solid_sky(color: Optional[list[int]], root: Path, res: ConversionResult) -> None:
+    """A track with `<sky-color>` and no `<sky-box>`: the same one-colour image on all six faces."""
+    if not color:
+        return
+    from .substitute_textures import write_png
+    from .track_environment import SKY_FACES
+
+    path = root / SKY_COLOR_FILE
+    r, g, b = (max(0, min(255, int(c))) for c in color[:3])
+    write_png(path, SKY_COLOR_SIZE, SKY_COLOR_SIZE, [(r, g, b, 255)] * SKY_COLOR_SIZE**2)
+    res.sky_faces = {face: {"file": SKY_COLOR_FILE, "baseId": ""} for face in SKY_FACES}
+    res.textures.append(str(path))
 
 
 def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:

@@ -144,7 +144,10 @@ end)
 -- serialized offline in the .rbxmx placeholder (alpha cutouts) as-is, or sets MeshPart.TextureID (opaque meshes).
 -- A surface whose stock texture was never uploaded gets a flat tint instead of the untextured clay white.
 local function applyTrackAppearance(mesh: MeshPart, plan: AddonVisualPlan.Plan, preBaked: Instance?): boolean
-	mesh.Material = if plan.glow then Enum.Material.Neon else Enum.Material.Concrete
+	mesh.Material = if plan.glow
+		then Enum.Material.Neon
+		elseif plan.vertexColors then Enum.Material.SmoothPlastic
+		else Enum.Material.Concrete
 	return AddonAppearance.apply(mesh, plan, preBaked)
 end
 

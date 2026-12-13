@@ -963,6 +963,7 @@ def _export_spm_submeshes(
     tile_oversized: bool = False,
     alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
     max_triangles: Optional[int] = None,
+    keep_vertex_colors: bool = False,
 ) -> list[dict[str, Any]]:
     mesh = read_spm_mesh(spm_path)
     only_set = {t.lower() for t in only_textures} if only_textures is not None else None
@@ -975,7 +976,14 @@ def _export_spm_submeshes(
             continue
         stem = sanitize_tex_stem(sub.texture_1)
         part_name = f"{prefix}_{sub.submesh_index:02d}_{stem}"
-        baked_sub, uniform_rgb, baked_tex = _bake_untextured_vcolor_submesh(sub, part_name, vcolor_tex_dir)
+        # An untextured vertex-painted mesh keeps its colours on the mesh itself (STK draws it that way, sp_solid)
+        painted = keep_vertex_colors and not sub.texture_1 and bool(sub.vcolors_srgb)
+        gradient = painted and len(set(sub.vcolors_srgb or [])) > 1
+        baked_sub, uniform_rgb, baked_tex = (
+            (sub, None, None) if gradient else _bake_untextured_vcolor_submesh(sub, part_name, vcolor_tex_dir)
+        )
+        if painted and not gradient:
+            uniform_rgb = list((sub.vcolors_srgb or [])[0])
         if baked_tex is None and vcolor_tex_dir is not None and mats is not None and tex_search_dirs is not None:
             mat = mats.get(tl)
             if mat is not None and mat.shader == "splatting":
@@ -1000,6 +1008,8 @@ def _export_spm_submeshes(
         tint_rgb = _uniform_vcolor_tint(sub) if baked_tex is None and uniform_rgb is None else None
         sub_rbx = convert_submesh_to_rbx(baked_sub)
         verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=0.15)
+        if gradient:
+            sub_rbx = dataclasses.replace(sub_rbx, colors=list(sub.vcolors_srgb or []))
 
         rows = alpha_rows(baked_tex or sub.texture_1) if alpha_rows is not None and sub_rbx.uv1 else None
         pieces = split_by_transparency(sub_rbx, rows) if rows is not None else [("", False, sub_rbx)]
@@ -1069,6 +1079,8 @@ def _export_spm_submeshes(
                 entry["opaque_uvs"] = True  # never samples a non-opaque texel: not a cutout (addon_sync)
             if uniform_rgb is not None:
                 entry["vertex_color_rgb"] = uniform_rgb
+            if gradient:
+                entry["vertex_colors"] = True  # painted into the glb (COLOR_0)
             if tint_rgb is not None:
                 entry["vertex_color_tint"] = tint_rgb
             results.append(entry)
@@ -1138,6 +1150,7 @@ def export_track_glbs(
     snap_lap_line: bool = False,
     alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
     max_triangles: Optional[int] = None,
+    keep_vertex_colors: bool = False,
 ) -> dict[str, Any]:
     """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
 
@@ -1169,6 +1182,7 @@ def export_track_glbs(
         alpha_rows=alpha_rows,
         tile_oversized=True,
         max_triangles=max_triangles,
+        keep_vertex_colors=keep_vertex_colors,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
@@ -1203,6 +1217,7 @@ def export_track_glbs(
                     p, out_glb_dir, prefix=aux_prefix, skip_textures=skip_tex if profile.material_culling else [],
                     vcolor_tex_dir=vcolor_tex_dir, mats=mats, tex_search_dirs=tex_search_dirs, alpha_rows=alpha_rows,
                     max_triangles=max_triangles,
+                    keep_vertex_colors=keep_vertex_colors,
                 )
                 for sp in parts:
                     sp["model"] = aux_spm
@@ -1231,6 +1246,7 @@ def export_track_glbs(
                     tex_search_dirs=tex_search_dirs,
                     alpha_rows=alpha_rows,
                     max_triangles=max_triangles,
+                    keep_vertex_colors=keep_vertex_colors,
                 )
                 for sp in parts:
                     sp["library_name"] = lname

@@ -305,3 +305,9 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 - **Field of view:** the player's setting (60-110, default 70) is the base; each camera preset keeps its offset from Standard.
 - **`marine-remains`:** road, ramp, gantry and glass materials are exported as prisms. Confirmed by driving: with whole chunks the player and all three AI karts stopped at the foot of the water exit ramp.
 - **`bea_1`:** duplicate driver armatures swapped by scale are folded onto the drive copy in the converter.
+
+## 46. Banana respawn marker; vertex-painted add-on meshes and flat sky colour (`PickupHologramMath`, `addon_sync`)
+
+- **Banana:** a collected peel gets the same upright ring, growth and white-dot burst as boxes and nitro, using STK's `icon-banana.png` in the banana glow yellow.
+- **Vertex colours:** carried on the mesh (glTF `COLOR_0`), not baked into a texture: Open Cloud keeps the bytes unchanged (checked with a three-colour test upload), so STK's gradients survive. The built-in tracks keep their palette-texture bake.
+- **Sky colour:** the converter bakes a one-colour sky box, so it also works on places published before this change.

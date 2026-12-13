@@ -57,4 +57,20 @@ function TrackEnvironmentMath.normalisedTint(diffuse: Rgb, strength: number?): R
 	return { channel(diffuse[1]), channel(diffuse[2]), channel(diffuse[3]) }
 end
 
+-- The one colour of a track's sky when it has no image sky box (STK clears to <sky-color>, track.cpp:L2246): either
+-- no box at all, or the converter's stand-in with the same image on all six faces. nil for a real sky box.
+function TrackEnvironmentMath.flatSkyColor(skyColor: Rgb?, skyBox: { [string]: string }?): Rgb?
+	if skyColor == nil then
+		return nil
+	end
+	if skyBox ~= nil then
+		for _, face in { "bottom", "left", "right", "front", "back" } do
+			if skyBox[face] ~= skyBox.top then
+				return nil
+			end
+		end
+	end
+	return skyColor
+end
+
 return table.freeze(TrackEnvironmentMath)

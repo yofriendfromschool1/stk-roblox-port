@@ -118,6 +118,7 @@ local suites = {
 	{ name = "WaphinLaps", tests = require("./WaphinLaps.spec") },
 	{ name = "PlaytestWave3", tests = require("./PlaytestWave3.spec") },
 	{ name = "PlaytestWave4", tests = require("./PlaytestWave4.spec") },
+	{ name = "BananaMarkerAndSky", tests = require("./BananaMarkerAndSky.spec") },
 }
 
 local passed = 0

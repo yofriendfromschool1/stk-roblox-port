@@ -2,14 +2,15 @@
 -- src/shared/items/PickupHologramMath.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from src/items/item.cpp:L542-L557 (STK 1.5 rev 18627): a collected item shows its icon (a ring around the
--- item's emblem, data/textures icon-*.png) until it returns, tinted with the glow colour of data/items.xml:L3-L6.
+-- item's emblem, textures/icon-*.png, item_manager.cpp:L121) until it returns, tinted with the glow colour of
+-- data/items.xml:L3-L6 (yellow for a banana peel).
 -- OpenKart stands it upright on the road and turns it about the road normal towards the camera (STK's billboard also
 -- tips with the camera), pulses it, and pops a burst of white dots when the item is back (docs/divergences.md
 -- "Pickup respawn marker"). Pure Luau so Lune can test the lifecycle.
 
 local PickupHologramMath = {}
 
-export type Kind = "item" | "big-nitro" | "small-nitro"
+export type Kind = "item" | "banana" | "big-nitro" | "small-nitro"
 
 export type Pose = {
 	diameterM: number,
@@ -22,9 +23,11 @@ export type Burst = {
 	transparency: number,
 }
 
--- icon-bonus-box / icon-nitro-big / icon-nitro-small.png (CC0), assets/items/roblox_assets.json pickupMarkers
+-- icon-bonus-box / icon-banana / icon-nitro-big / icon-nitro-small.png (CC0), assets/items/roblox_assets.json
+-- pickupMarkers
 PickupHologramMath.IMAGES = table.freeze({
 	["item"] = "rbxassetid://98952078401616",
+	["banana"] = "rbxassetid://76831309926561",
 	["big-nitro"] = "rbxassetid://80355886312816",
 	["small-nitro"] = "rbxassetid://97531235847642",
 })
@@ -45,9 +48,9 @@ PickupHologramMath.BURST_DOT_M = 0.2
 -- A timer that was at most this close to done ran out; a bigger jump to "available" is a rollback or a new race.
 PickupHologramMath.BURST_MAX_JUMP_TICKS = 120
 
--- The marker kind of an item type, nil for items that leave no marker (banana, bubblegum).
+-- The marker kind of an item type, nil for items that leave no marker (bubblegum is dropped, never respawns).
 function PickupHologramMath.kindFor(itemType: string): Kind?
-	if itemType == "item" or itemType == "big-nitro" or itemType == "small-nitro" then
+	if itemType == "item" or itemType == "banana" or itemType == "big-nitro" or itemType == "small-nitro" then
 		return itemType :: any
 	end
 	return nil

@@ -16,6 +16,7 @@ export type Plan = {
 	doubleSided: boolean,
 	glow: boolean, -- a zipper pad: bright Neon material (STK draws it with the `ziplight` gloss/emission map)
 	flat: { r: number, g: number, b: number }?, -- tint used only when imageUrl == ""
+	vertexColors: boolean, -- the mesh is vertex-painted: smooth plastic, so no material pattern muddies the colours
 	propScale: { x: number, y: number, z: number }?,
 }
 
@@ -55,6 +56,7 @@ function AddonVisualPlan.build(attrs: { [string]: any }, resolver: AddonImage.Re
 		doubleSided = attrs.DoubleSided == true,
 		glow = attrs.Zipper == true,
 		flat = nil,
+		vertexColors = attrs.VertexColors == true,
 		propScale = nil,
 	}
 	local r, g, b = attrs.FlatR, attrs.FlatG, attrs.FlatB

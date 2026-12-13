@@ -351,6 +351,9 @@ class RbxSubmeshGeom:
     bbox_max_studs: Vec3
     # Per-vertex (local joint indices, weights) when the part is exported with a skeleton (kart_skin.local_skin_rows).
     skin_rows: Optional[list[tuple[tuple[int, ...], tuple[float, ...]]]] = None
+    # Per-vertex sRGB colours written as glTF COLOR_0 (an untextured, vertex-painted add-on mesh); Roblox keeps them
+    # on the imported mesh and multiplies them by MeshPart.Color.
+    colors: Optional[list[tuple[int, int, int]]] = None
 
 
 def parse_kart_xml(kart_xml_path: Path) -> KartSpec:
@@ -815,6 +818,22 @@ def write_glb_scene(
                 "NORMAL": acc_norm,
                 "TEXCOORD_0": acc_uv,
             }
+            if sub.colors is not None:
+                if len(sub.colors) != len(sub.positions_studs):
+                    raise ValueError(f"{node.name}: vertex colours need one entry per vertex")
+                col_raw = bytearray()
+                for r, g, b in sub.colors:
+                    col_raw.extend(struct.pack("<4B", r, g, b, 255))
+                attributes["COLOR_0"] = len(accessors)
+                accessors.append(
+                    {
+                        "bufferView": _append_view(bytes(col_raw), 34962),
+                        "componentType": 5121,
+                        "normalized": True,
+                        "count": len(sub.colors),
+                        "type": "VEC4",
+                    }
+                )
             if node.skin is not None:
                 if sub.skin_rows is None or len(sub.skin_rows) != len(sub.positions_studs):
                     raise ValueError(f"{node.name}: skinned part needs one skin row per vertex")

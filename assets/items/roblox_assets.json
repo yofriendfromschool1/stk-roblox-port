@@ -292,6 +292,10 @@
     }
   },
   "pickupMarkers": {
+    "icon-banana.png": {
+      "decalId": "128769831737887",
+      "imageId": "rbxassetid://76831309926561"
+    },
     "icon-bonus-box.png": {
       "decalId": "128048344622372",
       "imageId": "rbxassetid://98952078401616"
