@@ -288,6 +288,8 @@ VFX_TEXTURE_FILES: dict[str, str] = {
     "nitro-particle.png": "assets/vfx/particles/nitro-particle.png",
     "zipper-particle.png": "assets/vfx/particles/zipper-particle.png",
     "smoke_nitro_cc0.png": "assets/vfx/particles/smoke_nitro_cc0.png",
+    "snowflake.png": "assets/vfx/particles/snowflake.png",
+    "rain_streak_cc0.png": "assets/vfx/particles/rain_streak_cc0.png",
     "skidmarks_cc0.png": "assets/vfx/skidmarks/skidmarks_cc0.png",
     "slipstream_rot.png": "assets/vfx/slipstream/slipstream_rot.png",
     "slipstream2_rot.png": "assets/vfx/slipstream/slipstream2_rot.png",

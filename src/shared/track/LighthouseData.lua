@@ -34,6 +34,21 @@ LighthouseData.environment = table.freeze({
 		front = "rbxassetid://125744827863555",
 		back = "rbxassetid://125744827863555",
 	},
+	weather = {
+		kind = "rain",
+		texture = "rain.png",
+		shape = "box",
+		color = { 255, 255, 255 },
+		sizeMin = 1,
+		sizeMax = 1.5,
+		fallSpeed = 30,
+		driftX = 0,
+		driftZ = 0,
+		spreadDeg = 3,
+		rate = 250,
+		lifetime = 10,
+		lightning = true,
+	},
 })
 
 LighthouseData.startTransforms = table.freeze({

@@ -311,3 +311,8 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 - **Banana:** a collected peel gets the same upright ring, growth and white-dot burst as boxes and nitro, using STK's `icon-banana.png` in the banana glow yellow.
 - **Vertex colours:** carried on the mesh (glTF `COLOR_0`), not baked into a texture: Open Cloud keeps the bytes unchanged (checked with a three-colour test upload), so STK's gradients survive. The built-in tracks keep their palette-texture bake.
 - **Sky colour:** the converter bakes a one-colour sky box, so it also works on places published before this change.
+
+## 47. Falling weather particles (`WeatherMath`, `WeatherController`, `WeatherParticles`)
+
+- **Data:** `environment.weather` on both stock track modules and add-on metadata, written by the converter (`track_environment.parse_weather`). The stock `rain.xml` / `snow.xml` values are copied into the converter because the publish job has no stk-code checkout.
+- **Level:** shown only at Particle effects = Enabled, as STK does.

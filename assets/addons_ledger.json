@@ -88,6 +88,7 @@
       "modelAssetId": "73899478338856",
       "iconAssetId": "91740059792041",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-12T09:49:46Z",
       "meta": {
         "name": "Antarticy",
@@ -200,6 +201,7 @@
       "modelAssetId": "76618798507788",
       "iconAssetId": "79343351631631",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-13T07:16:40Z",
       "meta": {
         "name": "Fan",
@@ -296,6 +298,7 @@
       "modelAssetId": "72147346120894",
       "iconAssetId": "134443569788509",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-12T07:02:35Z",
       "meta": {
         "name": "Lava Claws",
@@ -568,6 +571,7 @@
       "modelAssetId": "140499261384592",
       "iconAssetId": "104639199439060",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-12T21:57:26Z",
       "meta": {
         "name": "USC19",
@@ -600,6 +604,7 @@
       "modelAssetId": "76164627595687",
       "iconAssetId": "87597590194142",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-13T21:13:23Z",
       "meta": {
         "name": "Valles Marineris",

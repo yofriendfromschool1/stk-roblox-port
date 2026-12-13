@@ -55,6 +55,21 @@ RavenbridgeMansionData.environment = table.freeze({
 		front = "rbxassetid://86397370516330",
 		back = "rbxassetid://71972526418122",
 	},
+	weather = {
+		kind = "rain",
+		texture = "rain.png",
+		shape = "box",
+		color = { 255, 255, 255 },
+		sizeMin = 1,
+		sizeMax = 1.5,
+		fallSpeed = 30,
+		driftX = 0,
+		driftZ = 0,
+		spreadDeg = 3,
+		rate = 250,
+		lifetime = 10,
+		lightning = true,
+	},
 	lightshaft = { color = { 65, 182, 255 }, opacity = 0.1 },
 })
 

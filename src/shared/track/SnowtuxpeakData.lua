@@ -31,6 +31,20 @@ SnowtuxpeakData.environment = table.freeze({
 		front = "rbxassetid://106313789981893",
 		back = "rbxassetid://133916376400935",
 	},
+	weather = {
+		kind = "snow",
+		texture = "snowflake.png",
+		shape = "box",
+		color = { 255, 255, 255 },
+		sizeMin = 0.1,
+		sizeMax = 0.3,
+		fallSpeed = 10,
+		driftX = -5,
+		driftZ = 5,
+		spreadDeg = 3,
+		rate = 1000,
+		lifetime = 9.5,
+	},
 })
 
 SnowtuxpeakData.startTransforms = table.freeze({

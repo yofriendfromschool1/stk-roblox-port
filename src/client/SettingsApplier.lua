@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local TrackEnvironment = require("./TrackEnvironment")
+local WeatherParticles = require("./WeatherParticles")
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
 local SettingsApplier = {}
@@ -110,6 +111,7 @@ function SettingsApplier.applyLighting(graphics: SettingsSchema.GraphicsSettings
 
 	Lighting.GlobalShadows = graphics.shadows > 0
 	TrackEnvironment.setShadows(graphics.shadows > 0)
+	WeatherParticles.setParticlesLevel(graphics.particles)
 	local softness = SHADOW_SOFTNESS[graphics.shadows]
 	if softness ~= nil then
 		Lighting.ShadowSoftness = softness

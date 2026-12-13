@@ -4,7 +4,8 @@
 1. CC0 substitutes for STK textures that carry no license grant at rev 18627:
    - textures/smoke_nitro.png  -> assets/vfx/particles/smoke_nitro_cc0.png
    - textures/skidmarks.png    -> assets/vfx/skidmarks/skidmarks_cc0.png
-   Both are generated procedurally here; no upstream pixels are read.
+   - textures/rain.png         -> assets/vfx/particles/rain_streak_cc0.png
+   All are generated procedurally here; no upstream pixels are read.
 
 2. Lossless 90 degree rotations of the CC-BY-SA 3.0 slipstream textures. STK maps U (image X)
    along the funnel (slip_stream.cpp:L283-L415); Roblox maps image Y along a Beam, so the image
@@ -184,7 +185,24 @@ def make_skid_ribbon(width: int = 64, height: int = 512) -> list[Pixel]:
     return pixels
 
 
+def make_rain_streak(size: int = 64) -> list[Pixel]:
+    """One thin vertical raindrop streak, fading out at both ends (rain weather particle)."""
+    pixels: list[Pixel] = []
+    for y in range(size):
+        for x in range(size):
+            across = abs((x + 0.5) / size - 0.5)
+            along = (y + 0.5) / size
+            core = 1 - _smoothstep(0.008, 0.028, across)
+            ends = _smoothstep(0.02, 0.4, along) * _smoothstep(0.02, 0.15, 1 - along)
+            pixels.append((205, 215, 230, int(round(min(1.0, core * ends) * 190))))
+    return pixels
+
+
 def main() -> None:
+    rain = REPO_ROOT / "assets" / "vfx" / "particles" / "rain_streak_cc0.png"
+    write_png(rain, 64, 64, make_rain_streak())
+    print(f"wrote {rain.relative_to(REPO_ROOT)}")
+
     smoke = REPO_ROOT / "assets" / "vfx" / "particles" / "smoke_nitro_cc0.png"
     write_png(smoke, 128, 128, make_smoke_puff())
     print(f"wrote {smoke.relative_to(REPO_ROOT)}")

@@ -32,6 +32,20 @@ IcySoccerFieldData.environment = table.freeze({
 		front = "rbxassetid://107268884460107",
 		back = "rbxassetid://93566159981489",
 	},
+	weather = {
+		kind = "snow",
+		texture = "snowflake.png",
+		shape = "box",
+		color = { 255, 255, 255 },
+		sizeMin = 0.1,
+		sizeMax = 0.3,
+		fallSpeed = 10,
+		driftX = -5,
+		driftZ = 5,
+		spreadDeg = 3,
+		rate = 1000,
+		lifetime = 9.5,
+	},
 	lightshaft = { color = { 255, 215, 146 }, opacity = 0.7 },
 })
 

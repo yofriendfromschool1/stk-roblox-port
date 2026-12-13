@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TrackEnvironmentMath = require(Shared.track.TrackEnvironmentMath)
 local TrackRegistry = require(Shared.track.TrackRegistry)
+local WeatherParticles = require("./WeatherParticles")
 
 local SKY_NAME = "OpenKartTrackSky"
 local LIGHTS_FOLDER_NAME = "OpenKartTrackLights"
@@ -315,6 +316,7 @@ function TrackEnvironment.apply(trackId: string)
 	activeTrackId = trackId
 	local env = TrackRegistry.get(trackId).environment
 	activeEnvironment = env
+	WeatherParticles.setWeather(if env then env.weather else nil) -- nil removes the last track's
 	if env ~= nil then
 		applyEnvironment(env)
 	end

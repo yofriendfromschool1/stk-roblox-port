@@ -5,6 +5,8 @@ Upstream references (STK 1.5):
   - src/tracks/track.cpp:L2419-L2550  scene.xml ``<sun>``, ``<sky-box>``, ``<sky-color>``, fog attributes
   - src/tracks/track.cpp:L543-L547    ambient and sun of a scene without a ``<sun>``
   - src/tracks/track.cpp:L2224-L2240  sky box textures: top, bottom, then the four sides
+  - src/tracks/track.cpp:L2503-L2517  scene.xml ``<weather particles= lightning= sound=>``
+  - src/graphics/particle_kind.cpp:L76-L224  the particle definition that ``particles`` names
   - src/graphics/irr_driver.cpp:L1722-L1728  addSkyBox(top, bottom, left, right, front, back)
 """
 
@@ -33,6 +35,70 @@ STK_DEFAULT_SUN = {
     "sunSpecular": (255, 255, 255),
     "sunPosition": (0.0, 10.0, -10.0),
 }
+
+
+# data/gfx/snow.xml and data/gfx/rain.xml (STK 1.5 rev 18627), copied here because the publish job only checks out
+# stk-assets. An add-on's own particle file (lava-claws lightLava.xml) is read from its archive instead.
+STK_WEATHER_PARTICLES: dict[str, str] = {
+    "snow.xml": (
+        '<particles emitter="box"><spreading angle="3"/><velocity x="-0.005" y="-0.01" z="-0.005"/>'
+        '<material file="snowflake.png"/><rate min="1000" max="1000"/><lifetime min="8500" max="9500"/>'
+        '<size min="0.10" max="0.30"/><color min="255 255 255" max="255 255 255"/><wind flips="Y"/></particles>'
+    ),
+    "rain.xml": (
+        '<particles emitter="box"><spreading angle="3"/><velocity x="-0.00" y="-0.03" z="-0.00"/>'
+        '<material file="rain.png"/><rate min="100" max="250"/><lifetime min="10000" max="10000"/>'
+        '<size min="1.00" max="1.50"/><color min="255 255 255" max="255 255 255"/></particles>'
+    ),
+}
+
+
+def parse_weather(scene_root: ET.Element, track_dir: Path) -> Optional[dict[str, Any]]:
+    """Falling weather particles of ``<weather particles="...">``, or None (no weather, or only lightning / sound).
+
+    Velocities are STK metres per millisecond in the kart frame (+Z forward), converted to studs per second in the
+    Roblox frame (-Z forward); ``rate`` and ``lifetime`` are the maxima that size STK's pool (stk_particle.cpp:L219).
+    """
+    el = scene_root.find("weather")
+    name = (el.get("particles") or "").strip() if el is not None else ""
+    if el is None or not name:
+        return None
+    own = track_dir / Path(name).name
+    if own.is_file():
+        particles = ET.parse(own).getroot()
+    elif name.lower() in STK_WEATHER_PARTICLES:
+        particles = ET.fromstring(STK_WEATHER_PARTICLES[name.lower()])
+    else:
+        return None
+
+    def attr(tag: str, key: str, default: str) -> str:
+        node = particles.find(tag)
+        return (node.get(key) or default) if node is not None else default
+
+    fall = -float(attr("velocity", "y", "0")) * 1000.0
+    rate = float(attr("rate", "max", "0"))
+    lifetime = float(attr("lifetime", "max", "0")) / 1000.0
+    if fall <= 0 or rate <= 0 or lifetime <= 0:
+        return None
+    size_min = float(attr("size", "min", "0.5"))  # particle_kind.cpp:L36 default
+    stem = Path(name).stem.lower()
+    weather: dict[str, Any] = {
+        "kind": "snow" if "snow" in stem else "rain" if "rain" in stem else "ambient",
+        "texture": attr("material", "file", "").lower(),
+        "shape": particles.get("emitter", "point"),
+        "color": _ints(attr("color", "min", ""), (255, 255, 255))[:3],
+        "sizeMin": size_min,
+        "sizeMax": float(attr("size", "max", str(size_min))),
+        "fallSpeed": round(fall, 3),
+        "driftX": round(float(attr("velocity", "x", "0")) * 1000.0, 3) + 0.0,
+        "driftZ": round(-float(attr("velocity", "z", "0")) * 1000.0, 3) + 0.0,
+        "spreadDeg": float(attr("spreading", "angle", "0")),
+        "rate": rate,
+        "lifetime": lifetime,
+    }
+    if (el.get("lightning") or "").strip().lower() in ("true", "y", "yes", "1"):
+        weather["lightning"] = True  # carried for completeness; not rendered (docs/divergences.md)
+    return weather
 
 
 def _ints(raw: Optional[str], default: Sequence[int]) -> list[int]:
@@ -76,6 +142,9 @@ def parse_environment(scene_path: Path, is_during_day: bool) -> dict[str, Any]:
         names = (box.get("texture") or "").split()
         if len(names) == 6:
             env["skyBoxFiles"] = dict(zip(STK_SKYBOX_ORDER, names))
+    weather = parse_weather(root, scene_path.parent)
+    if weather is not None:
+        env["weather"] = weather
     shaft = root.find("lightshaft")
     if shaft is not None:
         env["lightshaft"] = {
@@ -178,6 +247,21 @@ def _rgb(c: Sequence[int]) -> str:
     return f"{{ {c[0]}, {c[1]}, {c[2]} }}"
 
 
+def weather_lua(weather: dict[str, Any]) -> str:
+    fields: list[str] = []
+    for key, value in weather.items():
+        if isinstance(value, bool):
+            text = "true" if value else "false"
+        elif isinstance(value, str):
+            text = f'"{value}"'
+        elif isinstance(value, list):
+            text = _rgb(value)
+        else:
+            text = f"{value:g}"
+        fields.append(f"{key} = {text}")
+    return "{ " + ", ".join(fields) + " }"
+
+
 def environment_lua(env: dict[str, Any], sky_ids: Optional[dict[str, str]] = None) -> list[str]:
     """Lua lines assigning ``SandtrackData.environment`` (module name is rewritten by the emitter).
 
@@ -215,6 +299,9 @@ def environment_lua(env: dict[str, Any], sky_ids: Optional[dict[str, str]] = Non
     if files and sky_ids:
         faces = ", ".join(f'{face} = "{sky_ids.get(files[face], "")}"' for face in SKY_FACES)
         lines.append(f"\tskyBox = {{ {faces} }},")
+    weather = env.get("weather")
+    if weather:
+        lines.append(f"\tweather = {weather_lua(weather)},")
     shaft = env.get("lightshaft")
     if shaft:
         lines.append(f"\tlightshaft = {{ color = {_rgb(shaft['color'])}, opacity = {shaft['opacity']} }},")

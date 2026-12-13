@@ -517,3 +517,12 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Port:** Roblox has no clear colour, so the converter uploads a generated one-colour image (`skycolor_cc0.png`) as all six sky faces and `TrackEnvironment` empties the Atmosphere so it stays that colour. An add-on published without that image gets the colour through Atmosphere haze instead, which only approximates it. Vertex colours travel in the glb (`COLOR_0`) on a white SmoothPlastic MeshPart. `valles-marineris` also drops the add-on bright-sun exposure trim, which only dulled its sky. It has no `materials.xml`, so nothing in it glows.
 - **Cause:** engine limit (no clear colour).
 - **Not covered:** vertex colours are kept for untextured add-on meshes only; textured add-on meshes still ignore their vertex tint.
+
+## Weather particles (2026-12-13)
+
+- **Upstream:** `<weather particles="...">` (`track.cpp:L2503-L2517`) attaches a particle emitter to each local kart: a 150 x 150 m box, 30 m up and 100 m ahead, kept alive with rate x lifetime particles that respawn on reaching the terrain height map; only with particle effects above "Important only" (`local_player_controller.cpp:L112-L130`, `stk_particle.cpp:L144-L149, L219`).
+- **Port:** one `ParticleEmitter` in an 80 x 80 stud box 20 studs above the camera, led by its motion, with STK's particles per cubic metre, fall speed, size and spread. Particles live until 20 studs below the camera, so snow and rain also fall under roofs and tunnels. They do not exist before the track loads (first ones reach eye level after about 2 s with snow).
+- **Wind:** STK re-aims the velocity with the kart's heading. Here the drift is a fixed world-space acceleration whose mean speed over a lifetime is STK's.
+- **Textures:** `textures/rain.png` and `stktex_fireCloud_a.png` have no license grant at rev 18627: rain uses the self-authored `rain_streak_cc0.png`, `lava-claws` embers use `smoke_nitro_cc0.png` tinted orange. An add-on particle texture of its own is not uploaded; the snowflake stands in.
+- **Lightning and weather sound:** not ported. `lightning` is exported but unused.
+- **Cause:** engine limit (no particle collision with terrain; emitter boxes cannot launch sideways); license (textures).

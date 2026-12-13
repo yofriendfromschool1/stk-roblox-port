@@ -10,6 +10,7 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+from typing import Optional
 
 from tools.stk2rbx import addon_sync as a
 
@@ -698,6 +699,54 @@ class VertexColourAndSkyColour(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             a._collect_sky({"skyColor": [1, 2, 3], "skyBoxFiles": {"top": "missing.png"}}, Path(tmp), {}, result)
         self.assertEqual(result.sky_faces, {})
+
+
+class WeatherExport(unittest.TestCase):
+    def _env(self, scene: str, files: Optional[dict[str, str]] = None) -> dict:
+        from tools.stk2rbx.track_environment import parse_environment
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scene.xml").write_text(f"<scene>{scene}</scene>", encoding="utf-8")
+            for name, body in (files or {}).items():
+                (root / name).write_text(body, encoding="utf-8")
+            return parse_environment(root / "scene.xml", True)
+
+    def test_stock_snow_is_exported_in_roblox_units(self) -> None:
+        weather = self._env('<weather lightning="true" particles="snow.xml"/>')["weather"]
+        self.assertEqual(
+            weather,
+            {
+                "kind": "snow", "texture": "snowflake.png", "shape": "box", "color": [255, 255, 255],
+                "sizeMin": 0.1, "sizeMax": 0.3, "fallSpeed": 10.0, "driftX": -5.0, "driftZ": 5.0,
+                "spreadDeg": 3.0, "rate": 1000.0, "lifetime": 9.5, "lightning": True,
+            },
+        )
+
+    def test_the_add_ons_own_particle_file_wins(self) -> None:
+        xml = (
+            '<particles emitter="box"><spreading angle="111"/><velocity x="0" y="-0.01" z="0"/>'
+            '<material file="stktex_fireCloud_a.png"/><rate min="48" max="48"/><lifetime min="8500" max="9500"/>'
+            '<size min="1.6" max="3.1"/></particles>'
+        )
+        weather = self._env('<weather particles="lightLava.xml"/>', {"lightLava.xml": xml})["weather"]
+        self.assertEqual((weather["kind"], weather["texture"]), ("ambient", "stktex_firecloud_a.png"))
+        self.assertEqual((weather["rate"], weather["spreadDeg"]), (48.0, 111.0))
+        self.assertNotIn("lightning", weather)
+
+    def test_no_falling_particles_means_no_weather(self) -> None:
+        for scene in ("", '<weather sound="brez.ogg"/>', '<weather lightning="true"/>', '<weather particles="no.xml"/>'):
+            self.assertNotIn("weather", self._env(scene), scene)
+
+    def test_weather_reaches_add_on_metadata_and_the_lua_module(self) -> None:
+        from tools.stk2rbx.track_environment import environment_lua
+
+        env = self._env('<weather particles="rain.xml"/>')
+        self.assertIn(
+            '\tweather = { kind = "rain", texture = "rain.png", shape = "box", color = { 255, 255, 255 }, sizeMin = 1, '
+            "sizeMax = 1.5, fallSpeed = 30, driftX = 0, driftZ = 0, spreadDeg = 3, rate = 250, lifetime = 10 },",
+            environment_lua(env),
+        )
 
 
 class ImageUploadAndExposure(unittest.TestCase):

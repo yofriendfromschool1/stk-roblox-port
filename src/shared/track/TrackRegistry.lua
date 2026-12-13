@@ -11,6 +11,7 @@ local GreyboxArenaData = require("./GreyboxArenaData")
 local Math3D = require("../sim/Math3D")
 local SurfaceMaterials = require("./SurfaceMaterials")
 local TrackIndex = require("./TrackIndex")
+local WeatherMath = require("./WeatherMath")
 
 export type QuadNormal = { x: number, y: number, z: number }
 
@@ -58,6 +59,7 @@ export type TrackEnvironment = {
 	-- Per-track caps on the global post effects (TrackEnvironment.applyPostFx).
 	postFx: { sunRaysIntensity: number?, sunRaysSpread: number?, bloomIntensity: number?, bloomThreshold: number? }?,
 	pointLights: { PointLightSpec }?,
+	weather: WeatherMath.WeatherDef?, -- scene.xml <weather particles> (track.cpp:L2503-L2517)
 }
 
 export type SfxEmitterSpec = {

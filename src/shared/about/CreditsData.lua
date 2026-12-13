@@ -415,7 +415,7 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
-		asset = "assets/items/textures/icon-{bonus-box,nitro-big,nitro-small}.png (pickup respawn marker)",
+		asset = "assets/items/textures/icon-{bonus-box,banana,nitro-big,nitro-small}.png (pickup respawn marker)",
 		author = "Semphris",
 		license = "CC0",
 		scope = "per-file",
@@ -530,6 +530,18 @@ CreditsData.LEDGER = {
 	},
 	{
 		asset = "assets/vfx/particles/smoke_nitro_cc0.png (substitute for unlicensed textures/smoke_nitro.png)",
+		author = "OpenKart",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
+		asset = "assets/vfx/particles/snowflake.png (falling snow)",
+		author = "NetAlloy, openclipart",
+		license = "public-domain",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/vfx/particles/rain_streak_cc0.png (substitute for unlicensed textures/rain.png)",
 		author = "OpenKart",
 		license = "CC0",
 		scope = "self-authored",
