@@ -242,6 +242,7 @@ class Classified:
     ledger_revision: Optional[int] = None
     allowlisted: bool = False
     publishable: bool = False
+    skip_icon: bool = False  # allowlist: the thumbnail shows something that must not be uploaded
 
 
 def classify(
@@ -280,7 +281,7 @@ def classify(
             state, prev = "revision_bump", int(prior.get("revision", 0))
         else:
             state, prev = "up_to_date", int(prior.get("revision", 0))
-        c = Classified(addon, state, ledger_revision=prev, allowlisted=is_allowed)
+        c = Classified(addon, state, ledger_revision=prev, allowlisted=is_allowed, skip_icon=rule.get("skip_icon") is True)
         c.publishable = is_allowed and (state == "new" or (state == "revision_bump" and rule.get("auto_update") is True))
         out.append(c)
     return out
@@ -2528,6 +2529,8 @@ def publish(
         if dry:
             print(f"[addon_sync] dry-run: would publish {a.roblox_id} rev {a.revision} ({len(conv.collision_chunks)} collision chunks)")
             continue
+        if c.skip_icon:
+            conv.icon_path = ""
         try:
             model_id, icon_id = _upload_addon(api_key, a, conv, by_id.get(a.roblox_id))
         except Exception as exc:  # one bad add-on must not hide, or lose, the others

@@ -444,3 +444,9 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Port:** `tools/stk2rbx/mesh_split.py` cuts any add-on visual mesh above 20,000 triangles into sibling `MeshPart`s (`..._p1`, `..._p2`): a track or prop submesh spatially by triangle centroid; a kart driver or wheel at texture boundaries first. No triangle is clipped or dropped. Collision chunks and the lap walk are untouched, and built-in tracks and karts are not affected. A split wheel carries `WheelOffsetX/Y/Z` so `KartPresentation` spins every chunk about the whole wheel's centre.
 - **Cause:** engine limit (Roblox `MeshPart` triangle cap).
 
+
+## Add-on `fan` has no thumbnail (2026-12-12)
+
+- **Upstream:** the add-on list shows the archive's `screenshot.png`, in which the match puck carries the STK logo.
+- **Port:** `"skip_icon": true` in `assets/addons_allowlist.json` uploads no thumbnail. `puck.png` is not uploaded either: the built-in ball presenter draws the puck.
+- **Cause:** platform policy / project ToS gate (no STK logo until the title question in `docs/upstream.md` is settled). Do not remove the flag without sanitising the screenshot.

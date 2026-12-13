@@ -1,5 +1,5 @@
 {
-  "_comment": "Add an upstream add-on id once its textures and license were inspected (AGENTS.md ToS gate). tos_verified must be true; license is required when the upstream entry has none; auto_update follows revision bumps.",
+  "_comment": "Add an upstream add-on id once its textures and license were inspected (AGENTS.md ToS gate). tos_verified must be true; license is required when the upstream entry has none; auto_update follows revision bumps; skip_icon uploads no thumbnail.",
   "addons": {
     "altura-geohatia": {
       "tos_verified": true,
@@ -132,6 +132,82 @@
       "auto_update": true
     },
     "mini-tank_1": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "sand-playground": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
+      "auto_update": true
+    },
+    "marine-remains": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true
+    },
+    "usc74": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "a-tunnel_1": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "valles-marineris": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "xenia": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "kate": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0 + LGPL-3.0",
+      "auto_update": true
+    },
+    "owalkaz": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "rollingbasketball": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "silly-glorbo": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "default-cube-v2": {
+      "tos_verified": true,
+      "license": "CC-BY-3.0",
+      "auto_update": true
+    },
+    "katie": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "bea_1": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "fan": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
+      "auto_update": true,
+      "skip_icon": true
+    },
+    "yeti": {
       "tos_verified": true,
       "license": "GPL",
       "auto_update": true

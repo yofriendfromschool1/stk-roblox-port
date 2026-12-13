@@ -311,6 +311,25 @@ class PublishPayloads(unittest.TestCase):
             self.assertEqual(a.publish(args, Path(tmp), cls, {addon.roblox_id: result}, {"addons": []}), 1)
             up.assert_not_called()
 
+    def test_skip_icon_uploads_no_thumbnail(self) -> None:
+        import argparse
+        import os
+        from unittest.mock import patch
+
+        for skip in (True, False):
+            result, addon = make_sample_conversion()
+            result.kind = "kart"
+            result.icon_path = "screenshot.png"
+            rules = {"addons": {"sand-run": {"tos_verified": True, "skip_icon": skip}}}
+            cls = a.classify([addon], {"addons": []}, rules, BLOCKLIST)
+            args = argparse.Namespace(dry_run=False, push_datastore=False)
+            env = {"ROBLOX_OPEN_CLOUD_API_KEY": "k", "ROBLOX_UNIVERSE_ID": "1"}
+            with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, env), patch.object(
+                a, "_upload_addon", side_effect=RuntimeError("stop")
+            ) as up:
+                a.publish(args, Path(tmp), cls, {addon.roblox_id: result}, {"addons": []})
+                self.assertEqual(up.call_args.args[2].icon_path, "" if skip else "screenshot.png")
+
     def test_publish_requires_credentials_when_live(self) -> None:
         import argparse
         import os
