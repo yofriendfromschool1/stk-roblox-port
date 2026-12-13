@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-13T01:39:03Z",
+	updatedAt = "2026-12-13T07:05:38Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -114,7 +114,7 @@ return {
 			designer = "Mtgames",
 			license = "GPL",
 			modelAssetId = "137958291673497",
-			iconAssetId = "125327968634893",
+			iconAssetId = "123863634548343",
 			description = "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes.",
 			revision = 3,
 		},
@@ -257,7 +257,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
 			modelAssetId = "76618798507788",
-			iconAssetId = "",
+			iconAssetId = "85684070931809",
 			description = "Puck field with some bouncy fans",
 			revision = 4,
 		},
@@ -356,7 +356,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC0 + CC-BY-4.0",
 			modelAssetId = "89752947300343",
-			iconAssetId = "80282453473337",
+			iconAssetId = "120494427214628",
 			description = "made under Wave's request",
 			revision = 1,
 		},
@@ -378,7 +378,7 @@ return {
 			designer = "P1ngvin",
 			license = "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
 			modelAssetId = "106402342674788",
-			iconAssetId = "102073658669222",
+			iconAssetId = "93245504875239",
 			description = "sand castle...",
 			revision = 2,
 		},

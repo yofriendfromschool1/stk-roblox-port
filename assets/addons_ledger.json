@@ -147,13 +147,12 @@
     {
       "addonId": "addon_bea_1",
       "upstreamId": "bea_1",
-      "republish": true,
       "type": "kart",
       "revision": 3,
       "modelAssetId": "137958291673497",
-      "iconAssetId": "125327968634893",
+      "iconAssetId": "123863634548343",
       "status": "published",
-      "updatedAt": "2026-12-13T01:14:21Z",
+      "updatedAt": "2026-12-13T06:56:04Z",
       "meta": {
         "name": "Bea",
         "designer": "Mtgames",
@@ -196,13 +195,12 @@
     {
       "addonId": "addon_fan",
       "upstreamId": "fan",
-      "republish": true,
       "type": "soccer",
       "revision": 4,
       "modelAssetId": "76618798507788",
-      "iconAssetId": "",
+      "iconAssetId": "85684070931809",
       "status": "published",
-      "updatedAt": "2026-12-13T01:29:07Z",
+      "updatedAt": "2026-12-13T06:57:32Z",
       "meta": {
         "name": "Fan",
         "designer": "skindoormimiz",
@@ -341,13 +339,12 @@
     {
       "addonId": "addon_marine_remains",
       "upstreamId": "marine-remains",
-      "republish": true,
       "type": "track",
       "revision": 1,
       "modelAssetId": "89752947300343",
-      "iconAssetId": "80282453473337",
+      "iconAssetId": "120494427214628",
       "status": "published",
-      "updatedAt": "2026-12-13T01:32:17Z",
+      "updatedAt": "2026-12-13T07:00:35Z",
       "meta": {
         "name": "Marine Remains",
         "designer": "skindoormimiz",
@@ -470,13 +467,12 @@
     {
       "addonId": "addon_sand_playground",
       "upstreamId": "sand-playground",
-      "republish": true,
       "type": "track",
       "revision": 2,
       "modelAssetId": "106402342674788",
-      "iconAssetId": "102073658669222",
+      "iconAssetId": "93245504875239",
       "status": "published",
-      "updatedAt": "2026-12-13T01:36:36Z",
+      "updatedAt": "2026-12-13T07:05:38Z",
       "meta": {
         "name": "Sand Playground",
         "designer": "P1ngvin",
