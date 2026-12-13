@@ -195,13 +195,12 @@
     {
       "addonId": "addon_fan",
       "upstreamId": "fan",
-      "republish": true,
       "type": "soccer",
       "revision": 4,
       "modelAssetId": "76618798507788",
-      "iconAssetId": "85684070931809",
+      "iconAssetId": "79343351631631",
       "status": "published",
-      "updatedAt": "2026-12-13T06:57:32Z",
+      "updatedAt": "2026-12-13T07:16:40Z",
       "meta": {
         "name": "Fan",
         "designer": "skindoormimiz",

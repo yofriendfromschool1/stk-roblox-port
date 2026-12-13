@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-13T07:05:38Z",
+	updatedAt = "2026-12-13T07:16:40Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -257,7 +257,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
 			modelAssetId = "76618798507788",
-			iconAssetId = "85684070931809",
+			iconAssetId = "79343351631631",
 			description = "Puck field with some bouncy fans",
 			revision = 4,
 		},
