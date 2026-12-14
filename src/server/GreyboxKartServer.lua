@@ -24,6 +24,7 @@ local Flyable = require(Shared.sim.Flyable)
 local GhostCodec = require(Shared.replay.GhostCodec)
 local GhostRecorder = require(Shared.replay.GhostRecorder)
 local AchievementService = require("./AchievementService")
+local TimeTrialSanity = require(Shared.achievements.TimeTrialSanity)
 local GhostStore = require("./GhostStore")
 local GhostStoreCore = require(Shared.replay.GhostStoreCore)
 local RankingEngine = require(Shared.ranking.RankingEngine)
@@ -4351,6 +4352,8 @@ function GreyboxKartServer.start()
 								reverse = sessionConfig.reverse == true,
 								numAIs = finAIs,
 								beatGhost = beat,
+								timeSec = finTimeMs / 1000,
+								lapLengthM = TimeTrialSanity.drivelineLengthM(activeTrack.drivelineQuadCenters),
 							})
 						end
 					end
@@ -4389,18 +4392,7 @@ function GreyboxKartServer.start()
 						and not entry.ghostRecorder.finalized
 						and entry.state.race.finishTick > RaceState.GO_TICK
 					then
-						local pts = activeTrack.drivelineQuadCenters
-						local trackLenM = 0.0
-						if #pts >= 2 then
-							for idxPt = 1, #pts do
-								local aPt = pts[idxPt]
-								local bPt = pts[(idxPt % #pts) + 1]
-								local dx = bPt.x - aPt.x
-								local dy = (bPt.y or 0) - (aPt.y or 0)
-								local dz = bPt.z - aPt.z
-								trackLenM += math.sqrt(dx * dx + dy * dy + dz * dz)
-							end
-						end
+						local trackLenM = TimeTrialSanity.drivelineLengthM(activeTrack.drivelineQuadCenters)
 						local recRes = GhostRecorder.finish(
 							entry.ghostRecorder,
 							entry.state.race.finishTick,

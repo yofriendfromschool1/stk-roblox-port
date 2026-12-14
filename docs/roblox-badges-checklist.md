@@ -13,7 +13,7 @@ Official achievements come from STK 1.5 rev 18627 `data/achievements.xml`; tiers
 | 3 | `3` | Arch Enemy | Hit the same kart at least 5 times in one race. | Silver | Items & Skills | `3_arch_enemy.png` |
 | 4 | `4` | Marathoner | Finish a race with at least twice the track's default lap number. | Silver | Racing | `4_marathoner.png` |
 | 5 | `5` | Skid-row | Skid 5 times in a single lap. | Bronze | Items & Skills | `5_skid_row.png` |
-| 6 | `6` | Gold driver | Win against at least 3 AIs in normal race, time-trial, and follow the leader. | Gold | Racing | `6_gold_driver.png` |
+| 6 | `6` | Gold driver | Win against at least 3 AIs in normal race and follow the leader, and against 2 ghosts in time trial. | Gold | Racing | `6_gold_driver.png` |
 | 7 | `7` | Powerup Love | Use 10 or more powerups in a race. | Bronze | Items & Skills | `7_powerup_love.png` |
 | 8 | `8` | Unstoppable | Win 5 single races in a row against at least 3 AIs. Beware, restarting a race counts as a loss. | Silver | Racing | `8_unstoppable.png` |
 | 9 | `9` | Banana Lover | Collect at least 5 bananas in one race. | Bronze | Items & Skills | `9_banana_lover.png` |

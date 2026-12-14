@@ -18,6 +18,7 @@ local AchievementTracker = require(Shared.achievements.AchievementTracker)
 local BadgeBridge = require(Shared.achievements.BadgeBridge)
 local BadgeConfig = require(Shared.achievements.BadgeConfig)
 local GrandPrixData = require(Shared.race.modes.GrandPrixData)
+local TimeTrialSanity = require(Shared.achievements.TimeTrialSanity)
 
 local STORE_NAME = "Achievements"
 local AUTOSAVE_SEC = 60
@@ -274,6 +275,19 @@ end
 function AchievementService.onRaceEnd(userId: number, e: AchievementTracker.RaceEnd)
 	local tr = tracker(userId)
 	if tr ~= nil and tr:raceActive() then
+		if tr:raceType() == "TIME_TRIAL" and not TimeTrialSanity.isPlausible(e.timeSec, e.lapLengthM, e.laps) then
+			warn(
+				string.format(
+					"[Achievements] time trial of %d too fast for a ghost win: %s s, floor %.1f s",
+					userId,
+					tostring(e.timeSec),
+					TimeTrialSanity.minRaceTimeSec(e.lapLengthM, e.laps)
+				)
+			)
+			e = table.clone(e)
+			e.beatGhost = false
+			e.implausibleTime = true
+		end
 		tr:raceEnd(e)
 		task.spawn(save, userId) -- the hooks run inside the simulation step, which must not wait on a DataStore
 	end

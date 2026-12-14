@@ -34,6 +34,9 @@ export type RaceEnd = {
 	numNonGhostKarts: number?,
 	beatGhost: boolean?,
 	won: boolean?, -- arena modes: the player's side won
+	timeSec: number?, -- time trial: the server's race time
+	lapLengthM: number?, -- time trial: main driveline length
+	implausibleTime: boolean?, -- set by AchievementService (TimeTrialSanity): no time-trial win from this run
 }
 
 export type Config = {
@@ -400,6 +403,12 @@ function Tracker.raceStart(self: Tracker, ctx: RaceContext): { string }
 	return Tracker.evaluate(self)
 end
 
+-- The open race's mode, nil between races.
+function Tracker.raceType(self: Tracker): string?
+	local race = self._race
+	return if race ~= nil then race.ctx.raceType else nil
+end
+
 function Tracker.raceActive(self: Tracker): boolean
 	return self._race ~= nil
 end
@@ -453,7 +462,11 @@ function Tracker.raceEnd(self: Tracker, e: RaceEnd): { string }
 					trackBump(self, tid, "race-finished-alone")
 				end
 				-- In a time trial `ais` is the number of ghosts raced.
-				if ctx.raceType == "TIME_TRIAL" and ais >= AchievementDefs.TT_WIN_MIN_GHOSTS then
+				if
+					ctx.raceType == "TIME_TRIAL"
+					and e.implausibleTime ~= true
+					and ais >= AchievementDefs.TT_WIN_MIN_GHOSTS
+				then
 					bump(self, "won-tt-races")
 				end
 				if ais >= AchievementDefs.WIN_MIN_AIS then

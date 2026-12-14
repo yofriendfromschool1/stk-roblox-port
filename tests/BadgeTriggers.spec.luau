@@ -11,6 +11,7 @@ local AchievementDefs = require("../src/shared/achievements/AchievementDefs")
 local AchievementTracker = require("../src/shared/achievements/AchievementTracker")
 local BadgeBridge = require("../src/shared/achievements/BadgeBridge")
 local BadgeConfig = require("../src/shared/achievements/BadgeConfig")
+local TimeTrialSanity = require("../src/shared/achievements/TimeTrialSanity")
 local MenuFlow = require("../src/shared/menu/MenuFlow")
 local FollowTheLeader = require("../src/shared/race/modes/FollowTheLeader")
 local GrandPrixData = require("../src/shared/race/modes/GrandPrixData")
@@ -21,6 +22,7 @@ local MODULES: { [string]: any } = {
 	["ReplicatedStorage/Shared/achievements/BadgeBridge"] = BadgeBridge,
 	["ReplicatedStorage/Shared/achievements/BadgeConfig"] = BadgeConfig,
 	["ReplicatedStorage/Shared/race/modes/GrandPrixData"] = GrandPrixData,
+	["ReplicatedStorage/Shared/achievements/TimeTrialSanity"] = TimeTrialSanity,
 }
 
 export type TestCase = {
@@ -252,9 +254,16 @@ local function win(s: any, race: Race?)
 	finish(s, 1, { numAIs = (race and race.ais) or 4 })
 end
 
-local function winTimeTrial(s: any, ghosts: number)
+-- A 1000 m lap: three laps cannot be driven in under about 44 s.
+local LAP_M = 1000
+
+local function finishTimeTrial(s: any, ghosts: number, timeSec: number)
+	finish(s, 1, { numAIs = ghosts, beatGhost = true, timeSec = timeSec, lapLengthM = LAP_M })
+end
+
+local function winTimeTrial(s: any, ghosts: number, timeSec: number?)
 	start(s, { raceType = "TIME_TRIAL", ghost = true, ais = ghosts })
-	finish(s, 1, { numAIs = ghosts, beatGhost = true })
+	finishTimeTrial(s, ghosts, timeSec or 120)
 end
 
 -- Follow the leader ends through ModeDirector's finishing order: the leader first, then the winner.
@@ -377,7 +386,7 @@ local scenarios: { [string]: Scenario } = {
 			start(s, { raceType = "TIME_TRIAL", ghost = true, ais = 1 })
 		end,
 		trigger = function(s)
-			finish(s, 1, { numAIs = 1, beatGhost = true })
+			finishTimeTrial(s, 1, 120)
 		end,
 	},
 	battle_victor = {
@@ -464,6 +473,50 @@ table.insert(tests, {
 		end)
 		check(tr.profile.counters["won-tt-races"] == 5, "two ghosts count")
 		check(tr.profile.unlocked.first_win == nil and tr.profile.unlocked["8"] == nil, "not wins against 3 AIs")
+	end,
+})
+
+table.insert(tests, {
+	name = "time trial floor: driveline length x laps at the top boost speed",
+	fn = function()
+		local square = { { x = 0, z = 0 }, { x = 100, z = 0 }, { x = 100, z = 100 }, { x = 0, z = 100 } }
+		check(TimeTrialSanity.drivelineLengthM(square) == 400, "closed loop length")
+		check(TimeTrialSanity.drivelineLengthM({}) == 0, "no driveline")
+		-- 26.25 base (heavy, SuperTux) + zipper 15 + nitro 5.5 + slipstream 3 + rubber band 7 + skids 4.5 + 6.5
+		check(math.abs(TimeTrialSanity.MAX_BOOST_SPEED_MPS - 67.75) < 1e-9, "top speed from the tuning tables")
+		local floor = TimeTrialSanity.minRaceTimeSec(LAP_M, 3)
+		check(math.abs(floor - 3000 / 67.75) < 1e-9, "floor")
+		check(TimeTrialSanity.isPlausible(floor, LAP_M, 3), "the floor itself passes")
+		check(not TimeTrialSanity.isPlausible(floor - 0.01, LAP_M, 3), "faster is rejected")
+		check(not TimeTrialSanity.isPlausible(nil, LAP_M, 3), "no time is rejected")
+		check(TimeTrialSanity.minRaceTimeSec(nil, 3) == 6, "2 s a lap without a driveline")
+		check(not TimeTrialSanity.isPlausible(5, 0, 3), "still a floor without a driveline")
+	end,
+})
+
+table.insert(tests, {
+	name = "spoofed time trial: an impossibly fast run earns no ghost badge and no Gold driver",
+	fn = function()
+		local world = newWorld()
+		local tr = world.service.attachForAudit(UID)
+		win(world.service)
+		start(world.service, { raceType = "FOLLOW_THE_LEADER" })
+		endFollowTheLeader(world.service, { "ai_1", ME, "ai_2" })
+		for _, spoofed in { 0, 0.01, 1, 44.2 } do
+			winTimeTrial(world.service, 2, spoofed)
+		end
+		-- a run that reports no time at all
+		start(world.service, { raceType = "TIME_TRIAL", ghost = true, ais = 2 })
+		finish(world.service, 1, { numAIs = 2, beatGhost = true })
+		check(tr.profile.counters["ghost-beaten"] == nil, "no ghost counted as beaten")
+		check(tr.profile.counters["won-tt-races"] == nil, "no time-trial win")
+		check(awardsOf(world, UID, "ghost_beater") == 0, "no Ghost Beater")
+		check(awardsOf(world, UID, "6") == 0, "no Gold driver")
+		check(#world.warnings == 5, "each rejected run is logged")
+
+		winTimeTrial(world.service, 2, 44.3) -- just over the floor
+		check(awardsOf(world, UID, "ghost_beater") == 1, "a legitimate ghost win is awarded")
+		check(awardsOf(world, UID, "6") == 1, "and completes Gold driver")
 	end,
 })
 
@@ -607,6 +660,9 @@ table.insert(tests, {
 		end
 		local _, finishes = string.gsub(source, "AchievementService%.onModeFinished%(ev%.order%)", "")
 		check(finishes == 2, "arena and follow-the-leader / egg-hunt finishes")
+		for _, field in { "timeSec = finTimeMs / 1000", "lapLengthM = TimeTrialSanity.drivelineLengthM(" } do
+			check(string.find(source, field, 1, true) ~= nil, "lap finish must report " .. field)
+		end
 	end,
 })
 

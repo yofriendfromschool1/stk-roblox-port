@@ -58,6 +58,11 @@ STK_META = {
     11: ("items", "silver"),
     12: ("racing", "platinum"),
 }
+# Descriptions that differ from achievements.xml because the game's rule does (docs/divergences.md), as in
+# AchievementDefs.lua.
+DESCRIPTION_OVERRIDES = {
+    6: "Win against at least 3 AIs in normal race and follow the leader, and against 2 ghosts in time trial.",
+}
 OPENKART = [
     ("trophy_bronze", "Bronze Cup Master", "Complete every Grand Prix cup on Novice.", "trophies", "bronze"),
     ("trophy_silver", "Silver Cup Master", "Complete every Grand Prix cup on Intermediate.", "trophies", "silver"),
@@ -103,7 +108,8 @@ def parse_stk_achievements(xml_path: Path) -> list[Badge]:
         if el.attrib.get("secret") == "yes" and el.find("goal") is None:
             continue
         category, tier = STK_META[aid]
-        out.append(Badge(str(aid), el.attrib["name"], el.attrib["description"], category, tier, "stk"))
+        description = DESCRIPTION_OVERRIDES.get(aid, el.attrib["description"])
+        out.append(Badge(str(aid), el.attrib["name"], description, category, tier, "stk"))
     return out
 
 

@@ -67,7 +67,7 @@ class ExportBadgeIconsTest(unittest.TestCase):
                 self.assertNotIn(el.attrib["name"], text)  # goal-less secret can never unlock
                 continue
             self.assertIn(el.attrib["name"], text)
-            self.assertIn(el.attrib["description"], text)
+            self.assertIn(self.mod.DESCRIPTION_OVERRIDES.get(int(el.attrib["id"]), el.attrib["description"]), text)
         for name in ("Bronze Cup Master", "Silver Cup Master", "Gold Cup Master", "Platinum Cup Master", "Platinum Master"):
             self.assertIn(name, text)
         self.assertEqual(len(re.findall(r"^\| \d+ \|", text, re.M)), len(self.badges))
