@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-14T06:27:11Z",
+	updatedAt = "2026-12-14T09:43:34Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -356,7 +356,7 @@ return {
 			designer = "CrystalDaEevee",
 			license = "GPL",
 			modelAssetId = "85756029961284",
-			iconAssetId = "125855153553064",
+			iconAssetId = "132068597843180",
 			description = "Puck nerf because E-Zone also got nerfed.",
 			revision = 2,
 		},
@@ -444,7 +444,7 @@ return {
 			designer = "xXTHE_REAL_KAREEMXx",
 			license = "CC0",
 			modelAssetId = "74571953599515",
-			iconAssetId = "127635080791176",
+			iconAssetId = "104735870939076",
 			description = "",
 			revision = 1,
 		},
@@ -532,7 +532,7 @@ return {
 			designer = "ernugraha",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "87694744992521",
-			iconAssetId = "78097129373242",
+			iconAssetId = "117660293147498",
 			description = "",
 			revision = 1,
 		},
