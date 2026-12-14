@@ -1459,7 +1459,9 @@ class MeshLimitsAndPublishFailures(unittest.TestCase):
         for upstream in ("sepia", "carrot"):
             self.assertIn("David Revoy", allow[upstream]["designer"])
             self.assertLessEqual(len(allow[upstream]["designer"].encode("utf-8")), 48, "AddonCatalog.lua clips at 48")
-            self.assertIn(f"`{upstream}` kart) | Character design by David Revoy", credits, "above the generated part")
+            row = next(line for line in credits.splitlines() if f"add-on kart (`{upstream}`)" in line)
+            self.assertIn("Character design by David Revoy", row, "a hand-kept ledger row, above the generated part")
+            self.assertEqual(row.count("|"), 8, "the in-game ledger parser needs 7 columns (tools/credits_ledger.luau)")
 
     def test_ledger_republishes_every_allowlisted_add_on_across_all_categories(self) -> None:
         allow = json.loads((REPO / "assets" / "addons_allowlist.json").read_text(encoding="utf-8"))["addons"]

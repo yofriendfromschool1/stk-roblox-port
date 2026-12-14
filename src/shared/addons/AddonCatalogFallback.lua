@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-14T06:09:48Z",
+	updatedAt = "2026-12-14T06:24:19Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -563,7 +563,7 @@ return {
 			type = "track",
 			name = "Swamp Danger",
 			designer = "Trecker",
-			license = "CC-BY-SA-3.0",
+			license = "CC0, CC-BY-3.0, CC-BY-SA-3.0",
 			modelAssetId = "108904844977275",
 			iconAssetId = "109137303164607",
 			description = "A short race through a swamp. This track was created in under 10 hours.",

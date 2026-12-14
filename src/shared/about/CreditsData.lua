@@ -1554,6 +1554,18 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 3.0, CC-BY-SA 4.0",
 		scope = "package-level / per-file",
 	},
+	{
+		asset = "Sepia add-on kart (sepia)",
+		author = "Character design by David Revoy; kart by 魔大农 (Frode Lindeijer); original racing kart by Keith at Fertile Soil Productions",
+		license = "CC-BY 4.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Carrot add-on kart (carrot)",
+		author = "Character design by David Revoy; kart by 魔大农 (Frode Lindeijer); carrot slice photo by Nandhinikandhasamy",
+		license = "CC-BY, CC-BY-SA",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData
