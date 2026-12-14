@@ -1171,6 +1171,42 @@ CreditsData.LEDGER = {
 		scope = "self-authored",
 	},
 	{
+		asset = "assets/gui/menu/{menu_addons,menu_addons_focus}.png",
+		author = "Dakal, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/loading.png",
+		author = "SuperTuxKart dev team (*.png)",
+		license = "CC-BY-SA 3.0+",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/gui/menu/mode_laptrial.png",
+		author = "Totoplus62, yeKcim, Alina Oleynik, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "tutorial track geometry, collision, driveline, triggers, script text and local textures",
+		author = "Jean-Manuel Clémençon, Vertt, Clint Bellanger, Thomas Oppl, Yorik, BurningWell",
+		license = "GPL-2.0+, CC-BY-SA 3.0, CC-BY 3.0, Public Domain",
+		scope = "package-level",
+	},
+	{
+		asset = "tutorial shared textures (city_metal.png, earth.png, ceramic.jpg, palm_b.png, sky box and ground maps)",
+		author = "Marianne Gagnon (Auria), Clark Thames, BurningWell, Jean-Manuel Clémençon and stk-assets contributors",
+		license = "CC-BY-SA 3.0, CC-BY 3.0, Public Domain",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/tracks/tutorial/textures/{chess_substitute_cc0,wood_substitute_cc0}.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
 		asset = "assets/audio/roblox_assets.json music.hacienda (Hacienda music)",
 		author = "Claude Werner (bollen)",
 		license = "CC-BY-SA 3.0",

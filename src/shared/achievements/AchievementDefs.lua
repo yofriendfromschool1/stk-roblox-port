@@ -186,7 +186,7 @@ local defs: { Def } = {
 	stk(
 		6,
 		"Gold driver",
-		"Win against at least 3 AIs in normal race and follow the leader, and against 2 ghosts in time trial.", -- adapted from data/achievements.xml: OpenKart time trials race ghosts, not AIs
+		"Win against at least 3 AIs in normal race and follow the leader, and against the ghosts of 2 different drivers in time trial.", -- adapted from data/achievements.xml: OpenKart time trials race ghosts, not AIs
 		"racing",
 		"gold",
 		AND({ leaf("won-normal-races", 1), leaf("won-tt-races", 1), leaf("won-ftl-races", 1) })

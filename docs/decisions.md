@@ -320,3 +320,8 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 ## 48. Time-trial ghost wins are judged from the server's own ghost store (`AchievementService`)
 
 The client names which stored ghosts to race; `AchievementService.onRaceStart` reads their times from `GhostStore` at once (before this run can save a new personal best) and `onRaceEnd` compares them with the server's finish time. Missing or late records count as not beaten. `GreyboxKartServer` no longer computes a time trial's place or "beat the ghost" at all.
+## 49. The tutorial is the upstream track; high scores and rankings are separate
+
+- **Tutorial:** converted from `tracks/tutorial` instead of running on Hacienda with invented objectives. Internal tracks go in `TrackIndex.hidden`: loadable by id, listed nowhere.
+- **Rankings vs Highscores:** Rankings stays the online leaderboard; Highscores is the player's own best times, stored server-side per player.
+- **Gold driver:** the two time-trial ghosts must belong to two different drivers; your own global ghost and personal best are one.

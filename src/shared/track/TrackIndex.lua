@@ -80,4 +80,8 @@ return table.freeze({
 		soccer_field = require("./SoccerFieldData") :: any,
 		xr_soccer = require("./XrSoccerData") :: any,
 	}),
+	-- STK tracks marked internal="Y" in track.xml: loadable by id, but in no menu, lobby, vote or random pick.
+	hidden = table.freeze({
+		tutorial = require("./TutorialData") :: any,
+	}),
 })

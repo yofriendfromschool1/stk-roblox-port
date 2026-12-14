@@ -402,6 +402,13 @@ GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/menu/options_general.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/menu/slipstream_icon.png", "assets/gui/menu/roblox_assets.json"),
     ("assets/gui/menu/networking_icon.png", "assets/gui/menu/roblox_assets.json"),
+    # Main menu Add-Ons tile (main_menu.stkgui top row) and the boot loading clock (engine.cpp renderLoading).
+    # data/gui/icons/: `menu_addons*` Dakal CC-BY-SA 3.0, loading.png CC-BY-SA 3.0+ (`*.png`). Inspected.
+    ("assets/gui/menu/menu_addons.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/menu_addons_focus.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/loading.png", "assets/gui/menu/roblox_assets.json"),
+    # Highscores screen "Lap Trial" tab (high_score_selection.stkgui), CC-BY-SA 3.0. Inspected.
+    ("assets/gui/menu/mode_laptrial.png", "assets/gui/menu/roblox_assets.json"),
 ]
 
 

@@ -1,14 +1,18 @@
 --!strict
 -- tests/HelpAndTutorial.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- The Help screen's tabs and the Hacienda tutorial's session config and step transitions.
+-- The Help screen's tabs and the tutorial: its session, its track layout and its trigger-driven messages.
 
 local CatalogData = require("../src/shared/menu/CatalogData")
 local HelpContent = require("../src/shared/menu/HelpContent")
 local ItemTuning = require("../src/shared/ItemTuning")
+local KartSolver = require("../src/shared/sim/KartSolver")
+local KartTuning = require("../src/shared/KartTuning")
 local MenuFlow = require("../src/shared/menu/MenuFlow")
 local PauseMenuState = require("../src/shared/menu/PauseMenuState")
 local PowerupManager = require("../src/shared/items/PowerupManager")
+local TrackIndex = require("../src/shared/track/TrackIndex")
+local TrackObjectWorld = require("../src/shared/sim/TrackObjectWorld")
 local TrackRegistry = require("../src/shared/track/TrackRegistry")
 local TutorialState = require("../src/shared/race/TutorialState")
 
@@ -20,46 +24,44 @@ local function check(cond: boolean, msg: string)
 	end
 end
 
-local LAP_M, CURVE_M = 400, 50
-
--- One frame of a kart `lapDistanceM` along the lap, with nothing happening unless `extra` says so.
-local function frame(state: TutorialState.State, lapDistanceM: number, extra: { [string]: any }?): TutorialState.Result
-	local obs: any = {
-		lapDistanceM = lapDistanceM % LAP_M,
-		skidAccumulating = false,
-		skidTier = 0,
-		skidBoosting = false,
-		heldCount = 0,
-		nitroEnergy = 0,
-		nitroActive = false,
-		hasAttachment = false,
-	}
-	for k, v in extra or {} do
-		obs[k] = v
-	end
-	return TutorialState.observe(state, obs)
-end
-
--- Drives from `from` to `to` in frame-sized steps.
-local function drive(state: TutorialState.State, from: number, to: number, extra: { [string]: any }?)
-	for d = from, to, 5 do
-		frame(state, d, extra)
-	end
-end
-
-local function stepId(state: TutorialState.State): string
-	local step = TutorialState.current(state)
-	return if step ~= nil then step.id else "DONE"
-end
-
-local function atStep(id: TutorialState.StepId): TutorialState.State
-	local state = TutorialState.create(LAP_M, CURVE_M)
-	for index, step in TutorialState.STEPS do
-		if step.id == id then
-			state.index = index
+-- Drives the main loop of the tutorial's own driveline from the start, a metre at a time, and lists each change of
+-- the banner as it happens ("" when it is discarded), ending with "exit".
+local function driveTutorial(): ({ string }, number)
+	local track = TrackRegistry.get("tutorial")
+	local state = TutorialState.create(track.actionTriggers)
+	local seen = { state.current :: string }
+	local path: { any } = { track.startPos }
+	for _, point in track.drivelineQuadCenters do
+		if #path > 1 or (point.z :: number) > track.startPos.z then
+			table.insert(path, point)
 		end
 	end
-	return state
+	-- the loop closes behind the start line
+	table.insert(path, track.drivelineQuadCenters[1])
+	local prev = track.startPos :: any
+	local tick, travelled = 0, 0
+	for index = 2, #path do
+		local a, b = path[index - 1], path[index]
+		local dx, dy, dz = b.x - a.x, (b.y or 0) - (a.y or 0), b.z - a.z
+		local length = math.sqrt(dx * dx + dy * dy + dz * dz)
+		local steps = math.max(1, math.ceil(length))
+		for step = 1, steps do
+			local t = step / steps
+			local pos = { x = a.x + dx * t, y = (a.y or 0) + dy * t, z = a.z + dz * t }
+			tick += 6
+			travelled += length / steps
+			local result = TutorialState.observe(state, prev, pos, tick)
+			prev = pos
+			if result.changed then
+				table.insert(seen, state.current or "")
+			end
+			if result.exit then
+				table.insert(seen, "exit")
+				return seen, travelled
+			end
+		end
+	end
+	return seen, travelled
 end
 
 local tests: { TestCase } = {
@@ -87,7 +89,7 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "tutorial: Start the tutorial asks for Hacienda with Pidgin and no opponents",
+		name = "tutorial: Start the tutorial asks for the tutorial track with Pidgin and no opponents",
 		fn = function()
 			local menu = MenuFlow.create({ kartId = "tux", trackId = "sandtrack", aiCount = 5 })
 			MenuFlow.openHelp(menu)
@@ -95,17 +97,24 @@ local tests: { TestCase } = {
 			local request = MenuFlow.startTutorial(menu)
 			local cfg = MenuFlow.sanitizeSessionConfig(request :: any)
 			check(cfg.tutorial == true, "tutorial flag survives the server's sanitizer")
-			check(cfg.trackId == "hacienda" and cfg.kartId == "pidgin", "hacienda and pidgin")
+			check(cfg.trackId == "tutorial" and cfg.kartId == "pidgin", "tutorial track and pidgin")
 			check(cfg.aiCount == 0 and cfg.raceType == "NORMAL_RACE" and cfg.difficulty == "novice", "alone, easy")
 			check(menu.config.trackId == "sandtrack" and menu.config.tutorial == nil, "the menu keeps its choices")
 			local found = false
 			for _, kart in CatalogData.karts do
 				found = found or (kart.id == "pidgin" and kart.playable)
 			end
-			check(found and TrackRegistry.has("hacienda"), "both exist")
+			check(found and TrackRegistry.has("tutorial"), "both exist")
+			check(table.find(TrackRegistry.trackIds(), "tutorial") == nil, "hidden from the track list")
+			check(TrackIndex.hidden.tutorial ~= nil, "registered as hidden")
+			for _, entry in CatalogData.tracks do
+				check(entry.id ~= "tutorial", "not in any menu")
+			end
 			-- a spoofed tutorial request cannot pick its own field
 			local spoof = MenuFlow.sanitizeSessionConfig({ tutorial = true, aiCount = 9, trackId = "sandtrack" })
-			check(spoof.trackId == "hacienda" and spoof.aiCount == 0, "fixed settings")
+			check(spoof.trackId == "tutorial" and spoof.aiCount == 0, "fixed settings")
+			local normal = MenuFlow.sanitizeSessionConfig({ trackId = "tutorial" })
+			check(normal.trackId ~= "tutorial", "a normal race cannot pick the internal track")
 			menu.screen = "HELP"
 			menu.previousScreen = "MENU"
 			MenuFlow.back(menu)
@@ -123,79 +132,116 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "tutorial: the five objectives advance in order, only on the action asked for",
+		name = "tutorial track: banana row near the start, two rows of gift boxes, crates and a finish gate",
 		fn = function()
-			local state = TutorialState.create(LAP_M, CURVE_M)
-			check(stepId(state) == "DRIVE", "starts with driving")
-			drive(state, LAP_M - 10, LAP_M + 35) -- starts behind the line: the wrap counts forwards
-			check(stepId(state) == "DRIVE", "not through the curve yet")
-			drive(state, LAP_M + 40, LAP_M + 45)
-			check(stepId(state) == "DRIFT", "curve driven")
-
-			-- a skid let go before sparks, or one that breaks, earns nothing
-			frame(state, 45, { skidAccumulating = true, skidTier = 0 })
-			frame(state, 45, { skidBoosting = true })
-			frame(state, 45, { skidAccumulating = true, skidTier = 1 })
-			frame(state, 45)
-			frame(state, 45, { skidBoosting = true })
-			check(stepId(state) == "DRIFT", "no sparks, no boost")
-			frame(state, 45, { skidAccumulating = true, skidTier = 1 })
-			frame(state, 45, { skidBoosting = true })
-			check(stepId(state) == "ITEM", "sparks then release")
-
-			frame(state, 45)
-			check(stepId(state) == "ITEM", "no box yet")
-			frame(state, 45, { heldCount = 3 })
-			check(stepId(state) == "ITEM", "holding is not using")
-			frame(state, 45, { heldCount = 2 })
-			check(stepId(state) == "NITRO", "fired")
-
-			local first = frame(state, 45)
-			check(first.wantsBanana, "asks for a peel")
-			check(not frame(state, 45).wantsBanana, "only once")
-			frame(state, 45, { nitroEnergy = 2 })
-			frame(state, 45, { nitroEnergy = 1, nitroActive = true })
-			check(stepId(state) == "NITRO", "the peel is still ahead")
-			drive(state, 45, 85)
-			check(stepId(state) == "LAP", "steered past it")
-
-			local start = 85
-			drive(state, start, start + LAP_M - 10)
-			check(stepId(state) == "LAP", "not a full lap")
-			frame(state, start + LAP_M - 5)
-			frame(state, start + LAP_M + 5)
-			check(state.done and stepId(state) == "DONE", "one lap finishes the tutorial")
+			local track = TrackRegistry.get("tutorial")
+			local bananas, boxes = {}, {}
+			for _, item in track.items :: any do
+				-- item positions are stored with +Z flipped (Roblox axes)
+				if item.itemType == "banana" then
+					table.insert(bananas, { x = item.pos[1], z = -item.pos[3] })
+				elseif item.itemType == "item" then
+					table.insert(boxes, { x = item.pos[1], z = -item.pos[3] })
+				end
+			end
+			check(#bananas == 3, `{#bananas} bananas`)
+			for _, peel in bananas do
+				check(peel.z > 60 and peel.z < 90, `peel at z {peel.z} is on the first straight`)
+			end
+			check(#boxes == 8, `{#boxes} gift boxes`)
+			check(#TrackObjectWorld.create(track.trackObjects).dynamic == 5, "five crates to shoot")
+			check(#(track.rescuePoints :: any) == 15, "scene.xml start positions")
+			local exitZ, endZ = nil :: number?, nil :: number?
+			for _, trigger in track.actionTriggers do
+				if trigger.action == "tutorial_exit" then
+					exitZ = trigger.pos[3]
+				elseif trigger.action == "tutorial_endmessage" then
+					endZ = trigger.pos[3]
+				end
+			end
+			-- the gate (chess.png, z = -59) stands 59 m short of the lap line, the exit just past it
+			check(exitZ ~= nil and endZ ~= nil and endZ < exitZ and exitZ < -40, "finish before the lap line")
 		end,
 	},
 	{
-		name = "tutorial: hitting the peel drops another once the kart is free; a rescue jump is not driving",
+		name = "tutorial: driving the loop shows STK's script in order and leaves before the lap ends",
 		fn = function()
-			local state = atStep("NITRO")
-			check(frame(state, 0).wantsBanana, "first peel")
-			drive(state, 0, 25)
-			check(not frame(state, 30, { hasAttachment = true }).wantsBanana, "hit: nothing while attached")
-			drive(state, 30, 80, { hasAttachment = true })
-			check(not state.bananaCleared, "the hit peel does not count")
-			check(frame(state, 80).wantsBanana, "a new one when free")
-
-			local driven = atStep("DRIVE")
-			frame(driven, 0)
-			frame(driven, 150)
-			check(driven.travelledM == 0 and stepId(driven) == "DRIVE", "teleport ignored")
+			local seen, travelled = driveTutorial()
+			local order = {
+				"onStart",
+				"tutorial_bananas",
+				"tutorial_giftboxes",
+				"tutorial_backgiftboxes",
+				"tutorial_nitro_collect",
+				"tutorial_nitro_use",
+				"tutorial_rescue",
+				"tutorial_skidding",
+				"tutorial_skidding2",
+				"tutorial_endmessage",
+				"exit",
+			}
+			local at = 0
+			for _, id in order do
+				local found = table.find(seen, id, at + 1)
+				check(found ~= nil, `{id} after step {at}: {table.concat(seen, " > ")}`)
+				at = found :: number
+			end
+			check(table.find(seen, "") ~= nil, "messages are discarded between lessons")
+			check(travelled > 500 and travelled < 1100, `lap of {travelled} m`)
 		end,
 	},
 	{
-		name = "tutorial: the first curve and the peel come from Hacienda's driveline",
+		name = "tutorial: the script's words, with the bound keys and the touch wording",
 		fn = function()
-			local track = TrackRegistry.get("hacienda")
-			local curve = TutorialState.firstCurveDistance(track.drivelineQuadCenters :: any, track.startPos)
-			check(curve > 20 and curve < 400, `first curve at {curve} m`)
-			local ahead = TutorialState.pointAhead(track.drivelineQuadCenters :: any, track.startPos, 30)
-			assert(ahead ~= nil, "a point ahead")
-			local dx, dz = ahead.x - track.startPos.x, ahead.z - track.startPos.z
-			local far = math.sqrt(dx * dx + dz * dz)
-			check(far > 15 and far < 45, `peel {far} m from the start`)
-			check(TutorialState.pointAhead({}, track.startPos, 30) == nil, "no driveline")
+			local keys = {
+				accelerate = "W",
+				steerLeft = "A",
+				steerRight = "D",
+				drift = "Space",
+				fire = "F",
+				nitro = "LeftShift",
+				lookBack = "B",
+				rescue = "R",
+			}
+			check(
+				TutorialState.text("onStart", "keys", keys) == "Accelerate with <W>, and steer with <A> and <D>.",
+				TutorialState.text("onStart", "keys", keys)
+			)
+			check(
+				TutorialState.text("tutorial_skidding2", "wheel", keys)
+					== "Note that if you manage to skid for several seconds, you will receive a bonus speedup as a reward!",
+				"skid reward line"
+			)
+			check(TutorialState.text("tutorial_bananas", "keys", keys) == "Avoid bananas!", "bananas")
+			check(string.find(TutorialState.text("onStart", "tilt", keys), "tilting") ~= nil, "tilt wording")
+			check(string.find(TutorialState.START_BOOST, "startup boost") ~= nil, "startup boost line")
+			for id in TutorialState.MESSAGES do
+				for _, controls in { "keys", "wheel", "tilt", "gyro" } do
+					local text = TutorialState.text(id, controls :: TutorialState.Controls, keys)
+					check(#text > 0 and not string.find(text, "[{}]"), `{id} {controls}: {text}`)
+				end
+			end
+		end,
+	},
+	{
+		name = "tutorial: a blast pushes the crates, and rescue picks the nearest start position",
+		fn = function()
+			local track = TrackRegistry.get("tutorial")
+			local world = TrackObjectWorld.create(track.trackObjects)
+			local objects = TrackObjectWorld.flyableObjects(world)
+			check(#objects == 5, "every crate can be shot")
+			local body = world.dynamic[1]
+			objects[1].onExplosion(body.pos, true)
+			-- physical_object.cpp: a direct hit is 500 Ns along +Z; 10 kg -> 50 m/s
+			check(math.abs(body.linVel.z - 50) < 1e-6 and not body.asleep, `crate speed {body.linVel.z}`)
+
+			local profile = KartTuning.buildProfileForKart("pidgin", "novice")
+			local state = KartSolver.createState(profile, { x = 120, y = 0, z = 101 }, 0)
+			KartSolver.useNearestRescuePoint(state, track.rescuePoints)
+			check(math.abs(state.lastRescuePos.x - 125.2) < 1e-6, "the start by the second gift row")
+			local before = state.lastRescuePos.x
+			KartSolver.useNearestRescuePoint(state, nil)
+			check(state.lastRescuePos.x == before, "tracks without fixed points are untouched")
 		end,
 	},
 	{

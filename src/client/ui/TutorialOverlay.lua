@@ -1,9 +1,9 @@
 --!strict
 -- src/client/ui/TutorialOverlay.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- The tutorial's instructor box: the bespectacled penguin (data/gui/icons/tutorial.png, help1.stkgui), the open
--- objective and, at the end, the way back to the menu. Objectives live in shared/race/TutorialState.lua; this module
--- reads the local (predicted) kart each frame. Nothing here is trusted by the server.
+-- The tutorial's bottom message banner: STK's static messages (scripting.as GUI::displayStaticMessage) beside the
+-- instructor penguin (data/gui/icons/tutorial.png). Triggers and words live in shared/race/TutorialState.lua.
+-- Nothing here is trusted by the server: the tutorial earns nothing.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,206 +14,168 @@ local ClassicSkin = require("../menu/ClassicSkin")
 local ClientSessionState = require("../ClientSessionState")
 local ClientSettingsState = require("../ClientSettingsState")
 local ResponsiveUI = require("./ResponsiveUI")
-local ItemTuning = require(Shared.ItemTuning)
 local MenuIcons = require(Shared.menu.MenuIcons)
-local TimeTrialSanity = require(Shared.achievements.TimeTrialSanity)
+local RaceState = require(Shared.sim.RaceState)
 local TutorialState = require(Shared.race.TutorialState)
 
 local TutorialOverlay = {}
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
-local gui = ResponsiveUI.createContentGui("OpenKartTutorialGui", 8)
+-- Above the menu (20) so the farewell line survives the return to it.
+local gui = ResponsiveUI.createContentGui("OpenKartTutorialGui", 25)
 gui.Enabled = false
 gui.Parent = playerGui
 
-local box = ClassicSkin.makeGlassBox(gui, "InstructorBox", UDim2.new(0.5, 0, 0, 4), UDim2.fromScale(0.46, 0), 10)
-box.AnchorPoint = Vector2.new(0.5, 0)
+local box = ClassicSkin.makeGlassBox(gui, "MessageBanner", UDim2.fromScale(0.5, 0.985), UDim2.fromScale(0.56, 0), 10)
+box.AnchorPoint = Vector2.new(0.5, 1)
 box.AutomaticSize = Enum.AutomaticSize.Y
 local sizeLimit = Instance.new("UISizeConstraint")
-sizeLimit.MinSize = Vector2.new(330, 92)
-sizeLimit.MaxSize = Vector2.new(640, 220)
+sizeLimit.MinSize = Vector2.new(330, 84)
+sizeLimit.MaxSize = Vector2.new(820, 220)
 sizeLimit.Parent = box
 
 local portrait = Instance.new("ImageLabel")
 portrait.Name = "Instructor"
 portrait.BackgroundTransparency = 1
 portrait.Position = UDim2.fromOffset(8, 8)
-portrait.Size = UDim2.fromOffset(72, 72)
+portrait.Size = UDim2.fromOffset(68, 68)
 portrait.ScaleType = Enum.ScaleType.Fit
 portrait.Image = MenuIcons.Tutorial
 portrait.ZIndex = 12
 portrait.Parent = box
 
-local column = Instance.new("Frame")
-column.Name = "Text"
-column.BackgroundTransparency = 1
-column.Position = UDim2.fromOffset(88, 6)
-column.Size = UDim2.new(1, -98, 0, 0)
-column.AutomaticSize = Enum.AutomaticSize.Y
-column.ZIndex = 11
-column.Parent = box
-local columnLayout = Instance.new("UIListLayout")
-columnLayout.SortOrder = Enum.SortOrder.LayoutOrder
-columnLayout.Padding = UDim.new(0, 3)
-columnLayout.Parent = column
-local columnPad = Instance.new("UIPadding")
-columnPad.PaddingBottom = UDim.new(0, 8)
-columnPad.Parent = column
+local body = Instance.new("TextLabel")
+body.Name = "Body"
+body.BackgroundTransparency = 1
+body.Position = UDim2.fromOffset(84, 8)
+body.Size = UDim2.new(1, -96, 0, 68)
+body.AutomaticSize = Enum.AutomaticSize.Y
+body.Font = ClassicSkin.FONT_BODY
+body.TextSize = 19
+body.TextWrapped = true
+body.TextStrokeTransparency = 0.5
+body.ZIndex = 12
+body.Parent = box
 
-local function makeLine(name: string, order: number, textSize: number, color: Color3): TextLabel
-	local lbl = Instance.new("TextLabel")
-	lbl.Name = name
-	lbl.LayoutOrder = order
-	lbl.Size = UDim2.fromScale(1, 0)
-	lbl.AutomaticSize = Enum.AutomaticSize.Y
-	lbl.BackgroundTransparency = 1
-	lbl.Font = ClassicSkin.FONT_BODY
-	lbl.TextSize = textSize
-	lbl.TextWrapped = true
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.TextColor3 = color
-	lbl.TextStrokeTransparency = 0.5
-	lbl.ZIndex = 12
-	lbl.Parent = column
-	return lbl
-end
+local bottomPad = Instance.new("UIPadding")
+bottomPad.PaddingBottom = UDim.new(0, 8)
+bottomPad.Parent = box
 
-local titleLine = makeLine("Title", 1, 17, ClassicSkin.COLOR_TEXT_EMPHASIS)
-local bodyLine = makeLine("Body", 2, 15, Color3.fromRGB(255, 255, 255))
-
-local buttons = Instance.new("Frame")
-buttons.Name = "Buttons"
-buttons.LayoutOrder = 3
-buttons.BackgroundTransparency = 1
-buttons.Size = UDim2.new(1, 0, 0, 40)
-buttons.Visible = false
-buttons.ZIndex = 12
-buttons.Parent = column
-
--- The box and its buttons live as long as the client, so their connections are never dropped.
-local function trackConn(_: RBXScriptConnection) end
+local COLORS: { [TutorialState.MessageKind]: Color3 } = {
+	info = Color3.fromRGB(255, 255, 255),
+	error = Color3.fromRGB(255, 120, 100),
+	done = Color3.fromRGB(255, 224, 110),
+}
 
 local state: TutorialState.State? = nil
 local stateSeq: number? = nil
-local dismissed = false
-local remote: RemoteEvent? = nil
+local lastPos: { x: number, y: number, z: number }? = nil
+local farewellUntil = 0.0
+local exited = false
 
-local menuButton = ClassicSkin.makeGlassButton(
-	buttons,
-	"BackToMenu",
-	"Back to menu",
-	UDim2.fromScale(0, 0),
-	UDim2.new(0.48, 0, 0, 38),
-	trackConn
-)
-local practiceButton = ClassicSkin.makeGlassButton(
-	buttons,
-	"KeepPractising",
-	"Keep practicing",
-	UDim2.fromScale(0.52, 0),
-	UDim2.new(0.48, 0, 0, 38),
-	trackConn
-)
-trackConn(menuButton.Activated:Connect(function()
-	if remote ~= nil then
-		remote:FireServer("RETURN_TO_MENU")
+local function controls(): TutorialState.Controls
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch then
+		return "keys"
 	end
-end))
-trackConn(practiceButton.Activated:Connect(function()
-	dismissed = true
-	gui.Enabled = false
-end))
+	local mode = ClientSettingsState.get().input.touch.controls
+	if mode == "accelerometer" then
+		return "tilt"
+	elseif mode == "gyroscope" then
+		return "gyro"
+	end
+	return "wheel"
+end
 
 local function keyNames(): { [string]: string }
-	local preferred = UserInputService.PreferredInput
-	if preferred == Enum.PreferredInput.Touch then
-		return { accelerate = "accelerate", drift = "Drift", fire = "Fire", nitro = "Nitro" }
-	end
 	local input = ClientSettingsState.get().input
-	local bindings: any = if preferred == Enum.PreferredInput.Gamepad then input.gamepad else input.keyboard
-	return {
-		accelerate = tostring(bindings.accelerate),
-		drift = tostring(bindings.drift),
-		fire = tostring(bindings.fire),
-		nitro = tostring(bindings.nitro),
-	}
+	local gamepad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local bindings: any = if gamepad then input.gamepad else input.keyboard
+	local out: { [string]: string } = {}
+	for _, action in { "accelerate", "steerLeft", "steerRight", "drift", "fire", "nitro", "lookBack", "rescue" } do
+		out[action] = tostring(bindings[action] or "")
+	end
+	if gamepad then
+		out.steerLeft, out.steerRight = "Left Stick left", "Left Stick right"
+	end
+	return out
 end
 
 local shownText = ""
 
-local function render()
-	local current = state
-	if current == nil then
-		return
-	end
-	local step = TutorialState.current(current)
-	local title, body
-	if step == nil then
-		title = "Tutorial complete!"
-		body = "You know how to drive, skid, use powerups and boost. Good luck on the track!"
-	else
-		title = `Step {current.index} of {#TutorialState.STEPS}: {step.title}`
-		local names = keyNames()
-		body = (string.gsub(step.text, "{(%a+)}", names))
-	end
-	buttons.Visible = step == nil
-	if title .. body ~= shownText then
-		shownText = title .. body
-		titleLine.Text = title
-		bodyLine.Text = body
+local function show(text: string, kind: TutorialState.MessageKind)
+	gui.Enabled = text ~= ""
+	if text ~= shownText then
+		shownText = text
+		body.Text = text
+		body.TextColor3 = COLORS[kind]
 	end
 end
 
-local function hide()
-	gui.Enabled = false
+local function reset()
 	state = nil
 	stateSeq = nil
+	lastPos = nil
+	exited = false
 end
 
 ClientSessionState.subscribe(function(session)
-	if session.phase ~= "RACING" or session.config.tutorial ~= true then
-		hide()
+	if session.phase == "RACING" and session.config.tutorial == true then
+		return
+	end
+	local farewell = farewellUntil - os.clock()
+	reset()
+	if farewell <= 0 then
+		gui.Enabled = false
 	end
 end)
 
--- Called once per rendered frame of a tutorial race. `loadSeq` changes on a restart, which starts the steps over.
+-- Called once per rendered frame of a tutorial race. `loadSeq` changes on a restart, which starts over.
 function TutorialOverlay.frame(
-	kart: any,
-	lapDistanceM: number,
+	pos: { x: number, y: number, z: number },
+	raceTick: number,
 	track: any,
 	commandRemote: RemoteEvent?,
 	loadSeq: number
 )
-	remote = commandRemote
 	if state == nil or stateSeq ~= loadSeq then
-		local points = track.drivelineQuadCenters
-		state = TutorialState.create(
-			TimeTrialSanity.drivelineLengthM(points),
-			TutorialState.firstCurveDistance(points, track.startPos)
-		)
+		state = TutorialState.create(track.actionTriggers)
 		stateSeq = loadSeq
-		dismissed = false
-		shownText = ""
+		lastPos = nil
+		exited = false
+		farewellUntil = 0
 	end
 	local current = state :: TutorialState.State
-	local skid = kart.skid.state :: string
-	local result = TutorialState.observe(current, {
-		lapDistanceM = lapDistanceM,
-		skidAccumulating = string.sub(skid, 1, 15) == "SKID_ACCUMULATE",
-		skidTier = kart.skid.currentTier,
-		skidBoosting = string.sub(skid, 1, 13) == "SKID_SHOW_GFX",
-		heldCount = kart.heldPowerupCount,
-		nitroEnergy = kart.nitro.energy,
-		nitroActive = kart.nitro.active,
-		hasAttachment = kart.attachmentType ~= ItemTuning.ATTACHMENT_NONE
-			and kart.attachmentType ~= ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD,
-	})
-	if result.wantsBanana and commandRemote ~= nil then
-		commandRemote:FireServer("TUTORIAL_BANANA")
+	local prev = lastPos or pos
+	lastPos = { x = pos.x, y = pos.y, z = pos.z }
+	local result = TutorialState.observe(current, prev, pos, raceTick)
+
+	local id = current.current
+	local message = if id ~= nil then TutorialState.MESSAGES[id] else nil
+	if raceTick < RaceState.GO_TICK then
+		show(TutorialState.START_BOOST, "info")
+	elseif id ~= nil and message ~= nil then
+		show(TutorialState.text(id, controls(), keyNames()), message.kind)
+	else
+		show("", "info")
 	end
-	gui.Enabled = not dismissed
-	render()
+
+	if result.exit and not exited then
+		exited = true
+		farewellUntil = os.clock() + TutorialState.FAREWELL_SEC
+		show(TutorialState.text("tutorial_endmessage", controls(), keyNames()), "done")
+		local seq = stateSeq
+		task.delay(TutorialState.FAREWELL_SEC, function()
+			-- A new tutorial started meanwhile owns the banner.
+			if state == nil or stateSeq == seq then
+				farewellUntil = 0
+				gui.Enabled = false
+			end
+		end)
+		if commandRemote ~= nil then
+			commandRemote:FireServer("RETURN_TO_MENU")
+		end
+	end
 end
 
 return TutorialOverlay

@@ -115,6 +115,8 @@ export type TrackConfig = {
 	reversed: boolean,
 	minimapBounds: { minX: number, maxX: number, minZ: number, maxZ: number, range: number },
 	items: { GreyboxArenaData.ArenaItemSpec },
+	-- Fixed rescue poses (STK metres); the tutorial rescues to the nearest one (tutorial_world.cpp:L33-L59).
+	rescuePoints: { { x: number, y: number, z: number, yawRad: number } }?,
 }
 
 local TrackRegistry = {}
@@ -156,6 +158,7 @@ local function configFromData(data: any): TrackConfig
 		reversed = false,
 		minimapBounds = data.minimapBounds,
 		items = data.items,
+		rescuePoints = data.rescuePoints,
 	}
 end
 
@@ -216,13 +219,19 @@ local TRACKS: { [string]: TrackConfig } = {
 	},
 }
 
--- Converted STK tracks come from the generated TrackIndex, in menu order.
-for _, id in TrackIndex.order do
-	local data = TrackIndex.data[id]
+local function registerConverted(id: string, data: any)
 	TRACKS[id] = configFromData(data)
 	if data.materials ~= nil then
 		SurfaceMaterials.register(id, data.materials)
 	end
+end
+
+-- Converted STK tracks come from the generated TrackIndex, in menu order; hidden ones load by id only.
+for _, id in TrackIndex.order do
+	registerConverted(id, TrackIndex.data[id])
+end
+for id, data in TrackIndex.hidden :: { [string]: any } do
+	registerConverted(id, data)
 end
 
 function TrackRegistry.trackIds(): { string }

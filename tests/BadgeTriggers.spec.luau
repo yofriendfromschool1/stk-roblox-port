@@ -634,6 +634,47 @@ table.insert(tests, {
 	end,
 })
 
+-- One beaten time trial against the given ghost slots; returns the profile counters.
+local function beatenRun(slots: { any }): any
+	local world = newWorld()
+	local tr = world.service.attachForAudit(UID)
+	world.service.onRaceStart(UID, {
+		raceType = "TIME_TRIAL",
+		difficulty = "intermediate",
+		trackId = "sandtrack",
+		ghost = true,
+		numKarts = 1,
+		numAIs = #slots,
+	}, {
+		configKey = "sandtrack_3l_fwd",
+		slots = slots,
+		fetch = function(): any
+			return { meta = { totalTimeMs = 200000 } }
+		end,
+	})
+	finish(world.service, 1, { numAIs = #slots, timeSec = 120, lapLengthM = LAP_M })
+	return tr.profile.counters
+end
+
+table.insert(tests, {
+	name = "Gold driver: your own global ghost beside your personal best is one opponent, not two",
+	fn = function()
+		local selfTwice = beatenRun({ { kind = "pb", userId = UID }, { kind = "global", userId = UID } })
+		check(selfTwice["ghost-beaten"] == 1, "beating your own ghosts still beats a ghost")
+		check(selfTwice["won-tt-races"] == nil, "but is not a win against two")
+		-- the client's user id on a personal best is ignored, so it cannot disguise the duplicate
+		local disguised = beatenRun({ { kind = "pb", userId = 999 }, { kind = "global", userId = UID } })
+		check(disguised["won-tt-races"] == nil, "a disguised self ghost is still one opponent")
+
+		local oneAndMe = beatenRun({ { kind = "pb", userId = UID }, { kind = "global", userId = 101 } })
+		check(oneAndMe["won-tt-races"] == 1, "one other driver plus your personal best counts")
+		local twoOthers = beatenRun({ { kind = "global", userId = 101 }, { kind = "global", userId = 102 } })
+		check(twoOthers["won-tt-races"] == 1, "two other drivers count")
+		local oneOther = beatenRun({ { kind = "global", userId = 101 } })
+		check(oneOther["won-tt-races"] == nil, "one other driver alone does not")
+	end,
+})
+
 table.insert(tests, {
 	name = "mode finish: follow the leader third place loses, an egg hunt keeps the win streak",
 	fn = function()

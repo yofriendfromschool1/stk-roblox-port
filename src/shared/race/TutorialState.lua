@@ -1,92 +1,95 @@
 --!strict
 -- src/shared/race/TutorialState.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported conceptually from STK 1.5 rev 18627: the tutorial is one kart, no opponents, on the easy difficulty
--- (src/modes/tutorial_utils.cpp:L32-L39) and its item boxes hold bowling balls (data/powerup.xml:L259-L265).
--- OpenKart runs it on Hacienda with Pidgin instead of the upstream "tutorial" track (docs/divergences.md "Tutorial").
--- Pure state machine: the client feeds it one observation per frame.
+-- ported from STK 1.5 rev 18627: the tutorial is one kart on the internal "tutorial" track at the easy difficulty
+-- (src/modes/tutorial_utils.cpp:L32-L39), its item boxes hold bowling balls (data/powerup.xml:L259-L265) and the
+-- instructions are the track's own action triggers (stk-assets/tracks/tutorial/scene.xml) running
+-- stk-assets/tracks/tutorial/scripting.as. Pure: the client feeds it the local kart's position every frame.
 
-export type Point = { x: number, y: number?, z: number }
+local CheckTrigger = require("./CheckTrigger")
 
-export type StepId = "DRIVE" | "DRIFT" | "ITEM" | "NITRO" | "LAP"
+export type MessageKind = "info" | "error" | "done"
 
-export type Step = { id: StepId, title: string, text: string }
+-- What the player steers with; scripting.as words each message for it.
+export type Controls = "keys" | "wheel" | "tilt" | "gyro"
 
-export type Observation = {
-	lapDistanceM: number, -- distance along the main driveline
-	skidAccumulating: boolean,
-	skidTier: number, -- >= 1 once the sparks show
-	skidBoosting: boolean, -- the skid was just let go (SKID_SHOW_GFX_*)
-	heldCount: number,
-	nitroEnergy: number,
-	nitroActive: boolean,
-	hasAttachment: boolean, -- anchor, parachute or bomb on the kart: here it can only come from a banana
+export type Message = {
+	kind: MessageKind,
+	keys: string,
+	touch: string?, -- nil: the same words on a touch screen
+	wheel: string?,
+	tilt: string?,
+	gyro: string?,
 }
 
 export type State = {
-	index: number, -- into STEPS
-	done: boolean,
-	lapLengthM: number,
-	firstCurveM: number,
-	travelledM: number,
-	stepStartM: number,
-	lastLapDistanceM: number?,
-	sawSparks: boolean,
-	hadItem: boolean,
-	lastHeldCount: number,
-	gotNitro: boolean,
-	usedNitro: boolean,
-	bananaAtM: number?, -- travelledM at which the placed banana lies
-	bananaCleared: boolean,
-	hadAttachment: boolean,
+	world: CheckTrigger.World,
+	current: string?, -- MESSAGES key; nil = no banner
+	finished: boolean, -- past the finish gate
 }
 
 export type Result = {
-	advanced: boolean, -- a step was completed by this observation
-	wantsBanana: boolean, -- ask the server to drop a banana BANANA_AHEAD_M ahead
+	changed: boolean, -- `current` differs from before
+	exit: boolean, -- the exit trigger fired: leave the race (Track::exitRace)
 }
 
 local TutorialState = {}
 
-TutorialState.TRACK_ID = "hacienda"
+TutorialState.TRACK_ID = "tutorial"
 TutorialState.KART_ID = "pidgin"
 TutorialState.DIFFICULTY = "novice"
-TutorialState.LAPS = 20 -- never reached: the tutorial ends on its own objectives
+TutorialState.LAPS = 20 -- never reached: the exit trigger ends the tutorial before the lap line
 
-TutorialState.BANANA_AHEAD_M = 30
-TutorialState.BANANA_CLEAR_M = 6 -- past the peel by this much without hitting it
-TutorialState.CURVE_ANGLE_RAD = math.rad(45)
-TutorialState.CURVE_EXIT_M = 15
--- A larger jump in one frame is a rescue or a reset, not driving.
-local MAX_STEP_M = 30
+-- How long "Good luck!" stays up after the exit trigger has left the race.
+TutorialState.FAREWELL_SEC = 5
 
-TutorialState.STEPS = table.freeze({
-	{
-		id = "DRIVE",
-		title = "Steering and accelerating",
-		text = "Welcome! Hold {accelerate} to drive forward, and steer through the first curve.",
+-- Shown until "Go!" (data/gui/screens/help/help1.stkgui:L83); the script itself has no start boost line.
+TutorialState.START_BOOST =
+	"You can get a startup boost by pressing the accelerate button at 'Set!', before the race's start."
+
+-- scripting.as, verbatim; <%s> became {action}. The mirror icon has no swipe gesture here (divergences.md).
+local MESSAGES: { [string]: Message } = {
+	onStart = {
+		kind = "info",
+		keys = "Accelerate with <{accelerate}>, and steer with <{steerLeft}> and <{steerRight}>.",
+		wheel = "Accelerate by touching the upper part of the wheel, and steer by moving left or right.",
+		tilt = "Accelerate by moving the accelerator upwards, and steer by tilting your device.",
+		gyro = "Accelerate by moving the accelerator upwards, and steer by rotating your device.",
 	},
-	{
-		id = "DRIFT",
-		title = "Skidding",
-		text = "Hold {drift} while turning until sparks appear, then let go for a boost.",
+	tutorial_bananas = { kind = "error", keys = "Avoid bananas!" },
+	tutorial_giftboxes = {
+		kind = "info",
+		keys = "Collect gift boxes, and fire the weapon with <{fire}> to blow away these boxes!",
+		touch = "Collect gift boxes, and fire by pressing the bowling icon to blow away these boxes!",
 	},
-	{
-		id = "ITEM",
-		title = "Gift boxes and powerups",
-		text = "Drive through a blue gift box, then press {fire} to use your powerup.",
+	tutorial_backgiftboxes = {
+		kind = "info",
+		keys = "Press <{lookBack}> to look behind.\nFire the weapon with <{fire}> while pressing <{lookBack}> to fire behind!",
+		touch = "Press the mirror icon to look behind.\nFire the weapon behind by holding the mirror icon and then pressing the bowling icon!",
 	},
-	{
-		id = "NITRO",
-		title = "Nitro and bananas",
-		text = "Collect a blue nitro bottle, hold {nitro} to boost, and steer around the banana peel ahead.",
+	tutorial_nitro_use = {
+		kind = "info",
+		keys = "Use the nitro you collected by pressing <{nitro}>!",
+		touch = "Use the nitro you collected by pressing the nitro icon",
 	},
-	{
-		id = "LAP",
-		title = "Practice lap",
-		text = "Great! Now drive one full lap to finish the tutorial.",
+	tutorial_nitro_collect = { kind = "info", keys = "Collect nitro bottles (we will use them after the curve)." },
+	tutorial_rescue = {
+		kind = "error",
+		keys = "Oops! When you're in trouble, press <{rescue}> to be rescued.",
+		touch = "Oops! When you're in trouble, press the bird icon to be rescued.",
 	},
-} :: { Step })
+	tutorial_skidding = {
+		kind = "info",
+		keys = "Accelerate and press the <{drift}> key while turning to skid.\nSkidding for a short while can help you turn faster to take sharp turns.",
+		touch = "Accelerate and press the skid icon while turning to skid.\nSkidding for a short while can help you turn faster to take sharp turns.",
+	},
+	tutorial_skidding2 = {
+		kind = "info",
+		keys = "Note that if you manage to skid for several seconds, you will receive a bonus speedup as a reward!",
+	},
+	tutorial_endmessage = { kind = "done", keys = "You are now ready to race. Good luck!" },
+}
+TutorialState.MESSAGES = table.freeze(MESSAGES)
 
 -- The session the Help screen's "Start the tutorial" button asks the server for.
 function TutorialState.sessionConfig(): { [string]: any }
@@ -103,171 +106,52 @@ function TutorialState.sessionConfig(): { [string]: any }
 	}
 end
 
-local function nearestIndex(points: { Point }, pos: Point): number
-	local best, bestD = 1, math.huge
-	for i, p in points do
-		local dx, dy, dz = p.x - pos.x, (p.y or 0) - (pos.y or 0), p.z - pos.z
-		local d = dx * dx + dy * dy + dz * dz
-		if d < bestD then
-			best, bestD = i, d
-		end
-	end
-	return best
+-- `triggers` is the track's actionTriggers list.
+function TutorialState.create(triggers: { CheckTrigger.TriggerSpec }): State
+	return { world = CheckTrigger.create(triggers), current = "onStart", finished = false }
 end
 
-local function segment(points: { Point }, i: number): (Point, Point, number)
-	local a = points[i]
-	local b = points[(i % #points) + 1]
-	local dx, dy, dz = b.x - a.x, (b.y or 0) - (a.y or 0), b.z - a.z
-	return a, b, math.sqrt(dx * dx + dy * dy + dz * dz)
-end
-
--- How far from `startPos` the first curve has been driven through.
-function TutorialState.firstCurveDistance(points: { Point }, startPos: Point): number
-	local n = #points
-	if n < 3 then
-		return TutorialState.CURVE_EXIT_M
-	end
-	local start = nearestIndex(points, startPos)
-	local travelled, turned = 0, 0
-	local heading: number? = nil
-	for step = 0, n - 1 do
-		local a, b, length = segment(points, ((start - 1 + step) % n) + 1)
-		if length > 1e-6 then
-			local now = math.atan2(b.x - a.x, b.z - a.z)
-			if heading ~= nil then
-				turned += (now - heading + math.pi) % (2 * math.pi) - math.pi
-			end
-			heading = now
-			travelled += length
-			if math.abs(turned) >= TutorialState.CURVE_ANGLE_RAD then
-				break
+-- One frame: the kart moved from `prevPos` to `pos` (STK metres) at race tick `tick`.
+function TutorialState.observe(
+	state: State,
+	prevPos: { x: number, y: number, z: number },
+	pos: { x: number, y: number, z: number },
+	tick: number
+): Result
+	local before = state.current
+	local result: Result = { changed = false, exit = false }
+	for _, event in CheckTrigger.stepKart(state.world, "tutorial", prevPos, pos, math.max(0, tick)) do
+		if event.action == "tutorial_discard" then
+			state.current = nil
+		elseif event.action == "tutorial_exit" then
+			result.exit = true
+		elseif TutorialState.MESSAGES[event.action] ~= nil then
+			state.current = event.action
+			if event.action == "tutorial_endmessage" then
+				state.finished = true
 			end
 		end
 	end
-	return travelled + TutorialState.CURVE_EXIT_M
-end
-
--- The point `aheadM` along the closed driveline from `pos`; nil without a driveline.
-function TutorialState.pointAhead(points: { Point }, pos: Point, aheadM: number): Point?
-	local n = #points
-	if n < 2 then
-		return nil
-	end
-	local index = nearestIndex(points, pos)
-	local left = aheadM
-	for _ = 1, n * 2 do
-		local a, b, length = segment(points, index)
-		if length >= left and length > 1e-6 then
-			local t = left / length
-			return {
-				x = a.x + (b.x - a.x) * t,
-				y = (a.y or 0) + ((b.y or 0) - (a.y or 0)) * t,
-				z = a.z + (b.z - a.z) * t,
-			}
-		end
-		left -= length
-		index = (index % n) + 1
-	end
-	return nil
-end
-
-function TutorialState.create(lapLengthM: number, firstCurveM: number): State
-	return {
-		index = 1,
-		done = false,
-		lapLengthM = lapLengthM,
-		firstCurveM = firstCurveM,
-		travelledM = 0,
-		stepStartM = 0,
-		lastLapDistanceM = nil,
-		sawSparks = false,
-		hadItem = false,
-		lastHeldCount = 0,
-		gotNitro = false,
-		usedNitro = false,
-		bananaAtM = nil,
-		bananaCleared = false,
-		hadAttachment = false,
-	}
-end
-
--- The open step, nil once the tutorial is finished.
-function TutorialState.current(state: State): Step?
-	return if state.done then nil else TutorialState.STEPS[state.index]
-end
-
-local function travel(state: State, lapDistanceM: number)
-	local last = state.lastLapDistanceM
-	state.lastLapDistanceM = lapDistanceM
-	if last == nil then
-		return
-	end
-	local delta = lapDistanceM - last
-	if state.lapLengthM > 0 then
-		delta = (delta + state.lapLengthM / 2) % state.lapLengthM - state.lapLengthM / 2
-	end
-	if math.abs(delta) <= MAX_STEP_M then
-		state.travelledM += delta
-	end
-end
-
-function TutorialState.observe(state: State, obs: Observation): Result
-	local result: Result = { advanced = false, wantsBanana = false }
-	travel(state, obs.lapDistanceM)
-	local fired = obs.heldCount < state.lastHeldCount
-	state.lastHeldCount = obs.heldCount
-	local hit = obs.hasAttachment and not state.hadAttachment
-	state.hadAttachment = obs.hasAttachment
-
-	local step = TutorialState.current(state)
-	if step == nil then
-		return result
-	end
-	local complete = false
-	if step.id == "DRIVE" then
-		complete = state.travelledM >= state.firstCurveM
-	elseif step.id == "DRIFT" then
-		if obs.skidAccumulating then
-			state.sawSparks = state.sawSparks or obs.skidTier >= 1
-		elseif obs.skidBoosting then
-			complete = state.sawSparks
-		else
-			state.sawSparks = false
-		end
-	elseif step.id == "ITEM" then
-		state.hadItem = state.hadItem or obs.heldCount > 0 or fired
-		complete = state.hadItem and fired
-	elseif step.id == "NITRO" then
-		state.gotNitro = state.gotNitro or obs.nitroEnergy > 0
-		state.usedNitro = state.usedNitro or obs.nitroActive
-		if not state.bananaCleared then
-			if state.bananaAtM == nil then
-				-- A new peel only once the kart is free of the last one.
-				if not obs.hasAttachment then
-					state.bananaAtM = state.travelledM + TutorialState.BANANA_AHEAD_M
-					result.wantsBanana = true
-				end
-			elseif hit then
-				state.bananaAtM = nil
-			elseif state.travelledM >= state.bananaAtM + TutorialState.BANANA_CLEAR_M then
-				state.bananaCleared = true
-			end
-		end
-		complete = state.gotNitro and state.usedNitro and state.bananaCleared
-	elseif step.id == "LAP" then
-		complete = state.travelledM - state.stepStartM >= state.lapLengthM
-	end
-	if complete then
-		result.advanced = true
-		state.stepStartM = state.travelledM
-		if state.index >= #TutorialState.STEPS then
-			state.done = true
-		else
-			state.index += 1
-		end
-	end
+	result.changed = state.current ~= before
 	return result
+end
+
+-- The banner's words for one message. `keys` names the bound key of each {action}.
+function TutorialState.text(id: string, controls: Controls, keys: { [string]: string }): string
+	local message = TutorialState.MESSAGES[id]
+	if message == nil then
+		return ""
+	end
+	local template = message.keys
+	if controls ~= "keys" then
+		template = message.touch or message.keys
+		local own = if controls == "wheel"
+			then message.wheel
+			elseif controls == "tilt" then message.tilt
+			else message.gyro
+		template = own or template
+	end
+	return (string.gsub(template, "{(%a+)}", keys))
 end
 
 return table.freeze(TutorialState)

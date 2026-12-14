@@ -44,7 +44,8 @@ export type GhostLookup = {
 }
 
 type GhostRace = {
-	count: number,
+	count: number, -- ghosts raced
+	opponents: number, -- distinct drivers among them, the racer's own records counting as one
 	timesMs: { [number]: number }, -- slot index -> stored time; absent = no such record (yet)
 }
 
@@ -284,11 +285,17 @@ end
 -- Reads each raced ghost's time from the store when the race starts, so this run's own new personal best (saved at
 -- the finish) cannot become the time it is compared with.
 local function loadGhostRace(userId: number, ghosts: GhostLookup): GhostRace
-	local race: GhostRace = { count = #ghosts.slots, timesMs = {} }
+	local race: GhostRace = { count = #ghosts.slots, opponents = 0, timesMs = {} }
+	local owners: { [number]: boolean } = {}
 	for index, ghost in ghosts.slots do
+		-- A personal best is always the racer's own, whatever user id the client named. The racer's global entry is
+		-- the same driver, so picking both is still one opponent.
+		local owner = if ghost.kind == "pb" then userId else ghost.userId
+		if not owners[owner] then
+			owners[owner] = true
+			race.opponents += 1
+		end
 		task.spawn(function()
-			-- A personal best is always the racer's own, whatever user id the client named.
-			local owner = if ghost.kind == "pb" then userId else ghost.userId
 			local ok, record = pcall(ghosts.fetch, ghosts.configKey, ghost.kind, owner)
 			local meta = if ok and type(record) == "table" then record.meta else nil
 			if type(meta) == "table" and type(meta.totalTimeMs) == "number" and meta.totalTimeMs > 0 then
@@ -308,7 +315,7 @@ function AchievementService.onRaceStart(userId: number, ctx: AchievementTracker.
 end
 
 -- A time trial's ghost outcome, from the stored times and the server's own finish time. A ghost with no stored time
--- counts as not beaten. `position` is 1 + the ghosts not beaten.
+-- counts as not beaten. `position` is 1 + the ghosts not beaten; `numAIs` is the number of distinct drivers raced.
 local function judgeTimeTrial(race: GhostRace?, e: AchievementTracker.RaceEnd): AchievementTracker.RaceEnd
 	local out = table.clone(e)
 	local count = if race ~= nil then race.count else 0
@@ -323,7 +330,7 @@ local function judgeTimeTrial(race: GhostRace?, e: AchievementTracker.RaceEnd): 
 		end
 	end
 	out.beatGhost = count > 0 and notBeaten == 0
-	out.numAIs = count
+	out.numAIs = if race ~= nil then race.opponents else 0
 	if count > 0 then
 		out.position = 1 + notBeaten
 	end

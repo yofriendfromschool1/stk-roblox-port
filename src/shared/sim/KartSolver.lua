@@ -894,6 +894,30 @@ function KartSolver.updateLastRescuePose(
 	return true
 end
 
+-- TutorialWorld::getRescuePositionIndex (tutorial_world.cpp:L33-L59): rescue to the start position nearest the kart
+-- on the ground plane, instead of the driveline. Call after `updateLastRescuePose` on tracks that list such points.
+function KartSolver.useNearestRescuePoint(
+	state: KartState,
+	points: { { x: number, y: number, z: number, yawRad: number } }?
+)
+	if points == nil then
+		return
+	end
+	local best: { x: number, y: number, z: number, yawRad: number }? = nil
+	local bestSq = math.huge
+	for _, point in points do
+		local dx, dz = point.x - state.pos.x, point.z - state.pos.z
+		local sq = dx * dx + dz * dz
+		if sq < bestSq then
+			best, bestSq = point, sq
+		end
+	end
+	if best ~= nil then
+		state.lastRescuePos = { x = best.x, y = best.y, z = best.z }
+		state.lastRescueYawRad = best.yawRad
+	end
+end
+
 local function clearSwatterState(state: KartState)
 	state.swatterPhase = ItemTuning.SWATTER_PHASE_AIMING
 	state.swatterAnimTicks = 0

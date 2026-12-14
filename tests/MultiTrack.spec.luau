@@ -37,7 +37,11 @@ return {
 				assertTrue(TrackCollisionRegistry.has(id), "collision data registered for " .. id)
 				assertTrue(TrackRegistry.has(id), "registry has " .. id)
 			end
-			assertEqual(#TrackCollisionRegistry.trackIds(), #TrackIndex.order, "collision registry size")
+			local hiddenCount = 0
+			for _ in TrackIndex.hidden do
+				hiddenCount += 1
+			end
+			assertEqual(#TrackCollisionRegistry.trackIds(), #TrackIndex.order + hiddenCount, "collision registry size")
 		end,
 	},
 	{

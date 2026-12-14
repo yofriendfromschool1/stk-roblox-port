@@ -13,6 +13,7 @@
 -- and `reset` flags, exploded, squashed or rescued (physics.cpp:L239-L297).
 -- See docs/divergences.md: Bullet's 3-D contact solver is replaced by a horizontal footprint test.
 
+local Flyable = require("./Flyable")
 local Ipo = require("../track/Ipo")
 local KartSolver = require("./KartSolver")
 local Math3D = require("./Math3D")
@@ -803,6 +804,62 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		table.insert(events, { body = body, nx = nxN, nz = nzN, depth = depth, effect = effect })
 	end
 	return events
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Projectiles
+-- ---------------------------------------------------------------------------------------------
+
+-- PhysicalObject::handleExplosion (physical_object.cpp:L719-L751): a direct hit pushes along +Z, a nearby blast
+-- away from its centre with impulse / distance.
+function TrackObjectWorld.applyExplosion(body: Body, centre: Vec3, directHit: boolean)
+	if body.invMass <= 0 then
+		return
+	end
+	local impulse: Vec3
+	if directHit then
+		impulse = { x = 0, y = 0, z = TrackObjectTuning.object.EXPLOSION_IMPULSE }
+	else
+		local diff = Math3D.sub(body.pos, centre)
+		local lenSq = math.max(Math3D.lenSq(diff), 1.0)
+		impulse = Math3D.scale(diff, TrackObjectTuning.object.EXPLOSION_IMPULSE / lenSq)
+	end
+	body.linVel = Math3D.add(body.linVel, Math3D.scale(impulse, body.invMass))
+	body.asleep = false
+	body.restTicks = 0
+end
+
+local proxyCache: { [World]: { { body: Body, proxy: Flyable.ObjectProxy } } } = setmetatable({}, { __mode = "k" }) :: any
+
+-- The movables as `Flyable.step` objects (physics.cpp:L342-L367). Call once per tick, before stepping them.
+function TrackObjectWorld.flyableObjects(world: World): { Flyable.ObjectProxy }
+	local cached = proxyCache[world]
+	if cached == nil then
+		cached = {}
+		for _, body in world.dynamic do
+			local isSphere = body.shape == "sphere"
+			local proxy: Flyable.ObjectProxy = {
+				pos = body.pos,
+				prevPos = body.pos,
+				radius = if isSphere then body.half.x else math.max(body.half.x, body.half.z),
+				halfHeight = body.half.y,
+				isSphere = isSphere,
+				onHit = function(_ownerId: number) end,
+				onExplosion = function(centre: Vec3, directHit: boolean)
+					TrackObjectWorld.applyExplosion(body, centre, directHit)
+				end,
+			}
+			table.insert(cached, { body = body, proxy = proxy })
+		end
+		proxyCache[world] = cached
+	end
+	local out: { Flyable.ObjectProxy } = {}
+	for _, entry in cached do
+		entry.proxy.prevPos = entry.proxy.pos
+		entry.proxy.pos = entry.body.pos
+		table.insert(out, entry.proxy)
+	end
+	return out
 end
 
 -- ---------------------------------------------------------------------------------------------

@@ -117,6 +117,9 @@ class TrackProfile:
     # visual part is tinted with ``flat_colors[texture name, lower case]`` instead (docs/divergences.md).
     meshes_only: bool = False
     flat_colors: dict[str, tuple[int, int, int]] = field(default_factory=dict)
+    # Emit scene.xml's <start> elements as `rescuePoints`: TutorialWorld rescues to the nearest one
+    # (tutorial_world.cpp:L33-L59).
+    rescue_at_scene_starts: bool = False
     # Library nodes skipped during export (e.g. script-gated lightning flashes).
     ignored_libraries: frozenset[str] = frozenset()
     # Optional Roblox Lighting overrides for tracks whose STK ambient is too dark in Roblox PBR.
@@ -799,7 +802,27 @@ OASIS_PROFILE = TrackProfile(
     display_name="Oasis",
 )
 
+# STK's internal tutorial track (tracks/tutorial, track.xml internal="Y"): Hacienda's textures on its own mesh,
+# driveline, items and action triggers. It is never listed in a menu (TrackIndex.hidden).
+TUTORIAL_PROFILE = TrackProfile(
+    track_id="tutorial",
+    texture_aliases={
+        # No upstream license stanza (textures/licenses.txt): self-authored stand-ins.
+        "chess.png": "chess_substitute_cc0.png",
+        "palmbark.jpg": "wood_substitute_cc0.png",
+        # Lettering carved into the plank reads like a username (ToS gate): the same plank without it.
+        "wood_i.png": "wood_l.png",
+    },
+    substitute_textures=frozenset({"chess_substitute_cc0.png", "wood_substitute_cc0.png"}),
+    alpha_from_materials=True,
+    chunk_rules=ChunkRules(zone_everything=True),
+    display_name="Tutorial",
+    music_override="hacienda",
+    rescue_at_scene_starts=True,
+)
+
 _PROFILES: dict[str, TrackProfile] = {
+    "tutorial": TUTORIAL_PROFILE,
     "lasdunassoccer": LASDUNASSOCCER_PROFILE,
     "oasis": OASIS_PROFILE,
     "temple": TEMPLE_PROFILE,

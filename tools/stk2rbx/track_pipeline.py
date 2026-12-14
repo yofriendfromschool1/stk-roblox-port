@@ -13,6 +13,7 @@ can stop after any stage and resume later. Outputs written for the game:
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -109,6 +110,11 @@ def _recipes(track_id: str) -> dict[str, Any]:
             "sand_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 100, (214, 190, 140), 18)),
             "seabed_substitute_cc0.png": lambda: (128, 128, sub.tiled_noise(128, 101, (58, 84, 82), 30)),
         }
+    if track_id == "tutorial":
+        return {
+            # The finish gate's checkered banner: chess.png has no license grant (same bytes as scotland's stand-in).
+            "chess_substitute_cc0.png": lambda: (128, 128, sub.checkerboard(128, 31, (28, 30, 34), (232, 232, 236), tiles=2)),
+        }
     if track_id == "hacienda":
         return {
             # Fictional head-of-state portrait poster: replaced by a neutral poster (ToS gate, divergences.md).
@@ -173,7 +179,7 @@ def generate_substitutes(track_id: str, repo_root: Path) -> list[Path]:
         written.append(out_dir / name)
     # Stand-in already authored for Shifting Sands: reuse the identical bytes so uploads dedupe.
     shared = repo_root / "assets" / "tracks" / "sandtrack" / "textures" / "wood_substitute_cc0.png"
-    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth", "lasdunasarena", "lasdunassoccer", "pumpkin_park", "temple") and shared.is_file():
+    if track_id in ("zengarden", "snowmountain", "ravenbridge_mansion", "olivermath", "mines", "volcano_island", "black_forest", "hacienda", "cornfield_crossing", "gran_paradiso_island", "candela_city", "arena_candela_city", "cocoa_temple", "ancient_colosseum_labyrinth", "lasdunasarena", "lasdunassoccer", "pumpkin_park", "temple", "tutorial") and shared.is_file():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / shared.name).write_bytes(shared.read_bytes())
         written.append(out_dir / shared.name)
@@ -437,6 +443,16 @@ def run_merge(track_id: str, repo_root: Path, resolved_json: Path) -> dict[str, 
     return {"merged": merged, "errors": len(errors)}
 
 
+def rescue_points_lua(scene_xml: Path) -> list[str]:
+    """``<start x y z h>`` elements as STK-space rescue poses; `h` is a heading in degrees about +Y."""
+    lines = ["SandtrackData.rescuePoints = table.freeze({"]
+    for el in ET.parse(scene_xml).getroot().findall("start"):
+        x, y, z, h = (float(el.get(k, "0")) for k in ("x", "y", "z", "h"))
+        lines.append(f"\ttable.freeze({{ x = {x}, y = {y}, z = {z}, yawRad = {math.radians(h):.6f} }}),")
+    lines.append("})")
+    return lines
+
+
 def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any]:
     """Stage 4: ``<Id>Data.lua`` and the ``.rbxmx`` template from a fully resolved manifest."""
     profile = get_profile(track_id)
@@ -493,6 +509,8 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
         f'SandtrackData.musicId = "{profile.music_override or music_id(info.music)}"',
         *_material_lines([{"material": m} for m in chunk_materials], track_dir_mats),
     ]
+    if profile.rescue_at_scene_starts:
+        extra += rescue_points_lua(track_dir / "scene.xml")
     if track_id != "sandtrack":
         if profile.ambient_override is not None:
             env["ambient"] = list(profile.ambient_override)

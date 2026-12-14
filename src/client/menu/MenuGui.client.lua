@@ -32,6 +32,7 @@ local RankingEngine = require(Shared.ranking.RankingEngine)
 local AchievementsPanel = require("./AchievementsPanel")
 local ClientAchievementState = require("../ClientAchievementState")
 local RankingsPanel = require("./RankingsPanel")
+local HighscoresPanel = require("./HighscoresPanel")
 local HelpPanel = require("./HelpPanel")
 local ResponsiveMath = require(Shared.ui.ResponsiveMath)
 local ResponsiveUI = require("../ui/ResponsiveUI")
@@ -478,11 +479,16 @@ AboutPanel.create(aboutBox)
 
 -- Screen 9: GLOBAL RANKINGS
 local rankingsScreen = makeScreenFrame("Screen_RANKINGS")
-addHeaderIcon(makeHeader(rankingsScreen, "Highscores"), "Crown")
+addHeaderIcon(makeHeader(rankingsScreen, "Rankings"), "ModeGP")
 local rankingsPanel = RankingsPanel.create(rankingsScreen, trackConn, enforceMinTarget, function()
 	return responsive.info().class
 end)
 rankingsPanelApplyLayout = rankingsPanel.applyLayout
+
+-- Screen: the player's own best times (high_score_selection.stkgui)
+local highscoresScreen = makeScreenFrame("Screen_HIGHSCORES")
+addHeaderIcon(makeHeader(highscoresScreen, "Highscores"), "Crown")
+local highscoresPanel = HighscoresPanel.create(highscoresScreen, trackConn, enforceMinTarget)
 
 -- Screen: ACHIEVEMENTS & cup trophies (server-authoritative snapshot, src/server/AchievementService.lua)
 local achievementsScreen = makeScreenFrame("Screen_ACHIEVEMENTS")
@@ -521,6 +527,7 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 	OPTIONS = optionsScreen,
 	ABOUT = aboutScreen,
 	RANKINGS = rankingsScreen,
+	HIGHSCORES = highscoresScreen,
 	ACHIEVEMENTS = achievementsScreen,
 	ADDONS = addonsScreen,
 	HELP = helpScreen,
@@ -646,6 +653,8 @@ local function renderScreen()
 		optionsPanel.refresh()
 	elseif menuState.screen == "RANKINGS" then
 		rankingsPanel.refresh(false)
+	elseif menuState.screen == "HIGHSCORES" then
+		highscoresPanel.refresh()
 	elseif menuState.screen == "ACHIEVEMENTS" then
 		achievementsPanel.refresh()
 	elseif menuState.screen == "ADDONS" then
@@ -669,24 +678,31 @@ makeMainTopCard("OnlineBtn", "Online", "MenuOnline", 3, function()
 		onlineFlow.openHub()
 	end
 end)
-makeMainBottomBtn("RankingsBtn", "Highscores", "Crown", 1, function()
-	MenuFlow.openRankings(menuState)
-	renderScreen()
-end)
-makeMainBottomBtn("AchievementsBtn", "Achievements", "Achievements", 2, function()
-	MenuFlow.openAchievements(menuState)
-	renderScreen()
-end)
-makeMainBottomBtn("AddonsBtn", "Add-Ons", "Addons", 3, function()
+-- main_menu.stkgui:L16-L18: Add-Ons is a square tile of the top row.
+makeMainTopCard("AddonsBtn", "Add-Ons", "MenuAddons", 4, function()
 	MenuFlow.openAddons(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("HelpBtn", "Help", "MainHelp", 4, function()
-	MenuFlow.openHelp(menuState)
+
+-- The bottom bar keeps the secondary screens, in main_menu.stkgui order (options, help, highscores, ...).
+makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 1, function()
+	MenuFlow.openOptions(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 5, function()
-	MenuFlow.openOptions(menuState)
+makeMainBottomBtn("HighscoresBtn", "Highscores", "Crown", 2, function()
+	MenuFlow.openHighscores(menuState)
+	renderScreen()
+end)
+makeMainBottomBtn("RankingsBtn", "Rankings", "ModeGP", 3, function()
+	MenuFlow.openRankings(menuState)
+	renderScreen()
+end)
+makeMainBottomBtn("AchievementsBtn", "Achievements", "Achievements", 4, function()
+	MenuFlow.openAchievements(menuState)
+	renderScreen()
+end)
+makeMainBottomBtn("HelpBtn", "Help", "MainHelp", 5, function()
+	MenuFlow.openHelp(menuState)
 	renderScreen()
 end)
 makeMainBottomBtn("AboutBtn", "About", "MainAbout", 6, function()
@@ -713,6 +729,7 @@ makeBackButton(configScreen, goBack)
 makeBackButton(optionsScreen, goBack)
 makeBackButton(aboutScreen, goBack)
 makeBackButton(rankingsScreen, goBack)
+makeBackButton(highscoresScreen, goBack)
 makeBackButton(achievementsScreen, goBack)
 makeBackButton(helpScreen, goBack)
 

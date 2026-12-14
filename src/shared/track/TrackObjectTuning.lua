@@ -93,6 +93,8 @@ TrackObjectTuning.object = table.freeze({
 	-- OpenKart-only damping (docs/divergences.md, engine limit): Bullet dissipates a hit movable's energy through
 	-- tumbling and 3-D contact friction. This solver keeps boxes upright and spheres rolling without slip, so an
 	-- untuned hit would skate or roll tens of metres (volcano_island road_close signs, minigolf golf balls).
+	-- Impulse an explosion gives a movable (stk_config.xml:L252 `explosion impulse-objects`).
+	EXPLOSION_IMPULSE = 500.0,
 	-- Horizontal speed a kart impact may give a movable (m/s).
 	MAX_IMPACT_SPEED_MPS = 9.0,
 	-- OpenKart-only: bodies at or below this mass (kg) skip the cap above. The kart-vs-prop impulse already follows the

@@ -26,6 +26,7 @@ local GhostRecorder = require(Shared.replay.GhostRecorder)
 local AchievementService = require("./AchievementService")
 local TimeTrialSanity = require(Shared.achievements.TimeTrialSanity)
 local GhostStore = require("./GhostStore")
+local HighscoreStore = require("./HighscoreStore")
 local GhostStoreCore = require(Shared.replay.GhostStoreCore)
 local RankingEngine = require(Shared.ranking.RankingEngine)
 local RankingStore = require("./RankingStore")
@@ -73,7 +74,6 @@ local Standings = require(Shared.race.Standings)
 local SoccerWorld = require(Shared.race.modes.SoccerWorld)
 local TeamAssign = require(Shared.race.modes.TeamAssign)
 local TestDummyKart = require(Shared.race.TestDummyKart)
-local TutorialState = require(Shared.race.TutorialState)
 local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
 local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
 local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
@@ -667,6 +667,7 @@ function GreyboxKartServer.start()
 
 	SettingsStore.bindRemotes(remotesFolder)
 	GhostStore.bindRemotes(remotesFolder)
+	HighscoreStore.bindRemotes(remotesFolder)
 	RankingStore.bindRemotes(remotesFolder)
 	AchievementService.start(remotesFolder)
 	-- Bowling / cake hits credit the owner (achievements_status.cpp:L631 addKartHit); server-only observer.
@@ -853,7 +854,7 @@ function GreyboxKartServer.start()
 	local ach: {
 		ghostSlots: { AchievementService.GhostSlotRef }?,
 		prev: { [Player]: { held: number, count: number, skid: string } },
-		tutorialBananaAt: number?, -- os.clock of the last peel dropped for the tutorial
+		numKarts: number?, -- karts in this race, for its high score (ghosts are not karts)
 	} =
 		{ ghostSlots = nil, prev = {} }
 	local eggBestTime: number? = nil
@@ -1343,6 +1344,7 @@ function GreyboxKartServer.start()
 			if ghostRun then
 				aiTotal = #(sessionConfig.ghostSlots :: any)
 			end
+			ach.numKarts = playerTotal + (if rt == "TIME_TRIAL" or rt == "EASTER_EGG_HUNT" then 0 else aiTotal)
 			for _, achEntry in entries do
 				if sessionConfig.tutorial then
 					-- The tutorial earns nothing: close any race still open and open none.
@@ -1629,33 +1631,6 @@ function GreyboxKartServer.start()
 			-- Grand Prix: continue with the next race of the cup once the standings screen is dismissed.
 			if modeDirector.gp ~= nil and modeDirector.gpPhase == "STANDINGS" and sessionPhase == "RACING" then
 				applySessionStart(sessionConfig, player, false, true)
-			end
-		elseif cmd == "TUTORIAL_BANANA" then
-			-- Tutorial step 4 (Hacienda has no bananas): one peel on the driveline ahead of the learner. Not a track
-			-- edit: it is an ordinary dropped item, and the previous peel is removed first.
-			local entry = entries[player]
-			if
-				sessionConfig.tutorial
-				and sessionPhase == "RACING"
-				and entry ~= nil
-				and os.clock() - (ach.tutorialBananaAt or 0) >= 2
-			then
-				local ahead = TutorialState.pointAhead(
-					activeTrack.drivelineQuadCenters,
-					entry.state.pos,
-					TutorialState.BANANA_AHEAD_M
-				)
-				if ahead ~= nil then
-					ach.tutorialBananaAt = os.clock()
-					for index = #itemWorld.items, 1, -1 do
-						local item = itemWorld.items[index]
-						if item.itemType == "banana" and not item.original then
-							table.remove(itemWorld.items, index)
-						end
-					end
-					local peel = { x = ahead.x, y = ahead.y or entry.state.pos.y, z = ahead.z }
-					ItemWorld.dropBanana(itemWorld, peel, 0, worldQuery)
-				end
 			end
 		elseif cmd == "RETURN_TO_MENU" then
 			if inLobbySession then
@@ -3537,6 +3512,16 @@ function GreyboxKartServer.start()
 								)
 								eggBestTime = best
 								eggNewBest = isNew
+								HighscoreStore.submit(entry.player.UserId, {
+									mode = "EASTER_EGG_HUNT",
+									track = sessionConfig.trackId,
+									difficulty = sessionConfig.difficulty,
+									karts = 1,
+									laps = 0,
+									reverse = false,
+									time = egg.finishTime,
+									kart = entry.state.profile.kartId,
+								})
 							end
 						end
 						for _, e in entries do
@@ -4409,6 +4394,24 @@ function GreyboxKartServer.start()
 								timeSec = RaceState.getRaceElapsedSec(entry.state.race.finishTick),
 								lapLengthM = TimeTrialSanity.drivelineLengthM(activeTrack.drivelineQuadCenters),
 							})
+							local rt = sessionConfig.raceType
+							local cheated = entry.ghostRecorder ~= nil and entry.ghostRecorder.cheated
+							if
+								(rt == "NORMAL_RACE" or rt == "TIME_TRIAL")
+								and not sessionConfig.tutorial
+								and not cheated
+							then
+								HighscoreStore.submit(entry.player.UserId, {
+									mode = rt,
+									track = sessionConfig.trackId,
+									difficulty = sessionConfig.difficulty,
+									karts = ach.numKarts or 1,
+									laps = sessionConfig.laps,
+									reverse = sessionConfig.reverse == true,
+									time = RaceState.getRaceElapsedSec(entry.state.race.finishTick),
+									kart = entry.state.profile.kartId,
+								})
+							end
 						end
 					end
 					KartSolver.stepCannons(entry.state, activeTrack.cannons)
@@ -4437,6 +4440,7 @@ function GreyboxKartServer.start()
 						pBrIdx,
 						pQIdx
 					)
+					KartSolver.useNearestRescuePoint(entry.state, activeTrack.rescuePoints)
 				end
 				AIController.updateProgress(entry.progress, entry.state.pos, activeTrack.drivelineQuadCenters)
 				if entry.ghostRecorder ~= nil then
@@ -4528,6 +4532,22 @@ function GreyboxKartServer.start()
 								modeDirector.gp.cup.id,
 								sessionConfig.difficulty
 							)
+							-- A cup's high score is the player's total time over all its races (grand_prix_data.cpp).
+							local sid = tostring(gpEntry.player.UserId)
+							for _, gpKart in modeDirector.gp.karts do
+								if gpKart.id == sid then
+									HighscoreStore.submit(gpEntry.player.UserId, {
+										mode = "GRAND_PRIX",
+										track = modeDirector.gp.cup.id,
+										difficulty = sessionConfig.difficulty,
+										karts = #modeDirector.gp.karts,
+										laps = 0,
+										reverse = false,
+										time = gpKart.overallTime,
+										kart = gpEntry.state.profile.kartId,
+									})
+								end
+							end
 						end
 					end
 					broadcastModeState(nil)
@@ -4757,8 +4777,12 @@ function GreyboxKartServer.start()
 				fixedDt,
 				activeTrack.drivelineQuadCenters,
 				itemWorld.elapsedTicks,
-				-- the soccer ball / puck: projectiles hit and push it (the ball has already stepped this tick)
-				if arena.session ~= nil then ArenaSession.flyableObjects(arena.session, arenaSidOfKartId) else nil
+				-- the soccer ball / puck: projectiles hit and push it (the ball has already stepped this tick).
+				-- The tutorial's crates are there to be shot (scripting.as tutorial_giftboxes).
+				if arena.session ~= nil
+					then ArenaSession.flyableObjects(arena.session, arenaSidOfKartId)
+					elseif sessionConfig.tutorial then TrackObjectWorld.flyableObjects(trackObjectWorld)
+					else nil
 			)
 			flyableWorld.cancelEffects = nil -- destruction VFX/SFX are presented by client prediction
 			TrackObjectWorld.stepMovables(trackObjectWorld, worldQuery, fixedDt)

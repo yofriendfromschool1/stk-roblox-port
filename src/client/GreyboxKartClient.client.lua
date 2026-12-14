@@ -1759,6 +1759,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 									worldQuery,
 									activeTrack.drivelineBranches
 								)
+								KartSolver.useNearestRescuePoint(localState, activeTrack.rescuePoints)
 							end
 							RemoteKartPrediction.advance(
 								remotePrediction,
@@ -1804,7 +1805,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 									FixedStep.FIXED_DT,
 									activeTrack.drivelineQuadCenters,
 									localItemWorld.elapsedTicks,
-									ClientArenaBall.flyableObjects()
+									if ClientSessionState.get().config.tutorial
+										then TrackObjectWorld.flyableObjects(localTrackObjects)
+										else ClientArenaBall.flyableObjects()
 								)
 								TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, FixedStep.FIXED_DT)
 							end
@@ -2043,6 +2046,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					worldQuery,
 					activeTrack.drivelineBranches
 				)
+				KartSolver.useNearestRescuePoint(localState, activeTrack.rescuePoints)
 			end
 			RemoteKartPrediction.advance(remotePrediction, fixedDt, localState.pos, worldQuery)
 			local lParticipants = RemoteKartPrediction.buildParticipants(remotePrediction, localKartId, localState)
@@ -2081,7 +2085,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				fixedDt,
 				activeTrack.drivelineQuadCenters,
 				localItemWorld.elapsedTicks,
-				ClientArenaBall.flyableObjects()
+				if ClientSessionState.get().config.tutorial
+					then TrackObjectWorld.flyableObjects(localTrackObjects)
+					else ClientArenaBall.flyableObjects()
 			)
 			TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, fixedDt)
 			ClientArenaBall.applyGoalHold(localState, goalHold)
@@ -2175,8 +2181,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 
 	if sessionState.config.tutorial == true then
 		require("./ui/TutorialOverlay").frame(
-			localState,
-			localProgress.lapDistance,
+			localState.pos,
+			localRaceTick,
 			activeTrack,
 			sessionCommandRemote,
 			activeLoadSeq

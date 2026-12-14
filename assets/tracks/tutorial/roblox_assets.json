@@ -1,0 +1,821 @@
+{
+  "track_id": "tutorial",
+  "assets_revision": "18627",
+  "meters_per_stud": 1.0,
+  "creator_user_id": "7225229891",
+  "submeshes": {
+    "Submesh_00_submesh": {
+      "modelAssetId": "98743511152132",
+      "glbFile": "build/tracks/tutorial/submesh_00_submesh.glb",
+      "texture": "",
+      "meshId": "rbxassetid://105881259755546",
+      "meshSize": [
+        253.895432,
+        20.372814,
+        182.906219
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_01_bigFork": {
+      "modelAssetId": "129189013247653",
+      "glbFile": "build/tracks/tutorial/submesh_01_bigFork.glb",
+      "texture": "bigFork.png",
+      "meshId": "rbxassetid://128597557865336",
+      "meshSize": [
+        81.88514709472656,
+        5.254398345947266,
+        33.94207000732422
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_02_cactus": {
+      "modelAssetId": "105754346780948",
+      "glbFile": "build/tracks/tutorial/submesh_02_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://125983272311978",
+      "meshSize": [
+        363.428162,
+        11.372787,
+        311.348389
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_03_canyon": {
+      "modelAssetId": "74650460265849",
+      "glbFile": "build/tracks/tutorial/submesh_03_canyon.glb",
+      "texture": "canyon.jpg",
+      "meshId": "rbxassetid://78330170886593",
+      "meshSize": [
+        535.644409,
+        132.707413,
+        501.891296
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_04_ceramic": {
+      "modelAssetId": "121579635397062",
+      "glbFile": "build/tracks/tutorial/submesh_04_ceramic.glb",
+      "texture": "ceramic.jpg",
+      "meshId": "rbxassetid://121535261679359",
+      "meshSize": [
+        214.743256,
+        5.780226,
+        94.132462
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_05_chess": {
+      "modelAssetId": "99875948662834",
+      "glbFile": "build/tracks/tutorial/submesh_05_chess.glb",
+      "texture": "chess.png",
+      "meshId": "rbxassetid://113885563478275",
+      "meshSize": [
+        17.068474,
+        1.83168,
+        0.450189
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_06_city_metal": {
+      "modelAssetId": "75621879245865",
+      "glbFile": "build/tracks/tutorial/submesh_06_city_metal.glb",
+      "texture": "city_metal.png",
+      "meshId": "rbxassetid://75913825619301",
+      "meshSize": [
+        17.931369,
+        13.640629,
+        0.450193
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_07_crate1_diffuse": {
+      "modelAssetId": "117574441927904",
+      "glbFile": "build/tracks/tutorial/submesh_07_crate1_diffuse.glb",
+      "texture": "crate1_diffuse.jpg",
+      "meshId": "rbxassetid://132352177572521",
+      "meshSize": [
+        87.50946,
+        26.985401,
+        63.162354
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_08_crate1_diffuseBIS": {
+      "modelAssetId": "73943457449381",
+      "glbFile": "build/tracks/tutorial/submesh_08_crate1_diffuseBIS.glb",
+      "texture": "crate1_diffuseBIS.jpg",
+      "meshId": "rbxassetid://130064529745347",
+      "meshSize": [
+        128.356537,
+        3.386768,
+        89.540916
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_09_crate2_diffuse": {
+      "modelAssetId": "121581699955026",
+      "glbFile": "build/tracks/tutorial/submesh_09_crate2_diffuse.glb",
+      "texture": "crate2_diffuse.jpg",
+      "meshId": "rbxassetid://78615055264596",
+      "meshSize": [
+        94.389434,
+        8.665594,
+        52.764732
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_10_earth": {
+      "modelAssetId": "134236138876084",
+      "glbFile": "build/tracks/tutorial/submesh_10_earth.glb",
+      "texture": "earth.png",
+      "meshId": "rbxassetid://129809249706916",
+      "meshSize": [
+        5.438066,
+        5.13951,
+        9.195604
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_11_electroPost": {
+      "modelAssetId": "75647162339667",
+      "glbFile": "build/tracks/tutorial/submesh_11_electroPost.glb",
+      "texture": "electroPost.png",
+      "meshId": "rbxassetid://137561410771855",
+      "meshSize": [
+        246.322174,
+        36.639973,
+        258.968842
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_12_grass": {
+      "modelAssetId": "106029664282973",
+      "glbFile": "build/tracks/tutorial/submesh_12_grass.glb",
+      "texture": "grass.png",
+      "meshId": "rbxassetid://131554401593141",
+      "meshSize": [
+        295.165955,
+        26.650154,
+        250.521729
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_13_hacienda_ground": {
+      "modelAssetId": "112531463342119",
+      "glbFile": "build/tracks/tutorial/submesh_13_hacienda_ground.glb",
+      "texture": "hacienda_ground.jpg",
+      "meshId": "rbxassetid://133699864083883",
+      "meshSize": [
+        64.032562,
+        1.0,
+        16.79344
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_14_hacienda_groundTodark": {
+      "modelAssetId": "121454608567820",
+      "glbFile": "build/tracks/tutorial/submesh_14_hacienda_groundTodark.glb",
+      "texture": "hacienda_groundTodark.jpg",
+      "meshId": "rbxassetid://96498491381906",
+      "meshSize": [
+        274.18454,
+        20.818878,
+        197.339905
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_15_hacienda_ground_dark": {
+      "modelAssetId": "80362411683395",
+      "glbFile": "build/tracks/tutorial/submesh_15_hacienda_ground_dark.glb",
+      "texture": "hacienda_ground_dark.jpg",
+      "meshId": "rbxassetid://120135144408966",
+      "meshSize": [
+        274.028259,
+        20.777988,
+        196.548889
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_16_hacienda_roof": {
+      "modelAssetId": "93434431441886",
+      "glbFile": "build/tracks/tutorial/submesh_16_hacienda_roof.glb",
+      "texture": "hacienda_roof.jpg",
+      "meshId": "rbxassetid://83310058955309",
+      "meshSize": [
+        46.0,
+        7.078534,
+        14.000004
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_17_millstructure": {
+      "modelAssetId": "129108269845120",
+      "glbFile": "build/tracks/tutorial/submesh_17_millstructure.glb",
+      "texture": "millstructure.png",
+      "meshId": "rbxassetid://84682713008015",
+      "meshSize": [
+        11.563719,
+        30.085159,
+        9.674423
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_18_palmBark": {
+      "modelAssetId": "131866841003834",
+      "glbFile": "build/tracks/tutorial/submesh_18_palmBark.glb",
+      "texture": "palmBark.jpg",
+      "meshId": "rbxassetid://98547773430602",
+      "meshSize": [
+        10.029081,
+        13.000427,
+        7.475465
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_19_palm_b": {
+      "modelAssetId": "136917715793060",
+      "glbFile": "build/tracks/tutorial/submesh_19_palm_b.glb",
+      "texture": "palm_b.png",
+      "meshId": "rbxassetid://115914300154169",
+      "meshSize": [
+        15.415348,
+        5.462463,
+        12.920625
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_20_sageBrush": {
+      "modelAssetId": "87026573828167",
+      "glbFile": "build/tracks/tutorial/submesh_20_sageBrush.glb",
+      "texture": "sageBrush.jpg",
+      "meshId": "rbxassetid://101702484488494",
+      "meshSize": [
+        215.491806,
+        17.709929,
+        167.82074
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_21_traildust": {
+      "modelAssetId": "79042713870666",
+      "glbFile": "build/tracks/tutorial/submesh_21_traildust.glb",
+      "texture": "traildust.jpg",
+      "meshId": "rbxassetid://102214096511432",
+      "meshSize": [
+        311.491272,
+        30.028934,
+        322.24408
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_22_trailrock": {
+      "modelAssetId": "77422992525973",
+      "glbFile": "build/tracks/tutorial/submesh_22_trailrock.glb",
+      "texture": "trailrock.jpg",
+      "meshId": "rbxassetid://137527003258125",
+      "meshSize": [
+        65.983902,
+        0.400001,
+        65.60553
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_23_trailrock2dust": {
+      "modelAssetId": "109326833188074",
+      "glbFile": "build/tracks/tutorial/submesh_23_trailrock2dust.glb",
+      "texture": "trailrock2dust.jpg",
+      "meshId": "rbxassetid://112624496144569",
+      "meshSize": [
+        12.034153,
+        0.4,
+        10.562247
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_24_wall": {
+      "modelAssetId": "110372852923860",
+      "glbFile": "build/tracks/tutorial/submesh_24_wall.glb",
+      "texture": "wall.jpg",
+      "meshId": "rbxassetid://129925556774644",
+      "meshSize": [
+        489.889709,
+        36.338192,
+        453.774109
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_25_wallDark": {
+      "modelAssetId": "96551242019806",
+      "glbFile": "build/tracks/tutorial/submesh_25_wallDark.glb",
+      "texture": "wallDark.jpg",
+      "meshId": "rbxassetid://107845632613714",
+      "meshSize": [
+        48.600006,
+        16.032711,
+        26.899998
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_26_well_O": {
+      "modelAssetId": "119890425615291",
+      "glbFile": "build/tracks/tutorial/submesh_26_well_O.glb",
+      "texture": "well.O.jpg",
+      "meshId": "rbxassetid://96748093334766",
+      "meshSize": [
+        5.262333,
+        6.154513,
+        5.283142
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_27_wind_mill": {
+      "modelAssetId": "82564401228639",
+      "glbFile": "build/tracks/tutorial/submesh_27_wind_mill.glb",
+      "texture": "wind_mill.png",
+      "meshId": "rbxassetid://82921221414288",
+      "meshSize": [
+        12.701354,
+        35.475922,
+        12.548537
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_28_windmill_palm_detail": {
+      "modelAssetId": "85976644126250",
+      "glbFile": "build/tracks/tutorial/submesh_28_windmill_palm_detail.glb",
+      "texture": "windmill_palm_detail.png",
+      "meshId": "rbxassetid://140047536145441",
+      "meshSize": [
+        114.399635,
+        64.665045,
+        46.405132
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_29_wire": {
+      "modelAssetId": "92854040684358",
+      "glbFile": "build/tracks/tutorial/submesh_29_wire.glb",
+      "texture": "wire.png",
+      "meshId": "rbxassetid://98579259614067",
+      "meshSize": [
+        234.903442,
+        21.795897,
+        269.26712
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_30_woodBridge": {
+      "modelAssetId": "138787529685625",
+      "glbFile": "build/tracks/tutorial/submesh_30_woodBridge.glb",
+      "texture": "woodBridge.jpg",
+      "meshId": "rbxassetid://121406619835492",
+      "meshSize": [
+        11.773362,
+        1.453841,
+        33.0
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_31_wood_i": {
+      "modelAssetId": "73482162511151",
+      "glbFile": "build/tracks/tutorial/submesh_31_wood_i.glb",
+      "texture": "wood_i.png",
+      "meshId": "rbxassetid://113355087253699",
+      "meshSize": [
+        3.479954,
+        6.667932,
+        5.025627
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_32_wood_l": {
+      "modelAssetId": "71478763215856",
+      "glbFile": "build/tracks/tutorial/submesh_32_wood_l.glb",
+      "texture": "wood_l.png",
+      "meshId": "rbxassetid://103945504149427",
+      "meshSize": [
+        197.095566,
+        7.057979,
+        23.249259
+      ],
+      "importFlipY180": true
+    },
+    "Submesh_33_yellow_dirt": {
+      "modelAssetId": "131304198791904",
+      "glbFile": "build/tracks/tutorial/submesh_33_yellow_dirt.glb",
+      "texture": "yellow_dirt.jpg",
+      "meshId": "rbxassetid://100359252144127",
+      "meshSize": [
+        554.319702,
+        64.925736,
+        539.526733
+      ],
+      "importFlipY180": true
+    },
+    "AuxMesh_00_electroPost": {
+      "modelAssetId": "117189546894845",
+      "glbFile": "build/tracks/tutorial/auxmesh_00_electroPost.glb",
+      "texture": "electroPost.png",
+      "meshId": "rbxassetid://120715156750969",
+      "meshSize": [
+        1.413653,
+        0.296386,
+        0.428796
+      ],
+      "importFlipY180": true
+    },
+    "AuxMesh_01_l_lampsglass0": {
+      "modelAssetId": "130046647275558",
+      "glbFile": "build/tracks/tutorial/auxmesh_01_l_lampsglass0.glb",
+      "texture": "l_lampsglass0.png",
+      "meshId": "rbxassetid://137771399469452",
+      "meshSize": [
+        0.86,
+        0.86,
+        1.1
+      ],
+      "importFlipY180": true
+    },
+    "AuxMesh_02_l_lampstruct0": {
+      "modelAssetId": "78141756601361",
+      "glbFile": "build/tracks/tutorial/auxmesh_02_l_lampstruct0.glb",
+      "texture": "l_lampstruct0.png",
+      "meshId": "rbxassetid://116667665398628",
+      "meshSize": [
+        1.483522,
+        1.483522,
+        1.967431
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane002_00_sageBrush": {
+      "modelAssetId": "111537373433881",
+      "glbFile": "build/tracks/tutorial/auxplane002_00_sageBrush.glb",
+      "texture": "sageBrush.jpg",
+      "meshId": "rbxassetid://78998625870799",
+      "meshSize": [
+        15.617506,
+        15.084957,
+        5.018856
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane009_00_palmacacia": {
+      "modelAssetId": "89604243746225",
+      "glbFile": "build/tracks/tutorial/auxplane009_00_palmacacia.glb",
+      "texture": "palmacacia.jpg",
+      "meshId": "rbxassetid://103616103901853",
+      "meshSize": [
+        11.522253,
+        10.603802,
+        9.6
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane010_00_palmacacia": {
+      "modelAssetId": "114956614639277",
+      "glbFile": "build/tracks/tutorial/auxplane010_00_palmacacia.glb",
+      "texture": "palmacacia.jpg",
+      "meshId": "rbxassetid://119355434276193",
+      "meshSize": [
+        11.522253,
+        10.603802,
+        9.6
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrow_00_zipper": {
+      "modelAssetId": "76421899768167",
+      "glbFile": "build/tracks/tutorial/auxarrow_00_zipper.glb",
+      "texture": "zipper.png",
+      "meshId": "rbxassetid://100269809414037",
+      "meshSize": [
+        2e-06,
+        4.0,
+        16.0
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane018_00_windmill_palm_detail": {
+      "modelAssetId": "72070537452362",
+      "glbFile": "build/tracks/tutorial/auxplane018_00_windmill_palm_detail.glb",
+      "texture": "windmill_palm_detail.png",
+      "meshId": "rbxassetid://127948401876109",
+      "meshSize": [
+        4.0,
+        4.0,
+        8.0
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane019_00_windmill_palm_detail": {
+      "modelAssetId": "133560041946283",
+      "glbFile": "build/tracks/tutorial/auxplane019_00_windmill_palm_detail.glb",
+      "texture": "windmill_palm_detail.png",
+      "meshId": "rbxassetid://127948401876109",
+      "meshSize": [
+        4.0,
+        4.0,
+        8.0
+      ],
+      "importFlipY180": true
+    },
+    "AuxArrow2_00_zipper_effect": {
+      "modelAssetId": "122108140881990",
+      "glbFile": "build/tracks/tutorial/auxarrow2_00_zipper_effect.glb",
+      "texture": "zipper-effect.png",
+      "meshId": "rbxassetid://118561001622539",
+      "meshSize": [
+        2e-06,
+        4.488132,
+        16.0
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane021_00_tail": {
+      "modelAssetId": "104507912513758",
+      "glbFile": "build/tracks/tutorial/auxplane021_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://115008480182465",
+      "meshSize": [
+        0.566172,
+        0.002727,
+        1.946055
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane023_00_tail": {
+      "modelAssetId": "131158914660585",
+      "glbFile": "build/tracks/tutorial/auxplane023_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://115008480182465",
+      "meshSize": [
+        0.566172,
+        0.002727,
+        1.946055
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane024_00_tail": {
+      "modelAssetId": "112545812201260",
+      "glbFile": "build/tracks/tutorial/auxplane024_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://115008480182465",
+      "meshSize": [
+        0.566172,
+        0.002727,
+        1.946055
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane025_00_tail": {
+      "modelAssetId": "73517525766157",
+      "glbFile": "build/tracks/tutorial/auxplane025_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://115008480182465",
+      "meshSize": [
+        0.566172,
+        0.002727,
+        1.946055
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane026_00_tail": {
+      "modelAssetId": "77179862810457",
+      "glbFile": "build/tracks/tutorial/auxplane026_00_tail.glb",
+      "texture": "tail.png",
+      "meshId": "rbxassetid://115008480182465",
+      "meshSize": [
+        0.566172,
+        0.002727,
+        1.946055
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane043_00_cactus": {
+      "modelAssetId": "125791252147117",
+      "glbFile": "build/tracks/tutorial/auxplane043_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://82011914578864",
+      "meshSize": [
+        3.399746,
+        3.399746,
+        3.399746
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane044_00_cactus": {
+      "modelAssetId": "112731051391777",
+      "glbFile": "build/tracks/tutorial/auxplane044_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://82011914578864",
+      "meshSize": [
+        3.399746,
+        3.399746,
+        3.399746
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane045_00_cactus": {
+      "modelAssetId": "93329601336879",
+      "glbFile": "build/tracks/tutorial/auxplane045_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://82011914578864",
+      "meshSize": [
+        3.399746,
+        3.399746,
+        3.399746
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane046_00_cactus": {
+      "modelAssetId": "106554323188090",
+      "glbFile": "build/tracks/tutorial/auxplane046_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://82011914578864",
+      "meshSize": [
+        3.399746,
+        3.399746,
+        3.399746
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane047_00_cactus": {
+      "modelAssetId": "85812962699043",
+      "glbFile": "build/tracks/tutorial/auxplane047_00_cactus.glb",
+      "texture": "cactus.png",
+      "meshId": "rbxassetid://82011914578864",
+      "meshSize": [
+        3.399746,
+        3.399746,
+        3.399746
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane049_00_sageBrush": {
+      "modelAssetId": "71418452751733",
+      "glbFile": "build/tracks/tutorial/auxplane049_00_sageBrush.glb",
+      "texture": "sageBrush.jpg",
+      "meshId": "rbxassetid://130144187670271",
+      "meshSize": [
+        15.617506,
+        15.084957,
+        4.386786
+      ],
+      "importFlipY180": true
+    },
+    "AuxPlane050_00_sageBrush": {
+      "modelAssetId": "103552613953895",
+      "glbFile": "build/tracks/tutorial/auxplane050_00_sageBrush.glb",
+      "texture": "sageBrush.jpg",
+      "meshId": "rbxassetid://113495077245823",
+      "meshSize": [
+        15.617506,
+        15.084957,
+        4.314222
+      ],
+      "importFlipY180": true
+    },
+    "AuxWoodenbox_00_crate1_diffuseBIS": {
+      "modelAssetId": "119323312938522",
+      "glbFile": "build/tracks/tutorial/auxwoodenbox_00_crate1_diffuseBIS.glb",
+      "texture": "crate1_diffuseBIS.jpg",
+      "meshId": "rbxassetid://109625052207855",
+      "meshSize": [
+        2.429507,
+        2.246351,
+        2.457709
+      ],
+      "importFlipY180": true
+    },
+    "AuxSomemodel_00_mill": {
+      "modelAssetId": "107776636862758",
+      "glbFile": "build/tracks/tutorial/auxsomemodel_00_mill.glb",
+      "texture": "mill.png",
+      "meshId": "rbxassetid://85285176548264",
+      "meshSize": [
+        11.199999,
+        11.199997,
+        2e-06
+      ],
+      "importFlipY180": true
+    },
+    "AuxMill001_00_mill": {
+      "modelAssetId": "85914561391060",
+      "glbFile": "build/tracks/tutorial/auxmill001_00_mill.glb",
+      "texture": "mill.png",
+      "meshId": "rbxassetid://93866857949039",
+      "meshSize": [
+        12.748442,
+        12.748439,
+        2e-06
+      ],
+      "importFlipY180": true
+    },
+    "AuxMill002_00_mill": {
+      "modelAssetId": "122183719530860",
+      "glbFile": "build/tracks/tutorial/auxmill002_00_mill.glb",
+      "texture": "mill.png",
+      "meshId": "rbxassetid://115494844623661",
+      "meshSize": [
+        7.354832,
+        7.354831,
+        1e-06
+      ],
+      "importFlipY180": true
+    }
+  },
+  "textures": {
+    "blue_sky_east.jpg": "rbxassetid://93566159981489",
+    "blue_sky_north.jpg": "rbxassetid://125353876414819",
+    "blue_sky_south.jpg": "rbxassetid://77328314214192",
+    "blue_sky_top.jpg": "rbxassetid://122440358595467",
+    "blue_sky_west.jpg": "rbxassetid://107268884460107",
+    "canyon.jpg": "rbxassetid://113207752027442",
+    "chess_substitute_cc0.png": "rbxassetid://125153217704003",
+    "crate1_diffuse.jpg": "rbxassetid://108332297832673",
+    "crate1_diffuseBIS.jpg": "rbxassetid://128112933520334",
+    "crate2_diffuse.jpg": "rbxassetid://71232803082564",
+    "electroPost.png": "rbxassetid://120663081250617",
+    "grass.png": "rbxassetid://127077880468386",
+    "hacienda_ground.jpg": "rbxassetid://83703773819822",
+    "hacienda_groundTodark.jpg": "rbxassetid://104194644915915",
+    "hacienda_ground_dark.jpg": "rbxassetid://93529991461848",
+    "hacienda_roof.jpg": "rbxassetid://139359707336755",
+    "l_lampstruct0.png": "rbxassetid://97062234587692",
+    "sageBrush.jpg": "rbxassetid://124425662116996",
+    "tail.png": "rbxassetid://84122655641764",
+    "traildust.jpg": "rbxassetid://123519048805948",
+    "trailrock.jpg": "rbxassetid://87651128275554",
+    "trailrock2dust.jpg": "rbxassetid://140114180640738",
+    "wall.jpg": "rbxassetid://127016501975298",
+    "wallDark.jpg": "rbxassetid://78716573973210",
+    "well.O.jpg": "rbxassetid://119005420434936",
+    "wind_mill.png": "rbxassetid://74284299729594",
+    "wire.png": "rbxassetid://140078451268912",
+    "woodBridge.jpg": "rbxassetid://82918119203034",
+    "wood_substitute_cc0.png": "rbxassetid://81075329731998",
+    "yellow_dirt.jpg": "rbxassetid://135479241638278",
+    "zipper-effect.png": "rbxassetid://91778149622070",
+    "zipper.png": "rbxassetid://121028227855791",
+    "bigFork.png": "rbxassetid://74250179946635",
+    "cactus.png": "rbxassetid://71430231578159",
+    "ceramic.jpg": "rbxassetid://114559155296219",
+    "city_metal.png": "rbxassetid://140682473021411",
+    "earth.png": "rbxassetid://106177970938578",
+    "l_lampsglass0.png": "rbxassetid://135151222891833",
+    "mill.png": "rbxassetid://98936927882216",
+    "millstructure.png": "rbxassetid://118786100638014",
+    "palmacacia.jpg": "rbxassetid://114414602610023",
+    "palm_b.png": "rbxassetid://126428971386702",
+    "sshot-tutorial.jpg": "rbxassetid://82221192953544",
+    "windmill_palm_detail.png": "rbxassetid://109729098820864",
+    "wood_l.png": "rbxassetid://106169247682848"
+  },
+  "textureDecalIds": {
+    "bigFork.png": "125428773778018",
+    "blue_sky_east.jpg": "107718783115850",
+    "blue_sky_north.jpg": "113776452918452",
+    "blue_sky_south.jpg": "98472145666738",
+    "blue_sky_top.jpg": "81047567601700",
+    "blue_sky_west.jpg": "129651819147652",
+    "cactus.png": "86291129446637",
+    "canyon.jpg": "92766748191426",
+    "ceramic.jpg": "94516517123523",
+    "chess_substitute_cc0.png": "123843925172969",
+    "city_metal.png": "117909679969500",
+    "crate1_diffuse.jpg": "82827107213751",
+    "crate1_diffuseBIS.jpg": "90389004968593",
+    "crate2_diffuse.jpg": "136843531666457",
+    "earth.png": "126124476230176",
+    "electroPost.png": "73505756857275",
+    "grass.png": "82388296273937",
+    "hacienda_ground.jpg": "108382845971504",
+    "hacienda_groundTodark.jpg": "90149465367205",
+    "hacienda_ground_dark.jpg": "88130337281780",
+    "hacienda_roof.jpg": "77315899141751",
+    "l_lampsglass0.png": "136187719122855",
+    "l_lampstruct0.png": "120877346399908",
+    "mill.png": "85769224563299",
+    "millstructure.png": "105036559532399",
+    "palm_b.png": "108652388303632",
+    "palmacacia.jpg": "75126222121368",
+    "sageBrush.jpg": "71112776267531",
+    "sshot-tutorial.jpg": "134266968558834",
+    "tail.png": "104632648903376",
+    "traildust.jpg": "109212194615854",
+    "trailrock.jpg": "137919966622517",
+    "trailrock2dust.jpg": "77802366355128",
+    "wall.jpg": "91862927923392",
+    "wallDark.jpg": "70542102276953",
+    "well.O.jpg": "90795771790950",
+    "wind_mill.png": "92180062146616",
+    "windmill_palm_detail.png": "92769832606106",
+    "wire.png": "98366922315745",
+    "woodBridge.jpg": "110750181037564",
+    "wood_l.png": "140644778763628",
+    "yellow_dirt.jpg": "108108595090842",
+    "zipper-effect.png": "124750026675335",
+    "zipper.png": "117625464895827"
+  }
+}

@@ -60,6 +60,13 @@ local MenuIcons = {
 	-- (data/gui/icons/{addons,gp_copy,tutorial,gift,banana,bomb_icon,mode_ghost,options_general,slipstream_icon,
 	-- networking_icon}.png; main_menu.stkgui:L56-L63, help/help1-7.stkgui)
 	Addons = "rbxassetid://111045086294178",
+	-- The main menu's square Add-Ons tile (main_menu.stkgui:L18) and the boot loading clock (engine.cpp
+	-- renderLoading): data/gui/icons/{menu_addons,menu_addons_focus,loading}.png
+	MenuAddons = "rbxassetid://104394139591836",
+	MenuAddonsFocus = "rbxassetid://102876643766154",
+	Loading = "rbxassetid://88965588867738",
+	-- Highscores screen "Lap Trial" tab (data/gui/icons/mode_laptrial.png)
+	ModeLapTrial = "rbxassetid://94920628222711",
 	Achievements = "rbxassetid://74840469031347",
 	Tutorial = "rbxassetid://111907691079195",
 	GiftBox = "rbxassetid://134101764700168",

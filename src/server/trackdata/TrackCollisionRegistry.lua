@@ -127,6 +127,9 @@ local loaders: { [string]: () -> { CollisionChunk } } = {
 	xr_soccer = function()
 		return require("./XrSoccerCollisionData") :: any
 	end,
+	tutorial = function()
+		return require("./TutorialCollisionData") :: any
+	end,
 }
 
 local TrackCollisionRegistry = {}

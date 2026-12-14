@@ -57,7 +57,11 @@
     "mode_ghost.png": "rbxassetid://75843165936452",
     "options_general.png": "rbxassetid://83068941569998",
     "slipstream_icon.png": "rbxassetid://71576924841882",
-    "networking_icon.png": "rbxassetid://111405195783103"
+    "networking_icon.png": "rbxassetid://111405195783103",
+    "menu_addons.png": "rbxassetid://104394139591836",
+    "menu_addons_focus.png": "rbxassetid://102876643766154",
+    "loading.png": "rbxassetid://88965588867738",
+    "mode_laptrial.png": "rbxassetid://94920628222711"
   },
   "decalIds": {
     "mass.png": "136941237290957",
@@ -95,7 +99,11 @@
     "mode_ghost.png": "135108373290705",
     "options_general.png": "79720846978332",
     "slipstream_icon.png": "100300168438875",
-    "networking_icon.png": "140248873291830"
+    "networking_icon.png": "140248873291830",
+    "menu_addons.png": "114629770117270",
+    "menu_addons_focus.png": "136625140437342",
+    "loading.png": "133894066493161",
+    "mode_laptrial.png": "81655905609317"
   },
   "tosVerified": [
     "menu_find_server.png",
@@ -123,6 +131,10 @@
     "mode_ghost.png",
     "options_general.png",
     "slipstream_icon.png",
-    "networking_icon.png"
+    "networking_icon.png",
+    "menu_addons.png",
+    "menu_addons_focus.png",
+    "loading.png",
+    "mode_laptrial.png"
   ]
 }

@@ -27,6 +27,7 @@ export type Screen =
 	| "OPTIONS"
 	| "ABOUT"
 	| "RANKINGS"
+	| "HIGHSCORES"
 	| "ACHIEVEMENTS"
 	| "ADDONS"
 	| "HELP"
@@ -76,7 +77,7 @@ export type SessionConfig = {
 	gpId: string?,
 	arena: ArenaConfig?,
 	ghostSlots: { GhostSlotSelection }?,
-	-- The Help screen's tutorial run (TutorialState.sessionConfig): one kart on Hacienda.
+	-- The Help screen's tutorial run (TutorialState.sessionConfig): one kart on the tutorial track.
 	tutorial: boolean?,
 }
 
@@ -711,6 +712,14 @@ function MenuFlow.openRankings(state: MenuState): ()
 	state.screen = "RANKINGS"
 end
 
+-- The player's own best times (high_score_selection.cpp); Rankings is the separate online leaderboard.
+function MenuFlow.openHighscores(state: MenuState): ()
+	if state.screen ~= "HIGHSCORES" then
+		state.previousScreen = state.screen
+	end
+	state.screen = "HIGHSCORES"
+end
+
 function MenuFlow.openAchievements(state: MenuState): ()
 	if state.screen ~= "ACHIEVEMENTS" then
 		state.previousScreen = state.screen
@@ -797,6 +806,7 @@ function MenuFlow.back(state: MenuState): ()
 		state.screen == "OPTIONS"
 		or state.screen == "ABOUT"
 		or state.screen == "RANKINGS"
+		or state.screen == "HIGHSCORES"
 		or state.screen == "ACHIEVEMENTS"
 		or state.screen == "ADDONS"
 		or state.screen == "HELP"
@@ -805,6 +815,7 @@ function MenuFlow.back(state: MenuState): ()
 				or state.previousScreen == "HELP"
 				or state.previousScreen == "ABOUT"
 				or state.previousScreen == "RANKINGS"
+				or state.previousScreen == "HIGHSCORES"
 				or state.previousScreen == "ACHIEVEMENTS"
 				or state.previousScreen == "ADDONS"
 			then "MENU"

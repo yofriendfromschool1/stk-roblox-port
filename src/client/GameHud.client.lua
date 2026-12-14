@@ -2180,6 +2180,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	end
 	if ClientSessionState.get().config.tutorial == true then
 		vis.showLaps = false -- the tutorial's lap limit is never the goal
+		vis.showTimer = false -- TutorialWorld::shouldDrawTimer (tutorial_world.hpp)
 	end
 
 	local currentTouchLayout = getIsTouchLayout()
