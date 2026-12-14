@@ -28,8 +28,8 @@ local ids: { [string]: number } = {
 	["soccer_hat_trick"] = 609609040211589,
 	["ctf_capture"] = 3983618557750024,
 	["ghost_beater"] = 1585127231413333,
-	-- ["battle_victor"] = 0,
-	-- ["platinum_master"] = 0,
+	["battle_victor"] = 3104963691603929,
+	["platinum_master"] = 194062947732649,
 }
 
 local BadgeConfig = {}
