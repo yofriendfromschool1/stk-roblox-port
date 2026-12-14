@@ -12,6 +12,13 @@ local ItemTuning = require("../ItemTuning")
 
 local KartVisualMath = {}
 
+-- The drift hop is graphical only (physical-jump-time 0, data/kart_characteristics.xml:L174) and STK adds it along the
+-- kart's own up axis (kart.cpp:L3362-L3365), so on a ceiling or wall it hops away from the road. STK frame, metres.
+function KartVisualMath.hopOffset(rot: Math3D.Quat, hopHeight: number): Math3D.Vec3
+	local _, up, _ = Math3D.quatBasis(rot)
+	return { x = up.x * hopHeight, y = up.y * hopHeight, z = up.z * hopHeight }
+end
+
 -- Equilibrium flat-road suspension length: rest (0.30) - g / (4 * stiffness) = 0.291244 m
 KartVisualMath.DEFAULT_REST_SUSPENSION_M = 0.2912
 KartVisualMath.MIN_VISUAL_SUSPENSION_M = -0.07 -- src/karts/kart_model.cpp:L142

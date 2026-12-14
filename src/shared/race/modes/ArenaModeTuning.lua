@@ -108,6 +108,14 @@ ArenaModeTuning.TRACK_RESTITUTION = 0.8
 ArenaModeTuning.TRACK_FRICTION = 0.5
 -- kart_characteristics.xml:L133 kart-friction 0.0: a kart contact adds no tangential friction
 ArenaModeTuning.KART_FRICTION = 0.0
+-- A negative body friction (experimental-plane field 4's puck, -0.3) gives Bullet a friction limit of the wrong sign
+-- (btSequentialImpulseConstraintSolver.cpp:L1050-L1051), so each contact pushes the body along its motion by
+-- |mu| * normal impulse instead of slowing it. Not applied below MIN_SPEED (a puck at rest stays on its spot). STK has
+-- no ceiling; OpenKart stops the push at MAX_SPEED so wall rays cannot be tunnelled (docs/divergences.md).
+ArenaModeTuning.NEGATIVE_FRICTION_MIN_SPEED = 0.05
+ArenaModeTuning.NEGATIVE_FRICTION_MAX_SPEED = 25.0
+-- A kart whose up axis has less +Y than this is riding a wall or ceiling: its ball contact is solved in 3D
+ArenaModeTuning.KART_BALL_TILTED_UP_Y = 0.7
 -- stk_config.xml:L480 collision restitution="0:1.0 5:1.0 20:0.2" (speed m/s -> restitution), set each frame
 -- by kart.cpp:L1454 and linearly interpolated (InterpolationArray)
 ArenaModeTuning.KART_RESTITUTION_CURVE = table.freeze({

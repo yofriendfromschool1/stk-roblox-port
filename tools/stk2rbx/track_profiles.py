@@ -382,8 +382,12 @@ VOLCANO_ISLAND_PROFILE = TrackProfile(
         "welcome_back.jpg": "welcome_back_sanitized.png",
         # No upstream license stanza (see ravenbridge_mansion / olivermath).
         "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+        # Self-authored checkerboard in place of chess.png.
+        "chess.png": "chess_checker_cc0.png",
     },
-    substitute_textures=frozenset({"welcome_back_sanitized.png", "wood_substitute_cc0.png"}),
+    substitute_textures=frozenset(
+        {"welcome_back_sanitized.png", "wood_substitute_cc0.png", "chess_checker_cc0.png"}
+    ),
     alpha_from_materials=True,
     chunk_rules=ChunkRules(zone_everything=True),
     display_name="Volcan Island",
@@ -467,6 +471,8 @@ HACIENDA_PROFILE = TrackProfile(
         "stkflag_valverdepresident_a.png": "valverde_poster_substitute_cc0.png",
         # No upstream license stanza for the diffuse map (only its gloss / normal maps are listed).
         "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+        # Lettering carved into the plank reads like a username (ToS gate): the same plank without it.
+        "wood_i.png": "wood_l.png",
     },
     substitute_textures=frozenset({"valverde_poster_substitute_cc0.png", "wood_substitute_cc0.png"}),
     alpha_from_materials=True,
@@ -604,8 +610,10 @@ ANCIENT_COLOSSEUM_LABYRINTH_PROFILE = TrackProfile(
     texture_aliases={
         # No upstream license stanza for the shared diffuse map (only gloss / normal maps are listed).
         "stktex_generic_wooda.png": "wood_substitute_cc0.png",
+        # Self-authored checkerboard in place of the shared chess.png (no filename grant upstream).
+        "chess.png": "chess_checker_cc0.png",
     },
-    substitute_textures=frozenset({"wood_substitute_cc0.png"}),
+    substitute_textures=frozenset({"wood_substitute_cc0.png", "chess_checker_cc0.png"}),
     alpha_from_materials=True,
     chunk_rules=ChunkRules(zone_everything=True),
     display_name="Ancient Colosseum Labyrinth",

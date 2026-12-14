@@ -1805,9 +1805,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 									FixedStep.FIXED_DT,
 									activeTrack.drivelineQuadCenters,
 									localItemWorld.elapsedTicks,
-									if ClientSessionState.get().config.tutorial
-										then TrackObjectWorld.flyableObjects(localTrackObjects)
-										else ClientArenaBall.flyableObjects()
+									TrackObjectWorld.flyableObjectsWith(
+										localTrackObjects,
+										ClientArenaBall.flyableObjects()
+									)
 								)
 								TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, FixedStep.FIXED_DT)
 							end
@@ -2085,9 +2086,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				fixedDt,
 				activeTrack.drivelineQuadCenters,
 				localItemWorld.elapsedTicks,
-				if ClientSessionState.get().config.tutorial
-					then TrackObjectWorld.flyableObjects(localTrackObjects)
-					else ClientArenaBall.flyableObjects()
+				TrackObjectWorld.flyableObjectsWith(localTrackObjects, ClientArenaBall.flyableObjects())
 			)
 			TrackObjectWorld.stepMovables(localTrackObjects, worldQuery, fixedDt)
 			ClientArenaBall.applyGoalHold(localState, goalHold)
@@ -2175,8 +2174,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	end
 
 	local renderPose = RobloxWorldQuery.stkPoseToRobloxCFrame(finalPos, finalRot, 0, 0)
-	local hopOffset = Vector3.new(0, Units.metersToStuds(interpHop), 0)
-	local bodyCFrame = (renderPose + hopOffset)
+	local bodyCFrame = RobloxWorldQuery.stkPoseToRobloxCFrame(finalPos, finalRot, 0, interpHop)
 		* (if interpYaw ~= 0 then CFrame.Angles(0, -interpYaw, 0) else CFrame.identity)
 
 	if sessionState.config.tutorial == true then

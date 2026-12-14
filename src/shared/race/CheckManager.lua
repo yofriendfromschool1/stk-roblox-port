@@ -6,6 +6,7 @@
 -- Pure-Luau ordered checkpoint & lap validator (zero Roblox API).
 
 local KartTuning = require("../KartTuning")
+local Math3D = require("../sim/Math3D")
 local RaceState = require("../sim/RaceState")
 local SurfaceMaterials = require("../track/SurfaceMaterials")
 local TrackRegistry = require("../track/TrackRegistry")
@@ -908,6 +909,45 @@ function CheckManager.findRescueGround(
 	return { x = hit.point.x + n.x * rest, y = hit.point.y + n.y * rest, z = hit.point.z + n.z * rest }
 end
 
+-- A wall or ceiling quad (smash-dark's upside-down road). STK puts the kart at the quad centre, turns it onto the quad
+-- plane and only then applies the heading to the next node, measured in that plane (getRescueTransform,
+-- linear_world.cpp:L853-L866; angle to next, drive_node.cpp:L81-L83). The recorded target sits kart-half-height above
+-- the centre in world Y, so move that offset onto the normal and return the heading in the quad's frame.
+function CheckManager.orientSteepRescue(
+	pos: { x: number, y: number, z: number },
+	yawRad: number,
+	points: { { x: number, y: number?, z: number } },
+	kartHeightMeters: number?,
+	up: { x: number, y: number, z: number }
+): ({ x: number, y: number, z: number }, number)
+	if up.y >= KartTuning.rescuePlacement.steepNormalY then
+		return pos, yawRad
+	end
+	local halfH = 0.5 * (kartHeightMeters or 0.7)
+	local center = { x = pos.x, y = pos.y - halfH, z = pos.z }
+	local moved = { x = center.x + up.x * halfH, y = center.y + up.y * halfH, z = center.z + up.z * halfH }
+	local n = #points
+	local nearest, nearestSq = 0, math.huge
+	for i, p in points do
+		local dx, dy, dz = p.x - center.x, (p.y or center.y) - center.y, p.z - center.z
+		local sq = dx * dx + dy * dy + dz * dz
+		if sq < nearestSq then
+			nearest, nearestSq = i, sq
+		end
+	end
+	if n < 2 or nearest == 0 then
+		return moved, yawRad
+	end
+	local a, b = points[nearest], points[(nearest % n) + 1]
+	local ahead = { x = b.x - a.x, y = (b.y or center.y) - (a.y or center.y), z = b.z - a.z }
+	local tilt = Math3D.quatShortestArc({ x = 0, y = 1, z = 0 }, Math3D.normalize(up, { x = 0, y = 1, z = 0 }))
+	local localDir = Math3D.quatRotateVec(Math3D.quatConjugate(tilt), ahead)
+	if localDir.x * localDir.x + localDir.z * localDir.z < 1e-8 then
+		return moved, yawRad
+	end
+	return moved, math.atan2(localDir.x, localDir.z)
+end
+
 -- Post-rescue assertion: snaps the target onto the drivable surface below it (findRescueGround).
 -- If ground is missing or reset/ignore, snaps to the nearest driveline quad center and returns ok=false.
 function CheckManager.verifyRescuePlacement(
@@ -927,6 +967,14 @@ function CheckManager.verifyRescuePlacement(
 	z: number,
 })
 	local up = upNormal or { x = 0, y = 1, z = 0 }
+	local branch = if branches ~= nil and branchIdx ~= nil then branches[branchIdx] else nil
+	pos, yawRad = CheckManager.orientSteepRescue(
+		pos,
+		yawRad,
+		if branch ~= nil then branch.points else drivelinePoints,
+		kartHeightMeters,
+		up
+	)
 	if worldQuery == nil then
 		return pos, yawRad, true, nil, up
 	end
@@ -946,6 +994,8 @@ function CheckManager.verifyRescuePlacement(
 			branches,
 			nearestBr
 		)
+		local quadPoints = if nearestBr > 0 and branches ~= nil then branches[nearestBr].points else drivelinePoints
+		snapPos, snapYaw = CheckManager.orientSteepRescue(snapPos, snapYaw, quadPoints, kartHeightMeters, up)
 		return snapPos,
 			snapYaw,
 			false,

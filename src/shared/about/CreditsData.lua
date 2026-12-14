@@ -1207,6 +1207,12 @@ CreditsData.LEDGER = {
 		scope = "self-authored",
 	},
 	{
+		asset = "assets/tracks/{volcano_island,ancient_colosseum_labyrinth}/textures/chess_checker_cc0.png",
+		author = "OpenKart contributors",
+		license = "CC0",
+		scope = "self-authored",
+	},
+	{
 		asset = "assets/audio/roblox_assets.json music.hacienda (Hacienda music)",
 		author = "Claude Werner (bollen)",
 		license = "CC-BY-SA 3.0",

@@ -298,9 +298,11 @@ def _road_normal_at(center: Vec3, quads: list[list[Vec3]]) -> list[float]:
 
 
 def _quad_plane_normal(q: list[Vec3]) -> list[float]:
-    """Unit plane normal of one driveline quad, pointing up (Quad::getNormal, src/tracks/drive_node.cpp:L81).
+    """Unit plane normal of one driveline quad (Quad::getNormal, src/tracks/drive_node.cpp:L81), p1-p0 x p3-p0.
 
-    Same construction as ``_road_normal_at`` (p1-p0 x p3-p0, flipped to +Y); (0, 1, 0) for a degenerate quad.
+    Which side it points to follows STK: minus the average of the triangle normals (p0 p1 p2) and (p0 p2 p3)
+    (Graph::createQuad, src/tracks/graph.cpp:L603-L612), so a road that twists upside down points down. (0, 1, 0)
+    for a degenerate quad.
     """
     u = _sub(q[1], q[0])
     v = _sub(q[3], q[0])
@@ -308,7 +310,11 @@ def _quad_plane_normal(q: list[Vec3]) -> list[float]:
     n, length = _norm_len(n)
     if length < 1e-9:
         return [0.0, 1.0, 0.0]
-    if n[1] < 0.0:
+    a, b, c = u, _sub(q[2], q[0]), v
+    stk = tuple(
+        -((a[j] * b[k] - a[k] * b[j]) + (b[j] * c[k] - b[k] * c[j])) for j, k in ((1, 2), (2, 0), (0, 1))
+    )
+    if sum(n[i] * stk[i] for i in range(3)) < 0.0:
         n = (-n[0], -n[1], -n[2])
     # `+ 0.0` turns -0.0 into 0.0 so generated data has no negative zeros
     return [round(n[0], 4) + 0.0, round(n[1], 4) + 0.0, round(n[2], 4) + 0.0]

@@ -173,6 +173,9 @@ KartTuning.rescuePlacement = {
 	-- driveline quad (hacienda hut: floor 0.58 m above the quad, roof 8 m above it) need the probe to start higher. 1.0 m
 	-- keeps the origin below any roof that leaves room for a kart (collisionHeight 0.675 m) and above such floors.
 	probeUpM = 1.0,
+	-- A quad normal below this much +Y is a wall or ceiling road (smash-dark): the rescue offset and heading are then
+	-- taken in the quad's own frame (linear_world.cpp:L860-L866). cos 60 degrees; flatter roads keep the world frame.
+	steepNormalY = 0.5,
 }
 
 -- Wheel damping & fallback XML attachment offsets

@@ -46,9 +46,13 @@ function RobloxWorldQuery.stkPoseToRobloxCFrame(
 	visualSkidYaw: number,
 	hopHeight: number
 ): CFrame
-	local rbxPos =
-		Vector3.new(Units.metersToStuds(pos.x), Units.metersToStuds(pos.y + hopHeight), Units.metersToStuds(-pos.z))
 	local right, up, fwd = Math3D.quatBasis(rot)
+	-- the hop goes along the kart's up (kart.cpp:L3362-L3365), as KartVisualMath.hopOffset
+	local rbxPos = Vector3.new(
+		Units.metersToStuds(pos.x + up.x * hopHeight),
+		Units.metersToStuds(pos.y + up.y * hopHeight),
+		Units.metersToStuds(-(pos.z + up.z * hopHeight))
+	)
 	-- Apply reflection S = diag(1, 1, -1) (det(S) = -1) to basis vectors; back_rbx = -fwd_rbx
 	local rbxRight = Vector3.new(right.x, right.y, -right.z)
 	local rbxUp = Vector3.new(up.x, up.y, -up.z)

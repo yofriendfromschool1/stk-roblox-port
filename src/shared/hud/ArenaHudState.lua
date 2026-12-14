@@ -270,6 +270,26 @@ function ArenaHudState.compute(
 	}
 end
 
+-- STK shows a queued message for 5 s (src/guiengine/message_queue.cpp:L117 `Message(5.0f, ...)`). Upstream shows each
+-- tip once; OpenKart keeps alternating them for the whole match (docs/divergences.md).
+ArenaHudState.SCRIPT_TIP_SECONDS = 5.0
+
+-- (objective, tip) to show at `clockSec`; "" for none.
+function ArenaHudState.scriptBanner(
+	messages: { objective: string?, tips: { string }? }?,
+	clockSec: number
+): (string, string)
+	if messages == nil then
+		return "", ""
+	end
+	local tips = messages.tips
+	local tip = ""
+	if tips ~= nil and #tips > 0 then
+		tip = tips[math.floor(clockSec / ArenaHudState.SCRIPT_TIP_SECONDS) % #tips + 1]
+	end
+	return messages.objective or "", tip
+end
+
 function ArenaHudState.applyToWidgets(widgets: any, view: View)
 	widgets.gui.Enabled = view.enabled
 	widgets.bar.Visible = view.barVisible

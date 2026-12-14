@@ -11,7 +11,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ArenaData = require(Shared.track.ArenaData)
 local ArenaHudState = require(Shared.hud.ArenaHudState)
+local MenuIcons = require(Shared.menu.MenuIcons)
 local BallCamHud = require("./BallCamHud")
 local ClientModeState = require("../ClientModeState")
 local ClientSessionState = require("../ClientSessionState")
@@ -32,6 +34,10 @@ export type Hud = {
 	list: Frame,
 	listLabel: TextLabel,
 	banner: TextLabel,
+	objectiveBar: Frame, -- scripted map banners, bottom centre: objective with a trophy, tip just above it
+	objectiveLabel: TextLabel,
+	tipBar: Frame,
+	tipLabel: TextLabel,
 	ballCam: BallCamHud.Widgets,
 	state: ArenaHudState.State,
 	setClockLayout: (centered: boolean) -> (),
@@ -190,6 +196,37 @@ function ArenaHud.create(): Hud
 	banner.TextStrokeTransparency = 0.2
 	banner.Visible = false
 
+	local function makeScriptBar(name: string, bottom: number, textLeft: number): (Frame, TextLabel)
+		local frame = Instance.new("Frame")
+		frame.Name = name
+		frame.AnchorPoint = Vector2.new(0.5, 1)
+		frame.Position = UDim2.new(0.5, 0, 1, -bottom)
+		frame.Size = UDim2.fromOffset(520, 30)
+		frame.BackgroundColor3 = PANEL
+		frame.BackgroundTransparency = 0.25
+		frame.BorderSizePixel = 0
+		frame.Visible = false
+		frame.Parent = gui
+		local frameCorner = Instance.new("UICorner")
+		frameCorner.CornerRadius = UDim.new(0, 8)
+		frameCorner.Parent = frame
+		local text = label(frame, "Text", UDim2.new(1, -textLeft - 8, 1, -6), UDim2.fromOffset(textLeft, 3), 15)
+		text.TextScaled = true
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 15
+		limit.Parent = text
+		return frame, text
+	end
+	local objectiveBar, objectiveLabel = makeScriptBar("ObjectiveBar", 8, 40)
+	local tipBar, tipLabel = makeScriptBar("TipBar", 42, 8)
+	local trophy = Instance.new("ImageLabel")
+	trophy.Name = "Trophy"
+	trophy.BackgroundTransparency = 1
+	trophy.Position = UDim2.fromOffset(10, 3)
+	trophy.Size = UDim2.fromOffset(24, 24)
+	trophy.Image = MenuIcons.CupGold
+	trophy.Parent = objectiveBar
+
 	local hud: Hud = {
 		gui = gui,
 		bar = bar,
@@ -205,6 +242,10 @@ function ArenaHud.create(): Hud
 		list = list,
 		listLabel = listLabel,
 		banner = banner,
+		objectiveBar = objectiveBar,
+		objectiveLabel = objectiveLabel,
+		tipBar = tipBar,
+		tipLabel = tipLabel,
 		ballCam = BallCamHud.create(gui),
 		state = ArenaHudState.createState(),
 		setClockLayout = function(centered: boolean)
@@ -241,6 +282,17 @@ function ArenaHud.step(hud: Hud)
 	local view =
 		ArenaHudState.compute(phase, snap :: any, localSid, Workspace:GetServerTimeNow(), os.clock(), hud.state)
 	ArenaHudState.applyToWidgets(hud, view)
+	local match = if phase == "RACING" and snap ~= nil then (snap :: any).arena else nil
+	local messages = nil
+	if match ~= nil and match.over ~= true and type(match.trackId) == "string" then
+		local data = ArenaData.get(match.trackId)
+		messages = if data ~= nil then data.messages else nil
+	end
+	local objective, tip = ArenaHudState.scriptBanner(messages, os.clock())
+	hud.objectiveLabel.Text = objective
+	hud.objectiveBar.Visible = objective ~= ""
+	hud.tipLabel.Text = tip
+	hud.tipBar.Visible = tip ~= ""
 	BallCamHud.step(hud.ballCam, hud.gui)
 end
 

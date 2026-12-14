@@ -241,12 +241,16 @@ def _below(polygon: list[Vec], limit: float) -> list[Vec]:
     return out
 
 
-def convex_prisms(chunk: dict[str, Any], extrude_down: bool = False) -> list[dict[str, Any]]:
+def convex_prisms(
+    chunk: dict[str, Any], extrude_down: bool = False, inward: tuple[float, float] | None = None
+) -> list[dict[str, Any]]:
     """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface.
 
     The depth goes against the winding normal, which is into the solid on a consistently wound model (pipe-arena). With
     `extrude_down` it goes downwards on anything that is not a wall, for models with one-sided sheets wound either way
     (gogi-kavaro): extruding those upwards lifted a ramp 0.12 above its source and left an edge the bumper bounced off.
+    With `inward` (x, z inside a boundary wall) every wall's depth goes away from that point, so the face the karts
+    meet is the source surface whichever way its sheet is wound (baseball-field's outfield panels face outwards).
     """
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
     points: list[Vec] = [
@@ -297,15 +301,27 @@ def convex_prisms(chunk: dict[str, Any], extrude_down: bool = False) -> list[dic
                     done.add(other)
                     patch.append(other)
                     outline, area = grown, area + areas[other]
-        out.append(_prism(chunk, _hull(outline), origin, u, w, normal, extrude_down))
+        polygon = _hull(outline)
+        flip = False
+        if inward is not None and abs(normal[1]) < 0.3:
+            mid = [origin[i] + u[i] * polygon[0][0] + w[i] * polygon[0][1] for i in (0, 2)]
+            flip = (inward[0] - mid[0]) * normal[0] + (inward[1] - mid[1]) * normal[2] < 0
+        out.append(_prism(chunk, polygon, origin, u, w, normal, extrude_down, flip))
     return out
 
 
 def _prism(
-    chunk: dict[str, Any], polygon: list[tuple[float, float]], origin: Vec, u: Vec, w: Vec, normal: Vec, down: bool
+    chunk: dict[str, Any],
+    polygon: list[tuple[float, float]],
+    origin: Vec,
+    u: Vec,
+    w: Vec,
+    normal: Vec,
+    down: bool,
+    flip: bool = False,
 ) -> dict[str, Any]:
     front = [tuple(origin[i] + u[i] * x + w[i] * y for i in range(3)) for x, y in polygon]
-    if down and normal[1] < -0.3:  # the source face is the top: turn it over so the depth goes below it
+    if flip or (down and normal[1] < -0.3):  # turn it over so the depth goes behind / below the source face
         front.reverse()
         normal = (-normal[0], -normal[1], -normal[2])
     back = [tuple(p[i] - normal[i] * PRISM_DEPTH_STUDS for i in range(3)) for p in front]

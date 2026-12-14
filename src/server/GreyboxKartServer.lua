@@ -4777,12 +4777,11 @@ function GreyboxKartServer.start()
 				fixedDt,
 				activeTrack.drivelineQuadCenters,
 				itemWorld.elapsedTicks,
-				-- the soccer ball / puck: projectiles hit and push it (the ball has already stepped this tick).
-				-- The tutorial's crates are there to be shot (scripting.as tutorial_giftboxes).
-				if arena.session ~= nil
-					then ArenaSession.flyableObjects(arena.session, arenaSidOfKartId)
-					elseif sessionConfig.tutorial then TrackObjectWorld.flyableObjects(trackObjectWorld)
-					else nil
+				-- the track's movables, plus the soccer ball / puck (which has already stepped this tick)
+				TrackObjectWorld.flyableObjectsWith(
+					trackObjectWorld,
+					if arena.session ~= nil then ArenaSession.flyableObjects(arena.session, arenaSidOfKartId) else nil
+				)
 			)
 			flyableWorld.cancelEffects = nil -- destruction VFX/SFX are presented by client prediction
 			TrackObjectWorld.stepMovables(trackObjectWorld, worldQuery, fixedDt)

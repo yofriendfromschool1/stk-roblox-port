@@ -2446,7 +2446,6 @@
     "BaseTeamRed.png": "rbxassetid://76903961453705",
     "blackrock.jpg": "rbxassetid://103663042831858",
     "castlewall_nm.jpg": "rbxassetid://114863333700572",
-    "chess.png": "rbxassetid://76004733396740",
     "dynamiclight.png": "rbxassetid://135043314556987",
     "dynamic_clouds.png": "rbxassetid://104636001279263",
     "Hammer.png": "rbxassetid://124093235273849",
@@ -2469,7 +2468,8 @@
     "stk_conelight_a.png": "rbxassetid://95464642530676",
     "swatter.png": "rbxassetid://88389736447279",
     "wall.png": "rbxassetid://71628013061170",
-    "wall1b.jpg": "rbxassetid://129945054373909"
+    "wall1b.jpg": "rbxassetid://129945054373909",
+    "chess_checker_cc0.png": "rbxassetid://126475736781671"
   },
   "textureDecalIds": {
     "3td_BrickOldRound_01.jpg": "89170044200585",
@@ -2496,7 +2496,6 @@
     "blackrock.jpg": "123180857931148",
     "castelwall.jpg": "88130337281780",
     "castlewall_nm.jpg": "135458362042071",
-    "chess.png": "131568282460106",
     "dynamic_clouds.png": "84044946979195",
     "dynamiclight.png": "120559120106676",
     "generic_dark_skybox_bottom.png": "74800565665904",
@@ -2577,6 +2576,7 @@
     "stktex_waterfall_a.png": "126864886031242",
     "swatter.png": "78537684796529",
     "wall.png": "70439272551304",
-    "wall1b.jpg": "93918779218968"
+    "wall1b.jpg": "93918779218968",
+    "chess_checker_cc0.png": "73284558719278"
   }
 }

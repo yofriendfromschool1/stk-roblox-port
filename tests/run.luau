@@ -121,6 +121,7 @@ local suites = {
 	{ name = "WaphinLaps", tests = require("./WaphinLaps.spec") },
 	{ name = "PlaytestWave3", tests = require("./PlaytestWave3.spec") },
 	{ name = "PlaytestWave4", tests = require("./PlaytestWave4.spec") },
+	{ name = "CeilingPuckAndProjectiles", tests = require("./CeilingPuckAndProjectiles.spec") },
 	{ name = "BananaMarkerAndSky", tests = require("./BananaMarkerAndSky.spec") },
 	{ name = "WeatherParticles", tests = require("./WeatherParticles.spec") },
 	{ name = "BootAndHighscores", tests = require("./BootAndHighscores.spec") },

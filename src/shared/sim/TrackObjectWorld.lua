@@ -862,6 +862,16 @@ function TrackObjectWorld.flyableObjects(world: World): { Flyable.ObjectProxy }
 	return out
 end
 
+-- Everything a projectile can hit besides karts: the movables plus `extra` (the soccer ball / puck). Upstream's
+-- flyables collide with every physical object in every mode (physics.cpp:L342-L367). A new list on every call.
+function TrackObjectWorld.flyableObjectsWith(world: World, extra: { Flyable.ObjectProxy }?): { Flyable.ObjectProxy }
+	local out = TrackObjectWorld.flyableObjects(world)
+	if extra ~= nil then
+		table.move(extra, 1, #extra, #out + 1, out)
+	end
+	return out
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- Moving decks
 -- ---------------------------------------------------------------------------------------------

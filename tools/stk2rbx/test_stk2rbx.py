@@ -3063,17 +3063,17 @@ class TestQuadNormalsForRescue(unittest.TestCase):
         self.assertEqual(n[1], 1.0)
         self.assertAlmostEqual(abs(n[0]) + abs(n[2]), 0.0)
 
-    def test_slanted_quad_is_unit_and_faces_up(self) -> None:
+    def test_slanted_quad_is_unit_and_follows_its_winding(self) -> None:
         from tools.stk2rbx.track_emit import _quad_plane_normal
 
-        # A quad tilted 60 degrees about the X axis, wound both ways: the normal always has y > 0.
+        # A quad tilted 60 degrees about the X axis. STK's winding gives the road side (graph.cpp:L611); reversed, the
+        # same sheet is the underside of a road, as on smash-dark's ceiling.
         rise, run = math.sin(math.radians(60.0)), math.cos(math.radians(60.0))
         quad = [(0.0, 0.0, 0.0), (4.0, 0.0, 0.0), (4.0, 4.0 * rise, 4.0 * run), (0.0, 4.0 * rise, 4.0 * run)]
-        for q in (quad, list(reversed(quad))):
+        for q, side in ((quad, 1.0), (list(reversed(quad)), -1.0)):
             n = _quad_plane_normal(q)
             self.assertAlmostEqual(math.sqrt(sum(c * c for c in n)), 1.0, places=3)
-            self.assertGreater(n[1], 0.0)
-            self.assertAlmostEqual(math.degrees(math.acos(n[1])), 60.0, delta=0.1)
+            self.assertAlmostEqual(math.degrees(math.acos(side * n[1])), 60.0, delta=0.1)
 
     def test_degenerate_quad_falls_back_to_up(self) -> None:
         from tools.stk2rbx.track_emit import _quad_plane_normal
@@ -3114,6 +3114,32 @@ class TestQuadNormalsForRescue(unittest.TestCase):
             again, changed_again = patch_text(patched, root)
             self.assertFalse(changed_again)
             self.assertEqual(again, patched)
+
+
+class TestCarvedAndUnlicensedTextures(unittest.TestCase):
+    """hacienda's carved plank and the shared chess.png never ship on the built-in tracks."""
+
+    REPO = Path(__file__).resolve().parents[2]
+
+    def test_arenas_and_hacienda_use_the_stand_ins(self) -> None:
+        from tools.stk2rbx.track_profiles import get_profile
+
+        self.assertEqual(get_profile("hacienda").texture_aliases["wood_i.png"], "wood_l.png")
+        for track in ("volcano_island", "ancient_colosseum_labyrinth"):
+            profile = get_profile(track)
+            self.assertEqual(profile.texture_aliases["chess.png"], "chess_checker_cc0.png")
+            self.assertIn("chess_checker_cc0.png", profile.substitute_textures)
+
+    def test_no_track_ships_or_references_the_raw_files(self) -> None:
+        for manifest_path in (self.REPO / "assets" / "tracks").glob("*/roblox_assets.json"):
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            track = manifest_path.parent.name
+            self.assertNotIn("chess.png", manifest.get("textures", {}), track)
+            self.assertFalse((manifest_path.parent / "textures" / "chess.png").exists(), track)
+        self.assertFalse((self.REPO / "assets/tracks/hacienda/textures/wood_i.png").exists())
+        for track in ("volcano_island", "ancient_colosseum_labyrinth"):
+            manifest = json.loads((self.REPO / f"assets/tracks/{track}/roblox_assets.json").read_text(encoding="utf-8"))
+            self.assertIn("chess_checker_cc0.png", manifest["textures"])
 
 
 class TestEasterEggAndGrandPrixExport(unittest.TestCase):

@@ -712,6 +712,9 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
     # Everything but the boundary walls and round props: finely tessellated, 12,800 prisms between them, and no ramps.
     "gogi-kavaro": lambda key, flags: key not in ("untextured", "material_002.png"),
+    # The boundary wall and its cap: long bent sheets whose convex pieces bulged over the edge of the road and left
+    # notches that caught bumpers. STK collides with the flat triangles themselves.
+    "baseball-field": lambda key, flags: key in ("walls.png", "wall_2.png", "yellow_2.png"),
     # Road, ramp, gantry and glass-tunnel sheets. The hull of one gantry chunk (pillars under a beam) walled off the
     # foot of the ramp out of the water, 0.25 to 0.85 studs above the floor. Natural terrain keeps whole chunks.
     "marine-remains": lambda key, flags: (
@@ -720,6 +723,8 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
 }
 # Models whose sheets are wound either way, so prism depth goes downwards rather than against the winding.
 ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})
+# Boundary walls whose prisms face the inside of the ring they form (collision_prisms.convex_prisms `inward`).
+ADDON_PRISM_FACE_INWARD = frozenset({"baseball-field"})
 # Ramp materials whose low end stands above the ground and gets an apron down to it (collision_prisms.ground_aprons).
 ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset(f"material_{n}.png" for n in ("008", "009", "010", "011", "012", "013"))}
 
@@ -733,11 +738,16 @@ def split_curved_collision(
     from .collision_prisms import convex_prisms, ground_aprons, ramp_fills
 
     wanted = ADDON_PRISM_COLLISION[addon_id]
+    inward: Optional[tuple[float, float]] = None
+    if addon_id in ADDON_PRISM_FACE_INWARD:
+        ring = [c["center"] for c in chunks if wanted(str(c.get("material", "")).lower(), {})]
+        if ring:  # middle of the ring's bounds
+            inward = tuple((min(c[i] for c in ring) + max(c[i] for c in ring)) / 2 for i in (0, 2))
     out: list[dict[str, Any]] = []
     for chunk in chunks:
         key = str(chunk.get("material", "")).lower()
         if wanted(key, materials.get(key, {})):
-            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN))
+            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward))
         else:
             out.append(chunk)
     if addon_id in ADDON_GROUND_APRONS:
@@ -1869,6 +1879,39 @@ def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
             )
 
 
+_SCRIPT_MESSAGE_RE = re.compile(
+    r'GUI::(displayStaticMessage|displayMessage)\s*\(\s*"((?:[^"\\\n]|\\.)*)"'
+)
+
+
+def parse_script_messages(script: str) -> Optional[dict[str, Any]]:
+    """The literal banners a map's scripting.as shows from `onStart` (script_gui.cpp:L92-L140), or None.
+
+    A static message stays on screen (the objective); queued ones are tips. Calls outside `onStart` react to game
+    events we do not run. Strings with links are dropped (Roblox Community Standards).
+    """
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", script, flags=re.DOTALL)
+    start = re.search(r"\bvoid\s+onStart\s*\(\s*\)\s*\{", code)
+    if start is None:
+        return None
+    depth, end = 1, start.end()
+    while end < len(code) and depth > 0:
+        depth += {"{": 1, "}": -1}.get(code[end], 0)
+        end += 1
+    objective: Optional[str] = None
+    tips: list[str] = []
+    for call, text in _SCRIPT_MESSAGE_RE.findall(code[start.end() : end]):
+        if URL_RE.search(text):
+            continue
+        if call == "displayStaticMessage":
+            objective = text  # a later static message replaces the earlier one (message_queue.cpp addStatic)
+        else:
+            tips.append(text)
+    if objective is None and not tips:
+        return None
+    return {**({"objective": objective} if objective is not None else {}), "tips": tips}
+
+
 def _attach_mode_data(root: Path, work_dir: Path, repo_root: Path, res: ConversionResult) -> None:
     """Navmesh, goal lines, ball physics (arena/soccer) and easter-egg positions, via the existing emitters.
 
@@ -1884,6 +1927,10 @@ def _attach_mode_data(root: Path, work_dir: Path, repo_root: Path, res: Conversi
             from .arena_emit_data import build_arena_data
 
             res.metadata["arenaData"] = build_arena_data(root.name, layout, repo_root)
+            script = root / "scripting.as"
+            messages = parse_script_messages(script.read_text(encoding="utf-8", errors="replace")) if script.is_file() else None
+            if messages is not None:
+                res.metadata["arenaData"]["messages"] = messages
         except Exception as exc:
             res.warnings.append(f"arena data skipped: {type(exc).__name__}: {exc}")
     try:

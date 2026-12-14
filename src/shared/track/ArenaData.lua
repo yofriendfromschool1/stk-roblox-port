@@ -70,6 +70,13 @@ export type SimArena = {
 	ball: SimBall?,
 	items: { SimItem },
 	navmesh: SimNavmesh?,
+	messages: ScriptMessages?,
+}
+
+-- Banners a map's scripting.as shows from onStart (add-ons only; tools/stk2rbx parse_script_messages).
+export type ScriptMessages = {
+	objective: string?, -- GUI::displayStaticMessage: stays for the whole match
+	tips: { string }?, -- GUI::displayMessage
 }
 
 local ArenaData = {}
@@ -170,6 +177,7 @@ function ArenaData.toSim(data: ArenaTypes.ArenaData): SimArena
 		ball = if data.ball then convertBall(data.ball) else nil,
 		items = items,
 		navmesh = if data.navmesh then convertNavmesh(data.navmesh) else nil,
+		messages = (data :: any).messages,
 	}
 end
 

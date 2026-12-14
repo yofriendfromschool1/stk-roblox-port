@@ -136,6 +136,7 @@
       "modelAssetId": "74571953599515",
       "iconAssetId": "127635080791176",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-14T05:55:20Z",
       "meta": {
         "name": "Baseball Field",
@@ -264,6 +265,7 @@
       "modelAssetId": "85756029961284",
       "iconAssetId": "125855153553064",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-14T05:57:01Z",
       "meta": {
         "name": "Experimental Plane - Field 4",
@@ -664,6 +666,7 @@
       "modelAssetId": "87694744992521",
       "iconAssetId": "78097129373242",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-14T05:57:31Z",
       "meta": {
         "name": "Smash Dark",

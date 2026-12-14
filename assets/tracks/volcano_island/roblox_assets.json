@@ -1051,7 +1051,6 @@
     "stktex_seaweed_a.png": "rbxassetid://138470940752690",
     "stktex_waterLily_a.png": "rbxassetid://87513586718792",
     "wood_substitute_cc0.png": "rbxassetid://81075329731998",
-    "chess.png": "rbxassetid://120133779191533",
     "chess2.png": "rbxassetid://107577037072826",
     "coconut.jpg": "rbxassetid://74983414975634",
     "cross.jpg": "rbxassetid://114598719024460",
@@ -1104,10 +1103,10 @@
     "welcome.jpg": "rbxassetid://80394606488464",
     "welcome_back_sanitized.png": "rbxassetid://97698773718320",
     "wood.jpg": "rbxassetid://133350193555604",
-    "wood1.jpg": "rbxassetid://124919449678198"
+    "wood1.jpg": "rbxassetid://124919449678198",
+    "chess_checker_cc0.png": "rbxassetid://126475736781671"
   },
   "textureDecalIds": {
-    "chess.png": "102305711465664",
     "chess2.png": "98899422123703",
     "coconut.jpg": "81043323703968",
     "cross.jpg": "125802950692153",
@@ -1181,6 +1180,7 @@
     "welcome.jpg": "128515314372958",
     "welcome_back_sanitized.png": "134327720992766",
     "wood.jpg": "132568637106511",
-    "wood1.jpg": "90619742240531"
+    "wood1.jpg": "90619742240531",
+    "chess_checker_cc0.png": "73284558719278"
   }
 }

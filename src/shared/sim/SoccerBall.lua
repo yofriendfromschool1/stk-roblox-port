@@ -138,6 +138,7 @@ do
 	end
 end
 local DOWN = v3(0, -1, 0)
+local UP = v3(0, 1, 0)
 
 local function buildRays(ball: Ball, dt: number): { Ray }
 	local margin = Tuning.BALL_RAY_MARGIN_M
@@ -163,6 +164,13 @@ local function buildRays(ball: Ball, dt: number): { Ray }
 				length = down,
 			})
 		end
+	end
+	-- a ball climbing a curved wall can reach a ceiling it is not heading straight at
+	if ball.linVel.y > 0 then
+		table.insert(
+			rays,
+			{ origin = p, dir = UP, length = (if ball.isSphere then ball.radius else ball.halfHeight) + margin }
+		)
 	end
 	local speed = SoccerBall.speed(ball)
 	if speed > 1e-3 then
@@ -235,7 +243,10 @@ local function solvePlaneVelocity(ball: Ball, pl: Plane, restitution: number, fr
 	-- Coulomb friction on the tangential contact velocity (Bullet: mu = product of both bodies).
 	local tx, ty, tz = cvx - vn * nx, cvy - vn * ny, cvz - vn * nz
 	local tlen = math.sqrt(tx * tx + ty * ty + tz * tz)
-	if tlen > 1e-9 and friction > 0 then
+	local pushes = friction < 0
+		and tlen > Tuning.NEGATIVE_FRICTION_MIN_SPEED
+		and SoccerBall.speed(ball) < Tuning.NEGATIVE_FRICTION_MAX_SPEED
+	if tlen > 1e-9 and (friction > 0 or pushes) then
 		tx, ty, tz = tx / tlen, ty / tlen, tz / tlen
 		-- effective inverse mass along the tangent: m^-1 + (rc x t)^2 / I for the rolling sphere, m^-1 otherwise
 		local effInv = ball.invMass
@@ -248,7 +259,8 @@ local function solvePlaneVelocity(ball: Ball, pl: Plane, restitution: number, fr
 			local cy = rcz * tx - rcx * tz -- only the yaw component of rc x t reaches the puck
 			effInv += ball.invYawInertia * cy * cy
 		end
-		local jt = math.min(tlen / effInv, friction * jn)
+		-- negative: the impulse points along the motion (see ArenaModeTuning.NEGATIVE_FRICTION_MIN_SPEED)
+		local jt = if pushes then friction * jn else math.min(tlen / effInv, friction * jn)
 		v.x -= tx * jt * ball.invMass
 		v.y -= ty * jt * ball.invMass
 		v.z -= tz * jt * ball.invMass
@@ -529,6 +541,46 @@ local function sweptRectCircleContact(
 	return depth, lnx * rx + lnz * fx, lnx * rz + lnz * fz
 end
 
+-- A kart on a wall or ceiling: its hull (the same box as below, in the kart's own frame) against the ball as a sphere,
+-- resolved along the 3-D contact normal, so a hit can lift or drive the ball. STK collides the chassis in 3-D always;
+-- upright karts keep the horizontal contact below (docs/divergences.md).
+local function collideTiltedKart(ball: Ball, kartId: number, state: KartSolver.KartState): boolean
+	local right, up, fwd = Math3D.quatBasis(state.rot)
+	local d = Math3D.sub(ball.pos, state.pos)
+	local x, y, z = Math3D.dot(d, right), Math3D.dot(d, up), Math3D.dot(d, fwd)
+	local hw, hl = 0.5 * state.profile.width, 0.5 * state.profile.length
+	local ex = x - math.clamp(x, -hw, hw)
+	local ey = y - math.clamp(y, -0.35, state.profile.collisionHeight)
+	local ez = z - math.clamp(z, -hl, hl)
+	local dist = math.sqrt(ex * ex + ey * ey + ez * ez)
+	if dist >= ball.radius then
+		return false
+	end
+	local n = up -- the centre is inside the hull: out through the top
+	local depth = ball.radius + 0.002
+	if dist > 1e-6 then
+		n = Math3D.scale(
+			Math3D.add(Math3D.add(Math3D.scale(right, ex), Math3D.scale(up, ey)), Math3D.scale(fwd, ez)),
+			1 / dist
+		)
+		depth = ball.radius - dist + 0.002
+	end
+	ball.hitter = kartId
+	ball.lastKartContactTick = ball.tick
+	ball.pos = Math3D.add(ball.pos, Math3D.scale(n, depth))
+	local vClose = Math3D.dot(Math3D.sub(state.linVel, ball.linVel), n)
+	if vClose > 0 then
+		local kartRest = Math3D.evalPiecewiseLinear(Tuning.KART_RESTITUTION_CURVE :: any, math.abs(state.speed))
+		local e = if vClose > Tuning.RESTITUTION_VELOCITY_THRESHOLD then ball.spec.restitution * kartRest else 0.0
+		local invKart = 1.0 / math.max(1.0, state.profile.mass)
+		local impulse = (1.0 + e) * vClose / (invKart + ball.invMass)
+		ball.linVel = Math3D.add(ball.linVel, Math3D.scale(n, impulse * ball.invMass))
+		state.linVel = Math3D.sub(state.linVel, Math3D.scale(n, impulse * invKart))
+		applyFactors(ball)
+	end
+	return true
+end
+
 -- Kart vs ball after the kart's own step (physics.cpp:L239-L297 contact handling, L290-L294 hitter).
 -- Contact is resolved horizontally like every other movable (TrackObjectWorld.collideKart). The impulse uses the
 -- combined restitution ball * kart(speed) (stk_config.xml:L480, kart.cpp:L1454), and no tangential friction
@@ -541,6 +593,10 @@ function SoccerBall.collideKart(
 ): boolean
 	if not ball.enabled or KartSolver.isDriverInputSuppressed(state) then
 		return false
+	end
+	local _, kartUp = Math3D.quatBasis(state.rot)
+	if kartUp.y < Tuning.KART_BALL_TILTED_UP_Y then
+		return collideTiltedKart(ball, kartId, state)
 	end
 	local ballBottom = ball.pos.y - ball.halfHeight
 	local ballTop = ball.pos.y + ball.halfHeight

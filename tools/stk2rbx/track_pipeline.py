@@ -51,6 +51,11 @@ DATA_DIR = "src/shared/track"
 
 def _recipes(track_id: str) -> dict[str, Any]:
     """Self-authored CC0 stand-ins per track (deterministic, see substitute_textures.py)."""
+    if track_id in ("volcano_island", "ancient_colosseum_labyrinth"):
+        return {
+            # Two-by-two black and grey checkerboard in place of the shared chess.png.
+            "chess_checker_cc0.png": lambda: (64, 64, sub.checkerboard(64, 84, (0, 0, 0), (170, 170, 170), tiles=2)),
+        }
     if track_id == "abyss":
         return {
             "stkflag_pinkStartingLine_sanitized_cc0.png": lambda: (1024, 512, sub.start_banner(1024, 512)),

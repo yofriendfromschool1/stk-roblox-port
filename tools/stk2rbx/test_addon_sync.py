@@ -1107,6 +1107,32 @@ class AddonDrivingFixes(unittest.TestCase):
             ys = sorted({round(prism["verts"][i] + prism["center"][1], 4) for i in range(1, len(prism["verts"]), 3)})
             self.assertEqual(ys, expected)
 
+    def test_baseball_field_wall_prisms_face_into_the_field_whatever_the_winding(self) -> None:
+        def wall(x: float, tris: list[int]) -> dict:
+            verts = [0, 0, -1, 0, 0, 1, 0, 2, 1, 0, 2, -1]
+            return {"material": "Wall_2.png", "center": [x, 0.0, 0.0], "verts": verts, "tris": tris}
+
+        walls = [wall(-10.0, [1, 2, 3, 1, 3, 4]), wall(10.0, [1, 3, 2, 1, 4, 3]), wall(10.0, [1, 2, 3, 1, 3, 4])]
+        grass = {"material": "grass.jpg", "center": [0.0, 0.0, 0.0], "verts": [0, 0, 0, 1, 0, 0, 0, 0, 1], "tris": [1, 3, 2]}
+        out = a.split_curved_collision("baseball-field", walls + [grass], {})
+        self.assertIs(out[-1], grass, "only the boundary wall is split")
+        for prism, x in zip(out[:-1], (-10.0, 10.0, 10.0)):
+            xs = sorted({round(prism["verts"][i] + prism["center"][0], 4) for i in range(0, len(prism["verts"]), 3)})
+            behind = x + (0.12 if x > 0 else -0.12)
+            self.assertEqual(xs, sorted([x, behind]), "the source face stays where it was, depth goes outwards")
+
+    def test_script_banners_come_from_on_start_only(self) -> None:
+        script = """void onStart() {
+    GUI::displayStaticMessage("Score the puck", 1);
+    // GUI::displayMessage("commented out", 2);
+    if (true) { GUI::displayMessage("It won't stop.", 2); }
+    GUI::displayMessage("See www.example.com", 2);
+}
+void onLap() { GUI::displayMessage("later", 2); }"""
+        self.assertEqual(a.parse_script_messages(script), {"objective": "Score the puck", "tips": ["It won't stop."]})
+        self.assertIsNone(a.parse_script_messages("void onStart() { }"))
+        self.assertIsNone(a.parse_script_messages("void other() { GUI::displayMessage(\"x\", 2); }"))
+
 
 class SharedTexturesAndHiddenMaterials(unittest.TestCase):
     def _repo_with_ledger(self, tmp: str) -> Path:

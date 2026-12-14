@@ -1001,7 +1001,7 @@
           <bool name="CastShadow">true</bool>
           <float name="Transparency">0.0</float>
           <Content name="MeshId"><url>rbxassetid://131823489855710</url></Content>
-          <Content name="TextureID"><url>rbxassetid://138860752772442</url></Content>
+          <Content name="TextureID"><url>rbxassetid://113933504797114</url></Content>
           <token name="Material">816</token>
           <token name="RenderFidelity">1</token>
           <token name="CollisionFidelity">2</token>
@@ -1014,7 +1014,7 @@
           <Properties>
             <string name="Name">SurfaceAppearance</string>
             <token name="AlphaMode">0</token>
-            <Content name="ColorMap"><url>rbxassetid://138860752772442</url></Content>
+            <Content name="ColorMap"><url>rbxassetid://113933504797114</url></Content>
             <Content name="NormalMap"><url></url></Content>
             <Content name="RoughnessMap"><url>rbxassetid://95967558727570</url></Content>
           </Properties>
