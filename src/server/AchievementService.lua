@@ -275,7 +275,18 @@ function AchievementService.onRaceEnd(userId: number, e: AchievementTracker.Race
 	local tr = tracker(userId)
 	if tr ~= nil and tr:raceActive() then
 		tr:raceEnd(e)
-		save(userId)
+		task.spawn(save, userId) -- the hooks run inside the simulation step, which must not wait on a DataStore
+	end
+end
+
+-- A match that ends with a finishing order instead of lap crossings (arena modes, follow the leader, egg hunt):
+-- `order` holds racer ids, winner first; AI ids are not numbers and are skipped.
+function AchievementService.onModeFinished(order: { string })
+	for position, sid in order do
+		local userId = tonumber(sid)
+		if userId ~= nil and userId > 0 then
+			AchievementService.onRaceEnd(userId, { finished = true, position = position, won = position == 1 })
+		end
 	end
 end
 
@@ -332,7 +343,7 @@ function AchievementService.onRankedFinished(userId: number)
 	local tr = tracker(userId)
 	if tr ~= nil then
 		tr:rankedFinished()
-		save(userId)
+		task.spawn(save, userId)
 	end
 end
 
@@ -340,7 +351,7 @@ function AchievementService.onGpFinished(userId: number, cupId: string, difficul
 	local tr = tracker(userId)
 	if tr ~= nil then
 		tr:gpFinished(cupId, difficulty)
-		save(userId)
+		task.spawn(save, userId)
 	end
 end
 

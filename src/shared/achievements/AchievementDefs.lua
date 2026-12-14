@@ -33,6 +33,12 @@ local AchievementDefs = {}
 local TIER_LIST: { Tier } = { "bronze", "silver", "gold", "platinum" }
 AchievementDefs.TIERS = table.freeze(TIER_LIST)
 
+-- A race win counts against at least this many AI karts (world.cpp:L1753).
+AchievementDefs.WIN_MIN_AIS = 3
+-- OpenKart time trials have no AI karts, only ghosts, and the menu allows at most 2 (MenuFlow.sanitizeSessionConfig),
+-- so a time-trial win towards Gold driver needs 2 beaten ghosts (docs/divergences.md).
+AchievementDefs.TT_WIN_MIN_GHOSTS = 2
+
 AchievementDefs.TIER_RANK = table.freeze({ bronze = 1, silver = 2, gold = 3, platinum = 4 })
 
 -- race_manager.hpp Difficulty: easy/medium/hard/best (Novice/Intermediate/Expert/SuperTux). The menu names map to

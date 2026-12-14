@@ -112,6 +112,7 @@ local suites = {
 	{ name = "SpectatorRoster", tests = require("./SpectatorRoster.spec") },
 	{ name = "Addons", tests = require("./Addons.spec") },
 	{ name = "Achievements", tests = require("./Achievements.spec") },
+	{ name = "BadgeTriggers", tests = require("./BadgeTriggers.spec") },
 	{ name = "NoPluginWrites", tests = require("./NoPluginWrites.spec") },
 	{ name = "AddonVisualGaps", tests = require("./AddonVisualGaps.spec") },
 	{ name = "AddonLapLoop", tests = require("./AddonLapLoop.spec") },

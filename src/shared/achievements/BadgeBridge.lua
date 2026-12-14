@@ -71,14 +71,16 @@ function BadgeBridge.award(self: any, userId: number, achievementId: string): bo
 	if row ~= nil and row[badgeId] then
 		return false
 	end
+	-- Marked before the call: it yields, and a second caller must not send the same award meanwhile.
+	remember(self, userId, badgeId)
 	local ok, result = pcall(function()
 		return self._cfg.service:AwardBadgeAsync(userId, badgeId)
 	end)
 	if not ok then
+		self._done[userId][badgeId] = nil -- throttled or failed: a later call may try again
 		note(self, "[Badges] AwardBadgeAsync failed for " .. achievementId .. ": " .. tostring(result))
 		return false
 	end
-	remember(self, userId, badgeId)
 	return result == true
 end
 
@@ -110,6 +112,7 @@ function BadgeBridge.syncPlayer(self: any, userId: number, unlockedIds: { string
 		end)
 		if not ok or type(owned) ~= "table" then
 			note(self, "[Badges] CheckUserBadgesAsync failed: " .. tostring(owned))
+			pause(self) -- likely throttled: do not send the next batch at once
 			continue
 		end
 		local ownedSet: { [number]: boolean } = {}

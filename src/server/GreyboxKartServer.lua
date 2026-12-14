@@ -3452,6 +3452,8 @@ function GreyboxKartServer.start()
 							end
 						end
 						modeLastFinish = { order = ev.order, times = ev.times or {} }
+						-- Follow the leader and egg hunts have no laps, so this is their only end of race.
+						AchievementService.onModeFinished(ev.order)
 						if modeDirector.egg ~= nil then
 							local egg = modeDirector.egg
 							for _, entry in entries do
@@ -3585,16 +3587,7 @@ function GreyboxKartServer.start()
 							end
 						end
 						modeLastFinish = { order = ev.order, times = ev.times or {} }
-						for i, sid in ev.order do
-							local uidNum = tonumber(sid)
-							if uidNum ~= nil and uidNum > 0 then
-								AchievementService.onRaceEnd(uidNum, {
-									finished = true,
-									position = i,
-									won = i == 1,
-								})
-							end
-						end
+						AchievementService.onModeFinished(ev.order)
 					elseif ev.kind == "place" and ev.id ~= nil then
 						-- A goal reset teleports the kart: the client snaps to it instead of reconciling.
 						local st = arena.stateBySid[ev.id]

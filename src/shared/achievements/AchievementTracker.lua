@@ -452,14 +452,16 @@ function Tracker.raceEnd(self: Tracker, e: RaceEnd): { string }
 				else
 					trackBump(self, tid, "race-finished-alone")
 				end
-				if ais >= 3 then
+				-- In a time trial `ais` is the number of ghosts raced.
+				if ctx.raceType == "TIME_TRIAL" and ais >= AchievementDefs.TT_WIN_MIN_GHOSTS then
+					bump(self, "won-tt-races")
+				end
+				if ais >= AchievementDefs.WIN_MIN_AIS then
 					bump(self, "won-races")
 					bumpRace(self, "cons-won-races")
-					if ctx.raceType == "TIME_TRIAL" then
-						bump(self, "won-tt-races")
-					elseif ctx.raceType == "FOLLOW_THE_LEADER" then
+					if ctx.raceType == "FOLLOW_THE_LEADER" then
 						bump(self, "won-ftl-races")
-					else
+					elseif ctx.raceType == "NORMAL_RACE" then
 						bump(self, "won-normal-races")
 					end
 				end
