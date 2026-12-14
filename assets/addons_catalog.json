@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T04:05:57Z",
+  "updatedAt": "2026-12-14T06:09:48Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -109,8 +109,52 @@
       "license": "GPL",
       "revision": 3,
       "modelAssetId": "137958291673497",
-      "iconAssetId": "124840962054971",
+      "iconAssetId": "136884683987275",
       "description": "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes."
+    },
+    {
+      "id": "addon_biker_cowboy",
+      "type": "kart",
+      "name": "Biker Cowboy",
+      "designer": "TwoEyedMike",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "129805658476511",
+      "iconAssetId": "101476477273726",
+      "description": "A cowboy racing on a horse-themed motorcycle."
+    },
+    {
+      "id": "addon_black_shadow",
+      "type": "kart",
+      "name": "Black Shadow",
+      "designer": "Misha (GameMish)",
+      "license": "GPL",
+      "revision": 3,
+      "modelAssetId": "77880435779920",
+      "iconAssetId": "125867891412747",
+      "description": ""
+    },
+    {
+      "id": "addon_boltrew_2",
+      "type": "kart",
+      "name": "Boltrew",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "107524672123531",
+      "iconAssetId": "134761483351995",
+      "description": ""
+    },
+    {
+      "id": "addon_carrot",
+      "type": "kart",
+      "name": "Carrot",
+      "designer": "魔大农 & David Revoy",
+      "license": "CC-BY + CC-BY-SA",
+      "revision": 2,
+      "modelAssetId": "106504772064516",
+      "iconAssetId": "73987337929421",
+      "description": "Carrot in a carrot."
     },
     {
       "id": "addon_default_cube_v2",
@@ -190,6 +234,28 @@
       "description": ""
     },
     {
+      "id": "addon_rubberduck",
+      "type": "kart",
+      "name": "rubberduck",
+      "designer": "hoffi",
+      "license": "CC-BY-SA-3.0 + CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "97477626386123",
+      "iconAssetId": "92802080256707",
+      "description": "The kart folder contains 2 icons (the original one and a new one) if you would like to change it"
+    },
+    {
+      "id": "addon_sepia",
+      "type": "kart",
+      "name": "Sepia",
+      "designer": "魔大农 & David Revoy",
+      "license": "CC-BY-4.0 + CC0",
+      "revision": 3,
+      "modelAssetId": "91477249469802",
+      "iconAssetId": "121783323227151",
+      "description": ""
+    },
+    {
       "id": "addon_silly_glorbo",
       "type": "kart",
       "name": "Silly Glorbo",
@@ -199,6 +265,17 @@
       "modelAssetId": "73768705934600",
       "iconAssetId": "89430041731419",
       "description": "My first kart, a silly little alien!"
+    },
+    {
+      "id": "addon_violinist_fox",
+      "type": "kart",
+      "name": "Violinist Fox",
+      "designer": "Nolan Lamark",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "128054478165317",
+      "iconAssetId": "111205911713178",
+      "description": ""
     },
     {
       "id": "addon_xenia",
@@ -212,6 +289,17 @@
       "description": "This was an abandoned proposal as a Linux mascot back in the early days.\r\nNow Xenia is back racing directly from the 90s "
     },
     {
+      "id": "addon_xochita",
+      "type": "kart",
+      "name": "Xochita",
+      "designer": "Carlos Esteban García Sánchez (changovolcanico)",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "105893400132733",
+      "iconAssetId": "104820307854731",
+      "description": "A girl that simply loves butterflies!"
+    },
+    {
       "id": "addon_yeti",
       "type": "kart",
       "name": "Yeti",
@@ -221,6 +309,17 @@
       "modelAssetId": "128302274121922",
       "iconAssetId": "101956029896337",
       "description": ""
+    },
+    {
+      "id": "addon_thanato_soccer",
+      "type": "soccer",
+      "name": "-thanato- (Soccer)",
+      "designer": "CrystalDaEevee",
+      "license": "GPL",
+      "revision": 2,
+      "modelAssetId": "128450719771893",
+      "iconAssetId": "75210649880124",
+      "description": "Thanato Project Soccer Field"
     },
     {
       "id": "addon_advanced_course",
@@ -243,6 +342,17 @@
       "modelAssetId": "73899478338856",
       "iconAssetId": "83156779528375",
       "description": "Upscaled version of Icy Field from the Rocker servers"
+    },
+    {
+      "id": "addon_experimental_plane_field_4_1",
+      "type": "soccer",
+      "name": "Experimental Plane - Field 4",
+      "designer": "CrystalDaEevee",
+      "license": "GPL",
+      "revision": 2,
+      "modelAssetId": "85756029961284",
+      "iconAssetId": "125855153553064",
+      "description": "Puck nerf because E-Zone also got nerfed."
     },
     {
       "id": "addon_fan",
@@ -322,6 +432,17 @@
       "description": "The small track at the top of the big volcano. Have a good fun and don't worry, the volcano is not active :-)\r\n"
     },
     {
+      "id": "addon_baseball_field",
+      "type": "track",
+      "name": "Baseball Field",
+      "designer": "xXTHE_REAL_KAREEMXx",
+      "license": "CC0",
+      "revision": 1,
+      "modelAssetId": "74571953599515",
+      "iconAssetId": "127635080791176",
+      "description": ""
+    },
+    {
       "id": "addon_rv_cardboard_castle",
       "type": "track",
       "name": "Cardboard Castle",
@@ -399,6 +520,28 @@
       "description": ""
     },
     {
+      "id": "addon_smash_dark",
+      "type": "track",
+      "name": "Smash Dark",
+      "designer": "ernugraha",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "87694744992521",
+      "iconAssetId": "78097129373242",
+      "description": ""
+    },
+    {
+      "id": "addon_snow_peak_rework",
+      "type": "track",
+      "name": "Snow Peak Rework",
+      "designer": "Jean-Manuel Clémençon & Ivar Ten Cate & Blender Dumbass",
+      "license": "GPL",
+      "revision": 2,
+      "modelAssetId": "119180421088689",
+      "iconAssetId": "72125230065583",
+      "description": ""
+    },
+    {
       "id": "addon_sooth_cavern",
       "type": "track",
       "name": "Sooth Cavern",
@@ -408,6 +551,17 @@
       "modelAssetId": "109720897226760",
       "iconAssetId": "73653816208819",
       "description": ""
+    },
+    {
+      "id": "addon_swamp_danger",
+      "type": "track",
+      "name": "Swamp Danger",
+      "designer": "Trecker",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "108904844977275",
+      "iconAssetId": "109137303164607",
+      "description": "A short race through a swamp. This track was created in under 10 hours."
     },
     {
       "id": "addon_usc19",

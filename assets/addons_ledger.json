@@ -129,6 +129,22 @@
       }
     },
     {
+      "addonId": "addon_baseball_field",
+      "upstreamId": "baseball-field",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "74571953599515",
+      "iconAssetId": "127635080791176",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:55:20Z",
+      "meta": {
+        "name": "Baseball Field",
+        "designer": "xXTHE_REAL_KAREEMXx",
+        "license": "CC0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_battle_island_redesign",
       "upstreamId": "battle-island--redesign-",
       "type": "arena",
@@ -150,15 +166,78 @@
       "type": "kart",
       "revision": 3,
       "modelAssetId": "137958291673497",
-      "iconAssetId": "124840962054971",
+      "iconAssetId": "136884683987275",
       "status": "published",
-      "republish": true,
-      "updatedAt": "2026-12-13T10:23:25Z",
+      "updatedAt": "2026-12-14T05:40:09Z",
       "meta": {
         "name": "Bea",
         "designer": "Mtgames",
         "license": "GPL",
         "description": "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes."
+      }
+    },
+    {
+      "addonId": "addon_biker_cowboy",
+      "upstreamId": "biker-cowboy",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "129805658476511",
+      "iconAssetId": "101476477273726",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:43:04Z",
+      "meta": {
+        "name": "Biker Cowboy",
+        "designer": "TwoEyedMike",
+        "license": "GPL",
+        "description": "A cowboy racing on a horse-themed motorcycle."
+      }
+    },
+    {
+      "addonId": "addon_black_shadow",
+      "upstreamId": "black-shadow",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "77880435779920",
+      "iconAssetId": "125867891412747",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:44:26Z",
+      "meta": {
+        "name": "Black Shadow",
+        "designer": "Misha (GameMish)",
+        "license": "GPL",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_boltrew_2",
+      "upstreamId": "boltrew_2",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "107524672123531",
+      "iconAssetId": "134761483351995",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:45:59Z",
+      "meta": {
+        "name": "Boltrew",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_carrot",
+      "upstreamId": "carrot",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "106504772064516",
+      "iconAssetId": "73987337929421",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:46:58Z",
+      "meta": {
+        "name": "Carrot",
+        "designer": "魔大农 & David Revoy",
+        "license": "CC-BY + CC-BY-SA",
+        "description": "Carrot in a carrot."
       }
     },
     {
@@ -175,6 +254,22 @@
         "designer": "Polygonal",
         "license": "CC-BY-3.0",
         "description": "A more lively Default Cube.\r\nTrailer: https://youtu.be/rGMPekRU1go"
+      }
+    },
+    {
+      "addonId": "addon_experimental_plane_field_4_1",
+      "upstreamId": "experimental-plane---field-4_1",
+      "type": "soccer",
+      "revision": 2,
+      "modelAssetId": "85756029961284",
+      "iconAssetId": "125855153553064",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:57:01Z",
+      "meta": {
+        "name": "Experimental Plane - Field 4",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Puck nerf because E-Zone also got nerfed."
       }
     },
     {
@@ -450,6 +545,22 @@
       }
     },
     {
+      "addonId": "addon_rubberduck",
+      "upstreamId": "rubberduck",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "97477626386123",
+      "iconAssetId": "92802080256707",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:47:56Z",
+      "meta": {
+        "name": "rubberduck",
+        "designer": "hoffi",
+        "license": "CC-BY-SA-3.0 + CC-BY-SA-4.0",
+        "description": "The kart folder contains 2 icons (the original one and a new one) if you would like to change it"
+      }
+    },
+    {
       "addonId": "addon_rv_cardboard_castle",
       "upstreamId": "rv-cardboard-castle",
       "type": "track",
@@ -498,6 +609,22 @@
       }
     },
     {
+      "addonId": "addon_sepia",
+      "upstreamId": "sepia",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "91477249469802",
+      "iconAssetId": "121783323227151",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:50:53Z",
+      "meta": {
+        "name": "Sepia",
+        "designer": "魔大农 & David Revoy",
+        "license": "CC-BY-4.0 + CC0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_silly_glorbo",
       "upstreamId": "silly-glorbo",
       "type": "kart",
@@ -530,6 +657,38 @@
       }
     },
     {
+      "addonId": "addon_smash_dark",
+      "upstreamId": "smash-dark",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "87694744992521",
+      "iconAssetId": "78097129373242",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:57:31Z",
+      "meta": {
+        "name": "Smash Dark",
+        "designer": "ernugraha",
+        "license": "CC-BY-SA-3.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_snow_peak_rework",
+      "upstreamId": "snow-peak-rework",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "119180421088689",
+      "iconAssetId": "72125230065583",
+      "status": "published",
+      "updatedAt": "2026-12-14T06:02:07Z",
+      "meta": {
+        "name": "Snow Peak Rework",
+        "designer": "Jean-Manuel Clémençon & Ivar Ten Cate & Blender Dumbass",
+        "license": "GPL",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_sooth_cavern",
       "upstreamId": "sooth-cavern",
       "type": "track",
@@ -543,6 +702,38 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_swamp_danger",
+      "upstreamId": "swamp-danger",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "108904844977275",
+      "iconAssetId": "109137303164607",
+      "status": "published",
+      "updatedAt": "2026-12-14T06:07:34Z",
+      "meta": {
+        "name": "Swamp Danger",
+        "designer": "Trecker",
+        "license": "CC-BY-SA-3.0",
+        "description": "A short race through a swamp. This track was created in under 10 hours."
+      }
+    },
+    {
+      "addonId": "addon_thanato_soccer",
+      "upstreamId": "thanato--soccer-",
+      "type": "soccer",
+      "revision": 2,
+      "modelAssetId": "128450719771893",
+      "iconAssetId": "75210649880124",
+      "status": "published",
+      "updatedAt": "2026-12-14T06:09:48Z",
+      "meta": {
+        "name": "-thanato- (Soccer)",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "Thanato Project Soccer Field"
       }
     },
     {
@@ -610,6 +801,22 @@
       }
     },
     {
+      "addonId": "addon_violinist_fox",
+      "upstreamId": "violinist-fox",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "128054478165317",
+      "iconAssetId": "111205911713178",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:51:48Z",
+      "meta": {
+        "name": "Violinist Fox",
+        "designer": "Nolan Lamark",
+        "license": "CC-BY-SA-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_waphin",
       "upstreamId": "waphin",
       "type": "track",
@@ -655,6 +862,22 @@
         "designer": "Massimo Gismondi",
         "license": "CC-BY-SA-4.0",
         "description": "This was an abandoned proposal as a Linux mascot back in the early days.\r\nNow Xenia is back racing directly from the 90s "
+      }
+    },
+    {
+      "addonId": "addon_xochita",
+      "upstreamId": "xochita",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "105893400132733",
+      "iconAssetId": "104820307854731",
+      "status": "published",
+      "updatedAt": "2026-12-14T05:53:12Z",
+      "meta": {
+        "name": "Xochita",
+        "designer": "Carlos Esteban García Sánchez (changovolcanico)",
+        "license": "CC-BY-SA-4.0",
+        "description": "A girl that simply loves butterflies!"
       }
     },
     {
