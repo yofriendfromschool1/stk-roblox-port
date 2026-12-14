@@ -1638,6 +1638,36 @@ CreditsData.LEDGER = {
 		license = "CC-BY, CC-BY-SA",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Old Wilber add-on kart (old-wilber)",
+		author = "Wilber character by Tob; Wilber kart by Frederico de Oliveira",
+		license = "CC-BY-SA 3.0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Ancestral Tux add-on kart (ancestral-tux)",
+		author = 'Kart and textures by Julian "XGhost" Schönbächler; icon by Anthony "yeKcim" Carré; add-on package by SMPS23',
+		license = "CC0, CC-BY-SA 3.0, GPL-2.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Old car add-on kart (old-car)",
+		author = "Car model by Jean-Manuel Clémençon; kart conversion by Matthou",
+		license = "CC-BY-SA 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Earth add-on kart (astro-earth)",
+		author = "Kart by Matt & Son Rob (MRM5686); map textures and icons by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "RustyTurbo add-on kart (turbobox)",
+		author = "Original character and icon art by Carsten Wirtz (RustyBox); 3D model, textures and animation by PoketMarty04",
+		license = "CC-BY-SA 4.0",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

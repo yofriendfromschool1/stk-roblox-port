@@ -284,6 +284,87 @@
       "tos_verified": true,
       "license": "CC-BY-SA-3.0",
       "auto_update": true
+    },
+    "kiki--cyber-squirrel-": {
+      "tos_verified": true,
+      "license": "GPL-2.0+",
+      "auto_update": true
+    },
+    "the-black-hole": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0 + GPL-3.0",
+      "auto_update": true
+    },
+    "formula-car": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "bigfoot": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true,
+      "designer": "STK Team, KartOym & SJH111"
+    },
+    "old-wilber": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true,
+      "designer": "Tob & Frederico de Oliveira"
+    },
+    "mr--iceblock-revamp": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "ancestral-mr--iceblock": {
+      "tos_verified": true,
+      "license": "GPL-2.0",
+      "auto_update": true
+    },
+    "bob-the-pig": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "ancestral-tux": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-3.0 + GPL-2.0",
+      "auto_update": true,
+      "designer": "Julian Schönbächler, Anthony Carré & SMPS23"
+    },
+    "dan-s--man": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "old-car": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true,
+      "designer": "Jean-Manuel Clémençon & Matthou"
+    },
+    "red-face": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "astro-earth": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "turbobox": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true,
+      "designer": "PoketMarty04 & Carsten Wirtz"
+    },
+    "icy": {
+      "tos_verified": true,
+      "license": "GPL-2.0+",
+      "auto_update": true
     }
   }
 }
