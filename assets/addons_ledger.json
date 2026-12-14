@@ -65,6 +65,38 @@
       }
     },
     {
+      "addonId": "addon_ancestral_mr_iceblock",
+      "upstreamId": "ancestral-mr--iceblock",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "105603338654125",
+      "iconAssetId": "106895562586245",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:45:06Z",
+      "meta": {
+        "name": "Ancestral Mr. Iceblock",
+        "designer": "Ingo Ruhnke",
+        "license": "GPL-2.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_ancestral_tux",
+      "upstreamId": "ancestral-tux",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "136247056183479",
+      "iconAssetId": "137970884317542",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:46:21Z",
+      "meta": {
+        "name": "Ancestral Tux",
+        "designer": "Julian Schönbächler, Anthony Carré & SMPS23",
+        "license": "CC0 + CC-BY-SA-3.0 + GPL-2.0",
+        "description": "This is the First Version of Tux."
+      }
+    },
+    {
       "addonId": "addon_ancestral_wilber",
       "upstreamId": "ancestral-wilber",
       "type": "kart",
@@ -94,6 +126,22 @@
         "designer": "skindoormimiz (original by Jean-Manuel Clémençon & Benau)",
         "license": "CC-BY-SA-3.0",
         "description": "Upscaled version of Icy Field from the Rocker servers"
+      }
+    },
+    {
+      "addonId": "addon_astro_earth",
+      "upstreamId": "astro-earth",
+      "type": "kart",
+      "revision": 4,
+      "modelAssetId": "102805085942098",
+      "iconAssetId": "94056165035037",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:46:38Z",
+      "meta": {
+        "name": "Astro Earth",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Astro Earth collection.\r\nUpdate:  Re-Fixed texture issue\r\nFuture animation planned for Astrobodies collection.\r\nUpdate: Added shadows, "
       }
     },
     {
@@ -177,6 +225,22 @@
       }
     },
     {
+      "addonId": "addon_bigfoot",
+      "upstreamId": "bigfoot",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "81676743649347",
+      "iconAssetId": "104844934204542",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:48:17Z",
+      "meta": {
+        "name": "BigFoot",
+        "designer": "STK Team, KartOym & SJH111",
+        "license": "GPL",
+        "description": "The cousin of the Yeti. For the moderators, know that his defeat animation is mud."
+      }
+    },
+    {
       "addonId": "addon_biker_cowboy",
       "upstreamId": "biker-cowboy",
       "type": "kart",
@@ -209,6 +273,22 @@
       }
     },
     {
+      "addonId": "addon_bob_the_pig",
+      "upstreamId": "bob-the-pig",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "129122128064946",
+      "iconAssetId": "120764386688615",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:48:46Z",
+      "meta": {
+        "name": "Bob the Pig",
+        "designer": "Hand_of_Justice",
+        "license": "GPL",
+        "description": "His name is Bob and he's pig.\r\nBob loves make races very big."
+      }
+    },
+    {
       "addonId": "addon_boltrew_2",
       "upstreamId": "boltrew_2",
       "type": "kart",
@@ -238,6 +318,22 @@
         "designer": "魔大农 & David Revoy",
         "license": "CC-BY + CC-BY-SA",
         "description": "Carrot in a carrot."
+      }
+    },
+    {
+      "addonId": "addon_dan_s_man",
+      "upstreamId": "dan-s--man",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "121188983273929",
+      "iconAssetId": "130985399985104",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:50:56Z",
+      "meta": {
+        "name": "Dan S. Man",
+        "designer": "Piboy314",
+        "license": "GPL-3.0",
+        "description": "SuperTuxKart has been sponsored by... DAN S. MAN products & services."
       }
     },
     {
@@ -305,6 +401,22 @@
       }
     },
     {
+      "addonId": "addon_formula_car",
+      "upstreamId": "formula-car",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "93442859319667",
+      "iconAssetId": "139957141393008",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:52:46Z",
+      "meta": {
+        "name": "Formula car",
+        "designer": "AronHUN",
+        "license": "CC0 + CC-BY-SA-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_gogi_kavaro",
       "upstreamId": "gogi-kavaro",
       "type": "arena",
@@ -318,6 +430,22 @@
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
+      }
+    },
+    {
+      "addonId": "addon_icy",
+      "upstreamId": "icy",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "140609314094491",
+      "iconAssetId": "87676620358027",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:53:58Z",
+      "meta": {
+        "name": "Icy",
+        "designer": "Annica-und-Papa",
+        "license": "GPL-2.0+",
+        "description": ""
       }
     },
     {
@@ -382,6 +510,22 @@
         "designer": "3DMish | From TysonTan's Images.",
         "license": "GPL",
         "description": "Katie is a dragon girl, a Konqi's girl friend.\r\nShe is the mascot of the KDE women's project."
+      }
+    },
+    {
+      "addonId": "addon_kiki_cyber_squirrel",
+      "upstreamId": "kiki--cyber-squirrel-",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "72274945319126",
+      "iconAssetId": "89130099060048",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:55:37Z",
+      "meta": {
+        "name": "Kiki (Cyber Squirrel)",
+        "designer": "3DMish | From TysonTan's Images.",
+        "license": "GPL-2.0+",
+        "description": "Kiki, is krita's mascot."
       }
     },
     {
@@ -481,6 +625,54 @@
       }
     },
     {
+      "addonId": "addon_mr_iceblock_revamp",
+      "upstreamId": "mr--iceblock-revamp",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "78505629084555",
+      "iconAssetId": "101290710288631",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:57:22Z",
+      "meta": {
+        "name": "Mr. IceBlock Revamp",
+        "designer": "Marcel Therrien",
+        "license": "GPL",
+        "description": "Mr. IceBlock is back with a new look! This version has been rebuilt from the ground up and is compatable with team colors!"
+      }
+    },
+    {
+      "addonId": "addon_old_car",
+      "upstreamId": "old-car",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "77292892746411",
+      "iconAssetId": "102378371946054",
+      "status": "published",
+      "updatedAt": "2026-12-14T11:59:19Z",
+      "meta": {
+        "name": "Old car",
+        "designer": "Jean-Manuel Clémençon & Matthou",
+        "license": "CC-BY-SA-4.0",
+        "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
+      }
+    },
+    {
+      "addonId": "addon_old_wilber",
+      "upstreamId": "old-wilber",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "117584892404731",
+      "iconAssetId": "78357461407672",
+      "status": "published",
+      "updatedAt": "2026-12-14T12:00:25Z",
+      "meta": {
+        "name": "Old Wilber",
+        "designer": "Tob & Frederico de Oliveira",
+        "license": "CC-BY-SA-3.0 + GPL",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_owalkaz",
       "upstreamId": "owalkaz",
       "type": "kart",
@@ -510,6 +702,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
+      }
+    },
+    {
+      "addonId": "addon_red_face",
+      "upstreamId": "red-face",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "118188951224017",
+      "iconAssetId": "87965752720212",
+      "status": "published",
+      "updatedAt": "2026-12-14T12:01:28Z",
+      "meta": {
+        "name": "Red Face",
+        "designer": "kimden",
+        "license": "CC-BY-4.0",
+        "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. 🟥🙂🟥"
       }
     },
     {
@@ -737,6 +945,22 @@
       }
     },
     {
+      "addonId": "addon_the_black_hole",
+      "upstreamId": "the-black-hole",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "135130839919501",
+      "iconAssetId": "101073953739639",
+      "status": "published",
+      "updatedAt": "2026-12-14T12:01:37Z",
+      "meta": {
+        "name": "The Black Hole",
+        "designer": "derberg aka. bakaxcb",
+        "license": "CC-BY-SA-4.0 + GPL-3.0",
+        "description": "Ever wanted to play as a black hole? Now you can.\r\nIt's kawaii as well."
+      }
+    },
+    {
       "addonId": "addon_tiny",
       "upstreamId": "tiny",
       "type": "soccer",
@@ -750,6 +974,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "the smallest field of the game"
+      }
+    },
+    {
+      "addonId": "addon_turbobox",
+      "upstreamId": "turbobox",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "93316992750447",
+      "iconAssetId": "112622411035822",
+      "status": "published",
+      "updatedAt": "2026-12-14T12:02:37Z",
+      "meta": {
+        "name": "RustyTurbo",
+        "designer": "PoketMarty04 & Carsten Wirtz",
+        "license": "CC-BY-SA-4.0",
+        "description": "Aero gloves, Nolok Industries engine, a spray-painted wooden box and skis. the perfect combination for the PEAK kart (part of Supergoof)"
       }
     },
     {

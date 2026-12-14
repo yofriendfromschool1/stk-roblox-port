@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T09:43:34Z",
+  "updatedAt": "2026-12-14T12:02:37Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -80,6 +80,28 @@
       "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
     },
     {
+      "id": "addon_ancestral_mr_iceblock",
+      "type": "kart",
+      "name": "Ancestral Mr. Iceblock",
+      "designer": "Ingo Ruhnke",
+      "license": "GPL-2.0",
+      "revision": 1,
+      "modelAssetId": "105603338654125",
+      "iconAssetId": "106895562586245",
+      "description": ""
+    },
+    {
+      "id": "addon_ancestral_tux",
+      "type": "kart",
+      "name": "Ancestral Tux",
+      "designer": "Julian Schönbächler, Anthony Carré & SMPS23",
+      "license": "CC0 + CC-BY-SA-3.0 + GPL-2.0",
+      "revision": 1,
+      "modelAssetId": "136247056183479",
+      "iconAssetId": "137970884317542",
+      "description": "This is the First Version of Tux."
+    },
+    {
       "id": "addon_ancestral_wilber",
       "type": "kart",
       "name": "Ancestral Wilber",
@@ -89,6 +111,17 @@
       "modelAssetId": "124728753419238",
       "iconAssetId": "107536884778526",
       "description": "Ancestral Wilber come back !"
+    },
+    {
+      "id": "addon_astro_earth",
+      "type": "kart",
+      "name": "Astro Earth",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 4,
+      "modelAssetId": "102805085942098",
+      "iconAssetId": "94056165035037",
+      "description": "Astro Earth collection.\r\nUpdate:  Re-Fixed texture issue\r\nFuture animation planned for Astrobodies collection.\r\nUpdate: Added shadows, "
     },
     {
       "id": "addon_astronaut",
@@ -113,6 +146,17 @@
       "description": "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes."
     },
     {
+      "id": "addon_bigfoot",
+      "type": "kart",
+      "name": "BigFoot",
+      "designer": "STK Team, KartOym & SJH111",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "81676743649347",
+      "iconAssetId": "104844934204542",
+      "description": "The cousin of the Yeti. For the moderators, know that his defeat animation is mud."
+    },
+    {
       "id": "addon_biker_cowboy",
       "type": "kart",
       "name": "Biker Cowboy",
@@ -133,6 +177,17 @@
       "modelAssetId": "77880435779920",
       "iconAssetId": "125867891412747",
       "description": ""
+    },
+    {
+      "id": "addon_bob_the_pig",
+      "type": "kart",
+      "name": "Bob the Pig",
+      "designer": "Hand_of_Justice",
+      "license": "GPL",
+      "revision": 2,
+      "modelAssetId": "129122128064946",
+      "iconAssetId": "120764386688615",
+      "description": "His name is Bob and he's pig.\r\nBob loves make races very big."
     },
     {
       "id": "addon_boltrew_2",
@@ -157,6 +212,17 @@
       "description": "Carrot in a carrot."
     },
     {
+      "id": "addon_dan_s_man",
+      "type": "kart",
+      "name": "Dan S. Man",
+      "designer": "Piboy314",
+      "license": "GPL-3.0",
+      "revision": 2,
+      "modelAssetId": "121188983273929",
+      "iconAssetId": "130985399985104",
+      "description": "SuperTuxKart has been sponsored by... DAN S. MAN products & services."
+    },
+    {
       "id": "addon_default_cube_v2",
       "type": "kart",
       "name": "Default Cube V2",
@@ -165,6 +231,28 @@
       "revision": 2,
       "modelAssetId": "102767376582167",
       "iconAssetId": "93192036715686",
+      "description": ""
+    },
+    {
+      "id": "addon_formula_car",
+      "type": "kart",
+      "name": "Formula car",
+      "designer": "AronHUN",
+      "license": "CC0 + CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "93442859319667",
+      "iconAssetId": "139957141393008",
+      "description": ""
+    },
+    {
+      "id": "addon_icy",
+      "type": "kart",
+      "name": "Icy",
+      "designer": "Annica-und-Papa",
+      "license": "GPL-2.0+",
+      "revision": 1,
+      "modelAssetId": "140609314094491",
+      "iconAssetId": "87676620358027",
       "description": ""
     },
     {
@@ -190,6 +278,17 @@
       "description": "Katie is a dragon girl, a Konqi's girl friend.\r\nShe is the mascot of the KDE women's project."
     },
     {
+      "id": "addon_kiki_cyber_squirrel",
+      "type": "kart",
+      "name": "Kiki (Cyber Squirrel)",
+      "designer": "3DMish | From TysonTan's Images.",
+      "license": "GPL-2.0+",
+      "revision": 3,
+      "modelAssetId": "72274945319126",
+      "iconAssetId": "89130099060048",
+      "description": "Kiki, is krita's mascot."
+    },
+    {
       "id": "addon_liz",
       "type": "kart",
       "name": "Liz",
@@ -212,6 +311,39 @@
       "description": "Small and nimble, but heavy weight."
     },
     {
+      "id": "addon_mr_iceblock_revamp",
+      "type": "kart",
+      "name": "Mr. IceBlock Revamp",
+      "designer": "Marcel Therrien",
+      "license": "GPL",
+      "revision": 2,
+      "modelAssetId": "78505629084555",
+      "iconAssetId": "101290710288631",
+      "description": "Mr. IceBlock is back with a new look! This version has been rebuilt from the ground up and is compatable with team colors!"
+    },
+    {
+      "id": "addon_old_car",
+      "type": "kart",
+      "name": "Old car",
+      "designer": "Jean-Manuel Clémençon & Matthou",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "77292892746411",
+      "iconAssetId": "102378371946054",
+      "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
+    },
+    {
+      "id": "addon_old_wilber",
+      "type": "kart",
+      "name": "Old Wilber",
+      "designer": "Tob & Frederico de Oliveira",
+      "license": "CC-BY-SA-3.0 + GPL",
+      "revision": 1,
+      "modelAssetId": "117584892404731",
+      "iconAssetId": "78357461407672",
+      "description": ""
+    },
+    {
       "id": "addon_owalkaz",
       "type": "kart",
       "name": "Owalkaz",
@@ -221,6 +353,17 @@
       "modelAssetId": "120810456791555",
       "iconAssetId": "128958626956316",
       "description": "my first kart"
+    },
+    {
+      "id": "addon_red_face",
+      "type": "kart",
+      "name": "Red Face",
+      "designer": "kimden",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "118188951224017",
+      "iconAssetId": "87965752720212",
+      "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. 🟥🙂🟥"
     },
     {
       "id": "addon_rollingbasketball",
@@ -245,6 +388,17 @@
       "description": "The kart folder contains 2 icons (the original one and a new one) if you would like to change it"
     },
     {
+      "id": "addon_turbobox",
+      "type": "kart",
+      "name": "RustyTurbo",
+      "designer": "PoketMarty04 & Carsten Wirtz",
+      "license": "CC-BY-SA-4.0",
+      "revision": 2,
+      "modelAssetId": "93316992750447",
+      "iconAssetId": "112622411035822",
+      "description": "Aero gloves, Nolok Industries engine, a spray-painted wooden box and skis. the perfect combination for the PEAK kart (part of Supergoof)"
+    },
+    {
       "id": "addon_sepia",
       "type": "kart",
       "name": "Sepia",
@@ -265,6 +419,17 @@
       "modelAssetId": "73768705934600",
       "iconAssetId": "89430041731419",
       "description": "My first kart, a silly little alien!"
+    },
+    {
+      "id": "addon_the_black_hole",
+      "type": "kart",
+      "name": "The Black Hole",
+      "designer": "derberg aka. bakaxcb",
+      "license": "CC-BY-SA-4.0 + GPL-3.0",
+      "revision": 1,
+      "modelAssetId": "135130839919501",
+      "iconAssetId": "101073953739639",
+      "description": "Ever wanted to play as a black hole? Now you can.\r\nIt's kawaii as well."
     },
     {
       "id": "addon_violinist_fox",
