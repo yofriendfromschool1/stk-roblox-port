@@ -526,3 +526,9 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **Textures:** `textures/rain.png` and `stktex_fireCloud_a.png` have no license grant at rev 18627: rain uses the self-authored `rain_streak_cc0.png`, `lava-claws` embers use `smoke_nitro_cc0.png` tinted orange. An add-on particle texture of its own is not uploaded; the snowflake stands in.
 - **Lightning and weather sound:** not ported. `lightning` is exported but unused.
 - **Cause:** engine limit (no particle collision with terrain; emitter boxes cannot launch sideways); license (textures).
+
+## Add-on recovery: untextured kart submeshes and the advanced-course radio tower (2026-12-13)
+
+- **Untextured kart submeshes (`kart_emit.py`, `keep_untextured`):** add-on karts now keep them, painted by their vertex colours (white where a vertex has none), as STK draws them (`material_manager.cpp:L234-L235`, `sp_mesh_loader.cpp:L366-L388`). They also count towards the hitbox, as STK's model bounds do. Built-in kart exports are unchanged.
+- **`advanced-course` radio tower (`addon_sync.BUNDLED_MESH_LIBRARIES`):** the archive ships `stklib_blueRadioTower_a_main.spm` but no `node.xml`, and pinned stk-assets has only the green tower, so STK 1.5 logs "Cannot find library" and draws nothing (`track_object_presentation.cpp:L197-L236`). The port places the shipped mesh with the green sibling's static box body (`stklib_greenRadioTower_a/node.xml:L4`), off the soccer navmesh. Its antenna sign and earth/snow faces are a flat tint: no uploaded copy (the raw sign texture carries a telephone number).
+- **Cause:** missing upstream library file (tower); converter gap (kart submeshes).

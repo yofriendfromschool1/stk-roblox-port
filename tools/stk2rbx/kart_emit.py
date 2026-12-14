@@ -96,6 +96,26 @@ def is_omitted_texture(raw_tex: str) -> bool:
     return raw_tex.strip().lower() in OMITTED_UNVERIFIED_TEXTURES
 
 
+def is_omitted_submesh(sub: SpmSubmeshGeom, keep_untextured: bool) -> bool:
+    """``keep_untextured`` (add-on karts): a submesh with no texture name is drawn, as STK draws it, and not dropped."""
+    if keep_untextured and not sub.texture_1.strip():
+        return False
+    return is_omitted_texture(sub.texture_1)
+
+
+def convert_kart_submesh(sub: SpmSubmeshGeom, keep_untextured: bool) -> RbxSubmeshGeom:
+    """`convert_submesh_to_rbx` plus the vertex colours of a kept untextured submesh.
+
+    STK draws it as the white `unicolor_white` texture times the vertex colour, and a vertex without one is white
+    (src/graphics/material_manager.cpp:L234-L235, src/graphics/sp_mesh_loader.cpp:L366-L388 (STK 1.5)).
+    """
+    rbx = convert_submesh_to_rbx(sub)
+    if keep_untextured and not sub.texture_1.strip():
+        rbx.texture_1 = ""
+        rbx.colors = list(sub.vcolors_srgb or [(255, 255, 255)] * len(sub.positions_stk))
+    return rbx
+
+
 # --- Per-part render treatments -------------------------------------------------------------------------------------
 # `MeshPart.TextureID` ignores PNG alpha and Roblox has no vertex-alpha blend, so an STK alpha-tested / alpha-blended
 # kart submesh would draw as an opaque rectangle (Pidgin's feather strips, Puffy's canopy). Those parts instead get
@@ -1438,10 +1458,12 @@ def convert_kart(
     assets_manifest_path: Optional[Path] = None,
     official_size: Optional[list[float]] = None,
     max_triangles: Optional[int] = None,
+    keep_untextured: bool = False,
 ) -> dict[str, Any]:
     """Convert one STK kart directory into `.glb` meshes + Rojo `.model.json` + JSON audit report.
 
     ``max_triangles`` (add-on karts only) partitions any part above that many triangles into sibling parts.
+    ``keep_untextured`` (add-on karts only) keeps submeshes with no texture, painted by their vertex colours.
 
     Parts whose vertices move in a played clip get a real glTF skeleton (`kart_skin`); the rest stay static. The
     returned report carries the per-kart `SkeletonTable` under `_skeleton_table` (not serialised into the report file).
@@ -1460,9 +1482,9 @@ def convert_kart(
 
     main_spm = read_spm_mesh(kart_dir / spec.model_file)
     main_rbx_subs = [
-        convert_submesh_to_rbx(s)
+        convert_kart_submesh(s, keep_untextured)
         for s in main_spm.submeshes
-        if not is_omitted_texture(s.texture_1)
+        if not is_omitted_submesh(s, keep_untextured)
     ]
     src_texture_of: dict[int, str] = {}
     for sub in main_rbx_subs:
@@ -1474,7 +1496,7 @@ def convert_kart(
     anim_analysis = kart_anim_for_report(kart_dir, spec.model_file, [len(s.positions_stk) for s in main_spm.submeshes])
     anim_group_of: dict[int, str] = {}
     if anim_analysis is not None:
-        kept_indices = [s.submesh_index for s in main_spm.submeshes if not is_omitted_texture(s.texture_1)]
+        kept_indices = [s.submesh_index for s in main_spm.submeshes if not is_omitted_submesh(s, keep_untextured)]
         group_by_index = {sm["index"]: sm["group"] for sm in anim_analysis["submeshes"] if sm["group"]}
         for sub, orig_index in zip(main_rbx_subs, kept_indices):
             if orig_index in group_by_index:
@@ -1492,9 +1514,9 @@ def convert_kart(
             pos_m = _parse_vec3(obj_el.get("position"))
             off_rbx = stk_to_rbx_pos(*pos_m)
             for s in swo_spm.submeshes:
-                if is_omitted_texture(s.texture_1):
+                if is_omitted_submesh(s, keep_untextured):
                     continue
-                rsub = convert_submesh_to_rbx(s)
+                rsub = convert_kart_submesh(s, keep_untextured)
                 verify_submesh_outward_winding(rsub)
                 rsub.texture_1 = resolve_kart_texture_name(rsub.texture_1)
                 if any(abs(v) > 1e-6 for v in off_rbx):
@@ -1519,7 +1541,7 @@ def convert_kart(
     except (ValueError, IndexError, KeyError, struct.error, ZeroDivisionError, ET.ParseError):
         rig = None
     if rig is not None:
-        kept_for_rig = [s.submesh_index for s in main_spm.submeshes if not is_omitted_texture(s.texture_1)]
+        kept_for_rig = [s.submesh_index for s in main_spm.submeshes if not is_omitted_submesh(s, keep_untextured)]
         orig_index_of = {id(sub): orig for sub, orig in zip(main_rbx_subs, kept_for_rig)}
 
     body_subs, driver_subs = _split_body_and_driver(kart_id, main_rbx_subs)
@@ -1607,6 +1629,8 @@ def convert_kart(
                     sp_m["skinned"] = {"joints": sp_skin.joint_count}
                 sp_m["part_name"] = sp_name
                 sp_m["texture_1"] = sub.texture_1
+                if chunk.colors is not None:
+                    sp_m["vertex_colors"] = True  # painted into the glb (COLOR_0)
                 treatment = kart_part_treatment(
                     kart_id,
                     kart_dir,
@@ -1652,9 +1676,9 @@ def convert_kart(
             continue
         w_spm = read_spm_mesh(kart_dir / w.model_file)
         w_subs = [
-            convert_submesh_to_rbx(s)
+            convert_kart_submesh(s, keep_untextured)
             for s in w_spm.submeshes
-            if not is_omitted_texture(s.texture_1)
+            if not is_omitted_submesh(s, keep_untextured)
         ]
         for sub in w_subs:
             verify_submesh_outward_winding(sub)
@@ -1662,7 +1686,16 @@ def convert_kart(
         origin_pos = stk_to_rbx_pos(*w.position_m)
         origin_tuple: Vec3 = (origin_pos[0], origin_pos[1], origin_pos[2])
         whole = _part_metrics(w_subs, origin_studs=origin_tuple)
-        bins = partition_by_material(w_subs, max_triangles) if max_triangles is not None else [w_subs]
+        # A MeshPart is either textured or vertex-painted, never both: painted submeshes go in their own parts.
+        # The textured ones come first, so they keep the slot's name.
+        textured = [s for s in w_subs if s.colors is None]
+        painted = [s for s in w_subs if s.colors is not None]
+        bins = [
+            b
+            for group in (textured, painted)
+            if group
+            for b in (partition_by_material(group, max_triangles) if max_triangles is not None else [group])
+        ]
         for n, subs in enumerate(bins):
             # The first chunk keeps the slot's name (KartPresentation looks wheels up by it).
             name = w.node_name if n == 0 else f"{w.node_name}_p{n}"
@@ -1678,6 +1711,8 @@ def convert_kart(
             metrics["wheel_slot"] = w.slot
             metrics["origin_studs"] = list(origin_pos)
             metrics["wheel_radius_studs"] = round(0.5 * whole["size_studs"][1], 5)
+            if all(s.colors is not None for s in subs):
+                metrics["vertex_colors"] = True
             if len(bins) > 1:
                 metrics["wheel_pivot_studs"] = whole["world_center_studs"]
             part_entries.append(metrics)

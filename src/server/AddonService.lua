@@ -233,6 +233,11 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 			local wantsTexture = plan.wantsTexture
 			if placeholder:GetAttribute("KartRole") ~= nil then
 				mesh.TextureID = imageUrl
+				if plan.vertexColors then
+					-- The glb's vertex colours are multiplied by MeshPart.Color, so white leaves them as painted.
+					mesh.Color = Color3.new(1, 1, 1)
+					mesh.Material = Enum.Material.SmoothPlastic
+				end
 			else
 				-- A texture step failure must never keep the mesh from being parented below.
 				local okTex, errTex = pcall(applyTrackAppearance, mesh, plan, preBaked)

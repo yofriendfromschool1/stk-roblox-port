@@ -518,6 +518,40 @@ def _is_ghost(el: ET.Element) -> bool:
     return (el.get("interaction") or "").strip().lower() in ("ghost", "ghost-interaction")
 
 
+# Libraries an add-on places and ships the mesh of, but whose node.xml neither the archive nor the pinned stk-assets
+# has, so STK logs "Cannot find library" and draws nothing (track_object_presentation.cpp:L197-L236). Each is rebuilt
+# as the one object of the listed sibling: (mesh, interaction, shape).
+BUNDLED_MESH_LIBRARIES: dict[str, tuple[str, str, str]] = {
+    # stk-assets/library/stklib_greenRadioTower_a/node.xml:L4 (advanced-course places the blue recolour)
+    "stklib_blueRadioTower_a": ("stklib_blueRadioTower_a_main.spm", "static", "box"),
+}
+BUNDLED_LIBRARY_WARNING = "library node.xml rebuilt for a mesh the archive ships: "
+
+
+def rebuild_bundled_libraries(track_dir: Path, assets_root: Optional[Path]) -> list[str]:
+    """Write the missing node.xml of a `BUNDLED_MESH_LIBRARIES` placement into the work copy; returns warnings."""
+    scene_path = track_dir / "scene.xml"
+    if assets_root is None or not scene_path.is_file():
+        return []
+    placed = {el.get("name", "") for el in ET.parse(scene_path).getroot().iter("library")}
+    rebuilt: list[str] = []
+    for name in sorted(placed & BUNDLED_MESH_LIBRARIES.keys()):
+        model, interaction, shape = BUNDLED_MESH_LIBRARIES[name]
+        lib_dir = track_dir / name
+        folders = (assets_root / "library" / name, lib_dir, track_dir / "library" / name)
+        if any((d / "node.xml").is_file() for d in folders) or not (track_dir / model).is_file():
+            continue
+        lib_dir.mkdir(exist_ok=True)
+        (lib_dir / model).write_bytes((track_dir / model).read_bytes())
+        (lib_dir / "node.xml").write_text(
+            f'<scene><object type="animation" interaction="{interaction}" shape="{shape}" model="{model}" '
+            'xyz="0 0 0" hpr="0 0 0" scale="1 1 1"/></scene>\n',
+            encoding="utf-8",
+        )
+        rebuilt.append(name)
+    return [BUNDLED_LIBRARY_WARNING + ", ".join(rebuilt)] if rebuilt else []
+
+
 def _absent_decorative_library(name: str, track_dir: Path, assets_root: Optional[Path]) -> bool:
     """True when the library names models it does not ship and leaving it out cannot remove required geometry."""
     lib_dir = assets_root / "library" / name if assets_root is not None else track_dir / name
@@ -1531,6 +1565,9 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
             "LocalPosZ": entry["world_center_studs"][2],
         }
         attrs.update(extra or {})
+        if entry.get("vertex_colors"):
+            attrs["VertexColors"] = True  # the mesh carries its own colours: white leaves them as painted
+            attrs["FlatR"] = attrs["FlatG"] = attrs["FlatB"] = 255
         if name in anim_group_of and anim_json:
             attrs["KartAnimGroup"] = anim_group_of[name]
             if name == anim_json_part:
@@ -1616,7 +1653,12 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_di
         res.icon_path = str(root / icon)
     out_dir = (work_dir or root.parent) / "kart_out"
     report = convert_kart(
-        root, out_dir / "model.json", out_dir / "glb", revision=str(addon.revision), max_triangles=MAX_MESH_TRIANGLES
+        root,
+        out_dir / "model.json",
+        out_dir / "glb",
+        revision=str(addon.revision),
+        max_triangles=MAX_MESH_TRIANGLES,
+        keep_untextured=True,
     )
     _kart_visuals(root, report, res)
     if addon.id in ADDON_WHEEL_CLEARANCE:
@@ -1663,6 +1705,7 @@ def _convert_track(
     glb_dir = work_dir / "glb"
     glb_dir.mkdir(parents=True, exist_ok=True)
     profile = get_profile(root.name)
+    res.warnings.extend(rebuild_bundled_libraries(root, assets_arg))
     res.warnings.extend(prune_absent_props(root, assets_arg))
     # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
     report = export_track_glbs(

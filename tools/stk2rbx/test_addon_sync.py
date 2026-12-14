@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -449,7 +450,7 @@ class WorkflowFiles(unittest.TestCase):
             self.assertIn(secret, text)
 
 
-def build_spm_kart_zip(path: Path, model_file: str = "zoomer.spm") -> None:
+def build_spm_kart_zip(path: Path, model_file: str = "zoomer.spm", painted: bool = False) -> None:
     """Zip a minimal SPMN add-on kart: body + driver sub-meshes and four box wheels."""
     from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
 
@@ -468,10 +469,16 @@ def build_spm_kart_zip(path: Path, model_file: str = "zoomer.spm") -> None:
         )
         bv, bi = build_box_geometry((0.0, 0.4, 0.0), (0.8, 0.5, 1.4), (0.0, 0.0, 0.0))
         dv, di = build_box_geometry((0.0, 0.8, -0.1), (0.3, 0.4, 0.3), (0.0, 0.0, 0.0))
-        write_spmn(kdir / "zoomer.spm", [SpmSubmesh("zoomerkart.png", bv, bi), SpmSubmesh("zoomer_body.png", dv, di)])
+        body = [SpmSubmesh("zoomerkart.png", bv, bi), SpmSubmesh("zoomer_body.png", dv, di)]
         wv, wi = build_box_geometry((0.0, 0.0, 0.0), (0.2, 0.22, 0.22), (0.0, 0.0, 0.0))
+        wheel = [SpmSubmesh("wheel.png", wv, wi)]
+        if painted:  # untextured submeshes: a vertex-painted lamp, a plain white one and a painted hub cap
+            body.append(SpmSubmesh("", *build_box_geometry((0.0, 0.5, 0.75), (0.2, 0.2, 0.1), color_rgb=(250, 200, 10))))
+            body.append(SpmSubmesh("", *build_box_geometry((0.0, 0.5, -0.75), (0.2, 0.2, 0.1))))
+            wheel.append(SpmSubmesh("", *build_box_geometry((0.0, 0.0, 0.0), (0.22, 0.1, 0.1), color_rgb=(20, 40, 200))))
+        write_spmn(kdir / "zoomer.spm", body)
         for wf in ("wl.spm", "wr.spm"):
-            write_spmn(kdir / wf, [SpmSubmesh("wheel.png", wv, wi)])
+            write_spmn(kdir / wf, wheel)
         for tex in ("zoomerkart.png", "zoomer_body.png", "wheel.png", "icon.png"):
             (kdir / tex).write_bytes(b"\x89PNG\r\n\x1a\n")
         if model_file != "zoomer.spm":
@@ -527,6 +534,52 @@ class KartAddonConversion(unittest.TestCase):
             a.assert_zero_script(rbxmx)
             self.assertNotIn("TextureDecalId", rbxmx)
             self.assertTrue(res.icon_path.endswith(".png"), "kart icon-file feeds the thumbnail upload")
+
+    def test_untextured_submeshes_are_kept_with_their_vertex_colours(self) -> None:
+        # ancestral-wilber's lamps and nose piece, liz's details: STK draws an untextured submesh as white times
+        # the vertex colour, so it must not be dropped from an add-on kart.
+        def colours(glb: str) -> set[tuple[int, ...]]:
+            data = Path(glb).read_bytes()
+            json_len = struct.unpack_from("<I", data, 12)[0]
+            gltf = json.loads(data[20 : 20 + json_len])
+            (primitive,) = gltf["meshes"][0]["primitives"]
+            accessor = gltf["accessors"][primitive["attributes"]["COLOR_0"]]
+            view = gltf["bufferViews"][accessor["bufferView"]]
+            start = 20 + json_len + 8 + view["byteOffset"]
+            return {tuple(data[start + 4 * i : start + 4 * i + 3]) for i in range(accessor["count"])}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath, painted=True)
+            res = a.convert_addon_zip(zpath, self.addon, Path(tmp) / "work")
+            self.assertTrue(res.ok, res.error)
+            painted = {v["name"]: v for v in res.visuals if v["attrs"].get("VertexColors")}
+            wheels = ("WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight")
+            self.assertEqual(sorted(painted), sorted(["Body_1", "Body_2", *(f"{w}_p1" for w in wheels)]))
+            for v in painted.values():
+                self.assertEqual(v["texture"], "")
+                self.assertEqual([v["attrs"][f"Flat{c}"] for c in "RGB"], [255, 255, 255])
+            self.assertEqual(colours(res.glbs["Body_1"]), {(250, 200, 10)})
+            self.assertEqual(colours(res.glbs["Body_2"]), {(255, 255, 255)})
+            self.assertEqual(colours(res.glbs["WheelFrontLeft_p1"]), {(20, 40, 200)})
+            hub = painted["WheelFrontLeft_p1"]["attrs"]
+            self.assertEqual((hub["KartRole"], hub["WheelSlot"]), ("wheel", "front-left"))
+            self.assertIn("WheelOffsetX", hub)  # spins about the whole wheel's centre
+            textured = next(v for v in res.visuals if v["name"] == "WheelFrontLeft")
+            self.assertTrue(textured["texture"].endswith("wheel.png"))
+
+    def test_built_in_kart_export_still_omits_untextured_submeshes(self) -> None:
+        from tools.stk2rbx.kart_emit import convert_kart
+
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath, painted=True)
+            with zipfile.ZipFile(zpath) as zf:
+                zf.extractall(tmp)
+            report = convert_kart(Path(tmp) / "zoomer", Path(tmp) / "model.json", Path(tmp) / "glb")
+            names = [s["part_name"] for p in report["parts"] for s in p.get("subparts", [])]
+            self.assertEqual(names, ["Body_0"])
+            self.assertNotIn("", [m for p in report["parts"] for m in p["materials"]])
 
     def test_legacy_b3d_kart_is_skipped_cleanly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -2098,15 +2151,6 @@ class ResilientOnlineXml(unittest.TestCase):
             self.assertEqual((repo / "build" / a.XML_CACHE_NAME).read_text(encoding="utf-8"), FIXTURE_XML)
             self.assertEqual((repo / a.XML_SNAPSHOT_REL).read_text(encoding="utf-8"), FIXTURE_XML, "snapshot refreshed too")
 
-    def test_ancestral_wilber_was_republished_and_the_flag_consumed(self) -> None:
-        # `republish: true` is a one-shot request: the publish run re-uploads and writes a fresh entry without it
-        # (9017ed7). A flag left behind would re-upload the Model on every run.
-        ledger = json.loads((Path(a.__file__).resolve().parents[2] / "assets" / "addons_ledger.json").read_text("utf-8"))
-        wilber = next(x for x in ledger["addons"] if x["upstreamId"] == "ancestral-wilber")
-        self.assertEqual(wilber["status"], "published")
-        self.assertTrue(wilber["modelAssetId"])
-        self.assertNotIn("republish", wilber)
-
 
 class CompleteFeedFallback(unittest.TestCase):
     """online_assets.xml is served cut off by upstream itself; the same server's dl/xml/assets.xml is complete."""
@@ -2316,6 +2360,48 @@ class AbsentDecorativeProps(unittest.TestCase):
             self.assertEqual(a.prune_absent_props(track, None), [])
             self.assertEqual(a.prune_absent_props(track, track / "assets"), [])
             self.assertEqual((track / "scene.xml").read_bytes(), before)
+
+
+class BundledMeshLibraries(unittest.TestCase):
+    """advanced-course ships stklib_blueRadioTower_a_main.spm but no node.xml, and stk-assets only has the green one."""
+
+    SCENE = '<scene><library name="stklib_blueRadioTower_a" id="tower" xyz="58.73 1.58 -59.18" hpr="0 14.7 0"/></scene>'
+    MODEL = "stklib_blueRadioTower_a_main.spm"
+
+    def test_a_shipped_library_mesh_is_placed_with_its_sibling_collision(self) -> None:
+        from tools.stk2rbx.track_scene import resolve_scene
+
+        with tempfile.TemporaryDirectory() as tmp:
+            track, assets = Path(tmp) / "track", Path(tmp) / "assets"
+            track.mkdir()
+            (assets / "library").mkdir(parents=True)
+            (track / "scene.xml").write_text(self.SCENE)
+            (track / self.MODEL).write_bytes(b"SP")
+            scene = ET.fromstring(self.SCENE)
+            before = resolve_scene(track, scene, assets / "library")
+            self.assertEqual(before.library_children["stklib_blueRadioTower_a"], [], "the reported hole")
+            warnings = a.rebuild_bundled_libraries(track, assets)
+            self.assertEqual(warnings, [a.BUNDLED_LIBRARY_WARNING + "stklib_blueRadioTower_a"])
+            after = resolve_scene(track, scene, assets / "library")
+            (child,) = after.library_children["stklib_blueRadioTower_a"]
+            self.assertEqual((child.model, child.interaction, child.collide, child.visual),
+                             (self.MODEL, "static", "box", True))
+            self.assertTrue((child.source_dir / self.MODEL).is_file())
+            self.assertEqual(after.library_nodes[0]["pos_stk"], (58.73, 1.58, -59.18))
+            self.assertEqual(a.rebuild_bundled_libraries(track, assets), [], "nothing left to rebuild")
+
+    def test_an_existing_library_or_a_missing_mesh_is_left_alone(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            track, assets = Path(tmp) / "track", Path(tmp) / "assets"
+            track.mkdir()
+            (track / "scene.xml").write_text(self.SCENE)
+            self.assertEqual(a.rebuild_bundled_libraries(track, assets), [], "no mesh in the archive")
+            (track / self.MODEL).write_bytes(b"SP")
+            real = assets / "library" / "stklib_blueRadioTower_a"
+            real.mkdir(parents=True)
+            (real / "node.xml").write_text("<scene/>")
+            self.assertEqual(a.rebuild_bundled_libraries(track, assets), [], "stk-assets wins")
+            self.assertFalse((track / "stklib_blueRadioTower_a").exists())
 
 
 class AddonAuditClassifier(unittest.TestCase):

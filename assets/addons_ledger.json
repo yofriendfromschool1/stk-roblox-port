@@ -40,6 +40,7 @@
       "modelAssetId": "116854637457573",
       "iconAssetId": "91101167894673",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-11T01:41:12Z",
       "meta": {
         "name": "Advanced Course",
@@ -72,6 +73,7 @@
       "modelAssetId": "124728753419238",
       "iconAssetId": "110576379906806",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-12T05:32:02Z",
       "meta": {
         "name": "Ancestral Wilber",
@@ -312,6 +314,7 @@
       "modelAssetId": "114134116614980",
       "iconAssetId": "75430760379154",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-12T21:55:57Z",
       "meta": {
         "name": "Liz",
