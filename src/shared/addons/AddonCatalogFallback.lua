@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-13T21:55:28Z",
+	updatedAt = "2026-12-14T04:05:57Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -92,7 +92,7 @@ return {
 			designer = "Auria (& Ludsky)",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "124728753419238",
-			iconAssetId = "110576379906806",
+			iconAssetId = "107536884778526",
 			description = "Ancestral Wilber come back !",
 			revision = 1,
 		},
@@ -158,7 +158,7 @@ return {
 			designer = "Ruenis",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "114134116614980",
-			iconAssetId = "75430760379154",
+			iconAssetId = "101098746175359",
 			description = "",
 			revision = 4,
 		},
@@ -235,7 +235,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "116854637457573",
-			iconAssetId = "91101167894673",
+			iconAssetId = "100386323375496",
 			description = "puck field, enjoy",
 			revision = 5,
 		},
