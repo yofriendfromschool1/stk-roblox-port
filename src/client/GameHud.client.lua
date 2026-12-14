@@ -2178,6 +2178,9 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	if modeEgg then
 		vis.showLaps = true -- the lap slot carries the egg counter in this mode
 	end
+	if ClientSessionState.get().config.tutorial == true then
+		vis.showLaps = false -- the tutorial's lap limit is never the goal
+	end
 
 	local currentTouchLayout = getIsTouchLayout()
 	local camera = Workspace.CurrentCamera

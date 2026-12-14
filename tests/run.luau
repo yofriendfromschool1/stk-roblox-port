@@ -44,6 +44,8 @@ local suites = {
 	{ name = "Slipstream", tests = require("./Slipstream.spec") },
 	{ name = "RaceFlow", tests = require("./RaceFlow.spec") },
 	{ name = "MenuFlow", tests = require("./MenuFlow.spec") },
+	{ name = "HelpAndTutorial", tests = require("./HelpAndTutorial.spec") },
+	{ name = "LoadingScreenModel", tests = require("./LoadingScreenModel.spec") },
 	{ name = "PauseMenuState", tests = require("./PauseMenuState.spec") },
 	{ name = "Settings", tests = require("./Settings.spec") },
 	{ name = "AIController", tests = require("./AIController.spec") },

@@ -73,6 +73,7 @@ local Standings = require(Shared.race.Standings)
 local SoccerWorld = require(Shared.race.modes.SoccerWorld)
 local TeamAssign = require(Shared.race.modes.TeamAssign)
 local TestDummyKart = require(Shared.race.TestDummyKart)
+local TutorialState = require(Shared.race.TutorialState)
 local TrackObjectWorld = require(Shared.sim.TrackObjectWorld)
 local SurfaceMaterials = require(Shared.track.SurfaceMaterials)
 local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
@@ -849,7 +850,11 @@ function GreyboxKartServer.start()
 	local ftlLeaderHitLatched = false
 	local modeLastFinish: { order: { string }, times: { [string]: number } }? = nil
 	-- Achievement bookkeeping (one local: this function is close to the Luau local-variable limit).
-	local ach: { ghostSlots: { { totalTimeMs: number? } }?, prev: { [Player]: { held: number, count: number, skid: string } } } =
+	local ach: {
+		ghostSlots: { AchievementService.GhostSlotRef }?,
+		prev: { [Player]: { held: number, count: number, skid: string } },
+		tutorialBananaAt: number?, -- os.clock of the last peel dropped for the tutorial
+	} =
 		{ ghostSlots = nil, prev = {} }
 	local eggBestTime: number? = nil
 	local eggNewBest = false
@@ -1001,7 +1006,26 @@ function GreyboxKartServer.start()
 			local spectating = spectatorUid ~= nil and SpectatorRoster.has(spectators, spectatorUid)
 			local decision = if spectating then liveJoinDecision() else nil
 			local hold = if recipient ~= nil then liveJoinHolds[recipient] else nil
+			-- The loading screen's kart showcase: one entry per racer, humans first.
+			local matchKarts: { string }? = nil
+			if sessionPhase == "LOADING" or (spectating and spectatorLoading[spectatorUid :: number]) then
+				local karts: { string } = {}
+				for _, entry in entries do
+					table.insert(karts, entry.state.profile.kartId)
+				end
+				if localP2State ~= nil then
+					table.insert(karts, localP2State.profile.kartId)
+				end
+				if dummyEnabled then
+					table.insert(karts, dummyState.profile.kartId)
+				end
+				for _, extra in extraAIs do
+					table.insert(karts, extra.state.profile.kartId)
+				end
+				matchKarts = karts
+			end
 			return {
+				matchKarts = matchKarts,
 				-- A spectator still loading the track is shown the LOADING phase whatever the race is doing.
 				phase = if spectating and spectatorLoading[spectatorUid :: number] then "LOADING" else phase,
 				config = cfg,
@@ -1215,7 +1239,8 @@ function GreyboxKartServer.start()
 				+ (if sessionConfig.playMode == "LOCAL_2P" then 1 else 0)
 		)
 		powerupMgr = PowerupManager.new(
-			sessionConfig.raceType,
+			-- The tutorial's boxes hold bowling balls only (data/powerup.xml:L259-L265).
+			if sessionConfig.tutorial then "TUTORIAL" else sessionConfig.raceType,
 			totalRacers,
 			ItemTuning.IMPLEMENTED_POWERUPS,
 			sessionConfig.difficulty
@@ -1319,14 +1344,33 @@ function GreyboxKartServer.start()
 				aiTotal = #(sessionConfig.ghostSlots :: any)
 			end
 			for _, achEntry in entries do
-				AchievementService.onRaceStart(achEntry.player.UserId, {
-					raceType = rt,
-					difficulty = sessionConfig.difficulty,
-					trackId = sessionConfig.trackId,
-					ghost = ghostRun,
-					numKarts = playerTotal + (if rt == "TIME_TRIAL" then 0 else aiTotal),
-					numAIs = aiTotal,
-				})
+				if sessionConfig.tutorial then
+					-- The tutorial earns nothing: close any race still open and open none.
+					AchievementService.onRaceEnd(achEntry.player.UserId, { finished = false, position = 0 })
+					continue
+				end
+				AchievementService.onRaceStart(
+					achEntry.player.UserId,
+					{
+						raceType = rt,
+						difficulty = sessionConfig.difficulty,
+						trackId = sessionConfig.trackId,
+						ghost = ghostRun,
+						numKarts = playerTotal + (if rt == "TIME_TRIAL" then 0 else aiTotal),
+						numAIs = aiTotal,
+					},
+					if ghostRun
+						then {
+							configKey = GhostStoreCore.makeConfigKey(
+								sessionConfig.trackId,
+								sessionConfig.laps,
+								sessionConfig.reverse == true
+							),
+							slots = ach.ghostSlots :: { AchievementService.GhostSlotRef },
+							fetch = GhostStore.fetchBlob,
+						}
+						else nil
+				)
 			end
 		end
 		ftlLeaderHitLatched = false
@@ -1585,6 +1629,33 @@ function GreyboxKartServer.start()
 			-- Grand Prix: continue with the next race of the cup once the standings screen is dismissed.
 			if modeDirector.gp ~= nil and modeDirector.gpPhase == "STANDINGS" and sessionPhase == "RACING" then
 				applySessionStart(sessionConfig, player, false, true)
+			end
+		elseif cmd == "TUTORIAL_BANANA" then
+			-- Tutorial step 4 (Hacienda has no bananas): one peel on the driveline ahead of the learner. Not a track
+			-- edit: it is an ordinary dropped item, and the previous peel is removed first.
+			local entry = entries[player]
+			if
+				sessionConfig.tutorial
+				and sessionPhase == "RACING"
+				and entry ~= nil
+				and os.clock() - (ach.tutorialBananaAt or 0) >= 2
+			then
+				local ahead = TutorialState.pointAhead(
+					activeTrack.drivelineQuadCenters,
+					entry.state.pos,
+					TutorialState.BANANA_AHEAD_M
+				)
+				if ahead ~= nil then
+					ach.tutorialBananaAt = os.clock()
+					for index = #itemWorld.items, 1, -1 do
+						local item = itemWorld.items[index]
+						if item.itemType == "banana" and not item.original then
+							table.remove(itemWorld.items, index)
+						end
+					end
+					local peel = { x = ahead.x, y = ahead.y or entry.state.pos.y, z = ahead.z }
+					ItemWorld.dropBanana(itemWorld, peel, 0, worldQuery)
+				end
 			end
 		elseif cmd == "RETURN_TO_MENU" then
 			if inLobbySession then
@@ -4322,37 +4393,20 @@ function GreyboxKartServer.start()
 								)
 							end
 						end
-						if pLapTicks ~= nil and pLapTicks > 0 then
+						if pLapTicks ~= nil and pLapTicks > 0 and not sessionConfig.tutorial then
 							AchievementService.onLapEnd(entry.player.UserId)
 						end
 						if finNow then
-							local finPos = rankById[tostring(kartId)] or 1
-							local finAIs = if sessionConfig.raceType == "TIME_TRIAL"
-								then (if ach.ghostSlots ~= nil then #ach.ghostSlots else 0)
-								else sessionConfig.aiCount
-							local finTimeMs = RaceState.getRaceElapsedSec(entry.state.race.finishTick) * 1000
-							local beat = false
-							if ach.ghostSlots ~= nil then
-								-- Time trial: the player's place is 1 + the ghosts that were faster.
-								local slower = 0
-								for _, gs in ach.ghostSlots do
-									if gs.totalTimeMs ~= nil and gs.totalTimeMs <= finTimeMs then
-										slower += 1
-									end
-								end
-								finPos = 1 + slower
-								beat = slower == 0
-							end
+							-- A time trial's place, ghost count and ghost wins are AchievementService's, from the store.
 							local trackDefaultLaps = TrackRegistry.get(sessionConfig.trackId).defaultLaps
 							AchievementService.onRaceEnd(entry.player.UserId, {
 								finished = true,
-								position = finPos,
+								position = rankById[tostring(kartId)] or 1,
 								laps = sessionConfig.laps,
 								defaultLaps = trackDefaultLaps,
 								reverse = sessionConfig.reverse == true,
-								numAIs = finAIs,
-								beatGhost = beat,
-								timeSec = finTimeMs / 1000,
+								numAIs = sessionConfig.aiCount,
+								timeSec = RaceState.getRaceElapsedSec(entry.state.race.finishTick),
 								lapLengthM = TimeTrialSanity.drivelineLengthM(activeTrack.drivelineQuadCenters),
 							})
 						end

@@ -631,6 +631,36 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "assets/gui/menu/addons.png",
+		author = "yeKcim (Anthony Carré)",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/{gp_copy,gift,banana,bomb_icon,slipstream_icon,networking_icon}.png",
+		author = "SuperTuxKart dev team (Open Game Art onyum, commissioned by Bart Kelsey)",
+		license = "CC-BY-SA 3.0+",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/gui/menu/tutorial.png",
+		author = "Totoplus62",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/mode_ghost.png",
+		author = "Totoplus62, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/options_general.png",
+		author = "Alayan",
+		license = "CC-BY-SA 4.0",
+		scope = "per-file",
+	},
+	{
 		asset = "assets/gui/cartoon/{mode_soccer,mode_3strikes,mode_weapons}.png",
 		author = "LCP & QwertyChouskie",
 		license = "CC-BY-SA 4.0",

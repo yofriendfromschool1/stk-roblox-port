@@ -30,6 +30,22 @@ type Slot = {
 	loaded: boolean,
 	lastSave: number,
 	player: Player?,
+	ghostRace: GhostRace?, -- the running time trial's ghosts, as this server's store holds them
+}
+
+-- What a client may choose about a ghost: which stored record to race. Its time is never taken from the client.
+export type GhostSlotRef = { kind: "pb" | "global", userId: number }
+
+export type GhostLookup = {
+	configKey: string,
+	slots: { GhostSlotRef },
+	-- GhostStore.fetchBlob. May yield.
+	fetch: (configKey: string, kind: "pb" | "global", userId: number) -> any,
+}
+
+type GhostRace = {
+	count: number,
+	timesMs: { [number]: number }, -- slot index -> stored time; absent = no such record (yet)
 }
 
 local AchievementService = {}
@@ -265,17 +281,63 @@ local function tracker(userId: number): AchievementTracker.Tracker?
 	return if slot ~= nil then slot.tracker else nil
 end
 
-function AchievementService.onRaceStart(userId: number, ctx: AchievementTracker.RaceContext)
-	local tr = tracker(userId)
-	if tr ~= nil then
-		tr:raceStart(ctx)
+-- Reads each raced ghost's time from the store when the race starts, so this run's own new personal best (saved at
+-- the finish) cannot become the time it is compared with.
+local function loadGhostRace(userId: number, ghosts: GhostLookup): GhostRace
+	local race: GhostRace = { count = #ghosts.slots, timesMs = {} }
+	for index, ghost in ghosts.slots do
+		task.spawn(function()
+			-- A personal best is always the racer's own, whatever user id the client named.
+			local owner = if ghost.kind == "pb" then userId else ghost.userId
+			local ok, record = pcall(ghosts.fetch, ghosts.configKey, ghost.kind, owner)
+			local meta = if ok and type(record) == "table" then record.meta else nil
+			if type(meta) == "table" and type(meta.totalTimeMs) == "number" and meta.totalTimeMs > 0 then
+				race.timesMs[index] = meta.totalTimeMs
+			end
+		end)
 	end
+	return race
+end
+
+function AchievementService.onRaceStart(userId: number, ctx: AchievementTracker.RaceContext, ghosts: GhostLookup?)
+	local slot = slots[userId]
+	if slot ~= nil then
+		slot.ghostRace = if ctx.ghost == true and ghosts ~= nil then loadGhostRace(userId, ghosts) else nil
+		slot.tracker:raceStart(ctx)
+	end
+end
+
+-- A time trial's ghost outcome, from the stored times and the server's own finish time. A ghost with no stored time
+-- counts as not beaten. `position` is 1 + the ghosts not beaten.
+local function judgeTimeTrial(race: GhostRace?, e: AchievementTracker.RaceEnd): AchievementTracker.RaceEnd
+	local out = table.clone(e)
+	local count = if race ~= nil then race.count else 0
+	local notBeaten = 0
+	if race ~= nil then
+		local finishMs = if e.timeSec ~= nil then math.round(e.timeSec * 1000) else nil
+		for index = 1, race.count do
+			local ghostMs = race.timesMs[index]
+			if ghostMs == nil or finishMs == nil or finishMs >= ghostMs then
+				notBeaten += 1
+			end
+		end
+	end
+	out.beatGhost = count > 0 and notBeaten == 0
+	out.numAIs = count
+	if count > 0 then
+		out.position = 1 + notBeaten
+	end
+	return out
 end
 
 function AchievementService.onRaceEnd(userId: number, e: AchievementTracker.RaceEnd)
 	local tr = tracker(userId)
 	if tr ~= nil and tr:raceActive() then
-		if tr:raceType() == "TIME_TRIAL" and not TimeTrialSanity.isPlausible(e.timeSec, e.lapLengthM, e.laps) then
+		local timeTrial = tr:raceType() == "TIME_TRIAL"
+		if timeTrial and e.finished then
+			e = judgeTimeTrial(slots[userId].ghostRace, e)
+		end
+		if timeTrial and not TimeTrialSanity.isPlausible(e.timeSec, e.lapLengthM, e.laps) then
 			warn(
 				string.format(
 					"[Achievements] time trial of %d too fast for a ghost win: %s s, floor %.1f s",

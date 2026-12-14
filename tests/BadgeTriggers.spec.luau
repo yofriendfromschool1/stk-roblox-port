@@ -228,6 +228,21 @@ local ME = tostring(UID)
 
 type Race = { raceType: string?, trackId: string?, difficulty: string?, ais: number?, ghost: boolean? }
 
+-- The server's ghost store as AchievementService sees it: every record asked for holds `storedMs`.
+local function ghostLookup(count: number, storedMs: number): any
+	local slots = {}
+	for i = 1, count do
+		table.insert(slots, { kind = "global", userId = 100 + i })
+	end
+	return {
+		configKey = "sandtrack_3l_fwd",
+		slots = slots,
+		fetch = function()
+			return { meta = { totalTimeMs = storedMs } }
+		end,
+	}
+end
+
 local function start(s: any, race: Race?)
 	local r: Race = race or {}
 	local ais = r.ais or 4
@@ -238,7 +253,7 @@ local function start(s: any, race: Race?)
 		ghost = r.ghost,
 		numKarts = ais + 1,
 		numAIs = ais,
-	})
+	}, if r.ghost then ghostLookup(ais, 200000) else nil)
 end
 
 local function finish(s: any, position: number, extra: { [string]: any }?)
@@ -258,7 +273,7 @@ end
 local LAP_M = 1000
 
 local function finishTimeTrial(s: any, ghosts: number, timeSec: number)
-	finish(s, 1, { numAIs = ghosts, beatGhost = true, timeSec = timeSec, lapLengthM = LAP_M })
+	finish(s, 1, { numAIs = ghosts, timeSec = timeSec, lapLengthM = LAP_M })
 end
 
 local function winTimeTrial(s: any, ghosts: number, timeSec: number?)
@@ -520,6 +535,105 @@ table.insert(tests, {
 	end,
 })
 
+-- One time trial against `records` (slot -> stored ms; false = no record), finished in `timeSec`, with a caller that
+-- claims a ghost win whatever the store says. Returns the profile counters.
+local function spoofedRun(records: { any }, timeSec: number): any
+	local world = newWorld()
+	local tr = world.service.attachForAudit(UID)
+	local slots = {}
+	for i = 1, #records do
+		table.insert(slots, { kind = "global", userId = i })
+	end
+	world.service.onRaceStart(UID, {
+		raceType = "TIME_TRIAL",
+		difficulty = "intermediate",
+		trackId = "sandtrack",
+		ghost = true,
+		numKarts = 1,
+		numAIs = #records,
+	}, {
+		configKey = "sandtrack_3l_fwd",
+		slots = slots,
+		fetch = function(configKey: string, _kind: string, userId: number): any
+			check(configKey == "sandtrack_3l_fwd", "looked up the raced track and laps")
+			local ms = records[userId]
+			return if ms then { meta = { totalTimeMs = ms } } else nil
+		end,
+	})
+	finish(world.service, 1, { numAIs = 2, beatGhost = true, timeSec = timeSec, lapLengthM = LAP_M })
+	check(tr.profile.counters["with-ghost-finished"] == 1, "the finish itself still counts")
+	return tr.profile.counters
+end
+
+local function uncredited(c: any, why: string)
+	check(c["ghost-beaten"] == nil, why .. ": no ghost beaten")
+	check(c["won-tt-races"] == nil, why .. ": no time-trial win")
+end
+
+table.insert(tests, {
+	name = "ghost anti-spoofing: only the stored times decide a time trial, not the caller's claim",
+	fn = function()
+		uncredited(spoofedRun({ 90000, 90000 }, 120), "both stored ghosts are faster")
+		uncredited(spoofedRun({ 200000, 90000 }, 120), "one stored ghost is faster")
+		uncredited(spoofedRun({ 200000, false }, 120), "one ghost has no stored record")
+		uncredited(spoofedRun({ false, false }, 120), "no stored record at all")
+		uncredited(spoofedRun({ 200000, 120000 }, 120), "a tie is not a win")
+		local won = spoofedRun({ 200000, 120001 }, 120)
+		check(won["ghost-beaten"] == 1 and won["won-tt-races"] == 1, "beating every stored ghost counts")
+	end,
+})
+
+table.insert(tests, {
+	name = "ghost anti-spoofing: the times are read at race start, and a personal best is the racer's own",
+	fn = function()
+		local world = newWorld()
+		local tr = world.service.attachForAudit(UID)
+		local stored = 100000
+		local asked: { number } = {}
+		local ctx = {
+			raceType = "TIME_TRIAL",
+			difficulty = "intermediate",
+			trackId = "sandtrack",
+			ghost = true,
+			numKarts = 1,
+			numAIs = 1,
+		}
+		world.service.onRaceStart(UID, ctx, {
+			configKey = "sandtrack_3l_fwd",
+			slots = { { kind = "pb", userId = 1 } },
+			fetch = function(_key: string, _kind: string, userId: number): any
+				table.insert(asked, userId)
+				return { meta = { totalTimeMs = stored } }
+			end,
+		})
+		check(asked[1] == UID and #asked == 1, "the client's user id is ignored for a personal best")
+		stored = 500000 -- anything saved during the race (this run's own new best) is not what it is compared with
+		finish(world.service, 1, { timeSec = 120, lapLengthM = LAP_M })
+		uncredited(tr.profile.counters, "slower than the best held at the start")
+
+		-- a store that errors, or has not answered by the finish
+		for _, fetch in
+			{
+				function(): any
+					error("DataStore down")
+				end,
+				function(): any
+					coroutine.yield()
+					return { meta = { totalTimeMs = 500000 } }
+				end,
+			} :: { () -> any }
+		do
+			world.service.onRaceStart(UID, ctx, {
+				configKey = "sandtrack_3l_fwd",
+				slots = { { kind = "global", userId = 2 } },
+				fetch = fetch,
+			})
+			finish(world.service, 1, { beatGhost = true, timeSec = 120, lapLengthM = LAP_M })
+		end
+		uncredited(tr.profile.counters, "no stored time available")
+	end,
+})
+
 table.insert(tests, {
 	name = "mode finish: follow the leader third place loses, an egg hunt keeps the win streak",
 	fn = function()
@@ -660,7 +774,13 @@ table.insert(tests, {
 		end
 		local _, finishes = string.gsub(source, "AchievementService%.onModeFinished%(ev%.order%)", "")
 		check(finishes == 2, "arena and follow-the-leader / egg-hunt finishes")
-		for _, field in { "timeSec = finTimeMs / 1000", "lapLengthM = TimeTrialSanity.drivelineLengthM(" } do
+		for _, field in
+			{
+				"timeSec = RaceState.getRaceElapsedSec(entry.state.race.finishTick)",
+				"fetch = GhostStore.fetchBlob",
+				"lapLengthM = TimeTrialSanity.drivelineLengthM(",
+			}
+		do
 			check(string.find(source, field, 1, true) ~= nil, "lap finish must report " .. field)
 		end
 	end,

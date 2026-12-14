@@ -773,7 +773,7 @@ if sessionStateRemote then
 			local trackId = if cfg and type(cfg.trackId) == "string"
 				then cfg.trackId
 				else TrackRegistry.DEFAULT_TRACK_ID
-			LoadingScreen.show(trackId)
+			LoadingScreen.show(trackId, payload.matchKarts)
 			ClientSessionState.set({
 				phase = "LOADING",
 				config = cfg,
@@ -798,7 +798,8 @@ if sessionStateRemote then
 					RaceLoadState.DEFAULT_PRELOAD_TIMEOUT_SEC,
 					function()
 						return activeLoadSeq ~= loadSeq or ClientSessionState.get().phase ~= "LOADING"
-					end
+					end,
+					LoadingScreen.getPreloadImages()
 				)
 				if not res.cancelled and activeLoadSeq == loadSeq and ClientSessionState.get().phase == "LOADING" then
 					local loadingGui = localPlayer:FindFirstChild("PlayerGui")
@@ -2172,6 +2173,15 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	local bodyCFrame = (renderPose + hopOffset)
 		* (if interpYaw ~= 0 then CFrame.Angles(0, -interpYaw, 0) else CFrame.identity)
 
+	if sessionState.config.tutorial == true then
+		require("./ui/TutorialOverlay").frame(
+			localState,
+			localProgress.lapDistance,
+			activeTrack,
+			sessionCommandRemote,
+			activeLoadSeq
+		)
+	end
 	local tel = KartSolver.getTelemetry(localState)
 	local wheelSuspensions = {
 		localState.wheels[1].suspensionLength,

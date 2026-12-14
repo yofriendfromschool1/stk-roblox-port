@@ -390,6 +390,18 @@ GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/cartoon/mode_soccer.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/mode_3strikes.png", "assets/gui/cartoon/roblox_assets.json"),
     ("assets/gui/cartoon/mode_weapons.png", "assets/gui/cartoon/roblox_assets.json"),
+    # Main menu (Add-Ons, Achievements), Help screen and tutorial portrait (data/gui/icons/, licences in that folder).
+    # Each PNG was inspected: no URLs, logos or text beyond the "ADDONS" stamp; listed under `tosVerified`.
+    ("assets/gui/menu/addons.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/gp_copy.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/tutorial.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/gift.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/banana.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/bomb_icon.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/mode_ghost.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/options_general.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/slipstream_icon.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/networking_icon.png", "assets/gui/menu/roblox_assets.json"),
 ]
 
 

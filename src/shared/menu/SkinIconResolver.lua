@@ -178,6 +178,17 @@ local CLASSIC_MENU_ICONS: { [string]: string } = {
 	StatAccel = MenuIcons.StatAccel,
 	StatNitro = MenuIcons.StatNitro,
 	RandomKart = MenuIcons.RandomKart,
+	Addons = MenuIcons.Addons,
+	Achievements = MenuIcons.Achievements,
+	Tutorial = MenuIcons.Tutorial,
+	GiftBox = MenuIcons.GiftBox,
+	Banana = MenuIcons.Banana,
+	BombIcon = MenuIcons.BombIcon,
+	ModeGhost = MenuIcons.ModeGhost,
+	OptionsGeneral = MenuIcons.OptionsGeneral,
+	Slipstream = MenuIcons.Slipstream,
+	Networking = MenuIcons.Networking,
+	SkidDrift = MenuIcons.SkidDrift,
 }
 
 local HUD_HIGHLIGHT_CLASSIC = "rbxassetid://128866264800446" -- karts/tux/icons-frame.png

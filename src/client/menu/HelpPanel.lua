@@ -1,15 +1,16 @@
 --!strict
 -- src/client/menu/HelpPanel.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from data/gui/screens/help/help{1,2,3}.stkgui (STK 1.5)
--- In-race and menu Help panel with Controls, Gameplay, and Powerups tabs.
+-- ported from data/gui/screens/help/help{1,2,3,4,6,7}.stkgui (STK 1.5): vertical tabs on the left, a scrolling
+-- page on the right. The text and tab list are shared/menu/HelpContent.lua. The back arrow and title belong to the
+-- screen holding the panel (main menu Help screen, or the pause dialog's overlay).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ClassicSkin = require("./ClassicSkin")
 local ClientSettingsState = require("../ClientSettingsState")
-local ItemTuning = require(Shared.ItemTuning)
+local HelpContent = require(Shared.menu.HelpContent)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 
@@ -21,86 +22,8 @@ export type Panel = {
 
 local HelpPanel = {}
 
-local POWERUP_DESCRIPTIONS: { { id: number, name: string, desc: string } } = {
-	{
-		id = ItemTuning.POWERUP_BUBBLEGUM,
-		name = "BubbleGum",
-		desc = "Protect yourself with a shield, or use while looking back to leave a sticky pink puddle behind you.",
-	},
-	{
-		id = ItemTuning.POWERUP_ZIPPER,
-		name = "Zipper",
-		desc = "Gives you a strong speed boost. Watch your steering so you stay on the track!",
-	},
-	{
-		id = ItemTuning.POWERUP_CAKE,
-		name = "Cake",
-		desc = "Thrown at the closest rival; best on short ranges and long straights. Explodes on impact.",
-	},
-	{
-		id = ItemTuning.POWERUP_PLUNGER,
-		name = "Plunger",
-		desc = "Throw forward to pull an opponent back, or throw while looking back to block their view.",
-	},
-	{
-		id = ItemTuning.POWERUP_BOWLING,
-		name = "Bowling Ball",
-		desc = "Rolls straight until it strikes a kart and can bounce off walls. Looking back throws it behind you.",
-	},
-	{
-		id = ItemTuning.POWERUP_PARACHUTE,
-		name = "Parachute",
-		desc = "Slows down all karts currently ahead of you.",
-	},
-	{
-		id = ItemTuning.POWERUP_SWITCH,
-		name = "Swapper",
-		desc = "Transforms gift boxes into bananas, nitro cans into bubblegums, and vice versa for a short time.",
-	},
-	{
-		id = ItemTuning.POWERUP_RUBBERBALL,
-		name = "Basket Ball",
-		desc = "Bounces after the race leader and squashes or slows down karts in its path.",
-	},
-	{
-		id = ItemTuning.POWERUP_SWATTER,
-		name = "Swatter",
-		desc = "Squashes nearby karts to slow them down, and can swat away parachutes and bombs.",
-	},
-	{
-		id = ItemTuning.POWERUP_ANVIL,
-		name = "Anvil",
-		desc = "Drops a heavy weight onto the leading kart to slow them down.",
-	},
-}
-
-local GAMEPLAY_TIPS: { { title: string, iconKey: string, text: string } } = {
-	{
-		title = "Gift Boxes & Powerups",
-		iconKey = "ModeNormal",
-		text = "Collect blue gift boxes on the track to receive random powerups. You can stack multiple of the same item!",
-	},
-	{
-		title = "Nitro Boost",
-		iconKey = "StatNitro",
-		text = "Collect nitro bottles to fill the nitro gauge at the bottom-right. Hold Nitro while accelerating for extra speed.",
-	},
-	{
-		title = "Skidding & Drift Boosts",
-		iconKey = "StatSpeed",
-		text = "Hold Drift while turning to skid around corners. Holding a skid charges yellow (1s) and red (3s) drift boosts released when you straighten out.",
-	},
-	{
-		title = "Startup Boost",
-		iconKey = "StatAccel",
-		text = "Press Accelerate right at 'Set!' before 'Go!' for a startup speed burst. Pressing too early causes a brief engine stall.",
-	},
-	{
-		title = "Slipstreaming",
-		iconKey = "ModeTimeTrial",
-		text = "Draft closely behind another kart to charge a slipstream funnel, then pull out to gain a temporary speed boost.",
-	},
-}
+local ICON_PX = 48
+local BODY_PX = 15
 
 local function makeScroll(parent: Instance, name: string): ScrollingFrame
 	local scroll = Instance.new("ScrollingFrame")
@@ -121,29 +44,37 @@ local function makeScroll(parent: Instance, name: string): ScrollingFrame
 	return scroll
 end
 
-local function makeSectionHeading(parent: Instance, order: number, text: string): TextLabel
+local function makeText(parent: Instance, order: number, text: string, role: string): TextLabel
 	local lbl = Instance.new("TextLabel")
-	lbl.Name = "Heading_" .. order
 	lbl.LayoutOrder = order
-	lbl.Size = UDim2.new(1, -12, 0, 26)
+	lbl.Size = UDim2.new(1, -14, 0, 0)
+	lbl.AutomaticSize = Enum.AutomaticSize.Y
 	lbl.BackgroundTransparency = 1
-	lbl.Font = ClassicSkin.FONT_TITLE
-	lbl.TextSize = 18
+	lbl.Font = ClassicSkin.FONT_BODY
+	lbl.TextSize = BODY_PX
+	lbl.TextWrapped = true
+	lbl.RichText = true
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.TextColor3 = ClassicSkin.COLOR_TEXT_EMPHASIS
+	lbl.TextYAlignment = Enum.TextYAlignment.Center
+	lbl.TextColor3 = if role == "EmphasisText" then ClassicSkin.COLOR_TEXT_EMPHASIS else ClassicSkin.COLOR_TEXT_NEUTRAL
 	lbl.Text = text
 	lbl.ZIndex = 12
-	lbl:SetAttribute("OpenKartSkinRole", "EmphasisText")
-	lbl:SetAttribute("OpenKartBaseTextSize", 18)
+	lbl:SetAttribute("OpenKartSkinRole", role)
+	lbl:SetAttribute("OpenKartBaseTextSize", BODY_PX)
 	lbl.Parent = parent
 	return lbl
 end
 
-function HelpPanel.create(parent: Instance, trackConn: (RBXScriptConnection) -> ()): Panel
+local function escape(text: string): string
+	return (string.gsub(text, "[<>&]", { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;" }))
+end
+
+-- `onStartTutorial` nil hides the button (the in-race Help cannot leave the race from here).
+function HelpPanel.create(parent: Instance, trackConn: (RBXScriptConnection) -> (), onStartTutorial: (() -> ())?): Panel
 	local root = Instance.new("Frame")
 	root.Name = "HelpPanel"
 	root.Position = UDim2.fromScale(0.02, 0.11)
-	root.Size = UDim2.fromScale(0.96, 0.86)
+	root.Size = UDim2.fromScale(0.96, 0.87)
 	root.BackgroundTransparency = 1
 	root.BorderSizePixel = 0
 	root.ZIndex = 8
@@ -151,34 +82,29 @@ function HelpPanel.create(parent: Instance, trackConn: (RBXScriptConnection) -> 
 
 	local tabCol = Instance.new("Frame")
 	tabCol.Name = "TabBar"
-	tabCol.Position = UDim2.fromScale(0, 0)
-	tabCol.Size = UDim2.fromScale(0.20, 1)
+	tabCol.Size = UDim2.fromScale(0.21, 1)
 	tabCol.BackgroundTransparency = 1
 	tabCol.ZIndex = 10
 	tabCol.Parent = root
 	local tabLayout = Instance.new("UIListLayout")
 	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	tabLayout.Padding = UDim.new(0, 8)
+	tabLayout.Padding = UDim.new(0.012, 0)
 	tabLayout.Parent = tabCol
 
 	local contentBox =
-		ClassicSkin.makeGlassBox(root, "ContentBox", UDim2.fromScale(0.22, 0), UDim2.fromScale(0.78, 1), 9)
+		ClassicSkin.makeGlassBox(root, "ContentBox", UDim2.fromScale(0.23, 0), UDim2.fromScale(0.77, 1), 9)
 
-	local tabs = {
-		{ id = "controls", label = "Controls", icon = "OptionsInput" },
-		{ id = "gameplay", label = "Gameplay", icon = "ModeNormal" },
-		{ id = "powerups", label = "Powerups", icon = "ModeTimeTrial" },
-	}
-	local activeTab = "controls"
+	local activeTab = HelpContent.TABS[1].id
 	local tabButtons: { [string]: TextButton } = {}
 	local tabBgs: { [string]: ImageLabel } = {}
 	local pages: { [string]: Frame } = {}
+	local powerupIcons: { { id: number, image: ImageLabel } } = {}
 
-	for idx, t in ipairs(tabs) do
+	for tabIndex, tab in HelpContent.TABS do
 		local btn = Instance.new("TextButton")
-		btn.Name = "Tab_" .. t.id
-		btn.LayoutOrder = idx
-		btn.Size = UDim2.fromScale(1, 0.22)
+		btn.Name = "Tab_" .. tab.id
+		btn.LayoutOrder = tabIndex
+		btn.Size = UDim2.fromScale(1, 0.155)
 		btn.BackgroundTransparency = 1
 		btn.BorderSizePixel = 0
 		btn.Text = ""
@@ -191,234 +117,170 @@ function HelpPanel.create(parent: Instance, trackConn: (RBXScriptConnection) -> 
 		local bg = Instance.new("ImageLabel")
 		bg.Size = UDim2.fromScale(1, 1)
 		bg.BackgroundTransparency = 1
-		ClassicSkin.applyChrome(bg, "tabVert", 66)
+		ClassicSkin.applyChrome(bg, "tabVert", 50)
 		bg.ZIndex = 11
 		bg.Parent = btn
 
 		local ico = Instance.new("ImageLabel")
 		ico.BackgroundTransparency = 1
 		ico.AnchorPoint = Vector2.new(0, 0.5)
-		ico.Position = UDim2.new(0, 10, 0.5, 0)
-		ico.Size = UDim2.fromScale(0.6, 0.6)
+		ico.Position = UDim2.new(0, 8, 0.5, 0)
+		ico.Size = UDim2.fromScale(0.72, 0.72)
 		ico.SizeConstraint = Enum.SizeConstraint.RelativeYY
-		ClassicSkin.setMenuIcon(ico, t.icon)
+		ClassicSkin.setMenuIcon(ico, tab.iconKey)
+		ico.ScaleType = Enum.ScaleType.Fit
 		ico.ZIndex = 13
 		ico.Parent = btn
 
-		local tabLbl = Instance.new("TextLabel")
-		tabLbl.Name = "TabText"
-		tabLbl.BackgroundTransparency = 1
-		tabLbl.Position = UDim2.new(0, 50, 0.2, 0)
-		tabLbl.Size = UDim2.new(1, -70, 0.6, 0)
-		tabLbl.Font = ClassicSkin.FONT_BODY
-		tabLbl.TextScaled = true
-		tabLbl.TextXAlignment = Enum.TextXAlignment.Left
-		tabLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-		tabLbl.Text = t.label
-		tabLbl.ZIndex = 13
-		tabLbl.Parent = btn
-		local tabTextLimit = Instance.new("UITextSizeConstraint")
-		tabTextLimit.MaxTextSize = 16
-		tabTextLimit.Parent = tabLbl
+		local label = Instance.new("TextLabel")
+		label.Name = "TabText"
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.new(0, 46, 0.18, 0)
+		label.Size = UDim2.new(1, -52, 0.64, 0)
+		label.Font = ClassicSkin.FONT_BODY
+		label.TextScaled = true
+		label.TextWrapped = true
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+		label.Text = tab.label
+		label.ZIndex = 13
+		label.Parent = btn
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 16
+		limit.Parent = label
 
 		local page = Instance.new("Frame")
-		page.Name = "Page_" .. t.id
-		page.Position = UDim2.fromOffset(14, 14)
-		page.Size = UDim2.new(1, -28, 1, -28)
+		page.Name = "Page_" .. tab.id
+		page.Position = UDim2.fromOffset(12, 10)
+		page.Size = UDim2.new(1, -24, 1, -20)
 		page.BackgroundTransparency = 1
 		page.BorderSizePixel = 0
-		page.Visible = (t.id == activeTab)
+		page.Visible = tab.id == activeTab
 		page.ZIndex = 10
 		page.Parent = contentBox
 
-		tabButtons[t.id] = btn
-		tabBgs[t.id] = bg
-		pages[t.id] = page
-	end
+		tabButtons[tab.id] = btn
+		tabBgs[tab.id] = bg
+		pages[tab.id] = page
 
-	-- Page 1: Controls
-	local controlsScroll = makeScroll(pages.controls, "ControlsScroll")
-	makeSectionHeading(controlsScroll, 1, "Keyboard Controls")
-	local kbLinesLabel = Instance.new("TextLabel")
-	kbLinesLabel.Name = "KeyboardBindingsText"
-	kbLinesLabel.LayoutOrder = 2
-	kbLinesLabel.Size = UDim2.new(1, -12, 0, 0)
-	kbLinesLabel.AutomaticSize = Enum.AutomaticSize.Y
-	kbLinesLabel.BackgroundTransparency = 1
-	kbLinesLabel.Font = ClassicSkin.FONT_BODY
-	kbLinesLabel.TextSize = 15
-	kbLinesLabel.TextWrapped = true
-	kbLinesLabel.TextXAlignment = Enum.TextXAlignment.Left
-	kbLinesLabel.TextYAlignment = Enum.TextYAlignment.Top
-	kbLinesLabel.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	kbLinesLabel.Text = ""
-	kbLinesLabel.ZIndex = 12
-	kbLinesLabel:SetAttribute("OpenKartSkinRole", "BodyText")
-	kbLinesLabel:SetAttribute("OpenKartBaseTextSize", 15)
-	kbLinesLabel.Parent = controlsScroll
+		local scroll = makeScroll(page, "Scroll")
+		local order = 0
+		local function nextOrder(): number
+			order += 1
+			return order
+		end
 
-	makeSectionHeading(controlsScroll, 3, "Gamepad & Touch Controls")
-	local gpLinesLabel = Instance.new("TextLabel")
-	gpLinesLabel.Name = "GamepadTouchText"
-	gpLinesLabel.LayoutOrder = 4
-	gpLinesLabel.Size = UDim2.new(1, -12, 0, 0)
-	gpLinesLabel.AutomaticSize = Enum.AutomaticSize.Y
-	gpLinesLabel.BackgroundTransparency = 1
-	gpLinesLabel.Font = ClassicSkin.FONT_BODY
-	gpLinesLabel.TextSize = 15
-	gpLinesLabel.TextWrapped = true
-	gpLinesLabel.TextXAlignment = Enum.TextXAlignment.Left
-	gpLinesLabel.TextYAlignment = Enum.TextYAlignment.Top
-	gpLinesLabel.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-	gpLinesLabel.Text = ""
-	gpLinesLabel.ZIndex = 12
-	gpLinesLabel:SetAttribute("OpenKartSkinRole", "BodyText")
-	gpLinesLabel:SetAttribute("OpenKartBaseTextSize", 15)
-	gpLinesLabel.Parent = controlsScroll
+		if tab.id == "general" and onStartTutorial ~= nil then
+			local holder = Instance.new("Frame")
+			holder.Name = "TutorialRow"
+			holder.LayoutOrder = nextOrder()
+			holder.Size = UDim2.new(1, -14, 0, 52)
+			holder.BackgroundTransparency = 1
+			holder.ZIndex = 11
+			holder.Parent = scroll
+			local start = ClassicSkin.makeGlassButton(
+				holder,
+				"StartTutorial",
+				HelpContent.TUTORIAL_BUTTON,
+				UDim2.new(0.5, -130, 0, 2),
+				UDim2.fromOffset(260, 48),
+				trackConn
+			)
+			local text = start:FindFirstChild("BtnText")
+			if text and text:IsA("TextLabel") then
+				text.Position = UDim2.fromOffset(44, 0)
+				text.Size = UDim2.new(1, -52, 1, 0)
+			end
+			local instructor = Instance.new("ImageLabel")
+			instructor.Name = "Instructor"
+			instructor.BackgroundTransparency = 1
+			instructor.Position = UDim2.fromOffset(12, 4)
+			instructor.Size = UDim2.fromOffset(40, 40)
+			instructor.ScaleType = Enum.ScaleType.Fit
+			ClassicSkin.setMenuIcon(instructor, "Tutorial")
+			instructor.ZIndex = 14
+			instructor.Parent = start
+			trackConn(start.Activated:Connect(onStartTutorial))
+		end
 
-	-- Page 2: Gameplay
-	local gameplayScroll = makeScroll(pages.gameplay, "GameplayScroll")
-	makeSectionHeading(gameplayScroll, 1, "Racing Basics")
-	for idx, tip in ipairs(GAMEPLAY_TIPS) do
-		local row = Instance.new("Frame")
-		row.Name = "TipRow_" .. idx
-		row.LayoutOrder = idx + 1
-		row.Size = UDim2.new(1, -12, 0, 62)
-		row.BackgroundTransparency = 1
-		row.ZIndex = 11
-		row.Parent = gameplayScroll
+		if tab.intro ~= nil then
+			makeText(scroll, nextOrder(), escape(tab.intro), "EmphasisText")
+		end
 
-		local ico = Instance.new("ImageLabel")
-		ico.Name = "Icon"
-		ico.BackgroundTransparency = 1
-		ico.Position = UDim2.fromOffset(4, 7)
-		ico.Size = UDim2.fromOffset(48, 48)
-		ClassicSkin.setMenuIcon(ico, tip.iconKey)
-		ico.ScaleType = Enum.ScaleType.Fit
-		ico.ZIndex = 12
-		ico.Parent = row
+		for rowIndex, row in tab.rows do
+			local frame = Instance.new("Frame")
+			frame.Name = "Row_" .. rowIndex
+			frame.LayoutOrder = nextOrder()
+			frame.Size = UDim2.new(1, -14, 0, 0)
+			frame.AutomaticSize = Enum.AutomaticSize.Y
+			frame.BackgroundTransparency = 1
+			frame.ZIndex = 11
+			frame.Parent = scroll
+			local minHeight = Instance.new("UISizeConstraint")
+			minHeight.MinSize = Vector2.new(0, ICON_PX + 6)
+			minHeight.Parent = frame
 
-		local lbl = Instance.new("TextLabel")
-		lbl.Name = "Text"
-		lbl.BackgroundTransparency = 1
-		lbl.Position = UDim2.fromOffset(64, 2)
-		lbl.Size = UDim2.new(1, -68, 1, -4)
-		lbl.Font = ClassicSkin.FONT_BODY
-		lbl.TextSize = 14
-		lbl.TextWrapped = true
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.TextYAlignment = Enum.TextYAlignment.Center
-		lbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-		lbl.Text = string.format("%s: %s", tip.title, tip.text)
-		lbl.ZIndex = 12
-		lbl:SetAttribute("OpenKartSkinRole", "BodyText")
-		lbl:SetAttribute("OpenKartBaseTextSize", 14)
-		lbl.Parent = row
-	end
+			local rowIcon = Instance.new("ImageLabel")
+			rowIcon.Name = "Icon"
+			rowIcon.BackgroundTransparency = 1
+			rowIcon.Position = UDim2.fromOffset(2, 3)
+			rowIcon.Size = UDim2.fromOffset(ICON_PX, ICON_PX)
+			rowIcon.ScaleType = Enum.ScaleType.Fit
+			rowIcon.ZIndex = 12
+			rowIcon.Parent = frame
+			if row.powerupId ~= nil then
+				rowIcon.Image = SkinIconResolver.getPowerupIcon(row.powerupId, ClassicSkin.getSkin() :: any)
+				table.insert(powerupIcons, { id = row.powerupId, image = rowIcon })
+			elseif row.iconKey ~= nil then
+				ClassicSkin.setMenuIcon(rowIcon, row.iconKey)
+			end
 
-	-- Page 3: Powerups
-	local powerupsScroll = makeScroll(pages.powerups, "PowerupsScroll")
-	makeSectionHeading(powerupsScroll, 1, "Collected Powerups")
-	local powerupIcons: { { id: number, image: ImageLabel } } = {}
-	for idx, item in ipairs(POWERUP_DESCRIPTIONS) do
-		local row = Instance.new("Frame")
-		row.Name = "PowerupRow_" .. item.id
-		row.LayoutOrder = idx + 1
-		row.Size = UDim2.new(1, -12, 0, 56)
-		row.BackgroundTransparency = 1
-		row.ZIndex = 11
-		row.Parent = powerupsScroll
+			local text = makeText(frame, 1, `<b>{escape(row.title)}</b>: {escape(row.text)}`, "BodyText")
+			text.Name = "Text"
+			text.Position = UDim2.fromOffset(ICON_PX + 14, 3)
+			text.Size = UDim2.new(1, -(ICON_PX + 14), 0, ICON_PX)
+		end
 
-		local ico = Instance.new("ImageLabel")
-		ico.Name = "Icon"
-		ico.BackgroundTransparency = 1
-		ico.Position = UDim2.fromOffset(4, 4)
-		ico.Size = UDim2.fromOffset(48, 48)
-		ico.Image = SkinIconResolver.getPowerupIcon(item.id, ClassicSkin.getSkin())
-		ico.ScaleType = Enum.ScaleType.Fit
-		ico.ZIndex = 12
-		ico.Parent = row
-		table.insert(powerupIcons, { id = item.id, image = ico })
-
-		local lbl = Instance.new("TextLabel")
-		lbl.Name = "Desc"
-		lbl.BackgroundTransparency = 1
-		lbl.Position = UDim2.fromOffset(64, 2)
-		lbl.Size = UDim2.new(1, -68, 1, -4)
-		lbl.Font = ClassicSkin.FONT_BODY
-		lbl.TextSize = 14
-		lbl.TextWrapped = true
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.TextYAlignment = Enum.TextYAlignment.Center
-		lbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
-		lbl.Text = string.format("%s - %s", item.name, item.desc)
-		lbl.ZIndex = 12
-		lbl:SetAttribute("OpenKartSkinRole", "BodyText")
-		lbl:SetAttribute("OpenKartBaseTextSize", 14)
-		lbl.Parent = row
+		if tab.footer ~= nil then
+			local footer = makeText(scroll, nextOrder(), escape(tab.footer), "BodyText")
+			footer.TextXAlignment = Enum.TextXAlignment.Center
+		end
 	end
 
 	local function refresh()
 		local s = ClientSettingsState.get()
 		local skin = s.ui.skin :: SettingsSchema.SkinName
 		local pal = ClassicSkin.getPalette(s.ui.skinVariant)
-		for id, bg in pairs(tabBgs) do
-			local selected = (id == activeTab)
-			ClassicSkin.applyChrome(bg, if selected then "tabVertFocus" else "tabVert", 66)
+		for id, bg in tabBgs do
+			local selected = id == activeTab
+			ClassicSkin.applyChrome(bg, if selected then "tabVertFocus" else "tabVert", 50)
 			bg.ImageColor3 = if selected then pal.buttonFocusTint else pal.buttonTint
 			pages[id].Visible = selected
-			local tabLbl = tabButtons[id]:FindFirstChild("TabText")
-			if tabLbl and tabLbl:IsA("TextLabel") then
-				tabLbl.TextColor3 = if selected then pal.textFocused else pal.textNeutral
+			local label = tabButtons[id]:FindFirstChild("TabText")
+			if label and label:IsA("TextLabel") then
+				label.TextColor3 = if selected then pal.textFocused else pal.textNeutral
 			end
 		end
-
-		local kb = s.input.keyboard
-		kbLinesLabel.Text = table.concat({
-			string.format("Accelerate: %s   |   Brake / Reverse: %s", kb.accelerate, kb.brake),
-			string.format("Steer Left: %s   |   Steer Right: %s", kb.steerLeft, kb.steerRight),
-			string.format("Drift / Skid: %s   |   Fire Powerup: %s", kb.drift, kb.fire),
-			string.format("Nitro Boost: %s   |   Look Back: %s", kb.nitro, kb.lookBack),
-			string.format("Rescue Kart: %s   |   Pause Race: P", kb.rescue),
-		}, "\n")
-
-		local gp = s.input.gamepad
-		gpLinesLabel.Text = table.concat({
-			string.format("Gamepad: Left Stick Steer, %s Accel, %s Brake", gp.accelerate, gp.brake),
-			string.format(
-				"Drift: %s  |  Fire: %s  |  Nitro: %s  |  Look Back: %s",
-				gp.drift,
-				gp.fire,
-				gp.nitro,
-				gp.lookBack
-			),
-			string.format("Rescue: %s (or Select)  |  Pause: Start", gp.rescue),
-			"Touchscreen: Steering wheel / Arrow buttons / Tilt controls with on-screen Drift, Nitro, Fire, Look Back & Pause.",
-			"Key bindings can be customized anytime in the Options menu.",
-		}, "\n")
-
-		for _, entry in ipairs(powerupIcons) do
+		for _, entry in powerupIcons do
 			entry.image.Image = SkinIconResolver.getPowerupIcon(entry.id, skin :: any)
 		end
 	end
 
-	for id, btn in pairs(tabButtons) do
+	for id, btn in tabButtons do
 		trackConn(btn.Activated:Connect(function()
 			activeTab = id
 			refresh()
 		end))
 	end
 
-	local unsub = ClientSettingsState.subscribe(function()
-		refresh()
-	end)
+	local unsubscribe = ClientSettingsState.subscribe(refresh)
 	refresh()
 
 	return {
 		root = root,
 		refresh = refresh,
 		destroy = function()
-			unsub()
+			unsubscribe()
 			root:Destroy()
 		end,
 	}

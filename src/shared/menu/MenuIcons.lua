@@ -56,6 +56,21 @@ local MenuIcons = {
 	StatAccel = "rbxassetid://75003417981493",
 	StatNitro = "rbxassetid://90535008544816",
 	RandomKart = "rbxassetid://139486669216604",
+	-- Main menu bottom bar, Help tabs and the tutorial instructor
+	-- (data/gui/icons/{addons,gp_copy,tutorial,gift,banana,bomb_icon,mode_ghost,options_general,slipstream_icon,
+	-- networking_icon}.png; main_menu.stkgui:L56-L63, help/help1-7.stkgui)
+	Addons = "rbxassetid://111045086294178",
+	Achievements = "rbxassetid://74840469031347",
+	Tutorial = "rbxassetid://111907691079195",
+	GiftBox = "rbxassetid://134101764700168",
+	Banana = "rbxassetid://97883857032435",
+	BombIcon = "rbxassetid://94156483270807",
+	ModeGhost = "rbxassetid://75843165936452",
+	OptionsGeneral = "rbxassetid://83068941569998",
+	Slipstream = "rbxassetid://71576924841882",
+	Networking = "rbxassetid://111405195783103",
+	-- data/gui/icons/android/drift.png (CC-BY-SA 4.0), the same upload TouchControls uses (help1.stkgui)
+	SkidDrift = "rbxassetid://130967942117194",
 	-- Classic skin assets (data/skins/classic/stkskin.xml, common/)
 	SkinBackground = "rbxassetid://84866299725968",
 	SkinBottomBar = "rbxassetid://124443261362862",

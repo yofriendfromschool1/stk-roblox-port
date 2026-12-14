@@ -9,6 +9,7 @@ local RaceModeTuning = require("../race/modes/RaceModeTuning")
 local EasterEggData = require("../track/EasterEggData")
 local GrandPrix = require("../race/modes/GrandPrix")
 local GrandPrixData = require("../race/modes/GrandPrixData")
+local TutorialState = require("../race/TutorialState")
 
 export type Screen =
 	"MENU"
@@ -28,6 +29,7 @@ export type Screen =
 	| "RANKINGS"
 	| "ACHIEVEMENTS"
 	| "ADDONS"
+	| "HELP"
 
 export type PlayMode = "SINGLEPLAYER" | "LOCAL_2P" | "ONLINE"
 export type RaceType =
@@ -74,6 +76,8 @@ export type SessionConfig = {
 	gpId: string?,
 	arena: ArenaConfig?,
 	ghostSlots: { GhostSlotSelection }?,
+	-- The Help screen's tutorial run (TutorialState.sessionConfig): one kart on Hacienda.
+	tutorial: boolean?,
 }
 
 export type MenuState = {
@@ -264,6 +268,10 @@ function MenuFlow.sanitizeSessionConfig(
 	pick: ((number) -> number)?
 ): SessionConfig
 	local src: { [string]: any } = if type(raw) == "table" then raw else {}
+	-- A tutorial request is not a choice of settings: everything but the flag comes from TutorialState.
+	if src.tutorial == true then
+		return (TutorialState.sessionConfig() :: any) :: SessionConfig
+	end
 	local playMode: PlayMode = if type(src.playMode) == "string" and VALID_PLAY_MODES[src.playMode]
 		then src.playMode :: PlayMode
 		else "SINGLEPLAYER"
@@ -710,6 +718,21 @@ function MenuFlow.openAchievements(state: MenuState): ()
 	state.screen = "ACHIEVEMENTS"
 end
 
+function MenuFlow.openHelp(state: MenuState): ()
+	if state.screen ~= "HELP" then
+		state.previousScreen = state.screen
+	end
+	state.screen = "HELP"
+end
+
+-- Help -> "Start the tutorial". The returned config goes to the server; the menu keeps its own choices, so the
+-- next race is set up as before.
+function MenuFlow.startTutorial(state: MenuState): SessionConfig
+	state.previousScreen = "HELP"
+	state.screen = "LOADING"
+	return (TutorialState.sessionConfig() :: any) :: SessionConfig
+end
+
 function MenuFlow.openAddons(state: MenuState): ()
 	if state.screen ~= "ADDONS" then
 		state.previousScreen = state.screen
@@ -776,8 +799,10 @@ function MenuFlow.back(state: MenuState): ()
 		or state.screen == "RANKINGS"
 		or state.screen == "ACHIEVEMENTS"
 		or state.screen == "ADDONS"
+		or state.screen == "HELP"
 	then
 		state.screen = if state.previousScreen == "OPTIONS"
+				or state.previousScreen == "HELP"
 				or state.previousScreen == "ABOUT"
 				or state.previousScreen == "RANKINGS"
 				or state.previousScreen == "ACHIEVEMENTS"

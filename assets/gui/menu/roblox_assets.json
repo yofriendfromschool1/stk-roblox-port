@@ -47,7 +47,17 @@
     "mode_soccer.png": "rbxassetid://100660771420299",
     "mode_3strikes.png": "rbxassetid://125720336519084",
     "mode_weapons.png": "rbxassetid://133969761112915",
-    "soccer_ball_normal.png": "rbxassetid://76420960721174"
+    "soccer_ball_normal.png": "rbxassetid://76420960721174",
+    "addons.png": "rbxassetid://111045086294178",
+    "gp_copy.png": "rbxassetid://74840469031347",
+    "tutorial.png": "rbxassetid://111907691079195",
+    "gift.png": "rbxassetid://134101764700168",
+    "banana.png": "rbxassetid://97883857032435",
+    "bomb_icon.png": "rbxassetid://94156483270807",
+    "mode_ghost.png": "rbxassetid://75843165936452",
+    "options_general.png": "rbxassetid://83068941569998",
+    "slipstream_icon.png": "rbxassetid://71576924841882",
+    "networking_icon.png": "rbxassetid://111405195783103"
   },
   "decalIds": {
     "mass.png": "136941237290957",
@@ -75,7 +85,17 @@
     "soccer_ball_normal.png": "77939111380608",
     "cup_bronze.png": "78742015810725",
     "cup_silver.png": "139622547914592",
-    "cup_platinum.png": "114348348830243"
+    "cup_platinum.png": "114348348830243",
+    "addons.png": "101445471488702",
+    "gp_copy.png": "88015672107518",
+    "tutorial.png": "106161139171060",
+    "gift.png": "109829074919891",
+    "banana.png": "97292750179580",
+    "bomb_icon.png": "74080779823590",
+    "mode_ghost.png": "135108373290705",
+    "options_general.png": "79720846978332",
+    "slipstream_icon.png": "100300168438875",
+    "networking_icon.png": "140248873291830"
   },
   "tosVerified": [
     "menu_find_server.png",
@@ -93,6 +113,16 @@
     "mode_soccer.png",
     "mode_3strikes.png",
     "mode_weapons.png",
-    "soccer_ball_normal.png"
+    "soccer_ball_normal.png",
+    "addons.png",
+    "gp_copy.png",
+    "tutorial.png",
+    "gift.png",
+    "banana.png",
+    "bomb_icon.png",
+    "mode_ghost.png",
+    "options_general.png",
+    "slipstream_icon.png",
+    "networking_icon.png"
   ]
 }

@@ -316,3 +316,7 @@ Players saw intermittent delays between inputs in Soccer on `oasis` and `lasduna
 
 - **Data:** `environment.weather` on both stock track modules and add-on metadata, written by the converter (`track_environment.parse_weather`). The stock `rain.xml` / `snow.xml` values are copied into the converter because the publish job has no stk-code checkout.
 - **Level:** shown only at Particle effects = Enabled, as STK does.
+
+## 48. Time-trial ghost wins are judged from the server's own ghost store (`AchievementService`)
+
+The client names which stored ghosts to race; `AchievementService.onRaceStart` reads their times from `GhostStore` at once (before this run can save a new personal best) and `onRaceEnd` compares them with the server's finish time. Missing or late records count as not beaten. `GreyboxKartServer` no longer computes a time trial's place or "beat the ghost" at all.

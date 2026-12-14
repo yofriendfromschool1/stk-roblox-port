@@ -246,7 +246,7 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 
 	local buttonRefs: { [string]: ButtonRefs } = {}
 	local buttonConns: { RBXScriptConnection } = {}
-	local builtLobbyMode: boolean? = nil
+	local builtLobbyMode: string? = nil
 
 	local function clearBuiltButtons()
 		for _, c in ipairs(buttonConns) do
@@ -423,13 +423,15 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 	end
 
 	local function rebuildButtonsIfNeeded()
-		if builtLobbyMode == state.inLobbySession then
+		local tutorial = ClientSessionState.get().config.tutorial == true
+		local mode = tostring(state.inLobbySession) .. tostring(tutorial)
+		if builtLobbyMode == mode then
 			return
 		end
-		builtLobbyMode = state.inLobbySession
+		builtLobbyMode = mode
 		clearBuiltButtons()
 
-		local specs = PauseMenuState.getButtons(state.inLobbySession)
+		local specs = PauseMenuState.getButtons(state.inLobbySession, tutorial)
 		local bottomSpecs: { PauseMenuState.PauseButtonSpec } = {}
 		for _, spec in ipairs(specs) do
 			if spec.row == "TOP" then

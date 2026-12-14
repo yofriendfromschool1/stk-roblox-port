@@ -26,11 +26,13 @@ local GhostPickerPanel = require("./GhostPickerPanel")
 local MenuFlow = require(Shared.menu.MenuFlow)
 local AchievementViewModel = require(Shared.achievements.AchievementViewModel)
 local MenuIcons = require(Shared.menu.MenuIcons)
+local HelpContent = require(Shared.menu.HelpContent)
 local OptionsPanel = require("./OptionsPanel")
 local RankingEngine = require(Shared.ranking.RankingEngine)
 local AchievementsPanel = require("./AchievementsPanel")
 local ClientAchievementState = require("../ClientAchievementState")
 local RankingsPanel = require("./RankingsPanel")
+local HelpPanel = require("./HelpPanel")
 local ResponsiveMath = require(Shared.ui.ResponsiveMath)
 local ResponsiveUI = require("../ui/ResponsiveUI")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
@@ -92,6 +94,30 @@ local function enforceMinTarget(btn: GuiObject)
 	constraint.MinSize = minTargetUnits(responsive.info().scale)
 	constraint.Parent = btn
 	table.insert(minTargetConstraints, constraint)
+end
+
+-- The screen's main-menu icon beside its centred title (main_menu.stkgui:L56-L63).
+local function addHeaderIcon(title: TextLabel, iconKey: string)
+	local icon = Instance.new("ImageLabel")
+	icon.Name = "HeaderIcon"
+	icon.BackgroundTransparency = 1
+	icon.AnchorPoint = Vector2.new(1, 0)
+	icon.Size = UDim2.fromScale(0.08, 0.08)
+	icon.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	icon.ScaleType = Enum.ScaleType.Fit
+	icon.ZIndex = 12
+	ClassicSkin.setMenuIcon(icon, iconKey)
+	icon.Parent = title.Parent
+	local function place()
+		local width = title.AbsoluteSize.X
+		if width > 0 then
+			local half = title.Size.X.Scale * (title.TextBounds.X / width) / 2
+			icon.Position = UDim2.new(0.5 - half, -10, title.Position.Y.Scale, 0)
+		end
+	end
+	trackConn(title:GetPropertyChangedSignal("TextBounds"):Connect(place))
+	trackConn(title:GetPropertyChangedSignal("AbsoluteSize"):Connect(place))
+	place()
 end
 
 local function makeHeader(parent: Instance, titleText: string): TextLabel
@@ -300,7 +326,7 @@ bottomRowLayout.FillDirection = Enum.FillDirection.Horizontal
 bottomRowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 bottomRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
 bottomRowLayout.SortOrder = Enum.SortOrder.LayoutOrder
-bottomRowLayout.Padding = UDim.new(0.04, 0)
+bottomRowLayout.Padding = UDim.new(0.015, 0)
 bottomRowLayout.Parent = bottomRow
 
 local function makeMainBottomBtn(name: string, label: string, iconKey: string, idx: number, onClick: () -> ())
@@ -452,7 +478,7 @@ AboutPanel.create(aboutBox)
 
 -- Screen 9: GLOBAL RANKINGS
 local rankingsScreen = makeScreenFrame("Screen_RANKINGS")
-makeHeader(rankingsScreen, "Global Rankings")
+addHeaderIcon(makeHeader(rankingsScreen, "Highscores"), "Crown")
 local rankingsPanel = RankingsPanel.create(rankingsScreen, trackConn, enforceMinTarget, function()
 	return responsive.info().class
 end)
@@ -460,7 +486,7 @@ rankingsPanelApplyLayout = rankingsPanel.applyLayout
 
 -- Screen: ACHIEVEMENTS & cup trophies (server-authoritative snapshot, src/server/AchievementService.lua)
 local achievementsScreen = makeScreenFrame("Screen_ACHIEVEMENTS")
-makeHeader(achievementsScreen, "Achievements")
+addHeaderIcon(makeHeader(achievementsScreen, "Achievements"), "Achievements")
 local achievementsPanel = AchievementsPanel.create(achievementsScreen, trackConn, enforceMinTarget, function()
 	return responsive.info().class
 end)
@@ -468,9 +494,17 @@ achievementsPanelApplyLayout = achievementsPanel.applyLayout
 
 -- Screen 10: ADD-ONS (official STK add-ons streamed on demand; src/server/AddonService.lua)
 local addonsScreen = makeScreenFrame("Screen_ADDONS")
-makeHeader(addonsScreen, "Add-Ons")
+addHeaderIcon(makeHeader(addonsScreen, "Add-Ons"), "Addons")
 local addonsPanel = AddonsPanel.create(addonsScreen, trackConn, enforceMinTarget)
 addonsPanelApplyLayout = addonsPanel.applyLayout
+
+-- Screen 11: HELP (help/help*.stkgui). "Start the tutorial" is wired up once renderScreen exists.
+local helpScreen = makeScreenFrame("Screen_HELP")
+addHeaderIcon(makeHeader(helpScreen, HelpContent.TITLE), "MainHelp")
+local startTutorial: () -> ()
+HelpPanel.create(helpScreen, trackConn, function()
+	startTutorial()
+end)
 
 local screens: { [MenuFlow.Screen]: Frame } = {
 	MENU = menuScreen,
@@ -489,6 +523,7 @@ local screens: { [MenuFlow.Screen]: Frame } = {
 	RANKINGS = rankingsScreen,
 	ACHIEVEMENTS = achievementsScreen,
 	ADDONS = addonsScreen,
+	HELP = helpScreen,
 }
 
 local summaryLabel: TextLabel
@@ -634,23 +669,27 @@ makeMainTopCard("OnlineBtn", "Online", "MenuOnline", 3, function()
 		onlineFlow.openHub()
 	end
 end)
-makeMainBottomBtn("RankingsBtn", "Rankings", "ModeGP", 1, function()
+makeMainBottomBtn("RankingsBtn", "Highscores", "Crown", 1, function()
 	MenuFlow.openRankings(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AchievementsBtn", "Achievements", "CupGold", 2, function()
+makeMainBottomBtn("AchievementsBtn", "Achievements", "Achievements", 2, function()
 	MenuFlow.openAchievements(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AddonsBtn", "Add-Ons", "MainRace", 3, function()
+makeMainBottomBtn("AddonsBtn", "Add-Ons", "Addons", 3, function()
 	MenuFlow.openAddons(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 4, function()
+makeMainBottomBtn("HelpBtn", "Help", "MainHelp", 4, function()
+	MenuFlow.openHelp(menuState)
+	renderScreen()
+end)
+makeMainBottomBtn("OptionsBtn", "Options", "MainOptions", 5, function()
 	MenuFlow.openOptions(menuState)
 	renderScreen()
 end)
-makeMainBottomBtn("AboutBtn", "About", "MainAbout", 5, function()
+makeMainBottomBtn("AboutBtn", "About", "MainAbout", 6, function()
 	MenuFlow.openAbout(menuState)
 	renderScreen()
 end)
@@ -675,6 +714,7 @@ makeBackButton(optionsScreen, goBack)
 makeBackButton(aboutScreen, goBack)
 makeBackButton(rankingsScreen, goBack)
 makeBackButton(achievementsScreen, goBack)
+makeBackButton(helpScreen, goBack)
 
 local function refreshPlayerNameBar()
 	local prof = ClientRankingState.getLocalProfile()
@@ -1748,6 +1788,16 @@ trackConn(startRaceBtn.Activated:Connect(function()
 		cmd:FireServer("START_RACE", menuState.config)
 	end
 end))
+
+startTutorial = function()
+	local config = MenuFlow.startTutorial(menuState)
+	renderScreen()
+	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
+	local cmd = if remotes then remotes:FindFirstChild("SessionCommand") else nil
+	if cmd and cmd:IsA("RemoteEvent") then
+		cmd:FireServer("START_RACE", config)
+	end
+end
 
 ClientSessionState.subscribe(function(session)
 	if session.phase == "RACING" then

@@ -127,8 +127,22 @@ function PauseMenuState.isInputSuppressed(state: State): boolean
 	return state.view ~= "CLOSED"
 end
 
-function PauseMenuState.getButtons(inLobbySession: boolean): { PauseButtonSpec }
-	return if inLobbySession then LOBBY_BUTTONS else SOLO_BUTTONS
+-- The tutorial's way out ("Skip / Exit Tutorial") replaces "Exit Race".
+local TUTORIAL_BUTTONS: { PauseButtonSpec } = {}
+for _, spec in SOLO_BUTTONS do
+	local copy = table.clone(spec)
+	if copy.id == "exit" then
+		copy.label = "Skip / Exit Tutorial"
+	end
+	table.insert(TUTORIAL_BUTTONS, table.freeze(copy))
+end
+table.freeze(TUTORIAL_BUTTONS)
+
+function PauseMenuState.getButtons(inLobbySession: boolean, tutorial: boolean?): { PauseButtonSpec }
+	if inLobbySession then
+		return LOBBY_BUTTONS
+	end
+	return if tutorial then TUTORIAL_BUTTONS else SOLO_BUTTONS
 end
 
 function PauseMenuState.open(state: State, inLobbySession: boolean): boolean

@@ -290,13 +290,20 @@ function AssetPreloader.preloadForRace(
 	trackDisplayName: string,
 	onProgress: ProgressCallback?,
 	timeoutSec: number?,
-	isCancelled: (() -> boolean)?
+	isCancelled: (() -> boolean)?,
+	extraImages: { string }?
 ): PreloadResult
 	local startSec = os.clock()
 	local effectiveTimeout = timeoutSec or RaceLoadState.DEFAULT_PRELOAD_TIMEOUT_SEC
 	local deadline = startSec + effectiveTimeout
 
 	local combined: { PreloadItem } = {}
+	-- Portraits and item icons first: they are what the loading screen itself is showing.
+	if extraImages ~= nil then
+		for _, image in extraImages do
+			pushStringItem(combined, image)
+		end
+	end
 	for _, item in ipairs(AssetPreloader.collectSharedItemAndVfxAssets()) do
 		table.insert(combined, item)
 	end
