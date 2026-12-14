@@ -1445,6 +1445,22 @@ class MeshLimitsAndPublishFailures(unittest.TestCase):
         c = a.classify([addon], {"addons": [prior]}, rule, BLOCKLIST)[0]
         self.assertEqual(c.state, "up_to_date")
 
+    def test_allowlist_designer_replaces_the_feed_credit_everywhere(self) -> None:
+        # CC-BY: sepia and carrot are David Revoy's characters, but the feed names only the kart's uploader.
+        addon = a.OnlineAddon("sepia", "kart", "Sepia", "Uploader", 1, 7, "https://example.invalid/s.zip", "", 257, "", "", 1)
+        rule = {"addons": {"sepia": {"tos_verified": True, "license": "CC-BY-4.0", "designer": "Uploader & David Revoy"}}}
+        c = a.classify([addon], {"addons": []}, rule, BLOCKLIST)[0]
+        self.assertEqual(c.addon.designer, "Uploader & David Revoy")
+        self.assertEqual(a.credit_line(c.addon), "Sepia by Uploader & David Revoy, CC-BY-4.0")
+
+    def test_sepia_and_carrot_credit_david_revoy(self) -> None:
+        allow = json.loads((REPO / "assets" / "addons_allowlist.json").read_text(encoding="utf-8"))["addons"]
+        credits = (REPO / "assets" / "CREDITS.md").read_text(encoding="utf-8").split(a.ADDON_CREDITS_MARK)[0]
+        for upstream in ("sepia", "carrot"):
+            self.assertIn("David Revoy", allow[upstream]["designer"])
+            self.assertLessEqual(len(allow[upstream]["designer"].encode("utf-8")), 48, "AddonCatalog.lua clips at 48")
+            self.assertIn(f"`{upstream}` kart) | Character design by David Revoy", credits, "above the generated part")
+
     def test_ledger_republishes_every_allowlisted_add_on_across_all_categories(self) -> None:
         allow = json.loads((REPO / "assets" / "addons_allowlist.json").read_text(encoding="utf-8"))["addons"]
         ledger = json.loads((REPO / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))["addons"]

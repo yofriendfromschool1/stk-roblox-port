@@ -1,5 +1,5 @@
 {
-  "_comment": "Add an upstream add-on id once its textures and license were inspected (AGENTS.md ToS gate). tos_verified must be true; license is required when the upstream entry has none; auto_update follows revision bumps; skip_icon uploads no thumbnail.",
+  "_comment": "Add an upstream add-on id once its textures and license were inspected (AGENTS.md ToS gate). tos_verified must be true; license is required when the upstream entry has none; auto_update follows revision bumps; skip_icon uploads no thumbnail; designer replaces the feed's author credit when another person must be named.",
   "addons": {
     "altura-geohatia": {
       "tos_verified": true,
@@ -211,6 +211,78 @@
     "yeti": {
       "tos_verified": true,
       "license": "GPL",
+      "auto_update": true
+    },
+    "thanato--soccer-": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "experimental-plane---field-4_1": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "swamp-danger": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "snow-peak-rework": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "baseball-field": {
+      "tos_verified": true,
+      "license": "CC0",
+      "auto_update": true
+    },
+    "smash-dark": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "sepia": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC0",
+      "auto_update": true,
+      "designer": "魔大农 & David Revoy"
+    },
+    "carrot": {
+      "tos_verified": true,
+      "license": "CC-BY + CC-BY-SA",
+      "auto_update": true,
+      "designer": "魔大农 & David Revoy"
+    },
+    "rubberduck": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "biker-cowboy": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "black-shadow": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "boltrew_2": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "xochita": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "violinist-fox": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
       "auto_update": true
     }
   }

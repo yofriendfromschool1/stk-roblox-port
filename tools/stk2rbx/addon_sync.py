@@ -325,6 +325,8 @@ def classify(
         is_allowed = rule.get("tos_verified") is True and eff_license != ""
         if is_allowed and not addon.license:
             addon.license = eff_license
+        if is_allowed and rule.get("designer"):
+            addon.designer = str(rule["designer"])  # reviewed credit: the feed names only the uploader
         if prior is None:
             state, prev = "new", None
         elif addon.revision > int(prior.get("revision", 0)) or prior.get("republish") is True:

@@ -152,6 +152,7 @@
       "modelAssetId": "137958291673497",
       "iconAssetId": "124840962054971",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-13T10:23:25Z",
       "meta": {
         "name": "Bea",
