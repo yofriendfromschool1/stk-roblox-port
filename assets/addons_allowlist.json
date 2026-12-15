@@ -365,6 +365,91 @@
       "tos_verified": true,
       "license": "GPL-2.0+",
       "auto_update": true
+    },
+    "hairpin-hills": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "beyond-the-lighthouse": {
+      "tos_verified": true,
+      "license": "CC0 + GPL",
+      "auto_update": true,
+      "designer": "P1ngvin & Zane Little Music"
+    },
+    "ski-dash": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & Spring"
+    },
+    "stukroche-bay": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & SpiderDave"
+    },
+    "electro-station": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & SpiderDave"
+    },
+    "oceanic-outskirt": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & SpiderDave"
+    },
+    "garden-maze": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "metal-chaos": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
+      "auto_update": true,
+      "designer": "skindoormimiz, Noah Cedeno & bart"
+    },
+    "battle-space": {
+      "tos_verified": true,
+      "license": "CC0 + GPL-3.0",
+      "auto_update": true,
+      "designer": "Rudy Phelippeau & arikel"
+    },
+    "bridge-on-the-sea": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "cave-x--redesign-": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-3.0 + GPL",
+      "auto_update": true,
+      "designer": "MacIO, MiniBjorn, Typhon306 & ambientCG"
+    },
+    "spell-lab": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC-BY-3.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & bbandrage"
+    },
+    "battery-jumpscare-ffa": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "designer": "kimden & Snabisch"
+    },
+    "old-egypt": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "tali-shtern-from-moria-s-race": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL-2.0",
+      "auto_update": true
     }
   }
 }

@@ -1668,6 +1668,66 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 4.0",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Beyond the Lighthouse add-on track (beyond-the-lighthouse)",
+		author = 'Track by P1ngvin; music "Midnight Cruiser" by Zane Little Music',
+		license = "CC0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Ski Dash add-on arena (ski-dash)",
+		author = 'Arena by skindoormimiz; music "Picnic On The Lower Yik" by Spring',
+		license = "CC-BY-SA 3.0, CC-BY 4.0, CC-BY 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Stukroche Bay add-on arena (stukroche-bay)",
+		author = 'Arena by skindoormimiz; music "A Wonderful Nightmare" by SpiderDave',
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Electro Station add-on arena (electro-station)",
+		author = 'Arena by skindoormimiz; music "Pulse" by SpiderDave',
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Oceanic Outskirt add-on arena (oceanic-outskirt)",
+		author = 'Arena by skindoormimiz; music "A New Day" by SpiderDave',
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Metal Chaos add-on arena (metal-chaos)",
+		author = 'Arena by skindoormimiz; music "Last Stand Lets Go" by Noah Cedeno (Peachtea); sound by bart; metal textures and retro skybox from OpenGameArt contributors',
+		license = "CC0, CC-BY-SA 3.0, CC-BY 4.0, CC-BY 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Battle Space add-on arena (battle-space)",
+		author = "Arena by Rudy Phelippeau; Earth model from SuperTuxKart Star Track; space skybox by arikel",
+		license = "CC0, GPL-3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Cave X (Redesign) add-on arena (cave-x--redesign-)",
+		author = "Arena by MacIO and MiniBjorn; redesign by Typhon306; ground texture by ambientCG; music by Jason Lavallée",
+		license = "CC0, CC-BY-SA 3.0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Spell Lab add-on track (spell-lab)",
+		author = 'Track by skindoormimiz; music "Rushing Rooms" by bbandrage; Lab Assets from OpenGameArt contributors',
+		license = "CC-BY 4.0, CC-BY 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Battery Jumpscare FFA add-on arena (battery-jumpscare-ffa)",
+		author = 'Arena by kimden; music "An unexpected surprise" by Snabisch, sped up by kimden',
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData
