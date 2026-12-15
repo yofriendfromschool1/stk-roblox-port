@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T12:02:37Z",
+  "updatedAt": "2026-12-15T08:39:10Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -285,7 +285,7 @@
       "license": "GPL-2.0+",
       "revision": 3,
       "modelAssetId": "72274945319126",
-      "iconAssetId": "89130099060048",
+      "iconAssetId": "80117685548788",
       "description": "Kiki, is krita's mascot."
     },
     {
@@ -329,7 +329,7 @@
       "license": "CC-BY-SA-4.0",
       "revision": 1,
       "modelAssetId": "77292892746411",
-      "iconAssetId": "102378371946054",
+      "iconAssetId": "75529422099641",
       "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
     },
     {
@@ -428,7 +428,7 @@
       "license": "CC-BY-SA-4.0 + GPL-3.0",
       "revision": 1,
       "modelAssetId": "135130839919501",
-      "iconAssetId": "101073953739639",
+      "iconAssetId": "135728892371048",
       "description": "Ever wanted to play as a black hole? Now you can.\r\nIt's kawaii as well."
     },
     {
