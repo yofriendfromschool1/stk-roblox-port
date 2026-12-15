@@ -179,4 +179,53 @@ return {
 			assert(AddonImage.resolve(resolver, nil) == "", "nil decal -> empty url")
 		end,
 	},
+	{
+		name = "AddonAppearance.applyKart preserves textured parts and applies vertex/flat colors",
+		fn = function()
+			local mockColor3 = {
+				new = function(r: number, g: number, b: number)
+					return string.format("rgb(%.3f,%.3f,%.3f)", r, g, b)
+				end,
+				fromRGB = function(r: number, g: number, b: number)
+					return string.format("rgb(%d,%d,%d)", r, g, b)
+				end,
+			}
+			local smooth = "SmoothPlastic"
+
+			local texturedPlan = AddonVisualPlan.build({ TextureImageId = "77" }, resolver)
+			local texturedMesh = recordingMesh()
+			local originalColor = mockColor3.fromRGB(180, 180, 180)
+			texturedMesh.Color = originalColor
+			assert(
+				AddonAppearance.applyKart(texturedMesh, texturedPlan, mockColor3, smooth),
+				"textured kart part returns true"
+			)
+			assert(texturedMesh.TextureID == "rbxassetid://77", "TextureID set for textured kart part")
+			assert(texturedMesh.Color == originalColor, "textured kart part Color stays untouched")
+
+			local vcolPlan =
+				AddonVisualPlan.build({ VertexColors = true, FlatR = 255, FlatG = 255, FlatB = 255 }, resolver)
+			local vcolMesh = recordingMesh()
+			assert(
+				not AddonAppearance.applyKart(vcolMesh, vcolPlan, mockColor3, smooth),
+				"vertex-colored kart part returns false"
+			)
+			assert(vcolMesh.TextureID == "", "untextured vertex-colored kart part clears TextureID")
+			assert(vcolMesh.Color == mockColor3.new(1, 1, 1), "vertex-colored kart part uses white multiplier")
+			assert(vcolMesh.Material == smooth, "vertex-colored kart part uses SmoothPlastic")
+
+			local darkPlan = AddonVisualPlan.build({ FlatR = 0, FlatG = 0, FlatB = 0 }, resolver)
+			local darkMesh = recordingMesh()
+			assert(
+				not AddonAppearance.applyKart(darkMesh, darkPlan, mockColor3, smooth),
+				"flat-colored kart part returns false"
+			)
+			assert(darkMesh.TextureID == "", "flat-colored kart part clears TextureID")
+			assert(
+				darkMesh.Color == mockColor3.fromRGB(0, 0, 0),
+				"flat-colored dark kart part stays black, never white"
+			)
+			assert(darkMesh.Material == smooth, "flat-colored kart part uses SmoothPlastic")
+		end,
+	},
 }

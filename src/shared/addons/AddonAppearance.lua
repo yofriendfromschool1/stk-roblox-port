@@ -28,4 +28,27 @@ function AddonAppearance.apply(mesh: any, plan: AddonVisualPlan.Plan, preBaked: 
 	return false
 end
 
+-- Applies a resolved AddonVisualPlan to a hydrated add-on kart MeshPart.
+-- Preserves TextureID when an Image is resolved; otherwise applies vertex-color white or flat RGB tint.
+-- Optional `color3` / `smoothMaterial` let headless Lune tests supply stand-ins for Roblox globals.
+function AddonAppearance.applyKart(mesh: any, plan: AddonVisualPlan.Plan, color3: any?, smoothMaterial: any?): boolean
+	mesh.TextureID = plan.imageUrl
+	if plan.imageUrl ~= "" then
+		return true
+	end
+	local c3 = color3 or Color3
+	local mat = if smoothMaterial ~= nil then smoothMaterial else Enum.Material.SmoothPlastic
+	if plan.vertexColors then
+		mesh.Color = c3.new(1, 1, 1)
+		mesh.Material = mat
+		return false
+	end
+	local flat = plan.flat
+	if flat ~= nil then
+		mesh.Color = c3.fromRGB(flat.r, flat.g, flat.b)
+		mesh.Material = mat
+	end
+	return false
+end
+
 return table.freeze(AddonAppearance)

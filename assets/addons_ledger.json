@@ -526,7 +526,8 @@
         "designer": "3DMish | From TysonTan's Images.",
         "license": "GPL-2.0+",
         "description": "Kiki, is krita's mascot."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_lava_claws",
@@ -654,7 +655,8 @@
         "designer": "Jean-Manuel Clémençon & Matthou",
         "license": "CC-BY-SA-4.0",
         "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_old_wilber",
@@ -958,7 +960,8 @@
         "designer": "derberg aka. bakaxcb",
         "license": "CC-BY-SA-4.0 + GPL-3.0",
         "description": "Ever wanted to play as a black hole? Now you can.\r\nIt's kawaii as well."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_tiny",

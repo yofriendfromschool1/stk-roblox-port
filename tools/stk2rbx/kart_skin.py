@@ -150,6 +150,7 @@ class JointTable:
     arm_of: list[int]
     local_of: list[int]
     bind_world: list["RigidWorld"]  # rigid (rotation, translation) world pose at the armature's bind frame, STK axes
+    skin_to_global: dict[int, int] = field(default_factory=dict)  # SPM vertex skin index -> JointTable global index
 
     @property
     def count(self) -> int:
@@ -167,22 +168,34 @@ def build_joint_table(arms: list[SpmArmature]) -> JointTable:
     arm_of: list[int] = []
     local_of: list[int] = []
     worlds: list[RigidWorld] = []
+    skin_to_global: dict[int, int] = {}
     for ai, arm in enumerate(arms):
+        table_base = len(names)
         bind = rigid_worlds(arm, interpolated_poses(arm, arm.bind_frame))
         for local, name in enumerate(arm.joint_names):
             names.append(name)
             p = arm.parents[local]
-            parents.append(-1 if p < 0 else arm.joint_offset + p)
+            parents.append(-1 if p < 0 else table_base + p)
             arm_of.append(ai)
             local_of.append(local)
             worlds.append(bind[local])
+        for local in range(arm.used_count):
+            skin_to_global[arm.joint_offset + local] = table_base + local
     seen: dict[str, int] = {}
     for i, n in enumerate(names):
         count = seen.get(n, 0)
         seen[n] = count + 1
         if count:
             names[i] = f"{n}~{count}"  # Roblox Bone names must be unique within a part's skeleton
-    return JointTable(arms=arms, names=names, parents=parents, arm_of=arm_of, local_of=local_of, bind_world=worlds)
+    return JointTable(
+        arms=arms,
+        names=names,
+        parents=parents,
+        arm_of=arm_of,
+        local_of=local_of,
+        bind_world=worlds,
+        skin_to_global=skin_to_global,
+    )
 
 
 def ancestors_closure(parents: list[int], used: set[int]) -> list[int]:
@@ -287,6 +300,10 @@ def analyze_rig(
         return None
     joints = build_joint_table(arms)
     sampler = SkinSampler(arms)
+    g_skin: list[SkinRow] = [
+        (tuple(joints.skin_to_global.get(j, -1) if w > 0.0 else -1 for j, w in zip(js, ws)), ws)
+        for js, ws in skin
+    ]
 
     probe: set[int] = set()
     for lo, hi in played_ranges(frames):
@@ -306,7 +323,8 @@ def analyze_rig(
         used: set[int] = set()
         moved: list[Vec3] = []
         for v in range(offset, offset + count):
-            jidx, weights = skin[v]
+            raw_jidx, raw_weights = skin[v]
+            jidx, weights = g_skin[v]
             for j, w in zip(jidx, weights):
                 if w >= MIN_INFLUENCE:
                     used.add(j)
@@ -315,7 +333,7 @@ def analyze_rig(
                         steer_weight += w
                     if any(tok in name for tok in CHASSIS_BONE_TOKENS):
                         chassis_weight += w
-            posed = [sampler.skin_vertex(mats[f], pos[v], jidx, weights) for f in probe_frames]
+            posed = [sampler.skin_vertex(mats[f], pos[v], raw_jidx, raw_weights) for f in probe_frames]
             lo = [min(p[i] for p in posed) for i in range(3)]
             hi = [max(p[i] for p in posed) for i in range(3)]
             if math.dist(lo, hi) > MOVING_DISTANCE_M:
@@ -335,7 +353,7 @@ def analyze_rig(
     return KartRig(
         kart_id=kart_id,
         joints=joints,
-        skin=skin,
+        skin=g_skin,
         positions_stk=pos,
         frames=frames,
         fps=fps,

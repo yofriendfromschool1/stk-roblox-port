@@ -20,7 +20,7 @@ OpenKart is an unofficial port of **SuperTuxKart (STK)** to Roblox. This documen
 | Commit subject | `Disable the donate button on mobile platforms` |
 | `CMakeLists.txt` `PROJECT_VERSION` | `1.5` |
 | Assets repository | `https://svn.code.sf.net/p/supertuxkart/code/stk-assets` (SVN, per `INSTALL.md`) |
-| Pinned assets SVN revision | `18627` (fetched `tracks/sandtrack` for the Month 1 `tools/stk2rbx` spike) |
+| Pinned assets SVN revision | `18627` (all official STK 1.5 tracks, arenas, soccer fields, and karts converted via `tools/stk2rbx`) |
 
 ### Rationale for Tag `1.5`
 - `1.5` is the latest stable release in the 1.x line (the final major 1.x release before *SuperTuxKart Evolution*).
@@ -42,7 +42,7 @@ Upstream repositories are kept **outside** `C:\dev\openkart` so that un-audited 
 | Repository | Local Path | Status | Clone / Checkout Command |
 |---|---|---|---|
 | `stk-code` (tag `1.5`) | `C:\dev\stk-code` | Checked out (shallow, detached HEAD at `1fb491f507216c5d181ccd85f29ff08eca003827`) | `git clone --depth 1 --branch 1.5 https://github.com/supertuxkart/stk-code.git C:\dev\stk-code` |
-| `stk-assets` (SVN) | `C:\dev\stk-assets` | Partial checkout (`tracks/sandtrack` at rev `18627` via `tools/stk2rbx fetch`) | `svn co https://svn.code.sf.net/p/supertuxkart/code/stk-assets C:\dev\stk-assets` |
+| `stk-assets` (SVN) | `C:\dev\stk-assets` | Checked out at rev `18627` (tracks, arenas, soccer fields, karts, textures, music) | `svn co https://svn.code.sf.net/p/supertuxkart/code/stk-assets C:\dev\stk-assets` |
 
 ### Metadata checkout for the track audit
 
@@ -63,7 +63,7 @@ Expected output: `1fb491f507216c5d181ccd85f29ff08eca003827` and `1.5`.
 
 - **Port status:** Unofficial port of SuperTuxKart.
 - **Roblox title `"SuperTuxKart"`:** **PENDING upstream permission.** GPLv3 grants copyright permissions, not trademark rights. Use the fallback title **`OpenKart`** everywhere on Roblox until written trademark permission is obtained and recorded here.
-- **Required attribution:** Upstream attribution and link (`https://supertuxkart.net/` and `https://github.com/supertuxkart/stk-code`) must be displayed both in-game (title/credits screen) and in this repository.
+- **Required attribution:** Plain-text upstream attribution in-game (no off-site URLs per Roblox ToS); full attribution + upstream link (`https://supertuxkart.net/` and `https://github.com/supertuxkart/stk-code`) in this repository.
 - **OpenKart license:** `GPL-3.0-or-later` (`LICENSE` at repo root; `-- SPDX-License-Identifier: GPL-3.0-or-later` on every source file). Never relicense.
 
 ---

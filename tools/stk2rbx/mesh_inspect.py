@@ -173,9 +173,9 @@ def parse_spm(path: Path) -> MeshAudit:
         materials: list[tuple[str, str]] = []
         for _ in range(mat_count):
             t1_len = _read_exact(f, 1)[0]
-            t1 = _read_exact(f, t1_len).decode("utf-8", errors="replace") if t1_len > 0 else ""
+            t1 = _read_exact(f, t1_len).split(b"\x00", 1)[0].decode("utf-8", errors="replace") if t1_len > 0 else ""
             t2_len = _read_exact(f, 1)[0]
-            t2 = _read_exact(f, t2_len).decode("utf-8", errors="replace") if t2_len > 0 else ""
+            t2 = _read_exact(f, t2_len).split(b"\x00", 1)[0].decode("utf-8", errors="replace") if t2_len > 0 else ""
             materials.append((t1, t2))
 
         sector_count = struct.unpack("<H", _read_exact(f, 2))[0]

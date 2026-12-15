@@ -26,11 +26,11 @@ from .spm_armature import (
     JointPose,
     Mat4,
     SpmArmature,
+    affine_inverse,
     mat_apply,
     mat_mul,
     pose_matrix,
     read_spm_armatures,
-    rigid_inverse,
 )
 
 Vec3 = tuple[float, float, float]
@@ -133,19 +133,19 @@ class SkinSampler:
 
     def __init__(self, arms: list[SpmArmature]):
         self.arms = arms
-        self.total = max(a.joint_offset + len(a.joint_names) for a in arms)
+        self.total = max((a.joint_offset + a.used_count for a in arms), default=0)
         self.bind = [_world_matrices(a, interpolated_poses(a, a.bind_frame)) for a in arms]
-        self.inv_bind = [[rigid_inverse(m) for m in w] for w in self.bind]
+        self.inv_bind = [[affine_inverse(m) for m in w] for w in self.bind]
         self.names = [""] * self.total
         for a in arms:
-            for local, name in enumerate(a.joint_names):
-                self.names[a.joint_offset + local] = name
+            for local in range(a.used_count):
+                self.names[a.joint_offset + local] = a.joint_names[local]
 
     def skin_matrices(self, frame: float) -> list[Optional[Mat4]]:
         out: list[Optional[Mat4]] = [None] * self.total
         for a, inv in zip(self.arms, self.inv_bind):
             world = _world_matrices(a, interpolated_poses(a, frame))
-            for local in range(len(world)):
+            for local in range(a.used_count):
                 out[a.joint_offset + local] = mat_mul(world[local], inv[local])
         return out
 

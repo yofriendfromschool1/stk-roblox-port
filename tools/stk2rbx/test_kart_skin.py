@@ -570,6 +570,73 @@ class MergedDriverSkin(unittest.TestCase):
         driver = text.split('["Driver"] = {')[1].split("}")[0]
         self.assertIn(head, [int(n) for n in driver.split(",")])
 
+    def test_multi_armature_skin_offset_uses_joints_used_not_joint_total(self) -> None:
+        import struct
+        from tools.stk2rbx.kart_anim import SkinSampler
+        from tools.stk2rbx.kart_skin import analyze_rig
+        from tools.stk2rbx.spm_armature import read_spm_armatures
+
+        def pack_lrs(loc: tuple[float, float, float], rot: tuple[float, float, float, float], scale: tuple[float, float, float]) -> bytes:
+            return struct.pack("<10f", *loc, *rot, *scale)
+
+        # Build a minimal 2-armature SPMA mesh:
+        #   Arm 0: joints_used=1, joint_total=2 (bind scale 0.6), frames 0 and 10
+        #   Arm 1: joints_used=1, joint_total=1 (bind scale 1.0), frames 0 and 10 (moves in clip)
+        #   10 vertices on submesh 0 bound to skin index 1 (= Arm 1 joint 0, NOT Arm 0's unused joint 1)
+        buf = bytearray()
+        buf += b"SP" + bytes([(1 << 3) | 1, 0])  # SPMA v1, flags=0
+        buf += struct.pack("<6f", -1.0, -1.0, -1.0, 1.0, 1.0, 1.0)
+        buf += struct.pack("<H", 1) + bytes([5]) + b"a.png" + bytes([0])
+        buf += struct.pack("<HH", 1, 1)  # 1 sector, 1 submesh
+        vc, ic = 10, 3
+        buf += struct.pack("<IIH", vc, ic, 0)
+        for v in range(vc):
+            buf += struct.pack("<3f", float(v) * 0.1, 0.0, 0.0)
+            buf += struct.pack("<ee", 0.0, 0.0)
+            buf += struct.pack("<4h", 1, -1, -1, -1)
+            buf += struct.pack("<4e", 1.0, 0.0, 0.0, 0.0)
+        buf += bytes([0, 1, 2])
+        # Armature header: 2 armatures, bind_frame=10
+        buf += struct.pack("<BH", 2, 10)
+        # Arm 0: used=1, total=2
+        buf += struct.pack("<HH", 1, 2)
+        for n in (b"Arm0Used", b"Arm0Unused"):
+            buf += bytes([len(n)]) + n
+        buf += pack_lrs((0, 0, 0), (0, 0, 0, 1), (0.6, 0.6, 0.6)) * 2
+        buf += struct.pack("<2h", -1, -1)
+        buf += struct.pack("<H", 2)
+        buf += struct.pack("<H", 0) + pack_lrs((0, 0, 0), (0, 0, 0, 1), (0.6, 0.6, 0.6)) * 2
+        buf += struct.pack("<H", 10) + pack_lrs((0, 0, 0), (0, 0, 0, 1), (0.6, 0.6, 0.6)) * 2
+        # Arm 1: used=1, total=1
+        buf += struct.pack("<HH", 1, 1)
+        buf += bytes([len(b"Arm1Joint")]) + b"Arm1Joint"
+        buf += pack_lrs((0, 0, 0), (0, 0, 0, 1), (1, 1, 1))
+        buf += struct.pack("<h", -1)
+        buf += struct.pack("<H", 2)
+        buf += struct.pack("<H", 0) + pack_lrs((0.2, 0.0, 0.0), (0, 0, 0, 1), (1, 1, 1))
+        buf += struct.pack("<H", 10) + pack_lrs((0.0, 0.0, 0.0), (0, 0, 0, 1), (1, 1, 1))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            kdir = Path(tmp)
+            spm = kdir / "test.spm"
+            spm.write_bytes(bytes(buf))
+            (kdir / "kart.xml").write_text(
+                '<kart name="T" version="3" model-file="test.spm"><animations left="0" straight="10" right="10"/></kart>',
+                encoding="utf-8",
+            )
+            arms = read_spm_armatures(spm)
+            self.assertEqual((arms[0].joint_offset, arms[0].used_count), (0, 1))
+            self.assertEqual((arms[1].joint_offset, arms[1].used_count), (1, 1))
+            sampler = SkinSampler(arms)
+            mats_bind = sampler.skin_matrices(10)
+            p_bind = sampler.skin_vertex(mats_bind, (0.5, 0.0, 0.0), (0, -1, -1, -1), (1.0, 0.0, 0.0, 0.0))
+            self.assertAlmostEqual(p_bind[0], 0.5, places=5)
+            rig = analyze_rig(kdir, "test.spm", "t", [vc], ["a.png"])
+            self.assertIsNotNone(rig)
+            assert rig is not None
+            self.assertTrue(rig.submeshes[0].rigged)
+            self.assertEqual([rig.joints.names[j] for j in rig.submeshes[0].used_joints], ["Arm1Joint"])
+
 
 if __name__ == "__main__":
     unittest.main()

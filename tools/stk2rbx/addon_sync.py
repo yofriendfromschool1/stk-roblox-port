@@ -1122,7 +1122,7 @@ def convert_addon_zip(
         root, root_kind = find_addon_root(extract_dir)
         if root_kind == "kart":
             res.kind = "kart"
-            res.metadata = _convert_kart(root, addon, res, work_dir)
+            res.metadata = _convert_kart(root, addon, res, work_dir, repo_root=repo_root)
         else:
             _convert_track(root, addon, work_dir, repo_root, load_music_ids(repo_root), res)
         res.metadata = scrub_urls(res.metadata)
@@ -1159,6 +1159,18 @@ def load_base_texture_ids(repo_root: Path) -> dict[str, str]:
             m = re.fullmatch(r"(?:rbxassetid://)?(\d+)", str(ref).strip())
             if m:
                 out.setdefault(str(name).lower(), m.group(1))
+    for ledger in sorted((repo_root / "assets" / "karts").glob("*/roblox_assets.json")):
+        try:
+            doc = json.loads(ledger.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for name, ref in (doc.get("textures") or {}).items():
+            low = str(name).lower()
+            if not low.startswith(("cc0_", "stk")):
+                continue
+            m = re.fullmatch(r"(?:rbxassetid://)?(\d+)", str(ref).strip())
+            if m:
+                out.setdefault(low, m.group(1))
     return out
 
 
@@ -1344,6 +1356,30 @@ def hidden_reason(tex_name: str, tex_path: Optional[Path]) -> str:
     return ""
 
 
+def _resolve_unbundled_substitute(
+    tex_name: str, root: Path, base_ids: dict[str, str], res: "ConversionResult"
+) -> tuple[str, bool, str]:
+    """CC0 stand-in for an ungranted stock texture -> (tex_name, bundled, base_id); unchanged when none applies."""
+    key = tex_name.lower()
+    if key == "stktex_generic_wooda.png":
+        wood = base_ids.get(WOOD_SUBSTITUTE_NAME, "")
+        return (tex_name, False, wood) if wood else (tex_name, False, "")
+    spec = UNGRANTED_STOCK_SUBSTITUTES.get(key)
+    if spec is None:
+        return tex_name, False, ""
+    from .substitute_textures import SUBSTITUTE_SIZE, render_substitute, write_png
+
+    name, kind, seed, base = spec
+    res.warnings.append(f"CC0 substitute {name} used for ungranted stock texture {tex_name}")
+    known = base_ids.get(name, "")
+    if known:
+        return tex_name, False, known
+    out = root / name
+    if not out.is_file():
+        write_png(out, SUBSTITUTE_SIZE, SUBSTITUTE_SIZE, render_substitute(kind, seed, base))
+    return name, True, ""
+
+
 class VisualContext:
     """Per-add-on lookups shared by every visual placeholder the converter creates."""
 
@@ -1378,25 +1414,7 @@ class VisualContext:
         return None
 
     def _substitute(self, tex_name: str) -> tuple[str, bool, str]:
-        """CC0 stand-in for an ungranted stock texture -> (tex_name, bundled, base_id); unchanged when none applies."""
-        key = tex_name.lower()
-        if key == "stktex_generic_wooda.png":
-            wood = self.base_ids.get(WOOD_SUBSTITUTE_NAME, "")
-            return (tex_name, False, wood) if wood else (tex_name, False, "")
-        spec = UNGRANTED_STOCK_SUBSTITUTES.get(key)
-        if spec is None:
-            return tex_name, False, ""
-        from .substitute_textures import SUBSTITUTE_SIZE, render_substitute, write_png
-
-        name, kind, seed, base = spec
-        self.res.warnings.append(f"CC0 substitute {name} used for ungranted stock texture {tex_name}")
-        known = self.base_ids.get(name, "")
-        if known:
-            return tex_name, False, known
-        out = self.root / name
-        if not out.is_file():
-            write_png(out, SUBSTITUTE_SIZE, SUBSTITUTE_SIZE, render_substitute(kind, seed, base))
-        return name, True, ""
+        return _resolve_unbundled_substitute(tex_name, self.root, self.base_ids, self.res)
 
     def add(
         self,
@@ -1540,8 +1558,12 @@ def _kart_hitbox(report: dict[str, Any]) -> dict[str, float]:
     return {"width": width, "height": height, "length": length, "cogShiftY": round(cog, 4)}
 
 
-def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> None:
+def _kart_visuals(
+    root: Path, report: dict[str, Any], res: ConversionResult, repo_root: Path = REPO_ROOT
+) -> None:
     """One placeholder per body sub-mesh, the driver and each wheel; AddonService rebuilds a kart template from them."""
+    base_ids = load_base_texture_ids(repo_root)
+    untextured: set[str] = set()
 
     # Rigid-fit driver / steering animation (kart_anim.py): each animated part is tagged with its group and the
     # first one carries the compact sample table, since an add-on kart has no generated KartAnimData module.
@@ -1577,9 +1599,20 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
             "LocalPosZ": entry["world_center_studs"][2],
         }
         attrs.update(extra or {})
-        if entry.get("vertex_colors"):
+        bundled = bool(texture) and (root / texture).is_file()
+        base_id = "" if bundled or not texture else base_ids.get(texture.lower(), "")
+        if texture and not bundled and not base_id:
+            texture, bundled, base_id = _resolve_unbundled_substitute(texture, root, base_ids, res)
+        if base_id:
+            attrs["TextureImageId"] = base_id
+        elif entry.get("vertex_colors"):
             attrs["VertexColors"] = True  # the mesh carries its own colours: white leaves them as painted
             attrs["FlatR"] = attrs["FlatG"] = attrs["FlatB"] = 255
+        elif not bundled:
+            rgb = entry.get("vertex_color_rgb") or FLAT_FALLBACK_RGB
+            attrs["FlatR"], attrs["FlatG"], attrs["FlatB"] = (int(c) for c in rgb)
+            if texture:
+                untextured.add(texture)
         if name in anim_group_of and anim_json:
             attrs["KartAnimGroup"] = anim_group_of[name]
             if name == anim_json_part:
@@ -1596,13 +1629,13 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
                 "orient": flip_y180_mat3() if ADDON_IMPORT_FLIP_Y180 else IDENTITY_MAT3,
                 "size": entry["size_studs"],
                 "triangles": int(entry.get("triangle_count") or 0),
-                "texture": texture,
+                "texture": texture if bundled else "",
                 "attrs": attrs,
             }
         )
         if glb:
             res.glbs[name] = str(Path(report["assembly_glb"]).parent / glb)
-        if texture and (root / texture).is_file():
+        if bundled:
             res.textures.append(str(root / texture))
 
     for part in report.get("parts", []):
@@ -1629,6 +1662,10 @@ def _kart_visuals(root: Path, report: dict[str, Any], res: ConversionResult) -> 
         else:
             tex = part["materials"][0] if part.get("materials") else ""
             add(part["node_name"], "driver", part, tex)
+    if untextured:
+        res.warnings.append(
+            "stock textures with no uploaded copy (flat tint used): " + ", ".join(sorted(untextured)[:8])
+        )
     res.textures = sorted(set(res.textures))
 
 
@@ -1646,7 +1683,9 @@ def lift_to_wheel_clearance(visuals: list[dict[str, Any]]) -> float:
     return lift
 
 
-def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_dir: Optional[Path] = None) -> dict[str, Any]:
+def _convert_kart(
+    root: Path, addon: OnlineAddon, res: ConversionResult, work_dir: Optional[Path] = None, repo_root: Path = REPO_ROOT
+) -> dict[str, Any]:
     from .kart_emit import convert_kart
 
     kart = ET.parse(root / "kart.xml").getroot()
@@ -1672,7 +1711,7 @@ def _convert_kart(root: Path, addon: OnlineAddon, res: ConversionResult, work_di
         max_triangles=MAX_MESH_TRIANGLES,
         keep_untextured=True,
     )
-    _kart_visuals(root, report, res)
+    _kart_visuals(root, report, res, repo_root=repo_root)
     if addon.id in ADDON_WHEEL_CLEARANCE:
         lift_to_wheel_clearance(res.visuals)
     validate_visual_limits(res)

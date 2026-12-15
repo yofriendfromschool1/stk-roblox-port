@@ -325,3 +325,10 @@ The client names which stored ghosts to race; `AchievementService.onRaceStart` r
 - **Tutorial:** converted from `tracks/tutorial` instead of running on Hacienda with invented objectives. Internal tracks go in `TrackIndex.hidden`: loadable by id, listed nowhere.
 - **Rankings vs Highscores:** Rankings stays the online leaderboard; Highscores is the player's own best times, stored server-side per player.
 - **Gold driver:** the two time-trial ghosts must belong to two different drivers; your own global ghost and personal best are one.
+
+## 50. Wave 5 add-on kart export and hydration fixes (`kart_emit`, `spm_armature`, `kart_skin`, `addon_sync`, `AddonAppearance`)
+
+- **Speed-weighted object transforms (`kart_emit.py`):** `<speed-weighted-objects>` now apply `scale` and `rotation` (`lm * rm * sm`, `kart_model.cpp:L852-L860`), fixing oversized `gear.spm` parts on `kiki--cyber-squirrel-`.
+- **Multi-armature `joints_used` & bind scale (`spm_armature.py`, `kart_anim.py`, `kart_skin.py`):** `SpmArmature.joint_offset` accumulates `joints_used` rather than `joint_total` (`sp_mesh_loader.cpp:L710-L725`), `SkinSampler` uses `affine_inverse` for scaled bind matrices, and `analyze_rig` maps vertex skin indices through `JointTable.skin_to_global`.
+- **NUL-trimmed SPM texture names & shared base-STK/CC0 reuse (`kart_emit.py`, `mesh_inspect.py`, `addon_sync.py`):** `.spm` material strings stop at the first NUL byte while preserving UV flags (`the-black-hole` `hole.png`), `load_base_texture_ids` includes shared `cc0_*`/`stk*` kart textures, and multi-texture add-on wheels split per material around `wheel_pivot_studs` (`old-car`).
+- **Kart flat/vertex color hydration (`AddonAppearance.applyKart`, `AddonService.lua`):** untextured add-on kart meshes apply `VertexColors` white or `FlatR/G/B` `SmoothPlastic` without resetting textured parts.

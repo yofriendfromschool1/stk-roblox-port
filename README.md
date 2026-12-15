@@ -16,10 +16,10 @@
 OpenKart is **live on Roblox** and in the post-launch playtesting stage. Shipped so far:
 
 - **Content:** all official SuperTuxKart 1.5 racing tracks, battle arenas, soccer fields and characters, converted offline by `tools/stk2rbx`.
-- **Game modes:** Normal Race, Time Trial (with ghost replays), Follow the Leader, Grand Prix, Easter Egg Hunt, Battle (3 Strikes / Free-For-All), Capture the Flag, Soccer (with ball cam) and Ranked / multiplayer lobbies with vote fast-start, live join and spectating.
-- **Official Add-Ons:** a weekly sync checks the official STK catalog and opens a staging PR; a maintainer reviews licenses and textures and adds the id to `assets/addons_allowlist.json` (manual ToS/license gate); Open Cloud then publishes the add-on and servers hydrate it at runtime from the in-game Add-Ons browser, with alpha transparency, UV-scrolling banners, add-on zipper pads, animated props and `.spm` karts. Currently allowlisted: `altura-geohatia` (track), `advanced-course` (soccer), `battle-island--redesign-` (battle arena) and `ancestral-wilber` (kart). Details: [docs/addons-setup.md](docs/addons-setup.md).
-- **Achievements & Roblox Badges:** 23 in-game achievements (the official STK set plus OpenKart cup trophies and milestones). 22 of them map to Roblox Badges through `src/shared/achievements/BadgeConfig.lua`; **5 badge ids are wired so far**, the rest roll out at Roblox's free 5-per-day quota. Players who already earned an achievement receive newly wired badges retroactively on their next join. The checklist is generated: [docs/roblox-badges-checklist.md](docs/roblox-badges-checklist.md).
-- **Player display:** HUD, leaderboards and lobbies show the Roblox **username** (`player.Name`), not the display name.
+- **Game modes:** Normal Race, Time Trial (with ghost replays and server-side ghost anti-spoofing), Follow the Leader, Grand Prix, Easter Egg Hunt, Battle (3 Strikes / Free-For-All), Capture the Flag, Soccer (with ball cam and negative-friction arenas), interactive **STK Tutorial** (`Pidgin`), and Ranked / multiplayer lobbies with vote fast-start, live join, spectating, and AFK lobby kick.
+- **Official Add-Ons:** **71 live add-ons** across Waves 1–5 (**21 racing tracks, 7 battle arenas, 7 soccer fields, and 36 karts**) published via Open Cloud and hydrated at runtime from the DataStore catalog + `AddonCatalogFallback.lua`. A weekly sync checks the official STK catalog and opens a staging PR; a maintainer reviews licenses and textures and adds the id to `assets/addons_allowlist.json` (manual ToS/license gate); Open Cloud then publishes the add-on with alpha transparency, UV-scrolling banners, add-on zipper pads, animated props, and `.spm` karts. Details: [docs/addons-setup.md](docs/addons-setup.md).
+- **Achievements & Roblox Badges:** 23 in-game achievements (the official STK set plus OpenKart cup trophies and milestones). **All 22 badgeable achievements** are wired to real Roblox Badge IDs under Universe `10778819290` in `src/shared/achievements/BadgeConfig.lua` and active in-game (retroactive sync on join). The checklist is generated: [docs/roblox-badges-checklist.md](docs/roblox-badges-checklist.md).
+- **UI & presentation:** STK-style boot kart-showcase loading screen, Main Menu with square Add-Ons tile, separate local **Highscores** (`OpenKartHighscores_v1`) and global **Rankings** (Glicko-like Top 50), 6-tab **Help** screen, **FOV slider** (60–110°), **weather particles**, upright pickup respawn holograms, and **username-first** (`player.Name`) player display.
 - **Graphics:** optional real-time shadows, with track ambient scaled so shadowed scenes stay readable.
 - **Input:** keyboard, gamepad and touch (tilt or on-screen wheel) controls.
 
@@ -50,19 +50,18 @@ Things may still be buggy, more playtesting is needed, and **contributors are we
 
 ### Next / upcoming
 1. **Public playtesting & bug hunting:** recruit more testers to catch gameplay, physics, networking and mobile/gamepad edge cases, and reach Roblox's threshold of 100 highly engaged 16+ players to unlock **Kids & Select**, which opens OpenKart to under-16 and unverified accounts.
-2. **Full Roblox Badge rollout (5/day):** create and wire the remaining 17 of the 22 Roblox badges in `BadgeConfig.lua` at Roblox's free 5-badges-per-day quota (ids 6-9, 11, 12, the four cup trophies, First Win, Online Ranked Debut, Soccer Hat-Trick, Flag Capture, Ghost Beater, Battle Victor and Platinum Master).
-3. **Expand ToS-compliant official STK Add-Ons:** review licenses and textures across the official catalog and progressively allowlist more IP-clean tracks, karts, battle arenas and soccer fields.
-4. **Ongoing polish** (open items logged as "Pending" in [docs/divergences.md](docs/divergences.md)): `CM_FALLING`, close-up and leader camera modes, per-class explosion duration, basketball expiry blast, reverse race mode, lightning/weather effects, texture scrolling on solid add-on objects, and the Story mode / overworld, tutorials and challenges that are intentionally out of scope for now.
+2. **Expand ToS-compliant official STK Add-Ons:** continue reviewing licenses and textures across the official catalog and progressively allowlist more IP-clean tracks, karts, battle arenas and soccer fields beyond the current 71 live add-ons.
+3. **Ongoing polish** (open items logged as "Pending" in [docs/divergences.md](docs/divergences.md)): `CM_FALLING`, close-up and leader camera modes, per-class explosion duration, basketball expiry blast, reverse race mode, lightning/weather sound, texture scrolling on solid add-on objects, and Story mode / overworld / challenges that remain out of scope for now.
 
 ### Shipped
-- Kart solver, drift/skid tiers, slipstream, items and attachments, STK camera, AI karts with difficulty levels
-- All official tracks, characters, battle arenas and soccer fields
-- Race modes: Normal Race, Time Trial + ghosts, Follow the Leader, Grand Prix, Easter Egg Hunt, Battle, Capture the Flag, Soccer
-- Server-authoritative netcode, ranked lobbies and leaderboard, vote fast-start, live join and spectating
-- Music and sound effects, responsive HUD/menus, touch and gamepad controls
-- Official Add-Ons pipeline (weekly sync, Open Cloud publishing, runtime hydration) with four add-ons live
-- Achievements, cup trophies and Roblox Badge sync (5 of 22 badges wired)
-- Username-first player display and real-time shadows
+- Kart solver, drift/skid tiers, slipstream, items and attachments, STK camera, FOV slider, AI karts with difficulty levels
+- All official tracks, characters, battle arenas, soccer fields, and the interactive **STK Tutorial** (`Pidgin`)
+- Race modes: Normal Race, Time Trial + ghosts (with server-side anti-spoofing), Follow the Leader, Grand Prix, Easter Egg Hunt, Battle, Capture the Flag, Soccer (including negative-friction arenas)
+- Server-authoritative netcode, ranked lobbies and global **Rankings**, separate local **Highscores**, vote fast-start, live join, spectating, and AFK lobby kick
+- Music and sound effects, responsive HUD/menus (boot kart-showcase loading screen, Main Menu with square Add-Ons tile, 6-tab Help screen), touch and gamepad controls
+- Official Add-Ons pipeline (weekly sync, Open Cloud publishing, runtime hydration) with **71 live add-ons** across Waves 1–5 (21 tracks, 7 arenas, 7 soccer fields, 36 karts)
+- Achievements, cup trophies and **all 22/22 Roblox Badges** wired under Universe `10778819290`
+- Username-first player display, weather particles, upright pickup respawn holograms, and real-time shadows
 
 ---
 

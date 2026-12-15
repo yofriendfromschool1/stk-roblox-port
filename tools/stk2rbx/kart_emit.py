@@ -513,16 +513,20 @@ def read_spm_mesh(spm_path: Path) -> SpmMeshData:
     mat_count = struct.unpack_from("<H", data, off)[0]
     off += 2
     materials: list[tuple[str, str]] = []
+    raw_uv_flags: list[tuple[bool, bool]] = []
     for _ in range(mat_count):
         l1 = data[off]
         off += 1
-        t1 = data[off : off + l1].decode("utf-8", errors="replace") if l1 > 0 else ""
+        raw1 = data[off : off + l1] if l1 > 0 else b""
+        t1 = raw1.split(b"\x00", 1)[0].decode("utf-8", errors="replace") if l1 > 0 else ""
         off += l1
         l2 = data[off]
         off += 1
-        t2 = data[off : off + l2].decode("utf-8", errors="replace") if l2 > 0 else ""
+        raw2 = data[off : off + l2] if l2 > 0 else b""
+        t2 = raw2.split(b"\x00", 1)[0].decode("utf-8", errors="replace") if l2 > 0 else ""
         off += l2
         materials.append((t1, t2))
+        raw_uv_flags.append((l1 > 0, l2 > 0))
 
     sector_count = struct.unpack_from("<H", data, off)[0]
     off += 2
@@ -537,8 +541,7 @@ def read_spm_mesh(spm_path: Path) -> SpmMeshData:
             if mat_id >= len(materials):
                 raise ValueError(f"{spm_path.name}: invalid material id {mat_id}")
             tex1, tex2 = materials[mat_id]
-            uv_one = len(tex1) > 0
-            uv_two = len(tex2) > 0
+            uv_one, uv_two = raw_uv_flags[mat_id]
 
             positions: list[Vec3] = []
             normals: list[Vec3] = []
@@ -974,6 +977,18 @@ def _split_body_and_driver(
     if not body and driver:
         return driver, []
     return body, driver
+
+
+def _mean_vcolor_rgb(vcolors: Optional[list[tuple[int, int, int]]]) -> Optional[list[int]]:
+    if not vcolors:
+        return None
+    n = len(vcolors)
+    r = round(sum(c[0] for c in vcolors) / n)
+    g = round(sum(c[1] for c in vcolors) / n)
+    b = round(sum(c[2] for c in vcolors) / n)
+    if (r, g, b) == (255, 255, 255):
+        return None
+    return [max(0, min(255, r)), max(0, min(255, g)), max(0, min(255, b))]
 
 
 def _part_metrics(submeshes: list[RbxSubmeshGeom], origin_studs: Vec3 = (0.0, 0.0, 0.0)) -> dict[str, Any]:
@@ -1481,16 +1496,17 @@ def convert_kart(
     materials: list[MaterialData] = parse_materials_xml(materials_path) if materials_path.exists() else []
 
     main_spm = read_spm_mesh(kart_dir / spec.model_file)
-    main_rbx_subs = [
-        convert_kart_submesh(s, keep_untextured)
-        for s in main_spm.submeshes
-        if not is_omitted_submesh(s, keep_untextured)
-    ]
+    kept_main_spms = [s for s in main_spm.submeshes if not is_omitted_submesh(s, keep_untextured)]
+    main_rbx_subs = [convert_kart_submesh(s, keep_untextured) for s in kept_main_spms]
     src_texture_of: dict[int, str] = {}
-    for sub in main_rbx_subs:
+    vcolor_rgb_of: dict[int, list[int]] = {}
+    for s, sub in zip(kept_main_spms, main_rbx_subs):
         verify_submesh_outward_winding(sub)
         src_texture_of[id(sub)] = sub.texture_1
         sub.texture_1 = resolve_kart_texture_name(sub.texture_1)
+        mean_rgb = _mean_vcolor_rgb(s.vcolors_srgb)
+        if mean_rgb is not None:
+            vcolor_rgb_of[id(sub)] = mean_rgb
 
     # Rigid-fit driver / steering-wheel animation tables (kart_anim.py); metadata only, meshes stay static.
     anim_analysis = kart_anim_for_report(kart_dir, spec.model_file, [len(s.positions_stk) for s in main_spm.submeshes])
@@ -1503,6 +1519,7 @@ def convert_kart(
                 anim_group_of[id(sub)] = group_by_index[orig_index]
 
     # Also include structural speed-weighted objects (e.g. Gnu carpet, Xue propeller, Kiki tail, Sara rail)
+    # Upstream: src/karts/kart_model.cpp:L852-L860 (obj.m_location = lm * rm * sm)
     root_xml = ET.parse(kart_dir / "kart.xml").getroot()
     swo_el = root_xml.find("speed-weighted-objects")
     if swo_el is not None:
@@ -1512,19 +1529,52 @@ def convert_kart(
                 continue
             swo_spm = read_spm_mesh(kart_dir / swo_model)
             pos_m = _parse_vec3(obj_el.get("position"))
+            rot_deg = _parse_vec3(obj_el.get("rotation"))
+            scale = _parse_vec3(obj_el.get("scale"), (1.0, 1.0, 1.0))
             off_rbx = stk_to_rbx_pos(*pos_m)
+            rmat = stk_hpr_to_rbx_matrix(*rot_deg)
+            sx, sy, sz = scale
+            has_scale = any(abs(c - 1.0) > 1e-6 for c in scale)
+            has_rot = any(abs(c) > 1e-6 for c in rot_deg)
+            has_trans = any(abs(v) > 1e-6 for v in off_rbx)
+            inv_sx = 1.0 / sx if abs(sx) >= 1e-9 else 1.0
+            inv_sy = 1.0 / sy if abs(sy) >= 1e-9 else 1.0
+            inv_sz = 1.0 / sz if abs(sz) >= 1e-9 else 1.0
             for s in swo_spm.submeshes:
                 if is_omitted_submesh(s, keep_untextured):
                     continue
                 rsub = convert_kart_submesh(s, keep_untextured)
-                verify_submesh_outward_winding(rsub)
                 rsub.texture_1 = resolve_kart_texture_name(rsub.texture_1)
-                if any(abs(v) > 1e-6 for v in off_rbx):
-                    rsub.positions_studs = [
-                        (p[0] + off_rbx[0], p[1] + off_rbx[1], p[2] + off_rbx[2])
-                        for p in rsub.positions_studs
-                    ]
+                mean_rgb = _mean_vcolor_rgb(s.vcolors_srgb)
+                if mean_rgb is not None:
+                    vcolor_rgb_of[id(rsub)] = mean_rgb
+                if has_scale or has_rot or has_trans:
+                    new_pos: list[Vec3] = []
+                    new_norm: list[Vec3] = []
+                    for (px, py, pz), (nx, ny, nz) in zip(rsub.positions_studs, rsub.normals_rbx):
+                        psx, psy, psz = px * sx, py * sy, pz * sz
+                        if has_rot:
+                            rx = rmat[0][0] * psx + rmat[0][1] * psy + rmat[0][2] * psz
+                            ry = rmat[1][0] * psx + rmat[1][1] * psy + rmat[1][2] * psz
+                            rz = rmat[2][0] * psx + rmat[2][1] * psy + rmat[2][2] * psz
+                        else:
+                            rx, ry, rz = psx, psy, psz
+                        new_pos.append((rx + off_rbx[0], ry + off_rbx[1], rz + off_rbx[2]))
+                        snx, sny, snz = nx * inv_sx, ny * inv_sy, nz * inv_sz
+                        if has_rot:
+                            rnx = rmat[0][0] * snx + rmat[0][1] * sny + rmat[0][2] * snz
+                            rny = rmat[1][0] * snx + rmat[1][1] * sny + rmat[1][2] * snz
+                            rnz = rmat[2][0] * snx + rmat[2][1] * sny + rmat[2][2] * snz
+                        else:
+                            rnx, rny, rnz = snx, sny, snz
+                        nlen = math.sqrt(rnx * rnx + rny * rny + rnz * rnz)
+                        new_norm.append((rnx / nlen, rny / nlen, rnz / nlen) if nlen > 1e-9 else (0.0, 1.0, 0.0))
+                    rsub.positions_studs = new_pos
+                    rsub.normals_rbx = new_norm
+                    if sx * sy * sz < 0.0:
+                        rsub.indices_rbx = flip_triangle_winding(rsub.indices_rbx)
                     rsub.bbox_min_studs, rsub.bbox_max_studs = _bbox_from_points(rsub.positions_studs)
+                verify_submesh_outward_winding(rsub)
                 main_rbx_subs.append(rsub)
 
     # Skeletal rig: which submeshes of the SPMA mesh move in a played clip (kart_skin.analyze_rig).
@@ -1631,6 +1681,8 @@ def convert_kart(
                 sp_m["texture_1"] = sub.texture_1
                 if chunk.colors is not None:
                     sp_m["vertex_colors"] = True  # painted into the glb (COLOR_0)
+                elif id(sub) in vcolor_rgb_of:
+                    sp_m["vertex_color_rgb"] = vcolor_rgb_of[id(sub)]
                 treatment = kart_part_treatment(
                     kart_id,
                     kart_dir,
@@ -1690,12 +1742,19 @@ def convert_kart(
         # The textured ones come first, so they keep the slot's name.
         textured = [s for s in w_subs if s.colors is None]
         painted = [s for s in w_subs if s.colors is not None]
-        bins = [
-            b
-            for group in (textured, painted)
-            if group
-            for b in (partition_by_material(group, max_triangles) if max_triangles is not None else [group])
-        ]
+        if max_triangles is not None and len({s.texture_1 for s in textured}) > 1:
+            bins = [
+                [piece]
+                for sub in merge_by_texture(textured)
+                for piece in split_by_triangle_limit(sub, max_triangles)
+            ] + (partition_by_material(painted, max_triangles) if painted else [])
+        else:
+            bins = [
+                b
+                for group in (textured, painted)
+                if group
+                for b in (partition_by_material(group, max_triangles) if max_triangles is not None else [group])
+            ]
         for n, subs in enumerate(bins):
             # The first chunk keeps the slot's name (KartPresentation looks wheels up by it).
             name = w.node_name if n == 0 else f"{w.node_name}_p{n}"

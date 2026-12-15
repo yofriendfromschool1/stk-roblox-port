@@ -2751,6 +2751,165 @@ class WaveThreePlaytestFixes(unittest.TestCase):
         self.assertAlmostEqual(visuals[0]["attrs"]["WheelOriginY"], 0.0746 + lift)
         self.assertEqual(a.lift_to_wheel_clearance(visuals), 0.0, "already clear: nothing moves")
 
+    def test_nul_padded_spm_texture_is_trimmed_and_uploaded(self) -> None:
+        from tools.stk2rbx.kart_emit import read_spm_mesh
+        from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "blackhole"
+            root.mkdir()
+            (root / "kart.xml").write_text(
+                '<kart name="The Black Hole" version="3" model-file="hole.spm" type="heavy" rgb="0 0 0"/>',
+                encoding="utf-8",
+            )
+            verts, idxs = build_box_geometry((0.0, 0.1, 0.0), (0.6, 0.05, 0.6))
+            spm_path = root / "hole.spm"
+            write_spmn(spm_path, [SpmSubmesh("hole.png", verts, idxs)])
+            raw = spm_path.read_bytes()
+            # Replace b"\x08hole.png" with b"\x0chole.png\x00\x00\x00\x00" (NUL-padded C string inside SPM)
+            patched = raw.replace(b"\x08hole.png", b"\x0chole.png\x00\x00\x00\x00", 1)
+            self.assertNotEqual(raw, patched)
+            spm_path.write_bytes(patched)
+            (root / "hole.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            parsed_spm = read_spm_mesh(spm_path)
+            self.assertEqual(parsed_spm.submeshes[0].texture_1, "hole.png")
+            zpath = Path(tmp) / "hole.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                for f in root.iterdir():
+                    zf.write(f, f"hole/{f.name}")
+            addon = a.OnlineAddon(
+                id="the-black-hole", type="kart", name="The Black Hole", designer="d",
+                revision=1, format=1, file="", icon="", status=a.AS_APPROVED | a.AS_LATEST,
+                license="CC-BY-SA-4.0", description="", size=1,
+            )
+            res = a.convert_addon_zip(zpath, addon, Path(tmp) / "work", repo_root=REPO)
+            self.assertTrue(res.ok, res.error)
+            self.assertEqual([Path(t).name for t in res.textures], ["hole.png"])
+            rbxmx = a.emit_addon_rbxmx(res, addon, {"textures": {"hole.png": "999001"}, "meshes": {"Body_0": "999002"}})
+            import base64
+            import xml.etree.ElementTree as ET
+
+            root_xml = ET.fromstring(rbxmx)
+            attrs_b64 = root_xml.find(".//Item[@class='Part']/Properties/BinaryString[@name='AttributesSerialize']").text
+            attrs_raw = base64.b64decode(attrs_b64)
+            self.assertIn(b"hole.png", attrs_raw)
+            self.assertIn(b"999001", attrs_raw)
+
+    def test_addon_kart_reuses_base_and_cc0_textures_and_splits_multi_texture_wheels(self) -> None:
+        from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "oldcar"
+            root.mkdir()
+            (root / "kart.xml").write_text(
+                '<kart name="Old car" version="3" model-file="old.spm" type="heavy">'
+                "<wheels>"
+                '<front-left position="-0.23 0.08 0.41" model="wl.spm"/>'
+                '<front-right position="0.23 0.08 0.41" model="wl.spm"/>'
+                '<rear-left position="-0.23 0.08 -0.42" model="wl.spm"/>'
+                '<rear-right position="0.23 0.08 -0.42" model="wl.spm"/>'
+                "</wheels></kart>",
+                encoding="utf-8",
+            )
+            body = [
+                SpmSubmesh("stklib_oldcar_a.png", *build_box_geometry((0.0, 0.25, 0.0), (0.5, 0.3, 1.3))),
+                SpmSubmesh("stk_darkGrayMetal_a.png", *build_box_geometry((0.0, 0.1, 0.0), (0.5, 0.1, 1.0))),
+                SpmSubmesh("stk_headLight_a.png", *build_box_geometry((0.0, 0.2, 0.6), (0.4, 0.06, 0.02))),
+            ]
+            wheel = [
+                SpmSubmesh("stk_blueTurbine_a.png", *build_box_geometry((0.0, 0.0, 0.0), (0.01, 0.12, 0.12))),
+                SpmSubmesh("stk_greyMetal_a.png", *build_box_geometry((0.0, 0.0, 0.0), (0.02, 0.04, 0.04))),
+                SpmSubmesh("stkflag_leatherPatern_a.png", *build_box_geometry((0.0, 0.0, 0.0), (0.06, 0.17, 0.17))),
+            ]
+            write_spmn(root / "old.spm", body)
+            write_spmn(root / "wl.spm", wheel)
+            zpath = Path(tmp) / "old.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                for f in root.iterdir():
+                    zf.write(f, f"oldcar/{f.name}")
+            addon = a.OnlineAddon(
+                id="old-car", type="kart", name="Old car", designer="d",
+                revision=1, format=1, file="", icon="", status=a.AS_APPROVED | a.AS_LATEST,
+                license="CC-BY-SA-4.0", description="", size=1,
+            )
+            res = a.convert_addon_zip(zpath, addon, Path(tmp) / "work", repo_root=REPO)
+            self.assertTrue(res.ok, res.error)
+            self.assertEqual(res.warnings, [])
+            for v in res.visuals:
+                self.assertTrue(str(v["attrs"].get("TextureImageId", "")).isdigit(), f"{v['name']} missing TextureImageId")
+            fl = [v for v in res.visuals if v["attrs"].get("WheelSlot") == "front-left"]
+            self.assertEqual(len(fl), 3, "multi-texture wheel splits into 3 material chunks")
+            self.assertEqual(fl[0]["name"], "WheelFrontLeft")
+
+    def test_speed_weighted_object_applies_scale_and_rotation(self) -> None:
+        from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "kikiswo"
+            root.mkdir()
+            (root / "kart.xml").write_text(
+                '<kart name="Kiki" version="3" model-file="body.spm" type="medium">'
+                "<speed-weighted-objects>"
+                '<object position="0.23 0.22 -0.41" rotation="0 -165 90" scale="0.08 0.04 0.08" speed-factor="5" model="gear.spm"/>'
+                "</speed-weighted-objects></kart>",
+                encoding="utf-8",
+            )
+            write_spmn(root / "body.spm", [SpmSubmesh("kart.png", *build_box_geometry((0.0, 0.25, 0.0), (0.7, 0.4, 1.2)))])
+            write_spmn(root / "gear.spm", [SpmSubmesh("kart.png", *build_box_geometry((0.0, 0.0, 0.0), (1.6, 0.4, 1.6)))])
+            (root / "kart.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            zpath = Path(tmp) / "kiki.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                for f in root.iterdir():
+                    zf.write(f, f"kikiswo/{f.name}")
+            addon = a.OnlineAddon(
+                id="kiki-test", type="kart", name="Kiki", designer="d",
+                revision=1, format=1, file="", icon="", status=a.AS_APPROVED | a.AS_LATEST,
+                license="GPL-2.0+", description="", size=1,
+            )
+            res = a.convert_addon_zip(zpath, addon, Path(tmp) / "work", repo_root=REPO)
+            self.assertTrue(res.ok, res.error)
+            self.assertLess(res.metadata["kartData"]["dims"]["width"], 0.8)
+            gear = next(v for v in res.visuals if v["name"] == "Body_1")
+            self.assertLess(max(gear["size"]), 0.2)
+
+    @unittest.skipUnless(
+        (REPO / "build" / "wave5_preview" / "kiki--cyber-squirrel-" / "kiki--cyber-squirrel-.zip").is_file()
+        and (REPO / "build" / "wave5_preview" / "old-car" / "old-car.zip").is_file()
+        and (REPO / "build" / "wave5_preview" / "_dropped" / "the-black-hole" / "x").is_dir(),
+        "wave5_preview fixtures not present",
+    )
+    def test_wave5_preview_karts_convert_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            kiki_res = a.convert_addon_zip(
+                REPO / "build" / "wave5_preview" / "kiki--cyber-squirrel-" / "kiki--cyber-squirrel-.zip",
+                a.OnlineAddon(id="kiki--cyber-squirrel-", type="kart", name="Kiki", designer="d", revision=3, format=1, file="", icon="", status=a.AS_APPROVED | a.AS_LATEST, license="GPL-2.0+", description="", size=1),
+                Path(tmp) / "kiki",
+                repo_root=REPO,
+            )
+            self.assertTrue(kiki_res.ok, kiki_res.error)
+            self.assertLess(kiki_res.metadata["kartData"]["dims"]["width"], 0.8)
+
+            old_res = a.convert_addon_zip(
+                REPO / "build" / "wave5_preview" / "old-car" / "old-car.zip",
+                a.OnlineAddon(id="old-car", type="kart", name="Old car", designer="d", revision=1, format=1, file="", icon="", status=a.AS_APPROVED | a.AS_LATEST, license="CC-BY-SA-4.0", description="", size=1),
+                Path(tmp) / "old",
+                repo_root=REPO,
+            )
+            self.assertTrue(old_res.ok, old_res.error)
+            self.assertEqual(old_res.warnings, [])
+            for v in old_res.visuals:
+                self.assertTrue(str(v["attrs"].get("TextureImageId", "")).isdigit())
+
+            bh_res = a.ConversionResult(ok=False, addon_id="addon_the_black_hole", kind="kart", work_dir=tmp)
+            a._convert_kart(
+                REPO / "build" / "wave5_preview" / "_dropped" / "the-black-hole" / "x",
+                a.OnlineAddon(id="the-black-hole", type="kart", name="The Black Hole", designer="d", revision=1, format=1, file="", icon="", status=a.AS_APPROVED | a.AS_LATEST, license="CC-BY-SA-4.0", description="", size=1),
+                bh_res,
+                Path(tmp) / "bh",
+                repo_root=REPO,
+            )
+            self.assertEqual([Path(t).name for t in bh_res.textures], ["hole.png"])
+
 
 if __name__ == "__main__":
     unittest.main()

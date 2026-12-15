@@ -87,7 +87,8 @@ rest follow on the next run.
 
 ## Currently allowlisted
 
-`altura-geohatia` (track), `advanced-course` (soccer), `battle-island--redesign-` (battle arena) and
-`ancestral-wilber` (kart); see `assets/addons_allowlist.json` and the generated `assets/addons_catalog.json`.
-Rejected in review: `among-us`, `car-park`, `casino-city` (blocklist), `linux-mint-soccer` (logo modelled into the
-field) and `alternative-tux` (legacy `.b3d`).
+**71 live add-ons** across Waves 1–5 (**21 racing tracks, 7 battle arenas, 7 soccer fields, and 36 karts**); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
+
+Add-on karts support shared base-STK / CC0 texture reuse (`load_base_texture_ids`), multi-texture wheel splitting, `<speed-weighted-objects>` scale/rotation transforms, multi-armature `joints_used` skinning, NUL-trimmed `.spm` texture names, and flat/vertex-color hydration (`AddonAppearance.applyKart`).
+
+Rejected in review: `among-us`, `car-park`, `casino-city` (blocklist), `linux-mint-soccer` (logo modelled into the field) and `alternative-tux` (legacy `.b3d`).

@@ -35,9 +35,14 @@ class SpmArmature:
     # One entry per vertex in file order: (joint indices, weights).
     vertex_skin: list[tuple[tuple[int, ...], tuple[float, ...]]] = field(default_factory=list)
     vertex_positions: list[tuple[float, float, float]] = field(default_factory=list)
-    # Index of this armature's first joint in the mesh-wide joint numbering used by `vertex_skin`
-    # (sp_mesh_loader.cpp:L296-L300 numbers the joints of every armature consecutively). `parents` stay local.
+    # Skin-index offset of this armature's first joint in `vertex_skin`
+    # (sp_mesh_loader.cpp:L710-L725 accumulates `m_joint_used`, not `joint_total`). `parents` stay local.
     joint_offset: int = 0
+    joints_used: int = -1
+
+    @property
+    def used_count(self) -> int:
+        return len(self.joint_names) if self.joints_used < 0 else self.joints_used
 
 
 def read_spm_armature(path: Path) -> SpmArmature:
@@ -112,7 +117,7 @@ def read_spm_armatures(path: Path) -> list[SpmArmature]:
     armatures: list[SpmArmature] = []
     joint_offset = 0
     for _ in range(armature_count):
-        (_joints_used, joint_total) = struct.unpack_from("<HH", d, off)
+        (joints_used, joint_total) = struct.unpack_from("<HH", d, off)
         off += 4
         names: list[str] = []
         for _ in range(joint_total):
@@ -144,9 +149,10 @@ def read_spm_armatures(path: Path) -> list[SpmArmature]:
                 vertex_skin=skin,
                 vertex_positions=positions,
                 joint_offset=joint_offset,
+                joints_used=joints_used,
             )
         )
-        joint_offset += joint_total
+        joint_offset += joints_used
     if off != len(d):
         raise ValueError(f"{path}: {len(d) - off} unread trailing bytes")
     return armatures
@@ -173,6 +179,30 @@ def rigid_inverse(m: Mat4) -> Mat4:
     r = [[m[j][i] for j in range(3)] for i in range(3)]
     t = [-sum(r[i][k] * m[k][3] for k in range(3)) for i in range(3)]
     return [r[0] + [t[0]], r[1] + [t[1]], r[2] + [t[2]], [0.0, 0.0, 0.0, 1.0]]
+
+
+def affine_inverse(m: Mat4) -> Mat4:
+    """Inverse of an affine matrix whose linear part may carry uniform or non-uniform scale."""
+    a, b, c = m[0][0], m[0][1], m[0][2]
+    d, e, f = m[1][0], m[1][1], m[1][2]
+    g, h, i = m[2][0], m[2][1], m[2][2]
+    c00, c01, c02 = e * i - f * h, f * g - d * i, d * h - e * g
+    det = a * c00 + b * c01 + c * c02
+    if abs(det) < 1e-12:
+        raise ValueError("singular joint matrix")
+    inv = 1.0 / det
+    r = [
+        [c00 * inv, (c * h - b * i) * inv, (b * f - c * e) * inv],
+        [c01 * inv, (a * i - c * g) * inv, (c * d - a * f) * inv],
+        [c02 * inv, (b * g - a * h) * inv, (a * e - b * d) * inv],
+    ]
+    t = (m[0][3], m[1][3], m[2][3])
+    return [
+        r[0] + [-(r[0][0] * t[0] + r[0][1] * t[1] + r[0][2] * t[2])],
+        r[1] + [-(r[1][0] * t[0] + r[1][1] * t[1] + r[1][2] * t[2])],
+        r[2] + [-(r[2][0] * t[0] + r[2][1] * t[1] + r[2][2] * t[2])],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
 
 
 def pose_matrix(p: JointPose) -> Mat4:
