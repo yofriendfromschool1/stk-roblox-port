@@ -486,6 +486,19 @@ function KartAnimator.offsetFor(an: Animator?, part: BasePart): CFrame?
 	return an.offsets[part]
 end
 
+-- Write the bones the animation state holds for every joint flagged `changed` (VR gives joints back to the animation
+-- with this: it flags the joints it moved, then flushes).
+function KartAnimator.flushBones(an: Animator)
+	local skeleton = an.skeleton
+	if skeleton == nil then
+		return
+	end
+	applyBones(skeleton)
+	for joint in skeleton.pose.changed do
+		skeleton.pose.changed[joint] = false
+	end
+end
+
 -- Test hook: pose every skeleton joint at an STK frame (drive-mode sampling, no state machine) and write the bones.
 -- Returns the number of bones written.
 function KartAnimator.poseAtFrame(an: Animator, frame: number): number

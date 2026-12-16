@@ -267,6 +267,8 @@ GreyboxProtocol.INPUT_REMOTE = "KartInputU" -- UnreliableRemoteEvent, NetCodec b
 GreyboxProtocol.TELEMETRY_REMOTE = "KartTelemetry"
 GreyboxProtocol.CLIENT_ASSETS_LOADED_REMOTE = "ClientAssetsLoaded"
 GreyboxProtocol.HORN_REMOTE = "KartHorn"
+-- VR drivers' seated upper-body pose, ~25 Hz, unreliable (client -> server -> other clients; docs/decisions.md).
+GreyboxProtocol.VR_POSE_REMOTE = "VrPose"
 GreyboxProtocol.ARENA_NAME = "GreyboxArena"
 GreyboxProtocol.LOCAL_KARTS_FOLDER = "LocalGreyboxKarts"
 GreyboxProtocol.PLANE_NAME = "GreyboxPlane"

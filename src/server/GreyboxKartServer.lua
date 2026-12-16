@@ -65,6 +65,7 @@ local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
 local ReservedLobbyService = require("./ReservedLobbyService")
 local ServerNameFilter = require("./ServerNameFilter")
+local VrPoseRelay = require("./VrPoseRelay")
 local SfxEvents = require(Shared.audio.SfxEvents)
 local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
 local SandtrackRoadProbeData = require(Shared.track.SandtrackRoadProbeData)
@@ -739,6 +740,8 @@ function GreyboxKartServer.start()
 	local hornRemote = Instance.new("RemoteEvent")
 	hornRemote.Name = GreyboxProtocol.HORN_REMOTE
 	hornRemote.Parent = remotesFolder
+
+	VrPoseRelay.start(remotesFolder)
 
 	local DIFFICULTY_INDEX: { [string]: number } = {
 		novice = 0,

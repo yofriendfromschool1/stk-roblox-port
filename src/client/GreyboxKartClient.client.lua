@@ -25,6 +25,8 @@ local ClientNet = require("./net/ClientNet")
 local ClientModeState = require("./ClientModeState")
 local ClientRankingState = require("./ClientRankingState")
 local ClientSessionState = require("./ClientSessionState")
+local VRInput = require(Shared.vr.VRInput)
+local VRSession = require("./vr/VRSession")
 local ClientSettingsState = require("./ClientSettingsState")
 local CorrectionSpring = require(Shared.net.CorrectionSpring)
 local FixedStep = require(Shared.sim.FixedStep)
@@ -521,6 +523,12 @@ local touch = TouchControls.create({
 })
 touchControls = touch
 inputMapper = InputMapper.createLive({
+	vr = {
+		isActive = VRSession.isActive,
+		map = VRSession.map,
+		isFireButton = VRInput.isFireButton,
+		isRescueButton = VRInput.isRescueButton,
+	},
 	isStudio = IS_STUDIO,
 	getTouchState = touch.getState,
 	onPause = triggerPauseMenu,
@@ -555,6 +563,11 @@ AssetPreloader.warmupSharedAssetsAsync()
 local localP2InputRemote = remotesFolder:WaitForChild("LocalP2Input", 10) :: RemoteEvent?
 local fastestLapRemote = remotesFolder:WaitForChild("FastestLap", 10) :: RemoteEvent?
 local hornRemote = remotesFolder:WaitForChild(GreyboxProtocol.HORN_REMOTE, 10) :: RemoteEvent?
+-- VR: cockpit camera, controller input and the replicated upper-body pose (docs/divergences.md "VR support").
+VRSession.init(
+	ClientSettingsState.get,
+	remotesFolder:WaitForChild(GreyboxProtocol.VR_POSE_REMOTE, 10) :: UnreliableRemoteEvent?
+)
 local lastP2SentTime = 0.0
 if hornRemote then
 	hornRemote.OnClientEvent:Connect(function(kartKey: any)
@@ -1195,6 +1208,7 @@ local function syncRemoteKarts(
 				hit = rk.isExploding == true,
 			}
 		)
+		VRSession.applyRemote(rv, rk.id)
 		local numericId = GreyboxProtocol.resolveNumericKartId(rk.id, idx)
 		kartPositionsById[numericId] =
 			Vector3.new(Units.metersToStuds(rPos.x), Units.metersToStuds(rPos.y), Units.metersToStuds(-rPos.z))
@@ -1370,6 +1384,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	if sessionState.phase ~= "RACING" then
 		SfxPlayer.stopAllLoops(sfxPlayer)
 		KartPresentation.applyTeamColor(visuals, nil)
+		VRSession.idle()
 		lastCamCFrame = nil
 		ClientNet.notePulsesDropped(InputLatch.drop(inputLatch))
 		return
@@ -2458,6 +2473,25 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			Vector3.new(camOut.target.x, camOut.target.y, camOut.target.z),
 			Vector3.new(camOut.up.x, camOut.up.y, camOut.up.z)
 		)
+		if VRSession.isActive() then
+			-- Cockpit VR camera replaces the follow camera: the real head sits at the driver's eye.
+			VRSession.frame({
+				dt = dt,
+				visual = visuals,
+				kartCf = visuals.originCf,
+				steer = localState.steer,
+				speedMps = interpSpeedMps,
+				maxSpeedMps = profile.maxSpeed,
+				onGround = localEffects.wheelsOnGround,
+				suspension = wheelSuspensions,
+				skidTier = tel.skidTier,
+				nitroActive = tel.nitroActive,
+				zipperTriggered = localEffects.zipperTriggered,
+				itemHit = localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION
+					or tel.isSquashed == true
+					or tel.plungerFaceTicks > 0,
+			})
+		end
 		lastCamCFrame = camera.CFrame
 		cameraDirFlat = Vector3.new(camera.CFrame.LookVector.X, 0, camera.CFrame.LookVector.Z)
 		localPlayer:SetAttribute("DebugCamLookY", camOut.target.y)

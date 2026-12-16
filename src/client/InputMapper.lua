@@ -64,7 +64,24 @@ export type TouchState = {
 	upDownAxisY: number?, -- accelerometer / gyroscope throttle slider
 }
 
+-- VR controllers arrive as Gamepad1: when `vr.isActive()` they are mapped by `vr.map` (VRSession) instead of the
+-- gamepad bindings, so the wheel-grab grips and the VR button layout are not mixed with the pad layout.
+export type VrHook = {
+	isActive: () -> boolean,
+	map: (raw: VrRaw) -> MappedInput,
+	isFireButton: (name: string) -> boolean,
+	isRescueButton: (name: string) -> boolean,
+}
+
+export type VrRaw = {
+	stickX: number,
+	triggerR2: number,
+	triggerL2: number,
+	buttons: { [string]: boolean },
+}
+
 export type LiveOptions = {
+	vr: VrHook?,
 	isStudio: boolean,
 	getTouchState: (() -> TouchState?)?,
 	onToggleDebugHud: (() -> ())?,
@@ -309,33 +326,6 @@ function InputMapper.fromTouch(touch: TouchState, resetPulse: boolean?): MappedI
 	}
 end
 
-function InputMapper.combine(a: MappedInput, b: MappedInput, c: MappedInput): MappedInput
-	local accel = math.clamp(math.max(a.kartInput.accel, b.kartInput.accel, c.kartInput.accel), 0.0, 1.0)
-	local brake = a.kartInput.brake or b.kartInput.brake or c.kartInput.brake
-	local steer = math.clamp(a.kartInput.steer + b.kartInput.steer + c.kartInput.steer, -1.0, 1.0)
-	local drift = a.kartInput.drift or b.kartInput.drift or c.kartInput.drift
-	local nitro = (a.kartInput.nitro == true) or (b.kartInput.nitro == true) or (c.kartInput.nitro == true)
-	local fire = (a.kartInput.fire == true) or (b.kartInput.fire == true) or (c.kartInput.fire == true)
-	local lookBack = a.lookBack or b.lookBack or c.lookBack
-	local reset = a.reset or b.reset or c.reset
-	local grantNitro = a.grantNitro or b.grantNitro or c.grantNitro
-
-	return {
-		kartInput = {
-			accel = accel,
-			brake = brake,
-			steer = steer,
-			drift = drift,
-			nitro = nitro,
-			fire = fire,
-			lookBack = lookBack,
-		},
-		reset = reset,
-		grantNitro = grantNitro,
-		lookBack = lookBack,
-	}
-end
-
 local EMPTY_MAPPED: MappedInput = {
 	kartInput = {
 		accel = 0.0,
@@ -350,6 +340,44 @@ local EMPTY_MAPPED: MappedInput = {
 	grantNitro = false,
 	lookBack = false,
 }
+
+-- `d` is the optional VR source. Its item look-back (button or physical head turn) rides in kartInput.lookBack while
+-- `lookBack` (the camera flip) is the button alone; every other source has the two equal.
+function InputMapper.combine(a: MappedInput, b: MappedInput, c: MappedInput, d: MappedInput?): MappedInput
+	local e = d or EMPTY_MAPPED
+	local accel =
+		math.clamp(math.max(a.kartInput.accel, b.kartInput.accel, c.kartInput.accel, e.kartInput.accel), 0.0, 1.0)
+	local brake = a.kartInput.brake or b.kartInput.brake or c.kartInput.brake or e.kartInput.brake
+	local steer = math.clamp(a.kartInput.steer + b.kartInput.steer + c.kartInput.steer + e.kartInput.steer, -1.0, 1.0)
+	local drift = a.kartInput.drift or b.kartInput.drift or c.kartInput.drift or e.kartInput.drift
+	local nitro = (a.kartInput.nitro == true)
+		or (b.kartInput.nitro == true)
+		or (c.kartInput.nitro == true)
+		or (e.kartInput.nitro == true)
+	local fire = (a.kartInput.fire == true)
+		or (b.kartInput.fire == true)
+		or (c.kartInput.fire == true)
+		or (e.kartInput.fire == true)
+	local lookBack = a.lookBack or b.lookBack or c.lookBack or e.lookBack
+	local itemLookBack = lookBack or (e.kartInput.lookBack == true)
+	local reset = a.reset or b.reset or c.reset or e.reset
+	local grantNitro = a.grantNitro or b.grantNitro or c.grantNitro or e.grantNitro
+
+	return {
+		kartInput = {
+			accel = accel,
+			brake = brake,
+			steer = steer,
+			drift = drift,
+			nitro = nitro,
+			fire = fire,
+			lookBack = itemLookBack,
+		},
+		reset = reset,
+		grantNitro = grantNitro,
+		lookBack = lookBack,
+	}
+end
 
 local function isGamepadInputType(userInputType: Enum.UserInputType): boolean
 	return string.sub(userInputType.Name, 1, 7) == "Gamepad"
@@ -415,6 +443,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			buttonsDown.ButtonR1 = isDown
 		elseif keyCode == Enum.KeyCode.ButtonR3 then
 			buttonsDown.ButtonR3 = isDown
+		elseif keyCode == Enum.KeyCode.ButtonL3 then
+			buttonsDown.ButtonL3 = isDown
 		elseif keyCode == Enum.KeyCode.DPadLeft then
 			buttonsDown.DPadLeft = isDown
 		elseif keyCode == Enum.KeyCode.DPadRight then
@@ -498,6 +528,20 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			if inputObj.KeyCode == Enum.KeyCode.ButtonStart then
 				if options.onPause then
 					options.onPause()
+				end
+				return
+			end
+			local vrHook = options.vr
+			if vrHook ~= nil and vrHook.isActive() then
+				-- VR controller layout (VRInput): edges for fire and rescue; everything else is read as held state.
+				if not suppressed then
+					if vrHook.isFireButton(inputObj.KeyCode.Name) then
+						firePresses += 1
+						lastEdgeAt = os.clock()
+					elseif vrHook.isRescueButton(inputObj.KeyCode.Name) then
+						resetPulse = true
+						lastEdgeAt = os.clock()
+					end
 				end
 				return
 			end
@@ -663,6 +707,21 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			end
 		end
 
+		local vrMapped: MappedInput? = nil
+		local vrHook = options.vr
+		if vrHook ~= nil and vrHook.isActive() then
+			-- The controllers are the VR layout, not the pad bindings: the gamepad mapping above is dropped.
+			gpMapped = EMPTY_MAPPED
+			local slot = lastActiveSlot or connectedGamepads[1]
+			local axes = if slot ~= nil then readGamepadAxes(UserInputService, slot) else nil
+			vrMapped = vrHook.map({
+				stickX = if axes ~= nil then axes.thumbstick1X else 0,
+				triggerR2 = if axes ~= nil then axes.triggerR2 else 0,
+				triggerL2 = if axes ~= nil then axes.triggerL2 else 0,
+				buttons = if slot ~= nil then (gamepadButtonsBySlot[slot] or {}) else {},
+			})
+		end
+
 		local touchMapped = EMPTY_MAPPED
 		local touchPresses = 0
 		if options.getTouchState then
@@ -673,7 +732,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			end
 		end
 
-		local combined = InputMapper.combine(kbMapped, gpMapped, touchMapped)
+		local combined = InputMapper.combine(kbMapped, gpMapped, touchMapped, vrMapped)
 		local presses = firePresses + touchPresses
 		firePresses = 0
 		local edgeAt = lastEdgeAt

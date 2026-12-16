@@ -116,6 +116,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		{ id = "audio", label = "Audio", icon = "OptionsAudio" },
 		{ id = "ui", label = "Interface", icon = "OptionsUi" },
 		{ id = "input", label = "Controls", icon = "OptionsInput" },
+		{ id = "vr", label = "VR", icon = "OptionsInput" },
 	}
 	local activeTab = "video"
 	local tabButtons: { [string]: TextButton } = {}
@@ -126,7 +127,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		local btn = Instance.new("TextButton")
 		btn.Name = "Tab_" .. t.id
 		btn.LayoutOrder = idx
-		btn.Size = UDim2.fromScale(1, 0.22)
+		btn.Size = UDim2.fromScale(1, 0.88 / #tabs) -- 0.22 each with four tabs
 		btn.BackgroundTransparency = 1
 		btn.BorderSizePixel = 0
 		btn.Text = ""
@@ -443,6 +444,55 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end)
 	end)
 
+	-- 5) VR page (OpenKart-only; docs/divergences.md "VR support")
+	local vrPage = makePage(pages.vr, "VrScroll")
+	local vrNote = makeRowLabel(makeRow(vrPage, 1, 44), "Applies while a VR headset is in use.", 0, 18, "EmphasisText")
+	vrNote.Size = UDim2.new(1, -36, 0, 40)
+	vrNote.TextWrapped = true
+	local vrSteerRow = makeRow(vrPage, 2)
+	local vrSteerSpinner = SkinWidgets.makeSpinner(
+		vrSteerRow,
+		"VrSteeringMode",
+		UDim2.fromOffset(8, 2),
+		UDim2.fromOffset(CONTROL_WIDTH + 40, 36),
+		false,
+		trackConn,
+		function(step)
+			ClientSettingsState.update(function(s)
+				s.vr.steeringMode = stepInList(SettingsSchema.VR_STEERING_ORDER, s.vr.steeringMode, step) :: any
+			end)
+		end
+	)
+	makeControlLabel(vrSteerRow, "VR Steering Mode", CONTROL_WIDTH + 64)
+	local vrHapticsRow = makeRow(vrPage, 3)
+	local vrHapticsCheck = SkinWidgets.makeCheckbox(
+		vrHapticsRow,
+		"VrHapticsToggleBtn",
+		UDim2.fromOffset(18, 4),
+		32,
+		trackConn,
+		function()
+			ClientSettingsState.update(function(s)
+				s.vr.haptics = not s.vr.haptics
+			end)
+		end
+	)
+	makeControlLabel(vrHapticsRow, "VR Haptics", 62)
+	local vrMotionRow = makeRow(vrPage, 4)
+	local vrMotionCheck = SkinWidgets.makeCheckbox(
+		vrMotionRow,
+		"VrCameraMotionToggleBtn",
+		UDim2.fromOffset(18, 4),
+		32,
+		trackConn,
+		function()
+			ClientSettingsState.update(function(s)
+				s.vr.cameraMotion = not s.vr.cameraMotion
+			end)
+		end
+	)
+	makeControlLabel(vrMotionRow, "VR Camera Motion / Bumps (Off = clean 1:1 head tracking)", 62)
+
 	-- 4) Controls page (options_input.stkgui)
 	local inputPage = pages.input
 	local REBIND_PROMPT = "Click any action to rebind (Esc cancels)"
@@ -702,6 +752,10 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		camSpinner.setText(SettingsSchema.getCameraPresetLabel(s.ui.cameraPreset))
 		fovGauge.setText(string.format("%d°", s.ui.fov))
 		fovGauge.setFraction((s.ui.fov - SettingsSchema.FOV_MIN) / (SettingsSchema.FOV_MAX - SettingsSchema.FOV_MIN))
+
+		vrSteerSpinner.setText(SettingsSchema.getVrSteeringLabel(s.vr.steeringMode))
+		vrHapticsCheck.setChecked(s.vr.haptics)
+		vrMotionCheck.setChecked(s.vr.cameraMotion)
 
 		kbGroup.Visible = (inputDeviceTab == "keyboard")
 		gpGroup.Visible = (inputDeviceTab == "gamepad")

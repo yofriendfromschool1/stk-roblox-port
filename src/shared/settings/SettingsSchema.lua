@@ -69,6 +69,15 @@ export type GfxPreset = {
 	geometryDetail: number,
 }
 
+-- OpenKart-only VR options (docs/divergences.md "VR support"); STK has no VR mode.
+export type VrSteeringMode = "both" | "wheel" | "stick"
+
+export type VrSettings = {
+	steeringMode: VrSteeringMode, -- Both / Wheel Grab / Thumbstick
+	haptics: boolean, -- controller vibration
+	cameraMotion: boolean, -- cockpit bumps / tilt; off = clean 1:1 head tracking
+}
+
 export type UserSettings = {
 	version: number,
 	graphics: GraphicsSettings,
@@ -94,6 +103,7 @@ export type UserSettings = {
 		gamepad: GamepadBindings,
 		touch: TouchSettings,
 	},
+	vr: VrSettings,
 }
 
 local VALID_CAMERA_PRESETS: { [string]: boolean } = {
@@ -120,6 +130,12 @@ local VALID_SKIN_VARIANTS: { [string]: boolean } = {
 	Forest = true,
 	Ocean = true,
 	Ruby = true,
+}
+
+local VALID_VR_STEERING: { [string]: boolean } = {
+	both = true,
+	wheel = true,
+	stick = true,
 }
 
 local VALID_TOUCH_CONTROLS: { [string]: boolean } = {
@@ -436,6 +452,11 @@ function SettingsSchema.defaults(): UserSettings
 				controls = "steering_wheel",
 			},
 		},
+		vr = {
+			steeringMode = "both",
+			haptics = true,
+			cameraMotion = true,
+		},
 	}
 end
 
@@ -604,6 +625,19 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		end
 	end
 
+	local vr = raw.vr
+	if type(vr) == "table" then
+		if type(vr.steeringMode) == "string" and VALID_VR_STEERING[vr.steeringMode] then
+			out.vr.steeringMode = vr.steeringMode :: VrSteeringMode
+		end
+		if type(vr.haptics) == "boolean" then
+			out.vr.haptics = vr.haptics
+		end
+		if type(vr.cameraMotion) == "boolean" then
+			out.vr.cameraMotion = vr.cameraMotion
+		end
+	end
+
 	return out
 end
 
@@ -748,6 +782,13 @@ function SettingsSchema.nextTouchControls(
 		end
 	end
 	return "steering_wheel"
+end
+
+local VR_STEERING_LABELS: { [string]: string } = { both = "Both", wheel = "Wheel Grab", stick = "Thumbstick" }
+SettingsSchema.VR_STEERING_ORDER = { "both", "wheel", "stick" } :: { VrSteeringMode }
+
+function SettingsSchema.getVrSteeringLabel(mode: VrSteeringMode): string
+	return VR_STEERING_LABELS[mode] or VR_STEERING_LABELS.both
 end
 
 function SettingsSchema.getTouchControlsLabel(mode: TouchControlsMode): string

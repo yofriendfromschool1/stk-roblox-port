@@ -332,3 +332,12 @@ The client names which stored ghosts to race; `AchievementService.onRaceStart` r
 - **Multi-armature `joints_used` & bind scale (`spm_armature.py`, `kart_anim.py`, `kart_skin.py`):** `SpmArmature.joint_offset` accumulates `joints_used` rather than `joint_total` (`sp_mesh_loader.cpp:L710-L725`), `SkinSampler` uses `affine_inverse` for scaled bind matrices, and `analyze_rig` maps vertex skin indices through `JointTable.skin_to_global`.
 - **NUL-trimmed SPM texture names & shared base-STK/CC0 reuse (`kart_emit.py`, `mesh_inspect.py`, `addon_sync.py`):** `.spm` material strings stop at the first NUL byte while preserving UV flags (`the-black-hole` `hole.png`), `load_base_texture_ids` includes shared `cc0_*`/`stk*` kart textures, and multi-texture add-on wheels split per material around `wheel_pivot_studs` (`old-car`).
 - **Kart flat/vertex color hydration (`AddonAppearance.applyKart`, `AddonService.lua`):** untextured add-on kart meshes apply `VertexColors` white or `FlatR/G/B` `SmoothPlastic` without resetting textured parts.
+
+## 51. VR support (`src/shared/vr/*`, `src/client/vr/*`, `VrPoseRelay`)
+
+- **Pure modules, thin glue:** wheel, head turn, camera motion, haptics, pose packets, rig rules, IK and the controller layout are pure Luau under `src/shared/vr/` (tested in `tests/VRSupport.spec.luau`); `VRSession` / `VRRigApply` / `VRHands` are the only Roblox-API code.
+- **Inert without a headset:** every entry point is gated on `VRService.VREnabled`. `VRSession.force(true, provider)` simulates one in Studio (used for the verification probes, not shipped behaviour).
+- **Input path:** VR controllers arrive as `Gamepad1`; while VR is active `InputMapper.createLive` maps them through `VRSession.map` instead of the pad bindings, and `InputMapper.combine` takes the VR source as an optional fourth input so the item look-back (button or head turn) is separate from the camera flip.
+- **Rigs by name and position, never hierarchy** (flat skeletons); every driven bone gets an absolute world target from its rest pose, so the same code poses flat and hierarchical rigs.
+- **Settings:** `vr = { steeringMode, haptics, cameraMotion }` in `SettingsSchema` (old saves load with the defaults), edited in `Options > VR`.
+- **Pose relay is cosmetic:** server never reads it for gameplay; AFK / lap / pickup rules are untouched.
