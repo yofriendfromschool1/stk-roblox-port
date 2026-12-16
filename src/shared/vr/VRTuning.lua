@@ -9,12 +9,15 @@ local VRTuning = {}
 
 -- Camera / rig ----------------------------------------------------------------------------------------------------
 
--- Camera.HeadScale while a kart is driven (user request: 1). Roblox: 1 stud = 0.3 m / HeadScale, so 1 is a "toy" scale
--- next to STK's 1 stud = 1 m karts. Change here only.
-VRTuning.HEAD_SCALE = 1.0
+-- Default Camera.HeadScale while a kart is driven. Roblox: 1 stud = 0.3 m / HeadScale, so 0.3 renders OpenKart's
+-- 1 stud ~ 1 m karts at true 1:1 scale (1.0 made karts look 3.3x too small). The player can fine-tune it in Options ->
+-- VR (SettingsSchema.VR_HEAD_SCALE_MIN..MAX); VRService.AutomaticScaling is forced Off so Roblox never overrides it.
+VRTuning.HEAD_SCALE = 0.30
+-- Reference scale: studs in this module's kart-local distances are stated for HeadScale 0.3 (1 stud = 1 m).
+VRTuning.REFERENCE_HEAD_SCALE = 0.30
 -- Eye position above / ahead of the driver's head bone, kart-local studs (+Y up, -Z forward).
 VRTuning.EYE_UP = 0.22
-VRTuning.EYE_FORWARD = 0.08
+VRTuning.EYE_FORWARD = 0.12 -- ahead of the neck / head centre, never inside the helmet or torso
 -- Characterless karts: seat position as a fraction of the kart's length / height (kart-local, -Z forward).
 VRTuning.SEAT_HEIGHT_FRACTION = 0.8
 VRTuning.SEAT_REAR_FRACTION = 0.06
@@ -51,6 +54,12 @@ VRTuning.WHEEL_DETENT_DEG = 15
 VRTuning.STICK_DEADZONE = 0.2
 VRTuning.TRIGGER_THRESHOLD = 0.35
 
+-- Drift -----------------------------------------------------------------------------------------------------------------
+
+-- Steering magnitude (after the dead zone) at which a pressed drift button engages, and how long a press waits for it.
+VRTuning.DRIFT_STEER_THRESHOLD = 0.18
+VRTuning.DRIFT_BUFFER_SECONDS = 0.25
+
 -- Camera motion ------------------------------------------------------------------------------------------------------
 
 VRTuning.BUMP_MAX_OFFSET = 0.045 -- studs of vertical cockpit travel
@@ -70,6 +79,7 @@ VRTuning.HAPTIC_WHEEL_DETENT = { amplitude = 0.18, duration = 0.03 }
 VRTuning.HAPTIC_LANDING = { amplitude = 0.55, duration = 0.12 }
 VRTuning.HAPTIC_ITEM_HIT = { amplitude = 1.0, duration = 0.35 }
 VRTuning.HAPTIC_ZIPPER = { amplitude = 0.8, duration = 0.25 }
+VRTuning.HAPTIC_DRIFT_LOCK = { amplitude = 0.85, duration = 0.06 } -- crisp tick on the drift hand when it engages
 VRTuning.HAPTIC_NITRO_START = { amplitude = 0.5, duration = 0.15 }
 VRTuning.HAPTIC_NITRO_HOLD = 0.12 -- steady rumble while nitro burns
 VRTuning.HAPTIC_DRIFT_TIER = {

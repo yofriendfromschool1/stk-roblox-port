@@ -1,8 +1,8 @@
 --!strict
 -- src/server/VrPoseRelay.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart-only (docs/divergences.md "VR support"). Relays a VR driver's seated upper-body pose (head, hands, finger
--- curl; src/shared/vr/VRPose.lua) to every other player. The server decodes and re-encodes each packet, so what goes out
+-- OpenKart-only (docs/divergences.md "VR support"). Relays a VR driver's seated upper-body pose (head, hands;
+-- src/shared/vr/VRPose.lua; no finger data) to every other player. The server decodes and re-encodes each packet, so what goes out
 -- is always a clamped, correctly sized pose, and it drops packets that arrive faster than a headset can produce them.
 -- It never trusts a client for anything gameplay-related: the pose is cosmetic and carries no kart state.
 

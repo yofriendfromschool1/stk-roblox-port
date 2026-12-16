@@ -12,6 +12,7 @@ local ClientSettingsState = require("../ClientSettingsState")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinWidgets = require("./SkinWidgets")
 local TouchControls = require("../TouchControls")
+local VRSession = require("../vr/VRSession")
 
 export type Panel = {
 	root: Frame,
@@ -323,8 +324,8 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		makeControlLabel(row, entry.label, CONTROL_WIDTH + 24)
 	end
 
-	-- OpenKart-only physical rear-view mirror (docs/divergences.md "Rear-view mirror"): shown on the Graphics page and,
-	-- as the same setting, on the VR page.
+	-- OpenKart-only floating VR rear-view mirror (docs/divergences.md "Rear-view mirror"): VR page only; flat-screen
+	-- players never get a mirror.
 	local mirrorSpinners: { SkinWidgets.Spinner } = {}
 	local function addMirrorSpinner(row: Frame, name: string)
 		local spinner = SkinWidgets.makeSpinner(
@@ -344,7 +345,6 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		makeControlLabel(row, "Rear-View Mirror", CONTROL_WIDTH + 24)
 		table.insert(mirrorSpinners, spinner)
 	end
-	addMirrorSpinner(makeRow(advanced, #gfxChecks + #gfxSpinners + 1), "Gfx_rearViewMirror")
 
 	local persistNote = makeRowLabel(makeRow(videoPage, 5, 28), "Persistence: Checking...", 0, 18, "EmphasisText")
 	persistNote.Size = UDim2.new(1, -36, 1, 0)
@@ -516,6 +516,34 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	)
 	makeControlLabel(vrMotionRow, "VR Camera Motion / Bumps (Off = clean 1:1 head tracking)", 62)
 	addMirrorSpinner(makeRow(vrPage, 5), "VrRearViewMirror")
+	local vrScaleRow = makeRow(vrPage, 6)
+	local vrScaleGauge = SkinWidgets.makeSpinner(
+		vrScaleRow,
+		"VrHeadScale",
+		UDim2.fromOffset(8, 2),
+		UDim2.fromOffset(CONTROL_WIDTH, 36),
+		true,
+		trackConn,
+		function(step)
+			ClientSettingsState.update(function(s)
+				s.vr.headScale =
+					SettingsSchema.sanitizeVrHeadScale(s.vr.headScale + step * SettingsSchema.VR_HEAD_SCALE_STEP)
+			end)
+		end
+	)
+	makeControlLabel(vrScaleRow, "VR World Scale (HeadScale)", CONTROL_WIDTH + 24)
+	local vrRecenterRow = makeRow(vrPage, 7)
+	local vrRecenterBtn = ClassicSkin.makeGlassButton(
+		vrRecenterRow,
+		"VrRecenterBtn",
+		"Recenter VR View",
+		UDim2.fromOffset(8, 2),
+		UDim2.fromOffset(CONTROL_WIDTH + 40, 36),
+		trackConn
+	)
+	trackConn(vrRecenterBtn.Activated:Connect(function()
+		VRSession.recenter()
+	end))
 
 	-- 4) Controls page (options_input.stkgui)
 	local inputPage = pages.input
@@ -780,6 +808,11 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		vrSteerSpinner.setText(SettingsSchema.getVrSteeringLabel(s.vr.steeringMode))
 		vrHapticsCheck.setChecked(s.vr.haptics)
 		vrMotionCheck.setChecked(s.vr.cameraMotion)
+		vrScaleGauge.setText(string.format("%.2f", s.vr.headScale))
+		vrScaleGauge.setFraction(
+			(s.vr.headScale - SettingsSchema.VR_HEAD_SCALE_MIN)
+				/ (SettingsSchema.VR_HEAD_SCALE_MAX - SettingsSchema.VR_HEAD_SCALE_MIN)
+		)
 		for _, spinner in mirrorSpinners do
 			spinner.setText(SettingsSchema.getRearViewMirrorLabel(s.graphics.rearViewMirror))
 		end

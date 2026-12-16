@@ -39,8 +39,6 @@ local function ctx(overrides: { [string]: any }?): VRInput.Context
 		mode = "both",
 		wheelSteer = 0,
 		wheelHeld = false,
-		rightGripOnWheel = false,
-		leftGripOnWheel = false,
 		headTurnedBack = false,
 	}
 	for k, v in overrides or {} do
@@ -126,9 +124,9 @@ return {
 			local headOnly = VRInput.map(noButtons(), ctx({ headTurnedBack = true }))
 			assert(headOnly.lookBackItems and not headOnly.lookBackButton, "head turn = items only")
 			local raw = noButtons()
-			raw.buttons.ButtonR3 = true
+			raw.buttons.ButtonY = true
 			local button = VRInput.map(raw, ctx())
-			assert(button.lookBackItems and button.lookBackButton, "R3 click = items and camera")
+			assert(button.lookBackItems and button.lookBackButton, "Y = items and camera")
 			-- Through the live mapper's combine: kartInput.lookBack carries the items, lookBack the camera.
 			local function mapped(kart: any, camera: boolean): InputMapper.MappedInput
 				return { kartInput = kart, reset = false, grantNitro = false, lookBack = camera }
@@ -243,25 +241,32 @@ return {
 			raw.stickX = 1
 			raw.triggerR2 = 0.8
 			raw.triggerL2 = 0.9
-			raw.buttons = { ButtonB = true, ButtonX = true, ButtonR1 = true }
+			raw.buttons = { ButtonB = true, ButtonX = true, ButtonA = true }
 			local out = VRInput.map(raw, ctx())
 			near(out.steer, 1, 1e-9, "thumbstick steer")
 			near(out.accel, 0.8, 1e-9, "R2 gas")
 			assert(out.brake, "L2 brake")
 			assert(out.nitro and out.fire, "B nitro, X fire")
-			assert(out.drift, "R1 away from the wheel = hop / drift")
-			local grab = VRInput.map(raw, ctx({ rightGripOnWheel = true, wheelHeld = true, wheelSteer = 0.3 }))
-			assert(not grab.drift, "R1 on the wheel is a grip, not a drift")
+			assert(out.driftHeld, "A = drift / hop")
+			assert(not out.lookBackButton and not out.rescue, "Y looks back, L3 rescues: neither pressed")
+			-- Grabbing the wheel never drifts and never cancels a drift: R1 / L1 are not read as drift at all.
+			raw.buttons = { ButtonR1 = true, ButtonL1 = true }
+			local grab = VRInput.map(raw, ctx({ wheelHeld = true, wheelSteer = 0.3 }))
+			assert(not grab.driftHeld, "a wheel grip is not a drift")
 			near(grab.steer, 0.3, 1e-9, "wheel steers")
+			raw.buttons = { ButtonA = true, ButtonR1 = true }
+			assert(VRInput.map(raw, ctx({ wheelHeld = true, wheelSteer = 0.3 })).driftHeld, "A drifts while grabbing")
 			raw.buttons = { ButtonR3 = true }
-			assert(VRInput.map(raw, ctx({ wheelHeld = true })).drift, "R3 hops while the wheel is held")
-			assert(
-				VRInput.isFireButton("ButtonA")
-					and VRInput.isFireButton("ButtonX")
-					and not VRInput.isFireButton("ButtonB"),
-				"A and X fire"
-			)
+			local r3 = VRInput.map(raw, ctx())
+			assert(not r3.driftHeld and not r3.lookBackButton and not r3.rescue, "R3 only recenters")
+			raw.buttons = { ButtonY = true }
+			assert(VRInput.map(raw, ctx()).lookBackButton, "Y = look back")
+			raw.buttons = { ButtonL3 = true }
+			assert(VRInput.map(raw, ctx()).rescue, "L3 = rescue")
+			assert(VRInput.isFireButton("ButtonX") and not VRInput.isFireButton("ButtonA"), "X fires, A drifts")
+			assert(not VRInput.isFireButton("ButtonB"), "B is nitro")
 			assert(VRInput.isRescueButton("ButtonL3") and not VRInput.isRescueButton("ButtonR3"), "L3 rescues")
+			assert(VRInput.isRecenterButton("ButtonR3") and not VRInput.isRecenterButton("ButtonL3"), "R3 recenters")
 			near(VRInput.stickSteer(0.1), 0, 0, "dead zone")
 		end,
 	},
@@ -412,7 +417,7 @@ return {
 	},
 	-- 4. Pose replication ----------------------------------------------------------------------------------------------
 	{
-		name = "VR pose: a packet round-trips in 39 bytes and every field is clamped to what a seated driver can do",
+		name = "VR pose: a packet round-trips in 33 bytes and every field is clamped to what a seated driver can do",
 		fn = function()
 			local pose = VRPose.new()
 			pose.headTracked = true
@@ -422,18 +427,16 @@ return {
 				onWheel = true,
 				pos = { -0.3, -0.1, -0.5 },
 				rot = { 10, 20, 30 },
-				curl = { 0.25, 0.5, 1 },
 			}
 			pose.right = {
 				tracked = true,
 				onWheel = false,
 				pos = { 0.3, 0.0, -0.4 },
 				rot = { -10, 0, 90 },
-				curl = { 1, 0, 0.75 },
 			}
 			pose.wheelDeg = -30
 			local packet = VRPose.encode(pose)
-			assert(buffer.len(packet) == VRPose.BYTES and VRPose.BYTES == 39, "39 bytes")
+			assert(buffer.len(packet) == VRPose.BYTES and VRPose.BYTES == 33, "33 bytes")
 			local back = VRPose.decode(packet) :: VRPose.Pose
 			assert(back ~= nil and back.headTracked, "decoded")
 			for axis = 1, 3 do
@@ -442,14 +445,12 @@ return {
 				near(back.right.pos[axis], pose.right.pos[axis], 0.001, "right pos " .. axis)
 				near(back.left.rot[axis], pose.left.rot[axis], 0.01, "left rot " .. axis)
 				near(back.right.rot[axis], pose.right.rot[axis], 0.01, "right rot " .. axis)
-				near(back.left.curl[axis], pose.left.curl[axis], 1 / 255, "left curl " .. axis)
-				near(back.right.curl[axis], pose.right.curl[axis], 1 / 255, "right curl " .. axis)
 			end
 			assert(back.left.onWheel and not back.right.onWheel and back.left.tracked and back.right.tracked, "flags")
 			near(back.wheelDeg, -30, 0.01, "wheel angle")
 
 			-- Wrong size / type is rejected.
-			assert(VRPose.decode(buffer.create(38)) == nil and VRPose.decode(buffer.create(40)) == nil, "size")
+			assert(VRPose.decode(buffer.create(32)) == nil and VRPose.decode(buffer.create(34)) == nil, "size")
 			assert(VRPose.decode("hello") == nil and VRPose.decode(nil) == nil and VRPose.decode({}) == nil, "type")
 
 			-- A hostile pose is clamped, never propagated.
@@ -459,7 +460,6 @@ return {
 			wild.left.tracked = true
 			wild.left.pos = { 50, -80, math.huge }
 			wild.left.rot = { 0 / 0, 1e9, -1e9 }
-			wild.left.curl = { 5, -3, 0 / 0 }
 			wild.right.pos = { -50, 80, -50 }
 			wild.wheelDeg = 4000
 			local clean = VRPose.decode(VRPose.encode(wild)) :: VRPose.Pose
@@ -470,7 +470,6 @@ return {
 				for _, hand in { clean.left, clean.right } do
 					assert(hand.pos[axis] >= VRTuning.HAND_BOX_MIN[axis] - 1e-9, "hand inside the cockpit box (min)")
 					assert(hand.pos[axis] <= VRTuning.HAND_BOX_MAX[axis] + 1e-9, "hand inside the cockpit box (max)")
-					assert(hand.curl[axis] >= 0 and hand.curl[axis] <= 1, "curl in 0..1")
 					assert(hand.rot[axis] == hand.rot[axis] and math.abs(hand.rot[axis]) <= 180.01, "rotation finite")
 				end
 			end
@@ -540,11 +539,6 @@ return {
 					for _, joint in { chain.upper, chain.lower, chain.hand } do
 						table.insert(driven, joint)
 					end
-					for _, group in rig.fingers[chain.hand] :: any do
-						for _, joint in group do
-							table.insert(driven, joint)
-						end
-					end
 				end
 				for _, joint in rig.shoulders do
 					table.insert(driven, joint)
@@ -599,17 +593,32 @@ return {
 		end,
 	},
 	{
-		name = "VR rig: fingers group into thumb / index / grip, root first, and the left hand is the one at smaller X",
+		name = "VR arms: the character's own shoulder-elbow-hand chain is driven, never a finger, and left is smaller X",
 		fn = function()
-			local data = skeleton("konqi")
-			local rig = VRRules.analyze(data.joints, data.driver ~= nil)
-			assert(rig.class == "ik", "konqi")
-			for _, chain in rig.chains do
-				local fingers = rig.fingers[chain.hand] :: VRRules.Fingers
-				assert(#fingers.thumb == 2 and #fingers.index == 2 and #fingers.grip == 2, "two segments each")
-				local first = tostring(data.joints[fingers.thumb[1]][1])
-				assert(string.find(first, "THUMB01") ~= nil, "root first: " .. first)
+			local ikKarts = 0
+			for _, name in SKELETON_NAMES do
+				local data = skeleton(name)
+				local rig = VRRules.analyze(data.joints, data.driver ~= nil)
+				assert((rig :: any).fingers == nil, name .. ": no finger table exists")
+				if rig.class == "ik" then
+					ikKarts += 1
+					assert(#rig.chains >= 2, name .. ": two arm chains")
+					for _, chain in rig.chains do
+						-- upper arm, forearm and hand are three different real bones of the skeleton
+						assert(chain.upper ~= chain.lower and chain.lower ~= chain.hand, name .. ": three bones")
+						for _, joint in { chain.upper, chain.lower, chain.hand } do
+							local lower = string.lower(tostring(data.joints[joint][1]))
+							for _, finger in { "thumb", "index", "finger", "pinky", "ring", "little" } do
+								assert(
+									string.find(lower, finger, 1, true) == nil,
+									name .. ": " .. lower .. " is a finger"
+								)
+							end
+						end
+					end
+				end
 			end
+			assert(ikKarts >= 8, "the character kart set stays IK-posed: " .. ikKarts)
 			assert(VRRules.leftIsFirst(-0.4, 0.4) and not VRRules.leftIsFirst(0.4, -0.4), "side by geometry")
 		end,
 	},

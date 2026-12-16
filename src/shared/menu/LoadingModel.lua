@@ -106,6 +106,45 @@ function LoadingModel.buildBootGrid(catalog: { CatalogKart }, addonKarts: { Kart
 	return out
 end
 
+-- Boot loading plan (OpenKart-only, docs/divergences.md "VR support"). A Quest 2 standalone must never sit on a loading
+-- screen waiting for ~70 add-on kart icons: in VR only the core UI textures (loading clock, powerup / attachment
+-- icons) are preloaded, with a hard cap, the kart / add-on portraits stream in lazily (the Add-Ons screen loads its own
+-- thumbnails when opened) and the live add-on catalog never blocks the screen.
+LoadingModel.BOOT_TIMEOUT_SEC = 20
+LoadingModel.VR_BOOT_TIMEOUT_SEC = 2.0
+
+export type BootPlan = {
+	timeoutSec: number,
+	preloadKartIcons: boolean, -- false: only the core UI textures are fetched
+	waitForCatalog: boolean, -- false: the live add-on catalog is fetched in the background, never awaited
+}
+
+function LoadingModel.bootPlan(vrEnabled: boolean): BootPlan
+	if vrEnabled then
+		return { timeoutSec = LoadingModel.VR_BOOT_TIMEOUT_SEC, preloadKartIcons = false, waitForCatalog = false }
+	end
+	return { timeoutSec = LoadingModel.BOOT_TIMEOUT_SEC, preloadKartIcons = true, waitForCatalog = true }
+end
+
+-- Item (powerup / attachment) tiles are core UI; everything else on the grid is a kart or add-on portrait.
+function LoadingModel.isCoreBootIcon(id: string): boolean
+	return string.sub(id, 1, 8) == "powerup_" or string.sub(id, 1, 11) == "attachment_"
+end
+
+-- Images the boot screen must fetch before it may close, in grid order, without repeats or empty strings.
+function LoadingModel.bootPreloadList(grid: { Portrait }, plan: BootPlan): { string }
+	local out: { string } = {}
+	local seen: { [string]: boolean } = {}
+	for _, portrait in grid do
+		local icon = portrait.icon
+		if icon ~= "" and not seen[icon] and (plan.preloadKartIcons or LoadingModel.isCoreBootIcon(portrait.id)) then
+			seen[icon] = true
+			table.insert(out, icon)
+		end
+	end
+	return out
+end
+
 export type BootLayout = { size: number, margin: number, columns: number, bottom: number }
 
 LoadingModel.BOOT_ICON_MARGIN = 6

@@ -341,3 +341,11 @@ The client names which stored ghosts to race; `AchievementService.onRaceStart` r
 - **Rigs by name and position, never hierarchy** (flat skeletons); every driven bone gets an absolute world target from its rest pose, so the same code poses flat and hierarchical rigs.
 - **Settings:** `vr = { steeringMode, haptics, cameraMotion }` in `SettingsSchema` (old saves load with the defaults), edited in `Options > VR`.
 - **Pose relay is cosmetic:** server never reads it for gameplay; AFK / lap / pickup rules are untouched.
+
+## VR overhaul (2026-12-15)
+
+- **HeadScale 0.30, AutomaticScaling Off:** OpenKart's 1 stud ~ 1 m karts need `Camera.HeadScale = 0.3` (Roblox: 1 stud = 0.3 m / HeadScale); `vr.headScale` (0.22-0.45) fine-tunes it. Replaces the earlier HeadScale 1.
+- **No fingers anywhere in VR:** the character's own arm bones are IK-driven; karts without arms get featureless mittens. The pose packet is 33 bytes (no curl).
+- **One button per action:** A drift (buffered by `VRDrift`), B nitro, X fire, Y look back, L3 rescue, R3 recenter; grips only grab the wheel.
+- **Mirror is VR-only and floating:** no housing / stalk / per-kart eligibility; a client-only glass with a PlayerGui `SurfaceGui` and a capped, sliced `ViewportFrame` feed.
+- **VR UI on world-space panels:** `VRPanels.mount` adopts a ScreenGui's children into a `SurfaceGui`; menus in front, HUD on a dash below the wheel. VR boot preload is capped at 2 s (`LoadingModel.bootPlan`).

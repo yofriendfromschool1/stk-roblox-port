@@ -20,10 +20,12 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local InputMapper = require("../InputMapper")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local VRCameraMotion = require(Shared.vr.VRCameraMotion)
+local VRDrift = require(Shared.vr.VRDrift)
 local VRHands = require("./VRHands")
 local VRHaptics = require(Shared.vr.VRHaptics)
 local VRHeadTurn = require(Shared.vr.VRHeadTurn)
 local VRInput = require(Shared.vr.VRInput)
+local VRPanels = require("./VRPanels")
 local VRPose = require(Shared.vr.VRPose)
 local VRRigApply = require("./VRRigApply")
 local VRRules = require(Shared.vr.VRRules)
@@ -80,7 +82,10 @@ local state = {
 	motion = VRCameraMotion.new(),
 	haptics = VRHaptics.new(),
 	lastY = nil :: number?,
-	curl = { left = { 0, 0, 0 }, right = { 0, 0, 0 } },
+	headScale = VRTuning.HEAD_SCALE,
+	drift = VRDrift.new(),
+	driftEngaged = false,
+	prevRecenterButton = false,
 	hands = nil :: VRHands.Hands?,
 	rigs = setmetatable({}, { __mode = "k" }) :: any,
 	localRig = nil :: VRRigApply.Rig?,
@@ -139,9 +144,15 @@ local function settings(): SettingsSchema.VrSettings
 	return SettingsSchema.defaults().vr
 end
 
+-- The HeadScale in force: Options -> VR (default 0.30 = 1 stud ~ 1 m), re-read every sample / frame.
+local function refreshHeadScale(): number
+	state.headScale = SettingsSchema.sanitizeVrHeadScale(settings().headScale)
+	return state.headScale
+end
+
 -- A headset UserCFrame in the camera origin's frame: rotation as reported, translation scaled by HeadScale.
 local function scaled(cf: CFrame): CFrame
-	return cf.Rotation + cf.Position * VRTuning.HEAD_SCALE
+	return cf.Rotation + cf.Position * state.headScale
 end
 
 local function setupMotors()
@@ -187,6 +198,10 @@ end
 function VRSession.init(getSettings: () -> SettingsSchema.UserSettings, poseRemote: UnreliableRemoteEvent?)
 	state.getSettings = getSettings
 	state.poseRemote = poseRemote
+	-- Roblox's automatic avatar scaling would force an R15-sized HeadScale; OpenKart sets its own (Options -> VR).
+	pcall(function()
+		VRService.AutomaticScaling = Enum.VRScaling.Off
+	end)
 	if poseRemote ~= nil then
 		table.insert(
 			state.connections,
@@ -214,6 +229,7 @@ function VRSession.recenter()
 	VRCameraMotion.reset(state.motion)
 	VRHaptics.reset(state.haptics)
 	state.headTurn = VRHeadTurn.new()
+	VRPanels.recenter()
 end
 
 -- Rigs -------------------------------------------------------------------------------------------------------------------
@@ -234,6 +250,19 @@ end
 
 function VRSession.rigOf(visual: any): VRRigApply.Rig
 	return rigFor(state.rigs, visual)
+end
+
+-- The driver's eye anchor in the kart's frame, for the floating VR mirror; nil unless VR is active.
+function VRSession.seatOf(visual: any): Vector3?
+	if not VRSession.isActive() then
+		return nil
+	end
+	return rigFor(state.rigs, visual).seatLocal
+end
+
+-- The Camera.HeadScale in force (Options -> VR).
+function VRSession.headScale(): number
+	return refreshHeadScale()
 end
 
 -- Input ----------------------------------------------------------------------------------------------------------------------
@@ -263,6 +292,12 @@ function VRSession.map(raw: VRInput.Raw): MappedInput
 	state.lastSampleAt = now
 	state.lastRaw = raw
 	local cfg = settings()
+	refreshHeadScale()
+	local recenterHeld = raw.buttons.ButtonR3 == true
+	if recenterHeld and not state.prevRecenterButton then
+		VRSession.recenter()
+	end
+	state.prevRecenterButton = recenterHeld
 	local mode: VRRules.SteeringMode = if cfg.steeringMode == "wheel"
 		then "wheel"
 		elseif cfg.steeringMode == "stick" then "stick"
@@ -289,18 +324,19 @@ function VRSession.map(raw: VRInput.Raw): MappedInput
 		mode = mode,
 		wheelSteer = wheelSteer,
 		wheelHeld = wheelHeld,
-		rightGripOnWheel = state.wheel.grabs.right ~= nil,
-		leftGripOnWheel = state.wheel.grabs.left ~= nil,
 		headTurnedBack = state.headTurn.lookingBack,
 	}
 	local out = VRInput.map(raw, context)
+	-- Drift is its own button (A); a press made just before steering into the corner is buffered (VRDrift).
+	local drift = VRDrift.step(state.drift, out.driftHeld, out.steer, now)
+	state.driftEngaged = drift
 	state.lookBackButton = out.lookBackButton
 	return {
 		kartInput = {
 			accel = out.accel,
 			brake = out.brake,
 			steer = out.steer,
-			drift = out.drift,
+			drift = drift,
 			nitro = out.nitro,
 			fire = out.fire,
 			lookBack = out.lookBackItems,
@@ -312,13 +348,6 @@ function VRSession.map(raw: VRInput.Raw): MappedInput
 end
 
 -- Frame ----------------------------------------------------------------------------------------------------------------------
-
-local function smoothCurl(current: { number }, thumb: number, index: number, grip: number, dt: number)
-	local ease = 1 - math.exp(-16 * dt)
-	current[1] += (thumb - current[1]) * ease
-	current[2] += (index - current[2]) * ease
-	current[3] += (grip - current[3]) * ease
-end
 
 local function eulerOf(cf: CFrame): { number }
 	local x, y, z = cf:ToEulerAnglesYXZ()
@@ -347,6 +376,7 @@ function VRSession.frame(input: FrameInput)
 	local now = os.clock()
 	local dt = math.clamp(input.dt, 1 / 240, 0.1)
 	local cfg = settings()
+	local headScale = refreshHeadScale()
 	local rig = rigFor(state.rigs, input.visual)
 	state.localRig = rig
 	state.inRace = true
@@ -377,16 +407,19 @@ function VRSession.frame(input: FrameInput)
 	local eye = CFrame.new(rig.seatLocal)
 		* CFrame.Angles(math.rad(motion.pitchDeg), 0, math.rad(motion.rollDeg))
 		* CFrame.new(0, motion.y, 0)
-	local yaw = CFrame.Angles(0, -state.neutralYaw, 0) * CFrame.new(-neutralPos * VRTuning.HEAD_SCALE)
+	local yaw = CFrame.Angles(0, -state.neutralYaw, 0) * CFrame.new(-neutralPos * headScale)
 	local originNoFlip = kartCf * eye * yaw
 	local origin = if state.lookBackButton then kartCf * eye * CFrame.Angles(0, math.pi, 0) * yaw else originNoFlip
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.HeadLocked = true
-	camera.HeadScale = VRTuning.HEAD_SCALE
+	camera.HeadScale = headScale
 	camera.CFrame = origin
 	state.lastKartCf = kartCf
 	state.lastOrigin = origin
 	state.lastOriginNoFlip = originNoFlip
+
+	-- The race HUD rides on a compact dash below the steering wheel (windshield stays clear).
+	VRPanels.placeDash(kartCf, rig.seatLocal, rig.wheelLocal)
 
 	-- Head, hands, wheel in the kart frame (physical, unflipped).
 	local headKartCf = kartCf:ToObjectSpace(originNoFlip * scaled(userCFrame(Enum.UserCFrame.Head)))
@@ -399,8 +432,6 @@ function VRSession.frame(input: FrameInput)
 		if headTracked then { x = look.X, y = look.Y, z = look.Z } else nil
 	)
 
-	local raw = state.lastRaw
-	local buttons: { [string]: boolean } = if raw ~= nil then raw.buttons else {}
 	local leftCf = userCFrame(Enum.UserCFrame.LeftHand)
 	local rightCf = userCFrame(Enum.UserCFrame.RightHand)
 	local leftTracked = userCFrameEnabled(Enum.UserCFrame.LeftHand)
@@ -408,39 +439,18 @@ function VRSession.frame(input: FrameInput)
 	local leftKart = kartCf:ToObjectSpace(originNoFlip * scaled(leftCf))
 	local rightKart = kartCf:ToObjectSpace(originNoFlip * scaled(rightCf))
 
-	local rTrig = if raw ~= nil then raw.triggerR2 else 0
-	local lTrig = if raw ~= nil then raw.triggerL2 else 0
-	local stickMag = if raw ~= nil then math.min(math.abs(raw.stickX) * 2, 1) else 0
-	local gripL = if buttons.ButtonL1 == true then 1 else 0
-	local gripR = if buttons.ButtonR1 == true then 1 else 0
-	smoothCurl(
-		state.curl.left,
-		if buttons.ButtonX == true or buttons.ButtonY == true or buttons.ButtonL3 == true then 1 else stickMag * 0.5,
-		lTrig,
-		gripL,
-		dt
-	)
-	smoothCurl(
-		state.curl.right,
-		if buttons.ButtonA == true or buttons.ButtonB == true or buttons.ButtonR3 == true then 1 else 0,
-		rTrig,
-		gripR,
-		dt
-	)
-
 	local pose = VRPose.new()
 	pose.headTracked = headTracked
 	pose.head = eulerOf(headKartCf.Rotation)
-	local function fillHand(hand: VRPose.Hand, cf: CFrame, tracked: boolean, curl: { number }, onWheel: boolean)
+	local function fillHand(hand: VRPose.Hand, cf: CFrame, tracked: boolean, onWheel: boolean)
 		local rel = cf.Position - rig.seatLocal
 		hand.tracked = tracked
 		hand.onWheel = onWheel
 		hand.pos = { rel.X, rel.Y, rel.Z }
 		hand.rot = eulerOf(cf.Rotation)
-		hand.curl = { curl[1], curl[2], curl[3] }
 	end
-	fillHand(pose.left, leftKart, leftTracked, state.curl.left, state.wheel.grabs.left ~= nil)
-	fillHand(pose.right, rightKart, rightTracked, state.curl.right, state.wheel.grabs.right ~= nil)
+	fillHand(pose.left, leftKart, leftTracked, state.wheel.grabs.left ~= nil)
+	fillHand(pose.right, rightKart, rightTracked, state.wheel.grabs.right ~= nil)
 	pose.wheelDeg = state.wheel.angleDeg
 	local clean = VRPose.sanitize(pose)
 
@@ -459,9 +469,7 @@ function VRSession.frame(input: FrameInput)
 		VRHands.updateHands(
 			hands,
 			if leftTracked then origin * scaled(leftCf) else nil,
-			state.curl.left,
-			if rightTracked then origin * scaled(rightCf) else nil,
-			state.curl.right
+			if rightTracked then origin * scaled(rightCf) else nil
 		)
 		if not rig.hasOwnWheel then
 			local wheelFrame = VRWheel.makeFrame({ x = rig.wheelLocal.X, y = rig.wheelLocal.Y, z = rig.wheelLocal.Z })
@@ -480,6 +488,7 @@ function VRSession.frame(input: FrameInput)
 	state.pendingDetents = 0
 	local left, right = VRHaptics.step(state.haptics, {
 		skidTier = input.skidTier,
+		driftEngaged = state.driftEngaged,
 		nitroActive = input.nitroActive,
 		zipperTriggered = input.zipperTriggered,
 		itemHit = input.itemHit,
@@ -556,7 +565,7 @@ function VRSession.idle()
 	state.lastOriginNoFlip = nil
 	state.lastSent = nil
 	pcall(function()
-		VRService.AutomaticScaling = Enum.VRScaling.World
+		VRService.AutomaticScaling = Enum.VRScaling.Off
 		VRService.LaserPointer = Enum.VRLaserPointerMode.Pointer
 		VRService.ControllerModels = Enum.VRControllerModelMode.Transparent
 	end)

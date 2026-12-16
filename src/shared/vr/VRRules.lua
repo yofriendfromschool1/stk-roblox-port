@@ -15,8 +15,6 @@ export type RigClass = "ik" | "headOnly" | "rigidDriver" | "characterless"
 
 export type Chain = { upper: number, lower: number, hand: number }
 
-export type Fingers = { thumb: { number }, index: { number }, grip: { number } }
-
 export type Rig = {
 	class: RigClass,
 	head: number?,
@@ -25,7 +23,6 @@ export type Rig = {
 	chains: { Chain }, -- complete arm chains, one per hand
 	shoulders: { number }, -- joints that follow the torso
 	headFollowers: { number }, -- eyes, jaw, mouth ... that follow the head
-	fingers: { [number]: Fingers }, -- by hand joint
 }
 
 -- Joint rows follow the generated skeleton tables: joints[i] = { name, parent (0 = none), qx, qy, qz, qw, tx, ty, tz }.
@@ -268,8 +265,6 @@ function VRRules.analyze(rows: JointRows, hasDriverGroup: boolean): Rig
 		end
 	end
 
-	local fingers = VRRules.assignFingers(rows, positions, chains)
-
 	local class: RigClass
 	if head ~= nil and #chains >= 2 then
 		class = "ik"
@@ -288,67 +283,7 @@ function VRRules.analyze(rows: JointRows, hasDriverGroup: boolean): Rig
 		chains = chains,
 		shoulders = shoulders,
 		headFollowers = headFollowers,
-		fingers = fingers,
 	}
-end
-
--- Finger joints go to the nearest hand (a flat skeleton has no hand -> finger hierarchy), grouped into thumb / index /
--- grip (every other finger), each ordered from the hand outward.
-function VRRules.assignFingers(rows: JointRows, positions: { { number } }, chains: { Chain }): { [number]: Fingers }
-	local result: { [number]: Fingers } = {}
-	for _, chain in chains do
-		result[chain.hand] = { thumb = {}, index = {}, grip = {} }
-	end
-	if #chains == 0 then
-		return result
-	end
-	local reach = 0.0
-	for _, chain in chains do
-		reach = math.max(reach, dist(positions[chain.hand], positions[chain.lower]))
-	end
-	local entries: { { joint: number, hand: number, d: number, group: string } } = {}
-	for i, row in rows do
-		local name = tostring(row[1])
-		if not VRRules.isLockedJoint(name) and armRole(name) == nil then
-			local lower = string.lower(name)
-			local group: string? = nil
-			if string.find(lower, "thumb", 1, true) ~= nil then
-				group = "thumb"
-			elseif string.find(lower, "index", 1, true) ~= nil then
-				group = "index"
-			elseif
-				string.find(lower, "finger", 1, true) ~= nil
-				or string.find(lower, "little", 1, true) ~= nil
-				or string.find(lower, "ring", 1, true) ~= nil
-				or string.find(lower, "pinky", 1, true) ~= nil
-			then
-				group = "grip"
-			end
-			if group ~= nil then
-				local bestHand, bestDist = nil, math.huge
-				for _, chain in chains do
-					local d = dist(positions[chain.hand], positions[i])
-					if d < bestDist then
-						bestHand, bestDist = chain.hand, d
-					end
-				end
-				-- A finger belongs to a hand it is close to (a few forearm lengths at most).
-				if bestHand ~= nil and bestDist <= math.max(reach * 2, 0.5) then
-					table.insert(entries, { joint = i, hand = bestHand, d = bestDist, group = group })
-				end
-			end
-		end
-	end
-	table.sort(entries, function(a, b)
-		if a.d ~= b.d then
-			return a.d < b.d
-		end
-		return a.joint < b.joint
-	end)
-	for _, e in entries do
-		table.insert((result[e.hand] :: any)[e.group], e.joint)
-	end
-	return result
 end
 
 -- The steering wheel joint ("STEERING-WHEEL", "Steer", "hc.steering", "SteerWheel", ...), if the rig has one.

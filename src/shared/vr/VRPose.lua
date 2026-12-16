@@ -2,16 +2,15 @@
 -- src/shared/vr/VRPose.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- OpenKart-only (docs/divergences.md "VR support"). The seated upper-body pose a VR driver replicates: head rotation,
--- both hands (kart-local, relative to the seat anchor) and finger curl. There is deliberately no pelvis, leg or root
+-- both hands (kart-local, relative to the seat anchor). There is deliberately no finger data. There is deliberately no pelvis, leg or root
 -- field: whatever a client sends, the receiver keeps the hips and legs where the kart animation puts them.
 --
--- Wire format (UnreliableRemoteEvent "VrPose", 39 bytes, little endian):
+-- Wire format (UnreliableRemoteEvent "VrPose", 33 bytes, little endian):
 --   u8  flags   bit0 head, bit1 left hand, bit2 right hand, bit3 left on wheel, bit4 right on wheel
 --   i16 x3      head yaw, pitch, roll (degrees * 100), kart-local YXZ
 --   per hand (left, then right):
 --     i16 x3    position x, y, z relative to the seat anchor (studs * 1000)
 --     i16 x3    rotation yaw, pitch, roll (degrees * 100), kart-local YXZ
---     u8  x3    curl thumb, index, grip (0..255 = 0..1)
 --   i16         steering wheel angle (degrees * 100)
 
 local VRTuning = require("./VRTuning")
@@ -23,7 +22,6 @@ export type Hand = {
 	onWheel: boolean,
 	pos: { number }, -- x, y, z
 	rot: { number }, -- yaw, pitch, roll degrees
-	curl: { number }, -- thumb, index, grip
 }
 
 export type Pose = {
@@ -40,7 +38,7 @@ export type Torso = {
 	sideDeg: number,
 }
 
-VRPose.BYTES = 39
+VRPose.BYTES = 33
 
 local POS_SCALE = 1000
 local ANGLE_SCALE = 100
@@ -64,7 +62,7 @@ local function wrap(v: number): number
 end
 
 function VRPose.newHand(): Hand
-	return { tracked = false, onWheel = false, pos = { 0, 0, 0 }, rot = { 0, 0, 0 }, curl = { 0, 0, 0 } }
+	return { tracked = false, onWheel = false, pos = { 0, 0, 0 }, rot = { 0, 0, 0 } }
 end
 
 function VRPose.new(): Pose
@@ -79,7 +77,6 @@ local function sanitizeHand(src: Hand): Hand
 		hand.pos[axis] =
 			math.clamp(finite(src.pos[axis] or 0), VRTuning.HAND_BOX_MIN[axis], VRTuning.HAND_BOX_MAX[axis])
 		hand.rot[axis] = wrap(src.rot[axis] or 0)
-		hand.curl[axis] = math.clamp(finite(src.curl[axis] or 0), 0, 1)
 	end
 	return hand
 end
@@ -122,10 +119,6 @@ local function writeHand(buf: buffer, offset: number, hand: Hand): number
 		buffer.writei16(buf, offset, toI16(hand.rot[axis], ANGLE_SCALE))
 		offset += 2
 	end
-	for axis = 1, 3 do
-		buffer.writeu8(buf, offset, math.clamp(math.floor(finite(hand.curl[axis]) * 255 + 0.5), 0, 255))
-		offset += 1
-	end
 	return offset
 end
 
@@ -140,10 +133,6 @@ local function readHand(buf: buffer, offset: number, tracked: boolean, onWheel: 
 	for axis = 1, 3 do
 		hand.rot[axis] = buffer.readi16(buf, offset) / ANGLE_SCALE
 		offset += 2
-	end
-	for axis = 1, 3 do
-		hand.curl[axis] = buffer.readu8(buf, offset) / 255
-		offset += 1
 	end
 	return hand, offset
 end
@@ -226,8 +215,6 @@ function VRPose.differs(a: Pose, b: Pose): boolean
 		or far(a.right.pos, b.right.pos, 0.004)
 		or far(a.left.rot, b.left.rot, 0.6)
 		or far(a.right.rot, b.right.rot, 0.6)
-		or far(a.left.curl, b.left.curl, 0.02)
-		or far(a.right.curl, b.right.curl, 0.02)
 		or math.abs(a.wheelDeg - b.wheelDeg) > 0.4
 end
 

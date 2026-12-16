@@ -2277,7 +2277,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		rearViewMirror,
 		dt,
 		ClientSettingsState.get().graphics.rearViewMirror,
+		VRSession.isActive(),
 		visuals,
+		VRSession.seatOf(visuals),
+		VRSession.headScale(),
 		remoteKartVisuals,
 		flyableVisuals.instances
 	)

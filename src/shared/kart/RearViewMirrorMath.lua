@@ -11,13 +11,15 @@ export type Vec3 = { x: number, y: number, z: number }
 
 -- Mirror feed tuning (OpenKart choices).
 RearViewMirrorMath.CAMERA_FOV_DEG = 70 -- 65..75
-RearViewMirrorMath.PROXY_RANGE = 180 -- studs behind the player
+RearViewMirrorMath.PROXY_RANGE = 140 -- studs behind the player (Quest 2 budget)
 RearViewMirrorMath.PROXY_RANGE_HYSTERESIS = 20 -- a proxy is dropped this far beyond the range it was added at
 RearViewMirrorMath.SIDE_SLACK = 6 -- studs ahead of the mirror plane that still count (side-by-side karts)
-RearViewMirrorMath.UPDATE_HZ = 25 -- proxy refresh rate (20..30)
-RearViewMirrorMath.MAX_TRACK_PARTS = 9000
-RearViewMirrorMath.MIN_TRACK_PART_SIZE = 0.25 -- studs: smaller parts are dropped from the track proxy
-RearViewMirrorMath.BUILD_PARTS_PER_SLICE = 350 -- track parts cloned per frame while the proxy loads
+RearViewMirrorMath.UPDATE_HZ = 18 -- proxy refresh rate (15..20)
+RearViewMirrorMath.MAX_TRACK_PARTS = 2200 -- the largest (core road / driveline) parts only
+RearViewMirrorMath.MIN_TRACK_PART_SIZE = 3 -- studs: smaller parts are dropped from the track proxy
+RearViewMirrorMath.BUILD_PARTS_PER_SLICE = 90 -- track parts cloned per frame while the proxy loads
+RearViewMirrorMath.SCAN_PARTS_PER_SLICE = 1500 -- track instances examined per frame while choosing parts
+RearViewMirrorMath.MAX_NEW_PROXIES_PER_REFRESH = 2 -- kart / projectile proxies cloned per refresh (join hitch guard)
 
 local function dot(a: Vec3, b: Vec3): number
 	return a.x * b.x + a.y * b.y + a.z * b.z
@@ -123,7 +125,8 @@ function RearViewMirrorMath.sync<T>(
 	registry: Registry<T>,
 	wanted: { [string]: boolean },
 	create: (string) -> T?,
-	destroy: (string, T) -> ()
+	destroy: (string, T) -> (),
+	maxCreate: number?
 ): (number, number)
 	local created, destroyed = 0, 0
 	for id, entry in registry.entries do
@@ -136,6 +139,9 @@ function RearViewMirrorMath.sync<T>(
 	end
 	for id in wanted do
 		if registry.entries[id] == nil then
+			if maxCreate ~= nil and created >= maxCreate then
+				continue -- the rest are built on a later refresh
+			end
 			local entry = create(id)
 			if entry ~= nil then
 				registry.entries[id] = entry
@@ -156,6 +162,27 @@ function RearViewMirrorMath.clear<T>(registry: Registry<T>, destroy: (string, T)
 	end
 	registry.count = 0
 	return destroyed
+end
+
+-- Indices of the `cap` largest sizes, biggest first (ties keep their original order): the road and driveline
+-- surfaces, which are the large parts, win the cap over scenery detail.
+function RearViewMirrorMath.pickLargest(sizes: { number }, cap: number): { number }
+	local order: { number } = table.create(#sizes)
+	for i = 1, #sizes do
+		order[i] = i
+	end
+	table.sort(order, function(a: number, b: number): boolean
+		if sizes[a] ~= sizes[b] then
+			return sizes[a] > sizes[b]
+		end
+		return a < b
+	end)
+	if #order > cap then
+		for i = #order, cap + 1, -1 do
+			order[i] = nil
+		end
+	end
+	return order
 end
 
 -- Track proxy filter: which track parts are worth cloning into the ViewportFrame.

@@ -9,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ResponsiveMath = require(Shared.ui.ResponsiveMath)
+local VRPanels = require("../vr/VRPanels")
+local VRService = game:GetService("VRService")
 
 export type Info = {
 	viewport: Vector2,
@@ -34,6 +36,11 @@ function ResponsiveUI.createContentGui(name: string, displayOrder: number): Scre
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.DisplayOrder = displayOrder
+	-- VR: menus and the HUD live on world-space SurfaceGui panels, not the engine's flat screen layer. (The panel
+	-- adopts the children added later, so callers parent their roots under `gui` exactly as before.)
+	if VRService.VREnabled then
+		VRPanels.mount(gui, true)
+	end
 	return gui
 end
 
@@ -53,6 +60,16 @@ end
 local function measure(gui: ScreenGui): Info
 	local camera = workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local vrCanvas = VRPanels.canvasOf(gui)
+	if vrCanvas ~= nil then
+		-- Mounted on a world-space VR panel: lay out in the panel's canvas, not the headset's per-eye viewport.
+		return {
+			viewport = vrCanvas,
+			safeSize = vrCanvas,
+			class = ResponsiveMath.classify(vrCanvas.X, vrCanvas.Y),
+			scale = ResponsiveMath.uiScale(vrCanvas.X, vrCanvas.Y, vrCanvas.Y),
+		}
+	end
 	-- A disabled gui keeps a stale 800x600 AbsoluteSize, so only trust it while enabled.
 	local safe = if gui.Enabled then gui.AbsoluteSize else Vector2.zero
 	if safe.X <= 0 or safe.Y <= 0 then

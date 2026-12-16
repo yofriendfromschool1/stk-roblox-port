@@ -81,6 +81,7 @@ export type VrSettings = {
 	steeringMode: VrSteeringMode, -- Both / Wheel Grab / Thumbstick
 	haptics: boolean, -- controller vibration
 	cameraMotion: boolean, -- cockpit bumps / tilt; off = clean 1:1 head tracking
+	headScale: number, -- Camera.HeadScale while driving: VR_HEAD_SCALE_MIN..MAX (0.30 = 1 stud ~ 1 m kart scale)
 }
 
 export type UserSettings = {
@@ -324,6 +325,25 @@ SettingsSchema.VERSION = 3
 SettingsSchema.FOV_MIN = 60
 SettingsSchema.FOV_MAX = 110
 SettingsSchema.FOV_STEP = 5
+
+-- VR Camera.HeadScale range exposed in Options -> VR (OpenKart-only; docs/divergences.md "VR support").
+SettingsSchema.VR_HEAD_SCALE_MIN = 0.22
+SettingsSchema.VR_HEAD_SCALE_MAX = 0.45
+SettingsSchema.VR_HEAD_SCALE_DEFAULT = 0.30
+SettingsSchema.VR_HEAD_SCALE_STEP = 0.01
+
+function SettingsSchema.sanitizeVrHeadScale(value: any): number
+	if type(value) ~= "number" or value ~= value then
+		return SettingsSchema.VR_HEAD_SCALE_DEFAULT
+	end
+	local step = SettingsSchema.VR_HEAD_SCALE_STEP
+	local snapped = math.floor(value / step + 0.5) * step
+	return math.clamp(
+		math.floor(snapped * 100 + 0.5) / 100,
+		SettingsSchema.VR_HEAD_SCALE_MIN,
+		SettingsSchema.VR_HEAD_SCALE_MAX
+	)
+end
 SettingsSchema.FOV_DEFAULT = 70
 local ROBLOX_MAX_FOV = 120
 
@@ -468,6 +488,7 @@ function SettingsSchema.defaults(): UserSettings
 			steeringMode = "both",
 			haptics = true,
 			cameraMotion = true,
+			headScale = SettingsSchema.VR_HEAD_SCALE_DEFAULT,
 		},
 	}
 end
@@ -651,6 +672,7 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		if type(vr.cameraMotion) == "boolean" then
 			out.vr.cameraMotion = vr.cameraMotion
 		end
+		out.vr.headScale = SettingsSchema.sanitizeVrHeadScale(vr.headScale)
 	end
 
 	return out

@@ -26,12 +26,14 @@ export type State = {
 	lastNitro: boolean,
 	lastZipper: boolean,
 	lastItemHit: boolean,
+	lastDriftEngaged: boolean,
 }
 
 export type Frame = {
 	skidTier: number,
 	nitroActive: boolean,
 	zipperTriggered: boolean,
+	driftEngaged: boolean?, -- the drift button just locked a drift in (VRDrift)
 	itemHit: boolean, -- an explosion / squash / plunger is on the kart
 	roughness: number, -- stud / s of suspension travel
 	landingSpeed: number, -- > 0 on the frame of a landing
@@ -41,7 +43,14 @@ export type Frame = {
 }
 
 function VRHaptics.new(): State
-	return { active = {}, lastSkidTier = 0, lastNitro = false, lastZipper = false, lastItemHit = false }
+	return {
+		active = {},
+		lastSkidTier = 0,
+		lastNitro = false,
+		lastZipper = false,
+		lastItemHit = false,
+		lastDriftEngaged = false,
+	}
 end
 
 function VRHaptics.reset(state: State)
@@ -50,6 +59,7 @@ function VRHaptics.reset(state: State)
 	state.lastNitro = false
 	state.lastZipper = false
 	state.lastItemHit = false
+	state.lastDriftEngaged = false
 end
 
 local function push(state: State, channel: Channel, pulse: Pulse, scale: number?)
@@ -92,6 +102,11 @@ function VRHaptics.step(state: State, frame: Frame, dt: number, enabled: boolean
 		pushBoth(state, VRTuning.HAPTIC_ITEM_HIT)
 	end
 	state.lastItemHit = frame.itemHit
+	local engaged = frame.driftEngaged == true
+	if engaged and not state.lastDriftEngaged then
+		push(state, "right", VRTuning.HAPTIC_DRIFT_LOCK) -- the drift button is on the right controller
+	end
+	state.lastDriftEngaged = engaged
 	if frame.landingSpeed > 0.5 then
 		local scale = math.clamp(frame.landingSpeed / 8, 0.3, 1)
 		pushBoth(

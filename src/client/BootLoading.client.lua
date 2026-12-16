@@ -7,6 +7,7 @@
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VRService = game:GetService("VRService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonClient = require("./AddonClient")
@@ -19,7 +20,10 @@ local MenuIcons = require(Shared.menu.MenuIcons)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 
 local MIN_SEC = 1.5 -- long enough to be seen on a warm cache
-local TIMEOUT_SEC = 20 -- a slow asset or catalog never holds the player out of the menu
+-- A slow asset or catalog never holds the player out of the menu; in VR (Quest 2 standalone) only core UI textures are
+-- preloaded under a hard ~2 s cap and add-on portraits stream in lazily (LoadingModel.bootPlan).
+local plan = LoadingModel.bootPlan(VRService.VREnabled)
+local TIMEOUT_SEC = plan.timeoutSec
 local CELL = 72 -- background checker, px
 local TIP_HEIGHT = 30
 
@@ -180,14 +184,28 @@ local function buildGrid()
 	layoutGrid()
 end
 
--- Fetches whatever the grid shows that is not loaded yet, lighting each icon as it arrives.
+-- Fetches whatever the plan wants preloaded and the grid shows, lighting each icon as it arrives. Tiles the plan does
+-- not preload (VR: kart / add-on portraits) are lit at once and stream in lazily.
 local function preload()
 	local wanted: { string } = {}
-	local seen: { [string]: boolean } = {}
+	local preloadSet: { [string]: boolean } = {}
+	for _, image in LoadingModel.bootPreloadList(grid, plan) do
+		preloadSet[image] = true
+		if not loaded[image] then
+			table.insert(wanted, image)
+		end
+	end
 	for _, tile in tiles do
-		if not loaded[tile.Image] and not seen[tile.Image] then
-			seen[tile.Image] = true
-			table.insert(wanted, tile.Image)
+		if not preloadSet[tile.Image] then
+			if plan.preloadKartIcons then
+				-- Fallback thumbnails (an add-on without an icon shows Tux) are fetched like any other.
+				preloadSet[tile.Image] = true
+				if not loaded[tile.Image] then
+					table.insert(wanted, tile.Image)
+				end
+			else
+				light(tile, true)
+			end
 		end
 	end
 	if #wanted == 0 then
@@ -236,12 +254,14 @@ task.spawn(function()
 		hydrated = true
 	end)
 	preload()
-	while not hydrated do
-		task.wait(0.1)
-	end
-	if gui.Parent ~= nil then
-		buildGrid()
-		preload()
+	if plan.waitForCatalog then
+		while not hydrated do
+			task.wait(0.1)
+		end
+		if gui.Parent ~= nil then
+			buildGrid()
+			preload()
+		end
 	end
 	finished = true
 end)

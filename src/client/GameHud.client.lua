@@ -25,6 +25,7 @@ local ClientSettingsState = require("./ClientSettingsState")
 local FixedStep = require(Shared.sim.FixedStep)
 local HudNotifications = require(Shared.hud.HudNotifications)
 local HudState = require("./HudState")
+local VRPanels = require("./vr/VRPanels")
 local ItemTuning = require(Shared.ItemTuning)
 local MatchResultsModel = require(Shared.hud.MatchResultsModel)
 local MenuIcons = require(Shared.menu.MenuIcons)
@@ -180,6 +181,10 @@ hudSafeRoot.Parent = gui
 -- Usable HUD area (width, height) plus the top-bar height that sits above it. Falls back to the
 -- legacy inset maths before the gui has been laid out.
 local function getSafeArea(safeGui: ScreenGui): (number, number, number)
+	local vrCanvas = VRPanels.canvasOf(safeGui)
+	if vrCanvas ~= nil then
+		return vrCanvas.X, vrCanvas.Y, 0 -- VR dash panel: the canvas is the whole usable area
+	end
 	local topBar = GuiService:GetGuiInset().Y
 	local size = if safeGui.Enabled then safeGui.AbsoluteSize else Vector2.zero
 	if size.X > 0 and size.Y > 0 then

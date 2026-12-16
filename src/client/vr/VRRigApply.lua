@@ -2,7 +2,7 @@
 -- src/client/vr/VRRigApply.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- OpenKart-only (docs/divergences.md "VR support"). Poses a kart's driver from a VR pose: torso lean / twist, head
--- orientation, two-bone arm IK to the controllers and finger curl, by writing `Bone.Transform` after KartAnimator has
+-- orientation and two-bone arm IK to the controllers (no fingers: finger bones are never touched), by writing `Bone.Transform` after KartAnimator has
 -- written the STK animation. Only upper-body joints are ever written (VRRules.isLockedJoint): the pelvis and legs stay
 -- exactly where the kart animation puts them, so the driver never leaves the seat.
 --
@@ -22,12 +22,6 @@ local VRTuning = require(Shared.vr.VRTuning)
 
 local VRRigApply = {}
 
-export type FingerBone = {
-	bone: Bone,
-	axis: Vector3, -- curl axis in the bone's own rest frame
-	maxRad: number,
-}
-
 export type ArmRig = {
 	isLeft: boolean,
 	restX: number, -- kart-local X of the hand at rest (decides left / right)
@@ -36,9 +30,6 @@ export type ArmRig = {
 	hand: Bone,
 	upperLen: number,
 	lowerLen: number,
-	thumb: { FingerBone },
-	index: { FingerBone },
-	grip: { FingerBone },
 }
 
 export type Rig = {
@@ -59,12 +50,6 @@ export type Rig = {
 	driverParts: { BasePart },
 	applied: boolean,
 	driverHidden: boolean,
-}
-
-local CURL_MAX_RAD = {
-	thumb = { math.rad(25), math.rad(55), math.rad(50) },
-	index = { math.rad(70), math.rad(85), math.rad(60) },
-	grip = { math.rad(75), math.rad(90), math.rad(60) },
 }
 
 -- Rotation taking unit vector a onto unit vector b.
@@ -243,9 +228,6 @@ function VRRigApply.create(visual: any): Rig
 							hand = hand,
 							upperLen = upperLen,
 							lowerLen = lowerLen,
-							thumb = {},
-							index = {},
-							grip = {},
 						})
 					end
 				end
@@ -261,19 +243,9 @@ function VRRigApply.create(visual: any): Rig
 			rightArm.isLeft = false
 			built = { leftArm, rightArm }
 			for _, arm in built do
-				local handJoint = rig.jointOfBone[arm.hand] :: number
-				local groups = analysis.fingers[handJoint]
-				if groups ~= nil then
-					arm.thumb, arm.index, arm.grip = VRRigApply.buildFingers(rig, groups, boneOfJoint, arm)
-				end
 				touch(rig.jointOfBone[arm.upper] :: number)
 				touch(rig.jointOfBone[arm.lower] :: number)
-				touch(handJoint)
-				for _, group in { arm.thumb, arm.index, arm.grip } do
-					for _, f in group do
-						touch(rig.jointOfBone[f.bone] :: number)
-					end
-				end
+				touch(rig.jointOfBone[arm.hand] :: number)
 			end
 			rig.arms = built
 		else
@@ -281,81 +253,6 @@ function VRRigApply.create(visual: any): Rig
 		end
 	end
 	return rig
-end
-
--- Curl axes of one hand's fingers. The palm normal is perpendicular to the finger direction and to the thumb side,
--- signed by handedness (left: f x t, right: -(f x t)); every segment curls toward it about (segment direction x normal).
-function VRRigApply.buildFingers(
-	rig: Rig,
-	groups: VRRules.Fingers,
-	boneOfJoint: { [number]: Bone? },
-	arm: ArmRig
-): ({ FingerBone }, { FingerBone }, { FingerBone })
-	local function restPos(bone: Bone): Vector3
-		return restChain(bone, rig.restInPart).Position
-	end
-	local handPos = restPos(arm.hand)
-	local palm = Vector3.new(0, -1, 0)
-	local fingerBone = boneOfJoint[groups.index[1] or groups.grip[1] or 0]
-	local thumbBone = boneOfJoint[groups.thumb[1] or 0]
-	if fingerBone ~= nil and thumbBone ~= nil then
-		local f = restPos(fingerBone) - handPos
-		local t = restPos(thumbBone) - restPos(fingerBone)
-		local n = f:Cross(t)
-		if n.Magnitude > 1e-7 then
-			palm = if arm.isLeft then n.Unit else -n.Unit
-		end
-	end
-	local forearmDir = handPos - restPos(arm.lower)
-
-	local function build(joints: { number }, maxes: { number }): { FingerBone }
-		local out: { FingerBone } = {}
-		-- A finger modelled with a bend keeps curling the way it already bends: the hinge axis is the rest bend's own
-		-- (hand -> knuckle) x (knuckle -> next joint). Straight fingers fall back to the palm-normal heuristic.
-		local bendAxis: Vector3? = nil
-		local first, second = boneOfJoint[joints[1] or 0], boneOfJoint[joints[2] or 0]
-		if first ~= nil and second ~= nil then
-			local incoming = restPos(first) - handPos
-			local outgoing = restPos(second) - restPos(first)
-			local cross = incoming:Cross(outgoing)
-			if incoming.Magnitude > 1e-6 and outgoing.Magnitude > 1e-6 then
-				if cross.Magnitude / (incoming.Magnitude * outgoing.Magnitude) > 0.12 then
-					bendAxis = cross.Unit
-				end
-			end
-		end
-		for order, joint in joints do
-			local bone = boneOfJoint[joint]
-			if bone ~= nil then
-				local rest = restChain(bone, rig.restInPart)
-				local nextBone = boneOfJoint[joints[order + 1] or 0]
-				local previousBone = boneOfJoint[joints[order - 1] or 0]
-				local aim: Vector3
-				if nextBone ~= nil then
-					aim = restPos(nextBone) - rest.Position
-				elseif previousBone ~= nil then
-					aim = rest.Position - restPos(previousBone)
-				else
-					aim = rest.Position - handPos
-				end
-				if aim.Magnitude < 1e-6 then
-					aim = forearmDir
-				end
-				local axisWorld = bendAxis or aim.Unit:Cross(palm)
-				if axisWorld.Magnitude > 1e-5 then
-					table.insert(out, {
-						bone = bone,
-						axis = rest.Rotation:VectorToObjectSpace(axisWorld.Unit),
-						maxRad = maxes[math.min(order, #maxes)],
-					})
-				end
-			end
-		end
-		return out
-	end
-	return build(groups.thumb, CURL_MAX_RAD.thumb),
-		build(groups.index, CURL_MAX_RAD.index),
-		build(groups.grip, CURL_MAX_RAD.grip)
 end
 
 -- Writing ---------------------------------------------------------------------------------------------------------------
@@ -467,24 +364,6 @@ function VRRigApply.apply(rig: Rig, pose: VRPose.Pose, originCf: CFrame, hideHea
 		place(rig, arm.lower, CFrame.new(elbow) * lowerRot * lowerRest.Rotation, worldOf)
 		local handDesired = CFrame.new(wrist) * lowerRot * handRest.Rotation
 		place(rig, arm.hand, handDesired, worldOf)
-
-		-- Fingers ride on the hand and curl toward the palm; segments compound from the hand outward.
-		local handDelta = handDesired * restWorld(rig, arm.hand):Inverse()
-		local curls = hand.curl
-		for index, group in { arm.thumb, arm.index, arm.grip } do
-			local amount = curls[index]
-			local previousRest: CFrame? = nil
-			local previousTarget: CFrame? = nil
-			for _, finger in group do
-				local rest = restWorld(rig, finger.bone)
-				local base = if previousRest ~= nil and previousTarget ~= nil
-					then previousTarget * previousRest:Inverse() * rest
-					else handDelta * rest
-				local fingerTarget = base * CFrame.fromAxisAngle(finger.axis, finger.maxRad * amount)
-				place(rig, finger.bone, fingerTarget, worldOf)
-				previousRest, previousTarget = rest, fingerTarget
-			end
-		end
 	end
 	rig.applied = true
 end

@@ -1,10 +1,11 @@
 --!strict
 -- tests/RearViewMirror.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart physical rear-view mirror (docs/divergences.md "Rear-view mirror"): which karts get one, where it sits, the
+-- OpenKart floating VR rear-view mirror (docs/divergences.md "Rear-view mirror"): where it floats, who gets it, the
 -- rear camera, the Rear-View Mirror setting and the update throttle / proxy cleanup. Pure modules only: the Roblox
 -- glue (SurfaceGui / ViewportFrame) is checked in Studio.
 
+local fs = require("@lune/fs")
 local RearViewMirrorMath = require("../src/shared/kart/RearViewMirrorMath")
 local RearViewMirrorRules = require("../src/shared/kart/RearViewMirrorRules")
 local SettingsSchema = require("../src/shared/settings/SettingsSchema")
@@ -15,139 +16,138 @@ local function near(actual: number, expected: number, eps: number, msg: string)
 	end
 end
 
-local FOUR_WHEELS: RearViewMirrorRules.KartFacts = { wheelPartCount = 4, hasBody = true }
-
--- A Tux-sized open kart: eye 0.2 behind the middle, wheel 0.5 ahead of the eye.
-local function openKartInput(): RearViewMirrorRules.MountInput
-	return {
-		seat = { x = 0, y = 0.8, z = 0.1 },
-		wheel = { x = 0, y = 0.52, z = -0.4 },
-		boundsMin = { x = -0.45, y = 0, z = -0.8 },
-		boundsMax = { x = 0.45, y = 0.78, z = 0.85 },
-	}
-end
+-- Tux's cockpit: eye anchor 0.8 up, a little behind the kart's middle (kart-local, -Z forward).
+local SEAT = { x = 0, y = 0.8, z = 0.1 }
 
 return {
 	{
-		name = "physical karts get a mirror",
+		name = "floating mirror: compact 0.32 x 0.11 at HeadScale 0.3, in front of and above the eye, no stalk",
 		fn = function()
-			for _, id in { "tux", "pidgin", "old-car", "formula-car", "addon_old_car", "addon_formula_car", "nolok" } do
-				assert(RearViewMirrorRules.isEligible(id, nil), id .. " has a chassis and wheels")
-				assert(RearViewMirrorRules.isEligible(id, FOUR_WHEELS), id .. " with a four-wheel model")
+			local p = RearViewMirrorRules.floatingPlacement(SEAT, 0.30)
+			near(p.width, 0.32, 1e-9, "width")
+			near(p.height, 0.11, 1e-9, "height")
+			near(p.pos.x, SEAT.x, 1e-9, "centred on the driver")
+			assert(p.pos.z < SEAT.z - 0.5, "well ahead of the eye")
+			assert(p.pos.y > SEAT.y + 0.2, "above the level gaze")
+			near(p.look.x * p.look.x + p.look.y * p.look.y + p.look.z * p.look.z, 1, 1e-9, "unit look")
+			assert(p.look.y > 0 and p.look.z < 0, "the glass is up and forward of the eye")
+			-- Top-centre of the view, out of the road sightline: clearly above the horizon, not at the horizon.
+			local elevation = RearViewMirrorRules.elevationDeg(SEAT, 0.30)
+			assert(elevation >= 15 and elevation <= 40, "above the upper horizon: " .. elevation)
+			-- Nothing but the glass is described: there is no housing / stalk / anchor field at all.
+			for key in p :: any do
+				assert(key == "pos" or key == "look" or key == "width" or key == "height", "unexpected field " .. key)
 			end
+			assert((RearViewMirrorRules :: any).computeMount == nil, "the stalk mount is gone")
+			assert((RearViewMirrorRules :: any).STALK_THICKNESS == nil, "no stalk constant")
+			assert((RearViewMirrorRules :: any).isEligible == nil, "every VR driver gets the mirror, no kart list")
 		end,
 	},
 	{
-		name = "novelty models without a chassis never get one",
+		name = "floating mirror scales with HeadScale so it keeps its apparent size",
 		fn = function()
-			for _, id in
-				{
-					"the-black-hole",
-					"the-black-hole--big-",
-					"astro-earth",
-					"rollingbasketball",
-					"default-cube",
-					"default-cube-v2",
-					"silly-glorbo",
-					"addon_the_black_hole",
-					"addon_astro_earth",
-					"addon_default_cube_v2",
-					"addon_rollingbasketball",
-					"addon_silly_glorbo",
-				}
-			do
-				assert(not RearViewMirrorRules.isEligible(id, nil), id .. " is not a vehicle")
-				assert(not RearViewMirrorRules.isEligible(id, FOUR_WHEELS), id .. " stays excluded despite wheel parts")
+			local small = RearViewMirrorRules.floatingPlacement(SEAT, 0.22)
+			local big = RearViewMirrorRules.floatingPlacement(SEAT, 0.45)
+			near(small.width, 0.32 * 0.22 / 0.30, 1e-9, "narrow at 0.22")
+			near(big.width, 0.32 * 0.45 / 0.30, 1e-9, "wide at 0.45")
+			near(
+				RearViewMirrorRules.elevationDeg(SEAT, 0.22),
+				RearViewMirrorRules.elevationDeg(SEAT, 0.45),
+				1e-6,
+				"same angle in the view at any scale"
+			)
+			assert(RearViewMirrorRules.CANVAS_WIDTH == 320 and RearViewMirrorRules.CANVAS_HEIGHT == 112, "Quest canvas")
+		end,
+	},
+	{
+		name = "the mirror exists only for a VR player, whatever the setting says",
+		fn = function()
+			for _, mode in { "on", "vr_only" } do
+				assert(RearViewMirrorRules.isLiveFeedActive(mode :: any, true), mode .. " + headset = live")
+				assert(
+					not RearViewMirrorRules.isLiveFeedActive(mode :: any, false),
+					mode .. " without a headset = none"
+				)
 			end
+			assert(not RearViewMirrorRules.isLiveFeedActive("off", true), "Off removes it in VR too")
+			assert(not RearViewMirrorRules.isLiveFeedActive("off", false), "Off")
 		end,
 	},
 	{
-		name = "a model without wheels or a body is not a physical kart",
+		name = "mirror client source: SurfaceGui in PlayerGui with an Adornee, explicit camera, no stalk, local-only",
 		fn = function()
+			local source = fs.readFile("src/client/kart/RearViewMirror.lua")
+			assert(string.find(source, "gui.Parent = playerGui", 1, true) ~= nil, "SurfaceGui lives in PlayerGui")
+			assert(string.find(source, "gui.Adornee = glass", 1, true) ~= nil, "Adornee = glass part")
+			assert(string.find(source, "gui.LightInfluence = 0", 1, true) ~= nil, "LightInfluence 0")
+			assert(string.find(source, "Enum.SurfaceGuiSizingMode.FixedSize", 1, true) ~= nil, "FixedSize")
+			assert(string.find(source, "viewport.CurrentCamera = camera", 1, true) ~= nil, "explicit camera")
 			assert(
-				not RearViewMirrorRules.isEligible("addon_some_orb", { wheelPartCount = 0, hasBody = true }),
-				"no wheels"
+				string.find(source, "Ambient", 1, true) ~= nil and string.find(source, "LightColor", 1, true) ~= nil,
+				"lit"
 			)
+			assert(string.find(source, "gui.Parent = glass", 1, true) == nil, "never parented under Workspace")
 			assert(
-				not RearViewMirrorRules.isEligible("addon_some_orb", { wheelPartCount = 1, hasBody = true }),
-				"one wheel"
+				string.find(string.lower(source), "stalk", 1, true) == nil
+					or string.find(source, "no stalk", 1, true) ~= nil,
+				"no stalk"
 			)
+			assert(string.find(source, 'Instance.new("MirrorStalk")', 1, true) == nil, "no stalk part")
+			assert(string.find(source, "attachHousing", 1, true) == nil, "no kart-attached housing")
 			assert(
-				not RearViewMirrorRules.isEligible("addon_some_orb", { wheelPartCount = 4, hasBody = false }),
-				"no body"
+				string.find(source, "RearViewMirrorRules.isLiveFeedActive(mode, vrActive)", 1, true) ~= nil,
+				"VR gate"
 			)
-			assert(
-				RearViewMirrorRules.isEligible("addon_some_orb", { wheelPartCount = 4, hasBody = true }),
-				"four wheels"
-			)
-			assert(not RearViewMirrorRules.isEligible("gnu", nil), "a built-in kart with no wheel meshes")
+			local presentation = fs.readFile("src/client/kart/KartPresentation.lua")
+			assert(string.find(presentation, "RearViewMirror", 1, true) == nil, "karts never carry a mirror part")
 		end,
 	},
 	{
-		name = "the override table beats both the exclusion list and the model facts",
+		name = "mirror feed budget: capped largest track parts, 140 studs, 15-20 Hz, throttled clone slices",
 		fn = function()
-			local noWheels: RearViewMirrorRules.KartFacts = { wheelPartCount = 0, hasBody = true }
-			local overrides = { ["the-black-hole"] = true, ["mini-tank-1"] = false }
-			assert(RearViewMirrorRules.isEligible("addon_the_black_hole", noWheels, overrides), "forced on")
-			assert(not RearViewMirrorRules.isEligible("addon_mini_tank_1", FOUR_WHEELS, overrides), "forced off")
-			assert(RearViewMirrorRules.isEligible("tux", noWheels, { tux = true }), "beats the model facts")
-			assert(not RearViewMirrorRules.isEligible("tux", FOUR_WHEELS, { tux = false }), "and a physical kart")
-			assert(table.isfrozen(RearViewMirrorRules.OVERRIDES), "the shipped table is data")
-			assert(RearViewMirrorRules.normalizeId("Addon_Old_Car") == "old-car", "id normalisation")
-			assert(RearViewMirrorRules.normalizeId("the-black-hole--big-") == "the-black-hole--big-", "kept")
-		end,
-	},
-	{
-		name = "mirror mounts above and ahead of the wheel, centred, angled at the eye",
-		fn = function()
-			local input = openKartInput()
-			local mount = RearViewMirrorRules.computeMount(input)
-			assert(not mount.enclosed, "an open kart")
-			near(mount.pos.x, input.seat.x, 1e-6, "centred on the driver")
-			assert(mount.pos.y > input.seat.y, "above the eye line")
-			local halfHead = RearViewMirrorRules.GLASS_HEIGHT * 0.5 + RearViewMirrorRules.HOUSING_PAD
-			assert(
-				mount.pos.y - halfHead > input.wheel.y + 0.26 or mount.pos.z <= input.wheel.z - 0.26 - halfHead,
-				"clear of the wheel rim and the driver's hands"
+			assert(RearViewMirrorMath.PROXY_RANGE == 140, "140 studs")
+			assert(RearViewMirrorMath.UPDATE_HZ >= 15 and RearViewMirrorMath.UPDATE_HZ <= 20, "15-20 Hz")
+			assert(RearViewMirrorMath.MAX_TRACK_PARTS <= 3000, "Quest-sized part cap")
+			assert(RearViewMirrorMath.BUILD_PARTS_PER_SLICE <= 120, "clone slice per frame stays small")
+			local sizes = { 1, 40, 5, 40, 22, 3, 90 }
+			local order = RearViewMirrorMath.pickLargest(sizes, 4)
+			assert(#order == 4, "capped")
+			assert(order[1] == 7 and order[2] == 2 and order[3] == 4 and order[4] == 5, "largest first, ties by order")
+			assert(#RearViewMirrorMath.pickLargest(sizes, 100) == #sizes, "a cap above the count keeps everything")
+			-- A join with many karts in range builds only a few proxies per refresh.
+			local live: { [string]: boolean } = {}
+			local registry = RearViewMirrorMath.newRegistry() :: RearViewMirrorMath.Registry<boolean>
+			local wanted: { [string]: boolean } = {}
+			for i = 1, 10 do
+				wanted["k" .. i] = true
+			end
+			local function create(id: string): boolean?
+				live[id] = true
+				return true
+			end
+			local function destroy(id: string, _: boolean)
+				live[id] = nil
+			end
+			local created = RearViewMirrorMath.sync(
+				registry,
+				wanted,
+				create,
+				destroy,
+				RearViewMirrorMath.MAX_NEW_PROXIES_PER_REFRESH
 			)
-			assert(mount.pos.z <= input.seat.z - RearViewMirrorRules.MIN_FORWARD_OF_EYE + 1e-6, "ahead of the eye")
-			assert(mount.pos.z >= input.boundsMin.z, "inside the kart's nose")
-			-- Look vector runs from the eye through the glass (forward and slightly up).
-			near(math.sqrt(mount.look.x ^ 2 + mount.look.y ^ 2 + mount.look.z ^ 2), 1, 1e-6, "unit look")
-			assert(mount.look.z < -0.8 and mount.look.y > 0 and mount.look.y < 0.4, "forward, a little up")
-			-- The stalk stands on the cowl below the head.
-			assert(mount.stalkAnchorY < mount.pos.y, "stalk goes down on an open kart")
-		end,
-	},
-	{
-		name = "a mirror never pokes through the roof of a cabin and hangs from it",
-		fn = function()
-			local input = openKartInput()
-			input.boundsMax = { x = 0.5, y = 1.1, z = 0.9 } -- a roof above the eye
-			local mount = RearViewMirrorRules.computeMount(input)
-			assert(mount.enclosed, "roof above the eye marks an enclosed cabin")
-			local halfHead = RearViewMirrorRules.GLASS_HEIGHT * 0.5 + RearViewMirrorRules.HOUSING_PAD
-			assert(mount.pos.y + halfHead <= input.boundsMax.y, "head stays inside the roof line")
-			near(mount.stalkAnchorY, input.boundsMax.y, 1e-6, "stalk reaches the roof")
-			local forced = RearViewMirrorRules.computeMount({
-				seat = input.seat,
-				wheel = input.wheel,
-				boundsMin = input.boundsMin,
-				boundsMax = openKartInput().boundsMax,
-				enclosed = true,
-			})
-			assert(forced.enclosed, "an explicit enclosed flag (old-car) is honoured")
-		end,
-	},
-	{
-		name = "the mount stays inside a short kart's nose",
-		fn = function()
-			local input = openKartInput()
-			input.boundsMin = { x = -0.3, y = 0, z = -0.35 }
-			input.wheel = { x = 0, y = 0.5, z = -0.3 }
-			local mount = RearViewMirrorRules.computeMount(input)
-			assert(mount.pos.z >= input.boundsMin.z + RearViewMirrorRules.FRONT_MARGIN - 1e-6, "not past the nose")
-			assert(mount.pos.z <= input.seat.z - 0.2 + 1e-6, "not behind the eye")
+			assert(created == RearViewMirrorMath.MAX_NEW_PROXIES_PER_REFRESH, "only a few per refresh")
+			for _ = 1, 10 do
+				RearViewMirrorMath.sync(
+					registry,
+					wanted,
+					create,
+					destroy,
+					RearViewMirrorMath.MAX_NEW_PROXIES_PER_REFRESH
+				)
+			end
+			assert(registry.count == 10, "all built over a few refreshes")
+			RearViewMirrorMath.clear(registry, destroy)
+			assert(next(live) == nil, "clean teardown")
 		end,
 	},
 	{
@@ -208,10 +208,10 @@ return {
 		fn = function()
 			local back = { x = 0, y = 0, z = 1 }
 			assert(RearViewMirrorMath.inRange({ x = 3, y = 0, z = 40 }, back, false), "40 studs behind")
-			assert(RearViewMirrorMath.inRange({ x = 0, y = 2, z = 179 }, back, false), "just inside 180")
-			assert(not RearViewMirrorMath.inRange({ x = 0, y = 0, z = 181 }, back, false), "just outside 180")
-			assert(RearViewMirrorMath.inRange({ x = 0, y = 0, z = 190 }, back, true), "hysteresis keeps a proxy")
-			assert(not RearViewMirrorMath.inRange({ x = 0, y = 0, z = 205 }, back, true), "but not forever")
+			assert(RearViewMirrorMath.inRange({ x = 0, y = 2, z = 139 }, back, false), "just inside 140")
+			assert(not RearViewMirrorMath.inRange({ x = 0, y = 0, z = 141 }, back, false), "just outside 140")
+			assert(RearViewMirrorMath.inRange({ x = 0, y = 0, z = 155 }, back, true), "hysteresis keeps a proxy")
+			assert(not RearViewMirrorMath.inRange({ x = 0, y = 0, z = 165 }, back, true), "but not forever")
 			assert(not RearViewMirrorMath.inRange({ x = 0, y = 0, z = -40 }, back, false), "ahead of the kart")
 			assert(RearViewMirrorMath.inRange({ x = 2, y = 0, z = -2 }, back, false), "alongside")
 		end,
@@ -264,35 +264,29 @@ return {
 		end,
 	},
 	{
-		name = "toggling the mode mid-race builds and tears down the feed without leaks",
+		name = "toggling the mode or the headset mid-race builds and tears down the feed without leaks",
 		fn = function()
 			local worldModels = 0
-			local function build()
-				worldModels += 1
-			end
-			local function teardown()
-				worldModels -= 1
-			end
 			local active = false
 			local function apply(mode: SettingsSchema.RearViewMirrorMode, vr: boolean)
 				local want = RearViewMirrorRules.isLiveFeedActive(mode, vr)
 				if want and not active then
-					build()
+					worldModels += 1
 					active = true
 				elseif not want and active then
-					teardown()
+					worldModels -= 1
 					active = false
 				end
 			end
 			for _ = 1, 40 do
-				apply("on", false)
-				assert(worldModels == 1, "on = live feed")
-				apply("on", false) -- a steady frame does not rebuild
+				apply("on", true)
+				assert(worldModels == 1, "on + headset = live feed")
+				apply("on", true) -- a steady frame does not rebuild
 				assert(worldModels == 1, "idempotent")
-				apply("off", false)
+				apply("off", true)
 				assert(worldModels == 0, "off tears it down")
-				apply("vr_only", false)
-				assert(worldModels == 0, "VR Only without a headset stays static")
+				apply("on", false)
+				assert(worldModels == 0, "no headset: never built")
 				apply("vr_only", true)
 				assert(worldModels == 1, "VR Only with a headset is live")
 				apply("vr_only", false)
@@ -308,6 +302,7 @@ return {
 			assert(not RearViewMirrorMath.keepTrackPart(0, 12, true), "collision folder")
 			assert(not RearViewMirrorMath.keepTrackPart(1, 12, false), "invisible")
 			assert(not RearViewMirrorMath.keepTrackPart(0, 0.1, false), "tiny decal-sized part")
+			assert(not RearViewMirrorMath.keepTrackPart(0, 1.5, false), "small scenery detail")
 		end,
 	},
 	{
