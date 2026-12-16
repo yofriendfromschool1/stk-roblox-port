@@ -449,6 +449,90 @@
     "tali-shtern-from-moria-s-race": {
       "tos_verified": true,
       "license": "CC-BY-SA-3.0 + GPL-2.0",
+      "auto_update": true,
+      "designer": "J.Y.Amihud"
+    },
+    "box-of-sand": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "tactical-powertank": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & Of Far Different Nature"
+    },
+    "the-valley-of-liquorice": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-4.0",
+      "auto_update": true,
+      "designer": "Modanung, RX1, Rob Tuytel, yd & Speedsound"
+    },
+    "stormy-pier": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & Typhon306"
+    },
+    "igneous-flamezone": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "jungle_2": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
+      "auto_update": true,
+      "designer": "404, J-M Clémençon, Benau, ZAQraven & STK"
+    },
+    "yenbas": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & MintoDog"
+    },
+    "knock-knock-phantom": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & Cleyton Kauffman"
+    },
+    "island-soccer": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "whip-cliff": {
+      "tos_verified": true,
+      "license": "GPL-2.0",
+      "auto_update": true
+    },
+    "shrooms-mine": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true,
+      "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux"
+    },
+    "yes-i-m-serious": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "xuniav": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC-BY-3.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & 동영 김"
+    },
+    "velstoo": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "negative-land": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
       "auto_update": true
     }
   }

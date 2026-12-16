@@ -1728,6 +1728,54 @@ CreditsData.LEDGER = {
 		license = "CC-BY 4.0",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Tactical Powertank add-on track (tactical-powertank)",
+		author = 'Track by skindoormimiz; music "Bouncer" by Of Far Different Nature',
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "The Valley of Liquorice add-on track (the-valley-of-liquorice)",
+		author = 'Track based on "The Valley of Ice" by Frode "Modanung" Lindeijer; modifications and textures by RX1; snow texture by Rob Tuytel; alarm sound by yd; music "Sky Vibe - High Frequency" by Speedsound',
+		license = "CC0, CC-BY-SA 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Stormy Pier add-on track (stormy-pier)",
+		author = "Track and landscape by skindoormimiz; ship model by Typhon306",
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Jungle add-on soccer field (jungle_2)",
+		author = 'Soccer field by 404; base field and skybox by Jean-Manuel Clémençon and Benau; wheel texture by ZAQraven; grass textures by Christoph Egger, Marianne Gagnon and MiniBjorn; music "Beneath the Rabbit Hole" by Jason Lavallée',
+		license = "CC-BY-SA 4.0, CC-BY 3.0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Yenbas add-on track (yenbas)",
+		author = 'Track by skindoormimiz; music "Bravery Cheer" by MintoDog',
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Knock Knock Phantom add-on track (knock-knock-phantom)",
+		author = "Track by skindoormimiz; music by Cleyton Kauffman",
+		license = "CC-BY-SA 4.0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Shrooms Mine add-on track (shrooms-mine)",
+		author = 'Track by P1ngvin; mine textures by Marianne Gagnon and Jean-Manuel Clémençon; music "Jewels" by SuperTux Team',
+		license = "CC-BY-SA 3.0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Xuniav add-on track (xuniav)",
+		author = 'Track by skindoormimiz; music "Dance Music 1" by 동영 김',
+		license = "CC-BY 4.0, CC-BY 3.0",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData
