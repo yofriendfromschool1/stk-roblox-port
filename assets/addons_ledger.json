@@ -529,6 +529,22 @@
       }
     },
     {
+      "addonId": "addon_garden_maze",
+      "upstreamId": "garden-maze",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "109988279856265",
+      "iconAssetId": "108156868625942",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:57:07Z",
+      "meta": {
+        "name": "Garden Maze",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Plains portal from Lap Catch, includes 16 starting positions, scaled by 0.9"
+      }
+    },
+    {
       "addonId": "addon_gogi_kavaro",
       "upstreamId": "gogi-kavaro",
       "type": "arena",
@@ -577,6 +593,22 @@
       }
     },
     {
+      "addonId": "addon_igneous_flamezone",
+      "upstreamId": "igneous-flamezone",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "107972310584165",
+      "iconAssetId": "120320333845565",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:58:46Z",
+      "meta": {
+        "name": "Igneous Flamezone",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Arena for FFA and CTF"
+      }
+    },
+    {
       "addonId": "addon_island_soccer",
       "upstreamId": "island-soccer",
       "type": "soccer",
@@ -606,6 +638,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_jungle_2",
+      "upstreamId": "jungle_2",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "71132028965483",
+      "iconAssetId": "115108109643947",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:37:01Z",
+      "meta": {
+        "name": "Jungle",
+        "designer": "404, J-M Clémençon, Benau, ZAQraven & STK",
+        "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
+        "description": "a soccer field in the middle of the jungle 🍃"
       }
     },
     {
@@ -670,6 +718,22 @@
         "designer": "3DMish | From TysonTan's Images.",
         "license": "GPL-2.0+",
         "description": "Kiki, is krita's mascot."
+      }
+    },
+    {
+      "addonId": "addon_knock_knock_phantom",
+      "upstreamId": "knock-knock-phantom",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "104553781827887",
+      "iconAssetId": "100233320804547",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:40:25Z",
+      "meta": {
+        "name": "Knock Knock Phantom",
+        "designer": "skindoormimiz & Cleyton Kauffman",
+        "license": "CC-BY-SA-4.0 + CC-BY-4.0",
+        "description": "An obscure circuit left in a scary floating pier, souls are left inside the dark wood"
       }
     },
     {
@@ -801,6 +865,22 @@
       }
     },
     {
+      "addonId": "addon_negative_land",
+      "upstreamId": "negative-land",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "100049777445122",
+      "iconAssetId": "130837902603737",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:48:26Z",
+      "meta": {
+        "name": "Negative Land",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Race in multiple paths and in a half pipe bridge, but all the colors are inverted!"
+      }
+    },
+    {
       "addonId": "addon_oceanic_outskirt",
       "upstreamId": "oceanic-outskirt",
       "type": "arena",
@@ -830,6 +910,22 @@
         "designer": "Jean-Manuel Clémençon & Matthou",
         "license": "CC-BY-SA-4.0",
         "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
+      }
+    },
+    {
+      "addonId": "addon_old_egypt",
+      "upstreamId": "old-egypt",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "78746440597086",
+      "iconAssetId": "121522035847856",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:51:35Z",
+      "meta": {
+        "name": "Old Egypt",
+        "designer": "CrystalDaEevee",
+        "license": "GPL",
+        "description": "An older version of Oasis from 2019."
       }
     },
     {
@@ -1009,6 +1105,22 @@
       }
     },
     {
+      "addonId": "addon_shrooms_mine",
+      "upstreamId": "shrooms-mine",
+      "type": "track",
+      "revision": 4,
+      "modelAssetId": "85253622167976",
+      "iconAssetId": "115017158206917",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:55:08Z",
+      "meta": {
+        "name": "Shrooms Mine",
+        "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux",
+        "license": "CC-BY-SA-3.0 + GPL",
+        "description": "Light shrooms show the way..."
+      }
+    },
+    {
       "addonId": "addon_silly_glorbo",
       "upstreamId": "silly-glorbo",
       "type": "kart",
@@ -1182,6 +1294,22 @@
         "designer": "skindoormimiz & Of Far Different Nature",
         "license": "CC-BY-4.0",
         "description": "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked"
+      }
+    },
+    {
+      "addonId": "addon_tali_shtern_from_moria_s_race",
+      "upstreamId": "tali-shtern-from-moria-s-race",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "124809925719176",
+      "iconAssetId": "139378984519845",
+      "status": "published",
+      "updatedAt": "2026-12-16T15:34:25Z",
+      "meta": {
+        "name": "Tali Shtern From Moria's Race",
+        "designer": "J.Y.Amihud",
+        "license": "CC-BY-SA-3.0 + GPL-2.0",
+        "description": "This is a part of the promotional material for the open movie \"Moria's Race\"."
       }
     },
     {

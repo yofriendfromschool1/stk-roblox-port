@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T10:27:50Z",
+  "updatedAt": "2026-12-16T15:58:46Z",
   "addons": [
     {
       "id": "addon_battery_jumpscare_ffa",
@@ -69,6 +69,17 @@
       "description": "Electric portal from Lap Catch, scaled by 0.75, includes CTF"
     },
     {
+      "id": "addon_garden_maze",
+      "type": "arena",
+      "name": "Garden Maze",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "109988279856265",
+      "iconAssetId": "108156868625942",
+      "description": "Plains portal from Lap Catch, includes 16 starting positions, scaled by 0.9"
+    },
+    {
       "id": "addon_gogi_kavaro",
       "type": "arena",
       "name": "Gogi Kavaro",
@@ -89,6 +100,17 @@
       "modelAssetId": "110604531242316",
       "iconAssetId": "81860564161695",
       "description": "Hills portal from Lap Catch, scaled by 0.9, includes 16 starting positions"
+    },
+    {
+      "id": "addon_igneous_flamezone",
+      "type": "arena",
+      "name": "Igneous Flamezone",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "107972310584165",
+      "iconAssetId": "120320333845565",
+      "description": "Arena for FFA and CTF"
     },
     {
       "id": "addon_j_plaza",
@@ -531,6 +553,17 @@
       "description": "My first kart, a silly little alien!"
     },
     {
+      "id": "addon_tali_shtern_from_moria_s_race",
+      "type": "kart",
+      "name": "Tali Shtern From Moria's Race",
+      "designer": "J.Y.Amihud",
+      "license": "CC-BY-SA-3.0 + GPL-2.0",
+      "revision": 1,
+      "modelAssetId": "124809925719176",
+      "iconAssetId": "139378984519845",
+      "description": "This is a part of the promotional material for the open movie \"Moria's Race\"."
+    },
+    {
       "id": "addon_the_black_hole",
       "type": "kart",
       "name": "The Black Hole",
@@ -652,6 +685,17 @@
       "description": "A Soccer Field in an Island. Hope you'd like it!"
     },
     {
+      "id": "addon_jungle_2",
+      "type": "soccer",
+      "name": "Jungle",
+      "designer": "404, J-M Clémençon, Benau, ZAQraven & STK",
+      "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
+      "revision": 1,
+      "modelAssetId": "71132028965483",
+      "iconAssetId": "115108109643947",
+      "description": "a soccer field in the middle of the jungle 🍃"
+    },
+    {
       "id": "addon_kart_corner",
       "type": "soccer",
       "name": "Kart Corner",
@@ -661,6 +705,17 @@
       "modelAssetId": "114137159649803",
       "iconAssetId": "131177993755829",
       "description": "Corner kicks!\r\nBlue attacks, Red defends.\r\n\r\n(Some add-on karts have small hitboxes and won't work well)"
+    },
+    {
+      "id": "addon_old_egypt",
+      "type": "soccer",
+      "name": "Old Egypt",
+      "designer": "CrystalDaEevee",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "78746440597086",
+      "iconAssetId": "121522035847856",
+      "description": "An older version of Oasis from 2019."
     },
     {
       "id": "addon_tiny",
@@ -773,6 +828,17 @@
       "description": "All my \"failed\" tests in one track"
     },
     {
+      "id": "addon_knock_knock_phantom",
+      "type": "track",
+      "name": "Knock Knock Phantom",
+      "designer": "skindoormimiz & Cleyton Kauffman",
+      "license": "CC-BY-SA-4.0 + CC-BY-4.0",
+      "revision": 3,
+      "modelAssetId": "104553781827887",
+      "iconAssetId": "100233320804547",
+      "description": "An obscure circuit left in a scary floating pier, souls are left inside the dark wood"
+    },
+    {
       "id": "addon_marine_remains",
       "type": "track",
       "name": "Marine Remains",
@@ -782,6 +848,17 @@
       "modelAssetId": "89752947300343",
       "iconAssetId": "136039041642317",
       "description": "made under Wave's request"
+    },
+    {
+      "id": "addon_negative_land",
+      "type": "track",
+      "name": "Negative Land",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 3,
+      "modelAssetId": "100049777445122",
+      "iconAssetId": "130837902603737",
+      "description": "Race in multiple paths and in a half pipe bridge, but all the colors are inverted!"
     },
     {
       "id": "addon_roving_city",
@@ -815,6 +892,17 @@
       "modelAssetId": "79369494837600",
       "iconAssetId": "123610386360812",
       "description": ""
+    },
+    {
+      "id": "addon_shrooms_mine",
+      "type": "track",
+      "name": "Shrooms Mine",
+      "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux",
+      "license": "CC-BY-SA-3.0 + GPL",
+      "revision": 4,
+      "modelAssetId": "85253622167976",
+      "iconAssetId": "115017158206917",
+      "description": "Light shrooms show the way..."
     },
     {
       "id": "addon_sky_city",
