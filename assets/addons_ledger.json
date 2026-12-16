@@ -1345,6 +1345,22 @@
       }
     },
     {
+      "addonId": "addon_the_valley_of_liquorice",
+      "upstreamId": "the-valley-of-liquorice",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "131703984460997",
+      "iconAssetId": "94301889351249",
+      "status": "published",
+      "updatedAt": "2026-12-16T19:46:30Z",
+      "meta": {
+        "name": "The Valley of Liquorice",
+        "designer": "Modanung, RX1, Rob Tuytel, yd & Speedsound",
+        "license": "CC0 + CC-BY-SA-4.0",
+        "description": "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on."
+      }
+    },
+    {
       "addonId": "addon_tiny",
       "upstreamId": "tiny",
       "type": "soccer",
@@ -1425,6 +1441,22 @@
       }
     },
     {
+      "addonId": "addon_velstoo",
+      "upstreamId": "velstoo",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "111884749056403",
+      "iconAssetId": "103369149317961",
+      "status": "published",
+      "updatedAt": "2026-12-16T19:47:53Z",
+      "meta": {
+        "name": "Velstoo",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "A pink canyon"
+      }
+    },
+    {
       "addonId": "addon_violinist_fox",
       "upstreamId": "violinist-fox",
       "type": "kart",
@@ -1473,6 +1505,22 @@
       }
     },
     {
+      "addonId": "addon_whip_cliff",
+      "upstreamId": "whip-cliff",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "131698178735607",
+      "iconAssetId": "90066774419867",
+      "status": "published",
+      "updatedAt": "2026-12-16T19:53:00Z",
+      "meta": {
+        "name": "Whip Cliff",
+        "designer": "skindoormimiz",
+        "license": "GPL-2.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_xenia",
       "upstreamId": "xenia",
       "type": "kart",
@@ -1502,6 +1550,54 @@
         "designer": "Carlos Esteban García Sánchez (changovolcanico)",
         "license": "CC-BY-SA-4.0",
         "description": "A girl that simply loves butterflies!"
+      }
+    },
+    {
+      "addonId": "addon_xuniav",
+      "upstreamId": "xuniav",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "137075114510290",
+      "iconAssetId": "97077045069572",
+      "status": "published",
+      "updatedAt": "2026-12-16T19:56:12Z",
+      "meta": {
+        "name": "Xuniav",
+        "designer": "skindoormimiz & 동영 김",
+        "license": "CC-BY-4.0 + CC-BY-3.0",
+        "description": "This track has two paths, but a wall blocks one of them for a while and then it switches."
+      }
+    },
+    {
+      "addonId": "addon_yenbas",
+      "upstreamId": "yenbas",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "80184538197197",
+      "iconAssetId": "114730518794450",
+      "status": "published",
+      "updatedAt": "2026-12-16T19:57:37Z",
+      "meta": {
+        "name": "Yenbas",
+        "designer": "skindoormimiz & MintoDog",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_yes_i_m_serious",
+      "upstreamId": "yes-i-m-serious",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "118838093356954",
+      "iconAssetId": "73954710319316",
+      "status": "published",
+      "updatedAt": "2026-12-16T20:00:06Z",
+      "meta": {
+        "name": "Yes I'm serious",
+        "designer": "3bOo_onT-Tapd0bq",
+        "license": "CC-BY-SA-4.0",
+        "description": "plastic balls."
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T15:58:46Z",
+  "updatedAt": "2026-12-16T20:00:06Z",
   "addons": [
     {
       "id": "addon_battery_jumpscare_ffa",
@@ -993,6 +993,17 @@
       "description": "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked"
     },
     {
+      "id": "addon_the_valley_of_liquorice",
+      "type": "track",
+      "name": "The Valley of Liquorice",
+      "designer": "Modanung, RX1, Rob Tuytel, yd & Speedsound",
+      "license": "CC0 + CC-BY-SA-4.0",
+      "revision": 2,
+      "modelAssetId": "131703984460997",
+      "iconAssetId": "94301889351249",
+      "description": "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on."
+    },
+    {
       "id": "addon_usc19",
       "type": "track",
       "name": "USC19",
@@ -1026,6 +1037,17 @@
       "description": ""
     },
     {
+      "id": "addon_velstoo",
+      "type": "track",
+      "name": "Velstoo",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "111884749056403",
+      "iconAssetId": "103369149317961",
+      "description": "A pink canyon"
+    },
+    {
       "id": "addon_waphin",
       "type": "track",
       "name": "Waphin",
@@ -1046,6 +1068,50 @@
       "modelAssetId": "115772069879943",
       "iconAssetId": "108429208239775",
       "description": "crazy!"
+    },
+    {
+      "id": "addon_whip_cliff",
+      "type": "track",
+      "name": "Whip Cliff",
+      "designer": "skindoormimiz",
+      "license": "GPL-2.0",
+      "revision": 2,
+      "modelAssetId": "131698178735607",
+      "iconAssetId": "90066774419867",
+      "description": ""
+    },
+    {
+      "id": "addon_xuniav",
+      "type": "track",
+      "name": "Xuniav",
+      "designer": "skindoormimiz & 동영 김",
+      "license": "CC-BY-4.0 + CC-BY-3.0",
+      "revision": 2,
+      "modelAssetId": "137075114510290",
+      "iconAssetId": "97077045069572",
+      "description": "This track has two paths, but a wall blocks one of them for a while and then it switches."
+    },
+    {
+      "id": "addon_yenbas",
+      "type": "track",
+      "name": "Yenbas",
+      "designer": "skindoormimiz & MintoDog",
+      "license": "CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "80184538197197",
+      "iconAssetId": "114730518794450",
+      "description": ""
+    },
+    {
+      "id": "addon_yes_i_m_serious",
+      "type": "track",
+      "name": "Yes I'm serious",
+      "designer": "3bOo_onT-Tapd0bq",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "118838093356954",
+      "iconAssetId": "73954710319316",
+      "description": "plastic balls."
     }
   ]
 }
