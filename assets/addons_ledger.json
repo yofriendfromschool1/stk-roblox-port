@@ -321,6 +321,22 @@
       }
     },
     {
+      "addonId": "addon_cave_x_redesign",
+      "upstreamId": "cave-x--redesign-",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "106877445176289",
+      "iconAssetId": "82328859824084",
+      "status": "published",
+      "updatedAt": "2026-12-16T01:45:09Z",
+      "meta": {
+        "name": "Cave X (Redesign)",
+        "designer": "MacIO, MiniBjorn, Typhon306 & ambientCG",
+        "license": "CC0 + CC-BY-SA-3.0 + GPL",
+        "description": "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one…\r\n(supports 9 players)"
+      }
+    },
+    {
       "addonId": "addon_dan_s_man",
       "upstreamId": "dan-s--man",
       "type": "kart",
@@ -350,6 +366,22 @@
         "designer": "Polygonal",
         "license": "CC-BY-3.0",
         "description": "A more lively Default Cube.\r\nTrailer: https://youtu.be/rGMPekRU1go"
+      }
+    },
+    {
+      "addonId": "addon_electro_station",
+      "upstreamId": "electro-station",
+      "type": "arena",
+      "revision": 2,
+      "modelAssetId": "95468561614389",
+      "iconAssetId": "113635712789447",
+      "status": "published",
+      "updatedAt": "2026-12-16T01:47:29Z",
+      "meta": {
+        "name": "Electro Station",
+        "designer": "skindoormimiz & SpiderDave",
+        "license": "CC0 + CC-BY-4.0",
+        "description": "Electric portal from Lap Catch, scaled by 0.75, includes CTF"
       }
     },
     {
@@ -430,6 +462,22 @@
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
+      }
+    },
+    {
+      "addonId": "addon_hairpin_hills",
+      "upstreamId": "hairpin-hills",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "110604531242316",
+      "iconAssetId": "81860564161695",
+      "status": "published",
+      "updatedAt": "2026-12-16T01:49:32Z",
+      "meta": {
+        "name": "Hairpin Hills",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Hills portal from Lap Catch, scaled by 0.9, includes 16 starting positions"
       }
     },
     {
@@ -593,6 +641,22 @@
       }
     },
     {
+      "addonId": "addon_metal_chaos",
+      "upstreamId": "metal-chaos",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "129588290061261",
+      "iconAssetId": "86979304864740",
+      "status": "published",
+      "updatedAt": "2026-12-16T02:07:54Z",
+      "meta": {
+        "name": "Metal Chaos",
+        "designer": "skindoormimiz, Noah Cedeno & bart",
+        "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_millennial_stones",
       "upstreamId": "millennial-stones",
       "type": "arena",
@@ -638,6 +702,22 @@
         "designer": "Marcel Therrien",
         "license": "GPL",
         "description": "Mr. IceBlock is back with a new look! This version has been rebuilt from the ground up and is compatable with team colors!"
+      }
+    },
+    {
+      "addonId": "addon_oceanic_outskirt",
+      "upstreamId": "oceanic-outskirt",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "116016072008929",
+      "iconAssetId": "88794740497501",
+      "status": "published",
+      "updatedAt": "2026-12-16T02:21:50Z",
+      "meta": {
+        "name": "Oceanic Outskirt",
+        "designer": "skindoormimiz & SpiderDave",
+        "license": "CC0 + CC-BY-4.0",
+        "description": "City portal from Lap Catch, includes 13 starting positions"
       }
     },
     {
@@ -849,6 +929,22 @@
       }
     },
     {
+      "addonId": "addon_ski_dash",
+      "upstreamId": "ski-dash",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "90301150474966",
+      "iconAssetId": "87786647432945",
+      "status": "published",
+      "updatedAt": "2026-12-16T02:27:02Z",
+      "meta": {
+        "name": "Ski Dash",
+        "designer": "skindoormimiz & Spring",
+        "license": "CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
+        "description": "Snow portal from Lap Catch, scaled by 0.9, includes 16 starting positions"
+      }
+    },
+    {
       "addonId": "addon_sky_city",
       "upstreamId": "sky-city",
       "type": "track",
@@ -910,6 +1006,38 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_spell_lab",
+      "upstreamId": "spell-lab",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "123288109692493",
+      "iconAssetId": "93806046509816",
+      "status": "published",
+      "updatedAt": "2026-12-16T01:40:55Z",
+      "meta": {
+        "name": "Spell Lab",
+        "designer": "skindoormimiz & bbandrage",
+        "license": "CC-BY-4.0 + CC-BY-3.0",
+        "description": "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit"
+      }
+    },
+    {
+      "addonId": "addon_stukroche_bay",
+      "upstreamId": "stukroche-bay",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "124531982693084",
+      "iconAssetId": "95240545496484",
+      "status": "published",
+      "updatedAt": "2026-12-16T02:29:52Z",
+      "meta": {
+        "name": "Stukroche Bay",
+        "designer": "skindoormimiz & SpiderDave",
+        "license": "CC0 + CC-BY-4.0",
+        "description": "Beach portal from Lap Catch, scaled by 0.75, includes 16 starting positions"
       }
     },
     {
