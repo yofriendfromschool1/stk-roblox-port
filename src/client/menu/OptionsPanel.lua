@@ -323,6 +323,29 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		makeControlLabel(row, entry.label, CONTROL_WIDTH + 24)
 	end
 
+	-- OpenKart-only physical rear-view mirror (docs/divergences.md "Rear-view mirror"): shown on the Graphics page and,
+	-- as the same setting, on the VR page.
+	local mirrorSpinners: { SkinWidgets.Spinner } = {}
+	local function addMirrorSpinner(row: Frame, name: string)
+		local spinner = SkinWidgets.makeSpinner(
+			row,
+			name,
+			UDim2.fromOffset(8, 2),
+			UDim2.fromOffset(CONTROL_WIDTH, 36),
+			false,
+			trackConn,
+			function(step)
+				ClientSettingsState.update(function(s)
+					s.graphics.rearViewMirror =
+						stepInList(SettingsSchema.REAR_VIEW_MIRROR_ORDER, s.graphics.rearViewMirror, step) :: any
+				end)
+			end
+		)
+		makeControlLabel(row, "Rear-View Mirror", CONTROL_WIDTH + 24)
+		table.insert(mirrorSpinners, spinner)
+	end
+	addMirrorSpinner(makeRow(advanced, #gfxChecks + #gfxSpinners + 1), "Gfx_rearViewMirror")
+
 	local persistNote = makeRowLabel(makeRow(videoPage, 5, 28), "Persistence: Checking...", 0, 18, "EmphasisText")
 	persistNote.Size = UDim2.new(1, -36, 1, 0)
 
@@ -492,6 +515,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end
 	)
 	makeControlLabel(vrMotionRow, "VR Camera Motion / Bumps (Off = clean 1:1 head tracking)", 62)
+	addMirrorSpinner(makeRow(vrPage, 5), "VrRearViewMirror")
 
 	-- 4) Controls page (options_input.stkgui)
 	local inputPage = pages.input
@@ -756,6 +780,9 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		vrSteerSpinner.setText(SettingsSchema.getVrSteeringLabel(s.vr.steeringMode))
 		vrHapticsCheck.setChecked(s.vr.haptics)
 		vrMotionCheck.setChecked(s.vr.cameraMotion)
+		for _, spinner in mirrorSpinners do
+			spinner.setText(SettingsSchema.getRearViewMirrorLabel(s.graphics.rearViewMirror))
+		end
 
 		kbGroup.Visible = (inputDeviceTab == "keyboard")
 		gpGroup.Visible = (inputDeviceTab == "gamepad")

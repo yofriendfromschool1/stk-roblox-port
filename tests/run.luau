@@ -126,6 +126,7 @@ local suites = {
 	{ name = "WeatherParticles", tests = require("./WeatherParticles.spec") },
 	{ name = "BootAndHighscores", tests = require("./BootAndHighscores.spec") },
 	{ name = "VRSupport", tests = require("./VRSupport.spec") },
+	{ name = "RearViewMirror", tests = require("./RearViewMirror.spec") },
 }
 
 local passed = 0

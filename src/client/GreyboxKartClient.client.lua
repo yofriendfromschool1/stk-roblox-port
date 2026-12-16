@@ -49,6 +49,7 @@ local LoadingScreen = require("./menu/LoadingScreen")
 local LiveJoinHold = require(Shared.sim.LiveJoinHold)
 local SpectateController = require("./spectate/SpectateController")
 local KartPresentation = require("./kart/KartPresentation")
+local RearViewMirror = require("./kart/RearViewMirror")
 local KartEffects = require("./kart/KartEffects")
 local RankingEngine = require(Shared.ranking.RankingEngine)
 local RefereePresentation = require("./kart/RefereePresentation")
@@ -265,6 +266,7 @@ BillboardPresenter.mount(trackBillboardVisuals, activeTrack.billboards)
 local itemVisuals = ItemPresentation.create()
 local eggVisuals = EasterEggPresenter.create()
 local flyableVisuals = FlyablePresentation.create()
+local rearViewMirror = RearViewMirror.newController()
 local flyableHitFx = FlyableHitFx.create()
 local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
 local lastLocalRank = 1 -- previous frame's local rank, read by the driver animation when the kart finishes
@@ -659,6 +661,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 			end
 		end
 	end
+	RearViewMirror.destroy(rearViewMirror)
 	FlyablePresentation.clear(flyableVisuals)
 	FlyableHitFx.clear(flyableHitFx)
 	ClientArenaBall.clear()
@@ -2269,6 +2272,15 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		else 0.0
 	ghostReplay:update(renderGhostElapsedSec, dt, localProgress.totalDistance)
 	FlyablePresentation.sync(flyableVisuals, localFlyableWorld, now, kartPositionsById)
+	-- Every kart and projectile is posed by now: the local mirror reads their final CFrames.
+	RearViewMirror.update(
+		rearViewMirror,
+		dt,
+		ClientSettingsState.get().graphics.rearViewMirror,
+		visuals,
+		remoteKartVisuals,
+		flyableVisuals.instances
+	)
 	if localFlyableWorld.cancelEffects and #localFlyableWorld.cancelEffects > 0 then
 		FlyableHitFx.consume(
 			flyableHitFx,

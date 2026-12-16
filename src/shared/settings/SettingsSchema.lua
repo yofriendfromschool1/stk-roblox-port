@@ -41,6 +41,10 @@ export type TouchSettings = {
 
 -- STK video settings that Roblox can honour (options_screen_video.cpp:L45-L99,
 -- custom_video_settings.cpp:L180-L260). Omitted upstream fields: docs/divergences.md.
+-- OpenKart-only physical rear-view mirror (docs/divergences.md "Rear-view mirror"): On = live feed everywhere,
+-- VR Only = live feed only while a headset is in use, Off = static glass (no viewport, no per-frame cost).
+export type RearViewMirrorMode = "on" | "vr_only" | "off"
+
 export type GraphicsSettings = {
 	gfxLevel: number, -- 1..7, 0 = "Custom" (derived by matchGfxLevel)
 	dynamicLights: boolean, -- "Advanced pipeline (lights, etc.)"; gates every effect below
@@ -55,6 +59,7 @@ export type GraphicsSettings = {
 	geometryDetail: number, -- 0..5 Very Low .. Ultra
 	kartHighlight: boolean, -- OpenKart-only kart rim outline; not part of the effects presets
 	kartAnimations: boolean, -- OpenKart-only: driver / steering Bone animation; independent of the effects presets
+	rearViewMirror: RearViewMirrorMode, -- OpenKart-only; independent of the effects presets
 }
 
 export type GfxPreset = {
@@ -130,6 +135,12 @@ local VALID_SKIN_VARIANTS: { [string]: boolean } = {
 	Forest = true,
 	Ocean = true,
 	Ruby = true,
+}
+
+local VALID_REAR_VIEW_MIRROR: { [string]: boolean } = {
+	on = true,
+	vr_only = true,
+	off = true,
 }
 
 local VALID_VR_STEERING: { [string]: boolean } = {
@@ -390,6 +401,7 @@ function SettingsSchema.defaultGraphics(): GraphicsSettings
 		geometryDetail = 0,
 		kartHighlight = false,
 		kartAnimations = true, -- on at the default (High) level; low-end devices can switch it off independently
+		rearViewMirror = "on",
 	}
 	copyPresetInto(gfx, SettingsSchema.DEFAULT_GFX_LEVEL)
 	return gfx
@@ -541,6 +553,9 @@ local function readGraphics(out: GraphicsSettings, gfx: any): ()
 	out.geometryDetail = clampInt(gfx.geometryDetail, 0, 5, out.geometryDetail)
 	out.kartHighlight = readBool(gfx.kartHighlight, out.kartHighlight)
 	out.kartAnimations = readBool(gfx.kartAnimations, out.kartAnimations)
+	if type(gfx.rearViewMirror) == "string" and VALID_REAR_VIEW_MIRROR[gfx.rearViewMirror] then
+		out.rearViewMirror = gfx.rearViewMirror :: RearViewMirrorMode
+	end
 	normalizeGraphics(out)
 end
 
@@ -786,6 +801,13 @@ end
 
 local VR_STEERING_LABELS: { [string]: string } = { both = "Both", wheel = "Wheel Grab", stick = "Thumbstick" }
 SettingsSchema.VR_STEERING_ORDER = { "both", "wheel", "stick" } :: { VrSteeringMode }
+
+local REAR_VIEW_MIRROR_LABELS: { [string]: string } = { on = "On", vr_only = "VR Only", off = "Off" }
+SettingsSchema.REAR_VIEW_MIRROR_ORDER = { "on", "vr_only", "off" } :: { RearViewMirrorMode }
+
+function SettingsSchema.getRearViewMirrorLabel(mode: RearViewMirrorMode): string
+	return REAR_VIEW_MIRROR_LABELS[mode] or REAR_VIEW_MIRROR_LABELS.on
+end
 
 function SettingsSchema.getVrSteeringLabel(mode: VrSteeringMode): string
 	return VR_STEERING_LABELS[mode] or VR_STEERING_LABELS.both

@@ -19,6 +19,7 @@ local KartBoundsData = require(Shared.kart.KartBoundsData)
 local KartGfx = require("./KartGfx")
 local KartTuning = require(Shared.KartTuning)
 local KartVisualMath = require(Shared.kart.KartVisualMath)
+local RearViewMirror = require("./RearViewMirror")
 local RefereePresentation = require("./RefereePresentation")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
@@ -114,6 +115,8 @@ export type VisualKart = {
 	animator: KartAnimator.Animator?,
 	isGhost: boolean?,
 	ghostTransparency: number?,
+	-- Physical rear-view mirror (RearViewMirror.attachHousing); nil for karts without a vehicle chassis.
+	mirror: RearViewMirror.Housing?,
 }
 
 -- Swatter part name -> joint index in SwatterAnimData (Arm, Hand, Swatter, Swatter.001).
@@ -694,6 +697,7 @@ function KartPresentation.create(
 		zoomLatch = AttachmentZoomMath.newLatch(),
 		animator = if isTexturedMesh then KartAnimator.create(model, resolvedKartId) else nil,
 	}
+	createdVisual.mirror = RearViewMirror.attachHousing(createdVisual, resolvedKartId)
 	KartPresentation.applySkinVariant(createdVisual, skinVariant)
 	return createdVisual
 end
