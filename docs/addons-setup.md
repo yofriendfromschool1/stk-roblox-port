@@ -66,7 +66,7 @@ before adding an id with `tos_verified: true`.
     python -I tools/stk2rbx/addon_audit.py --report-only    # rebuild the report from build/addon_audit/cache
 
 Publish in waves: add at most one wave of approved ids to the allowlist, then run *Add-on publish* from the Actions tab.
-`max_batch` (default 15) caps how many publish per run; a push that adds more than 15 ids publishes the first 15 and the
+`max_batch` (default 8, 240-minute job timeout) caps how many publish per run; a push that adds more than 8 ids publishes the first 8 and the
 rest follow on the next run.
 
 ## Rules that hold everywhere
@@ -87,7 +87,7 @@ rest follow on the next run.
 
 ## Currently allowlisted
 
-**71 live add-ons** across Waves 1–5 (**21 racing tracks, 7 battle arenas, 7 soccer fields, and 36 karts**); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
+**86 allowlisted/published add-ons** across Waves 1–6 (**24 racing tracks, 17 battle arenas, 8 soccer fields, and 37 karts**); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
 
 Add-on karts support shared base-STK / CC0 texture reuse (`load_base_texture_ids`), multi-texture wheel splitting, `<speed-weighted-objects>` scale/rotation transforms, multi-armature `joints_used` skinning, NUL-trimmed `.spm` texture names, and flat/vertex-color hydration (`AddonAppearance.applyKart`).
 

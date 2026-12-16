@@ -2256,10 +2256,11 @@ class CompleteFeedFallback(unittest.TestCase):
                 _, source = a.load_catalog_source(args)
         self.assertEqual(source, "snapshot")
 
-    def test_publish_workflow_wave_size_defaults_to_15(self) -> None:
+    def test_publish_workflow_wave_size_defaults_to_8(self) -> None:
         text = (REPO / ".github" / "workflows" / "addon-publish.yml").read_text(encoding="utf-8")
-        self.assertRegex(text, r"(?s)max_batch:.*?default: '15'")
-        self.assertIn("inputs.max_batch || '15'", text)
+        self.assertRegex(text, r"(?s)max_batch:.*?default: '8'")
+        self.assertIn("inputs.max_batch || '8'", text)
+        self.assertIn("timeout-minutes: 240", text)
         self.assertNotIn("|| '5'", text)
 
 

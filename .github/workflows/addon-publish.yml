@@ -9,6 +9,7 @@ on:
     paths:
       - 'assets/addons_allowlist.json'
       - 'assets/addons_ledger.json'  # `republish: true` forces a re-upload after a converter fix
+      - '.github/workflows/addon-publish.yml'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -17,9 +18,9 @@ on:
         required: false
         default: true
       max_batch:
-        description: 'Maximum add-ons published this run (one approved wave fits a run at 15; the job has a 90 minute limit)'
+        description: 'Maximum add-ons published this run (default 8 keeps large map waves well within the 240 minute limit)'
         required: false
-        default: '15'
+        default: '8'
 
 permissions:
   contents: write
@@ -31,7 +32,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     env:
       ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
       ROBLOX_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID }}
@@ -60,7 +61,7 @@ jobs:
 
       - name: Publish allowlisted add-ons
         run: |
-          ARGS="--publish --max-batch ${{ github.event.inputs.max_batch || '15' }}"
+          ARGS="--publish --max-batch ${{ github.event.inputs.max_batch || '8' }}"
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
           else
