@@ -193,6 +193,22 @@
       }
     },
     {
+      "addonId": "addon_battery_jumpscare_ffa",
+      "upstreamId": "battery-jumpscare-ffa",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "92404145086792",
+      "iconAssetId": "131030757661099",
+      "status": "published",
+      "updatedAt": "2026-12-16T10:21:33Z",
+      "meta": {
+        "name": "Battery Jumpscare FFA",
+        "designer": "kimden & Snabisch",
+        "license": "CC-BY-4.0",
+        "description": "Battery Jumpscare but FFA and CTF. Enjoy flying!"
+      }
+    },
+    {
       "addonId": "addon_battle_island_redesign",
       "upstreamId": "battle-island--redesign-",
       "type": "arena",
@@ -209,6 +225,22 @@
       }
     },
     {
+      "addonId": "addon_battle_space",
+      "upstreamId": "battle-space",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "119572292412624",
+      "iconAssetId": "137020100374056",
+      "status": "published",
+      "updatedAt": "2026-12-16T10:25:26Z",
+      "meta": {
+        "name": "Battle Space",
+        "designer": "Rudy Phelippeau & arikel",
+        "license": "CC0 + GPL-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_bea_1",
       "upstreamId": "bea_1",
       "type": "kart",
@@ -222,6 +254,22 @@
         "designer": "Mtgames",
         "license": "GPL",
         "description": "Bea is a rotund monarch turned treasure hunter who causes mayhem wherever she goes."
+      }
+    },
+    {
+      "addonId": "addon_beyond_the_lighthouse",
+      "upstreamId": "beyond-the-lighthouse",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "97564498312834",
+      "iconAssetId": "83952947968133",
+      "status": "published",
+      "updatedAt": "2026-12-16T09:45:38Z",
+      "meta": {
+        "name": "Beyond the Lighthouse",
+        "designer": "P1ngvin & Zane Little Music",
+        "license": "CC0 + GPL",
+        "description": ""
       }
     },
     {
@@ -302,6 +350,38 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_box_of_sand",
+      "upstreamId": "box-of-sand",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "99843654375535",
+      "iconAssetId": "96040697713331",
+      "status": "published",
+      "updatedAt": "2026-12-16T10:27:50Z",
+      "meta": {
+        "name": "Box Of Sand",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Desert portal from Lap Catch, scaled by 0.8, includes 16 starting positions"
+      }
+    },
+    {
+      "addonId": "addon_bridge_on_the_sea",
+      "upstreamId": "bridge-on-the-sea",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "83332300834648",
+      "iconAssetId": "127946193932152",
+      "status": "published",
+      "updatedAt": "2026-12-16T09:50:06Z",
+      "meta": {
+        "name": "Bridge on the sea",
+        "designer": "afilu",
+        "license": "CC-BY-SA-3.0",
+        "description": "I hope you like this track"
       }
     },
     {
@@ -494,6 +574,22 @@
         "designer": "Annica-und-Papa",
         "license": "GPL-2.0+",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_island_soccer",
+      "upstreamId": "island-soccer",
+      "type": "soccer",
+      "revision": 5,
+      "modelAssetId": "114128808255539",
+      "iconAssetId": "94007109622934",
+      "status": "published",
+      "updatedAt": "2026-12-16T09:59:55Z",
+      "meta": {
+        "name": "Island Soccer",
+        "designer": "Sridhar",
+        "license": "CC-BY-SA-4.0",
+        "description": "A Soccer Field in an Island. Hope you'd like it!"
       }
     },
     {
@@ -1025,6 +1121,22 @@
       }
     },
     {
+      "addonId": "addon_stormy_pier",
+      "upstreamId": "stormy-pier",
+      "type": "track",
+      "revision": 4,
+      "modelAssetId": "110168092613846",
+      "iconAssetId": "106685309937119",
+      "status": "published",
+      "updatedAt": "2026-12-16T10:15:18Z",
+      "meta": {
+        "name": "Stormy Pier",
+        "designer": "skindoormimiz & Typhon306",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_stukroche_bay",
       "upstreamId": "stukroche-bay",
       "type": "arena",
@@ -1054,6 +1166,22 @@
         "designer": "Trecker",
         "license": "CC0, CC-BY-3.0, CC-BY-SA-3.0",
         "description": "A short race through a swamp. This track was created in under 10 hours."
+      }
+    },
+    {
+      "addonId": "addon_tactical_powertank",
+      "upstreamId": "tactical-powertank",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "70569359678287",
+      "iconAssetId": "80091471661187",
+      "status": "published",
+      "updatedAt": "2026-12-16T10:18:52Z",
+      "meta": {
+        "name": "Tactical Powertank",
+        "designer": "skindoormimiz & Of Far Different Nature",
+        "license": "CC-BY-4.0",
+        "description": "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked"
       }
     },
     {
