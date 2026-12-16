@@ -24,6 +24,7 @@ local VRDrift = require(Shared.vr.VRDrift)
 local VRHands = require("./VRHands")
 local VRHaptics = require(Shared.vr.VRHaptics)
 local VRHeadTurn = require(Shared.vr.VRHeadTurn)
+local VRHornPad = require(Shared.vr.VRHornPad)
 local VRInput = require(Shared.vr.VRInput)
 local VRPanels = require("./VRPanels")
 local VRPose = require(Shared.vr.VRPose)
@@ -75,6 +76,9 @@ local state = {
 	lastRaw = nil :: VRInput.Raw?,
 	lastSampleAt = 0,
 	pendingDetents = 0,
+	hornPad = VRHornPad.new(),
+	pendingHornLeft = false, -- taps waiting for this frame's haptics
+	pendingHornRight = false,
 	lookBackButton = false,
 	headTurn = VRHeadTurn.new(),
 	wheel = VRWheel.new(),
@@ -305,6 +309,7 @@ function VRSession.map(raw: VRInput.Raw): MappedInput
 
 	local rig = state.localRig
 	local wheelSteer, wheelHeld = 0, false
+	local honk = false
 	local hands = sampleHands()
 	if rig ~= nil and hands ~= nil then
 		local frame = VRWheel.makeFrame({ x = rig.wheelLocal.X, y = rig.wheelLocal.Y, z = rig.wheelLocal.Z })
@@ -315,6 +320,22 @@ function VRSession.map(raw: VRInput.Raw): MappedInput
 		local steer, held, crossed = VRWheel.step(state.wheel, frame, sides, VRRules.allowsWheel(mode), dt)
 		wheelSteer, wheelHeld = steer, held
 		state.pendingDetents += math.abs(crossed)
+		-- After the wheel: a hand holding the rim does not tap the horn pad.
+		local tapLeft, tapRight = VRHornPad.step(state.hornPad, frame, {
+			left = {
+				pos = hands.left.kartPos,
+				tracked = hands.left.tracked,
+				grabbing = state.wheel.grabs.left ~= nil,
+			},
+			right = {
+				pos = hands.right.kartPos,
+				tracked = hands.right.tracked,
+				grabbing = state.wheel.grabs.right ~= nil,
+			},
+		}, now)
+		honk = tapLeft or tapRight
+		state.pendingHornLeft = state.pendingHornLeft or tapLeft
+		state.pendingHornRight = state.pendingHornRight or tapRight
 	else
 		VRWheel.reset(state.wheel)
 	end
@@ -344,6 +365,7 @@ function VRSession.map(raw: VRInput.Raw): MappedInput
 		reset = out.rescue,
 		grantNitro = false,
 		lookBack = out.lookBackButton,
+		honk = honk,
 	}
 end
 
@@ -492,12 +514,15 @@ function VRSession.frame(input: FrameInput)
 		nitroActive = input.nitroActive,
 		zipperTriggered = input.zipperTriggered,
 		itemHit = input.itemHit,
+		hornLeft = state.pendingHornLeft,
+		hornRight = state.pendingHornRight,
 		roughness = motion.roughness,
 		landingSpeed = motion.landingSpeed,
 		wheelDetents = detents,
 		leftOnWheel = state.wheel.grabs.left ~= nil,
 		rightOnWheel = state.wheel.grabs.right ~= nil,
 	}, dt, cfg.haptics)
+	state.pendingHornLeft, state.pendingHornRight = false, false
 	setMotors(left, right)
 
 	-- Replicate the pose of a character that can be posed.
@@ -557,6 +582,8 @@ function VRSession.idle()
 		state.hands = nil
 	end
 	VRHaptics.reset(state.haptics)
+	VRHornPad.reset(state.hornPad)
+	state.pendingHornLeft, state.pendingHornRight = false, false
 	setMotors(0, 0)
 	state.lookBackButton = false
 	state.neutralPos = nil

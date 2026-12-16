@@ -187,8 +187,8 @@ local function createDebugHud()
 
 	local controlsLbl = makeRow("Controls", 11, 12, Color3.fromRGB(165, 172, 185))
 	controlsLbl.Text = if IS_STUDIO
-		then "Arrows/WASD: Drive | V/Shift: Drift | N: Nitro | Space: Fire | B: Look-Back | G: +3 Nitro | [/]: Cycle Item | R: Reset | F3: Debug | F8: Local"
-		else "Arrows/WASD: Drive | V/Shift: Drift | N: Nitro | Space: Fire | B: Look-Back | Backspace/R: Reset | F3: Debug HUD"
+		then "Arrows/WASD: Drive | V/Shift: Drift | N: Nitro | Space: Fire | B: Look-Back | H: Horn | G: +3 Nitro | [/]: Cycle Item | R: Reset | F3: Debug | F8: Local"
+		else "Arrows/WASD: Drive | V/Shift: Drift | N: Nitro | Space: Fire | B: Look-Back | H: Horn | Backspace/R: Reset | F3: Debug HUD"
 
 	local switcherFrame: Frame? = nil
 	if IS_STUDIO then
@@ -551,7 +551,7 @@ inputMapper = InputMapper.createLive({
 	end,
 })
 
-local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean, number, number?)
+local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean, number, number?, number)
 	return inputMapper.sample()
 end
 
@@ -1406,7 +1406,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			or frameCamera.CFrame.LookVector:Dot(previous.LookVector) < 0.99999
 	end
 	local frameReplayed = -1
-	local solverInput, wantsReset, wantsGrantNitro, lookBack, firePresses, edgeAt = sampleInput()
+	local solverInput, wantsReset, wantsGrantNitro, lookBack, firePresses, edgeAt, hornPresses = sampleInput()
 	if inputMapper.isSuppressed() then
 		ClientNet.notePulsesDropped(InputLatch.drop(inputLatch))
 	end
@@ -1414,6 +1414,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	if matchAudioReady then
 		local hornFired = SfxEvents.stepHorn(localHornTracker, {
 			fireDown = solverInput.fire == true or firePresses > 0,
+			honkPressed = hornPresses > 0,
 			heldPowerup = localState.heldPowerup,
 			heldPowerupCount = localState.heldPowerupCount,
 			racePhase = localState.race.phase,
@@ -1435,7 +1436,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		and localP2InputRemote
 		and (now - lastP2SentTime) >= INPUT_HEARTBEAT_SEC
 	then
-		local p2Input, p2Reset = inputMapper.samplePlayer2()
+		local p2Input, p2Reset, p2Horn = inputMapper.samplePlayer2()
 		lastP2SentTime = now
 		localP2InputRemote:FireServer({
 			seq = inputSeq + 1,
@@ -1445,6 +1446,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			drift = p2Input.drift,
 			nitro = p2Input.nitro,
 			fire = p2Input.fire,
+			horn = p2Horn,
 			lookBack = p2Input.lookBack,
 			reset = p2Reset,
 			grantNitro = false,

@@ -84,6 +84,8 @@ export type StepOutput = {
 
 export type HornInput = {
 	fireDown: boolean,
+	-- Press edge of the dedicated Horn action (key, pad button, touch button, VR wheel hub): honks whatever is held.
+	honkPressed: boolean?,
 	heldPowerup: number?,
 	heldPowerupCount: number?,
 	racePhase: string?,
@@ -101,6 +103,12 @@ export type HornTracker = {
 local SfxEvents = {}
 
 SfxEvents.HORN_COOLDOWN_SEC = 0.50
+-- The server's limit is a little shorter than the client's cooldown so network jitter does not drop honest honks.
+SfxEvents.HORN_SERVER_MIN_INTERVAL_SEC = SfxEvents.HORN_COOLDOWN_SEC * 0.85
+
+function SfxEvents.serverAllowsHorn(lastHornSec: number, nowSec: number): boolean
+	return nowSec - lastHornSec >= SfxEvents.HORN_SERVER_MIN_INTERVAL_SEC
+end
 
 local function cloneSnapshot(s: KartAudioSnapshot): KartAudioSnapshot
 	return {
@@ -458,20 +466,25 @@ end
 
 -- Ported from src/items/powerup.cpp:L482-L487 and src/karts/kart.cpp:L1645-L1661, L2530-L2539 (STK 1.5 rev 18627).
 -- Fires on rising-edge Fire when empty-handed (or during countdown start phase), with non-overlap cooldown.
+-- OpenKart-only (docs/divergences.md "Kart horn button"): `honkPressed` skips the held-item and item-suppression
+-- gates, which belong to Fire. It never touches the item: the Fire input stays up.
 function SfxEvents.stepHorn(tracker: HornTracker, input: HornInput, dt: number): boolean
 	tracker.clockSec += math.max(0.0, dt)
 	local fireDown = input.fireDown == true
 	local fireClicked = fireDown and not tracker.prevFireDown
 	tracker.prevFireDown = fireDown
 
-	if not fireClicked or input.raceFinished == true or input.inputSuppressed == true then
+	local honk = input.honkPressed == true
+	if not (fireClicked or honk) or input.raceFinished == true then
 		return false
 	end
 
-	local inStartPhase = input.racePhase ~= nil and RaceState.isStartPhase(input.racePhase :: any)
-	local holdingItem = (input.heldPowerup or 0) > 0 and (input.heldPowerupCount or 0) > 0
-	if holdingItem and not inStartPhase then
-		return false
+	if not honk then
+		local inStartPhase = input.racePhase ~= nil and RaceState.isStartPhase(input.racePhase :: any)
+		local holdingItem = (input.heldPowerup or 0) > 0 and (input.heldPowerupCount or 0) > 0
+		if input.inputSuppressed == true or (holdingItem and not inStartPhase) then
+			return false
+		end
 	end
 
 	if input.isPlaying == true or tracker.clockSec < tracker.cooldownUntilSec then

@@ -35,6 +35,8 @@ export type Frame = {
 	zipperTriggered: boolean,
 	driftEngaged: boolean?, -- the drift button just locked a drift in (VRDrift)
 	itemHit: boolean, -- an explosion / squash / plunger is on the kart
+	hornLeft: boolean?, -- that hand tapped the horn pad this frame
+	hornRight: boolean?,
 	roughness: number, -- stud / s of suspension travel
 	landingSpeed: number, -- > 0 on the frame of a landing
 	wheelDetents: number, -- detent clicks crossed this frame (signed)
@@ -107,6 +109,12 @@ function VRHaptics.step(state: State, frame: Frame, dt: number, enabled: boolean
 		push(state, "right", VRTuning.HAPTIC_DRIFT_LOCK) -- the drift button is on the right controller
 	end
 	state.lastDriftEngaged = engaged
+	if frame.hornLeft then
+		push(state, "left", VRTuning.HAPTIC_HORN)
+	end
+	if frame.hornRight then
+		push(state, "right", VRTuning.HAPTIC_HORN)
+	end
 	if frame.landingSpeed > 0.5 then
 		local scale = math.clamp(frame.landingSpeed / 8, 0.3, 1)
 		pushBoth(

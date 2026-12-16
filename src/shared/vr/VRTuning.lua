@@ -54,6 +54,15 @@ VRTuning.WHEEL_DETENT_DEG = 15
 VRTuning.STICK_DEADZONE = 0.2
 VRTuning.TRIGGER_THRESHOLD = 0.35
 
+-- Horn pad: a compact disc at the wheel hub, well inside the rim (CHARACTERLESS_WHEEL_RADIUS). Kart-local studs
+-- (1 stud ~ 1 m at HeadScale 0.3): radius in the wheel plane, depth toward the driver and behind the hub.
+VRTuning.HORN_PAD_RADIUS = 0.1
+VRTuning.HORN_PAD_FRONT = 0.14
+VRTuning.HORN_PAD_BEHIND = 0.08
+-- A hand has to leave the pad by this much more than it entered before it can tap again.
+VRTuning.HORN_PAD_EXIT_MARGIN = 0.03
+VRTuning.HORN_PAD_COOLDOWN_SECONDS = 0.45
+
 -- Drift -----------------------------------------------------------------------------------------------------------------
 
 -- Steering magnitude (after the dead zone) at which a pressed drift button engages, and how long a press waits for it.
@@ -78,6 +87,7 @@ VRTuning.HAPTIC_UPDATE_HZ = 60
 VRTuning.HAPTIC_WHEEL_DETENT = { amplitude = 0.18, duration = 0.03 }
 VRTuning.HAPTIC_LANDING = { amplitude = 0.55, duration = 0.12 }
 VRTuning.HAPTIC_ITEM_HIT = { amplitude = 1.0, duration = 0.35 }
+VRTuning.HAPTIC_HORN = { amplitude = 0.7, duration = 0.08 } -- the hand that tapped the horn pad
 VRTuning.HAPTIC_ZIPPER = { amplitude = 0.8, duration = 0.25 }
 VRTuning.HAPTIC_DRIFT_LOCK = { amplitude = 0.85, duration = 0.06 } -- crisp tick on the drift hand when it engages
 VRTuning.HAPTIC_NITRO_START = { amplitude = 0.5, duration = 0.15 }

@@ -2185,6 +2185,7 @@ function GreyboxKartServer.start()
 	end
 
 	local localP2PrevFire = false
+	local localP2PrevHorn = false
 	local localP2LastHornSec = -10.0
 	localP2InputRemote.OnServerEvent:Connect(function(player: Player, rawPacket: any)
 		if sessionPhase ~= "RACING" or localP2State == nil or player ~= localP2Owner then
@@ -2195,14 +2196,16 @@ function GreyboxKartServer.start()
 		local p2FireDown = sanitized.fire == true
 		local p2FireClicked = p2FireDown and not localP2PrevFire
 		localP2PrevFire = p2FireDown
-		if
-			p2FireClicked
-			and not localP2State.race.raceFinished
+		local p2HornDown = type(rawPacket) == "table" and rawPacket.horn == true
+		local p2Honked = p2HornDown and not localP2PrevHorn
+		localP2PrevHorn = p2HornDown
+		-- Fire honks only when it has no item to use; the Horn button always does.
+		local p2FireHonk = p2FireClicked
 			and not ItemEffectState.isItemUseSuppressed(localP2State.itemEffect)
 			and (localP2State.heldPowerupCount <= 0 or RaceState.isStartPhase(raceClock.phase))
-		then
+		if (p2Honked or p2FireHonk) and not localP2State.race.raceFinished then
 			local now = os.clock()
-			if now - localP2LastHornSec >= SfxEvents.HORN_COOLDOWN_SEC * 0.85 then
+			if SfxEvents.serverAllowsHorn(localP2LastHornSec, now) then
 				localP2LastHornSec = now
 				hornRemote:FireClient(player, LOCAL_P2_STRING_ID)
 			end
@@ -2224,14 +2227,9 @@ function GreyboxKartServer.start()
 		if ModeDirector.isEliminated(modeDirector, tostring(player.UserId)) then
 			return
 		end
-		if ItemEffectState.isItemUseSuppressed(entry.state.itemEffect) then
-			return
-		end
-		if entry.state.heldPowerupCount > 0 and not RaceState.isStartPhase(raceClock.phase) then
-			return
-		end
+		-- No item gate: the Horn action honks while holding one. The remote only replicates a sound, rate-limited here.
 		local now = os.clock()
-		if now - entry.lastHornSec < SfxEvents.HORN_COOLDOWN_SEC * 0.85 then
+		if not SfxEvents.serverAllowsHorn(entry.lastHornSec, now) then
 			return
 		end
 		entry.lastHornSec = now

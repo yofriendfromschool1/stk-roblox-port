@@ -70,6 +70,20 @@ function VRWheel.inGrabZone(frame: Frame, pos: Vec3, radius: number?): boolean
 	return VRWheel.distance(frame, pos) <= (radius or VRTuning.WHEEL_GRAB_RADIUS)
 end
 
+-- True inside the horn pad at the hub: a disc of `radius` in the wheel plane, with some depth along the wheel axis.
+-- `margin` widens it (the pad's exit hysteresis).
+function VRWheel.inHub(frame: Frame, pos: Vec3, margin: number?): boolean
+	local m = margin or 0
+	local r, u = frame.right, frame.up
+	local off = { x = pos.x - frame.center.x, y = pos.y - frame.center.y, z = pos.z - frame.center.z }
+	-- right x up: the wheel plane's normal, pointing at the driver.
+	local normal = { x = r.y * u.z - r.z * u.y, y = r.z * u.x - r.x * u.z, z = r.x * u.y - r.y * u.x }
+	local px, py, depth = dot(off, r), dot(off, u), dot(off, normal)
+	return math.sqrt(px * px + py * py) <= VRTuning.HORN_PAD_RADIUS + m
+		and depth <= VRTuning.HORN_PAD_FRONT + m
+		and depth >= -(VRTuning.HORN_PAD_BEHIND + m)
+end
+
 -- Angle of a point about the wheel axis, degrees, 0 at the top, positive toward +right (clockwise for the driver).
 -- nil when the point sits on the axis (no direction).
 function VRWheel.handAngleDeg(frame: Frame, pos: Vec3): number?
@@ -94,7 +108,7 @@ function VRWheel.angleToSteer(angleDeg: number): number
 end
 
 -- Per-frame update. `hands` holds the hands that could touch the wheel; a grab begins on the frame the grip is held
--- inside the zone and ends when it is released (it is not lost by drifting out of the zone, as real hands do not let go).
+-- inside the zone (but not on the hub, which is the horn pad) and ends when it is released (it is not lost by drifting out of the zone, as real hands do not let go).
 -- Returns the steer (-1..1), whether any hand holds the wheel, and the haptic detents crossed this frame (signed count).
 function VRWheel.step(
 	state: State,
@@ -109,7 +123,7 @@ function VRWheel.step(
 		local grab = state.grabs[side]
 		if hand == nil or not hand.gripHeld or not allowGrab then
 			state.grabs[side] = nil
-		elseif grab == nil and VRWheel.inGrabZone(frame, hand.pos) then
+		elseif grab == nil and VRWheel.inGrabZone(frame, hand.pos) and not VRWheel.inHub(frame, hand.pos) then
 			local a = VRWheel.handAngleDeg(frame, hand.pos)
 			if a ~= nil then
 				state.grabs[side] = { startAngle = a, startWheel = state.angleDeg }

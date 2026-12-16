@@ -127,6 +127,7 @@ local suites = {
 	{ name = "BootAndHighscores", tests = require("./BootAndHighscores.spec") },
 	{ name = "VRSupport", tests = require("./VRSupport.spec") },
 	{ name = "VROverhaul", tests = require("./VROverhaul.spec") },
+	{ name = "KartHorn", tests = require("./KartHorn.spec") },
 	{ name = "RearViewMirror", tests = require("./RearViewMirror.spec") },
 }
 

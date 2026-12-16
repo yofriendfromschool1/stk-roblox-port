@@ -19,6 +19,7 @@ export type KeyboardBindings = {
 	lookBack: string,
 	rescue: string,
 	ballCam: string, -- soccer ball camera toggle
+	horn: string, -- honks even while an item is held
 }
 
 export type GamepadBindings = {
@@ -30,6 +31,7 @@ export type GamepadBindings = {
 	lookBack: string,
 	rescue: string,
 	ballCam: string, -- soccer ball camera toggle
+	horn: string, -- honks even while an item is held
 }
 
 -- user_config.hpp:L557-L560. "buttons" is an OpenKart layout (docs/divergences.md).
@@ -173,6 +175,7 @@ local VALID_KEYBOARD_NAMES: { [string]: boolean } = {
 	E = true,
 	R = true,
 	F = true,
+	H = true,
 	B = true,
 	C = true,
 	X = true,
@@ -468,6 +471,7 @@ function SettingsSchema.defaults(): UserSettings
 				lookBack = "B",
 				rescue = "R",
 				ballCam = "C",
+				horn = "H",
 			},
 			gamepad = {
 				accelerate = "ButtonR2",
@@ -478,6 +482,7 @@ function SettingsSchema.defaults(): UserSettings
 				lookBack = "ButtonX",
 				rescue = "ButtonY",
 				ballCam = "ButtonL1",
+				horn = "DPadDown",
 			},
 			touch = {
 				-- init_android_dialog.cpp:L192-L198 resolves "undefined" to the steering wheel

@@ -592,6 +592,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		{ key = "lookBack", label = "Look Back" },
 		{ key = "rescue", label = "Rescue" },
 		{ key = "ballCam", label = "Ball Cam" },
+		{ key = "horn", label = "Horn" },
 	}
 	local gpActions: { { key: string, label: string } } = {
 		{ key = "accelerate", label = "Accelerate" },
@@ -602,6 +603,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		{ key = "lookBack", label = "Look Back" },
 		{ key = "rescue", label = "Rescue" },
 		{ key = "ballCam", label = "Ball Cam" },
+		{ key = "horn", label = "Horn" },
 	}
 	local inputDeviceTab: "keyboard" | "gamepad" | "touch" = "keyboard"
 	local kbGroup = Instance.new("Frame")
@@ -626,7 +628,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 
 	-- Two proportional columns so phone widths do not clip the bind buttons
 	local function makeBindRow(group: Frame, name: string, text: string, col: number, row: number): TextButton
-		-- 5 keyboard rows have to end above the Reset Defaults button (y 208)
+		-- 6 keyboard rows have to end above the Reset Defaults button (y 244)
 		local compact = group.Name == "KeyboardGroup"
 		local height = if compact then 30 else 34
 		local y = 4 + row * (if compact then 32 else 40)
@@ -645,8 +647,8 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	end
 
 	for i, item in ipairs(kbActions) do
-		local col = if i <= 5 then 0 else 1
-		local row = if i <= 5 then (i - 1) else (i - 6)
+		local col = if i <= 6 then 0 else 1
+		local row = if i <= 6 then (i - 1) else (i - 7)
 		local btn = makeBindRow(kbGroup, "Bind_" .. item.key, item.label, col, row)
 		kbBindButtons[item.key] = btn
 		trackConn(btn.Activated:Connect(function()
@@ -657,8 +659,8 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 	end
 
 	for i, item in ipairs(gpActions) do
-		local col = if i <= 4 then 0 else 1
-		local row = if i <= 4 then (i - 1) else (i - 5)
+		local col = if i <= 5 then 0 else 1
+		local row = if i <= 5 then (i - 1) else (i - 6)
 		local btn = makeBindRow(gpGroup, "BindGP_" .. item.key, item.label, col, row)
 		gpBindButtons[item.key] = btn
 		trackConn(btn.Activated:Connect(function()
@@ -694,7 +696,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		inputPage,
 		"ResetBindingsBtn",
 		"Reset Defaults",
-		UDim2.new(0.5, 8, 0, 208),
+		UDim2.new(0.5, 8, 0, 244),
 		UDim2.new(0.48, -8, 0, 34),
 		trackConn
 	)

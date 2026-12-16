@@ -106,6 +106,7 @@ function TouchControls.create(options: Options?): Controller
 	local fingers: { [InputObject]: number } = {}
 	local resetPulse = false
 	local firePresses = 0
+	local hornPresses = 0
 	local tiltAxisX = 0.0
 	local orientation = 0.0
 	local lastDeviceCFrame: CFrame? = nil
@@ -331,6 +332,8 @@ function TouchControls.create(options: Options?): Controller
 	end
 	local pauseBtn = makeTopButton("escape", "Pause", TEX_PAUSE, 0.30)
 	makeTopButton("rescue", "Reset", TEX_RESET, 0.30 + COL_SIZE * SMALL_RATIO)
+	-- OpenKart: honks while an item is held (the Fire button only honks empty-handed)
+	addGlyph(makeTopButton("horn", "Horn", "", 0.30 + 2 * COL_SIZE * SMALL_RATIO), "HORN")
 
 	-- Soccer ball camera toggle (OpenKart), in the right grid next to Fire
 	local ballCamBtn = makeButton(
@@ -412,6 +415,9 @@ function TouchControls.create(options: Options?): Controller
 		end
 		if edges.pressed.fire then
 			firePresses += 1
+		end
+		if edges.pressed.horn then
+			hornPresses += 1
 		end
 		if edges.pressed.ballCam then
 			BallCamState.toggle()
@@ -667,6 +673,7 @@ function TouchControls.create(options: Options?): Controller
 			-- Taps made while the controls are hidden must not fire when they come back.
 			resetPulse = false
 			firePresses = 0
+			hornPresses = 0
 			return nil
 		end
 		local readout = TouchControlsMath.readout(touchModel)
@@ -685,11 +692,13 @@ function TouchControls.create(options: Options?): Controller
 			nitro = readout.nitro,
 			fire = readout.fire,
 			firePresses = firePresses,
+			hornPresses = hornPresses,
 			lookBack = readout.lookBack,
 			reset = resetPulse,
 		}
 		resetPulse = false
 		firePresses = 0
+		hornPresses = 0
 		return snapshot
 	end
 

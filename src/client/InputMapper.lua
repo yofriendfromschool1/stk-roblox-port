@@ -37,6 +37,7 @@ export type MappedInput = {
 	reset: boolean,
 	grantNitro: boolean,
 	lookBack: boolean,
+	honk: boolean?, -- VR horn pad tap on this sample (the other sources count presses in the live mapper)
 }
 
 export type GamepadAxes = {
@@ -56,6 +57,7 @@ export type TouchState = {
 	nitro: boolean,
 	fire: boolean,
 	firePresses: number?, -- fire taps since the last read; the live mapper latches them for the fixed ticks
+	hornPresses: number?, -- horn button taps since the last read
 	lookBack: boolean,
 	reset: boolean?,
 	steerLeft: boolean?, -- "buttons" layout
@@ -101,6 +103,7 @@ export type KeyboardBindings = {
 	lookBack: string,
 	rescue: string,
 	ballCam: string,
+	horn: string,
 }
 
 export type GamepadBindings = {
@@ -112,6 +115,7 @@ export type GamepadBindings = {
 	lookBack: string,
 	rescue: string,
 	ballCam: string,
+	horn: string,
 }
 
 export type InputBindings = {
@@ -121,9 +125,10 @@ export type InputBindings = {
 
 export type LiveMapper = {
 	-- kartInput (held state only), reset, grantNitro, lookBack, fire presses since the last sample, time of the newest
-	-- bound InputBegan. Presses are not merged into kartInput.fire: the caller latches them for the fixed ticks.
-	sample: () -> (KartInput, boolean, boolean, boolean, number, number?),
-	samplePlayer2: () -> (KartInput, boolean),
+	-- bound InputBegan, Horn presses. Fire presses are not merged into kartInput.fire: the caller latches them for the
+	-- fixed ticks. Horn presses are not part of KartInput at all, so honking cannot fire or spend an item.
+	sample: () -> (KartInput, boolean, boolean, boolean, number, number?, number),
+	samplePlayer2: () -> (KartInput, boolean, boolean), -- input, rescue, horn held
 	setBindings: (bindings: InputBindings) -> (),
 	setSuppressed: (suppressed: boolean) -> (),
 	isSuppressed: () -> boolean,
@@ -418,6 +423,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 	local resetPulse = false
 	local grantNitroPulse = false
 	local firePresses = 0
+	local hornPresses = 0
 	local lastEdgeAt: number? = nil
 	local connectedGamepads: { Enum.UserInputType } = UserInputService:GetConnectedGamepads()
 	local lastActiveSlot: Enum.UserInputType? = nil
@@ -451,6 +457,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			buttonsDown.DPadRight = isDown
 		elseif keyCode == Enum.KeyCode.DPadUp then
 			buttonsDown.DPadUp = isDown
+		elseif keyCode == Enum.KeyCode.DPadDown then
+			buttonsDown.DPadDown = isDown
 		elseif keyCode == Enum.KeyCode.ButtonSelect then
 			buttonsDown.ButtonSelect = isDown
 		end
@@ -480,6 +488,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			lookBack = "B",
 			rescue = "R",
 			ballCam = "C",
+			horn = "H",
 		},
 		gamepad = {
 			accelerate = "ButtonR2",
@@ -490,6 +499,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			lookBack = "ButtonX",
 			rescue = "ButtonY",
 			ballCam = "ButtonL1",
+			horn = "DPadDown",
 		},
 	}
 	local suppressed = false
@@ -554,6 +564,10 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			end
 			local rescueBtn = resolveKeyCode(currentBindings.gamepad.rescue)
 			local fireBtn = resolveKeyCode(currentBindings.gamepad.fire)
+			local hornBtn = resolveKeyCode(currentBindings.gamepad.horn)
+			-- Player 2's pad honks player 2's kart (samplePlayer2), not this one.
+			local isPlayer2Pad = localTwoPlayer
+				and inputObj.UserInputType == (connectedGamepads[2] or connectedGamepads[1])
 			if
 				not suppressed
 				and (
@@ -567,6 +581,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			elseif not suppressed and fireBtn ~= nil and inputObj.KeyCode == fireBtn then
 				firePresses += 1
 				lastEdgeAt = os.clock()
+			elseif not suppressed and not isPlayer2Pad and hornBtn ~= nil and inputObj.KeyCode == hornBtn then
+				hornPresses += 1
 			end
 			return
 		end
@@ -582,6 +598,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		end
 		local rescueKey = resolveKeyCode(currentBindings.keyboard.rescue)
 		local fireKey = resolveKeyCode(currentBindings.keyboard.fire)
+		local hornKey = resolveKeyCode(currentBindings.keyboard.horn)
 		if
 			not suppressed
 			and ((rescueKey ~= nil and inputObj.KeyCode == rescueKey) or inputObj.KeyCode == Enum.KeyCode.Backspace)
@@ -591,6 +608,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		elseif not suppressed and fireKey ~= nil and inputObj.KeyCode == fireKey then
 			firePresses += 1
 			lastEdgeAt = os.clock()
+		elseif not suppressed and hornKey ~= nil and inputObj.KeyCode == hornKey then
+			hornPresses += 1
 		elseif inputObj.KeyCode == Enum.KeyCode.P or inputObj.KeyCode == Enum.KeyCode.ButtonStart then
 			if options.onPause then
 				options.onPause()
@@ -632,11 +651,12 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		end
 	end
 
-	local function sample(): (KartInput, boolean, boolean, boolean, number, number?)
+	local function sample(): (KartInput, boolean, boolean, boolean, number, number?, number)
 		if suppressed then
 			resetPulse = false
 			grantNitroPulse = false
 			firePresses = 0
+			hornPresses = 0
 			-- Drain the touch taps too: otherwise a tap made during a menu or pause fires on the first driving frame.
 			if options.getTouchState then
 				options.getTouchState()
@@ -654,7 +674,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				false,
 				false,
 				0,
-				nil
+				nil,
+				0
 		end
 
 		local kb = currentBindings.keyboard
@@ -724,11 +745,13 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 
 		local touchMapped = EMPTY_MAPPED
 		local touchPresses = 0
+		local touchHorns = 0
 		if options.getTouchState then
 			local touchState = options.getTouchState()
 			if touchState ~= nil then
 				touchMapped = InputMapper.fromTouch(touchState, false)
 				touchPresses = touchState.firePresses or 0
+				touchHorns = touchState.hornPresses or 0
 			end
 		end
 
@@ -737,10 +760,12 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 		firePresses = 0
 		local edgeAt = lastEdgeAt
 		lastEdgeAt = nil
-		return combined.kartInput, combined.reset, combined.grantNitro, combined.lookBack, presses, edgeAt
+		local horns = hornPresses + touchHorns + (if vrMapped ~= nil and vrMapped.honk then 1 else 0)
+		hornPresses = 0
+		return combined.kartInput, combined.reset, combined.grantNitro, combined.lookBack, presses, edgeAt, horns
 	end
 
-	local function samplePlayer2(): (KartInput, boolean)
+	local function samplePlayer2(): (KartInput, boolean, boolean)
 		if suppressed or not localTwoPlayer or #connectedGamepads == 0 then
 			return {
 				accel = 0,
@@ -751,6 +776,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				fire = false,
 				lookBack = false,
 			},
+				false,
 				false
 		end
 		-- In Local 2P, P1 uses keyboard (or Gamepad1 if >=2 pads) and P2 uses the dedicated second gamepad (or first gamepad if only 1 connected).
@@ -767,11 +793,13 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				fire = false,
 				lookBack = false,
 			},
+				false,
 				false
 		end
 		local axes = readGamepadAxes(UserInputService, p2Slot)
-		local mapped = InputMapper.fromGamepad(axes, gamepadButtonsBySlot[p2Slot] or {}, false, currentBindings.gamepad)
-		return mapped.kartInput, mapped.reset
+		local buttons = gamepadButtonsBySlot[p2Slot] or {}
+		local mapped = InputMapper.fromGamepad(axes, buttons, false, currentBindings.gamepad)
+		return mapped.kartInput, mapped.reset, buttons[currentBindings.gamepad.horn] == true
 	end
 
 	local function destroy()
