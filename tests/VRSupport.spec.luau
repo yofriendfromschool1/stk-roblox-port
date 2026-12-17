@@ -1,19 +1,21 @@
 --!strict
 -- tests/VRSupport.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart VR support (docs/divergences.md "VR support"): physical look-back, steering wheel grab, camera bump toggle,
--- upper-body pose packets and the characterless-kart hand rules. Pure modules only: the Roblox glue needs a headset.
+-- VR port of stk-vr-1.5 (docs/divergences.md "VR support"): the settings, the steering wheel and comfort logic (with
+-- the reference's own self-tests, vr_wheel.cpp:L493-L591 and vr_comfort.cpp:L195-L365), the controller layout,
+-- haptics, head turn, pose packets and the arm solver on every built-in kart skeleton. Pure modules only.
 
 local InputMapper = require("../src/client/InputMapper")
 local SettingsSchema = require("../src/shared/settings/SettingsSchema")
-local VRCameraMotion = require("../src/shared/vr/VRCameraMotion")
+local VRArmSolve = require("../src/shared/vr/VRArmSolve")
+local VRComfort = require("../src/shared/vr/VRComfort")
 local VRHaptics = require("../src/shared/vr/VRHaptics")
 local VRHeadTurn = require("../src/shared/vr/VRHeadTurn")
-local VRIK = require("../src/shared/vr/VRIK")
 local VRInput = require("../src/shared/vr/VRInput")
+local VRKartCockpit = require("../src/shared/vr/VRKartCockpit")
 local VRPose = require("../src/shared/vr/VRPose")
 local VRRules = require("../src/shared/vr/VRRules")
-local VRTuning = require("../src/shared/vr/VRTuning")
+local VRSettingsModel = require("../src/shared/vr/VRSettingsModel")
 local VRWheel = require("../src/shared/vr/VRWheel")
 
 local KART_FORWARD = { x = 0, y = 0, z = -1 }
@@ -30,24 +32,18 @@ local function gaze(deg: number): VRHeadTurn.Vec3
 	return { x = math.sin(r) * 0.95, y = -0.3, z = -math.cos(r) * 0.95 }
 end
 
-local function noButtons(): VRInput.Raw
-	return { stickX = 0, triggerR2 = 0, triggerL2 = 0, buttons = {} }
+local function raw(buttons: { [string]: boolean }?): VRInput.Raw
+	return { stickX = 0, stickY = 0, triggerR2 = 0, triggerL2 = 0, buttons = buttons or {} }
 end
 
 local function ctx(overrides: { [string]: any }?): VRInput.Context
-	local c: any = {
-		mode = "both",
-		wheelSteer = 0,
-		wheelHeld = false,
-		headTurnedBack = false,
-	}
+	local c: any = { steeringMode = 0, recenterButton = 0, wheelSteer = 0, headTurnedBack = false }
 	for k, v in overrides or {} do
 		c[k] = v
 	end
 	return c
 end
 
--- Skeleton tables of every built-in kart.
 local SKELETON_NAMES = {
 	"adiumy",
 	"amanda",
@@ -73,617 +69,606 @@ local function skeleton(name: string): any
 	return (require :: any)("../src/shared/kart/skeleton/" .. name)
 end
 
-local function handAt(x: number, y: number, z: number, grip: boolean): VRWheel.Hand
-	return { pos = { x = x, y = y, z = z }, gripHeld = grip }
+-- The reference's WheelDriver (vr_wheel.cpp:L412-L474): hands as angles on the rim, the kart moving under them.
+local function wheelDriver(radius: number, sensitivity: number)
+	local eye = vector.create(0, 0.55, 0)
+	local mount = VRWheel.mount(vector.create(0, 0.29, -0.18), eye, radius, 1)
+	local d = {
+		wheel = VRWheel.new(),
+		mount = mount,
+		angle = { 180, 0 }, -- counter clockwise
+		radial = { radius, radius },
+		grip = { 0, 0 },
+		tracked = { true, true },
+	}
+	function d.frame()
+		local hands = {}
+		for h = 1, 2 do
+			local a = math.rad(d.angle[h])
+			local p = mount.center + mount.right * (math.cos(a) * d.radial[h]) + mount.up * (math.sin(a) * d.radial[h])
+			hands[h] = VRWheel.projectHand(mount, p, d.tracked[h], d.grip[h])
+		end
+		VRWheel.solve(d.wheel, mount, hands, 1 / 90, { lock = 115, sensitivity = sensitivity, deadzone = 3 })
+	end
+	function d.hold(frames: number)
+		for _ = 1, frames do
+			d.frame()
+		end
+	end
+	-- turns the hands in `mask` clockwise by `deg`
+	function d.turn(mask: number, deg: number, frames: number?)
+		local n = frames or 90
+		for _ = 1, n do
+			for h = 1, 2 do
+				if bit32.band(mask, h) ~= 0 then
+					d.angle[h] -= deg / n
+				end
+			end
+			d.frame()
+		end
+	end
+	function d.take(mask: number)
+		for h = 1, 2 do
+			if bit32.band(mask, h) ~= 0 then
+				d.grip[h] = 0.9
+			end
+		end
+		d.frame()
+	end
+	function d.centred(what: string)
+		near(d.wheel.angleDeg, 0, 0.01, what .. ": angle")
+		near(d.wheel.steer, 0, 0.001, what .. ": steer")
+	end
+	return d
+end
+
+local DT = 1 / 90
+
+local function chassis(yaw: number, pitchDeg: number, rollDeg: number)
+	local p, r = math.rad(pitchDeg), math.rad(rollDeg)
+	local f = vector.create(math.sin(yaw) * math.cos(p), math.sin(p), -math.cos(yaw) * math.cos(p))
+	local s = vector.normalize(vector.cross(f, vector.create(0, 1, 0)))
+	local o = vector.cross(s, f)
+	return { f = f, u = o * math.cos(r) + s * math.sin(r), r = s * math.cos(r) - o * math.sin(r) }
+end
+
+local function comfortOptions(lock: number, pitch: number, damping: number, fade: boolean, spin: boolean)
+	return {
+		vr_horizon_lock = lock,
+		vr_pitch_stabilization = pitch,
+		vr_vertical_damping = damping,
+		vr_crash_fade = fade,
+		vr_spin_limit = spin,
+	}
+end
+
+local function view(
+	state: VRComfort.State,
+	k: { r: vector, u: vector, f: vector },
+	at: vector,
+	velocity: vector,
+	animation: boolean,
+	opts: VRComfort.Options
+): VRComfort.View
+	return VRComfort.update(state, DT, {
+		velocity = velocity,
+		animation = animation,
+		right = k.r,
+		up = k.u,
+		forward = k.f,
+		origin = at,
+		anchor = at,
+	}, opts)
+end
+
+local function wrap(a: number): number
+	return (a + math.pi) % (2 * math.pi) - math.pi
 end
 
 return {
-	-- 1. Physical head turn ---------------------------------------------------------------------------------------
 	{
-		name = "VR head turn: under 105 degrees fires forward, 105 and beyond fires backward without Look Back",
+		name = "VR settings: reference names, defaults and ranges; comfort is off by default",
 		fn = function()
-			near(VRTuning.LOOK_BACK_ENTER_DEG, 105, 0, "threshold")
-			for _, deg in { 0, 45, 90, 104, 104.9 } do
-				local angle = VRHeadTurn.horizontalAngleDeg(KART_FORWARD, gaze(deg)) :: number
-				near(angle, deg, 0.01, "measured angle " .. deg)
-				local state = VRHeadTurn.new()
-				assert(VRHeadTurn.step(state, KART_FORWARD, gaze(deg)) == false, deg .. " deg stays forward")
-				local out = VRInput.map(noButtons(), ctx({ headTurnedBack = state.lookingBack }))
-				assert(not out.lookBackItems and not out.lookBackButton, "forward item fire at " .. deg)
-			end
-			for _, deg in { 105, 106, 135, 180, -120, -180 } do
-				local state = VRHeadTurn.new()
-				local yaw = VRHeadTurn.horizontalAngleDeg(KART_FORWARD, gaze(deg)) :: number
-				assert(yaw >= 105 - 0.01, "unsigned angle " .. deg)
-				assert(VRHeadTurn.step(state, KART_FORWARD, gaze(deg)) == true, deg .. " deg looks back")
-				local out = VRInput.map(noButtons(), ctx({ headTurnedBack = state.lookingBack }))
-				assert(out.lookBackItems, "items fire backward at " .. deg)
-				assert(not out.lookBackButton, "the Look Back button was never pressed")
-			end
-		end,
-	},
-	{
-		name = "VR head turn: a kart that has turned measures against its own forward; hysteresis; vertical gaze",
-		fn = function()
-			local forward = { x = 1, y = 0, z = 0 } -- kart heading +X
-			local behind = { x = -0.9, y = -0.2, z = 0.1 }
-			assert(VRHeadTurn.horizontalAngleDeg(forward, behind) :: number > 160, "behind a +X kart")
-			local state = VRHeadTurn.new()
-			assert(VRHeadTurn.step(state, KART_FORWARD, gaze(110)) == true, "enters at 110")
-			assert(VRHeadTurn.step(state, KART_FORWARD, gaze(100)) == true, "holds between 95 and 105")
-			assert(VRHeadTurn.step(state, KART_FORWARD, gaze(94)) == false, "releases below 95")
-			-- Looking straight down has no heading: the flag keeps its last value.
-			assert(VRHeadTurn.horizontalAngleDeg(KART_FORWARD, { x = 0.01, y = -1, z = 0.01 }) == nil, "no heading")
-			assert(VRHeadTurn.step(state, KART_FORWARD, { x = 0.01, y = -1, z = 0.01 }) == false, "keeps last flag")
-			assert(VRHeadTurn.step(state, KART_FORWARD, nil) == false, "untracked head clears the flag")
-		end,
-	},
-	{
-		name = "VR look back: the head turn reaches items but never the camera flip; the button flips both",
-		fn = function()
-			local headOnly = VRInput.map(noButtons(), ctx({ headTurnedBack = true }))
-			assert(headOnly.lookBackItems and not headOnly.lookBackButton, "head turn = items only")
-			local raw = noButtons()
-			raw.buttons.ButtonY = true
-			local button = VRInput.map(raw, ctx())
-			assert(button.lookBackItems and button.lookBackButton, "Y = items and camera")
-			-- Through the live mapper's combine: kartInput.lookBack carries the items, lookBack the camera.
-			local function mapped(kart: any, camera: boolean): InputMapper.MappedInput
-				return { kartInput = kart, reset = false, grantNitro = false, lookBack = camera }
-			end
-			local empty = mapped({ accel = 0, brake = false, steer = 0, drift = false, lookBack = false }, false)
-			local combined = InputMapper.combine(
-				empty,
-				empty,
-				empty,
-				mapped({ accel = 0, brake = false, steer = 0, drift = false, lookBack = true }, false)
-			)
-			assert(combined.kartInput.lookBack == true, "items fire backward")
-			assert(combined.lookBack == false, "view not flipped")
-			local plain = InputMapper.combine(
-				empty,
-				empty,
-				mapped({ accel = 0, brake = false, steer = 0, drift = false, lookBack = true }, true)
-			)
-			assert(plain.kartInput.lookBack == true and plain.lookBack == true, "other sources unchanged")
-		end,
-	},
-	-- 2. Controls ---------------------------------------------------------------------------------------------------
-	{
-		name = "VR wheel: hand angle about the wheel axis maps to steer, with dead zone, lock and spring return",
-		fn = function()
-			local frame = VRWheel.makeFrame({ x = 0, y = 0, z = 0 }, 0) -- upright wheel for easy angles
-			near(VRWheel.handAngleDeg(frame, { x = 0, y = 0.2, z = 0 }) :: number, 0, 1e-6, "top")
-			near(VRWheel.handAngleDeg(frame, { x = 0.2, y = 0, z = 0 }) :: number, 90, 1e-6, "right")
-			near(VRWheel.handAngleDeg(frame, { x = -0.2, y = 0, z = 0 }) :: number, -90, 1e-6, "left")
-			assert(VRWheel.handAngleDeg(frame, { x = 0, y = 0, z = 0.3 }) == nil, "on the axis has no angle")
-			near(VRWheel.angleToSteer(0), 0, 0, "centre")
-			near(VRWheel.angleToSteer(VRTuning.WHEEL_DEADZONE_DEG), 0, 0, "inside the dead zone")
-			near(VRWheel.angleToSteer(VRTuning.WHEEL_LOCK_DEG), 1, 1e-9, "full lock")
-			near(VRWheel.angleToSteer(-VRTuning.WHEEL_LOCK_DEG), -1, 1e-9, "full lock left")
-			near(VRWheel.angleToSteer(500), 1, 1e-9, "clamped")
-			local half = (VRTuning.WHEEL_DEADZONE_DEG + VRTuning.WHEEL_LOCK_DEG) / 2
-			near(VRWheel.angleToSteer(half), 0.5, 1e-9, "linear between")
-
-			local wheel = VRWheel.new()
-			local rad = 0.25
-			local function onRim(deg: number, grip: boolean): VRWheel.Hand
-				return handAt(rad * math.sin(math.rad(deg)), rad * math.cos(math.rad(deg)), 0, grip)
-			end
-			-- Squeeze at the top, then turn the hand 45 degrees clockwise: steer right.
-			VRWheel.step(wheel, frame, { right = onRim(0, true) }, true, 1 / 90)
-			assert(wheel.grabbing, "grabbed inside the zone")
-			local steer = VRWheel.step(wheel, frame, { right = onRim(45, true) }, true, 1 / 90)
-			near(wheel.angleDeg, 45, 1e-6, "wheel follows the hand")
-			near(steer, VRWheel.angleToSteer(45), 1e-9, "steer from wheel angle")
-			assert(steer > 0.4 and steer < 0.5, "right steer")
-			-- Two hands: the wheel takes the mean of their rotations.
-			VRWheel.step(wheel, frame, { left = onRim(-90, true), right = onRim(45, true) }, true, 1 / 90)
-			local both = VRWheel.step(wheel, frame, { left = onRim(-70, true), right = onRim(65, true) }, true, 1 / 90)
-			near(wheel.angleDeg, 45 + 20, 1e-6, "mean of both hands (+20 each from the right grab's 45)")
-			assert(both > 0, "still steering right")
-			-- Release: the wheel springs back to centre and the steer follows.
-			VRWheel.step(wheel, frame, { right = onRim(65, false) }, true, 1 / 90)
-			assert(not wheel.grabbing, "released")
-			for _ = 1, 60 do
-				VRWheel.step(wheel, frame, {}, true, 1 / 90)
-			end
-			near(wheel.angleDeg, 0, 1e-9, "centred again")
-		end,
-	},
-	{
-		name = "VR wheel: grab needs the grip inside the zone, wraps through 180, and detents click every 15 degrees",
-		fn = function()
-			local frame = VRWheel.makeFrame({ x = 0, y = 0, z = 0 }, 0)
-			local wheel = VRWheel.new()
-			-- Grip squeezed far from the wheel never grabs (it is a hop / drift press instead).
-			VRWheel.step(wheel, frame, { right = handAt(2, 2, 2, true) }, true, 0.01)
-			assert(not wheel.grabbing, "outside the zone")
-			-- Wheel-grab disabled (Thumbstick mode): never grabs.
-			VRWheel.step(wheel, frame, { right = handAt(0, 0.2, 0, true) }, false, 0.01)
-			assert(not wheel.grabbing, "grab off")
-			-- Hand crossing the bottom of the wheel keeps a continuous angle (no 360 degree jump).
-			VRWheel.step(wheel, frame, { right = handAt(0.2, 0.01, 0, true) }, true, 0.01) -- ~87 degrees
-			VRWheel.step(wheel, frame, { right = handAt(0.2, -0.01, 0, true) }, true, 0.01) -- ~93 degrees
-			assert(wheel.angleDeg >= 0 and wheel.angleDeg <= VRTuning.WHEEL_LOCK_DEG, "stays in range")
-			near(VRWheel.wrapDeg(190), -170, 1e-9, "wrap")
-			near(VRWheel.wrapDeg(-190), 170, 1e-9, "wrap negative")
-			local w2 = VRWheel.new()
-			VRWheel.step(w2, frame, { right = handAt(0, 0.2, 0, true) }, true, 0.01)
-			local _, _, crossed = VRWheel.step(
-				w2,
-				frame,
-				{ right = handAt(0.2 * math.sin(math.rad(31)), 0.2 * math.cos(math.rad(31)), 0, true) },
-				true,
-				0.01
-			)
-			assert(crossed == 2, "two 15 degree detents between 0 and 31 degrees, got " .. crossed)
-		end,
-	},
-	{
-		name = "VR input: steering mode combines wheel and thumbstick; the layout maps the controller buttons",
-		fn = function()
-			near(VRRules.combineSteer("both", 0.7, true, -0.2), 0.7, 0, "both: wheel wins while held")
-			near(VRRules.combineSteer("both", 0.7, false, -0.2), -0.2, 0, "both: stick otherwise")
-			near(VRRules.combineSteer("wheel", 0.7, false, -0.2), 0, 0, "wheel only ignores the stick")
-			near(VRRules.combineSteer("wheel", 0.7, true, -0.2), 0.7, 0, "wheel only")
-			near(VRRules.combineSteer("stick", 0.7, true, -0.2), -0.2, 0, "stick only ignores the wheel")
-			assert(
-				VRRules.allowsWheel("both") and VRRules.allowsWheel("wheel") and not VRRules.allowsWheel("stick"),
-				"wheel allowed in Both / Wheel Grab only"
-			)
-			assert(
-				VRRules.allowsStick("both") and VRRules.allowsStick("stick") and not VRRules.allowsStick("wheel"),
-				"stick allowed in Both / Thumbstick only"
-			)
-
-			local raw = noButtons()
-			raw.stickX = 1
-			raw.triggerR2 = 0.8
-			raw.triggerL2 = 0.9
-			raw.buttons = { ButtonB = true, ButtonX = true, ButtonA = true }
-			local out = VRInput.map(raw, ctx())
-			near(out.steer, 1, 1e-9, "thumbstick steer")
-			near(out.accel, 0.8, 1e-9, "R2 gas")
-			assert(out.brake, "L2 brake")
-			assert(out.nitro and out.fire, "B nitro, X fire")
-			assert(out.driftHeld, "A = drift / hop")
-			assert(not out.lookBackButton and not out.rescue, "Y looks back, L3 rescues: neither pressed")
-			-- Grabbing the wheel never drifts and never cancels a drift: R1 / L1 are not read as drift at all.
-			raw.buttons = { ButtonR1 = true, ButtonL1 = true }
-			local grab = VRInput.map(raw, ctx({ wheelHeld = true, wheelSteer = 0.3 }))
-			assert(not grab.driftHeld, "a wheel grip is not a drift")
-			near(grab.steer, 0.3, 1e-9, "wheel steers")
-			raw.buttons = { ButtonA = true, ButtonR1 = true }
-			assert(VRInput.map(raw, ctx({ wheelHeld = true, wheelSteer = 0.3 })).driftHeld, "A drifts while grabbing")
-			raw.buttons = { ButtonR3 = true }
-			local r3 = VRInput.map(raw, ctx())
-			assert(not r3.driftHeld and not r3.lookBackButton and not r3.rescue, "R3 only recenters")
-			raw.buttons = { ButtonY = true }
-			assert(VRInput.map(raw, ctx()).lookBackButton, "Y = look back")
-			raw.buttons = { ButtonL3 = true }
-			assert(VRInput.map(raw, ctx()).rescue, "L3 = rescue")
-			assert(VRInput.isFireButton("ButtonX") and not VRInput.isFireButton("ButtonA"), "X fires, A drifts")
-			assert(not VRInput.isFireButton("ButtonB"), "B is nitro")
-			assert(VRInput.isRescueButton("ButtonL3") and not VRInput.isRescueButton("ButtonR3"), "L3 rescues")
-			assert(VRInput.isRecenterButton("ButtonR3") and not VRInput.isRecenterButton("ButtonL3"), "R3 recenters")
-			near(VRInput.stickSteer(0.1), 0, 0, "dead zone")
-		end,
-	},
-	{
-		name = "VR settings: steering mode, haptics and camera motion default on and survive a sanitize round trip",
-		fn = function()
-			local def = SettingsSchema.defaults().vr
-			assert(def.steeringMode == "both" and def.haptics == true and def.cameraMotion == true, "defaults")
-			local saved = SettingsSchema.defaults()
-			saved.vr.steeringMode = "wheel"
-			saved.vr.haptics = false
-			saved.vr.cameraMotion = false
-			local back = SettingsSchema.sanitize(saved).vr
-			assert(back.steeringMode == "wheel" and back.haptics == false and back.cameraMotion == false, "round trip")
-			local junk =
-				SettingsSchema.sanitize({ vr = { steeringMode = "teleport", haptics = "yes", cameraMotion = 3 } }).vr
-			assert(junk.steeringMode == "both" and junk.haptics == true and junk.cameraMotion == true, "junk ignored")
-			local old = SettingsSchema.sanitize({ ui = { fov = 80 } }).vr
-			assert(old.steeringMode == "both" and old.cameraMotion == true, "old saves get the defaults")
-			assert(SettingsSchema.getVrSteeringLabel("wheel") == "Wheel Grab", "label")
-			assert(
-				SettingsSchema.getVrSteeringLabel("stick") == "Thumbstick"
-					and SettingsSchema.getVrSteeringLabel("both") == "Both",
-				"labels"
-			)
-		end,
-	},
-	-- 3. Camera motion toggle ----------------------------------------------------------------------------------------
-	{
-		name = "VR camera motion: Off keeps the cockpit still, On bumps, lands and tilts",
-		fn = function()
-			local function drive(enabled: boolean): (number, number, number, number)
-				local state = VRCameraMotion.new()
-				local maxY, maxPitch, maxRoll = 0, 0, 0
-				local airborne = true
-				for i = 1, 240 do
-					local t = i / 120
-					local landing = i == 60
-					if landing then
-						airborne = false
-					end
-					local out = VRCameraMotion.step(state, {
-						speedMps = 20 + (if i > 100 then 6 else 0), -- acceleration
-						maxSpeedMps = 30,
-						steer = 1, -- cornering
-						onGround = not airborne,
-						vyMps = if airborne then -12 else 0,
-						suspension = { 0.2 + 0.05 * math.sin(t * 90), 0.2, 0.2 - 0.05 * math.sin(t * 90), 0.2 }, -- rough road
-						skidTier = 0,
-					}, 1 / 120, enabled)
-					maxY = math.max(maxY, math.abs(out.y))
-					maxPitch = math.max(maxPitch, math.abs(out.pitchDeg))
-					maxRoll = math.max(maxRoll, math.abs(out.rollDeg))
-				end
-				return maxY, maxPitch, maxRoll, state.offset
-			end
-			local offY, offPitch, offRoll, offState = drive(false)
-			near(offY, 0, 0, "Off: no suspension offset")
-			near(offPitch, 0, 0, "Off: no pitch")
-			near(offRoll, 0, 0, "Off: no roll")
-			near(offState, 0, 0, "Off: spring stays at rest")
-			local onY, onPitch, onRoll = drive(true)
-			assert(onY > 0.002, "On: bumps move the camera, got " .. onY)
-			assert(onY <= VRTuning.BUMP_MAX_OFFSET + 1e-9, "bounded vertical travel")
-			assert(onPitch > 0.05 and onPitch <= VRTuning.BUMP_MAX_PITCH_DEG + 1e-9, "On: pitch, got " .. onPitch)
-			assert(onRoll > 0.2 and onRoll <= VRTuning.BUMP_MAX_ROLL_DEG + 1e-9, "On: roll, got " .. onRoll)
-		end,
-	},
-	{
-		name = "VR camera motion: the landing and roughness readings the haptics use do not depend on the toggle",
-		fn = function()
-			for _, enabled in { true, false } do
-				local state = VRCameraMotion.new()
-				VRCameraMotion.step(state, {
-					speedMps = 10,
-					maxSpeedMps = 30,
-					steer = 0,
-					onGround = false,
-					vyMps = -9,
-					suspension = { 0.2, 0.2, 0.2, 0.2 },
-					skidTier = 0,
-				}, 1 / 60, enabled)
-				local landed = VRCameraMotion.step(state, {
-					speedMps = 10,
-					maxSpeedMps = 30,
-					steer = 0,
-					onGround = true,
-					vyMps = 0,
-					suspension = { 0.1, 0.1, 0.1, 0.1 },
-					skidTier = 0,
-				}, 1 / 60, enabled)
-				near(landed.landingSpeed, 9, 1e-9, "landing speed, enabled=" .. tostring(enabled))
-				assert(landed.roughness > 0, "suspension travel reads as roughness")
-			end
-		end,
-	},
-	{
-		name = "VR haptics: detents, landings, drift tiers, boosts and item hits vibrate; the toggle silences them",
-		fn = function()
-			local function frame(overrides: { [string]: any }?): VRHaptics.Frame
-				local f: any = {
-					skidTier = 0,
-					nitroActive = false,
-					zipperTriggered = false,
-					itemHit = false,
-					roughness = 0,
-					landingSpeed = 0,
-					wheelDetents = 0,
-					leftOnWheel = false,
-					rightOnWheel = false,
-				}
-				for k, v in overrides or {} do
-					f[k] = v
-				end
-				return f
-			end
-			local state = VRHaptics.new()
-			local l, r = VRHaptics.step(state, frame(), 1 / 60, true)
-			assert(l == 0 and r == 0, "idle is silent")
-			l, r = VRHaptics.step(state, frame({ wheelDetents = 1, rightOnWheel = true }), 1 / 60, true)
-			assert(r > 0 and l == 0, "only the hand on the wheel feels the click")
-			for _, trigger in
+			local d = VRSettingsModel.defaults()
+			assert(d.vr_steering_mode == 0 and d.vr_wheel_lock == 125 and d.vr_wheel_deadzone == 3, "wheel")
+			assert(d.vr_wheel_sensitivity == 1 and d.vr_haptics == 1 and d.vr_lookback_yaw == 115, "driving")
+			assert(d.vr_world_scale == 1 and d.vr_seat_height == 0 and d.vr_wind_volume == 0.6, "seat and audio")
+			assert(d.vr_mirrors == 2 and d.vr_hud_mode == 0 and d.vr_hud_opacity == 0.35, "mirror and HUD")
+			for _, key in
 				{
-					{ skidTier = 1 },
-					{ skidTier = 2 },
-					{ zipperTriggered = true },
-					{ nitroActive = true },
-					{ itemHit = true },
-					{ landingSpeed = 8 },
-					{ roughness = 400 },
+					"vr_vignette",
+					"vr_horizon_lock",
+					"vr_pitch_stabilization",
+					"vr_vertical_damping",
+					"vr_bumps",
 				}
 			do
-				local s = VRHaptics.new()
-				local a, b = VRHaptics.step(s, frame(trigger), 1 / 60, true)
-				assert(a > 0 and b > 0, "vibrates for " .. next(trigger :: any))
-				local c, d = VRHaptics.step(s, frame(trigger), 1 / 60, false)
-				assert(c == 0 and d == 0, "haptics off silences " .. next(trigger :: any))
+				assert((d :: any)[key] == 0, key .. " off")
 			end
-			-- Pulses fade out.
-			local fade = VRHaptics.new()
-			VRHaptics.step(fade, frame({ itemHit = true }), 1 / 60, true)
-			local la, ra = 1, 1
-			for _ = 1, 60 do
-				la, ra = VRHaptics.step(fade, frame({ itemHit = true }), 1 / 60, true)
+			for _, key in { "vr_crash_fade", "vr_spin_limit", "vr_reduce_effects", "vr_reference_marks" } do
+				assert((d :: any)[key] == false, key .. " off")
 			end
-			assert(la == 0 and ra == 0, "the pulse ended while the hit state is still held")
+			local columns = { 0, 0, 0 }
+			for _, row in VRSettingsModel.ROWS do
+				columns[row.column] += 1
+				assert((d :: any)[row.key] ~= nil, "row without a setting " .. row.key)
+				-- stepping far either way stays on the screen's range
+				local v: any = (d :: any)[row.key]
+				for _ = 1, 100 do
+					v = VRSettingsModel.stepped(row, v, 1)
+				end
+				assert(type(VRSettingsModel.label(row, v)) == "string", row.key)
+				local saved = table.clone(d) :: any
+				saved[row.key] = v
+				assert((VRSettingsModel.sanitize(saved) :: any)[row.key] == v, "top of " .. row.key .. " survives")
+			end
+			assert(columns[1] >= 10 and columns[2] == 9 and columns[3] >= 10, "three columns")
+			near(VRSettingsModel.headScale(d), 0.3, 1e-9, "HeadScale at world scale 1")
 		end,
 	},
-	-- 4. Pose replication ----------------------------------------------------------------------------------------------
 	{
-		name = "VR pose: a packet round-trips in 33 bytes and every field is clamped to what a seated driver can do",
+		name = "VR settings: old OpenKart saves migrate; the single mirror's Off means no mirrors",
+		fn = function()
+			local old = SettingsSchema.sanitize({
+				vr = { steeringMode = "stick", haptics = false, cameraMotion = true, headScale = 0.24 },
+				graphics = { rearViewMirror = "off" },
+			})
+			assert(old.vr.vr_steering_mode == 1 and old.vr.vr_haptics == 0, "steering and haptics")
+			near(old.vr.vr_world_scale, 1.25, 1e-9, "HeadScale 0.24 = world scale 1.25")
+			assert(old.vr.vr_mirrors == 0, "mirror off carried over")
+			-- once saved in the new form, the stale graphics key no longer wins
+			local saved: any = { vr = old.vr, graphics = { rearViewMirror = "off" } }
+			saved.vr.vr_mirrors = 1
+			assert(SettingsSchema.sanitize(saved).vr.vr_mirrors == 1, "new setting is authoritative")
+			assert(SettingsSchema.sanitize({ vr = { vr_wheel_lock = 9999 } }).vr.vr_wheel_lock == 270, "clamped")
+			assert(SettingsSchema.sanitize({ vr = "junk" }).vr.vr_wheel_lock == 125, "junk")
+		end,
+	},
+	{
+		name = "VR wheel (reference self-test): lock, unwrapping and return to centre with one or two hands",
+		fn = function()
+			for _, radius in { 0.09, 0.15 } do
+				for mask = 1, 3 do
+					for _, dir in { 1, -1 } do
+						local d = wheelDriver(radius, 1)
+						d.take(mask)
+						d.turn(mask, 220 * dir)
+						d.hold(200)
+						near(d.wheel.angleDeg, 115 * dir, 0.01, "at the lock")
+						d.turn(mask, -220 * dir)
+						d.hold(100)
+						d.centred("back from past the lock")
+						d.turn(mask, -220 * dir)
+						d.turn(mask, 440 * dir)
+						d.turn(mask, -220 * dir)
+						d.hold(100)
+						d.centred("lock to lock and home")
+					end
+				end
+			end
+			local saw = wheelDriver(0.09, 1.5)
+			saw.take(3)
+			for _ = 1, 100 do
+				saw.turn(3, 173, 37)
+				saw.turn(3, -173, 53)
+			end
+			saw.hold(60)
+			saw.centred("9000 frames of sawing")
+		end,
+	},
+	{
+		name = "VR wheel (reference self-test): grip glitches, letting go past the lock, joining, spring back, hub",
+		fn = function()
+			for mask = 1, 3 do
+				local d = wheelDriver(0.09, 1)
+				local h = if mask == 1 then 1 else 2
+				d.take(mask)
+				d.turn(mask, 170)
+				d.grip[h] = 0
+				d.frame()
+				d.grip[h] = 0.9
+				d.turn(mask, -100)
+				d.tracked[h] = false
+				d.hold(3)
+				d.tracked[h] = true
+				d.turn(mask, -70)
+				d.hold(100)
+				d.centred("grip and tracking glitches, hands " .. mask)
+			end
+			for letGo = 1, 2 do
+				local d = wheelDriver(0.09, 1)
+				local keep = 3 - letGo
+				d.take(3)
+				d.turn(3, 220)
+				d.grip[letGo] = 0
+				d.hold(30)
+				d.turn(keep, -220)
+				d.angle[letGo] = if letGo == 1 then 180 else 0
+				d.hold(30)
+				d.centred("one hand let go past the lock")
+				d.take(3)
+				d.hold(30)
+				d.centred("the other hand joins again")
+				d.turn(3, 60)
+				d.turn(3, -60)
+				d.hold(30)
+				d.centred("both turn and return")
+			end
+			local join = wheelDriver(0.15, 1)
+			join.take(2)
+			join.turn(2, 200)
+			join.take(1)
+			join.hold(30)
+			join.turn(3, -200)
+			join.angle[1] = 180
+			join.grip[1] = 0
+			join.hold(30)
+			join.centred("second hand joins past the lock")
+			local off = wheelDriver(0.09, 1)
+			off.take(3)
+			off.turn(3, 90)
+			off.grip = { 0, 0 }
+			off.hold(200)
+			off.centred("let go: springs back")
+			off.radial[2] = 0.02
+			off.take(2)
+			assert(not off.wheel.held[2], "no grab 2 cm from the hub")
+		end,
+	},
+	{
+		name = "VR wheel horn: a hand entering the hub honks once; a holding hand does not",
+		fn = function()
+			local mount = VRWheel.mount(vector.create(0, 0, -0.4), vector.zero, 0.15, 1)
+			local state = VRWheel.new()
+			local horn = VRWheel.newHorn()
+			local far = mount.center + mount.right * 0.4
+			local function step(left: vector): boolean
+				return (VRWheel.stepHorn(horn, state, mount, { left, far }, { true, true }, 0.02))
+			end
+			assert(not step(mount.center), "no honk on first sight")
+			assert(not step(far), "outside")
+			for _ = 1, 30 do
+				step(far)
+			end
+			assert(step(mount.center), "tap honks")
+			assert(not step(mount.center), "once")
+			state.held[1] = true
+			for _ = 1, 30 do
+				step(far)
+			end
+			assert(not step(mount.center), "a holding hand does not honk")
+		end,
+	},
+	{
+		name = "VR comfort (reference self-test): off is the chassis; horizon lock and pitch at half and full",
+		fn = function()
+			local off = comfortOptions(0, 0, 0, false, false)
+			local state = VRComfort.new()
+			local k = chassis(1.2, 17, 23)
+			local v = view(state, k, vector.zero, vector.zero, false, off)
+			for i = 1, 30 do
+				local at = vector.create(0, math.sin(i * 0.7) * 0.1, 0)
+				v = view(state, k, at, vector.zero, i > 10, off)
+			end
+			local diff = vector.magnitude(v.up - k.u)
+				+ vector.magnitude(v.right - k.r)
+				+ vector.magnitude(v.forward - k.f)
+				+ vector.magnitude(v.offset)
+			near(diff, 0, 1e-5, "everything off")
+			near(VRComfort.blink(state, false), 0, 0, "no blink")
+			for level = 1, 2 do
+				local c = chassis(0.6, 16, 30)
+				local out = view(
+					VRComfort.new(),
+					c,
+					vector.zero,
+					vector.zero,
+					false,
+					comfortOptions(level, level, 0, false, false)
+				)
+				local side = vector.normalize(vector.cross(out.forward, vector.create(0, 1, 0)))
+				local over = vector.cross(side, out.forward)
+				local want = if level == 1 then 0.5 else 0
+				near(math.deg(math.atan2(vector.dot(out.up, side), vector.dot(out.up, over))), 30 * want, 0.05, "roll")
+				near(math.deg(math.asin(out.forward.y)), 16 * want, 0.05, "pitch")
+				near(vector.dot(out.up, out.right), 0, 0.001, "orthogonal")
+				near(vector.dot(out.up, out.forward), 0, 0.001, "orthogonal")
+				near(vector.magnitude(out.right), 1, 0.001, "unit")
+			end
+			local loop = chassis(0, 0, 175)
+			local out =
+				view(VRComfort.new(), loop, vector.zero, vector.zero, false, comfortOptions(2, 2, 0, false, false))
+			near(vector.magnitude(out.up - loop.u), 0, 0.001, "upside down in a loop: left alone")
+		end,
+	},
+	{
+		name = "VR comfort (reference self-test): damping, spinout limiter and the blink",
+		fn = function()
+			local damp = comfortOptions(0, 0, 3, false, false)
+			local flat = chassis(0, 0, 0)
+			local state = VRComfort.new()
+			local v
+			for i = 0, 269 do
+				v = view(state, flat, vector.create(0, i * DT * 3, 0), vector.create(0, 3, -10), false, damp)
+			end
+			near((v :: VRComfort.View).offset.y, 0, 0.002, "a steady climb has no lag")
+			local bumps, raw_, smooth = VRComfort.new(), 0, 0
+			for i = 0, 269 do
+				local y = 0.05 * math.sin(i * DT * 2 * math.pi * 6)
+				local out = view(bumps, flat, vector.create(0, y, 0), vector.zero, false, damp)
+				if i > 90 then
+					raw_ = math.max(raw_, math.abs(y))
+					smooth = math.max(smooth, math.abs(y + out.offset.y))
+				end
+			end
+			assert(smooth / raw_ <= 0.5, "a 6 Hz bump is at least halved: " .. smooth / raw_)
+
+			local spin = comfortOptions(0, 0, 0, false, true)
+			local s, previous, fastest = VRComfort.new(), 0, 0
+			for i = 0, 179 do
+				local out = view(s, chassis(wrap(i * DT * 4 * math.pi), 0, 0), vector.zero, vector.zero, false, spin)
+				local seen = math.atan2(out.forward.x, -out.forward.z)
+				if i > 2 then
+					fastest = math.max(fastest, math.abs(wrap(seen - previous)) / DT)
+				end
+				previous = seen
+			end
+			assert(math.deg(fastest) <= 61, "view yaws at most 60 deg/s: " .. math.deg(fastest))
+			assert(s.spinDarkness >= 0.9, "extra vignette")
+			local rest = chassis(0.4, 0, 0)
+			local out
+			for _ = 1, 180 do
+				out = view(s, rest, vector.zero, vector.zero, false, spin)
+			end
+			near(vector.magnitude((out :: VRComfort.View).forward - rest.f), 0, 0.001, "back on the chassis")
+			near(s.spinDarkness, 0, 0.001, "vignette gone")
+			local corner = VRComfort.new()
+			for i = 0, 179 do
+				local k = chassis(wrap(i * DT * 2), 0, 0)
+				local o = view(corner, k, vector.zero, vector.zero, false, spin)
+				near(vector.magnitude(o.forward - k.f), 0, 1e-5, "hard cornering is not a spin")
+			end
+
+			local fade = comfortOptions(0, 0, 0, true, false)
+			for _, what in { "teleport", "rescue" } do
+				local c = VRComfort.new()
+				for _ = 1, 100 do
+					view(c, flat, vector.zero, vector.zero, false, fade)
+				end
+				near(VRComfort.blink(c, true), 0, 0, "none while standing")
+				local at = vector.create(if what == "teleport" then 40 else 0, 0, 0)
+				local peak = 0
+				for _ = 1, 60 do
+					view(c, flat, at, vector.zero, what == "rescue", fade)
+					peak = math.max(peak, VRComfort.blink(c, true))
+				end
+				assert(peak >= 0.85 and peak <= 0.95, what .. " blinks: " .. peak)
+				near(VRComfort.blink(c, true), 0, 0, "over after 0.6 s")
+			end
+		end,
+	},
+	{
+		name = "VR vignette and cabin jolt: nothing when off",
+		fn = function()
+			assert(VRComfort.vignette(0, 1, 0).alpha == 0, "off")
+			assert(VRComfort.vignette(3, 1, 0).alpha > 0.9, "high at full rush")
+			assert(VRComfort.vignette(3, 1, 0).inner < VRComfort.vignette(1, 1, 0).inner, "high closes further")
+			local jolt = VRComfort.newJolt()
+			for i = 1, 60 do
+				VRComfort.stepJolt(
+					jolt,
+					{ forwardSpeed = 20, verticalSpeed = 0, grounded = i > 30, offRoad = 1 },
+					1 / 60
+				)
+			end
+			assert(jolt.roughness > 0.5, "off road rumbles")
+			assert(VRComfort.joltOffset(jolt, 0, false, 1) == 0, "Cabin jolt off")
+			assert(VRComfort.joltOffset(jolt, 3, true, 1) == 0, "No boost blur also stops it")
+		end,
+	},
+	{
+		name = "VR head turn: the Rear fire angle arms backward shots with hysteresis",
+		fn = function()
+			for _, deg in { 0, 90, 114.9 } do
+				local state = VRHeadTurn.new()
+				assert(not VRHeadTurn.step(state, KART_FORWARD, gaze(deg), 115), deg .. " stays forward")
+			end
+			for _, deg in { 115, 135, 180, -130 } do
+				local state = VRHeadTurn.new()
+				assert(VRHeadTurn.step(state, KART_FORWARD, gaze(deg), 115), deg .. " looks back")
+				local out = VRInput.map(raw(), ctx({ headTurnedBack = state.lookingBack }))
+				assert(out.lookBackItems and not out.lookBackButton, "items only, the view never flips")
+			end
+			local state = VRHeadTurn.new()
+			assert(VRHeadTurn.step(state, KART_FORWARD, gaze(150), 150), "a higher setting")
+			assert(VRHeadTurn.step(state, KART_FORWARD, gaze(145), 150), "holds inside the hysteresis")
+			assert(not VRHeadTurn.step(state, KART_FORWARD, gaze(130), 150), "releases")
+			assert(not VRHeadTurn.step(state, KART_FORWARD, nil, 150), "untracked head")
+		end,
+	},
+	{
+		name = "VR input: reference controller layout, both steering modes and the recentre choice",
+		fn = function()
+			local layout = {
+				{ "ButtonA", "fire" },
+				{ "ButtonB", "nitro" },
+				{ "ButtonX", "driftHeld" },
+				{ "ButtonY", "rescue" },
+				{ "ButtonL3", "recenterHeld" },
+				{ "ButtonR3", "lookBackButton" },
+			}
+			for _, pair in layout do
+				local out: any = VRInput.map(raw({ [pair[1]] = true }), ctx())
+				assert(out[pair[2]] == true, pair[1] .. " -> " .. pair[2])
+			end
+			local right = VRInput.map(raw({ ButtonR3 = true }), ctx({ recenterButton = 1 }))
+			assert(right.recenterHeld and not right.lookBackButton, "right stick recentres, left looks back")
+			local menu = VRInput.map(raw({ ButtonL3 = true, ButtonR3 = true }), ctx({ recenterButton = 2 }))
+			assert(not menu.recenterHeld, "menu only")
+			local grips = { ButtonL1 = true, ButtonR1 = true }
+			assert(not VRInput.map(raw(grips), ctx()).driftHeld, "grips hold the wheel")
+			assert(VRInput.map(raw(grips), ctx({ steeringMode = 1 })).driftHeld, "grips drift in joystick mode")
+			local pedals = raw()
+			pedals.triggerR2 = 1
+			assert(VRInput.map(pedals, ctx()).accel > 0.9, "gas")
+			pedals.triggerR2, pedals.triggerL2 = 0, 1
+			assert(VRInput.map(pedals, ctx()).brake, "brake")
+			local stick = raw()
+			stick.stickX = 1
+			near(VRInput.map(stick, ctx({ wheelSteer = -0.5 })).steer, -0.5, 1e-6, "wheel mode: the wheel only")
+			assert(VRInput.map(stick, ctx()).steer == 0, "wheel mode: the stick takes no part")
+			near(VRInput.map(stick, ctx({ steeringMode = 1 })).steer, 1, 1e-6, "joystick mode: the stick")
+			stick.stickX = 0.1
+			assert(VRInput.map(stick, ctx({ steeringMode = 1 })).steer == 0, "radial dead zone")
+			assert(VRInput.isFireButton("ButtonA") and VRInput.isRescueButton("ButtonY"), "mapper edges")
+			-- the live mapper keeps the items / camera split
+			local function mapped(look: boolean, camera: boolean): InputMapper.MappedInput
+				return {
+					kartInput = { accel = 0, brake = false, steer = 0, drift = false, lookBack = look },
+					reset = false,
+					grantNitro = false,
+					lookBack = camera,
+				}
+			end
+			local empty = mapped(false, false)
+			local combined = InputMapper.combine(empty, empty, empty, mapped(true, false))
+			assert(combined.kartInput.lookBack == true and combined.lookBack == false, "head turn: items only")
+		end,
+	},
+	{
+		name = "VR haptics: grab, wheel detents, horn, impacts and drift; 0% is silent",
+		fn = function()
+			local function input(overrides: { [string]: any }): VRHaptics.Input
+				local i: any = {
+					wheelMode = true,
+					held = { false, false },
+					wheelAngle = 0,
+					wheelLock = 125,
+					roughness = 0,
+					drifting = false,
+					driftReady = false,
+					speedMps = 20,
+					boosting = false,
+					impact = 0,
+					horn = { false, false },
+				}
+				for k, v in overrides do
+					i[k] = v
+				end
+				return i
+			end
+			local s = VRHaptics.new()
+			local l, r = VRHaptics.step(s, input({}), 0.05, 1)
+			assert(l == 0 and r == 0, "quiet")
+			l, r = VRHaptics.step(s, input({ held = { true, false } }), 0.05, 1)
+			assert(l > 0 and r == 0, "grab ticks that hand")
+			s = VRHaptics.new()
+			l, r = VRHaptics.step(s, input({ horn = { false, true } }), 0.05, 1)
+			assert(r > 0 and l == 0, "horn")
+			s = VRHaptics.new()
+			l, r = VRHaptics.step(s, input({ impact = 1 }), 0.05, 1)
+			assert(l > 0.9 and r > 0.9, "a crash shakes both")
+			s = VRHaptics.new()
+			l, r = VRHaptics.step(s, input({ impact = 1 }), 0.05, 0)
+			assert(l == 0 and r == 0, "0%")
+			s = VRHaptics.new()
+			l, r = VRHaptics.step(s, input({ wheelMode = false, drifting = true }), 0.05, 1)
+			assert(l > 0 and r > 0, "drift rumble")
+		end,
+	},
+	{
+		name = "VR pose: a packet round-trips with grip and trigger, clamped to a seated driver; blending",
 		fn = function()
 			local pose = VRPose.new()
 			pose.headTracked = true
-			pose.head = { 40, -20, 5 }
-			pose.left = {
-				tracked = true,
-				onWheel = true,
-				pos = { -0.3, -0.1, -0.5 },
-				rot = { 10, 20, 30 },
-			}
-			pose.right = {
-				tracked = true,
-				onWheel = false,
-				pos = { 0.3, 0.0, -0.4 },
-				rot = { -10, 0, 90 },
-			}
-			pose.wheelDeg = -30
-			local packet = VRPose.encode(pose)
-			assert(buffer.len(packet) == VRPose.BYTES and VRPose.BYTES == 33, "33 bytes")
-			local back = VRPose.decode(packet) :: VRPose.Pose
-			assert(back ~= nil and back.headTracked, "decoded")
-			for axis = 1, 3 do
-				near(back.head[axis], pose.head[axis], 0.01, "head " .. axis)
-				near(back.left.pos[axis], pose.left.pos[axis], 0.001, "left pos " .. axis)
-				near(back.right.pos[axis], pose.right.pos[axis], 0.001, "right pos " .. axis)
-				near(back.left.rot[axis], pose.left.rot[axis], 0.01, "left rot " .. axis)
-				near(back.right.rot[axis], pose.right.rot[axis], 0.01, "right rot " .. axis)
-			end
-			assert(back.left.onWheel and not back.right.onWheel and back.left.tracked and back.right.tracked, "flags")
-			near(back.wheelDeg, -30, 0.01, "wheel angle")
-
-			-- Wrong size / type is rejected.
-			assert(VRPose.decode(buffer.create(32)) == nil and VRPose.decode(buffer.create(34)) == nil, "size")
-			assert(VRPose.decode("hello") == nil and VRPose.decode(nil) == nil and VRPose.decode({}) == nil, "type")
-
-			-- A hostile pose is clamped, never propagated.
-			local wild = VRPose.new()
-			wild.headTracked = true
-			wild.head = { 900, -500, 400 }
-			wild.left.tracked = true
-			wild.left.pos = { 50, -80, math.huge }
-			wild.left.rot = { 0 / 0, 1e9, -1e9 }
-			wild.right.pos = { -50, 80, -50 }
-			wild.wheelDeg = 4000
-			local clean = VRPose.decode(VRPose.encode(wild)) :: VRPose.Pose
-			near(clean.head[1], VRTuning.HEAD_YAW_LIMIT_DEG, 0.01, "yaw clamp")
-			near(clean.head[2], -VRTuning.HEAD_PITCH_LIMIT_DEG, 0.01, "pitch clamp")
-			near(clean.head[3], VRTuning.HEAD_ROLL_LIMIT_DEG, 0.01, "roll clamp")
-			for axis = 1, 3 do
-				for _, hand in { clean.left, clean.right } do
-					assert(hand.pos[axis] >= VRTuning.HAND_BOX_MIN[axis] - 1e-9, "hand inside the cockpit box (min)")
-					assert(hand.pos[axis] <= VRTuning.HAND_BOX_MAX[axis] + 1e-9, "hand inside the cockpit box (max)")
-					assert(hand.rot[axis] == hand.rot[axis] and math.abs(hand.rot[axis]) <= 180.01, "rotation finite")
-				end
-			end
-			near(clean.wheelDeg, VRTuning.WHEEL_LOCK_DEG, 0.01, "wheel clamp")
+			pose.head = { 10, -20, 5 }
+			pose.left.tracked, pose.left.onWheel = true, true
+			pose.left.pos = { -0.2, -0.3, -0.4 }
+			pose.left.rot = { 1, 2, 3 }
+			pose.left.grip, pose.left.trigger = 1, 0.5
+			pose.right.pos = { 99, -99, 99 }
+			pose.right.tracked = true
+			pose.wheelDeg = 999
+			local packet = VRPose.encode(VRPose.sanitize(pose))
+			assert(buffer.len(packet) == VRPose.BYTES and VRPose.BYTES == 37, "37 bytes")
+			local out = VRPose.decode(packet) :: VRPose.Pose
+			near(out.left.pos[2], -0.3, 0.001, "position")
+			near(out.left.grip, 1, 0.01, "grip")
+			near(out.left.trigger, 0.5, 0.01, "trigger")
+			assert(out.right.pos[1] <= 1.6 and out.right.pos[2] >= -1.2, "hand box")
+			near(out.wheelDeg, 270, 0.01, "widest lock")
+			assert(VRPose.decode(buffer.create(36)) == nil and VRPose.decode("x") == nil, "junk refused")
+			local half = VRPose.blend(VRPose.new(), out, 0.5)
+			near(half.wheelDeg, 135, 0.01, "half way")
+			near(half.left.pos[2], -0.3, 0.001, "an untracked hand does not glide in from nowhere")
 		end,
 	},
 	{
-		name = "VR pose: no pelvis, root or leg field exists, and the torso stays within its seated limits",
+		name = "VR rig: every built-in kart has a driver whose own arm chains are posed",
 		fn = function()
-			local pose = VRPose.new()
-			for key in pose :: any do
-				local k = string.lower(tostring(key))
-				assert(
-					not (
-							string.find(k, "pelvis")
-							or string.find(k, "hip")
-							or string.find(k, "root")
-							or string.find(k, "leg")
-						),
-					"field " .. k
-				)
-			end
-			local extreme = VRPose.new()
-			extreme.head = { 500, 500, 500 }
-			local torso = VRPose.torsoFor(VRPose.sanitize(extreme))
-			assert(math.abs(torso.twistDeg) <= VRTuning.TORSO_TWIST_LIMIT_DEG + 1e-9, "twist limit")
-			assert(math.abs(torso.leanDeg) <= VRTuning.TORSO_LEAN_LIMIT_DEG + 1e-9, "lean limit")
-			assert(math.abs(torso.sideDeg) <= VRTuning.TORSO_LEAN_LIMIT_DEG + 1e-9, "side limit")
-			local level = VRPose.torsoFor(VRPose.new())
-			assert(level.twistDeg == 0 and level.leanDeg == 0 and level.sideDeg == 0, "level head, level torso")
-			local nodding = VRPose.new()
-			nodding.head = { 30, 20, 0 }
-			local t = VRPose.torsoFor(nodding)
-			near(t.twistDeg, 30 * VRTuning.TORSO_FOLLOW, 1e-9, "torso follows part of the turn")
-			-- Server rate limit and change detection.
-			assert(
-				VRPose.acceptsPacket(nil, 5) and not VRPose.acceptsPacket(5, 5.001) and VRPose.acceptsPacket(5, 5.05),
-				"rate limit"
-			)
-			assert(not VRPose.differs(VRPose.new(), VRPose.new()), "identical poses are not resent")
-			local moved = VRPose.new()
-			moved.right.pos = { 0.1, 0, 0 }
-			assert(VRPose.differs(VRPose.new(), moved), "a moved hand is sent")
-		end,
-	},
-	{
-		name = "VR rig: only upper-body joints are ever driven, on every kart skeleton",
-		fn = function()
-			local classes: { [string]: string } = {}
 			for _, name in SKELETON_NAMES do
-				local data = skeleton(name)
-				local rows = data.joints
-				local hasDriver = data.driver ~= nil
-				local rig = VRRules.analyze(rows, hasDriver)
-				classes[name] = rig.class
-				local driven: { number } = {}
-				if rig.head ~= nil then
-					table.insert(driven, rig.head)
+				local rows = skeleton(name).joints
+				local rig = VRRules.analyze(rows)
+				assert(VRRules.classify(rig, true) == "driver", name .. " has a driver")
+				assert(rig.arms[1] ~= nil and rig.arms[2] ~= nil, name .. " has two arms")
+				assert(not VRRules.showLocalHands(rig, true), name .. " needs no gloves")
+				if name ~= "puffy" then
+					assert(rig.head ~= nil, name .. " has a head")
 				end
-				if rig.torso ~= nil then
-					table.insert(driven, rig.torso)
-				end
-				if rig.neck ~= nil then
-					assert(not VRRules.isLockedJoint(tostring(rows[rig.neck][1])), name .. " neck")
-				end
-				for _, chain in rig.chains do
-					for _, joint in { chain.upper, chain.lower, chain.hand } do
-						table.insert(driven, joint)
+				assert(VRKartCockpit[name] ~= nil, name .. " cockpit measured")
+			end
+			-- karts without any of it get gloves, only for their own driver
+			assert(VRRules.showLocalHands(nil, true) and not VRRules.showLocalHands(nil, false), "local only")
+			assert(VRRules.classify(nil, false) == "characterless", "no driver")
+		end,
+	},
+	{
+		name = "VR arms: on every kart the wrist follows the controller, fingers move with it, nothing else does",
+		fn = function()
+			for _, name in SKELETON_NAMES do
+				local rows = skeleton(name).joints
+				local rig = VRRules.analyze(rows)
+				local skel = VRArmSolve.skeleton(rows)
+				local rest = VRArmSolve.worlds(skel)
+				for side = 1, 2 do
+					local arm = rig.arms[side] :: any
+					if arm.elbow == nil or arm.wrist == nil then
+						continue
 					end
-				end
-				for _, joint in rig.shoulders do
-					table.insert(driven, joint)
-				end
-				for _, joint in rig.headFollowers do
-					table.insert(driven, joint)
-				end
-				for _, joint in driven do
-					local jointName = tostring(rows[joint][1])
-					assert(
-						not VRRules.isLockedJoint(jointName),
-						name .. ": " .. jointName .. " is pelvis / leg / kart and must stay put"
-					)
-				end
-				if rig.class == "ik" then
-					assert(#rig.chains >= 2 and rig.head ~= nil, name .. " ik needs a head and two arms")
-				end
-			end
-			assert(
-				classes.konqi == "ik" and classes.tux == "ik" and classes.beastie == "ik",
-				"characters with arms are posed"
-			)
-			assert(classes.adiumy ~= "ik", "a kart with no arm chain cannot be IK-posed (" .. classes.adiumy .. ")")
-			for _, locked in
-				{
-					"DEF-HIPS",
-					"DEF-THIGH.L",
-					"DEF-SHIN.R",
-					"DEF-FOOT.L",
-					"DEF-TAIL01",
-					"KART",
-					"STEERING-WHEEL",
-					"Steering Wheel",
-					"hip.R",
-				}
-			do
-				assert(VRRules.isLockedJoint(locked), locked .. " is locked")
-			end
-			for _, free in
-				{
-					"DEF-HEAD",
-					"DEF-SPINE",
-					"DEF-ARM.L",
-					"DEF-FOREARM01.R",
-					"DEF-HAND.L",
-					"DEF-INDEX01.L",
-					"Upper_Arm.R",
-				}
-			do
-				assert(not VRRules.isLockedJoint(free), free .. " may be driven")
-			end
-		end,
-	},
-	{
-		name = "VR arms: the character's own shoulder-elbow-hand chain is driven, never a finger, and left is smaller X",
-		fn = function()
-			local ikKarts = 0
-			for _, name in SKELETON_NAMES do
-				local data = skeleton(name)
-				local rig = VRRules.analyze(data.joints, data.driver ~= nil)
-				assert((rig :: any).fingers == nil, name .. ": no finger table exists")
-				if rig.class == "ik" then
-					ikKarts += 1
-					assert(#rig.chains >= 2, name .. ": two arm chains")
-					for _, chain in rig.chains do
-						-- upper arm, forearm and hand are three different real bones of the skeleton
-						assert(chain.upper ~= chain.lower and chain.lower ~= chain.hand, name .. ": three bones")
-						for _, joint in { chain.upper, chain.lower, chain.hand } do
-							local lower = string.lower(tostring(data.joints[joint][1]))
-							for _, finger in { "thumb", "index", "finger", "pinky", "ring", "little" } do
-								assert(
-									string.find(lower, finger, 1, true) == nil,
-									name .. ": " .. lower .. " is a finger"
-								)
-							end
+					local S, E, H = rest[arm.shoulder].p, rest[arm.elbow].p, rest[arm.wrist].p
+					local reach = vector.magnitude(E - S) + vector.magnitude(H - E)
+					local outward = if side == 1 then -1 else 1
+					local goal = S + vector.normalize(vector.create(outward * 0.1, -0.3, -0.9)) * (reach * 0.85)
+					local targets: any = {}
+					targets[side] = {
+						pos = goal + vector.create(0, 0, -VRArmSolve.WRIST_BACK),
+						fwd = vector.create(0, 0, -1),
+						up = vector.create(0, 1, 0),
+						pole = vector.create(outward * 0.7, -0.7, 0),
+						curl = { 0.5, 0.5, 0.5, 0.5, 0.5 },
+					}
+					local moved = VRArmSolve.solve(skel, rig, nil, { targets = targets })
+					local out: { number } = {}
+					for j = 1, #rows do
+						local d = moved[j] or { 0, 0, 0, 1, 0, 0, 0 }
+						for i = 1, 7 do
+							out[(j - 1) * 7 + i] = d[i]
 						end
 					end
+					local posed = VRArmSolve.worlds(skel, out)
+					local miss = vector.magnitude(posed[arm.wrist].p - goal)
+					assert(miss < 0.002, string.format("%s arm %d misses by %.4f", name, side, miss))
+					for _, j in arm.hand do
+						local before = vector.magnitude(rest[j].p - rest[arm.wrist].p)
+						local after = vector.magnitude(posed[j].p - posed[arm.wrist].p)
+						assert(after < before + 0.02, name .. ": a finger stayed behind " .. tostring(rows[j][1]))
+					end
+					local other = rig.arms[3 - side] :: any
+					for _, j in other.hand do
+						assert(vector.magnitude(posed[j].p - rest[j].p) < 1e-3, name .. ": the other arm moved")
+					end
 				end
 			end
-			assert(ikKarts >= 8, "the character kart set stays IK-posed: " .. ikKarts)
-			assert(VRRules.leftIsFirst(-0.4, 0.4) and not VRRules.leftIsFirst(0.4, -0.4), "side by geometry")
-		end,
-	},
-	-- 5. Characterless karts -------------------------------------------------------------------------------------------
-	{
-		name = "VR characterless karts: hands are client-side only, never replicated or shown to other players",
-		fn = function()
-			for _, class in { "characterless", "rigidDriver", "headOnly" } do
-				assert(VRRules.showLocalHands(class :: any, true), class .. ": local VR player sees gloves")
-				assert(not VRRules.showLocalHands(class :: any, false), class .. ": nobody else does")
-				assert(not VRRules.showRemoteHands(class :: any), class .. ": remote hands never drawn")
-			end
-			assert(not VRRules.showLocalHands("ik", true), "a posed character shows its own hands, not extra gloves")
-			assert(
-				not VRRules.replicatesPose("characterless") and not VRRules.replicatesPose("rigidDriver"),
-				"no pose to send"
-			)
-			assert(VRRules.replicatesPose("ik") and VRRules.replicatesPose("headOnly"), "poseable characters replicate")
-			assert(
-				VRRules.hideLocalHead("ik", true)
-					and VRRules.hideLocalHead("headOnly", true)
-					and VRRules.hideLocalHead("rigidDriver", true),
-				"head hidden locally"
-			)
-			assert(not VRRules.hideLocalHead("characterless", true), "nothing to hide")
-			assert(not VRRules.hideLocalHead("ik", false), "other players keep seeing the head")
-			assert(VRRules.classifyWithoutSkeleton(false) == "characterless", "no skeleton, no driver group")
-			assert(VRRules.classifyWithoutSkeleton(true) == "rigidDriver", "rigid driver group")
-			for _, name in { "puffy", "adiumy" } do
-				local data = skeleton(name)
-				local rig = VRRules.analyze(data.joints, data.driver ~= nil)
-				assert(rig.class ~= "ik", name .. " cannot be IK-posed")
-			end
-			local puffy = skeleton("puffy")
-			assert(VRRules.analyze(puffy.joints, false).class == "characterless", "puffy has no head or arms")
-			assert(VRRules.analyze({}, false).class == "characterless", "empty rig")
-		end,
-	},
-	-- 6. IK ---------------------------------------------------------------------------------------------------------------
-	{
-		name = "VR IK: the elbow keeps both bone lengths, the wrist reaches the target or stops at full extension",
-		fn = function()
-			local shoulder = { x = 0, y = 0, z = 0 }
-			local pole = { x = 0, y = -1, z = 0 }
-			local sol = VRIK.solveTwoBone(shoulder, { x = 0.2, y = 0, z = -0.35 }, 0.3, 0.3, pole)
-			assert(sol.reached, "in reach")
-			near(VRIK.length(VRIK.sub(sol.elbow, shoulder)), 0.3, 1e-9, "upper length")
-			near(VRIK.length(VRIK.sub(sol.hand, sol.elbow)), 0.3, 1e-9, "lower length")
-			near(VRIK.length(VRIK.sub(sol.hand, { x = 0.2, y = 0, z = -0.35 })), 0, 1e-9, "wrist on target")
-			assert(sol.elbow.y < 0, "elbow bends toward the pole (down)")
-			local far = VRIK.solveTwoBone(shoulder, { x = 0, y = 0, z = -5 }, 0.3, 0.3, pole)
-			assert(not far.reached, "out of reach")
-			assert(VRIK.length(far.hand) <= 0.6 + 1e-9, "stops at full extension")
-			near(far.hand.z / -VRIK.length(far.hand), 1, 1e-6, "still points at the target")
-			local degenerate = VRIK.solveTwoBone(
-				shoulder,
-				{ x = 0, y = 0, z = -0.4 },
-				0.3,
-				0.3,
-				{ x = 0, y = 0, z = -1 }
-			)
-			assert(
-				degenerate.elbow.x == degenerate.elbow.x and VRIK.length(degenerate.elbow) > 0,
-				"pole along the reach line is handled"
-			)
 		end,
 	},
 }

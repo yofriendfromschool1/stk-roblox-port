@@ -25,6 +25,8 @@ local ClientSettingsState = require("./ClientSettingsState")
 local FixedStep = require(Shared.sim.FixedStep)
 local HudNotifications = require(Shared.hud.HudNotifications)
 local HudState = require("./HudState")
+local RadialGauge = require("./ui/RadialGauge")
+local VRHudBridge = require("./vr/VRHudBridge")
 local VRPanels = require("./vr/VRPanels")
 local ItemTuning = require(Shared.ItemTuning)
 local MatchResultsModel = require(Shared.hud.MatchResultsModel)
@@ -63,82 +65,7 @@ local PLUNGER_FACE_ASSET = "rbxassetid://86029430083812"
 local RANK_ANIM_DURATION_SEC = 0.4 -- race_gui.cpp:L953
 local RANK_MIN_SHRINK = 0.3 -- race_gui.cpp:L954
 
-local HARD_MASK_TRANSPARENCY = NumberSequence.new({
-	NumberSequenceKeypoint.new(0.0, 0.0),
-	NumberSequenceKeypoint.new(0.499, 0.0),
-	NumberSequenceKeypoint.new(0.501, 1.0),
-	NumberSequenceKeypoint.new(1.0, 1.0),
-})
-
-type RadialSlice = {
-	container: Frame,
-	gradStart: UIGradient,
-	gradEnd: UIGradient,
-	image: ImageLabel,
-}
-
-local function makeRadialSlice(
-	parent: Instance,
-	name: string,
-	assetId: string,
-	centerX: number,
-	centerY: number,
-	zIndex: number
-): RadialSlice
-	local container = Instance.new("Frame")
-	container.Name = name
-	container.BackgroundTransparency = 1
-	container.BorderSizePixel = 0
-	container.Size = UDim2.fromScale(1, 1)
-	container.ClipsDescendants = true
-	container.Visible = false
-	container.ZIndex = zIndex
-	container.Parent = parent
-
-	local maskStart = Instance.new("CanvasGroup")
-	maskStart.Name = "MaskStart"
-	maskStart.BackgroundTransparency = 1
-	maskStart.BorderSizePixel = 0
-	maskStart.Size = UDim2.fromScale(3, 3)
-	maskStart.AnchorPoint = Vector2.new(0.5, 0.5)
-	maskStart.Position = UDim2.fromScale(centerX, centerY)
-	maskStart.Parent = container
-
-	local gradStart = Instance.new("UIGradient")
-	gradStart.Transparency = HARD_MASK_TRANSPARENCY
-	gradStart.Parent = maskStart
-
-	local maskEnd = Instance.new("CanvasGroup")
-	maskEnd.Name = "MaskEnd"
-	maskEnd.BackgroundTransparency = 1
-	maskEnd.BorderSizePixel = 0
-	maskEnd.Size = UDim2.fromScale(1, 1)
-	maskEnd.AnchorPoint = Vector2.new(0.5, 0.5)
-	maskEnd.Position = UDim2.fromScale(0.5, 0.5)
-	maskEnd.Parent = maskStart
-
-	local gradEnd = Instance.new("UIGradient")
-	gradEnd.Transparency = HARD_MASK_TRANSPARENCY
-	gradEnd.Parent = maskEnd
-
-	local image = Instance.new("ImageLabel")
-	image.Name = "FillTexture"
-	image.BackgroundTransparency = 1
-	image.BorderSizePixel = 0
-	image.Image = assetId
-	image.ScaleType = Enum.ScaleType.Stretch
-	image.Size = UDim2.fromScale(1 / 3, 1 / 3)
-	image.AnchorPoint = Vector2.new(centerX, centerY)
-	image.Position = UDim2.fromScale(0.5, 0.5)
-	image.Parent = maskEnd
-
-	return {
-		container = container,
-		gradStart = gradStart,
-		gradEnd = gradEnd,
-		image = image,
-	}
-end
+local makeRadialSlice = RadialGauge.slice
 
 local function createBlockedSlot(parent: Instance, name: string, reason: string): Frame
 	local slot = Instance.new("Frame")
@@ -207,6 +134,23 @@ plungerFaceOverlay.Image = PLUNGER_FACE_ASSET
 plungerFaceOverlay.ZIndex = 50
 plungerFaceOverlay.Visible = false
 plungerFaceOverlay.Parent = gui
+
+-- VR: the head is turned past the "Rear fire angle", so shots now go backwards (stk-vr-1.5 vr_hud.cpp:L170-L181).
+local rearFireLabel = Instance.new("TextLabel")
+rearFireLabel.Name = "VrRearFire"
+rearFireLabel.AnchorPoint = Vector2.new(0.5, 0)
+rearFireLabel.Position = UDim2.fromScale(0.5, 0.35)
+rearFireLabel.Size = UDim2.fromScale(0.3, 0.07)
+rearFireLabel.BackgroundColor3 = Color3.fromRGB(230, 120, 0)
+rearFireLabel.BackgroundTransparency = 0.33
+rearFireLabel.BorderSizePixel = 0
+rearFireLabel.Font = Enum.Font.GothamBold
+rearFireLabel.Text = "REAR FIRE"
+rearFireLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+rearFireLabel.TextScaled = true
+rearFireLabel.ZIndex = 49
+rearFireLabel.Visible = false
+rearFireLabel.Parent = gui
 
 -- Bindable Element #1: Speedometer (speedback.png + 8-segment speedfore.png, race_gui.cpp:L1011-L1131)
 local speedRoot = Instance.new("Frame")
@@ -1544,6 +1488,8 @@ local ARENA_FLOOR_COLORS: { [string]: Color3 } = {
 }
 local ARENA_FLOOR_TRANSPARENCY: { [string]: number } = { floor = 0.5, red = 0.3, blue = 0.3 }
 
+VRHudBridge.registerMinimap(minimapRoot, minimapRoot.Parent :: Instance)
+
 local function rebuildMinimapGeometry()
 	for _, entry in arenaFloorFrames do
 		entry.frame:Destroy()
@@ -1858,6 +1804,7 @@ local function resolveMinimapBounds(): RaceHudMath.MinimapBounds
 end
 local arenaBounds: RaceHudMath.MinimapBounds = resolveMinimapBounds()
 
+local lastBridgeGeneration = 0
 local lastViewportW = -1
 local lastViewportH = -1
 
@@ -1952,6 +1899,16 @@ local function layoutStaticElements(vw: number, vh: number, minimapVisible: bool
 		applyRect(energyRoot, RaceHudMath.computeEnergyMeterRect(vw, vh))
 	end
 	cachedMinimapLayout = RaceHudMath.computeMinimapLayout(vw, vh, mmMode, isTouchMode, insetTL.Y)
+	-- VR Dash mode: the map lives on the dashboard's map screen and fills it.
+	local mapHost = VRHudBridge.minimapHost()
+	if mapHost ~= nil then
+		local side = math.max(1, math.floor(math.min(mapHost.Size.X.Offset, mapHost.Size.Y.Offset)))
+		cachedMinimapLayout = table.clone(cachedMinimapLayout)
+		cachedMinimapLayout.x, cachedMinimapLayout.y = 0, 0
+		cachedMinimapLayout.width, cachedMinimapLayout.height = side, side
+		cachedMinimapLayout.playerIconSize = math.floor(side * 0.14)
+		cachedMinimapLayout.aiIconSize = math.floor(side * 0.10)
+	end
 	minimapRoot.Position = UDim2.fromOffset(cachedMinimapLayout.x, cachedMinimapLayout.y)
 	minimapRoot.Size = UDim2.fromOffset(cachedMinimapLayout.width, cachedMinimapLayout.height)
 	mmKartMarker.Size = UDim2.fromOffset(cachedMinimapLayout.playerIconSize, cachedMinimapLayout.playerIconSize)
@@ -2213,8 +2170,16 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				or mmFlag ~= lastMinimapMode
 				or totalKarts ~= lastTotalKarts
 				or currentTouchLayout ~= lastTouchLayout
+				or VRHudBridge.generation() ~= lastBridgeGeneration
 			)
 		then
+			if VRHudBridge.generation() ~= lastBridgeGeneration then
+				lastBridgeGeneration = VRHudBridge.generation()
+				-- Whatever the cockpit hid has to be shown again when the HUD takes it back.
+				lastVisSpeedEnergy, lastVisTimer, lastVisLaps = nil, nil, nil
+				lastVisRankDigit, lastVisPlayerIcons, lastVisMiniMap, lastVisPowerups = nil, nil, nil, nil
+				lastMmX, lastMmY = -1, -1
+			end
 			lastViewportW = vw
 			lastViewportH = vh
 			lastMinimapMode = mmFlag
@@ -3412,5 +3377,34 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 	else
 		plungerFaceOverlay.Visible = false
 	end
+
+	-- VR Dash mode: the instruments are on the dashboard, so only centre messages, pause and results stay here.
+	if VRHudBridge.mode() == "dash" then
+		for _, item in
+			{ speedRoot, energyRoot, rankLabel, timerLabel, lapLabel, localRankPill, playerIconRoot, powerupRoot } :: { GuiObject }
+		do
+			item.Visible = false
+		end
+		raceMenuBtn.Visible = false
+		footer.Visible = false
+		minimapRoot.Visible = vis.showMiniMap and not showResults
+		-- The same values the HUD shows, for the dashboard's gauges.
+		VRHudBridge.setReadout({
+			rank = if vis.showSpeedAndEnergy and vis.showRankDigit then rank else nil,
+			lapText = if vis.showLaps and not renderHud.raceFinished then lapLabel.Text else nil,
+			timeText = if vis.showTimer then timerLabel.Text else nil,
+			nitro = if renderHud.nitroMaxEnergy > 0 then renderHud.nitroEnergy / renderHud.nitroMaxEnergy else 0,
+			item = renderHud.heldPowerup,
+			itemCount = renderHud.heldPowerupCount,
+			speedMps = renderHud.speedMps,
+			finished = renderHud.raceFinished,
+			skin = activeSkin,
+		})
+	elseif VRHudBridge.mode() ~= "flat" then
+		footer.Visible = false
+	else
+		footer.Visible = true
+	end
+	rearFireLabel.Visible = VRHudBridge.rearFire() and not showResults
 	debug.profileend()
 end)

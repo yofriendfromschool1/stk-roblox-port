@@ -1,17 +1,15 @@
 --!strict
 -- tests/VROverhaul.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart VR overhaul (docs/divergences.md "VR support"): HeadScale, character arms without fingers, the dedicated drift
--- button and its buffer, world-space VR panels and the VR boot preload cap. Pure modules, plus source guards for the
--- Roblox glue a headset-less runner cannot execute.
+-- VR port of stk-vr-1.5 (docs/divergences.md "VR support"): the cockpit geometry (dashboard, mirrors, gloves), the
+-- in-world keyboard, panel placement, the drift buffer and the VR boot preload cap, plus source guards for the Roblox
+-- glue a headset-less runner cannot execute.
 
 local LoadingModel = require("../src/shared/menu/LoadingModel")
-local SettingsSchema = require("../src/shared/settings/SettingsSchema")
+local VRCockpitLayout = require("../src/shared/vr/VRCockpitLayout")
 local VRDrift = require("../src/shared/vr/VRDrift")
-local VRHaptics = require("../src/shared/vr/VRHaptics")
-local VRInput = require("../src/shared/vr/VRInput")
+local VRKeyboardLayout = require("../src/shared/vr/VRKeyboardLayout")
 local VRPanelMath = require("../src/shared/vr/VRPanelMath")
-local VRPose = require("../src/shared/vr/VRPose")
 local VRTuning = require("../src/shared/vr/VRTuning")
 local fs = require("@lune/fs")
 
@@ -25,216 +23,162 @@ local function contains(source: string, needle: string): boolean
 	return string.find(source, needle, 1, true) ~= nil
 end
 
+local EYE = vector.create(0, 0.8, 0.1)
+
+local function dash(overrides: { [string]: any }?): VRCockpitLayout.Dash
+	local o: any = {
+		eye = EYE,
+		k = 1,
+		scale = 1,
+		height = 0,
+		distance = 0,
+		wheelCenter = nil,
+		fitDistance = 1,
+		fitRaise = 0,
+	}
+	for key, value in overrides or {} do
+		o[key] = value
+	end
+	return VRCockpitLayout.dash(o)
+end
+
 return {
-	-- 1. HeadScale -------------------------------------------------------------------------------------------------------
 	{
-		name = "VR HeadScale: 0.30 by default (1 stud ~ 1 m), tunable 0.22-0.45, AutomaticScaling forced Off",
+		name = "VR dashboard: the reference's place, sizes and facing; never inside the wheel",
 		fn = function()
-			near(VRTuning.HEAD_SCALE, 0.30, 1e-9, "tuning default")
-			near(SettingsSchema.defaults().vr.headScale, 0.30, 1e-9, "settings default")
-			near(SettingsSchema.VR_HEAD_SCALE_MIN, 0.22, 1e-9, "slider min")
-			near(SettingsSchema.VR_HEAD_SCALE_MAX, 0.45, 1e-9, "slider max")
-			near(SettingsSchema.sanitizeVrHeadScale(0.1), 0.22, 1e-9, "below the range")
-			near(SettingsSchema.sanitizeVrHeadScale(2), 0.45, 1e-9, "above the range")
-			near(SettingsSchema.sanitizeVrHeadScale(0.3049), 0.30, 1e-9, "snaps to 0.01")
-			near(SettingsSchema.sanitizeVrHeadScale("big"), 0.30, 1e-9, "junk falls back")
-			near(SettingsSchema.sanitizeVrHeadScale(0 / 0), 0.30, 1e-9, "NaN falls back")
-			local saved = SettingsSchema.defaults()
-			saved.vr.headScale = 0.37
-			near(SettingsSchema.sanitize(saved).vr.headScale, 0.37, 1e-9, "round trip")
-			near(SettingsSchema.sanitize({ vr = { haptics = true } }).vr.headScale, 0.30, 1e-9, "old saves")
-			local session = fs.readFile("src/client/vr/VRSession.lua")
-			assert(contains(session, "VRService.AutomaticScaling = Enum.VRScaling.Off"), "AutomaticScaling Off")
-			assert(not contains(session, "Enum.VRScaling.World"), "never handed back to automatic scaling")
-			assert(contains(session, "camera.HeadScale = headScale"), "the camera takes the settings HeadScale")
-			assert(contains(session, "SettingsSchema.sanitizeVrHeadScale(settings().headScale)"), "from the option")
-			local options = fs.readFile("src/client/menu/OptionsPanel.lua")
-			assert(contains(options, "VrHeadScale") and contains(options, "VrRecenterBtn"), "slider + Recenter button")
-			assert(VRTuning.EYE_FORWARD > 0 and VRTuning.EYE_UP > 0, "eye ahead of and above the head bone")
-		end,
-	},
-	-- 2. Arms, no fingers ------------------------------------------------------------------------------------------------
-	{
-		name = "VR arms: a pose carries no finger data and the rig / hands never build finger bones or parts",
-		fn = function()
-			local pose = VRPose.new()
-			assert((pose.left :: any).curl == nil and (pose.right :: any).curl == nil, "no curl field")
-			assert(VRPose.BYTES == 33, "packet shrank by the six curl bytes")
-			assert((VRPose.sanitize(pose).left :: any).curl == nil, "sanitize keeps none")
-			local rigSource = fs.readFile("src/client/vr/VRRigApply.lua")
-			assert(not contains(rigSource, "buildFingers"), "no finger rig")
-			assert(not contains(rigSource, "FingerBone"), "no finger bone type")
-			assert(not contains(rigSource, "curl"), "no curl animation")
-			local handsSource = fs.readFile("src/client/vr/VRHands.lua")
-			for _, word in { "Finger", "finger", "Forearm", "forearm", "curl" } do
-				assert(not contains(handsSource, word), "mitten hands only, found " .. word)
+			local d = dash()
+			near(d.cluster.center.y, EYE.y - 0.195, 1e-5, "below the eye")
+			near(d.cluster.center.z, EYE.z - 0.52, 1e-5, "ahead of it")
+			near(d.cluster.width, 0.26, 1e-6, "cluster width")
+			near(d.cluster.height, 0.13, 1e-6, "cluster height")
+			near(d.item.width, 0.102, 1e-6, "item screen")
+			assert(d.item.center.x > d.cluster.center.x + 0.13, "console right of the cluster")
+			assert(d.map.center.x > d.item.center.x, "map right of the item")
+			for _, screen in { d.cluster, d.item, d.map } do
+				near(vector.magnitude(screen.normal), 1, 1e-5, "unit normal")
+				assert(vector.dot(screen.normal, EYE - screen.center) > 0, "faces the driver")
+				assert(screen.right.x > 0.9 and screen.up.y > 0.5, "upright")
 			end
-			assert(contains(handsSource, "Mitten"), "featureless mitten")
-			-- The kart character's own arm bones are the IK chain (upper arm, forearm, hand) to the controller.
-			assert(
-				contains(rigSource, "arm.upper")
-					and contains(rigSource, "arm.lower")
-					and contains(rigSource, "arm.hand"),
-				"arm bones"
+			assert(#d.boxes >= 48, "hooded binnacle, bezels and beam: " .. #d.boxes)
+			local wheel = vector.create(0, 0.5, -0.6)
+			near(dash({ wheelCenter = wheel }).cluster.center.z, -0.70, 1e-5, "behind the column")
+			near(dash({ scale = 2 }).cluster.width, 0.52, 1e-6, "HUD scale")
+			near(dash({ height = 0.1, distance = 0.2 }).cluster.center.y, EYE.y - 0.095, 1e-5, "HUD height")
+			near(dash({ fitDistance = 0.5 }).cluster.width, 0.13, 1e-6, "a fitted kart pulls it in")
+		end,
+	},
+	{
+		name = "VR mirrors: centre above the road, wings at the sides, cameras looking back and flared out",
+		fn = function()
+			local o = { eye = EYE, k = 1, height = 0, tilt = 0, kartWidth = 0.9, kartLength = 1.4 }
+			local centre = VRCockpitLayout.mirror(VRCockpitLayout.CENTRE, o)
+			near(centre.glass.center.y, EYE.y + 0.215, 1e-5, "height")
+			near(centre.glass.center.z, EYE.z - 0.55, 1e-5, "distance")
+			near(centre.glass.width, 0.30, 1e-6, "width")
+			near(centre.glass.height, 0.15, 1e-6, "height of the glass")
+			near(centre.cameraPos.z, 0.75, 1e-5, "behind the kart")
+			assert(centre.cameraDir.z > 0.99 and centre.cameraDir.y < 0, "back and a little down")
+			near(centre.fovDeg, math.deg(2 * math.atan(math.tan(math.rad(37.5)) / 2)), 1e-4, "75 degrees across")
+			local left = VRCockpitLayout.mirror(VRCockpitLayout.LEFT, o)
+			local right = VRCockpitLayout.mirror(VRCockpitLayout.RIGHT, o)
+			near(left.glass.center.x, -0.49, 1e-5, "just outside the kart")
+			near(right.glass.center.x, 0.49, 1e-5, "mirrored")
+			near(left.glass.width, 0.17, 1e-6, "wing glass")
+			assert(left.cameraDir.x < -0.2 and right.cameraDir.x > 0.2, "flared 18 degrees")
+			assert(#centre.housing >= 7 and #left.housing >= 7, "shell, lip and stalk")
+			local tilted = VRCockpitLayout.mirror(
+				VRCockpitLayout.CENTRE,
+				{ eye = EYE, k = 1, height = 0, tilt = 20, kartWidth = 0.9, kartLength = 1.4 }
 			)
-			assert(contains(rigSource, "VRIK.solveTwoBone"), "two-bone IK")
-			local session = fs.readFile("src/client/vr/VRSession.lua")
-			assert(contains(session, "VRRules.showLocalHands(class, true)"), "mittens only for karts without arms")
-		end,
-	},
-	-- 3. Drift ---------------------------------------------------------------------------------------------------------------
-	{
-		name = "VR drift: a press just before steering is buffered 0.25 s and engages at steering >= 0.18",
-		fn = function()
-			near(VRTuning.DRIFT_STEER_THRESHOLD, 0.18, 1e-9, "threshold")
-			near(VRTuning.DRIFT_BUFFER_SECONDS, 0.25, 1e-9, "buffer")
-			local state = VRDrift.new()
-			-- Pressed while straight: not a drift yet.
-			local drift = VRDrift.step(state, true, 0, 10.0)
-			assert(not drift, "no steering, no drift")
-			drift = VRDrift.step(state, true, 0.1, 10.1)
-			assert(not drift, "0.1 is below the threshold")
-			local engaged, edge = VRDrift.step(state, true, 0.18, 10.2)
-			assert(engaged and edge, "0.18 inside the window engages, once")
-			engaged, edge = VRDrift.step(state, true, 0.0, 10.3)
-			assert(engaged and not edge, "stays engaged while held, even when the steering eases off")
-			engaged = VRDrift.step(state, false, 0.5, 10.4)
-			assert(not engaged, "release ends it")
-			-- The press expires if the steering never comes.
-			VRDrift.step(state, true, 0, 20.0)
-			engaged = VRDrift.step(state, true, 0.9, 20.3)
-			assert(not engaged, "too late: the press expired")
-			engaged = VRDrift.step(state, true, 0.9, 20.4)
-			assert(not engaged, "still expired while held")
-			VRDrift.step(state, false, 0, 20.5)
-			engaged, edge = VRDrift.step(state, true, 0.9, 20.6)
-			assert(engaged and edge, "a fresh press with steering drifts at once")
-			-- Pressing while already steering hard drifts on the very first sample.
-			local fresh = VRDrift.new()
-			assert(VRDrift.step(fresh, true, -0.5, 1.0), "left corner")
+			assert(tilted.glass.normal.y > centre.glass.normal.y + 0.2, "Mirror tilt turns the centre glass")
 		end,
 	},
 	{
-		name = "VR drift: grabbing the wheel never drifts or cancels a drift; A is the only drift button",
+		name = "VR gloves, drawn wheel and horizon marks",
 		fn = function()
-			local function ctx(overrides: { [string]: any }): VRInput.Context
-				local c: any = { mode = "both", wheelSteer = 0, wheelHeld = false, headTurnedBack = false }
-				for k, v in overrides do
-					c[k] = v
+			local hand = {
+				pos = vector.create(-0.2, 0.5, -0.3),
+				right = vector.create(1, 0, 0),
+				up = vector.create(0, 1, 0),
+				fwd = vector.create(0, 0, -1),
+				curl = { 0, 0, 0, 0, 0 },
+			}
+			local open = VRCockpitLayout.glove(-1, hand, EYE, 1)
+			hand.curl = { 1, 1, 1, 1, 1 }
+			local fist = VRCockpitLayout.glove(-1, hand, EYE, 1)
+			assert(#open == #fist and #open >= 16, "a fixed pool: " .. #open)
+			local moved = 0
+			for i, segment in open do
+				moved = math.max(moved, vector.magnitude(segment.b - fist[i].b))
+			end
+			assert(moved > 0.03, "fingers curl")
+			local wheel =
+				VRCockpitLayout.wheel(vector.zero, vector.create(1, 0, 0), vector.create(0, 1, 0), 0.15, 90, 1)
+			assert(#wheel == 31, "rim and three spokes")
+			local marks = VRCockpitLayout.referenceMarks(EYE, vector.create(0, 0.3, -1), 1)
+			assert(#marks == 3, "two level ticks and a nose mark")
+			near(marks[1].center.y, EYE.y, 1e-5, "level whatever the kart's pitch")
+			assert(marks[1].center.x < 0 and marks[2].center.x > 0 and marks[3].center.y < EYE.y, "placed")
+		end,
+	},
+	{
+		name = "VR keyboard: the reference's rows; shift, symbols, delete, enter and close",
+		fn = function()
+			local state = VRKeyboardLayout.newState()
+			local function find(label: string): VRKeyboardLayout.Key
+				for _, key in VRKeyboardLayout.keys(state) do
+					if key.label == label then
+						return key
+					end
 				end
-				return c
+				error("no key " .. label)
 			end
-			local function raw(buttons: { [string]: boolean }): VRInput.Raw
-				return { stickX = 0, triggerR2 = 1, triggerL2 = 0, buttons = buttons }
+			local keys = VRKeyboardLayout.keys(state)
+			assert(#keys == 11 + 10 + 10 + 10 + 6, "key count: " .. #keys)
+			for _, key in keys do
+				assert(key.x >= 0 and key.x + key.w <= VRKeyboardLayout.WIDTH, "inside: " .. key.label)
+				assert(key.y >= VRKeyboardLayout.PREVIEW_HEIGHT and key.y + key.h <= VRKeyboardLayout.HEIGHT, key.label)
 			end
-			local state = VRDrift.new()
-			-- Hold A and grab the wheel on top of it: the drift is untouched.
-			local out = VRInput.map(raw({ ButtonA = true }), ctx({}))
-			assert(VRDrift.step(state, out.driftHeld, 0.5, 1.0), "A with steering drifts")
-			out = VRInput.map(
-				raw({ ButtonA = true, ButtonR1 = true, ButtonL1 = true }),
-				ctx({ wheelHeld = true, wheelSteer = 0.6 })
-			)
-			assert(VRDrift.step(state, out.driftHeld, out.steer, 1.1), "grabbing the wheel mid-drift keeps it")
-			out = VRInput.map(raw({ ButtonR1 = true, ButtonL1 = true }), ctx({ wheelHeld = true, wheelSteer = 0.6 }))
-			assert(not VRDrift.step(VRDrift.new(), out.driftHeld, out.steer, 2.0), "a grip alone never drifts")
-			-- Every other action sits on its own button.
-			local layout = {
-				{ "ButtonB", "nitro" },
-				{ "ButtonX", "fire" },
-				{ "ButtonY", "lookBackButton" },
-				{ "ButtonL3", "rescue" },
-			}
-			for _, pair in layout do
-				local o: any = VRInput.map(raw({ [pair[1]] = true }), ctx({}))
-				assert(o[pair[2]] == true, pair[1] .. " -> " .. pair[2])
-				assert(not o.driftHeld, pair[1] .. " does not drift")
-			end
-			local session = fs.readFile("src/client/vr/VRSession.lua")
-			assert(
-				contains(session, "VRDrift.step(state.drift, out.driftHeld, out.steer, now)"),
-				"the session buffers the drift"
-			)
-			assert(contains(session, "ButtonR3") and contains(session, "VRSession.recenter()"), "R3 recenters")
+			local text = VRKeyboardLayout.press(state, find("a"), "").text
+			VRKeyboardLayout.press(state, find("Shift"), text)
+			text = VRKeyboardLayout.press(state, find("B"), text).text
+			text = VRKeyboardLayout.press(state, find("c"), text).text
+			assert(text == "aBc", "shift covers one letter: " .. text)
+			VRKeyboardLayout.press(state, find("123/Sym"), text)
+			text = VRKeyboardLayout.press(state, find("!"), text).text
+			text = VRKeyboardLayout.press(state, find("Back"), text).text
+			assert(text == "aBc", "symbols and delete")
+			assert(VRKeyboardLayout.press(state, find("Clear"), text).text == "", "clear")
+			local enter = VRKeyboardLayout.press(state, find("Enter"), "x")
+			assert(enter.enter and enter.close and enter.text == "x", "enter submits")
+			local close = VRKeyboardLayout.press(state, find("Close"), "x")
+			assert(close.close and not close.enter, "close does not")
+			local place = VRKeyboardLayout.place(2.2, -0.675, 1)
+			assert(place.distance < 2.2 and place.centerY < -0.675, "below the menu and nearer")
 		end,
 	},
 	{
-		name = "VR drift: a crisp short haptic pulse on the drift hand the moment the drift locks in",
+		name = "VR panels: menus float 2.4 wide or dock at 0.80; the HUD is head-up; nothing outside VR",
 		fn = function()
-			local haptics = VRHaptics.new()
-			local frame = {
-				skidTier = 0,
-				nitroActive = false,
-				zipperTriggered = false,
-				itemHit = false,
-				roughness = 0,
-				landingSpeed = 0,
-				wheelDetents = 0,
-				leftOnWheel = false,
-				rightOnWheel = false,
-				driftEngaged = false,
-			}
-			local left, right = VRHaptics.step(haptics, frame, 1 / 60, true)
-			assert(left == 0 and right == 0, "quiet before the drift")
-			frame.driftEngaged = true
-			left, right = VRHaptics.step(haptics, frame, 1 / 60, true)
-			assert(right > 0.5 and left == 0, "the drift hand ticks")
-			assert(VRTuning.HAPTIC_DRIFT_LOCK.duration <= 0.1, "short")
-			for _ = 1, 10 do
-				left, right = VRHaptics.step(haptics, frame, 1 / 60, true)
-			end
-			assert(left == 0 and right == 0, "one pulse, not a buzz, while the drift is held")
-		end,
-	},
-	-- 4. World-space panels -------------------------------------------------------------------------------------------------
-	{
-		name = "VR panels: menus on a front panel, the HUD on a compact dash below the wheel, nothing outside VR",
-		fn = function()
-			for name in VRPanelMath.KIND_BY_GUI do
-				assert(VRPanelMath.kindFor(name, false) == nil, name .. " stays flat without a headset")
-			end
-			assert(VRPanelMath.kindFor("OpenKartMenuGui", true) == "menu", "main menu / add-ons / options / post-race")
-			assert(VRPanelMath.kindFor("OpenKartPauseGui", true) == "menu", "pause")
-			assert(VRPanelMath.kindFor("OpenKartGameHud", true) == "dash", "race HUD")
-			assert(VRPanelMath.kindFor("OpenKartBootGui", true) == nil, "boot backdrop untouched")
-			local menu = VRPanelMath.spec("menu", 0.30)
-			near(menu.distance, 1.1, 1e-9, "1.1 studs in front")
-			assert(menu.width >= 1.2 and menu.canvasWidth / menu.canvasHeight > 1.7, "large 16:9 panel")
-			local scaled = VRPanelMath.spec("menu", 0.45)
-			near(scaled.distance, 1.1 * 1.5, 1e-9, "scales with HeadScale")
-			local dash = VRPanelMath.spec("dash", 0.30)
-			assert(dash.width <= 1.0 and dash.height <= 0.4, "compact")
-			-- Menu centre: along the horizontal heading at eye height, even when the head is pitched.
-			local c = VRPanelMath.menuCenter(
-				{ x = 1, y = 5, z = 2 },
-				{ x = 0, y = -0.6, z = -0.8 },
-				1.1,
-				{ x = 0, y = 0, z = -1 }
-			)
-			near(c.x, 1, 1e-9, "straight ahead in x")
-			near(c.y, 5, 1e-9, "eye height")
-			near(c.z, 2 - 1.1, 1e-9, "1.1 ahead")
-			local up = VRPanelMath.menuCenter(
-				{ x = 0, y = 5, z = 0 },
-				{ x = 0.01, y = 1, z = 0.01 },
-				1.1,
-				{ x = 1, y = 0, z = 0 }
-			)
-			near(up.x, 1.1, 1e-9, "no heading: the fallback heading is used")
-			-- The dash stays in the lower view: its top edge is well below the horizon.
-			local seat = { x = 0, y = 0.8, z = 0.1 }
-			local wheel = { x = 0, y = 0.52, z = -0.4 }
-			local top = VRPanelMath.dashTopDepressionDeg(seat, wheel, 0.30)
-			assert(top > 20, "the windshield stays clear: dash top is " .. top .. " degrees below the gaze")
-			local centre = VRPanelMath.dashCenter(wheel, 0.30)
-			assert(centre.y < wheel.y, "below the steering wheel")
-			-- Source guards for the Roblox glue.
-			local panels = fs.readFile("src/client/vr/VRPanels.lua")
-			assert(
-				contains(panels, "surface.Adornee = anchor") and contains(panels, "surface.Parent = playerGui"),
-				"PlayerGui + Adornee"
-			)
-			assert(contains(panels, "Enum.SurfaceGuiSizingMode.FixedSize"), "fixed canvas")
+			assert(VRPanelMath.kindFor("OpenKartMenuGui", true) == "menu", "menu")
+			assert(VRPanelMath.kindFor("OpenKartGameHud", true) == "hud", "hud")
+			assert(VRPanelMath.kindFor("OpenKartGameHud", false) == nil, "flat screens untouched")
+			assert(VRPanelMath.kindFor("SomethingElse", true) == nil, "other guis untouched")
+			local floating = VRPanelMath.floatingMenu(1)
+			near(floating.width, 2.4, 1e-6, "width")
+			near(floating.distance, 2.2, 1e-6, "distance")
+			local docked = VRPanelMath.dock("menu", EYE, 1)
+			near(docked.width, 0.80, 1e-6, "docked width")
+			near(docked.center.z, EYE.z - 0.80, 1e-5, "in the cockpit")
+			local up = VRPanelMath.headUp(EYE, 1, 1, 0, 0)
+			near(up.width, 0.66, 1e-6, "head-up width")
+			near(up.width / up.height, 2, 1e-5, "2:1")
+			local locked = VRPanelMath.headLocked(1, 1, 0, 0)
+			near(locked.width, 1.5, 1e-6, "floating HUD width")
+			near(locked.offset.z, -1.4, 1e-6, "floating HUD distance")
+			local c = VRPanelMath.menuCenter(vector.zero, vector.create(1, 0.5, 0), 2)
+			near(c.x, 2, 1e-5, "ahead of the gaze, level")
+			near(c.y, 0, 1e-5, "eye height")
 			local responsive = fs.readFile("src/client/ui/ResponsiveUI.lua")
 			assert(
 				contains(responsive, "VRPanels.mount(gui, true)") and contains(responsive, "VRService.VREnabled"),
@@ -242,7 +186,44 @@ return {
 			)
 		end,
 	},
-	-- 5. Boot loading ---------------------------------------------------------------------------------------------------------
+	{
+		name = "VR drift: a press just before steering is buffered 0.25 s and engages at steering >= 0.18",
+		fn = function()
+			near(VRTuning.DRIFT_STEER_THRESHOLD, 0.18, 1e-9, "threshold")
+			near(VRTuning.DRIFT_BUFFER_SECONDS, 0.25, 1e-9, "buffer")
+			local state = VRDrift.new()
+			assert(not VRDrift.step(state, true, 0, 10.0), "no steering, no drift")
+			assert(not VRDrift.step(state, true, 0.1, 10.1), "below the threshold")
+			local engaged, edge = VRDrift.step(state, true, 0.18, 10.2)
+			assert(engaged and edge, "engages once")
+			assert(VRDrift.step(state, true, 0.0, 10.3), "stays while held")
+			assert(not VRDrift.step(state, false, 0.5, 10.4), "release ends it")
+			VRDrift.step(state, true, 0, 20.0)
+			assert(not VRDrift.step(state, true, 0.9, 20.3), "too late: the press expired")
+			VRDrift.step(state, false, 0, 20.5)
+			assert(VRDrift.step(state, true, 0.9, 20.6), "a fresh press drifts at once")
+		end,
+	},
+	{
+		name = "VR session: inert outside VR, preview never takes over the keyboard, cockpit torn down on leaving",
+		fn = function()
+			local session = fs.readFile("src/client/vr/VRSession.lua")
+			assert(contains(session, "return state.forced or VRService.VREnabled"), "gated on the headset")
+			assert(contains(session, "return VRSession.isActive() and not state.preview"), "preview keeps the keyboard")
+			assert(
+				contains(session, "RunService:IsStudio() or game.CreatorId == player.UserId"),
+				"preview is for the owner"
+			)
+			assert(contains(session, "destroyCockpit()"), "cockpit torn down")
+			assert(contains(session, "VRDrift.step(state.drift, out.driftHeld, out.steer, now)"), "drift buffer")
+			local client = fs.readFile("src/client/GreyboxKartClient.client.lua")
+			assert(contains(client, "isActive = VRSession.isInputActive"), "mapper hook")
+			local rig = fs.readFile("src/client/vr/VRRigApply.lua")
+			assert(contains(rig, "LocalTransparencyModifier"), "the head is hidden from this client only")
+			local bridge = fs.readFile("src/client/vr/VRHudBridge.lua")
+			assert(contains(bridge, "map.Parent = minimapHost or state.minimapHome"), "the map comes back at once")
+		end,
+	},
 	{
 		name = "VR boot: core UI textures only under a hard 2 s cap; the add-on catalog never blocks",
 		fn = function()
@@ -271,12 +252,6 @@ return {
 			assert(contains(boot, "LoadingModel.bootPlan(VRService.VREnabled)"), "plan chosen by the headset")
 			assert(contains(boot, "if plan.waitForCatalog then"), "catalog wait is conditional")
 			assert(contains(boot, "local TIMEOUT_SEC = plan.timeoutSec"), "timeout from the plan")
-			-- The mirror clones in slices, never in one frame.
-			local mirror = fs.readFile("src/client/kart/RearViewMirror.lua")
-			assert(
-				contains(mirror, "BUILD_PARTS_PER_SLICE") and contains(mirror, "SCAN_PARTS_PER_SLICE"),
-				"sliced build"
-			)
 		end,
 	},
 }

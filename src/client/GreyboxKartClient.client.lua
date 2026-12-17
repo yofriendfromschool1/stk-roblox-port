@@ -49,7 +49,6 @@ local LoadingScreen = require("./menu/LoadingScreen")
 local LiveJoinHold = require(Shared.sim.LiveJoinHold)
 local SpectateController = require("./spectate/SpectateController")
 local KartPresentation = require("./kart/KartPresentation")
-local RearViewMirror = require("./kart/RearViewMirror")
 local KartEffects = require("./kart/KartEffects")
 local RankingEngine = require(Shared.ranking.RankingEngine)
 local RefereePresentation = require("./kart/RefereePresentation")
@@ -266,7 +265,6 @@ BillboardPresenter.mount(trackBillboardVisuals, activeTrack.billboards)
 local itemVisuals = ItemPresentation.create()
 local eggVisuals = EasterEggPresenter.create()
 local flyableVisuals = FlyablePresentation.create()
-local rearViewMirror = RearViewMirror.newController()
 local flyableHitFx = FlyableHitFx.create()
 local latestRemoteKarts: { GreyboxProtocol.RemoteKartState } = {}
 local lastLocalRank = 1 -- previous frame's local rank, read by the driver animation when the kart finishes
@@ -526,7 +524,7 @@ local touch = TouchControls.create({
 touchControls = touch
 inputMapper = InputMapper.createLive({
 	vr = {
-		isActive = VRSession.isActive,
+		isActive = VRSession.isInputActive,
 		map = VRSession.map,
 		isFireButton = VRInput.isFireButton,
 		isRescueButton = VRInput.isRescueButton,
@@ -661,7 +659,6 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 			end
 		end
 	end
-	RearViewMirror.destroy(rearViewMirror)
 	FlyablePresentation.clear(flyableVisuals)
 	FlyableHitFx.clear(flyableHitFx)
 	ClientArenaBall.clear()
@@ -1211,7 +1208,7 @@ local function syncRemoteKarts(
 				hit = rk.isExploding == true,
 			}
 		)
-		VRSession.applyRemote(rv, rk.id)
+		VRSession.applyRemote(rv, rk.id, rk.kartId or "tux")
 		local numericId = GreyboxProtocol.resolveNumericKartId(rk.id, idx)
 		kartPositionsById[numericId] =
 			Vector3.new(Units.metersToStuds(rPos.x), Units.metersToStuds(rPos.y), Units.metersToStuds(-rPos.z))
@@ -1393,6 +1390,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		return
 	end
 	if sessionState.spectator == true then
+		VRSession.idle()
 		spectatorFrame(dt, sessionState)
 		return
 	end
@@ -2274,18 +2272,6 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		else 0.0
 	ghostReplay:update(renderGhostElapsedSec, dt, localProgress.totalDistance)
 	FlyablePresentation.sync(flyableVisuals, localFlyableWorld, now, kartPositionsById)
-	-- Every kart and projectile is posed by now: the local mirror reads their final CFrames.
-	RearViewMirror.update(
-		rearViewMirror,
-		dt,
-		ClientSettingsState.get().graphics.rearViewMirror,
-		VRSession.isActive(),
-		visuals,
-		VRSession.seatOf(visuals),
-		VRSession.headScale(),
-		remoteKartVisuals,
-		flyableVisuals.instances
-	)
 	if localFlyableWorld.cancelEffects and #localFlyableWorld.cancelEffects > 0 then
 		FlyableHitFx.consume(
 			flyableHitFx,
@@ -2492,21 +2478,32 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		)
 		if VRSession.isActive() then
 			-- Cockpit VR camera replaces the follow camera: the real head sits at the driver's eye.
+			local effect = localState.itemEffect
+			local terrain = localState.maxSpeedState.decreases["TERRAIN"]
+			local audio = ClientSettingsState.get().audio
 			VRSession.frame({
 				dt = dt,
 				visual = visuals,
+				kartId = profile.kartId,
 				kartCf = visuals.originCf,
 				steer = localState.steer,
+				onGround = localEffects.wheelsOnGround,
 				speedMps = interpSpeedMps,
 				maxSpeedMps = profile.maxSpeed,
-				onGround = localEffects.wheelsOnGround,
-				suspension = wheelSuspensions,
 				skidTier = tel.skidTier,
+				drifting = tel.skidState == "SKID_ACCUMULATE_LEFT" or tel.skidState == "SKID_ACCUMULATE_RIGHT",
 				nitroActive = tel.nitroActive,
 				zipperTriggered = localEffects.zipperTriggered,
-				itemHit = localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION
+				itemHit = effect.effectType == ItemEffectState.EFFECT_EXPLOSION
 					or tel.isSquashed == true
 					or tel.plungerFaceTicks > 0,
+				kartAnimation = KartSolver.isRescuing(localState)
+					or (effect.effectType == ItemEffectState.EFFECT_EXPLOSION and effect.ticksRemaining > 0),
+				offRoad = if terrain ~= nil and terrain.active then 1 - terrain.targetFraction else 0,
+				shielded = tel.attachmentType == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD,
+				sfxVolume = if audio.masterMuted then 0 else audio.sfxVolume,
+				remoteVisuals = remoteKartVisuals,
+				flyableInstances = flyableVisuals.instances,
 			})
 		end
 		lastCamCFrame = camera.CFrame

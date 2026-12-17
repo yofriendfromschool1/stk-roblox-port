@@ -9,8 +9,6 @@ local SettingsSchema = require("../src/shared/settings/SettingsSchema")
 local SfxEvents = require("../src/shared/audio/SfxEvents")
 local TouchControlsMath = require("../src/shared/input/TouchControlsMath")
 local VRHaptics = require("../src/shared/vr/VRHaptics")
-local VRHornPad = require("../src/shared/vr/VRHornPad")
-local VRTuning = require("../src/shared/vr/VRTuning")
 local VRWheel = require("../src/shared/vr/VRWheel")
 
 local function check(condition: boolean, msg: string)
@@ -20,19 +18,13 @@ local function check(condition: boolean, msg: string)
 end
 
 local DT = 1 / 90
--- The tilted wheel of the game, at the origin.
-local FRAME = VRWheel.makeFrame({ x = 0, y = 0, z = 0 })
-local RIM = VRTuning.CHARACTERLESS_WHEEL_RADIUS
+-- A wheel 0.42 ahead of the driver's eye; points are given in its plane, `depth` toward the driver.
+local MOUNT = VRWheel.mount(vector.create(0, 0, -0.42), vector.create(0, 0.3, 0), VRWheel.RADIUS, 1)
+local RIM = VRWheel.RADIUS
+local HUB = VRWheel.hornRadius(MOUNT)
 
--- A point at `x` / `y` in the wheel plane and `depth` toward the driver.
-local function at(x: number, y: number, depth: number?): VRWheel.Vec3
-	local tilt = math.rad(VRTuning.WHEEL_TILT_DEG)
-	local d = depth or 0
-	return { x = x, y = y * math.cos(tilt) + d * math.sin(tilt), z = -y * math.sin(tilt) + d * math.cos(tilt) }
-end
-
-local function padHand(pos: VRWheel.Vec3, grabbing: boolean?): VRHornPad.Hand
-	return { pos = pos, tracked = true, grabbing = grabbing == true }
+local function at(x: number, y: number, depth: number?): vector
+	return MOUNT.center + MOUNT.right * x + MOUNT.up * y + MOUNT.normal * (depth or 0)
 end
 
 local function honk(tracker: SfxEvents.HornTracker, honkPressed: boolean, dt: number): boolean
@@ -116,76 +108,72 @@ table.insert(tests, {
 table.insert(tests, {
 	name = "VR: a hand on the hub taps the horn while a powerup is held, a hand gripping the rim does not",
 	fn = function()
-		check(VRTuning.HORN_PAD_RADIUS + VRTuning.HORN_PAD_EXIT_MARGIN < RIM, "pad sits inside the rim")
-		check(VRTuning.HORN_PAD_RADIUS < VRTuning.WHEEL_GRAB_RADIUS, "pad sits inside the grab zone")
-
-		for _, rim in { at(RIM, 0), at(-RIM, 0), at(0, RIM), at(0, -RIM) } do
-			check(not VRWheel.inHub(FRAME, rim), "the rim is not the hub")
+		check(HUB < RIM - VRWheel.GRAB_RADIUS + 0.06, "the pad sits inside the rim")
+		local wheel, horn = VRWheel.new(), VRWheel.newHorn()
+		local function step(left: vector, right: vector, grips: { number }): (boolean, boolean)
+			VRWheel.solve(wheel, MOUNT, {
+				VRWheel.projectHand(MOUNT, left, true, grips[1]),
+				VRWheel.projectHand(MOUNT, right, true, grips[2]),
+			}, DT, { lock = 125, sensitivity = 1, deadzone = 3 })
+			return VRWheel.stepHorn(horn, wheel, MOUNT, { left, right }, { true, true }, DT)
 		end
-		check(VRWheel.inHub(FRAME, at(0, 0)), "centre")
-		check(VRWheel.inHub(FRAME, at(0.05, -0.05, 0.1)), "pressed from the driver's side")
-		check(not VRWheel.inHub(FRAME, at(0, 0, 0.3)), "hand in front of the chest")
-		check(not VRWheel.inHub(FRAME, at(0, 0, -0.3)), "hand beyond the dash")
-
-		local wheel, pad = VRWheel.new(), VRHornPad.new()
-		VRWheel.step(wheel, FRAME, { left = { pos = at(-RIM, 0), gripHeld = true } }, true, DT)
-		check(wheel.grabs.left ~= nil, "rim grab")
-		local left, right = VRHornPad.step(pad, FRAME, { left = padHand(at(-RIM, 0), true) }, 1)
-		check(not left and not right, "gripping the rim is silent")
-
-		-- The other hand presses the centre, even with its fist closed: the hub is not a grab.
-		VRWheel.step(wheel, FRAME, {
-			left = { pos = at(-RIM, 0), gripHeld = true },
-			right = { pos = at(0, 0, 0.05), gripHeld = true },
-		}, true, DT)
-		check(wheel.grabs.right == nil, "the hub cannot be grabbed")
-		left, right = VRHornPad.step(pad, FRAME, {
-			left = padHand(at(-RIM, 0), true),
-			right = padHand(at(0, 0, 0.05), false),
-		}, 1.1)
+		step(at(-RIM, 0), at(RIM, 0), { 1, 0 })
+		check(wheel.held[1] and not wheel.held[2], "rim grab")
+		-- The other hand presses the centre.
+		local left, right = step(at(-RIM, 0), at(0, 0, 0.04), { 1, 0 })
 		check(right and not left, "right hand tapped")
 		check(honk(SfxEvents.createHornTracker(), left or right, DT), "honks with the item held")
-
-		-- A rim grab dragged across the hub stays steering, and letting go there is not a tap.
-		local dragged = VRHornPad.new()
-		VRHornPad.step(dragged, FRAME, { left = padHand(at(-RIM, 0), true) }, 2)
-		check(not VRHornPad.step(dragged, FRAME, { left = padHand(at(0, 0), true) }, 2.1), "still gripping")
-		check(not VRHornPad.step(dragged, FRAME, { left = padHand(at(0, 0), false) }, 2.2), "released on the hub")
+		-- A rim grab dragged across the hub stays steering.
+		for _ = 1, 40 do
+			step(at(-RIM, 0), at(RIM, 0), { 1, 0 })
+		end
+		local dragged = step(at(0, 0), at(RIM, 0), { 1, 0 })
+		check(not dragged, "still gripping")
+		-- pressed from too far away, or beyond the dash
+		local far = VRWheel.newHorn()
+		VRWheel.stepHorn(far, VRWheel.new(), MOUNT, { at(0, 0, 0.3), at(0, 0, -0.3) }, { true, true }, DT)
+		local l, r = VRWheel.stepHorn(far, VRWheel.new(), MOUNT, { at(0, 0, 0.3), at(0, 0, -0.3) }, { true, true }, DT)
+		check(not l and not r, "in front of the chest or beyond the dash")
 	end,
 })
 
 table.insert(tests, {
 	name = "VR: a hand resting on the hub honks once; it must leave and wait out the cooldown to honk again",
 	fn = function()
-		local pad = VRHornPad.new()
+		local wheel, horn = VRWheel.new(), VRWheel.newHorn()
 		local taps = 0
-		local function step(pos: VRWheel.Vec3, now: number, tracked: boolean?)
-			local _, right = VRHornPad.step(pad, FRAME, {
-				right = { pos = pos, tracked = tracked ~= false, grabbing = false },
-			}, now)
-			if right then
-				taps += 1
+		local function step(pos: vector, seconds: number, tracked: boolean?)
+			for _ = 1, math.max(1, math.floor(seconds / DT)) do
+				local _, right = VRWheel.stepHorn(
+					horn,
+					wheel,
+					MOUNT,
+					{ at(-RIM, 0), pos },
+					{ true, tracked ~= false },
+					DT
+				)
+				if right then
+					taps += 1
+				end
 			end
 		end
-		for i = 0, 200 do
-			step(at(0, 0), i * DT)
-		end
+		step(at(RIM, 0), 0.5)
+		step(at(0, 0), 2)
 		check(taps == 1, "held in the hub: one honk, got " .. taps)
 		-- Jitter on the pad's edge and a tracking dropout are not new taps.
-		step(at(VRTuning.HORN_PAD_RADIUS + 0.01, 0), 3.0)
-		step(at(0, 0), 3.1)
-		step(at(0, 0), 3.2, false)
-		step(at(0, 0), 3.3)
+		step(at(HUB * 1.1, 0), 0.1)
+		step(at(0, 0), 0.5)
+		step(at(0, 0), 0.1, false)
+		step(at(0, 0), 0.5)
 		check(taps == 1, "no retrigger from jitter or dropout, got " .. taps)
 		-- Out and back in: a new tap; again too soon: swallowed by the cooldown, and not replayed later.
-		step(at(RIM, 0), 4.0)
-		step(at(0, 0), 4.1)
-		step(at(RIM, 0), 4.2)
-		step(at(0, 0), 4.3)
-		step(at(0, 0), 4.9)
+		step(at(RIM, 0), 0.1)
+		step(at(0, 0), 0.05)
+		step(at(RIM, 0), 0.05)
+		step(at(0, 0), 0.6)
 		check(taps == 2, "cooldown, got " .. taps)
-		step(at(RIM, 0), 5.0)
-		step(at(0, 0), 5.1)
+		step(at(RIM, 0), 0.1)
+		step(at(0, 0), 0.1)
 		check(taps == 3, "after the cooldown, got " .. taps)
 	end,
 })
@@ -216,21 +204,22 @@ table.insert(tests, {
 table.insert(tests, {
 	name = "VR: the horn tap buzzes only the hand that tapped",
 	fn = function()
-		local frame: VRHaptics.Frame = {
-			skidTier = 0,
-			nitroActive = false,
-			zipperTriggered = false,
-			itemHit = false,
+		local frame: VRHaptics.Input = {
+			wheelMode = true,
+			held = { false, false },
+			wheelAngle = 0,
+			wheelLock = 125,
 			roughness = 0,
-			landingSpeed = 0,
-			wheelDetents = 0,
-			leftOnWheel = false,
-			rightOnWheel = false,
-			hornRight = true,
+			drifting = false,
+			driftReady = false,
+			speedMps = 0,
+			boosting = false,
+			impact = 0,
+			horn = { false, true },
 		}
-		local left, right = VRHaptics.step(VRHaptics.new(), frame, DT, true)
+		local left, right = VRHaptics.step(VRHaptics.new(), frame, DT, 1)
 		check(left == 0 and right > 0, "right only")
-		left, right = VRHaptics.step(VRHaptics.new(), frame, DT, false)
+		left, right = VRHaptics.step(VRHaptics.new(), frame, DT, 0)
 		check(left == 0 and right == 0, "haptics off")
 	end,
 })

@@ -39,6 +39,8 @@ class SpmArmature:
     # (sp_mesh_loader.cpp:L710-L725 accumulates `m_joint_used`, not `joint_total`). `parents` stay local.
     joint_offset: int = 0
     joints_used: int = -1
+    # Triangle corners as mesh-wide vertex numbers, three per triangle.
+    indices: list[int] = field(default_factory=list)
 
     @property
     def used_count(self) -> int:
@@ -80,6 +82,7 @@ def read_spm_armatures(path: Path) -> list[SpmArmature]:
     off += 2
     skin: list[tuple[tuple[int, ...], tuple[float, ...]]] = []
     positions: list[tuple[float, float, float]] = []
+    indices: list[int] = []
     for _ in range(sec_count):
         (mesh_count,) = struct.unpack_from("<H", d, off)
         off += 2
@@ -87,6 +90,7 @@ def read_spm_armatures(path: Path) -> list[SpmArmature]:
             vc, ic, mid = struct.unpack_from("<IIH", d, off)
             off += 10
             has_t1, has_t2 = mats[mid][0] > 0, mats[mid][1] > 0
+            base = len(positions)
             for _ in range(vc):
                 positions.append(struct.unpack_from("<3f", d, off))
                 off += 12
@@ -108,7 +112,9 @@ def read_spm_armatures(path: Path) -> list[SpmArmature]:
                 weights = struct.unpack_from("<4e", d, off)
                 off += 8
                 skin.append((tuple(joints), tuple(float(w) for w in weights)))
-            off += ic * (4 if vc > 65535 else (2 if vc > 255 else 1))
+            size, code = (4, "I") if vc > 65535 else ((2, "H") if vc > 255 else (1, "B"))
+            indices.extend(base + i for i in struct.unpack_from(f"<{ic}{code}", d, off))
+            off += ic * size
 
     armature_count = d[off]
     off += 1
@@ -150,6 +156,7 @@ def read_spm_armatures(path: Path) -> list[SpmArmature]:
                 vertex_positions=positions,
                 joint_offset=joint_offset,
                 joints_used=joints_used,
+                indices=indices,
             )
         )
         joint_offset += joints_used

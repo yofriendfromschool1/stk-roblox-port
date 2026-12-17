@@ -1,32 +1,35 @@
 --!strict
 -- src/shared/vr/VRInput.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart-only (docs/divergences.md "VR support"). VR controller layout, as a pure mapping from the buttons Roblox
--- reports for a VR controller pair (UserInputType.Gamepad1) to a kart input. Every action has exactly one button, so
--- grabbing the wheel never fights drifting:
---   ButtonR2  gas                        ButtonL2  brake / reverse
---   Thumbstick1 X  steer, or grip (ButtonL1 / ButtonR1) a hand that is on the wheel (wheel grab never drifts)
---   ButtonA (right)  drift / hop, hold   ButtonB (right)  nitro
---   ButtonX (left)   fire item           ButtonY (left)   look back
---   ButtonL3 (left stick click)  rescue  ButtonR3 (right stick click)  recenter the VR view
--- Drift entry buffering (press before steering) lives in VRDrift; the controller turns the held button into a drift.
-
-local VRRules = require("./VRRules")
-local VRTuning = require("./VRTuning")
+-- ported from stk-vr-1.5 (v1.5-vr.1) src/vr/vr_input.cpp:L592-L683 (VRInput::inject: recentre, steering, throttle,
+-- buttons, look back) and L566-L579 (radial stick dead zone). Pure mapping from the buttons Roblox reports for a VR
+-- controller pair (UserInputType.Gamepad1) to a kart input.
+--   right trigger  gas                 left trigger  brake / reverse
+--   A (right)      fire                B (right)     nitro
+--   X (left)       drift (joystick steering: the grips too)      Y (left)  rescue
+--   stick clicks   hold one to recentre (Recenter setting); the other turns the view round (look back)
+--   menu / Start   pause (or recentre, with "Menu button only")
+--   head turned past "Rear fire angle": items fire backwards, the view stays with the real head
 
 local VRInput = {}
 
+VRInput.STICK_DEADZONE = 0.15
+VRInput.RECENTER_HOLD_SECONDS = 0.8
+VRInput.THROTTLE_DEADZONE = 0.03
+VRInput.BRAKE_THRESHOLD = 0.35
+
 export type Raw = {
-	stickX: number, -- Thumbstick1 X, -1..1
+	stickX: number, -- left thumbstick, -1..1
+	stickY: number?,
 	triggerR2: number, -- 0..1
 	triggerL2: number,
 	buttons: { [string]: boolean }, -- "ButtonA" ... "ButtonR3"
 }
 
 export type Context = {
-	mode: VRRules.SteeringMode,
+	steeringMode: number, -- 0 virtual wheel, 1 joystick
+	recenterButton: number, -- 0 left stick, 1 right stick, 2 menu
 	wheelSteer: number,
-	wheelHeld: boolean,
 	headTurnedBack: boolean,
 }
 
@@ -34,57 +37,61 @@ export type Output = {
 	accel: number,
 	brake: boolean,
 	steer: number,
-	driftHeld: boolean, -- the dedicated drift button; VRDrift decides when it becomes a drift
+	driftHeld: boolean,
 	nitro: boolean,
 	fire: boolean,
 	lookBackButton: boolean, -- flips the VR view
 	lookBackItems: boolean, -- items fire / drop backwards (button or physical head turn)
 	rescue: boolean,
+	recenterHeld: boolean, -- acted on after RECENTER_HOLD_SECONDS
 }
 
-local function applyDeadzone(value: number): number
-	local dz = VRTuning.STICK_DEADZONE
-	local mag = math.abs(value)
-	if mag < dz then
+-- Radial dead zone: a worn stick resting off centre must not steer.
+function VRInput.stickSteer(x: number, y: number): number
+	local len = math.sqrt(x * x + y * y)
+	if len < VRInput.STICK_DEADZONE then
 		return 0
 	end
-	local rescaled = math.clamp((mag - dz) / (1 - dz), 0, 1)
-	return if value < 0 then -rescaled else rescaled
+	local out = math.min(1, (len - VRInput.STICK_DEADZONE) / (1 - VRInput.STICK_DEADZONE))
+	return math.clamp(x / len * out, -1, 1)
 end
 
-function VRInput.stickSteer(stickX: number): number
-	return applyDeadzone(stickX)
-end
-
--- True for the buttons whose press edge is an item fire.
 function VRInput.isFireButton(name: string): boolean
-	return name == "ButtonX"
-end
-
-function VRInput.isRecenterButton(name: string): boolean
-	return name == "ButtonR3"
+	return name == "ButtonA"
 end
 
 function VRInput.isRescueButton(name: string): boolean
-	return name == "ButtonL3"
+	return name == "ButtonY"
 end
 
 function VRInput.map(raw: Raw, ctx: Context): Output
 	local b = raw.buttons
-	local accel = if raw.triggerR2 > 0.05 then math.clamp(raw.triggerR2, 0, 1) else 0
-	local brake = raw.triggerL2 >= VRTuning.TRIGGER_THRESHOLD
-	local buttonLookBack = b.ButtonY == true
-	local steer = VRRules.combineSteer(ctx.mode, ctx.wheelSteer, ctx.wheelHeld, applyDeadzone(raw.stickX))
+	local wheelMode = ctx.steeringMode == 0
+	local throttle = math.clamp(raw.triggerR2, 0, 1) - math.clamp(raw.triggerL2, 0, 1)
+	if math.abs(throttle) < VRInput.THROTTLE_DEADZONE then
+		throttle = 0
+	end
+	local recenterHeld, lookStick
+	if ctx.recenterButton == 1 then
+		recenterHeld, lookStick = b.ButtonR3 == true, b.ButtonL3 == true
+	elseif ctx.recenterButton == 2 then
+		recenterHeld, lookStick = b.ButtonStart == true, b.ButtonR3 == true
+	else
+		recenterHeld, lookStick = b.ButtonL3 == true, b.ButtonR3 == true
+	end
+	local grips = b.ButtonL1 == true or b.ButtonR1 == true
+	local steer = if wheelMode then ctx.wheelSteer else VRInput.stickSteer(raw.stickX, raw.stickY or 0)
 	return {
-		accel = accel,
-		brake = brake,
+		accel = math.max(throttle, 0),
+		brake = throttle <= -VRInput.BRAKE_THRESHOLD,
 		steer = math.clamp(steer, -1, 1),
-		driftHeld = b.ButtonA == true,
+		driftHeld = b.ButtonX == true or (not wheelMode and grips),
 		nitro = b.ButtonB == true,
-		fire = b.ButtonX == true,
-		lookBackButton = buttonLookBack,
-		lookBackItems = buttonLookBack or ctx.headTurnedBack,
-		rescue = b.ButtonL3 == true,
+		fire = b.ButtonA == true,
+		lookBackButton = lookStick,
+		lookBackItems = lookStick or ctx.headTurnedBack,
+		rescue = b.ButtonY == true,
+		recenterHeld = recenterHeld,
 	}
 end
 

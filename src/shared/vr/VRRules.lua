@@ -1,148 +1,18 @@
 --!strict
 -- src/shared/vr/VRRules.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart-only (docs/divergences.md "VR support"). Which kart rigs the VR driver can pose, which joints it may move,
--- and who sees the VR hands. Pure, so the rules can be tested against every kart skeleton table.
---
--- Most kart skeletons are flat (every joint has parent 0: the exporter bakes each joint's animation in kart space), so
--- arms are found by joint name and rest position, never by hierarchy.
+-- ported from stk-vr-1.5 (v1.5-vr.1) src/vr/vr_avatar.cpp:L244-L300 (VRAvatar::scan): a kart with a head or arms has
+-- a driver whose own body follows the headset; only karts without one get procedural gloves. Pure.
 
 local KartSkeletonMath = require("../kart/KartSkeletonMath")
+local VRRig = require("./VRRig")
 
 local VRRules = {}
 
-export type RigClass = "ik" | "headOnly" | "rigidDriver" | "characterless"
-
-export type Chain = { upper: number, lower: number, hand: number }
-
-export type Rig = {
-	class: RigClass,
-	head: number?,
-	neck: number?,
-	torso: number?,
-	chains: { Chain }, -- complete arm chains, one per hand
-	shoulders: { number }, -- joints that follow the torso
-	headFollowers: { number }, -- eyes, jaw, mouth ... that follow the head
-}
-
--- Joint rows follow the generated skeleton tables: joints[i] = { name, parent (0 = none), qx, qy, qz, qw, tx, ty, tz }.
-export type JointRows = { { any } }
-
-local LOCKED_PATTERNS = {
-	"hip",
-	"pelvis",
-	"thigh",
-	"shin",
-	"foot",
-	"feet",
-	"toe",
-	"knee",
-	"ankle",
-	"leg",
-	"tail",
-	"kart",
-	"steer",
-	"wheel",
-}
-
--- Joints the VR driver never moves: the pelvis and legs stay seated, and the kart / steering wheel are not the driver.
-function VRRules.isLockedJoint(name: string): boolean
-	local lower = string.lower(name)
-	for _, pattern in LOCKED_PATTERNS do
-		if string.find(lower, pattern, 1, true) ~= nil then
-			return true
-		end
-	end
-	return false
-end
-
--- Lowercase alphanumeric tokens of a joint name: "DEF-FOREARM01.L" -> { "def", "forearm01", "l" }.
-local function tokens(name: any): { string }
-	local out: { string } = {}
-	for token in string.gmatch(string.lower(tostring(name)), "%a+%d*") do
-		table.insert(out, token)
-	end
-	return out
-end
-
-local function hasToken(list: { string }, wanted: string): boolean
-	return table.find(list, wanted) ~= nil
-end
-
-local function hasIkToken(name: string): boolean
-	return string.find(string.lower(name), "[%.%-_ ]ik%f[%W]") ~= nil
-end
-
-type ArmRole = "upper" | "lower" | "hand"
-
-local function armRole(name: string): ArmRole?
-	if hasIkToken(name) then
-		return nil
-	end
-	local list = tokens(name)
-	for i, token in list do
-		local previous = list[i - 1]
-		if string.match(token, "^hand%d*$") ~= nil then
-			return "hand"
-		elseif string.match(token, "^forearm%d*$") ~= nil or token == "lowerarm" or token == "arm2" then
-			return "lower"
-		elseif token == "arm" and (previous == "lower" or previous == "fore") then
-			return "lower"
-		elseif token == "upperarm" or token == "arm" or token == "arm1" then
-			return "upper"
-		end
-	end
-	return nil
-end
-
-local HEAD_FOLLOWER_TOKENS = {
-	jaw = true,
-	ear = true,
-	ears = true,
-	hair = true,
-	beak = true,
-	bill = true,
-	hat = true,
-	horn = true,
-	nose = true,
-	brow = true,
-	tongue = true,
-	antenna = true,
-	crest = true,
-	comb = true,
-	teeth = true,
-	tooth = true,
-	cheek = true,
-	chin = true,
-}
-
-local function isHeadFollowerName(name: string): boolean
-	for _, token in tokens(name) do
-		local alpha = string.match(token, "^%a+")
-		if alpha ~= nil then
-			if
-				HEAD_FOLLOWER_TOKENS[alpha]
-				or string.sub(alpha, 1, 3) == "eye"
-				or string.sub(alpha, 1, 5) == "mouth"
-				or string.sub(alpha, 1, 3) == "lip"
-			then
-				return true
-			end
-		end
-	end
-	return false
-end
-
-local function isHeadName(name: string): boolean
-	local n = string.lower(name)
-	return string.find(n, "head", 1, true) ~= nil
-		and string.find(n, "gd-", 1, true) == nil
-		and string.find(n, "light", 1, true) == nil
-		and not hasIkToken(name)
-end
+export type RigClass = "driver" | "rigidDriver" | "characterless"
 
 -- Rest positions of every joint in skeleton space (parent-relative bind poses accumulated down the chain).
-function VRRules.restPositions(rows: JointRows): { { number } }
+function VRRules.restPositions(rows: VRRig.JointRows): { { number } }
 	local quats = KartSkeletonMath.restWorldQuats(rows)
 	local cache: { [number]: { number } } = {}
 	local function resolve(i: number, depth: number): { number }
@@ -171,196 +41,26 @@ function VRRules.restPositions(rows: JointRows): { { number } }
 	return out
 end
 
-local function dist(a: { number }, b: { number }): number
-	local dx, dy, dz = a[1] - b[1], a[2] - b[2], a[3] - b[3]
-	return math.sqrt(dx * dx + dy * dy + dz * dz)
+function VRRules.analyze(rows: VRRig.JointRows): VRRig.Result
+	return VRRig.analyze(rows, VRRules.restPositions(rows))
 end
 
--- Finds the head, torso, shoulders and the arm chains (upper arm, forearm, hand) of a skeleton.
-function VRRules.analyze(rows: JointRows, hasDriverGroup: boolean): Rig
-	local positions = VRRules.restPositions(rows)
-
-	local head: number? = nil
-	for i, row in rows do
-		local name = tostring(row[1])
-		if isHeadName(name) and not VRRules.isLockedJoint(name) then
-			if head == nil or #name < #tostring(rows[head][1]) then
-				head = i
-			end
-		end
+function VRRules.classify(result: VRRig.Result?, hasDriverGroup: boolean): RigClass
+	if result ~= nil and (result.head ~= nil or result.arms[1] ~= nil or result.arms[2] ~= nil) then
+		return "driver"
 	end
-
-	local neck: number? = nil
-	local torso: number? = nil
-	for i, row in rows do
-		local list = tokens(row[1])
-		if neck == nil and (hasToken(list, "neck") and not VRRules.isLockedJoint(tostring(row[1]))) then
-			neck = i
-		end
-		for _, token in list do
-			if string.match(token, "^spine%d*$") ~= nil or token == "torso" or token == "chest" then
-				-- The highest spine-like joint is the one the upper body turns on.
-				if torso == nil or positions[i][2] > positions[torso][2] then
-					torso = i
-				end
-			end
-		end
-	end
-
-	-- Role candidates.
-	local uppers: { number } = {}
-	local lowers: { number } = {}
-	local hands: { number } = {}
-	local shoulders: { number } = {}
-	local headFollowers: { number } = {}
-	for i, row in rows do
-		local name = tostring(row[1])
-		if not VRRules.isLockedJoint(name) then
-			local role = armRole(name)
-			if role == "upper" then
-				table.insert(uppers, i)
-			elseif role == "lower" then
-				table.insert(lowers, i)
-			elseif role == "hand" then
-				table.insert(hands, i)
-			elseif
-				hasToken(tokens(name), "shoulder") or string.find(string.lower(name), "shoulder", 1, true) ~= nil
-			then
-				table.insert(shoulders, i)
-			end
-			if i ~= head and isHeadFollowerName(name) then
-				table.insert(headFollowers, i)
-			end
-		end
-	end
-
-	-- Pair every hand with its nearest forearm and that forearm's nearest upper arm (each joint used once).
-	local chains: { Chain } = {}
-	table.sort(hands, function(a: number, b: number): boolean
-		return #tostring(rows[a][1]) < #tostring(rows[b][1])
-	end)
-	local usedLower: { [number]: boolean } = {}
-	local usedUpper: { [number]: boolean } = {}
-	for _, hand in hands do
-		local bestLower, bestLowerDist = nil, math.huge
-		for _, lower in lowers do
-			local d = dist(positions[hand], positions[lower])
-			if not usedLower[lower] and d < bestLowerDist then
-				bestLower, bestLowerDist = lower, d
-			end
-		end
-		if bestLower ~= nil then
-			local bestUpper, bestUpperDist = nil, math.huge
-			for _, upper in uppers do
-				local d = dist(positions[bestLower], positions[upper])
-				if not usedUpper[upper] and d < bestUpperDist then
-					bestUpper, bestUpperDist = upper, d
-				end
-			end
-			if bestUpper ~= nil then
-				usedLower[bestLower] = true
-				usedUpper[bestUpper] = true
-				table.insert(chains, { upper = bestUpper, lower = bestLower, hand = hand })
-			end
-		end
-	end
-
-	local class: RigClass
-	if head ~= nil and #chains >= 2 then
-		class = "ik"
-	elseif head ~= nil then
-		class = "headOnly"
-	elseif hasDriverGroup then
-		class = "rigidDriver"
-	else
-		class = "characterless"
-	end
-	return {
-		class = class,
-		head = head,
-		neck = neck,
-		torso = torso,
-		chains = chains,
-		shoulders = shoulders,
-		headFollowers = headFollowers,
-	}
-end
-
--- The steering wheel joint ("STEERING-WHEEL", "Steer", "hc.steering", "SteerWheel", ...), if the rig has one.
-function VRRules.findSteeringJoint(rows: JointRows): number?
-	local best: number? = nil
-	for i, row in rows do
-		local name = string.lower(tostring(row[1]))
-		if string.find(name, "steer", 1, true) ~= nil then
-			if best == nil or #name < #string.lower(tostring(rows[best][1])) then
-				best = i
-			end
-		end
-	end
-	return best
-end
-
--- Classification for kart models that have no skeleton table at all (rigid-fit karts, add-ons without Bones).
-function VRRules.classifyWithoutSkeleton(hasDriverGroup: boolean): RigClass
 	return if hasDriverGroup then "rigidDriver" else "characterless"
 end
 
--- The hand with the smaller kart-local X (kart +X = right) is the driver's left hand: karts face forward, so geometry
--- decides the side rather than the ".L" / ".R" suffix, which add-on rigs name inconsistently.
-function VRRules.leftIsFirst(firstX: number, secondX: number): boolean
-	return firstX < secondX
-end
-
--- Local-only hands --------------------------------------------------------------------------------------------------
-
--- Who draws first-person VR hands: only the local VR player, and only when the kart has no arms they can drive.
--- Other players never see floating hands: those karts show the replicated character, or nothing.
-function VRRules.showLocalHands(class: RigClass, isLocalVrPlayer: boolean): boolean
-	return isLocalVrPlayer and class ~= "ik"
-end
-
-function VRRules.showRemoteHands(_class: RigClass): boolean
-	return false
-end
-
--- True when the local player's own head must be hidden so the VR camera never sits inside it.
-function VRRules.hideLocalHead(class: RigClass, isLocalVrPlayer: boolean): boolean
-	return isLocalVrPlayer and class ~= "characterless"
+-- Who draws first-person gloves: only the local VR player, and only when the kart has no arms to drive. Other players
+-- never see floating hands.
+function VRRules.showLocalHands(result: VRRig.Result?, isLocalVrPlayer: boolean): boolean
+	return isLocalVrPlayer and (result == nil or (result.arms[1] == nil and result.arms[2] == nil))
 end
 
 -- Whether the avatar pose is replicated for this kart: a character that can be posed.
 function VRRules.replicatesPose(class: RigClass): boolean
-	return class == "ik" or class == "headOnly"
-end
-
--- Steering ------------------------------------------------------------------------------------------------------------
-
-export type SteeringMode = "both" | "wheel" | "stick"
-
-VRRules.STEERING_MODES = { "both", "wheel", "stick" } :: { SteeringMode }
-
-local STEERING_LABELS: { [string]: string } = { both = "Both", wheel = "Wheel Grab", stick = "Thumbstick" }
-
-function VRRules.steeringLabel(mode: SteeringMode): string
-	return STEERING_LABELS[mode] or STEERING_LABELS.both
-end
-
-function VRRules.allowsWheel(mode: SteeringMode): boolean
-	return mode == "both" or mode == "wheel"
-end
-
-function VRRules.allowsStick(mode: SteeringMode): boolean
-	return mode == "both" or mode == "stick"
-end
-
--- Both: a hand on the wheel steers, otherwise the thumbstick does. Wheel Grab ignores the stick, Thumbstick the wheel.
-function VRRules.combineSteer(mode: SteeringMode, wheelSteer: number, wheelHeld: boolean, stickSteer: number): number
-	if mode == "wheel" then
-		return if wheelHeld then wheelSteer else 0
-	elseif mode == "stick" then
-		return stickSteer
-	end
-	return if wheelHeld then wheelSteer else stickSteer
+	return class == "driver"
 end
 
 return VRRules

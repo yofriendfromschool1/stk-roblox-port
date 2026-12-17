@@ -342,6 +342,17 @@ The client names which stored ghosts to race; `AchievementService.onRaceStart` r
 - **Settings:** `vr = { steeringMode, haptics, cameraMotion }` in `SettingsSchema` (old saves load with the defaults), edited in `Options > VR`.
 - **Pose relay is cosmetic:** server never reads it for gameplay; AFK / lap / pickup rules are untouched.
 
+## VR: port of stk-vr-1.5 (2026-12-17)
+
+Supersedes section 51 and the 2026-12-15 overhaul below where they differ.
+
+- **The reference is the design:** VR behaviour, numbers and settings come from `stk-vr-1.5`, the user's OpenXR port; OpenKart choices are listed in `docs/divergences.md` "VR support".
+- **Pure maths, thin glue:** settings, wheel, comfort, rig analysis, arm solve and cockpit geometry are Lune-tested modules under `src/shared/vr/`; `src/client/vr/` only turns them into instances.
+- **Bones, not IKControl:** the kart drivers are skinned kart meshes, not Humanoid rigs; the solver writes their own bones.
+- **Per-kart measurements are generated** (`tools/stk2rbx/vr_cockpit_emit.py`), never hand-placed.
+- **Settings keys are the reference's** (`settings.vr.vr_*`), with a one-time migration from the old four options.
+- **HUD and cockpit meet in `VRHudBridge`:** the race HUD keeps computing the values; in Dash mode the dashboard shows them and borrows the mini-map.
+
 ## VR overhaul (2026-12-15)
 
 - **HeadScale 0.30, AutomaticScaling Off:** OpenKart's 1 stud ~ 1 m karts need `Camera.HeadScale = 0.3` (Roblox: 1 stud = 0.3 m / HeadScale); `vr.headScale` (0.22-0.45) fine-tunes it. Replaces the earlier HeadScale 1.

@@ -24,6 +24,9 @@ local ResponsiveUI = require("../ui/ResponsiveUI")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SfxCatalog = require(Shared.audio.SfxCatalog)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
+local VRKeyboard = require("../vr/VRKeyboard")
+local VRSession = require("../vr/VRSession")
+local VRSettingsPanel = require("./VRSettingsPanel")
 
 export type Callbacks = {
 	onExitRace: () -> (),
@@ -243,6 +246,50 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 
 	local helpOverlay, helpBackBtn = makeSubOverlay("HelpOverlay", "OpenKart Help", "HelpBackBtn")
 	local helpPanel = HelpPanel.create(helpOverlay, trackConn)
+
+	-- VR: the full VR settings screen and the in-world keyboard for chat, without leaving the race (stk-vr-1.5
+	-- reaches its VR settings from the pause menu). Neither touches the music.
+	local vrOverlay, vrBackBtn = makeSubOverlay("VrOverlay", "VR Settings", "VrBackBtn")
+	local vrScroll = Instance.new("ScrollingFrame")
+	vrScroll.Name = "VrScroll"
+	vrScroll.Position = UDim2.fromScale(0.02, 0.11)
+	vrScroll.Size = UDim2.fromScale(0.96, 0.87)
+	vrScroll.CanvasSize = UDim2.fromOffset(0, 0)
+	vrScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	vrScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	vrScroll.ScrollBarThickness = 8
+	vrScroll.BackgroundTransparency = 1
+	vrScroll.BorderSizePixel = 0
+	vrScroll.ZIndex = 17
+	vrScroll.Parent = vrOverlay
+	local vrPanel: VRSettingsPanel.Panel? = nil
+	local vrOpen = false
+
+	local vrBar = Instance.new("Frame")
+	vrBar.Name = "VrBar"
+	vrBar.AnchorPoint = Vector2.new(0.5, 0)
+	vrBar.Position = UDim2.fromScale(0.5, 0.82)
+	vrBar.Size = UDim2.fromOffset(340, 40)
+	vrBar.BackgroundTransparency = 1
+	vrBar.Visible = false
+	vrBar.ZIndex = 20
+	vrBar.Parent = gui
+	local vrSettingsBtn = ClassicSkin.makeGlassButton(
+		vrBar,
+		"VrSettingsBtn",
+		"VR Settings",
+		UDim2.fromOffset(0, 0),
+		UDim2.fromOffset(200, 40),
+		trackConn
+	)
+	local vrChatBtn = ClassicSkin.makeGlassButton(
+		vrBar,
+		"VrChatBtn",
+		"Chat",
+		UDim2.fromOffset(212, 0),
+		UDim2.fromOffset(128, 40),
+		trackConn
+	)
 
 	local buttonRefs: { [string]: ButtonRefs } = {}
 	local buttonConns: { RBXScriptConnection } = {}
@@ -465,6 +512,10 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 		gui.Enabled = open
 		dimGui.Enabled = open
 		if not open then
+			vrOpen = false
+			VRKeyboard.close()
+			vrBar.Visible = false
+			vrOverlay.Visible = false
 			modalPanel.Visible = false
 			subPanelRoot.Visible = false
 			optionsOverlay.Visible = false
@@ -477,6 +528,13 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 		subPanelRoot.Visible = (state.view == "OPTIONS" or state.view == "HELP")
 		optionsOverlay.Visible = (state.view == "OPTIONS")
 		helpOverlay.Visible = (state.view == "HELP")
+		vrOpen = vrOpen and state.view == "PAUSE"
+		vrOverlay.Visible = vrOpen
+		vrBar.Visible = state.view == "PAUSE" and not vrOpen and VRSession.isActive()
+		if vrOpen then
+			modalPanel.Visible = false
+			subPanelRoot.Visible = true
+		end
 		refreshFocusVisuals()
 	end
 
@@ -485,6 +543,31 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 			playUiPlopp()
 			runEffect(PauseMenuState.back(state))
 		end
+	end))
+
+	local function showVrSettings(show: boolean)
+		if state.view ~= "PAUSE" then
+			return
+		end
+		vrOpen = show
+		if show then
+			local panel = vrPanel or VRSettingsPanel.create(vrScroll, trackConn)
+			vrPanel = panel
+			panel.refresh()
+		end
+		applyView()
+	end
+	trackConn(vrSettingsBtn.Activated:Connect(function()
+		playUiPlopp()
+		showVrSettings(true)
+	end))
+	trackConn(vrBackBtn.Activated:Connect(function()
+		playUiPlopp()
+		showVrSettings(false)
+	end))
+	trackConn(vrChatBtn.Activated:Connect(function()
+		playUiPlopp()
+		VRKeyboard.openChat()
 	end))
 
 	trackConn(optionsBackBtn.Activated:Connect(function()
@@ -510,6 +593,13 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 		end
 
 		local kc = inputObj.KeyCode
+		if vrOpen then
+			if kc == Enum.KeyCode.ButtonB or kc == Enum.KeyCode.Backspace then
+				playUiPlopp()
+				showVrSettings(false)
+			end
+			return
+		end
 		if kc == Enum.KeyCode.ButtonB or kc == Enum.KeyCode.Backspace then
 			playUiPlopp()
 			runEffect(PauseMenuState.back(state))
@@ -599,6 +689,8 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 				local effect = PauseMenuState.back(state)
 				runEffect(effect)
 				return effect
+			elseif op == "vr_settings" then
+				showVrSettings(arg == true)
 			elseif op == "force_close" then
 				forceClose()
 			end
@@ -630,6 +722,9 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 			table.clear(connections)
 			optionsPanel.destroy()
 			helpPanel.destroy()
+			if vrPanel ~= nil then
+				vrPanel.destroy()
+			end
 			uiSound:Destroy()
 			subPanelBinding.destroy()
 			dimGui:Destroy()

@@ -1,160 +1,130 @@
 --!strict
 -- src/shared/vr/VRHaptics.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart-only (docs/divergences.md "VR support"). Turns driving events into controller vibration. Pure: it produces
--- the amplitude wanted on each logical channel; the client maps channels to HapticService motors (VibrationMotor.
--- LeftHand / RightHand where the device has them, otherwise Small / Large).
-
-local VRTuning = require("./VRTuning")
+-- ported from stk-vr-1.5 (v1.5-vr.1) src/vr/vr_wheel.cpp:L217-L225 (grab / release / detent), L252-L254 (horn) and
+-- L267-L330 (terrain, drift, boost and lock rumble; impacts), src/vr/vr_input.cpp:L260-L280 (intensity setting).
+-- Pure: returns the level of the two controller motors; Roblox has no pulse API, so pulses are timed here.
 
 local VRHaptics = {}
 
-export type Pulse = { amplitude: number, duration: number }
+VRHaptics.LAYER_SECONDS = 0.04
+VRHaptics.GRAB = { amplitude = 0.45, duration = 0.05 }
+VRHaptics.RELEASE = { amplitude = 0.2, duration = 0.035 }
+VRHaptics.DETENT = { amplitude = 0.12, duration = 0.015 }
+VRHaptics.HORN = { amplitude = 0.9, duration = 0.08 }
+VRHaptics.IMPACT_SECONDS = 0.12
+VRHaptics.ROUGH_GAIN = 0.45
+VRHaptics.DRIFT = 0.18
+VRHaptics.DRIFT_READY = 0.15
+VRHaptics.BOOST_START = 0.55
+VRHaptics.BOOST_HOLD = 0.14
+VRHaptics.LOCK = 0.28
 
-export type Channel = "left" | "right"
-
-export type Active = {
-	channel: Channel,
-	amplitude: number,
-	remaining: number,
-	total: number,
+export type Input = {
+	wheelMode: boolean,
+	held: { boolean }, -- [1] left, [2] right hand on the wheel
+	wheelAngle: number,
+	wheelLock: number,
+	roughness: number, -- 0..1
+	drifting: boolean, -- a skid is being built up
+	driftReady: boolean, -- and has earned a boost
+	speedMps: number,
+	boosting: boolean,
+	impact: number, -- 0..1, consumed
+	horn: { boolean }, -- hands that tapped the horn pad this frame
 }
+
+type Pulse = { amplitude: number, left: number }
 
 export type State = {
-	active: { Active },
-	lastSkidTier: number,
-	lastNitro: boolean,
-	lastZipper: boolean,
-	lastItemHit: boolean,
-	lastDriftEngaged: boolean,
-}
-
-export type Frame = {
-	skidTier: number,
-	nitroActive: boolean,
-	zipperTriggered: boolean,
-	driftEngaged: boolean?, -- the drift button just locked a drift in (VRDrift)
-	itemHit: boolean, -- an explosion / squash / plunger is on the kart
-	hornLeft: boolean?, -- that hand tapped the horn pad this frame
-	hornRight: boolean?,
-	roughness: number, -- stud / s of suspension travel
-	landingSpeed: number, -- > 0 on the frame of a landing
-	wheelDetents: number, -- detent clicks crossed this frame (signed)
-	leftOnWheel: boolean,
-	rightOnWheel: boolean,
+	clock: number,
+	layer: { number },
+	pulses: { { Pulse } },
+	wasHeld: { boolean },
+	wasBoosting: boolean,
+	lastTickAngle: number,
 }
 
 function VRHaptics.new(): State
 	return {
-		active = {},
-		lastSkidTier = 0,
-		lastNitro = false,
-		lastZipper = false,
-		lastItemHit = false,
-		lastDriftEngaged = false,
+		clock = 0,
+		layer = { 0, 0 },
+		pulses = { {}, {} },
+		wasHeld = { false, false },
+		wasBoosting = false,
+		lastTickAngle = 0,
 	}
 end
 
 function VRHaptics.reset(state: State)
-	table.clear(state.active)
-	state.lastSkidTier = 0
-	state.lastNitro = false
-	state.lastZipper = false
-	state.lastItemHit = false
-	state.lastDriftEngaged = false
+	local fresh = VRHaptics.new() :: any
+	for key, value in fresh do
+		(state :: any)[key] = value
+	end
 end
 
-local function push(state: State, channel: Channel, pulse: Pulse, scale: number?)
-	table.insert(state.active, {
-		channel = channel,
-		amplitude = math.clamp(pulse.amplitude * (scale or 1), 0, 1),
-		remaining = pulse.duration,
-		total = pulse.duration,
-	})
+local function pulse(state: State, hand: number, amplitude: number, duration: number)
+	table.insert(state.pulses[hand], { amplitude = amplitude, left = duration })
 end
 
-local function pushBoth(state: State, pulse: Pulse)
-	push(state, "left", pulse)
-	push(state, "right", pulse)
-end
-
--- Advance one frame. Returns the amplitude (0..1) for the left and right controller. `enabled == false` clears every
--- pulse and returns zeros (Options > VR > Haptics).
-function VRHaptics.step(state: State, frame: Frame, dt: number, enabled: boolean): (number, number)
-	if not enabled then
-		VRHaptics.reset(state)
-		return 0, 0
-	end
-
-	-- Edge events.
-	if frame.skidTier > state.lastSkidTier and frame.skidTier >= 1 then
-		local tier = VRTuning.HAPTIC_DRIFT_TIER[math.min(frame.skidTier, #VRTuning.HAPTIC_DRIFT_TIER)]
-		pushBoth(state, tier)
-	end
-	state.lastSkidTier = frame.skidTier
-	if frame.nitroActive and not state.lastNitro then
-		pushBoth(state, VRTuning.HAPTIC_NITRO_START)
-	end
-	state.lastNitro = frame.nitroActive
-	if frame.zipperTriggered and not state.lastZipper then
-		pushBoth(state, VRTuning.HAPTIC_ZIPPER)
-	end
-	state.lastZipper = frame.zipperTriggered
-	if frame.itemHit and not state.lastItemHit then
-		pushBoth(state, VRTuning.HAPTIC_ITEM_HIT)
-	end
-	state.lastItemHit = frame.itemHit
-	local engaged = frame.driftEngaged == true
-	if engaged and not state.lastDriftEngaged then
-		push(state, "right", VRTuning.HAPTIC_DRIFT_LOCK) -- the drift button is on the right controller
-	end
-	state.lastDriftEngaged = engaged
-	if frame.hornLeft then
-		push(state, "left", VRTuning.HAPTIC_HORN)
-	end
-	if frame.hornRight then
-		push(state, "right", VRTuning.HAPTIC_HORN)
-	end
-	if frame.landingSpeed > 0.5 then
-		local scale = math.clamp(frame.landingSpeed / 8, 0.3, 1)
-		pushBoth(
-			state,
-			{ amplitude = VRTuning.HAPTIC_LANDING.amplitude * scale, duration = VRTuning.HAPTIC_LANDING.duration }
-		)
-	end
-	if frame.wheelDetents ~= 0 then
-		-- Only the hands on the wheel feel its clicks.
-		if frame.leftOnWheel then
-			push(state, "left", VRTuning.HAPTIC_WHEEL_DETENT)
+-- Returns the left and right motor levels for this frame.
+function VRHaptics.step(state: State, input: Input, dt: number, intensity: number): (number, number)
+	for h = 1, 2 do
+		if input.held[h] ~= state.wasHeld[h] then
+			local p = if input.held[h] then VRHaptics.GRAB else VRHaptics.RELEASE
+			pulse(state, h, p.amplitude, p.duration)
+			state.wasHeld[h] = input.held[h]
 		end
-		if frame.rightOnWheel then
-			push(state, "right", VRTuning.HAPTIC_WHEEL_DETENT)
+		if input.horn[h] then
+			pulse(state, h, VRHaptics.HORN.amplitude, VRHaptics.HORN.duration)
+		end
+		if input.impact > 0.05 then
+			pulse(state, h, 0.35 + 0.65 * input.impact, VRHaptics.IMPACT_SECONDS)
 		end
 	end
-
-	-- Continuous layers.
-	local rough = math.min(frame.roughness * VRTuning.HAPTIC_ROUGH_GAIN, VRTuning.HAPTIC_ROUGH_MAX)
-	local hold = if frame.nitroActive then VRTuning.HAPTIC_NITRO_HOLD else 0
-	local left, right = math.max(rough, hold), math.max(rough, hold)
-
-	-- Decay the pulses (linear fade-out) and fold the strongest per channel.
-	local i = 1
-	while i <= #state.active do
-		local p = state.active[i]
-		p.remaining -= dt
-		if p.remaining <= 0 then
-			table.remove(state.active, i)
-		else
-			local level = p.amplitude * (p.remaining / p.total)
-			if p.channel == "left" then
-				left = math.max(left, level)
-			else
-				right = math.max(right, level)
+	if (input.held[1] or input.held[2]) and math.abs(input.wheelAngle - state.lastTickAngle) >= 30 then
+		state.lastTickAngle = input.wheelAngle
+		for h = 1, 2 do
+			if input.held[h] then
+				pulse(state, h, VRHaptics.DETENT.amplitude, VRHaptics.DETENT.duration)
 			end
-			i += 1
 		end
 	end
-	return math.clamp(left, 0, 1), math.clamp(right, 0, 1)
+
+	-- continuous layer, refreshed ~25 times per second; hands holding the wheel feel the wheel
+	state.clock += dt
+	if state.clock >= VRHaptics.LAYER_SECONDS then
+		state.clock = 0
+		local amp = VRHaptics.ROUGH_GAIN * input.roughness
+		if input.drifting and input.speedMps > 4 then
+			amp = math.max(amp, VRHaptics.DRIFT + (if input.driftReady then VRHaptics.DRIFT_READY else 0))
+		end
+		if input.boosting then
+			amp = math.max(amp, if state.wasBoosting then VRHaptics.BOOST_HOLD else VRHaptics.BOOST_START)
+		end
+		state.wasBoosting = input.boosting
+		if input.wheelMode and math.abs(input.wheelAngle) >= input.wheelLock - 2 then
+			amp = math.max(amp, VRHaptics.LOCK)
+		end
+		for h = 1, 2 do
+			state.layer[h] = if not input.wheelMode or input.held[h] then amp else 0
+		end
+	end
+
+	local out = { 0, 0 }
+	for h = 1, 2 do
+		local level = state.layer[h]
+		local list = state.pulses[h]
+		for i = #list, 1, -1 do
+			level = math.max(level, list[i].amplitude)
+			list[i].left -= dt
+			if list[i].left <= 0 then
+				table.remove(list, i)
+			end
+		end
+		out[h] = math.clamp(level * intensity, 0, 1)
+	end
+	return out[1], out[2]
 end
 
 return VRHaptics

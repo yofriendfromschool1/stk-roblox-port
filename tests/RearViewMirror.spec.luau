@@ -1,14 +1,11 @@
 --!strict
 -- tests/RearViewMirror.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart floating VR rear-view mirror (docs/divergences.md "Rear-view mirror"): where it floats, who gets it, the
--- rear camera, the Rear-View Mirror setting and the update throttle / proxy cleanup. Pure modules only: the Roblox
--- glue (SurfaceGui / ViewportFrame) is checked in Studio.
+-- The VR mirrors' shared maths (rear camera, flip, range, throttle, proxy cleanup) and their client source. Their
+-- placement is in VROverhaul.spec. The Roblox glue (SurfaceGui / ViewportFrame) is checked in Studio.
 
 local fs = require("@lune/fs")
 local RearViewMirrorMath = require("../src/shared/kart/RearViewMirrorMath")
-local RearViewMirrorRules = require("../src/shared/kart/RearViewMirrorRules")
-local SettingsSchema = require("../src/shared/settings/SettingsSchema")
 
 local function near(actual: number, expected: number, eps: number, msg: string)
 	if math.abs(actual - expected) > eps then
@@ -16,90 +13,30 @@ local function near(actual: number, expected: number, eps: number, msg: string)
 	end
 end
 
--- Tux's cockpit: eye anchor 0.8 up, a little behind the kart's middle (kart-local, -Z forward).
-local SEAT = { x = 0, y = 0.8, z = 0.1 }
-
 return {
 	{
-		name = "floating mirror: compact 0.32 x 0.11 at HeadScale 0.3, in front of and above the eye, no stalk",
+		name = "mirror client source: SurfaceGui in PlayerGui, explicit camera, local-only, karts carry no mirror",
 		fn = function()
-			local p = RearViewMirrorRules.floatingPlacement(SEAT, 0.30)
-			near(p.width, 0.32, 1e-9, "width")
-			near(p.height, 0.11, 1e-9, "height")
-			near(p.pos.x, SEAT.x, 1e-9, "centred on the driver")
-			assert(p.pos.z < SEAT.z - 0.5, "well ahead of the eye")
-			assert(p.pos.y > SEAT.y + 0.2, "above the level gaze")
-			near(p.look.x * p.look.x + p.look.y * p.look.y + p.look.z * p.look.z, 1, 1e-9, "unit look")
-			assert(p.look.y > 0 and p.look.z < 0, "the glass is up and forward of the eye")
-			-- Top-centre of the view, out of the road sightline: clearly above the horizon, not at the horizon.
-			local elevation = RearViewMirrorRules.elevationDeg(SEAT, 0.30)
-			assert(elevation >= 15 and elevation <= 40, "above the upper horizon: " .. elevation)
-			-- Nothing but the glass is described: there is no housing / stalk / anchor field at all.
-			for key in p :: any do
-				assert(key == "pos" or key == "look" or key == "width" or key == "height", "unexpected field " .. key)
+			local source = fs.readFile("src/client/vr/VRMirrors.lua")
+			for _, needle in
+				{
+					"gui.Parent = playerGui",
+					"gui.Adornee = part",
+					"gui.LightInfluence = 0",
+					"Enum.SurfaceGuiSizingMode.FixedSize",
+					"viewport.CurrentCamera = camera",
+					"Ambient",
+					"LightColor",
+					"BUILD_PARTS_PER_SLICE",
+					"SCAN_PARTS_PER_SLICE",
+					"pair.proxy.CFrame = pair.src.CFrame",
+				}
+			do
+				assert(string.find(source, needle, 1, true) ~= nil, needle)
 			end
-			assert((RearViewMirrorRules :: any).computeMount == nil, "the stalk mount is gone")
-			assert((RearViewMirrorRules :: any).STALK_THICKNESS == nil, "no stalk constant")
-			assert((RearViewMirrorRules :: any).isEligible == nil, "every VR driver gets the mirror, no kart list")
-		end,
-	},
-	{
-		name = "floating mirror scales with HeadScale so it keeps its apparent size",
-		fn = function()
-			local small = RearViewMirrorRules.floatingPlacement(SEAT, 0.22)
-			local big = RearViewMirrorRules.floatingPlacement(SEAT, 0.45)
-			near(small.width, 0.32 * 0.22 / 0.30, 1e-9, "narrow at 0.22")
-			near(big.width, 0.32 * 0.45 / 0.30, 1e-9, "wide at 0.45")
-			near(
-				RearViewMirrorRules.elevationDeg(SEAT, 0.22),
-				RearViewMirrorRules.elevationDeg(SEAT, 0.45),
-				1e-6,
-				"same angle in the view at any scale"
-			)
-			assert(RearViewMirrorRules.CANVAS_WIDTH == 320 and RearViewMirrorRules.CANVAS_HEIGHT == 112, "Quest canvas")
-		end,
-	},
-	{
-		name = "the mirror exists only for a VR player, whatever the setting says",
-		fn = function()
-			for _, mode in { "on", "vr_only" } do
-				assert(RearViewMirrorRules.isLiveFeedActive(mode :: any, true), mode .. " + headset = live")
-				assert(
-					not RearViewMirrorRules.isLiveFeedActive(mode :: any, false),
-					mode .. " without a headset = none"
-				)
-			end
-			assert(not RearViewMirrorRules.isLiveFeedActive("off", true), "Off removes it in VR too")
-			assert(not RearViewMirrorRules.isLiveFeedActive("off", false), "Off")
-		end,
-	},
-	{
-		name = "mirror client source: SurfaceGui in PlayerGui with an Adornee, explicit camera, no stalk, local-only",
-		fn = function()
-			local source = fs.readFile("src/client/kart/RearViewMirror.lua")
-			assert(string.find(source, "gui.Parent = playerGui", 1, true) ~= nil, "SurfaceGui lives in PlayerGui")
-			assert(string.find(source, "gui.Adornee = glass", 1, true) ~= nil, "Adornee = glass part")
-			assert(string.find(source, "gui.LightInfluence = 0", 1, true) ~= nil, "LightInfluence 0")
-			assert(string.find(source, "Enum.SurfaceGuiSizingMode.FixedSize", 1, true) ~= nil, "FixedSize")
-			assert(string.find(source, "viewport.CurrentCamera = camera", 1, true) ~= nil, "explicit camera")
-			assert(
-				string.find(source, "Ambient", 1, true) ~= nil and string.find(source, "LightColor", 1, true) ~= nil,
-				"lit"
-			)
-			assert(string.find(source, "gui.Parent = glass", 1, true) == nil, "never parented under Workspace")
-			assert(
-				string.find(string.lower(source), "stalk", 1, true) == nil
-					or string.find(source, "no stalk", 1, true) ~= nil,
-				"no stalk"
-			)
-			assert(string.find(source, 'Instance.new("MirrorStalk")', 1, true) == nil, "no stalk part")
-			assert(string.find(source, "attachHousing", 1, true) == nil, "no kart-attached housing")
-			assert(
-				string.find(source, "RearViewMirrorRules.isLiveFeedActive(mode, vrActive)", 1, true) ~= nil,
-				"VR gate"
-			)
+			assert(string.find(source, "Motor6D", 1, true) == nil, "stand-ins are posed by CFrame, not by joints")
 			local presentation = fs.readFile("src/client/kart/KartPresentation.lua")
-			assert(string.find(presentation, "RearViewMirror", 1, true) == nil, "karts never carry a mirror part")
+			assert(string.find(presentation, "VRMirrors", 1, true) == nil, "karts never carry a mirror part")
 		end,
 	},
 	{
@@ -264,38 +201,6 @@ return {
 		end,
 	},
 	{
-		name = "toggling the mode or the headset mid-race builds and tears down the feed without leaks",
-		fn = function()
-			local worldModels = 0
-			local active = false
-			local function apply(mode: SettingsSchema.RearViewMirrorMode, vr: boolean)
-				local want = RearViewMirrorRules.isLiveFeedActive(mode, vr)
-				if want and not active then
-					worldModels += 1
-					active = true
-				elseif not want and active then
-					worldModels -= 1
-					active = false
-				end
-			end
-			for _ = 1, 40 do
-				apply("on", true)
-				assert(worldModels == 1, "on + headset = live feed")
-				apply("on", true) -- a steady frame does not rebuild
-				assert(worldModels == 1, "idempotent")
-				apply("off", true)
-				assert(worldModels == 0, "off tears it down")
-				apply("on", false)
-				assert(worldModels == 0, "no headset: never built")
-				apply("vr_only", true)
-				assert(worldModels == 1, "VR Only with a headset is live")
-				apply("vr_only", false)
-				assert(worldModels == 0, "headset removed")
-			end
-			assert(worldModels == 0 and not active, "no WorldModel left after 40 toggle cycles")
-		end,
-	},
-	{
 		name = "track proxy drops collision, invisible and tiny parts",
 		fn = function()
 			assert(RearViewMirrorMath.keepTrackPart(0, 12, false), "a road piece")
@@ -303,48 +208,6 @@ return {
 			assert(not RearViewMirrorMath.keepTrackPart(1, 12, false), "invisible")
 			assert(not RearViewMirrorMath.keepTrackPart(0, 0.1, false), "tiny decal-sized part")
 			assert(not RearViewMirrorMath.keepTrackPart(0, 1.5, false), "small scenery detail")
-		end,
-	},
-	{
-		name = "Rear-View Mirror setting defaults to On and persists each mode",
-		fn = function()
-			assert(SettingsSchema.defaults().graphics.rearViewMirror == "on", "default On")
-			for _, mode in SettingsSchema.REAR_VIEW_MIRROR_ORDER do
-				local saved = SettingsSchema.sanitize({ graphics = { rearViewMirror = mode } })
-				assert(saved.graphics.rearViewMirror == mode, "kept " .. mode)
-				assert(
-					SettingsSchema.sanitize(saved).graphics.rearViewMirror == mode,
-					"stable on the next load: " .. mode
-				)
-			end
-			assert(
-				SettingsSchema.sanitize({ graphics = { rearViewMirror = "sideways" } }).graphics.rearViewMirror == "on",
-				"junk"
-			)
-			assert(
-				SettingsSchema.sanitize({ graphics = { rearViewMirror = 3 } }).graphics.rearViewMirror == "on",
-				"wrong type"
-			)
-			assert(SettingsSchema.sanitize({}).graphics.rearViewMirror == "on", "missing -> default")
-			assert(SettingsSchema.getRearViewMirrorLabel("on") == "On", "label")
-			assert(SettingsSchema.getRearViewMirrorLabel("vr_only") == "VR Only", "label")
-			assert(SettingsSchema.getRearViewMirrorLabel("off") == "Off", "label")
-		end,
-	},
-	{
-		name = "graphics presets leave the mirror choice alone",
-		fn = function()
-			local off = SettingsSchema.defaultGraphics()
-			off.rearViewMirror = "off"
-			for level = 1, SettingsSchema.GFX_LEVEL_COUNT do
-				assert(SettingsSchema.applyGfxLevel(off, level).rearViewMirror == "off", "level " .. level)
-			end
-			local vrOnly = SettingsSchema.defaultGraphics()
-			vrOnly.rearViewMirror = "vr_only"
-			assert(
-				SettingsSchema.matchGfxLevel(vrOnly) == SettingsSchema.matchGfxLevel(SettingsSchema.defaultGraphics()),
-				"not a preset field"
-			)
 		end,
 	},
 }

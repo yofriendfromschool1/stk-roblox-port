@@ -12,7 +12,7 @@ local ClientSettingsState = require("../ClientSettingsState")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinWidgets = require("./SkinWidgets")
 local TouchControls = require("../TouchControls")
-local VRSession = require("../vr/VRSession")
+local VRSettingsPanel = require("./VRSettingsPanel")
 
 export type Panel = {
 	root: Frame,
@@ -324,28 +324,6 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		makeControlLabel(row, entry.label, CONTROL_WIDTH + 24)
 	end
 
-	-- OpenKart-only floating VR rear-view mirror (docs/divergences.md "Rear-view mirror"): VR page only; flat-screen
-	-- players never get a mirror.
-	local mirrorSpinners: { SkinWidgets.Spinner } = {}
-	local function addMirrorSpinner(row: Frame, name: string)
-		local spinner = SkinWidgets.makeSpinner(
-			row,
-			name,
-			UDim2.fromOffset(8, 2),
-			UDim2.fromOffset(CONTROL_WIDTH, 36),
-			false,
-			trackConn,
-			function(step)
-				ClientSettingsState.update(function(s)
-					s.graphics.rearViewMirror =
-						stepInList(SettingsSchema.REAR_VIEW_MIRROR_ORDER, s.graphics.rearViewMirror, step) :: any
-				end)
-			end
-		)
-		makeControlLabel(row, "Rear-View Mirror", CONTROL_WIDTH + 24)
-		table.insert(mirrorSpinners, spinner)
-	end
-
 	local persistNote = makeRowLabel(makeRow(videoPage, 5, 28), "Persistence: Checking...", 0, 18, "EmphasisText")
 	persistNote.Size = UDim2.new(1, -36, 1, 0)
 
@@ -467,83 +445,12 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end)
 	end)
 
-	-- 5) VR page (OpenKart-only; docs/divergences.md "VR support")
+	-- 5) VR page: stk-vr-1.5's VR settings screen (VRSettingsPanel)
 	local vrPage = makePage(pages.vr, "VrScroll")
-	local vrNote = makeRowLabel(makeRow(vrPage, 1, 44), "Applies while a VR headset is in use.", 0, 18, "EmphasisText")
-	vrNote.Size = UDim2.new(1, -36, 0, 40)
-	vrNote.TextWrapped = true
-	local vrSteerRow = makeRow(vrPage, 2)
-	local vrSteerSpinner = SkinWidgets.makeSpinner(
-		vrSteerRow,
-		"VrSteeringMode",
-		UDim2.fromOffset(8, 2),
-		UDim2.fromOffset(CONTROL_WIDTH + 40, 36),
-		false,
-		trackConn,
-		function(step)
-			ClientSettingsState.update(function(s)
-				s.vr.steeringMode = stepInList(SettingsSchema.VR_STEERING_ORDER, s.vr.steeringMode, step) :: any
-			end)
-		end
-	)
-	makeControlLabel(vrSteerRow, "VR Steering Mode", CONTROL_WIDTH + 64)
-	local vrHapticsRow = makeRow(vrPage, 3)
-	local vrHapticsCheck = SkinWidgets.makeCheckbox(
-		vrHapticsRow,
-		"VrHapticsToggleBtn",
-		UDim2.fromOffset(18, 4),
-		32,
-		trackConn,
-		function()
-			ClientSettingsState.update(function(s)
-				s.vr.haptics = not s.vr.haptics
-			end)
-		end
-	)
-	makeControlLabel(vrHapticsRow, "VR Haptics", 62)
-	local vrMotionRow = makeRow(vrPage, 4)
-	local vrMotionCheck = SkinWidgets.makeCheckbox(
-		vrMotionRow,
-		"VrCameraMotionToggleBtn",
-		UDim2.fromOffset(18, 4),
-		32,
-		trackConn,
-		function()
-			ClientSettingsState.update(function(s)
-				s.vr.cameraMotion = not s.vr.cameraMotion
-			end)
-		end
-	)
-	makeControlLabel(vrMotionRow, "VR Camera Motion / Bumps (Off = clean 1:1 head tracking)", 62)
-	addMirrorSpinner(makeRow(vrPage, 5), "VrRearViewMirror")
-	local vrScaleRow = makeRow(vrPage, 6)
-	local vrScaleGauge = SkinWidgets.makeSpinner(
-		vrScaleRow,
-		"VrHeadScale",
-		UDim2.fromOffset(8, 2),
-		UDim2.fromOffset(CONTROL_WIDTH, 36),
-		true,
-		trackConn,
-		function(step)
-			ClientSettingsState.update(function(s)
-				s.vr.headScale =
-					SettingsSchema.sanitizeVrHeadScale(s.vr.headScale + step * SettingsSchema.VR_HEAD_SCALE_STEP)
-			end)
-		end
-	)
-	makeControlLabel(vrScaleRow, "VR World Scale (HeadScale)", CONTROL_WIDTH + 24)
-	local vrRecenterRow = makeRow(vrPage, 7)
-	local vrRecenterBtn = ClassicSkin.makeGlassButton(
-		vrRecenterRow,
-		"VrRecenterBtn",
-		"Recenter VR View",
-		UDim2.fromOffset(8, 2),
-		UDim2.fromOffset(CONTROL_WIDTH + 40, 36),
-		trackConn
-	)
-	trackConn(vrRecenterBtn.Activated:Connect(function()
-		VRSession.recenter()
-	end))
+	local vrNote = makeRowLabel(makeRow(vrPage, 1, 28), "Applies while a VR headset is in use.", 0, 18, "EmphasisText")
+	vrNote.Size = UDim2.new(1, -36, 1, 0)
+	local vrSettings = VRSettingsPanel.create(vrPage, trackConn)
+	vrSettings.root.LayoutOrder = 2
 
 	-- 4) Controls page (options_input.stkgui)
 	local inputPage = pages.input
@@ -807,17 +714,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		fovGauge.setText(string.format("%d°", s.ui.fov))
 		fovGauge.setFraction((s.ui.fov - SettingsSchema.FOV_MIN) / (SettingsSchema.FOV_MAX - SettingsSchema.FOV_MIN))
 
-		vrSteerSpinner.setText(SettingsSchema.getVrSteeringLabel(s.vr.steeringMode))
-		vrHapticsCheck.setChecked(s.vr.haptics)
-		vrMotionCheck.setChecked(s.vr.cameraMotion)
-		vrScaleGauge.setText(string.format("%.2f", s.vr.headScale))
-		vrScaleGauge.setFraction(
-			(s.vr.headScale - SettingsSchema.VR_HEAD_SCALE_MIN)
-				/ (SettingsSchema.VR_HEAD_SCALE_MAX - SettingsSchema.VR_HEAD_SCALE_MIN)
-		)
-		for _, spinner in mirrorSpinners do
-			spinner.setText(SettingsSchema.getRearViewMirrorLabel(s.graphics.rearViewMirror))
-		end
+		vrSettings.refresh()
 
 		kbGroup.Visible = (inputDeviceTab == "keyboard")
 		gpGroup.Visible = (inputDeviceTab == "gamepad")

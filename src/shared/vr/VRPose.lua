@@ -2,16 +2,18 @@
 -- src/shared/vr/VRPose.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- OpenKart-only (docs/divergences.md "VR support"). The seated upper-body pose a VR driver replicates: head rotation,
--- both hands (kart-local, relative to the seat anchor). There is deliberately no finger data. There is deliberately no pelvis, leg or root
+-- both hands (kart-local, relative to the seat anchor) and how far each hand is closed (grip and trigger, for the
+-- driver's finger bones). There is deliberately no pelvis, leg or root
 -- field: whatever a client sends, the receiver keeps the hips and legs where the kart animation puts them.
 --
--- Wire format (UnreliableRemoteEvent "VrPose", 33 bytes, little endian):
+-- Wire format (UnreliableRemoteEvent "VrPose", 37 bytes, little endian):
 --   u8  flags   bit0 head, bit1 left hand, bit2 right hand, bit3 left on wheel, bit4 right on wheel
 --   i16 x3      head yaw, pitch, roll (degrees * 100), kart-local YXZ
 --   per hand (left, then right):
 --     i16 x3    position x, y, z relative to the seat anchor (studs * 1000)
 --     i16 x3    rotation yaw, pitch, roll (degrees * 100), kart-local YXZ
 --   i16         steering wheel angle (degrees * 100)
+--   u8 x4       left grip, left trigger, right grip, right trigger (0..255)
 
 local VRTuning = require("./VRTuning")
 
@@ -22,6 +24,8 @@ export type Hand = {
 	onWheel: boolean,
 	pos: { number }, -- x, y, z
 	rot: { number }, -- yaw, pitch, roll degrees
+	grip: number, -- 0..1
+	trigger: number, -- 0..1
 }
 
 export type Pose = {
@@ -32,13 +36,7 @@ export type Pose = {
 	wheelDeg: number,
 }
 
-export type Torso = {
-	twistDeg: number,
-	leanDeg: number,
-	sideDeg: number,
-}
-
-VRPose.BYTES = 33
+VRPose.BYTES = 37
 
 local POS_SCALE = 1000
 local ANGLE_SCALE = 100
@@ -62,7 +60,7 @@ local function wrap(v: number): number
 end
 
 function VRPose.newHand(): Hand
-	return { tracked = false, onWheel = false, pos = { 0, 0, 0 }, rot = { 0, 0, 0 } }
+	return { tracked = false, onWheel = false, pos = { 0, 0, 0 }, rot = { 0, 0, 0 }, grip = 0, trigger = 0 }
 end
 
 function VRPose.new(): Pose
@@ -78,6 +76,8 @@ local function sanitizeHand(src: Hand): Hand
 			math.clamp(finite(src.pos[axis] or 0), VRTuning.HAND_BOX_MIN[axis], VRTuning.HAND_BOX_MAX[axis])
 		hand.rot[axis] = wrap(src.rot[axis] or 0)
 	end
+	hand.grip = math.clamp(finite(src.grip or 0), 0, 1)
+	hand.trigger = math.clamp(finite(src.trigger or 0), 0, 1)
 	return hand
 end
 
@@ -92,17 +92,7 @@ function VRPose.sanitize(src: Pose): Pose
 		},
 		left = sanitizeHand(src.left),
 		right = sanitizeHand(src.right),
-		wheelDeg = clampAngle(src.wheelDeg, VRTuning.WHEEL_LOCK_DEG),
-	}
-end
-
--- Torso follows part of the head's turn and tilt and never leaves the seat: the pelvis is not driven at all.
-function VRPose.torsoFor(pose: Pose): Torso
-	local follow = VRTuning.TORSO_FOLLOW
-	return {
-		twistDeg = math.clamp(pose.head[1] * follow, -VRTuning.TORSO_TWIST_LIMIT_DEG, VRTuning.TORSO_TWIST_LIMIT_DEG),
-		leanDeg = math.clamp(pose.head[2] * follow, -VRTuning.TORSO_LEAN_LIMIT_DEG, VRTuning.TORSO_LEAN_LIMIT_DEG),
-		sideDeg = math.clamp(pose.head[3] * follow, -VRTuning.TORSO_LEAN_LIMIT_DEG, VRTuning.TORSO_LEAN_LIMIT_DEG),
+		wheelDeg = clampAngle(src.wheelDeg, VRTuning.WHEEL_MAX_DEG),
 	}
 end
 
@@ -166,6 +156,12 @@ function VRPose.encode(src: Pose): buffer
 	offset = writeHand(buf, offset, pose.left)
 	offset = writeHand(buf, offset, pose.right)
 	buffer.writei16(buf, offset, toI16(pose.wheelDeg, ANGLE_SCALE))
+	offset += 2
+	for _, hand in { pose.left, pose.right } do
+		buffer.writeu8(buf, offset, math.floor(hand.grip * 255 + 0.5))
+		buffer.writeu8(buf, offset + 1, math.floor(hand.trigger * 255 + 0.5))
+		offset += 2
+	end
 	return buf
 end
 
@@ -186,7 +182,40 @@ function VRPose.decode(raw: any): Pose?
 	pose.left, offset = readHand(buf, offset, bit32.band(flags, 2) ~= 0, bit32.band(flags, 8) ~= 0)
 	pose.right, offset = readHand(buf, offset, bit32.band(flags, 4) ~= 0, bit32.band(flags, 16) ~= 0)
 	pose.wheelDeg = buffer.readi16(buf, offset) / ANGLE_SCALE
+	offset += 2
+	for _, hand in { pose.left, pose.right } do
+		hand.grip = buffer.readu8(buf, offset) / 255
+		hand.trigger = buffer.readu8(buf, offset + 1) / 255
+		offset += 2
+	end
 	return VRPose.sanitize(pose)
+end
+
+-- A remote driver's pose moves towards the newest packet so 25 Hz updates do not judder. `alpha` = 0..1.
+function VRPose.blend(from: Pose, to: Pose, alpha: number): Pose
+	local t = math.clamp(finite(alpha), 0, 1)
+	local function angle(a: number, b: number): number
+		return wrap(a + wrap(b - a) * t)
+	end
+	local function hand(a: Hand, b: Hand): Hand
+		local out = VRPose.newHand()
+		out.tracked, out.onWheel = b.tracked, b.onWheel
+		for i = 1, 3 do
+			out.pos[i] = if a.tracked then a.pos[i] + (b.pos[i] - a.pos[i]) * t else b.pos[i]
+			out.rot[i] = if a.tracked then angle(a.rot[i], b.rot[i]) else b.rot[i]
+		end
+		out.grip = a.grip + (b.grip - a.grip) * t
+		out.trigger = a.trigger + (b.trigger - a.trigger) * t
+		return out
+	end
+	local out = VRPose.new()
+	out.headTracked = to.headTracked
+	for i = 1, 3 do
+		out.head[i] = if from.headTracked then angle(from.head[i], to.head[i]) else to.head[i]
+	end
+	out.left, out.right = hand(from.left, to.left), hand(from.right, to.right)
+	out.wheelDeg = from.wheelDeg + (to.wheelDeg - from.wheelDeg) * t
+	return out
 end
 
 -- Server rate limit: should a packet arriving at `now` (seconds) be accepted after one at `lastAt`?
@@ -216,6 +245,10 @@ function VRPose.differs(a: Pose, b: Pose): boolean
 		or far(a.left.rot, b.left.rot, 0.6)
 		or far(a.right.rot, b.right.rot, 0.6)
 		or math.abs(a.wheelDeg - b.wheelDeg) > 0.4
+		or math.abs(a.left.grip - b.left.grip) > 0.05
+		or math.abs(a.right.grip - b.right.grip) > 0.05
+		or math.abs(a.left.trigger - b.left.trigger) > 0.05
+		or math.abs(a.right.trigger - b.right.trigger) > 0.05
 end
 
 return VRPose

@@ -3,6 +3,7 @@
 -- Ported from data/gui/screens/options/options_{video,audio,ui,input}.stkgui & src/config/user_config.hpp (STK 1.5).
 
 local KartTuning = require("../KartTuning")
+local VRSettingsModel = require("../vr/VRSettingsModel")
 
 export type CameraPreset = "Standard" | "Drone" -- user_config.hpp:L1085-L1164
 export type SkinName = "Classic" | "Cartoon"
@@ -43,10 +44,6 @@ export type TouchSettings = {
 
 -- STK video settings that Roblox can honour (options_screen_video.cpp:L45-L99,
 -- custom_video_settings.cpp:L180-L260). Omitted upstream fields: docs/divergences.md.
--- OpenKart-only physical rear-view mirror (docs/divergences.md "Rear-view mirror"): On = live feed everywhere,
--- VR Only = live feed only while a headset is in use, Off = static glass (no viewport, no per-frame cost).
-export type RearViewMirrorMode = "on" | "vr_only" | "off"
-
 export type GraphicsSettings = {
 	gfxLevel: number, -- 1..7, 0 = "Custom" (derived by matchGfxLevel)
 	dynamicLights: boolean, -- "Advanced pipeline (lights, etc.)"; gates every effect below
@@ -61,7 +58,6 @@ export type GraphicsSettings = {
 	geometryDetail: number, -- 0..5 Very Low .. Ultra
 	kartHighlight: boolean, -- OpenKart-only kart rim outline; not part of the effects presets
 	kartAnimations: boolean, -- OpenKart-only: driver / steering Bone animation; independent of the effects presets
-	rearViewMirror: RearViewMirrorMode, -- OpenKart-only; independent of the effects presets
 }
 
 export type GfxPreset = {
@@ -76,15 +72,8 @@ export type GfxPreset = {
 	geometryDetail: number,
 }
 
--- OpenKart-only VR options (docs/divergences.md "VR support"); STK has no VR mode.
-export type VrSteeringMode = "both" | "wheel" | "stick"
-
-export type VrSettings = {
-	steeringMode: VrSteeringMode, -- Both / Wheel Grab / Thumbstick
-	haptics: boolean, -- controller vibration
-	cameraMotion: boolean, -- cockpit bumps / tilt; off = clean 1:1 head tracking
-	headScale: number, -- Camera.HeadScale while driving: VR_HEAD_SCALE_MIN..MAX (0.30 = 1 stud ~ 1 m kart scale)
-}
+-- VR options, with stk-vr-1.5's parameter names, ranges and defaults (VRSettingsModel).
+export type VrSettings = VRSettingsModel.VrSettings
 
 export type UserSettings = {
 	version: number,
@@ -138,18 +127,6 @@ local VALID_SKIN_VARIANTS: { [string]: boolean } = {
 	Forest = true,
 	Ocean = true,
 	Ruby = true,
-}
-
-local VALID_REAR_VIEW_MIRROR: { [string]: boolean } = {
-	on = true,
-	vr_only = true,
-	off = true,
-}
-
-local VALID_VR_STEERING: { [string]: boolean } = {
-	both = true,
-	wheel = true,
-	stick = true,
 }
 
 local VALID_TOUCH_CONTROLS: { [string]: boolean } = {
@@ -328,25 +305,6 @@ SettingsSchema.VERSION = 3
 SettingsSchema.FOV_MIN = 60
 SettingsSchema.FOV_MAX = 110
 SettingsSchema.FOV_STEP = 5
-
--- VR Camera.HeadScale range exposed in Options -> VR (OpenKart-only; docs/divergences.md "VR support").
-SettingsSchema.VR_HEAD_SCALE_MIN = 0.22
-SettingsSchema.VR_HEAD_SCALE_MAX = 0.45
-SettingsSchema.VR_HEAD_SCALE_DEFAULT = 0.30
-SettingsSchema.VR_HEAD_SCALE_STEP = 0.01
-
-function SettingsSchema.sanitizeVrHeadScale(value: any): number
-	if type(value) ~= "number" or value ~= value then
-		return SettingsSchema.VR_HEAD_SCALE_DEFAULT
-	end
-	local step = SettingsSchema.VR_HEAD_SCALE_STEP
-	local snapped = math.floor(value / step + 0.5) * step
-	return math.clamp(
-		math.floor(snapped * 100 + 0.5) / 100,
-		SettingsSchema.VR_HEAD_SCALE_MIN,
-		SettingsSchema.VR_HEAD_SCALE_MAX
-	)
-end
 SettingsSchema.FOV_DEFAULT = 70
 local ROBLOX_MAX_FOV = 120
 
@@ -424,7 +382,6 @@ function SettingsSchema.defaultGraphics(): GraphicsSettings
 		geometryDetail = 0,
 		kartHighlight = false,
 		kartAnimations = true, -- on at the default (High) level; low-end devices can switch it off independently
-		rearViewMirror = "on",
 	}
 	copyPresetInto(gfx, SettingsSchema.DEFAULT_GFX_LEVEL)
 	return gfx
@@ -489,12 +446,7 @@ function SettingsSchema.defaults(): UserSettings
 				controls = "steering_wheel",
 			},
 		},
-		vr = {
-			steeringMode = "both",
-			haptics = true,
-			cameraMotion = true,
-			headScale = SettingsSchema.VR_HEAD_SCALE_DEFAULT,
-		},
+		vr = VRSettingsModel.defaults(),
 	}
 end
 
@@ -579,9 +531,6 @@ local function readGraphics(out: GraphicsSettings, gfx: any): ()
 	out.geometryDetail = clampInt(gfx.geometryDetail, 0, 5, out.geometryDetail)
 	out.kartHighlight = readBool(gfx.kartHighlight, out.kartHighlight)
 	out.kartAnimations = readBool(gfx.kartAnimations, out.kartAnimations)
-	if type(gfx.rearViewMirror) == "string" and VALID_REAR_VIEW_MIRROR[gfx.rearViewMirror] then
-		out.rearViewMirror = gfx.rearViewMirror :: RearViewMirrorMode
-	end
 	normalizeGraphics(out)
 end
 
@@ -666,18 +615,13 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		end
 	end
 
-	local vr = raw.vr
-	if type(vr) == "table" then
-		if type(vr.steeringMode) == "string" and VALID_VR_STEERING[vr.steeringMode] then
-			out.vr.steeringMode = vr.steeringMode :: VrSteeringMode
+	out.vr = VRSettingsModel.sanitize(raw.vr)
+	-- The single mirror's "Off" (a graphics option before the VR settings mirrored stk-vr-1.5) means no mirrors.
+	local graphics = raw.graphics
+	if type(graphics) == "table" and graphics.rearViewMirror == "off" then
+		if type(raw.vr) ~= "table" or raw.vr.vr_config_version == nil then
+			out.vr.vr_mirrors = 0
 		end
-		if type(vr.haptics) == "boolean" then
-			out.vr.haptics = vr.haptics
-		end
-		if type(vr.cameraMotion) == "boolean" then
-			out.vr.cameraMotion = vr.cameraMotion
-		end
-		out.vr.headScale = SettingsSchema.sanitizeVrHeadScale(vr.headScale)
 	end
 
 	return out
@@ -824,20 +768,6 @@ function SettingsSchema.nextTouchControls(
 		end
 	end
 	return "steering_wheel"
-end
-
-local VR_STEERING_LABELS: { [string]: string } = { both = "Both", wheel = "Wheel Grab", stick = "Thumbstick" }
-SettingsSchema.VR_STEERING_ORDER = { "both", "wheel", "stick" } :: { VrSteeringMode }
-
-local REAR_VIEW_MIRROR_LABELS: { [string]: string } = { on = "On", vr_only = "VR Only", off = "Off" }
-SettingsSchema.REAR_VIEW_MIRROR_ORDER = { "on", "vr_only", "off" } :: { RearViewMirrorMode }
-
-function SettingsSchema.getRearViewMirrorLabel(mode: RearViewMirrorMode): string
-	return REAR_VIEW_MIRROR_LABELS[mode] or REAR_VIEW_MIRROR_LABELS.on
-end
-
-function SettingsSchema.getVrSteeringLabel(mode: VrSteeringMode): string
-	return VR_STEERING_LABELS[mode] or VR_STEERING_LABELS.both
 end
 
 function SettingsSchema.getTouchControlsLabel(mode: TouchControlsMode): string

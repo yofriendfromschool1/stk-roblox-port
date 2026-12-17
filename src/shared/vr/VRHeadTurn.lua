@@ -4,6 +4,8 @@
 -- OpenKart-only (STK has no VR; docs/divergences.md "VR support"). Physical look-back: when the driver turns their real
 -- head behind them, items fire / drop backwards exactly as if the Look Back button were held (kart.cpp look-back
 -- semantics: powerup.cpp:L318-L386 drops bubblegum, flyable.cpp:L63-L98 aims backwards).
+-- Threshold ("Rear fire angle") and hysteresis ported from stk-vr-1.5 (v1.5-vr.1) src/vr/vr_camera.cpp:L225-L232 and
+-- src/vr/vr_camera.hpp:L60-L61.
 
 local VRTuning = require("./VRTuning")
 
@@ -33,13 +35,13 @@ function VRHeadTurn.horizontalAngleDeg(kartForward: Vec3, hmdLook: Vec3): number
 	return math.deg(math.acos(math.clamp(dot, -1, 1)))
 end
 
--- Stateless threshold used by the spec: >= 105 degrees is "looking back".
-function VRHeadTurn.isBeyondThreshold(yawDeg: number): boolean
-	return yawDeg >= VRTuning.LOOK_BACK_ENTER_DEG
+-- Stateless threshold: at or beyond the "Rear fire angle" is "looking back".
+function VRHeadTurn.isBeyondThreshold(yawDeg: number, enterDeg: number?): boolean
+	return yawDeg >= (enterDeg or VRTuning.LOOK_BACK_ENTER_DEG)
 end
 
 -- Advance the flag with hysteresis. A heading that cannot be measured keeps the previous flag.
-function VRHeadTurn.step(state: State, kartForward: Vec3, hmdLook: Vec3?): boolean
+function VRHeadTurn.step(state: State, kartForward: Vec3, hmdLook: Vec3?, enterDeg: number?): boolean
 	if hmdLook == nil then
 		state.lookingBack = false
 		state.yawDeg = 0
@@ -50,11 +52,12 @@ function VRHeadTurn.step(state: State, kartForward: Vec3, hmdLook: Vec3?): boole
 		return state.lookingBack
 	end
 	state.yawDeg = yaw
+	local enter = enterDeg or VRTuning.LOOK_BACK_ENTER_DEG
 	if state.lookingBack then
-		if yaw < VRTuning.LOOK_BACK_EXIT_DEG then
+		if yaw < enter - VRTuning.LOOK_BACK_HYSTERESIS_DEG then
 			state.lookingBack = false
 		end
-	elseif VRHeadTurn.isBeyondThreshold(yaw) then
+	elseif VRHeadTurn.isBeyondThreshold(yaw, enter) then
 		state.lookingBack = true
 	end
 	return state.lookingBack

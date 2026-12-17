@@ -77,6 +77,7 @@ export type VrHook = {
 
 export type VrRaw = {
 	stickX: number,
+	stickY: number?,
 	triggerR2: number,
 	triggerL2: number,
 	buttons: { [string]: boolean },
@@ -737,6 +738,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			local axes = if slot ~= nil then readGamepadAxes(UserInputService, slot) else nil
 			vrMapped = vrHook.map({
 				stickX = if axes ~= nil then axes.thumbstick1X else 0,
+				stickY = if axes ~= nil then axes.thumbstick1Y else 0,
 				triggerR2 = if axes ~= nil then axes.triggerR2 else 0,
 				triggerL2 = if axes ~= nil then axes.triggerL2 else 0,
 				buttons = if slot ~= nil then (gamepadButtonsBySlot[slot] or {}) else {},

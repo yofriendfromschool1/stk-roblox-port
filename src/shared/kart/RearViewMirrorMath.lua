@@ -1,9 +1,9 @@
 --!strict
 -- src/shared/kart/RearViewMirrorMath.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- OpenKart-only (docs/divergences.md "Rear-view mirror"). Pure helpers behind the live mirror feed: the rear camera
+-- OpenKart-only (docs/divergences.md "VR support"). Pure helpers behind the live mirror feed: the rear camera
 -- basis, which karts / projectiles are worth drawing, the update throttle and a create/destroy registry that keeps the
--- ViewportFrame proxies from leaking. src/client/kart/RearViewMirror.lua owns the Roblox instances.
+-- ViewportFrame proxies from leaking. src/client/vr/VRMirrors.lua owns the Roblox instances.
 
 local RearViewMirrorMath = {}
 
