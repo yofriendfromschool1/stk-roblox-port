@@ -131,6 +131,7 @@ local suites = {
 	{ name = "RearViewMirror", tests = require("./RearViewMirror.spec") },
 	{ name = "MultiplayerHardening", tests = require("./MultiplayerHardening.spec") },
 	{ name = "UniversalFixes", tests = require("./UniversalFixes.spec") },
+	{ name = "MapFixes", tests = require("./MapFixes.spec") },
 }
 
 local passed = 0

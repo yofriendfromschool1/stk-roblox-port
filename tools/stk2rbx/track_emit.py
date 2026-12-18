@@ -943,6 +943,28 @@ def _uniform_vcolor_tint(sub: SpmSubmeshGeom) -> Optional[list[int]]:
     return [avg_r, avg_g, avg_b]
 
 
+def _has_chromatic_vcolors(sub: SpmSubmeshGeom) -> bool:
+    """True when a submesh carries multi-hue saturated vertex paint (e.g. icy-downhill's hot air balloon)."""
+    vcols = sub.vcolors_srgb
+    if not vcols:
+        return False
+    sat_count = 0
+    hue_buckets: set[int] = set()
+    for r, g, b in vcols:
+        mx = max(r, g, b)
+        mn = min(r, g, b)
+        chroma = mx - mn
+        if chroma >= 150:
+            sat_count += 1
+            if r >= g and r >= b:
+                hue_buckets.add(0 if g < b + 50 else 1)  # red vs orange/yellow
+            elif g >= r and g >= b:
+                hue_buckets.add(2)
+            else:
+                hue_buckets.add(3)
+    return sat_count >= max(1, int(0.2 * len(vcols))) and len(hue_buckets) >= 2
+
+
 def _find_tex_in_dirs(name: str, search_dirs: Sequence[Path]) -> Optional[Path]:
     low = name.lower()
     for folder in search_dirs:
@@ -1087,6 +1109,8 @@ def _export_spm_submeshes(
                 entry["vertex_color_rgb"] = uniform_rgb
             if gradient:
                 entry["vertex_colors"] = True  # painted into the glb (COLOR_0)
+            if _has_chromatic_vcolors(sub):
+                entry["chromatic_vcolors"] = True
             if tint_rgb is not None:
                 entry["vertex_color_tint"] = tint_rgb
             results.append(entry)

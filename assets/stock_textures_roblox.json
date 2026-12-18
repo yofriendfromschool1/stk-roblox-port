@@ -1,0 +1,19 @@
+{
+  "creator_user_id": "7225229891",
+  "decals": {
+    "sea2.jpg": "114761429387043",
+    "stktex_planetEarth_a.png": "130898965597914",
+    "konqi.jpg": "110171336652115",
+    "hd_beach_01_d.png": "77082158090025",
+    "stk_generic_pinkcrystal_a.png": "111534290493436",
+    "gfx_electricArc_a.png": "76164883907847"
+  },
+  "textures": {
+    "sea2.jpg": "rbxassetid://116360107077384",
+    "stktex_planetEarth_a.png": "rbxassetid://85963406030528",
+    "konqi.jpg": "rbxassetid://113602413522501",
+    "hd_beach_01_d.png": "rbxassetid://128961934464230",
+    "stk_generic_pinkcrystal_a.png": "rbxassetid://72956946023904",
+    "gfx_electricArc_a.png": "rbxassetid://72821143187478"
+  }
+}

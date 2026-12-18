@@ -385,7 +385,7 @@ XML_REPAIR_WARNING = "upstream XML repaired: "
 PROP_OMITTED_WARNING = "decorative prop omitted (model missing from pinned stk-assets): "
 # Scenery libraries whose meshes the pinned stk-assets does not ship. Skipped even where upstream makes them solid
 # (the pine trees lose their trunk collision). Every other absent prop must be `ghost` (no collision) to be skipped.
-ABSENT_DECORATIVE_LIBRARIES = frozenset({"stklib_konqi_a", "stklib_pinetree_c"})
+ABSENT_DECORATIVE_LIBRARIES = frozenset({"stklib_pinetree_c"})
 
 _XML_STRAY_DECL_RE = re.compile(r'<\?xml\s+version="[\d.]+"\s*\?>\s*encoding="[\w.-]+"\s*\?>')
 _XML_DECL_RE = re.compile(r"<\?xml\b[^>]*\?>")
@@ -720,6 +720,14 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "marine-remains": lambda key, flags: (
         key in ("sign_backside.jpg", "stk_glasspanel_a.png", "stktex_generic_tilesa.png", "stktex_generic_tilesb.png")
     ),
+    # Invisible curved wall / reset sheets: whole-chunk convex hulls bridged corners and trapped karts in the right lane.
+    "the-valley-of-liquorice": lambda key, flags: (
+        key in ("texture_solid_black_invisible.png", "texture_solid_black_invisible_reset.png")
+    ),
+    # Concave crystal arch, rock arch, and invisible helper planes: convex hulls sealed the arch mouth and snagged karts.
+    "stukroche-bay": lambda key, flags: (
+        key in ("stk_generic_pinkcrystal_a.png", "transparence.png", "stktex_generic_rocka.png")
+    ),
 }
 # Models whose sheets are wound either way, so prism depth goes downwards rather than against the winding.
 ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})
@@ -829,6 +837,101 @@ def _driveline_point(p: dict[str, Any]) -> dict[str, float]:
     return {k: p[k] for k in ("x", "y", "z", "heightMin", "heightMax") if k in p}
 
 
+def subdivide_long_driveline_quads(
+    main_pts: list[dict[str, float]],
+    main_normals: list[dict[str, float]],
+    branches: list[dict[str, Any]],
+    max_len_m: float = 14.0,
+) -> tuple[list[dict[str, float]], list[dict[str, float]], list[dict[str, Any]]]:
+    """Subdivide overly long driveline segments (e.g. yenbas's 170 m post-Turn-1 quad) so AI lookahead stays accurate.
+
+    Remaps every branch's 0-based ``fromQuad`` / ``toQuad`` indices to the subdivided main loop.
+    """
+    n = len(main_pts)
+    if n < 2:
+        return main_pts, main_normals, branches
+
+    def _lerp_norm(a: dict[str, float], b: dict[str, float], t: float) -> dict[str, float]:
+        nx = a["x"] + (b["x"] - a["x"]) * t
+        ny = a["y"] + (b["y"] - a["y"]) * t
+        nz = a["z"] + (b["z"] - a["z"]) * t
+        ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if ln > 1e-6:
+            return {"x": round(nx / ln, 5), "y": round(ny / ln, 5), "z": round(nz / ln, 5)}
+        return {"x": 0.0, "y": 1.0, "z": 0.0}
+
+    new_pts: list[dict[str, float]] = []
+    new_norms: list[dict[str, float]] = []
+    old_to_new: list[int] = [0] * n
+    has_norms = len(main_normals) == n
+    for i in range(n):
+        old_to_new[i] = len(new_pts)
+        a = main_pts[i]
+        b = main_pts[(i + 1) % n]
+        na = main_normals[i] if has_norms else {"x": 0.0, "y": 1.0, "z": 0.0}
+        nb = main_normals[(i + 1) % n] if has_norms else {"x": 0.0, "y": 1.0, "z": 0.0}
+        new_pts.append(a)
+        if has_norms:
+            new_norms.append(na)
+        dx, dy, dz = b["x"] - a["x"], b["y"] - a["y"], b["z"] - a["z"]
+        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if dist > max_len_m:
+            steps = max(2, math.ceil(dist / 10.0))
+            for k in range(1, steps):
+                t = k / steps
+                new_pts.append(
+                    {
+                        "x": round(a["x"] + dx * t, 4),
+                        "y": round(a["y"] + dy * t, 4),
+                        "z": round(a["z"] + dz * t, 4),
+                    }
+                )
+                if has_norms:
+                    new_norms.append(_lerp_norm(na, nb, t))
+
+    new_branches: list[dict[str, Any]] = []
+    for br in branches:
+        bpts: list[dict[str, float]] = br["points"]
+        bnorms: list[dict[str, float]] = br.get("normals", [])
+        b_has_n = len(bnorms) == len(bpts)
+        sb_pts: list[dict[str, float]] = []
+        sb_norms: list[dict[str, float]] = []
+        for i, a in enumerate(bpts):
+            na = bnorms[i] if b_has_n else {"x": 0.0, "y": 1.0, "z": 0.0}
+            sb_pts.append(a)
+            if b_has_n:
+                sb_norms.append(na)
+            if i + 1 < len(bpts):
+                b = bpts[i + 1]
+                nb = bnorms[i + 1] if b_has_n else {"x": 0.0, "y": 1.0, "z": 0.0}
+                dx, dy, dz = b["x"] - a["x"], b["y"] - a["y"], b["z"] - a["z"]
+                dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+                if dist > max_len_m:
+                    steps = max(2, math.ceil(dist / 10.0))
+                    for k in range(1, steps):
+                        t = k / steps
+                        sb_pts.append(
+                            {
+                                "x": round(a["x"] + dx * t, 4),
+                                "y": round(a["y"] + dy * t, 4),
+                                "z": round(a["z"] + dz * t, 4),
+                            }
+                        )
+                        if b_has_n:
+                            sb_norms.append(_lerp_norm(na, nb, t))
+        from_q = int(br["fromQuad"])
+        to_q = int(br["toQuad"])
+        new_branches.append(
+            {
+                "fromQuad": old_to_new[from_q] if 0 <= from_q < n else from_q,
+                "toQuad": old_to_new[to_q] if 0 <= to_q < n else to_q,
+                "points": sb_pts,
+                "normals": sb_norms,
+            }
+        )
+    return new_pts, new_norms, new_branches
+
+
 def report_to_track_data(
     report: dict[str, Any], addon: OnlineAddon, info: Any, music_id: str, env: Optional[dict[str, Any]]
 ) -> dict[str, Any]:
@@ -873,6 +976,14 @@ def report_to_track_data(
         "items": report.get("items", []),
         "cannons": report.get("cannons", []),
     }
+    if data["drivelineQuadCenters"]:
+        data["drivelineQuadCenters"], data["drivelineQuadNormals"], data["drivelineBranches"] = (
+            subdivide_long_driveline_quads(
+                data["drivelineQuadCenters"],
+                data["drivelineQuadNormals"],
+                data["drivelineBranches"],
+            )
+        )
     if report.get("materials"):
         data["materials"] = report["materials"]
     if report.get("trackObjects"):
@@ -1150,6 +1261,16 @@ def load_base_texture_ids(repo_root: Path) -> dict[str, str]:
     stock texture (grass, sand, road...) reuses the verified upload instead of shipping a copy or rendering blank.
     """
     out: dict[str, str] = {}
+    stock_ledger = repo_root / "assets" / "stock_textures_roblox.json"
+    if stock_ledger.is_file():
+        try:
+            doc = json.loads(stock_ledger.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            doc = {}
+        for name, ref in (doc.get("textures") or {}).items():
+            m = re.fullmatch(r"(?:rbxassetid://)?(\d+)", str(ref).strip())
+            if m:
+                out[str(name).lower()] = m.group(1)
     for ledger in sorted((repo_root / "assets" / "tracks").glob("*/roblox_assets.json")):
         try:
             doc = json.loads(ledger.read_text(encoding="utf-8"))
@@ -1468,9 +1589,14 @@ class VisualContext:
             attrs["Zipper"] = True  # AddonClient glows the pad (the stock gloss map "ziplight" has no Roblox slot)
         tex_lower = (tex_name or "").lower()
         is_emissive_tex = any(k in tex_lower for k in ("lava", "magma", "fire", "flame", "ember"))
-        if is_emissive_tex or sp.get("forcedbloom") or sp.get("glow"):
+        is_additive_fx = (shader == "additive") or any(k in tex_lower for k in ("beam", "electric", "arc"))
+        if is_emissive_tex or is_additive_fx or sp.get("forcedbloom") or sp.get("glow"):
             attrs["Emissive"] = True
-        if mat.get("surface") and shader == "displace":
+        if is_additive_fx:
+            attrs["Additive"] = True
+            attrs["SurfaceTransparency"] = 0.02
+            attrs["AlphaMode"] = 0
+        elif mat.get("surface") and shader == "displace":
             # STK draws water as a refraction of what is behind it (sp_displace), so the plane stays clear.
             attrs["SurfaceTransparency"] = WATER_SURFACE_TRANSPARENCY
         if scroll:
@@ -1478,7 +1604,12 @@ class VisualContext:
             span = sp.get("uv_span")
             if span:
                 attrs["UvSpanU"], attrs["UvSpanV"] = float(span[0]), float(span[1])
-        if base_id:
+        if sp.get("chromatic_vcolors"):
+            attrs["VertexColors"] = True
+            attrs["FlatR"] = attrs["FlatG"] = attrs["FlatB"] = 255
+            bundled = False
+            base_id = ""
+        elif base_id:
             attrs["TextureImageId"] = base_id
         elif sp.get("vertex_colors"):
             attrs["VertexColors"] = True  # the mesh carries its own colours: white leaves them as painted

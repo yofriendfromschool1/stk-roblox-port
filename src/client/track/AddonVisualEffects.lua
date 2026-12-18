@@ -54,8 +54,16 @@ local FACE_IDS: { [string]: Enum.NormalId } = {
 
 local function attachEmissiveLight(part: BasePart)
 	local isEmissiveAttr = part:GetAttribute("Emissive") == true
+	local isAdditiveAttr = part:GetAttribute("Additive") == true
 	local matAttr = part:GetAttribute("SurfaceMaterial")
 	local texAttr = part:GetAttribute("TextureName")
+	local texStr = if type(texAttr) == "string" then string.lower(texAttr) else ""
+	local nameStr = string.lower(part.Name)
+	local isElectric = string.find(texStr, "electric", 1, true) ~= nil
+		or string.find(texStr, "arc", 1, true) ~= nil
+		or string.find(nameStr, "electric", 1, true) ~= nil
+		or string.find(nameStr, "zap", 1, true) ~= nil
+	local isBeam = string.find(texStr, "beam", 1, true) ~= nil or string.find(nameStr, "beam", 1, true) ~= nil
 	local isEm, col = TrackEnvironmentMath.isEmissiveMaterialName(if type(matAttr) == "string" then matAttr else nil)
 	if not isEm then
 		isEm, col = TrackEnvironmentMath.isEmissiveMaterialName(if type(texAttr) == "string" then texAttr else nil)
@@ -63,11 +71,25 @@ local function attachEmissiveLight(part: BasePart)
 	if not isEm then
 		isEm, col = TrackEnvironmentMath.isEmissiveMaterialName(part.Name)
 	end
-	if not isEmissiveAttr and not isEm then
+	if not isEmissiveAttr and not isAdditiveAttr and not isElectric and not isBeam and not isEm then
 		return
 	end
-	if isEmissiveAttr then
+	if isEmissiveAttr or isAdditiveAttr or isElectric or isBeam then
 		part.Material = Enum.Material.Neon
+		part.CastShadow = false
+	end
+	if isElectric and part:FindFirstChild("OpenKartElectricSparks") == nil then
+		local sparks = Instance.new("ParticleEmitter")
+		sparks.Name = "OpenKartElectricSparks"
+		sparks.Color = ColorSequence.new(Color3.fromRGB(160, 225, 255), Color3.fromRGB(80, 140, 255))
+		sparks.LightEmission = 1
+		sparks.LightInfluence = 0
+		sparks.Rate = 8
+		sparks.Speed = NumberRange.new(2, 6)
+		sparks.Lifetime = NumberRange.new(0.2, 0.45)
+		sparks.Size = NumberSequence.new(0.35, 0)
+		sparks.SpreadAngle = Vector2.new(180, 180)
+		sparks.Parent = part
 	end
 	if #runtimeLights >= MAX_RUNTIME_EMISSIVE_LIGHTS then
 		return
@@ -81,11 +103,11 @@ local function attachEmissiveLight(part: BasePart)
 			return
 		end
 	end
-	local rgb = col or { 255, 135, 55 }
+	local rgb = if isElectric then { 120, 200, 255 } else (col or { 255, 135, 55 })
 	local pl = Instance.new("PointLight")
 	pl.Name = "OpenKartEmissiveLight"
 	pl.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
-	pl.Brightness = 1.6
+	pl.Brightness = if isElectric then 2.0 else 1.6
 	pl.Range = 45
 	pl.Shadows = false
 	pl.Parent = part
@@ -121,7 +143,7 @@ local function attach(part: BasePart)
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 		gui.PixelsPerStud = math.clamp(1024 / math.max(longestStuds, 1), 4, 50)
 		gui.LightInfluence = 0
-		gui.Brightness = 1
+		gui.Brightness = 1.25
 		gui.ClipsDescendants = true
 		gui.Adornee = part
 		local frame = Instance.new("Frame")

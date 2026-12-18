@@ -216,7 +216,18 @@ def track_object_id(el: ET.Element, index: int) -> str:
 # tracks; mirrors TrackObjectWorld.evalCondition): reverse-only objects, single-player-only
 # objects, temple flooding (disabled by tracks/temple/scripting.as whenever AI karts or CTF are
 # active; waterdeath.spm is also a 400x400 exact-shape reset plane), and the literal "false".
-_FALSE_IN_FORWARD_RACE = frozenset({"istrackreverse", "isreverse", "isnotnetworking", "hasflooding", "false"})
+_FALSE_IN_FORWARD_RACE = frozenset(
+    {
+        "istrackreverse",
+        "isreverse",
+        "istreverse",
+        "isnotnetworking",
+        "isnetworkingr",
+        "maybelater",
+        "hasflooding",
+        "false",
+    }
+)
 
 # `if=` predicates that depend on the race mode, not on the track: the object is exported with a `modeCond`
 # tag and shown/collided only when the runtime race mode satisfies it (olivermath/scripting.as isEasterEgg() is
@@ -476,6 +487,107 @@ def _parse_curve(curve: ET.Element) -> dict[str, Any]:
     }
 
 
+def _decompose_exact_mover_boxes(spm_path: Path, scale: Vec3) -> Optional[list[dict[str, list[float]]]]:
+    """Decompose a sparse/multi-part ``shape="exact"`` mover mesh into tight local AABBs.
+
+    Fixes movers like ``in-the-lair-of-the-volcano``'s ``anim3`` (spinning cross), ``anim7``, and
+    ``anim8`` (L-shaped wooden door) whose single enclosing AABB fills open driving space.
+    Returns ``None`` when the mesh is already well-approximated by a single box.
+    """
+    if not spm_path.is_file():
+        return None
+    try:
+        from .kart_emit import read_spm_mesh
+
+        spm = read_spm_mesh(spm_path)
+    except Exception:
+        return None
+    if not spm.submeshes:
+        return None
+
+    def _box_from_pts(pts: Sequence[tuple[float, float, float]]) -> tuple[list[float], list[float]]:
+        xs = [p[0] * scale[0] for p in pts]
+        ys = [p[1] * scale[1] for p in pts]
+        zs = [p[2] * scale[2] for p in pts]
+        lo = [min(xs), min(ys), min(zs)]
+        hi = [max(xs), max(ys), max(zs)]
+        c = [0.5 * (lo[i] + hi[i]) for i in range(3)]
+        h = [max(0.1, 0.5 * (hi[i] - lo[i])) for i in range(3)]
+        return c, h
+
+    def _vol(h: Sequence[float]) -> float:
+        return 8.0 * h[0] * h[1] * h[2]
+
+    all_pts: list[tuple[float, float, float]] = []
+    raw_comps: list[list[tuple[float, float, float]]] = []
+    for sub in spm.submeshes:
+        pos = sub.positions_stk
+        idx = sub.indices_stk
+        if not pos or len(idx) < 3:
+            continue
+        all_pts.extend(pos)
+        pos_map: dict[tuple[float, float, float], int] = {}
+        vid_to_k: list[int] = []
+        keys: list[tuple[float, float, float]] = []
+        for p in pos:
+            k = (round(p[0], 3), round(p[1], 3), round(p[2], 3))
+            ki = pos_map.get(k)
+            if ki is None:
+                ki = len(keys)
+                pos_map[k] = ki
+                keys.append(k)
+            vid_to_k.append(ki)
+        parent = list(range(len(keys)))
+
+        def _find(a: int) -> int:
+            while parent[a] != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+
+        for t in range(0, len(idx) - 2, 3):
+            ra, rb, rc = _find(vid_to_k[idx[t]]), _find(vid_to_k[idx[t + 1]]), _find(vid_to_k[idx[t + 2]])
+            if ra != rb:
+                parent[rb] = ra
+            if ra != rc:
+                parent[rc] = ra
+        groups: dict[int, list[tuple[float, float, float]]] = {}
+        for ki, k in enumerate(keys):
+            groups.setdefault(_find(ki), []).append(k)
+        raw_comps.extend(groups.values())
+
+    if not all_pts:
+        return None
+    _, whole_h = _box_from_pts(all_pts)
+    whole_vol = _vol(whole_h)
+    if whole_vol <= 1e-6:
+        return None
+
+    boxes: list[tuple[list[float], list[float]]] = []
+    for comp in raw_comps:
+        c, h = _box_from_pts(comp)
+        comp_vol = _vol(h)
+        # If a component spans a large cross/L in XZ (wide in both X and Z), split out arms along X vs Z.
+        if h[0] > 4.0 and h[2] > 4.0:
+            x_pts = [p for p in comp if abs(p[0]) > 1.5 and abs(p[2]) <= 1.5]
+            z_pts = [p for p in comp if abs(p[2]) > 1.5 and abs(p[0]) <= 1.5]
+            core_pts = [p for p in comp if abs(p[0]) <= 1.5 and abs(p[2]) <= 1.5]
+            split_boxes: list[tuple[list[float], list[float]]] = []
+            for group in (x_pts, z_pts, core_pts):
+                if group:
+                    split_boxes.append(_box_from_pts(group))
+            if len(split_boxes) >= 2 and sum(_vol(bh) for _, bh in split_boxes) < 0.65 * comp_vol:
+                boxes.extend(split_boxes)
+                continue
+        boxes.append((c, h))
+
+    if len(boxes) < 2 or len(boxes) > 16:
+        return None
+    if sum(_vol(bh) for _, bh in boxes) >= 0.7 * whole_vol:
+        return None
+    return [{"pos": [round(v, 5) for v in bc], "half": [round(v, 5) for v in bh]} for bc, bh in boxes]
+
+
 def _build_track_object_entry(
     el: ET.Element,
     obj_id: str,
@@ -536,6 +648,10 @@ def _build_track_object_entry(
         entry["parentPos"] = [round(v, 5) for v in parent_transform[0]]
         entry["parentHpr"] = [round(v, 5) for v in parent_transform[1]]
         entry["parentScale"] = [round(v, 5) for v in parent_transform[2]]
+    if shape == "exact" and kind == "mover" and model:
+        sub_boxes = _decompose_exact_mover_boxes(model_dir / model, eff_scale)
+        if sub_boxes:
+            entry["subBoxes"] = sub_boxes
     curves = [_parse_curve(c) for c in el.findall("curve")]
     if curves:
         entry["curves"] = curves

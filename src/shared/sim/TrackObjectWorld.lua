@@ -57,6 +57,13 @@ export type ObjectSpec = {
 	resetWhenBelow: number?,
 	-- Scene `if=` condition (scripting.as predicate name or "false"); resolved by `evalCondition`.
 	ifCond: string?,
+	-- Optional compound local AABBs (STK metres) for sparse/multi-part `shape="exact"` movers.
+	subBoxes: { { pos: { number }, half: { number } } }?,
+}
+
+export type SubBox = {
+	pos: Vec3,
+	half: Vec3,
 }
 
 export type Body = {
@@ -66,6 +73,7 @@ export type Body = {
 	shape: string,
 	half: Vec3,
 	center: Vec3,
+	subBoxes: { SubBox }?,
 	-- Radius of the horizontal circle around `pos` that contains the body at any orientation (a sphere's radius,
 	-- a box's half diagonal). Derived from `half`; used to reject far-away kart/body pairs exactly.
 	boundRadius: number,
@@ -202,10 +210,20 @@ local function evalAtom(tok: string, reversed: boolean, raceType: string?): bool
 		return false
 	elseif tok == "hasnoflooding" then
 		return true
-	elseif tok == "isnotnetworking" or tok == "false" then
+	elseif tok == "isnotnetworking" or tok == "maybelater" or tok == "false" then
 		return false
 	elseif tok == "isnetworking" or tok == "true" then
 		return true
+	elseif tok == "isnetworkingr" or tok == "istreverse" or tok == "istrackreverse" or tok == "isreverse" then
+		return reversed
+	elseif
+		tok == "isnetworkingf"
+		or tok == "istforward"
+		or tok == "istrackforward"
+		or tok == "istracknotreverse"
+		or tok == "isnotreverse"
+	then
+		return not reversed
 	end
 	return true
 end
@@ -379,6 +397,25 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			-- Dynamic bodies spawn half their height above the object origin (physical_object.cpp:L561-L565).
 			bodyPos = Math3D.add(worldNodePos, { x = 0, y = half.y, z = 0 })
 		end
+		local subBoxes: { SubBox }? = nil
+		local boundRadius = if spec.shape == "sphere"
+			then half.x
+			else math.sqrt(half.x * half.x + half.y * half.y + half.z * half.z)
+		if spec.subBoxes ~= nil and #spec.subBoxes > 0 then
+			local listSb: { SubBox } = {}
+			local maxR = 0.0
+			for _, rawSb in ipairs(spec.subBoxes) do
+				local sPos = vec(rawSb.pos)
+				local sHalf = vec(rawSb.half)
+				table.insert(listSb, { pos = sPos, half = sHalf })
+				local offX = math.abs(sPos.x - center.x) + sHalf.x
+				local offY = math.abs(sPos.y - center.y) + sHalf.y
+				local offZ = math.abs(sPos.z - center.z) + sHalf.z
+				maxR = math.max(maxR, math.sqrt(offX * offX + offY * offY + offZ * offZ))
+			end
+			subBoxes = listSb
+			boundRadius = math.max(boundRadius, maxR)
+		end
 		local body: Body = {
 			index = i,
 			id = spec.id,
@@ -386,9 +423,8 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			shape = spec.shape,
 			half = half,
 			center = center,
-			boundRadius = if spec.shape == "sphere"
-				then half.x
-				else math.sqrt(half.x * half.x + half.y * half.y + half.z * half.z),
+			subBoxes = subBoxes,
+			boundRadius = boundRadius,
 			enabled = enabled,
 			explode = spec.explode == true,
 			flatten = spec.flatten == true,
@@ -696,14 +732,58 @@ local function kartFootprint(state: KartSolver.KartState): ({ Pt }, Vec3, Vec3)
 end
 
 --- Horizontal contact between one kart and one body: depth > 0 and the normal pointing at the kart.
+local function boxOutlineAndY(worldCenter: Vec3, rot: Quat, half: Vec3): ({ Pt }, number, number)
+	local right, up, fwd = Math3D.quatBasis(rot)
+	local corners: { Pt } = {}
+	local minY, maxY = math.huge, -math.huge
+	for _, sx in { -1, 1 } do
+		for _, sy in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				local c = Math3D.add(
+					worldCenter,
+					Math3D.add(
+						Math3D.scale(right, sx * half.x),
+						Math3D.add(Math3D.scale(up, sy * half.y), Math3D.scale(fwd, sz * half.z))
+					)
+				)
+				table.insert(corners, { x = c.x, z = c.z })
+				minY = math.min(minY, c.y)
+				maxY = math.max(maxY, c.y)
+			end
+		end
+	end
+	return convexHull(corners), minY, maxY
+end
+
 function TrackObjectWorld.testContact(body: Body, state: KartSolver.KartState): (number?, number?, number?)
 	if not body.enabled or body.kind == "visual" then
 		return nil
 	end
-	local outline, minY, maxY = bodyOutline(body)
 	local kartBottom = state.pos.y
 	local kartTop = state.pos.y + state.profile.collisionHeight
 	local tuning = TrackObjectTuning.object
+	local poly, r, f = kartFootprint(state)
+	if body.subBoxes ~= nil and #body.subBoxes > 0 then
+		local nodePos, nodeRot = TrackObjectWorld.getNodePose(body)
+		local bestDepth: number? = nil
+		local bestNx: number? = nil
+		local bestNz: number? = nil
+		for _, sb in ipairs(body.subBoxes) do
+			local sbWorld = Math3D.add(nodePos, Math3D.quatRotateVec(nodeRot, sb.pos))
+			local outline, minY, maxY = boxOutlineAndY(sbWorld, nodeRot, sb.half)
+			if
+				kartBottom < maxY - tuning.STEP_OVER_CLEARANCE_M
+				and math.min(kartTop, maxY) - math.max(kartBottom, minY) >= tuning.MIN_VERTICAL_OVERLAP_M
+			then
+				local d, nx, nz = polygonContact(poly, outline)
+				if d ~= nil and (bestDepth == nil or d > bestDepth) then
+					bestDepth, bestNx, bestNz = d, nx, nz
+				end
+			end
+		end
+		return bestDepth, bestNx, bestNz
+	end
+	local outline, minY, maxY = bodyOutline(body)
 	-- Driving over a low object rather than into it.
 	if kartBottom >= maxY - tuning.STEP_OVER_CLEARANCE_M then
 		return nil
@@ -711,7 +791,6 @@ function TrackObjectWorld.testContact(body: Body, state: KartSolver.KartState): 
 	if math.min(kartTop, maxY) - math.max(kartBottom, minY) < tuning.MIN_VERTICAL_OVERLAP_M then
 		return nil
 	end
-	local poly, r, f = kartFootprint(state)
 	if outline == nil then
 		return circleContact(
 			r.x,
@@ -773,6 +852,20 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		end
 		-- The kart may have just been exploded (it then leaves physics): no push on this tick.
 		if not KartSolver.isDriverInputSuppressed(state) then
+			-- Rising kinematic piston/plunger pads (e.g. bouncy-plungers PlungerBoing*): launch vertically
+			-- cleanly above surrounding walls instead of shoving the kart sideways underneath them.
+			local _, _, bodyMaxY = bodyOutline(body)
+			local isRisingPad = body.invMass == 0
+				and body.linVel.y > 1.5
+				and (state.pos.y >= bodyMaxY - 1.2 or body.half.y <= 1.5)
+			if isRisingPad then
+				local launchVy = math.clamp(body.linVel.y * 1.45 + 6.0, 14.0, 24.0)
+				state.pos.y = math.max(state.pos.y, bodyMaxY + 0.08)
+				state.linVel.y = math.max(state.linVel.y, launchVy)
+				state.isOnGround = false
+				table.insert(events, { body = body, nx = 0, nz = 0, depth = depth, effect = "bounce" })
+				continue
+			end
 			local r = Math3D.sub(state.pos, body.pos)
 			-- A rolling dynamic sphere's spin (w = up x v / r) cancels its linear speed at ground height, so the
 			-- surface velocity at the kart origin read as zero and every tick re-applied the full impulse

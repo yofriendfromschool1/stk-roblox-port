@@ -631,8 +631,14 @@ function CheckManager.isQuadAllowedForProgress(
 	end
 	local checkQuad = quadIdx
 	if branchIdx ~= nil and branchIdx > 0 and branches ~= nil and branches[branchIdx] ~= nil then
-		-- Evaluate branch sector progress against the branch's main-loop anchor (fromQuad)
-		checkQuad = branches[branchIdx].fromQuad
+		-- Interpolate branch progress proportionally from fromQuad to toQuad (matches AIController.lua:L248-L253)
+		local br = branches[branchIdx]
+		local mainN = #drivelinePoints
+		local fromQ = math.clamp(br.fromQuad + 1, 1, mainN)
+		local toQ = math.clamp(br.toQuad + 1, 1, mainN)
+		local span = (toQ - fromQ) % mainN
+		local frac = math.clamp(quadIdx / math.max(1, #br.points + 1), 0.0, 1.0)
+		checkQuad = ((fromQ - 1 + math.floor(span * frac + 0.5)) % mainN) + 1
 	end
 	local nextQ = CheckManager.getCheckpointQuadIndex(checkpoints, nextCheckpoint, drivelinePoints)
 	if nextQ == nil then
@@ -985,6 +991,38 @@ function CheckManager.verifyRescuePlacement(
 	end
 	local nearestQ, nearestBr = CheckManager.findNearestQuadOnGraph(drivelinePoints, branches, pos, branchIdx or 0, nil)
 	if nearestQ > 0 then
+		local quadPoints = if nearestBr > 0 and branches ~= nil then branches[nearestBr].points else drivelinePoints
+		local nPts = #quadPoints
+		-- Step back up to 8 quads along the active branch/main loop to clear ungrounded gaps (e.g. xuniav elevator).
+		for back = 0, math.min(8, math.max(0, nPts - 1)) do
+			local candQ = if nearestBr > 0 then math.max(1, nearestQ - back) else (((nearestQ - 1 - back) % nPts) + 1)
+			local candPos, candYaw = CheckManager.computeDrivelineQuadPose(
+				drivelinePoints,
+				candQ,
+				pos.y,
+				nil,
+				kartHeightMeters,
+				branches,
+				nearestBr
+			)
+			local candUp = CheckManager.getRescueNormal(quadNormals, candQ, branches, nearestBr)
+			candPos, candYaw = CheckManager.orientSteepRescue(candPos, candYaw, quadPoints, kartHeightMeters, candUp)
+			local candGround = CheckManager.findRescueGround(candPos, worldQuery :: RescueWorldQuery, maxDist, candUp)
+			if candGround ~= nil then
+				return candGround,
+					candYaw,
+					true,
+					if back > 0
+						then string.format(
+							"no drivable ground below rescue target; stepped back %d quad(s) to #%d (branch %d)",
+							back,
+							candQ,
+							nearestBr
+						)
+						else nil,
+					candUp
+			end
+		end
 		local snapPos, snapYaw = CheckManager.computeDrivelineQuadPose(
 			drivelinePoints,
 			nearestQ,
@@ -994,8 +1032,8 @@ function CheckManager.verifyRescuePlacement(
 			branches,
 			nearestBr
 		)
-		local quadPoints = if nearestBr > 0 and branches ~= nil then branches[nearestBr].points else drivelinePoints
-		snapPos, snapYaw = CheckManager.orientSteepRescue(snapPos, snapYaw, quadPoints, kartHeightMeters, up)
+		local snapUp = CheckManager.getRescueNormal(quadNormals, nearestQ, branches, nearestBr)
+		snapPos, snapYaw = CheckManager.orientSteepRescue(snapPos, snapYaw, quadPoints, kartHeightMeters, snapUp)
 		return snapPos,
 			snapYaw,
 			false,
@@ -1008,7 +1046,7 @@ function CheckManager.verifyRescuePlacement(
 				nearestQ,
 				nearestBr
 			),
-			CheckManager.getRescueNormal(quadNormals, nearestQ, branches, nearestBr)
+			snapUp
 	end
 	return pos, yawRad, false, "no drivable ground below rescue placement and no driveline quads", up
 end
