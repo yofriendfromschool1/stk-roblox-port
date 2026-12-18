@@ -231,7 +231,8 @@
     "snow-peak-rework": {
       "tos_verified": true,
       "license": "GPL",
-      "auto_update": true
+      "auto_update": true,
+      "designer": "J-M Clémençon, Ivar Ten Cate & J.Y.Amihud"
     },
     "baseball-field": {
       "tos_verified": true,
@@ -534,6 +535,89 @@
       "tos_verified": true,
       "license": "CC-BY-4.0",
       "auto_update": true
+    },
+    "hillside-soccer": {
+      "tos_verified": true,
+      "license": "CC-BY-SA + GPL",
+      "auto_update": true,
+      "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn"
+    },
+    "sweet-mountain": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "P1ngvin, Gobusto, Danimal, drummyfish & para"
+    },
+    "icy-downhill": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "bouncy-plungers": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "macabre-dunes": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & rubberduck"
+    },
+    "hawkgale-motorway": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & BogartVGM"
+    },
+    "jungle-cave": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "stadium-spinning-top-soccer": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "u": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "404, Texture Haven, CC0 Textures, ShareTextures"
+    },
+    "warpseye": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC-BY-3.0",
+      "auto_update": true,
+      "designer": "skindoormimiz & Gundatsch"
+    },
+    "in-the-lair-of-the-volcano": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "astro-mercury": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "arakart": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "negative-xue": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "astro-mars": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
     }
   }
 }

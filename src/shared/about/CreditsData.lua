@@ -1776,6 +1776,54 @@ CreditsData.LEDGER = {
 		license = "CC-BY 4.0, CC-BY 3.0",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Hillside Soccer add-on field (hillside-soccer)",
+		author = 'Soccer field by 404; music "Beneath the Rabbit Hole" by Jason Lavallée; grass textures by Christoph Egger, Marianne Gagnon and MiniBjorn',
+		license = "CC-BY-SA, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Sweet Mountain add-on track (sweet-mountain)",
+		author = "Track by P1ngvin; music by Gobusto; ground and rock textures by Danimal, drummyfish and para",
+		license = "CC0, CC-BY-SA 3.0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Macabre Dunes add-on track (macabre-dunes)",
+		author = 'Track and texture edits by skindoormimiz; music "Crazy Space" by rubberduck',
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Hawkgale Motorway add-on track (hawkgale-motorway)",
+		author = 'Track and CC0 textures by skindoormimiz; music "German Industrial Metal" by BogartVGM',
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "U add-on soccer arena (u)",
+		author = "Soccer arena by 404; cobblestone, diamond plate, asphalt and fence textures by Texture Haven, CC0 Textures and ShareTextures",
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Warpseye add-on soccer field (warpseye)",
+		author = 'Soccer field by skindoormimiz; music "Fragile Ceiling" by Gundatsch',
+		license = "CC-BY 4.0, CC-BY 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Mercury add-on kart (astro-mercury)",
+		author = "Kart by MRM5686; planet textures by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Mars add-on kart (astro-mars)",
+		author = "Kart by MRM5686; planet textures by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

@@ -936,7 +936,7 @@ return {
 			id = "addon_snow_peak_rework",
 			type = "track",
 			name = "Snow Peak Rework",
-			designer = "Jean-Manuel Clémençon & Ivar Ten Cate & Blender Dumbass",
+			designer = "J-M Clémençon, Ivar Ten Cate & J.Y.Amihud",
 			license = "GPL",
 			modelAssetId = "119180421088689",
 			iconAssetId = "72125230065583",
