@@ -93,7 +93,7 @@
       "updatedAt": "2026-12-14T11:46:21Z",
       "meta": {
         "name": "Ancestral Tux",
-        "designer": "Julian Sch\u00f6nb\u00e4chler, Anthony Carr\u00e9 & SMPS23",
+        "designer": "Julian Schönbächler, Anthony Carré & SMPS23",
         "license": "CC0 + CC-BY-SA-3.0 + GPL-2.0",
         "description": "This is the First Version of Tux."
       }
@@ -125,7 +125,7 @@
       "updatedAt": "2026-12-13T21:49:03Z",
       "meta": {
         "name": "Antarticy",
-        "designer": "skindoormimiz (original by Jean-Manuel Cl\u00e9men\u00e7on & Benau)",
+        "designer": "skindoormimiz (original by Jean-Manuel Clémençon & Benau)",
         "license": "CC-BY-SA-3.0",
         "description": "Upscaled version of Icy Field from the Rocker servers"
       }
@@ -448,7 +448,7 @@
       "updatedAt": "2026-12-14T05:46:58Z",
       "meta": {
         "name": "Carrot",
-        "designer": "\u9b54\u5927\u519c & David Revoy",
+        "designer": "魔大农 & David Revoy",
         "license": "CC-BY + CC-BY-SA",
         "description": "Carrot in a carrot."
       }
@@ -459,16 +459,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "106877445176289",
-      "iconAssetId": "82328859824084",
+      "iconAssetId": "100678511227204",
       "status": "published",
-      "updatedAt": "2026-12-16T01:45:09Z",
+      "updatedAt": "2026-12-18T10:00:17Z",
       "meta": {
         "name": "Cave X (Redesign)",
         "designer": "MacIO, MiniBjorn, Typhon306 & ambientCG",
         "license": "CC0 + CC-BY-SA-3.0 + GPL",
-        "description": "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one\u2026\r\n(supports 9 players)"
-      },
-      "republish": true
+        "description": "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one…\r\n(supports 9 players)"
+      }
     },
     {
       "addonId": "addon_dan_s_man",
@@ -508,16 +507,15 @@
       "type": "arena",
       "revision": 2,
       "modelAssetId": "95468561614389",
-      "iconAssetId": "113635712789447",
+      "iconAssetId": "89944080745392",
       "status": "published",
-      "updatedAt": "2026-12-16T01:47:29Z",
+      "updatedAt": "2026-12-18T10:01:16Z",
       "meta": {
         "name": "Electro Station",
         "designer": "skindoormimiz & SpiderDave",
         "license": "CC0 + CC-BY-4.0",
         "description": "Electric portal from Lap Catch, scaled by 0.75, includes CTF"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_experimental_plane_field_4_1",
@@ -661,9 +659,9 @@
       "updatedAt": "2026-12-18T06:31:29Z",
       "meta": {
         "name": "Hillside Soccer",
-        "designer": "404, J. Lavall\u00e9e, C. Egger, Auria & MiniBjorn",
+        "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn",
         "license": "CC-BY-SA + GPL",
-        "description": "Soccer Field located on a hilltop \ud83c\udf42"
+        "description": "Soccer Field located on a hilltop 🍂"
       }
     },
     {
@@ -737,16 +735,15 @@
       "type": "soccer",
       "revision": 5,
       "modelAssetId": "114128808255539",
-      "iconAssetId": "94007109622934",
+      "iconAssetId": "98074267836861",
       "status": "published",
-      "updatedAt": "2026-12-16T09:59:55Z",
+      "updatedAt": "2026-12-18T09:54:39Z",
       "meta": {
         "name": "Island Soccer",
         "designer": "Sridhar",
         "license": "CC-BY-SA-4.0",
         "description": "A Soccer Field in an Island. Hope you'd like it!"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_j_plaza",
@@ -775,9 +772,9 @@
       "updatedAt": "2026-12-16T15:37:01Z",
       "meta": {
         "name": "Jungle",
-        "designer": "404, J-M Cl\u00e9men\u00e7on, Benau, ZAQraven & STK",
+        "designer": "404, J-M Clémençon, Benau, ZAQraven & STK",
         "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
-        "description": "a soccer field in the middle of the jungle \ud83c\udf43"
+        "description": "a soccer field in the middle of the jungle 🍃"
       }
     },
     {
@@ -884,16 +881,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "72147346120894",
-      "iconAssetId": "112195373353040",
+      "iconAssetId": "76885696833739",
       "status": "published",
-      "updatedAt": "2026-12-13T21:55:28Z",
+      "updatedAt": "2026-12-18T10:02:17Z",
       "meta": {
         "name": "Lava Claws",
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0 + GPL-3.0",
         "description": "Lava portal from Lap Catch. Scaled by 0.9"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_liz",
@@ -967,16 +963,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "129588290061261",
-      "iconAssetId": "86979304864740",
+      "iconAssetId": "127196821477476",
       "status": "published",
-      "updatedAt": "2026-12-16T02:07:54Z",
+      "updatedAt": "2026-12-18T10:08:05Z",
       "meta": {
         "name": "Metal Chaos",
         "designer": "skindoormimiz, Noah Cedeno & bart",
         "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_millennial_stones",
@@ -1085,7 +1080,7 @@
       "updatedAt": "2026-12-15T08:38:57Z",
       "meta": {
         "name": "Old car",
-        "designer": "Jean-Manuel Cl\u00e9men\u00e7on & Matthou",
+        "designer": "Jean-Manuel Clémençon & Matthou",
         "license": "CC-BY-SA-4.0",
         "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
       }
@@ -1167,7 +1162,7 @@
         "name": "Red Face",
         "designer": "kimden",
         "license": "CC-BY-4.0",
-        "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. \ud83d\udfe5\ud83d\ude42\ud83d\udfe5"
+        "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. 🟥🙂🟥"
       }
     },
     {
@@ -1192,16 +1187,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "140273318213761",
-      "iconAssetId": "118571589648219",
+      "iconAssetId": "78805805715441",
       "status": "published",
-      "updatedAt": "2026-12-12T06:49:36Z",
+      "updatedAt": "2026-12-18T09:55:26Z",
       "meta": {
         "name": "Roving City",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_rubberduck",
@@ -1280,7 +1274,7 @@
       "updatedAt": "2026-12-14T05:50:53Z",
       "meta": {
         "name": "Sepia",
-        "designer": "\u9b54\u5927\u519c & David Revoy",
+        "designer": "魔大农 & David Revoy",
         "license": "CC-BY-4.0 + CC0",
         "description": ""
       }
@@ -1296,7 +1290,7 @@
       "updatedAt": "2026-12-16T15:55:08Z",
       "meta": {
         "name": "Shrooms Mine",
-        "designer": "P1ngvin, M. Gagnon, J-M Cl\u00e9men\u00e7on & SuperTux",
+        "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": "Light shrooms show the way..."
       },
@@ -1324,16 +1318,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "90301150474966",
-      "iconAssetId": "87786647432945",
+      "iconAssetId": "96659642569086",
       "status": "published",
-      "updatedAt": "2026-12-16T02:27:02Z",
+      "updatedAt": "2026-12-18T10:09:56Z",
       "meta": {
         "name": "Ski Dash",
         "designer": "skindoormimiz & Spring",
         "license": "CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
         "description": "Snow portal from Lap Catch, scaled by 0.9, includes 16 starting positions"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_sky_city",
@@ -1379,7 +1372,7 @@
       "updatedAt": "2026-12-14T06:02:07Z",
       "meta": {
         "name": "Snow Peak Rework",
-        "designer": "J-M Cl\u00e9men\u00e7on, Ivar Ten Cate & J.Y.Amihud",
+        "designer": "J-M Clémençon, Ivar Ten Cate & J.Y.Amihud",
         "license": "GPL",
         "description": ""
       }
@@ -1407,16 +1400,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "123288109692493",
-      "iconAssetId": "93806046509816",
+      "iconAssetId": "112585269163770",
       "status": "published",
-      "updatedAt": "2026-12-16T01:40:55Z",
+      "updatedAt": "2026-12-18T09:58:23Z",
       "meta": {
         "name": "Spell Lab",
         "designer": "skindoormimiz & bbandrage",
         "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_stadium_spinning_top_soccer",
@@ -1791,7 +1783,7 @@
       "updatedAt": "2026-12-14T05:53:12Z",
       "meta": {
         "name": "Xochita",
-        "designer": "Carlos Esteban Garc\u00eda S\u00e1nchez (changovolcanico)",
+        "designer": "Carlos Esteban García Sánchez (changovolcanico)",
         "license": "CC-BY-SA-4.0",
         "description": "A girl that simply loves butterflies!"
       }
@@ -1807,7 +1799,7 @@
       "updatedAt": "2026-12-16T19:56:12Z",
       "meta": {
         "name": "Xuniav",
-        "designer": "skindoormimiz & \ub3d9\uc601 \uae40",
+        "designer": "skindoormimiz & 동영 김",
         "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": "This track has two paths, but a wall blocks one of them for a while and then it switches."
       },
