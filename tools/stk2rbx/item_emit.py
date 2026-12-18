@@ -69,6 +69,8 @@ AUTHORITATIVE_ITEMS: tuple[ItemDef, ...] = (
     ItemDef("bomb", "bomb.spm", "bomb", emit_model_json=True),
     ItemDef("bubblegum_shield", "bubblegum_shield.spm", "bubblegum-shield", emit_model_json=True),
     ItemDef("referee", "thunderbird.spm", "referee", emit_model_json=True, scale=0.2),
+    ItemDef("christmas_hat", "christmas_hat.spm", "christmas-hat", emit_model_json=True),
+    ItemDef("easter_ears", "easter_ears.spm", "easter-ears", emit_model_json=True),
 )
 
 SUBMESH_FRIENDLY_NAMES: dict[str, str] = {

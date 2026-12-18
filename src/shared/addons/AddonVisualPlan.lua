@@ -54,7 +54,7 @@ function AddonVisualPlan.build(attrs: { [string]: any }, resolver: AddonImage.Re
 			then math.clamp(attrs.SurfaceTransparency, 0, 1)
 			else nil,
 		doubleSided = attrs.DoubleSided == true,
-		glow = attrs.Zipper == true,
+		glow = attrs.Zipper == true or attrs.Emissive == true,
 		flat = nil,
 		vertexColors = attrs.VertexColors == true,
 		propScale = nil,

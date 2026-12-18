@@ -232,7 +232,7 @@
       "tos_verified": true,
       "license": "GPL",
       "auto_update": true,
-      "designer": "J-M Clémençon, Ivar Ten Cate & J.Y.Amihud"
+      "designer": "J-M Cl\u00e9men\u00e7on, Ivar Ten Cate & J.Y.Amihud"
     },
     "baseball-field": {
       "tos_verified": true,
@@ -248,13 +248,13 @@
       "tos_verified": true,
       "license": "CC-BY-4.0 + CC0",
       "auto_update": true,
-      "designer": "魔大农 & David Revoy"
+      "designer": "\u9b54\u5927\u519c & David Revoy"
     },
     "carrot": {
       "tos_verified": true,
       "license": "CC-BY + CC-BY-SA",
       "auto_update": true,
-      "designer": "魔大农 & David Revoy"
+      "designer": "\u9b54\u5927\u519c & David Revoy"
     },
     "rubberduck": {
       "tos_verified": true,
@@ -332,7 +332,7 @@
       "tos_verified": true,
       "license": "CC0 + CC-BY-SA-3.0 + GPL-2.0",
       "auto_update": true,
-      "designer": "Julian Schönbächler, Anthony Carré & SMPS23"
+      "designer": "Julian Sch\u00f6nb\u00e4chler, Anthony Carr\u00e9 & SMPS23"
     },
     "dan-s--man": {
       "tos_verified": true,
@@ -343,7 +343,7 @@
       "tos_verified": true,
       "license": "CC-BY-SA-4.0",
       "auto_update": true,
-      "designer": "Jean-Manuel Clémençon & Matthou"
+      "designer": "Jean-Manuel Cl\u00e9men\u00e7on & Matthou"
     },
     "red-face": {
       "tos_verified": true,
@@ -436,12 +436,6 @@
       "auto_update": true,
       "designer": "skindoormimiz & bbandrage"
     },
-    "battery-jumpscare-ffa": {
-      "tos_verified": true,
-      "license": "CC-BY-4.0",
-      "auto_update": true,
-      "designer": "kimden & Snabisch"
-    },
     "old-egypt": {
       "tos_verified": true,
       "license": "GPL",
@@ -485,7 +479,7 @@
       "tos_verified": true,
       "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
       "auto_update": true,
-      "designer": "404, J-M Clémençon, Benau, ZAQraven & STK"
+      "designer": "404, J-M Cl\u00e9men\u00e7on, Benau, ZAQraven & STK"
     },
     "yenbas": {
       "tos_verified": true,
@@ -513,7 +507,7 @@
       "tos_verified": true,
       "license": "CC-BY-SA-3.0 + GPL",
       "auto_update": true,
-      "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux"
+      "designer": "P1ngvin, M. Gagnon, J-M Cl\u00e9men\u00e7on & SuperTux"
     },
     "yes-i-m-serious": {
       "tos_verified": true,
@@ -524,7 +518,7 @@
       "tos_verified": true,
       "license": "CC-BY-4.0 + CC-BY-3.0",
       "auto_update": true,
-      "designer": "skindoormimiz & 동영 김"
+      "designer": "skindoormimiz & \ub3d9\uc601 \uae40"
     },
     "velstoo": {
       "tos_verified": true,
@@ -540,7 +534,7 @@
       "tos_verified": true,
       "license": "CC-BY-SA + GPL",
       "auto_update": true,
-      "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn"
+      "designer": "404, J. Lavall\u00e9e, C. Egger, Auria & MiniBjorn"
     },
     "sweet-mountain": {
       "tos_verified": true,
@@ -585,12 +579,6 @@
       "license": "CC0 + CC-BY-4.0",
       "auto_update": true,
       "designer": "404, Texture Haven, CC0 Textures, ShareTextures"
-    },
-    "warpseye": {
-      "tos_verified": true,
-      "license": "CC-BY-4.0 + CC-BY-3.0",
-      "auto_update": true,
-      "designer": "skindoormimiz & Gundatsch"
     },
     "in-the-lair-of-the-volcano": {
       "tos_verified": true,

@@ -529,7 +529,14 @@ def run_emit(track_id: str, repo_root: Path, assets_root: Path) -> dict[str, Any
             env["headlights"] = profile.headlights
         lights: list[dict[str, Any]] = []
         if profile.export_scene_lights:
-            lights.extend(parse_scene_lights(track_dir / "scene.xml", assets_root, profile.ignored_libraries))
+            lights.extend(
+                parse_scene_lights(
+                    track_dir / "scene.xml",
+                    assets_root,
+                    profile.ignored_libraries,
+                    is_during_day=info.is_during_day,
+                )
+            )
         if profile.tunnel_light_quads:
             qcenters = report.get("drivelineQuadCenters", [])
             for qidx in profile.tunnel_light_quads:

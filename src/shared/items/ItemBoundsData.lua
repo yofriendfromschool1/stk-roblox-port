@@ -173,6 +173,20 @@ ItemBoundsData.items = table.freeze({
 			texture = "traffic_light.png",
 		}),
 	}),
+	["christmas_hat"] = table.freeze({
+		["Main"] = table.freeze({
+			size = table.freeze({ 0.2803, 0.2346, 0.279 }),
+			center = table.freeze({ 0.00065, 0.11736, -0.00049 }),
+			texture = "christmas_hat.png",
+		}),
+	}),
+	["easter_ears"] = table.freeze({
+		["Main"] = table.freeze({
+			size = table.freeze({ 0.2606, 0.461, 0.1104 }),
+			center = table.freeze({ -0.00025, 0.19026, -0.02812 }),
+			texture = "easter_ears.png",
+		}),
+	}),
 }) :: { [string]: { [string]: ItemSubmeshBounds } }
 
 return ItemBoundsData

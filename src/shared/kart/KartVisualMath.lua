@@ -140,4 +140,32 @@ function KartVisualMath.computeBombHandQuatStk(ticksLeft: number): Math3D.Quat
 	return BOMB_HAND_KEYFRAMES[1].q
 end
 
+KartVisualMath.SQUASH_SCALE_Y = 0.5 -- src/karts/kart.cpp:L1890
+
+-- Compresses a subpart vertically toward the kart's ground/wheel contact plane (Y = 0) without shearing
+-- rotated subparts (e.g. pidgin, pepper). Each local size axis scales by sqrt(1 - (1 - s^2) * axisY^2),
+-- clamped to Roblox's 0.05-stud minimum part size.
+function KartVisualMath.computeSquashedSubpart(
+	posX: number,
+	posY: number,
+	posZ: number,
+	rightY: number,
+	upY: number,
+	lookY: number,
+	sizeX: number,
+	sizeY: number,
+	sizeZ: number,
+	squashScaleY: number
+): (number, number, number, number, number, number)
+	if squashScaleY >= 0.9999 then
+		return posX, posY, posZ, sizeX, sizeY, sizeZ
+	end
+	local s2 = squashScaleY * squashScaleY
+	local k = 1.0 - s2
+	local sx = math.max(0.05, sizeX * math.sqrt(math.max(0.0, 1.0 - k * rightY * rightY)))
+	local sy = math.max(0.05, sizeY * math.sqrt(math.max(0.0, 1.0 - k * upY * upY)))
+	local sz = math.max(0.05, sizeZ * math.sqrt(math.max(0.0, 1.0 - k * lookY * lookY)))
+	return posX, posY * squashScaleY, posZ, sx, sy, sz
+end
+
 return table.freeze(KartVisualMath)

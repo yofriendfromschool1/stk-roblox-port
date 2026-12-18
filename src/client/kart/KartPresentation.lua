@@ -5,6 +5,7 @@
 -- Client visual assembly for a kart (hydrated MeshParts, rigid wheel spin/steer/suspension,
 -- attachments). Skid, nitro and zipper effects live in KartGfx; slipstream in SlipstreamVfx.
 
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -17,15 +18,18 @@ local ItemVisuals = require("../items/ItemVisuals")
 local KartAnimator = require("./KartAnimator")
 local KartBoundsData = require(Shared.kart.KartBoundsData)
 local KartGfx = require("./KartGfx")
+local KartHatData = require(Shared.kart.KartHatData)
 local KartTuning = require(Shared.KartTuning)
 local KartVisualMath = require(Shared.kart.KartVisualMath)
 local RefereePresentation = require("./RefereePresentation")
+local SeasonalHats = require(Shared.kart.SeasonalHats)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinVariantPalette = require(Shared.settings.SkinVariantPalette)
 local SlipstreamVfx = require("./SlipstreamVfx")
 local SlipstreamVfxMath = require(Shared.kart.SlipstreamVfxMath)
 local SwatterVisualMath = require(Shared.items.SwatterVisualMath)
 local TeamColorState = require(Shared.kart.TeamColorState)
+local ThreeDAnimation = require(Shared.track.ThreeDAnimation)
 local Units = require(Shared.Units)
 
 export type StaticSubpart = {
@@ -76,6 +80,17 @@ export type HeadlightLampVisual = {
 	localPos: Vector3,
 }
 
+export type HatVisual = {
+	subparts: { AttachmentSubpart },
+	anchorCf: CFrame,
+	scale: Vector3,
+	bone: Bone?,
+	bonePart: BasePart?,
+	bonePartLocalCf: CFrame?,
+	invRestBoneLocalCf: CFrame?,
+	enabled: boolean,
+}
+
 export type VisualKart = {
 	model: Model,
 	isTexturedMesh: boolean,
@@ -112,6 +127,7 @@ export type VisualKart = {
 	zoomLatch: AttachmentZoomMath.ZoomLatch,
 	-- Driver / steering-wheel animation (kart_model.cpp:L1081-L1405); nil for karts without an animated part.
 	animator: KartAnimator.Animator?,
+	hatVisual: HatVisual?,
 	isGhost: boolean?,
 	ghostTransparency: number?,
 }
@@ -661,6 +677,102 @@ function KartPresentation.create(
 	model:SetAttribute("OpenKartHeadlightsOn", false)
 	model.Parent = folder
 
+	local createdAnimator = if isTexturedMesh then KartAnimator.create(model, resolvedKartId) else nil
+
+	-- Built-in STK 1.5 seasonal holiday hats (main.cpp:L424-L504, kart_model.cpp:L234-L246, L564-L578).
+	local hatVisual: HatVisual? = nil
+	local hatAnchor: SeasonalHats.HatAnchor? = KartHatData.karts[resolvedKartId]
+	if hatAnchor == nil then
+		local rawHatAttr = model.PrimaryPart and model.PrimaryPart:GetAttribute("HatAnchorJson")
+		if type(rawHatAttr) == "string" and rawHatAttr ~= "" then
+			local ok, decoded = pcall(HttpService.JSONDecode, HttpService, rawHatAttr)
+			if ok and type(decoded) == "table" then
+				hatAnchor = decoded :: any
+			end
+		end
+	end
+	local todayHatId = SeasonalHats.resolveTodayHatId(true)
+	if hatAnchor ~= nil and todayHatId ~= nil then
+		local createdHat = ItemVisuals.create(todayHatId, "attachment")
+		if createdHat ~= nil then
+			local rbxHat = SeasonalHats.anchorToRoblox(hatAnchor)
+			local stkQ = ThreeDAnimation.quatFromHprDegrees(
+				hatAnchor.rotation[1] or 0,
+				hatAnchor.rotation[2] or 0,
+				hatAnchor.rotation[3] or 0
+			)
+			local rbxQ = SeasonalHats.stkQuatToRoblox(stkQ)
+			local anchorCf = CFrame.new(rbxHat.localPos[1], rbxHat.localPos[2], rbxHat.localPos[3])
+				* CFrame.new(0, 0, 0, rbxQ.x, rbxQ.y, rbxQ.z, rbxQ.w)
+			local hatScale = Vector3.new(rbxHat.scale[1], rbxHat.scale[2], rbxHat.scale[3])
+			local subList: { AttachmentSubpart } = {}
+			for _, sp in createdHat.subparts do
+				local mp = sp.part
+				mp.Name = "Hat_" .. todayHatId .. "_" .. mp.Name
+				mp.Anchored = true
+				mp.CanCollide = false
+				mp.CanTouch = false
+				mp.CanQuery = false
+				mp.Massless = true
+				mp:SetAttribute("SeasonalHat", true)
+				mp.Size = sp.baseSize * hatScale
+				mp.Parent = model
+				table.insert(subList, {
+					name = mp.Name,
+					part = mp,
+					localPos = sp.localPos * hatScale,
+					baseRot = sp.baseRot,
+					baseSize = sp.baseSize * hatScale,
+				})
+			end
+			createdHat.model:Destroy()
+
+			local targetBone: Bone? = nil
+			local targetBonePart: BasePart? = nil
+			local targetBonePartLocalCf: CFrame? = nil
+			local invRestBoneLocalCf: CFrame? = nil
+			if createdAnimator ~= nil and createdAnimator.skeleton ~= nil and #rbxHat.bone > 0 then
+				local wantLower = string.lower(rbxHat.bone)
+				for _, b in createdAnimator.skeleton.bindings do
+					if string.lower(b.bone.Name) == wantLower then
+						targetBone = b.bone
+						local anc = b.bone:FindFirstAncestorWhichIsA("BasePart")
+						if anc ~= nil then
+							targetBonePart = anc
+							for _, sp in staticParts do
+								if sp.part == anc then
+									targetBonePartLocalCf = sp.localCf
+									break
+								end
+							end
+						end
+						break
+					end
+				end
+				if targetBone ~= nil then
+					local chain = CFrame.identity
+					local cur: Instance? = targetBone
+					while cur ~= nil and cur:IsA("Bone") do
+						chain = (cur :: Bone).CFrame * chain
+						cur = cur.Parent
+					end
+					invRestBoneLocalCf = chain:Inverse()
+				end
+			end
+
+			hatVisual = {
+				subparts = subList,
+				anchorCf = anchorCf,
+				scale = hatScale,
+				bone = targetBone,
+				bonePart = targetBonePart,
+				bonePartLocalCf = targetBonePartLocalCf,
+				invRestBoneLocalCf = invRestBoneLocalCf,
+				enabled = true,
+			}
+		end
+	end
+
 	local createdVisual: VisualKart = {
 		model = model,
 		isTexturedMesh = isTexturedMesh,
@@ -692,7 +804,8 @@ function KartPresentation.create(
 		flingLatch = SwatterVisualMath.newFlingLatch(),
 		lastBombTicksLeft = 0,
 		zoomLatch = AttachmentZoomMath.newLatch(),
-		animator = if isTexturedMesh then KartAnimator.create(model, resolvedKartId) else nil,
+		animator = createdAnimator,
+		hatVisual = hatVisual,
 	}
 	KartPresentation.applySkinVariant(createdVisual, skinVariant)
 	return createdVisual
@@ -803,12 +916,87 @@ function KartPresentation.update(
 		)
 	end
 	for _, sp in visuals.staticParts do
-		sp.part.Size = Vector3.new(sp.baseSize.X, sp.baseSize.Y * squashScaleY, sp.baseSize.Z)
 		local animOffset = KartAnimator.offsetFor(animator, sp.part)
-		if animOffset ~= nil then
-			sp.part.CFrame = kartOriginCf * animOffset * sp.localCf
+		local composedCf = if animOffset ~= nil then animOffset * sp.localCf else sp.localCf
+		local p = composedCf.Position
+		local rot = composedCf.Rotation
+		local px, py, pz, sx, sy, sz = KartVisualMath.computeSquashedSubpart(
+			p.X,
+			p.Y,
+			p.Z,
+			rot.RightVector.Y,
+			rot.UpVector.Y,
+			rot.LookVector.Y,
+			sp.baseSize.X,
+			sp.baseSize.Y,
+			sp.baseSize.Z,
+			squashScaleY
+		)
+		sp.part.Size = Vector3.new(sx, sy, sz)
+		sp.part.CFrame = kartOriginCf * CFrame.new(px, py, pz) * rot
+	end
+
+	local hatVis = visuals.hatVisual
+	if hatVis ~= nil then
+		if not hatVis.enabled then
+			for _, sp in hatVis.subparts do
+				sp.part.Transparency = 1.0
+			end
 		else
-			sp.part.CFrame = kartOriginCf * sp.localCf
+			local hatRootLocalCf: CFrame
+			local bone = hatVis.bone
+			local bonePart = hatVis.bonePart
+			if
+				bone ~= nil
+				and bonePart ~= nil
+				and hatVis.bonePartLocalCf ~= nil
+				and hatVis.invRestBoneLocalCf ~= nil
+			then
+				local boneChain = CFrame.identity
+				local cur: Instance? = bone
+				while cur ~= nil and cur:IsA("Bone") do
+					local b = cur :: Bone
+					boneChain = (b.CFrame * b.Transform) * boneChain
+					cur = b.Parent
+				end
+				local partOffset = KartAnimator.offsetFor(animator, bonePart) or CFrame.identity
+				hatRootLocalCf = partOffset
+					* hatVis.bonePartLocalCf
+					* boneChain
+					* hatVis.invRestBoneLocalCf
+					* hatVis.anchorCf
+			else
+				local driverOffset = CFrame.identity
+				if animator ~= nil then
+					for part, gname in animator.partGroup do
+						if gname == "driver" then
+							driverOffset = KartAnimator.offsetFor(animator, part) or CFrame.identity
+							break
+						end
+					end
+				end
+				hatRootLocalCf = driverOffset * hatVis.anchorCf
+			end
+			for _, sp in hatVis.subparts do
+				local subCf = hatRootLocalCf * CFrame.new(sp.localPos) * sp.baseRot
+				local p = subCf.Position
+				local rot = subCf.Rotation
+				local px, py, pz, sx, sy, sz = KartVisualMath.computeSquashedSubpart(
+					p.X,
+					p.Y,
+					p.Z,
+					rot.RightVector.Y,
+					rot.UpVector.Y,
+					rot.LookVector.Y,
+					sp.baseSize.X,
+					sp.baseSize.Y,
+					sp.baseSize.Z,
+					squashScaleY
+				)
+				sp.part.Size = Vector3.new(sx, sy, sz)
+				sp.part.CFrame = kartOriginCf * CFrame.new(px, py, pz) * rot
+				sp.part.Transparency = if visuals.isGhost then (visuals.ghostTransparency or 0.45) else 0.0
+			end
 		end
 	end
 
@@ -1034,7 +1222,11 @@ function KartPresentation.update(
 
 	if visuals.plungerFacePart ~= nil then
 		if (plungerFaceTicks or 0) > 0 then
-			visuals.plungerFacePart.CFrame = kartOriginCf * visuals.plungerFaceLocalCf
+			local pf = visuals.plungerFaceLocalCf
+			local pfPos = pf.Position
+			visuals.plungerFacePart.CFrame = kartOriginCf
+				* CFrame.new(pfPos.X, pfPos.Y * squashScaleY, pfPos.Z)
+				* pf.Rotation
 			visuals.plungerFacePart.Transparency = 0.0
 		else
 			visuals.plungerFacePart.Transparency = 1.0
@@ -1159,6 +1351,14 @@ function KartPresentation.applyVisualSettings(visual: VisualKart, graphics: Sett
 		visual.gfx.skidLight.Enabled = false
 	end
 	KartAnimator.setEnabled(visual.animator, graphics.kartAnimations)
+	if visual.hatVisual ~= nil then
+		visual.hatVisual.enabled = graphics.seasonalHats ~= false
+		if not visual.hatVisual.enabled then
+			for _, sp in visual.hatVisual.subparts do
+				sp.part.Transparency = 1.0
+			end
+		end
+	end
 	visual.lastKartHighlightSetting = graphics.kartHighlight
 	if not visual.isGhost and visual.variantHighlight ~= nil and visual.appliedTeam == nil then
 		visual.variantHighlight.Enabled = graphics.kartHighlight

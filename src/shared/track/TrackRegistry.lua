@@ -38,6 +38,9 @@ export type PointLightSpec = {
 	color: { number },
 	brightness: number,
 	range: number,
+	kind: string?,
+	dir: { number }?,
+	angle: number?,
 }
 
 -- Lighting, fog and sky from the track's scene.xml `<sun>` / `<sky-box>` (src/tracks/track.cpp:L2419-L2550, STK 1.5).

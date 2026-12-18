@@ -36,6 +36,20 @@ Xr591Data.environment = table.freeze({
 		back = "rbxassetid://75282157359682",
 	},
 	lightshaft = { color = { 255, 95, 52 }, opacity = 0.5 },
+	pointLights = {
+		{ pos = { -61.01, -6.67, 42.92 }, color = { 75, 255, 47 }, brightness = 1.27, range = 37.5 },
+		{ pos = { -30.29, -6.28, 72.31 }, color = { 75, 255, 47 }, brightness = 1.27, range = 37.5 },
+		{ pos = { -18.54, -10.95, -94.83 }, color = { 0, 115, 255 }, brightness = 1.27, range = 37.5 },
+		{ pos = { -15.95, -2.85, 109.76 }, color = { 0, 115, 255 }, brightness = 1.27, range = 37.5 },
+		{ pos = { -12.8, -11.02, -79.11 }, color = { 75, 255, 47 }, brightness = 1.27, range = 37.5 },
+		{ pos = { -6.94, -2.94, 118.81 }, color = { 0, 115, 255 }, brightness = 1.27, range = 37.5 },
+		{ pos = { -2.8, 8.69, 18.77 }, color = { 0, 150, 255 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 1.82, 8.73, 18.98 }, color = { 0, 150, 255 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 5.73, -2.8, 120.82 }, color = { 0, 115, 255 }, brightness = 1.27, range = 37.5 },
+		{ pos = { 17.51, -2.8, 116.51 }, color = { 0, 115, 255 }, brightness = 1.27, range = 37.5 },
+		{ pos = { 24.39, -2.8, 106.89 }, color = { 0, 115, 255 }, brightness = 1.27, range = 37.5 },
+		{ pos = { 34.38, -10.72, -127.89 }, color = { 75, 255, 47 }, brightness = 1.27, range = 37.5 },
+	},
 })
 
 Xr591Data.startTransforms = table.freeze({

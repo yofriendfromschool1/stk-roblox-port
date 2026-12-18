@@ -28,6 +28,25 @@ XrSoccerData.environment = table.freeze({
 		front = "rbxassetid://80006016503478",
 		back = "rbxassetid://75282157359682",
 	},
+	pointLights = {
+		{ pos = { -131.89, 2.5, -0.0 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { -92.0, 2.5, -91.58 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { -92.0, 2.5, 91.58 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { -48.6, 88.0, -377.56 }, color = { 127, 255, 255 }, brightness = 2.4, range = 60.0 },
+		{ pos = { -48.6, 88.0, 377.56 }, color = { 127, 255, 255 }, brightness = 2.4, range = 60.0 },
+		{ pos = { -13.5, 2.25, -63.92 }, color = { 0, 43, 255 }, brightness = 2.4, range = 60.0 },
+		{ pos = { -13.5, 2.25, 63.92 }, color = { 255, 0, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { -0.1, 7.0, 0.1 }, color = { 18, 255, 0 }, brightness = 1.36, range = 36.0 },
+		{ pos = { 0.0, 2.5, -131.89 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 0.0, 2.5, 131.89 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 13.5, 2.25, -63.92 }, color = { 0, 43, 255 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 13.5, 2.25, 63.92 }, color = { 255, 0, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 48.6, 88.0, -377.56 }, color = { 127, 255, 255 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 48.6, 88.0, 377.56 }, color = { 127, 255, 255 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 92.0, 2.5, -91.58 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 92.0, 2.5, 91.58 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+		{ pos = { 131.89, 2.5, -0.0 }, color = { 11, 60, 0 }, brightness = 2.4, range = 60.0 },
+	},
 })
 
 XrSoccerData.startTransforms = table.freeze({

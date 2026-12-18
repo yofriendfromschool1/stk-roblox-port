@@ -433,6 +433,18 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "assets/roblox/items/christmas_hat.rbxmx (STK seasonal Christmas Santa hat)",
+		author = "Lionel Fuentes (2011–2012)",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/roblox/items/easter_ears.rbxmx (STK seasonal Easter bunny ears)",
+		author = "Jean-Manuel Clémençon (2011–2013)",
+		license = "CC-BY-SA 4.0",
+		scope = "per-file",
+	},
+	{
 		asset = "assets/audio/roblox_assets.json (45 verified sfx.xml sound effects)",
 		author = "SuperTuxKart audio contributors per data/sfx/licenses.txt (Fritz Schlüter, wansti, vrodge, auria, daveincamas, Percy Duke, jjhouse4, Steve Baker, Natalie, The Audio Monkey, legoluft, themusicalnomad, Mike Koenig, qubodup, ZAQraven, Steve Baker, jordiroquer, snottyboi, Tomlija, Stickinthemud, Arthur, neonaeon, ShaneF91, Dundersylt, Stephan, Nic3_one, Christoph Egger, pacomav, Ulrich Metzner, QwertyChouskie, juskiddink, Snottyboi, etc.)",
 		license = "CC0 / PD / CC-BY 3.0 / CC-BY-SA 3.0 / CC-BY-SA 4.0 / GPLv2+",
@@ -1723,12 +1735,6 @@ CreditsData.LEDGER = {
 		scope = "per-add-on",
 	},
 	{
-		asset = "Battery Jumpscare FFA add-on arena (battery-jumpscare-ffa)",
-		author = 'Arena by kimden; music "An unexpected surprise" by Snabisch, sped up by kimden',
-		license = "CC-BY 4.0",
-		scope = "per-add-on",
-	},
-	{
 		asset = "Tactical Powertank add-on track (tactical-powertank)",
 		author = 'Track by skindoormimiz; music "Bouncer" by Of Far Different Nature',
 		license = "CC-BY 4.0",
@@ -1804,12 +1810,6 @@ CreditsData.LEDGER = {
 		asset = "U add-on soccer arena (u)",
 		author = "Soccer arena by 404; cobblestone, diamond plate, asphalt and fence textures by Texture Haven, CC0 Textures and ShareTextures",
 		license = "CC0, CC-BY 4.0",
-		scope = "per-add-on",
-	},
-	{
-		asset = "Warpseye add-on soccer field (warpseye)",
-		author = 'Soccer field by skindoormimiz; music "Fragile Ceiling" by Gundatsch',
-		license = "CC-BY 4.0, CC-BY 3.0",
 		scope = "per-add-on",
 	},
 	{

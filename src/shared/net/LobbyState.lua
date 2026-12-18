@@ -6,6 +6,7 @@
 -- Pure-Luau server-authoritative in-server lobby state machine (zero Roblox API).
 -- Track-vote rules (majority / timeout picker) live in VoteResolver.
 
+local ArenaModeTuning = require("../race/modes/ArenaModeTuning")
 local CatalogData = require("../menu/CatalogData")
 local MenuFlow = require("../menu/MenuFlow")
 local RaceModeTuning = require("../race/modes/RaceModeTuning")
@@ -56,6 +57,7 @@ export type LobbyPlayer = {
 	admitted: boolean,
 	waitingInLobby: boolean?,
 	spectating: boolean?, -- watching the running match without a kart (server_lobby.cpp:L1453-L1458)
+	team: number?, -- ArenaModeTuning.TEAM_RED (0) or TEAM_BLUE (1) for SOCCER / CAPTURE_THE_FLAG
 	rank: number?,
 	points: number?,
 }
@@ -334,6 +336,17 @@ function LobbyState.addPlayer(
 	if state.preferredHostUserId == userId and player.admitted then
 		state.hostUserId = userId
 	end
+	if LobbyState.isTeamRaceType(state.settings.raceType) then
+		local redCount, blueCount = 0, 0
+		for _, p in ipairs(state.players) do
+			if p.team == ArenaModeTuning.TEAM_RED then
+				redCount += 1
+			elseif p.team == ArenaModeTuning.TEAM_BLUE then
+				blueCount += 1
+			end
+		end
+		player.team = if redCount <= blueCount then ArenaModeTuning.TEAM_RED else ArenaModeTuning.TEAM_BLUE
+	end
 	if points ~= nil then
 		addLog(state, string.format("%s (%s) joined the server.", name, RankingEngine.formatRankBadge(rank, points)))
 	else
@@ -581,6 +594,31 @@ local function applyPatch(state: Lobby, patch: { [string]: any }): (boolean, boo
 		state.settings.ranked = nextRanked
 		changed = true
 	end
+	if LobbyState.isTeamRaceType(state.settings.raceType) then
+		local redCount, blueCount = 0, 0
+		for _, p in ipairs(state.players) do
+			if p.team == ArenaModeTuning.TEAM_RED then
+				redCount += 1
+			elseif p.team == ArenaModeTuning.TEAM_BLUE then
+				blueCount += 1
+			end
+		end
+		for _, p in ipairs(state.players) do
+			if p.team ~= ArenaModeTuning.TEAM_RED and p.team ~= ArenaModeTuning.TEAM_BLUE then
+				if redCount <= blueCount then
+					p.team = ArenaModeTuning.TEAM_RED
+					redCount += 1
+				else
+					p.team = ArenaModeTuning.TEAM_BLUE
+					blueCount += 1
+				end
+			end
+		end
+	else
+		for _, p in ipairs(state.players) do
+			p.team = nil
+		end
+	end
 	return changed or raceSettingsChanged, raceSettingsChanged
 end
 
@@ -643,6 +681,43 @@ function LobbyState.applyServerConfig(state: Lobby, cfg: { [string]: any }, host
 		then (cfg.ranked ~= false)
 		else false
 	state.preferredHostUserId = hostUserId
+end
+
+function LobbyState.isTeamRaceType(raceType: MenuFlow.RaceType?): boolean
+	return raceType == "SOCCER" or raceType == "CAPTURE_THE_FLAG"
+end
+
+function LobbyState.setPlayerTeam(state: Lobby, userId: number, team: any): (boolean, string?)
+	if not LobbyState.isTeamRaceType(state.settings.raceType) then
+		return false, "NOT_TEAM_MODE"
+	end
+	local selecting = state.phase == "VOTING" and state.voting.active
+	if state.phase ~= "LOBBY" and not selecting then
+		return false, "LOCKED"
+	end
+	if state.settingsLocked and not selecting then
+		return false, "LOCKED"
+	end
+	local idx = findPlayerIndex(state, userId)
+	if idx == nil then
+		return false, "NOT_IN_LOBBY"
+	end
+	local player = state.players[idx]
+	if not player.admitted then
+		return false, "NOT_ADMITTED"
+	end
+	local targetTeam: number
+	if team == "TOGGLE" then
+		targetTeam = if player.team == ArenaModeTuning.TEAM_RED
+			then ArenaModeTuning.TEAM_BLUE
+			else ArenaModeTuning.TEAM_RED
+	elseif team == ArenaModeTuning.TEAM_RED or team == ArenaModeTuning.TEAM_BLUE then
+		targetTeam = team
+	else
+		return false, "INVALID_TEAM"
+	end
+	player.team = targetTeam
+	return true, nil
 end
 
 function LobbyState.setPlayerKart(state: Lobby, userId: number, kartId: any): (boolean, string?)
@@ -997,6 +1072,31 @@ function LobbyState.returnToLobby(state: Lobby): ()
 		p.waitingInLobby = false
 		p.spectating = false
 	end
+	if LobbyState.isTeamRaceType(state.settings.raceType) then
+		local redCount, blueCount = 0, 0
+		for _, p in ipairs(state.players) do
+			if p.team == ArenaModeTuning.TEAM_RED then
+				redCount += 1
+			elseif p.team == ArenaModeTuning.TEAM_BLUE then
+				blueCount += 1
+			end
+		end
+		for _, p in ipairs(state.players) do
+			if p.team ~= ArenaModeTuning.TEAM_RED and p.team ~= ArenaModeTuning.TEAM_BLUE then
+				if redCount <= blueCount then
+					p.team = ArenaModeTuning.TEAM_RED
+					redCount += 1
+				else
+					p.team = ArenaModeTuning.TEAM_BLUE
+					blueCount += 1
+				end
+			end
+		end
+	else
+		for _, p in ipairs(state.players) do
+			p.team = nil
+		end
+	end
 	if #state.players > 0 and (state.hostUserId == nil or findPlayerIndex(state, state.hostUserId) == nil) then
 		local nextHost = electNextHost(state)
 		if nextHost ~= nil then
@@ -1043,6 +1143,7 @@ function LobbyState.getPublicSnapshot(state: Lobby, nowSec: number?): PublicLobb
 			admitted = p.admitted,
 			waitingInLobby = p.waitingInLobby == true,
 			spectating = p.spectating == true,
+			team = p.team,
 			rank = p.rank,
 			points = p.points,
 		}

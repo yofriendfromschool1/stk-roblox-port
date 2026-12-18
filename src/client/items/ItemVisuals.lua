@@ -41,6 +41,8 @@ local VARIANT_MODEL_MAP: { [string]: { [Variant]: string } } = {
 	["bomb"] = { attachment = "bomb", pickup = "bomb" },
 	["swatter"] = { attachment = "swatter", pickup = "swatter" },
 	["referee"] = { pickup = "referee" },
+	["christmas_hat"] = { attachment = "christmas_hat", pickup = "christmas_hat" },
+	["easter_ears"] = { attachment = "easter_ears", pickup = "easter_ears" },
 }
 
 local ItemVisuals = {}

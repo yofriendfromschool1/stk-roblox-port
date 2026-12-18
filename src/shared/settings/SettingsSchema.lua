@@ -58,6 +58,7 @@ export type GraphicsSettings = {
 	geometryDetail: number, -- 0..5 Very Low .. Ultra
 	kartHighlight: boolean, -- OpenKart-only kart rim outline; not part of the effects presets
 	kartAnimations: boolean, -- OpenKart-only: driver / steering Bone animation; independent of the effects presets
+	seasonalHats: boolean, -- STK 1.5 seasonal holiday hats (Santa hat Dec 17-Jan 5, Easter ears Easter +-5d)
 }
 
 export type GfxPreset = {
@@ -382,6 +383,7 @@ function SettingsSchema.defaultGraphics(): GraphicsSettings
 		geometryDetail = 0,
 		kartHighlight = false,
 		kartAnimations = true, -- on at the default (High) level; low-end devices can switch it off independently
+		seasonalHats = true,
 	}
 	copyPresetInto(gfx, SettingsSchema.DEFAULT_GFX_LEVEL)
 	return gfx
@@ -531,6 +533,7 @@ local function readGraphics(out: GraphicsSettings, gfx: any): ()
 	out.geometryDetail = clampInt(gfx.geometryDetail, 0, 5, out.geometryDetail)
 	out.kartHighlight = readBool(gfx.kartHighlight, out.kartHighlight)
 	out.kartAnimations = readBool(gfx.kartAnimations, out.kartAnimations)
+	out.seasonalHats = readBool(gfx.seasonalHats, out.seasonalHats)
 	normalizeGraphics(out)
 end
 

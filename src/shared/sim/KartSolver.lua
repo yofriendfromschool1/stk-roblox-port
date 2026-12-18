@@ -101,6 +101,7 @@ export type KartRaceState = {
 	startupBoostMps: number,
 	startupPenaltyTicks: number,
 	startupBoostFired: boolean,
+	countdownHold: boolean?,
 }
 
 export type KartState = {
@@ -320,6 +321,7 @@ export type KartTelemetry = {
 	startupBoostMps: number,
 	startupPenaltyTicks: number,
 	startupBoostFired: boolean,
+	countdownHold: boolean?,
 }
 
 local MAX_IGNORE_RAY_PASSES = 4
@@ -422,6 +424,7 @@ function KartSolver.createState(
 			startupBoostMps = 0.0,
 			startupPenaltyTicks = 0,
 			startupBoostFired = false,
+			countdownHold = false,
 		},
 		heldPowerup = ItemTuning.POWERUP_NONE,
 		heldPowerupCount = 0,
@@ -994,10 +997,18 @@ function KartSolver.triggerRescue(state: KartState, targetPos: Vec3, targetYawRa
 	return ok
 end
 
+function KartSolver.isCountdownHold(state: KartState): boolean
+	return state.race.countdownHold == true or state.race.phase == "READY_PHASE" or state.race.phase == "SET_PHASE"
+end
+
 -- Per-tick cannon test for a stepped kart (check_cannon.cpp:L129-L156): starts the flight when the segment
 -- front - velocity * dt -> front crosses a cannon start line. Returns true when a flight started.
 function KartSolver.stepCannons(state: KartState, cannons: { CheckCannon.Cannon }): boolean
-	if #cannons == 0 or ItemEffectState.isDriverInputSuppressed(state.itemEffect) then
+	if
+		#cannons == 0
+		or KartSolver.isCountdownHold(state)
+		or ItemEffectState.isDriverInputSuppressed(state.itemEffect)
+	then
 		return false
 	end
 	local oldPos, newPos =
@@ -2110,10 +2121,16 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 		end
 	end
 
+	local isStartPhase = KartSolver.isCountdownHold(state)
+
 	local zipperInstantMinSpeed = 0.0
 	if selectedMat ~= nil then
 		state.activeMaterialName = selectedMat.name
-		if selectedMat.collisionReaction == "reset" or (selectedMat.reset and state.isOnGround) then
+		if isStartPhase then
+			-- World::update calls makeKartRest() during start phase (world.cpp:L1208): suppress floor boosts,
+			-- zippers, pushbacks, and reset triggers before GO! while keeping surface material name for telemetry.
+			MaxSpeed.setSlowdown(state.maxSpeedState, "TERRAIN", 1.0, 0, -1)
+		elseif selectedMat.collisionReaction == "reset" or (selectedMat.reset and state.isOnGround) then
 			state.resetTriggered = true
 			state.lastCollisionReaction = "reset"
 		elseif selectedMat.collisionReaction == "push" then
@@ -2238,7 +2255,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 	local isParachute = (state.attachmentType == ItemTuning.ATTACHMENT_PARACHUTE and state.attachmentTicksLeft > 0)
 	ItemEffectState.setParachuteDrag(state.itemEffect, isParachute)
 	local dragMultiplier = ItemEffectState.getAirDragMultiplier(state.itemEffect)
-	if effStep.externalPullAccel ~= nil then
+	if not isStartPhase and effStep.externalPullAccel ~= nil then
 		applyImpulseAtPoint(state, Math3D.scale(effStep.externalPullAccel, effMass * dt), { x = 0, y = 0, z = 0 })
 	end
 	local baseWheelForce = getActualWheelForce(profile, rawSignedSpeed, state.maxSpeedState.additionalEngineForce)
@@ -2318,7 +2335,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 	else
 		state.linVel.y -= gravity * dt
 	end
-	if worldQuery.updraft ~= nil then
+	if not isStartPhase and worldQuery.updraft ~= nil then
 		worldQuery.updraft(state.pos, state.linVel, dt)
 	end
 
@@ -2550,7 +2567,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 	end
 
 	-- 8. Timed central knockback impulse (btKart.cpp:L504-L510)
-	if state.timedImpulseTicks > 0 then
+	if not isStartPhase and state.timedImpulseTicks > 0 then
 		applyImpulseAtPoint(state, Math3D.scale(state.timedImpulsePerSec, dt), { x = 0, y = 0, z = 0 })
 		state.timedImpulseTicks -= 1
 	end
@@ -2576,6 +2593,19 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 	-- are always swept and projected against walls rather than bypassing collision (fix 3).
 	local groundNormal = if numGrounded > 0 then computeKartNormal(state) else gravityUp
 	adjustSpeed(state, instantMinSpeed, state.maxSpeedState.effectiveCapSpeed, groundNormal)
+
+	-- World::update calls makeKartRest() during start phase (world.cpp:L1208): hold horizontal position and yaw
+	-- rock-solid before GO! even on sloped start pads, zippers, or wind/external impulses.
+	if isStartPhase then
+		state.linVel.x = 0.0
+		state.linVel.z = 0.0
+		if numGrounded > 0 then
+			state.linVel.y = 0.0
+		end
+		state.angVel.x = 0.0
+		state.angVel.y = 0.0
+		state.angVel.z = 0.0
+	end
 
 	-- 10c. Unified resting contact manifold pass (wheel bottom-out + static chassis overlap recovery)
 	local colCfg = KartTuning.collision
@@ -2768,6 +2798,16 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 
 	-- 12. Post-contact max-speed ceiling enforcement without re-injecting projected boost into walls
 	adjustSpeed(state, 0.0, state.maxSpeedState.effectiveCapSpeed, groundNormal)
+	if isStartPhase then
+		state.linVel.x = 0.0
+		state.linVel.z = 0.0
+		if numGrounded > 0 then
+			state.linVel.y = 0.0
+		end
+		state.angVel.x = 0.0
+		state.angVel.y = 0.0
+		state.angVel.z = 0.0
+	end
 
 	-- Update signed forward speed telemetry (kart.cpp:L1838)
 	local _, _, newFwd = Math3D.quatBasis(state.rot)
@@ -3843,6 +3883,7 @@ function KartSolver.stepRaceInput(
 	local r = state.race
 	r.raceTick = raceTick
 	r.phase = phase
+	r.countdownHold = RaceState.isStartPhase(phase)
 	if RaceState.isStartPhase(phase) then
 		if phase == "READY_PHASE" then
 			-- Holding accel/brake/nitro during READY triggers 1.0s penalty & forfeits start boost (player_controller.cpp:L331-L345)

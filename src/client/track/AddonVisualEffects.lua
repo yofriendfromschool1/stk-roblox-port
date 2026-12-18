@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local TrackEnvironmentMath = require(Shared.track.TrackEnvironmentMath)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local UvScrollPlan = require(Shared.addons.UvScrollPlan)
 
@@ -25,6 +26,9 @@ type Scroller = {
 local AddonVisualEffects = {}
 
 local scrollers: { Scroller } = {}
+local runtimeLights: { { pos: Vector3, light: PointLight } } = {}
+local MAX_RUNTIME_EMISSIVE_LIGHTS = 24
+local MIN_RUNTIME_LIGHT_SPACING = 20.0
 local watchedModel: Instance? = nil
 local watchedConnection: RBXScriptConnection? = nil
 local started = false
@@ -48,7 +52,48 @@ local FACE_IDS: { [string]: Enum.NormalId } = {
 	Right = Enum.NormalId.Right,
 }
 
+local function attachEmissiveLight(part: BasePart)
+	local isEmissiveAttr = part:GetAttribute("Emissive") == true
+	local matAttr = part:GetAttribute("SurfaceMaterial")
+	local texAttr = part:GetAttribute("TextureName")
+	local isEm, col = TrackEnvironmentMath.isEmissiveMaterialName(if type(matAttr) == "string" then matAttr else nil)
+	if not isEm then
+		isEm, col = TrackEnvironmentMath.isEmissiveMaterialName(if type(texAttr) == "string" then texAttr else nil)
+	end
+	if not isEm then
+		isEm, col = TrackEnvironmentMath.isEmissiveMaterialName(part.Name)
+	end
+	if not isEmissiveAttr and not isEm then
+		return
+	end
+	if isEmissiveAttr then
+		part.Material = Enum.Material.Neon
+	end
+	if #runtimeLights >= MAX_RUNTIME_EMISSIVE_LIGHTS then
+		return
+	end
+	if part:FindFirstChild("OpenKartEmissiveLight") ~= nil then
+		return
+	end
+	local pos = part.Position
+	for _, existing in ipairs(runtimeLights) do
+		if (existing.pos - pos).Magnitude < MIN_RUNTIME_LIGHT_SPACING then
+			return
+		end
+	end
+	local rgb = col or { 255, 135, 55 }
+	local pl = Instance.new("PointLight")
+	pl.Name = "OpenKartEmissiveLight"
+	pl.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+	pl.Brightness = 1.6
+	pl.Range = 45
+	pl.Shadows = false
+	pl.Parent = part
+	table.insert(runtimeLights, { pos = pos, light = pl })
+end
+
 local function attach(part: BasePart)
+	attachEmissiveLight(part)
 	local du, dv = part:GetAttribute("UvScrollU"), part:GetAttribute("UvScrollV")
 	if type(du) ~= "number" or type(dv) ~= "number" or not part:IsA("MeshPart") then
 		return
@@ -133,6 +178,12 @@ local function watch(model: Instance)
 		watchedConnection:Disconnect()
 	end
 	table.clear(scrollers)
+	for _, rl in ipairs(runtimeLights) do
+		if rl.light.Parent ~= nil then
+			rl.light:Destroy()
+		end
+	end
+	table.clear(runtimeLights)
 	watchedModel = model
 	for _, desc in model:GetDescendants() do
 		if desc:IsA("BasePart") then
@@ -159,6 +210,12 @@ function AddonVisualEffects.start()
 		elseif model == nil and watchedModel ~= nil then
 			watchedModel = nil
 			table.clear(scrollers)
+			for _, rl in ipairs(runtimeLights) do
+				if rl.light.Parent ~= nil then
+					rl.light:Destroy()
+				end
+			end
+			table.clear(runtimeLights)
 		end
 		if #scrollers > 0 then
 			step(os.clock())

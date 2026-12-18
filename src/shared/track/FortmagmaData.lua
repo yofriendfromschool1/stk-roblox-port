@@ -33,6 +33,24 @@ FortmagmaData.environment = table.freeze({
 		front = "rbxassetid://107025548603395",
 		back = "rbxassetid://70851288645530",
 	},
+	pointLights = {
+		{ pos = { -156.94, 8.9, 43.18 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -156.53, 12.68, 46.83 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -136.35, 23.13, 90.26 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -111.75, 40.64, 26.75 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -111.75, 40.64, 51.54 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -109.42, 42.44, 26.7 }, color = { 255, 225, 163 }, brightness = 1.35, range = 22.5 },
+		{ pos = { -109.42, 42.44, 51.41 }, color = { 255, 225, 163 }, brightness = 1.35, range = 22.5 },
+		{ pos = { -106.21, 38.96, 120.62 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -88.14, 48.09, 83.82 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -74.34, 49.52, -0.76 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -71.7, 32.74, -27.44 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -67.86, 49.52, -11.95 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -61.41, 49.52, -0.75 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -55.01, 48.09, 83.02 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -38.04, 10.63, 17.54 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+		{ pos = { -28.61, 50.79, 115.14 }, color = { 255, 165, 70 }, brightness = 1.89, range = 27.0 },
+	},
 })
 
 FortmagmaData.startTransforms = table.freeze({

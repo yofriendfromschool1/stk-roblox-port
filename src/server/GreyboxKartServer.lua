@@ -1640,9 +1640,27 @@ function GreyboxKartServer.start()
 			if rt == "SOCCER" or rt == "CAPTURE_THE_FLAG" then
 				local specs: { TeamAssign.Human } = {}
 				for _, sid in modeHumans do
-					table.insert(specs, { id = sid, team = acfg.team })
+					local chosenTeam: number? = acfg.team
+					if fromLobby == true then
+						local uidNum = tonumber(sid)
+						if uidNum ~= nil then
+							for _, lp in ipairs(lobby.players) do
+								if lp.userId == uidNum and lp.admitted and (lp.team == 0 or lp.team == 1) then
+									chosenTeam = lp.team
+									break
+								end
+							end
+						end
+					end
+					table.insert(specs, { id = sid, team = chosenTeam })
 				end
-				for _, e in TeamAssign.build(aiIds, acfg.redAi or (#aiIds // 2), TeamAssign.autoBalance(specs)) do
+				local balancedSpecs = TeamAssign.autoBalance(specs)
+				local redAi = acfg.redAi
+				if fromLobby == true or redAi == nil then
+					local balancedRedAi, _ = TeamAssign.balancedAi(#aiIds + #balancedSpecs, balancedSpecs)
+					redAi = balancedRedAi
+				end
+				for _, e in TeamAssign.build(aiIds, redAi :: number, balancedSpecs) do
 					teams[e.id] = e.team
 					slots[e.id] = e.slot
 				end
@@ -1667,8 +1685,9 @@ function GreyboxKartServer.start()
 				local aiProf = KartTuning.buildProfileForKart(pickAIKartId(i, profile.kartId), sessionConfig.difficulty)
 				KartAssetHydrator.hydrateKart(aiProf.kartId)
 				local aiState = KartSolver.createState(aiProf, pos, yaw, seed)
+				ArenaSession.placeKart(aiState, pos, yaw, worldQuery)
 				aiState.team = teams[sid]
-				initRaceProgress(aiState, pos, yaw)
+				initRaceProgress(aiState, aiState.pos, yaw)
 				modeNames[sid] = modeAiName(aiProf.kartId)
 				table.insert(extraAIs, {
 					id = -100 - i,
@@ -1691,7 +1710,7 @@ function GreyboxKartServer.start()
 				humanIdx2 += 1
 				local sid = modeHumans[humanIdx2]
 				local pos, yaw = ArenaSession.startPose(session, sid)
-				ArenaSession.placeKart(entry.state, pos, yaw)
+				ArenaSession.placeKart(entry.state, pos, yaw, worldQuery)
 				entry.state.team = teams[sid]
 				arena.stateBySid[sid] = entry.state
 				arena.sidOfState[entry.state] = sid
@@ -2048,6 +2067,12 @@ function GreyboxKartServer.start()
 		elseif cmd == "SET_KART" then
 			local kartId = if type(payload) == "table" then payload.kartId else payload
 			local ok = LobbyState.setPlayerKart(lobby, uid, kartId)
+			if ok then
+				broadcastLobbyState(nil)
+			end
+		elseif cmd == "SET_TEAM" then
+			local teamVal = if type(payload) == "table" then payload.team else payload
+			local ok = LobbyState.setPlayerTeam(lobby, uid, teamVal)
 			if ok then
 				broadcastLobbyState(nil)
 			end
@@ -3381,19 +3406,36 @@ function GreyboxKartServer.start()
 				-- Back after leaving this match: the same team and start slot.
 				team, slot = session.teams[sid], session.slots[sid]
 			else
-				team = TeamAssign.liveJoinTeam(session.teams)
+				local lobbyTeam: number? = nil
+				for _, lp in ipairs(lobby.players) do
+					if lp.userId == uid and lp.admitted and (lp.team == 0 or lp.team == 1) then
+						lobbyTeam = lp.team
+						break
+					end
+				end
+				team = lobbyTeam or TeamAssign.liveJoinTeam(session.teams)
 				slot = TeamAssign.nextSlot(session.slots, session.teams, team :: number)
 			end
 		end
 		if not ArenaSession.addLiveKart(session, sid, team, slot) then
 			return false, "NO_GAME"
 		end
-		local pos, yaw = ArenaSession.startPose(session, sid)
+		local rawPos, yaw = ArenaSession.startPose(session, sid)
 		local kartId = lobbyKartFor(player)
 		local entryProfile = if kartId ~= profile.kartId
 			then KartTuning.buildProfileForKart(kartId, sessionConfig.difficulty)
 			else profile
 		KartAssetHydrator.hydrateKart(entryProfile.kartId)
+		local pos = ArenaSession.resolveSafeSpawnPos(rawPos, worldQuery, entryProfile.collisionHeight)
+		-- Keep live-join hover strictly below any arena ceiling/dome barrier.
+		local ceilHit = worldQuery.raycast(
+			{ x = pos.x, y = pos.y + 0.5, z = pos.z },
+			{ x = 0, y = 1, z = 0 },
+			KartTuning.liveJoin.hoverHeightM + 1.0
+		)
+		if ceilHit ~= nil and ceilHit.distance < KartTuning.liveJoin.hoverHeightM + 0.5 then
+			pos = { x = pos.x, y = math.max(pos.y, pos.y - KartTuning.liveJoin.hoverHeightM * 0.5), z = pos.z }
+		end
 		local entry = newEntry(player, entryProfile, pos, yaw, 10007 + math.abs(player.UserId))
 		entry.state.team = team
 		arena.stateBySid[sid] = entry.state
@@ -3982,7 +4024,9 @@ function GreyboxKartServer.start()
 				end
 				local pos, yaw
 				if sess.raceType == "SOCCER" then
-					pos, yaw = ArenaSession.startPose(sess, sid)
+					local rawPos, rawYaw = ArenaSession.startPose(sess, sid)
+					pos = ArenaSession.resolveSafeSpawnPos(rawPos, worldQuery, kState.profile.collisionHeight)
+					yaw = rawYaw
 				else
 					local starts: { Math3D.Vec3 } = {}
 					for i, s in sess.arena.battleStarts do
@@ -4096,7 +4140,7 @@ function GreyboxKartServer.start()
 						return powerupMgr:getRandomPowerup(rank, seed, itemWorld.elapsedTicks * fixedDt)
 					end,
 				})
-				if not KartSolver.isRescuing(st) then
+				if not RaceState.isStartPhase(racePhase) and not KartSolver.isRescuing(st) then
 					KartSolver.stepCannons(st, activeTrack.cannons)
 					TrackObjectWorld.collideKart(trackObjectWorld, st, itemWorld.elapsedTicks)
 				end
@@ -4218,15 +4262,17 @@ function GreyboxKartServer.start()
 						raceTick,
 						raceClock.totalLaps
 					)
-					KartSolver.stepCannons(dummyState, activeTrack.cannons)
-					TrackObjectWorld.collideKart(trackObjectWorld, dummyState, itemWorld.elapsedTicks)
-					CheckTrigger.stepKart(
-						trackTriggerWorld,
-						TestDummyKart.DUMMY_STRING_ID,
-						KartSolver.getCheckPrevPos(dummyState),
-						dummyState.pos,
-						raceTick
-					)
+					if not RaceState.isStartPhase(racePhase) then
+						KartSolver.stepCannons(dummyState, activeTrack.cannons)
+						TrackObjectWorld.collideKart(trackObjectWorld, dummyState, itemWorld.elapsedTicks)
+						CheckTrigger.stepKart(
+							trackTriggerWorld,
+							TestDummyKart.DUMMY_STRING_ID,
+							KartSolver.getCheckPrevPos(dummyState),
+							dummyState.pos,
+							raceTick
+						)
+					end
 					recordLapCompletion(
 						TestDummyKart.DUMMY_STRING_ID,
 						formatAiDisplayName(dummyState.profile.kartId),
@@ -4348,15 +4394,17 @@ function GreyboxKartServer.start()
 						raceTick,
 						raceClock.totalLaps
 					)
-					KartSolver.stepCannons(extra.state, activeTrack.cannons)
-					TrackObjectWorld.collideKart(trackObjectWorld, extra.state, itemWorld.elapsedTicks)
-					CheckTrigger.stepKart(
-						trackTriggerWorld,
-						extra.sid,
-						KartSolver.getCheckPrevPos(extra.state),
-						extra.state.pos,
-						raceTick
-					)
+					if not RaceState.isStartPhase(racePhase) then
+						KartSolver.stepCannons(extra.state, activeTrack.cannons)
+						TrackObjectWorld.collideKart(trackObjectWorld, extra.state, itemWorld.elapsedTicks)
+						CheckTrigger.stepKart(
+							trackTriggerWorld,
+							extra.sid,
+							KartSolver.getCheckPrevPos(extra.state),
+							extra.state.pos,
+							raceTick
+						)
+					end
 					recordLapCompletion(extra.sid, formatAiDisplayName(extra.state.profile.kartId), eLapTicks)
 					local eBrIdx, eQIdx = AIController.getCurrentBranchAndNode(
 						extra.ai,
@@ -4443,15 +4491,17 @@ function GreyboxKartServer.start()
 						raceTick,
 						raceClock.totalLaps
 					)
-					KartSolver.stepCannons(localP2State, activeTrack.cannons)
-					TrackObjectWorld.collideKart(trackObjectWorld, localP2State, itemWorld.elapsedTicks)
-					CheckTrigger.stepKart(
-						trackTriggerWorld,
-						"local_p2",
-						KartSolver.getCheckPrevPos(localP2State),
-						localP2State.pos,
-						raceTick
-					)
+					if not RaceState.isStartPhase(racePhase) then
+						KartSolver.stepCannons(localP2State, activeTrack.cannons)
+						TrackObjectWorld.collideKart(trackObjectWorld, localP2State, itemWorld.elapsedTicks)
+						CheckTrigger.stepKart(
+							trackTriggerWorld,
+							"local_p2",
+							KartSolver.getCheckPrevPos(localP2State),
+							localP2State.pos,
+							raceTick
+						)
+					end
 					recordLapCompletion(LOCAL_P2_STRING_ID, "Player 2", p2LapTicks)
 					local p2BrIdx, p2QIdx = AIController.getCurrentBranchAndNode(
 						localP2AI,
@@ -4699,15 +4749,17 @@ function GreyboxKartServer.start()
 							end
 						end
 					end
-					KartSolver.stepCannons(entry.state, activeTrack.cannons)
-					TrackObjectWorld.collideKart(trackObjectWorld, entry.state, itemWorld.elapsedTicks)
-					CheckTrigger.stepKart(
-						trackTriggerWorld,
-						tostring(kartId),
-						KartSolver.getCheckPrevPos(entry.state),
-						entry.state.pos,
-						raceTick
-					)
+					if not RaceState.isStartPhase(racePhase) then
+						KartSolver.stepCannons(entry.state, activeTrack.cannons)
+						TrackObjectWorld.collideKart(trackObjectWorld, entry.state, itemWorld.elapsedTicks)
+						CheckTrigger.stepKart(
+							trackTriggerWorld,
+							tostring(kartId),
+							KartSolver.getCheckPrevPos(entry.state),
+							entry.state.pos,
+							raceTick
+						)
+					end
 					chkChanged = stepChanged
 					local holder = entry.player.Name
 					recordLapCompletion(tostring(kartId), holder, pLapTicks)

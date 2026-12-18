@@ -1,0 +1,27 @@
+<roblox version="4">
+  <Item class="Model" referent="RBX0">
+    <Properties>
+      <string name="Name">christmas_hat</string>
+      <BinaryString name="AttributesSerialize">BgAAAAYAAABJdGVtSWQCDQAAAGNocmlzdG1hc19oYXQLAAAAU291cmNlTW9kZWwCEQAAAGNocmlzdG1hc19oYXQuc3BtBgAAAFhtbEtleQINAAAAY2hyaXN0bWFzLWhhdA4AAABTb3VyY2VSZXZpc2lvbgIFAAAAMTg2MjcNAAAATWV0ZXJzUGVyU3R1ZAYAAAAAAADwPxEAAABIYXNVcGxvYWRlZE1lc2hlcwMB</BinaryString>
+    </Properties>
+    <Item class="MeshPart" referent="RBX1">
+      <Properties>
+        <string name="Name">Main</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="Massless">true</bool>
+        <Content name="MeshId"><url>rbxassetid://135755313188877</url></Content>
+        <Content name="TextureID"><url>rbxassetid://110993121971740</url></Content>
+        <token name="Material">256</token>
+        <token name="RenderFidelity">1</token>
+        <token name="CollisionFidelity">2</token>
+        <Vector3 name="InitialSize"><X>0.2803</X><Y>0.2346</Y><Z>0.279</Z></Vector3>
+        <Vector3 name="size"><X>0.2803</X><Y>0.2346</Y><Z>0.279</Z></Vector3>
+        <CoordinateFrame name="CFrame"><X>0.00065</X><Y>0.11736</Y><Z>-0.00049</Z><R00>-1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>-1.0</R22></CoordinateFrame>
+        <BinaryString name="AttributesSerialize">CQAAAAsAAABNZXNoQXNzZXRJZAIcAAAAcmJ4YXNzZXRpZDovLzEzNTc1NTMxMzE4ODg3NwcAAABHbGJGaWxlAh8AAABjaHJpc3RtYXNfaGF0L2NocmlzdG1hc19oYXQuZ2xiDgAAAFNvdXJjZU1hdGVyaWFsAhEAAABjaHJpc3RtYXNfaGF0LnBuZwsAAABWZXJ0ZXhDb3VudAYAAAAAAJB0QA0AAABUcmlhbmdsZUNvdW50BgAAAAAAAIBADgAAAEltcG9ydEZsaXBZMTgwAwEJAAAATG9jYWxQb3NYBpT2Bl+YTEU/CQAAAExvY2FsUG9zWQaXytsRTgu+PwkAAABMb2NhbFBvc1oGWBzO/GoOQL8=</BinaryString>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>

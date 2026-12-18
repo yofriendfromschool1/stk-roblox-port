@@ -14,7 +14,8 @@
         "designer": "Trecker",
         "license": "CC0 + CC-BY-SA-4.0",
         "description": "I built this track with Blender. This track is my first Track in SuperTuxKart.\r\nRevision 3: new music and smooth normals activated"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_a_tunnel_1",
@@ -30,7 +31,8 @@
         "designer": "lwswl",
         "license": "CC-BY-SA-3.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_advanced_course",
@@ -91,7 +93,7 @@
       "updatedAt": "2026-12-14T11:46:21Z",
       "meta": {
         "name": "Ancestral Tux",
-        "designer": "Julian Schönbächler, Anthony Carré & SMPS23",
+        "designer": "Julian Sch\u00f6nb\u00e4chler, Anthony Carr\u00e9 & SMPS23",
         "license": "CC0 + CC-BY-SA-3.0 + GPL-2.0",
         "description": "This is the First Version of Tux."
       }
@@ -123,7 +125,7 @@
       "updatedAt": "2026-12-13T21:49:03Z",
       "meta": {
         "name": "Antarticy",
-        "designer": "skindoormimiz (original by Jean-Manuel Clémençon & Benau)",
+        "designer": "skindoormimiz (original by Jean-Manuel Cl\u00e9men\u00e7on & Benau)",
         "license": "CC-BY-SA-3.0",
         "description": "Upscaled version of Icy Field from the Rocker servers"
       }
@@ -238,23 +240,8 @@
         "designer": "xXTHE_REAL_KAREEMXx",
         "license": "CC0",
         "description": ""
-      }
-    },
-    {
-      "addonId": "addon_battery_jumpscare_ffa",
-      "upstreamId": "battery-jumpscare-ffa",
-      "type": "arena",
-      "revision": 1,
-      "modelAssetId": "92404145086792",
-      "iconAssetId": "131030757661099",
-      "status": "published",
-      "updatedAt": "2026-12-16T10:21:33Z",
-      "meta": {
-        "name": "Battery Jumpscare FFA",
-        "designer": "kimden & Snabisch",
-        "license": "CC-BY-4.0",
-        "description": "Battery Jumpscare but FFA and CTF. Enjoy flying!"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_battle_island_redesign",
@@ -318,7 +305,8 @@
         "designer": "P1ngvin & Zane Little Music",
         "license": "CC0 + GPL",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_bigfoot",
@@ -446,7 +434,8 @@
         "designer": "afilu",
         "license": "CC-BY-SA-3.0",
         "description": "I hope you like this track"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_carrot",
@@ -459,7 +448,7 @@
       "updatedAt": "2026-12-14T05:46:58Z",
       "meta": {
         "name": "Carrot",
-        "designer": "魔大农 & David Revoy",
+        "designer": "\u9b54\u5927\u519c & David Revoy",
         "license": "CC-BY + CC-BY-SA",
         "description": "Carrot in a carrot."
       }
@@ -477,8 +466,9 @@
         "name": "Cave X (Redesign)",
         "designer": "MacIO, MiniBjorn, Typhon306 & ambientCG",
         "license": "CC0 + CC-BY-SA-3.0 + GPL",
-        "description": "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one…\r\n(supports 9 players)"
-      }
+        "description": "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one\u2026\r\n(supports 9 players)"
+      },
+      "republish": true
     },
     {
       "addonId": "addon_dan_s_man",
@@ -526,7 +516,8 @@
         "designer": "skindoormimiz & SpiderDave",
         "license": "CC0 + CC-BY-4.0",
         "description": "Electric portal from Lap Catch, scaled by 0.75, includes CTF"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_experimental_plane_field_4_1",
@@ -542,7 +533,8 @@
         "designer": "CrystalDaEevee",
         "license": "GPL",
         "description": "Puck nerf because E-Zone also got nerfed."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_extreme_run",
@@ -622,7 +614,8 @@
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_hairpin_hills",
@@ -654,7 +647,8 @@
         "designer": "skindoormimiz & BogartVGM",
         "license": "CC0 + CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_hillside_soccer",
@@ -667,9 +661,9 @@
       "updatedAt": "2026-12-18T06:31:29Z",
       "meta": {
         "name": "Hillside Soccer",
-        "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn",
+        "designer": "404, J. Lavall\u00e9e, C. Egger, Auria & MiniBjorn",
         "license": "CC-BY-SA + GPL",
-        "description": "Soccer Field located on a hilltop 🍂"
+        "description": "Soccer Field located on a hilltop \ud83c\udf42"
       }
     },
     {
@@ -734,7 +728,8 @@
         "designer": "LLS",
         "license": "GPL",
         "description": "version 1,suggestion more than desired"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_island_soccer",
@@ -750,7 +745,8 @@
         "designer": "Sridhar",
         "license": "CC-BY-SA-4.0",
         "description": "A Soccer Field in an Island. Hope you'd like it!"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_j_plaza",
@@ -779,9 +775,9 @@
       "updatedAt": "2026-12-16T15:37:01Z",
       "meta": {
         "name": "Jungle",
-        "designer": "404, J-M Clémençon, Benau, ZAQraven & STK",
+        "designer": "404, J-M Cl\u00e9men\u00e7on, Benau, ZAQraven & STK",
         "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
-        "description": "a soccer field in the middle of the jungle 🍃"
+        "description": "a soccer field in the middle of the jungle \ud83c\udf43"
       }
     },
     {
@@ -798,7 +794,8 @@
         "designer": "skindoormimiz and Wave",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_kart_corner",
@@ -878,7 +875,8 @@
         "designer": "skindoormimiz & Cleyton Kauffman",
         "license": "CC-BY-SA-4.0 + CC-BY-4.0",
         "description": "An obscure circuit left in a scary floating pier, souls are left inside the dark wood"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_lava_claws",
@@ -894,7 +892,8 @@
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0 + GPL-3.0",
         "description": "Lava portal from Lap Catch. Scaled by 0.9"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_liz",
@@ -926,7 +925,8 @@
         "designer": "skindoormimiz & rubberduck",
         "license": "CC0 + CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_marcel_s_fun_house",
@@ -958,7 +958,8 @@
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0",
         "description": "made under Wave's request"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_metal_chaos",
@@ -974,7 +975,8 @@
         "designer": "skindoormimiz, Noah Cedeno & bart",
         "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_millennial_stones",
@@ -1083,7 +1085,7 @@
       "updatedAt": "2026-12-15T08:38:57Z",
       "meta": {
         "name": "Old car",
-        "designer": "Jean-Manuel Clémençon & Matthou",
+        "designer": "Jean-Manuel Cl\u00e9men\u00e7on & Matthou",
         "license": "CC-BY-SA-4.0",
         "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
       }
@@ -1165,7 +1167,7 @@
         "name": "Red Face",
         "designer": "kimden",
         "license": "CC-BY-4.0",
-        "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. 🟥🙂🟥"
+        "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. \ud83d\udfe5\ud83d\ude42\ud83d\udfe5"
       }
     },
     {
@@ -1198,7 +1200,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_rubberduck",
@@ -1246,7 +1249,8 @@
         "designer": "P1ngvin",
         "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
         "description": "sand castle..."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_sea_boardwalk",
@@ -1262,7 +1266,8 @@
         "designer": "skindoormimiz and Wave",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_sepia",
@@ -1275,7 +1280,7 @@
       "updatedAt": "2026-12-14T05:50:53Z",
       "meta": {
         "name": "Sepia",
-        "designer": "魔大农 & David Revoy",
+        "designer": "\u9b54\u5927\u519c & David Revoy",
         "license": "CC-BY-4.0 + CC0",
         "description": ""
       }
@@ -1291,10 +1296,11 @@
       "updatedAt": "2026-12-16T15:55:08Z",
       "meta": {
         "name": "Shrooms Mine",
-        "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux",
+        "designer": "P1ngvin, M. Gagnon, J-M Cl\u00e9men\u00e7on & SuperTux",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": "Light shrooms show the way..."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_silly_glorbo",
@@ -1326,7 +1332,8 @@
         "designer": "skindoormimiz & Spring",
         "license": "CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
         "description": "Snow portal from Lap Catch, scaled by 0.9, includes 16 starting positions"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_sky_city",
@@ -1358,7 +1365,8 @@
         "designer": "ernugraha",
         "license": "CC-BY-SA-3.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_snow_peak_rework",
@@ -1371,7 +1379,7 @@
       "updatedAt": "2026-12-14T06:02:07Z",
       "meta": {
         "name": "Snow Peak Rework",
-        "designer": "J-M Clémençon, Ivar Ten Cate & J.Y.Amihud",
+        "designer": "J-M Cl\u00e9men\u00e7on, Ivar Ten Cate & J.Y.Amihud",
         "license": "GPL",
         "description": ""
       }
@@ -1390,7 +1398,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_spell_lab",
@@ -1406,7 +1415,8 @@
         "designer": "skindoormimiz & bbandrage",
         "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_stadium_spinning_top_soccer",
@@ -1438,7 +1448,8 @@
         "designer": "skindoormimiz & Typhon306",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_stukroche_bay",
@@ -1454,7 +1465,8 @@
         "designer": "skindoormimiz & SpiderDave",
         "license": "CC0 + CC-BY-4.0",
         "description": "Beach portal from Lap Catch, scaled by 0.75, includes 16 starting positions"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_swamp_danger",
@@ -1502,7 +1514,8 @@
         "designer": "skindoormimiz & Of Far Different Nature",
         "license": "CC-BY-4.0",
         "description": "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_tali_shtern_from_moria_s_race",
@@ -1534,7 +1547,8 @@
         "designer": "CrystalDaEevee",
         "license": "GPL",
         "description": "Thanato Project Soccer Field"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_the_black_hole",
@@ -1566,7 +1580,8 @@
         "designer": "Modanung, RX1, Rob Tuytel, yd & Speedsound",
         "license": "CC0 + CC-BY-SA-4.0",
         "description": "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_tiny",
@@ -1630,7 +1645,8 @@
         "designer": "skindoormimiz",
         "license": "GPL",
         "description": "Jumps and shortcuts above the ice"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_usc74",
@@ -1662,7 +1678,8 @@
         "designer": "Everythingiscute",
         "license": "CC-BY-SA-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_velstoo",
@@ -1678,7 +1695,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A pink canyon"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_violinist_fox",
@@ -1710,23 +1728,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Driving on a pinball!?"
-      }
-    },
-    {
-      "addonId": "addon_warpseye",
-      "upstreamId": "warpseye",
-      "type": "soccer",
-      "revision": 2,
-      "modelAssetId": "129222105702334",
-      "iconAssetId": "109954134958775",
-      "status": "published",
-      "updatedAt": "2026-12-18T06:48:12Z",
-      "meta": {
-        "name": "Warpseye",
-        "designer": "skindoormimiz & Gundatsch",
-        "license": "CC-BY-4.0 + CC-BY-3.0",
-        "description": "Soccer field with puck. There's an eye statue going around and warping karts when touched"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_what_a_great_game",
@@ -1758,7 +1761,8 @@
         "designer": "skindoormimiz",
         "license": "GPL-2.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_xenia",
@@ -1787,7 +1791,7 @@
       "updatedAt": "2026-12-14T05:53:12Z",
       "meta": {
         "name": "Xochita",
-        "designer": "Carlos Esteban García Sánchez (changovolcanico)",
+        "designer": "Carlos Esteban Garc\u00eda S\u00e1nchez (changovolcanico)",
         "license": "CC-BY-SA-4.0",
         "description": "A girl that simply loves butterflies!"
       }
@@ -1803,10 +1807,11 @@
       "updatedAt": "2026-12-16T19:56:12Z",
       "meta": {
         "name": "Xuniav",
-        "designer": "skindoormimiz & 동영 김",
+        "designer": "skindoormimiz & \ub3d9\uc601 \uae40",
         "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": "This track has two paths, but a wall blocks one of them for a while and then it switches."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_yenbas",
@@ -1822,7 +1827,8 @@
         "designer": "skindoormimiz & MintoDog",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_yes_i_m_serious",

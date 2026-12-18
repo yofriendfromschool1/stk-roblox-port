@@ -6,19 +6,8 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-18T06:48:56Z",
+	updatedAt = "2026-12-18T08:52:59Z",
 	addons = {
-		{
-			id = "addon_battery_jumpscare_ffa",
-			type = "arena",
-			name = "Battery Jumpscare FFA",
-			designer = "kimden & Snabisch",
-			license = "CC-BY-4.0",
-			modelAssetId = "92404145086792",
-			iconAssetId = "131030757661099",
-			description = "Battery Jumpscare but FFA and CTF. Enjoy flying!",
-			revision = 1,
-		},
 		{
 			id = "addon_battle_island_redesign",
 			type = "arena",
@@ -511,7 +500,7 @@ return {
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "77292892746411",
 			iconAssetId = "75529422099641",
-			description = "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK",
+			description = 'this is a free model,i\'m not the creator of the "car armature".I just transformed it a bit to make it becoming a kart playable in STK',
 			revision = 1,
 		},
 		{
@@ -610,7 +599,7 @@ return {
 			license = "CC-BY-SA-3.0 + GPL-2.0",
 			modelAssetId = "124809925719176",
 			iconAssetId = "139378984519845",
-			description = "This is a part of the promotional material for the open movie \"Moria's Race\".",
+			description = 'This is a part of the promotional material for the open movie "Moria\'s Race".',
 			revision = 1,
 		},
 		{
@@ -812,17 +801,6 @@ return {
 			revision = 1,
 		},
 		{
-			id = "addon_warpseye",
-			type = "soccer",
-			name = "Warpseye",
-			designer = "skindoormimiz & Gundatsch",
-			license = "CC-BY-4.0 + CC-BY-3.0",
-			modelAssetId = "129222105702334",
-			iconAssetId = "109954134958775",
-			description = "Soccer field with puck. There's an eye statue going around and warping karts when touched",
-			revision = 2,
-		},
-		{
 			id = "addon_a_race_in_the_sky",
 			type = "track",
 			name = "A Race in the Sky",
@@ -929,7 +907,7 @@ return {
 			license = "GPL",
 			modelAssetId = "105492005610959",
 			iconAssetId = "80366543351687",
-			description = "All my \"failed\" tests in one track",
+			description = 'All my "failed" tests in one track',
 			revision = 1,
 		},
 		{
@@ -1171,7 +1149,7 @@ return {
 			license = "CC0 + CC-BY-SA-4.0",
 			modelAssetId = "131703984460997",
 			iconAssetId = "94301889351249",
-			description = "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on.",
+			description = 'Mod. of "The Valley of Ice", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on.',
 			revision = 2,
 		},
 		{

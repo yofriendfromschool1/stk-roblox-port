@@ -734,7 +734,7 @@ end
 --- Karts in an animation are out of the physics world and skipped (abstract_kart_animation.cpp:L67).
 function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState, worldTicks: number): { ContactEvent }
 	local events: { ContactEvent } = {}
-	if KartSolver.isDriverInputSuppressed(state) then
+	if KartSolver.isCountdownHold(state) or KartSolver.isDriverInputSuppressed(state) then
 		return events
 	end
 	TrackObjectWorld.carryKart(world, state)

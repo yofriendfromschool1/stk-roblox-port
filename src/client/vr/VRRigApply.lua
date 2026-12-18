@@ -34,6 +34,7 @@ export type Rig = {
 	driverPart: BasePart?,
 	headOnlyParts: { BasePart }, -- hidden from the local driver only
 	driverParts: { BasePart },
+	hatParts: { BasePart }, -- seasonal holiday hats (hidden alongside local VR head)
 	kartWidth: number,
 	kartHeight: number,
 	kartLength: number,
@@ -131,6 +132,7 @@ function VRRigApply.create(visual: any, kartId: string): Rig
 		driverPart = nil,
 		headOnlyParts = {},
 		driverParts = {},
+		hatParts = {},
 		kartWidth = math.max(size.X, 0.3),
 		kartHeight = height,
 		kartLength = length,
@@ -154,6 +156,13 @@ function VRRigApply.create(visual: any, kartId: string): Rig
 	end
 	if skeletonData == nil or animator == nil then
 		rig.class = VRRules.classify(nil, #rig.driverParts > 0)
+		for _, d in visual.model:GetDescendants() do
+			if d:IsA("BasePart") and d:GetAttribute("SeasonalHat") == true then
+				table.insert(rig.hatParts, d)
+				table.insert(rig.headOnlyParts, d)
+				table.insert(rig.driverParts, d)
+			end
+		end
 		return rig
 	end
 
@@ -268,6 +277,13 @@ function VRRigApply.create(visual: any, kartId: string): Rig
 			if onlyHead and carriesHead then
 				table.insert(rig.headOnlyParts, part)
 			end
+		end
+	end
+	for _, d in visual.model:GetDescendants() do
+		if d:IsA("BasePart") and d:GetAttribute("SeasonalHat") == true then
+			table.insert(rig.hatParts, d)
+			table.insert(rig.headOnlyParts, d)
+			table.insert(rig.driverParts, d)
 		end
 	end
 	return rig
@@ -449,7 +465,10 @@ function VRRigApply.setLocalHidden(rig: Rig, hidden: boolean)
 		return
 	end
 	rig.hidden = hidden
-	local parts: { BasePart } = if rig.class == "rigidDriver" then rig.driverParts else rig.headOnlyParts
+	local parts: { BasePart } = if rig.class == "rigidDriver"
+		then rig.driverParts
+		elseif #rig.headOnlyParts > 0 then rig.headOnlyParts
+		else rig.hatParts
 	for _, part in parts do
 		part.LocalTransparencyModifier = if hidden then 1 else 0
 	end

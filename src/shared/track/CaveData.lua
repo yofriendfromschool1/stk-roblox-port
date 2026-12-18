@@ -35,7 +35,7 @@ CaveData.environment = table.freeze({
 		{ pos = { -47.98, -11.19, 11.12 }, color = { 255, 190, 92 }, brightness = 1.08, range = 37.5 },
 		{ pos = { -39.08, -12.12, 42.31 }, color = { 255, 190, 92 }, brightness = 1.08, range = 37.5 },
 		{ pos = { -11.34, -11.31, -31.57 }, color = { 255, 190, 92 }, brightness = 1.08, range = 37.5 },
-		{ pos = { -5.07, -18.41, 2.95 }, color = { 178, 103, 43 }, brightness = 3.2, range = 56.0 },
+		{ pos = { -5.07, -18.41, 2.95 }, color = { 178, 103, 43 }, brightness = 3.2, range = 60.0 },
 	},
 })
 

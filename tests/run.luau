@@ -130,6 +130,7 @@ local suites = {
 	{ name = "KartHorn", tests = require("./KartHorn.spec") },
 	{ name = "RearViewMirror", tests = require("./RearViewMirror.spec") },
 	{ name = "MultiplayerHardening", tests = require("./MultiplayerHardening.spec") },
+	{ name = "UniversalFixes", tests = require("./UniversalFixes.spec") },
 }
 
 local passed = 0

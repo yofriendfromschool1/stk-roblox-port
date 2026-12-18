@@ -40,6 +40,15 @@ HaciendaData.environment = table.freeze({
 		front = "rbxassetid://107268884460107",
 		back = "rbxassetid://93566159981489",
 	},
+	pointLights = {
+		{ pos = { 36.93, -2.31, 72.32 }, color = { 255, 163, 59 }, brightness = 1.1, range = 37.5 },
+		{ pos = { 44.16, -2.31, 74.28 }, color = { 255, 163, 59 }, brightness = 1.1, range = 37.5 },
+		{ pos = { 92.59, 3.52, -99.85 }, color = { 255, 163, 59 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 146.11, -9.82, 11.8 }, color = { 255, 163, 59 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 153.18, -9.82, 10.44 }, color = { 255, 163, 59 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 299.73, 7.01, -115.97 }, color = { 255, 163, 59 }, brightness = 1.27, range = 37.5 },
+		{ pos = { 302.65, 7.01, -124.59 }, color = { 255, 163, 59 }, brightness = 1.27, range = 37.5 },
+	},
 })
 
 HaciendaData.startTransforms = table.freeze({

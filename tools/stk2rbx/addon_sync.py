@@ -1466,6 +1466,10 @@ class VisualContext:
         }
         if mat.get("zipper"):
             attrs["Zipper"] = True  # AddonClient glows the pad (the stock gloss map "ziplight" has no Roblox slot)
+        tex_lower = (tex_name or "").lower()
+        is_emissive_tex = any(k in tex_lower for k in ("lava", "magma", "fire", "flame", "ember"))
+        if is_emissive_tex or sp.get("forcedbloom") or sp.get("glow"):
+            attrs["Emissive"] = True
         if mat.get("surface") and shader == "displace":
             # STK draws water as a refraction of what is behind it (sp_displace), so the plane stays clear.
             attrs["SurfaceTransparency"] = WATER_SURFACE_TRANSPARENCY
@@ -1712,6 +1716,18 @@ def _convert_kart(
         keep_untextured=True,
     )
     _kart_visuals(root, report, res, repo_root=repo_root)
+    hat_el = kart.find("hat")
+    if hat_el is not None and res.visuals:
+        hat_pos = [float(x) for x in (hat_el.get("position") or "0 0 0").split()[:3]]
+        hat_rot = [float(x) for x in (hat_el.get("rotation") or "0 0 0").split()[:3]]
+        hat_scl = [float(x) for x in (hat_el.get("scale") or "1 1 1").split()[:3]]
+        hat_anchor = {
+            "position": hat_pos,
+            "rotation": hat_rot,
+            "scale": hat_scl,
+            "bone": hat_el.get("bone") or "",
+        }
+        res.visuals[0].setdefault("attrs", {})["HatAnchorJson"] = json.dumps(hat_anchor, separators=(",", ":"))
     if addon.id in ADDON_WHEEL_CLEARANCE:
         lift_to_wheel_clearance(res.visuals)
     validate_visual_limits(res)
@@ -1772,9 +1788,20 @@ def _convert_track(
     apply_slope_grip(addon.id, chunks, report["materials"])
     chunks = split_curved_collision(addon.id, chunks, report["materials"])
     report["libraryNames"] = library_names
+    from .track_environment import build_tunnel_fill_lights, parse_environment, parse_scene_lights
+
     env: Optional[dict[str, Any]] = None
     try:
         env = parse_environment(root / "scene.xml", info.is_during_day)
+        scene_lights = parse_scene_lights(root / "scene.xml", assets_arg, is_during_day=info.is_during_day)
+        has_lava = any(
+            any(k in (m.get("material", "") or "").lower() for k in ("lava", "magma", "fire", "flame"))
+            for m in report.get("materials", [])
+        )
+        fill_lights = build_tunnel_fill_lights(env, report.get("drivelineQuadCenters", []), scene_lights, has_lava)
+        all_lights = scene_lights + fill_lights
+        if all_lights:
+            env["pointLights"] = all_lights
     except Exception as exc:
         res.warnings.append(f"lighting profile skipped: {exc}")
     music = pick_music(list(info.music), music_ids)

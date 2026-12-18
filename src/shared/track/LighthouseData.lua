@@ -49,6 +49,14 @@ LighthouseData.environment = table.freeze({
 		lifetime = 10,
 		lightning = true,
 	},
+	pointLights = {
+		{ pos = { -124.94, -1.9, 63.05 }, color = { 240, 255, 113 }, brightness = 2.03, range = 37.8 },
+		{ pos = { -42.54, -21.83, 161.91 }, color = { 240, 255, 113 }, brightness = 2.03, range = 37.8 },
+		{ pos = { 29.29, -11.2, -6.84 }, color = { 240, 255, 113 }, brightness = 2.03, range = 37.8 },
+		{ pos = { 61.7, -15.61, 169.43 }, color = { 240, 255, 113 }, brightness = 2.03, range = 37.8 },
+		{ pos = { 63.73, -13.54, -12.09 }, color = { 240, 255, 113 }, brightness = 2.03, range = 37.8 },
+		{ pos = { 74.83, -16.07, 205.64 }, color = { 240, 255, 113 }, brightness = 2.03, range = 37.8 },
+	},
 })
 
 LighthouseData.startTransforms = table.freeze({

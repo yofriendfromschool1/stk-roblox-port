@@ -32,6 +32,10 @@ OlivermathData.environment = table.freeze({
 		back = "rbxassetid://131475783625511",
 	},
 	lightshaft = { color = { 255, 253, 156 }, opacity = 0.5 },
+	pointLights = {
+		{ pos = { 24.68, 14.14, -65.28 }, color = { 54, 151, 255 }, brightness = 0.85, range = 18.0 },
+		{ pos = { 30.36, 1.77, -76.42 }, color = { 33, 255, 28 }, brightness = 0.75, range = 18.0 },
+	},
 })
 
 OlivermathData.startTransforms = table.freeze({

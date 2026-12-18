@@ -7,6 +7,7 @@
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -47,6 +48,9 @@ local lightScatterEnabled = true
 local shadowsEnabled = false
 -- Bloom / SunRays values as SettingsApplier wrote them, captured the first time a track overrides them.
 local postFxOriginals: { [string]: number }? = nil
+local activePointLightNodes: { { spec: TrackRegistry.PointLightSpec, light: Light } } = {}
+local lightCullConn: RBXScriptConnection? = nil
+local lastCullAtSec = 0.0
 
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(math.clamp(c[1], 0, 255), math.clamp(c[2], 0, 255), math.clamp(c[3], 0, 255))
@@ -91,6 +95,11 @@ local function destroyTrackSky()
 end
 
 local function destroyTrackLights()
+	if lightCullConn ~= nil then
+		lightCullConn:Disconnect()
+		lightCullConn = nil
+	end
+	table.clear(activePointLightNodes)
 	local existing = Workspace:FindFirstChild(LIGHTS_FOLDER_NAME)
 	if existing ~= nil then
 		existing:Destroy()
@@ -251,6 +260,26 @@ local function applyAtmosphere(env: TrackRegistry.TrackEnvironment)
 	end
 end
 
+local function refreshCulledLights()
+	if #activePointLightNodes <= TrackEnvironmentMath.MAX_ACTIVE_LIGHTS then
+		return
+	end
+	local cam = Workspace.CurrentCamera
+	local focusPos = if cam ~= nil then cam.CFrame.Position else Vector3.zero
+	local specs: { TrackEnvironmentMath.LightSpecLike } = table.create(#activePointLightNodes)
+	for i, entry in ipairs(activePointLightNodes) do
+		specs[i] = entry.spec :: any
+	end
+	local active = TrackEnvironmentMath.selectActiveLightIndices(
+		specs,
+		{ focusPos.X, focusPos.Y, focusPos.Z },
+		TrackEnvironmentMath.MAX_ACTIVE_LIGHTS
+	)
+	for i, entry in ipairs(activePointLightNodes) do
+		entry.light.Enabled = active[i] == true
+	end
+end
+
 local function applyPointLights(env: TrackRegistry.TrackEnvironment)
 	destroyTrackLights()
 	local lights = env.pointLights
@@ -263,22 +292,54 @@ local function applyPointLights(env: TrackRegistry.TrackEnvironment)
 		local holder = Instance.new("Part")
 		holder.Name = "TunnelLight_" .. tostring(i)
 		holder.Size = Vector3.new(0.2, 0.2, 0.2)
-		holder.Position = Vector3.new(spec.pos[1], spec.pos[2], spec.pos[3])
+		local pos = Vector3.new(spec.pos[1], spec.pos[2], spec.pos[3])
+		if spec.kind == "spot" and spec.dir ~= nil then
+			local d = Vector3.new(spec.dir[1], spec.dir[2], spec.dir[3])
+			holder.CFrame = CFrame.lookAt(pos, pos + (if d.Magnitude > 1e-4 then d.Unit else Vector3.new(0, -1, 0)))
+		else
+			holder.Position = pos
+		end
 		holder.Anchored = true
 		holder.CanCollide = false
 		holder.CanQuery = false
 		holder.CanTouch = false
 		holder.CastShadow = false
 		holder.Transparency = 1
-		local pl = Instance.new("PointLight")
-		pl.Color = rgb(spec.color)
-		pl.Brightness = spec.brightness
-		pl.Range = spec.range
-		pl.Shadows = false
-		pl.Parent = holder
+		local lightObj: Light
+		if spec.kind == "spot" then
+			local sl = Instance.new("SpotLight")
+			sl.Face = Enum.NormalId.Front
+			sl.Angle = math.clamp(spec.angle or 60, 10, 180)
+			sl.Color = rgb(spec.color)
+			sl.Brightness = spec.brightness
+			sl.Range = spec.range
+			sl.Shadows = false
+			sl.Parent = holder
+			lightObj = sl
+		else
+			local pl = Instance.new("PointLight")
+			pl.Color = rgb(spec.color)
+			pl.Brightness = spec.brightness
+			pl.Range = spec.range
+			pl.Shadows = false
+			pl.Parent = holder
+			lightObj = pl
+		end
 		holder.Parent = folder
+		table.insert(activePointLightNodes, { spec = spec, light = lightObj })
 	end
 	folder.Parent = Workspace
+	if #activePointLightNodes > TrackEnvironmentMath.MAX_ACTIVE_LIGHTS then
+		lastCullAtSec = 0.0
+		refreshCulledLights()
+		lightCullConn = RunService.RenderStepped:Connect(function()
+			local now = os.clock()
+			if now - lastCullAtSec >= 0.2 then
+				lastCullAtSec = now
+				refreshCulledLights()
+			end
+		end)
+	end
 end
 
 local function applyEnvironment(env: TrackRegistry.TrackEnvironment)

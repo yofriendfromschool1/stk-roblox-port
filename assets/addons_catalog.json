@@ -1,18 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T06:48:56Z",
+  "updatedAt": "2026-12-18T08:52:59Z",
   "addons": [
-    {
-      "id": "addon_battery_jumpscare_ffa",
-      "type": "arena",
-      "name": "Battery Jumpscare FFA",
-      "designer": "kimden & Snabisch",
-      "license": "CC-BY-4.0",
-      "revision": 1,
-      "modelAssetId": "92404145086792",
-      "iconAssetId": "131030757661099",
-      "description": "Battery Jumpscare but FFA and CTF. Enjoy flying!"
-    },
     {
       "id": "addon_battle_island_redesign",
       "type": "arena",
@@ -55,7 +44,7 @@
       "revision": 1,
       "modelAssetId": "106877445176289",
       "iconAssetId": "82328859824084",
-      "description": "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one…\r\n(supports 9 players)"
+      "description": "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one\u2026\r\n(supports 9 players)"
     },
     {
       "id": "addon_electro_station",
@@ -226,7 +215,7 @@
       "id": "addon_ancestral_tux",
       "type": "kart",
       "name": "Ancestral Tux",
-      "designer": "Julian Schönbächler, Anthony Carré & SMPS23",
+      "designer": "Julian Sch\u00f6nb\u00e4chler, Anthony Carr\u00e9 & SMPS23",
       "license": "CC0 + CC-BY-SA-3.0 + GPL-2.0",
       "revision": 1,
       "modelAssetId": "136247056183479",
@@ -369,7 +358,7 @@
       "id": "addon_carrot",
       "type": "kart",
       "name": "Carrot",
-      "designer": "魔大农 & David Revoy",
+      "designer": "\u9b54\u5927\u519c & David Revoy",
       "license": "CC-BY + CC-BY-SA",
       "revision": 2,
       "modelAssetId": "106504772064516",
@@ -501,7 +490,7 @@
       "id": "addon_old_car",
       "type": "kart",
       "name": "Old car",
-      "designer": "Jean-Manuel Clémençon & Matthou",
+      "designer": "Jean-Manuel Cl\u00e9men\u00e7on & Matthou",
       "license": "CC-BY-SA-4.0",
       "revision": 1,
       "modelAssetId": "77292892746411",
@@ -539,7 +528,7 @@
       "revision": 1,
       "modelAssetId": "118188951224017",
       "iconAssetId": "87965752720212",
-      "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. 🟥🙂🟥"
+      "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. \ud83d\udfe5\ud83d\ude42\ud83d\udfe5"
     },
     {
       "id": "addon_rollingbasketball",
@@ -578,7 +567,7 @@
       "id": "addon_sepia",
       "type": "kart",
       "name": "Sepia",
-      "designer": "魔大农 & David Revoy",
+      "designer": "\u9b54\u5927\u519c & David Revoy",
       "license": "CC-BY-4.0 + CC0",
       "revision": 3,
       "modelAssetId": "91477249469802",
@@ -644,7 +633,7 @@
       "id": "addon_xochita",
       "type": "kart",
       "name": "Xochita",
-      "designer": "Carlos Esteban García Sánchez (changovolcanico)",
+      "designer": "Carlos Esteban Garc\u00eda S\u00e1nchez (changovolcanico)",
       "license": "CC-BY-SA-4.0",
       "revision": 1,
       "modelAssetId": "105893400132733",
@@ -688,7 +677,7 @@
       "id": "addon_antarticy",
       "type": "soccer",
       "name": "Antarticy",
-      "designer": "skindoormimiz (original by Jean-Manuel Clémençon & Benau)",
+      "designer": "skindoormimiz (original by Jean-Manuel Cl\u00e9men\u00e7on & Benau)",
       "license": "CC-BY-SA-3.0",
       "revision": 1,
       "modelAssetId": "73899478338856",
@@ -721,12 +710,12 @@
       "id": "addon_hillside_soccer",
       "type": "soccer",
       "name": "Hillside Soccer",
-      "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn",
+      "designer": "404, J. Lavall\u00e9e, C. Egger, Auria & MiniBjorn",
       "license": "CC-BY-SA + GPL",
       "revision": 1,
       "modelAssetId": "93939494559783",
       "iconAssetId": "98681403761803",
-      "description": "Soccer Field located on a hilltop 🍂"
+      "description": "Soccer Field located on a hilltop \ud83c\udf42"
     },
     {
       "id": "addon_island_soccer",
@@ -743,12 +732,12 @@
       "id": "addon_jungle_2",
       "type": "soccer",
       "name": "Jungle",
-      "designer": "404, J-M Clémençon, Benau, ZAQraven & STK",
+      "designer": "404, J-M Cl\u00e9men\u00e7on, Benau, ZAQraven & STK",
       "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
       "revision": 1,
       "modelAssetId": "71132028965483",
       "iconAssetId": "115108109643947",
-      "description": "a soccer field in the middle of the jungle 🍃"
+      "description": "a soccer field in the middle of the jungle \ud83c\udf43"
     },
     {
       "id": "addon_kart_corner",
@@ -804,17 +793,6 @@
       "modelAssetId": "77995159992375",
       "iconAssetId": "99549216428431",
       "description": "a U shaped football field & battle arena"
-    },
-    {
-      "id": "addon_warpseye",
-      "type": "soccer",
-      "name": "Warpseye",
-      "designer": "skindoormimiz & Gundatsch",
-      "license": "CC-BY-4.0 + CC-BY-3.0",
-      "revision": 2,
-      "modelAssetId": "129222105702334",
-      "iconAssetId": "109954134958775",
-      "description": "Soccer field with puck. There's an eye statue going around and warping karts when touched"
     },
     {
       "id": "addon_a_race_in_the_sky",
@@ -1051,7 +1029,7 @@
       "id": "addon_shrooms_mine",
       "type": "track",
       "name": "Shrooms Mine",
-      "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux",
+      "designer": "P1ngvin, M. Gagnon, J-M Cl\u00e9men\u00e7on & SuperTux",
       "license": "CC-BY-SA-3.0 + GPL",
       "revision": 4,
       "modelAssetId": "85253622167976",
@@ -1084,7 +1062,7 @@
       "id": "addon_snow_peak_rework",
       "type": "track",
       "name": "Snow Peak Rework",
-      "designer": "J-M Clémençon, Ivar Ten Cate & J.Y.Amihud",
+      "designer": "J-M Cl\u00e9men\u00e7on, Ivar Ten Cate & J.Y.Amihud",
       "license": "GPL",
       "revision": 2,
       "modelAssetId": "119180421088689",
@@ -1249,7 +1227,7 @@
       "id": "addon_xuniav",
       "type": "track",
       "name": "Xuniav",
-      "designer": "skindoormimiz & 동영 김",
+      "designer": "skindoormimiz & \ub3d9\uc601 \uae40",
       "license": "CC-BY-4.0 + CC-BY-3.0",
       "revision": 2,
       "modelAssetId": "137075114510290",

@@ -154,39 +154,120 @@ def parse_environment(scene_path: Path, is_during_day: bool) -> dict[str, Any]:
     return env
 
 
-def _parse_light_elem(el: ET.Element) -> tuple[tuple[float, float, float], list[int], float, float]:
+MAX_SCENE_LIGHTS = 64
+_FIRE_EMITTER_KEYWORDS = ("fire", "flame", "torch", "lava", "spark", "magma", "lantern", "candle", "ember")
+
+
+def _is_fire_emitter(el: ET.Element) -> bool:
+    kind = (el.get("kind") or "").lower()
+    eid = (el.get("id") or "").lower()
+    hay = f"{kind} {eid}"
+    if "smoke" in hay and not any(k in hay for k in ("fire", "flame", "torch", "lava", "spark", "magma")):
+        return False
+    return any(k in hay for k in _FIRE_EMITTER_KEYWORDS)
+
+
+def _particle_emitter_color(kind_file: str, track_dir: Path, assets_root: Optional[Path]) -> list[int]:
+    if kind_file:
+        fname = Path(kind_file).name
+        for base in (track_dir, (assets_root / "gfx") if assets_root is not None else None):
+            if base is not None:
+                p = base / fname
+                if p.is_file():
+                    try:
+                        proot = ET.parse(p).getroot()
+                        cnode = proot.find("color")
+                        if cnode is not None and cnode.get("min"):
+                            cols = _ints(cnode.get("min"), (255, 165, 70))[:3]
+                            if len(cols) == 3:
+                                return cols
+                    except Exception:
+                        pass
+    return [255, 165, 70]
+
+
+def _parse_light_elem(el: ET.Element) -> dict[str, Any]:
     xyz = _floats(el.get("xyz"), (0.0, 0.0, 0.0))[:3]
     color = _ints(el.get("color"), (255, 220, 180))[:3]
     distance = float(el.get("distance", "15.0"))
     energy = float(el.get("energy", "1.0"))
-    return (xyz[0], xyz[1], xyz[2]), color, distance, energy
+    out: dict[str, Any] = {
+        "xyz": (xyz[0], xyz[1], xyz[2]),
+        "color": color,
+        "distance": distance,
+        "energy": energy,
+        "kind": "point",
+    }
+    if (el.get("type") or "").strip().lower() == "spot":
+        hpr = _floats(el.get("hpr"), (0.0, 0.0, 0.0))[:3]
+        yaw = math.radians(hpr[1])
+        pitch = math.radians(hpr[0])
+        dx = math.sin(yaw) * math.cos(pitch)
+        dy = -math.sin(pitch)
+        dz = math.cos(yaw) * math.cos(pitch)
+        out["kind"] = "spot"
+        out["dir"] = (dx, dy, -dz)
+        out["angle"] = float(el.get("outer-cone", el.get("angle", "60.0")))
+    return out
 
 
 def parse_scene_lights(
     scene_path: Path,
     assets_root: Optional[Path] = None,
     ignored_libraries: frozenset[str] = frozenset(),
+    is_during_day: bool = True,
 ) -> list[dict[str, Any]]:
-    """Extract STK ``<light>`` nodes from ``scene.xml`` and referenced ``<library>`` ``node.xml`` files.
+    """Extract STK ``<light>``, fire/torch ``<particle-emitter>``, and ``forcedbloom``/``glow`` nodes.
 
     Upstream reference: ``src/tracks/track.cpp:L2555-L2590`` (STK 1.5 rev 18627).
-    Converts positions to Roblox studs (``S = diag(1, 1, -1)``), filters negligible micro-lights, and
-    merges co-located duplicate emitters (within 2.5 studs) keeping the stronger light.
+    Converts positions to Roblox studs (``S = diag(1, 1, -1)``), scales brightness/range to stud scale,
+    merges co-located duplicate emitters (within 2.5 studs) keeping the stronger light, and caps at 64.
     """
     root = ET.parse(scene_path).getroot()
-    raw: list[tuple[tuple[float, float, float], list[int], float, float]] = []
+    track_dir = scene_path.parent
+    raw: list[dict[str, Any]] = []
 
     for el in root.findall("light"):
         raw.append(_parse_light_elem(el))
 
+    for el in root.findall("particle-emitter"):
+        if _is_fire_emitter(el):
+            xyz = _floats(el.get("xyz"), (0.0, 0.0, 0.0))[:3]
+            color = _particle_emitter_color(el.get("kind") or "", track_dir, assets_root)
+            raw.append(
+                {
+                    "xyz": (xyz[0], xyz[1], xyz[2]),
+                    "color": color,
+                    "distance": 18.0,
+                    "energy": 1.4,
+                    "kind": "point",
+                }
+            )
+
+    for el in root.findall("object"):
+        forced_bloom = (el.get("forcedbloom") or "").strip().lower() in ("true", "y", "yes", "1")
+        glow_raw = el.get("glow")
+        if forced_bloom or glow_raw:
+            xyz = _floats(el.get("xyz"), (0.0, 0.0, 0.0))[:3]
+            color = _ints(glow_raw, (255, 120, 45))[:3] if glow_raw else [255, 120, 45]
+            raw.append(
+                {
+                    "xyz": (xyz[0], xyz[1], xyz[2]),
+                    "color": color,
+                    "distance": 24.0,
+                    "energy": 1.6,
+                    "kind": "point",
+                }
+            )
+
     if assets_root is not None:
-        lib_cache: dict[str, list[tuple[tuple[float, float, float], list[int], float, float]]] = {}
+        lib_cache: dict[str, list[dict[str, Any]]] = {}
         for lib in root.findall(".//library"):
             name = (lib.get("name") or "").strip()
             if not name or name in ignored_libraries:
                 continue
             if name not in lib_cache:
-                lib_lights: list[tuple[tuple[float, float, float], list[int], float, float]] = []
+                lib_lights: list[dict[str, Any]] = []
                 lib_dir = assets_root / "library" / name
                 for xml_name in ("node.xml", "scene.xml"):
                     xml_path = lib_dir / xml_name
@@ -194,6 +275,19 @@ def parse_scene_lights(
                         lib_root = ET.parse(xml_path).getroot()
                         for ll in lib_root.findall(".//light"):
                             lib_lights.append(_parse_light_elem(ll))
+                        for pe in lib_root.findall(".//particle-emitter"):
+                            if _is_fire_emitter(pe):
+                                pxyz = _floats(pe.get("xyz"), (0.0, 0.0, 0.0))[:3]
+                                pcol = _particle_emitter_color(pe.get("kind") or "", lib_dir, assets_root)
+                                lib_lights.append(
+                                    {
+                                        "xyz": (pxyz[0], pxyz[1], pxyz[2]),
+                                        "color": pcol,
+                                        "distance": 18.0,
+                                        "energy": 1.4,
+                                        "kind": "point",
+                                    }
+                                )
                         break
                 lib_cache[name] = lib_lights
             cached = lib_cache[name]
@@ -203,40 +297,93 @@ def parse_scene_lights(
             l_hpr = _floats(lib.get("hpr"), (0.0, 0.0, 0.0))[:3]
             l_scl = _floats(lib.get("scale"), (1.0, 1.0, 1.0))[:3]
             parent_tr = ((l_xyz[0], l_xyz[1], l_xyz[2]), (l_hpr[0], l_hpr[1], l_hpr[2]), (l_scl[0], l_scl[1], l_scl[2]))
-            for c_pos, c_color, c_dist, c_energy in cached:
-                w_pos, _, _ = compose_stk_transforms(parent_tr, (c_pos, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))
-                avg_scl = (abs(l_scl[0]) + abs(l_scl[1]) + abs(l_scl[2])) / 3.0
-                raw.append((w_pos, c_color, c_dist * max(avg_scl, 0.25), c_energy))
+            avg_scl = (abs(l_scl[0]) + abs(l_scl[1]) + abs(l_scl[2])) / 3.0
+            for item in cached:
+                w_pos, _, _ = compose_stk_transforms(parent_tr, (item["xyz"], (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))
+                entry = dict(item)
+                entry["xyz"] = w_pos
+                entry["distance"] = item["distance"] * max(avg_scl, 0.25)
+                raw.append(entry)
 
     # Filter negligible micro-lights and sort strongest-first for deterministic spatial deduplication.
-    candidates: list[tuple[float, list[float], list[int], float, float]] = []
-    for pos, color, distance, energy in raw:
+    candidates: list[tuple[float, list[float], list[int], float, float, dict[str, Any]]] = []
+    energy_scale = 0.85 if is_during_day else 1.35
+    min_b, max_b = (0.75, 2.4) if is_during_day else (1.0, 3.2)
+    for item in raw:
+        pos = item["xyz"]
+        color = item["color"]
+        distance = float(item["distance"])
+        energy = float(item["energy"])
         if distance < 2.5 and energy < 0.35:
             continue
         rbx = stk_to_rbx_pos(pos[0], pos[1], pos[2])
         rbx_pos = [round(rbx[0], 2), round(rbx[1], 2), round(rbx[2], 2)]
         score = distance * max(energy, 0.1)
-        rbx_range = round(min(max(distance * 1.5, 16.0), 56.0), 1)
-        rbx_brightness = round(min(max(energy * 1.35, 0.9), 3.2), 2)
-        candidates.append((score, rbx_pos, color, rbx_brightness, rbx_range))
+        rbx_range = round(min(max(distance * 1.5, 18.0), 60.0), 1)
+        rbx_brightness = round(min(max(energy * energy_scale, min_b), max_b), 2)
+        candidates.append((score, rbx_pos, color, rbx_brightness, rbx_range, item))
 
-    candidates.sort(key=lambda item: (-item[0], item[1][0], item[1][1], item[1][2]))
+    candidates.sort(key=lambda c: (-c[0], c[1][0], c[1][1], c[1][2]))
 
     kept: list[dict[str, Any]] = []
-    for _, pos, color, brightness, rbx_range in candidates:
+    for _, pos, color, brightness, rbx_range, item in candidates:
         if any(math.dist(pos, existing["pos"]) < 2.5 for existing in kept):
             continue
-        kept.append(
-            {
-                "pos": pos,
-                "color": [max(0, min(255, int(c))) for c in color],
-                "brightness": brightness,
-                "range": rbx_range,
-            }
-        )
+        light: dict[str, Any] = {
+            "pos": pos,
+            "color": [max(0, min(255, int(c))) for c in color],
+            "brightness": brightness,
+            "range": rbx_range,
+        }
+        if item.get("kind") == "spot" and item.get("dir"):
+            d = item["dir"]
+            light["kind"] = "spot"
+            light["dir"] = [round(float(d[0]), 4), round(float(d[1]), 4), round(float(d[2]), 4)]
+            light["angle"] = round(float(item.get("angle", 60.0)), 1)
+        kept.append(light)
+        if len(kept) >= MAX_SCENE_LIGHTS:
+            break
 
     kept.sort(key=lambda pl: (pl["pos"][0], pl["pos"][1], pl["pos"][2]))
     return kept
+
+
+def build_tunnel_fill_lights(
+    env: dict[str, Any],
+    driveline_centers: Sequence[dict[str, Any]],
+    existing_lights: Sequence[dict[str, Any]],
+    has_lava: bool = False,
+) -> list[dict[str, Any]]:
+    """Synthesize warm fill PointLights along dark/enclosed tracks (e.g. volcanic tunnels) when scene.xml
+    has fewer than 12 lights."""
+    if len(existing_lights) >= 12 or not driveline_centers:
+        return []
+    fog = env.get("fog") or {}
+    fog_col = fog.get("color") or [255, 255, 255]
+    dark_fog = (
+        bool(fog)
+        and float(fog.get("startM", 1000.0)) <= 80.0
+        and float(fog.get("maxFraction", 0.0)) >= 0.9
+        and max(fog_col) <= 90
+    )
+    night_unlit = (not env.get("isDuringDay", True)) and len(existing_lights) < 4
+    if not has_lava and not dark_fog and not night_unlit:
+        return []
+    warm = has_lava or (bool(fog) and fog_col[0] > fog_col[2])
+    fill_color = [255, 160, 95] if warm else [220, 232, 255]
+    out: list[dict[str, Any]] = []
+    last_pos: Optional[list[float]] = None
+    for pt in driveline_centers:
+        pos = [round(float(pt["x"]), 2), round(float(pt.get("y", 0.0)) + 3.5, 2), round(-float(pt["z"]), 2)]
+        if last_pos is not None and math.dist(pos, last_pos) < 35.0:
+            continue
+        if any(math.dist(pos, ex["pos"]) < 15.0 for ex in existing_lights):
+            continue
+        out.append({"pos": pos, "color": list(fill_color), "brightness": 1.6, "range": 48.0})
+        last_pos = pos
+        if len(out) >= 24:
+            break
+    return out
 
 
 def sky_texture_names(env: dict[str, Any]) -> list[str]:
@@ -311,9 +458,13 @@ def environment_lua(env: dict[str, Any], sky_ids: Optional[dict[str, str]] = Non
         for pl in point_lights:
             p = pl["pos"]
             c = pl["color"]
+            extra_f = ""
+            if pl.get("kind") == "spot" and pl.get("dir"):
+                d = pl["dir"]
+                extra_f = f', kind = "spot", dir = {{ {d[0]}, {d[1]}, {d[2]} }}, angle = {pl.get("angle", 60.0)}'
             lines.append(
                 f"\t\t{{ pos = {{ {p[0]}, {p[1]}, {p[2]} }}, color = {_rgb(c)}, "
-                f"brightness = {pl['brightness']}, range = {pl['range']} }},"
+                f"brightness = {pl['brightness']}, range = {pl['range']}{extra_f} }},"
             )
         lines.append("\t},")
     lines.append("})")

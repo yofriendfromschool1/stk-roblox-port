@@ -1197,6 +1197,7 @@ type PlayerIconRow = {
 	rowFrame: Frame,
 	highlightFrame: ImageLabel,
 	icon: ImageLabel,
+	squashScale: number,
 	flagBadge: Frame,
 	powerupIcon: ImageLabel,
 	powerupCount: TextLabel,
@@ -1235,6 +1236,8 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 	icon.Name = "KartIcon"
 	icon.BackgroundTransparency = 1
 	icon.BorderSizePixel = 0
+	icon.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.Position = UDim2.fromScale(0.5, 0.5)
 	icon.Size = UDim2.fromScale(1, 1)
 	icon.Image = getKartIconAsset("tux")
 	icon.ScaleType = Enum.ScaleType.Fit
@@ -1339,6 +1342,7 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 		rowFrame = rowFrame,
 		highlightFrame = highlight,
 		icon = icon,
+		squashScale = 1.0,
 		flagBadge = flagBadge,
 		powerupIcon = powerupIcon,
 		powerupCount = powerupCount,
@@ -3271,6 +3275,10 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				if entry then entry.entry.kartId else renderHud.localKartSpecId,
 				activeSkin
 			)
+			local isRowSquashed = entry ~= nil and entry.entry.isSquashed == true
+			row.squashScale = RaceHudMath.stepIconSquashScale(row.squashScale, isRowSquashed, dt)
+			row.icon.ScaleType = if row.squashScale < 0.999 then Enum.ScaleType.Stretch else Enum.ScaleType.Fit
+			row.icon.Size = UDim2.fromScale(1, row.squashScale)
 			local cb = row.icon:FindFirstChild("CartoonBorder")
 			if cb and cb:IsA("UIStroke") then
 				cb.Enabled = isCartoonSkin

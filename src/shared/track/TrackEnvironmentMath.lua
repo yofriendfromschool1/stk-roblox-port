@@ -73,4 +73,65 @@ function TrackEnvironmentMath.flatSkyColor(skyColor: Rgb?, skyBox: { [string]: s
 	return skyColor
 end
 
+TrackEnvironmentMath.MAX_ACTIVE_LIGHTS = 28
+
+export type LightSpecLike = {
+	pos: { number },
+	[string]: any,
+}
+
+-- Selects up to `maxActive` (default 28) nearest lights to `focusPos` by squared distance so Quest 2 / mobile
+-- stays fast on light-heavy maps. Returns a boolean lookup table keyed by 1-based light index.
+function TrackEnvironmentMath.selectActiveLightIndices(
+	lights: { LightSpecLike },
+	focusPos: { number },
+	maxActive: number?
+): { [number]: boolean }
+	local cap = maxActive or TrackEnvironmentMath.MAX_ACTIVE_LIGHTS
+	local active: { [number]: boolean } = {}
+	if #lights <= cap then
+		for i = 1, #lights do
+			active[i] = true
+		end
+		return active
+	end
+	local fx, fy, fz = focusPos[1] or 0, focusPos[2] or 0, focusPos[3] or 0
+	local scored: { { idx: number, d2: number } } = table.create(#lights)
+	for i, pl in ipairs(lights) do
+		local p = pl.pos
+		local dx = (p[1] or 0) - fx
+		local dy = (p[2] or 0) - fy
+		local dz = (p[3] or 0) - fz
+		table.insert(scored, { idx = i, d2 = dx * dx + dy * dy + dz * dz })
+	end
+	table.sort(scored, function(a, b)
+		return a.d2 < b.d2
+	end)
+	for i = 1, math.min(cap, #scored) do
+		active[scored[i].idx] = true
+	end
+	return active
+end
+
+-- Returns (isEmissive, rgbColor?) for lava/fire/torch/magma/ember material or texture names.
+function TrackEnvironmentMath.isEmissiveMaterialName(name: string?): (boolean, Rgb?)
+	if type(name) ~= "string" or name == "" then
+		return false, nil
+	end
+	local lower = string.lower(name)
+	if string.find(lower, "lava", 1, true) ~= nil or string.find(lower, "magma", 1, true) ~= nil then
+		return true, { 255, 115, 35 }
+	elseif
+		string.find(lower, "fire", 1, true) ~= nil
+		or string.find(lower, "flame", 1, true) ~= nil
+		or string.find(lower, "torch", 1, true) ~= nil
+		or string.find(lower, "ember", 1, true) ~= nil
+	then
+		return true, { 255, 165, 70 }
+	elseif string.find(lower, "lantern", 1, true) ~= nil then
+		return true, { 255, 200, 120 }
+	end
+	return false, nil
+end
+
 return table.freeze(TrackEnvironmentMath)

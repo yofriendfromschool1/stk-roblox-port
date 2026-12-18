@@ -44,11 +44,11 @@ LasdunasarenaData.environment = table.freeze({
 	},
 	lightshaft = { color = { 255, 117, 20 }, opacity = 0.7 },
 	pointLights = {
-		{ pos = { -8.37, -1.29, 34.1 }, color = { 255, 51, 103 }, brightness = 1.35, range = 16.0 },
-		{ pos = { -8.31, 3.38, 0.46 }, color = { 255, 51, 103 }, brightness = 1.35, range = 16.0 },
-		{ pos = { 8.69, 3.38, 0.46 }, color = { 255, 51, 103 }, brightness = 1.35, range = 16.0 },
-		{ pos = { 8.98, -1.29, -34.61 }, color = { 255, 51, 103 }, brightness = 1.35, range = 16.0 },
-		{ pos = { 25.53, -1.29, 59.42 }, color = { 255, 51, 103 }, brightness = 1.35, range = 16.0 },
+		{ pos = { -8.37, -1.29, 34.1 }, color = { 255, 51, 103 }, brightness = 0.85, range = 18.0 },
+		{ pos = { -8.31, 3.38, 0.46 }, color = { 255, 51, 103 }, brightness = 0.85, range = 18.0 },
+		{ pos = { 8.69, 3.38, 0.46 }, color = { 255, 51, 103 }, brightness = 0.85, range = 18.0 },
+		{ pos = { 8.98, -1.29, -34.61 }, color = { 255, 51, 103 }, brightness = 0.85, range = 18.0 },
+		{ pos = { 25.53, -1.29, 59.42 }, color = { 255, 51, 103 }, brightness = 0.85, range = 18.0 },
 	},
 })
 

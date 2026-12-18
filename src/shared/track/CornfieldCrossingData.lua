@@ -34,6 +34,24 @@ CornfieldCrossingData.environment = table.freeze({
 		back = "rbxassetid://120635097028320",
 	},
 	lightshaft = { color = { 255, 67, 9 }, opacity = 0.7 },
+	pointLights = {
+		{ pos = { -1.63, 2.59, -99.71 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 13.11, 13.59, -20.15 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 44.96, 15.38, 206.92 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 65.13, 15.26, 245.7 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 70.11, 4.56, 99.75 }, color = { 255, 220, 217 }, brightness = 1.27, range = 18.0 },
+		{ pos = { 74.11, 4.56, 95.75 }, color = { 255, 220, 217 }, brightness = 1.27, range = 18.0 },
+		{ pos = { 85.57, 19.46, 129.05 }, color = { 255, 220, 217 }, brightness = 1.27, range = 18.0 },
+		{ pos = { 87.37, 27.89, 125.69 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 91.04, 19.46, 127.6 }, color = { 255, 220, 217 }, brightness = 1.27, range = 18.0 },
+		{ pos = { 92.16, 24.27, 144.11 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 97.58, 24.29, 163.31 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 106.94, -4.1, 191.05 }, color = { 255, 203, 69 }, brightness = 1.7, range = 37.5 },
+		{ pos = { 120.69, -2.29, 248.26 }, color = { 240, 255, 113 }, brightness = 1.27, range = 22.5 },
+		{ pos = { 171.67, 10.92, -85.6 }, color = { 240, 255, 113 }, brightness = 1.27, range = 22.5 },
+		{ pos = { 181.91, 17.92, -54.12 }, color = { 240, 255, 113 }, brightness = 1.27, range = 22.5 },
+		{ pos = { 181.91, 17.92, -28.6 }, color = { 240, 255, 113 }, brightness = 1.27, range = 22.5 },
+	},
 })
 
 CornfieldCrossingData.startTransforms = table.freeze({

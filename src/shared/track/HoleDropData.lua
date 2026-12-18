@@ -55,6 +55,7 @@ HoleDropData.environment = table.freeze({
 		{ pos = { -45.13, 2.43, -37.7 }, color = { 22, 56, 255 }, brightness = 2.7, range = 22.5 },
 		{ pos = { -20.46, 2.43, -63.28 }, color = { 22, 56, 255 }, brightness = 2.7, range = 22.5 },
 		{ pos = { -20.09, 2.43, 63.17 }, color = { 255, 18, 11 }, brightness = 2.7, range = 22.5 },
+		{ pos = { 0.0, 3.0, -0.0 }, color = { 153, 102, 0 }, brightness = 2.16, range = 36.0 },
 		{ pos = { 20.09, 2.43, -63.17 }, color = { 22, 56, 255 }, brightness = 2.7, range = 22.5 },
 		{ pos = { 20.46, 2.43, 63.28 }, color = { 255, 18, 11 }, brightness = 2.7, range = 22.5 },
 		{ pos = { 45.09, 2.49, 0.02 }, color = { 255, 255, 255 }, brightness = 2.16, range = 22.5 },

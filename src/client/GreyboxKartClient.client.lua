@@ -955,6 +955,7 @@ end
 
 local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, number, { Flyable.KartProxy })
 	local localName = localPlayer.Name
+	local localTel = KartSolver.getTelemetry(localState)
 	local entries: { Standings.StandingsEntry } = {
 		{
 			id = "local",
@@ -978,6 +979,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			heldPowerupCount = localState.heldPowerupCount,
 			attachmentType = localState.attachmentType,
 			plungerTicks = localState.itemEffect.plungerFaceTicks,
+			isSquashed = localTel.isSquashed,
 		},
 	}
 	for idx, rk in latestRemoteKarts do
@@ -1006,6 +1008,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			heldPowerupCount = rk.heldPowerupCount or 0,
 			attachmentType = rk.attachmentType,
 			plungerTicks = rk.plungerFaceTicks,
+			isSquashed = rk.isSquashed == true,
 		})
 	end
 	local myRank = Standings.getRankForId(entries, "local")
@@ -1769,15 +1772,21 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 									localRaceTick,
 									localTotalLaps
 								)
-								KartSolver.stepCannons(localState, activeTrack.cannons)
-								TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
-								CheckTrigger.stepKart(
-									localTrackTriggers,
-									"local",
-									KartSolver.getCheckPrevPos(localState),
-									localState.pos,
-									localRaceTick
-								)
+								if not RaceState.isStartPhase(rPhase) then
+									KartSolver.stepCannons(localState, activeTrack.cannons)
+									TrackObjectWorld.collideKart(
+										localTrackObjects,
+										localState,
+										localItemWorld.elapsedTicks
+									)
+									CheckTrigger.stepKart(
+										localTrackTriggers,
+										"local",
+										KartSolver.getCheckPrevPos(localState),
+										localState.pos,
+										localRaceTick
+									)
+								end
 								KartSolver.updateLastRescuePose(
 									localState,
 									activeTrack.checkpoints,
@@ -2061,11 +2070,13 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					localRaceTick,
 					localTotalLaps
 				)
-				KartSolver.stepCannons(localState, activeTrack.cannons)
-				TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
-				local checkPrev = KartSolver.getCheckPrevPos(localState)
-				CheckTrigger.stepKart(localTrackTriggers, "local", checkPrev, localState.pos, localRaceTick)
-				TrackSfxPresenter.stepLocalKart(trackSfxVisuals, checkPrev, localState.pos, localRaceTick)
+				if not RaceState.isStartPhase(lPhase) then
+					KartSolver.stepCannons(localState, activeTrack.cannons)
+					TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
+					local checkPrev = KartSolver.getCheckPrevPos(localState)
+					CheckTrigger.stepKart(localTrackTriggers, "local", checkPrev, localState.pos, localRaceTick)
+					TrackSfxPresenter.stepLocalKart(trackSfxVisuals, checkPrev, localState.pos, localRaceTick)
+				end
 				KartSolver.updateLastRescuePose(
 					localState,
 					activeTrack.checkpoints,

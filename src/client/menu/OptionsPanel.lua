@@ -269,6 +269,9 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 			{ field = "kartHighlight", label = "Kart outline highlight", gated = false },
 			{ field = "kartAnimations", label = "Kart animations", gated = false },
 		},
+		{
+			{ field = "seasonalHats", label = "Seasonal holiday hats", gated = false },
+		},
 	}
 	local checkboxes: { [string]: { box: SkinWidgets.Checkbox, label: TextLabel, gated: boolean } } = {}
 	for rowIndex, cells in gfxChecks do

@@ -15,6 +15,7 @@ local OnlineWidgets = require("./OnlineWidgets")
 local ServerConfigDialog = require("./ServerConfigDialog")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ArenaModeTuning = require(Shared.race.modes.ArenaModeTuning)
 local LiveJoinPolicy = require(Shared.net.LiveJoinPolicy)
 local LobbyState = require(Shared.net.LobbyState)
 local MenuIcons = require(Shared.menu.MenuIcons)
@@ -207,6 +208,20 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	)
 	endMatchBtn.root.Visible = false
 
+	local teamBtn = OnlineWidgets.circleButton(
+		frame,
+		"TeamButton",
+		MenuIcons.ModeSoccer,
+		"Switch team",
+		UDim2.new(0.62, 0, 1, -56),
+		96,
+		ctx,
+		function()
+			OnlineNet.fire("SET_TEAM", { team = "TOGGLE" })
+		end
+	)
+	teamBtn.root.Visible = false
+
 	local dialog = ServerConfigDialog.build(frame, ctx)
 	ctx.trackConn(configBtn.button.Activated:Connect(function()
 		local s = snap
@@ -324,8 +339,11 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				crown.ZIndex = 13
 				crown.Parent = row
 			end
+			local isTeamMode = LobbyState.isTeamRaceType(s.settings.raceType)
+			local hasTeamPill = isTeamMode
+				and (p.team == ArenaModeTuning.TEAM_RED or p.team == ArenaModeTuning.TEAM_BLUE)
 			local canKick = localIsHost and p.userId ~= localUid
-			local rightPad = if canKick then 224 else 166
+			local rightPad = (if canKick then 224 else 166) + (if hasTeamPill then 60 else 0)
 			local prof = ClientRankingState.getProfile(p.userId)
 			local pts = p.points or (if prof ~= nil then prof.points else nil)
 			local rnk = p.rank or (if prof ~= nil then prof.rank else nil)
@@ -339,11 +357,42 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			)
 			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
+			if hasTeamPill then
+				local isRed = p.team == ArenaModeTuning.TEAM_RED
+				local teamX = if canKick then -96 else -40
+				local canSwap = p.userId == localUid and p.admitted and s.phase == "LOBBY"
+				local teamPill = Instance.new("TextButton")
+				teamPill.Name = "TeamPill"
+				teamPill.AnchorPoint = Vector2.new(1, 0.5)
+				teamPill.Position = UDim2.new(1, teamX, 0.5, 0)
+				teamPill.Size = UDim2.fromOffset(52, 24)
+				teamPill.BackgroundColor3 = if isRed then Color3.fromRGB(190, 48, 48) else Color3.fromRGB(48, 108, 200)
+				teamPill.BackgroundTransparency = 0.1
+				teamPill.BorderSizePixel = 0
+				teamPill.Font = Enum.Font.GothamBold
+				teamPill.TextSize = 12
+				teamPill.TextColor3 = OnlineWidgets.WHITE
+				teamPill.Text = if isRed then "RED" else "BLUE"
+				teamPill.AutoButtonColor = canSwap
+				teamPill.Active = canSwap
+				teamPill.ZIndex = 13
+				teamPill.Parent = row
+				local tCorner = Instance.new("UICorner")
+				tCorner.CornerRadius = UDim.new(0, 6)
+				tCorner.Parent = teamPill
+				if canSwap then
+					ctx.trackConn(teamPill.Activated:Connect(function()
+						OnlineNet.fire("SET_TEAM", { team = "TOGGLE" })
+					end))
+				end
+			end
+
 			if pts ~= nil then
 				local pill = Instance.new("Frame")
 				pill.Name = "RankPill"
 				pill.AnchorPoint = Vector2.new(1, 0.5)
-				pill.Position = UDim2.new(1, if canKick then -96 else -40, 0.5, 0)
+				local rankX = (if canKick then -96 else -40) - (if hasTeamPill then 58 else 0)
+				pill.Position = UDim2.new(1, rankX, 0.5, 0)
 				pill.Size = UDim2.fromOffset(116, 24)
 				pill.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
 				pill.BackgroundTransparency = 0.25
@@ -494,10 +543,16 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		end
 
 		local inLobby = s.phase == "LOBBY"
+		local isTeamMode = LobbyState.isTeamRaceType(s.settings.raceType)
 		configBtn.root.Visible = isHost and inLobby
 		configBtn.setEnabled(isHost and inLobby)
 		startBtn.root.Visible = isHost and inLobby
 		readyBtn.root.Visible = (not isHost) and me ~= nil and me.admitted and inLobby
+		teamBtn.root.Visible = isTeamMode and inLobby and me ~= nil and me.admitted
+		teamBtn.setEnabled(isTeamMode and inLobby and me ~= nil and me.admitted)
+		if isTeamMode and me ~= nil then
+			teamBtn.caption.Text = if me.team == ArenaModeTuning.TEAM_RED then "Red -> Blue" else "Blue -> Red"
+		end
 		spectateBtn.root.Visible = s.phase == "RACING" and me ~= nil and me.admitted and me.spectating ~= true
 		endMatchBtn.root.Visible = isHost and s.phase == "RACING"
 		endMatchBtn.setEnabled(isHost and s.phase == "RACING")

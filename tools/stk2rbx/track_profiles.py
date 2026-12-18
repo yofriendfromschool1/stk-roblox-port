@@ -132,8 +132,8 @@ class TrackProfile:
     post_fx: Optional[dict[str, float]] = None
     # 1-based driveline quad indices where converter-derived tunnel fill PointLights are placed.
     tunnel_light_quads: tuple[int, ...] = ()
-    # Export STK <light> nodes from scene.xml and <library> node.xml as non-shadowing PointLights.
-    export_scene_lights: bool = False
+    # Export STK <light>, fire/torch <particle-emitter>, and emissive nodes as non-shadowing lights.
+    export_scene_lights: bool = True
     # Explicit override for kart headlights auto-enable on this track (None = derive from isDuringDay/trackId).
     headlights: Optional[bool] = None
 

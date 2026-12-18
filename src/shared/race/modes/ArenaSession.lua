@@ -19,10 +19,12 @@ local ItemTuning = require("../../ItemTuning")
 local KartSolver = require("../../sim/KartSolver")
 local KartTuning = require("../../KartTuning")
 local Math3D = require("../../sim/Math3D")
+local Skidding = require("../../kart/Skidding")
 local SoccerAI = require("../../ai/SoccerAI")
 local SoccerBall = require("../../sim/SoccerBall")
 local SoccerWorld = require("./SoccerWorld")
 local SpareTire = require("./SpareTire")
+local SurfaceMaterials = require("../../track/SurfaceMaterials")
 local ThreeStrikes = require("./ThreeStrikes")
 
 type Vec3 = Math3D.Vec3
@@ -229,13 +231,62 @@ function ArenaSession.startPose(sess: Session, sid: string): (Vec3, number)
 	return { x = s.pos.x, y = s.pos.y, z = s.pos.z }, s.yaw
 end
 
--- Teleport a kart (World::moveKartTo): pose, zero velocity, no animation.
-function ArenaSession.placeKart(state: KartSolver.KartState, pos: Vec3, yaw: number)
-	state.pos = { x = pos.x, y = pos.y, z = pos.z }
-	state.rot = Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, yaw)
+-- Resolves a safe kickoff/respawn position anchored to the arena's scene.xml start point.
+-- Raycasts downward from just above rawPos.y (never from high above an arena dome/roof) and skips
+-- ignored helper planes or non-floor normals so karts never spawn on top of the ceiling barrier.
+function ArenaSession.resolveSafeSpawnPos(rawPos: Vec3, query: KartSolver.WorldQuery?, kartHeight: number?): Vec3
+	local restY = KartTuning.suspension.rest
+	if query == nil then
+		return { x = rawPos.x, y = rawPos.y + restY, z = rawPos.z }
+	end
+	local probeUp = math.clamp((kartHeight or 0.8) * 0.5 + 0.5, 0.75, 1.25)
+	local probeDown = 4.0
+	local curY = rawPos.y + probeUp
+	local remaining = probeUp + probeDown
+	for _ = 1, 4 do
+		if remaining <= 0.05 then
+			break
+		end
+		local hit = query.raycast({ x = rawPos.x, y = curY, z = rawPos.z }, { x = 0, y = -1, z = 0 }, remaining)
+		if hit == nil then
+			break
+		end
+		local mat = SurfaceMaterials.get(hit.materialName)
+		if not mat.ignore and hit.normal.y >= 0.35 and hit.point.y <= rawPos.y + probeUp - 0.05 then
+			return { x = rawPos.x, y = hit.point.y + restY, z = rawPos.z }
+		end
+		local step = math.max(hit.distance, 0.05) + 0.02
+		curY -= step
+		remaining -= step
+	end
+	return { x = rawPos.x, y = rawPos.y + restY, z = rawPos.z }
+end
+
+-- Teleport a kart (World::moveKartTo + SoccerWorld::resetKartsToSelfGoals): pose, zero velocity, clear animations.
+function ArenaSession.placeKart(state: KartSolver.KartState, pos: Vec3, yaw: number, query: KartSolver.WorldQuery?)
+	local safePos = ArenaSession.resolveSafeSpawnPos(pos, query, state.profile.collisionHeight)
+	local targetRot = Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, yaw)
+	state.pos = { x = safePos.x, y = safePos.y, z = safePos.z }
+	state.prevPos = { x = safePos.x, y = safePos.y, z = safePos.z }
+	state.lastSafePos = { x = safePos.x, y = safePos.y, z = safePos.z }
+	state.rot = targetRot
+	state.lastSafeRot = { w = targetRot.w, x = targetRot.x, y = targetRot.y, z = targetRot.z }
 	state.linVel = { x = 0, y = 0, z = 0 }
 	state.angVel = { x = 0, y = 0, z = 0 }
 	state.speed = 0
+	state.steer = 0
+	state.latchedSkidControl = "NONE"
+	state.timedImpulseTicks = 0
+	state.timedImpulsePerSec = { x = 0, y = 0, z = 0 }
+	state.timedRotationTicks = 0
+	state.timedRotationRate = 0
+	state.stuckTicks = 0
+	state.airborneDescentTicks = 0
+	state.resetTriggered = false
+	state.bounceBackTicks = 0
+	state.rescueTicks = 0
+	ItemEffectState.clear(state.itemEffect)
+	Skidding.reset(state.skid)
 end
 
 -- ===== AI =====
@@ -541,7 +592,7 @@ local function resetKartsToStarts(sess: Session, ctx: Context, out: { Event })
 		local st = ctx.getState(sid)
 		if st ~= nil then
 			local pos, yaw = ArenaSession.startPose(sess, sid)
-			ArenaSession.placeKart(st, pos, yaw)
+			ArenaSession.placeKart(st, pos, yaw, ctx.query)
 			table.insert(out, { kind = "place", id = sid })
 		end
 	end

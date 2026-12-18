@@ -1222,4 +1222,17 @@ function RaceHudMath.computeLiveDiffRect(viewportW: number, viewportH: number): 
 	}
 end
 
+RaceHudMath.SQUASH_ICON_SCALE_Y = 0.5 -- race_gui_base.cpp:L1141-L1151
+
+-- Smoothly transitions the top-left ranking portrait vertical scale between 1.0 and 0.5 when squashed.
+function RaceHudMath.stepIconSquashScale(currentScale: number, isSquashed: boolean, dt: number): number
+	local target = if isSquashed then RaceHudMath.SQUASH_ICON_SCALE_Y else 1.0
+	local alpha = math.clamp(1.0 - math.exp(-14.0 * math.max(0, dt)), 0.0, 1.0)
+	local nextScale = currentScale + (target - currentScale) * alpha
+	if math.abs(target - nextScale) < 0.005 then
+		nextScale = target
+	end
+	return math.clamp(nextScale, RaceHudMath.SQUASH_ICON_SCALE_Y, 1.0)
+end
+
 return table.freeze(RaceHudMath)

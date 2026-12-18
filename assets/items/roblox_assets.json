@@ -289,6 +289,32 @@
           "modelAssetId": "96667120546356"
         }
       }
+    },
+    "christmas_hat": {
+      "spm_file": "christmas_hat.spm",
+      "parts": {
+        "Main": {
+          "glbFile": "build/items/christmas_hat/christmas_hat.glb",
+          "meshId": "rbxassetid://135755313188877",
+          "textureId": "rbxassetid://110993121971740",
+          "importFlipY180": true,
+          "robloxMaterial": "SmoothPlastic",
+          "modelAssetId": "116773902386016"
+        }
+      }
+    },
+    "easter_ears": {
+      "spm_file": "easter_ears.spm",
+      "parts": {
+        "Main": {
+          "glbFile": "build/items/easter_ears/easter_ears.glb",
+          "meshId": "rbxassetid://98992912065290",
+          "textureId": "rbxassetid://115058773362640",
+          "importFlipY180": true,
+          "robloxMaterial": "SmoothPlastic",
+          "modelAssetId": "97187782911667"
+        }
+      }
     }
   },
   "pickupMarkers": {
