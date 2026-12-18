@@ -1744,8 +1744,69 @@ class CheckLineExportAndLapWalk(unittest.TestCase):
     def test_converting_a_track_whose_laps_cannot_count_fails(self) -> None:
         # _convert_track raises before anything is published when the walk fails (wired by name, not by running it).
         src = Path(a.__file__).read_text(encoding="utf-8")
-        self.assertIn("lap_walk_problems(res.metadata[\"trackData\"], report.get(\"drivelineGroundY\", []))", src)
+        self.assertIn("subdivide_driveline_ground_y(", src)
+        self.assertIn('lap_walk_problems(res.metadata["trackData"], ground_y)', src)
         self.assertIn("snap_lap_line=True", src)
+
+    def test_subdivide_driveline_ground_y_keeps_lap_walk_aligned(self) -> None:
+        # Long segment (> 14 m) before an elevated checkline whose height differs from earlier quads:
+        # reproduces the index-shift bug that broke beyond-the-lighthouse, bouncy-plungers, and icy-downhill.
+        report = {
+            "voidResetYMeters": -20.0,
+            "minimapBounds": {"minX": -10, "maxX": 50, "minZ": -10, "maxZ": 50, "range": 60},
+            "startTransforms": [{"slot": 0, "posStk": [0.0, 0.0, 3.0], "yawStkRad": 0.0}],
+            "drivelineQuadCenters": [
+                {"x": 0.0, "y": 0.0, "z": 3.0},
+                {"x": 0.0, "y": 0.0, "z": 40.0},   # 37 m segment -> subdivided
+                {"x": 10.0, "y": 10.0, "z": 40.0},  # elevated ramp up to checkline 1
+                {"x": 10.0, "y": 10.0, "z": 0.0},   # 40 m segment -> subdivided
+                {"x": 0.0, "y": 0.0, "z": 0.0},
+            ],
+            "drivelineQuadNormals": [[0.0, 1.0, 0.0] for _ in range(5)],
+            "drivelineBranches": [],
+            "drivelineGroundY": [0.0, 0.0, 10.0, 10.0, 0.0],
+            "checkpoints": [
+                {"id": 0, "kind": "lap", "otherIds": [1], "sameGroup": [0], "p1": [-4.0, 0.0, 1.7], "p2": [4.0, 0.0, 1.7]},
+                {"id": 1, "kind": "activate", "otherIds": [0], "sameGroup": [1], "p1": [5.0, 10.0, 35.3], "p2": [15.0, 10.0, 35.3]},
+            ],
+        }
+        addon = a.OnlineAddon("subdiv-test", "track", "Subdiv Test", "d", 1, 1, "f", "", 1, "CC0", "", 0)
+        info = type("I", (), {"default_laps": 2})()
+        td = a.report_to_track_data(report, addon, info, "", None)
+
+        orig_pts = report["drivelineQuadCenters"]
+        orig_gy = report["drivelineGroundY"]
+        self.assertGreater(len(td["drivelineQuadCenters"]), len(orig_pts))
+
+        # Unsubdivided ground_y must fail loudly instead of silently shifting indices.
+        with self.assertRaises(ValueError):
+            a.lap_walk_problems(td, orig_gy)
+
+        # Subdivided ground_y matches the subdivided driveline length and passes lap walk cleanly.
+        aligned_gy = a.subdivide_driveline_ground_y(orig_pts, orig_gy)
+        self.assertEqual(len(aligned_gy), len(td["drivelineQuadCenters"]))
+        self.assertEqual(a.lap_walk_problems(td, aligned_gy), [])
+
+        # Verify float/float, float/None, and None/None interpolation handling.
+        mixed_pts = [
+            {"x": 0.0, "y": 0.0, "z": 0.0},
+            {"x": 18.0, "y": 0.0, "z": 0.0},
+            {"x": 18.0, "y": 8.0, "z": 14.0},
+            {"x": 0.0, "y": 12.0, "z": 14.0},
+        ]
+        mixed_gy = a.subdivide_driveline_ground_y(mixed_pts, [0.0, 2.0, None, None])
+        self.assertEqual(len(mixed_gy), 4 * 2)  # each edge is 18..19.7 m -> 2 steps (1 midpoint)
+        self.assertEqual(mixed_gy[0], 0.0)
+        self.assertEqual(mixed_gy[1], 1.0)    # float/float midpoint (0.0 + 2.0) / 2
+        self.assertEqual(mixed_gy[3], 5.0)    # float/None uses quad y=8.0 -> (2.0 + 8.0) / 2
+        self.assertIsNone(mixed_gy[5])        # None/None stays None
+        self.assertEqual(mixed_gy[7], 6.0)    # None/float uses quad y=12.0 -> (12.0 + 0.0) / 2
+
+    def test_subdivide_driveline_ground_y_length_guard(self) -> None:
+        pts = [{"x": 0.0, "y": 0.0, "z": 0.0}, {"x": 20.0, "y": 0.0, "z": 0.0}]
+        self.assertEqual(a.subdivide_driveline_ground_y(pts, []), [])
+        with self.assertRaises(ValueError):
+            a.subdivide_driveline_ground_y(pts, [0.0])
 
 
 class PurgedCopyrightedKarts(unittest.TestCase):

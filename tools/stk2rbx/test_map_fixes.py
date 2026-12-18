@@ -108,7 +108,7 @@ class MapFixesTests(unittest.TestCase):
             self.assertTrue(track_emit._has_chromatic_vcolors(spm.submeshes[12]))
             self.assertFalse(track_emit._has_chromatic_vcolors(spm.submeshes[18]))
 
-        # Ledger republish flags set for all 10 maps
+        # All 10 maps are present in the ledger (either still queued for republish or already published).
         ledger = json.loads((REPO_ROOT / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))
         by_id = {e.get("upstreamId"): e for e in ledger.get("addons", [])}
         for mid in (
@@ -124,7 +124,11 @@ class MapFixesTests(unittest.TestCase):
             "stukroche-bay",
         ):
             self.assertIn(mid, by_id)
-            self.assertTrue(by_id[mid].get("republish"), f"{mid} should have republish=True")
+            entry = by_id[mid]
+            self.assertTrue(
+                entry.get("republish") or entry.get("status") == "published",
+                f"{mid} should be queued for republish or published",
+            )
 
 
 if __name__ == "__main__":

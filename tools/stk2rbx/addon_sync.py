@@ -837,6 +837,14 @@ def _driveline_point(p: dict[str, Any]) -> dict[str, float]:
     return {k: p[k] for k in ("x", "y", "z", "heightMin", "heightMax") if k in p}
 
 
+def _subdivide_segment_steps(a: dict[str, float], b: dict[str, float], max_len_m: float = 14.0) -> int:
+    dx, dy, dz = b["x"] - a["x"], b["y"] - a["y"], b["z"] - a["z"]
+    dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if dist > max_len_m:
+        return max(2, math.ceil(dist / 10.0))
+    return 1
+
+
 def subdivide_long_driveline_quads(
     main_pts: list[dict[str, float]],
     main_normals: list[dict[str, float]],
@@ -874,9 +882,8 @@ def subdivide_long_driveline_quads(
         if has_norms:
             new_norms.append(na)
         dx, dy, dz = b["x"] - a["x"], b["y"] - a["y"], b["z"] - a["z"]
-        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
-        if dist > max_len_m:
-            steps = max(2, math.ceil(dist / 10.0))
+        steps = _subdivide_segment_steps(a, b, max_len_m)
+        if steps > 1:
             for k in range(1, steps):
                 t = k / steps
                 new_pts.append(
@@ -905,9 +912,8 @@ def subdivide_long_driveline_quads(
                 b = bpts[i + 1]
                 nb = bnorms[i + 1] if b_has_n else {"x": 0.0, "y": 1.0, "z": 0.0}
                 dx, dy, dz = b["x"] - a["x"], b["y"] - a["y"], b["z"] - a["z"]
-                dist = math.sqrt(dx * dx + dy * dy + dz * dz)
-                if dist > max_len_m:
-                    steps = max(2, math.ceil(dist / 10.0))
+                steps = _subdivide_segment_steps(a, b, max_len_m)
+                if steps > 1:
                     for k in range(1, steps):
                         t = k / steps
                         sb_pts.append(
@@ -930,6 +936,37 @@ def subdivide_long_driveline_quads(
             }
         )
     return new_pts, new_norms, new_branches
+
+
+def subdivide_driveline_ground_y(
+    main_pts: Sequence[dict[str, float]],
+    ground_y: Sequence[Optional[float]],
+    max_len_m: float = 14.0,
+) -> list[Optional[float]]:
+    """Subdivide per-quad road ground heights in lockstep with ``subdivide_long_driveline_quads``."""
+    n = len(main_pts)
+    if n < 2 or not ground_y:
+        return list(ground_y)
+    if len(ground_y) != n:
+        raise ValueError(f"drivelineGroundY length ({len(ground_y)}) does not match drivelineQuadCenters ({n})")
+    new_gy: list[Optional[float]] = []
+    for i in range(n):
+        a = main_pts[i]
+        b = main_pts[(i + 1) % n]
+        ga = ground_y[i]
+        gb = ground_y[(i + 1) % n]
+        new_gy.append(ga)
+        steps = _subdivide_segment_steps(a, b, max_len_m)
+        if steps > 1:
+            for k in range(1, steps):
+                t = k / steps
+                if ga is None and gb is None:
+                    new_gy.append(None)
+                else:
+                    ya = float(a["y"]) if ga is None else float(ga)
+                    yb = float(b["y"]) if gb is None else float(gb)
+                    new_gy.append(round(ya + (yb - ya) * t, 4))
+    return new_gy
 
 
 def report_to_track_data(
@@ -1050,6 +1087,10 @@ def lap_walk(
     """
     cps = track_data["checkpoints"]
     centers = track_data["drivelineQuadCenters"]
+    if ground_y and len(ground_y) != len(centers):
+        raise ValueError(
+            f"ground_y length ({len(ground_y)}) does not match drivelineQuadCenters ({len(centers)})"
+        )
     start = track_data["startTransforms"][0]
     by_id = {c["id"]: c for c in cps}
     groups: dict[int, list[dict[str, Any]]] = {}
@@ -1950,7 +1991,11 @@ def _convert_track(
     apply_updrafts(addon.id, res.metadata["trackData"])
     res.collision_chunks = chunks
     if res.kind == "track":
-        problems = lap_walk_problems(res.metadata["trackData"], report.get("drivelineGroundY", []))
+        ground_y = subdivide_driveline_ground_y(
+            report.get("drivelineQuadCenters", []),
+            report.get("drivelineGroundY", []),
+        )
+        problems = lap_walk_problems(res.metadata["trackData"], ground_y)
         problems += check_line_surface_problems(res.metadata["trackData"], surface_probe(chunks))
         if problems:
             raise ValueError("synthetic lap walk failed: " + "; ".join(problems))
