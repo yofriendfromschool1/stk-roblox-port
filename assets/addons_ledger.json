@@ -294,16 +294,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "97564498312834",
-      "iconAssetId": "83952947968133",
+      "iconAssetId": "90172517378806",
       "status": "published",
-      "updatedAt": "2026-12-16T09:45:38Z",
+      "updatedAt": "2026-12-18T23:35:08Z",
       "meta": {
         "name": "Beyond the Lighthouse",
         "designer": "P1ngvin & Zane Little Music",
         "license": "CC0 + GPL",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_bigfoot",
@@ -391,16 +390,15 @@
       "type": "track",
       "revision": 4,
       "modelAssetId": "120079691181973",
-      "iconAssetId": "118806301010604",
+      "iconAssetId": "91918138077019",
       "status": "published",
-      "updatedAt": "2026-12-18T06:22:30Z",
+      "updatedAt": "2026-12-18T23:36:49Z",
       "meta": {
         "name": "Bouncy Plungers",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Boing"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_box_of_sand",
@@ -680,16 +678,15 @@
       "type": "track",
       "revision": 3,
       "modelAssetId": "107237908944015",
-      "iconAssetId": "119547581316151",
+      "iconAssetId": "92125877232911",
       "status": "published",
-      "updatedAt": "2026-12-18T06:34:20Z",
+      "updatedAt": "2026-12-18T23:39:33Z",
       "meta": {
         "name": "Icy Downhill",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A dangerous snowboard stage full of halfpipes and ramps."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_igneous_flamezone",
@@ -713,16 +710,15 @@
       "type": "track",
       "revision": 5,
       "modelAssetId": "71417186771336",
-      "iconAssetId": "77569746087679",
+      "iconAssetId": "112028373286771",
       "status": "published",
-      "updatedAt": "2026-12-18T06:36:34Z",
+      "updatedAt": "2026-12-18T23:41:45Z",
       "meta": {
         "name": "In the lair of the volcano",
         "designer": "LLS",
         "license": "GPL",
         "description": "version 1,suggestion more than desired"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_island_soccer",
@@ -778,16 +774,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "138647809143617",
-      "iconAssetId": "104088606812117",
+      "iconAssetId": "134612933094217",
       "status": "published",
-      "updatedAt": "2026-12-18T06:42:45Z",
+      "updatedAt": "2026-12-18T23:43:02Z",
       "meta": {
         "name": "Jungle Cave",
         "designer": "skindoormimiz and Wave",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_kart_corner",
@@ -859,16 +854,15 @@
       "type": "track",
       "revision": 3,
       "modelAssetId": "104553781827887",
-      "iconAssetId": "100233320804547",
+      "iconAssetId": "122837509602480",
       "status": "published",
-      "updatedAt": "2026-12-16T15:40:25Z",
+      "updatedAt": "2026-12-18T23:44:51Z",
       "meta": {
         "name": "Knock Knock Phantom",
         "designer": "skindoormimiz & Cleyton Kauffman",
         "license": "CC-BY-SA-4.0 + CC-BY-4.0",
         "description": "An obscure circuit left in a scary floating pier, souls are left inside the dark wood"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_lava_claws",
@@ -908,16 +902,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "116549702927656",
-      "iconAssetId": "104551869306756",
+      "iconAssetId": "86585294397520",
       "status": "published",
-      "updatedAt": "2026-12-18T06:44:48Z",
+      "updatedAt": "2026-12-18T23:46:50Z",
       "meta": {
         "name": "Macabre Dunes",
         "designer": "skindoormimiz & rubberduck",
         "license": "CC0 + CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_marcel_s_fun_house",
@@ -941,16 +934,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "89752947300343",
-      "iconAssetId": "136039041642317",
+      "iconAssetId": "81336476522678",
       "status": "published",
-      "updatedAt": "2026-12-13T10:26:35Z",
+      "updatedAt": "2026-12-18T23:48:00Z",
       "meta": {
         "name": "Marine Remains",
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0",
         "description": "made under Wave's request"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_metal_chaos",
