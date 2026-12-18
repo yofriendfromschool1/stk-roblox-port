@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T06:36:34Z",
+  "updatedAt": "2026-12-18T06:48:56Z",
   "addons": [
     {
       "id": "addon_battery_jumpscare_ffa",
@@ -487,6 +487,17 @@
       "description": "Mr. IceBlock is back with a new look! This version has been rebuilt from the ground up and is compatable with team colors!"
     },
     {
+      "id": "addon_negative_xue",
+      "type": "kart",
+      "name": "Negative Xue",
+      "designer": "Xue The Best Hovercraft Racer",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "70457545937930",
+      "iconAssetId": "76233405509061",
+      "description": "It's Just a Xue but Inverted colors\r\nJust like a Negative tux"
+    },
+    {
       "id": "addon_old_car",
       "type": "kart",
       "name": "Old car",
@@ -762,6 +773,17 @@
       "description": "An older version of Oasis from 2019."
     },
     {
+      "id": "addon_stadium_spinning_top_soccer",
+      "type": "soccer",
+      "name": "stadium spinning top soccer",
+      "designer": "LLS",
+      "license": "GPL",
+      "revision": 4,
+      "modelAssetId": "110748666942908",
+      "iconAssetId": "126341705741869",
+      "description": ""
+    },
+    {
       "id": "addon_tiny",
       "type": "soccer",
       "name": "Tiny",
@@ -771,6 +793,28 @@
       "modelAssetId": "88997891739971",
       "iconAssetId": "93334657958788",
       "description": "the smallest field of the game"
+    },
+    {
+      "id": "addon_u",
+      "type": "soccer",
+      "name": "U",
+      "designer": "404, Texture Haven, CC0 Textures, ShareTextures",
+      "license": "CC0 + CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "77995159992375",
+      "iconAssetId": "99549216428431",
+      "description": "a U shaped football field & battle arena"
+    },
+    {
+      "id": "addon_warpseye",
+      "type": "soccer",
+      "name": "Warpseye",
+      "designer": "skindoormimiz & Gundatsch",
+      "license": "CC-BY-4.0 + CC-BY-3.0",
+      "revision": 2,
+      "modelAssetId": "129222105702334",
+      "iconAssetId": "109954134958775",
+      "description": "Soccer field with puck. There's an eye statue going around and warping karts when touched"
     },
     {
       "id": "addon_a_race_in_the_sky",
@@ -916,6 +960,17 @@
       "description": "version 1,suggestion more than desired"
     },
     {
+      "id": "addon_jungle_cave",
+      "type": "track",
+      "name": "Jungle Cave",
+      "designer": "skindoormimiz and Wave",
+      "license": "CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "138647809143617",
+      "iconAssetId": "104088606812117",
+      "description": ""
+    },
+    {
       "id": "addon_knock_knock_phantom",
       "type": "track",
       "name": "Knock Knock Phantom",
@@ -925,6 +980,17 @@
       "modelAssetId": "104553781827887",
       "iconAssetId": "100233320804547",
       "description": "An obscure circuit left in a scary floating pier, souls are left inside the dark wood"
+    },
+    {
+      "id": "addon_macabre_dunes",
+      "type": "track",
+      "name": "Macabre Dunes",
+      "designer": "skindoormimiz & rubberduck",
+      "license": "CC0 + CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "116549702927656",
+      "iconAssetId": "104551869306756",
+      "description": ""
     },
     {
       "id": "addon_marine_remains",
@@ -1068,6 +1134,17 @@
       "modelAssetId": "108904844977275",
       "iconAssetId": "109137303164607",
       "description": "A short race through a swamp. This track was created in under 10 hours."
+    },
+    {
+      "id": "addon_sweet_mountain",
+      "type": "track",
+      "name": "Sweet Mountain",
+      "designer": "P1ngvin, Gobusto, Danimal, drummyfish & para",
+      "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "107611496059687",
+      "iconAssetId": "101557662076731",
+      "description": ""
     },
     {
       "id": "addon_tactical_powertank",

@@ -785,6 +785,22 @@
       }
     },
     {
+      "addonId": "addon_jungle_cave",
+      "upstreamId": "jungle-cave",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "138647809143617",
+      "iconAssetId": "104088606812117",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:42:45Z",
+      "meta": {
+        "name": "Jungle Cave",
+        "designer": "skindoormimiz and Wave",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_kart_corner",
       "upstreamId": "kart-corner",
       "type": "soccer",
@@ -893,6 +909,22 @@
         "name": "Liz",
         "designer": "Ruenis",
         "license": "CC-BY-SA-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_macabre_dunes",
+      "upstreamId": "macabre-dunes",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "116549702927656",
+      "iconAssetId": "104551869306756",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:44:48Z",
+      "meta": {
+        "name": "Macabre Dunes",
+        "designer": "skindoormimiz & rubberduck",
+        "license": "CC0 + CC-BY-4.0",
         "description": ""
       }
     },
@@ -1006,6 +1038,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Race in multiple paths and in a half pipe bridge, but all the colors are inverted!"
+      }
+    },
+    {
+      "addonId": "addon_negative_xue",
+      "upstreamId": "negative-xue",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "70457545937930",
+      "iconAssetId": "76233405509061",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:41:35Z",
+      "meta": {
+        "name": "Negative Xue",
+        "designer": "Xue The Best Hovercraft Racer",
+        "license": "GPL",
+        "description": "It's Just a Xue but Inverted colors\r\nJust like a Negative tux"
       }
     },
     {
@@ -1361,6 +1409,22 @@
       }
     },
     {
+      "addonId": "addon_stadium_spinning_top_soccer",
+      "upstreamId": "stadium-spinning-top-soccer",
+      "type": "soccer",
+      "revision": 4,
+      "modelAssetId": "110748666942908",
+      "iconAssetId": "126341705741869",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:45:13Z",
+      "meta": {
+        "name": "stadium spinning top soccer",
+        "designer": "LLS",
+        "license": "GPL",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_stormy_pier",
       "upstreamId": "stormy-pier",
       "type": "track",
@@ -1406,6 +1470,22 @@
         "designer": "Trecker",
         "license": "CC0, CC-BY-3.0, CC-BY-SA-3.0",
         "description": "A short race through a swamp. This track was created in under 10 hours."
+      }
+    },
+    {
+      "addonId": "addon_sweet_mountain",
+      "upstreamId": "sweet-mountain",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "107611496059687",
+      "iconAssetId": "101557662076731",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:46:26Z",
+      "meta": {
+        "name": "Sweet Mountain",
+        "designer": "P1ngvin, Gobusto, Danimal, drummyfish & para",
+        "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0",
+        "description": ""
       }
     },
     {
@@ -1521,6 +1601,22 @@
       }
     },
     {
+      "addonId": "addon_u",
+      "upstreamId": "u",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "77995159992375",
+      "iconAssetId": "99549216428431",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:48:56Z",
+      "meta": {
+        "name": "U",
+        "designer": "404, Texture Haven, CC0 Textures, ShareTextures",
+        "license": "CC0 + CC-BY-4.0",
+        "description": "a U shaped football field & battle arena"
+      }
+    },
+    {
       "addonId": "addon_usc19",
       "upstreamId": "usc19",
       "type": "track",
@@ -1614,6 +1710,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Driving on a pinball!?"
+      }
+    },
+    {
+      "addonId": "addon_warpseye",
+      "upstreamId": "warpseye",
+      "type": "soccer",
+      "revision": 2,
+      "modelAssetId": "129222105702334",
+      "iconAssetId": "109954134958775",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:48:12Z",
+      "meta": {
+        "name": "Warpseye",
+        "designer": "skindoormimiz & Gundatsch",
+        "license": "CC-BY-4.0 + CC-BY-3.0",
+        "description": "Soccer field with puck. There's an eye statue going around and warping karts when touched"
       }
     },
     {
