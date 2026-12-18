@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-18T21:19:50Z",
+	updatedAt = "2026-12-18T21:59:44Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -26,7 +26,7 @@ return {
 			designer = "Rudy Phelippeau & arikel",
 			license = "CC0 + GPL-3.0",
 			modelAssetId = "119572292412624",
-			iconAssetId = "137020100374056",
+			iconAssetId = "73207671928037",
 			description = "",
 			revision = 1,
 		},
@@ -81,7 +81,7 @@ return {
 			designer = "Gumbek",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "130340604030563",
-			iconAssetId = "126166483786053",
+			iconAssetId = "102473325783183",
 			description = "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!",
 			revision = 1,
 		},
@@ -697,7 +697,7 @@ return {
 			designer = "CrystalDaEevee",
 			license = "GPL",
 			modelAssetId = "85756029961284",
-			iconAssetId = "132068597843180",
+			iconAssetId = "78991350122550",
 			description = "Puck nerf because E-Zone also got nerfed.",
 			revision = 2,
 		},
@@ -884,7 +884,7 @@ return {
 			designer = "afilu",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "83332300834648",
-			iconAssetId = "127946193932152",
+			iconAssetId = "115196410578648",
 			description = "I hope you like this track",
 			revision = 1,
 		},
@@ -917,7 +917,7 @@ return {
 			designer = "skindoormimiz & BogartVGM",
 			license = "CC0 + CC-BY-4.0",
 			modelAssetId = "103158930038124",
-			iconAssetId = "135879583814807",
+			iconAssetId = "140370522669536",
 			description = "",
 			revision = 2,
 		},

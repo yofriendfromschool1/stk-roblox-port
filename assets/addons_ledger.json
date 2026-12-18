@@ -262,16 +262,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "119572292412624",
-      "iconAssetId": "137020100374056",
+      "iconAssetId": "73207671928037",
       "status": "published",
-      "updatedAt": "2026-12-16T10:25:26Z",
+      "updatedAt": "2026-12-18T21:58:31Z",
       "meta": {
         "name": "Battle Space",
         "designer": "Rudy Phelippeau & arikel",
         "license": "CC0 + GPL-3.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_bea_1",
@@ -425,16 +424,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "83332300834648",
-      "iconAssetId": "127946193932152",
+      "iconAssetId": "115196410578648",
       "status": "published",
-      "updatedAt": "2026-12-16T09:50:06Z",
+      "updatedAt": "2026-12-18T21:48:26Z",
       "meta": {
         "name": "Bridge on the sea",
         "designer": "afilu",
         "license": "CC-BY-SA-3.0",
         "description": "I hope you like this track"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_carrot",
@@ -522,16 +520,15 @@
       "type": "soccer",
       "revision": 2,
       "modelAssetId": "85756029961284",
-      "iconAssetId": "132068597843180",
+      "iconAssetId": "78991350122550",
       "status": "published",
-      "updatedAt": "2026-12-14T09:43:08Z",
+      "updatedAt": "2026-12-18T21:49:12Z",
       "meta": {
         "name": "Experimental Plane - Field 4",
         "designer": "CrystalDaEevee",
         "license": "GPL",
         "description": "Puck nerf because E-Zone also got nerfed."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_extreme_run",
@@ -603,16 +600,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "130340604030563",
-      "iconAssetId": "126166483786053",
+      "iconAssetId": "102473325783183",
       "status": "published",
-      "updatedAt": "2026-12-12T23:36:12Z",
+      "updatedAt": "2026-12-18T21:59:44Z",
       "meta": {
         "name": "Gogi Kavaro",
         "designer": "Gumbek",
         "license": "CC-BY-SA-4.0",
         "description": "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_hairpin_hills",
@@ -636,16 +632,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "103158930038124",
-      "iconAssetId": "135879583814807",
+      "iconAssetId": "140370522669536",
       "status": "published",
-      "updatedAt": "2026-12-18T06:30:18Z",
+      "updatedAt": "2026-12-18T21:57:06Z",
       "meta": {
         "name": "Hawkgale Motorway",
         "designer": "skindoormimiz & BogartVGM",
         "license": "CC0 + CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_hillside_soccer",
