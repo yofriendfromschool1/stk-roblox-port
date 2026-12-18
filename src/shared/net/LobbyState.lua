@@ -306,17 +306,23 @@ function LobbyState.addPlayer(
 	end
 
 	local isFirst = (#state.players == 0 or state.hostUserId == nil)
-	local hasRoom = countAdmitted(state) < state.settings.maxPlayers and not state.settingsLocked
+	local hasSlot = countAdmitted(state) < state.settings.maxPlayers
+	local hasRoom = hasSlot and not state.settingsLocked
+	-- A teleport arrival already passed password & capacity checks in the registry; admit them
+	-- as waiting for the next round if they arrive during voting/racing instead of locking them
+	-- behind a stale password prompt.
+	local preAdmittedDuringLock = preAdmitted == true and hasSlot and state.settingsLocked
 	local canAdmitWithoutPw = isFirst
 		or (not state.settings.hasPassword and hasRoom)
 		or (preAdmitted == true and hasRoom)
+		or preAdmittedDuringLock
 	local player: LobbyPlayer = {
 		userId = userId,
 		name = name,
 		kartId = defaultKartId(),
 		ready = false,
 		admitted = canAdmitWithoutPw,
-		waitingInLobby = false,
+		waitingInLobby = preAdmittedDuringLock,
 		rank = rank,
 		points = points,
 	}
@@ -368,6 +374,31 @@ function LobbyState.setPlayerRanking(state: Lobby, userId: number, rank: number?
 	return true
 end
 
+local function electNextHost(state: Lobby): LobbyPlayer?
+	-- Prefer an active (non-waiting, non-spectating) admitted player, then any active admitted
+	-- player, then any admitted player, and finally the earliest remaining member.
+	for _, p in ipairs(state.players) do
+		if p.admitted and p.waitingInLobby ~= true and p.spectating ~= true then
+			return p
+		end
+	end
+	for _, p in ipairs(state.players) do
+		if p.admitted and p.waitingInLobby ~= true then
+			return p
+		end
+	end
+	for _, p in ipairs(state.players) do
+		if p.admitted then
+			return p
+		end
+	end
+	if #state.players > 0 then
+		state.players[1].admitted = true
+		return state.players[1]
+	end
+	return nil
+end
+
 function LobbyState.removePlayer(state: Lobby, userId: number): number?
 	local idx = findPlayerIndex(state, userId)
 	if idx == nil then
@@ -376,25 +407,20 @@ function LobbyState.removePlayer(state: Lobby, userId: number): number?
 	local leaving = state.players[idx]
 	table.remove(state.players, idx)
 	state.voting.votes[userId] = nil
+	if state.preferredHostUserId == userId then
+		-- Once the creator leaves, do not let them hijack host back on rejoin.
+		state.preferredHostUserId = nil
+	end
 	addLog(state, string.format("%s left the server.", leaving.name))
 	if state.hostUserId == userId then
 		state.hostUserId = nil
-		for _, p in ipairs(state.players) do
-			if p.admitted then
-				state.hostUserId = p.userId
-				break
+		local nextHost = electNextHost(state)
+		if nextHost ~= nil then
+			state.hostUserId = nextHost.userId
+			if state.phase == "LOBBY" then
+				nextHost.waitingInLobby = false
 			end
-		end
-		if state.hostUserId == nil and #state.players > 0 then
-			state.players[1].admitted = true
-			state.hostUserId = state.players[1].userId
-		end
-		local newHostId = state.hostUserId
-		if newHostId ~= nil then
-			local newHostIdx = findPlayerIndex(state, newHostId)
-			if newHostIdx ~= nil then
-				addLog(state, string.format("%s is now the host.", state.players[newHostIdx].name))
-			end
+			addLog(state, string.format("%s is now the host.", nextHost.name))
 		end
 	end
 	-- Nobody left to select/vote: drop back to the lobby instead of launching an empty race.
@@ -410,6 +436,23 @@ function LobbyState.removePlayer(state: Lobby, userId: number): number?
 		end
 	end
 	return state.hostUserId
+end
+
+function LobbyState.kickPlayer(state: Lobby, actorUserId: number, targetUserId: number): (boolean, string?)
+	if actorUserId ~= state.hostUserId then
+		return false, "NOT_HOST"
+	end
+	if targetUserId == actorUserId then
+		return false, "CANNOT_KICK_SELF"
+	end
+	local idx = findPlayerIndex(state, targetUserId)
+	if idx == nil then
+		return false, "NOT_IN_LOBBY"
+	end
+	local targetName = state.players[idx].name
+	LobbyState.removePlayer(state, targetUserId)
+	addLog(state, string.format("%s was kicked by the host.", targetName))
+	return true, nil
 end
 
 function LobbyState.submitPassword(state: Lobby, userId: number, candidate: any): (boolean, string?)
@@ -953,6 +996,13 @@ function LobbyState.returnToLobby(state: Lobby): ()
 		p.ready = false
 		p.waitingInLobby = false
 		p.spectating = false
+	end
+	if #state.players > 0 and (state.hostUserId == nil or findPlayerIndex(state, state.hostUserId) == nil) then
+		local nextHost = electNextHost(state)
+		if nextHost ~= nil then
+			state.hostUserId = nextHost.userId
+			addLog(state, string.format("%s is now the host.", nextHost.name))
+		end
 	end
 end
 

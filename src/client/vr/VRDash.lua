@@ -63,6 +63,8 @@ export type Dash = {
 	itemEmpty: Frame,
 	itemCount: TextLabel,
 	clock: TextLabel,
+	lastTimeSec: number,
+	unsubReadout: (() -> ())?,
 }
 
 local function frame(
@@ -205,7 +207,7 @@ function VRDash.create(): Dash?
 	mapHost.BackgroundTransparency = 1
 	mapHost.Name = "MiniMapHost"
 
-	return {
+	local dash: Dash = {
 		folder = folder,
 		boxes = {},
 		cluster = cluster,
@@ -227,7 +229,10 @@ function VRDash.create(): Dash?
 		itemEmpty = itemEmpty,
 		itemCount = itemCount,
 		clock = clock,
+		lastTimeSec = 0,
+		unsubReadout = nil,
 	}
+	return dash
 end
 
 -- Lays the cockpit meshes out again when anything it depends on changes.
@@ -329,12 +334,24 @@ local function setReadout(dash: Dash, readout: VRHudBridge.Readout, timeSec: num
 		dash.itemCount.BackgroundTransparency = 0.25
 	end
 
-	local seconds = math.max(0, math.floor(timeSec))
-	dash.clock.Text = if readout.timeText ~= nil then string.format("%d:%02d", seconds // 60, seconds % 60) else ""
+	if readout.timeText ~= nil and readout.timeText ~= "" then
+		dash.clock.Text = readout.timeText
+	elseif readout.timeText ~= nil then
+		local seconds = math.max(0, math.floor(timeSec))
+		dash.clock.Text = string.format("%d:%02d", seconds // 60, seconds % 60)
+	else
+		dash.clock.Text = ""
+	end
 end
 
 -- Once per render frame: places the dashboard in the kart's frame and refreshes the instruments.
 function VRDash.update(dash: Dash, origin: CFrame, options: VRCockpitLayout.DashOptions, timeSec: number)
+	dash.lastTimeSec = timeSec
+	if dash.unsubReadout == nil then
+		dash.unsubReadout = VRHudBridge.onReadout(function(readout: VRHudBridge.Readout)
+			setReadout(dash, readout, dash.lastTimeSec)
+		end)
+	end
 	relayout(dash, options)
 	local layout = dash.layout :: VRCockpitLayout.Dash
 	local parts: { BasePart } = {}
@@ -355,6 +372,10 @@ function VRDash.update(dash: Dash, origin: CFrame, options: VRCockpitLayout.Dash
 end
 
 function VRDash.destroy(dash: Dash)
+	if dash.unsubReadout ~= nil then
+		dash.unsubReadout()
+		dash.unsubReadout = nil
+	end
 	dash.cluster.gui:Destroy()
 	dash.item.gui:Destroy()
 	dash.map.gui:Destroy()

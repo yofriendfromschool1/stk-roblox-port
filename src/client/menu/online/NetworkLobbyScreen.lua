@@ -15,6 +15,7 @@ local OnlineWidgets = require("./OnlineWidgets")
 local ServerConfigDialog = require("./ServerConfigDialog")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local LiveJoinPolicy = require(Shared.net.LiveJoinPolicy)
 local LobbyState = require(Shared.net.LobbyState)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local RankingEngine = require(Shared.ranking.RankingEngine)
@@ -52,6 +53,8 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	local header = ctx.makeHeader(frame, "OpenKart Lobby")
 
 	local snap: LobbyState.PublicLobbySnapshot? = nil
+	local wasHost = false
+	local hostPromotedUntilSec = 0.0
 
 	-- left panel: settings summary + activity log
 	local left = OnlineWidgets.panel(
@@ -189,10 +192,25 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	)
 	spectateBtn.root.Visible = false
 
+	-- Host sitting in the lobby room while a match runs (e.g. after host migration) can end the match cleanly.
+	local endMatchBtn = OnlineWidgets.circleButton(
+		frame,
+		"EndMatchButton",
+		MenuIcons.RedX,
+		"End match",
+		UDim2.new(0.47, 0, 1, -56),
+		110,
+		ctx,
+		function()
+			OnlineNet.fire("RETURN_TO_LOBBY")
+		end
+	)
+	endMatchBtn.root.Visible = false
+
 	local dialog = ServerConfigDialog.build(frame, ctx)
 	ctx.trackConn(configBtn.button.Activated:Connect(function()
 		local s = snap
-		if s ~= nil then
+		if s ~= nil and s.phase == "LOBBY" and s.hostUserId == OnlineNet.localUserId() then
 			dialog.open({
 				difficulty = s.settings.difficulty,
 				raceType = s.settings.raceType,
@@ -275,6 +293,8 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			end
 		end
 		local admitted = 0
+		local localUid = OnlineNet.localUserId()
+		local localIsHost = s.hostUserId == localUid
 		for i, p in ipairs(s.players) do
 			if p.admitted then
 				admitted += 1
@@ -304,15 +324,17 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				crown.ZIndex = 13
 				crown.Parent = row
 			end
+			local canKick = localIsHost and p.userId ~= localUid
+			local rightPad = if canKick then 224 else 166
 			local prof = ClientRankingState.getProfile(p.userId)
 			local pts = p.points or (if prof ~= nil then prof.points else nil)
 			local rnk = p.rank or (if prof ~= nil then prof.rank else nil)
 			local nameLbl = OnlineWidgets.label(
 				row,
 				"Name",
-				if p.userId == OnlineNet.localUserId() then p.name .. " (you)" else p.name,
+				if p.userId == localUid then p.name .. " (you)" else p.name,
 				UDim2.fromOffset(38, 0),
-				UDim2.new(1, -166, 1, 0),
+				UDim2.new(1, -rightPad, 1, 0),
 				{ maxSize = 17, color = if p.admitted then OnlineWidgets.WHITE else OnlineWidgets.DIM }
 			)
 			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -321,7 +343,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				local pill = Instance.new("Frame")
 				pill.Name = "RankPill"
 				pill.AnchorPoint = Vector2.new(1, 0.5)
-				pill.Position = UDim2.new(1, -40, 0.5, 0)
+				pill.Position = UDim2.new(1, if canKick then -96 else -40, 0.5, 0)
 				pill.Size = UDim2.fromOffset(116, 24)
 				pill.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
 				pill.BackgroundTransparency = 0.25
@@ -345,6 +367,30 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 					}
 				)
 				rankLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			end
+
+			if canKick then
+				local targetUid = p.userId
+				local kickBtn = Instance.new("TextButton")
+				kickBtn.Name = "KickBtn"
+				kickBtn.AnchorPoint = Vector2.new(1, 0.5)
+				kickBtn.Position = UDim2.new(1, -38, 0.5, 0)
+				kickBtn.Size = UDim2.fromOffset(52, 26)
+				kickBtn.BackgroundColor3 = Color3.fromRGB(165, 48, 48)
+				kickBtn.BackgroundTransparency = 0.15
+				kickBtn.BorderSizePixel = 0
+				kickBtn.Font = Enum.Font.GothamBold
+				kickBtn.TextSize = 13
+				kickBtn.TextColor3 = OnlineWidgets.WHITE
+				kickBtn.Text = "Kick"
+				kickBtn.ZIndex = 14
+				kickBtn.Parent = row
+				local kCorner = Instance.new("UICorner")
+				kCorner.CornerRadius = UDim.new(0, 6)
+				kCorner.Parent = kickBtn
+				ctx.trackConn(kickBtn.Activated:Connect(function()
+					OnlineNet.fire("KICK_PLAYER", { targetUserId = targetUid })
+				end))
 			end
 
 			-- status indicator: green check = ready (the host is always ready), hourglass = waiting
@@ -414,6 +460,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	end
 
 	local function render(s: LobbyState.PublicLobbySnapshot)
+		local hadPrevSnap = snap ~= nil
 		snap = s
 		header.Text = s.settings.serverName
 		summaryLabels["Difficulty"].Text = "Difficulty: "
@@ -431,6 +478,11 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 
 		local me = localPlayer(s)
 		local isHost = me ~= nil and s.hostUserId == me.userId
+		local promotedToHost = hadPrevSnap and isHost and not wasHost
+		wasHost = isHost
+		if promotedToHost then
+			hostPromotedUntilSec = os.clock() + 5.0
+		end
 		local waitingForPassword = me ~= nil and not me.admitted and s.settings.hasPassword and s.phase == "LOBBY"
 		if waitingForPassword then
 			if not gate.isOpen() then
@@ -443,13 +495,16 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 
 		local inLobby = s.phase == "LOBBY"
 		configBtn.root.Visible = isHost and inLobby
+		configBtn.setEnabled(isHost and inLobby)
 		startBtn.root.Visible = isHost and inLobby
 		readyBtn.root.Visible = (not isHost) and me ~= nil and me.admitted and inLobby
 		spectateBtn.root.Visible = s.phase == "RACING" and me ~= nil and me.admitted and me.spectating ~= true
+		endMatchBtn.root.Visible = isHost and s.phase == "RACING"
+		endMatchBtn.setEnabled(isHost and s.phase == "RACING")
 		if me ~= nil then
 			readyBtn.caption.Text = if me.ready then "Not ready" else "Ready"
 		end
-		if not inLobby then
+		if not inLobby or not isHost then
 			dialog.close()
 		end
 
@@ -460,12 +515,27 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				everyoneReady = false
 			end
 		end
-		if me ~= nil and not me.admitted then
+		local liveJoinEligible = (not s.settings.ranked) and LiveJoinPolicy.supportsLiveJoining(s.settings.raceType)
+		local showHostNotice = isHost and os.clock() < hostPromotedUntilSec
+		hint.TextColor3 = if showHostNotice then OnlineWidgets.ACCENT else OnlineWidgets.DIM
+		if showHostNotice then
+			if inLobby then
+				hint.Text = if everyoneReady
+					then "You are now the host! Press Start race or Configuration."
+					else "You are now the host! Waiting for players to ready up..."
+			elseif s.phase == "RACING" then
+				hint.Text = "You are now the host! Use End match or Spectate."
+			else
+				hint.Text = "You are now the host!"
+			end
+		elseif me ~= nil and not me.admitted then
 			hint.Text = if s.phase == "LOBBY"
 				then "Waiting for admission..."
 				else "A race is in progress. You will join the next one."
 		elseif s.phase == "RACING" then
-			hint.Text = "A match is in progress. Press Spectate to watch it, or wait for the next round."
+			hint.Text = if liveJoinEligible
+				then "Match in progress — press Spectate to watch or Live Join!"
+				else "A match is in progress. Press Spectate to watch it, or wait for the next round."
 		elseif not inLobby then
 			hint.Text = if me ~= nil and me.waitingInLobby == true
 				then "Voting is in progress. You will join the next race."
@@ -480,6 +550,15 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				else "Press Ready when you are set."
 		end
 		startBtn.setEnabled(isHost and everyoneReady)
+		if promotedToHost and frame.Visible then
+			if startBtn.root.Visible and everyoneReady then
+				OnlineGamepad.focus(startBtn.button)
+			elseif configBtn.root.Visible then
+				OnlineGamepad.focus(configBtn.button)
+			elseif endMatchBtn.root.Visible then
+				OnlineGamepad.focus(endMatchBtn.button)
+			end
+		end
 	end
 
 	ctx.trackConn(readyBtn.button.Activated:Connect(function()
@@ -522,6 +601,8 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				unbindBack()
 				unbindBack = nil
 			end
+			wasHost = false
+			hostPromotedUntilSec = 0.0
 			dialog.close()
 			gate.hide()
 		end,

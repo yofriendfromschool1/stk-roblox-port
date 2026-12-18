@@ -386,7 +386,32 @@ local function sendReturnToMenu()
 	end
 end
 
+local function sendLeaveLobby()
+	ClientModeState.clear()
+	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
+	local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
+	if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
+		lobbyCmd:FireServer("LEAVE_LOBBY")
+	else
+		sendReturnToMenu()
+	end
+end
+
+local function sendReturnToLobby()
+	ClientModeState.clear()
+	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
+	local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
+	if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
+		lobbyCmd:FireServer("RETURN_TO_LOBBY")
+	else
+		sendReturnToMenu()
+	end
+end
+
 local function sendRestartRace()
+	if ClientSessionState.get().inLobbySession then
+		return
+	end
 	local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
 	local cmd = if remotes then remotes:FindFirstChild("SessionCommand") else nil
 	if cmd and cmd:IsA("RemoteEvent") then
@@ -416,24 +441,12 @@ local noopConn = function(_c: RBXScriptConnection) end
 local pauseDialog = RacePausedDialog.create({
 	onExitRace = function()
 		if ClientSessionState.get().inLobbySession then
-			local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
-			local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
-			if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
-				lobbyCmd:FireServer("LEAVE_LOBBY")
-			end
-		end
-		sendReturnToMenu()
-	end,
-	onBackToLobby = function()
-		ClientModeState.clear()
-		local remotes = ReplicatedStorage:FindFirstChild("OpenKartRemotes")
-		local lobbyCmd = if remotes then remotes:FindFirstChild("LobbyCommand") else nil
-		if lobbyCmd and lobbyCmd:IsA("RemoteEvent") then
-			lobbyCmd:FireServer("RETURN_TO_LOBBY")
+			sendLeaveLobby()
 		else
 			sendReturnToMenu()
 		end
 	end,
+	onBackToLobby = sendReturnToLobby,
 	onSetupNewRace = function()
 		ClientSessionState.setPendingMenuScreen("MODE")
 		sendReturnToMenu()
@@ -442,7 +455,8 @@ local pauseDialog = RacePausedDialog.create({
 })
 
 HudState.setPauseHandler(function()
-	if ClientSessionState.get().phase ~= "RACING" or HudState.get().raceFinished then
+	local sess = ClientSessionState.get()
+	if sess.phase ~= "RACING" or sess.spectator == true or HudState.get().raceFinished then
 		return
 	end
 	pauseDialog.toggle()
@@ -1087,7 +1101,13 @@ local finishMenuBtn = ClassicSkin.makeGlassButton(
 	noopConn
 )
 finishMenuBtn.ZIndex = 27
-finishMenuBtn.Activated:Connect(sendReturnToMenu)
+finishMenuBtn.Activated:Connect(function()
+	if ClientSessionState.get().inLobbySession then
+		sendLeaveLobby()
+	else
+		sendReturnToMenu()
+	end
+end)
 
 local finishSetupBtn = ClassicSkin.makeGlassButton(
 	resultsBtnBar,
@@ -1098,7 +1118,14 @@ local finishSetupBtn = ClassicSkin.makeGlassButton(
 	noopConn
 )
 finishSetupBtn.ZIndex = 27
-finishSetupBtn.Activated:Connect(sendReturnToMenu)
+finishSetupBtn.Activated:Connect(function()
+	if ClientSessionState.get().inLobbySession then
+		sendReturnToLobby()
+	else
+		ClientSessionState.setPendingMenuScreen("MODE")
+		sendReturnToMenu()
+	end
+end)
 
 local finishRestartBtn = ClassicSkin.makeGlassButton(
 	resultsBtnBar,
@@ -2444,6 +2471,30 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			finishShownAtSec = nowSec
 		end
 		finishCard.Visible = true
+		-- In multiplayer, hide Restart / Setup New Race so nobody can unilaterally restart the match;
+		-- offer Leave Server + host Return to Lobby / guest Back to Lobby instead.
+		local inMpLobby = ClientSessionState.get().inLobbySession
+		if inMpLobby then
+			finishRestartBtn.Visible = false
+			finishMenuBtn.Position = UDim2.fromScale(0.00, 0)
+			finishMenuBtn.Size = UDim2.fromScale(0.48, 1)
+			ClassicSkin.setButtonText(finishMenuBtn, "Leave Server")
+			finishSetupBtn.Position = UDim2.fromScale(0.52, 0)
+			finishSetupBtn.Size = UDim2.fromScale(0.48, 1)
+			ClassicSkin.setButtonText(
+				finishSetupBtn,
+				if ClientSessionState.isLocalHost() then "Return to Lobby" else "Back to Lobby"
+			)
+		else
+			finishRestartBtn.Visible = true
+			finishMenuBtn.Position = UDim2.fromScale(0.00, 0)
+			finishMenuBtn.Size = UDim2.fromScale(0.32, 1)
+			ClassicSkin.setButtonText(finishMenuBtn, "Back to the menu")
+			finishSetupBtn.Position = UDim2.fromScale(0.34, 0)
+			finishSetupBtn.Size = UDim2.fromScale(0.32, 1)
+			ClassicSkin.setButtonText(finishSetupBtn, "Setup New Race")
+			ClassicSkin.setButtonText(finishRestartBtn, "Restart")
+		end
 		local animElapsed = nowSec - (finishShownAtSec :: number)
 		local localSid = tostring(if localPlayer.UserId ~= 0 then localPlayer.UserId else renderHud.localKartId)
 		local resultsModel = MatchResultsModel.build({
@@ -3400,6 +3451,24 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			finished = renderHud.raceFinished,
 			skin = activeSkin,
 		})
+	elseif VRHudBridge.mode() == "off" and not showResults then
+		for _, item in
+			{
+				speedRoot,
+				energyRoot,
+				rankLabel,
+				timerLabel,
+				lapLabel,
+				localRankPill,
+				playerIconRoot,
+				powerupRoot,
+				minimapRoot,
+				raceMenuBtn,
+			} :: { GuiObject }
+		do
+			item.Visible = false
+		end
+		footer.Visible = false
 	elseif VRHudBridge.mode() ~= "flat" then
 		footer.Visible = false
 	else

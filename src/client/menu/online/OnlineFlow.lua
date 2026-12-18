@@ -8,6 +8,7 @@
 
 local RunService = game:GetService("RunService")
 
+local ClientSessionState = require("../../ClientSessionState")
 local CreateServerScreen = require("./CreateServerScreen")
 local NetworkLobbyScreen = require("./NetworkLobbyScreen")
 local OnlineGamepad = require("./OnlineGamepad")
@@ -107,6 +108,7 @@ function OnlineFlow.create(args: Args): Handle
 		backedOutToLobby = false
 		OnlineNet.fire("LEAVE_LOBBY")
 		latest = nil
+		ClientSessionState.setHostUserId(nil)
 		navigate(function()
 			menuState.onlineSelection = false
 			menuState.screen = "ONLINE_HUB"
@@ -169,6 +171,7 @@ function OnlineFlow.create(args: Args): Handle
 
 	local function onSnapshot(snap: LobbyState.PublicLobbySnapshot)
 		latest = snap
+		ClientSessionState.setHostUserId(snap.hostUserId)
 		local selecting = snap.phase == "VOTING" and snap.voting.active
 		if not selecting then
 			backedOutToLobby = false
@@ -203,6 +206,16 @@ function OnlineFlow.create(args: Args): Handle
 		end
 		if msg.type == "SNAPSHOT" and type(msg.snapshot) == "table" then
 			onSnapshot(normalizeSnapshot(msg.snapshot))
+			return
+		end
+		if msg.type == "KICKED" then
+			backedOutToLobby = false
+			latest = nil
+			ClientSessionState.setHostUserId(nil)
+			navigate(function()
+				menuState.onlineSelection = false
+				menuState.screen = "ONLINE_HUB"
+			end)
 			return
 		end
 		serverList.onMessage(msg)

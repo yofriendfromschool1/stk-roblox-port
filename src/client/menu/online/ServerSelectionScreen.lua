@@ -88,7 +88,16 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 	end
 
 	local joinBtn: TextButton
+	local joinEnabled = false
 	local selectedEntry: ServerEntry? = nil
+
+	local function setJoinEnabled(enabled: boolean)
+		joinEnabled = enabled
+		joinBtn.Active = enabled
+		joinBtn.Selectable = enabled
+		joinBtn.BackgroundTransparency = if enabled then 0.1 else 0.55
+		joinBtn.TextTransparency = if enabled then 0 else 0.5
+	end
 
 	local serverTable = OnlineWidgets.table(
 		frame,
@@ -104,7 +113,7 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 					selectedEntry = entry
 				end
 			end
-			joinBtn.Active = selectedEntry ~= nil
+			setJoinEnabled(selectedEntry ~= nil)
 			ClassicSkin.setButtonText(joinBtn, "Join")
 		end
 	)
@@ -158,7 +167,7 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 				selectedEntry = entry
 			end
 		end
-		joinBtn.Active = selectedEntry ~= nil
+		setJoinEnabled(selectedEntry ~= nil)
 	end
 
 	local function requestList()
@@ -214,7 +223,7 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 		ctx.trackConn
 	)
 	ctx.enforceMinTarget(joinBtn)
-	joinBtn.Active = false
+	setJoinEnabled(false)
 
 	-- password prompt (shown when joining a private server)
 	local modal = OnlineWidgets.modal(frame, "PasswordModal", UDim2.fromScale(0.62, 0.62))
@@ -285,6 +294,9 @@ function ServerSelectionScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onBac
 	end))
 
 	ctx.trackConn(joinBtn.Activated:Connect(function()
+		if not joinEnabled then
+			return
+		end
 		local entry = selectedEntry
 		if entry == nil then
 			return

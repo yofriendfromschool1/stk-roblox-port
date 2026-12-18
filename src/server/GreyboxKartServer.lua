@@ -909,6 +909,50 @@ function GreyboxKartServer.start()
 	end
 
 	local hostedLobbyId: string? = nil
+	-- Grouped in one table to stay comfortably under Luau's 200-local function limit.
+	local mp: {
+		lastLiveJoinSig: string?,
+		newEntry: ((Player, typeof(profile), { x: number, y: number, z: number }, number, number?) -> PlayerKartEntry)?,
+		handleReturnToLobby: (() -> ())?,
+		inLobbyRoster: (number) -> boolean,
+		isMultiplayerSession: () -> boolean,
+		syncRegistry: () -> (),
+		removePlayerFromActiveMatch: (Player) -> (),
+		leaveLobbyPlayer: (Player, boolean) -> (),
+	} =
+		{
+			lastLiveJoinSig = nil,
+			newEntry = nil,
+			handleReturnToLobby = nil,
+			inLobbyRoster = function(_uid: number): boolean
+				return false
+			end,
+			isMultiplayerSession = function(): boolean
+				return false
+			end,
+			syncRegistry = function() end,
+			removePlayerFromActiveMatch = function(_p: Player) end,
+			leaveLobbyPlayer = function(_p: Player, _tp: boolean) end,
+		}
+
+	mp.inLobbyRoster = function(uid: number): boolean
+		for _, lp in ipairs(lobby.players) do
+			if lp.userId == uid then
+				return true
+			end
+		end
+		return false
+	end
+
+	mp.isMultiplayerSession = function(): boolean
+		return inLobbySession or hostedLobbyId ~= nil or #lobby.players > 0
+	end
+
+	game:BindToClose(function()
+		if hostedLobbyId ~= nil then
+			ReservedLobbyService.removeReservedLobby(hostedLobbyId, true)
+		end
+	end)
 
 	type ActiveRankedParticipant = {
 		userId: number,
@@ -963,13 +1007,17 @@ function GreyboxKartServer.start()
 
 	local function lobbyRegistryStatus(): ReservedLobbyService.LobbyStatus
 		local admitted = 0
+		local hostName = ""
 		for _, lp in ipairs(lobby.players) do
 			if lp.admitted then
 				admitted += 1
 			end
+			if lobby.hostUserId ~= nil and lp.userId == lobby.hostUserId then
+				hostName = lp.name
+			end
 		end
 		return {
-			playerCount = math.max(1, admitted),
+			playerCount = admitted,
 			serverName = lobby.settings.serverName,
 			trackId = lobby.settings.trackId,
 			difficulty = lobby.settings.difficulty,
@@ -978,7 +1026,24 @@ function GreyboxKartServer.start()
 			aiCount = lobby.settings.aiCount,
 			ranked = lobby.settings.ranked,
 			matchStatus = matchStatusOf(),
+			hostUserId = lobby.hostUserId,
+			hostName = hostName,
 		}
+	end
+
+	mp.syncRegistry = function()
+		if hostedLobbyId == nil then
+			return
+		end
+		local status = lobbyRegistryStatus()
+		if status.playerCount <= 0 and #lobby.players == 0 then
+			ReservedLobbyService.removeReservedLobby(hostedLobbyId, false)
+			if not ReservedLobbyService.isLive() then
+				hostedLobbyId = nil
+			end
+		else
+			ReservedLobbyService.syncLobbyStatus(hostedLobbyId, status)
+		end
 	end
 
 	local function broadcastSessionState(targetPlayer: Player?)
@@ -986,20 +1051,24 @@ function GreyboxKartServer.start()
 		local perPlayerKart = inLobbySession and (sessionPhase == "LOADING" or sessionPhase == "RACING")
 		local function payloadFor(recipient: Player?)
 			local phase = sessionPhase
+			local recInLobby = inLobbySession
 			-- No kart and not watching while a lobby match runs: this player is in the lobby room (removed for being
 			-- AFK, or waiting for the next round), so a broadcast must not pull them back into the race view.
-			if
-				inLobbySession
-				and recipient ~= nil
-				and entries[recipient] == nil
-				and (sessionPhase == "LOADING" or sessionPhase == "RACING")
-				and not SpectatorRoster.has(spectators, getLobbyUserId(recipient))
-			then
-				local inRoster = false
-				for _, lp in ipairs(lobby.players) do
-					inRoster = inRoster or lp.userId == getLobbyUserId(recipient)
+			if recipient ~= nil then
+				local recUid = getLobbyUserId(recipient)
+				local inRoster = mp.inLobbyRoster(recUid)
+				if
+					inLobbySession
+					and entries[recipient] == nil
+					and (sessionPhase == "LOADING" or sessionPhase == "RACING")
+					and not SpectatorRoster.has(spectators, recUid)
+				then
+					phase = if inRoster then "LOBBY" else "MENU"
+					recInLobby = inRoster
+				elseif sessionPhase == "LOBBY" and not inRoster then
+					phase = "MENU"
+					recInLobby = false
 				end
-				phase = if inRoster then "LOBBY" else "MENU"
 			end
 			local cfg = sessionConfig
 			if perPlayerKart and recipient ~= nil then
@@ -1009,6 +1078,21 @@ function GreyboxKartServer.start()
 			local spectatorUid = if recipient ~= nil then getLobbyUserId(recipient) else nil
 			local spectating = spectatorUid ~= nil and SpectatorRoster.has(spectators, spectatorUid)
 			local decision = if spectating then liveJoinDecision() else nil
+			local liveJoinText: string? = nil
+			if decision ~= nil then
+				local isRankedNow = (activeRankedMatch ~= nil and activeRankedMatch.isRanked)
+					or (inLobbySession and lobby.settings.ranked == true)
+				if
+					decision.reason == "NO_GAME"
+					and RaceState.isStartPhase(raceClock.phase)
+					and LiveJoinPolicy.supportsLiveJoining(sessionConfig.raceType)
+					and not isRankedNow
+				then
+					liveJoinText = "Race starting — live join opens at GO!"
+				else
+					liveJoinText = LiveJoinPolicy.reasonText(decision.reason)
+				end
+			end
 			local hold = if recipient ~= nil then liveJoinHolds[recipient] else nil
 			-- The loading screen's kart showcase: one entry per racer, humans first.
 			local matchKarts: { string }? = nil
@@ -1034,14 +1118,16 @@ function GreyboxKartServer.start()
 				phase = if spectating and spectatorLoading[spectatorUid :: number] then "LOADING" else phase,
 				config = cfg,
 				localP2Active = localP2State ~= nil,
-				inLobbySession = inLobbySession,
+				inLobbySession = recInLobby,
+				hostUserId = lobby.hostUserId,
+				isReservedServer = hostedLobbyId ~= nil,
 				loadSeq = raceLoadSeq,
 				spectator = spectating,
 				liveJoin = if decision ~= nil
 					then {
 						allowed = decision.allowed,
 						reason = decision.reason,
-						text = LiveJoinPolicy.reasonText(decision.reason),
+						text = liveJoinText,
 					}
 					else nil,
 				liveJoinUntilTick = if hold ~= nil then hold.untilTick else nil,
@@ -1049,7 +1135,7 @@ function GreyboxKartServer.start()
 		end
 		if targetPlayer ~= nil then
 			sessionStateRemote:FireClient(targetPlayer, payloadFor(targetPlayer))
-		elseif perPlayerKart then
+		elseif perPlayerKart or mp.isMultiplayerSession() or sessionPhase == "LOBBY" then
 			for _, recipient in Players:GetPlayers() do
 				sessionStateRemote:FireClient(recipient, payloadFor(recipient))
 			end
@@ -1079,9 +1165,11 @@ function GreyboxKartServer.start()
 		end
 		raceLoadGate = nil
 		sessionPhase = "RACING"
+		mp.lastLiveJoinSig = nil
 		Workspace:SetAttribute("OpenKartRaceStartTime", Workspace:GetServerTimeNow())
 		broadcastSessionState(nil)
 		broadcastModeState(nil)
+		mp.syncRegistry()
 	end
 
 	local function broadcastLobbyState(targetPlayer: Player?)
@@ -1172,6 +1260,21 @@ function GreyboxKartServer.start()
 				end
 			end
 			activeLobbySet = set
+			-- Exclude opted-out, unadmitted, or departed players from entries, and restore any
+			-- active lobby member who was previously sitting out in the lobby room.
+			for p in pairs(entries) do
+				if set[getLobbyUserId(p)] ~= true then
+					entries[p] = nil
+					liveJoinHolds[p] = nil
+				end
+			end
+			if mp.newEntry ~= nil then
+				for _, p in Players:GetPlayers() do
+					if set[getLobbyUserId(p)] == true and entries[p] == nil then
+						entries[p] = mp.newEntry(p, profile, activeTrack.startPos, activeTrack.startYawRad)
+					end
+				end
+			end
 		end
 		for _, entry in entries do
 			local uid = getLobbyUserId(entry.player)
@@ -1604,8 +1707,10 @@ function GreyboxKartServer.start()
 		raceLoadGate =
 			RaceLoadState.createGate(loadingPlayers, os.clock(), RaceLoadState.DEFAULT_CLIENT_LOAD_TIMEOUT_SEC)
 		sessionPhase = "LOADING"
+		mp.lastLiveJoinSig = nil
 		broadcastSessionState(nil)
 		broadcastModeState(nil)
+		mp.syncRegistry()
 		if raceLoadGate ~= nil and raceLoadGate.completed then
 			beginRaceFromLoading()
 		end
@@ -1618,9 +1723,7 @@ function GreyboxKartServer.start()
 	sessionCommandRemote.OnServerEvent:Connect(function(player: Player, cmd: any, payload: any)
 		if cmd == "RETURN_TO_MENU" and afk.tracker.benched[getLobbyUserId(player)] then
 			-- Removed for being AFK: leaving now must not tear the others' match down.
-			LobbyState.removePlayer(lobby, getLobbyUserId(player))
-			broadcastLobbyState(nil)
-			broadcastSessionState(player)
+			mp.leaveLobbyPlayer(player, true)
 			return
 		end
 		if cmd == "REQUEST_STATE" then
@@ -1628,18 +1731,25 @@ function GreyboxKartServer.start()
 			broadcastModeState(player)
 			trackObjectsRemote:FireClient(player, TrackObjectWorld.captureSync(trackObjectWorld, true))
 		elseif cmd == "START_RACE" then
+			-- Never allow any client to unilaterally start or restart a race on a multiplayer lobby/reserved server.
+			if mp.isMultiplayerSession() then
+				return
+			end
 			modeDirector.gp = nil
 			applySessionStart(payload, player, false)
 		elseif cmd == "GP_NEXT" then
+			if mp.isMultiplayerSession() then
+				return
+			end
 			-- Grand Prix: continue with the next race of the cup once the standings screen is dismissed.
 			if modeDirector.gp ~= nil and modeDirector.gpPhase == "STANDINGS" and sessionPhase == "RACING" then
 				applySessionStart(sessionConfig, player, false, true)
 			end
 		elseif cmd == "RETURN_TO_MENU" then
-			if inLobbySession then
-				endSpectating(player)
-				LobbyState.removePlayer(lobby, getLobbyUserId(player))
-				broadcastLobbyState(nil)
+			-- In multiplayer, leaving only removes this player and never tears down the server for others.
+			if mp.isMultiplayerSession() then
+				mp.leaveLobbyPlayer(player, true)
+				return
 			end
 			inLobbySession = false
 			raceLoadGate = nil
@@ -1664,6 +1774,7 @@ function GreyboxKartServer.start()
 			spectatorForce[spectatorUid] = true
 			if sessionPhase == "RACING" then
 				broadcastSessionState(player)
+				broadcastModeState(player)
 			end
 			return
 		end
@@ -1680,6 +1791,7 @@ function GreyboxKartServer.start()
 
 	local function handleReturnToLobby()
 		raceLoadGate = nil
+		mp.lastLiveJoinSig = nil
 		LobbyState.returnToLobby(lobby)
 		teardownMatchWorld()
 		modeDirector = ModeDirector.new()
@@ -1688,8 +1800,81 @@ function GreyboxKartServer.start()
 		broadcastLobbyState(nil)
 		broadcastSessionState(nil)
 		broadcastModeState(nil)
-		if hostedLobbyId ~= nil then
-			ReservedLobbyService.syncLobbyStatus(hostedLobbyId, lobbyRegistryStatus())
+		mp.syncRegistry()
+	end
+	mp.handleReturnToLobby = handleReturnToLobby
+
+	mp.removePlayerFromActiveMatch = function(player: Player)
+		local uid = getLobbyUserId(player)
+		if sessionPhase == "RACING" and activeRankedMatch ~= nil and not activeRankedMatch.evaluated then
+			local rp = activeRankedMatch.participants[uid]
+			if rp ~= nil and not rp.finished then
+				rp.eliminated = true
+			end
+		end
+		local entry = entries[player]
+		entries[player] = nil
+		liveJoinHolds[player] = nil
+		ach.prev[player] = nil
+		afk.tracker.states[player] = nil
+		if entry ~= nil then
+			local sid = arena.sidOfState[entry.state] or tostring(uid)
+			ModeDirector.removeRacer(modeDirector, sid)
+			if arena.session ~= nil then
+				local evs = ArenaSession.removeKart(arena.session, sid)
+				for _, ev in evs do
+					if ev.kind == "eliminate" and ev.id ~= nil then
+						local st = arena.stateBySid[ev.id]
+						if st ~= nil then
+							st.race.raceFinished = true
+							st.race.finishTick = raceClock.raceTick
+						end
+					elseif ev.kind == "finishAll" and ev.order ~= nil then
+						local finishOrder = ev.order
+						for i, fsid in finishOrder do
+							local st = arena.stateBySid[fsid]
+							if st ~= nil then
+								st.race.raceFinished = true
+								st.race.finishTick = raceClock.raceTick + i
+							end
+						end
+						modeLastFinish = { order = finishOrder, times = ev.times or {} }
+						AchievementService.onModeFinished(finishOrder)
+					end
+				end
+				arena.stateBySid[sid] = nil
+				arena.sidOfState[entry.state] = nil
+				arena.prevEffect[sid] = nil
+				arena.hitter[sid] = nil
+				modeDirector.dirty = true
+			end
+			for _, other in entries do
+				other.forceSnapshot = true
+			end
+			mp.lastLiveJoinSig = nil
+			if sessionPhase == "LOADING" and raceLoadGate ~= nil then
+				if RaceLoadState.removePlayer(raceLoadGate, player) and next(entries) ~= nil then
+					beginRaceFromLoading()
+				end
+			end
+		end
+		if inLobbySession and (sessionPhase == "RACING" or sessionPhase == "LOADING") and next(entries) == nil then
+			if #lobby.players > 0 then
+				handleReturnToLobby()
+			else
+				raceLoadGate = nil
+				mp.lastLiveJoinSig = nil
+				LobbyState.returnToLobby(lobby)
+				teardownMatchWorld()
+				modeDirector = ModeDirector.new()
+				inLobbySession = false
+				sessionPhase = "MENU"
+				promoteWaitingPlayers()
+				broadcastLobbyState(nil)
+				broadcastSessionState(nil)
+				broadcastModeState(nil)
+				mp.syncRegistry()
+			end
 		end
 	end
 
@@ -1720,6 +1905,47 @@ function GreyboxKartServer.start()
 		broadcastLobbyState(nil)
 		applySessionStart(cfg, nil, true)
 		return true
+	end
+
+	mp.leaveLobbyPlayer = function(player: Player, teleportOut: boolean)
+		local uid = getLobbyUserId(player)
+		endSpectating(player)
+		afk.tracker.benched[uid] = nil
+		local prevHost = lobby.hostUserId
+		local newHost = LobbyState.removePlayer(lobby, uid)
+		mp.removePlayerFromActiveMatch(player)
+		if #lobby.players == 0 then
+			raceLoadGate = nil
+			mp.lastLiveJoinSig = nil
+			LobbyState.returnToLobby(lobby)
+			teardownMatchWorld()
+			modeDirector = ModeDirector.new()
+			inLobbySession = false
+			sessionPhase = "MENU"
+		end
+		mp.syncRegistry()
+		if not pumpVoting() then
+			broadcastLobbyState(nil)
+		end
+		if newHost ~= prevHost and #lobby.players > 0 then
+			broadcastSessionState(nil)
+		end
+		if player.Parent ~= nil then
+			sessionStateRemote:FireClient(player, {
+				phase = "MENU",
+				config = sessionConfig,
+				localP2Active = false,
+				inLobbySession = false,
+				hostUserId = nil,
+				isReservedServer = hostedLobbyId ~= nil,
+				loadSeq = raceLoadSeq,
+				spectator = false,
+			})
+			broadcastModeState(player)
+			if teleportOut and hostedLobbyId ~= nil and ReservedLobbyService.isLive() then
+				ReservedLobbyService.teleportToPublicServer(player)
+			end
+		end
 	end
 
 	local function sanitizeLobbyPatch(player: Player, payload: any): any
@@ -1756,17 +1982,48 @@ function GreyboxKartServer.start()
 			broadcastLobbyState(nil)
 			broadcastSessionState(player)
 		elseif cmd == "LEAVE_LOBBY" then
-			endSpectating(player)
-			LobbyState.removePlayer(lobby, uid)
-			if not inLobbySession and sessionPhase == "LOBBY" then
-				sessionPhase = "MENU"
-				modeDirector = ModeDirector.new()
+			mp.leaveLobbyPlayer(player, true)
+		elseif cmd == "KICK_PLAYER" then
+			local targetUid = if type(payload) == "table" then tonumber(payload.targetUserId) else tonumber(payload)
+			if targetUid == nil then
+				return
 			end
+			local ok, reason = LobbyState.kickPlayer(lobby, uid, targetUid)
+			if not ok then
+				lobbyStateRemote:FireClient(player, { type = "KICK_RESULT", ok = false, reason = reason })
+				return
+			end
+			local targetPlayer: Player? = nil
+			for _, p in Players:GetPlayers() do
+				if getLobbyUserId(p) == targetUid then
+					targetPlayer = p
+					break
+				end
+			end
+			if targetPlayer ~= nil then
+				endSpectating(targetPlayer)
+				afk.tracker.benched[targetUid] = nil
+				mp.removePlayerFromActiveMatch(targetPlayer)
+				lobbyStateRemote:FireClient(targetPlayer, { type = "KICKED", reason = "Removed by the host." })
+				sessionStateRemote:FireClient(targetPlayer, {
+					phase = "MENU",
+					config = sessionConfig,
+					localP2Active = false,
+					inLobbySession = false,
+					hostUserId = nil,
+					isReservedServer = hostedLobbyId ~= nil,
+					loadSeq = raceLoadSeq,
+					spectator = false,
+				})
+				broadcastModeState(targetPlayer)
+				if hostedLobbyId ~= nil and ReservedLobbyService.isLive() then
+					ReservedLobbyService.teleportToPublicServer(targetPlayer)
+				end
+			end
+			mp.syncRegistry()
 			if not pumpVoting() then
 				broadcastLobbyState(nil)
 			end
-			broadcastSessionState(player)
-			broadcastModeState(player)
 		elseif cmd == "SUBMIT_PASSWORD" then
 			local pw = if type(payload) == "table" then payload.password else payload
 			local ok, reason = LobbyState.submitPassword(lobby, uid, pw)
@@ -1826,25 +2083,30 @@ function GreyboxKartServer.start()
 			end
 		elseif cmd == "RETURN_TO_LOBBY" then
 			if inLobbySession then
-				-- A host removed for being AFK is already in the lobby room; the others keep racing.
+				-- Only the active host ends the match for everyone; a guest (or AFK-benched host) leaves
+				-- only their own kart cleanly and waits in the lobby room while everyone else keeps racing.
 				if uid == lobby.hostUserId and not afk.tracker.benched[uid] then
 					handleReturnToLobby()
 				else
-					local inRoster = false
+					local rosterEntry: LobbyState.LobbyPlayer? = nil
 					for _, lp in ipairs(lobby.players) do
 						if lp.userId == uid then
-							inRoster = true
+							rosterEntry = lp
 							break
 						end
 					end
-					if inRoster then
-						sessionStateRemote:FireClient(player, {
-							phase = "LOBBY",
-							config = sessionConfig,
-							localP2Active = false,
-							inLobbySession = true,
-						})
-						broadcastLobbyState(player)
+					if rosterEntry ~= nil then
+						endSpectating(player)
+						rosterEntry.waitingInLobby = true
+						rosterEntry.ready = false
+						mp.removePlayerFromActiveMatch(player)
+						-- If removing this player didn't already trigger handleReturnToLobby (other racers remain),
+						-- return ONLY this player to the lobby room while the match continues.
+						if inLobbySession and (sessionPhase == "RACING" or sessionPhase == "LOADING") then
+							broadcastModeState(nil)
+							broadcastLobbyState(nil)
+							broadcastSessionState(player)
+						end
 					end
 				end
 			end
@@ -1861,14 +2123,7 @@ function GreyboxKartServer.start()
 		elseif cmd == "LEAVE_SPECTATE" then
 			if SpectatorRoster.has(spectators, uid) then
 				endSpectating(player)
-				sessionStateRemote:FireClient(player, {
-					phase = "LOBBY",
-					config = sessionConfig,
-					localP2Active = false,
-					inLobbySession = true,
-					loadSeq = raceLoadSeq,
-					spectator = false,
-				})
+				broadcastSessionState(player)
 				broadcastLobbyState(nil)
 			end
 		elseif cmd == "SPECTATE_TARGET" then
@@ -1930,6 +2185,7 @@ function GreyboxKartServer.start()
 				end
 				local joinOk, joinReason = ReservedLobbyService.joinReservedLobby(player, res.entry.lobbyId, "", true)
 				if not joinOk then
+					ReservedLobbyService.removeReservedLobby(res.entry.lobbyId, false)
 					reply(false, "Teleport failed (" .. tostring(joinReason) .. ").", nil)
 					return
 				end
@@ -1965,20 +2221,29 @@ function GreyboxKartServer.start()
 		elseif cmd == "LIST_RESERVED_SERVERS" then
 			local res = ReservedLobbyService.listReservedLobbies()
 			if hostedLobbyId ~= nil then
-				-- The registry copy of this server can be minutes old: show the live roster and settings.
+				-- The registry copy of this server can lag behind live state: patch or prune it.
 				local status = lobbyRegistryStatus()
-				for _, listed in ipairs(res.entries) do
+				for i = #res.entries, 1, -1 do
+					local listed = res.entries[i]
 					if listed.lobbyId == hostedLobbyId then
-						listed.playerCount = status.playerCount
-						listed.serverName = status.serverName
-						listed.trackId = status.trackId
-						listed.difficulty = status.difficulty
-						listed.raceType = status.raceType
-						listed.maxPlayers = status.maxPlayers
-						listed.aiCount = status.aiCount
-						listed.hasPassword = lobby.settings.hasPassword
-						listed.ranked = lobby.settings.ranked
-						listed.isRanked = lobby.settings.ranked
+						if status.playerCount <= 0 then
+							table.remove(res.entries, i)
+						else
+							listed.playerCount = status.playerCount
+							listed.serverName = status.serverName
+							listed.trackId = status.trackId
+							listed.difficulty = status.difficulty
+							listed.raceType = status.raceType
+							listed.maxPlayers = status.maxPlayers
+							listed.aiCount = status.aiCount
+							listed.hasPassword = lobby.settings.hasPassword
+							listed.ranked = lobby.settings.ranked
+							listed.isRanked = lobby.settings.ranked
+							listed.matchStatus = status.matchStatus
+							if type(status.hostName) == "string" and #status.hostName > 0 then
+								listed.hostName = status.hostName
+							end
+						end
 					end
 				end
 			end
@@ -1996,16 +2261,30 @@ function GreyboxKartServer.start()
 			local ok, reason = ReservedLobbyService.joinReservedLobby(player, lid, candPw)
 			local localJoin = ok and not ReservedLobbyService.isLive() and lid == hostedLobbyId
 			if localJoin then
-				-- Studio fallback: the listed server is this one, so enter its lobby in place.
+				-- Studio fallback: the listed server is this one, so enter its lobby (or spectate if running).
 				local dName = player.Name
 				local cachedSum = RankingStore.getCachedSummary(uid, dName)
-				LobbyState.addPlayer(lobby, uid, player.Name, false, cachedSum.rank, cachedSum.points)
+				LobbyState.addPlayer(lobby, uid, player.Name, true, cachedSum.rank, cachedSum.points)
 				LobbyState.submitPassword(lobby, uid, candPw)
-				if sessionPhase ~= "RACING" then
-					sessionPhase = "LOBBY"
+				if
+					inLobbySession
+					and (sessionPhase == "RACING" or sessionPhase == "LOADING")
+					and next(entries) ~= nil
+				then
+					if not SpectatorRoster.has(spectators, uid) and entries[player] == nil then
+						beginSpectating(player, true)
+					else
+						broadcastLobbyState(nil)
+						broadcastSessionState(player)
+					end
+				else
+					if sessionPhase ~= "RACING" and sessionPhase ~= "LOADING" then
+						sessionPhase = "LOBBY"
+					end
+					broadcastLobbyState(nil)
+					broadcastSessionState(player)
 				end
-				broadcastLobbyState(nil)
-				broadcastSessionState(player)
+				mp.syncRegistry()
 			elseif ok and not ReservedLobbyService.isLive() then
 				ok, reason = false, "LOBBY_NOT_FOUND"
 			end
@@ -3033,6 +3312,7 @@ function GreyboxKartServer.start()
 			ghostRecorder = nil,
 		}
 	end
+	mp.newEntry = newEntry
 
 	local function displayNameOf(player: Player): string
 		return player.Name
@@ -3058,6 +3338,7 @@ function GreyboxKartServer.start()
 		player.ReplicationFocus = arenaPrimaryPart
 		broadcastLobbyState(nil)
 		broadcastSessionState(player)
+		broadcastModeState(player)
 		return true
 	end
 
@@ -3117,17 +3398,19 @@ function GreyboxKartServer.start()
 		entry.state.team = team
 		arena.stateBySid[sid] = entry.state
 		arena.sidOfState[entry.state] = sid
-		liveJoinHolds[player] = LiveJoinHold.new(pos, yaw, LiveJoinHold.untilTickFor(raceClock.raceTick))
+		local hold = LiveJoinHold.new(pos, yaw, LiveJoinHold.untilTickFor(raceClock.raceTick))
+		liveJoinHolds[player] = hold
+		-- Pin the kart at hoverHeightM immediately so the very first snapshot matches LiveJoinHold.fromNet.
+		LiveJoinHold.apply(hold, entry.state, raceClock.raceTick)
 		entries[player] = entry
 		afk.tracker.benched[uid] = nil
 		endSpectating(player)
+		mp.lastLiveJoinSig = nil
 		ModeDirector.addRacer(modeDirector, sid, displayNameOf(player), entryProfile.kartId)
 		broadcastSessionState(player)
 		broadcastModeState(nil)
 		broadcastLobbyState(nil)
-		if hostedLobbyId ~= nil then
-			ReservedLobbyService.syncLobbyStatus(hostedLobbyId, lobbyRegistryStatus())
-		end
+		mp.syncRegistry()
 		return true, nil
 	end
 
@@ -3141,8 +3424,9 @@ function GreyboxKartServer.start()
 		table.clear(spectatorLoading)
 		table.clear(spectatorForce)
 		table.clear(liveJoinHolds)
+		local filterToLobby = mp.isMultiplayerSession()
 		for _, p in Players:GetPlayers() do
-			if entries[p] == nil then
+			if entries[p] == nil and (not filterToLobby or mp.inLobbyRoster(getLobbyUserId(p))) then
 				entries[p] = newEntry(p, profile, activeTrack.startPos, activeTrack.startYawRad)
 			end
 		end
@@ -3180,6 +3464,7 @@ function GreyboxKartServer.start()
 				sessionPhase = "LOBBY"
 			end
 			broadcastLobbyState(nil)
+			mp.syncRegistry()
 		end
 		RankingStore.loadPlayerAsync(player, function(summary)
 			local uid = getLobbyUserId(player)
@@ -3201,28 +3486,27 @@ function GreyboxKartServer.start()
 	end
 
 	local function removeForPlayer(player: Player)
-		local leavingEntry = entries[player]
-		if sessionPhase == "RACING" and activeRankedMatch ~= nil and not activeRankedMatch.evaluated then
-			local uid = getLobbyUserId(player)
-			local rp = activeRankedMatch.participants[uid]
-			if rp ~= nil and not rp.finished then
-				rp.eliminated = true
-			end
-		end
-		local _ = leavingEntry
-		entries[player] = nil
+		local uid = getLobbyUserId(player)
 		endSpectating(player)
-		liveJoinHolds[player] = nil
-		afk.tracker.states[player] = nil
-		afk.tracker.benched[getLobbyUserId(player)] = nil
-		LobbyState.removePlayer(lobby, getLobbyUserId(player))
+		afk.tracker.benched[uid] = nil
+		local prevHost = lobby.hostUserId
+		local newHost = LobbyState.removePlayer(lobby, uid)
+		mp.removePlayerFromActiveMatch(player)
+		if #lobby.players == 0 and (inLobbySession or sessionPhase == "LOBBY") then
+			raceLoadGate = nil
+			mp.lastLiveJoinSig = nil
+			LobbyState.returnToLobby(lobby)
+			teardownMatchWorld()
+			modeDirector = ModeDirector.new()
+			inLobbySession = false
+			sessionPhase = "MENU"
+		end
+		mp.syncRegistry()
 		if not pumpVoting() then
 			broadcastLobbyState(nil)
 		end
-		if sessionPhase == "LOADING" and raceLoadGate ~= nil then
-			if RaceLoadState.removePlayer(raceLoadGate, player) then
-				beginRaceFromLoading()
-			end
+		if newHost ~= prevHost and #lobby.players > 0 then
+			broadcastSessionState(nil)
 		end
 	end
 
@@ -4871,6 +5155,22 @@ function GreyboxKartServer.start()
 			end
 		end)
 		debug.profileend()
+
+		-- Re-broadcast SessionState to spectators whenever live-join availability changes (e.g. SET -> GO,
+		-- a racer leaving to open a slot, or the match finishing) so the Join Match button appears immediately.
+		if inLobbySession and sessionPhase == "RACING" and spectators.count > 0 then
+			local ljDecision = liveJoinDecision()
+			local ljSig = (if ljDecision.allowed then "1" else "0") .. ":" .. tostring(ljDecision.reason or "")
+			if ljSig ~= mp.lastLiveJoinSig then
+				mp.lastLiveJoinSig = ljSig
+				for _, spec in SpectatorRoster.list(spectators) do
+					local specPlayer: Player? = spectatorPlayers[spec.userId]
+					if specPlayer ~= nil and specPlayer.Parent ~= nil and not spectatorLoading[spec.userId] then
+						broadcastSessionState(specPlayer)
+					end
+				end
+			end
+		end
 
 		if modeDirector.ftl ~= nil or modeDirector.arena ~= nil then
 			modeBroadcastAccum += dt

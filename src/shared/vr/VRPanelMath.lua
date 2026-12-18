@@ -18,10 +18,13 @@ local kindByGui: { [string]: Kind } = {
 	OpenKartMenuGui = "menu",
 	OpenKartPauseGui = "menu",
 	OpenKartTutorialGui = "menu",
+	OpenKartGrandPrixPanel = "menu",
 	OpenKartGameHud = "hud",
 	ArenaHud = "hud",
 	OpenKartSpectatorHud = "hud",
 	OpenKartFpsGui = "hud",
+	OpenKartAfkGui = "hud",
+	OpenKartAchievementToast = "hud",
 }
 VRPanelMath.KIND_BY_GUI = table.freeze(kindByGui)
 

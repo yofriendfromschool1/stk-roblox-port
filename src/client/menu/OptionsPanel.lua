@@ -790,6 +790,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		refresh = refresh,
 		destroy = function()
 			unsub()
+			vrSettings.destroy()
 			root:Destroy()
 		end,
 	}

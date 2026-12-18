@@ -12,6 +12,7 @@ local TextChatService = game:GetService("TextChatService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ClientSettingsState = require("../ClientSettingsState")
 local SfxCatalog = require(Shared.audio.SfxCatalog)
 local VRKeyboardLayout = require(Shared.vr.VRKeyboardLayout)
 local VRParts = require("./VRParts")
@@ -46,6 +47,10 @@ local sound: Sound? = nil
 local attached: { [TextBox]: { button: TextButton, editable: boolean, clear: boolean } } = {}
 
 local function plopp()
+	local audio = ClientSettingsState.get().audio
+	if audio.masterMuted or audio.uiVolume <= 0 then
+		return
+	end
 	local existing = sound
 	local s: Sound = existing or Instance.new("Sound")
 	if existing == nil then
@@ -54,10 +59,10 @@ local function plopp()
 		if entry ~= nil then
 			s.SoundId = entry.assetId
 		end
-		s.Volume = 0.4
 		s.Parent = SoundService
 		sound = s
 	end
+	s.Volume = 0.4 * math.clamp(audio.uiVolume, 0, 1)
 	if s.SoundId ~= "" then
 		SoundService:PlayLocalSound(s)
 	end
@@ -256,6 +261,19 @@ function VRKeyboard.openChat()
 	show({ box = nil, chat = "" })
 end
 
+local function isTargetVisible(box: TextBox): boolean
+	local cur: Instance? = box
+	while cur ~= nil do
+		if cur:IsA("GuiObject") and not cur.Visible then
+			return false
+		elseif cur:IsA("LayerCollector") and not cur.Enabled then
+			return false
+		end
+		cur = cur.Parent
+	end
+	return true
+end
+
 -- Place the keyboard (world) and blink its cursor. Called once per render frame while open.
 function VRKeyboard.step(cf: CFrame, width: number, height: number)
 	local o = open
@@ -263,7 +281,7 @@ function VRKeyboard.step(cf: CFrame, width: number, height: number)
 		return
 	end
 	local box = o.target.box
-	if box ~= nil and (box.Parent == nil or attached[box] == nil) then
+	if box ~= nil and (box.Parent == nil or attached[box] == nil or not isTargetVisible(box)) then
 		VRKeyboard.close()
 		return
 	end

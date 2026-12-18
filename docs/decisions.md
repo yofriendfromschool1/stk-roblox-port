@@ -360,3 +360,11 @@ Supersedes section 51 and the 2026-12-15 overhaul below where they differ.
 - **One button per action:** A drift (buffered by `VRDrift`), B nitro, X fire, Y look back, L3 rescue, R3 recenter; grips only grab the wheel.
 - **Mirror is VR-only and floating:** no housing / stalk / per-kart eligibility; a client-only glass with a PlayerGui `SurfaceGui` and a capped, sliced `ViewportFrame` feed.
 - **VR UI on world-space panels:** `VRPanels.mount` adopts a ScreenGui's children into a `SurfaceGui`; menus in front, HUD on a dash below the wheel. VR boot preload is capped at 2 s (`LoadingModel.bootPlan`).
+- **VR mirrors upright with gradient sky (`VRMirrors`):** Roblox `ViewportFrame` blanks on negative `UDim2` sizes, locks `IsMirrored` to `RobloxScriptSecurity`, and does not render `Sky` instances. Mirrors render upright (`FLIP_WITH_NEGATIVE_SIZE = false`) over a vertical sky-to-horizon `UIGradient` backdrop while syncing proxy `CFrame`, `Color`, and `Transparency` directly.
+
+## 42. Multiplayer server liveness, host migration, live join & authority guards (2026-12-17)
+
+- **Short TTL + immediate teardown:** Reserved lobby entries use `75 s` TTL / `20 s` refresh / `65 s` stale filter (`ReservedLobbyFilter`) and are explicitly deleted from MemoryStore on last-player departure, creator teleport failure, and `game:BindToClose` so empty servers disappear immediately.
+- **Host migration:** Leaving clears `preferredHostUserId`; host election prioritizes active admitted non-benched/non-spectating players; `hostUserId` replicates in both `SessionState` and `LobbyState` so Lobby, Pause, and Results controls update live (including host `"End match"` and `"Kick"`).
+- **Live-join reactivity:** `GreyboxKartServer` pushes `SessionState` to spectators whenever `liveJoinDecision()` changes (such as `SET_PHASE -> GO_PHASE` or a slot opening), applies `LiveJoinHold` hover height immediately before the first snapshot, and syncs `matchStatus` on race load/start.
+- **Per-player leave vs host-only match end:** In multiplayer sessions, `START_RACE` and `GP_NEXT` are blocked, `RETURN_TO_MENU` only removes the requesting player (teleporting them back to a public server on live reserved servers), non-host `RETURN_TO_LOBBY` removes only that player's kart cleanly while others race on, and the Results screen hides `Restart` / `Setup New Race`.

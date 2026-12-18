@@ -528,6 +528,8 @@ inputMapper = InputMapper.createLive({
 		map = VRSession.map,
 		isFireButton = VRInput.isFireButton,
 		isRescueButton = VRInput.isRescueButton,
+		usesMenuHoldRecenter = VRSession.usesMenuHoldRecenter,
+		recenterHoldSeconds = VRInput.RECENTER_HOLD_SECONDS,
 	},
 	isStudio = IS_STUDIO,
 	getTouchState = touch.getState,
@@ -792,6 +794,8 @@ if sessionStateRemote then
 				config = cfg,
 				localP2Active = payload.localP2Active == true,
 				inLobbySession = payload.inLobbySession == true,
+				hostUserId = if type(payload.hostUserId) == "number" then payload.hostUserId else nil,
+				isReservedServer = payload.isReservedServer == true,
 				spectator = payload.spectator == true,
 			})
 			prepareMatchWorldForRace(cfg)
@@ -848,6 +852,8 @@ if sessionStateRemote then
 				config = cfg,
 				localP2Active = payload.localP2Active == true,
 				inLobbySession = payload.inLobbySession == true,
+				hostUserId = if type(payload.hostUserId) == "number" then payload.hostUserId else nil,
+				isReservedServer = payload.isReservedServer == true,
 				spectator = isSpectator,
 				liveJoinUntilTick = hoverUntil,
 			})
@@ -886,6 +892,8 @@ if sessionStateRemote then
 				config = cfg,
 				localP2Active = payload.localP2Active == true,
 				inLobbySession = payload.inLobbySession == true,
+				hostUserId = if type(payload.hostUserId) == "number" then payload.hostUserId else nil,
+				isReservedServer = payload.isReservedServer == true,
 			})
 			inputMapper.setSuppressed(true)
 			if ghostLoadedForSeq ~= loadSeq then

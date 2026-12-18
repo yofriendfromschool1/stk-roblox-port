@@ -133,6 +133,7 @@ local state = {
 	inRace = false,
 	previewYaw = 0,
 	previewPitch = 0,
+	previewGrab = true, -- F5 in desktop preview toggles holding vs releasing the wheel
 }
 
 -- Activation ---------------------------------------------------------------------------------------------------------
@@ -181,6 +182,10 @@ function VRSession.setPreview(enabled: boolean)
 	end
 	state.preview = enabled
 	state.previewYaw, state.previewPitch = 0, 0
+	state.previewGrab = true
+	if enabled then
+		VRPanels.ensureBound()
+	end
 	VRSession.force(enabled, if enabled then previewProvider() else nil)
 	local camera = Workspace.CurrentCamera
 	if camera ~= nil and not enabled then
@@ -216,6 +221,10 @@ local function settings(): VRSettingsModel.VrSettings
 		return getter().vr
 	end
 	return VRSettingsModel.defaults()
+end
+
+function VRSession.usesMenuHoldRecenter(): boolean
+	return VRSession.isInputActive() and settings().vr_recenter_button == 2
 end
 
 -- A headset UserCFrame in the camera origin's frame: rotation as reported, translation scaled by HeadScale.
@@ -274,8 +283,13 @@ local function listenForPreview()
 		return
 	end
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-		if not processed and input.KeyCode == Enum.KeyCode.F4 then
+		if processed then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.F4 then
 			VRSession.setPreview(not state.preview)
+		elseif state.preview and input.KeyCode == Enum.KeyCode.F5 then
+			state.previewGrab = not state.previewGrab
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input: InputObject)
@@ -399,7 +413,12 @@ function VRSession.map(raw: VRInput.Raw): MappedInput
 	local dt = math.clamp(now - state.lastSampleAt, 0, 0.1)
 	state.lastSampleAt = now
 	local cfg = settings()
-	state.grips = { if raw.buttons.ButtonL1 then 1 else 0, if raw.buttons.ButtonR1 then 1 else 0 }
+	local rawGripL = raw.gripL1 or 0
+	local rawGripR = raw.gripR1 or 0
+	state.grips = {
+		if rawGripL > 0.01 then math.clamp(rawGripL, 0, 1) elseif raw.buttons.ButtonL1 then 1 else 0,
+		if rawGripR > 0.01 then math.clamp(rawGripR, 0, 1) elseif raw.buttons.ButtonR1 then 1 else 0,
+	}
 	state.triggers = { raw.triggerL2, raw.triggerR2 }
 
 	local honk = false
@@ -494,14 +513,14 @@ local function applyHardware(pointing: boolean, drawsHands: boolean)
 	end)
 end
 
--- Where a hand holding the rim is, in the kart's frame: locked to the wheel, palm along the rim.
+-- Where a hand holding the rim is, in the kart's frame: locked to the wheel, palm wrapping cleanly around the rim.
 local function gripCFrame(mount: VRWheel.Mount, side: number, angleDeg: number): CFrame
 	local rimDeg = VRWheel.grabAngle(state.grabHand[side], state.grabWheel[side], angleDeg)
 	local point = VRWheel.rimPoint(mount, rimDeg)
 	local radial = v3(vector.normalize(point - mount.center))
 	local normal = v3(mount.normal)
 	local at = v3(point) + normal * (0.012 * mount.scale)
-	local forward = (-normal + v3(mount.up) * 0.25).Unit
+	local forward = (-normal - radial * 0.15).Unit
 	return CFrame.lookAt(at, at + forward, radial)
 end
 
@@ -658,7 +677,7 @@ function VRSession.frame(input: FrameInput)
 		offRoad = input.offRoad,
 	}, dt)
 
-	local eye = VRRigApply.eye(rig, cfg.vr_seat_height, k)
+	local eye = VRRigApply.eye(rig, cfg.vr_seat_height, k, cfg.vr_seat_forward)
 	local eyeWorld = kartCf:PointToWorldSpace(eye)
 	local view = VRComfort.update(state.comfort, dt, {
 		velocity = vec(velocity),
@@ -714,7 +733,7 @@ function VRSession.frame(input: FrameInput)
 	local tracked = { userCFrameEnabled(SIDES[1]), userCFrameEnabled(SIDES[2]) }
 	if state.preview then
 		state.wheel.angleDeg = input.steer * cfg.vr_wheel_lock
-		state.wheel.held = { true, true }
+		state.wheel.held = { state.previewGrab, state.previewGrab }
 		state.grabHand, state.grabWheel = { 180, 0 }, { 0, 0 }
 	end
 
@@ -737,6 +756,8 @@ function VRSession.frame(input: FrameInput)
 	pose.wheelDeg = if wheelMode then state.wheel.angleDeg else 0
 	local clean = VRPose.sanitize(pose)
 
+	local hud = HudState.get()
+	local isPointing = hud.isPaused or hud.raceFinished or VRKeyboard.isOpen()
 	-- The driver: pose the character (its head hidden from this camera), or draw gloves where there are no arms.
 	local headOffset = kartCf:PointToObjectSpace(headWorld.Position) - eye
 	VRRigApply.apply(rig, {
@@ -750,6 +771,7 @@ function VRSession.frame(input: FrameInput)
 		hideHead = true,
 		turnHead = false,
 		steerWheel = wheelMode,
+		pointing = isPointing,
 	})
 	VRRigApply.setLocalHidden(rig, true)
 
@@ -758,18 +780,42 @@ function VRSession.frame(input: FrameInput)
 	if drawsGloves or drawsWheel then
 		local gloves = state.hands or VRHands.create()
 		state.hands = gloves
+		-- Tint fallback sleeves to match the selected kart's primary body colour when available.
+		local accent: Color3? = nil
+		if input.visual ~= nil and type(input.visual.staticParts) == "table" then
+			local largestVol = 0
+			for _, sp in input.visual.staticParts do
+				local part = sp.part
+				if part ~= nil and part.Transparency < 0.9 then
+					local vol = part.Size.X * part.Size.Y * part.Size.Z
+					if vol > largestVol then
+						largestVol = vol
+						accent = part.Color
+					end
+				end
+			end
+		end
+		VRHands.setKartTint(gloves, accent)
 		local poses: { [number]: VRCockpitLayout.HandPose? } = {}
 		if drawsGloves then
 			for side = 1, 2 do
 				if tracked[side] or state.wheel.held[side] then
 					local cf = shownHands[side]
-					local grip = if state.wheel.held[side] then 1 else state.grips[side]
+					local onWheel = state.wheel.held[side] == true
+					local grip = if onWheel then 1 else state.grips[side]
+					local handPointing = isPointing and side == 2 and not onWheel
+					local thumbCurl = if handPointing then math.max(grip * 0.55, 0.35) else grip * 0.55
+					local indexCurl = if onWheel
+						then math.max(state.triggers[side], 0.9)
+						elseif handPointing then math.max(state.triggers[side] * 0.6, 0.05)
+						else math.max(state.triggers[side], grip)
+					local lowerCurl = if handPointing then math.max(grip, 0.72) else grip
 					poses[side] = {
 						pos = vec(cf.Position),
 						right = vec(cf.RightVector),
 						up = vec(cf.UpVector),
 						fwd = vec(cf.LookVector),
-						curl = { grip * 0.55, math.max(state.triggers[side], grip), grip, grip, grip },
+						curl = { thumbCurl, indexCurl, lowerCurl, lowerCurl, lowerCurl },
 					}
 				end
 			end
@@ -782,7 +828,6 @@ function VRSession.frame(input: FrameInput)
 	end
 
 	-- Cockpit: dashboard, menu button, mirrors, HUD panels.
-	local hud = HudState.get()
 	if cfg.vr_hud_mode == 0 then
 		local dash = state.dash or VRDash.create()
 		state.dash = dash
@@ -834,6 +879,7 @@ function VRSession.frame(input: FrameInput)
 		hudDistance = cfg.vr_hud_distance,
 		hudOpacity = cfg.vr_hud_opacity,
 		results = hud.raceFinished,
+		puckPart = (if state.puck ~= nil and not isPointing then state.puck.part else nil) :: BasePart?,
 	})
 
 	-- Comfort.

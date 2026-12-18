@@ -273,9 +273,9 @@ function VRRigApply.create(visual: any, kartId: string): Rig
 	return rig
 end
 
--- The eye anchor for this kart with the "Seat height" setting (metres) at rig scale `k`.
-function VRRigApply.eye(rig: Rig, seatHeight: number, k: number): Vector3
-	return rig.seatLocal + Vector3.new(0, seatHeight * k, 0)
+-- The eye anchor for this kart with the "Seat height" and "Seat forward" settings (metres) at rig scale `k`.
+function VRRigApply.eye(rig: Rig, seatHeight: number, k: number, seatForward: number?): Vector3
+	return rig.seatLocal + Vector3.new(0, seatHeight * k, -(seatForward or 0) * k)
 end
 
 -- A wheel OpenKart draws itself (the kart model has none) goes where the reference puts it, then comes towards the
@@ -326,17 +326,22 @@ export type ApplyInput = {
 	hideHead: boolean, -- local driver
 	turnHead: boolean, -- remote driver: the head follows the pose
 	steerWheel: boolean, -- turn the model's wheel to the pose's angle
+	pointing: boolean?, -- right hand is pointing at a menu / keyboard
 }
 
 -- Which animation deltas the driver is posed on top of: the straight frame while STK is only steering (its steering
--- frames would lean the driver by the physics steering, which a drift turns by itself), else the running clip.
+-- frames would lean the driver by the physics steering, which a drift turns by itself) or when Kart animations is off,
+-- else the running clip.
 local function baseDeltas(rig: Rig): { number }
 	local animator = rig.animator :: KartAnimator.Animator
 	local skeleton = animator.skeleton :: KartAnimator.Skeleton
+	local straight = rig.straight
+	if not animator.enabled then
+		return straight or skeleton.pose.out
+	end
 	local frames = skeleton.data.frames
 	local frame = skeleton.pose.frame
 	local left, right = frames["left"], frames["right"]
-	local straight = rig.straight
 	if straight ~= nil and left ~= nil and right ~= nil then
 		if frame >= math.min(left, right) - 0.01 and frame <= math.max(left, right) + 0.01 then
 			return straight
@@ -357,14 +362,11 @@ function VRRigApply.apply(rig: Rig, input: ApplyInput)
 	if animator == nil or animator.skeleton == nil or solveSkeleton == nil or result == nil then
 		return
 	end
-	if not animator.enabled then
-		return -- "Kart animations" is off: bones stay at rest
-	end
 	local skeleton = animator.skeleton :: KartAnimator.Skeleton
 	local pose = input.pose
 
 	-- the driver group's overlay (lean, boost, landing) moves the whole part under the targets
-	local overlay = if rig.driverPart ~= nil
+	local overlay = if animator.enabled and rig.driverPart ~= nil
 		then KartAnimator.offsetFor(animator, rig.driverPart) or CFrame.identity
 		else CFrame.identity
 	local toSkeleton = overlay:Inverse()
@@ -381,6 +383,13 @@ function VRRigApply.apply(rig: Rig, input: ApplyInput)
 			local rotation =
 				CFrame.fromEulerAnglesYXZ(math.rad(hand.rot[2]), math.rad(hand.rot[1]), math.rad(hand.rot[3]))
 			local grip = if hand.onWheel then 1 else hand.grip
+			local isPointing = input.pointing == true and side == 2 and not hand.onWheel
+			local thumbCurl = if isPointing then math.max(grip * 0.55, 0.35) else grip * 0.55
+			local indexCurl = if hand.onWheel
+				then math.max(hand.trigger, 0.9)
+				elseif isPointing then math.max(hand.trigger * 0.6, 0.05)
+				else math.max(hand.trigger, if hand.trigger > 0.02 then 0.3 else 0)
+			local lowerCurl = if isPointing then math.max(grip, 0.72) else grip
 			local outward = if side == 1 then -1 else 1
 			targets[side] = {
 				pos = point(input.seatLocal + Vector3.new(hand.pos[1], hand.pos[2], hand.pos[3])),
@@ -389,11 +398,11 @@ function VRRigApply.apply(rig: Rig, input: ApplyInput)
 				pole = direction(Vector3.new(outward * 0.7, -0.7, 0)),
 				-- thumb, index, middle, ring, little (vr_input.cpp:L380-L384; Roblox has no capacitive touch)
 				curl = {
-					grip * 0.55,
-					math.max(hand.trigger, if hand.trigger > 0.02 then 0.3 else 0),
-					grip,
-					grip,
-					grip,
+					thumbCurl,
+					indexCurl,
+					lowerCurl,
+					lowerCurl,
+					lowerCurl,
 				},
 			}
 		end
@@ -446,7 +455,7 @@ function VRRigApply.setLocalHidden(rig: Rig, hidden: boolean)
 	end
 end
 
--- Give every joint back to the kart animation.
+-- Give every joint back to the kart animation (or bind rest when Kart animations is off).
 function VRRigApply.release(rig: Rig)
 	if not rig.applied then
 		return
@@ -457,6 +466,12 @@ function VRRigApply.release(rig: Rig)
 		return
 	end
 	local skeleton = animator.skeleton :: KartAnimator.Skeleton
+	if not animator.enabled then
+		for _, b in skeleton.bindings do
+			b.bone.Transform = CFrame.identity
+		end
+		return
+	end
 	for _, b in skeleton.bindings do
 		skeleton.pose.changed[b.joint] = true
 	end

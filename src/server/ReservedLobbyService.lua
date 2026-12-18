@@ -13,6 +13,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PasswordHash = require(Shared.net.PasswordHash)
+local ReservedLobbyFilter = require(Shared.net.ReservedLobbyFilter)
 
 export type ReservedServerEntry = {
 	lobbyId: string,
@@ -33,6 +34,7 @@ export type ReservedServerEntry = {
 	hostName: string,
 	playerCount: number,
 	createdAt: number,
+	updatedAt: number?,
 }
 
 export type PublicReservedServerSummary = {
@@ -62,13 +64,15 @@ export type LobbyStatus = {
 	aiCount: number,
 	ranked: boolean?,
 	matchStatus: string?,
+	hostUserId: number?,
+	hostName: string?,
 }
 
 export type TeleportFailureCallback = (player: Player, reason: string, retrying: boolean, message: string) -> ()
 
 local REGISTRY_MAP_NAME = "OpenKartReservedLobbies_v2"
-local ENTRY_TTL_SEC = 600
-local TTL_REFRESH_INTERVAL_SEC = 120
+local ENTRY_TTL_SEC = ReservedLobbyFilter.ENTRY_TTL_SEC
+local TTL_REFRESH_INTERVAL_SEC = ReservedLobbyFilter.TTL_REFRESH_INTERVAL_SEC
 local MAX_TELEPORT_RETRIES = 2
 
 local ReservedLobbyService = {}
@@ -117,7 +121,7 @@ local function makePublicSummary(v: ReservedServerEntry): PublicReservedServerSu
 		isRanked = isRanked,
 		matchStatus = v.matchStatus or "LOBBY",
 		hostName = v.hostName,
-		playerCount = v.playerCount or 1,
+		playerCount = v.playerCount or 0,
 		createdAt = v.createdAt,
 	}
 end
@@ -218,6 +222,40 @@ function ReservedLobbyService.setTeleportFailureHandler(cb: TeleportFailureCallb
 	end
 end
 
+function ReservedLobbyService.removeReservedLobby(lobbyId: string, synchronous: boolean?)
+	activeRefreshLoops[lobbyId] = nil
+	studioDevRegistry[lobbyId] = nil
+	if not canUseLiveServices() then
+		return
+	end
+	local function doRemove()
+		local map = getRegistryMap()
+		if map ~= nil then
+			pcall(function()
+				map:RemoveAsync(lobbyId)
+			end)
+		end
+	end
+	if synchronous == true then
+		doRemove()
+	else
+		task.spawn(doRemove)
+	end
+end
+
+function ReservedLobbyService.teleportToPublicServer(player: Player): (boolean, string?)
+	if not canUseLiveServices() or game.PrivateServerId == "" then
+		return false, "NOT_RESERVED_SERVER"
+	end
+	local ok, err = pcall(function()
+		TeleportService:TeleportAsync(game.PlaceId, { player })
+	end)
+	if not ok then
+		return false, tostring(err or "TELEPORT_FAILED")
+	end
+	return true, nil
+end
+
 function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -> LobbyStatus)
 	if activeRefreshLoops[lobbyId] then
 		return
@@ -229,11 +267,15 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -
 			if not activeRefreshLoops[lobbyId] then
 				break
 			end
+			local status = getStatusFn()
+			if (status.playerCount or 0) <= 0 then
+				ReservedLobbyService.removeReservedLobby(lobbyId, false)
+				break
+			end
 			local entry = fetchEntry(lobbyId)
 			if entry == nil then
 				break
 			end
-			local status = getStatusFn()
 			entry.playerCount = status.playerCount
 			entry.serverName = status.serverName
 			entry.trackId = status.trackId
@@ -242,7 +284,14 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -
 			entry.maxPlayers = status.maxPlayers
 			entry.aiCount = status.aiCount
 			entry.ranked = (status.ranked == true) and isModeRankedEligible(status.raceType, entry.hasPassword)
-			entry.matchStatus = status.matchStatus
+			entry.matchStatus = status.matchStatus or "LOBBY"
+			if status.hostUserId ~= nil then
+				entry.hostUserId = status.hostUserId
+			end
+			if type(status.hostName) == "string" and #status.hostName > 0 then
+				entry.hostName = status.hostName
+			end
+			entry.updatedAt = os.time()
 			if canUseLiveServices() then
 				local map = getRegistryMap()
 				if map ~= nil then
@@ -258,6 +307,10 @@ function ReservedLobbyService.startTtlRefresh(lobbyId: string, getStatusFn: () -
 end
 
 function ReservedLobbyService.syncLobbyStatus(lobbyId: string, status: LobbyStatus)
+	if (status.playerCount or 0) <= 0 then
+		ReservedLobbyService.removeReservedLobby(lobbyId, false)
+		return
+	end
 	local function applySync()
 		local entry = fetchEntry(lobbyId)
 		if entry == nil then
@@ -271,7 +324,14 @@ function ReservedLobbyService.syncLobbyStatus(lobbyId: string, status: LobbyStat
 		entry.maxPlayers = status.maxPlayers
 		entry.aiCount = status.aiCount
 		entry.ranked = (status.ranked == true) and isModeRankedEligible(status.raceType, entry.hasPassword)
-		entry.matchStatus = status.matchStatus
+		entry.matchStatus = status.matchStatus or "LOBBY"
+		if status.hostUserId ~= nil then
+			entry.hostUserId = status.hostUserId
+		end
+		if type(status.hostName) == "string" and #status.hostName > 0 then
+			entry.hostName = status.hostName
+		end
+		entry.updatedAt = os.time()
 		if canUseLiveServices() then
 			local map = getRegistryMap()
 			if map ~= nil then
@@ -304,7 +364,9 @@ function ReservedLobbyService.createReservedLobby(
 	local salt = HttpService:GenerateGUID(false)
 	local pwHash = if hasPw then PasswordHash.hashPassword(pwStr, salt) else ""
 	local joinToken = HttpService:GenerateGUID(false)
-	local lobbyId = string.format("%d_%d", hostPlayer.UserId, os.time())
+	local nowSec = os.time()
+	local lobbyId =
+		string.format("%d_%d_%s", hostPlayer.UserId, nowSec, string.sub(HttpService:GenerateGUID(false), 1, 8))
 
 	local accessCode = "STUDIO_DEV_" .. lobbyId
 	if canUseLiveServices() then
@@ -335,12 +397,14 @@ function ReservedLobbyService.createReservedLobby(
 		aiCount = tonumber(settings.aiCount) or 0,
 		hasPassword = hasPw,
 		ranked = isRanked,
+		matchStatus = "LOBBY",
 		passwordSalt = salt,
 		passwordHash = pwHash,
 		hostUserId = hostPlayer.UserId,
 		hostName = hostPlayer.Name,
 		playerCount = 1,
-		createdAt = os.time(),
+		createdAt = nowSec,
+		updatedAt = nowSec,
 	}
 
 	if canUseLiveServices() then
@@ -370,10 +434,19 @@ function ReservedLobbyService.listReservedLobbies(): {
 	reason: string?,
 	entries: { PublicReservedServerSummary },
 }
+	local nowSec = os.time()
 	if not canUseLiveServices() then
 		local out: { PublicReservedServerSummary } = {}
-		for _, v in pairs(studioDevRegistry) do
-			table.insert(out, makePublicSummary(v))
+		local staleIds: { string } = {}
+		for lid, v in pairs(studioDevRegistry) do
+			if ReservedLobbyFilter.isAlive(v, nowSec) then
+				table.insert(out, makePublicSummary(v))
+			else
+				table.insert(staleIds, lid)
+			end
+		end
+		for _, lid in ipairs(staleIds) do
+			studioDevRegistry[lid] = nil
 		end
 		table.sort(out, function(a, b)
 			return a.createdAt > b.createdAt
@@ -405,7 +478,10 @@ function ReservedLobbyService.listReservedLobbies(): {
 	local out: { PublicReservedServerSummary } = {}
 	for _, item in ipairs(items :: { { value: any } }) do
 		if type(item.value) == "table" then
-			table.insert(out, makePublicSummary(item.value :: ReservedServerEntry))
+			local rec = item.value :: ReservedServerEntry
+			if ReservedLobbyFilter.isAlive(rec, nowSec) then
+				table.insert(out, makePublicSummary(rec))
+			end
 		end
 	end
 	return {
@@ -424,6 +500,9 @@ function ReservedLobbyService.joinReservedLobby(
 	local entry, errReason = fetchEntry(lobbyId)
 	if entry == nil then
 		return false, errReason or "LOBBY_NOT_FOUND"
+	end
+	if isCreator ~= true and not ReservedLobbyFilter.isAlive(entry, os.time()) then
+		return false, "LOBBY_NOT_FOUND"
 	end
 	-- The creator skips both checks: they just chose the password and the server is empty.
 	if isCreator ~= true and (entry.playerCount or 0) >= entry.maxPlayers then

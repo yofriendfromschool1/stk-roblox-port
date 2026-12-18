@@ -211,8 +211,13 @@ function OnlineWidgets.circleButton(
 	art.ScaleType = Enum.ScaleType.Fit
 	art.ZIndex = 15
 	art.Parent = button
+	local isEnabled = true
 	ctx.enforceMinTarget(button)
-	ctx.trackConn(button.Activated:Connect(onClick))
+	ctx.trackConn(button.Activated:Connect(function()
+		if isEnabled then
+			onClick()
+		end
+	end))
 
 	local cap = OnlineWidgets.label(
 		root,
@@ -227,6 +232,7 @@ function OnlineWidgets.circleButton(
 		button = button,
 		caption = cap,
 		setEnabled = function(enabled: boolean)
+			isEnabled = enabled
 			button.Active = enabled
 			button.Selectable = enabled
 			button.ImageTransparency = if enabled then 0 else 0.6

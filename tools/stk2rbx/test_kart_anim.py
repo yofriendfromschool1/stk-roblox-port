@@ -8,7 +8,7 @@ import math
 import unittest
 from pathlib import Path
 
-from .kart_anim import (
+from tools.stk2rbx.kart_anim import (
     analyze_kart,
     clip_frame_ranges,
     compact_anim_json,
@@ -16,7 +16,7 @@ from .kart_anim import (
     interpolated_poses,
     sample_frames,
 )
-from .kart_emit import read_spm_mesh
+from tools.stk2rbx.kart_emit import read_spm_mesh
 
 STK_TUX = Path(r"C:\dev\stk-assets\karts\tux")
 
@@ -129,7 +129,7 @@ class TestTuxAnalysis(unittest.TestCase):
         self.assertAlmostEqual(left[5], -right[5], delta=0.005)  # tx mirrors
 
     def test_interpolation_clamps_and_blends(self) -> None:
-        from .spm_armature import read_spm_armatures
+        from tools.stk2rbx.spm_armature import read_spm_armatures
 
         arm = read_spm_armatures(STK_TUX / "tux.spm")[0]
         self.assertEqual(interpolated_poses(arm, -10)[0].loc, arm.frames[0][1][0].loc)

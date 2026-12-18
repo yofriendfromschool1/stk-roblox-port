@@ -467,7 +467,7 @@ return {
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "77292892746411",
 			iconAssetId = "75529422099641",
-			description = "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK",
+			description = 'this is a free model,i\'m not the creator of the "car armature".I just transformed it a bit to make it becoming a kart playable in STK',
 			revision = 1,
 		},
 		{
@@ -566,7 +566,7 @@ return {
 			license = "CC-BY-SA-3.0 + GPL-2.0",
 			modelAssetId = "124809925719176",
 			iconAssetId = "139378984519845",
-			description = "This is a part of the promotional material for the open movie \"Moria's Race\".",
+			description = 'This is a part of the promotional material for the open movie "Moria\'s Race".',
 			revision = 1,
 		},
 		{
@@ -830,7 +830,7 @@ return {
 			license = "GPL",
 			modelAssetId = "105492005610959",
 			iconAssetId = "80366543351687",
-			description = "All my \"failed\" tests in one track",
+			description = 'All my "failed" tests in one track',
 			revision = 1,
 		},
 		{
@@ -1006,7 +1006,7 @@ return {
 			license = "CC0 + CC-BY-SA-4.0",
 			modelAssetId = "131703984460997",
 			iconAssetId = "94301889351249",
-			description = "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on.",
+			description = 'Mod. of "The Valley of Ice", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on.',
 			revision = 2,
 		},
 		{

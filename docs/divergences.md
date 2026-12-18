@@ -570,7 +570,7 @@ STK 1.5 has no VR mode. `src/shared/vr/` and `src/client/vr/` are ported from th
 
 ### Copied as they are
 
-- **Settings:** every `vr_*` option with its reference name, range, step, default and column (`VRSettingsModel`), comfort options all off. Mirror quality and update rate take the reference's mobile defaults (Low, Alternating).
+- **Settings:** every `vr_*` option with its reference name, range, step, default and column (`VRSettingsModel`), comfort options all off, including `vr_seat_forward` (`-20..20 cm`, step `2 cm`, default `0`) alongside `vr_seat_height`. Mirror quality and update rate take the reference's mobile defaults (Low, Alternating).
 - **Steering wheel:** grab-anchored unwrapped angle, one or two hands, release delay, return to centre, lock / sensitivity / dead zone, horn in the hub (`VRWheel`; the reference self-test is ported in `tests/VRSupport.spec.luau`).
 - **Comfort maths:** horizon lock, slope levelling, bump damping, spinout limiter, blink, vignette strengths, cabin jolt (`VRComfort`; reference self-test ported).
 - **Cockpit geometry:** dashboard cluster, console screens, hood, bezels and beam; centre and wing mirrors with their housings, camera angles and fields of view; head-up, floating and docked UI placement; horizon marks; gloves for karts without arms (`VRCockpitLayout`, `VRPanelMath`).
@@ -579,13 +579,13 @@ STK 1.5 has no VR mode. `src/shared/vr/` and `src/client/vr/` are ported from th
 
 ### Adapted (Roblox engine or platform limits)
 
-- **Arms:** the kart's own driver is posed by writing its `Bone.Transform`s from a two-bone solve (`VRRig`, `VRArmSolve`, `VRRigApply`), not by `IKControl`, so the driver keeps its mesh and textures and `AvatarJointUpgrade` has no effect. Fingers curl with grip and trigger only: Roblox reports no capacitive touch. `puffy` (no forearms) and `xue` (no hands) move one segment.
+- **Arms:** the kart's own driver is posed by writing its `Bone.Transform`s from a two-bone solve (`VRRig`, `VRArmSolve`, `VRRigApply`), not by `IKControl`, so the driver keeps its mesh and textures and `AvatarJointUpgrade` has no effect. VR local head sinking, arm IK, and steering wheel motion stay active even when Graphics "Kart animations" is Off. Fingers curl with analog grip (`ButtonL1`/`ButtonR1` `Position.Z`), trigger, wheel grab, and UI laser pointing; Roblox reports no capacitive touch. `puffy` (no forearms) and `xue` (no hands) move one segment. `VRRig` excludes disconnected prop hand bones (`kiki` `Hand.R.001`) and includes facial-part / neck-parented head bones (`beastie` eyebrows/sidehair, `xue` ears) so first-person head hiding stays clean. Fallback sleeves for characterless karts (`VRHands`) use non-`SmoothPlastic` materials (`Fabric`/`Leather`/`Metal`) tinted to the kart's primary body color.
 - **Local head:** a Bone cannot be scaled to nothing, so the local driver's head joints drop into the torso and parts skinned only to the head get `LocalTransparencyModifier = 1`. Neither replicates.
 - **Wheel fit:** the model's wheel was measured offline for the 18 built-in karts (`tools/stk2rbx/vr_cockpit_emit.py` -> `VRKartCockpit`). On karts without one the drawn wheel moves towards the driver until the character can reach it. Add-on karts use their steering bone and the default dashboard fit.
-- **Mirrors:** Roblox cannot render a second camera. Each glass is a `ViewportFrame` over stand-ins (a capped set of the largest track parts, the sky, karts and projectiles behind), with part CFrames copied each update; no shadows, particles or Terrain. The picture is flipped with a negative-width frame (a reflected camera matrix is rejected by the engine).
-- **Laser:** a script cannot press a `GuiButton`, so Roblox's own VR pointer still does the clicking and the STK beam is drawn over the same aim. New option "Laser pointer: STK beam / Roblox".
-- **Keyboard:** fields on VR panels are made non-editable so the engine's keyboard stays away; chat is sent through `TextChatService`, which filters it.
-- **Menu button:** Roblox keeps the Quest's menu button, so a "MENU" button left of the dashboard (tap with a hand or point and click) opens the pause menu, which has "VR Settings" and "Chat". With "Menu button only", recentre from that menu.
+- **Mirrors:** Roblox cannot render a second camera, `ViewportFrame.IsMirrored` is `RobloxScriptSecurity`, negative `UDim2` sizes blank out `ViewportFrame`, and `Sky` instances do not render inside `ViewportFrame`. Each glass is therefore an upright `ViewportFrame` (`FLIP_WITH_NEGATIVE_SIZE = false`) over a sky-to-horizon `UIGradient` backdrop and stand-ins (a capped set of the largest track parts, karts and projectiles behind, preserving `SpecialMesh`/`Decal`/`Texture`/`SurfaceAppearance`), with part CFrames, colors, and transparencies copied directly each update (no `Motor6D` reliance); no shadows, particles or Terrain.
+- **Laser:** a script cannot press a `GuiButton`, so Roblox's own VR pointer still does the clicking and the STK beam is drawn over the same aim (with hover-only activation for the cockpit MENU puck so no stray laser appears while driving, and results-screen laser activation when finished). New option "Laser pointer: STK beam / Roblox".
+- **Keyboard:** fields on VR panels are made non-editable so the engine's keyboard stays away; chat is sent through `TextChatService`, which filters it. Keyboard click audio respects `ClientSettingsState` mute/UI volume and closes automatically when its target input hides or menu screens change.
+- **Menu button:** Roblox keeps the Quest's menu button, so a "MENU" button left of the dashboard (tap with a hand or point and click) opens the pause menu, which has "VR Settings" and "Chat". With "Menu button only" (`vr_recenter_button = 2`), holding `ButtonStart` for 0.8 s recenters while a short tap toggles Pause.
 - **Vignette and blink** are UI drawn on head-locked parts. **Wind** loops an engine sample (the reference synthesises noise).
 - **"No boost blur":** OpenKart has no boost blur and a headset's field of view cannot be changed, so this only stops the cabin jolt.
 
@@ -594,9 +594,16 @@ STK 1.5 has no VR mode. `src/shared/vr/` and `src/client/vr/` are ported from th
 - A drift press is buffered until the stick or wheel turns (`VRDrift`, 0.25 s, 0.18).
 - The horn replicates to other players (the reference plays it locally).
 - Other players see your arms, head and wheel: a 37-byte `UnreliableRemoteEvent` packet at about 25 Hz, clamped by the server, smoothed on arrival. Cosmetic only.
-- Desktop preview (Studio or the experience owner): F4 shows the cockpit on a flat screen; keyboard driving keeps working.
+- Desktop preview (Studio or the experience owner): `F4` shows the cockpit, world panels, mirrors, and arm IK on a flat screen (`F5` toggles wheel-grab vs free-hand IK); keyboard driving keeps working.
 - VR boot preload stays capped at 2 s (`LoadingModel.bootPlan`).
 - The single floating rear-view mirror and its Graphics setting are gone; an old "Off" carries over as "Mirrors: Off".
+
+## Multiplayer server lifecycle, host migration, live join & authority guards (2026-12-17)
+
+- **Empty server cleanup (`ReservedLobbyFilter`, `ReservedLobbyService`, `GreyboxKartServer`):** MemoryStore lobby TTL is shortened from `600 s` to `75 s` (refreshed every `20 s`, stale cutoff `65 s`), `playerCount` reports the real admitted count (`0` when empty), `removeReservedLobby` deletes the entry immediately when the last player leaves or on `game:BindToClose` (and on creator teleport failure), and `listReservedLobbies` / `joinReservedLobby` filter out 0-player or stale records.
+- **Host migration & controls (`LobbyState`, `GreyboxKartServer`, `NetworkLobbyScreen`, `RacePausedDialog`):** Leaving clears `preferredHostUserId` so a returning creator cannot hijack host; host election prefers active non-benched/non-spectating players; `hostUserId` replicates in `SessionState` and `LobbyState` so Pause, Results, and Lobby UI immediately unlock host controls (including `"End match"` while racing and host `"Kick"`).
+- **Live join reliability (`GreyboxKartServer`, `SpectateController`, `SpectatorHud`):** `GreyboxKartServer` syncs `matchStatus` on race load/start, tracks live-join eligibility transitions in Heartbeat so spectators immediately receive `Join Match` when `SET -> GO` starts (or a slot opens), applies `LiveJoinHold` hover height immediately before the first snapshot, and hides the empty `SpectatorHud` status bar when live join is open.
+- **Match authority guards (`GreyboxKartServer`, `GameHud`, `PauseMenuState`):** `SessionCommand` rejects `START_RACE` / `GP_NEXT` during any multiplayer session and routes multiplayer `RETURN_TO_MENU` to single-player leave (`LEAVE_LOBBY`, teleporting out of live reserved servers) rather than tearing down the server. Non-host `RETURN_TO_LOBBY` cleanly removes only that player's kart from `entries`, `ModeDirector`, and `ArenaSession`. Results screen hides `Restart` and `Setup New Race` in multiplayer.
 
 ## Kart horn button (2026-12-15)
 

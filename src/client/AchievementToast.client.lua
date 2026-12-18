@@ -14,6 +14,7 @@ local ClientAchievementState = require("./ClientAchievementState")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AchievementViewModel = require(Shared.achievements.AchievementViewModel)
 local MenuIcons = require(Shared.menu.MenuIcons)
+local ResponsiveUI = require("./ui/ResponsiveUI")
 local SfxCatalog = require(Shared.audio.SfxCatalog)
 
 local SHOW_SEC = 4.0
@@ -21,11 +22,7 @@ local SLIDE_SEC = 0.35
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "OpenKartAchievementToast"
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 90
-gui.IgnoreGuiInset = false
+local gui = ResponsiveUI.createContentGui("OpenKartAchievementToast", 90)
 gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 gui.Parent = playerGui
 

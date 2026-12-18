@@ -45,6 +45,8 @@ export type GamepadAxes = {
 	thumbstick1Y: number?,
 	triggerR2: number,
 	triggerL2: number,
+	gripL1: number?,
+	gripR1: number?,
 }
 
 export type TouchState = {
@@ -73,6 +75,8 @@ export type VrHook = {
 	map: (raw: VrRaw) -> MappedInput,
 	isFireButton: (name: string) -> boolean,
 	isRescueButton: (name: string) -> boolean,
+	usesMenuHoldRecenter: (() -> boolean)?,
+	recenterHoldSeconds: number?,
 }
 
 export type VrRaw = {
@@ -80,6 +84,8 @@ export type VrRaw = {
 	stickY: number?,
 	triggerR2: number,
 	triggerL2: number,
+	gripL1: number?,
+	gripR1: number?,
 	buttons: { [string]: boolean },
 }
 
@@ -395,6 +401,8 @@ local function readGamepadAxes(userInputService: UserInputService, slot: Enum.Us
 		thumbstick1Y = 0.0,
 		triggerR2 = 0.0,
 		triggerL2 = 0.0,
+		gripL1 = 0.0,
+		gripR1 = 0.0,
 	}
 	for _, inputObj in userInputService:GetGamepadState(slot) do
 		if inputObj.KeyCode == Enum.KeyCode.Thumbstick1 then
@@ -404,6 +412,10 @@ local function readGamepadAxes(userInputService: UserInputService, slot: Enum.Us
 			axes.triggerR2 = inputObj.Position.Z
 		elseif inputObj.KeyCode == Enum.KeyCode.ButtonL2 then
 			axes.triggerL2 = inputObj.Position.Z
+		elseif inputObj.KeyCode == Enum.KeyCode.ButtonL1 then
+			axes.gripL1 = inputObj.Position.Z
+		elseif inputObj.KeyCode == Enum.KeyCode.ButtonR1 then
+			axes.gripR1 = inputObj.Position.Z
 		end
 	end
 	return axes
@@ -462,6 +474,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			buttonsDown.DPadDown = isDown
 		elseif keyCode == Enum.KeyCode.ButtonSelect then
 			buttonsDown.ButtonSelect = isDown
+		elseif keyCode == Enum.KeyCode.ButtonStart then
+			buttonsDown.ButtonStart = isDown
 		end
 	end
 
@@ -505,6 +519,7 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 	}
 	local suppressed = false
 	local localTwoPlayer = false
+	local vrStartDownAt: number? = nil
 
 	local function resolveKeyCode(name: string): Enum.KeyCode?
 		local ok, kc = pcall(function()
@@ -537,6 +552,18 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 			lastActiveSlot = inputObj.UserInputType
 			setGamepadButton(inputObj.UserInputType, inputObj.KeyCode, true)
 			if inputObj.KeyCode == Enum.KeyCode.ButtonStart then
+				local vrHook = options.vr
+				if
+					vrHook ~= nil
+					and vrHook.isActive()
+					and vrHook.usesMenuHoldRecenter ~= nil
+					and vrHook.usesMenuHoldRecenter()
+					and not suppressed
+				then
+					-- Hold Menu button for recenter ("Menu button only"); short tap pauses on release.
+					vrStartDownAt = os.clock()
+					return
+				end
 				if options.onPause then
 					options.onPause()
 				end
@@ -633,6 +660,17 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 	local endedConn = UserInputService.InputEnded:Connect(function(inputObj: InputObject)
 		if isGamepadInputType(inputObj.UserInputType) then
 			setGamepadButton(inputObj.UserInputType, inputObj.KeyCode, false)
+			if inputObj.KeyCode == Enum.KeyCode.ButtonStart and vrStartDownAt ~= nil then
+				local heldSec = os.clock() - vrStartDownAt
+				vrStartDownAt = nil
+				local vrHook = options.vr
+				local threshold = if vrHook ~= nil and vrHook.recenterHoldSeconds ~= nil
+					then vrHook.recenterHoldSeconds
+					else 0.8
+				if not suppressed and heldSec < threshold and options.onPause then
+					options.onPause()
+				end
+			end
 		end
 	end)
 
@@ -741,6 +779,8 @@ function InputMapper.createLive(options: LiveOptions): LiveMapper
 				stickY = if axes ~= nil then axes.thumbstick1Y else 0,
 				triggerR2 = if axes ~= nil then axes.triggerR2 else 0,
 				triggerL2 = if axes ~= nil then axes.triggerL2 else 0,
+				gripL1 = if axes ~= nil then axes.gripL1 else 0,
+				gripR1 = if axes ~= nil then axes.gripR1 else 0,
 				buttons = if slot ~= nil then (gamepadButtonsBySlot[slot] or {}) else {},
 			})
 		end

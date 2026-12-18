@@ -13,17 +13,14 @@ local ClassicSkin = require("./menu/ClassicSkin")
 local ClientModeState = require("./ClientModeState")
 local ClientSessionState = require("./ClientSessionState")
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
+local ResponsiveUI = require("./ui/ResponsiveUI")
 
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
 
 ClientModeState.init()
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "OpenKartGrandPrixPanel"
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 60
-gui.IgnoreGuiInset = false
+local gui = ResponsiveUI.createContentGui("OpenKartGrandPrixPanel", 60)
 gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 gui.Enabled = false
 gui.Parent = playerGui

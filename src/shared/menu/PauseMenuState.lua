@@ -138,8 +138,61 @@ for _, spec in SOLO_BUTTONS do
 end
 table.freeze(TUTORIAL_BUTTONS)
 
-function PauseMenuState.getButtons(inLobbySession: boolean, tutorial: boolean?): { PauseButtonSpec }
+-- Host vs guest labels in multiplayer so guests know "Back to lobby" only returns themselves
+-- and hosts know "End Match" returns everyone to the lobby room.
+local LOBBY_HOST_BUTTONS: { PauseButtonSpec } = table.freeze({
+	TOP_BUTTON,
+	table.freeze({
+		id = "exit" :: PauseActionId,
+		iconKey = "MainQuit",
+		label = "Leave Server",
+		row = "BOTTOM" :: "BOTTOM",
+	}),
+	table.freeze({
+		id = "newrace" :: PauseActionId,
+		iconKey = "MainRace",
+		label = "End Match",
+		row = "BOTTOM" :: "BOTTOM",
+	}),
+	table.freeze({
+		id = "options" :: PauseActionId,
+		iconKey = "MainOptions",
+		label = "Options",
+		row = "BOTTOM" :: "BOTTOM",
+	}),
+	table.freeze({ id = "help" :: PauseActionId, iconKey = "MainHelp", label = "Help", row = "BOTTOM" :: "BOTTOM" }),
+})
+
+local LOBBY_GUEST_BUTTONS: { PauseButtonSpec } = table.freeze({
+	TOP_BUTTON,
+	table.freeze({
+		id = "exit" :: PauseActionId,
+		iconKey = "MainQuit",
+		label = "Leave Server",
+		row = "BOTTOM" :: "BOTTOM",
+	}),
+	table.freeze({
+		id = "newrace" :: PauseActionId,
+		iconKey = "MainRace",
+		label = "Back to lobby",
+		row = "BOTTOM" :: "BOTTOM",
+	}),
+	table.freeze({
+		id = "options" :: PauseActionId,
+		iconKey = "MainOptions",
+		label = "Options",
+		row = "BOTTOM" :: "BOTTOM",
+	}),
+	table.freeze({ id = "help" :: PauseActionId, iconKey = "MainHelp", label = "Help", row = "BOTTOM" :: "BOTTOM" }),
+})
+
+function PauseMenuState.getButtons(inLobbySession: boolean, tutorial: boolean?, isHost: boolean?): { PauseButtonSpec }
 	if inLobbySession then
+		if isHost == true then
+			return LOBBY_HOST_BUTTONS
+		elseif isHost == false then
+			return LOBBY_GUEST_BUTTONS
+		end
 		return LOBBY_BUTTONS
 	end
 	return if tutorial then TUTORIAL_BUTTONS else SOLO_BUTTONS

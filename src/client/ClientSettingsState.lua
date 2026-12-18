@@ -95,6 +95,7 @@ function ClientSettingsState.loadFromServerAsync(): ()
 							draft.audio = merged.audio
 							draft.ui = merged.ui
 							draft.input = merged.input
+							draft.vr = merged.vr
 						end)
 					end
 				end

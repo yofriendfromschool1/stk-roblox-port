@@ -145,6 +145,7 @@ function SpectatorHud.create(callbacks: Callbacks): Hud
 	statusBack.BackgroundColor3 = PANEL_COLOR
 	statusBack.BackgroundTransparency = 0.35
 	statusBack.Size = UDim2.new(1, 0, 0, 34)
+	statusBack.Visible = false
 	statusBack.ZIndex = 0
 	statusBack.Parent = bottom
 	styled(statusBack, 10)

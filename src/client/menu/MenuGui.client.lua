@@ -38,6 +38,7 @@ local ResponsiveMath = require(Shared.ui.ResponsiveMath)
 local ResponsiveUI = require("../ui/ResponsiveUI")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SkinWidgets = require("./SkinWidgets")
+local VRKeyboard = require("../vr/VRKeyboard")
 
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui") :: PlayerGui
@@ -550,10 +551,15 @@ local updateModeGridLayout: () -> () = function() end
 local modeDiffButtons: { [string]: TextButton } = {}
 
 local onlineFlow: OnlineFlow.Handle? = nil
+local lastRenderedScreen: string? = nil
 
 local function renderScreen()
 	local phase = ClientSessionState.get().phase
 	local isRacing = phase == "RACING" or phase == "LOADING"
+	if isRacing or lastRenderedScreen ~= menuState.screen then
+		VRKeyboard.close()
+		lastRenderedScreen = if isRacing then nil else menuState.screen
+	end
 	gui.Enabled = not isRacing
 	backdropGui.Enabled = not isRacing
 	-- Read by GameHud to park the FPS pill where this screen has room

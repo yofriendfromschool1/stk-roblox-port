@@ -11,10 +11,17 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from . import kart_skin as ks
-from .kart_anim import interpolated_poses, read_animation_frames
-from .kart_emit import GlbNodeSpec, convert_kart, convert_submesh_to_rbx, parse_kart_xml, read_spm_mesh, write_glb_scene
-from .spm_armature import JointPose, SpmArmature, read_spm_armatures
+from tools.stk2rbx import kart_skin as ks
+from tools.stk2rbx.kart_anim import interpolated_poses, read_animation_frames
+from tools.stk2rbx.kart_emit import (
+    GlbNodeSpec,
+    convert_kart,
+    convert_submesh_to_rbx,
+    parse_kart_xml,
+    read_spm_mesh,
+    write_glb_scene,
+)
+from tools.stk2rbx.spm_armature import JointPose, SpmArmature, read_spm_armatures
 
 STK_KARTS = Path(r"C:\dev\stk-assets\karts")
 STK_TUX = STK_KARTS / "tux"
@@ -378,8 +385,8 @@ class TestTuxSkinnedExport(unittest.TestCase):
 
 class TestUnweightedVerticesStayStill(unittest.TestCase):
     def test_vertices_without_bones_bind_to_a_motionless_joint_not_the_first_one(self) -> None:
-        from .kart_skin import STATIC_JOINT_NAME, KartRig, SubmeshRig, build_part_skin, has_unweighted, local_skin_rows
-        from .kart_skin import JointTable, RigidWorld
+        from tools.stk2rbx.kart_skin import STATIC_JOINT_NAME, KartRig, SubmeshRig, build_part_skin, has_unweighted, local_skin_rows
+        from tools.stk2rbx.kart_skin import JointTable, RigidWorld
 
         joints = JointTable(
             arms=[],
@@ -429,8 +436,8 @@ class TestKartRenderTreatments(unittest.TestCase):
     """Pidgin feathers / window, Kiki's tablet, Puffy's glass and Wilber's headlight discs (kart_emit.kart_part_treatment)."""
 
     def _treat(self, kart: str, texture: str, source: str = ""):
-        from .kart_emit import kart_part_treatment
-        from .xml_parser import parse_materials_xml
+        from tools.stk2rbx.kart_emit import kart_part_treatment
+        from tools.stk2rbx.xml_parser import parse_materials_xml
 
         kdir = STK_KARTS / kart
         mats = parse_materials_xml(kdir / "materials.xml") if (kdir / "materials.xml").is_file() else []
@@ -477,7 +484,7 @@ class TestKartRenderTreatments(unittest.TestCase):
         self.assertIsNone(self._treat("amanda", "cc0_headlight_lens.png", source="stk_headLight_a.png"))
 
     def test_rbxmx_serializes_surface_appearance_transparency_and_mode_attribute(self) -> None:
-        from .kart_emit import _make_mesh_part, emit_kart_rbxmx
+        from tools.stk2rbx.kart_emit import _make_mesh_part, emit_kart_rbxmx
 
         def part(name: str, treatment):
             return _make_mesh_part(

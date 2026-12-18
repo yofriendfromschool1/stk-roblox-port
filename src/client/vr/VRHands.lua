@@ -20,6 +20,7 @@ export type Hands = {
 	gloves: { VRParts.Segments }, -- [1] left, [2] right
 	wheel: VRParts.Segments,
 	hub: Part,
+	palette: { [string]: Color3 }?,
 }
 
 function VRHands.create(): Hands
@@ -33,6 +34,20 @@ function VRHands.create(): Hands
 		gloves = { VRParts.newSegments(folder, "LeftGlove"), VRParts.newSegments(folder, "RightGlove") },
 		wheel = VRParts.newSegments(folder, "Wheel"),
 		hub = hub,
+		palette = nil,
+	}
+end
+
+-- Tint the fallback racing-suit sleeves and cuffs to match a characterless kart's body colour.
+function VRHands.setKartTint(hands: Hands, accent: Color3?)
+	if accent == nil then
+		hands.palette = nil
+		return
+	end
+	local h, s, v = accent:ToHSV()
+	hands.palette = {
+		suit = Color3.fromHSV(h, math.clamp(s, 0.25, 0.85), math.clamp(v * 0.72, 0.22, 0.68)),
+		trim = Color3.fromHSV(h, math.clamp(s * 0.65, 0.15, 0.7), math.clamp(v * 0.95 + 0.15, 0.55, 0.95)),
 	}
 end
 
@@ -56,7 +71,12 @@ function VRHands.update(
 		local pose = poses[side]
 		local pool = hands.gloves[side]
 		if pose ~= nil then
-			VRParts.setSegments(pool, VRCockpitLayout.glove(if side == 1 then -1 else 1, pose, eye :: any, k), origin)
+			VRParts.setSegments(
+				pool,
+				VRCockpitLayout.glove(if side == 1 then -1 else 1, pose, eye :: any, k),
+				origin,
+				hands.palette
+			)
 		end
 		setVisible(pool, pose ~= nil)
 	end

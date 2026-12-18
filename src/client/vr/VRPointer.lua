@@ -119,19 +119,14 @@ function VRPointer.hide()
 	end
 end
 
--- Once per render frame while a menu or the keyboard is up. `aim` is the right controller's aim pose (world), nil when
--- it is not tracked.
-function VRPointer.update(aim: CFrame?, screens: { BasePart }, k: number, dt: number)
-	if aim == nil or #screens == 0 then
+-- Once per render frame while a menu, keyboard, or hover-only cockpit button is up. `aim` is the right controller's
+-- aim pose (world), nil when untracked. `hoverOnly` parts only reveal the beam when the ray directly hits one.
+function VRPointer.update(aim: CFrame?, screens: { BasePart }, k: number, dt: number, hoverOnly: { BasePart }?)
+	local hasHoverOnly = hoverOnly ~= nil and #hoverOnly > 0
+	if aim == nil or (#screens == 0 and not hasHoverOnly) then
 		VRPointer.hide()
 		return
 	end
-	local s = state or create()
-	state = s
-	local trigger = triggerValue()
-	local was = s.down
-	s.down = if was then trigger > 0.3 else trigger > 0.7
-
 	local origin, direction = aim.Position, aim.LookVector
 	local length = 3.5 * k
 	local over: BasePart? = nil
@@ -141,10 +136,28 @@ function VRPointer.update(aim: CFrame?, screens: { BasePart }, k: number, dt: nu
 			length, over = t, screen
 		end
 	end
-	if over ~= nil and over ~= s.over then
+	if hoverOnly ~= nil then
+		for _, screen in hoverOnly do
+			local t = hit(screen, origin, direction)
+			if t ~= nil and t < length then
+				length, over = t, screen
+			end
+		end
+	end
+	local hasHit = over ~= nil
+	if #screens == 0 and not hasHit then
+		VRPointer.hide()
+		return
+	end
+	local s = state or create()
+	state = s
+	local trigger = triggerValue()
+	local was = s.down
+	s.down = if was then trigger > 0.3 else trigger > 0.7
+	if hasHit and over ~= s.over then
 		VRPointer.pulse(0.12, 0.01)
 	end
-	if over ~= nil and s.down and not was then
+	if hasHit and s.down and not was then
 		VRPointer.pulse(0.3, 0.025)
 		s.pulse = 0.12
 	end
@@ -158,23 +171,23 @@ function VRPointer.update(aim: CFrame?, screens: { BasePart }, k: number, dt: nu
 	s.beam.Width1 = 0.008 * k
 	s.beam.Color = ColorSequence.new(if s.down then COLOR_DOWN else COLOR)
 	-- brighter towards what it hits, fading out into nothing on a miss; stronger while pressed
-	local strength = (if over ~= nil then 1 else 0.35) * (if s.down then 1.25 else 1)
+	local strength = (if hasHit then 1 else 0.35) * (if s.down then 1.25 else 1)
 	local points = {}
 	for i = 0, 4 do
 		local u = i / 4
-		local alpha = if over ~= nil then 0.20 + 0.70 * u * u else 0.55 * (1 - u) * (1 - u)
+		local alpha = if hasHit then 0.20 + 0.70 * u * u else 0.55 * (1 - u) * (1 - u)
 		table.insert(points, NumberSequenceKeypoint.new(u, 1 - math.clamp(alpha * strength, 0, 1)))
 	end
 	s.beam.Transparency = NumberSequence.new(points)
 
 	local radius = 0.013 * math.clamp(length / k, 0.6, 1.8) * k
 	radius *= if s.down then 0.75 else 1 + 2.5 * s.pulse
-	if over == nil then
+	if not hasHit then
 		radius *= 0.7
 	end
 	s.dot.Size = Vector3.one * (radius * 2)
 	s.dot.Color = if s.down then DOT_DOWN else DOT
-	s.dot.Transparency = if over ~= nil then 0 else 0.6
+	s.dot.Transparency = if hasHit then 0 else 0.6
 	s.dot.CFrame = CFrame.new(origin + direction * math.max(0, length - 0.0025 * k))
 end
 

@@ -671,4 +671,96 @@ return {
 			end
 		end,
 	},
+	{
+		name = "VR rig edge cases: beastie eyebrows/sidehair, xue ears hide with head; kiki picks Hand.R not prop Hand.R.001",
+		fn = function()
+			local function hasBoneName(rows: { { any } }, list: { number }, target: string): boolean
+				for _, idx in list do
+					if rows[idx] and rows[idx][1] == target then
+						return true
+					end
+				end
+				return false
+			end
+			local bRows = skeleton("beastie").joints
+			local bRig = VRRules.analyze(bRows)
+			for _, partName in { "DEF-EYEBROW01.L", "DEF-EYEBROW01.R", "DEF-HAIRSIDE01.L", "DEF-HAIRSIDE01.R" } do
+				assert(hasBoneName(bRows, bRig.headParts, partName), "beastie missing headPart " .. partName)
+			end
+			local xRows = skeleton("xue").joints
+			local xRig = VRRules.analyze(xRows)
+			assert(hasBoneName(xRows, xRig.headParts, "ear.L"), "xue missing ear.L in headParts")
+			assert(hasBoneName(xRows, xRig.headParts, "ear.R"), "xue missing ear.R in headParts")
+			local kRows = skeleton("kiki").joints
+			local kRig = VRRules.analyze(kRows)
+			local rightArm = kRig.arms[2] :: any
+			assert(rightArm ~= nil and rightArm.wrist ~= nil, "kiki right arm wrist")
+			assert(
+				kRows[rightArm.wrist][1] == "Hand.R",
+				"kiki right wrist must be Hand.R, got " .. tostring(kRows[rightArm.wrist][1])
+			)
+			assert(not hasBoneName(kRows, rightArm.hand, "Hand.R.001"), "kiki win/lose prop Hand.R.001 excluded")
+		end,
+	},
+	{
+		name = "VR settings & input parity: vr_seat_forward range, analog gripL1/R1, and Menu-button-only recenter",
+		fn = function()
+			local defs = VRSettingsModel.defaults()
+			near(defs.vr_seat_forward, 0, 1e-6, "vr_seat_forward default")
+			local clamped = VRSettingsModel.sanitize({ vr_seat_forward = 0.99 })
+			near(clamped.vr_seat_forward, 0.20, 1e-6, "vr_seat_forward max")
+			local clampedMin = VRSettingsModel.sanitize({ vr_seat_forward = -0.99 })
+			near(clampedMin.vr_seat_forward, -0.20, 1e-6, "vr_seat_forward min")
+			-- Analog grip passes through VRInput when ButtonL1/R1 triggers are partially squeezed
+			local joyCtx: VRInput.Context = {
+				steeringMode = 1, -- joystick mode: grip triggers drift
+				recenterButton = 0,
+				wheelSteer = 0,
+				headRearFire = false,
+			}
+			local outLow = VRInput.map({
+				stickX = 0,
+				stickY = 0,
+				triggerL2 = 0,
+				triggerR2 = 0,
+				gripL1 = 0.2,
+				gripR1 = 0.2,
+				buttons = {},
+			}, joyCtx)
+			assert(not outLow.driftHeld, "grip below 0.5 does not drift")
+			local outHigh = VRInput.map({
+				stickX = 0,
+				stickY = 0,
+				triggerL2 = 0,
+				triggerR2 = 0,
+				gripL1 = 0.85,
+				gripR1 = 0.0,
+				buttons = {},
+			}, joyCtx)
+			assert(outHigh.driftHeld, "analog grip >= 0.5 activates drift in joystick mode")
+			-- Menu-button-only recenter (mode 2)
+			local menuCtx: VRInput.Context = {
+				steeringMode = 0,
+				recenterButton = 2,
+				wheelSteer = 0,
+				headRearFire = false,
+			}
+			local r0 = VRInput.map({
+				stickX = 0,
+				stickY = 0,
+				triggerL2 = 0,
+				triggerR2 = 0,
+				buttons = { ButtonL3 = true, ButtonR3 = true },
+			}, menuCtx)
+			assert(not r0.recenterHeld, "stick clicks ignored in Menu-button-only mode")
+			local r1 = VRInput.map({
+				stickX = 0,
+				stickY = 0,
+				triggerL2 = 0,
+				triggerR2 = 0,
+				buttons = { ButtonStart = true },
+			}, menuCtx)
+			assert(r1.recenterHeld, "ButtonStart drives recenterHeld in Menu-button-only mode")
+		end,
+	},
 }

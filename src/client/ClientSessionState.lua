@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Shared client state bridging MenuGui, GreyboxKartClient, and GameHud.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -14,6 +15,10 @@ export type ReplicatedSessionState = {
 	config: MenuFlow.SessionConfig,
 	localP2Active: boolean,
 	inLobbySession: boolean,
+	-- Current lobby host userId (synced from SessionState and LobbyState snapshots).
+	hostUserId: number?,
+	-- True when connected to a reserved/hosted multiplayer server.
+	isReservedServer: boolean?,
 	-- Watching a running match without a kart (docs/decisions.md section 35); the HUD is the spectator bar.
 	spectator: boolean?,
 	-- The race tick the live-join hover ends on (kart.cpp:L1427-L1440); nil when this player is not hovering.
@@ -44,6 +49,28 @@ end
 
 function ClientSessionState.get(): ReplicatedSessionState
 	return current
+end
+
+function ClientSessionState.localLobbyUserId(): number
+	local lp = Players.LocalPlayer
+	local id = if lp ~= nil then lp.UserId else 0
+	return if id ~= 0 then id else 1
+end
+
+function ClientSessionState.isLocalHost(): boolean
+	return current.hostUserId ~= nil and current.hostUserId == ClientSessionState.localLobbyUserId()
+end
+
+function ClientSessionState.setHostUserId(hostUserId: number?): ()
+	if current.hostUserId == hostUserId then
+		return
+	end
+	local copy = table.clone(current)
+	copy.hostUserId = hostUserId
+	current = copy
+	for _, cb in ipairs(listeners) do
+		cb(current)
+	end
 end
 
 function ClientSessionState.set(nextState: ReplicatedSessionState): ()

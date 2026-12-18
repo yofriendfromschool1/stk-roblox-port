@@ -28,7 +28,7 @@ local lastOrder: { string } = {}
 local liveJoin: LiveJoinInfo? = nil
 local cameraResetPending = false
 local lastTitle = ""
-local lastStatus = ""
+local lastStatus = "\0"
 local failureText = ""
 
 local function fire(cmd: string, payload: any?)
@@ -122,7 +122,7 @@ local function teardown()
 	table.clear(lastOrder)
 	cameraResetPending = false
 	lastTitle = ""
-	lastStatus = ""
+	lastStatus = "\0"
 	failureText = ""
 	for _, c in connections do
 		c:Disconnect()

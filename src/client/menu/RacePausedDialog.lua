@@ -471,14 +471,15 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 
 	local function rebuildButtonsIfNeeded()
 		local tutorial = ClientSessionState.get().config.tutorial == true
-		local mode = tostring(state.inLobbySession) .. tostring(tutorial)
+		local isHost = if state.inLobbySession then ClientSessionState.isLocalHost() else nil
+		local mode = tostring(state.inLobbySession) .. ":" .. tostring(tutorial) .. ":" .. tostring(isHost)
 		if builtLobbyMode == mode then
 			return
 		end
 		builtLobbyMode = mode
 		clearBuiltButtons()
 
-		local specs = PauseMenuState.getButtons(state.inLobbySession, tutorial)
+		local specs = PauseMenuState.getButtons(state.inLobbySession, tutorial, isHost)
 		local bottomSpecs: { PauseMenuState.PauseButtonSpec } = {}
 		for _, spec in ipairs(specs) do
 			if spec.row == "TOP" then
@@ -632,6 +633,13 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 		end
 	end))
 
+	local unsubSession = ClientSessionState.subscribe(function()
+		if PauseMenuState.isOpen(state) then
+			rebuildButtonsIfNeeded()
+			refreshFocusVisuals()
+		end
+	end)
+
 	local unsubSettings = ClientSettingsState.subscribe(function(s: SettingsSchema.UserSettings)
 		local fontScale = SettingsSchema.getFontSizeScale(s.ui.fontSize)
 		ClassicSkin.applyTheme(subPanelRoot, s.ui.skin, s.ui.skinVariant, fontScale)
@@ -714,6 +722,7 @@ function RacePausedDialog.create(callbacks: Callbacks): DialogHandle
 			return PauseMenuState.isOpen(state)
 		end,
 		destroy = function()
+			unsubSession()
 			unsubSettings()
 			clearBuiltButtons()
 			for _, conn in ipairs(connections) do

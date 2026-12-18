@@ -20,6 +20,7 @@ export type VrSettings = {
 	vr_haptics: number, -- 0..1.5
 	vr_lookback_yaw: number, -- degrees of head yaw that arm rear firing
 	vr_seat_height: number, -- metres
+	vr_seat_forward: number, -- metres (positive = forward toward wheel/dash)
 	vr_world_scale: number, -- above 1: the world looks bigger
 	vr_recenter_button: number, -- 0 hold left stick, 1 hold right stick, 2 menu button only
 	vr_wind_volume: number, -- 0..1
@@ -109,6 +110,7 @@ local ROWS: { Row } = {
 	float("vr_haptics", 1, "Haptics", 0, 150, 10, "%", 0.01),
 	float("vr_lookback_yaw", 1, "Rear fire angle", 90, 170, 5, " deg"),
 	float("vr_seat_height", 1, "Seat height", -20, 30, 2, " cm", 0.01),
+	float("vr_seat_forward", 1, "Seat forward", -20, 20, 2, " cm", 0.01),
 	float("vr_world_scale", 1, "World scale", 0.5, 2.0, 0.05, "x", 1, 2),
 	enum("vr_recenter_button", 1, "Recenter", { "Hold left stick", "Hold right stick", "Menu button only" }),
 	float("vr_wind_volume", 1, "Wind sound", 0, 100, 5, "%", 0.01),
@@ -145,6 +147,7 @@ function VRSettingsModel.defaults(): VrSettings
 		vr_haptics = 1.0,
 		vr_lookback_yaw = 115.0,
 		vr_seat_height = 0.0,
+		vr_seat_forward = 0.0,
 		vr_world_scale = 1.0,
 		vr_recenter_button = 0,
 		vr_wind_volume = 0.6,

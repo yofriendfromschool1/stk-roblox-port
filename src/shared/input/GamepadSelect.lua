@@ -11,6 +11,8 @@ export type GamepadAxes = {
 	thumbstick1Y: number?,
 	triggerR2: number,
 	triggerL2: number,
+	gripL1: number?,
+	gripR1: number?,
 }
 
 export type PadEntry<T> = {

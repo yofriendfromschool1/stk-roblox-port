@@ -129,6 +129,7 @@ local suites = {
 	{ name = "VROverhaul", tests = require("./VROverhaul.spec") },
 	{ name = "KartHorn", tests = require("./KartHorn.spec") },
 	{ name = "RearViewMirror", tests = require("./RearViewMirror.spec") },
+	{ name = "MultiplayerHardening", tests = require("./MultiplayerHardening.spec") },
 }
 
 local passed = 0

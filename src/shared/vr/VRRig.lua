@@ -155,7 +155,12 @@ local function isHeadName(name: string): boolean
 end
 
 local HEAD_PART_WORDS: { [string]: boolean } = {}
-for _, w in string.split("eye eyes eyeball eyelid lid brow jaw mouth beak ear hair hat tongue nose teeth lip lips", " ") do
+for _, w in
+	string.split(
+		"eye eyes eyeball eyelid lid brow eyebrow eyebrows jaw mouth beak ear ears hair hairside hairback hat tongue nose teeth lip lips moustache mustache",
+		" "
+	)
+do
 	HEAD_PART_WORDS[w] = true
 end
 
@@ -208,24 +213,34 @@ function VRRig.analyze(rows: JointRows, positions: { { number } }): Result
 	local head = result.head
 	if head ~= nil then
 		local hasChildren = false
+		local inHeadParts: { [number]: boolean } = {}
 		for i = 1, count do
 			if i == head or isAncestor(head, i) then
 				table.insert(result.headParts, i)
+				inHeadParts[i] = true
 				hasChildren = hasChildren or i ~= head
 			end
 		end
-		if not hasChildren then
-			-- flat skeleton: collect the face bones by name
-			for i = 1, count do
-				local n = string.lower(nameOf(i))
-				if i == head or has(n, "kart") or has(n, "gd-") then
-					continue
-				end
-				for _, w in words(n) do
-					if HEAD_PART_WORDS[w] then
-						table.insert(result.headParts, i)
-						break
-					end
+		-- Flat skeletons (no children under head) and sibling face bones parented to the neck (e.g. Xue's ears):
+		-- collect face/head accessories by name without touching kart props.
+		local headParent = parentOf(head)
+		for i = 1, count do
+			if inHeadParts[i] then
+				continue
+			end
+			local isSibling = headParent > 0 and parentOf(i) == headParent
+			if hasChildren and not isSibling then
+				continue
+			end
+			local n = string.lower(nameOf(i))
+			if has(n, "kart") or has(n, "gd-") then
+				continue
+			end
+			for _, w in words(n) do
+				if HEAD_PART_WORDS[w] then
+					table.insert(result.headParts, i)
+					inHeadParts[i] = true
+					break
 				end
 			end
 		end
@@ -360,8 +375,39 @@ function VRRig.analyze(rows: JointRows, positions: { { number } }): Result
 		if #upper == 0 then
 			return nil
 		end
+		local shoulder, elbow = upper[1], lower[1]
+		-- Hierarchical rigs: exclude disconnected prop bones (e.g. Kiki's win/lose Hand.R.001) once real arm-chain
+		-- hand bones exist under the shoulder/elbow. Flat skeletons have parent == 0 everywhere so none are dropped.
+		local hasAttachedHand = false
+		for _, i in hand do
+			if isAncestor(shoulder, i) or (elbow ~= nil and isAncestor(elbow, i)) then
+				hasAttachedHand = true
+				break
+			end
+		end
+		if hasAttachedHand then
+			local attached: { number } = {}
+			for _, i in hand do
+				if isAncestor(shoulder, i) or (elbow ~= nil and isAncestor(elbow, i)) then
+					table.insert(attached, i)
+				end
+			end
+			hand = attached
+		end
 		local wrist: number? = nil
-		-- the wrist is the bone called hand / paw, else the root of the hand set
+		-- the wrist is the bone called hand / paw descending from elbow (if hierarchical), else any hand / paw, else root
+		if elbow ~= nil then
+			for _, i in hand do
+				if
+					wrist == nil
+					and isAncestor(elbow, i)
+					and isHandName(VRRig.baseName(nameOf(i)))
+					and VRRig.fingerOf(nameOf(i)) == nil
+				then
+					wrist = i
+				end
+			end
+		end
 		for _, i in hand do
 			if wrist == nil and isHandName(VRRig.baseName(nameOf(i))) and VRRig.fingerOf(nameOf(i)) == nil then
 				wrist = i
@@ -372,7 +418,7 @@ function VRRig.analyze(rows: JointRows, positions: { { number } }): Result
 				wrist = i
 			end
 		end
-		return { upper = upper, lower = lower, hand = hand, shoulder = upper[1], elbow = lower[1], wrist = wrist }
+		return { upper = upper, lower = lower, hand = hand, shoulder = shoulder, elbow = elbow, wrist = wrist }
 	end
 	local left, right = assemble(-1), assemble(1)
 	-- Trust the geometry over the names when they disagree (Suzanne).

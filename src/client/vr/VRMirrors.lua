@@ -5,9 +5,11 @@
 -- side, each a small rear view on glass in a housing fixed to the cockpit. Strictly visual: looking into one never
 -- sets look back. Switched off, they cost nothing.
 --
--- Roblox cannot render a second camera, so each glass is a ViewportFrame over its own WorldModel holding stand-ins:
--- the largest track parts, the sky, and the karts and projectiles behind, whose part CFrames are copied from the live
--- parts (no joints run inside a ViewportFrame). The picture is flipped left-right by a negative-width ViewportFrame.
+-- Roblox cannot render a second camera or horizontally mirror a ViewportFrame (negative UDim2 sizes fail/clip in
+-- ViewportFrame, and ViewportFrame.IsMirrored is RobloxScriptSecurity-locked; docs/divergences.md "VR support").
+-- Each glass is a positive-sized ViewportFrame over its own WorldModel holding stand-ins: the largest track parts,
+-- a sky-to-horizon backdrop gradient, and the karts and projectiles behind, whose part CFrames are copied from the
+-- live parts (no joints run inside a ViewportFrame).
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -23,7 +25,8 @@ local VRParts = require("./VRParts")
 
 local VRMirrors = {}
 
-local FLIP_WITH_NEGATIVE_SIZE = true
+-- Negative ViewportFrame sizes break/blank rendering in Roblox; keep positive size (docs/divergences.md).
+local FLIP_WITH_NEGATIVE_SIZE = false
 local FALLBACK_BACKGROUND = Color3.fromRGB(135, 185, 235)
 -- Folders of an active track that hold collision or logic, never visuals.
 local TRACK_SKIP_CHILDREN: { [string]: boolean } = {
@@ -47,6 +50,8 @@ type Glass = {
 	which: number,
 	part: Part,
 	gui: SurfaceGui,
+	backdrop: Frame,
+	backdropGrad: UIGradient,
 	viewport: ViewportFrame,
 	camera: Camera,
 	trackFolder: Folder,
@@ -81,7 +86,14 @@ export type Mirrors = {
 local function makeProxy(src: BasePart): BasePart
 	local proxy = src:Clone()
 	for _, child in proxy:GetChildren() do
-		if not child:IsA("SurfaceAppearance") then
+		if
+			not (
+				child:IsA("SurfaceAppearance")
+				or child:IsA("SpecialMesh")
+				or child:IsA("Decal")
+				or child:IsA("Texture")
+			)
+		then
 			child:Destroy()
 		end
 	end
@@ -98,19 +110,20 @@ local function applyLighting(glass: Glass)
 	local vp = glass.viewport
 	local env = TrackEnvironment.getActiveEnvironment()
 	local sky = if env ~= nil then env.skyColor else nil
-	vp.BackgroundColor3 = if sky ~= nil then Color3.fromRGB(sky[1], sky[2], sky[3]) else FALLBACK_BACKGROUND
+	local skyCol = if sky ~= nil then Color3.fromRGB(sky[1], sky[2], sky[3]) else FALLBACK_BACKGROUND
+	local horizon = skyCol:Lerp(Color3.new(1, 1, 1), 0.28)
+	local ground = skyCol:Lerp(Color3.fromRGB(48, 54, 62), 0.65)
+	glass.backdrop.BackgroundColor3 = Color3.new(1, 1, 1)
+	glass.backdropGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, skyCol),
+		ColorSequenceKeypoint.new(0.52, horizon),
+		ColorSequenceKeypoint.new(0.58, ground),
+		ColorSequenceKeypoint.new(1, ground:Lerp(Color3.new(0, 0, 0), 0.25)),
+	})
+	vp.BackgroundColor3 = skyCol
 	vp.Ambient = Lighting.Ambient:Lerp(Color3.new(1, 1, 1), 0.55)
 	vp.LightColor = Color3.new(1, 1, 1):Lerp(Lighting.ColorShift_Top, 0.2)
 	vp.LightDirection = -Lighting:GetSunDirection()
-	-- the sky box itself, where the engine draws one in a ViewportFrame
-	local old = vp:FindFirstChildOfClass("Sky")
-	if old ~= nil then
-		old:Destroy()
-	end
-	local current = Lighting:FindFirstChildOfClass("Sky")
-	if current ~= nil then
-		current:Clone().Parent = vp
-	end
 end
 
 local function buildGlass(folder: Folder, playerGui: Instance, which: number, quality: number): Glass
@@ -129,10 +142,22 @@ local function buildGlass(folder: Folder, playerGui: Instance, which: number, qu
 	gui.ClipsDescendants = true
 	gui.ResetOnSpawn = false
 
+	-- Sky-to-horizon backdrop behind the transparent ViewportFrame (Sky instances do not render inside ViewportFrame).
+	local backdrop = Instance.new("Frame")
+	backdrop.Name = "SkyBackdrop"
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.BorderSizePixel = 0
+	backdrop.ZIndex = 1
+	backdrop.Parent = gui
+	local backdropGrad = Instance.new("UIGradient")
+	backdropGrad.Rotation = 90
+	backdropGrad.Parent = backdrop
+
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "Feed"
 	viewport.BorderSizePixel = 0
-	viewport.BackgroundTransparency = 0
+	viewport.BackgroundTransparency = 1
+	viewport.ZIndex = 2
 	if FLIP_WITH_NEGATIVE_SIZE then
 		viewport.Size = UDim2.fromScale(-1, 1)
 		viewport.Position = UDim2.fromScale(1, 0)
@@ -157,6 +182,8 @@ local function buildGlass(folder: Folder, playerGui: Instance, which: number, qu
 		which = which,
 		part = part,
 		gui = gui,
+		backdrop = backdrop,
+		backdropGrad = backdropGrad,
 		viewport = viewport,
 		camera = camera,
 		trackFolder = trackFolder,
@@ -313,6 +340,12 @@ local function sync(pair: Pair)
 	pair.proxy.CFrame = pair.src.CFrame
 	if pair.proxy.Size ~= pair.src.Size then
 		pair.proxy.Size = pair.src.Size
+	end
+	if pair.proxy.Transparency ~= pair.src.Transparency then
+		pair.proxy.Transparency = pair.src.Transparency
+	end
+	if pair.proxy.Color ~= pair.src.Color then
+		pair.proxy.Color = pair.src.Color
 	end
 end
 

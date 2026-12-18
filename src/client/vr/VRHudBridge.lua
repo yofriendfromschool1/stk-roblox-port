@@ -28,6 +28,7 @@ local state = {
 	generation = 0, -- bumped when the HUD has to lay itself out again
 	rearFire = false,
 	readout = nil :: Readout?,
+	readoutListeners = {} :: { (Readout) -> () },
 	minimap = nil :: GuiObject?,
 	minimapHome = nil :: Instance?,
 }
@@ -73,6 +74,19 @@ end
 
 function VRHudBridge.setReadout(readout: Readout)
 	state.readout = readout
+	for _, cb in state.readoutListeners do
+		cb(readout)
+	end
+end
+
+function VRHudBridge.onReadout(cb: (Readout) -> ()): () -> ()
+	table.insert(state.readoutListeners, cb)
+	return function()
+		local idx = table.find(state.readoutListeners, cb)
+		if idx ~= nil then
+			table.remove(state.readoutListeners, idx)
+		end
+	end
 end
 
 function VRHudBridge.readout(): Readout?

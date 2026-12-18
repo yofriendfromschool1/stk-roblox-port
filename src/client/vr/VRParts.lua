@@ -18,6 +18,11 @@ local MATERIALS: { [string]: Enum.Material } = {
 	wheel = Enum.Material.Leather,
 	metal = Enum.Material.Metal,
 	bezel = Enum.Material.Metal,
+	body = Enum.Material.Plastic,
+	hood = Enum.Material.Plastic,
+	beam = Enum.Material.Metal,
+	matte = Enum.Material.Plastic,
+	stripe = Enum.Material.Metal,
 }
 
 function VRParts.color(name: string): Color3
@@ -44,7 +49,7 @@ function VRParts.new(parent: Instance, name: string, color: string?, shape: Enum
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	if color ~= nil then
 		p.Color = VRParts.color(color)
-		p.Material = MATERIALS[color] or Enum.Material.SmoothPlastic
+		p.Material = MATERIALS[color] or Enum.Material.Plastic
 	end
 	p.Parent = parent
 	return p
@@ -76,8 +81,13 @@ function VRParts.newSegments(parent: Instance, name: string): Segments
 	return { folder = folder, rods = {}, joints = {}, sizes = {} }
 end
 
--- Places the pool on `list` (kart-local), carried by `origin`.
-function VRParts.setSegments(pool: Segments, list: { VRCockpitLayout.Segment }, origin: CFrame)
+-- Places the pool on `list` (kart-local), carried by `origin`. Optional `palette` overrides named colors (e.g. suit).
+function VRParts.setSegments(
+	pool: Segments,
+	list: { VRCockpitLayout.Segment },
+	origin: CFrame,
+	palette: { [string]: Color3 }?
+)
 	for i, s in list do
 		local existing: Part? = pool.rods[i]
 		local part: Part = existing or VRParts.new(pool.folder, "Segment" .. i, s.color, Enum.PartType.Cylinder)
@@ -86,6 +96,11 @@ function VRParts.setSegments(pool: Segments, list: { VRCockpitLayout.Segment }, 
 			if s.joint then
 				pool.joints[i] = VRParts.new(pool.folder, "Joint" .. i, s.color, Enum.PartType.Ball)
 			end
+		end
+		local override = if palette ~= nil then palette[s.color] else nil
+		local targetColor = override or VRParts.color(s.color)
+		if part.Color ~= targetColor then
+			part.Color = targetColor
 		end
 		local a, b = origin:PointToWorldSpace(VRParts.vec(s.a)), origin:PointToWorldSpace(VRParts.vec(s.b))
 		local d = b - a
@@ -104,6 +119,9 @@ function VRParts.setSegments(pool: Segments, list: { VRCockpitLayout.Segment }, 
 		end
 		local joint = pool.joints[i]
 		if joint ~= nil then
+			if joint.Color ~= targetColor then
+				joint.Color = targetColor
+			end
 			local d2 = Vector3.one * (s.radius * 2)
 			if (joint.Size - d2).Magnitude > 0.001 then
 				joint.Size = d2

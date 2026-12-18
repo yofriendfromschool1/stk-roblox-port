@@ -23,7 +23,9 @@ export type Raw = {
 	stickY: number?,
 	triggerR2: number, -- 0..1
 	triggerL2: number,
-	buttons: { [string]: boolean }, -- "ButtonA" ... "ButtonR3"
+	gripL1: number?, -- analog 0..1 when reported by Quest Touch controllers
+	gripR1: number?,
+	buttons: { [string]: boolean }, -- "ButtonA" ... "ButtonR3", "ButtonStart"
 }
 
 export type Context = {
@@ -79,7 +81,7 @@ function VRInput.map(raw: Raw, ctx: Context): Output
 	else
 		recenterHeld, lookStick = b.ButtonL3 == true, b.ButtonR3 == true
 	end
-	local grips = b.ButtonL1 == true or b.ButtonR1 == true
+	local grips = b.ButtonL1 == true or b.ButtonR1 == true or (raw.gripL1 or 0) >= 0.5 or (raw.gripR1 or 0) >= 0.5
 	local steer = if wheelMode then ctx.wheelSteer else VRInput.stickSteer(raw.stickX, raw.stickY or 0)
 	return {
 		accel = math.max(throttle, 0),

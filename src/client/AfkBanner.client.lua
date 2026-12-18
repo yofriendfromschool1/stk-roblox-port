@@ -10,16 +10,14 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AfkPolicy = require(Shared.net.AfkPolicy)
 local ClientSessionState = require("./ClientSessionState")
+local ResponsiveUI = require("./ui/ResponsiveUI")
 
 local REMOVED_SHOW_SEC = 6
 
 local remotes = ReplicatedStorage:WaitForChild("OpenKartRemotes")
 local notice = remotes:WaitForChild("AfkNotice") :: RemoteEvent
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "OpenKartAfkGui"
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 95 -- over the pause dialog and the lobby screens
+local gui = ResponsiveUI.createContentGui("OpenKartAfkGui", 95) -- over the pause dialog and the lobby screens
 gui.Enabled = false
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 

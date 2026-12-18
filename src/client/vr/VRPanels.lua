@@ -44,11 +44,21 @@ export type Race = {
 	hudDistance: number,
 	hudOpacity: number,
 	results: boolean, -- the results are up: dock the HUD
+	puckPart: BasePart?, -- cockpit MENU puck (laser shows only when aimed at it)
 }
 
 local CANVAS_ATTRIBUTE = "OpenKartVrCanvas"
 local STEP_NAME = "OpenKartVrPanels"
 local RACE_STALE = 0.25
+local HIDE_IN_OFF_MODE: { [string]: boolean } = {
+	OpenKartGameHud = true,
+	ArenaHud = true,
+}
+local NON_INTERACTIVE_GUI: { [string]: boolean } = {
+	OpenKartAchievementToast = true,
+	OpenKartAfkGui = true,
+	OpenKartFpsGui = true,
+}
 
 local panels: { Panel } = {}
 local container: Folder? = nil
@@ -168,13 +178,17 @@ local function step(dt: number)
 				menuPanel = panel
 				table.insert(screens, panel.anchor)
 			end
-		elseif live ~= nil and live.results then
+		elseif live ~= nil and live.results and panel.gui.Name == "OpenKartGameHud" then
 			local plane = VRPanelMath.dock("hud", live.eye :: any, k)
 			cf = live.origin * VRParts.planeCFrame(plane)
 			width, height = plane.width, plane.height
+			if shown then
+				table.insert(screens, panel.anchor)
+			end
 		elseif live ~= nil and live.hudMode == 0 then
 			local plane = VRPanelMath.headUp(live.eye :: any, k, live.hudScale, live.hudHeight, live.hudDistance)
-			cf = live.origin * VRParts.planeCFrame(plane)
+			local layerOffset = (panel.gui.DisplayOrder - 10) * 0.0004 * k
+			cf = live.origin * VRParts.planeCFrame(plane) * CFrame.new(0, 0, -layerOffset)
 			width, height = plane.width, plane.height
 		else
 			local locked = VRPanelMath.headLocked(
@@ -183,12 +197,17 @@ local function step(dt: number)
 				if live ~= nil then live.hudHeight else 0,
 				if live ~= nil then live.hudDistance else 0
 			)
-			local at = headWorld:PointToWorldSpace(VRParts.vec(locked.offset))
+			local layerOffset = (panel.gui.DisplayOrder - 10) * 0.0004 * k
+			local at = headWorld:PointToWorldSpace(VRParts.vec(locked.offset) + Vector3.new(0, 0, layerOffset))
 			cf = CFrame.lookAt(at, headWorld.Position, headWorld.UpVector)
 			width, height = locked.width, locked.height
 			if live ~= nil then
-				shown = shown and live.hudMode ~= 2
-				backdrop = 1 - live.hudOpacity
+				if live.hudMode == 2 and HIDE_IN_OFF_MODE[panel.gui.Name] then
+					shown = false
+				end
+				if panel.gui.Name == "OpenKartGameHud" then
+					backdrop = 1 - live.hudOpacity
+				end
 			end
 		end
 		panel.surface.Enabled = shown
@@ -222,10 +241,15 @@ local function step(dt: number)
 		table.insert(screens, board)
 	end
 
-	-- the laser: only over menus and the keyboard
+	-- the laser: over menus, results and the keyboard (plus hover-only on the cockpit MENU puck while driving)
 	local pose = hands
 	local aim = if pose ~= nil and pointerStyle() == 0 then pose(Enum.UserCFrame.RightHand) else nil
-	VRPointer.update(if aim ~= nil then camera.CFrame * aim else nil, screens, k, dt)
+	local hoverOnly: { BasePart }? = if live ~= nil
+			and live.puckPart ~= nil
+			and #screens == 0
+		then { live.puckPart }
+		else nil
+	VRPointer.update(if aim ~= nil then camera.CFrame * aim else nil, screens, k, dt, hoverOnly)
 end
 
 local function bind()
@@ -233,6 +257,11 @@ local function bind()
 		bound = true
 		RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Camera.Value + 3, step)
 	end
+end
+
+-- Ensure the render step is running (used by desktop F4 preview where ScreenGuis were not mounted at startup).
+function VRPanels.ensureBound()
+	bind()
 end
 
 local function adoptTextBoxes(root: Instance)
@@ -271,7 +300,7 @@ function VRPanels.mount(gui: ScreenGui, vrEnabled: boolean?): Panel?
 	surface.Adornee = anchor
 	surface.LightInfluence = 0
 	surface.AlwaysOnTop = true -- the HUD must never hide behind the kart; menus sit in front of everything
-	surface.Active = true -- laser / touch input
+	surface.Active = not NON_INTERACTIVE_GUI[gui.Name] -- laser / touch input (toasts stay click-through)
 	surface.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	surface.CanvasSize = Vector2.new(canvas.width, canvas.height)
 	surface.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
