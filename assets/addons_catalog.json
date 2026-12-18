@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T20:00:06Z",
+  "updatedAt": "2026-12-18T06:36:34Z",
   "addons": [
     {
       "id": "addon_battery_jumpscare_ffa",
@@ -245,6 +245,17 @@
       "description": "Ancestral Wilber come back !"
     },
     {
+      "id": "addon_arakart",
+      "type": "kart",
+      "name": "Arakart",
+      "designer": "tpo",
+      "license": "CC-BY-SA-4.0",
+      "revision": 2,
+      "modelAssetId": "125644693193962",
+      "iconAssetId": "128239732523183",
+      "description": "The NUC kart now playable inside the game it's supposed to host"
+    },
+    {
       "id": "addon_astro_earth",
       "type": "kart",
       "name": "Astro Earth",
@@ -254,6 +265,28 @@
       "modelAssetId": "102805085942098",
       "iconAssetId": "94056165035037",
       "description": "Astro Earth collection.\r\nUpdate:  Re-Fixed texture issue\r\nFuture animation planned for Astrobodies collection.\r\nUpdate: Added shadows, "
+    },
+    {
+      "id": "addon_astro_mars",
+      "type": "kart",
+      "name": "Astro Mars",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "91018398648780",
+      "iconAssetId": "116360673716402",
+      "description": "Update: Added shadows and removed exhaust"
+    },
+    {
+      "id": "addon_astro_mercury",
+      "type": "kart",
+      "name": "Astro Mercury",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "113887604264332",
+      "iconAssetId": "116324183463225",
+      "description": "Update: Added shadows and removed exhaust"
     },
     {
       "id": "addon_astronaut",
@@ -674,6 +707,17 @@
       "description": "Puck field with some bouncy fans"
     },
     {
+      "id": "addon_hillside_soccer",
+      "type": "soccer",
+      "name": "Hillside Soccer",
+      "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn",
+      "license": "CC-BY-SA + GPL",
+      "revision": 1,
+      "modelAssetId": "93939494559783",
+      "iconAssetId": "98681403761803",
+      "description": "Soccer Field located on a hilltop 🍂"
+    },
+    {
       "id": "addon_island_soccer",
       "type": "soccer",
       "name": "Island Soccer",
@@ -795,6 +839,17 @@
       "description": ""
     },
     {
+      "id": "addon_bouncy_plungers",
+      "type": "track",
+      "name": "Bouncy Plungers",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 4,
+      "modelAssetId": "120079691181973",
+      "iconAssetId": "118806301010604",
+      "description": "Boing"
+    },
+    {
       "id": "addon_bridge_on_the_sea",
       "type": "track",
       "name": "Bridge on the sea",
@@ -826,6 +881,39 @@
       "modelAssetId": "105492005610959",
       "iconAssetId": "80366543351687",
       "description": "All my \"failed\" tests in one track"
+    },
+    {
+      "id": "addon_hawkgale_motorway",
+      "type": "track",
+      "name": "Hawkgale Motorway",
+      "designer": "skindoormimiz & BogartVGM",
+      "license": "CC0 + CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "103158930038124",
+      "iconAssetId": "135879583814807",
+      "description": ""
+    },
+    {
+      "id": "addon_icy_downhill",
+      "type": "track",
+      "name": "Icy Downhill",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 3,
+      "modelAssetId": "107237908944015",
+      "iconAssetId": "119547581316151",
+      "description": "A dangerous snowboard stage full of halfpipes and ramps."
+    },
+    {
+      "id": "addon_in_the_lair_of_the_volcano",
+      "type": "track",
+      "name": "In the lair of the volcano",
+      "designer": "LLS",
+      "license": "GPL",
+      "revision": 5,
+      "modelAssetId": "71417186771336",
+      "iconAssetId": "77569746087679",
+      "description": "version 1,suggestion more than desired"
     },
     {
       "id": "addon_knock_knock_phantom",

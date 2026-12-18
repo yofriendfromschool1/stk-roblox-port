@@ -129,6 +129,22 @@
       }
     },
     {
+      "addonId": "addon_arakart",
+      "upstreamId": "arakart",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "125644693193962",
+      "iconAssetId": "128239732523183",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:20:18Z",
+      "meta": {
+        "name": "Arakart",
+        "designer": "tpo",
+        "license": "CC-BY-SA-4.0",
+        "description": "The NUC kart now playable inside the game it's supposed to host"
+      }
+    },
+    {
       "addonId": "addon_astro_earth",
       "upstreamId": "astro-earth",
       "type": "kart",
@@ -142,6 +158,38 @@
         "designer": "MRM5686 & Solar System Scope",
         "license": "CC-BY-SA-3.0",
         "description": "Astro Earth collection.\r\nUpdate:  Re-Fixed texture issue\r\nFuture animation planned for Astrobodies collection.\r\nUpdate: Added shadows, "
+      }
+    },
+    {
+      "addonId": "addon_astro_mars",
+      "upstreamId": "astro-mars",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "91018398648780",
+      "iconAssetId": "116360673716402",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:20:25Z",
+      "meta": {
+        "name": "Astro Mars",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
+      "addonId": "addon_astro_mercury",
+      "upstreamId": "astro-mercury",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "113887604264332",
+      "iconAssetId": "116324183463225",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:20:34Z",
+      "meta": {
+        "name": "Astro Mercury",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
       }
     },
     {
@@ -350,6 +398,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_bouncy_plungers",
+      "upstreamId": "bouncy-plungers",
+      "type": "track",
+      "revision": 4,
+      "modelAssetId": "120079691181973",
+      "iconAssetId": "118806301010604",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:22:30Z",
+      "meta": {
+        "name": "Bouncy Plungers",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Boing"
       }
     },
     {
@@ -577,6 +641,38 @@
       }
     },
     {
+      "addonId": "addon_hawkgale_motorway",
+      "upstreamId": "hawkgale-motorway",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "103158930038124",
+      "iconAssetId": "135879583814807",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:30:18Z",
+      "meta": {
+        "name": "Hawkgale Motorway",
+        "designer": "skindoormimiz & BogartVGM",
+        "license": "CC0 + CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_hillside_soccer",
+      "upstreamId": "hillside-soccer",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "93939494559783",
+      "iconAssetId": "98681403761803",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:31:29Z",
+      "meta": {
+        "name": "Hillside Soccer",
+        "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn",
+        "license": "CC-BY-SA + GPL",
+        "description": "Soccer Field located on a hilltop 🍂"
+      }
+    },
+    {
       "addonId": "addon_icy",
       "upstreamId": "icy",
       "type": "kart",
@@ -593,6 +689,22 @@
       }
     },
     {
+      "addonId": "addon_icy_downhill",
+      "upstreamId": "icy-downhill",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "107237908944015",
+      "iconAssetId": "119547581316151",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:34:20Z",
+      "meta": {
+        "name": "Icy Downhill",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "A dangerous snowboard stage full of halfpipes and ramps."
+      }
+    },
+    {
       "addonId": "addon_igneous_flamezone",
       "upstreamId": "igneous-flamezone",
       "type": "arena",
@@ -606,6 +718,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Arena for FFA and CTF"
+      }
+    },
+    {
+      "addonId": "addon_in_the_lair_of_the_volcano",
+      "upstreamId": "in-the-lair-of-the-volcano",
+      "type": "track",
+      "revision": 5,
+      "modelAssetId": "71417186771336",
+      "iconAssetId": "77569746087679",
+      "status": "published",
+      "updatedAt": "2026-12-18T06:36:34Z",
+      "meta": {
+        "name": "In the lair of the volcano",
+        "designer": "LLS",
+        "license": "GPL",
+        "description": "version 1,suggestion more than desired"
       }
     },
     {
