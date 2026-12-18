@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T10:09:56Z",
+  "updatedAt": "2026-12-18T21:19:50Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -54,7 +54,7 @@
       "license": "CC0 + CC-BY-4.0",
       "revision": 2,
       "modelAssetId": "95468561614389",
-      "iconAssetId": "89944080745392",
+      "iconAssetId": "138752860475470",
       "description": "Electric portal from Lap Catch, scaled by 0.75, includes CTF"
     },
     {
@@ -197,7 +197,7 @@
       "license": "CC0 + CC-BY-4.0",
       "revision": 1,
       "modelAssetId": "124531982693084",
-      "iconAssetId": "95240545496484",
+      "iconAssetId": "124332076870267",
       "description": "Beach portal from Lap Catch, scaled by 0.75, includes 16 starting positions"
     },
     {
@@ -659,7 +659,7 @@
       "license": "GPL",
       "revision": 2,
       "modelAssetId": "128450719771893",
-      "iconAssetId": "75210649880124",
+      "iconAssetId": "119338961323263",
       "description": "Thanato Project Soccer Field"
     },
     {
@@ -802,7 +802,7 @@
       "license": "CC0 + CC-BY-SA-4.0",
       "revision": 3,
       "modelAssetId": "124782732025925",
-      "iconAssetId": "110111417195418",
+      "iconAssetId": "85163761187712",
       "description": "I built this track with Blender. This track is my first Track in SuperTuxKart.\r\nRevision 3: new music and smooth normals activated"
     },
     {
@@ -813,7 +813,7 @@
       "license": "CC-BY-SA-3.0",
       "revision": 1,
       "modelAssetId": "126657399245845",
-      "iconAssetId": "131874071155603",
+      "iconAssetId": "101680472177383",
       "description": ""
     },
     {
@@ -846,7 +846,7 @@
       "license": "CC0",
       "revision": 1,
       "modelAssetId": "74571953599515",
-      "iconAssetId": "104735870939076",
+      "iconAssetId": "115000921340977",
       "description": ""
     },
     {
@@ -1099,7 +1099,7 @@
       "license": "CC-BY-4.0",
       "revision": 4,
       "modelAssetId": "110168092613846",
-      "iconAssetId": "106685309937119",
+      "iconAssetId": "72559322853410",
       "description": ""
     },
     {
@@ -1132,7 +1132,7 @@
       "license": "CC-BY-4.0",
       "revision": 1,
       "modelAssetId": "70569359678287",
-      "iconAssetId": "80091471661187",
+      "iconAssetId": "109624574138560",
       "description": "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked"
     },
     {
