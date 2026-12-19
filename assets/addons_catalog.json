@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T05:37:21Z",
+  "updatedAt": "2026-12-19T06:13:32Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -520,6 +520,17 @@
       "description": "Small and nimble, but heavy weight."
     },
     {
+      "id": "addon_mini_tux_christmas_edition_2",
+      "type": "kart",
+      "name": "Mini Tux Christmas Edition",
+      "designer": "Hacker007",
+      "license": "CC-BY-3.0",
+      "revision": 1,
+      "modelAssetId": "90621102634036",
+      "iconAssetId": "89589660391169",
+      "description": ""
+    },
+    {
       "id": "addon_mr_iceblock_revamp",
       "type": "kart",
       "name": "Mr. IceBlock Revamp",
@@ -573,6 +584,17 @@
       "modelAssetId": "120810456791555",
       "iconAssetId": "128958626956316",
       "description": "my first kart"
+    },
+    {
+      "id": "addon_penny_2",
+      "type": "kart",
+      "name": "Penny",
+      "designer": "SJH111, totallytoasted54 & J. Schönbächler",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "95350655242917",
+      "iconAssetId": "133799904962935",
+      "description": "A kart addon for SuperTuxKart created by totallytoasted54 modified by SJH 111"
     },
     {
       "id": "addon_red_face",
@@ -696,6 +718,17 @@
       "description": "A girl that simply loves butterflies!"
     },
     {
+      "id": "addon_xue_gaming_64",
+      "type": "kart",
+      "name": "XUE GAMING 64",
+      "designer": "Xue The Best Hovercraft Racer",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "103110405899558",
+      "iconAssetId": "134629467160346",
+      "description": "My Xue character and my kart."
+    },
+    {
       "id": "addon_yeti",
       "type": "kart",
       "name": "Yeti",
@@ -806,6 +839,17 @@
       "description": "the biggest puck field ever (no, Antarticy isn't real)"
     },
     {
+      "id": "addon_igneous_playground",
+      "type": "soccer",
+      "name": "Igneous Playground",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "113053802119028",
+      "iconAssetId": "99549353093455",
+      "description": ""
+    },
+    {
       "id": "addon_island_soccer",
       "type": "soccer",
       "name": "Island Soccer",
@@ -837,6 +881,17 @@
       "modelAssetId": "114137159649803",
       "iconAssetId": "131177993755829",
       "description": "Corner kicks!\r\nBlue attacks, Red defends.\r\n\r\n(Some add-on karts have small hitboxes and won't work well)"
+    },
+    {
+      "id": "addon_mega_puck",
+      "type": "soccer",
+      "name": "Mega Puck",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "137592518674659",
+      "iconAssetId": "",
+      "description": "A normal soccer field, but the puck is 6 times bigger"
     },
     {
       "id": "addon_old_egypt",
@@ -1081,6 +1136,17 @@
       "description": "Race in multiple paths and in a half pipe bridge, but all the colors are inverted!"
     },
     {
+      "id": "addon_rocky_splash_effect",
+      "type": "track",
+      "name": "Rocky Splash Effect",
+      "designer": "P1ngvin, S. A. Belting & J-M Clémençon",
+      "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
+      "revision": 3,
+      "modelAssetId": "100565618781637",
+      "iconAssetId": "124068849770627",
+      "description": "There is a forest and a small lake around which you can arrange a race, and even ride on water lilies)\r\nV3: fixed waterfall texture (hotfix)"
+    },
+    {
       "id": "addon_roving_city",
       "type": "track",
       "name": "Roving City",
@@ -1244,6 +1310,17 @@
       "modelAssetId": "140499261384592",
       "iconAssetId": "117314356287092",
       "description": "Jumps and shortcuts above the ice"
+    },
+    {
+      "id": "addon_usc31",
+      "type": "track",
+      "name": "USC31",
+      "designer": "skindoormimiz",
+      "license": "CC0 + CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "80973858277736",
+      "iconAssetId": "80231476088953",
+      "description": "shortcuts in an electrical area"
     },
     {
       "id": "addon_usc74",

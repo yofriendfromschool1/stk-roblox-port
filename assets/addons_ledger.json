@@ -833,6 +833,22 @@
       }
     },
     {
+      "addonId": "addon_igneous_playground",
+      "upstreamId": "igneous-playground",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "113053802119028",
+      "iconAssetId": "99549353093455",
+      "status": "published",
+      "updatedAt": "2026-12-19T06:08:45Z",
+      "meta": {
+        "name": "Igneous Playground",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_in_the_lair_of_the_volcano",
       "upstreamId": "in-the-lair-of-the-volcano",
       "type": "track",
@@ -1073,6 +1089,22 @@
       }
     },
     {
+      "addonId": "addon_mega_puck",
+      "upstreamId": "mega-puck",
+      "type": "soccer",
+      "revision": 2,
+      "modelAssetId": "137592518674659",
+      "iconAssetId": "",
+      "status": "published",
+      "updatedAt": "2026-12-19T06:09:40Z",
+      "meta": {
+        "name": "Mega Puck",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "A normal soccer field, but the puck is 6 times bigger"
+      }
+    },
+    {
       "addonId": "addon_metal_chaos",
       "upstreamId": "metal-chaos",
       "type": "arena",
@@ -1118,6 +1150,22 @@
         "designer": "epic_dude",
         "license": "GPL",
         "description": "Small and nimble, but heavy weight."
+      }
+    },
+    {
+      "addonId": "addon_mini_tux_christmas_edition_2",
+      "upstreamId": "mini-tux-christmas-edition_2",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "90621102634036",
+      "iconAssetId": "89589660391169",
+      "status": "published",
+      "updatedAt": "2026-12-19T06:06:41Z",
+      "meta": {
+        "name": "Mini Tux Christmas Edition",
+        "designer": "Hacker007",
+        "license": "CC-BY-3.0",
+        "description": ""
       }
     },
     {
@@ -1249,6 +1297,22 @@
       }
     },
     {
+      "addonId": "addon_penny_2",
+      "upstreamId": "penny_2",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "95350655242917",
+      "iconAssetId": "133799904962935",
+      "status": "published",
+      "updatedAt": "2026-12-19T06:07:19Z",
+      "meta": {
+        "name": "Penny",
+        "designer": "SJH111, totallytoasted54 & J. Schönbächler",
+        "license": "CC-BY-SA-3.0",
+        "description": "A kart addon for SuperTuxKart created by totallytoasted54 modified by SJH 111"
+      }
+    },
+    {
       "addonId": "addon_pipe_arena",
       "upstreamId": "pipe-arena",
       "type": "arena",
@@ -1278,6 +1342,22 @@
         "designer": "kimden",
         "license": "CC-BY-4.0",
         "description": "happy? slightly sad? slightly annoyed? we'll never know. but it's red. 🟥🙂🟥"
+      }
+    },
+    {
+      "addonId": "addon_rocky_splash_effect",
+      "upstreamId": "rocky-splash-effect",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "100565618781637",
+      "iconAssetId": "124068849770627",
+      "status": "published",
+      "updatedAt": "2026-12-19T06:12:21Z",
+      "meta": {
+        "name": "Rocky Splash Effect",
+        "designer": "P1ngvin, S. A. Belting & J-M Clémençon",
+        "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
+        "description": "There is a forest and a small lake around which you can arrange a race, and even ride on water lilies)\r\nV3: fixed waterfall texture (hotfix)"
       }
     },
     {
@@ -1745,6 +1825,22 @@
       }
     },
     {
+      "addonId": "addon_usc31",
+      "upstreamId": "usc31",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "80973858277736",
+      "iconAssetId": "80231476088953",
+      "status": "published",
+      "updatedAt": "2026-12-19T06:13:32Z",
+      "meta": {
+        "name": "USC31",
+        "designer": "skindoormimiz",
+        "license": "CC0 + CC-BY-4.0",
+        "description": "shortcuts in an electrical area"
+      }
+    },
+    {
       "addonId": "addon_usc74",
       "upstreamId": "usc74",
       "type": "track",
@@ -1886,6 +1982,22 @@
         "designer": "Carlos Esteban García Sánchez (changovolcanico)",
         "license": "CC-BY-SA-4.0",
         "description": "A girl that simply loves butterflies!"
+      }
+    },
+    {
+      "addonId": "addon_xue_gaming_64",
+      "upstreamId": "xue-gaming-64",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "103110405899558",
+      "iconAssetId": "134629467160346",
+      "status": "published",
+      "updatedAt": "2026-12-19T06:07:49Z",
+      "meta": {
+        "name": "XUE GAMING 64",
+        "designer": "Xue The Best Hovercraft Racer",
+        "license": "GPL",
+        "description": "My Xue character and my kart."
       }
     },
     {
