@@ -74,6 +74,7 @@ local suites = {
 	{ name = "KartContactLatency", tests = require("./KartContactLatency.spec") },
 	{ name = "CameraGuard", tests = require("./CameraGuard.spec") },
 	{ name = "SpellLab", tests = require("./SpellLab.spec") },
+	{ name = "SpellLabRamp", tests = require("./SpellLabRamp.spec") },
 	{ name = "CameraNormal", tests = require("./CameraNormal.spec") },
 	{ name = "CorrectionSpring", tests = require("./CorrectionSpring.spec") },
 	{ name = "TouchControls", tests = require("./TouchControls.spec") },

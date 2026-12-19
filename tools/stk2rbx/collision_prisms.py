@@ -241,8 +241,15 @@ def _below(polygon: list[Vec], limit: float) -> list[Vec]:
     return out
 
 
+# A patch standing this steeply (surface normal |y| under it) is a wall or a slab end cap, not a floor or a ramp.
+UPRIGHT_PATCH_MAX_NORMAL_Y = 0.3
+
+
 def convex_prisms(
-    chunk: dict[str, Any], extrude_down: bool = False, inward: tuple[float, float] | None = None
+    chunk: dict[str, Any],
+    extrude_down: bool = False,
+    inward: tuple[float, float] | None = None,
+    upright_depth: float | None = None,
 ) -> list[dict[str, Any]]:
     """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface.
 
@@ -251,6 +258,10 @@ def convex_prisms(
     (gogi-kavaro): extruding those upwards lifted a ramp 0.12 above its source and left an edge the bumper bounced off.
     With `inward` (x, z inside a boundary wall) every wall's depth goes away from that point, so the face the karts
     meet is the source surface whichever way its sheet is wound (baseball-field's outfield panels face outwards).
+    With `upright_depth` (studs) an upright patch gets that depth instead of PRISM_DEPTH_STUDS. A road modelled as a
+    solid slab has an end cap at every segment joint; its prism is a box with a flat top that stands as far above a
+    steep ramp surface falling away behind it as it is deep times the slope (spell-lab: 0.15 high at 52 degrees, 324 of
+    them across the lane on its climb).
     """
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
     points: list[Vec] = [
@@ -306,7 +317,8 @@ def convex_prisms(
         if inward is not None and abs(normal[1]) < 0.3:
             mid = [origin[i] + u[i] * polygon[0][0] + w[i] * polygon[0][1] for i in (0, 2)]
             flip = (inward[0] - mid[0]) * normal[0] + (inward[1] - mid[1]) * normal[2] < 0
-        out.append(_prism(chunk, polygon, origin, u, w, normal, extrude_down, flip))
+        depth = upright_depth if upright_depth is not None and abs(normal[1]) < UPRIGHT_PATCH_MAX_NORMAL_Y else None
+        out.append(_prism(chunk, polygon, origin, u, w, normal, extrude_down, flip, depth))
     return out
 
 
@@ -319,12 +331,13 @@ def _prism(
     normal: Vec,
     down: bool,
     flip: bool = False,
+    depth: float | None = None,
 ) -> dict[str, Any]:
     front = [tuple(origin[i] + u[i] * x + w[i] * y for i in range(3)) for x, y in polygon]
     if flip or (down and normal[1] < -0.3):  # turn it over so the depth goes behind / below the source face
         front.reverse()
         normal = (-normal[0], -normal[1], -normal[2])
-    back = [tuple(p[i] - normal[i] * PRISM_DEPTH_STUDS for i in range(3)) for p in front]
+    back = [tuple(p[i] - normal[i] * (PRISM_DEPTH_STUDS if depth is None else depth) for i in range(3)) for p in front]
     return _solid(chunk, front, back)
 
 

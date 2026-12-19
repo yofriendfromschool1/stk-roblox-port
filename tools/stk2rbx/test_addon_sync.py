@@ -3079,5 +3079,89 @@ class CustomIconsAndSpellLab(unittest.TestCase):
         self.assertNotIn("runBeforeGo", other["trackObjects"][0])
 
 
+class SpellLabRampPrisms(unittest.TestCase):
+    """spell-lab's climb: a solid-slab road leaves an end cap at every segment joint, and the prism of that cap (a 0.12
+    deep box with a flat top) stood above the steep surface falling away behind it."""
+
+    SLOPE = 50.0
+    THICKNESS = 0.5
+
+    def _slab(self) -> dict:
+        """A closed slab, 12 wide, 3 long, rising along +z at SLOPE degrees; the caps stand at z = 0 and z = 3."""
+        import math
+
+        tan = math.tan(math.radians(self.SLOPE))
+        top = [(-6.0, 0.0, 0.0), (6.0, 0.0, 0.0), (6.0, 3 * tan, 3.0), (-6.0, 3 * tan, 3.0)]
+        corners = top + [(x, y - self.THICKNESS, z) for x, y, z in top]
+        centre = [sum(c[i] for c in corners) / 8 for i in range(3)]
+        quads = [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2)]
+        tris: list[int] = []
+        for quad in quads:
+            p = [corners[k] for k in quad]
+            u = [p[1][i] - p[0][i] for i in range(3)]
+            w = [p[2][i] - p[0][i] for i in range(3)]
+            n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+            outward = sum(n[i] * (p[0][i] - centre[i]) for i in range(3)) > 0
+            order = quad if outward else quad[::-1]
+            tris += [order[0] + 1, order[1] + 1, order[2] + 1, order[0] + 1, order[2] + 1, order[3] + 1]
+        return {
+            "material": "road.png",
+            "materialStem": "road",
+            "center": [0.0, 0.0, 0.0],
+            "verts": [round(v, 6) for c in corners for v in c],
+            "tris": tris,
+        }
+
+    def _ridge(self, prisms: list) -> float:
+        """Greatest height of any prism vertex above the ramp surface at its own z."""
+        import math
+
+        tan = math.tan(math.radians(self.SLOPE))
+        worst = 0.0
+        for prism in prisms:
+            verts, centre = prism["verts"], prism["center"]
+            for i in range(0, len(verts), 3):
+                y, z = verts[i + 1] + centre[1], verts[i + 2] + centre[2]
+                worst = max(worst, y - z * tan)
+        return worst
+
+    def test_default_cap_prisms_stand_above_a_steep_ramp(self) -> None:
+        from tools.stk2rbx.collision_prisms import convex_prisms
+
+        self.assertGreater(self._ridge(convex_prisms(self._slab())), 0.12, "control: the old depth makes a ridge")
+
+    def test_thin_upright_prisms_cut_the_ridge_and_leave_the_surface_alone(self) -> None:
+        from tools.stk2rbx.collision_prisms import convex_prisms
+
+        slab = self._slab()
+        thin = convex_prisms(slab, upright_depth=0.02)
+        self.assertLess(self._ridge(thin), 0.03)
+        self.assertEqual(len(thin), len(convex_prisms(slab)), "no face is dropped")
+
+        def highest(prism: dict) -> float:
+            return round(max(prism["verts"][i + 1] for i in range(0, len(prism["verts"]), 3)) + prism["center"][1], 3)
+
+        # The sloped top and bottom prisms (24 coordinates each) are the same with either depth.
+        self.assertEqual(
+            sorted(highest(p) for p in convex_prisms(slab) if len(p["verts"]) == 24),
+            sorted(highest(p) for p in thin if len(p["verts"]) == 24),
+        )
+
+    def test_only_spell_lab_road_materials_get_thin_upright_prisms(self) -> None:
+        from unittest import mock
+
+        slab = self._slab()
+        centres = [{"x": 0.0, "y": 0.0, "z": 0.0}]
+        road = {"road.png": {"hasGravity": True}}
+        with mock.patch.object(a, "_chunk_chords_intrude_corridor", return_value=True):
+            spell = a.split_curved_collision("spell-lab", [slab], road, centres)
+            other_addon = a.split_curved_collision("some-other-track", [slab], road, centres)
+            not_road = a.split_curved_collision("spell-lab", [slab], {"road.png": {}}, centres)
+        self.assertLess(self._ridge(spell), 0.03)
+        self.assertGreater(self._ridge(other_addon), 0.12)
+        self.assertGreater(self._ridge(not_road), 0.12)
+        self.assertEqual(a.ADDON_PRISM_ROAD_UPRIGHT_DEPTH["spell-lab"], 0.02)
+
+
 if __name__ == "__main__":
     unittest.main()

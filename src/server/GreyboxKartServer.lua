@@ -2762,6 +2762,29 @@ function GreyboxKartServer.start()
 					nextCheckpoint = st.race.nextCheckpoint,
 					trackId = activeTrack.trackId,
 				}
+			elseif op == "getWheelContacts" and firstEntry ~= nil then
+				-- Studio audit: per-wheel ray contact (normal, point, distance, material) and the chassis up vector, for
+				-- per-tick ramp/seam telemetry. Read-only.
+				local st: KartSolver.KartState = firstEntry.state
+				local wheels = {}
+				for i, w in st.wheels do
+					wheels[i] = {
+						contact = w.isInContact,
+						normal = { w.contactNormalWS.x, w.contactNormalWS.y, w.contactNormalWS.z },
+						point = { w.contactPointWS.x, w.contactPointWS.y, w.contactPointWS.z },
+						distance = w.rawHitDistance,
+						material = w.materialName,
+					}
+				end
+				local _, up = Math3D.quatBasis(st.rot)
+				return {
+					raceTick = st.race.raceTick,
+					pos = { st.pos.x, st.pos.y, st.pos.z },
+					up = { up.x, up.y, up.z },
+					speed = st.speed,
+					linVel = { st.linVel.x, st.linVel.y, st.linVel.z },
+					wheels = wheels,
+				}
 			elseif op == "driftFire" and firstEntry ~= nil then
 				local st: KartSolver.KartState = firstEntry.state
 				local visYaw = tonumber(a) or 0.0

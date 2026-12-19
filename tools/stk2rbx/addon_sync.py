@@ -757,6 +757,11 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
 ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})
 # Boundary walls whose prisms face the inside of the ring they form (collision_prisms.convex_prisms `inward`).
 ADDON_PRISM_FACE_INWARD = frozenset({"baseball-field"})
+# Add-ons whose drivable materials (`has-gravity`) are solid slabs with an end cap at every segment joint. The prism of
+# an upright patch there is this thin (studs, collision_prisms.convex_prisms `upright_depth`) instead of 0.12: spell-lab's
+# climb to the top loop has 324 of them, each an invisible ridge up to 0.15 high across the lane that a wheel ray hits
+# face on.
+ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02}
 # Ramp materials whose low end stands above the ground and gets an apron down to it (collision_prisms.ground_aprons).
 ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset(f"material_{n}.png" for n in ("008", "009", "010", "011", "012", "013"))}
 
@@ -884,10 +889,11 @@ def split_curved_collision(
             and not chunk.get("isRoad")
             and _chunk_chords_intrude_corridor(chunk, corridor_pts)
         )
+        upright = ADDON_PRISM_ROAD_UPRIGHT_DEPTH.get(addon_id) if mat_info.get("hasGravity") else None
         if listed_match:
-            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward))
+            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright))
         elif corridor_match:
-            prisms = convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, None)
+            prisms = convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, None, upright)
             extra_prisms += max(0, len(prisms) - 1)
             out.extend(prisms)
         else:
