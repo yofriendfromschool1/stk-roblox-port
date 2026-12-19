@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T06:13:32Z",
+	updatedAt = "2026-12-19T08:28:18Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -774,7 +774,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "74329387638363",
-			iconAssetId = "",
+			iconAssetId = "91570224962071",
 			description = "Soccer field with a slippery puck and two handles",
 			revision = 6,
 		},
@@ -840,7 +840,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "84120060254263",
-			iconAssetId = "",
+			iconAssetId = "112985541514068",
 			description = "the biggest puck field ever (no, Antarticy isn't real)",
 			revision = 2,
 		},
@@ -895,7 +895,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "137592518674659",
-			iconAssetId = "",
+			iconAssetId = "82981879530410",
 			description = "A normal soccer field, but the puck is 6 times bigger",
 			revision = 2,
 		},
@@ -1247,7 +1247,7 @@ return {
 			designer = "skindoormimiz & bbandrage",
 			license = "CC-BY-4.0 + CC-BY-3.0",
 			modelAssetId = "123288109692493",
-			iconAssetId = "112585269163770",
+			iconAssetId = "114685647848596",
 			description = "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit",
 			revision = 1,
 		},

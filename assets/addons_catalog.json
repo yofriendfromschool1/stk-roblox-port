@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T06:13:32Z",
+  "updatedAt": "2026-12-19T08:28:18Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -769,7 +769,7 @@
       "license": "CC-BY-4.0",
       "revision": 6,
       "modelAssetId": "74329387638363",
-      "iconAssetId": "",
+      "iconAssetId": "91570224962071",
       "description": "Soccer field with a slippery puck and two handles"
     },
     {
@@ -835,7 +835,7 @@
       "license": "CC-BY-4.0",
       "revision": 2,
       "modelAssetId": "84120060254263",
-      "iconAssetId": "",
+      "iconAssetId": "112985541514068",
       "description": "the biggest puck field ever (no, Antarticy isn't real)"
     },
     {
@@ -890,7 +890,7 @@
       "license": "CC-BY-4.0",
       "revision": 2,
       "modelAssetId": "137592518674659",
-      "iconAssetId": "",
+      "iconAssetId": "82981879530410",
       "description": "A normal soccer field, but the puck is 6 times bigger"
     },
     {
@@ -1242,7 +1242,7 @@
       "license": "CC-BY-4.0 + CC-BY-3.0",
       "revision": 1,
       "modelAssetId": "123288109692493",
-      "iconAssetId": "112585269163770",
+      "iconAssetId": "114685647848596",
       "description": "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit"
     },
     {
