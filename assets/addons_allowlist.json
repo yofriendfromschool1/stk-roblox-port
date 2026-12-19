@@ -696,6 +696,81 @@
       "license": "CC-BY-SA-3.0",
       "auto_update": true,
       "designer": "MRM5686 & Solar System Scope"
+    },
+    "valley": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Matthou & Dj-Helium"
+    },
+    "metal-island": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-3.0",
+      "auto_update": true
+    },
+    "night-megapolis": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0 + CC-BY-SA-4.0 + CC-BY-2.0",
+      "auto_update": true,
+      "designer": "P1ngvin & Nomagno"
+    },
+    "quiet-breeze": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "cz45-dustyrally": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "calm-luminous-lagoon": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "kimden & Komiku"
+    },
+    "four-paths": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "metal-island-2": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-3.0",
+      "auto_update": true
+    },
+    "wood-ramp-soccer_1": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "calm-valley": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true,
+      "designer": "Matthou & DJ-Helium"
+    },
+    "miss-clown": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "the-black-hole--big-": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0 + GPL-3.0",
+      "auto_update": true,
+      "designer": "derberg"
+    },
+    "earthglider": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "magician_1": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
     }
   }
 }

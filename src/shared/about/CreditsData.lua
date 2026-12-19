@@ -1884,6 +1884,90 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 3.0",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Valley add-on track (valley)",
+		author = "Track by Matthou; Valley music by Dj-Helium; waterfall sound by Tramp963; road-closed model from Adventure Track by GameMish; textures from the SuperTuxKart media collection",
+		license = "CC0, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Metal Island add-on track (metal-island)",
+		author = "Track by P1ngvin; Tactical Pursuit music by Matthew Pablo; water stone textures from the Black Forest track; remaining textures from the SuperTuxKart media collection",
+		license = "GPL, CC-BY 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Night Megapolis add-on track (night-megapolis)",
+		author = "Track by P1ngvin; tyre changers by Nomagno; Vicious Cycle music by DJ Helium; skyscraper texture from City Lights by Wolfs; sky textures from Candela City; remaining textures from the SuperTuxKart media collection",
+		license = "CC0, CC-BY 4.0, CC-BY-SA 4.0, CC-BY 2.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Quiet Breeze add-on track (quiet-breeze)",
+		author = "Track and textures by skindoormimiz; remaining textures from SuperTuxKart 0.9.1",
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "cz45-DustyRally add-on track (cz45-dustyrally)",
+		author = "Track and textures by CannerZ45",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Calm Luminous Lagoon add-on track (calm-luminous-lagoon)",
+		author = "Track by kimden; Stargazing with Partners of Karting music by Komiku; fire zipper texture from the SuperTuxKart media collection",
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Four Paths add-on track (four-paths)",
+		author = "Track by skindoormimiz; textures by skindoormimiz or from SuperTuxKart",
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Metal Island 2 add-on track (metal-island-2)",
+		author = "Track by P1ngvin; Tactical Pursuit music by Matthew Pablo; remaining textures from the SuperTuxKart media collection",
+		license = "GPL, CC-BY 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Wood ramp soccer add-on soccer field (wood-ramp-soccer_1)",
+		author = "Soccer field by Felix.STK; textures and tree models from the SuperTuxKart media collection",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Calm valley add-on soccer field (calm-valley)",
+		author = "Soccer field by Matthou; Valley music by DJ-Helium; wood texture from ambientCG; remaining textures from the SuperTuxKart media collection",
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Miss Clown add-on kart (miss-clown)",
+		author = "Kart by Mtgames (Marcel Therrien)",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "The Black Hole [Big] add-on kart (the-black-hole--big-)",
+		author = "Kart by derberg",
+		license = "CC-BY-SA 4.0, GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "earthglider add-on kart (earthglider)",
+		author = "Kart by herrbrotkorb",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "magician add-on kart (magician_1)",
+		author = "Kart by herrbrotkorb",
+		license = "GPL",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

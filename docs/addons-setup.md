@@ -87,8 +87,8 @@ rest follow on the next run.
 
 ## Currently allowlisted
 
-**129 allowlisted add-ons** across Waves 1–9 (**44 racing tracks, 18 battle arenas, 18 soccer fields, and 49 karts**; `114` published in `assets/addons_ledger.json`, `15` Wave 9 entries queued for `Add-on publish`); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
+**143 allowlisted add-ons** across Waves 1–10 (**52 racing tracks, 18 battle arenas, 20 soccer fields, and 53 karts**; `129` published in `assets/addons_ledger.json`, `14` Wave 10 entries queued for `Add-on publish`); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
 
 Add-on karts support shared base-STK / CC0 texture reuse (`load_base_texture_ids`), multi-texture wheel splitting, `<speed-weighted-objects>` scale/rotation transforms, multi-armature `joints_used` skinning, NUL-trimmed `.spm` texture names, and flat/vertex-color hydration (`AddonAppearance.applyKart`).
 
-Rejected in review: `among-us`, `car-park`, `casino-city` (blocklist), `linux-mint-soccer` (logo modelled into the field) and `alternative-tux` (legacy `.b3d`).
+Rejected in review: `among-us`, `car-park`, `casino-city` (blocklist), `linux-mint-soccer` (logo modelled into the field) and `alternative-tux` (legacy `.b3d`). Wave 10: `golem-bight` was held back because its track mesh carries realistic bare muscular anatomical figures (Sketchfab models); `months` is held for four Free Art License tree textures.
