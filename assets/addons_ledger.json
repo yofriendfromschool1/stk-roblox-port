@@ -1590,15 +1590,14 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "123288109692493",
-      "iconAssetId": "75652747778193",
+      "iconAssetId": "82782026919019",
       "status": "published",
-      "republish": true,
-      "updatedAt": "2026-12-19T10:22:04Z",
+      "updatedAt": "2026-12-19T10:53:11Z",
       "meta": {
         "name": "Spell Lab",
         "designer": "skindoormimiz & bbandrage",
-        "license": "CC-BY-4.0 + CC-BY-3.0",
-        "description": "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit"
+        "license": "/addons/2/spell-lab/license.json",
+        "description": "A track with bumpers and teleporters avoid or hit"
       }
     },
     {
