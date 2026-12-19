@@ -3159,6 +3159,52 @@ class SpellLabRampPrisms(unittest.TestCase):
         self.assertGreater(self._ridge(not_road), 0.12)
         self.assertEqual(a.ADDON_PRISM_ROAD_UPRIGHT_DEPTH["spell-lab"], 0.02)
 
+    def _upright_normals(self, prisms: list) -> list:
+        """Horizontal facing (x, z) of every prism whose largest face stands upright."""
+        import math
+
+        found = []
+        for prism in prisms:
+            verts, centre, tris = prism["verts"], prism["center"], prism["tris"]
+            pts = [tuple(verts[i + k] + centre[k] for k in range(3)) for i in range(0, len(verts), 3)]
+            best = None
+            for i in range(0, len(tris), 3):
+                p0, p1, p2 = (pts[k - 1] for k in tris[i : i + 3])
+                u = [p1[k] - p0[k] for k in range(3)]
+                w = [p2[k] - p0[k] for k in range(3)]
+                n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+                size = math.sqrt(sum(c * c for c in n))
+                if best is None or size > best[0]:
+                    best = (size, n)
+            size, n = best
+            if abs(n[1]) / size < 0.3:
+                flat = math.hypot(n[0], n[2])
+                found.append((round(abs(n[0]) / flat, 2), round(abs(n[2]) / flat, 2)))
+        return found
+
+    def test_zipper_slab_end_caps_are_dropped_and_its_sides_kept(self) -> None:
+        # Road heading: the driveline runs along sim -z, which is +z here (the slab rises along +z).
+        centres = [{"x": 0.0, "y": 0.0, "z": 0.0}, {"x": 0.0, "y": 0.0, "z": -3.0}]
+        slab = self._slab()
+        zipper = a.split_curved_collision("spell-lab", [slab], {"road.png": {"isZipper": True}}, centres)
+        faces = self._upright_normals(zipper)
+        self.assertTrue(faces, "the slab sides are still there")
+        self.assertTrue(all(x > 0.9 for x, z in faces), f"only faces across the road remain: {faces}")
+        plain = a.split_curved_collision("spell-lab", [slab], {"road.png": {"hasGravity": True}}, centres)
+        road_faces = self._upright_normals(plain) if plain != [slab] else [(0.0, 1.0)]
+        self.assertTrue(any(z > 0.9 for _, z in road_faces), "a road keeps its end faces: only zipper bands drop them")
+        other = a.split_curved_collision("some-other-track", [slab], {"road.png": {"isZipper": True}}, centres)
+        other_faces = self._upright_normals(other) if other != [slab] else [(0.0, 1.0)]
+        self.assertTrue(any(z > 0.9 for _, z in other_faces), "another add-on's zipper keeps its end faces")
+
+    def test_road_cap_filter_tells_a_cap_from_a_side(self) -> None:
+        is_cap = a.road_cap_filter([{"x": 0.0, "z": 0.0}, {"x": 0.0, "z": -10.0}], 1.0)
+        assert is_cap is not None
+        self.assertTrue(is_cap((0.0, 0.0, 1.0), (0.0, 0.0, 3.0), 0.5), "faces along the road")
+        self.assertFalse(is_cap((1.0, 0.0, 0.0), (0.0, 0.0, 3.0), 0.5), "faces across it")
+        self.assertFalse(is_cap((0.0, 0.0, 1.0), (0.0, 0.0, 3.0), 2.0), "too tall for a slab cap")
+        self.assertFalse(is_cap((0.0, 0.0, 1.0), (40.0, 0.0, 3.0), 0.5), "nowhere near the driveline")
+
 
 if __name__ == "__main__":
     unittest.main()

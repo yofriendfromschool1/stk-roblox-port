@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from typing import Any
+from typing import Any, Callable
 
 Vec = tuple[float, float, float]
 
@@ -253,6 +253,7 @@ def convex_prisms(
     extrude_down: bool = False,
     inward: tuple[float, float] | None = None,
     upright_depth: float | None = None,
+    is_slab_cap: Callable[[Vec, Vec, float], bool] | None = None,
 ) -> list[dict[str, Any]]:
     """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface.
 
@@ -265,6 +266,8 @@ def convex_prisms(
     UPRIGHT_SINK_PER_DEPTH times it. A road modelled as a solid slab has an end cap at every segment joint; its prism is a
     box with a flat top that stands as far above a steep ramp surface falling away behind it as it is deep times the
     slope (spell-lab: 0.15 high at 52 degrees, 324 of them across the lane on its climb).
+    With `is_slab_cap(normal, centre, height)` an upright patch it accepts is dropped: a zipper slab's end faces are a
+    3 to 5 cm step against the road, and a wheel ray that meets one gets a horizontal normal.
     """
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
     points: list[Vec] = [
@@ -315,6 +318,12 @@ def convex_prisms(
                     done.add(other)
                     patch.append(other)
                     outline, area = grown, area + areas[other]
+        if is_slab_cap is not None and abs(normal[1]) < UPRIGHT_PATCH_MAX_NORMAL_Y:
+            corners = [points[k] for member in patch for k in faces[member]]
+            height = max(c[1] for c in corners) - min(c[1] for c in corners)
+            centre = tuple(sum(c[i] for c in corners) / len(corners) for i in range(3))
+            if is_slab_cap(normal, centre, height):
+                continue
         polygon = _hull(outline)
         flip = False
         if inward is not None and abs(normal[1]) < 0.3:

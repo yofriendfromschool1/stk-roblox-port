@@ -734,6 +734,9 @@ def apply_slope_grip(
 # given the material's name and its flags.
 ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
+    # Only its zipper slabs: whole-chunk collision left their 3 to 5 cm end faces exposed to the wheel rays
+    # (ADDON_PRISM_DROP_ZIPPER_CAPS). The road keeps whole chunks except where the corridor rule splits them.
+    "spell-lab": lambda key, flags: bool(flags.get("isZipper")),
     # Everything but the boundary walls and round props: finely tessellated, 12,800 prisms between them, and no ramps.
     "gogi-kavaro": lambda key, flags: key not in ("untextured", "material_002.png"),
     # The boundary wall and its cap: long bent sheets whose convex pieces bulged over the edge of the road and left
@@ -762,6 +765,44 @@ ADDON_PRISM_FACE_INWARD = frozenset({"baseball-field"})
 # climb to the top loop has 324 of them, each an invisible ridge up to 0.15 high across the lane that a wheel ray hits
 # face on.
 ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02}
+# Zipper slabs sit 3 to 5 cm above the road at both ends. Their end faces (those facing along the road, up to this tall,
+# studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
+# degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
+ADDON_PRISM_DROP_ZIPPER_CAPS = {"spell-lab": 1.0}
+ROAD_CAP_MIN_ALONG = 0.6  # a cap faces along the road, a slab side across it
+ROAD_CAP_MAX_DRIVELINE_DISTANCE = 12.0
+
+
+def road_cap_filter(
+    driveline_centers: Sequence[dict[str, Any]], max_height: float
+) -> Optional[Callable[[tuple, tuple, float], bool]]:
+    """Predicate for `convex_prisms(is_slab_cap=...)`: an upright patch at most `max_height` tall near the driveline
+    whose normal runs along the road, not across it where it is the slab's side."""
+    pts = [(float(p["x"]), -float(p["z"])) for p in driveline_centers]
+    if len(pts) < 2:
+        return None
+    heading: list[tuple[float, float]] = []
+    for i, (x, z) in enumerate(pts):
+        nx, nz = pts[(i + 1) % len(pts)]
+        dx, dz = nx - x, nz - z
+        length = math.hypot(dx, dz)
+        heading.append((dx / length, dz / length) if length > 1e-6 else (0.0, 0.0))
+
+    def is_cap(normal: tuple, centre: tuple, height: float) -> bool:
+        if height > max_height:
+            return False
+        best, at = ROAD_CAP_MAX_DRIVELINE_DISTANCE**2, None
+        for (x, z), h in zip(pts, heading):
+            d = (x - centre[0]) ** 2 + (z - centre[2]) ** 2
+            if d < best:
+                best, at = d, h
+        if at is None:
+            return False
+        flat = math.hypot(normal[0], normal[2])
+        return flat > 1e-6 and abs(normal[0] * at[0] + normal[2] * at[1]) / flat >= ROAD_CAP_MIN_ALONG
+
+    return is_cap
+
 # Ramp materials whose low end stands above the ground and gets an apron down to it (collision_prisms.ground_aprons).
 ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset(f"material_{n}.png" for n in ("008", "009", "010", "011", "012", "013"))}
 
@@ -875,6 +916,8 @@ def split_curved_collision(
     corridor_pts = [
         (float(p["x"]), float(p.get("y", 0.0)), -float(p["z"])) for p in driveline_centers
     ]
+    zipper_height = ADDON_PRISM_DROP_ZIPPER_CAPS.get(addon_id)
+    zipper_caps = road_cap_filter(driveline_centers, zipper_height) if zipper_height is not None else None
     out: list[dict[str, Any]] = []
     extra_prisms = 0
     max_extra_corridor_prisms = 1500
@@ -890,10 +933,11 @@ def split_curved_collision(
             and _chunk_chords_intrude_corridor(chunk, corridor_pts)
         )
         upright = ADDON_PRISM_ROAD_UPRIGHT_DEPTH.get(addon_id) if mat_info.get("hasGravity") else None
+        drop_caps = zipper_caps if mat_info.get("isZipper") else None
         if listed_match:
-            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright))
+            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright, drop_caps))
         elif corridor_match:
-            prisms = convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, None, upright)
+            prisms = convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, None, upright, drop_caps)
             extra_prisms += max(0, len(prisms) - 1)
             out.extend(prisms)
         else:
