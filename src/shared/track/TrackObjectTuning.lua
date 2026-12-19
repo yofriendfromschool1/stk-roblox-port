@@ -61,6 +61,11 @@ TrackObjectTuning.teleport = table.freeze({
 	REACH_BELOW_M = 3.0,
 })
 
+-- OpenKart-only (docs/divergences.md "Spell Lab"): horizontal travel guard for the star discs, as a fraction of radius.
+TrackObjectTuning.moverClamp = table.freeze({
+	LATERAL_RADIUS_FRACTION = 0.5,
+})
+
 TrackObjectTuning.object = table.freeze({
 	-- PhysicalObject::Settings defaults (physical_object.cpp:L113-L130): mass 0 makes the body static.
 	DEFAULT_MASS = 0.0,

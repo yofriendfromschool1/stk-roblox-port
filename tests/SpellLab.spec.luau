@@ -134,6 +134,57 @@ local tests = {
 		end,
 	},
 	{
+		name = "an edited disc curve that swings sideways is clamped to half the disc radius",
+		fn = function()
+			local spec = disc("Cylinder", 74.16, 135.0, -37.88)
+			local swing = {
+				{ 1.0, 0.0, 0.0, 0.0 },
+				{ 5.0, 30.0, 30.0, 30.0 },
+				{ 9.0, -30.0, -30.0, -30.0 },
+				{ 12.0, 0.0, 0.0, 0.0 },
+			}
+			local curves = spec.curves :: { any }
+			table.insert(curves, { channel = "LocX", interpolation = "bezier", extend = "cyclic", points = swing })
+			local world = TrackObjectWorld.create({ spec })
+			local body = world.byId["Cylinder"]
+			local limit = 11.0 * TrackObjectTuning.moverClamp.LATERAL_RADIUS_FRACTION
+			local widest = 0.0
+			for tick = 0, 25 * 12 do
+				TrackObjectWorld.setMoverTick(world, TrackObjectWorld.moverTicks(world, tick))
+				local d = math.sqrt((body.pos.x - body.initPos.x) ^ 2 + (body.pos.z - body.initPos.z) ^ 2)
+				widest = math.max(widest, d)
+				assertTrue(d <= limit + 1e-6, "inside the clamp at tick " .. tostring(tick))
+			end
+			assertTrue(widest > limit * 0.5, "the clamp is actually reached by this curve: " .. tostring(widest))
+		end,
+	},
+	{
+		name = "good, bad and warp pads each send the kart to their own spot",
+		fn = function()
+			local spots = {
+				{ id = "Cylinder.004", pos = { 231.26, 100.98, -405.56 }, to = { -141.76, 96.65, -398.61 } },
+				{ id = "Cylinder.005", pos = { 263.67, 102.88, -420.19 }, to = { -33.62, 96.27, -426.48 } },
+				{ id = "Cylinder.006", pos = { 130.96, 112.65, -161.14 }, to = { 120.99, 114.5, -123.12 } },
+			}
+			local specs = {}
+			for _, spot in spots do
+				local spec = warperSpec()
+				spec.id = spot.id
+				spec.pos = { spot.pos[1], spot.pos[2], spot.pos[3] }
+				spec.teleportTo = { spot.to[1], spot.to[2], spot.to[3] }
+				table.insert(specs, spec)
+			end
+			local world = TrackObjectWorld.create(specs)
+			for _, spot in spots do
+				local kart = kartAt(spot.pos[1] + 3.0, spot.pos[2] + 1.0, spot.pos[3])
+				local events = TrackObjectWorld.collideKart(world, kart, 0)
+				assertTrue(#events >= 1 and events[1].effect == "teleport", spot.id .. " warps")
+				assertNear(kart.pos.x, spot.to[1], 1e-6, spot.id .. " x")
+				assertNear(kart.pos.z, spot.to[3], 1e-6, spot.id .. " z")
+			end
+		end,
+	},
+	{
 		name = "the warp pad is a teleporter whose trigger is far larger than its mesh",
 		fn = function()
 			local world = TrackObjectWorld.create({ warperSpec() })

@@ -116,6 +116,8 @@ export type Body = {
 	initRot: Quat,
 	-- Where a kart that touches the teleport volume is put (STK metres), or nil.
 	teleportTo: Vec3?,
+	-- OpenKart-only: horizontal travel of this animated body is clamped to a disc-radius fraction (Spell Lab discs).
+	clampTravel: boolean,
 	asleep: boolean,
 	restTicks: number,
 	grounded: boolean,
@@ -456,6 +458,7 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			parentRot = parentRot,
 			parentScale = parentScale,
 			anim = anim,
+			clampTravel = spec.runBeforeGo == true and anim ~= nil,
 			peakUpVel = 0,
 			isBouncePad = false,
 			mass = if dynamic then mass else 0,
@@ -564,6 +567,20 @@ local function moverBodyPose(body: Body, timeSec: number): (Vec3, Quat)
 	return Math3D.add(nodePos, Math3D.quatRotateVec(nodeRot, body.center)), nodeRot
 end
 
+--- Keeps a clamped mover's horizontal offset from its placed position within a fraction of its own radius, so a
+--- disc can never swing past the road edge it was placed inside. Upstream curves for these discs are vertical-only,
+--- so this never changes exported data; it guards edited or re-exported curves.
+local function clampHorizontalTravel(body: Body, pos: Vec3): Vec3
+	local limit = math.max(body.half.x, body.half.z) * TrackObjectTuning.moverClamp.LATERAL_RADIUS_FRACTION
+	local dx, dz = pos.x - body.initPos.x, pos.z - body.initPos.z
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d <= limit or d < 1e-9 then
+		return pos
+	end
+	local k = limit / d
+	return { x = body.initPos.x + dx * k, y = pos.y, z = body.initPos.z + dz * k }
+end
+
 --- Poses every mover for `ticksSinceGo` (World::getTicksSinceStart: 0 until GO) and derives its velocity from the
 --- previous tick, as Bullet does for kinematic bodies (btRigidBody.cpp:L108-L124).
 local function poseMovers(world: World, bodies: { Body }, tick: number)
@@ -572,9 +589,15 @@ local function poseMovers(world: World, bodies: { Body }, tick: number)
 		if body.anim ~= nil and body.enabled then
 			local t = ThreeDAnimation.ticksToTime(tick)
 			local pos, rot = moverBodyPose(body, t)
+			if body.clampTravel then
+				pos = clampHorizontalTravel(body, pos)
+			end
 			local prevPos, prevRot = pos, rot
 			if tick > 0 then
 				prevPos, prevRot = moverBodyPose(body, ThreeDAnimation.ticksToTime(tick - 1))
+				if body.clampTravel then
+					prevPos = clampHorizontalTravel(body, prevPos)
+				end
 			end
 			body.pos = pos
 			body.rot = rot
