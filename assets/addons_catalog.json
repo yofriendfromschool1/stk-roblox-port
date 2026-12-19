@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T11:43:56Z",
+  "updatedAt": "2026-12-19T12:06:40Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -1242,7 +1242,7 @@
       "license": "/addons/2/spell-lab/license.json",
       "revision": 1,
       "modelAssetId": "123288109692493",
-      "iconAssetId": "128883821381939",
+      "iconAssetId": "98226543118324",
       "description": "A track with bumpers and teleporters avoid or hit"
     },
     {
