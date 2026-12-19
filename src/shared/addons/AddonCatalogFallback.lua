@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T23:10:21Z",
+	updatedAt = "2026-12-19T23:33:32Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -1148,7 +1148,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "104255379961477",
-			iconAssetId = "75129600632676",
+			iconAssetId = "130299849907388",
 			description = "Follow the numbers in the cubes on top of each road for lap count v4: track completely reworked",
 			revision = 4,
 		},
@@ -1280,7 +1280,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "102353392090086",
-			iconAssetId = "123462737733245",
+			iconAssetId = "120341308036452",
 			description = "V4: complete rework (except for the mountain on the loop)",
 			revision = 4,
 		},
