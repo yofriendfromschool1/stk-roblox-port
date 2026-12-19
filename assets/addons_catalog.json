@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T02:13:39Z",
+  "updatedAt": "2026-12-19T03:30:37Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -1143,7 +1143,7 @@
       "license": "CC0 + CC-BY-SA-4.0",
       "revision": 2,
       "modelAssetId": "131703984460997",
-      "iconAssetId": "94301889351249",
+      "iconAssetId": "139633509165648",
       "description": "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on."
     },
     {
@@ -1154,7 +1154,7 @@
       "license": "GPL",
       "revision": 1,
       "modelAssetId": "140499261384592",
-      "iconAssetId": "92681837080647",
+      "iconAssetId": "117314356287092",
       "description": "Jumps and shortcuts above the ice"
     },
     {
@@ -1176,7 +1176,7 @@
       "license": "CC-BY-SA-4.0",
       "revision": 1,
       "modelAssetId": "76164627595687",
-      "iconAssetId": "116604255537585",
+      "iconAssetId": "113990014290618",
       "description": ""
     },
     {
@@ -1187,7 +1187,7 @@
       "license": "CC-BY-4.0",
       "revision": 2,
       "modelAssetId": "111884749056403",
-      "iconAssetId": "103369149317961",
+      "iconAssetId": "139261219055627",
       "description": "A pink canyon"
     },
     {
@@ -1198,7 +1198,7 @@
       "license": "CC-BY-4.0",
       "revision": 5,
       "modelAssetId": "103346332334616",
-      "iconAssetId": "78974448603649",
+      "iconAssetId": "139206170011205",
       "description": "Driving on a pinball!?"
     },
     {
@@ -1220,7 +1220,7 @@
       "license": "GPL-2.0",
       "revision": 2,
       "modelAssetId": "131698178735607",
-      "iconAssetId": "90066774419867",
+      "iconAssetId": "85114689145764",
       "description": ""
     },
     {
@@ -1231,7 +1231,7 @@
       "license": "CC-BY-4.0 + CC-BY-3.0",
       "revision": 2,
       "modelAssetId": "137075114510290",
-      "iconAssetId": "97077045069572",
+      "iconAssetId": "118094498069766",
       "description": "This track has two paths, but a wall blocks one of them for a while and then it switches."
     },
     {
@@ -1242,7 +1242,7 @@
       "license": "CC-BY-4.0",
       "revision": 2,
       "modelAssetId": "80184538197197",
-      "iconAssetId": "114730518794450",
+      "iconAssetId": "88835916951396",
       "description": ""
     },
     {

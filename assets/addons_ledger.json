@@ -1542,16 +1542,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "131703984460997",
-      "iconAssetId": "94301889351249",
+      "iconAssetId": "139633509165648",
       "status": "published",
-      "updatedAt": "2026-12-16T19:46:30Z",
+      "updatedAt": "2026-12-19T03:23:24Z",
       "meta": {
         "name": "The Valley of Liquorice",
         "designer": "Modanung, RX1, Rob Tuytel, yd & Speedsound",
         "license": "CC0 + CC-BY-SA-4.0",
         "description": "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_tiny",
@@ -1607,16 +1606,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "140499261384592",
-      "iconAssetId": "92681837080647",
+      "iconAssetId": "117314356287092",
       "status": "published",
-      "updatedAt": "2026-12-13T21:52:29Z",
+      "updatedAt": "2026-12-19T03:24:24Z",
       "meta": {
         "name": "USC19",
         "designer": "skindoormimiz",
         "license": "GPL",
         "description": "Jumps and shortcuts above the ice"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_usc74",
@@ -1640,16 +1638,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "76164627595687",
-      "iconAssetId": "116604255537585",
+      "iconAssetId": "113990014290618",
       "status": "published",
-      "updatedAt": "2026-12-13T21:53:34Z",
+      "updatedAt": "2026-12-19T03:24:44Z",
       "meta": {
         "name": "Valles Marineris",
         "designer": "Everythingiscute",
         "license": "CC-BY-SA-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_velstoo",
@@ -1657,16 +1654,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "111884749056403",
-      "iconAssetId": "103369149317961",
+      "iconAssetId": "139261219055627",
       "status": "published",
-      "updatedAt": "2026-12-16T19:47:53Z",
+      "updatedAt": "2026-12-19T03:25:25Z",
       "meta": {
         "name": "Velstoo",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A pink canyon"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_violinist_fox",
@@ -1690,16 +1686,15 @@
       "type": "track",
       "revision": 5,
       "modelAssetId": "103346332334616",
-      "iconAssetId": "78974448603649",
+      "iconAssetId": "139206170011205",
       "status": "published",
-      "updatedAt": "2026-12-12T08:34:34Z",
+      "updatedAt": "2026-12-19T03:26:30Z",
       "meta": {
         "name": "Waphin",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Driving on a pinball!?"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_what_a_great_game",
@@ -1723,16 +1718,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "131698178735607",
-      "iconAssetId": "90066774419867",
+      "iconAssetId": "85114689145764",
       "status": "published",
-      "updatedAt": "2026-12-16T19:53:00Z",
+      "updatedAt": "2026-12-19T03:28:32Z",
       "meta": {
         "name": "Whip Cliff",
         "designer": "skindoormimiz",
         "license": "GPL-2.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_xenia",
@@ -1772,16 +1766,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "137075114510290",
-      "iconAssetId": "97077045069572",
+      "iconAssetId": "118094498069766",
       "status": "published",
-      "updatedAt": "2026-12-16T19:56:12Z",
+      "updatedAt": "2026-12-19T03:29:54Z",
       "meta": {
         "name": "Xuniav",
         "designer": "skindoormimiz & 동영 김",
         "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": "This track has two paths, but a wall blocks one of them for a while and then it switches."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_yenbas",
@@ -1789,16 +1782,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "80184538197197",
-      "iconAssetId": "114730518794450",
+      "iconAssetId": "88835916951396",
       "status": "published",
-      "updatedAt": "2026-12-16T19:57:37Z",
+      "updatedAt": "2026-12-19T03:30:37Z",
       "meta": {
         "name": "Yenbas",
         "designer": "skindoormimiz & MintoDog",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_yes_i_m_serious",
