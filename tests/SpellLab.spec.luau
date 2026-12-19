@@ -258,6 +258,19 @@ local tests = {
 		end,
 	},
 	{
+		name = "a warp never touches lap or checkpoint progress, so it cannot count a lap or rewind one",
+		fn = function()
+			local world = TrackObjectWorld.create({ warperSpec() })
+			local kart = kartAt(130.96 + 2.0, 113.0, -161.14)
+			kart.race.lap = 1
+			kart.race.nextCheckpoint = 3
+			local events = TrackObjectWorld.collideKart(world, kart, 0)
+			assertTrue(#events >= 1 and events[1].effect == "teleport", "the kart is warped")
+			assertTrue(kart.race.lap == 1, "lap unchanged")
+			assertTrue(kart.race.nextCheckpoint == 3, "next checkpoint unchanged")
+		end,
+	},
+	{
 		name = "karts held on the grid during the countdown are not warped",
 		fn = function()
 			local world = TrackObjectWorld.create({ warperSpec() })
