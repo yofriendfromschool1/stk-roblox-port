@@ -3232,6 +3232,26 @@ class SpellLabRampPrisms(unittest.TestCase):
         self.assertTrue(a._is_spell_lab_band("stkflag_yellowcheckboard_a.png", {}))
         self.assertFalse(a._is_spell_lab_band("sl_floorc.jpg", {"hasGravity": True}))
 
+    def test_floor_prisms_overlap_their_neighbours_by_the_seam_amount(self) -> None:
+        from tools.stk2rbx import collision_prisms as cp
+
+        slab = self._slab()
+
+        def footprint(prisms: list) -> tuple:
+            xs = [p["verts"][i] + p["center"][0] for p in prisms for i in range(0, len(p["verts"]), 3)]
+            return min(xs), max(xs)
+
+        plain = footprint(cp.convex_prisms(slab))
+        grown = footprint(cp.convex_prisms(slab, seam_overlap=0.03))
+        self.assertAlmostEqual(plain[0] - grown[0], 0.03, places=2)
+        self.assertAlmostEqual(grown[1] - plain[1], 0.03, places=2)
+        self.assertEqual(
+            [tuple(round(c, 3) for c in p) for p in cp._offset_polygon([(0, 0), (2, 0), (2, 1), (0, 1)], 0.5)],
+            [(-0.5, -0.5), (2.5, -0.5), (2.5, 1.5), (-0.5, 1.5)],
+        )
+        self.assertEqual(a.ADDON_PRISM_SEAM_OVERLAP.get("spell-lab"), 0.03)
+        self.assertIsNone(a.ADDON_PRISM_SEAM_OVERLAP.get("some-other-track"))
+
 
 if __name__ == "__main__":
     unittest.main()
