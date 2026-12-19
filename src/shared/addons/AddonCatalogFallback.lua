@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T13:46:16Z",
+	updatedAt = "2026-12-19T18:36:17Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -559,6 +559,17 @@ return {
 			revision = 1,
 		},
 		{
+			id = "addon_miss_clown",
+			type = "kart",
+			name = "Miss Clown",
+			designer = "Mtgames",
+			license = "/addons/1/miss-clown/license.json",
+			modelAssetId = "75841885117943",
+			iconAssetId = "111785668824303",
+			description = "Miss Clown is Bea's lanky, clumsy best friend who is the kindest lady you will ever meet.",
+			revision = 2,
+		},
+		{
 			id = "addon_mr_iceblock_revamp",
 			type = "kart",
 			name = "Mr. IceBlock Revamp",
@@ -710,6 +721,17 @@ return {
 			modelAssetId = "135130839919501",
 			iconAssetId = "135728892371048",
 			description = "Ever wanted to play as a black hole? Now you can.\r\nIt's kawaii as well.",
+			revision = 1,
+		},
+		{
+			id = "addon_the_black_hole_big",
+			type = "kart",
+			name = "The Black Hole [Big]",
+			designer = "derberg",
+			license = "/addons/1/the-black-hole--big-/license.json",
+			modelAssetId = "95241114847338",
+			iconAssetId = "102558335168052",
+			description = "Ever wanted to play as a big black hole? Now you can. Keep in mind that it is big. Might not work so well on some tracks.",
 			revision = 1,
 		},
 		{
@@ -977,6 +999,17 @@ return {
 			revision = 1,
 		},
 		{
+			id = "addon_wood_ramp_soccer_1",
+			type = "soccer",
+			name = "Wood ramp soccer",
+			designer = "Felix.STK",
+			license = "/addons/2/wood-ramp-soccer_1/license.json",
+			modelAssetId = "140138995538104",
+			iconAssetId = "119456820238536",
+			description = "A classic soccer field with wooden ramps V2: fixed invisible wall and added better image",
+			revision = 3,
+		},
+		{
 			id = "addon_a_race_in_the_sky",
 			type = "track",
 			name = "A Race in the Sky",
@@ -1208,6 +1241,17 @@ return {
 			revision = 3,
 		},
 		{
+			id = "addon_metal_island_2",
+			type = "track",
+			name = "Metal Island 2",
+			designer = "P1ngvin",
+			license = "/addons/2/metal-island-2/license.json",
+			modelAssetId = "117579471265152",
+			iconAssetId = "114053800425135",
+			description = "rusty and rainy island ",
+			revision = 1,
+		},
+		{
 			id = "addon_negative_land",
 			type = "track",
 			name = "Negative Land",
@@ -1217,6 +1261,17 @@ return {
 			iconAssetId = "130837902603737",
 			description = "Race in multiple paths and in a half pipe bridge, but all the colors are inverted!",
 			revision = 3,
+		},
+		{
+			id = "addon_night_megapolis",
+			type = "track",
+			name = "Night Megapolis",
+			designer = "P1ngvin & Nomagno",
+			license = "/addons/2/night-megapolis/license.json",
+			modelAssetId = "71702648879415",
+			iconAssetId = "100954344052375",
+			description = "",
+			revision = 2,
 		},
 		{
 			id = "addon_quiet_breeze",
@@ -1436,6 +1491,17 @@ return {
 			modelAssetId = "76164627595687",
 			iconAssetId = "113990014290618",
 			description = "",
+			revision = 1,
+		},
+		{
+			id = "addon_valley",
+			type = "track",
+			name = "Valley",
+			designer = "Matthou & Dj-Helium",
+			license = "/addons/2/valley/license.json",
+			modelAssetId = "131516166986651",
+			iconAssetId = "98559356067394",
+			description = "a calm valley with a beautiful waterfall",
 			revision = 1,
 		},
 		{

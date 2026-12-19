@@ -1233,6 +1233,22 @@
       }
     },
     {
+      "addonId": "addon_metal_island_2",
+      "upstreamId": "metal-island-2",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "117579471265152",
+      "iconAssetId": "114053800425135",
+      "status": "published",
+      "updatedAt": "2026-12-19T18:30:31Z",
+      "meta": {
+        "name": "Metal Island 2",
+        "designer": "P1ngvin",
+        "license": "/addons/2/metal-island-2/license.json",
+        "description": "rusty and rainy island "
+      }
+    },
+    {
       "addonId": "addon_millennial_stones",
       "upstreamId": "millennial-stones",
       "type": "arena",
@@ -1281,6 +1297,22 @@
       }
     },
     {
+      "addonId": "addon_miss_clown",
+      "upstreamId": "miss-clown",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "75841885117943",
+      "iconAssetId": "111785668824303",
+      "status": "published",
+      "updatedAt": "2026-12-19T18:28:15Z",
+      "meta": {
+        "name": "Miss Clown",
+        "designer": "Mtgames",
+        "license": "/addons/1/miss-clown/license.json",
+        "description": "Miss Clown is Bea's lanky, clumsy best friend who is the kindest lady you will ever meet."
+      }
+    },
+    {
       "addonId": "addon_mr_iceblock_revamp",
       "upstreamId": "mr--iceblock-revamp",
       "type": "kart",
@@ -1326,6 +1358,22 @@
         "designer": "Xue The Best Hovercraft Racer",
         "license": "GPL",
         "description": "It's Just a Xue but Inverted colors\r\nJust like a Negative tux"
+      }
+    },
+    {
+      "addonId": "addon_night_megapolis",
+      "upstreamId": "night-megapolis",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "71702648879415",
+      "iconAssetId": "100954344052375",
+      "status": "published",
+      "updatedAt": "2026-12-19T18:32:43Z",
+      "meta": {
+        "name": "Night Megapolis",
+        "designer": "P1ngvin & Nomagno",
+        "license": "/addons/2/night-megapolis/license.json",
+        "description": ""
       }
     },
     {
@@ -1873,6 +1921,22 @@
       }
     },
     {
+      "addonId": "addon_the_black_hole_big",
+      "upstreamId": "the-black-hole--big-",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "95241114847338",
+      "iconAssetId": "102558335168052",
+      "status": "published",
+      "updatedAt": "2026-12-19T18:28:26Z",
+      "meta": {
+        "name": "The Black Hole [Big]",
+        "designer": "derberg",
+        "license": "/addons/1/the-black-hole--big-/license.json",
+        "description": "Ever wanted to play as a big black hole? Now you can. Keep in mind that it is big. Might not work so well on some tracks."
+      }
+    },
+    {
       "addonId": "addon_the_valley_of_liquorice",
       "upstreamId": "the-valley-of-liquorice",
       "type": "track",
@@ -2001,6 +2065,22 @@
       }
     },
     {
+      "addonId": "addon_valley",
+      "upstreamId": "valley",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "131516166986651",
+      "iconAssetId": "98559356067394",
+      "status": "published",
+      "updatedAt": "2026-12-19T18:35:15Z",
+      "meta": {
+        "name": "Valley",
+        "designer": "Matthou & Dj-Helium",
+        "license": "/addons/2/valley/license.json",
+        "description": "a calm valley with a beautiful waterfall"
+      }
+    },
+    {
       "addonId": "addon_velstoo",
       "upstreamId": "velstoo",
       "type": "track",
@@ -2078,6 +2158,22 @@
         "designer": "skindoormimiz",
         "license": "GPL-2.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_wood_ramp_soccer_1",
+      "upstreamId": "wood-ramp-soccer_1",
+      "type": "soccer",
+      "revision": 3,
+      "modelAssetId": "140138995538104",
+      "iconAssetId": "119456820238536",
+      "status": "published",
+      "updatedAt": "2026-12-19T18:36:17Z",
+      "meta": {
+        "name": "Wood ramp soccer",
+        "designer": "Felix.STK",
+        "license": "/addons/2/wood-ramp-soccer_1/license.json",
+        "description": "A classic soccer field with wooden ramps V2: fixed invisible wall and added better image"
       }
     },
     {
