@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T12:06:40Z",
+	updatedAt = "2026-12-19T12:18:49Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -1247,7 +1247,7 @@ return {
 			designer = "skindoormimiz & bbandrage",
 			license = "/addons/2/spell-lab/license.json",
 			modelAssetId = "123288109692493",
-			iconAssetId = "98226543118324",
+			iconAssetId = "103062001537002",
 			description = "A track with bumpers and teleporters avoid or hit",
 			revision = 1,
 		},
