@@ -103,6 +103,23 @@ def is_omitted_submesh(sub: SpmSubmeshGeom, keep_untextured: bool) -> bool:
     return is_omitted_texture(sub.texture_1)
 
 
+# A wheel model is centred on its own origin and is about a quarter of a metre across. An author's leftover object far
+# beyond that (earthglider's wheel file carries a 2 m cube 7.4 km away) is never visible in STK (the camera far plane
+# culls it) but would stretch the wheel's bounds, radius and spin pivot. Any submesh further than this from the wheel
+# origin is a stray. Roblox-side guard only: STK has no equivalent check (src/karts/kart_model.cpp wheel loading).
+WHEEL_STRAY_DISTANCE_M = 25.0
+
+
+def is_stray_wheel_submesh(sub: SpmSubmeshGeom) -> bool:
+    """True when the whole submesh lies further than WHEEL_STRAY_DISTANCE_M from the wheel model's origin."""
+    lo, hi = sub.bbox_min_stk, sub.bbox_max_stk
+    nearest_sq = 0.0
+    for axis in range(3):
+        gap = max(lo[axis], -hi[axis], 0.0) if lo[axis] > 0.0 or hi[axis] < 0.0 else 0.0
+        nearest_sq += gap * gap
+    return nearest_sq > WHEEL_STRAY_DISTANCE_M * WHEEL_STRAY_DISTANCE_M
+
+
 def convert_kart_submesh(sub: SpmSubmeshGeom, keep_untextured: bool) -> RbxSubmeshGeom:
     """`convert_submesh_to_rbx` plus the vertex colours of a kept untextured submesh.
 
@@ -1685,6 +1702,8 @@ def convert_kart(
                 sp_m["texture_1"] = sub.texture_1
                 if chunk.colors is not None:
                     sp_m["vertex_colors"] = True  # painted into the glb (COLOR_0)
+                    if all(c == (255, 255, 255) for c in chunk.colors):
+                        sp_m["vertex_colors_uniform_white"] = True  # STK's plain `unicolor_white` body, nothing painted
                 elif id(sub) in vcolor_rgb_of:
                     sp_m["vertex_color_rgb"] = vcolor_rgb_of[id(sub)]
                 treatment = kart_part_treatment(
@@ -1734,7 +1753,7 @@ def convert_kart(
         w_subs = [
             convert_kart_submesh(s, keep_untextured)
             for s in w_spm.submeshes
-            if not is_omitted_submesh(s, keep_untextured)
+            if not is_omitted_submesh(s, keep_untextured) and not is_stray_wheel_submesh(s)
         ]
         for sub in w_subs:
             verify_submesh_outward_winding(sub)

@@ -74,7 +74,13 @@ SKY_COLOR_FILE = "skycolor_cc0.png"
 SKY_COLOR_SIZE = 16
 # Add-ons whose lap line a kart can clear by more than STK's 4 m (check_line.cpp:L90): the upward reach in metres of
 # their lap line. STK counts a lap from the driveline quad (5 m above), our port from the line (divergences.md).
-ADDON_LAP_OVER_HEIGHT_M = {"sand-playground": 20.0}
+ADDON_LAP_OVER_HEIGHT_M = {
+    "sand-playground": 20.0,
+    # quiet-breeze: the elevated shortcut (driveline branch quads 288 -> 305) runs 10.6 m over the last stretch and drops
+    # off a cliff at x = 2.5, so a kart crosses the lap line (x = 15.4) still 5 to 10 m up. STK counts that lap from the
+    # kart's distance down the track (check_lap.cpp:L61-L79), our line needs it inside the window.
+    "quiet-breeze": 12.0,
+}
 # fan's "fans" are an invisible box (`Air`, air.spm) bouncing under two grates over 3 m pits. Smooth airflow over the
 # same two footprints replaces it (divergences.md). Metres, STK axes: (x, y, z) centre and half extents,
 # upward acceleration and the rise speed it stops at.
@@ -145,6 +151,7 @@ UNGRANTED_STOCK_SUBSTITUTES: dict[str, tuple[str, str, int, tuple[int, int, int]
     "stk_futureyellowbox_a.png": ("yellowbox_substitute_cc0.png", "panel_yellow", 84, (214, 178, 44)),
 }
 WOOD_SUBSTITUTE_NAME = "wood_substitute_cc0.png"
+UNICOLOR_WHITE_RGB = (204, 204, 204)  # albedo of an unpainted, untextured add-on kart body (STK `unicolor_white`)
 FLAT_FALLBACK_RGB = (150, 146, 138)  # tint of a surface whose stock texture was never uploaded (no clay-white)
 DATASTORE_NAME = "OpenKart_AddonCatalog_v1"
 DATASTORE_ENTRY = "catalog"
@@ -801,8 +808,18 @@ def apply_slope_grip(
 # decomposition of whole chunks fills their hollows: it stood up to 2 m into pipe-arena's tubes, sealed the mouth of
 # gogi-kavaro's tube ramp and put a 1.4 m invisible hump at the top of its centre ramp. Each entry says which chunks,
 # given the material's name and its flags.
+# The road and everything it is built into: the start platform's rocks stood 0.7 above the road under the same hulls.
+VALLEY_PRISM_MATERIALS = frozenset(
+    {"stk_road_dirt.jpg", "stktex_generic_rockA.png", "stktex_generic_earth_a.png", "racetrack_grass.jpg"}
+)
 ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
+    # Path 2's honeycomb tube (`marsroad_blue`, has-gravity): whole-chunk hulls of its U-shaped floor and curved walls
+    # filled the tube from the entrance on, so the kart stopped dead at (65, 0, -1) (docs/divergences.md, 2026-12-19).
+    "four-paths": lambda key, flags: bool(flags.get("hasGravity")),
+    # The dirt road is a shallow trough (centre 5.34, outer edges 6.35): whole-chunk hulls bridged the rims and stood
+    # 0.3 to 1.0 above the surface, so a kart stopped dead at (59, 6, 139) and bumped along the rest of the road.
+    "valley": lambda key, flags: key in VALLEY_PRISM_MATERIALS,
     # Only its zipper slabs: whole-chunk collision left their 3 to 5 cm end faces exposed to the wheel rays
     # (ADDON_PRISM_DROP_ZIPPER_CAPS). The road keeps whole chunks except where the corridor rule splits them.
     "spell-lab": lambda key, flags: _is_spell_lab_band(key, flags),
@@ -1330,7 +1347,7 @@ def _walk_group(chk: dict[str, Any]) -> int:
 def _walk_crosses(old: tuple[float, float, float], new: tuple[float, float, float], chk: dict[str, Any]) -> bool:
     p1, p2 = chk["p1"], chk["p2"]
     lo = min(p1["y"], p2["y"]) - LAP_WALK_UNDER_M
-    hi = max(p1["y"], p2["y"]) + LAP_WALK_OVER_M
+    hi = max(p1["y"], p2["y"]) + float(chk.get("overHeight", LAP_WALK_OVER_M))
     if (old[1] < lo and new[1] < lo) or (old[1] > hi and new[1] > hi):
         return False
 
@@ -2083,6 +2100,10 @@ def _kart_visuals(
             texture, bundled, base_id = _resolve_unbundled_substitute(texture, root, base_ids, res)
         if base_id:
             attrs["TextureImageId"] = base_id
+        elif entry.get("vertex_colors_uniform_white"):
+            # STK's plain `unicolor_white` body: nothing is painted, so it is a flat tint, and a full-white albedo
+            # blows out under the Roblox sun (docs/divergences.md, 2026-12-19).
+            attrs["FlatR"], attrs["FlatG"], attrs["FlatB"] = UNICOLOR_WHITE_RGB
         elif entry.get("vertex_colors"):
             attrs["VertexColors"] = True  # the mesh carries its own colours: white leaves them as painted
             attrs["FlatR"] = attrs["FlatG"] = attrs["FlatB"] = 255

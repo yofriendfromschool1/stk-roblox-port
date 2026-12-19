@@ -555,7 +555,11 @@ class KartAddonConversion(unittest.TestCase):
             self.assertTrue(res.ok, res.error)
             painted = {v["name"]: v for v in res.visuals if v["attrs"].get("VertexColors")}
             wheels = ("WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight")
-            self.assertEqual(sorted(painted), sorted(["Body_1", "Body_2", *(f"{w}_p1" for w in wheels)]))
+            # Body_2 is plain white (nothing painted): a flat tint instead (a.UNICOLOR_WHITE_RGB), not VertexColors.
+            self.assertEqual(sorted(painted), sorted(["Body_1", *(f"{w}_p1" for w in wheels)]))
+            plain = next(v for v in res.visuals if v["name"] == "Body_2")
+            self.assertEqual([plain["attrs"][f"Flat{c}"] for c in "RGB"], list(a.UNICOLOR_WHITE_RGB))
+            self.assertNotIn("VertexColors", plain["attrs"])
             for v in painted.values():
                 self.assertEqual(v["texture"], "")
                 self.assertEqual([v["attrs"][f"Flat{c}"] for c in "RGB"], [255, 255, 255])

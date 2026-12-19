@@ -1,0 +1,329 @@
+# tools/stk2rbx/test_wave10_map_fixes.py
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Regression tests for the Wave 10 add-on fixes: cz45-dustyrally, earthglider, four-paths, quiet-breeze, valley.
+
+The synthetic tests run anywhere. The `*_archive` ones convert the real upstream zip when it is cached under
+build/wave10_preview/_zips (the dry-run cache) and skip otherwise.
+"""
+
+from __future__ import annotations
+
+import math
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from typing import Any, Optional
+
+from tools.stk2rbx import addon_sync as a
+from tools.stk2rbx.collision_prisms import convex_prisms
+from tools.stk2rbx.kart_emit import SpmSubmeshGeom, is_stray_wheel_submesh
+from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
+from tools.stk2rbx.track_environment import parse_environment
+
+REPO = Path(__file__).resolve().parents[2]
+ZIPS = REPO / "build" / "wave10_preview" / "_zips"
+
+
+def cached_zip(upstream_id: str) -> Optional[Path]:
+    path = ZIPS / f"{upstream_id}.zip"
+    return path if path.is_file() else None
+
+
+def convert_cached(upstream_id: str, kind: str) -> a.ConversionResult:
+    zpath = cached_zip(upstream_id)
+    if zpath is None:
+        raise unittest.SkipTest(f"{upstream_id}.zip is not in the dry-run cache")
+    feed = {
+        e.id: e
+        for p in (REPO / "assets" / "online_assets_snapshot.xml",)
+        if p.is_file()
+        for e in a.parse_online_assets_xml(p.read_text(encoding="utf-8", errors="replace"))
+    }
+    addon = feed.get(upstream_id)
+    if addon is None:
+        raise unittest.SkipTest(f"{upstream_id} is not in the add-on feed snapshot")
+    work = Path(tempfile.mkdtemp(prefix=f"wave10_{upstream_id}_"))
+    return a.convert_addon_zip(zpath, addon, work, REPO)
+
+
+# --- cz45-dustyrally ---------------------------------------------------------------------------------------------
+
+DUSTY_SCENE = """<?xml version="1.0" encoding="utf-8"?>
+<scene>
+  <track model="czdusvalral_track.spm" x="0" y="0" z="0"/>
+  <sun  fog="true" fog-color="255 151 106" fog-max="1.0" fog-start="32.00" fog-end="75.00" xyz="188.93 126.48 142.44" sun-specular="255 255 255" sun-diffuse="255 255 255" ambient="64 64 64"/>
+  <sky-color rgb="255 110 48"/>
+  <sky-box texture="sbtop.png sbbottom.png sbright.png sbleft.png sbback.png sbfront.png" />
+  <camera far="200.0"/>
+</scene>
+"""
+
+
+class DustyRallyTests(unittest.TestCase):
+    def test_scene_lighting_matches_upstream_values(self) -> None:
+        """scene.xml: warm fog, orange sky colour, 64/255 ambient (src/tracks/track.cpp sun handling)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = Path(tmp) / "scene.xml"
+            scene.write_text(DUSTY_SCENE, encoding="utf-8")
+            env = parse_environment(scene, True)
+        self.assertEqual(env["ambient"], [64, 64, 64])
+        self.assertEqual(env["fog"]["color"], [255, 151, 106])
+        self.assertEqual((env["fog"]["startM"], env["fog"]["endM"]), (32.0, 75.0))
+        self.assertEqual(env["skyColor"], [255, 110, 48])
+        self.assertEqual(set(env["skyBoxFiles"]), {"top", "bottom", "front", "back", "left", "right"})
+        self.assertEqual(env["sunPosition"][2], -142.44, "STK z is Roblox -z")
+
+    def test_dusty_rally_archive_bundles_every_texture_and_the_sky(self) -> None:
+        res = convert_cached("cz45-dustyrally", "track")
+        self.assertTrue(res.ok, res.error)
+        names = {Path(t).name for t in res.textures}
+        self.assertTrue({"dune_terrain.png", "road_base.png"} <= names, "both surface textures are uploaded")
+        faces = {f["file"] for f in (res.sky_faces or {}).values()}
+        self.assertEqual(faces, {"sbtop.png", "sbbottom.png", "sbright.png", "sbleft.png", "sbback.png", "sbfront.png"})
+        for v in res.visuals:
+            attrs = v["attrs"]
+            self.assertTrue(v["texture"], f"{v['name']} must be textured, not flat grey")
+            self.assertNotIn("FlatR", attrs)
+            self.assertNotIn("VertexColors", attrs, "the mesh has no vertex colours to multiply the texture by")
+        env = res.metadata["trackData"]["environment"]
+        self.assertEqual(env["skyColor"], [255, 110, 48])
+        self.assertEqual(env["fog"]["color"], [255, 151, 106])
+
+
+# --- earthglider -------------------------------------------------------------------------------------------------
+
+
+def _geom(lo: tuple[float, float, float], hi: tuple[float, float, float]) -> SpmSubmeshGeom:
+    return SpmSubmeshGeom(
+        submesh_index=0, material_id=0, texture_1="", texture_2="", positions_stk=[lo, hi], normals_stk=[],
+        uv1=[], indices_stk=[], bbox_min_stk=lo, bbox_max_stk=hi,
+    )
+
+
+def build_glider_zip(path: Path) -> None:
+    """A one-wheel kart like earthglider: untextured white body, and a wheel file with a 2 m cube 7.4 km away."""
+    with tempfile.TemporaryDirectory() as tmp:
+        kdir = Path(tmp) / "glider"
+        kdir.mkdir()
+        (kdir / "kart.xml").write_text(
+            '<kart name="glider" version="3" model-file="glider.spm" type="heavy" icon-file="icon.png">'
+            '<wheels><front-right position="0.0 0.35 0.54" model="wheel.spm"/></wheels></kart>',
+            encoding="utf-8",
+        )
+        body_v, body_i = build_box_geometry((0.0, 0.4, 0.0), (0.3, 0.5, 1.1), (0.0, 0.0, 0.0))
+        write_spmn(kdir / "glider.spm", [SpmSubmesh("", body_v, body_i)])
+        near_v, near_i = build_box_geometry((0.0, 0.0, 0.0), (0.2, 0.15, 0.22), (0.0, 0.0, 0.0))
+        far_v, far_i = build_box_geometry((0.0, 0.0, 7371.0), (2.0, 2.0, 2.0), (0.0, 0.0, 0.0))
+        write_spmn(kdir / "wheel.spm", [SpmSubmesh("", far_v, far_i), SpmSubmesh("wheel.png", near_v, near_i)])
+        for tex in ("wheel.png", "icon.png"):
+            (kdir / tex).write_bytes(b"\x89PNG\r\n\x1a\n")
+        with zipfile.ZipFile(path, "w") as zf:
+            for f in kdir.rglob("*"):
+                if f.is_file():
+                    zf.write(f, f"glider/{f.relative_to(kdir).as_posix()}")
+
+
+GLIDER_FEED = """<?xml version="1.0"?>
+<assets version="1" mtime="1" frequency="0">
+  <kart id="glider" name="Glider" file="https://example.invalid/k.zip" designer="Kay" revision="1"
+        format="3" status="257" license="GPL-3.0" icon="https://example.invalid/i.png"/>
+</assets>
+"""
+
+
+class EarthgliderTests(unittest.TestCase):
+    def test_stray_wheel_submesh_is_recognised_by_distance(self) -> None:
+        self.assertTrue(is_stray_wheel_submesh(_geom((-1.0, -1.0, 7370.1), (1.0, 1.0, 7372.1))))
+        self.assertTrue(is_stray_wheel_submesh(_geom((-90.0, 0.0, 0.0), (-60.0, 1.0, 1.0))))
+        self.assertFalse(is_stray_wheel_submesh(_geom((-0.11, -0.07, -0.11), (0.11, 0.07, 0.1))))
+        self.assertFalse(is_stray_wheel_submesh(_geom((-30.0, -1.0, -1.0), (30.0, 1.0, 1.0))), "straddles the origin")
+
+    def test_a_far_off_wheel_object_no_longer_moves_the_wheel(self) -> None:
+        addon = a.parse_online_assets_xml(GLIDER_FEED)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_glider_zip(zpath)
+            res = a.convert_addon_zip(zpath, addon, Path(tmp) / "work", REPO)
+        self.assertTrue(res.ok, res.error)
+        wheels = [v for v in res.visuals if v["attrs"].get("KartRole") == "wheel"]
+        self.assertEqual([w["name"] for w in wheels], ["WheelFrontRight"], "no `_p1` piece for the stray cube")
+        wheel = wheels[0]
+        self.assertLess(wheel["attrs"]["WheelRadiusStuds"], 0.5, "radius from the real wheel, not the 2 m cube")
+        self.assertLess(max(abs(c) for c in wheel["size"]), 1.0)
+        self.assertLess(abs(wheel["attrs"]["LocalPosZ"]), 2.0, "the wheel stays beside the chassis")
+        self.assertNotIn("WheelOffsetZ", wheel["attrs"], "a single piece spins about its own centre")
+
+    def test_unpainted_white_body_is_a_flat_tint_not_full_white(self) -> None:
+        addon = a.parse_online_assets_xml(GLIDER_FEED)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_glider_zip(zpath)
+            res = a.convert_addon_zip(zpath, addon, Path(tmp) / "work", REPO)
+        body = next(v for v in res.visuals if v["attrs"].get("KartRole") == "body")
+        rgb = (body["attrs"]["FlatR"], body["attrs"]["FlatG"], body["attrs"]["FlatB"])
+        self.assertEqual(rgb, a.UNICOLOR_WHITE_RGB)
+        self.assertLess(max(rgb), 255, "full-white albedo blows out under the Roblox sun")
+        self.assertNotIn("VertexColors", body["attrs"], "nothing is painted: the tint is applied as a flat colour")
+
+    def test_earthglider_archive_has_one_small_wheel_and_a_grey_body(self) -> None:
+        res = convert_cached("earthglider", "kart")
+        self.assertTrue(res.ok, res.error)
+        wheels = [v for v in res.visuals if v["attrs"].get("KartRole") == "wheel"]
+        self.assertEqual(len(wheels), 1)
+        self.assertLess(wheels[0]["attrs"]["WheelRadiusStuds"], 0.2)
+        self.assertLess(max(wheels[0]["size"]), 0.5)
+        chassis = res.metadata["kartData"]["chassis"]["size"]
+        self.assertLess(max(chassis), 2.0)
+        white = [v for v in res.visuals if v["attrs"].get("KartRole") == "body" and "FlatR" in v["attrs"]]
+        self.assertTrue(white and all(v["attrs"]["FlatR"] < 255 for v in white))
+
+
+# --- four-paths / valley: exact prisms -----------------------------------------------------------------------------
+
+
+def trough_chunk(material: str) -> dict[str, Any]:
+    """A shallow trough (floor y 0 over x -5..5, rims y 1 at x +-9), all faces up: its convex hull is a 1 m high slab."""
+    verts = [
+        -9.0, 1.0, -3.0, -5.0, 0.0, -3.0, 5.0, 0.0, -3.0, 9.0, 1.0, -3.0,
+        -9.0, 1.0, 3.0, -5.0, 0.0, 3.0, 5.0, 0.0, 3.0, 9.0, 1.0, 3.0,
+    ]
+    tris: list[int] = []
+    for col in range(3):  # three strips, each a quad = two triangles, wound counter-clockwise seen from above
+        a0, a1, b0, b1 = 1 + col, 2 + col, 5 + col, 6 + col
+        tris += [a0, b0, a1, a1, b0, b1]
+    return {"material": material, "materialStem": "m", "center": [0.0, 0.0, 0.0], "verts": verts, "tris": tris}
+
+
+def highest_floor_under(chunks: list[dict[str, Any]], x: float, z: float, y_from: float = 5.0) -> Optional[float]:
+    from tools.stk2rbx.track_emit import _raycast_down_stk
+
+    tris = []
+    for ch in chunks:
+        cx, cy, cz = ch["center"]
+        v, t = ch["verts"], ch["tris"]
+        pts = [(cx + v[i], cy + v[i + 1], -(cz + v[i + 2])) for i in range(0, len(v), 3)]  # chunk z is -STK z
+        tris += [(pts[t[k] - 1], pts[t[k + 1] - 1], pts[t[k + 2] - 1], "m") for k in range(0, len(t), 3)]
+    hit = _raycast_down_stk(x, y_from, -z, tris)
+    return None if hit is None else hit[0]
+
+
+def flatness(chunk: dict[str, Any]) -> float:
+    """Thickness of `chunk` (metres) measured across its largest triangle: a flat prism is thin, a bent hull is not."""
+    v, t = chunk["verts"], chunk["tris"]
+    best_area, best_n = -1.0, (0.0, 1.0, 0.0)
+    for k in range(0, len(t), 3):
+        p = [tuple(v[3 * (i - 1) : 3 * i]) for i in t[k : k + 3]]
+        u = [p[1][c] - p[0][c] for c in range(3)]
+        w = [p[2][c] - p[0][c] for c in range(3)]
+        n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+        area = math.sqrt(sum(c * c for c in n))
+        if area > best_area and area > 0.0:
+            best_area, best_n = area, tuple(c / area for c in n)
+    proj = [sum(v[i + c] * best_n[c] for c in range(3)) for i in range(0, len(v), 3)]
+    return max(proj) - min(proj)
+
+
+class PrismCollisionTests(unittest.TestCase):
+    def test_registration(self) -> None:
+        self.assertTrue(a.ADDON_PRISM_COLLISION["four-paths"]("marsroad_blue.jpg", {"hasGravity": True}))
+        self.assertFalse(a.ADDON_PRISM_COLLISION["four-paths"]("road.jpg", {}), "only path 2's has-gravity tube")
+        valley = a.ADDON_PRISM_COLLISION["valley"]
+        self.assertTrue(valley("stk_road_dirt.jpg", {}))
+        self.assertFalse(valley("grass2.jpg", {}), "terrain keeps whole chunks")
+
+    def test_trough_chunk_is_split_into_flat_prisms_that_leave_the_floor_open(self) -> None:
+        for addon_id, material, flags in (
+            ("four-paths", "marsroad_blue.jpg", {"hasGravity": True}),
+            ("valley", "stk_road_dirt.jpg", {}),
+        ):
+            with self.subTest(addon=addon_id):
+                chunk = trough_chunk(material)
+                out = a.split_curved_collision(addon_id, [chunk], {material.lower(): flags})
+                self.assertGreater(len(out), 1, "one prism per flat patch")
+                for prism in out:
+                    self.assertLess(flatness(prism), 0.2, "every collision piece is a thin flat slab")
+                # A whole-chunk hull would bridge the rims and stand 1 m over the floor: the prisms stay at the surface.
+                for x in (-3.0, 0.0, 3.0):
+                    top = highest_floor_under(out, x, 0.0)
+                    self.assertIsNotNone(top)
+                    self.assertLess(top, 0.15, f"floor under x={x}")
+
+    def test_other_add_ons_keep_whole_chunks(self) -> None:
+        chunk = trough_chunk("marsroad_blue.jpg")
+        out = a.split_curved_collision("some-other-track", [chunk], {"marsroad_blue.jpg": {"hasGravity": True}})
+        self.assertEqual(len(out), 1)
+
+    def test_convex_prisms_front_face_is_the_source_surface(self) -> None:
+        chunk = trough_chunk("m.jpg")
+        self.assertGreater(len(convex_prisms(chunk)), 1)
+
+    def test_four_paths_archive_tube_and_all_paths_are_exact_prisms(self) -> None:
+        res = convert_cached("four-paths", "track")
+        self.assertTrue(res.ok, res.error)
+        tube = [c for c in res.collision_chunks if c["material"] == "marsroad_blue.jpg"]
+        self.assertGreater(len(tube), 5000, "the tube became prisms, not 1,900 hulls")
+        self.assertLess(max(flatness(c) for c in tube), 0.25)
+        # Clearance on every path: no phantom surface stands over the racing line of any of the four paths.
+        probe = a.surface_probe(res.collision_chunks)
+        quads = res.metadata["trackData"]["drivelineQuadCenters"]
+        worst = 0.0
+        for q in quads:
+            floor = probe(q["x"], q["y"] + 3.0, q["z"])
+            self.assertIsNotNone(floor, f"road under quad at {q}")
+            worst = max(worst, floor - q["y"])
+        # Ramp joints sit up to 1 m under their own quad centre; a filled tube or trough would stand metres over it.
+        self.assertLess(worst, 1.25, "the highest surface above a driveline quad")
+
+    def test_valley_archive_road_is_prisms_and_continuous(self) -> None:
+        res = convert_cached("valley", "track")
+        self.assertTrue(res.ok, res.error)
+        road = [c for c in res.collision_chunks if c["material"] == "stk_road_dirt.jpg"]
+        self.assertGreater(len(road), 6000)
+        self.assertLess(max(flatness(c) for c in road), 0.25)
+        probe = a.surface_probe(res.collision_chunks)
+        quads = res.metadata["trackData"]["drivelineQuadCenters"]
+        gaps = 0
+        for q in quads:
+            floor = probe(q["x"], q["y"] + 1.5, q["z"])
+            if floor is None or abs(floor - q["y"]) > 1.0:
+                gaps += 1
+        self.assertEqual(gaps, 0, "a collision surface under every driveline quad")
+
+
+# --- quiet-breeze ------------------------------------------------------------------------------------------------
+
+
+LAP = {"id": 0, "kind": "lap", "otherIds": [1, 2, 3], "sameGroup": [0],
+       "p1": {"x": 15.405, "y": 0.0089, "z": 7.039}, "p2": {"x": 15.405, "y": 0.0089, "z": -7.791}}
+
+
+class QuietBreezeTests(unittest.TestCase):
+    def test_lap_line_reach_is_registered(self) -> None:
+        self.assertEqual(a.ADDON_LAP_OVER_HEIGHT_M["quiet-breeze"], 12.0)
+        self.assertGreater(0.0089 + a.ADDON_LAP_OVER_HEIGHT_M["quiet-breeze"], 10.6, "reaches the shortcut's launch height")
+
+    def test_walk_honours_over_height_like_check_manager(self) -> None:
+        old, new = (14.9, 7.0, 0.0), (15.9, 7.0, 0.0)  # airborne 7 m over the line
+        self.assertFalse(a._walk_crosses(old, new, dict(LAP)), "STK's +4 m window")
+        self.assertTrue(a._walk_crosses(old, new, {**LAP, "overHeight": 12.0}))
+        ground_old, ground_new = (14.9, 0.5, 2.0), (15.9, 0.5, 2.0)
+        self.assertTrue(a._walk_crosses(ground_old, ground_new, {**LAP, "overHeight": 12.0}), "ground laps still count")
+        self.assertFalse(a._walk_crosses((14.9, 13.5, 0.0), (15.9, 13.5, 0.0), {**LAP, "overHeight": 12.0}))
+
+    def test_quiet_breeze_archive_lap_line_carries_over_height_only_on_the_lap(self) -> None:
+        res = convert_cached("quiet-breeze", "track")
+        self.assertTrue(res.ok, res.error)
+        checks = res.metadata["trackData"]["checkpoints"]
+        lap = next(c for c in checks if c["kind"] == "lap")
+        self.assertEqual(lap["overHeight"], 12.0)
+        self.assertTrue(all("overHeight" not in c for c in checks if c["kind"] != "lap"), "activate lines keep STK's window")
+        # The elevated shortcut (branch quads 288 -> 305) is the route that leaves the ground behind the line.
+        branch = next(b for b in res.metadata["trackData"]["drivelineBranches"] if b["fromQuad"] == 288)
+        peak = max(p["y"] for p in branch["points"])
+        self.assertGreater(peak, lap["p1"]["y"] + 4.0, "the shortcut really is out of STK's +4 m reach")
+        self.assertLess(peak, lap["p1"]["y"] + lap["overHeight"], "and inside the exported reach")
+
+
+if __name__ == "__main__":
+    unittest.main()

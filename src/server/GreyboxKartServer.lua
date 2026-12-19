@@ -3249,7 +3249,18 @@ function GreyboxKartServer.start()
 				}
 			elseif op == "switchTrack" and type(a) == "string" then
 				local nextConfig = table.clone(sessionConfig)
-				nextConfig.trackId = TrackRegistry.get(a).trackId
+				-- An add-on id is registered by applySessionStart (prepareForRace), so it cannot be looked up yet.
+				nextConfig.trackId = if AddonService.isAddonId(a) then a else TrackRegistry.get(a).trackId
+				if type(b) == "string" then
+					-- optional kart id (an add-on kart must be loaded so its profile is registered first)
+					if AddonService.isAddonId(b) then
+						AddonService.ensureLoaded(b)
+					end
+					nextConfig.kartId = b
+				end
+				if type(c) == "number" then
+					nextConfig.aiCount = math.max(0, math.floor(c)) -- 0 = a solo drive with no dummy or AI karts
+				end
 				applySessionStart(nextConfig, localP2Owner, inLobbySession)
 				return activeTrack.trackId
 			elseif op == "startSoccer" and type(a) == "string" then
