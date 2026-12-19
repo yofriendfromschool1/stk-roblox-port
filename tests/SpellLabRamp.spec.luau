@@ -7,6 +7,7 @@
 -- add-on: 136 wheel-normal jumps over 4 degrees and 123 outliers up to 82 degrees in a 9 s climb). The converter now gives
 -- it ADDON_PRISM_ROAD_UPRIGHT_DEPTH (tools/stk2rbx/addon_sync.py). This builds the same ramp with each depth and drives it.
 
+local ContactNormalFilter = require("../src/shared/sim/ContactNormalFilter")
 local FixedStep = require("../src/shared/sim/FixedStep")
 local KartSolver = require("../src/shared/sim/KartSolver")
 local KartTuning = require("../src/shared/KartTuning")
@@ -142,14 +143,32 @@ local tests = {
 		end,
 	},
 	{
-		name = "thin sunk cap prisms give no stray wheel normal where the 0.12 ones give dozens",
+		name = "thin sunk cap prisms give no stray wheel normal where the 0.12 ones give dozens (debounce off)",
 		fn = function()
-			local seamless = climb(rampWorld(nil))
-			local thin = climb(rampWorld(SPELL_LAB_DEPTH, SPELL_LAB_SINK))
+			local savedHold = ContactNormalFilter.HOLD_TICKS
+			ContactNormalFilter.HOLD_TICKS = 0 -- raw ray normals, as the converter fix is judged on
+			local ok, err = pcall(function()
+				local seamless = climb(rampWorld(nil))
+				local thin = climb(rampWorld(SPELL_LAB_DEPTH, SPELL_LAB_SINK))
+				local thick = climb(rampWorld(CONVERTER_DEFAULT_DEPTH))
+				assertTrue(seamless.outliers == 0, "control: a seamless ramp never gives a stray normal")
+				assertTrue(thick.outliers >= 30, string.format("0.12 deep caps give stray normals: %d", thick.outliers))
+				assertTrue(
+					thin.outliers == 0,
+					string.format("thin sunk caps give stray wheel normals: %d", thin.outliers)
+				)
+			end)
+			ContactNormalFilter.HOLD_TICKS = savedHold
+			if not ok then
+				error(err, 0)
+			end
+		end,
+	},
+	{
+		name = "the contact normal debounce hides the stray normals the 0.12 caps would give",
+		fn = function()
 			local thick = climb(rampWorld(CONVERTER_DEFAULT_DEPTH))
-			assertTrue(seamless.outliers == 0, "control: a seamless ramp never gives a stray normal")
-			assertTrue(thick.outliers >= 30, string.format("0.12 deep caps give stray normals: %d", thick.outliers))
-			assertTrue(thin.outliers == 0, string.format("thin sunk caps give stray wheel normals: %d", thin.outliers))
+			assertTrue(thick.outliers <= 2, string.format("stray wheel normals with the debounce: %d", thick.outliers))
 		end,
 	},
 }

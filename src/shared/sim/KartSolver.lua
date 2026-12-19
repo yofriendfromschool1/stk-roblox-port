@@ -9,6 +9,7 @@ local CannonAnimation = require("./CannonAnimation")
 local TrackObjectTuning = require("../track/TrackObjectTuning")
 local CheckCannon = require("../race/CheckCannon")
 local CheckManager = require("../race/CheckManager")
+local ContactNormalFilter = require("./ContactNormalFilter")
 local FixedStep = require("./FixedStep")
 local Flyable = require("./Flyable")
 local ItemEffectState = require("./ItemEffectState")
@@ -86,6 +87,7 @@ export type WheelState = {
 	surfaceGrip: number,
 	materialName: string,
 	slopeGripMinDot: number?, -- per-surface steep-grip limit (SurfaceMaterials)
+	normalHoldTicks: number, -- ticks in a row ContactNormalFilter has held the wheel's raw normal back
 }
 
 export type KartRaceState = {
@@ -379,6 +381,7 @@ local function newWheelState(): WheelState
 		highTireAdhesion = false,
 		surfaceGrip = 1.0,
 		materialName = "default",
+		normalHoldTicks = 0,
 	}
 end
 
@@ -1656,7 +1659,14 @@ local function raycastWheel(
 
 	if validHit ~= nil then
 		local mat = SurfaceMaterials.get(validHit.materialName)
-		local normalWS = Math3D.normalize(validHit.normal, { x = 0, y = 1, z = 0 })
+		local rawNormalWS = Math3D.normalize(validHit.normal, { x = 0, y = 1, z = 0 })
+		-- A normal that snaps far from last tick's for a tick or two is a ray grazing a seam or lip, not the surface.
+		local normalWS, heldTicks = ContactNormalFilter.apply(
+			if wheel.isInContact then wheel.contactNormalWS else nil,
+			wheel.normalHoldTicks,
+			rawNormalWS
+		)
+		wheel.normalHoldTicks = heldTicks
 		wheel.isInContact = true
 		wheel.contactNormalWS = normalWS
 		wheel.contactPointWS = validHit.point
@@ -1686,6 +1696,7 @@ local function raycastWheel(
 	end
 
 	wheel.isInContact = false
+	wheel.normalHoldTicks = 0
 	wheel.suspensionLength = susp.rest
 	wheel.rawHitDistance = susp.rest
 	wheel.compressionRatio = 0.0
