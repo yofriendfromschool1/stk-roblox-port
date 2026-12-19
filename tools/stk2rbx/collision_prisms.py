@@ -246,8 +246,6 @@ UPRIGHT_PATCH_MAX_NORMAL_Y = 0.3
 # A thin upright prism is also set this many times its depth lower, so its flat top cannot stand above a surface that falls
 # away behind it by up to 60 degrees (tan = 1.73).
 UPRIGHT_SINK_PER_DEPTH = 1.75
-# Upward-facing patches are at least this level (surface normal y): a floor or a ramp, as opposed to a wall.
-FLOOR_PATCH_MIN_NORMAL_Y = 0.3
 
 
 def convex_prisms(
@@ -256,7 +254,6 @@ def convex_prisms(
     inward: tuple[float, float] | None = None,
     upright_depth: float | None = None,
     is_slab_cap: Callable[[Vec, Vec, float], bool] | None = None,
-    seam_overlap: float | None = None,
 ) -> list[dict[str, Any]]:
     """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface.
 
@@ -271,9 +268,6 @@ def convex_prisms(
     slope (spell-lab: 0.15 high at 52 degrees, 324 of them across the lane on its climb).
     With `is_slab_cap(normal, centre, height)` an upright patch it accepts is dropped: a zipper slab's end faces are a
     3 to 5 cm step against the road, and a wheel ray that meets one gets a horizontal normal.
-    With `seam_overlap` (studs) every upward-facing patch is grown by that much on all sides in its own plane: two
-    neighbouring floor prisms then cover each other's seam with a top face, so a wheel ray landing on the seam cannot pick
-    the end wall of one of them (spell-lab: a one-tick 14 degree normal flip at every road joint the ray crossed).
     """
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
     points: list[Vec] = [
@@ -331,8 +325,6 @@ def convex_prisms(
             if is_slab_cap(normal, centre, height):
                 continue
         polygon = _hull(outline)
-        if seam_overlap and normal[1] >= FLOOR_PATCH_MIN_NORMAL_Y:
-            polygon = _offset_polygon(polygon, seam_overlap)
         flip = False
         if inward is not None and abs(normal[1]) < 0.3:
             mid = [origin[i] + u[i] * polygon[0][0] + w[i] * polygon[0][1] for i in (0, 2)]
@@ -363,25 +355,6 @@ def _prism(
         front = [(p[0], p[1] - sink, p[2]) for p in front]
         back = [(p[0], p[1] - sink, p[2]) for p in back]
     return _solid(chunk, front, back)
-
-
-def _offset_polygon(polygon: list[tuple[float, float]], distance: float) -> list[tuple[float, float]]:
-    """A counter-clockwise convex polygon grown outward by `distance` on every side (mitred, corners capped)."""
-    count = len(polygon)
-    grown = []
-    for i in range(count):
-        px, py = polygon[i - 1]
-        x, y = polygon[i]
-        qx, qy = polygon[(i + 1) % count]
-        e1 = (x - px, y - py)
-        e2 = (qx - x, qy - y)
-        l1 = math.hypot(*e1) or 1.0
-        l2 = math.hypot(*e2) or 1.0
-        n1 = (e1[1] / l1, -e1[0] / l1)  # outward for a counter-clockwise outline
-        n2 = (e2[1] / l2, -e2[0] / l2)
-        scale = distance / max(1.0 + n1[0] * n2[0] + n1[1] * n2[1], 0.25)
-        grown.append((x + (n1[0] + n2[0]) * scale, y + (n1[1] + n2[1]) * scale))
-    return grown
 
 
 def _solid(chunk: dict[str, Any], front: list, back: list) -> dict[str, Any]:
