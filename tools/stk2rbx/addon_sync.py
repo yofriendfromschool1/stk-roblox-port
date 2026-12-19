@@ -768,7 +768,7 @@ ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02}
 # Zipper slabs sit 3 to 5 cm above the road at both ends. Their end faces (those facing along the road, up to this tall,
 # studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
 # degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
-ADDON_PRISM_DROP_ZIPPER_CAPS = {"spell-lab": 1.0}
+ADDON_PRISM_DROP_ZIPPER_CAPS = {"spell-lab": 3.0}
 # The checkered strips that line spell-lab's zipper bands are slabs of their own, 9 cm above the road at their leading
 # edge: a wheel ray that clips their 0.5 m end face gets a horizontal normal (77.7 degrees off at x -11, z 260.9).
 SPELL_LAB_BAND_STRIP_MATERIALS = ("yellowcheckboard",)
@@ -781,7 +781,7 @@ def _is_spell_lab_band(key: str, flags: dict[str, Any]) -> bool:
 # whole-chunk hulls on spell-lab's climb to the top loop gave wheel rays flat normals 25 to 41 degrees off the slope.
 ADDON_PRISM_ROAD_REGIONS = {"spell-lab": (-30.0, 15.0, 10.0, 305.0)}
 ROAD_CAP_MIN_ALONG = 0.6  # a cap faces along the road, a slab side across it
-ROAD_CAP_MAX_DRIVELINE_DISTANCE = 12.0
+ROAD_CAP_MAX_DRIVELINE_DISTANCE = 20.0
 
 
 def road_cap_filter(

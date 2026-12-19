@@ -1592,6 +1592,7 @@
       "modelAssetId": "123288109692493",
       "iconAssetId": "82782026919019",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T10:53:11Z",
       "meta": {
         "name": "Spell Lab",
