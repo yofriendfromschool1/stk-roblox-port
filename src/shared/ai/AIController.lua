@@ -17,6 +17,8 @@ local Math3D = require("../sim/Math3D")
 local MaxSpeed = require("../kart/MaxSpeed")
 local RaceModeTuning = require("../race/modes/RaceModeTuning")
 local Skidding = require("../kart/Skidding")
+local ThreeDAnimation = require("../track/ThreeDAnimation")
+local TrackObjectWorld = require("../sim/TrackObjectWorld")
 
 type Vec3 = Math3D.Vec3
 
@@ -60,6 +62,7 @@ export type AIContext = {
 	incomingThreat: boolean?,
 	applySpeedCap: boolean?,
 	itemWorld: any?,
+	trackObjectWorld: TrackObjectWorld.World?,
 	lapsRemaining: number?,
 	hazards: { { pos: Vec3, radius: number, kind: string } }?,
 	-- Follow the Leader (src/modes/follow_the_leader.cpp, skidding_ai.cpp). ftlMode caps the nitro reserve;
@@ -237,15 +240,25 @@ local function buildRouteGraph(points: { DrivelinePoint }, branches: { Driveline
 				local fromIdx = math.clamp(br.fromQuad + 1, 1, mainCount)
 				local toIdx = math.clamp(br.toQuad + 1, 1, mainCount)
 				local spanEquiv = (toIdx - fromIdx) % mainCount
+				-- Skip duplicate fromQuad point so forks do not start with a zero-length edge.
+				local firstJ = 1
+				if bLen > 1 then
+					local fPt = nodes[fromIdx]
+					local b0 = bPts[1]
+					local ddx, ddz = b0.x - fPt.x, b0.z - fPt.z
+					if ddx * ddx + ddz * ddz < 0.05 * 0.05 then
+						firstJ = 2
+					end
+				end
 				local startNodeIdx = #nodes + 1
 				table.insert(successors[fromIdx], startNodeIdx)
-				for j = 1, bLen do
+				for j = firstJ, bLen do
 					local idx = #nodes + 1
 					nodes[idx] = bPts[j]
 					isBranch[idx] = true
 					branchIdx[idx] = bIdx
 					branchQuadIdx[idx] = j
-					local frac = j / (bLen + 1)
+					local frac = (j - firstJ + 1) / (bLen - firstJ + 2)
 					local eq = fromIdx + spanEquiv * frac
 					if eq > mainCount then
 						eq = ((eq - 1) % mainCount) + 1
@@ -818,7 +831,17 @@ function AIController.selectLookaheadPoint(
 	ai.lastLookaheadDistM = speedLookaheadMax
 	local maxIter = math.min(18, math.max(2, graph.totalNodes - 2))
 	local walkNode = currIdx
+	-- Project kart position onto current segment so lookahead is measured from the kart, not behind it at nodes[currIdx].
+	local startNext = nextOf(currIdx)
+	local pA0, pB0 = nodes[currIdx], nodes[startNext]
+	local s0x, s0z = pB0.x - pA0.x, pB0.z - pA0.z
+	local s0LenSq = s0x * s0x + s0z * s0z
 	local accum = 0.0
+	if s0LenSq > 1e-4 then
+		local projT =
+			math.clamp(((kartState.pos.x - pA0.x) * s0x + (kartState.pos.z - pA0.z) * s0z) / s0LenSq, 0.0, 1.0)
+		accum = -projT * math.sqrt(s0LenSq)
+	end
 
 	for _ = 1, maxIter do
 		local targetSector = nextOf(walkNode)
@@ -952,6 +975,7 @@ local function updateTrackCurve(
 	local firstSign = 0
 	local lastCurveNode = nextIdx
 	local straightGap = 0
+	local pendingStraightLen = 0.0
 	for _ = 1, math.min(18, math.max(2, graph.totalNodes - 2)) do
 		local nIdx = nextOf(idx)
 		local a = nodes[idx]
@@ -966,7 +990,8 @@ local function updateTrackCurve(
 			end
 			if sign == firstSign then
 				totalTurn += delta
-				arcLen += seg
+				arcLen += pendingStraightLen + seg
+				pendingStraightLen = 0.0
 				lastCurveNode = nIdx
 				straightGap = 0
 			else
@@ -974,7 +999,7 @@ local function updateTrackCurve(
 			end
 		elseif firstSign ~= 0 then
 			straightGap += 1
-			arcLen += seg
+			pendingStraightLen += seg
 			if straightGap > 2 then
 				break
 			end
@@ -1205,6 +1230,104 @@ local function applyHazardAvoidance(
 	}
 end
 
+local function isBranchBlockedByWorld(
+	world: TrackObjectWorld.World,
+	graph: RouteGraph,
+	forkNode: number,
+	firstSucc: number,
+	tNow: number,
+	tArrival: number
+): boolean
+	local prevIdx = forkNode
+	local currIdx = firstSucc
+	local walked = 0.0
+	for _ = 1, 10 do
+		local a = graph.nodes[prevIdx]
+		local b = graph.nodes[currIdx]
+		if a == nil or b == nil then
+			break
+		end
+		local pA: Vec3 = { x = a.x, y = a.y or 0, z = a.z }
+		local pB: Vec3 = { x = b.x, y = b.y or 0, z = b.z }
+		local segLen = math.sqrt((pB.x - pA.x) ^ 2 + (pB.z - pA.z) ^ 2)
+		if
+			TrackObjectWorld.isSegmentBlockedByMover(world, pA, pB, 0.85, 1.0, tNow)
+			or TrackObjectWorld.isSegmentBlockedByMover(world, pA, pB, 0.85, 1.0, tArrival)
+			or TrackObjectWorld.isBridgeDeckDropped(world, pB, tNow, 2.0)
+			or TrackObjectWorld.isBridgeDeckDropped(world, pB, tArrival, 2.0)
+		then
+			return true
+		end
+		walked += segLen
+		if walked >= 28.0 then
+			break
+		end
+		local succs = graph.successors[currIdx]
+		if succs == nil or #succs == 0 then
+			break
+		end
+		prevIdx = currIdx
+		currIdx = succs[1]
+	end
+	return false
+end
+
+-- Dynamically re-evaluates upcoming forks (e.g. xuniav Door / Elevator) against animated mover state.
+-- If the chosen branch is blocked and an alternate is open, switch atomically to the open branch.
+-- If all branches are open, preserve the bot's RNG choice so bots naturally split across paths.
+local function refreshDynamicBranchChoice(
+	ai: AIState,
+	kartState: KartSolver.KartState,
+	points: { DrivelinePoint },
+	branches: { DrivelineBranch }?,
+	world: TrackObjectWorld.World?
+)
+	if world == nil or branches == nil or #branches == 0 then
+		return
+	end
+	local graph = buildRouteGraph(points, branches)
+	local curr = ai.trackNodeIdx
+	local distToFork = 0.0
+	local tNow = ThreeDAnimation.ticksToTime(world.moverTick)
+	for _ = 1, 6 do
+		local succs = graph.successors[curr]
+		if succs == nil or #succs == 0 then
+			break
+		end
+		if #succs > 1 then
+			local chosenIdx = ai.nextNodeChoices[curr] or 1
+			local chosenSucc = ai.nextNodeIndex[curr] or succs[chosenIdx] or succs[1]
+			local tArrival = tNow + distToFork / math.max(math.abs(kartState.speed), 10.0)
+			if isBranchBlockedByWorld(world, graph, curr, chosenSucc, tNow, tArrival) then
+				for altIdx, altSucc in succs do
+					if
+						altSucc ~= chosenSucc
+						and not isBranchBlockedByWorld(world, graph, curr, altSucc, tNow, tArrival)
+					then
+						local newNext = table.clone(ai.nextNodeIndex)
+						local newChoices = table.clone(ai.nextNodeChoices)
+						newNext[curr] = altSucc
+						newChoices[curr] = altIdx
+						ai.nextNodeIndex = newNext
+						ai.nextNodeChoices = newChoices
+						return
+					end
+				end
+			end
+			return
+		end
+		local nxt = succs[1]
+		local a, b = graph.nodes[curr], graph.nodes[nxt]
+		if a ~= nil and b ~= nil then
+			distToFork += math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2)
+			if distToFork > 38.0 then
+				break
+			end
+		end
+		curr = nxt
+	end
+end
+
 -- Ported from SkiddingAI::handleSteering + handleAccelerationAndBraking + setSteering
 -- (skidding_ai.cpp:L330-L500, L1989-L2068, L3029-L3120).
 function AIController.computeInput(
@@ -1247,6 +1370,7 @@ function AIController.computeInput(
 	end
 
 	AIController.updateProgress(ai, kartState.pos, points, branches, normDiff, kartState)
+	refreshDynamicBranchChoice(ai, kartState, points, branches, ctx.trackObjectWorld)
 	local angleToTrack = updateTrackCurve(ai, kartState, points, branches)
 	local aimPoint = AIController.selectLookaheadPoint(ai, kartState, points, branches, ctx)
 	aimPoint = applyHazardAvoidance(kartState, aimPoint, ctx.hazards)
@@ -1314,6 +1438,11 @@ function AIController.computeInput(
 	-- at or below zero speed is reverse thrust (skidding_ai.cpp:L2009-L2015, L2092-L2095).
 	local drivingForward = kartState.speed > KartTuning.ai.brakeMinSpeedMps
 	local notAligned = angleToTrack > KartTuning.ai.notAlignedAngleRad
+	-- Wall-scrape unwedge: avoid grinding along outer stone walls in the 2..5 m/s deadzone.
+	local wallScraping = kartState.wallCrashed
+		and kartState.speed >= 0.5
+		and kartState.speed < 6.0
+		and angleToTrack > 0.35
 	-- Too fast for the curve while at full lock (skidding_ai.cpp:L2005-L2006, L2105-L2121)
 	local tooFastForCurve = ai.curveDir ~= 0
 		and math.abs(nextSteer) > KartTuning.ai.curveBrakeSteerThreshold
@@ -1325,7 +1454,7 @@ function AIController.computeInput(
 		and ctx.ftlDistanceLeader < RaceModeTuning.FTL_BRAKE_LEADER_DISTANCE
 		and (ctx.ftlInitialPosition or 1) > 1
 		and ai.totalDistance > 0
-	if tooCloseToLeader or (drivingForward and (notAligned or tooFastForCurve)) then
+	if tooCloseToLeader or wallScraping or (drivingForward and (notAligned or tooFastForCurve)) then
 		brake = true
 		accel = 0.0
 	elseif targetSpeedMps ~= nil and kartState.speed > targetSpeedMps then

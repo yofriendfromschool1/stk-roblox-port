@@ -3922,6 +3922,7 @@ function GreyboxKartServer.start()
 					behindInvuln = behindInvuln,
 					aheadHasShield = aheadHasShield,
 					itemWorld = itemWorld,
+					trackObjectWorld = trackObjectWorld,
 					lapsRemaining = math.max(1, raceClock.totalLaps - math.max(0, ks.race.lap)),
 					hazards = activeHazards,
 					ftlMode = if modeDirector.ftl ~= nil then true else nil,

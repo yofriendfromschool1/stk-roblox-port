@@ -87,7 +87,7 @@ export type HatVisual = {
 	bone: Bone?,
 	bonePart: BasePart?,
 	bonePartLocalCf: CFrame?,
-	invRestBoneLocalCf: CFrame?,
+	hatInBoneLocalCf: CFrame?,
 	enabled: boolean,
 }
 
@@ -684,6 +684,17 @@ function KartPresentation.create(
 	local hatAnchor: SeasonalHats.HatAnchor? = KartHatData.karts[resolvedKartId]
 	if hatAnchor == nil then
 		local rawHatAttr = model.PrimaryPart and model.PrimaryPart:GetAttribute("HatAnchorJson")
+		if type(rawHatAttr) ~= "string" or rawHatAttr == "" then
+			for _, child in model:GetChildren() do
+				if child:IsA("BasePart") then
+					local candidate = child:GetAttribute("HatAnchorJson")
+					if type(candidate) == "string" and candidate ~= "" then
+						rawHatAttr = candidate
+						break
+					end
+				end
+			end
+		end
 		if type(rawHatAttr) == "string" and rawHatAttr ~= "" then
 			local ok, decoded = pcall(HttpService.JSONDecode, HttpService, rawHatAttr)
 			if ok and type(decoded) == "table" then
@@ -730,33 +741,49 @@ function KartPresentation.create(
 			local targetBone: Bone? = nil
 			local targetBonePart: BasePart? = nil
 			local targetBonePartLocalCf: CFrame? = nil
-			local invRestBoneLocalCf: CFrame? = nil
+			local hatInBoneLocalCf: CFrame? = nil
 			if createdAnimator ~= nil and createdAnimator.skeleton ~= nil and #rbxHat.bone > 0 then
 				local wantLower = string.lower(rbxHat.bone)
+				local partLocalLookup: { [BasePart]: CFrame? } = {}
+				for _, sp in staticParts do
+					partLocalLookup[sp.part] = sp.localCf
+				end
+				-- Deterministic multi-part bone selection: prefer a driver-grouped MeshPart,
+				-- tie-breaking by BasePart.Name (7 stock karts repeat `Head` across multiple parts).
+				local bestScore = -1
+				local bestName = ""
 				for _, b in createdAnimator.skeleton.bindings do
 					if string.lower(b.bone.Name) == wantLower then
-						targetBone = b.bone
 						local anc = b.bone:FindFirstAncestorWhichIsA("BasePart")
-						if anc ~= nil then
-							targetBonePart = anc
-							for _, sp in staticParts do
-								if sp.part == anc then
-									targetBonePartLocalCf = sp.localCf
-									break
-								end
+						local localCf = if anc ~= nil then partLocalLookup[anc] else nil
+						if anc ~= nil and localCf ~= nil then
+							local gname = createdAnimator.partGroup[anc]
+							local score = if gname == "driver" then 2 elseif gname ~= nil then 1 else 0
+							if
+								targetBone == nil
+								or score > bestScore
+								or (score == bestScore and anc.Name < bestName)
+							then
+								targetBone = b.bone
+								targetBonePart = anc
+								targetBonePartLocalCf = localCf
+								bestScore = score
+								bestName = anc.Name
 							end
 						end
-						break
 					end
 				end
-				if targetBone ~= nil then
+				if targetBone ~= nil and targetBonePartLocalCf ~= nil then
 					local chain = CFrame.identity
 					local cur: Instance? = targetBone
 					while cur ~= nil and cur:IsA("Bone") do
 						chain = (cur :: Bone).CFrame * chain
 						cur = cur.Parent
 					end
-					invRestBoneLocalCf = chain:Inverse()
+					-- Matches kart_model.cpp:L564-L578, L1446-L1495:
+					--   H_kart(t) = O * P * B_anim * (P * B_rest)^-1 * A
+					-- Including P^-1 cancels both bonePart.LocalPos and ImportFlipY180 at rest.
+					hatInBoneLocalCf = (targetBonePartLocalCf * chain):Inverse() * anchorCf
 				end
 			end
 
@@ -767,7 +794,7 @@ function KartPresentation.create(
 				bone = targetBone,
 				bonePart = targetBonePart,
 				bonePartLocalCf = targetBonePartLocalCf,
-				invRestBoneLocalCf = invRestBoneLocalCf,
+				hatInBoneLocalCf = hatInBoneLocalCf,
 				enabled = true,
 			}
 		end
@@ -946,12 +973,7 @@ function KartPresentation.update(
 			local hatRootLocalCf: CFrame
 			local bone = hatVis.bone
 			local bonePart = hatVis.bonePart
-			if
-				bone ~= nil
-				and bonePart ~= nil
-				and hatVis.bonePartLocalCf ~= nil
-				and hatVis.invRestBoneLocalCf ~= nil
-			then
+			if bone ~= nil and bonePart ~= nil and hatVis.bonePartLocalCf ~= nil and hatVis.hatInBoneLocalCf ~= nil then
 				local boneChain = CFrame.identity
 				local cur: Instance? = bone
 				while cur ~= nil and cur:IsA("Bone") do
@@ -960,11 +982,7 @@ function KartPresentation.update(
 					cur = b.Parent
 				end
 				local partOffset = KartAnimator.offsetFor(animator, bonePart) or CFrame.identity
-				hatRootLocalCf = partOffset
-					* hatVis.bonePartLocalCf
-					* boneChain
-					* hatVis.invRestBoneLocalCf
-					* hatVis.anchorCf
+				hatRootLocalCf = partOffset * hatVis.bonePartLocalCf * boneChain * hatVis.hatInBoneLocalCf
 			else
 				local driverOffset = CFrame.identity
 				if animator ~= nil then

@@ -2086,14 +2086,16 @@ class TestTrackObjectEmit(unittest.TestCase):
 
         root = ET.fromstring(
             '<scene><object id="c" type="movable" shape="cylinderY" mass="5" model="a.spm" xyz="0 0 0"/>'
+            '<object id="k" type="movable" shape="cone" mass="5" model="a.spm" xyz="0 0 0"/>'
             '<object id="m" type="movable" shape="box" mass="5" model="missing.spm" xyz="0 0 0"/></scene>'
         )
         objs, notes = resolve_track_objects(
             Path("."), root, lambda p: ((0.0, 0.0, 0.0), (1.0, 2.0, 1.0)) if p.name == "a.spm" else None
         )
-        self.assertEqual([o["id"] for o in objs], ["c"])
-        self.assertEqual(objs[0]["shape"], "box")
-        self.assertTrue(any("cylinderY" in n for n in notes))
+        self.assertEqual([o["id"] for o in objs], ["c", "k"])
+        self.assertEqual(objs[0]["shape"], "cylinder")
+        self.assertEqual(objs[1]["shape"], "box")
+        self.assertTrue(any("cone" in n for n in notes))
         self.assertTrue(any("missing.spm" in n for n in notes))
 
     def test_track_objects_are_not_baked_into_track_collision_but_keep_their_visuals(self) -> None:

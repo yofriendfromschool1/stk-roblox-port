@@ -130,6 +130,150 @@ class MapFixesTests(unittest.TestCase):
                 f"{mid} should be queued for republish or published",
             )
 
+    def test_bouncy_plungers_cylinder_shape(self) -> None:
+        d = REPO_ROOT / "build" / "wave8_preview" / "bouncy-plungers" / "x"
+        if not (d / "scene.xml").is_file():
+            self.skipTest("cached bouncy-plungers missing")
+        objs, _ = track_scene.resolve_track_objects(d, ET.parse(d / "scene.xml").getroot(), track_emit.mesh_bounds)
+        plungers = [o for o in objs if str(o.get("id", "")).startswith("PlungerBoing")]
+        self.assertEqual(len(plungers), 6)
+        for p in plungers:
+            self.assertEqual(p["shape"], "cylinder")
+
+    def test_liquorice_no_track_wide_mover_and_phase1_blue(self) -> None:
+        d = REPO_ROOT / "build" / "wave7_preview" / "the-valley-of-liquorice" / "x"
+        if not (d / "scene.xml").is_file():
+            self.skipTest("cached the-valley-of-liquorice missing")
+        from tools.stk2rbx.track_environment import build_tunnel_fill_lights, parse_environment, parse_scene_lights
+
+        root = ET.parse(d / "scene.xml").getroot()
+        objs, _ = track_scene.resolve_track_objects(d, root, track_emit.mesh_bounds)
+        zipper_movers = [o for o in objs if "Zippers" in str(o.get("id", "")) and o.get("kind") == "mover"]
+        self.assertEqual(zipper_movers, [], "driveable animated Zippers*FNetw must not be solid mover boxes")
+        models = {m.model for m in track_scene.resolve_track_models(d, root)}
+        self.assertIn("BarrierBlue.spm", models)
+        self.assertIn("ZippersBlueF.spm", models)
+        self.assertNotIn("BarrierRed.spm", models)
+        env = parse_environment(d / "scene.xml", False)
+        lights = parse_scene_lights(d / "scene.xml", is_during_day=False)
+        self.assertTrue(len(lights) > 0)
+        quads = track_emit._parse_quads(d / "quads.xml")
+        main_loop = track_emit._parse_main_loop_quad_indices(d / "graph.xml", len(quads))
+        centers = [
+            {
+                "x": 0.25 * sum(p[0] for p in quads[qi]),
+                "y": 0.25 * sum(p[1] for p in quads[qi]),
+                "z": 0.25 * sum(p[2] for p in quads[qi]),
+            }
+            for qi in main_loop
+        ]
+        fills = build_tunnel_fill_lights(env, centers, lights, has_lava=False)
+        self.assertTrue(len(fills) > 0, "expected night gap fill lights for the-valley-of-liquorice")
+
+    def test_bridge_on_the_sea_water_uv_span_and_opaque_jpeg(self) -> None:
+        d = REPO_ROOT / "build" / "wave6_preview" / "bridge-on-the-sea" / "x"
+        if not (d / "bridge-track_track.spm").is_file():
+            self.skipTest("cached bridge-on-the-sea missing")
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            entries = track_emit._export_spm_submeshes(
+                d / "bridge-track_track.spm",
+                Path(td),
+                prefix="Track",
+                only_textures=["sea2.jpg"],
+                tile_oversized=True,
+            )
+            self.assertEqual(len(entries), 4)
+            for e in entries:
+                span = e.get("uv_span", [0, 0])
+                self.assertAlmostEqual(span[0], 18.22, delta=0.5)
+                self.assertAlmostEqual(span[1], 18.22, delta=0.5)
+
+    def test_yenbas_excludes_reverse_branch(self) -> None:
+        d = REPO_ROOT / "build" / "wave7_preview" / "yenbas" / "x"
+        if not (d / "graph.xml").is_file():
+            self.skipTest("cached yenbas missing")
+        quads = track_emit._parse_quads(d / "quads.xml")
+        windows = track_emit._quad_height_windows(d / "quads.xml")
+        flags = track_emit._quad_flags(d / "quads.xml")
+        branches = track_emit._parse_graph_branches(d / "graph.xml", quads, windows, flags)
+        self.assertEqual(len(branches), 2, "DrivelineRev (reverse-only) must be excluded")
+
+    def test_icy_downhill_balloon_glb_has_color0_and_snowyrock_base_id(self) -> None:
+        d = REPO_ROOT / "build" / "wave8_preview" / "icy-downhill" / "x"
+        if not (d / "icy-downhill_track.spm").is_file():
+            self.skipTest("cached icy-downhill missing")
+        import struct
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td)
+            entries = track_emit._export_spm_submeshes(
+                d / "icy-downhill_track.spm",
+                out_dir,
+                prefix="Track",
+                only_textures=["stk_generic_ice_a.png"],
+                keep_vertex_colors=True,
+                tile_oversized=False,
+            )
+            self.assertTrue(entries)
+            glb_bytes = (out_dir / Path(entries[0]["glb_file"]).name).read_bytes()
+            json_len = struct.unpack_from("<I", glb_bytes, 12)[0]
+            gltf = json.loads(glb_bytes[20 : 20 + json_len].decode("utf-8"))
+            attrs = gltf["meshes"][0]["primitives"][0]["attributes"]
+            self.assertIn("COLOR_0", attrs, "icy-downhill balloon glb must carry COLOR_0 vertex colors")
+
+        base_ids = addon_sync.load_base_texture_ids(REPO_ROOT)
+        self.assertIn("snowyrock.png", base_ids)
+        hdr = addon_sync._png_header(d / "snowyrock.png")
+        self.assertIsNotNone(hdr)
+        assert hdr is not None
+        self.assertEqual(hdr[1], 3)  # paletted PNG triggers base_id reuse
+
+    def test_shrooms_mine_corridor_no_intruding_chunks(self) -> None:
+        d = REPO_ROOT / "build" / "wave7_preview" / "shrooms-mine" / "x"
+        if not (d / "scene.xml").is_file():
+            self.skipTest("cached shrooms-mine missing")
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            work = Path(td)
+            for fn in ("quads.xml", "graph.xml"):
+                raw = (d / fn).read_bytes()
+                repaired, _ = addon_sync.repair_xml(raw)
+                (work / fn).write_bytes(repaired)
+            quads = track_emit._parse_quads(work / "quads.xml")
+            main_loop = track_emit._parse_main_loop_quad_indices(work / "graph.xml", len(quads))
+        driveline_centers = [
+            {
+                "x": 0.25 * sum(p[0] for p in quads[qi]),
+                "y": 0.25 * sum(p[1] for p in quads[qi]),
+                "z": 0.25 * sum(p[2] for p in quads[qi]),
+            }
+            for qi in main_loop
+        ]
+        chunks = track_emit.build_track_collision_chunks(d)
+        out = addon_sync.split_curved_collision("shrooms-mine", chunks, {}, driveline_centers)
+        self.assertLess(len(out), 6000, f"expected bounded chunk count, got {len(out)}")
+        # Specifically verify the tunnel entrance (Z~97.27 STK = -97.27) has no large multi-component
+        # wall chunk spanning >= 8 m in Z across the tunnel mouth (X in [75.5, 86.5]).
+        # (Note: output convex prisms are already flat single-plane closed hulls.)
+        span_intruders = []
+        for c in out:
+            if c.get("material", "").lower() != "mine_rock2.jpg":
+                continue
+            b = addon_sync._chunk_world_bounds(c)
+            if b is None:
+                continue
+            x0, x1, y0, y1, z0, z1 = b
+            # Roblox Z = -STK Z: tunnel entrance at STK Z=-97.27 -> RBX Z=+97.27, straddling centerline X=81.0
+            if x0 < 81.0 and x1 > 81.0 and y0 < 21.8 and y1 > 19.8 and z0 < 98.0 and z1 > 80.0 and (z1 - z0) >= 8.0:
+                span_intruders.append((b, len(c.get("tris", ())) // 3))
+        self.assertEqual(
+            span_intruders, [], f"tunnel entrance hull-bridging chunk must be prism-split: {span_intruders}"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

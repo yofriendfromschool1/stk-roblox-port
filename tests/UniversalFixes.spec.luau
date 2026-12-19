@@ -343,6 +343,89 @@ local tests: { TestCase } = {
 			check(newHost == 102 and lobby.hostUserId == 102, "host migrates to guest on host leave")
 		end,
 	},
+	{
+		name = "SeasonalHats bone-attached transform cancels bonePartLocalCf (pos + ImportFlipY180) at rest and pivots with head",
+		fn = function()
+			local flipY180: Math3D.Quat = { w = 0, x = 0, y = 1, z = 0 }
+			local identityFrame: SeasonalHats.RigidFrame = {
+				pos = { x = 0, y = 0, z = 0 },
+				rot = { w = 1, x = 0, y = 0, z = 0 },
+			}
+			-- Representative karts where missing P^-1 caused +0.37..+1.00 m vertical float and 180 deg yaw spin.
+			local cases = {
+				{
+					id = "pidgin",
+					partC = { x = -0.003, y = 0.366, z = -0.027 },
+					anchorPos = { x = -0.008, y = 0.571, z = 0.124 },
+				},
+				{
+					id = "adiumy",
+					partC = { x = -0.002, y = 0.516, z = -0.041 },
+					anchorPos = { x = 0.000, y = 0.737, z = 0.030 },
+				},
+				{
+					id = "amanda",
+					partC = { x = 0.000, y = 0.497, z = 0.030 },
+					anchorPos = { x = 0.000, y = 0.817, z = 0.129 },
+				},
+				{
+					id = "sara_the_wizard",
+					partC = { x = 0.005, y = 0.866, z = -0.020 },
+					anchorPos = { x = 0.001, y = 0.912, z = 0.000 },
+				},
+				{
+					id = "nolok",
+					partC = { x = -0.008, y = 0.395, z = -0.008 },
+					anchorPos = { x = -0.016, y = 0.643, z = -0.037 },
+				},
+				{
+					id = "gnu",
+					partC = { x = 0.000, y = 1.003, z = -0.027 },
+					anchorPos = { x = 0.004, y = 1.084, z = 0.036 },
+				},
+				{
+					id = "wilber",
+					partC = { x = -0.012, y = 0.487, z = 0.137 },
+					anchorPos = { x = -0.002, y = 0.785, z = 0.101 },
+				},
+			}
+			local restBone: SeasonalHats.RigidFrame = {
+				pos = { x = 0.01, y = 0.12, z = -0.02 },
+				rot = Math3D.quatNormalize({ w = 0.996, x = 0.05, y = -0.04, z = 0.06 }),
+			}
+			local anchorRot = Math3D.quatNormalize({ w = 0.985, x = -0.12, y = 0.10, z = 0.07 })
+			for _, tc in ipairs(cases) do
+				local bonePartLocal: SeasonalHats.RigidFrame = { pos = tc.partC, rot = flipY180 }
+				local anchor: SeasonalHats.RigidFrame = { pos = tc.anchorPos, rot = anchorRot }
+				local hatInBone = SeasonalHats.computeHatInBoneLocal(bonePartLocal, restBone, anchor)
+				-- Rest pose: must equal anchor exactly (zero Y float, zero Z flip, zero 180 deg spin).
+				local atRest = SeasonalHats.composeBoneHatRoot(identityFrame, bonePartLocal, restBone, hatInBone)
+				assertNear(atRest.pos.x, anchor.pos.x, 1e-4, tc.id .. " rest.x")
+				assertNear(atRest.pos.y, anchor.pos.y, 1e-4, tc.id .. " rest.y")
+				assertNear(atRest.pos.z, anchor.pos.z, 1e-4, tc.id .. " rest.z")
+				local dotQ = math.abs(
+					atRest.rot.w * anchor.rot.w
+						+ atRest.rot.x * anchor.rot.x
+						+ atRest.rot.y * anchor.rot.y
+						+ atRest.rot.z * anchor.rot.z
+				)
+				assertNear(dotQ, 1.0, 1e-4, tc.id .. " rest.rot dot")
+
+				-- Head yaw +20 deg: hat must keep constant distance from kart-space bone pivot.
+				local halfA = math.rad(10)
+				local yawQ: Math3D.Quat = { w = math.cos(halfA), x = 0, y = math.sin(halfA), z = 0 }
+				local animBone: SeasonalHats.RigidFrame = {
+					pos = restBone.pos,
+					rot = Math3D.quatNormalize(Math3D.quatMul(restBone.rot, yawQ)),
+				}
+				local restPivot = SeasonalHats.composeRigid(bonePartLocal, restBone).pos
+				local moved = SeasonalHats.composeBoneHatRoot(identityFrame, bonePartLocal, animBone, hatInBone)
+				local d0 = Math3D.len(Math3D.sub(atRest.pos, restPivot))
+				local d1 = Math3D.len(Math3D.sub(moved.pos, restPivot))
+				assertNear(d1, d0, 1e-4, tc.id .. " pivot radius preserved")
+			end
+		end,
+	},
 }
 
 return tests

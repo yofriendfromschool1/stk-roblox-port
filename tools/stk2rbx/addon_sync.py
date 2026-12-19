@@ -56,9 +56,12 @@ WATER_SURFACE_TRANSPARENCY = 0.6  # on top of the water texture's own alpha; div
 # Per-add-on lighting corrections on top of scene.xml (divergences.md). marine-remains drives 30 m under its sea
 # under a dim blue sun (31 57 100), which Roblox renders far darker than STK does.
 # valles-marineris is dark vertex paint under a bright red sky and has no <sun>: the trim only dulled its sky.
-ADDON_ENVIRONMENT_OVERRIDES: dict[str, dict[str, float]] = {
+ADDON_ENVIRONMENT_OVERRIDES: dict[str, dict[str, Any]] = {
     "marine-remains": {"exposureCompensation": 0.6},
     "valles-marineris": {"exposureCompensation": 0.0},
+    # snow_diff.jpg (the entire main track) carries PBR_Glow_min.png (B=32/255 -> 0.502*albedo self-emissive in STK
+    # pbr_light.glsl:L96) which Roblox lacks; ambient + exposure lift restores readable stripes (divergences.md).
+    "the-valley-of-liquorice": {"exposureCompensation": 0.65, "ambient": [110, 115, 135]},
 }
 # STK clears the screen to <sky-color> (track.cpp:L2246); Roblox needs an image, so a one-colour sky box stands in.
 SKY_COLOR_FILE = "skycolor_cc0.png"
@@ -737,25 +740,128 @@ ADDON_PRISM_FACE_INWARD = frozenset({"baseball-field"})
 ADDON_GROUND_APRONS = {"gogi-kavaro": frozenset(f"material_{n}.png" for n in ("008", "009", "010", "011", "012", "013"))}
 
 
+def _chunk_world_bounds(chunk: dict[str, Any]) -> Optional[tuple[float, float, float, float, float, float]]:
+    verts = chunk.get("verts")
+    center = chunk.get("center")
+    if not verts or not center or len(verts) < 9:
+        return None
+    cx, cy, cz = float(center[0]), float(center[1]), float(center[2])
+    xs = [cx + float(verts[i]) for i in range(0, len(verts), 3)]
+    ys = [cy + float(verts[i + 1]) for i in range(0, len(verts), 3)]
+    zs = [cz + float(verts[i + 2]) for i in range(0, len(verts), 3)]
+    return (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
+
+
+def _chunk_chords_intrude_corridor(
+    chunk: dict[str, Any],
+    corridor_pts: Sequence[tuple[float, float, float]],
+    half_width: float = 6.5,
+) -> bool:
+    """True if a chunk's vertex AABB overlaps a driveline corridor and has a chord spanning across a quad center
+    above road surface (`qy + 0.3 .. qy + 2.4`), e.g. shrooms-mine tunnel entrance chunk[2269]."""
+    bounds = _chunk_world_bounds(chunk)
+    if bounds is None:
+        return False
+    x0, x1, y0, y1, z0, z1 = bounds
+    # Quick skip for thin horizontal road/floor sheets or tiny chunks.
+    if (y1 - y0) < 0.35 or len(chunk.get("tris", ())) < 12:
+        return False
+    verts = chunk["verts"]
+    center = chunk["center"]
+    cx, cy, cz = float(center[0]), float(center[1]), float(center[2])
+    n_verts = len(verts) // 3
+    if n_verts < 4:
+        return False
+    hw2 = half_width * half_width
+    for qx, qy, qz in corridor_pts:
+        if x1 < qx - half_width or x0 > qx + half_width or z1 < qz - half_width or z0 > qz + half_width:
+            continue
+        if y1 < qy + 0.35 or y0 > qy + 2.6:
+            continue
+        # Check whether chunk has vertices on opposite horizontal sides of the corridor point whose midpoint
+        # sits above the road surface inside kart height — a sure sign of a hull-bridging wall/abutment chunk.
+        has_lo = False
+        has_hi = False
+        for i in range(0, len(verts), 3):
+            vx = cx + float(verts[i])
+            vy = cy + float(verts[i + 1])
+            vz = cz + float(verts[i + 2])
+            dx, dz = vx - qx, vz - qz
+            if dx * dx + dz * dz <= (half_width + 8.0) ** 2 and vy >= qy + 0.35:
+                if dx < -1.0 or dz < -1.0:
+                    has_lo = True
+                if dx > 1.0 or dz > 1.0:
+                    has_hi = True
+                if has_lo and has_hi:
+                    # Verify at least one pair of vertices straddles the corridor cleanly inside [qy+0.3, qy+2.6].
+                    min_h = qy + 0.3
+                    max_h = qy + 2.6
+                    step = max(1, n_verts // 24)
+                    pts = [
+                        (cx + float(verts[k * 3]), cy + float(verts[k * 3 + 1]), cz + float(verts[k * 3 + 2]))
+                        for k in range(0, n_verts, step)
+                    ]
+                    for a_i in range(len(pts)):
+                        ax, ay, az = pts[a_i]
+                        for b_i in range(a_i + 1, len(pts)):
+                            bx, by, bz = pts[b_i]
+                            # Project q onto segment a->b in XZ.
+                            sx, sz = bx - ax, bz - az
+                            sl2 = sx * sx + sz * sz
+                            if sl2 < 9.0:
+                                continue
+                            t = ((qx - ax) * sx + (qz - az) * sz) / sl2
+                            if 0.05 < t < 0.95:
+                                mx = ax + sx * t
+                                my = ay + (by - ay) * t
+                                mz = az + sz * t
+                                if (mx - qx) ** 2 + (mz - qz) ** 2 <= hw2 and min_h <= my <= max_h:
+                                    return True
+                    break
+    return False
+
+
 def split_curved_collision(
-    addon_id: str, chunks: list[dict[str, Any]], materials: dict[str, dict[str, Any]]
+    addon_id: str,
+    chunks: list[dict[str, Any]],
+    materials: dict[str, dict[str, Any]],
+    driveline_centers: Sequence[dict[str, Any]] = (),
 ) -> list[dict[str, Any]]:
-    """`chunks`, with the chosen ones of a listed add-on replaced by their prisms, plus its ramp aprons."""
-    if addon_id not in ADDON_PRISM_COLLISION:
-        return chunks
+    """`chunks`, with the chosen ones of a listed add-on replaced by their prisms, plus its ramp aprons.
+
+    Also universally prism-splits any non-road solid chunk whose convex hull bridges across a driveline corridor
+    (e.g. `shrooms-mine` tunnel entrance chunk[2269] and exit chunk[3004])."""
     from .collision_prisms import convex_prisms, ground_aprons, ramp_fills
 
-    wanted = ADDON_PRISM_COLLISION[addon_id]
+    wanted = ADDON_PRISM_COLLISION.get(addon_id)
     inward: Optional[tuple[float, float]] = None
-    if addon_id in ADDON_PRISM_FACE_INWARD:
+    if wanted is not None and addon_id in ADDON_PRISM_FACE_INWARD:
         ring = [c["center"] for c in chunks if wanted(str(c.get("material", "")).lower(), {})]
         if ring:  # middle of the ring's bounds
             inward = tuple((min(c[i] for c in ring) + max(c[i] for c in ring)) / 2 for i in (0, 2))
+    corridor_pts = [
+        (float(p["x"]), float(p.get("y", 0.0)), -float(p["z"])) for p in driveline_centers
+    ]
     out: list[dict[str, Any]] = []
+    extra_prisms = 0
+    max_extra_corridor_prisms = 1500
     for chunk in chunks:
         key = str(chunk.get("material", "")).lower()
-        if wanted(key, materials.get(key, {})):
+        mat_info = materials.get(key, {})
+        listed_match = wanted is not None and wanted(key, mat_info)
+        corridor_match = (
+            not listed_match
+            and bool(corridor_pts)
+            and extra_prisms < max_extra_corridor_prisms
+            and not chunk.get("isRoad")
+            and _chunk_chords_intrude_corridor(chunk, corridor_pts)
+        )
+        if listed_match:
             out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward))
+        elif corridor_match:
+            prisms = convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, None)
+            extra_prisms += max(0, len(prisms) - 1)
+            out.extend(prisms)
         else:
             out.append(chunk)
     if addon_id in ADDON_GROUND_APRONS:
@@ -1376,7 +1482,28 @@ def load_material_meta(
                 entry["zipper"] = True
             if (el.get("surface") or "").strip().lower() in ("true", "1", "yes", "y"):
                 entry["surface"] = True
+            gloss_map = (el.get("gloss-map") or "").strip()
+            if gloss_map:
+                gl = gloss_map.lower()
+                if "pbr_glow_max" in gl:
+                    entry["gloss_blue"] = 255
+                elif "pbr_glow_med" in gl:
+                    entry["gloss_blue"] = 128
+                elif "pbr_glow_min" in gl:
+                    entry["gloss_blue"] = 32
     return meta
+
+
+def _png_header(path: Path) -> Optional[tuple[int, int]]:
+    """Return (bit_depth, color_type) from a PNG IHDR chunk, or None if not a valid PNG."""
+    try:
+        with path.open("rb") as fh:
+            hdr = fh.read(26)
+        if len(hdr) >= 26 and hdr[:8] == b"\x89PNG\r\n\x1a\n" and hdr[12:16] == b"IHDR":
+            return (hdr[24], hdr[25])
+    except OSError:
+        return None
+    return None
 
 
 def _png_alpha_rows(path: Path, max_pixels: int = 262144):
@@ -1608,6 +1735,10 @@ class VisualContext:
         translucent = shader in ALPHA_SHADERS or compositing in ALPHA_COMPOSITING
         if not translucent and not mat and tex_file is not None and tex_file.suffix.lower() == ".png":
             translucent = png_has_translucency(tex_file) is True
+        # Opaque JPEGs (e.g. bridge-on-the-sea sea2.jpg with shader="alphablend") have no alpha channel;
+        # marking AlphaMode=1 causes Roblox alpha-sort artifacts without visual benefit.
+        if translucent and tex_file is not None and tex_file.suffix.lower() in (".jpg", ".jpeg"):
+            translucent = False
         see_through = shader in TRANSPARENT_SHADERS or compositing in ("blend", "additive")
         scroll = self.scroll["objects"].get(object_id, {}).get(tex_name.lower()) if object_id else None
         scroll = scroll or self.scroll["track"].get(tex_name.lower())
@@ -1617,6 +1748,15 @@ class VisualContext:
             translucent = False
         bundled = bool(tex_name) and (self.root / tex_name).is_file()
         base_id = "" if bundled or not tex_name else self.base_ids.get(tex_name.lower(), "")
+        # Paletted/sub-8-bit PNGs (e.g. icy-downhill/x/snowyrock.png, bd=4 ct=3) can mis-transcode on upload;
+        # prefer a verified stock base_id when one exists.
+        if bundled and tex_file is not None and tex_file.suffix.lower() == ".png":
+            png_hdr = _png_header(tex_file)
+            if png_hdr is not None and (png_hdr[0] < 8 or png_hdr[1] == 3):
+                stock_id = self.base_ids.get(tex_name.lower(), "")
+                if stock_id:
+                    bundled = False
+                    base_id = stock_id
         if tex_name and not bundled and not base_id:
             tex_name, bundled, base_id = self._substitute(tex_name)
         backface = mat.get("backface_culling")
@@ -1631,7 +1771,7 @@ class VisualContext:
         tex_lower = (tex_name or "").lower()
         is_emissive_tex = any(k in tex_lower for k in ("lava", "magma", "fire", "flame", "ember"))
         is_additive_fx = (shader == "additive") or any(k in tex_lower for k in ("beam", "electric", "arc"))
-        if is_emissive_tex or is_additive_fx or sp.get("forcedbloom") or sp.get("glow"):
+        if is_emissive_tex or is_additive_fx or sp.get("forcedbloom") or sp.get("glow") or mat.get("gloss_blue", 0) >= 100:
             attrs["Emissive"] = True
         if is_additive_fx:
             attrs["Additive"] = True
@@ -1958,7 +2098,9 @@ def _convert_track(
     library_names = sorted({p["library_name"] for p in report.get("libraryProxies", [])})
     report["materials"] = materials_json(chunks, load_material_flags(root, assets_arg, library_names))
     apply_slope_grip(addon.id, chunks, report["materials"])
-    chunks = split_curved_collision(addon.id, chunks, report["materials"])
+    chunks = split_curved_collision(
+        addon.id, chunks, report["materials"], report.get("drivelineQuadCenters", [])
+    )
     report["libraryNames"] = library_names
     from .track_environment import build_tunnel_fill_lights, parse_environment, parse_scene_lights
 
@@ -1967,8 +2109,8 @@ def _convert_track(
         env = parse_environment(root / "scene.xml", info.is_during_day)
         scene_lights = parse_scene_lights(root / "scene.xml", assets_arg, is_during_day=info.is_during_day)
         has_lava = any(
-            any(k in (m.get("material", "") or "").lower() for k in ("lava", "magma", "fire", "flame"))
-            for m in report.get("materials", [])
+            any(k in str(mat_name).lower() for k in ("lava", "magma", "fire", "flame"))
+            for mat_name in report.get("materials", {})
         )
         fill_lights = build_tunnel_fill_lights(env, report.get("drivelineQuadCenters", []), scene_lights, has_lava)
         all_lights = scene_lights + fill_lights
@@ -2108,8 +2250,14 @@ def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
                 tuple(proxy.get("childScale", (1, 1, 1))),  # type: ignore[arg-type]
             ),
         )
+        p_scale = proxy.get("scale", (1, 1, 1))
         for sp in subs:
             wpos, worient = _transform_local_center(pos, hpr, scl, sp["world_center_studs"], ADDON_IMPORT_FLIP_Y180)
+            extra_attrs: dict[str, Any] = {}
+            if proxy.get("objectId"):
+                extra_attrs["TrackObjectId"] = proxy["objectId"]
+            if len(p_scale) >= 3 and float(p_scale[1]) > 1.05 and float(p_scale[1]) > max(float(p_scale[0]), float(p_scale[2])) * 1.05:
+                extra_attrs["ParentScaleY"] = float(p_scale[1])
             ctx.add(
                 sp,
                 f"Prop_{proxy['index']:03d}_{proxy['library_name']}_{sp['submesh_index']}"
@@ -2117,7 +2265,7 @@ def _track_visuals(report: dict[str, Any], ctx: VisualContext) -> None:
                 wpos,
                 worient,
                 (float(scl[0]), float(scl[1]), float(scl[2])),
-                {"TrackObjectId": proxy["objectId"]} if proxy.get("objectId") else None,
+                extra_attrs or None,
             )
 
 

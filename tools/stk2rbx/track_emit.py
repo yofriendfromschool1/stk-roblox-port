@@ -196,10 +196,29 @@ def compute_start_transforms(
     return transforms
 
 
+def _quad_flags(quads_path: Path) -> list[dict[str, Any]]:
+    """Per-quad ``direction`` and ``ai-ignore`` flags from quads.xml."""
+    if not quads_path.exists():
+        return []
+    root = ET.parse(quads_path).getroot()
+    out: list[dict[str, Any]] = []
+    for q in root.findall("quad"):
+        direction = (q.get("direction") or "").strip().lower()
+        ai_ignore = (q.get("ai-ignore") or "").strip().lower() in ("true", "y", "yes", "1")
+        out.append({"direction": direction, "ai_ignore": ai_ignore})
+    return out
+
+
 def _parse_graph_branches(
-    graph_path: Path, quads: list[list[Vec3]], windows: Optional[list[dict[str, float]]] = None
+    graph_path: Path,
+    quads: list[list[Vec3]],
+    windows: Optional[list[dict[str, float]]] = None,
+    quad_flags: Optional[list[dict[str, Any]]] = None,
 ) -> list[dict[str, Any]]:
-    """Extract secondary driveline branches (e.g. temple shortcut) from graph.xml."""
+    """Extract secondary forward driveline branches (e.g. temple shortcut) from graph.xml.
+
+    Matches DriveGraph::getSuccessors(..., /*for_ai=*/true): skips reverse-only or ai-ignore
+    branches (e.g. yenbas ``DrivelineRev`` q56..q95 whose ReverseHelp geometry is disabled in forward races)."""
     if not graph_path.exists():
         return []
     root = ET.parse(graph_path).getroot()
@@ -215,11 +234,20 @@ def _parse_graph_branches(
     for b_idx, line in enumerate(root.findall("edge-line"), 1):
         a = int(line.attrib["from"])
         b = int(line.attrib["to"])
+        step = 1 if b >= a else -1
+        interior = list(range(a, b + step, step))
+        if quad_flags and interior:
+            all_rev_or_ignore = all(
+                qi < len(quad_flags)
+                and (quad_flags[qi]["direction"] == "reverse" or quad_flags[qi]["ai_ignore"])
+                for qi in interior
+            )
+            if all_rev_or_ignore:
+                continue
         seq: list[int] = []
         if a in incoming:
             seq.append(incoming[a])
-        step = 1 if b >= a else -1
-        seq.extend(range(a, b + step, step))
+        seq.extend(interior)
         if b in outgoing:
             seq.append(outgoing[b])
 
@@ -1036,7 +1064,8 @@ def _export_spm_submeshes(
         tint_rgb = _uniform_vcolor_tint(sub) if baked_tex is None and uniform_rgb is None else None
         sub_rbx = convert_submesh_to_rbx(baked_sub)
         verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=0.15)
-        if gradient:
+        chromatic = keep_vertex_colors and _has_chromatic_vcolors(sub)
+        if gradient or chromatic:
             sub_rbx = dataclasses.replace(sub_rbx, colors=list(sub.vcolors_srgb or []))
 
         rows = alpha_rows(baked_tex or sub.texture_1) if alpha_rows is not None and sub_rbx.uv1 else None
@@ -1047,15 +1076,15 @@ def _export_spm_submeshes(
             for cells in [tile_oversized_submesh(piece) if tile_oversized else [((0, 0, 0), piece)]]
             for cell, tile in cells
         ]
-        parts: list[tuple[str, bool, int, RbxSubmeshGeom]] = []
+        parts: list[tuple[str, bool, int, bool, RbxSubmeshGeom]] = []
         for cut_suffix, opaque_uvs, cell, tile, tiled in tiles:
             tile_suffix = cut_suffix + (f"_t{cell[0]}_{cell[1]}_{cell[2]}" if tiled else "")
             chunks = split_by_triangle_limit(tile, max_triangles) if max_triangles is not None else [tile]
             for n, chunk in enumerate(chunks, 1):
                 # chunk 0 = not split (no suffix): names, and so uploaded glbs, stay as before
                 number = n if len(chunks) > 1 else 0
-                parts.append((tile_suffix + (f"_p{number}" if number else ""), opaque_uvs, number, chunk))
-        for tile_suffix, opaque_uvs, chunk_number, tile_rbx in parts:
+                parts.append((tile_suffix + (f"_p{number}" if number else ""), opaque_uvs, number, tiled, chunk))
+        for tile_suffix, opaque_uvs, chunk_number, was_tiled, tile_rbx in parts:
             tile_name = part_name + tile_suffix
             bmin = tile_rbx.bbox_min_studs
             bmax = tile_rbx.bbox_max_studs
@@ -1100,7 +1129,7 @@ def _export_spm_submeshes(
             if chunk_number:
                 entry["chunk"] = chunk_number
             if sub.uv1:
-                span_uvs = tile_rbx.uv1 if chunk_number else sub.uv1  # a chunk scrolls only its own UV range
+                span_uvs = tile_rbx.uv1 if (chunk_number or was_tiled) else sub.uv1
                 us, vs = [uv[0] for uv in span_uvs], [uv[1] for uv in span_uvs]
                 entry["uv_span"] = [round(max(us) - min(us), 4), round(max(vs) - min(vs), 4)]
             if opaque_uvs:
@@ -1318,7 +1347,8 @@ def export_track_glbs(
         quads = _parse_quads(track_dir / "quads.xml")
         main_loop = _parse_main_loop_quad_indices(track_dir / "graph.xml", len(quads))
         windows = _quad_height_windows(track_dir / "quads.xml")
-        driveline_branches = _parse_graph_branches(track_dir / "graph.xml", quads, windows)
+        quad_flags = _quad_flags(track_dir / "quads.xml")
+        driveline_branches = _parse_graph_branches(track_dir / "graph.xml", quads, windows, quad_flags)
         start_transforms = compute_start_transforms(quads, main_loop, scene_root)
 
         driveline_centers = []

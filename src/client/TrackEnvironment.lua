@@ -249,14 +249,18 @@ local function applyAtmosphere(env: TrackRegistry.TrackEnvironment)
 		atmo.Decay = rgb(flat)
 		return
 	end
-	if not env.isDuringDay and env.fog ~= nil then
-		-- A bright day atmosphere over a night track would wash it out; keep a faint fog-coloured veil.
-		atmo.Density = if lightScatterEnabled then 0.08 else 0
+	if not env.isDuringDay then
+		-- A bright day atmosphere over a night track would wash out distant geometry and sky beams.
+		if env.fog ~= nil then
+			atmo.Density = if lightScatterEnabled then 0.08 else 0
+			atmo.Color = rgb(env.fog.color)
+			atmo.Decay = rgb(env.fog.color)
+		else
+			atmo.Density = 0
+		end
 		atmo.Offset = 0
 		atmo.Haze = 0
 		atmo.Glare = 0
-		atmo.Color = rgb(env.fog.color)
-		atmo.Decay = rgb(env.fog.color)
 	end
 end
 

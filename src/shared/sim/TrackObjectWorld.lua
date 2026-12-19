@@ -96,6 +96,8 @@ export type Body = {
 	parentScale: Vec3?,
 	-- Mover animation
 	anim: ThreeDAnimation.Animation?,
+	peakUpVel: number,
+	isBouncePad: boolean,
 	-- Movable state
 	mass: number,
 	invMass: number,
@@ -398,7 +400,7 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			bodyPos = Math3D.add(worldNodePos, { x = 0, y = half.y, z = 0 })
 		end
 		local subBoxes: { SubBox }? = nil
-		local boundRadius = if spec.shape == "sphere"
+		local boundRadius = if spec.shape == "sphere" or spec.shape == "cylinder"
 			then half.x
 			else math.sqrt(half.x * half.x + half.y * half.y + half.z * half.z)
 		if spec.subBoxes ~= nil and #spec.subBoxes > 0 then
@@ -440,6 +442,8 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			parentRot = parentRot,
 			parentScale = parentScale,
 			anim = anim,
+			peakUpVel = 0,
+			isBouncePad = false,
 			mass = if dynamic then mass else 0,
 			invMass = if dynamic then 1 / mass else 0,
 			friction = spec.friction or TrackObjectTuning.object.DEFAULT_FRICTION,
@@ -453,6 +457,47 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			restTicks = 0,
 			grounded = false,
 		}
+		if
+			anim ~= nil
+			and not dynamic
+			and spec.kind ~= "visual"
+			and not (body.explode or body.reset or body.flatten)
+			and anim.duration > 0.05
+			and anim.duration <= 5.0
+		then
+			local samples = 64
+			local stepDt = anim.duration / samples
+			local maxUp = 0.0
+			local minX, maxX = math.huge, -math.huge
+			local minZ, maxZ = math.huge, -math.huge
+			local prevP: Vec3? = nil
+			for s = 0, samples do
+				local pose = ThreeDAnimation.poseAtTime(anim, s * stepDt)
+				local p = Math3D.add(pose.pos, Math3D.quatRotateVec(pose.rot, body.center))
+				if body.parentPos ~= nil and body.parentRot ~= nil and body.parentScale ~= nil then
+					local ps = body.parentScale
+					local scaled = { x = pose.pos.x * ps.x, y = pose.pos.y * ps.y, z = pose.pos.z * ps.z }
+					local wPos = Math3D.add(body.parentPos, Math3D.quatRotateVec(body.parentRot, scaled))
+					local wRot = Math3D.quatMul(body.parentRot, pose.rot)
+					p = Math3D.add(wPos, Math3D.quatRotateVec(wRot, body.center))
+				end
+				minX = math.min(minX, p.x)
+				maxX = math.max(maxX, p.x)
+				minZ = math.min(minZ, p.z)
+				maxZ = math.max(maxZ, p.z)
+				if prevP ~= nil then
+					local vy = (p.y - prevP.y) / stepDt
+					if vy > maxUp then
+						maxUp = vy
+					end
+				end
+				prevP = p
+			end
+			if maxUp >= 5.0 and (maxX - minX) < 0.5 and (maxZ - minZ) < 0.5 then
+				body.peakUpVel = maxUp
+				body.isBouncePad = true
+			end
+		end
 		table.insert(world.bodies, body)
 		world.byId[spec.id] = body
 		if enabled then
@@ -602,6 +647,9 @@ end
 local function bodyOutline(body: Body): ({ Pt }?, number, number)
 	if body.shape == "sphere" then
 		return nil, body.pos.y - body.half.x, body.pos.y + body.half.x
+	end
+	if body.shape == "cylinder" then
+		return nil, body.pos.y - body.half.y, body.pos.y + body.half.y
 	end
 	local right, up, fwd = Math3D.quatBasis(body.rot)
 	local corners: { Pt } = {}
@@ -833,6 +881,35 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		if dx * dx + dz * dz > maxDist * maxDist then
 			continue
 		end
+		-- Bounce pads (e.g. bouncy-plungers PlungerBoing*) MUST be handled before testContact:
+		-- grounded karts riding on top (pos.y ≈ bodyMaxY + 0.29) are above STEP_OVER_CLEARANCE_M so
+		-- testContact returns nil, and non-rising ticks would otherwise shove karts sideways off the pad.
+		if body.isBouncePad then
+			local _, bodyMinY, bodyMaxY = bodyOutline(body)
+			local insidePad = false
+			if body.shape == "cylinder" or body.shape == "sphere" then
+				local rPad = body.half.x + reach
+				insidePad = (dx * dx + dz * dz) <= rPad * rPad
+			else
+				local rel = Math3D.quatRotateVec(
+					Math3D.quatConjugate(body.rot),
+					{ x = kartX - body.pos.x, y = 0, z = kartZ - body.pos.z }
+				)
+				insidePad = math.abs(rel.x) <= (body.half.x + halfW) and math.abs(rel.z) <= (body.half.z + halfL)
+			end
+			if insidePad and state.pos.y >= bodyMinY - 0.5 and state.pos.y <= bodyMaxY + 1.2 then
+				if body.linVel.y > 0.5 then
+					local launchVy = math.clamp(body.peakUpVel * 1.45 + 3.0, 18.0, 23.0)
+					if state.linVel.y < launchVy * 0.75 then
+						state.pos.y = math.max(state.pos.y, bodyMaxY + 0.12)
+						state.linVel.y = math.max(state.linVel.y, launchVy)
+						state.isOnGround = false
+						table.insert(events, { body = body, nx = 0, nz = 0, depth = 0, effect = "bounce" })
+					end
+				end
+				continue
+			end
+		end
 		local depth, nx, nz = TrackObjectWorld.testContact(body, state)
 		if depth == nil then
 			continue
@@ -852,14 +929,13 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		end
 		-- The kart may have just been exploded (it then leaves physics): no push on this tick.
 		if not KartSolver.isDriverInputSuppressed(state) then
-			-- Rising kinematic piston/plunger pads (e.g. bouncy-plungers PlungerBoing*): launch vertically
-			-- cleanly above surrounding walls instead of shoving the kart sideways underneath them.
+			-- Legacy fallback for rising non-periodic kinematic pads without precomputed peakUpVel.
 			local _, _, bodyMaxY = bodyOutline(body)
 			local isRisingPad = body.invMass == 0
 				and body.linVel.y > 1.5
 				and (state.pos.y >= bodyMaxY - 1.2 or body.half.y <= 1.5)
 			if isRisingPad then
-				local launchVy = math.clamp(body.linVel.y * 1.45 + 6.0, 14.0, 24.0)
+				local launchVy = math.clamp(body.linVel.y * 1.45 + 6.0, 18.0, 23.0)
 				state.pos.y = math.max(state.pos.y, bodyMaxY + 0.08)
 				state.linVel.y = math.max(state.linVel.y, launchVy)
 				state.isOnGround = false
@@ -1010,7 +1086,11 @@ function TrackObjectWorld.raycastDecks(world: World, origin: Vec3, dir: Vec3, le
 		if t > length or (best ~= nil and t >= best.distance) then
 			continue
 		end
-		if math.abs(o.x + d.x * t) <= body.half.x and math.abs(o.z + d.z * t) <= body.half.z then
+		local hx, hz = o.x + d.x * t, o.z + d.z * t
+		local inside = if body.shape == "cylinder"
+			then hx * hx + hz * hz <= body.half.x * body.half.x
+			else math.abs(hx) <= body.half.x and math.abs(hz) <= body.half.z
+		if inside then
 			best = {
 				distance = t,
 				point = { x = origin.x + dir.x * t, y = origin.y + dir.y * t, z = origin.z + dir.z * t },
@@ -1071,12 +1151,10 @@ function TrackObjectWorld.carryKart(world: World, state: KartSolver.KartState)
 		local prevPos, prevRot = moverBodyPose(body, ThreeDAnimation.ticksToTime(tick - 1))
 		local at = toBodyFrame(prevPos, prevRot, state.pos)
 		local height = at.y - body.half.y
-		if
-			math.abs(at.x) <= body.half.x
-			and math.abs(at.z) <= body.half.z
-			and height >= -tuning.DECK_CARRY_BELOW_M
-			and height <= tuning.DECK_CARRY_ABOVE_M
-		then
+		local inside = if body.shape == "cylinder"
+			then at.x * at.x + at.z * at.z <= body.half.x * body.half.x
+			else math.abs(at.x) <= body.half.x and math.abs(at.z) <= body.half.z
+		if inside and height >= -tuning.DECK_CARRY_BELOW_M and height <= tuning.DECK_CARRY_ABOVE_M then
 			local turn = Math3D.quatMul(body.rot, Math3D.quatConjugate(prevRot))
 			state.pos = Math3D.add(body.pos, Math3D.quatRotateVec(body.rot, at))
 			state.rot = Math3D.quatNormalize(Math3D.quatMul(turn, state.rot))
@@ -1265,6 +1343,89 @@ function TrackObjectWorld.getActiveHazardPositions(world: World): { HazardInfo }
 		end
 	end
 	return out
+end
+
+--- Exact Irrlicht parent-scale * child-rotation evaluation for non-uniformly scaled animated library nodes
+--- (e.g. `stklib_skyBeam_a` where `parentScale = (1, 15, 1)` stretches the rotated child cone steeply upward).
+function TrackObjectWorld.getScaledMoverPointAtTime(body: Body, localPoint: Vec3, timeSec: number): Vec3
+	local anim = body.anim
+	if anim == nil then
+		return Math3D.add(body.pos, Math3D.quatRotateVec(body.rot, localPoint))
+	end
+	local pose = ThreeDAnimation.poseAtTime(anim, math.max(0, timeSec))
+	local inParent = Math3D.add(pose.pos, Math3D.quatRotateVec(pose.rot, localPoint))
+	if body.parentPos ~= nil and body.parentRot ~= nil and body.parentScale ~= nil then
+		local ps = body.parentScale
+		local scaled = { x = inParent.x * ps.x, y = inParent.y * ps.y, z = inParent.z * ps.z }
+		return Math3D.add(body.parentPos, Math3D.quatRotateVec(body.parentRot, scaled))
+	end
+	return inParent
+end
+
+--- Tests whether the line segment `pA -> pB` (expanded by `kartRadius` and `kartHeight`) hits any enabled
+--- non-visual collidable mover at `timeSec` (skipping drivable decks at/below road height).
+function TrackObjectWorld.isSegmentBlockedByMover(
+	world: World,
+	pA: Vec3,
+	pB: Vec3,
+	kartRadius: number,
+	kartHeight: number,
+	timeSec: number
+): boolean
+	local segDx, segDy, segDz = pB.x - pA.x, pB.y - pA.y, pB.z - pA.z
+	local segLen = math.sqrt(segDx * segDx + segDy * segDy + segDz * segDz)
+	local steps = math.max(2, math.ceil(segLen / 1.0))
+	local tuning = TrackObjectTuning.object
+	for _, body in world.collidable do
+		if not body.enabled or body.kind == "visual" or body.anim == nil or body.isBouncePad then
+			continue
+		end
+		local pos, rot = moverBodyPose(body, timeSec)
+		local invRot = Math3D.quatConjugate(rot)
+		local hx = body.half.x + kartRadius
+		local hy = body.half.y
+		local hz = body.half.z + kartRadius
+		for s = 0, steps do
+			local frac = s / steps
+			local wx = pA.x + segDx * frac
+			local wy = pA.y + segDy * frac
+			local wz = pA.z + segDz * frac
+			local rel = Math3D.quatRotateVec(invRot, { x = wx - pos.x, y = wy - pos.y, z = wz - pos.z })
+			-- Skip floor decks whose top face sits at/below the kart's driving height.
+			local isOverDeck = isDeck(body) and (rel.y >= hy - tuning.STEP_OVER_CLEARANCE_M)
+			if
+				not isOverDeck
+				and math.abs(rel.x) <= hx
+				and math.abs(rel.z) <= hz
+				and (rel.y + kartHeight) >= -hy
+				and rel.y <= hy
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+--- Returns true if an animated drivable deck (e.g. `xuniav` `Elevator`) overlaps `p` in XZ at its base or
+--- current pose AND its top deck surface sits more than `dropThresholdM` (default 2.0 m) below `p.y`.
+function TrackObjectWorld.isBridgeDeckDropped(world: World, p: Vec3, timeSec: number, dropThresholdM: number?): boolean
+	local thresh = dropThresholdM or 2.0
+	for _, body in world.collidable do
+		if not isDeck(body) or body.isBouncePad or body.anim == nil then
+			continue
+		end
+		local pos, rot = moverBodyPose(body, timeSec)
+		local invRot = Math3D.quatConjugate(rot)
+		local rel = Math3D.quatRotateVec(invRot, { x = p.x - pos.x, y = p.y - pos.y, z = p.z - pos.z })
+		if math.abs(rel.x) <= body.half.x and math.abs(rel.z) <= body.half.z then
+			local topY = pos.y + body.half.y
+			if p.y - topY > thresh then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 --- Number of enabled bodies (HUD/debug and tests).

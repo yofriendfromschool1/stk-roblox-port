@@ -228,6 +228,14 @@ def parse_scene_lights(
     raw: list[dict[str, Any]] = []
 
     for el in root.findall("light"):
+        lid = (el.get("id") or "").strip()
+        cond = (el.get("if") or "").strip().lower()
+        # Skip reverse-only lights (e.g. `LightBlueR.001` or `if="isTrackReverse"`/`isNetworkingR`) so they
+        # don't crowd out forward lights under the MAX_SCENE_LIGHTS cap (e.g. the-valley-of-liquorice).
+        if cond in ("istrackreverse", "isreverse", "istreverse", "isnetworkingr"):
+            continue
+        if re.search(r"R\.\d+$", lid):
+            continue
         raw.append(_parse_light_elem(el))
 
     for el in root.findall("particle-emitter"):
@@ -355,8 +363,8 @@ def build_tunnel_fill_lights(
     has_lava: bool = False,
 ) -> list[dict[str, Any]]:
     """Synthesize warm fill PointLights along dark/enclosed tracks (e.g. volcanic tunnels) when scene.xml
-    has fewer than 12 lights."""
-    if len(existing_lights) >= 12 or not driveline_centers:
+    has fewer than 12 lights, and fill wide (>55 stud) unlit gaps on night tracks."""
+    if not driveline_centers:
         return []
     fog = env.get("fog") or {}
     fog_col = fog.get("color") or [255, 255, 255]
@@ -366,20 +374,24 @@ def build_tunnel_fill_lights(
         and float(fog.get("maxFraction", 0.0)) >= 0.9
         and max(fog_col) <= 90
     )
-    night_unlit = (not env.get("isDuringDay", True)) and len(existing_lights) < 4
-    if not has_lava and not dark_fog and not night_unlit:
+    is_night = not env.get("isDuringDay", True)
+    night_gap_fill = is_night and len(existing_lights) >= 12
+    night_unlit = is_night and len(existing_lights) < 4
+    if not night_gap_fill and (len(existing_lights) >= 12 or (not has_lava and not dark_fog and not night_unlit)):
         return []
     warm = has_lava or (bool(fog) and fog_col[0] > fog_col[2])
-    fill_color = [255, 160, 95] if warm else [220, 232, 255]
+    fill_color = [255, 160, 95] if warm else [190, 210, 255]
+    min_existing_dist = 55.0 if night_gap_fill else 15.0
+    min_spacing = 45.0 if night_gap_fill else 35.0
     out: list[dict[str, Any]] = []
     last_pos: Optional[list[float]] = None
     for pt in driveline_centers:
         pos = [round(float(pt["x"]), 2), round(float(pt.get("y", 0.0)) + 3.5, 2), round(-float(pt["z"]), 2)]
-        if last_pos is not None and math.dist(pos, last_pos) < 35.0:
+        if last_pos is not None and math.dist(pos, last_pos) < min_spacing:
             continue
-        if any(math.dist(pos, ex["pos"]) < 15.0 for ex in existing_lights):
+        if any(math.dist(pos, ex["pos"]) < min_existing_dist for ex in existing_lights):
             continue
-        out.append({"pos": pos, "color": list(fill_color), "brightness": 1.6, "range": 48.0})
+        out.append({"pos": pos, "color": list(fill_color), "brightness": 1.6, "range": 58.0 if night_gap_fill else 48.0})
         last_pos = pos
         if len(out) >= 24:
             break

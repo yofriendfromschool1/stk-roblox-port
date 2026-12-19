@@ -145,4 +145,48 @@ function SeasonalHats.stkQuatToRoblox(q: Math3D.Quat): Math3D.Quat
 	return { w = q.w, x = -q.x, y = -q.y, z = q.z }
 end
 
+export type RigidFrame = {
+	pos: Math3D.Vec3,
+	rot: Math3D.Quat,
+}
+
+function SeasonalHats.composeRigid(a: RigidFrame, b: RigidFrame): RigidFrame
+	return {
+		pos = Math3D.add(a.pos, Math3D.quatRotateVec(a.rot, b.pos)),
+		rot = Math3D.quatNormalize(Math3D.quatMul(a.rot, b.rot)),
+	}
+end
+
+function SeasonalHats.invertRigid(a: RigidFrame): RigidFrame
+	local invRot = Math3D.quatConjugate(a.rot)
+	local negPos = Math3D.scale(a.pos, -1)
+	return {
+		pos = Math3D.quatRotateVec(invRot, negPos),
+		rot = invRot,
+	}
+end
+
+-- Computes the hat transform relative to the target bone's animated local frame so that at rest
+-- (boneAnimLocal == restBoneLocal, partOffset == identity) the hat sits exactly at `anchor` in kart-origin space:
+--   H_kart(t) = O * P * B_anim * (P * B_rest)^-1 * A
+-- (matches upstream kart_model.cpp:L564-L578, L1446-L1495).
+function SeasonalHats.computeHatInBoneLocal(
+	bonePartLocal: RigidFrame,
+	restBoneLocal: RigidFrame,
+	anchor: RigidFrame
+): RigidFrame
+	local restBoneKart = SeasonalHats.composeRigid(bonePartLocal, restBoneLocal)
+	return SeasonalHats.composeRigid(SeasonalHats.invertRigid(restBoneKart), anchor)
+end
+
+function SeasonalHats.composeBoneHatRoot(
+	partOffset: RigidFrame,
+	bonePartLocal: RigidFrame,
+	boneAnimLocal: RigidFrame,
+	hatInBoneLocal: RigidFrame
+): RigidFrame
+	local animBoneKart = SeasonalHats.composeRigid(bonePartLocal, boneAnimLocal)
+	return SeasonalHats.composeRigid(partOffset, SeasonalHats.composeRigid(animBoneKart, hatInBoneLocal))
+end
+
 return table.freeze(SeasonalHats)

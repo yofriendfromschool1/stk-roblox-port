@@ -23,10 +23,30 @@ type Scroller = {
 	part: BasePart,
 }
 
+type TextureScroller = {
+	texture: Texture,
+	speedU: number,
+	speedV: number,
+	tileStudsU: number,
+	tileStudsV: number,
+	part: BasePart,
+}
+
+type SkyBeam = {
+	part: BasePart,
+	a0: Attachment,
+	a1: Attachment,
+	beam: Beam,
+	height: number,
+}
+
 local AddonVisualEffects = {}
 
 local scrollers: { Scroller } = {}
+local texScrollers: { TextureScroller } = {}
+local skyBeams: { SkyBeam } = {}
 local runtimeLights: { { pos: Vector3, light: PointLight } } = {}
+local LARGE_WATER_TEXTURE_MIN_STUDS = 100.0
 local MAX_RUNTIME_EMISSIVE_LIGHTS = 24
 local MIN_RUNTIME_LIGHT_SPACING = 20.0
 local watchedModel: Instance? = nil
@@ -77,6 +97,51 @@ local function attachEmissiveLight(part: BasePart)
 	if isEmissiveAttr or isAdditiveAttr or isElectric or isBeam then
 		part.Material = Enum.Material.Neon
 		part.CastShadow = false
+	end
+	if isBeam and isAdditiveAttr and part:GetAttribute("OpenKartBeamReplaced") ~= true then
+		local h = math.max(part.Size.Y, 10)
+		local terrain = Workspace:FindFirstChildOfClass("Terrain")
+		if terrain ~= nil then
+			local a0 = Instance.new("Attachment")
+			a0.Name = "OpenKartSkyBeamA0_" .. part.Name
+			a0.Parent = terrain
+			local a1 = Instance.new("Attachment")
+			a1.Name = "OpenKartSkyBeamA1_" .. part.Name
+			a1.Parent = terrain
+			local beam = Instance.new("Beam")
+			beam.Name = "OpenKartSkyBeam_" .. part.Name
+			beam.Attachment0 = a0
+			beam.Attachment1 = a1
+			beam.FaceCamera = true
+			beam.LightEmission = 1
+			beam.LightInfluence = 0
+			beam.Segments = 1
+			beam.Width0 = math.clamp(math.max(part.Size.X, 3.0), 3.0, 12.0)
+			beam.Width1 = math.clamp(math.max(part.Size.X * 6.0, 18.0), 12.0, 40.0)
+			local rAttr, gAttr, bAttr =
+				part:GetAttribute("BeamR"), part:GetAttribute("BeamG"), part:GetAttribute("BeamB")
+			local beamColor = if type(rAttr) == "number"
+					and type(gAttr) == "number"
+					and type(bAttr) == "number"
+				then Color3.fromRGB(rAttr, gAttr, bAttr)
+				else Color3.fromRGB(59, 188, 255)
+			beam.Color = ColorSequence.new(beamColor)
+			beam.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.08),
+				NumberSequenceKeypoint.new(0.55, 0.35),
+				NumberSequenceKeypoint.new(1, 0.95),
+			})
+			beam.Parent = terrain
+			part:SetAttribute("OpenKartBeamReplaced", true)
+			part.LocalTransparencyModifier = 1
+			table.insert(skyBeams, {
+				part = part,
+				a0 = a0,
+				a1 = a1,
+				beam = beam,
+				height = h,
+			})
+		end
 	end
 	if isElectric and part:FindFirstChild("OpenKartElectricSparks") == nil then
 		local sparks = Instance.new("ParticleEmitter")
@@ -134,14 +199,48 @@ local function attach(part: BasePart)
 	if plan == nil or url == "" then
 		return
 	end
-	local scroller: Scroller = { plan = plan, guis = {}, labels = {}, assigned = false, part = part }
 	local longestStuds = math.max(size.X, size.Y, size.Z)
+	local hasTop = false
+	for _, f in plan.faces do
+		if f == "Top" then
+			hasTop = true
+			break
+		end
+	end
+	if hasTop and longestStuds >= LARGE_WATER_TEXTURE_MIN_STUDS then
+		-- Large horizontal scrolling planes (e.g. ocean tiles > 1000 studs from the bridge) use a native
+		-- Roblox Texture instead of a SurfaceGui, avoiding SurfaceGui's 1000-stud MaxDistance pop-out and
+		-- oversized render-target culling at grazing camera angles.
+		local sU = if type(spanU) == "number" and math.abs(spanU) > 1e-4 then math.abs(spanU) else 1
+		local sV = if type(spanV) == "number" and math.abs(spanV) > 1e-4 then math.abs(spanV) else 1
+		local tileStudsU = math.max(size.X / sU, 1)
+		local tileStudsV = math.max(size.Z / sV, 1)
+		local tex = Instance.new("Texture")
+		tex.Name = "OpenKartUvScrollTex"
+		tex.Face = Enum.NormalId.Top
+		tex.Texture = url
+		tex.StudsPerTileU = tileStudsU
+		tex.StudsPerTileV = tileStudsV
+		tex.Transparency = 0
+		tex.Parent = part
+		table.insert(texScrollers, {
+			texture = tex,
+			speedU = du,
+			speedV = dv,
+			tileStudsU = tileStudsU,
+			tileStudsV = tileStudsV,
+			part = part :: BasePart,
+		})
+		return
+	end
+	local scroller: Scroller = { plan = plan, guis = {}, labels = {}, assigned = false, part = part }
 	for _, faceName in plan.faces do
 		local gui = Instance.new("SurfaceGui")
 		gui.Name = "OpenKartUvScroll"
 		gui.Face = FACE_IDS[faceName] or Enum.NormalId.Front
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 		gui.PixelsPerStud = math.clamp(1024 / math.max(longestStuds, 1), 4, 50)
+		gui.MaxDistance = 0
 		gui.LightInfluence = 0
 		gui.Brightness = 1.25
 		gui.ClipsDescendants = true
@@ -193,6 +292,38 @@ local function step(timeSec: number)
 			)
 		end
 	end
+	for index = #texScrollers, 1, -1 do
+		local ts = texScrollers[index]
+		if ts.part.Parent == nil or ts.texture.Parent == nil then
+			table.remove(texScrollers, index)
+			continue
+		end
+		ts.texture.OffsetStudsU = (ts.speedU * timeSec * ts.tileStudsU) % ts.tileStudsU
+		ts.texture.OffsetStudsV = (ts.speedV * timeSec * ts.tileStudsV) % ts.tileStudsV
+	end
+	for index = #skyBeams, 1, -1 do
+		local sb = skyBeams[index]
+		if sb.part.Parent == nil then
+			sb.beam:Destroy()
+			sb.a0:Destroy()
+			sb.a1:Destroy()
+			table.remove(skyBeams, index)
+			continue
+		end
+		local cf = sb.part.CFrame
+		local up = cf.UpVector
+		local halfH = 0.5 * sb.height
+		local basePos = cf.Position - up * halfH
+		local tipOffset = up * sb.height
+		local psY = sb.part:GetAttribute("ParentScaleY")
+		if type(psY) == "number" and psY > 1.05 and math.abs(tipOffset.Y) > 1e-3 then
+			-- Irrlicht applies non-uniform parentScale=(1, sy, 1) *outside* child rotation,
+			-- keeping steep sky beams near vertical instead of pitching 50 deg downrange.
+			tipOffset = Vector3.new(tipOffset.X / psY, tipOffset.Y, tipOffset.Z / psY)
+		end
+		sb.a0.WorldPosition = basePos
+		sb.a1.WorldPosition = basePos + tipOffset
+	end
 end
 
 local function watch(model: Instance)
@@ -200,6 +331,18 @@ local function watch(model: Instance)
 		watchedConnection:Disconnect()
 	end
 	table.clear(scrollers)
+	for _, ts in ipairs(texScrollers) do
+		if ts.texture.Parent ~= nil then
+			ts.texture:Destroy()
+		end
+	end
+	table.clear(texScrollers)
+	for _, sb in ipairs(skyBeams) do
+		sb.beam:Destroy()
+		sb.a0:Destroy()
+		sb.a1:Destroy()
+	end
+	table.clear(skyBeams)
 	for _, rl in ipairs(runtimeLights) do
 		if rl.light.Parent ~= nil then
 			rl.light:Destroy()

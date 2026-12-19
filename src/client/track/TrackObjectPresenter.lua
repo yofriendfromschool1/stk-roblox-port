@@ -126,14 +126,15 @@ function TrackObjectPresenter.update(state: State, world: TrackObjectWorld.World
 		local hiddenByScale = animScale ~= nil
 			and math.min(math.abs(animScale.x), math.abs(animScale.y), math.abs(animScale.z)) <= 1e-3
 		for _, entry in entries do
-			local show = body.enabled and not hiddenByScale
+			local beamReplaced = entry.part:GetAttribute("OpenKartBeamReplaced") == true
+			local show = body.enabled and not hiddenByScale and not beamReplaced
 			if show ~= entry.shown then
 				-- Objects disabled by `if=`, zero-scale IPO keyframes, or the movable cap are hidden
 				-- (track_object_manager.cpp:L78-L90).
 				entry.part.LocalTransparencyModifier = if show then 0 else 1
 				entry.shown = show
 			end
-			if show and cf ~= nil then
+			if (show or beamReplaced) and cf ~= nil then
 				if animScale ~= nil then
 					local rx = if math.abs(entry.baseScale.x) > 1e-6 then animScale.x / entry.baseScale.x else 1
 					local ry = if math.abs(entry.baseScale.y) > 1e-6 then animScale.y / entry.baseScale.y else 1

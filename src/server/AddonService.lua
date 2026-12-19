@@ -346,9 +346,16 @@ local function buildKartTemplate(loaded: AddonLoader.Loaded): boolean
 	local template = Instance.new("Model")
 	template.Name = id
 	local meshCount = 0
+	local hatAnchorJson: string? = nil
 	for _, child in visualsClone:GetChildren() do
 		if child:IsA("MeshPart") then
 			meshCount += 1
+			if hatAnchorJson == nil then
+				local attr = child:GetAttribute("HatAnchorJson")
+				if type(attr) == "string" and attr ~= "" then
+					hatAnchorJson = attr
+				end
+			end
 			child.Parent = template
 		end
 	end
@@ -377,6 +384,9 @@ local function buildKartTemplate(loaded: AddonLoader.Loaded): boolean
 	root.CanCollide = false
 	root.CanQuery = false
 	root.CanTouch = false
+	if hatAnchorJson ~= nil then
+		root:SetAttribute("HatAnchorJson", hatAnchorJson)
+	end
 	root.Parent = template
 	template.PrimaryPart = root
 	template:SetAttribute("AddonId", id)

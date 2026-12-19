@@ -202,6 +202,12 @@ def classify_track_object(el: ET.Element) -> str:
         return "visual" if has_curve else ""
     if (el.get("type") or "").strip() == "movable":
         return "movable"
+    driveable = stk_bool(el.get("driveable"))
+    shape = (el.get("shape") or "").strip().lower().lower()
+    if driveable and shape == "exact" and has_curve:
+        # Animated exact-shape driveable floor/zipper surfaces (e.g. the-valley-of-liquorice Zippers*FNetw)
+        # cannot be safely collapsed to a single enclosing solid AABB without trapping karts across the map.
+        return "visual"
     flagged = stk_bool(el.get("explode")) or stk_bool(el.get("flatten")) or stk_bool(el.get("reset"))
     if has_curve or flagged:
         return "mover"
@@ -282,8 +288,14 @@ def is_mode_gated_condition(raw: str) -> bool:
     return has_mode_atom
 
 
+_PHASE1_BLUE_OBJECTS = frozenset({"BarrierBlue", "CrystalsCave2Blue", "CrystalsEdgesCave2Blue", "ZippersBlueF"})
+
+
 def _skip_for_forward_track(elem: ET.Element) -> bool:
     cond = (elem.get("if") or "").strip().lower()
+    if cond == "maybelater" and (elem.get("id") or "") in _PHASE1_BLUE_OBJECTS:
+        # the-valley-of-liquorice/scripting.as:onStart() enables the Blue barrier, crystal & zipper set at race start.
+        return False
     return cond in _FALSE_IN_FORWARD_RACE
 
 
@@ -622,13 +634,17 @@ def _build_track_object_entry(
     lo, hi = [min(a, b) for a, b in zip(lo, hi)], [max(a, b) for a, b in zip(lo, hi)]
     extend = [hi[i] - lo[i] for i in range(3)]
     center = [0.5 * (hi[i] + lo[i]) for i in range(3)]
-    shape = (el.get("shape") or "").strip()
+    shape = (el.get("shape") or "").strip().lower()
     if shape == "sphere":
         radius = float(el.get("radius", "-1"))
         if radius <= 0.0:
             radius = 0.5 * max(extend)
         half = [radius, radius, radius]
         out_shape = "sphere"
+    elif shape in ("cylindery", "cylinder"):
+        radius = 0.5 * max(extend[0], extend[2])
+        half = [radius, 0.5 * extend[1], radius]
+        out_shape = "cylinder"
     else:
         half = [0.5 * e for e in extend]
         out_shape = "box"
