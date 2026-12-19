@@ -49,6 +49,22 @@
       }
     },
     {
+      "addonId": "addon_air_hockey",
+      "upstreamId": "air-hockey",
+      "type": "soccer",
+      "revision": 6,
+      "modelAssetId": "74329387638363",
+      "iconAssetId": "",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:35:09Z",
+      "meta": {
+        "name": "Air Hockey",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Soccer field with a slippery puck and two handles"
+      }
+    },
+    {
       "addonId": "addon_altura_geohatia",
       "upstreamId": "altura-geohatia",
       "type": "track",
@@ -161,6 +177,22 @@
       }
     },
     {
+      "addonId": "addon_astro_jupiter",
+      "upstreamId": "astro-jupiter",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "118673161625495",
+      "iconAssetId": "92169163281579",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:33:37Z",
+      "meta": {
+        "name": "Astro Jupiter",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
       "addonId": "addon_astro_mars",
       "upstreamId": "astro-mars",
       "type": "kart",
@@ -187,6 +219,70 @@
       "updatedAt": "2026-12-18T06:20:34Z",
       "meta": {
         "name": "Astro Mercury",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
+      "addonId": "addon_astro_moon",
+      "upstreamId": "astro-moon",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "97023083579130",
+      "iconAssetId": "75307250095079",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:33:44Z",
+      "meta": {
+        "name": "Astro Moon",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
+      "addonId": "addon_astro_neptune",
+      "upstreamId": "astro-neptune",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "100218186026190",
+      "iconAssetId": "123072432413742",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:33:54Z",
+      "meta": {
+        "name": "Astro Neptune",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
+      "addonId": "addon_astro_saturn",
+      "upstreamId": "astro-saturn",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "126627151612618",
+      "iconAssetId": "99739053257166",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:34:09Z",
+      "meta": {
+        "name": "Astro Saturn",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
+      "addonId": "addon_astro_uranus",
+      "upstreamId": "astro-uranus",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "122139676697157",
+      "iconAssetId": "110497628807124",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:34:19Z",
+      "meta": {
+        "name": "Astro Uranus",
         "designer": "MRM5686 & Solar System Scope",
         "license": "CC-BY-SA-3.0",
         "description": "Update: Added shadows and removed exhaust"
@@ -609,6 +705,22 @@
       }
     },
     {
+      "addonId": "addon_green_field",
+      "upstreamId": "green-field",
+      "type": "soccer",
+      "revision": 5,
+      "modelAssetId": "100127747348957",
+      "iconAssetId": "113904335568216",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:36:01Z",
+      "meta": {
+        "name": "Green Field",
+        "designer": "404 & Onsemeliot",
+        "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC0",
+        "description": "soccer field in a forest 🍃"
+      }
+    },
+    {
       "addonId": "addon_hairpin_hills",
       "upstreamId": "hairpin-hills",
       "type": "arena",
@@ -654,6 +766,22 @@
         "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn",
         "license": "CC-BY-SA + GPL",
         "description": "Soccer Field located on a hilltop 🍂"
+      }
+    },
+    {
+      "addonId": "addon_huge",
+      "upstreamId": "huge",
+      "type": "soccer",
+      "revision": 2,
+      "modelAssetId": "84120060254263",
+      "iconAssetId": "",
+      "status": "published",
+      "updatedAt": "2026-12-19T05:37:21Z",
+      "meta": {
+        "name": "Huge",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "the biggest puck field ever (no, Antarticy isn't real)"
       }
     },
     {

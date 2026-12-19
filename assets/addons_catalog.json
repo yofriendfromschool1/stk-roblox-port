@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T04:39:38Z",
+  "updatedAt": "2026-12-19T05:37:21Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -256,6 +256,17 @@
       "description": "Astro Earth collection.\r\nUpdate:  Re-Fixed texture issue\r\nFuture animation planned for Astrobodies collection.\r\nUpdate: Added shadows, "
     },
     {
+      "id": "addon_astro_jupiter",
+      "type": "kart",
+      "name": "Astro Jupiter",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "118673161625495",
+      "iconAssetId": "92169163281579",
+      "description": "Update: Added shadows and removed exhaust"
+    },
+    {
       "id": "addon_astro_mars",
       "type": "kart",
       "name": "Astro Mars",
@@ -275,6 +286,50 @@
       "revision": 2,
       "modelAssetId": "113887604264332",
       "iconAssetId": "116324183463225",
+      "description": "Update: Added shadows and removed exhaust"
+    },
+    {
+      "id": "addon_astro_moon",
+      "type": "kart",
+      "name": "Astro Moon",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "97023083579130",
+      "iconAssetId": "75307250095079",
+      "description": "Update: Added shadows and removed exhaust"
+    },
+    {
+      "id": "addon_astro_neptune",
+      "type": "kart",
+      "name": "Astro Neptune",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "100218186026190",
+      "iconAssetId": "123072432413742",
+      "description": "Update: Added shadows and removed exhaust"
+    },
+    {
+      "id": "addon_astro_saturn",
+      "type": "kart",
+      "name": "Astro Saturn",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "126627151612618",
+      "iconAssetId": "99739053257166",
+      "description": "Update: Added shadows and removed exhaust"
+    },
+    {
+      "id": "addon_astro_uranus",
+      "type": "kart",
+      "name": "Astro Uranus",
+      "designer": "MRM5686 & Solar System Scope",
+      "license": "CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "122139676697157",
+      "iconAssetId": "110497628807124",
       "description": "Update: Added shadows and removed exhaust"
     },
     {
@@ -674,6 +729,17 @@
       "description": "puck field, enjoy"
     },
     {
+      "id": "addon_air_hockey",
+      "type": "soccer",
+      "name": "Air Hockey",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 6,
+      "modelAssetId": "74329387638363",
+      "iconAssetId": "",
+      "description": "Soccer field with a slippery puck and two handles"
+    },
+    {
       "id": "addon_antarticy",
       "type": "soccer",
       "name": "Antarticy",
@@ -707,6 +773,17 @@
       "description": "Puck field with some bouncy fans"
     },
     {
+      "id": "addon_green_field",
+      "type": "soccer",
+      "name": "Green Field",
+      "designer": "404 & Onsemeliot",
+      "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC0",
+      "revision": 5,
+      "modelAssetId": "100127747348957",
+      "iconAssetId": "113904335568216",
+      "description": "soccer field in a forest 🍃"
+    },
+    {
       "id": "addon_hillside_soccer",
       "type": "soccer",
       "name": "Hillside Soccer",
@@ -716,6 +793,17 @@
       "modelAssetId": "93939494559783",
       "iconAssetId": "98681403761803",
       "description": "Soccer Field located on a hilltop 🍂"
+    },
+    {
+      "id": "addon_huge",
+      "type": "soccer",
+      "name": "Huge",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "84120060254263",
+      "iconAssetId": "",
+      "description": "the biggest puck field ever (no, Antarticy isn't real)"
     },
     {
       "id": "addon_island_soccer",
