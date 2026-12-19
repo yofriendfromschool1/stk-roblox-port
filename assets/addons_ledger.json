@@ -390,16 +390,15 @@
       "type": "track",
       "revision": 4,
       "modelAssetId": "120079691181973",
-      "iconAssetId": "91918138077019",
+      "iconAssetId": "95872495769519",
       "status": "published",
-      "updatedAt": "2026-12-18T23:36:49Z",
+      "updatedAt": "2026-12-19T02:03:57Z",
       "meta": {
         "name": "Bouncy Plungers",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Boing"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_box_of_sand",
@@ -423,16 +422,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "83332300834648",
-      "iconAssetId": "115196410578648",
+      "iconAssetId": "131864199120154",
       "status": "published",
-      "updatedAt": "2026-12-18T21:48:26Z",
+      "updatedAt": "2026-12-19T02:05:33Z",
       "meta": {
         "name": "Bridge on the sea",
         "designer": "afilu",
         "license": "CC-BY-SA-3.0",
         "description": "I hope you like this track"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_carrot",
@@ -680,16 +678,15 @@
       "type": "track",
       "revision": 3,
       "modelAssetId": "107237908944015",
-      "iconAssetId": "92125877232911",
+      "iconAssetId": "130733117100327",
       "status": "published",
-      "updatedAt": "2026-12-18T23:39:33Z",
+      "updatedAt": "2026-12-19T02:08:09Z",
       "meta": {
         "name": "Icy Downhill",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A dangerous snowboard stage full of halfpipes and ramps."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_igneous_flamezone",
@@ -1225,16 +1222,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "106402342674788",
-      "iconAssetId": "93245504875239",
+      "iconAssetId": "129923486591073",
       "status": "published",
-      "updatedAt": "2026-12-13T07:05:38Z",
+      "updatedAt": "2026-12-19T02:09:53Z",
       "meta": {
         "name": "Sand Playground",
         "designer": "P1ngvin",
         "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
         "description": "sand castle..."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_sea_boardwalk",
@@ -1242,16 +1238,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "79369494837600",
-      "iconAssetId": "123610386360812",
+      "iconAssetId": "132323516668470",
       "status": "published",
-      "updatedAt": "2026-12-12T06:55:02Z",
+      "updatedAt": "2026-12-19T02:10:57Z",
       "meta": {
         "name": "Sea Boardwalk",
         "designer": "skindoormimiz and Wave",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_sepia",
@@ -1275,16 +1270,15 @@
       "type": "track",
       "revision": 4,
       "modelAssetId": "85253622167976",
-      "iconAssetId": "115017158206917",
+      "iconAssetId": "134804702897383",
       "status": "published",
-      "updatedAt": "2026-12-16T15:55:08Z",
+      "updatedAt": "2026-12-19T02:12:19Z",
       "meta": {
         "name": "Shrooms Mine",
         "designer": "P1ngvin, M. Gagnon, J-M Clémençon & SuperTux",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": "Light shrooms show the way..."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_silly_glorbo",
@@ -1340,16 +1334,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "87694744992521",
-      "iconAssetId": "117660293147498",
+      "iconAssetId": "90447626610549",
       "status": "published",
-      "updatedAt": "2026-12-14T09:43:34Z",
+      "updatedAt": "2026-12-19T02:12:38Z",
       "meta": {
         "name": "Smash Dark",
         "designer": "ernugraha",
         "license": "CC-BY-SA-3.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_snow_peak_rework",
@@ -1373,16 +1366,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "109720897226760",
-      "iconAssetId": "73653816208819",
+      "iconAssetId": "73701839490622",
       "status": "published",
-      "updatedAt": "2026-12-12T06:57:18Z",
+      "updatedAt": "2026-12-19T02:13:39Z",
       "meta": {
         "name": "Sooth Cavern",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_spell_lab",
