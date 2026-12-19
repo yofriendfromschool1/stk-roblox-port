@@ -769,6 +769,9 @@ ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02}
 # studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
 # degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
 ADDON_PRISM_DROP_ZIPPER_CAPS = {"spell-lab": 1.0}
+# Road chunks (`has-gravity`) inside these world bounds (x0, x1, z0, z1; z is the Roblox sign) also become exact prisms:
+# whole-chunk hulls on spell-lab's climb to the top loop gave wheel rays flat normals 25 to 41 degrees off the slope.
+ADDON_PRISM_ROAD_REGIONS = {"spell-lab": (-30.0, 15.0, 10.0, 305.0)}
 ROAD_CAP_MIN_ALONG = 0.6  # a cap faces along the road, a slab side across it
 ROAD_CAP_MAX_DRIVELINE_DISTANCE = 12.0
 
@@ -925,6 +928,10 @@ def split_curved_collision(
         key = str(chunk.get("material", "")).lower()
         mat_info = materials.get(key, {})
         listed_match = wanted is not None and wanted(key, mat_info)
+        region = ADDON_PRISM_ROAD_REGIONS.get(addon_id)
+        if region is not None and mat_info.get("hasGravity") and not listed_match:
+            cx, _, cz = (float(c) for c in chunk["center"])
+            listed_match = region[0] <= cx <= region[1] and region[2] <= cz <= region[3]
         corridor_match = (
             not listed_match
             and bool(corridor_pts)

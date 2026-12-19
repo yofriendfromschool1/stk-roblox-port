@@ -3205,6 +3205,22 @@ class SpellLabRampPrisms(unittest.TestCase):
         self.assertFalse(is_cap((0.0, 0.0, 1.0), (0.0, 0.0, 3.0), 2.0), "too tall for a slab cap")
         self.assertFalse(is_cap((0.0, 0.0, 1.0), (40.0, 0.0, 3.0), 0.5), "nowhere near the driveline")
 
+    def test_spell_lab_road_chunks_on_the_climb_become_exact_prisms(self) -> None:
+        from unittest import mock
+
+        slab = {**self._slab(), "center": [0.0, 0.0, 50.0]}
+        off_ramp = {**self._slab(), "center": [0.0, 0.0, 400.0]}
+        road = {"road.png": {"hasGravity": True}}
+        with mock.patch.object(a, "_chunk_chords_intrude_corridor", return_value=False):
+            on = a.split_curved_collision("spell-lab", [slab], road, [])
+            off = a.split_curved_collision("spell-lab", [off_ramp], road, [])
+            other = a.split_curved_collision("some-other-track", [slab], road, [])
+            not_road = a.split_curved_collision("spell-lab", [slab], {"road.png": {}}, [])
+        self.assertGreater(len(on), 1, "split into prisms")
+        self.assertEqual(off, [off_ramp], "outside the climb it stays one chunk")
+        self.assertEqual(other, [slab], "other add-ons are untouched")
+        self.assertEqual(not_road, [slab], "only drivable materials")
+
 
 if __name__ == "__main__":
     unittest.main()
