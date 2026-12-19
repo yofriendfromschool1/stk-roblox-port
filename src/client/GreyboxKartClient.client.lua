@@ -15,6 +15,7 @@ local localPlayer = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AIController = require(Shared.ai.AIController)
 local AssetPreloader = require("./AssetPreloader")
+local CameraGuard = require(Shared.camera.CameraGuard)
 local CameraNormal = require(Shared.camera.CameraNormal)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
@@ -416,6 +417,9 @@ local ghostReplay = GhostReplayClient.new()
 local ghostLoadedForSeq = -1
 -- Camera CFrame written last frame, to detect other writers (Studio trace)
 local lastCamCFrame: CFrame? = nil
+-- Camera ownership watchdog (CameraGuard): the render step that last wrote a pose, and the last spectated pose.
+local cameraFrameId = 0
+local cameraWrittenFrame = -1
 local resetNoticeText = ""
 local resetNoticeExpirySec = 0.0
 local lastCorrectionErrMeters = 0.0
@@ -1289,6 +1293,39 @@ local function describeSpectated(id: string): string
 	return name
 end
 
+--- Takes the camera back when no frame pose is available (CameraGuard): a chase view of the local kart when its
+--- model exists, else the last pose OpenKart wrote, else an overview of the first start slot. Runs every render step
+--- until the real camera code can write again, so a kart that replicates late is picked up without a retry timer.
+local function bindFallbackCamera(camera: Camera, localKartCf: CFrame?)
+	if CameraGuard.needsScriptableType(camera.CameraType.Name) then
+		camera.CameraType = Enum.CameraType.Scriptable
+	end
+	local kart = if localKartCf ~= nil
+		then {
+			pos = { x = localKartCf.Position.X, y = localKartCf.Position.Y, z = localKartCf.Position.Z },
+			look = { x = localKartCf.LookVector.X, y = localKartCf.LookVector.Y, z = localKartCf.LookVector.Z },
+		}
+		else nil
+	local slot = activeTrack.startPos
+	local anchor = {
+		x = Units.metersToStuds(slot.x),
+		y = Units.metersToStuds(slot.y),
+		z = Units.metersToStuds(-slot.z),
+	}
+	local pose = CameraGuard.fallbackPose(kart, anchor)
+	if pose ~= nil then
+		camera.CFrame = CFrame.lookAt(
+			Vector3.new(pose.position.x, pose.position.y, pose.position.z),
+			Vector3.new(pose.target.x, pose.target.y, pose.target.z),
+			Vector3.new(pose.up.x, pose.up.y, pose.up.z)
+		)
+		lastCamCFrame = camera.CFrame
+	elseif lastCamCFrame ~= nil then
+		camera.CFrame = lastCamCFrame
+	end
+	cameraWrittenFrame = cameraFrameId
+end
+
 local function spectatorFrame(dt: number, sessionState: ClientSessionState.ReplicatedSessionState)
 	local now = os.clock()
 	local worldQuery = resolveWorldQuery()
@@ -1336,7 +1373,7 @@ local function spectatorFrame(dt: number, sessionState: ClientSessionState.Repli
 	end
 	-- The race clock only moves track objects: the server's tick plus the time since that snapshot arrived.
 	localRaceTick = spectatorClock.raceTick + math.floor((now - spectatorClock.snapshotAt) * FixedStep.PHYSICS_FPS)
-	TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
+	TrackObjectWorld.setMoverTick(localTrackObjects, TrackObjectWorld.moverTicks(localTrackObjects, localRaceTick))
 	TrackObjectPresenter.update(trackObjectVisuals, localTrackObjects, localRaceTick)
 	if Workspace.CurrentCamera ~= nil then
 		BillboardPresenter.update(trackBillboardVisuals, Workspace.CurrentCamera.CFrame.Position)
@@ -1354,7 +1391,13 @@ local function spectatorFrame(dt: number, sessionState: ClientSessionState.Repli
 	local targetId = SpectateController.update(karts, ClientModeState.isEliminated, describeSpectated)
 	local pose = if targetId ~= nil then drawnRemotes[targetId] else nil
 	local camera = Workspace.CurrentCamera
-	if camera == nil or pose == nil then
+	if camera == nil then
+		return
+	end
+	if pose == nil then
+		-- The watched kart has not replicated yet (or nobody is left to watch): keep OpenKart's camera on the
+		-- last watched pose, or on the start line, instead of leaving Roblox's detached default camera showing.
+		bindFallbackCamera(camera, nil)
 		return
 	end
 	local target: GreyboxProtocol.RemoteKartState? = nil
@@ -1389,6 +1432,7 @@ local function spectatorFrame(dt: number, sessionState: ClientSessionState.Repli
 		Vector3.new(camOut.up.x, camOut.up.y, camOut.up.z)
 	)
 	lastCamCFrame = camera.CFrame
+	cameraWrittenFrame = cameraFrameId
 end
 RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Value + 1, function(dt: number)
 	local sessionState = ClientSessionState.get()
@@ -1729,7 +1773,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 							localRaceTick += 1
 							TrackObjectWorld.setSimMoverTick(
 								localTrackObjects,
-								TrackObjectWorld.ticksSinceGo(localRaceTick)
+								TrackObjectWorld.moverTicks(localTrackObjects, localRaceTick)
 							)
 							local rPhase: RaceState.RacePhase = RaceState.phaseAtTick(
 								localRaceTick,
@@ -1980,7 +2024,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				KartSolver.triggerRescue(localState, verifiedPos, verifiedYaw, verifiedUp)
 			end
 			localRaceTick += 1
-			TrackObjectWorld.setSimMoverTick(localTrackObjects, TrackObjectWorld.ticksSinceGo(localRaceTick))
+			TrackObjectWorld.setSimMoverTick(
+				localTrackObjects,
+				TrackObjectWorld.moverTicks(localTrackObjects, localRaceTick)
+			)
 			-- Held state from the newest frame plus any fire press / rescue / grant still waiting for a tick.
 			local tickReset, tickGrant, tickLatencyMs
 			solverInput, tickReset, tickGrant, tickLatencyMs = InputLatch.consumeTick(inputLatch, os.clock())
@@ -2499,6 +2546,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			Vector3.new(camOut.target.x, camOut.target.y, camOut.target.z),
 			Vector3.new(camOut.up.x, camOut.up.y, camOut.up.z)
 		)
+		cameraWrittenFrame = cameraFrameId
 		if VRSession.isActive() then
 			-- Cockpit VR camera replaces the follow camera: the real head sits at the driver's eye.
 			local effect = localState.itemEffect
@@ -2720,4 +2768,25 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		math.deg(interpYaw),
 		Math3D.len(reconciler.errPos)
 	)
+end)
+
+-- Camera ownership watchdog (CameraGuard). It runs right after the frame above every render step. If a race is live
+-- and nothing wrote the camera this frame (a spectated kart still replicating, an error earlier in the frame, another
+-- script switching the camera type), it takes the camera back and shows a safe view until the real code writes again.
+RunService:BindToRenderStep("OpenKartCameraWatchdog", Enum.RenderPriority.Camera.Value + 2, function()
+	local sessionState = ClientSessionState.get()
+	local camera = Workspace.CurrentCamera
+	if
+		camera ~= nil
+		and CameraGuard.needsRebind({
+			phase = sessionState.phase,
+			spectator = sessionState.spectator == true,
+			vrActive = VRSession.isActive(),
+			writtenThisFrame = cameraWrittenFrame == cameraFrameId,
+		})
+	then
+		local part = visuals.model.PrimaryPart
+		bindFallbackCamera(camera, if sessionState.spectator ~= true and part ~= nil then part.CFrame else nil)
+	end
+	cameraFrameId += 1
 end)

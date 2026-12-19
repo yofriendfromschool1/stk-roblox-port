@@ -59,6 +59,12 @@ export type ObjectSpec = {
 	ifCond: string?,
 	-- Optional compound local AABBs (STK metres) for sparse/multi-part `shape="exact"` movers.
 	subBoxes: { { pos: { number }, half: { number } } }?,
+	-- `on-kart-collision` script that only teleports the kart (scripting.as `Kart::teleportExact`): the spot's
+	-- centre in STK metres. The converter exports it; see `TrackObjectWorld.teleportTrigger` for the touch volume.
+	teleportTo: { number }?,
+	-- Animations of this object run from the first tick of the race clock instead of from GO (OpenKart divergence,
+	-- docs/divergences.md "Spell Lab"). Set by the add-on converter for specific maps.
+	runBeforeGo: boolean?,
 }
 
 export type SubBox = {
@@ -108,6 +114,8 @@ export type Body = {
 	resetWhenBelow: number?,
 	initPos: Vec3,
 	initRot: Quat,
+	-- Where a kart that touches the teleport volume is put (STK metres), or nil.
+	teleportTo: Vec3?,
 	asleep: boolean,
 	restTicks: number,
 	grounded: boolean,
@@ -136,6 +144,10 @@ export type World = {
 	-- presenter use `collidable`, `dynamic` and the time-based `getMoverNodePoseAtTime`), so the per-tick update
 	-- skips them. Las Dunas has 126 of them.
 	animatedSim: { Body },
+	-- Enabled bodies with a `teleportTo` (a kart touching their trigger volume is moved to the spot).
+	teleporters: { Body },
+	-- Movers animate from tick 0 of the race clock (some spec asked for it) instead of from GO.
+	runBeforeGo: boolean,
 }
 
 export type SyncEntry = {
@@ -334,6 +346,8 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 		dynamic = {},
 		animated = {},
 		animatedSim = {},
+		teleporters = {},
+		runBeforeGo = false,
 	}
 	local dynamicCount = 0
 	local list: { ObjectSpec } = specs or {}
@@ -453,6 +467,7 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 			resetWhenBelow = spec.resetWhenBelow,
 			initPos = { x = bodyPos.x, y = bodyPos.y, z = bodyPos.z },
 			initRot = nodeRot,
+			teleportTo = if spec.teleportTo ~= nil then vec(spec.teleportTo, 0) else nil,
 			asleep = false,
 			restTicks = 0,
 			grounded = false,
@@ -503,6 +518,12 @@ function TrackObjectWorld.create(specs: { ObjectSpec }?, reversed: boolean?, rac
 		if enabled then
 			if spec.kind ~= "visual" then
 				table.insert(world.collidable, body)
+			end
+			if body.teleportTo ~= nil then
+				table.insert(world.teleporters, body)
+			end
+			if spec.runBeforeGo == true and anim ~= nil then
+				world.runBeforeGo = true
 			end
 			if dynamic then
 				table.insert(world.dynamic, body)
@@ -587,6 +608,34 @@ end
 --- Race tick (from tick 0 of the race clock) -> ticks since GO, the clock IPO animations run on.
 function TrackObjectWorld.ticksSinceGo(raceTick: number): number
 	return math.max(0, raceTick - RaceState.GO_TICK)
+end
+
+--- The tick the movers of `world` are posed at for `raceTick`: ticks since GO (World::getTicksSinceStart, which does
+--- not count the READY and SET phases), or the plain race tick on a world that asked for movers that run from load.
+function TrackObjectWorld.moverTicks(world: World, raceTick: number): number
+	if world.runBeforeGo then
+		return math.max(0, raceTick)
+	end
+	return TrackObjectWorld.ticksSinceGo(raceTick)
+end
+
+--- The touch volume of a teleporter body: a vertical cylinder around where the object was placed (a pushed-away
+--- movable does not take its trigger along). It is much larger than the mesh so that any approach, including a kart
+--- that is airborne off a ramp, reaches it, yet short enough not to catch a road that passes far above.
+function TrackObjectWorld.teleportTrigger(body: Body): (Vec3, number, number, number)
+	local tune = TrackObjectTuning.teleport
+	local radius = math.max(body.half.x, body.half.z) + tune.PAD_RADIUS_M
+	local baseY = body.initPos.y - body.half.y
+	local lowY = baseY - tune.REACH_BELOW_M
+	local highY = baseY + 2 * body.half.y + tune.REACH_ABOVE_M
+	return body.initPos, radius, lowY, highY
+end
+
+--- True when a kart origin at `pos` is inside the teleporter's trigger volume.
+function TrackObjectWorld.inTeleportTrigger(body: Body, pos: Vec3): boolean
+	local centre, radius, lowY, highY = TrackObjectWorld.teleportTrigger(body)
+	local dx, dz = pos.x - centre.x, pos.z - centre.z
+	return dx * dx + dz * dz <= radius * radius and pos.y >= lowY and pos.y <= highY
 end
 
 --- Pose of the mesh origin of a body (for visuals), given its body-centre pose.
@@ -865,6 +914,17 @@ function TrackObjectWorld.collideKart(world: World, state: KartSolver.KartState,
 		return events
 	end
 	TrackObjectWorld.carryKart(world, state)
+	-- Teleporters (scripting.as `Kart::teleportExact`): the kart is put on the spot, keeping heading and speed. Their
+	-- volume is wider than the mesh, so they are tested before the mesh pre-reject below and never pushed by.
+	for _, body in world.teleporters do
+		if body.enabled and body.teleportTo ~= nil and TrackObjectWorld.inTeleportTrigger(body, state.pos) then
+			local spot = body.teleportTo :: Vec3
+			state.pos = { x = spot.x, y = spot.y, z = spot.z }
+			state.isOnGround = false
+			table.insert(events, { body = body, nx = 0, nz = 0, depth = 0, effect = "teleport" })
+			return events
+		end
+	end
 	-- Exact horizontal pre-reject: the kart footprint is a rectangle centred on `state.pos` (circumradius
 	-- reach) and the body's outline lies within `boundRadius` of `body.pos`, so shapes that overlap have centres
 	-- no further apart than the sum. Pairs beyond it skip `testContact` (and its per-call outline / hull

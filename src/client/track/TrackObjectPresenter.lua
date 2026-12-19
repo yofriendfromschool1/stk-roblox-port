@@ -103,7 +103,9 @@ function TrackObjectPresenter.update(state: State, world: TrackObjectWorld.World
 	if state.model ~= model then
 		collect(state, world, model)
 	end
-	local timeSec = math.max(0, tickFloat - RaceState.GO_TICK) / ThreeDAnimation.PHYSICS_HZ
+	-- Movers animate from GO (World::getTicksSinceStart) unless the world asked to run them from load.
+	local startTick = if world.runBeforeGo then 0 else RaceState.GO_TICK
+	local timeSec = math.max(0, tickFloat - startTick) / ThreeDAnimation.PHYSICS_HZ
 	for id, entries in state.parts do
 		local body = world.byId[id]
 		if body == nil then

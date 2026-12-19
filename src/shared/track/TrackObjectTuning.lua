@@ -52,6 +52,15 @@ TrackObjectTuning.cannon = table.freeze({
 -- ---------------------------------------------------------------------------------------------
 -- Movable physics objects and animated obstacles (src/physics/physical_object.cpp, physics.cpp)
 -- ---------------------------------------------------------------------------------------------
+-- OpenKart-only (docs/divergences.md "Spell Lab"): upstream tests the exact mesh through Bullet. The add-on teleport
+-- pads (`on-kart-collision` -> `Kart::teleportExact`) use a generous cylinder so a kart is never "missed".
+TrackObjectTuning.teleport = table.freeze({
+	-- Metres added to the mesh radius, and above the mesh top / below its base.
+	PAD_RADIUS_M = 6.0,
+	REACH_ABOVE_M = 8.0,
+	REACH_BELOW_M = 3.0,
+})
+
 TrackObjectTuning.object = table.freeze({
 	-- PhysicalObject::Settings defaults (physical_object.cpp:L113-L130): mass 0 makes the body static.
 	DEFAULT_MASS = 0.0,

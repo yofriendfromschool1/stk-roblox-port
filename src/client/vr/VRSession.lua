@@ -27,6 +27,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudState = require("../HudState")
 local InputMapper = require("../InputMapper")
+local CameraGuard = require(Shared.camera.CameraGuard)
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local VRCockpitLayout = require(Shared.vr.VRCockpitLayout)
 local VRComfort = require(Shared.vr.VRComfort)
@@ -279,7 +280,9 @@ end
 
 local function listenForPreview()
 	local player = Players.LocalPlayer
-	if player == nil or not (RunService:IsStudio() or game.CreatorId == player.UserId) then
+	-- Studio only: the place creator used to get F4/F5 in published servers too, which parked the camera in the
+	-- preview view and looked like a detached free cam (CameraGuard.previewHotkeyAllowed).
+	if player == nil or not CameraGuard.previewHotkeyAllowed(RunService:IsStudio()) then
 		return
 	end
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)

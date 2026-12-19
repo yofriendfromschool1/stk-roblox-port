@@ -211,8 +211,12 @@ return {
 			assert(contains(session, "return state.forced or VRService.VREnabled"), "gated on the headset")
 			assert(contains(session, "return VRSession.isActive() and not state.preview"), "preview keeps the keyboard")
 			assert(
-				contains(session, "RunService:IsStudio() or game.CreatorId == player.UserId"),
-				"preview is for the owner"
+				contains(session, "CameraGuard.previewHotkeyAllowed(RunService:IsStudio())"),
+				"preview hotkeys are Studio-only (CameraGuard)"
+			)
+			assert(
+				not contains(session, "game.CreatorId == player.UserId"),
+				"the creator gets no preview in live servers"
 			)
 			assert(contains(session, "destroyCockpit()"), "cockpit torn down")
 			assert(contains(session, "VRDrift.step(state.drift, out.driftHeld, out.steer, now)"), "drift buffer")

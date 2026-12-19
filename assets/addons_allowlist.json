@@ -628,19 +628,22 @@
       "tos_verified": true,
       "license": "CC-BY-4.0",
       "auto_update": true,
-      "skip_icon": true
+      "skip_icon": true,
+      "icon_file": "assets/addon_icons/huge.png"
     },
     "air-hockey": {
       "tos_verified": true,
       "license": "CC-BY-4.0",
       "auto_update": true,
-      "skip_icon": true
+      "skip_icon": true,
+      "icon_file": "assets/addon_icons/air-hockey.png"
     },
     "mega-puck": {
       "tos_verified": true,
       "license": "CC-BY-4.0",
       "auto_update": true,
-      "skip_icon": true
+      "skip_icon": true,
+      "icon_file": "assets/addon_icons/mega-puck.png"
     },
     "igneous-playground": {
       "tos_verified": true,

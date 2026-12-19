@@ -600,6 +600,38 @@ def _decompose_exact_mover_boxes(spm_path: Path, scale: Vec3) -> Optional[list[d
     return [{"pos": [round(v, 5) for v in bc], "half": [round(v, 5) for v in bh]} for bc, bh in boxes]
 
 
+_TELEPORT_FUNC_RE = re.compile(r"void\s+(\w+)\s*\([^)]*\)\s*\{(.*?)\n\}", re.S)
+_TELEPORT_SPOT_RE = re.compile(r'Track::getTrackObject\(\s*""\s*,\s*"([^"]+)"\s*\)\s*\.getCenterPosition')
+_TELEPORT_CALL_RE = re.compile(r"Kart::teleportExact\s*\(")
+
+
+def teleport_spots(track_dir: Path) -> dict[str, list[float]]:
+    """`on-kart-collision` callbacks of a track's scripting.as that only move the kart, as name -> spot centre.
+
+    A callback qualifies when its body calls `Kart::teleportExact` with the centre of a scene object it looks up with
+    `Track::getTrackObject("", "<id>").getCenterPosition()` (script_kart.cpp teleportExact, script_track.cpp).
+    The spot centre is that object's scene `xyz` (STK metres). Anything else a script does is not exported.
+    """
+    script = track_dir / "scripting.as"
+    scene = track_dir / "scene.xml"
+    if not script.is_file() or not scene.is_file():
+        return {}
+    try:
+        text = script.read_text(encoding="utf-8", errors="replace")
+        root = ET.fromstring(scene.read_bytes())
+    except (OSError, ET.ParseError):
+        return {}
+    positions = {el.get("id"): _xyz(el) for el in root.iter("object") if el.get("id")}
+    out: dict[str, list[float]] = {}
+    for name, body in _TELEPORT_FUNC_RE.findall(text):
+        spot = _TELEPORT_SPOT_RE.search(body)
+        if spot is None or not _TELEPORT_CALL_RE.search(body) or spot.group(1) not in positions:
+            continue
+        out[name] = [round(v, 5) for v in positions[spot.group(1)]]
+    return out
+
+
+
 def _build_track_object_entry(
     el: ET.Element,
     obj_id: str,
@@ -689,6 +721,11 @@ def _build_track_object_entry(
     cond = (el.get("if") or "").strip()
     if cond:
         entry["ifCond"] = cond
+    callback = (el.get("on-kart-collision") or "").strip()
+    if callback and kind == "movable" and parent_transform is None:
+        spot = teleport_spots(model_dir).get(callback)
+        if spot is not None:
+            entry["teleportTo"] = spot
     return entry
 
 

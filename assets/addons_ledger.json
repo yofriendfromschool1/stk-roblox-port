@@ -56,6 +56,7 @@
       "modelAssetId": "74329387638363",
       "iconAssetId": "",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T05:35:09Z",
       "meta": {
         "name": "Air Hockey",
@@ -776,6 +777,7 @@
       "modelAssetId": "84120060254263",
       "iconAssetId": "",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T05:37:21Z",
       "meta": {
         "name": "Huge",
@@ -1096,6 +1098,7 @@
       "modelAssetId": "137592518674659",
       "iconAssetId": "",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T06:09:40Z",
       "meta": {
         "name": "Mega Puck",
@@ -1592,6 +1595,7 @@
       "modelAssetId": "123288109692493",
       "iconAssetId": "112585269163770",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-18T09:58:23Z",
       "meta": {
         "name": "Spell Lab",

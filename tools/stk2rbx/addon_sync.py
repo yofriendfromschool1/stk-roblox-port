@@ -89,6 +89,21 @@ ADDON_UPDRAFTS: dict[str, dict[str, Any]] = {
 }
 
 
+# Add-ons whose IPO movers run from the first tick of the race clock instead of from GO (upstream's
+# World::getTicksSinceStart does not count the READY and SET phases, world_status.cpp:L296-L335). OpenKart divergence,
+# docs/divergences.md "Spell Lab": its star discs hang motionless over the jump gap through the whole countdown.
+ADDON_MOVERS_RUN_BEFORE_GO = frozenset({"spell-lab"})
+
+
+def apply_movers_run_before_go(addon_id: str, track_data: dict[str, Any]) -> None:
+    """Flags every IPO mover of the listed add-ons with `runBeforeGo` (TrackObjectWorld.moverTicks)."""
+    if addon_id not in ADDON_MOVERS_RUN_BEFORE_GO:
+        return
+    for obj in track_data.get("trackObjects", []):
+        if obj.get("kind") == "mover" and obj.get("curves"):
+            obj["runBeforeGo"] = True
+
+
 def apply_updrafts(addon_id: str, track_data: dict[str, Any]) -> None:
     """Append updraft specs, each naming the object it replaces; they go last so every body keeps its sync index.
 
@@ -2144,6 +2159,7 @@ def _convert_track(
         "credits": credit_line(addon),
     }
     apply_updrafts(addon.id, res.metadata["trackData"])
+    apply_movers_run_before_go(addon.id, res.metadata["trackData"])
     res.collision_chunks = chunks
     if res.kind == "track":
         ground_y = subdivide_driveline_ground_y(

@@ -2973,5 +2973,111 @@ class WaveThreePlaytestFixes(unittest.TestCase):
             self.assertEqual([Path(t).name for t in bh_res.textures], ["hole.png"])
 
 
+class CustomIconsAndSpellLab(unittest.TestCase):
+    """Studio-captured thumbnails replace upstream screenshots that show the STK-logo puck (`icon_file`, the override
+    `fan` already used), and the Spell Lab converter output: movers that run before GO and script-driven warp pads."""
+
+    SOCCER_ICON_IDS = ("air-hockey", "huge", "mega-puck")
+
+    def allow(self) -> dict:
+        return json.loads((REPO / "assets" / "addons_allowlist.json").read_text(encoding="utf-8"))["addons"]
+
+    def addon(self, upstream: str) -> a.OnlineAddon:
+        return a.OnlineAddon(upstream, "soccer", upstream, "Ada", 1, 7, "f", "", 321, "CC0", "", 0)
+
+    def test_soccer_fields_name_a_committed_clean_icon_file(self) -> None:
+        allow = self.allow()
+        for aid in self.SOCCER_ICON_IDS:
+            rule = allow[aid]
+            self.assertTrue(rule["skip_icon"], aid)  # the archive screenshot (STK puck) is never uploaded
+            self.assertEqual(rule["icon_file"], f"assets/addon_icons/{aid}.png")
+            data = (REPO / rule["icon_file"]).read_bytes()
+            self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"), aid)
+            width, height = struct.unpack(">II", data[16:24])
+            self.assertGreaterEqual(min(width, height), 512, aid)
+            self.assertLess(len(data), 2_000_000, aid)
+
+    def test_icon_file_beats_skip_icon_and_the_archive_screenshot(self) -> None:
+        import argparse
+        import os
+        from unittest.mock import patch
+
+        for aid in self.SOCCER_ICON_IDS:
+            result, addon = make_sample_conversion()
+            result.kind = "soccer"
+            result.icon_path = "archive-screenshot-with-stk-puck.png"
+            rules = {"addons": {addon.id: dict(self.allow()[aid])}}
+            cls = a.classify([addon], {"addons": []}, rules, BLOCKLIST)
+            self.assertEqual(cls[0].icon_file, f"assets/addon_icons/{aid}.png")
+            args = argparse.Namespace(dry_run=False, push_datastore=False)
+            env = {"ROBLOX_OPEN_CLOUD_API_KEY": "k", "ROBLOX_UNIVERSE_ID": "1"}
+            with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, env), patch.object(
+                a, "_upload_addon", side_effect=RuntimeError("stop")
+            ) as up:
+                # A scratch repo root: publish() writes the ledger and catalog under it.
+                fake = Path(tmp)
+                (fake / "assets" / "addon_icons").mkdir(parents=True)
+                (fake / "assets" / "addon_icons" / f"{aid}.png").write_bytes((REPO / f"assets/addon_icons/{aid}.png").read_bytes())
+                a.publish(args, fake, cls, {addon.roblox_id: result}, {"addons": []})
+                uploaded = Path(up.call_args.args[2].icon_path)
+                self.assertEqual(uploaded, fake / "assets" / "addon_icons" / f"{aid}.png")
+            self.assertNotIn("archive-screenshot", str(uploaded))
+
+    def test_a_missing_icon_file_fails_instead_of_uploading_the_archive_screenshot(self) -> None:
+        import argparse
+        import os
+        from unittest.mock import patch
+
+        result, addon = make_sample_conversion()
+        result.kind = "soccer"
+        result.icon_path = "archive-screenshot-with-stk-puck.png"
+        rules = {"addons": {addon.id: {"tos_verified": True, "skip_icon": True, "icon_file": "assets/addon_icons/nope.png"}}}
+        cls = a.classify([addon], {"addons": []}, rules, BLOCKLIST)
+        args = argparse.Namespace(dry_run=False, push_datastore=False)
+        env = {"ROBLOX_OPEN_CLOUD_API_KEY": "k", "ROBLOX_UNIVERSE_ID": "1"}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, env), patch.object(a, "_upload_addon") as up:
+            a.publish(args, Path(tmp), cls, {addon.roblox_id: result}, {"addons": []})
+            up.assert_not_called()
+
+    def test_teleport_spots_follow_scripting_as_to_the_spot_object(self) -> None:
+        from tools.stk2rbx import track_scene as ts
+
+        script = (
+            "bool isForward(Track::TrackObject@ obj)\n{\n    return true;\n}\n\n"
+            "void warpKart(int idKart, const string libraryInstance, const string obj_id) {\n"
+            "\tVec3 position;\n"
+            '\tposition = Track::getTrackObject("", "SpotWarp").getCenterPosition();\n'
+            "\tKart::teleportExact(idKart, position);\n}\n\n"
+            "void onlyLogs(int idKart, const string libraryInstance, const string obj_id) {\n"
+            '\tGUI::displayStaticMessage("hi", 3.0);\n}\n'
+        )
+        scene = (
+            '<scene><object id="SpotWarp" type="animation" xyz="120.99 114.50 -123.12" model="s.spm"/>'
+            '<object id="Warper" type="movable" xyz="130.96 112.65 -161.14" model="w.spm" on-kart-collision="warpKart"/>'
+            '<object id="Logger" type="movable" xyz="0 0 0" model="w.spm" on-kart-collision="onlyLogs"/></scene>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            track = Path(tmp)
+            (track / "scripting.as").write_text(script, encoding="utf-8")
+            (track / "scene.xml").write_text(scene, encoding="utf-8")
+            self.assertEqual(ts.teleport_spots(track), {"warpKart": [120.99, 114.5, -123.12]})
+            self.assertEqual(ts.teleport_spots(Path(tmp) / "missing"), {})
+
+    def test_spell_lab_conversion_exports_pad_targets_and_pre_go_movers(self) -> None:
+        track_data = {
+            "trackObjects": [
+                {"id": "Cylinder", "kind": "mover", "curves": [{"channel": "LocY"}]},
+                {"id": "Cylinder.006", "kind": "movable", "teleportTo": [120.99, 114.5, -123.12]},
+                {"id": "Other", "kind": "mover"},
+            ]
+        }
+        a.apply_movers_run_before_go("spell-lab", track_data)
+        flags = {o["id"]: o.get("runBeforeGo") for o in track_data["trackObjects"]}
+        self.assertEqual(flags, {"Cylinder": True, "Cylinder.006": None, "Other": None})
+        other = {"trackObjects": [{"id": "M", "kind": "mover", "curves": [{"channel": "LocY"}]}]}
+        a.apply_movers_run_before_go("some-other-track", other)
+        self.assertNotIn("runBeforeGo", other["trackObjects"][0])
+
+
 if __name__ == "__main__":
     unittest.main()
