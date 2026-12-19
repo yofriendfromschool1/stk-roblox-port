@@ -529,6 +529,38 @@
       }
     },
     {
+      "addonId": "addon_calm_luminous_lagoon",
+      "upstreamId": "calm-luminous-lagoon",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "135636710379973",
+      "iconAssetId": "102004329331136",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:38:48Z",
+      "meta": {
+        "name": "Calm Luminous Lagoon",
+        "designer": "kimden & Komiku",
+        "license": "/addons/2/calm-luminous-lagoon/license.json",
+        "description": "Your random abbreviation made into a track. I made this spontaneously in 3h30m 🥸 might have cuts but so what"
+      }
+    },
+    {
+      "addonId": "addon_calm_valley",
+      "upstreamId": "calm-valley",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "88520119871548",
+      "iconAssetId": "92202073083624",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:39:57Z",
+      "meta": {
+        "name": "Calm valley",
+        "designer": "Matthou & DJ-Helium",
+        "license": "/addons/2/calm-valley/license.json",
+        "description": "\"Calm valley\" my fisrt soccer arena,i hope you will like it :D"
+      }
+    },
+    {
       "addonId": "addon_carrot",
       "upstreamId": "carrot",
       "type": "kart",
@@ -561,6 +593,22 @@
       }
     },
     {
+      "addonId": "addon_cz45_dustyrally",
+      "upstreamId": "cz45-dustyrally",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "118795999239855",
+      "iconAssetId": "131817956935718",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:40:39Z",
+      "meta": {
+        "name": "cz45-DustyRally",
+        "designer": "CannerZ45",
+        "license": "/addons/2/cz45-dustyrally/license.json",
+        "description": "An ancient settlement long abandoned. But the uneven, winding dirt road still attracts audacious drivers to this day."
+      }
+    },
+    {
       "addonId": "addon_dan_s_man",
       "upstreamId": "dan-s--man",
       "type": "kart",
@@ -590,6 +638,22 @@
         "designer": "Polygonal",
         "license": "CC-BY-3.0",
         "description": "A more lively Default Cube.\r\nTrailer: https://youtu.be/rGMPekRU1go"
+      }
+    },
+    {
+      "addonId": "addon_earthglider",
+      "upstreamId": "earthglider",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "86797482113988",
+      "iconAssetId": "102946219641218",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:37:27Z",
+      "meta": {
+        "name": "earthglider",
+        "designer": "herrbrotkorb",
+        "license": "/addons/1/earthglider/license.json",
+        "description": ""
       }
     },
     {
@@ -670,6 +734,22 @@
         "designer": "AronHUN",
         "license": "CC0 + CC-BY-SA-3.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_four_paths",
+      "upstreamId": "four-paths",
+      "type": "track",
+      "revision": 4,
+      "modelAssetId": "104255379961477",
+      "iconAssetId": "111564078939908",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:42:10Z",
+      "meta": {
+        "name": "Four Paths",
+        "designer": "skindoormimiz",
+        "license": "/addons/2/four-paths/license.json",
+        "description": "Follow the numbers in the cubes on top of each road for lap count v4: track completely reworked"
       }
     },
     {
@@ -1057,6 +1137,22 @@
       }
     },
     {
+      "addonId": "addon_magician_1",
+      "upstreamId": "magician_1",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "127053231805539",
+      "iconAssetId": "140128646981121",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:38:00Z",
+      "meta": {
+        "name": "magician",
+        "designer": "herrbrotkorb",
+        "license": "/addons/1/magician_1/license.json",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_marcel_s_fun_house",
       "upstreamId": "marcel-s-fun-house",
       "type": "arena",
@@ -1117,6 +1213,22 @@
         "name": "Metal Chaos",
         "designer": "skindoormimiz, Noah Cedeno & bart",
         "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
+        "description": ""
+      }
+    },
+    {
+      "addonId": "addon_metal_island",
+      "upstreamId": "metal-island",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "127384859144304",
+      "iconAssetId": "76228762046729",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:44:16Z",
+      "meta": {
+        "name": "Metal Island",
+        "designer": "P1ngvin",
+        "license": "/addons/2/metal-island/license.json",
         "description": ""
       }
     },
@@ -1326,6 +1438,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A vertical arena, reach the roof using the pipes. Works with FFA and CTF"
+      }
+    },
+    {
+      "addonId": "addon_quiet_breeze",
+      "upstreamId": "quiet-breeze",
+      "type": "track",
+      "revision": 4,
+      "modelAssetId": "102353392090086",
+      "iconAssetId": "106869567704339",
+      "status": "published",
+      "updatedAt": "2026-12-19T13:46:16Z",
+      "meta": {
+        "name": "Quiet Breeze",
+        "designer": "skindoormimiz",
+        "license": "/addons/2/quiet-breeze/license.json",
+        "description": "V4: complete rework (except for the mountain on the loop)"
       }
     },
     {
