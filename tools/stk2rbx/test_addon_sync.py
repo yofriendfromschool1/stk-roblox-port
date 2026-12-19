@@ -3221,6 +3221,17 @@ class SpellLabRampPrisms(unittest.TestCase):
         self.assertEqual(other, [slab], "other add-ons are untouched")
         self.assertEqual(not_road, [slab], "only drivable materials")
 
+    def test_spell_lab_checkered_band_strips_lose_their_end_faces_too(self) -> None:
+        centres = [{"x": 0.0, "y": 0.0, "z": 0.0}, {"x": 0.0, "y": 0.0, "z": -3.0}]
+        strip = {**self._slab(), "material": "stkflag_yellowCheckBoard_a.png", "materialStem": "stkflag_yellowCheckBoard_a"}
+        mats = {"stkflag_yellowcheckboard_a.png": {}}
+        spell = a.split_curved_collision("spell-lab", [strip], mats, centres)
+        faces = self._upright_normals(spell)
+        self.assertGreater(len(spell), 1, "the strip becomes exact prisms")
+        self.assertTrue(all(x > 0.9 for x, z in faces), f"only faces across the road remain: {faces}")
+        self.assertTrue(a._is_spell_lab_band("stkflag_yellowcheckboard_a.png", {}))
+        self.assertFalse(a._is_spell_lab_band("sl_floorc.jpg", {"hasGravity": True}))
+
 
 if __name__ == "__main__":
     unittest.main()

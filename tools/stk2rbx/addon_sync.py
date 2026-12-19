@@ -736,7 +736,7 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
     # Only its zipper slabs: whole-chunk collision left their 3 to 5 cm end faces exposed to the wheel rays
     # (ADDON_PRISM_DROP_ZIPPER_CAPS). The road keeps whole chunks except where the corridor rule splits them.
-    "spell-lab": lambda key, flags: bool(flags.get("isZipper")),
+    "spell-lab": lambda key, flags: _is_spell_lab_band(key, flags),
     # Everything but the boundary walls and round props: finely tessellated, 12,800 prisms between them, and no ramps.
     "gogi-kavaro": lambda key, flags: key not in ("untextured", "material_002.png"),
     # The boundary wall and its cap: long bent sheets whose convex pieces bulged over the edge of the road and left
@@ -769,6 +769,14 @@ ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02}
 # studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
 # degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
 ADDON_PRISM_DROP_ZIPPER_CAPS = {"spell-lab": 1.0}
+# The checkered strips that line spell-lab's zipper bands are slabs of their own, 9 cm above the road at their leading
+# edge: a wheel ray that clips their 0.5 m end face gets a horizontal normal (77.7 degrees off at x -11, z 260.9).
+SPELL_LAB_BAND_STRIP_MATERIALS = ("yellowcheckboard",)
+
+
+def _is_spell_lab_band(key: str, flags: dict[str, Any]) -> bool:
+    """A spell-lab zipper slab or the checkered strip beside it."""
+    return bool(flags.get("isZipper")) or any(part in key for part in SPELL_LAB_BAND_STRIP_MATERIALS)
 # Road chunks (`has-gravity`) inside these world bounds (x0, x1, z0, z1; z is the Roblox sign) also become exact prisms:
 # whole-chunk hulls on spell-lab's climb to the top loop gave wheel rays flat normals 25 to 41 degrees off the slope.
 ADDON_PRISM_ROAD_REGIONS = {"spell-lab": (-30.0, 15.0, 10.0, 305.0)}
@@ -940,7 +948,7 @@ def split_curved_collision(
             and _chunk_chords_intrude_corridor(chunk, corridor_pts)
         )
         upright = ADDON_PRISM_ROAD_UPRIGHT_DEPTH.get(addon_id) if mat_info.get("hasGravity") else None
-        drop_caps = zipper_caps if mat_info.get("isZipper") else None
+        drop_caps = zipper_caps if _is_spell_lab_band(key, mat_info) else None
         if listed_match:
             out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright, drop_caps))
         elif corridor_match:
