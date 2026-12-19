@@ -246,6 +246,10 @@ UPRIGHT_PATCH_MAX_NORMAL_Y = 0.3
 # A thin upright prism is also set this many times its depth lower, so its flat top cannot stand above a surface that falls
 # away behind it by up to 60 degrees (tan = 1.73).
 UPRIGHT_SINK_PER_DEPTH = 1.75
+# A prism's back face may be wider than its front: its walls then lean outward with depth. A slab sitting a few cm
+# above the road (spell-lab's zipper bands) shows only the top of its walls, and with the usual vertical walls a wheel ray
+# that clips one gets a horizontal normal; leaning them by atan(PRISM_DEPTH_STUDS / run) makes that a shallow ramp.
+FLOOR_PATCH_MIN_NORMAL_Y = 0.3
 
 
 def convex_prisms(
@@ -254,6 +258,7 @@ def convex_prisms(
     inward: tuple[float, float] | None = None,
     upright_depth: float | None = None,
     is_slab_cap: Callable[[Vec, Vec, float], bool] | None = None,
+    lip_run: float | None = None,
 ) -> list[dict[str, Any]]:
     """One closed prism chunk per flat convex patch of `chunk`; the front face is the source surface.
 
@@ -268,6 +273,8 @@ def convex_prisms(
     slope (spell-lab: 0.15 high at 52 degrees, 324 of them across the lane on its climb).
     With `is_slab_cap(normal, centre, height)` an upright patch it accepts is dropped: a zipper slab's end faces are a
     3 to 5 cm step against the road, and a wheel ray that meets one gets a horizontal normal.
+    With `lip_run` (studs) every upward-facing patch of such a chunk is built with its walls leaning outward over that run,
+    so the exposed few cm of a wall is a ramp of atan(depth / run) degrees, not a step.
     """
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
     points: list[Vec] = [
@@ -330,7 +337,8 @@ def convex_prisms(
             mid = [origin[i] + u[i] * polygon[0][0] + w[i] * polygon[0][1] for i in (0, 2)]
             flip = (inward[0] - mid[0]) * normal[0] + (inward[1] - mid[1]) * normal[2] < 0
         depth = upright_depth if upright_depth is not None and abs(normal[1]) < UPRIGHT_PATCH_MAX_NORMAL_Y else None
-        out.append(_prism(chunk, polygon, origin, u, w, normal, extrude_down, flip, depth))
+        run = lip_run if lip_run is not None and normal[1] >= FLOOR_PATCH_MIN_NORMAL_Y else None
+        out.append(_prism(chunk, polygon, origin, u, w, normal, extrude_down, flip, depth, run))
     return out
 
 
@@ -344,17 +352,40 @@ def _prism(
     down: bool,
     flip: bool = False,
     depth: float | None = None,
+    run: float | None = None,
 ) -> dict[str, Any]:
     front = [tuple(origin[i] + u[i] * x + w[i] * y for i in range(3)) for x, y in polygon]
+    wide = _offset_polygon(polygon, run) if run else polygon
+    back_flat = [tuple(origin[i] + u[i] * x + w[i] * y for i in range(3)) for x, y in wide]
     if flip or (down and normal[1] < -0.3):  # turn it over so the depth goes behind / below the source face
         front.reverse()
+        back_flat.reverse()
         normal = (-normal[0], -normal[1], -normal[2])
-    back = [tuple(p[i] - normal[i] * (PRISM_DEPTH_STUDS if depth is None else depth) for i in range(3)) for p in front]
+    back = [tuple(p[i] - normal[i] * (PRISM_DEPTH_STUDS if depth is None else depth) for i in range(3)) for p in back_flat]
     if depth is not None:
         sink = depth * UPRIGHT_SINK_PER_DEPTH
         front = [(p[0], p[1] - sink, p[2]) for p in front]
         back = [(p[0], p[1] - sink, p[2]) for p in back]
     return _solid(chunk, front, back)
+
+
+def _offset_polygon(polygon: list[tuple[float, float]], distance: float) -> list[tuple[float, float]]:
+    """A counter-clockwise convex polygon grown outward by `distance` on every side (mitred, corners capped)."""
+    count = len(polygon)
+    grown = []
+    for i in range(count):
+        px, py = polygon[i - 1]
+        x, y = polygon[i]
+        qx, qy = polygon[(i + 1) % count]
+        e1 = (x - px, y - py)
+        e2 = (qx - x, qy - y)
+        l1 = math.hypot(*e1) or 1.0
+        l2 = math.hypot(*e2) or 1.0
+        n1 = (e1[1] / l1, -e1[0] / l1)  # outward for a counter-clockwise outline
+        n2 = (e2[1] / l2, -e2[0] / l2)
+        scale = distance / max(1.0 + n1[0] * n2[0] + n1[1] * n2[1], 0.25)
+        grown.append((x + (n1[0] + n2[0]) * scale, y + (n1[1] + n2[1]) * scale))
+    return grown
 
 
 def _solid(chunk: dict[str, Any], front: list, back: list) -> dict[str, Any]:
