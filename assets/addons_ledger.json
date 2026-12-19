@@ -744,6 +744,7 @@
       "modelAssetId": "104255379961477",
       "iconAssetId": "75129600632676",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T23:06:09Z",
       "meta": {
         "name": "Four Paths",
@@ -1496,6 +1497,7 @@
       "modelAssetId": "102353392090086",
       "iconAssetId": "123462737733245",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T23:08:10Z",
       "meta": {
         "name": "Quiet Breeze",

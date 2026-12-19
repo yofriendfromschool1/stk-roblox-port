@@ -4,7 +4,7 @@
 -- quiet-breeze: the elevated shortcut runs 10.6 m over the last stretch and drops off a cliff at x = 2.5, so a kart on it
 -- crosses the lap line (x = 15.4, y = 0.0089) 5 to 10 m up. STK counts that lap from the kart's distance down the track
 -- (check_lap.cpp:L61-L79); our line only reaches STK's +4 m (check_line.cpp:L90), so the lap was lost. tools/stk2rbx
--- gives that one lap line `overHeight = 12` (addon_sync.ADDON_LAP_OVER_HEIGHT_M). Fixture: the line as exported.
+-- gives that one lap line `overHeight = 14` (addon_sync.ADDON_LAP_OVER_HEIGHT_M). Fixture: the line as exported.
 
 local CheckManager = require("../src/shared/race/CheckManager")
 
@@ -30,21 +30,21 @@ table.insert(tests, {
 			return CheckManager.crossesCheckLine(14.9, y, 0, 15.9, y, 0, line)
 		end
 		assert(not crosses(lapLine(nil), 7.0), "STK's +4 m window misses the airborne kart")
-		assert(crosses(lapLine(12), 7.0), "the quiet-breeze window counts it")
-		assert(crosses(lapLine(12), 10.8), "even at the launch height of the shortcut")
+		assert(crosses(lapLine(14), 7.0), "the quiet-breeze window counts it (11.5 m measured in Studio)")
+		assert(crosses(lapLine(14), 10.8), "even at the launch height of the shortcut")
 	end,
 })
 
 table.insert(tests, {
 	name = "quiet-breeze: ground-level laps still count, and nothing far above or beside the line does",
 	fn = function()
-		local line = lapLine(12)
+		local line = lapLine(14)
 		assert(CheckManager.crossesCheckLine(14.9, 0.5, 0, 15.9, 0.5, 0, line), "ground pass")
 		assert(
 			CheckManager.crossesCheckLine(14.9, -0.5, 3, 15.9, -0.5, 3, line),
 			"ground pass, off-centre, 0.5 m under"
 		)
-		assert(not CheckManager.crossesCheckLine(14.9, 13.5, 0, 15.9, 13.5, 0, line), "above the 12 m reach")
+		assert(not CheckManager.crossesCheckLine(14.9, 15.5, 0, 15.9, 15.5, 0, line), "above the 14 m reach")
 		assert(not CheckManager.crossesCheckLine(14.9, 0.5, 9, 15.9, 0.5, 9, line), "beside the line")
 		assert(not CheckManager.crossesCheckLine(15.9, 0.5, 0, 16.9, 0.5, 0, line), "past the line, no crossing")
 		assert(not CheckManager.crossesCheckLine(14.9, -2.5, 0, 15.9, -2.5, 0, line), "more than 1 m under")
@@ -54,7 +54,7 @@ table.insert(tests, {
 table.insert(tests, {
 	name = "quiet-breeze: the elevated road itself (x < 2.5) never reaches the lap line",
 	fn = function()
-		local line = lapLine(12)
+		local line = lapLine(14)
 		-- A kart driving along the elevated road at y = 10.2 stays west of the cliff edge: no segment of it crosses x = 15.4.
 		assert(not CheckManager.crossesCheckLine(-20, 7.8, 0, 0, 10.2, 0, line), "elevated approach")
 		assert(not CheckManager.crossesCheckLine(0, 10.2, 0, 2.4, 10.6, 0, line), "up to the cliff edge")

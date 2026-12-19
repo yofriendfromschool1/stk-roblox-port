@@ -227,7 +227,8 @@ def flatness(chunk: dict[str, Any]) -> float:
 class PrismCollisionTests(unittest.TestCase):
     def test_registration(self) -> None:
         self.assertTrue(a.ADDON_PRISM_COLLISION["four-paths"]("marsroad_blue.jpg", {"hasGravity": True}))
-        self.assertFalse(a.ADDON_PRISM_COLLISION["four-paths"]("road.jpg", {}), "only path 2's has-gravity tube")
+        self.assertTrue(a.ADDON_PRISM_COLLISION["four-paths"]("marsroad_green.jpg", {}), "path 4's road")
+        self.assertFalse(a.ADDON_PRISM_COLLISION["four-paths"]("road.jpg", {}), "paths 1 and 3 drive clean as hulls")
         valley = a.ADDON_PRISM_COLLISION["valley"]
         self.assertTrue(valley("stk_road_dirt.jpg", {}))
         self.assertFalse(valley("grass2.jpg", {}), "terrain keeps whole chunks")
@@ -264,6 +265,9 @@ class PrismCollisionTests(unittest.TestCase):
         tube = [c for c in res.collision_chunks if c["material"] == "marsroad_blue.jpg"]
         self.assertGreater(len(tube), 5000, "the tube became prisms, not 1,900 hulls")
         self.assertLess(max(flatness(c) for c in tube), 0.25)
+        green = [c for c in res.collision_chunks if c["material"] == "marsroad_green.jpg"]
+        self.assertGreater(len(green), 5000, "path 4's road is prisms too")
+        self.assertLess(max(flatness(c) for c in green), 0.25)
         # Clearance on every path: no phantom surface stands over the racing line of any of the four paths.
         probe = a.surface_probe(res.collision_chunks)
         quads = res.metadata["trackData"]["drivelineQuadCenters"]
@@ -300,23 +304,23 @@ LAP = {"id": 0, "kind": "lap", "otherIds": [1, 2, 3], "sameGroup": [0],
 
 class QuietBreezeTests(unittest.TestCase):
     def test_lap_line_reach_is_registered(self) -> None:
-        self.assertEqual(a.ADDON_LAP_OVER_HEIGHT_M["quiet-breeze"], 12.0)
+        self.assertEqual(a.ADDON_LAP_OVER_HEIGHT_M["quiet-breeze"], 14.0)
         self.assertGreater(0.0089 + a.ADDON_LAP_OVER_HEIGHT_M["quiet-breeze"], 10.6, "reaches the shortcut's launch height")
 
     def test_walk_honours_over_height_like_check_manager(self) -> None:
         old, new = (14.9, 7.0, 0.0), (15.9, 7.0, 0.0)  # airborne 7 m over the line
         self.assertFalse(a._walk_crosses(old, new, dict(LAP)), "STK's +4 m window")
-        self.assertTrue(a._walk_crosses(old, new, {**LAP, "overHeight": 12.0}))
+        self.assertTrue(a._walk_crosses(old, new, {**LAP, "overHeight": 14.0}))
         ground_old, ground_new = (14.9, 0.5, 2.0), (15.9, 0.5, 2.0)
-        self.assertTrue(a._walk_crosses(ground_old, ground_new, {**LAP, "overHeight": 12.0}), "ground laps still count")
-        self.assertFalse(a._walk_crosses((14.9, 13.5, 0.0), (15.9, 13.5, 0.0), {**LAP, "overHeight": 12.0}))
+        self.assertTrue(a._walk_crosses(ground_old, ground_new, {**LAP, "overHeight": 14.0}), "ground laps still count")
+        self.assertFalse(a._walk_crosses((14.9, 15.5, 0.0), (15.9, 15.5, 0.0), {**LAP, "overHeight": 14.0}))
 
     def test_quiet_breeze_archive_lap_line_carries_over_height_only_on_the_lap(self) -> None:
         res = convert_cached("quiet-breeze", "track")
         self.assertTrue(res.ok, res.error)
         checks = res.metadata["trackData"]["checkpoints"]
         lap = next(c for c in checks if c["kind"] == "lap")
-        self.assertEqual(lap["overHeight"], 12.0)
+        self.assertEqual(lap["overHeight"], 14.0)
         self.assertTrue(all("overHeight" not in c for c in checks if c["kind"] != "lap"), "activate lines keep STK's window")
         # The elevated shortcut (branch quads 288 -> 305) is the route that leaves the ground behind the line.
         branch = next(b for b in res.metadata["trackData"]["drivelineBranches"] if b["fromQuad"] == 288)

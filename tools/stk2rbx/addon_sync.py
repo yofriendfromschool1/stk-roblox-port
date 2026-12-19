@@ -77,9 +77,9 @@ SKY_COLOR_SIZE = 16
 ADDON_LAP_OVER_HEIGHT_M = {
     "sand-playground": 20.0,
     # quiet-breeze: the elevated shortcut (driveline branch quads 288 -> 305) runs 10.6 m over the last stretch and drops
-    # off a cliff at x = 2.5, so a kart crosses the lap line (x = 15.4) still 5 to 10 m up. STK counts that lap from the
+    # off a cliff at x = 2.5, so a kart crosses the lap line (x = 15.4) still 5 to 12 m up (11.5 m measured at 31 m/s). STK counts that lap from the
     # kart's distance down the track (check_lap.cpp:L61-L79), our line needs it inside the window.
-    "quiet-breeze": 12.0,
+    "quiet-breeze": 14.0,
 }
 # fan's "fans" are an invisible box (`Air`, air.spm) bouncing under two grates over 3 m pits. Smooth airflow over the
 # same two footprints replaces it (divergences.md). Metres, STK axes: (x, y, z) centre and half extents,
@@ -816,7 +816,8 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
     # Path 2's honeycomb tube (`marsroad_blue`, has-gravity): whole-chunk hulls of its U-shaped floor and curved walls
     # filled the tube from the entrance on, so the kart stopped dead at (65, 0, -1) (docs/divergences.md, 2026-12-19).
-    "four-paths": lambda key, flags: bool(flags.get("hasGravity")),
+    # Path 4's `marsroad_green` road had the same raised-rim steps: the kart stopped at (-8, 1.1, -134) on republished data.
+    "four-paths": lambda key, flags: bool(flags.get("hasGravity")) or key == "marsroad_green.jpg",
     # The dirt road is a shallow trough (centre 5.34, outer edges 6.35): whole-chunk hulls bridged the rims and stood
     # 0.3 to 1.0 above the surface, so a kart stopped dead at (59, 6, 139) and bumped along the rest of the road.
     "valley": lambda key, flags: key in VALLEY_PRISM_MATERIALS,
