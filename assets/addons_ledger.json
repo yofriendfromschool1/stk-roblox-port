@@ -744,6 +744,7 @@
       "modelAssetId": "104255379961477",
       "iconAssetId": "130299849907388",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T23:31:28Z",
       "meta": {
         "name": "Four Paths",

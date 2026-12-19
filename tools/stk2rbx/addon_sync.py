@@ -817,7 +817,11 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     # Path 2's honeycomb tube (`marsroad_blue`, has-gravity): whole-chunk hulls of its U-shaped floor and curved walls
     # filled the tube from the entrance on, so the kart stopped dead at (65, 0, -1) (docs/divergences.md, 2026-12-19).
     # Path 4's `marsroad_green` road had the same raised-rim steps: the kart stopped at (-8, 1.1, -134) on republished data.
-    "four-paths": lambda key, flags: bool(flags.get("hasGravity")) or key == "marsroad_green.jpg",
+    # The blue/cyan boxes in front of it (`blumachiaro`, `blue`, `cyan`) are drive-off ramps: their hulls' 1.5 m end walls
+    # held the kart on the edge at (-4.3, 2.6, -94.3).
+    "four-paths": lambda key, flags: (
+        bool(flags.get("hasGravity")) or key in ("marsroad_green.jpg", "blumachiaro.png", "blue.png", "cyan.png")
+    ),
     # The dirt road is a shallow trough (centre 5.34, outer edges 6.35): whole-chunk hulls bridged the rims and stood
     # 0.3 to 1.0 above the surface, so a kart stopped dead at (59, 6, 139) and bumped along the rest of the road.
     "valley": lambda key, flags: key in VALLEY_PRISM_MATERIALS,
@@ -843,6 +847,39 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
         key in ("stk_generic_pinkcrystal_a.png", "transparence.png", "stktex_generic_rocka.png")
     ),
 }
+# four-paths' `blue`, `blumachiaro` and `cyan` meshes are closed, tilted boxes. The kart drives over the top of the first
+# and then INSIDE the others (path 4's road runs through the blue one, y 0.5 inside a box spanning y -13..8). STK's
+# collision never stops a kart from inside there (the road is drivable in STK), while Roblox's solid prisms wall it in at
+# the first side face. Only the faces that point up (normal y above this) are kept: the drive-over tops and nothing else.
+ADDON_UP_FACING_ONLY: dict[str, frozenset[str]] = {
+    "four-paths": frozenset({"blue.png", "blumachiaro.png", "cyan.png"}),
+}
+UP_FACING_MIN_NORMAL_Y = 0.35
+
+
+def keep_up_facing_triangles(chunk: dict[str, Any]) -> Optional[dict[str, Any]]:
+    """`chunk` reduced to the triangles whose normal points up (None when none do); vertices are kept as they are."""
+    verts, tris = chunk["verts"], chunk["tris"]
+    kept: list[int] = []
+    for k in range(0, len(tris), 3):
+        a, b, c = (tuple(verts[3 * (i - 1) : 3 * i]) for i in tris[k : k + 3])
+        ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        length = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if length > 1e-9 and ny / length > UP_FACING_MIN_NORMAL_Y:
+            kept.extend(tris[k : k + 3])
+    if not kept:
+        return None
+    used = sorted(set(kept))
+    remap = {old: new for new, old in enumerate(used, start=1)}
+    return {
+        **chunk,
+        "verts": [x for old in used for x in verts[3 * (old - 1) : 3 * old]],
+        "tris": [remap[i] for i in kept],
+    }
+
+
 # Models whose sheets are wound either way, so prism depth goes downwards rather than against the winding.
 ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})
 # Boundary walls whose prisms face the inside of the ring they form (collision_prisms.convex_prisms `inward`).
@@ -1019,8 +1056,14 @@ def split_curved_collision(
     out: list[dict[str, Any]] = []
     extra_prisms = 0
     max_extra_corridor_prisms = 1500
+    up_only = ADDON_UP_FACING_ONLY.get(addon_id, frozenset())
     for chunk in chunks:
         key = str(chunk.get("material", "")).lower()
+        if key in up_only:
+            reduced = keep_up_facing_triangles(chunk)
+            if reduced is None:
+                continue
+            chunk = reduced
         mat_info = materials.get(key, {})
         listed_match = wanted is not None and wanted(key, mat_info)
         region = ADDON_PRISM_ROAD_REGIONS.get(addon_id)

@@ -228,6 +228,8 @@ class PrismCollisionTests(unittest.TestCase):
     def test_registration(self) -> None:
         self.assertTrue(a.ADDON_PRISM_COLLISION["four-paths"]("marsroad_blue.jpg", {"hasGravity": True}))
         self.assertTrue(a.ADDON_PRISM_COLLISION["four-paths"]("marsroad_green.jpg", {}), "path 4's road")
+        for ramp in ("blumachiaro.png", "blue.png", "cyan.png"):
+            self.assertTrue(a.ADDON_PRISM_COLLISION["four-paths"](ramp, {}), f"{ramp} drive-off box")
         self.assertFalse(a.ADDON_PRISM_COLLISION["four-paths"]("road.jpg", {}), "paths 1 and 3 drive clean as hulls")
         valley = a.ADDON_PRISM_COLLISION["valley"]
         self.assertTrue(valley("stk_road_dirt.jpg", {}))
@@ -250,6 +252,29 @@ class PrismCollisionTests(unittest.TestCase):
                     self.assertIsNotNone(top)
                     self.assertLess(top, 0.15, f"floor under x={x}")
 
+    def test_four_paths_boxes_keep_only_their_drive_over_tops(self) -> None:
+        """A closed box (12 triangles, CCW from outside): only the 2 top triangles stay, so a kart inside is not walled in."""
+        x0, x1, y0, y1, z0, z1 = -2.0, 2.0, 0.0, 3.0, -2.0, 2.0
+        verts = [x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1]
+        quads = [(4, 7, 6, 5), (0, 1, 2, 3), (0, 4, 5, 1), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2)]  # top, bottom, 4 sides
+        tris: list[int] = []
+        for q in quads:
+            tris += [q[0] + 1, q[1] + 1, q[2] + 1, q[0] + 1, q[2] + 1, q[3] + 1]
+        box = {"material": "blue.png", "materialStem": "blue", "center": [0.0, 0.0, 0.0], "verts": verts, "tris": tris}
+        top = a.keep_up_facing_triangles(box)
+        assert top is not None
+        self.assertEqual(len(top["tris"]) // 3, 2)
+        self.assertTrue(all(top["verts"][i + 1] == y1 for i in range(0, len(top["verts"]), 3)), "only top vertices remain")
+        out = a.split_curved_collision("four-paths", [box], {"blue.png": {}})
+        self.assertGreaterEqual(len(out), 1)
+        for prism in out:
+            self.assertLess(flatness(prism), 0.2)
+            hi = max(prism["verts"][i + 1] for i in range(0, len(prism["verts"]), 3))
+            self.assertAlmostEqual(prism["center"][1] + hi, y1, delta=0.01, msg="nothing stands above the top face")
+        self.assertIsNone(highest_floor_under(out, 0.0, 0.0, y_from=1.5), "a kart inside the box has no ceiling to hit")
+        side = a.split_curved_collision("four-paths", [{**box, "material": "metal_plates.png"}], {"metal_plates.png": {}})
+        self.assertEqual(len(side), 1, "other materials are untouched")
+
     def test_other_add_ons_keep_whole_chunks(self) -> None:
         chunk = trough_chunk("marsroad_blue.jpg")
         out = a.split_curved_collision("some-other-track", [chunk], {"marsroad_blue.jpg": {"hasGravity": True}})
@@ -265,6 +290,11 @@ class PrismCollisionTests(unittest.TestCase):
         tube = [c for c in res.collision_chunks if c["material"] == "marsroad_blue.jpg"]
         self.assertGreater(len(tube), 5000, "the tube became prisms, not 1,900 hulls")
         self.assertLess(max(flatness(c) for c in tube), 0.25)
+        for box in ("blue.png", "blumachiaro.png", "cyan.png"):
+            pieces = [c for c in res.collision_chunks if c["material"] == box]
+            self.assertTrue(pieces, f"{box} keeps its drive-over top")
+            self.assertLess(max(flatness(c) for c in pieces), 0.25, f"{box}: thin top slabs, no walls or hulls")
+            self.assertLess(len(pieces), 40, f"{box}: far fewer pieces than the 6 faces of a box would give")
         green = [c for c in res.collision_chunks if c["material"] == "marsroad_green.jpg"]
         self.assertGreater(len(green), 5000, "path 4's road is prisms too")
         self.assertLess(max(flatness(c) for c in green), 0.25)
