@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T03:30:37Z",
+	updatedAt = "2026-12-19T04:39:38Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -1148,7 +1148,7 @@ return {
 			designer = "Modanung, RX1, Rob Tuytel, yd & Speedsound",
 			license = "CC0 + CC-BY-SA-4.0",
 			modelAssetId = "131703984460997",
-			iconAssetId = "139633509165648",
+			iconAssetId = "108967470537360",
 			description = "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on.",
 			revision = 2,
 		},
