@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T10:10:57Z",
+	updatedAt = "2026-12-19T10:22:04Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -1247,7 +1247,7 @@ return {
 			designer = "skindoormimiz & bbandrage",
 			license = "CC-BY-4.0 + CC-BY-3.0",
 			modelAssetId = "123288109692493",
-			iconAssetId = "82284135506260",
+			iconAssetId = "75652747778193",
 			description = "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit",
 			revision = 1,
 		},
