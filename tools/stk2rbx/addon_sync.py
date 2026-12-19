@@ -769,9 +769,6 @@ ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02}
 # studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
 # degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
 ADDON_PRISM_DROP_ZIPPER_CAPS = {"spell-lab": 3.0}
-# The slabs of those bands are built with walls leaning outward over this many studs (collision_prisms `lip_run`): the
-# 3 to 5 cm they stand above the road is then a 7 degree ramp, not an up to 89 degree step.
-ADDON_PRISM_BAND_LIP_RUN = {"spell-lab": 1.0}
 # The checkered strips that line spell-lab's zipper bands are slabs of their own, 9 cm above the road at their leading
 # edge: a wheel ray that clips their 0.5 m end face gets a horizontal normal (77.7 degrees off at x -11, z 260.9).
 SPELL_LAB_BAND_STRIP_MATERIALS = ("yellowcheckboard",)
@@ -952,11 +949,10 @@ def split_curved_collision(
         )
         upright = ADDON_PRISM_ROAD_UPRIGHT_DEPTH.get(addon_id) if mat_info.get("hasGravity") else None
         drop_caps = zipper_caps if _is_spell_lab_band(key, mat_info) else None
-        lip_run = ADDON_PRISM_BAND_LIP_RUN.get(addon_id) if drop_caps is not None else None
         if listed_match:
-            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright, drop_caps, lip_run))
+            out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright, drop_caps))
         elif corridor_match:
-            prisms = convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, None, upright, drop_caps, lip_run)
+            prisms = convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, None, upright, drop_caps)
             extra_prisms += max(0, len(prisms) - 1)
             out.extend(prisms)
         else:

@@ -3232,48 +3232,6 @@ class SpellLabRampPrisms(unittest.TestCase):
         self.assertTrue(a._is_spell_lab_band("stkflag_yellowcheckboard_a.png", {}))
         self.assertFalse(a._is_spell_lab_band("sl_floorc.jpg", {"hasGravity": True}))
 
-    def test_band_prism_walls_lean_outward_into_a_shallow_lip(self) -> None:
-        import math
-
-        from tools.stk2rbx import collision_prisms as cp
-
-        self.assertEqual(
-            [tuple(round(c, 3) for c in p) for p in cp._offset_polygon([(0, 0), (2, 0), (2, 1), (0, 1)], 0.5)],
-            [(-0.5, -0.5), (2.5, -0.5), (2.5, 1.5), (-0.5, 1.5)],
-        )
-        slab = self._slab()
-        flat = cp.convex_prisms(slab)
-        leaning = cp.convex_prisms(slab, lip_run=1.0)
-        self.assertEqual(len(flat), len(leaning))
-
-        def top_and_walls(prisms: list) -> tuple:
-            """Largest upward-facing normal, and the steepest tilt of any other face away from straight up/down."""
-            best = None
-            for prism in prisms:
-                verts, centre, tris = prism["verts"], prism["center"], prism["tris"]
-                pts = [tuple(verts[i + k] + centre[k] for k in range(3)) for i in range(0, len(verts), 3)]
-                for i in range(0, len(tris), 3):
-                    p0, p1, p2 = (pts[k - 1] for k in tris[i : i + 3])
-                    u = [p1[k] - p0[k] for k in range(3)]
-                    w = [p2[k] - p0[k] for k in range(3)]
-                    n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
-                    size = math.sqrt(sum(c * c for c in n))
-                    if size > 1e-9 and (best is None or size > best[0]):
-                        best = (size, [c / size for c in n])
-            return best
-
-        # The widest a prism's footprint reaches: leaning walls make the back face wider than the front.
-        def span(prisms: list) -> float:
-            xs = [
-                prism["verts"][i] + prism["center"][0]
-                for prism in prisms
-                for i in range(0, len(prism["verts"]), 3)
-            ]
-            return max(xs) - min(xs)
-
-        self.assertGreater(span(leaning), span(flat) + 1.5, "the back is wider than the front by the run on both sides")
-        self.assertIsNotNone(top_and_walls(leaning))
-
 
 if __name__ == "__main__":
     unittest.main()
