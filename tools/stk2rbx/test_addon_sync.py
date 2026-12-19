@@ -3135,17 +3135,14 @@ class SpellLabRampPrisms(unittest.TestCase):
 
         slab = self._slab()
         thin = convex_prisms(slab, upright_depth=0.02)
-        self.assertLess(self._ridge(thin), 0.03)
+        self.assertLess(self._ridge(thin), 0.001, "a thin upright prism cannot stand above the surface")
         self.assertEqual(len(thin), len(convex_prisms(slab)), "no face is dropped")
 
         def highest(prism: dict) -> float:
             return round(max(prism["verts"][i + 1] for i in range(0, len(prism["verts"]), 3)) + prism["center"][1], 3)
 
-        # The sloped top and bottom prisms (24 coordinates each) are the same with either depth.
-        self.assertEqual(
-            sorted(highest(p) for p in convex_prisms(slab) if len(p["verts"]) == 24),
-            sorted(highest(p) for p in thin if len(p["verts"]) == 24),
-        )
+        # The road surface (the prism of the sloped top face) is exactly where it was: only upright patches change.
+        self.assertEqual(max(highest(p) for p in convex_prisms(slab)), max(highest(p) for p in thin))
 
     def test_only_spell_lab_road_materials_get_thin_upright_prisms(self) -> None:
         from unittest import mock
@@ -3157,7 +3154,7 @@ class SpellLabRampPrisms(unittest.TestCase):
             spell = a.split_curved_collision("spell-lab", [slab], road, centres)
             other_addon = a.split_curved_collision("some-other-track", [slab], road, centres)
             not_road = a.split_curved_collision("spell-lab", [slab], {"road.png": {}}, centres)
-        self.assertLess(self._ridge(spell), 0.03)
+        self.assertLess(self._ridge(spell), 0.001)
         self.assertGreater(self._ridge(other_addon), 0.12)
         self.assertGreater(self._ridge(not_road), 0.12)
         self.assertEqual(a.ADDON_PRISM_ROAD_UPRIGHT_DEPTH["spell-lab"], 0.02)

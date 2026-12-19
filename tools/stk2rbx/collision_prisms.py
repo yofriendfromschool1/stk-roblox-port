@@ -243,6 +243,9 @@ def _below(polygon: list[Vec], limit: float) -> list[Vec]:
 
 # A patch standing this steeply (surface normal |y| under it) is a wall or a slab end cap, not a floor or a ramp.
 UPRIGHT_PATCH_MAX_NORMAL_Y = 0.3
+# A thin upright prism is also set this many times its depth lower, so its flat top cannot stand above a surface that falls
+# away behind it by up to 60 degrees (tan = 1.73).
+UPRIGHT_SINK_PER_DEPTH = 1.75
 
 
 def convex_prisms(
@@ -258,10 +261,10 @@ def convex_prisms(
     (gogi-kavaro): extruding those upwards lifted a ramp 0.12 above its source and left an edge the bumper bounced off.
     With `inward` (x, z inside a boundary wall) every wall's depth goes away from that point, so the face the karts
     meet is the source surface whichever way its sheet is wound (baseball-field's outfield panels face outwards).
-    With `upright_depth` (studs) an upright patch gets that depth instead of PRISM_DEPTH_STUDS. A road modelled as a
-    solid slab has an end cap at every segment joint; its prism is a box with a flat top that stands as far above a
-    steep ramp surface falling away behind it as it is deep times the slope (spell-lab: 0.15 high at 52 degrees, 324 of
-    them across the lane on its climb).
+    With `upright_depth` (studs) an upright patch gets that depth instead of PRISM_DEPTH_STUDS, and is set lower by
+    UPRIGHT_SINK_PER_DEPTH times it. A road modelled as a solid slab has an end cap at every segment joint; its prism is a
+    box with a flat top that stands as far above a steep ramp surface falling away behind it as it is deep times the
+    slope (spell-lab: 0.15 high at 52 degrees, 324 of them across the lane on its climb).
     """
     verts, tris, center = chunk["verts"], chunk["tris"], chunk["center"]
     points: list[Vec] = [
@@ -338,6 +341,10 @@ def _prism(
         front.reverse()
         normal = (-normal[0], -normal[1], -normal[2])
     back = [tuple(p[i] - normal[i] * (PRISM_DEPTH_STUDS if depth is None else depth) for i in range(3)) for p in front]
+    if depth is not None:
+        sink = depth * UPRIGHT_SINK_PER_DEPTH
+        front = [(p[0], p[1] - sink, p[2]) for p in front]
+        back = [(p[0], p[1] - sink, p[2]) for p in back]
     return _solid(chunk, front, back)
 
 

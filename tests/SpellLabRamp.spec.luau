@@ -20,6 +20,7 @@ local SEAM_SPACING = 1.5 -- one slab end cap about every metre and a half of ram
 local CAP_HEIGHT = 0.5 -- slab thickness
 local HALF_WIDTH = 6.0
 local SPELL_LAB_DEPTH = 0.02
+local SPELL_LAB_SINK = 0.035 -- UPRIGHT_SINK_PER_DEPTH (1.75) times the depth
 local CONVERTER_DEFAULT_DEPTH = 0.12
 
 local function assertTrue(cond: boolean, label: string)
@@ -30,7 +31,7 @@ end
 
 -- Flat ground for z < 0, then a ramp rising along +z, with a cap box behind each seam: the box top is the surface at
 -- the seam, so it stands above the ramp by depth * tan(slope) at its far end.
-local function rampWorld(capDepth: number?): KartSolver.WorldQuery
+local function rampWorld(capDepth: number?, capSink: number?): KartSolver.WorldQuery
 	local tan = math.tan(math.rad(SLOPE_DEG))
 	local rad = math.rad(SLOPE_DEG)
 	local slopeNormal = Math3D.normalize({ x = 0, y = math.cos(rad), z = -math.sin(rad) }, { x = 0, y = 1, z = 0 })
@@ -43,7 +44,7 @@ local function rampWorld(capDepth: number?): KartSolver.WorldQuery
 			return nil
 		end
 		local seam = math.ceil(p.z / SEAM_SPACING) * SEAM_SPACING
-		local top = surface(seam)
+		local top = surface(seam) - (capSink or 0)
 		if p.z >= seam - capDepth and p.z <= seam and p.y <= top and p.y >= top - CAP_HEIGHT then
 			return seam
 		end
@@ -120,7 +121,7 @@ local tests = {
 		name = "the ramp is climbed through every seam with each cap depth",
 		fn = function()
 			for _, depth in { SPELL_LAB_DEPTH, CONVERTER_DEFAULT_DEPTH } do
-				local run = climb(rampWorld(depth))
+				local run = climb(rampWorld(depth, if depth == SPELL_LAB_DEPTH then SPELL_LAB_SINK else nil))
 				assertTrue(run.endZ > 20, string.format("depth %.2f reaches the top: z=%.1f", depth, run.endZ))
 			end
 		end,
@@ -129,7 +130,7 @@ local tests = {
 		name = "thin cap prisms keep the chassis and speed as smooth as a seamless ramp",
 		fn = function()
 			local seamless = climb(rampWorld(nil))
-			local thin = climb(rampWorld(SPELL_LAB_DEPTH))
+			local thin = climb(rampWorld(SPELL_LAB_DEPTH, SPELL_LAB_SINK))
 			assertTrue(
 				thin.maxUpJump <= seamless.maxUpJump + 0.35,
 				string.format("up jump %.2f vs seamless %.2f", thin.maxUpJump, seamless.maxUpJump)
@@ -141,17 +142,14 @@ local tests = {
 		end,
 	},
 	{
-		name = "thin cap prisms give a third of the stray wheel normals the 0.12 ones do",
+		name = "thin sunk cap prisms give no stray wheel normal where the 0.12 ones give dozens",
 		fn = function()
 			local seamless = climb(rampWorld(nil))
-			local thin = climb(rampWorld(SPELL_LAB_DEPTH))
+			local thin = climb(rampWorld(SPELL_LAB_DEPTH, SPELL_LAB_SINK))
 			local thick = climb(rampWorld(CONVERTER_DEFAULT_DEPTH))
 			assertTrue(seamless.outliers == 0, "control: a seamless ramp never gives a stray normal")
 			assertTrue(thick.outliers >= 30, string.format("0.12 deep caps give stray normals: %d", thick.outliers))
-			assertTrue(
-				thin.outliers * 3 <= thick.outliers + 3,
-				string.format("thin %d vs thick %d stray wheel normals", thin.outliers, thick.outliers)
-			)
+			assertTrue(thin.outliers == 0, string.format("thin sunk caps give stray wheel normals: %d", thin.outliers))
 		end,
 	},
 }
