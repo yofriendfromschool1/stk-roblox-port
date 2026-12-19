@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T08:28:18Z",
+  "updatedAt": "2026-12-19T09:43:15Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -1242,7 +1242,7 @@
       "license": "CC-BY-4.0 + CC-BY-3.0",
       "revision": 1,
       "modelAssetId": "123288109692493",
-      "iconAssetId": "114685647848596",
+      "iconAssetId": "110213879564774",
       "description": "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit"
     },
     {
