@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T22:08:43Z",
+	updatedAt = "2026-12-19T23:10:21Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -455,7 +455,7 @@ return {
 			designer = "herrbrotkorb",
 			license = "GPL",
 			modelAssetId = "86797482113988",
-			iconAssetId = "102946219641218",
+			iconAssetId = "119605714932016",
 			description = "",
 			revision = 1,
 		},
@@ -1126,7 +1126,7 @@ return {
 			designer = "CannerZ45",
 			license = "GPL-3.0",
 			modelAssetId = "118795999239855",
-			iconAssetId = "131817956935718",
+			iconAssetId = "139396072549697",
 			description = "An ancient settlement long abandoned. But the uneven, winding dirt road still attracts audacious drivers to this day.",
 			revision = 1,
 		},
@@ -1148,7 +1148,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "104255379961477",
-			iconAssetId = "111564078939908",
+			iconAssetId = "75129600632676",
 			description = "Follow the numbers in the cubes on top of each road for lap count v4: track completely reworked",
 			revision = 4,
 		},
@@ -1280,7 +1280,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "102353392090086",
-			iconAssetId = "106869567704339",
+			iconAssetId = "123462737733245",
 			description = "V4: complete rework (except for the mountain on the loop)",
 			revision = 4,
 		},
@@ -1500,7 +1500,7 @@ return {
 			designer = "Matthou & Dj-Helium",
 			license = "CC0 + CC-BY-SA-3.0",
 			modelAssetId = "131516166986651",
-			iconAssetId = "98559356067394",
+			iconAssetId = "116385003554784",
 			description = "a calm valley with a beautiful waterfall",
 			revision = 1,
 		},
