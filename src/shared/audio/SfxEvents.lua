@@ -38,6 +38,10 @@ export type KartAudioSnapshot = {
 	startupPenaltyTicks: number?,
 	-- True on the frame a new zipper boost starts (pad or item); see KartEffects.localInput.
 	zipperTriggered: boolean?,
+	-- Per-kart loops (KartAudioProfile): nil keeps the old behaviour, engine_large and the shared skid.
+	engineEnabled: boolean?,
+	engineSfxId: string?,
+	skidSfxId: string?,
 }
 
 export type OneShotEvent = {
@@ -75,6 +79,8 @@ export type AudioTracker = {
 export type StepOutput = {
 	enginePlaybackSpeed: number,
 	engineActive: boolean,
+	engineSfxId: string,
+	skidSfxId: string,
 	skidActive: boolean,
 	nitroActive: boolean,
 	bombActive: boolean,
@@ -133,6 +139,9 @@ local function cloneSnapshot(s: KartAudioSnapshot): KartAudioSnapshot
 		startupBoostMps = s.startupBoostMps,
 		startupPenaltyTicks = s.startupPenaltyTicks,
 		zipperTriggered = s.zipperTriggered,
+		engineEnabled = s.engineEnabled,
+		engineSfxId = s.engineSfxId,
+		skidSfxId = s.skidSfxId,
 	}
 end
 
@@ -276,7 +285,11 @@ end
 function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: number, isLocalPlayer: boolean): StepOutput
 	local enginePitch =
 		SfxEvents.computeEnginePlaybackSpeed(tracker, curr.speedMps, curr.maxSpeedMps, curr.isOnGround, dt)
-	local engineActive = true
+	-- A kart without an engine loop (engineEnabled = false) emits no engine transition or sound at all; its skid
+	-- and nitro loops are unaffected.
+	local engineActive = curr.engineEnabled ~= false
+	local engineSfxId = curr.engineSfxId or "engine_large"
+	local skidSfxId = curr.skidSfxId or "skid"
 	local skidActive = (curr.skidState == "SKID_ACCUMULATE_LEFT" or curr.skidState == "SKID_ACCUMULATE_RIGHT")
 		and curr.isOnGround
 	local nitroActive = curr.nitroActive and curr.isOnGround
@@ -297,8 +310,8 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 		return nextVal
 	end
 
-	tracker.engineLoopActive = checkLoop("engine_large", tracker.engineLoopActive, engineActive, true)
-	tracker.skidLoopActive = checkLoop("skid", tracker.skidLoopActive, skidActive, true)
+	tracker.engineLoopActive = checkLoop(engineSfxId, tracker.engineLoopActive, engineActive, true)
+	tracker.skidLoopActive = checkLoop(skidSfxId, tracker.skidLoopActive, skidActive, true)
 	tracker.nitroLoopActive = checkLoop("nitro", tracker.nitroLoopActive, nitroActive, true)
 	tracker.bombLoopActive = checkLoop("clock", tracker.bombLoopActive, bombActive, true)
 
@@ -312,6 +325,8 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 		return {
 			enginePlaybackSpeed = enginePitch,
 			engineActive = engineActive,
+			engineSfxId = engineSfxId,
+			skidSfxId = skidSfxId,
 			skidActive = skidActive,
 			nitroActive = nitroActive,
 			bombActive = bombActive,
@@ -442,6 +457,8 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 	return {
 		enginePlaybackSpeed = enginePitch,
 		engineActive = engineActive,
+		engineSfxId = engineSfxId,
+		skidSfxId = skidSfxId,
 		skidActive = skidActive,
 		nitroActive = nitroActive,
 		bombActive = bombActive,

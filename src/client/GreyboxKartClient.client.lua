@@ -71,6 +71,7 @@ local RobloxWorldQuery = require(Shared.sim.RobloxWorldQuery)
 local SettingsApplier = require("./SettingsApplier")
 local SettingsSchema = require(Shared.settings.SettingsSchema)
 local SfxEvents = require(Shared.audio.SfxEvents)
+local KartAudioProfile = require(Shared.audio.KartAudioProfile)
 local MusicPlayer = require("./MusicPlayer")
 local SfxPlayer = require("./SfxPlayer")
 local SkidVisualSmoothing = require(Shared.net.SkidVisualSmoothing)
@@ -1249,6 +1250,9 @@ local function syncRemoteKarts(
 			swatterPhase = rk.swatterPhase,
 			swatterBombMode = rk.swatterBombMode,
 			kartIdent = rk.kartId,
+			engineEnabled = KartAudioProfile.forKart(rk.kartId).engineEnabled,
+			engineSfxId = KartAudioProfile.forKart(rk.kartId).engineSfxId,
+			skidSfxId = KartAudioProfile.forKart(rk.kartId).skidSfxId,
 			itemEffectType = if rk.isExploding
 				then ItemEffectState.EFFECT_EXPLOSION
 				elseif rk.isSquashed then ItemEffectState.EFFECT_SQUASH
@@ -2376,6 +2380,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			swatterPhase = tel.swatterPhase,
 			swatterBombMode = tel.swatterBombMode,
 			kartIdent = profile.kartId,
+			engineEnabled = KartAudioProfile.forKart(profile.kartId).engineEnabled,
+			engineSfxId = KartAudioProfile.forKart(profile.kartId).engineSfxId,
+			skidSfxId = KartAudioProfile.forKart(profile.kartId).skidSfxId,
 			itemEffectType = localState.itemEffect.effectType,
 			plungerFaceTicks = tel.plungerFaceTicks,
 			bounceBackTicks = localState.bounceBackTicks,
@@ -2460,6 +2467,18 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		isInAnimation = isInAnim,
 		isPaused = HudState.get().isPaused,
 	})
+	do
+		local phase = localState.race.phase
+		HudState.stepBoostStats(
+			dt,
+			phase == "TRACK_INTRO_PHASE" or phase == "READY_PHASE" or phase == "SET_PHASE",
+			not HudState.get().isPaused and not localState.race.raceFinished and phase ~= "DELAY_FINISH_PHASE",
+			tel.nitroActive,
+			tel.skidState,
+			tel.skidTier,
+			localState.maxSpeedState
+		)
+	end
 	HudState.publish(
 		finalPos.x,
 		finalPos.z,

@@ -93,6 +93,7 @@ export type UserSettings = {
 		fontSize: number,
 		showFps: boolean,
 		showOtherPowerups: boolean,
+		showBoostStats: boolean, -- OpenKart: nitro / skid / zipper usage panel (BoostStats.lua)
 		cameraPreset: CameraPreset,
 		fov: number, -- vertical degrees, FOV_MIN..FOV_MAX in FOV_STEP
 	},
@@ -415,6 +416,7 @@ function SettingsSchema.defaults(): UserSettings
 			fontSize = 3, -- user_config.hpp:L715 (3 Medium)
 			showFps = false, -- user_config.hpp:L652
 			showOtherPowerups = false, -- user_config.hpp:L491
+			showBoostStats = false, -- OpenKart addition (docs/divergences.md "Boost stats panel")
 			cameraPreset = "Standard",
 			fov = SettingsSchema.FOV_DEFAULT,
 		},
@@ -578,6 +580,9 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		end
 		if type(ui.showOtherPowerups) == "boolean" then
 			out.ui.showOtherPowerups = ui.showOtherPowerups
+		end
+		if type(ui.showBoostStats) == "boolean" then
+			out.ui.showBoostStats = ui.showBoostStats
 		end
 		out.ui.fov = SettingsSchema.sanitizeFov(ui.fov)
 		if type(ui.cameraPreset) == "string" then

@@ -18,6 +18,8 @@ export type KartEntry = {
 	kartType: string,
 	iconId: string,
 	playable: boolean,
+	engineSound: string?, -- "small" | "large" | "none" (kart.xml <sounds engine>)
+	skidSound: string?, -- "" | "default" | kart-specific .ogg (kart.xml <skid name>)
 }
 
 local CatalogData = {
@@ -333,6 +335,8 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://139012923948080",
 			playable = true,
+			engineSound = "small",
+			skidSound = "default",
 		},
 		{
 			id = "amanda",
@@ -340,6 +344,7 @@ local CatalogData = {
 			kartType = "heavy",
 			iconId = "rbxassetid://121710530535704",
 			playable = true,
+			engineSound = "large",
 		},
 		{
 			id = "beastie",
@@ -347,6 +352,8 @@ local CatalogData = {
 			kartType = "heavy",
 			iconId = "rbxassetid://77386102688459",
 			playable = true,
+			engineSound = "large",
+			skidSound = "default",
 		},
 		{
 			id = "emule",
@@ -354,6 +361,8 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://94890180683670",
 			playable = true,
+			engineSound = "large",
+			skidSound = "default",
 		},
 		{
 			id = "gavroche",
@@ -361,6 +370,7 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://120723389570581",
 			playable = true,
+			engineSound = "small",
 		},
 		{
 			id = "gnu",
@@ -368,6 +378,8 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://84998463824090",
 			playable = true,
+			engineSound = "large",
+			skidSound = "default",
 		},
 		{
 			id = "hexley",
@@ -375,6 +387,7 @@ local CatalogData = {
 			kartType = "light",
 			iconId = "rbxassetid://120381299745855",
 			playable = true,
+			engineSound = "small",
 		},
 		{
 			id = "kiki",
@@ -382,6 +395,7 @@ local CatalogData = {
 			kartType = "light",
 			iconId = "rbxassetid://134260993630686",
 			playable = true,
+			engineSound = "small",
 		},
 		{
 			id = "konqi",
@@ -389,6 +403,8 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://139671737119561",
 			playable = true,
+			engineSound = "large",
+			skidSound = "default",
 		},
 		{
 			id = "nolok",
@@ -396,6 +412,7 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://98761768837072",
 			playable = true,
+			engineSound = "large",
 		},
 		{
 			id = "pidgin",
@@ -403,6 +420,7 @@ local CatalogData = {
 			kartType = "heavy",
 			iconId = "rbxassetid://108652599682353",
 			playable = true,
+			engineSound = "large",
 		},
 		{
 			id = "puffy",
@@ -410,6 +428,7 @@ local CatalogData = {
 			kartType = "heavy",
 			iconId = "rbxassetid://139475093302901",
 			playable = true,
+			engineSound = "large",
 		},
 		{
 			id = "sara_the_racer",
@@ -417,6 +436,8 @@ local CatalogData = {
 			kartType = "light",
 			iconId = "rbxassetid://76010769738076",
 			playable = true,
+			engineSound = "small",
+			skidSound = "skid.ogg",
 		},
 		{
 			id = "sara_the_wizard",
@@ -424,6 +445,8 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://81751961854779",
 			playable = true,
+			engineSound = "large",
+			skidSound = "default",
 		},
 		{
 			id = "suzanne",
@@ -431,6 +454,7 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://72974497023166",
 			playable = true,
+			engineSound = "large",
 		},
 		{
 			id = "tux",
@@ -438,6 +462,7 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://106784086588016",
 			playable = true,
+			engineSound = "large",
 		},
 		{
 			id = "wilber",
@@ -445,6 +470,7 @@ local CatalogData = {
 			kartType = "light",
 			iconId = "rbxassetid://114682720745286",
 			playable = true,
+			engineSound = "small",
 		},
 		{
 			id = "xue",
@@ -452,6 +478,7 @@ local CatalogData = {
 			kartType = "medium",
 			iconId = "rbxassetid://109394947191316",
 			playable = true,
+			engineSound = "large",
 		},
 	} :: { KartEntry },
 }

@@ -309,6 +309,72 @@ def block_reason(addon: OnlineAddon, blocklist: dict[str, Any]) -> Optional[str]
     return None
 
 
+# ----------------------------------------------------------------------------- license labels
+
+# online_assets.xml puts the upstream file path of an add-on's license ("/addons/2/valley/license.json") in the
+# `license` attribute. That is a pointer, never a license: it must not reach the ledger, the catalog, the Luau
+# fallback or the credits. Labels are resolved allowlist override -> License.txt in the archive -> clean feed label.
+_RAW_LICENSE_PATH_RE = re.compile(r"^\s*[/\\]|[/\\]addons[/\\]|\.(?:json|txt|md|xml)\s*$|^[A-Za-z]:[/\\]|://", re.IGNORECASE)
+
+
+def is_raw_license_path(text: Any) -> bool:
+    """True for a feed file path / URL where a license label belongs."""
+    return isinstance(text, str) and text.strip() != "" and _RAW_LICENSE_PATH_RE.search(text) is not None
+
+
+def clean_feed_license(text: Any) -> str:
+    """The feed's own license label, or "" when the field is blank or holds a file path."""
+    if not isinstance(text, str) or is_raw_license_path(text):
+        return ""
+    return text.strip()
+
+
+_LICENSE_TEXT_PATTERNS = (
+    ("CC0", re.compile(r"\bCC[- ]?[0O]\b|public domain|\bCC0\b", re.IGNORECASE)),
+    ("CC-BY-SA", re.compile(r"\bCC[- ]?BY[- ]?SA(?:[- ]?v?(\d\.\d))?", re.IGNORECASE)),
+    ("CC-BY", re.compile(r"\bCC[- ]?BY(?![- ]?SA)(?:[- ]?v?(\d\.\d))?", re.IGNORECASE)),
+    ("LGPL", re.compile(r"\bLGPL(?:[- ]?v?(\d(?:\.\d)?))?", re.IGNORECASE)),
+    ("GPL", re.compile(r"(?<![A-Za-z])(?:GNU[ ]+)?GPL(?:[- ]?v?(\d(?:\.\d)?))?", re.IGNORECASE)),
+)
+
+
+def license_label_from_text(text: str) -> str:
+    """Best-effort SPDX-style label ("CC0 + GPL-3.0") for a License.txt; "" when no known license is named."""
+    seen: list[tuple[int, str]] = []
+    for name, rx in _LICENSE_TEXT_PATTERNS:
+        for m in rx.finditer(text):
+            if name == "GPL" and text[max(0, m.start() - 1) : m.start()] in ("L", "l"):
+                continue  # the L of LGPL is matched by the LGPL pattern
+            ver = m.group(1) if m.lastindex else None
+            if ver and "." not in ver and name in ("GPL", "LGPL"):
+                ver += ".0"
+            label = f"{name}-{ver}" if ver else name
+            if all(label != s for _, s in seen):
+                seen.append((m.start(), label))
+    # a bare "GPL" is redundant next to a versioned "GPL-x.y", likewise CC-BY next to CC-BY-x.y
+    labels = [s for _, s in sorted(seen)]
+    return " + ".join(s for s in labels if not any(o != s and o.startswith(s + "-") for o in labels))
+
+
+def read_archive_license_label(src_dir: Path) -> str:
+    """License label parsed from the archive's License.txt (any case), or ""."""
+    if not src_dir.is_dir():
+        return ""
+    for p in sorted(src_dir.iterdir()):
+        if p.is_file() and p.name.lower() in ("license.txt", "licence.txt", "licenses.txt"):
+            return license_label_from_text(p.read_text(encoding="utf-8", errors="replace")[:20000])
+    return ""
+
+
+def resolve_license(rule_license: str, archive_label: str, feed_license: str) -> str:
+    """allowlist override, then the archive's License.txt, then the feed label; never a file path."""
+    for candidate in (rule_license, archive_label, feed_license):
+        label = clean_feed_license(candidate)
+        if label:
+            return label
+    return ""
+
+
 @dataclass
 class Classified:
     addon: OnlineAddon
@@ -319,6 +385,7 @@ class Classified:
     publishable: bool = False
     skip_icon: bool = False  # allowlist: the thumbnail shows something that must not be uploaded
     icon_file: str = ""  # allowlist: repo file uploaded as the thumbnail instead of the archive's own
+    rule_license: str = ""  # allowlist: the license label the reviewer verified (wins over the feed and License.txt)
 
 
 def classify(
@@ -345,10 +412,11 @@ def classify(
         rule = allowed.get(addon.id) or allowed.get(rbx_id) or {}
         # Many upstream entries leave license="" (the license lives in the archive): the allowlist entry must then
         # carry the license the reviewer verified, or the add-on is not publishable (AGENTS.md: skip unverified).
-        eff_license = str(rule.get("license") or addon.license).strip()
+        rule_license = clean_feed_license(str(rule.get("license") or ""))
+        feed_label = clean_feed_license(addon.license)  # the feed's value is often a file path, not a label
+        eff_license = rule_license or feed_label
         is_allowed = rule.get("tos_verified") is True and eff_license != ""
-        if is_allowed and not addon.license:
-            addon.license = eff_license
+        addon.license = eff_license if is_allowed else feed_label
         if is_allowed and rule.get("designer"):
             addon.designer = str(rule["designer"])  # reviewed credit: the feed names only the uploader
         if prior is None:
@@ -361,6 +429,7 @@ def classify(
             state, prev = "up_to_date", int(prior.get("revision", 0))
         c = Classified(addon, state, ledger_revision=prev, allowlisted=is_allowed, skip_icon=rule.get("skip_icon") is True)
         c.icon_file = str(rule.get("icon_file") or "")
+        c.rule_license = rule_license
         c.publishable = is_allowed and (state == "new" or (state == "revision_bump" and rule.get("auto_update") is True))
         out.append(c)
     return out
@@ -2724,7 +2793,7 @@ def build_catalog(ledger: dict[str, Any]) -> dict[str, Any]:
                     "type": e["type"],
                     "name": meta.get("name") or e["addonId"],
                     "designer": meta.get("designer", ""),
-                    "license": meta.get("license", ""),
+                    "license": clean_feed_license(meta.get("license", "")),
                     "revision": e["revision"],
                     "modelAssetId": str(e["modelAssetId"]),
                     "iconAssetId": str(e.get("iconAssetId") or ""),
@@ -3208,6 +3277,7 @@ def publish(
             print(f"[addon_sync] FAILED {a.id}: {MISSING_STK_ASSETS_WARNING}", file=sys.stderr)
             failed.append(a.id)
             continue
+        a.license = resolve_license(c.rule_license, read_archive_license_label(Path(conv.work_dir) / "src"), a.license)
         try:
             assert_zero_script(emit_addon_rbxmx(conv, a))
         except ValueError as exc:

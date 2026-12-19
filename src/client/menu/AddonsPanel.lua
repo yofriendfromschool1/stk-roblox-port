@@ -233,7 +233,8 @@ function AddonsPanel.create(
 		end
 		line("AddonName", 114, 20, 16, entry.name)
 		line("AddonAuthor", 134, 16, 12, "By " .. (if entry.designer ~= "" then entry.designer else "Unknown"))
-		line("AddonLicense", 150, 16, 12, if entry.license ~= "" then entry.license else "License: see credits")
+		local licenseText = AddonCatalog.cleanLicense(entry.license) -- never a raw feed path such as /addons/2/x/license.json
+		line("AddonLicense", 150, 16, 12, if licenseText ~= "" then licenseText else "License: see credits")
 
 		local btn = ClassicSkin.makeGlassButton(
 			card,

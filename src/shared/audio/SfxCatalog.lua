@@ -46,6 +46,17 @@ local ENTRIES: { [string]: SfxEntry } = {
 		rolloff = 0.5,
 		group = "sfx",
 	}),
+	-- Pepper's own skid.ogg (stk-assets karts/sara_the_racer/skid.ogg, kart.xml <skid name="skid.ogg"/>). The audio
+	-- asset still has to be uploaded in Creator Hub; an empty assetId makes KartAudioProfile use the shared skid.
+	skid_sara_the_racer = table.freeze({
+		id = "skid_sara_the_racer",
+		assetId = "",
+		positional = true,
+		loop = true,
+		volume = 1.0,
+		rolloff = 0.5,
+		group = "sfx",
+	}),
 	nitro = table.freeze({
 		id = "nitro",
 		assetId = "rbxassetid://105288944651788",

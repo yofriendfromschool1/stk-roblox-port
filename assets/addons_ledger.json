@@ -540,7 +540,7 @@
       "meta": {
         "name": "Calm Luminous Lagoon",
         "designer": "kimden & Komiku",
-        "license": "/addons/2/calm-luminous-lagoon/license.json",
+        "license": "CC0 + CC-BY-4.0",
         "description": "Your random abbreviation made into a track. I made this spontaneously in 3h30m 🥸 might have cuts but so what"
       }
     },
@@ -556,7 +556,7 @@
       "meta": {
         "name": "Calm valley",
         "designer": "Matthou & DJ-Helium",
-        "license": "/addons/2/calm-valley/license.json",
+        "license": "CC0 + CC-BY-4.0",
         "description": "\"Calm valley\" my fisrt soccer arena,i hope you will like it :D"
       }
     },
@@ -604,7 +604,7 @@
       "meta": {
         "name": "cz45-DustyRally",
         "designer": "CannerZ45",
-        "license": "/addons/2/cz45-dustyrally/license.json",
+        "license": "GPL-3.0",
         "description": "An ancient settlement long abandoned. But the uneven, winding dirt road still attracts audacious drivers to this day."
       }
     },
@@ -652,7 +652,7 @@
       "meta": {
         "name": "earthglider",
         "designer": "herrbrotkorb",
-        "license": "/addons/1/earthglider/license.json",
+        "license": "GPL",
         "description": ""
       }
     },
@@ -748,7 +748,7 @@
       "meta": {
         "name": "Four Paths",
         "designer": "skindoormimiz",
-        "license": "/addons/2/four-paths/license.json",
+        "license": "CC-BY-4.0",
         "description": "Follow the numbers in the cubes on top of each road for lap count v4: track completely reworked"
       }
     },
@@ -1148,7 +1148,7 @@
       "meta": {
         "name": "magician",
         "designer": "herrbrotkorb",
-        "license": "/addons/1/magician_1/license.json",
+        "license": "GPL",
         "description": ""
       }
     },
@@ -1228,7 +1228,7 @@
       "meta": {
         "name": "Metal Island",
         "designer": "P1ngvin",
-        "license": "/addons/2/metal-island/license.json",
+        "license": "GPL + CC-BY-3.0",
         "description": ""
       }
     },
@@ -1244,7 +1244,7 @@
       "meta": {
         "name": "Metal Island 2",
         "designer": "P1ngvin",
-        "license": "/addons/2/metal-island-2/license.json",
+        "license": "GPL + CC-BY-3.0",
         "description": "rusty and rainy island "
       }
     },
@@ -1308,7 +1308,7 @@
       "meta": {
         "name": "Miss Clown",
         "designer": "Mtgames",
-        "license": "/addons/1/miss-clown/license.json",
+        "license": "GPL",
         "description": "Miss Clown is Bea's lanky, clumsy best friend who is the kindest lady you will ever meet."
       }
     },
@@ -1372,7 +1372,7 @@
       "meta": {
         "name": "Night Megapolis",
         "designer": "P1ngvin & Nomagno",
-        "license": "/addons/2/night-megapolis/license.json",
+        "license": "CC0 + CC-BY-4.0 + CC-BY-SA-4.0 + CC-BY-2.0",
         "description": ""
       }
     },
@@ -1500,7 +1500,7 @@
       "meta": {
         "name": "Quiet Breeze",
         "designer": "skindoormimiz",
-        "license": "/addons/2/quiet-breeze/license.json",
+        "license": "CC-BY-4.0",
         "description": "V4: complete rework (except for the mountain on the loop)"
       }
     },
@@ -1772,7 +1772,7 @@
       "meta": {
         "name": "Spell Lab",
         "designer": "skindoormimiz & bbandrage",
-        "license": "/addons/2/spell-lab/license.json",
+        "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": "A track with bumpers and teleporters avoid or hit"
       }
     },
@@ -1932,7 +1932,7 @@
       "meta": {
         "name": "The Black Hole [Big]",
         "designer": "derberg",
-        "license": "/addons/1/the-black-hole--big-/license.json",
+        "license": "CC-BY-SA-4.0 + GPL-3.0",
         "description": "Ever wanted to play as a big black hole? Now you can. Keep in mind that it is big. Might not work so well on some tracks."
       }
     },
@@ -2076,7 +2076,7 @@
       "meta": {
         "name": "Valley",
         "designer": "Matthou & Dj-Helium",
-        "license": "/addons/2/valley/license.json",
+        "license": "CC0 + CC-BY-SA-3.0",
         "description": "a calm valley with a beautiful waterfall"
       }
     },
@@ -2172,7 +2172,7 @@
       "meta": {
         "name": "Wood ramp soccer",
         "designer": "Felix.STK",
-        "license": "/addons/2/wood-ramp-soccer_1/license.json",
+        "license": "GPL",
         "description": "A classic soccer field with wooden ramps V2: fixed invisible wall and added better image"
       }
     },

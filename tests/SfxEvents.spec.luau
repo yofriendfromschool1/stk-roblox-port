@@ -2,9 +2,11 @@
 -- tests/SfxEvents.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+local CatalogData = require("../src/shared/menu/CatalogData")
 local InputMapper = require("../src/client/InputMapper")
 local ItemEffectState = require("../src/shared/sim/ItemEffectState")
 local ItemTuning = require("../src/shared/ItemTuning")
+local KartAudioProfile = require("../src/shared/audio/KartAudioProfile")
 local MusicCatalog = require("../src/shared/audio/MusicCatalog")
 local MusicDirector = require("../src/shared/audio/MusicDirector")
 local RaceState = require("../src/shared/sim/RaceState")
@@ -927,6 +929,76 @@ table.insert(tests, {
 			false,
 			"finished race does not honk"
 		)
+	end,
+})
+
+table.insert(tests, {
+	name = "a kart with no engine loop emits no engine transition or sound but keeps its skid sound",
+	fn = function()
+		local tr = SfxEvents.createTracker()
+		local snap = makeSnap({ engineEnabled = false, engineSfxId = "engine_large" })
+		local r0 = SfxEvents.step(tr, snap, 1 / 60, true)
+		assertEqual(r0.engineActive, false, "no engine loop")
+		for _, tr0 in r0.loopTransitions do
+			assert(string.sub(tr0.id, 1, 6) ~= "engine", "no engine transition: " .. tr0.id)
+		end
+		local r1 = SfxEvents.step(
+			tr,
+			makeSnap({ engineEnabled = false, speedMps = 20.0, skidState = "SKID_ACCUMULATE_LEFT" }),
+			1 / 60,
+			true
+		)
+		assertEqual(r1.engineActive, false, "still no engine at speed")
+		assertEqual(r1.skidActive, true, "skid loop still plays")
+		assertEqual(r1.skidSfxId, "skid", "shared skid sound")
+		assertEqual(#r1.loopTransitions, 1, "only the skid loop starts")
+		assertEqual(r1.loopTransitions[1].id, "skid", "skid transition id")
+		-- a normal car kart (the old callers pass nothing) still starts engine_large
+		local car = SfxEvents.step(SfxEvents.createTracker(), makeSnap({}), 1 / 60, true)
+		assertEqual(car.engineActive, true, "car kart engine on")
+		assertEqual(car.engineSfxId, "engine_large", "car kart default engine sound")
+		local small =
+			SfxEvents.step(SfxEvents.createTracker(), makeSnap({ engineSfxId = "engine_small" }), 1 / 60, true)
+		assertEqual(small.engineSfxId, "engine_small", "small engine id passes through")
+		assertEqual(small.loopTransitions[1].id, "engine_small", "engine_small loop transition")
+	end,
+})
+
+table.insert(tests, {
+	name = "kart audio profiles follow each official kart.xml (Pepper small engine and own skid, none = silent)",
+	fn = function()
+		local expectSmall =
+			{ adiumy = true, gavroche = true, hexley = true, kiki = true, sara_the_racer = true, wilber = true }
+		for _, kart in CatalogData.karts do
+			local profile = KartAudioProfile.forKart(kart.id)
+			assertEqual(profile.engineEnabled, true, kart.id .. " has an engine")
+			local want = if expectSmall[kart.id] then "engine_small" else "engine_large"
+			assertEqual(profile.engineSfxId, want, kart.id .. " engine sound")
+			assertEqual(
+				kart.engineSound,
+				if expectSmall[kart.id] then "small" else "large",
+				kart.id .. " catalog engineSound"
+			)
+		end
+		-- Pepper (sara_the_racer): kart.xml <skid name="skid.ogg"/> is recorded; its audio asset is not uploaded
+		-- yet, so the shared skid loop plays until skid_sara_the_racer has an asset id.
+		local pepper = KartAudioProfile.forKart("sara_the_racer")
+		local pepperEntry: any = nil
+		for _, kart in CatalogData.karts do
+			if kart.id == "sara_the_racer" then
+				pepperEntry = kart
+			end
+		end
+		assertEqual(pepperEntry.skidSound, "skid.ogg", "Pepper keeps its own skid file name")
+		assertEqual(pepper.skidSfxId, "skid", "falls back to the shared skid until uploaded")
+		assertEqual(SfxCatalog.get("skid_sara_the_racer") ~= nil, true, "custom skid slot is registered")
+		-- unknown (add-on) karts and explicit none
+		assertEqual(KartAudioProfile.forKart("addon_something").engineSfxId, "engine_large", "add-on default")
+		assertEqual(KartAudioProfile.forKart(nil).engineEnabled, true, "nil kart")
+		local silent = KartAudioProfile.resolve("glider", "none", "")
+		assertEqual(silent.engineEnabled, false, "none disables the engine")
+		assertEqual(silent.skidSfxId, "skid", "silent kart still skids")
+		assertEqual(KartAudioProfile.resolve("x", "small", "default").skidSfxId, "skid", "default skid")
 	end,
 })
 

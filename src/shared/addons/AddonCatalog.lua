@@ -57,6 +57,31 @@ function AddonCatalog.looksLikeUrl(text: string): boolean
 	return false
 end
 
+-- The upstream feed's license field is sometimes a file path ("/addons/2/valley/license.json") instead of a label.
+-- That must never reach a card: such a value is dropped to "" (the UI then says "License: see credits").
+function AddonCatalog.isRawLicensePath(text: string): boolean
+	local lower = string.lower(text)
+	return string.find(lower, "^%s*[/\\]") ~= nil
+		or string.find(lower, "[/\\]addons[/\\]") ~= nil
+		or string.find(lower, "^%a:[/\\]") ~= nil
+		or string.find(lower, "%.json%s*$") ~= nil
+		or string.find(lower, "%.txt%s*$") ~= nil
+		or string.find(lower, "%.md%s*$") ~= nil
+		or string.find(lower, "%.xml%s*$") ~= nil
+end
+
+-- A license label that is safe to render: never a URL or a file path.
+function AddonCatalog.cleanLicense(raw: any): string
+	if type(raw) ~= "string" or AddonCatalog.isRawLicensePath(raw) then
+		return ""
+	end
+	local text = string.gsub(raw, "[%c]", " ")
+	if AddonCatalog.looksLikeUrl(text) then
+		return ""
+	end
+	return string.sub(text, 1, 60)
+end
+
 local function cleanText(raw: any, maxLen: number): string
 	if type(raw) ~= "string" then
 		return ""
@@ -109,7 +134,7 @@ function AddonCatalog.normalizeEntry(raw: any): AddonEntry?
 		type = kind :: AddonType,
 		name = if name ~= "" then name else id :: string,
 		designer = cleanText(raw.designer, 48),
-		license = cleanText(raw.license, 40),
+		license = AddonCatalog.cleanLicense(raw.license),
 		revision = math.floor(revision),
 		modelAssetId = modelAssetId :: string,
 		iconAssetId = digitsOnly(raw.iconAssetId),

@@ -26,6 +26,7 @@ local suites = {
 	{ name = "KartAnimMath", tests = require("./KartAnimMath.spec") },
 	{ name = "KartSkeletonMath", tests = require("./KartSkeletonMath.spec") },
 	{ name = "RaceHudMath", tests = require("./RaceHudMath.spec") },
+	{ name = "BoostStats", tests = require("./BoostStats.spec") },
 	{ name = "ArenaMinimap", tests = require("./ArenaMinimap.spec") },
 	{ name = "Standings", tests = require("./Standings.spec") },
 	{ name = "Items", tests = require("./Items.spec") },

@@ -314,6 +314,7 @@ class KartSpec:
     headlights: list[HeadlightSpec]
     hat: Optional[HatSpec]
     exhaust_file: str
+    skid_sound: str = ""  # <sounds><skid name=...>: "" = no node, "default" = global skid sfx, else the kart's own .ogg
 
 
 @dataclass
@@ -382,6 +383,8 @@ def parse_kart_xml(kart_xml_path: Path) -> KartSpec:
 
     sounds_el = root.find("sounds")
     engine_sound = sounds_el.get("engine", "small") if sounds_el is not None else "small"
+    skid_el = sounds_el.find("skid") if sounds_el is not None else None
+    skid_sound = (skid_el.get("name", "") if skid_el is not None else "").strip()
 
     animations: dict[str, int] = {}
     anim_el = root.find("animations")
@@ -471,6 +474,7 @@ def parse_kart_xml(kart_xml_path: Path) -> KartSpec:
         groups=root.get("groups", "standard"),
         rgb=_parse_vec3(root.get("rgb"), (1.0, 1.0, 1.0)),
         engine_sound=engine_sound,
+        skid_sound=skid_sound,
         animations=animations,
         wheels=wheels,
         nitro_emitters=nitro_emitters,

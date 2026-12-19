@@ -308,6 +308,34 @@ function RaceHudMath.computeEnergyMeterRect(viewportW: number, viewportH: number
 	}
 end
 
+-- Boost stats panel (OpenKart addition, see BoostStats.lua): three text rows. Desktop: left of the speedometer,
+-- bottom-aligned with it. When that would run into the minimap side (narrow screens) and on touch layouts it hangs
+-- under the lap counter and rank pill at the top right instead, clear of the touch controls.
+RaceHudMath.BOOST_STATS_WIDTH = 236
+RaceHudMath.BOOST_STATS_ROW_HEIGHT = 22
+RaceHudMath.BOOST_STATS_PAD = 6
+RaceHudMath.BOOST_STATS_RANK_PILL_DROP = 30 -- 4 px gap + the 20 px rank pill + 6 px gap (GameHud localRankPill)
+
+function RaceHudMath.computeBoostStatsRect(viewportW: number, viewportH: number, isTouch: boolean): HudRect
+	local scale = RaceHudMath.computeScale(viewportW, viewportH)
+	local width = math.floor(RaceHudMath.BOOST_STATS_WIDTH * scale)
+	local height = math.floor((RaceHudMath.BOOST_STATS_ROW_HEIGHT * 3 + RaceHudMath.BOOST_STATS_PAD * 2) * scale)
+	if not isTouch then
+		local speed = RaceHudMath.computeSpeedometerRect(viewportW, viewportH)
+		local x = speed.x - width - math.floor(12 * scale)
+		if x >= math.floor(viewportW * 0.34) then
+			return { x = x, y = speed.y + speed.height - height, width = width, height = height }
+		end
+	end
+	local lap = RaceHudMath.computeLapRect(viewportW, viewportH)
+	return {
+		x = math.max(0, lap.x + lap.width - width),
+		y = lap.y + lap.height + RaceHudMath.BOOST_STATS_RANK_PILL_DROP,
+		width = width,
+		height = height,
+	}
+end
+
 -- Gauge-center rank anchor inside speedometer rect (race_gui.cpp:L987-L995)
 function RaceHudMath.computeRankAnchor(speedRect: HudRect): RankAnchor
 	return {

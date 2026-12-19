@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -269,6 +270,30 @@ KART_METADATA: dict[str, dict[str, Any]] = {
 }
 
 
+# Per-kart audio, from each official kart.xml `<sounds engine="small|large" ...><skid name="..."/></sounds>`
+# (stk-code src/karts/kart_properties.cpp:L532-L605: "large"/"small" pick engine_large/engine_small, a skid
+# node names a default or kart-specific .ogg). OpenKart adds one value upstream lacks: `engine="none"` means
+# the kart has no engine loop at all (docs/divergences.md "Per-kart engine and skid sounds").
+AUDIO_FALLBACK = {"engineSound": "large", "skidSound": ""}
+
+
+def kart_audio(repo_root: Path, kart_id: str) -> dict[str, str]:
+    """engineSound ("small" | "large" | "none") and skidSound ("" | "default" | file name) of a kart."""
+    kart_xml = repo_root.resolve().parent / "stk-assets" / "karts" / kart_id / "kart.xml"
+    if not kart_xml.is_file():
+        return dict(AUDIO_FALLBACK)
+    root = ET.parse(kart_xml).getroot()
+    sounds = root.find("sounds")
+    if sounds is None:
+        return {"engineSound": "small", "skidSound": ""}  # kart_properties.cpp:L101 default engine_small
+    engine = sounds.get("engine", "small").strip().lower()
+    skid = sounds.find("skid")
+    return {
+        "engineSound": engine if engine in ("small", "large", "none") else "small",
+        "skidSound": (skid.get("name", "") if skid is not None else "").strip(),
+    }
+
+
 def build_catalog(repo_root: Path) -> dict[str, list[dict[str, Any]]]:
     menu_manifest_path = repo_root / "assets" / "gui" / "menu" / "roblox_assets.json"
     menu_assets: dict[str, str] = {}
@@ -320,6 +345,7 @@ def build_catalog(repo_root: Path) -> dict[str, list[dict[str, Any]]]:
                     "kartClass": str(doc.get("kartType") or meta["kartClass"]),
                     "iconId": str(doc.get("iconId") or meta.get("iconId") or ""),
                     "playable": True,
+                    **kart_audio(repo_root, kart_id),
                 }
             )
 
@@ -348,6 +374,8 @@ def format_luau(catalog: dict[str, list[dict[str, Any]]]) -> str:
         "\tkartType: string,",
         "\ticonId: string,",
         "\tplayable: boolean,",
+        "\tengineSound: string?, -- \"small\" | \"large\" | \"none\" (kart.xml <sounds engine>)",
+        "\tskidSound: string?, -- \"\" | \"default\" | kart-specific .ogg (kart.xml <skid name>)",
         "}",
         "",
         "local CatalogData = {",
@@ -378,6 +406,8 @@ def format_luau(catalog: dict[str, list[dict[str, Any]]]) -> str:
                 f'\t\t\tkartType = "{k["kartType"]}",',
                 f'\t\t\ticonId = "{k["iconId"]}",',
                 f'\t\t\tplayable = {"true" if k["playable"] else "false"},',
+                f'\t\t\tengineSound = "{k["engineSound"]}",',
+                *([f'\t\t\tskidSound = "{k["skidSound"]}",'] if k["skidSound"] else []),
                 "\t\t},",
             ]
         )

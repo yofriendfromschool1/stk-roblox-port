@@ -6,6 +6,7 @@
 local serde = require("@lune/serde")
 
 local AddonCatalog = require("../src/shared/addons/AddonCatalog")
+local AddonCatalogFallback = require("../src/shared/addons/AddonCatalogFallback")
 local AddonHydrationReport = require("../src/shared/addons/AddonHydrationReport")
 local AddonImage = require("../src/shared/addons/AddonImage")
 local AddonKartPreview = require("../src/shared/addons/AddonKartPreview")
@@ -809,6 +810,52 @@ return {
 			assertEqual(custom[#custom], 20, "custom page size")
 			assertEqual(current, 2, "custom page")
 			assertEqual(pageCount, 3, "custom page count")
+		end,
+	},
+	{
+		name = "add-on license labels never show a raw feed file path, in the fallback catalog or after normalizing",
+		fn = function()
+			local rawPaths = {
+				"/addons/2/valley/license.json",
+				"/addons/1/earthglider/license.json",
+				"addons/2/x/license.json",
+				"C:\\addons\\x\\license.txt",
+				"license.json",
+				"  /addons/3/y/License.txt",
+			}
+			for _, raw in rawPaths do
+				assertTrue(AddonCatalog.isRawLicensePath(raw), "raw path detected: " .. raw)
+				assertEqual(AddonCatalog.cleanLicense(raw), "", "raw path dropped: " .. raw)
+			end
+			for _, label in
+				{
+					"CC0",
+					"GPL-3.0",
+					"CC-BY-4.0",
+					"CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
+					"CC-BY-SA-4.0 + GPL-3.0",
+				}
+			do
+				assertTrue(not AddonCatalog.isRawLicensePath(label), "label kept: " .. label)
+				assertEqual(AddonCatalog.cleanLicense(label), label, "label unchanged: " .. label)
+			end
+			assertEqual(AddonCatalog.cleanLicense("https://example.org/license"), "", "URL dropped")
+			assertEqual(AddonCatalog.cleanLicense(nil), "", "non-string dropped")
+			local normalized = AddonCatalog.normalizeEntry(entry("addon_x", "track", "123", 1, "X"))
+			assertTrue(normalized ~= nil, "entry normalizes")
+			local raw = entry("addon_y", "kart", "456", 1, "Y")
+			raw.license = "/addons/2/y/license.json"
+			local cleaned = AddonCatalog.normalizeEntry(raw) :: any
+			assertEqual(cleaned.license, "", "normalizeEntry drops a raw path")
+
+			local count = 0
+			for _, e in (AddonCatalogFallback :: any).addons do
+				count += 1
+				assertTrue(string.find(e.license, "/addons/", 1, true) == nil, "fallback license path: " .. e.id)
+				assertTrue(not AddonCatalog.isRawLicensePath(e.license), "fallback license looks like a path: " .. e.id)
+				assertTrue(e.license ~= "", "fallback license label present: " .. e.id)
+			end
+			assertTrue(count >= 143, "fallback holds every allowlisted add-on, got " .. count)
 		end,
 	},
 }

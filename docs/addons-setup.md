@@ -91,4 +91,4 @@ rest follow on the next run.
 
 Add-on karts support shared base-STK / CC0 texture reuse (`load_base_texture_ids`), multi-texture wheel splitting, `<speed-weighted-objects>` scale/rotation transforms, multi-armature `joints_used` skinning, NUL-trimmed `.spm` texture names, and flat/vertex-color hydration (`AddonAppearance.applyKart`).
 
-Rejected in review: `among-us`, `car-park`, `casino-city` (blocklist), `linux-mint-soccer` (logo modelled into the field) and `alternative-tux` (legacy `.b3d`). Wave 10: `golem-bight` was held back because its track mesh carries realistic bare muscular anatomical figures (Sketchfab models); `months` is held for four Free Art License tree textures.
+Rejected in review: `among-us`, `car-park`, `casino-city` (blocklist), `linux-mint-soccer` (logo modelled into the field) and `alternative-tux` (legacy `.b3d`). Wave 10: `golem-bight` is blocklisted (its track mesh carries realistic bare muscular anatomical figures from Sketchfab models, which Roblox moderation would not accept); `months` is held for four Free Art License tree textures.

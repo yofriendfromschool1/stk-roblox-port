@@ -6,6 +6,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BoostStats = require(Shared.hud.BoostStats)
+local MaxSpeed = require(Shared.kart.MaxSpeed)
 local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceState = require(Shared.sim.RaceState)
 local Standings = require(Shared.race.Standings)
@@ -91,6 +93,7 @@ export type InterpolatedHudState = {
 	standingsEntries: { Standings.StandingsEntry }?,
 	remotePoses: { RemoteMinimapPose }?,
 	basketballs: { RaceHudMath.Point2D }, -- airborne rubber balls (STK XZ)
+	boostStats: BoostStats.State?, -- the local kart's nitro / skid / zipper usage (display only)
 	localKartId: number,
 	localKartSpecId: string,
 	bestLapTicks: number,
@@ -137,6 +140,7 @@ local currentState: InterpolatedHudState = {
 	standingsEntries = nil,
 	remotePoses = nil,
 	basketballs = {},
+	boostStats = BoostStats.new(),
 	localKartId = 1,
 	localKartSpecId = "tux",
 	bestLapTicks = -1,
@@ -195,6 +199,31 @@ end
 
 function HudState.setBasketballs(balls: { RaceHudMath.Point2D })
 	currentState.basketballs = balls
+end
+
+-- Advances the local kart's nitro / skid / zipper usage counters (BoostStats.lua). `preRace` (intro, ready, set)
+-- clears them so each race starts from zero; `running` is false while paused or finished.
+function HudState.stepBoostStats(
+	dt: number,
+	preRace: boolean,
+	running: boolean,
+	nitroActive: boolean,
+	skidState: string,
+	skidTier: number,
+	maxSpeedState: MaxSpeed.MaxSpeedState
+)
+	local stats = currentState.boostStats :: BoostStats.State
+	if preRace then
+		BoostStats.reset(stats)
+		return
+	end
+	BoostStats.step(stats, dt, {
+		running = running,
+		nitroActive = nitroActive,
+		skidState = skidState,
+		skidTier = skidTier,
+		zipperActive = MaxSpeed.isSpeedIncreaseActive(maxSpeedState, "ZIPPER"),
+	})
 end
 
 function HudState.setPauseHandler(fn: (() -> ())?)

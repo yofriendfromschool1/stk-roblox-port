@@ -242,19 +242,26 @@ function SfxPlayer.applyStep(player: Player, kartKey: string, stepOut: SfxEvents
 
 	-- Continuous looping sounds (lazy-created per active loop)
 	if kartPart then
-		local engineEntry = SfxCatalog.get("engine_large")
+		local engineEntry = SfxCatalog.get(stepOut.engineSfxId)
 		if engineEntry and engineEntry.assetId ~= "" then
-			local engSnd = getOrCreateLoopSound(player, kartKey, engineEntry, kartPart)
-			engSnd.PlaybackSpeed = stepOut.enginePlaybackSpeed
-			if stepOut.engineActive and not engSnd.IsPlaying then
-				engSnd:Play()
-			elseif not stepOut.engineActive and engSnd.IsPlaying then
-				engSnd:Stop()
+			if stepOut.engineActive then
+				local engSnd = getOrCreateLoopSound(player, kartKey, engineEntry, kartPart)
+				engSnd.PlaybackSpeed = stepOut.enginePlaybackSpeed
+				if not engSnd.IsPlaying then
+					engSnd:Play()
+				end
+			else
+				-- A kart with no engine loop never creates one; a loop left over from before is stopped.
+				local kartLoops = player.loopsByKart[kartKey]
+				local engSnd = if kartLoops then kartLoops[engineEntry.id] else nil
+				if engSnd and engSnd.IsPlaying then
+					engSnd:Stop()
+				end
 			end
 		end
 
 		local loopStates: { { id: string, active: boolean } } = {
-			{ id = "skid", active = stepOut.skidActive },
+			{ id = stepOut.skidSfxId, active = stepOut.skidActive },
 			{ id = "nitro", active = stepOut.nitroActive },
 			{ id = "clock", active = stepOut.bombActive },
 		}
