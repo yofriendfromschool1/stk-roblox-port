@@ -228,4 +228,19 @@ return {
 			assert(darkMesh.Material == smooth, "flat-colored kart part uses SmoothPlastic")
 		end,
 	},
+	{
+		name = "UvScrollPlan.textureOffset wraps cleanly in place at bridge-on-the-sea wave speed",
+		fn = function()
+			local tileStuds = 1180 / 18.2188 -- ~64.7683 studs/tile
+			local du = 0.9
+			local o0 = UvScrollPlan.textureOffset(0, du, tileStuds, 0.0)
+			local o1 = UvScrollPlan.textureOffset(0, du, tileStuds, 0.5)
+			assert(math.abs(o0) < 1e-6, "starts at 0")
+			assert(math.abs(o1 - (0.5 * du * tileStuds)) < 1e-4, "moves at ~58.29 studs/s")
+			local wrap = UvScrollPlan.textureOffset(0, du, tileStuds, 1.0 / du)
+			assert(wrap < 1e-4 or math.abs(wrap - tileStuds) < 1e-4, "wraps seamlessly after 1/du s")
+			local neg = UvScrollPlan.textureOffset(-10.0, -du, tileStuds, 0.25)
+			assert(neg >= 0 and neg < tileStuds, "negative base/speed wraps into [0, tileStuds)")
+		end,
+	},
 }

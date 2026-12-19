@@ -217,18 +217,38 @@ def _parse_graph_branches(
 ) -> list[dict[str, Any]]:
     """Extract secondary forward driveline branches (e.g. temple shortcut) from graph.xml.
 
-    Matches DriveGraph::getSuccessors(..., /*for_ai=*/true): skips reverse-only or ai-ignore
-    branches (e.g. yenbas ``DrivelineRev`` q56..q95 whose ReverseHelp geometry is disabled in forward races)."""
+    Matches DriveGraph::getSuccessors(..., /*for_ai=*/true) and skips unreachable/off-main branches:
+      - Multi-edge incoming/outgoing adjacency lists preferring main-loop endpoints (fixes B05 overwrite).
+      - Rejects branches whose entry quad (or all interior quads) are reverse or ai-ignore.
+      - Rejects off-main sub-branches whose fromQuad/toQuad is outside the main edge-loop.
+      - Rejects unclimbable vertical cliff-jump entries (dy > 4.0 m and slope > 35 deg, e.g.
+        the-valley-of-liquorice DrivelineJumpCut2 q17->q572 +30.40 m / +54 deg)."""
     if not graph_path.exists():
         return []
     root = ET.parse(graph_path).getroot()
-    incoming: dict[int, int] = {}
-    outgoing: dict[int, int] = {}
+    main_loop_set: set[int] = set(_parse_main_loop_quad_indices(graph_path, len(quads)))
+    incoming: dict[int, list[int]] = {}
+    outgoing: dict[int, list[int]] = {}
     for edge in root.findall("edge"):
         f_idx = int(edge.attrib["from"])
         t_idx = int(edge.attrib["to"])
-        incoming[t_idx] = f_idx
-        outgoing[f_idx] = t_idx
+        incoming.setdefault(t_idx, []).append(f_idx)
+        outgoing.setdefault(f_idx, []).append(t_idx)
+
+    def _quad_center(qi: int) -> tuple[float, float, float]:
+        q = quads[qi]
+        return (
+            0.25 * sum(p[0] for p in q),
+            0.25 * sum(p[1] for p in q),
+            0.25 * sum(p[2] for p in q),
+        )
+
+    def _is_rev_or_ignore(qi: int) -> bool:
+        return bool(
+            quad_flags
+            and 0 <= qi < len(quad_flags)
+            and (quad_flags[qi]["direction"] == "reverse" or quad_flags[qi]["ai_ignore"])
+        )
 
     branches: list[dict[str, Any]] = []
     for b_idx, line in enumerate(root.findall("edge-line"), 1):
@@ -236,27 +256,42 @@ def _parse_graph_branches(
         b = int(line.attrib["to"])
         step = 1 if b >= a else -1
         interior = list(range(a, b + step, step))
-        if quad_flags and interior:
-            all_rev_or_ignore = all(
-                qi < len(quad_flags)
-                and (quad_flags[qi]["direction"] == "reverse" or quad_flags[qi]["ai_ignore"])
-                for qi in interior
-            )
-            if all_rev_or_ignore:
+        if not interior:
+            continue
+        if quad_flags:
+            if _is_rev_or_ignore(interior[0]) or all(_is_rev_or_ignore(qi) for qi in interior):
+                continue
+        in_cands = incoming.get(a, [])
+        out_cands = outgoing.get(b, [])
+        # Prefer endpoints on the main loop when a branch node has multiple edges (e.g. liquorice B05 q466->q283).
+        in_main = [c for c in in_cands if c in main_loop_set]
+        out_main = [c for c in out_cands if c in main_loop_set]
+        from_q = in_main[0] if in_main else (in_cands[0] if in_cands else None)
+        to_q = out_main[0] if out_main else (out_cands[0] if out_cands else None)
+        if main_loop_set and (from_q is None or to_q is None or from_q not in main_loop_set or to_q not in main_loop_set):
+            continue
+        if from_q is not None and _is_rev_or_ignore(from_q):
+            continue
+        if to_q is not None and _is_rev_or_ignore(to_q):
+            continue
+        # Reject unclimbable vertical cliff jumps (e.g. DrivelineJumpCut2 q17->q572: +30.4 m / +54 deg).
+        if from_q is not None:
+            fx, fy, fz = _quad_center(from_q)
+            ix, iy, iz = _quad_center(interior[0])
+            dy = iy - fy
+            dxz = math.hypot(ix - fx, iz - fz)
+            if dy > 4.0 and math.degrees(math.atan2(dy, max(dxz, 1e-4))) > 35.0:
                 continue
         seq: list[int] = []
-        if a in incoming:
-            seq.append(incoming[a])
+        if from_q is not None:
+            seq.append(from_q)
         seq.extend(interior)
-        if b in outgoing:
-            seq.append(outgoing[b])
+        if to_q is not None:
+            seq.append(to_q)
 
         pts: list[dict[str, float]] = []
         for qi in seq:
-            q = quads[qi]
-            cx = 0.25 * sum(p[0] for p in q)
-            cy = 0.25 * sum(p[1] for p in q)
-            cz = 0.25 * sum(p[2] for p in q)
+            cx, cy, cz = _quad_center(qi)
             pts.append({"x": round(cx, 4), "y": round(cy, 4), "z": round(cz, 4), **(windows[qi] if windows else {})})
         branch_normals = [_quad_plane_normal(quads[qi]) for qi in seq]
         branches.append(

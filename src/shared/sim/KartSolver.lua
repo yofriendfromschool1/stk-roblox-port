@@ -168,6 +168,7 @@ export type KartState = {
 	-- update a check structure's previous position while a kart is animated (check_structure.cpp:L117-L131),
 	-- so the first segment after landing starts at the launch point. Cleared at the start of the next step.
 	checkPrevOverride: Vec3?,
+	rescueJustFinished: boolean,
 	-- AI stuck watchdog & race-wide fastest lap (deterministic, replicated in NetState)
 	aiStuckTicks: number,
 	fastestLapTicks: number,
@@ -456,6 +457,7 @@ function KartSolver.createState(
 		lastRescuePos = { x = pos.x, y = pos.y, z = pos.z },
 		lastRescueYawRad = spawnYawRad or 0.0,
 		rescueTicks = 0,
+		rescueJustFinished = false,
 		airborneDescentTicks = 0,
 		aiStuckTicks = 0,
 		fastestLapTicks = 0,
@@ -2003,7 +2005,9 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 	state.prevPos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
 	state.wallCrashed = false
 	state.checkPrevOverride = nil
+	state.rescueJustFinished = false
 	if ItemEffectState.isDriverInputSuppressed(state.itemEffect) then
+		local wasRescue = state.itemEffect.effectType == ItemEffectState.EFFECT_RESCUE
 		local effStep = ItemEffectState.tick(state.itemEffect, input.steer)
 		state.rescueTicks = 0
 		state.rescueTicks = if state.itemEffect.effectType == ItemEffectState.EFFECT_RESCUE
@@ -2027,6 +2031,11 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 		if effStep.finishedExplosion then
 			state.lastSafePos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
 			state.lastSafeRot = { w = state.rot.w, x = state.rot.x, y = state.rot.y, z = state.rot.z }
+			if wasRescue then
+				-- Matches CheckManager::resetAfterKartMove (world.cpp:L955): landing a rescue must not fire a checkline.
+				state.prevPos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
+				state.rescueJustFinished = true
+			end
 		end
 		if effStep.finishedCannon == true then
 			-- ~CannonAnimation (cannon_animation.cpp:L243-L247): leave at engine max speed along the kart's

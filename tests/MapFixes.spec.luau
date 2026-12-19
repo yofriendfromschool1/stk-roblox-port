@@ -437,6 +437,185 @@ local tests: { TestCase } = {
 			)
 		end,
 	},
+	{
+		name = "bridge-on-the-sea rescue never warps forward past armed lap line or scores a free lap",
+		fn = function()
+			-- 476-quad loop along +Z: chk 0 at q476, chk 1 at q27, chk 2 at q70.
+			local pts = {}
+			for i = 1, 476 do
+				table.insert(pts, { x = 0.0, y = 0.0, z = i * 2.5 })
+			end
+			local checks = {
+				{
+					id = 0,
+					kind = "lap",
+					otherIds = { 1 },
+					sameGroup = { 0 },
+					p1 = { x = -10, y = 0, z = 476 * 2.5 + 0.5 },
+					p2 = { x = 10, y = 0, z = 476 * 2.5 + 0.5 },
+				},
+				{
+					id = 1,
+					kind = "activate",
+					otherIds = { 2 },
+					sameGroup = { 1 },
+					p1 = { x = -10, y = 0, z = 27 * 2.5 + 0.5 },
+					p2 = { x = 10, y = 0, z = 27 * 2.5 + 0.5 },
+				},
+				{
+					id = 2,
+					kind = "activate",
+					otherIds = { 0 },
+					sameGroup = { 2 },
+					p1 = { x = -10, y = 0, z = 70 * 2.5 + 0.5 },
+					p2 = { x = 10, y = 0, z = 70 * 2.5 + 0.5 },
+				},
+			}
+			local startPos = { x = 0, y = 0.5, z = 474 * 2.5 }
+
+			-- Airborne crossing of chk 2 (nextCheckpoint 2->0 while lastRescueQuadIdx stayed at 69):
+			-- MUST clamp back to chk 2 (quad 70), NEVER forward to quad 475!
+			local _, _, q2, br2 = CheckManager.resolveClampedRescuePose(
+				69,
+				{ x = 0, y = 0.5, z = 69 * 2.5 },
+				0,
+				checks :: any,
+				0,
+				0,
+				pts,
+				startPos,
+				0,
+				nil,
+				0.8
+			)
+			check(q2 == 70 and br2 == 0, string.format("expected rescue to q70, got q%d br%d", q2, br2))
+
+			-- Crossing chk 1 airborne (lastRescueQuadIdx=26, nextCheckpoint=2) -> quad 27, not 69.
+			local _, _, q1 = CheckManager.resolveClampedRescuePose(
+				26,
+				{ x = 0, y = 0.5, z = 26 * 2.5 },
+				0,
+				checks :: any,
+				0,
+				2,
+				pts,
+				startPos,
+				0,
+				nil,
+				0.8
+			)
+			check(q1 == 27, string.format("expected rescue to q27, got q%d", q1))
+
+			-- Crossing chk 0 airborne (lap=1, nextCheckpoint=1, lastRescueQuadIdx=475) -> quad 476, not 26.
+			local _, _, q0 = CheckManager.resolveClampedRescuePose(
+				475,
+				{ x = 0, y = 0.5, z = 475 * 2.5 },
+				0,
+				checks :: any,
+				1,
+				1,
+				pts,
+				startPos,
+				0,
+				nil,
+				0.8
+			)
+			check(q0 == 476, string.format("expected rescue to q476, got q%d", q0))
+
+			-- Pre-start (lap=-1, nextCheckpoint=0, lastRescueQuadIdx=474) must NOT warp forward to 475.
+			local _, _, qPre = CheckManager.resolveClampedRescuePose(
+				474,
+				{ x = 0, y = 0.5, z = 474 * 2.5 },
+				0,
+				checks :: any,
+				-1,
+				0,
+				pts,
+				startPos,
+				0,
+				nil,
+				0.8,
+				startPos
+			)
+			check(qPre == 474, string.format("pre-start rescue must stay at q474, got q%d", qPre))
+
+			-- Ahead-of-gate lastRescueQuadIdx=200 with nextCheckpoint=2 clamps back to prevQ=27.
+			local _, _, qBack = CheckManager.resolveClampedRescuePose(
+				200,
+				{ x = 0, y = 0.5, z = 200 * 2.5 },
+				0,
+				checks :: any,
+				0,
+				2,
+				pts,
+				startPos,
+				0,
+				nil,
+				0.8
+			)
+			check(qBack == 27, string.format("ahead-of-gate rescue must clamp back to q27, got q%d", qBack))
+
+			-- Single-checkpoint track (lap line only, prevQ == nextQ): stays on current allowed quad without warping across lap line.
+			local singleChk = {
+				{
+					id = 0,
+					kind = "lap",
+					otherIds = { 0 },
+					sameGroup = { 0 },
+					p1 = { x = -10, y = 0, z = 5.0 },
+					p2 = { x = 10, y = 0, z = 5.0 },
+				},
+			}
+			local rPosSingle, _, qSingle = CheckManager.resolveClampedRescuePose(
+				0,
+				{ x = 0, y = 0.5, z = 0 },
+				0,
+				singleChk :: any,
+				0,
+				0,
+				pts,
+				startPos,
+				0,
+				nil,
+				0.8,
+				{ x = 0, y = 0.5, z = 476 * 2.5 }
+			)
+			check(qSingle == 476, string.format("single-checkpoint rescue expected q476, got q%d", qSingle))
+			local cs = CheckManager.initKartProgress(singleChk :: any, startPos, 0)
+			cs.lap = 0
+			cs.nextCheckpoint = 0
+			local _, lapIncremented = CheckManager.stepKart(cs, singleChk :: any, rPosSingle, rPosSingle, 100, 3)
+			check(not lapIncremented and cs.lap == 0, "single-checkpoint rescue at q476 must not score a free lap")
+		end,
+	},
+	{
+		name = "AIController.buildRouteGraph skips out-of-range off-main branches instead of clamping to finish line",
+		fn = function()
+			local pts = {}
+			for i = 1, 20 do
+				table.insert(pts, { x = 0, y = 0, z = i * 5 })
+			end
+			local badBranches = {
+				{
+					fromQuad = 25, -- >= mainCount (20): off-main sub-branch
+					toQuad = 10,
+					points = { { x = 50, y = 0, z = 50 }, { x = 60, y = 0, z = 60 } },
+				},
+				{
+					fromQuad = 5,
+					toQuad = 30, -- >= mainCount (20): off-main sub-branch
+					points = { { x = 20, y = 0, z = 25 }, { x = 25, y = 0, z = 30 } },
+				},
+			}
+			local prof = KartTuning.buildProfileForKart("tux", "best")
+			local ks = KartSolver.createState(prof, { x = 0, y = 0, z = 19 * 5 }, 0)
+			local ai = AIController.createState(pts, ks.pos, 1, badBranches, "best")
+			-- Node 20 (finish line) must NOT gain a bogus shortcut edge to x=50,z=50!
+			check(ai.nextNodeIndex[20] == 1, "finish line must wrap to q1, not off-main branch")
+			check(ai.nextNodeChoices[20] == nil, "finish line must not have a fork choice")
+			check(ai.nextNodeChoices[6] == nil, "q6 must not fork into a branch ending off-main")
+		end,
+	},
 }
 
 return tests

@@ -1763,7 +1763,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 								}
 							)
 							applyLiveJoinHold()
-							if not KartSolver.isRescuing(localState) then
+							if not KartSolver.isRescuing(localState) and not localState.rescueJustFinished then
 								CheckManager.stepKart(
 									localState.race,
 									activeTrack.checkpoints,
@@ -1953,6 +1953,10 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					localState.lastRescueBranchIdx,
 					activeTrack.drivelineBranches
 				)
+				if targetQuad > 0 then
+					localState.lastRescueQuadIdx = targetQuad
+					localState.lastRescueBranchIdx = targetBranch
+				end
 				local verifiedPos, verifiedYaw, groundOk, errReason, verifiedUp = CheckManager.verifyRescuePlacement(
 					targetPos,
 					targetYawRad,
@@ -2061,7 +2065,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				difficulty = "best",
 			})
 			applyLiveJoinHold()
-			if not KartSolver.isRescuing(localState) then
+			if not KartSolver.isRescuing(localState) and not localState.rescueJustFinished then
 				CheckManager.stepKart(
 					localState.race,
 					activeTrack.checkpoints,

@@ -25,6 +25,9 @@ type Scroller = {
 
 type TextureScroller = {
 	texture: Texture,
+	proxy: Part,
+	baseOffsetU: number,
+	baseOffsetV: number,
 	speedU: number,
 	speedV: number,
 	tileStudsU: number,
@@ -46,6 +49,7 @@ local scrollers: { Scroller } = {}
 local texScrollers: { TextureScroller } = {}
 local skyBeams: { SkyBeam } = {}
 local runtimeLights: { { pos: Vector3, light: PointLight } } = {}
+local waterPlaneFolder: Folder? = nil
 local LARGE_WATER_TEXTURE_MIN_STUDS = 100.0
 local MAX_RUNTIME_EMISSIVE_LIGHTS = 24
 local MIN_RUNTIME_LIGHT_SPACING = 20.0
@@ -156,6 +160,9 @@ local function attachEmissiveLight(part: BasePart)
 		sparks.SpreadAngle = Vector2.new(180, 180)
 		sparks.Parent = part
 	end
+	if not isElectric and not isEm then
+		return
+	end
 	if #runtimeLights >= MAX_RUNTIME_EMISSIVE_LIGHTS then
 		return
 	end
@@ -208,23 +215,55 @@ local function attach(part: BasePart)
 		end
 	end
 	if hasTop and longestStuds >= LARGE_WATER_TEXTURE_MIN_STUDS then
-		-- Large horizontal scrolling planes (e.g. ocean tiles > 1000 studs from the bridge) use a native
-		-- Roblox Texture instead of a SurfaceGui, avoiding SurfaceGui's 1000-stud MaxDistance pop-out and
-		-- oversized render-target culling at grazing camera angles.
+		-- Large horizontal scrolling planes (e.g. bridge-on-the-sea ocean tiles > 1000 studs from the bridge)
+		-- hide the static MeshPart locally and render a native Roblox Texture on a client-only Block proxy Part:
+		-- no SurfaceGui 1000-stud MaxDistance pop-out, no MeshPart static TextureID bleed-through, and clean
+		-- in-place UV wrapping across the full ocean surface.
 		local sU = if type(spanU) == "number" and math.abs(spanU) > 1e-4 then math.abs(spanU) else 1
 		local sV = if type(spanV) == "number" and math.abs(spanV) > 1e-4 then math.abs(spanV) else 1
 		local tileStudsU = math.max(size.X / sU, 1)
 		local tileStudsV = math.max(size.Z / sV, 1)
+		local folder = waterPlaneFolder
+		if folder == nil or folder.Parent == nil then
+			local f = Instance.new("Folder")
+			f.Name = "OpenKartClientWaterPlanes"
+			f.Parent = Workspace
+			waterPlaneFolder = f
+			folder = f
+		end
+		local proxy = Instance.new("Part")
+		proxy.Name = "OpenKartUvScrollPlane"
+		proxy.Shape = Enum.PartType.Block
+		proxy.Anchored = true
+		proxy.CanCollide = false
+		proxy.CanQuery = false
+		proxy.CanTouch = false
+		proxy.CastShadow = false
+		proxy.Transparency = 1
+		proxy.Size = Vector3.new(size.X, math.max(size.Y, 0.05), size.Z)
+		proxy.CFrame = part.CFrame
+		proxy.Parent = folder
+		local cf = proxy.CFrame
+		local corner = cf:PointToWorldSpace(Vector3.new(-size.X * 0.5, 0, -size.Z * 0.5))
+		local baseOffsetU = -corner:Dot(cf.RightVector)
+		local baseOffsetV = -corner:Dot(-cf.LookVector)
 		local tex = Instance.new("Texture")
 		tex.Name = "OpenKartUvScrollTex"
 		tex.Face = Enum.NormalId.Top
 		tex.Texture = url
 		tex.StudsPerTileU = tileStudsU
 		tex.StudsPerTileV = tileStudsV
-		tex.Transparency = 0
-		tex.Parent = part
+		tex.Transparency = part.Transparency
+		local now = os.clock()
+		tex.OffsetStudsU = UvScrollPlan.textureOffset(baseOffsetU, du, tileStudsU, now)
+		tex.OffsetStudsV = UvScrollPlan.textureOffset(baseOffsetV, dv, tileStudsV, now)
+		tex.Parent = proxy
+		part.LocalTransparencyModifier = 1
 		table.insert(texScrollers, {
 			texture = tex,
+			proxy = proxy,
+			baseOffsetU = baseOffsetU,
+			baseOffsetV = baseOffsetV,
 			speedU = du,
 			speedV = dv,
 			tileStudsU = tileStudsU,
@@ -294,12 +333,15 @@ local function step(timeSec: number)
 	end
 	for index = #texScrollers, 1, -1 do
 		local ts = texScrollers[index]
-		if ts.part.Parent == nil or ts.texture.Parent == nil then
+		if ts.part.Parent == nil or ts.proxy.Parent == nil or ts.texture.Parent == nil then
+			if ts.proxy.Parent ~= nil then
+				ts.proxy:Destroy()
+			end
 			table.remove(texScrollers, index)
 			continue
 		end
-		ts.texture.OffsetStudsU = (ts.speedU * timeSec * ts.tileStudsU) % ts.tileStudsU
-		ts.texture.OffsetStudsV = (ts.speedV * timeSec * ts.tileStudsV) % ts.tileStudsV
+		ts.texture.OffsetStudsU = UvScrollPlan.textureOffset(ts.baseOffsetU, ts.speedU, ts.tileStudsU, timeSec)
+		ts.texture.OffsetStudsV = UvScrollPlan.textureOffset(ts.baseOffsetV, ts.speedV, ts.tileStudsV, timeSec)
 	end
 	for index = #skyBeams, 1, -1 do
 		local sb = skyBeams[index]
@@ -326,17 +368,25 @@ local function step(timeSec: number)
 	end
 end
 
-local function watch(model: Instance)
+local function clearEffects()
 	if watchedConnection ~= nil then
 		watchedConnection:Disconnect()
+		watchedConnection = nil
 	end
 	table.clear(scrollers)
 	for _, ts in ipairs(texScrollers) do
-		if ts.texture.Parent ~= nil then
-			ts.texture:Destroy()
+		if ts.proxy.Parent ~= nil then
+			ts.proxy:Destroy()
+		end
+		if ts.part.Parent ~= nil then
+			ts.part.LocalTransparencyModifier = 0
 		end
 	end
 	table.clear(texScrollers)
+	if waterPlaneFolder ~= nil then
+		waterPlaneFolder:Destroy()
+		waterPlaneFolder = nil
+	end
 	for _, sb in ipairs(skyBeams) do
 		sb.beam:Destroy()
 		sb.a0:Destroy()
@@ -349,6 +399,10 @@ local function watch(model: Instance)
 		end
 	end
 	table.clear(runtimeLights)
+end
+
+local function watch(model: Instance)
+	clearEffects()
 	watchedModel = model
 	for _, desc in model:GetDescendants() do
 		if desc:IsA("BasePart") then
@@ -374,15 +428,9 @@ function AddonVisualEffects.start()
 			watch(model)
 		elseif model == nil and watchedModel ~= nil then
 			watchedModel = nil
-			table.clear(scrollers)
-			for _, rl in ipairs(runtimeLights) do
-				if rl.light.Parent ~= nil then
-					rl.light:Destroy()
-				end
-			end
-			table.clear(runtimeLights)
+			clearEffects()
 		end
-		if #scrollers > 0 then
+		if #scrollers > 0 or #texScrollers > 0 or #skyBeams > 0 then
 			step(os.clock())
 		end
 	end)

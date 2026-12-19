@@ -783,10 +783,51 @@ function CheckManager.findNearestQuadOnGraph(
 	return bestIdx, bestBranch
 end
 
--- Resolves rescue placement from recorded lastRescuePose, clamped so placement is never ahead of nextCheckpoint.
--- Branch-aware: preserves branch identity and clamps within the current branch.
--- When lastRescuePose is unrecorded (lastRescueQuadIdx <= 0), falls back to the nearest driveline quad center
--- on the active track (never origin or StartPositions).
+-- Resolves the safe predecessor checkline quad behind `nextCheckpoint` (never forward to `nextQ - 1`).
+-- For a single-checkpoint track (lap line only, prevGroup == 0 and nextCheckpoint == 0), steps one quad
+-- past the lap line so rescuing never places a kart directly behind an armed lap line.
+local function resolvePreviousCheckpointQuad(
+	checkpoints: { TrackRegistry.CheckpointSpec },
+	nextCheckpoint: number,
+	drivelinePoints: { { x: number, y: number?, z: number } },
+	refQuadIdx: number
+): number?
+	local n = #drivelinePoints
+	if n == 0 then
+		return nil
+	end
+	local preds = predecessorGroups(checkpoints, nextCheckpoint)
+	local bestQ: number? = nil
+	local bestDist = math.huge
+	local bestGroup = -1
+	for _, prevGroup in preds do
+		local pq = CheckManager.getCheckpointQuadIndex(checkpoints, prevGroup, drivelinePoints)
+		if pq ~= nil then
+			local dist = if refQuadIdx > 0
+				then math.min(math.abs(pq - refQuadIdx), n - math.abs(pq - refQuadIdx))
+				else 0
+			if bestQ == nil or dist < bestDist then
+				bestQ = pq
+				bestDist = dist
+				bestGroup = prevGroup
+			end
+		end
+	end
+	if bestQ == nil then
+		return nil
+	end
+	if bestGroup == 0 and nextCheckpoint == 0 then
+		return (bestQ % n) + 1
+	end
+	return bestQ
+end
+
+-- Resolves rescue placement from recorded lastRescuePose, clamped so placement is never ahead of nextCheckpoint
+-- and NEVER warped forward to `nextQ - 1` (which caused the bridge-on-the-sea free-lap glitch when crossing a
+-- checkline airborne before `lastRescueQuadIdx` advanced).
+-- Branch-aware: preserves branch identity when allowed; otherwise clamps to the last crossed checkline quad.
+-- When lastRescuePose is unrecorded (lastRescueQuadIdx <= 0), falls back to the nearest allowed driveline quad
+-- (or the last crossed checkline quad when lap >= 0).
 function CheckManager.resolveClampedRescuePose(
 	lastRescueQuadIdx: number,
 	lastRescuePos: { x: number, y: number, z: number },
@@ -822,31 +863,44 @@ function CheckManager.resolveClampedRescuePose(
 			branchIdx
 	end
 	local n = #drivelinePoints
-	if lastRescueQuadIdx > 0 and n > 0 then
+	local isPreStart = lap < 0 and nextCheckpoint == 0
+	if not isPreStart and lastRescueQuadIdx > 0 and n > 0 then
 		if branchIdx > 0 and branches ~= nil and branches[branchIdx] ~= nil and #branches[branchIdx].points >= 2 then
-			-- Branch-aware clamp: keep within current branch
+			-- Branch-aware clamp: keep within current branch only if allowed.
 			local br = branches[branchIdx]
 			local clampedBrQ = math.clamp(lastRescueQuadIdx, 1, #br.points)
-			local qPos, qYaw, valid = CheckManager.computeDrivelineQuadPose(
-				drivelinePoints,
-				clampedBrQ,
-				lastRescuePos.y,
-				nil,
-				kartHeightMeters,
-				branches,
-				branchIdx
-			)
-			if valid then
-				return qPos, qYaw, clampedBrQ, branchIdx
+			if
+				CheckManager.isQuadAllowedForProgress(
+					clampedBrQ,
+					lap,
+					nextCheckpoint,
+					checkpoints,
+					drivelinePoints,
+					branchIdx,
+					branches
+				)
+			then
+				local qPos, qYaw, valid = CheckManager.computeDrivelineQuadPose(
+					drivelinePoints,
+					clampedBrQ,
+					lastRescuePos.y,
+					nil,
+					kartHeightMeters,
+					branches,
+					branchIdx
+				)
+				if valid then
+					return qPos, qYaw, clampedBrQ, branchIdx
+				end
 			end
 		end
-		local nextQ = CheckManager.getCheckpointQuadIndex(checkpoints, nextCheckpoint, drivelinePoints)
-		if nextQ ~= nil then
-			local clampedQ = if nextQ > 1 then nextQ - 1 else n
+		-- Clamp back to the last crossed checkline quad (matches TrackSector::rescue), NEVER forward to nextQ - 1.
+		local prevQ = resolvePreviousCheckpointQuad(checkpoints, nextCheckpoint, drivelinePoints, lastRescueQuadIdx)
+		if prevQ ~= nil then
 			local qPos, qYaw, valid =
-				CheckManager.computeDrivelineQuadPose(drivelinePoints, clampedQ, lastRescuePos.y, nil, kartHeightMeters)
+				CheckManager.computeDrivelineQuadPose(drivelinePoints, prevQ, lastRescuePos.y, nil, kartHeightMeters)
 			if valid then
-				return qPos, qYaw, clampedQ, 0
+				return qPos, qYaw, prevQ, 0
 			end
 		end
 	end
@@ -855,17 +909,39 @@ function CheckManager.resolveClampedRescuePose(
 		local nearestQ, nearestBr =
 			CheckManager.findNearestQuadOnGraph(drivelinePoints, branches, refPos, branchIdx, nil)
 		if nearestQ > 0 then
-			local qPos, qYaw, valid = CheckManager.computeDrivelineQuadPose(
-				drivelinePoints,
-				nearestQ,
-				startPos.y,
-				nil,
-				kartHeightMeters,
-				branches,
-				nearestBr
-			)
-			if valid then
-				return qPos, qYaw, nearestQ, nearestBr
+			if
+				not isPreStart
+				and not CheckManager.isQuadAllowedForProgress(
+					nearestQ,
+					lap,
+					nextCheckpoint,
+					checkpoints,
+					drivelinePoints,
+					nearestBr,
+					branches
+				)
+			then
+				local prevQ = resolvePreviousCheckpointQuad(checkpoints, nextCheckpoint, drivelinePoints, nearestQ)
+				if prevQ ~= nil then
+					local qPos, qYaw, valid =
+						CheckManager.computeDrivelineQuadPose(drivelinePoints, prevQ, startPos.y, nil, kartHeightMeters)
+					if valid then
+						return qPos, qYaw, prevQ, 0
+					end
+				end
+			else
+				local qPos, qYaw, valid = CheckManager.computeDrivelineQuadPose(
+					drivelinePoints,
+					nearestQ,
+					startPos.y,
+					nil,
+					kartHeightMeters,
+					branches,
+					nearestBr
+				)
+				if valid then
+					return qPos, qYaw, nearestQ, nearestBr
+				end
 			end
 		end
 	end

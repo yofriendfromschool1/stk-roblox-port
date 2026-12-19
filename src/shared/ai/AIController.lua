@@ -237,8 +237,12 @@ local function buildRouteGraph(points: { DrivelinePoint }, branches: { Driveline
 			local bPts = br.points
 			local bLen = #bPts
 			if bLen > 0 then
-				local fromIdx = math.clamp(br.fromQuad + 1, 1, mainCount)
-				local toIdx = math.clamp(br.toQuad + 1, 1, mainCount)
+				-- Never clamp off-main sub-branches (fromQuad/toQuad >= mainCount) onto the finish line.
+				if br.fromQuad < 0 or br.fromQuad >= mainCount or br.toQuad < 0 or br.toQuad >= mainCount then
+					continue
+				end
+				local fromIdx = br.fromQuad + 1
+				local toIdx = br.toQuad + 1
 				local spanEquiv = (toIdx - fromIdx) % mainCount
 				-- Skip duplicate fromQuad point so forks do not start with a zero-length edge.
 				local firstJ = 1

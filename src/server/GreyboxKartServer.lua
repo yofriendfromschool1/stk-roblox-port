@@ -4075,6 +4075,10 @@ function GreyboxKartServer.start()
 					kState.lastRescueBranchIdx,
 					activeTrack.drivelineBranches
 				)
+				if targetQuad > 0 then
+					kState.lastRescueQuadIdx = targetQuad
+					kState.lastRescueBranchIdx = targetBranch
+				end
 				local verifiedPos, verifiedYaw, groundOk, errReason, verifiedUp = CheckManager.verifyRescuePlacement(
 					targetPos,
 					targetYawRad,
@@ -4254,7 +4258,7 @@ function GreyboxKartServer.start()
 						return powerupMgr:getRandomPowerup(dummyRank, seed, itemWorld.elapsedTicks * fixedDt)
 					end,
 				})
-				if not KartSolver.isRescuing(dummyState) then
+				if not KartSolver.isRescuing(dummyState) and not dummyState.rescueJustFinished then
 					local _, _, _, dLapTicks = CheckManager.stepKart(
 						dummyState.race,
 						activeTrack.checkpoints,
@@ -4386,7 +4390,7 @@ function GreyboxKartServer.start()
 						return powerupMgr:getRandomPowerup(extraRank, seed, itemWorld.elapsedTicks * fixedDt)
 					end,
 				})
-				if not KartSolver.isRescuing(extra.state) then
+				if not KartSolver.isRescuing(extra.state) and not extra.state.rescueJustFinished then
 					local _, _, _, eLapTicks = CheckManager.stepKart(
 						extra.state.race,
 						activeTrack.checkpoints,
@@ -4483,7 +4487,7 @@ function GreyboxKartServer.start()
 						)
 					end,
 				})
-				if not KartSolver.isRescuing(localP2State) then
+				if not KartSolver.isRescuing(localP2State) and not localP2State.rescueJustFinished then
 					local _, _, _, p2LapTicks = CheckManager.stepKart(
 						localP2State.race,
 						activeTrack.checkpoints,
@@ -4675,7 +4679,7 @@ function GreyboxKartServer.start()
 				LiveJoinHold.apply(liveJoinHolds[entry.player], entry.state, entry.state.race.raceTick)
 				local chkChanged = false
 				local justFin = false
-				if not KartSolver.isRescuing(entry.state) then
+				if not KartSolver.isRescuing(entry.state) and not entry.state.rescueJustFinished then
 					local stepChanged, _, finNow, pLapTicks = CheckManager.stepKart(
 						entry.state.race,
 						activeTrack.checkpoints,

@@ -1550,7 +1550,8 @@
         "designer": "Modanung, RX1, Rob Tuytel, yd & Speedsound",
         "license": "CC0 + CC-BY-SA-4.0",
         "description": "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_tiny",

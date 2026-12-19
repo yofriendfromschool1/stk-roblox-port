@@ -60,8 +60,14 @@ ADDON_ENVIRONMENT_OVERRIDES: dict[str, dict[str, Any]] = {
     "marine-remains": {"exposureCompensation": 0.6},
     "valles-marineris": {"exposureCompensation": 0.0},
     # snow_diff.jpg (the entire main track) carries PBR_Glow_min.png (B=32/255 -> 0.502*albedo self-emissive in STK
-    # pbr_light.glsl:L96) which Roblox lacks; ambient + exposure lift restores readable stripes (divergences.md).
-    "the-valley-of-liquorice": {"exposureCompensation": 0.65, "ambient": [110, 115, 135]},
+    # pbr_light.glsl:L96) which Roblox lacks; neutral ambient + restrained moonlight restore natural colors
+    # without washing out Pidgin's purple kart, red Santa hat, or white road markings (divergences.md).
+    "the-valley-of-liquorice": {
+        "exposureCompensation": 0.15,
+        "ambient": [138, 140, 146],
+        "sunDiffuse": [150, 158, 185],
+        "sunTintStrength": 0.15,
+    },
 }
 # STK clears the screen to <sky-color> (track.cpp:L2246); Roblox needs an image, so a one-colour sky box stands in.
 SKY_COLOR_FILE = "skycolor_cc0.png"
@@ -796,11 +802,12 @@ def _chunk_chords_intrude_corridor(
                     # Verify at least one pair of vertices straddles the corridor cleanly inside [qy+0.3, qy+2.6].
                     min_h = qy + 0.3
                     max_h = qy + 2.6
-                    step = max(1, n_verts // 24)
-                    pts = [
+                    all_pts = [
                         (cx + float(verts[k * 3]), cy + float(verts[k * 3 + 1]), cz + float(verts[k * 3 + 2]))
-                        for k in range(0, n_verts, step)
+                        for k in range(n_verts)
                     ]
+                    step = max(1, n_verts // 24)
+                    pts = all_pts[::step]
                     for a_i in range(len(pts)):
                         ax, ay, az = pts[a_i]
                         for b_i in range(a_i + 1, len(pts)):
@@ -816,7 +823,13 @@ def _chunk_chords_intrude_corridor(
                                 my = ay + (by - ay) * t
                                 mz = az + sz * t
                                 if (mx - qx) ** 2 + (mz - qz) ** 2 <= hw2 and min_h <= my <= max_h:
-                                    return True
+                                    # Require genuine concavity: chord midpoint must sit >= 0.9 m away from every
+                                    # real vertex of the chunk (avoids wasting the prism budget on flat walls).
+                                    min_vdist_sq = min(
+                                        (mx - vx) ** 2 + (my - vy) ** 2 + (mz - vz) ** 2 for vx, vy, vz in all_pts
+                                    )
+                                    if min_vdist_sq >= 0.9 * 0.9:
+                                        return True
                     break
     return False
 

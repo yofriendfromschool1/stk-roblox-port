@@ -329,7 +329,14 @@ def parse_scene_lights(
         score = distance * max(energy, 0.1)
         rbx_range = round(min(max(distance * 1.5, 18.0), 60.0), 1)
         rbx_brightness = round(min(max(energy * energy_scale, min_b), max_b), 2)
-        candidates.append((score, rbx_pos, color, rbx_brightness, rbx_range, item))
+        c_clamped = [max(0, min(255, int(c))) for c in color]
+        # Desaturate extreme monochromatic STK phase lights (e.g. liquorice LightBlue RGB(2,0,255)) so Roblox PBR
+        # retains natural red/green reflectance on karts, hats, and road markings instead of harsh color wash.
+        peak = max(c_clamped)
+        if peak - min(c_clamped) >= 180:
+            c_clamped = [round(c + (peak - c) * 0.50) for c in c_clamped]
+            rbx_brightness = min(rbx_brightness, 1.8)
+        candidates.append((score, rbx_pos, c_clamped, rbx_brightness, rbx_range, item))
 
     candidates.sort(key=lambda c: (-c[0], c[1][0], c[1][1], c[1][2]))
 
@@ -380,7 +387,7 @@ def build_tunnel_fill_lights(
     if not night_gap_fill and (len(existing_lights) >= 12 or (not has_lava and not dark_fog and not night_unlit)):
         return []
     warm = has_lava or (bool(fog) and fog_col[0] > fog_col[2])
-    fill_color = [255, 160, 95] if warm else [190, 210, 255]
+    fill_color = [255, 160, 95] if warm else [220, 228, 245]
     min_existing_dist = 55.0 if night_gap_fill else 15.0
     min_spacing = 45.0 if night_gap_fill else 35.0
     out: list[dict[str, Any]] = []
@@ -391,7 +398,14 @@ def build_tunnel_fill_lights(
             continue
         if any(math.dist(pos, ex["pos"]) < min_existing_dist for ex in existing_lights):
             continue
-        out.append({"pos": pos, "color": list(fill_color), "brightness": 1.6, "range": 58.0 if night_gap_fill else 48.0})
+        out.append(
+            {
+                "pos": pos,
+                "color": list(fill_color),
+                "brightness": 1.25 if night_gap_fill else 1.6,
+                "range": 58.0 if night_gap_fill else 48.0,
+            }
+        )
         last_pos = pos
         if len(out) >= 24:
             break

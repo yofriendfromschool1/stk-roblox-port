@@ -69,4 +69,13 @@ function UvScrollPlan.labelOffset(speed: number, tiles: number, timeSec: number)
 	return -1 + shift
 end
 
+-- World-aligned stud offset for a native Roblox Texture scrolling across a Block proxy Part.
+-- Wraps cleanly within [0, tileStuds) for both positive and negative speeds/offsets.
+function UvScrollPlan.textureOffset(baseOffset: number, speed: number, tileStuds: number, timeSec: number): number
+	if tileStuds <= 0 then
+		return 0
+	end
+	return (baseOffset + speed * timeSec * tileStuds) % tileStuds
+end
+
 return table.freeze(UvScrollPlan)

@@ -274,6 +274,33 @@ class MapFixesTests(unittest.TestCase):
             span_intruders, [], f"tunnel entrance hull-bridging chunk must be prism-split: {span_intruders}"
         )
 
+    def test_liquorice_valid_branches_and_desaturated_lighting(self) -> None:
+        d = REPO_ROOT / "build" / "wave7_preview" / "the-valley-of-liquorice" / "x"
+        if not (d / "graph.xml").is_file():
+            self.skipTest("cached the-valley-of-liquorice missing")
+        from tools.stk2rbx.track_environment import parse_scene_lights
+
+        quads = track_emit._parse_quads(d / "quads.xml")
+        windows = track_emit._quad_height_windows(d / "quads.xml")
+        flags = track_emit._quad_flags(d / "quads.xml")
+        branches = track_emit._parse_graph_branches(d / "graph.xml", quads, windows, flags)
+        pairs = sorted((b["fromQuad"], b["toQuad"]) for b in branches)
+        # Exactly the 5 valid main-to-main branches (no B12/B14 cliff jumps, no B08/B11/B15 ai-ignore, no off-main).
+        self.assertEqual(pairs, [(29, 63), (210, 242), (264, 283), (269, 282), (283, 311)])
+        for b in branches:
+            self.assertLess(b["fromQuad"], 341)
+            self.assertLess(b["toQuad"], 341)
+
+        lights = parse_scene_lights(d / "scene.xml", is_during_day=False)
+        self.assertGreater(len(lights), 0)
+        for pl in lights:
+            self.assertGreaterEqual(min(pl["color"]), 120, f"light too saturated: {pl}")
+            self.assertLessEqual(pl["brightness"], 1.8, f"light too bright: {pl}")
+
+        override = addon_sync.ADDON_ENVIRONMENT_OVERRIDES["the-valley-of-liquorice"]
+        self.assertLessEqual(override["exposureCompensation"], 0.25)
+        self.assertEqual(override["ambient"], [138, 140, 146])
+
 
 if __name__ == "__main__":
     unittest.main()
