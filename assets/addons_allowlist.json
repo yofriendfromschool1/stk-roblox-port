@@ -606,6 +606,93 @@
       "license": "CC-BY-SA-3.0",
       "auto_update": true,
       "designer": "MRM5686 & Solar System Scope"
+    },
+    "rocky-splash-effect": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
+      "auto_update": true,
+      "designer": "P1ngvin, S. A. Belting & J-M Clémençon"
+    },
+    "usc31": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-4.0",
+      "auto_update": true
+    },
+    "green-field": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC0",
+      "auto_update": true,
+      "designer": "404 & Onsemeliot"
+    },
+    "huge": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "skip_icon": true
+    },
+    "air-hockey": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "skip_icon": true
+    },
+    "mega-puck": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "skip_icon": true
+    },
+    "igneous-playground": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "penny_2": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "SJH111, totallytoasted54 & J. Schönbächler"
+    },
+    "mini-tux-christmas-edition_2": {
+      "tos_verified": true,
+      "license": "CC-BY-3.0",
+      "auto_update": true,
+      "designer": "Hacker007"
+    },
+    "xue-gaming-64": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "astro-jupiter": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "astro-neptune": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "astro-moon": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "astro-saturn": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "astro-uranus": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
     }
   }
 }

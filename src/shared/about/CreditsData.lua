@@ -1824,6 +1824,66 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 3.0",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Rocky Splash Effect add-on track (rocky-splash-effect)",
+		author = "Track by P1ngvin; forest textures by Sven Andreas Belting; water stone textures by Jean-Manuel Clémençon, Marianne Gagnon and Bruningwell; remaining textures from the SuperTuxKart media collection",
+		license = "CC-BY-SA 3.0, CC-BY 3.0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "USC31 add-on track (usc31)",
+		author = 'Track by skindoormimiz; ground and wall textures from the "50 Free Textures + 4 Normalmaps" pack on OpenGameArt',
+		license = "CC0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Green Field add-on soccer field (green-field)",
+		author = "Soccer field, crowd and net textures by 404; fir tree sprite by Onsemeliot; gate texture by emgidev; brick texture from CC0 Textures; ivy and grass textures by Thomas Oppl, Lionel Fuentes and Benau",
+		license = "CC0, CC-BY 4.0, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Penny add-on kart (penny_2)",
+		author = "Kart by SJH111 and totallytoasted54, edited from the Tux kart by Julian Schönbächler",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Mini Tux Christmas Edition add-on kart (mini-tux-christmas-edition_2)",
+		author = "Kart by Hacker007",
+		license = "CC-BY 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Jupiter add-on kart (astro-jupiter)",
+		author = "Kart by MRM5686; planet textures by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Neptune add-on kart (astro-neptune)",
+		author = "Kart by MRM5686; planet textures by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Moon add-on kart (astro-moon)",
+		author = "Kart by MRM5686; planet textures by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Saturn add-on kart (astro-saturn)",
+		author = "Kart by MRM5686; planet textures by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Uranus add-on kart (astro-uranus)",
+		author = "Kart by MRM5686; planet textures by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

@@ -87,7 +87,7 @@ rest follow on the next run.
 
 ## Currently allowlisted
 
-**116 allowlisted add-ons** across Waves 1–8 (**42 racing tracks, 19 battle arenas, 14 soccer fields, and 41 karts**; `101` published in `assets/addons_ledger.json`, `15` Wave 8 entries queued for `Add-on publish`); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
+**129 allowlisted add-ons** across Waves 1–9 (**44 racing tracks, 18 battle arenas, 18 soccer fields, and 49 karts**; `114` published in `assets/addons_ledger.json`, `15` Wave 9 entries queued for `Add-on publish`); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
 
 Add-on karts support shared base-STK / CC0 texture reuse (`load_base_texture_ids`), multi-texture wheel splitting, `<speed-weighted-objects>` scale/rotation transforms, multi-armature `joints_used` skinning, NUL-trimmed `.spm` texture names, and flat/vertex-color hydration (`AddonAppearance.applyKart`).
 
