@@ -408,10 +408,50 @@ LAP = {"id": 0, "kind": "lap", "otherIds": [1, 2, 3], "sameGroup": [0],
        "p1": {"x": 15.405, "y": 0.0089, "z": 7.039}, "p2": {"x": 15.405, "y": 0.0089, "z": -7.791}}
 
 
+def point_inside_convex_chunk(chunk: dict[str, Any], p: tuple[float, float, float]) -> bool:
+    """True when `p` (chunk space) is strictly inside the convex hull of a whole-hull chunk (all face planes)."""
+    cx, cy, cz = (float(c) for c in chunk["center"])
+    v, t = chunk["verts"], chunk["tris"]
+    pts = [(cx + v[i], cy + v[i + 1], cz + v[i + 2]) for i in range(0, len(v), 3)]
+    if not (min(q[0] for q in pts) < p[0] < max(q[0] for q in pts)):
+        return False
+    if not (min(q[1] for q in pts) < p[1] < max(q[1] for q in pts)):
+        return False
+    if not (min(q[2] for q in pts) < p[2] < max(q[2] for q in pts)):
+        return False
+    ref = tuple(sum(q[k] for q in pts) / len(pts) for k in range(3))
+    for k in range(0, len(t), 3):
+        a_, b_, c_ = (pts[t[k + m] - 1] for m in range(3))
+        u = [b_[m] - a_[m] for m in range(3)]
+        w = [c_[m] - a_[m] for m in range(3)]
+        n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+        if sum(n[m] * (ref[m] - a_[m]) for m in range(3)) > 0:
+            n = [-c for c in n]
+        if sum(n[m] * (p[m] - a_[m]) for m in range(3)) > 1e-6:
+            return False
+    return True
+
+
 class QuietBreezeTests(unittest.TestCase):
     def test_lap_line_reach_is_registered(self) -> None:
         self.assertEqual(a.ADDON_LAP_OVER_HEIGHT_M["quiet-breeze"], 14.0)
         self.assertGreater(0.0089 + a.ADDON_LAP_OVER_HEIGHT_M["quiet-breeze"], 10.6, "reaches the shortcut's launch height")
+
+    def test_corridor_prism_cap_is_raised_for_quiet_breeze(self) -> None:
+        self.assertGreater(a.ADDON_MAX_CORRIDOR_PRISMS["quiet-breeze"], a.MAX_CORRIDOR_PRISMS)
+
+    def test_icy_left_bend_has_no_solid_hull_at_kart_height_on_the_road(self) -> None:
+        """The autopilot wedged at (-33, -20.3, 223): a whole snow-bank hull sat on the outer road at kart height."""
+        res = convert_cached("quiet-breeze", "track")
+        self.assertTrue(res.ok, res.error)
+        # kart-height points on the road (ice surface y ~ -20.6): the wedge and its neighbours on the bend, STK coords
+        for x, y, z in ((-33.0, -19.9, 223.0), (-33.0, -19.9, 222.0), (-31.0, -19.9, 222.5), (-35.0, -19.7, 222.5)):
+            inside = [
+                (k, ch["material"])
+                for k, ch in enumerate(res.collision_chunks)
+                if point_inside_convex_chunk(ch, (x, y, -z))
+            ]
+            self.assertEqual(inside, [], f"solid collision at kart height on the road ({x}, {y}, {z})")
 
     def test_walk_honours_over_height_like_check_manager(self) -> None:
         old, new = (14.9, 7.0, 0.0), (15.9, 7.0, 0.0)  # airborne 7 m over the line

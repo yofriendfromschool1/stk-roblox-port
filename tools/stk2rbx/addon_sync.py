@@ -1107,6 +1107,14 @@ def _chunk_chords_intrude_corridor(
     return False
 
 
+# Extra prisms the universal "hull bridges the driveline corridor" rule may add per add-on (it stops at the cap, so
+# chunks later in the list keep their whole hulls). quiet-breeze needs more: its icy left bend at (-33, -20, 221) kept a
+# whole snow-bank hull (x -47..-29, z 214..227, 5.9 m tall) over the outer 3 m of the road, and the autopilot wedged on
+# it (docs/divergences.md, 2026-12-19).
+MAX_CORRIDOR_PRISMS = 1500
+ADDON_MAX_CORRIDOR_PRISMS: dict[str, int] = {"quiet-breeze": 8000}
+
+
 def split_curved_collision(
     addon_id: str,
     chunks: list[dict[str, Any]],
@@ -1132,7 +1140,7 @@ def split_curved_collision(
     zipper_caps = road_cap_filter(driveline_centers, zipper_height) if zipper_height is not None else None
     out: list[dict[str, Any]] = []
     extra_prisms = 0
-    max_extra_corridor_prisms = 1500
+    max_extra_corridor_prisms = ADDON_MAX_CORRIDOR_PRISMS.get(addon_id, MAX_CORRIDOR_PRISMS)
     up_only = ADDON_UP_FACING_ONLY.get(addon_id, frozenset())
     for chunk in chunks:
         key = str(chunk.get("material", "")).lower()

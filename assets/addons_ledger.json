@@ -1496,6 +1496,7 @@
       "modelAssetId": "102353392090086",
       "iconAssetId": "120341308036452",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T23:33:32Z",
       "meta": {
         "name": "Quiet Breeze",
