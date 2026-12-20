@@ -880,6 +880,83 @@ def keep_up_facing_triangles(chunk: dict[str, Any]) -> Optional[dict[str, Any]]:
     }
 
 
+# four-paths' path 4 road has a 4 x 1.6 m hole in it at (-9, 1.1, -134.7), exactly on its driveline (quad 207 is at
+# (-6.8, 1.28, -134.7)). A slow or rescued kart dropped into it and wedged across its edges for good. The hole is a mesh
+# defect on the racing line, so its collision is filled flush with the road (the visual mesh keeps the hole). Boxes in STK
+# metres: x0, x1, z0, z1 (the hole with 0.4 m of margin); the height is fitted to the road around it.
+ADDON_HOLE_PATCHES: dict[str, list[dict[str, Any]]] = {
+    "four-paths": [{"material": "marsroad_green.jpg", "x": (-11.6, -5.4), "z": (-136.4, -133.2)}],
+}
+HOLE_PATCH_THICKNESS_M = 0.12
+
+
+def hole_patch_chunks(
+    addon_id: str, chunks: Sequence[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """One thin slab per `ADDON_HOLE_PATCHES` entry, tilted to the plane through the road surface around the hole."""
+    specs = ADDON_HOLE_PATCHES.get(addon_id)
+    if not specs:
+        return []
+    from .track_emit import sanitize_tex_stem
+
+    probe = surface_probe(chunks)
+    out: list[dict[str, Any]] = []
+    for spec in specs:
+        x0, x1 = spec["x"]
+        z0, z1 = spec["z"]
+        # Fit y = a + b x + c z through the road found on a ring just outside the box (least squares, 3 unknowns).
+        pts: list[tuple[float, float, float]] = []
+        ring = 12
+        for i in range(ring + 1):
+            fx, fz = x0 + (x1 - x0) * i / ring, z0 + (z1 - z0) * i / ring
+            for x, z in ((fx, z0 - 0.5), (fx, z1 + 0.5), (x0 - 0.5, fz), (x1 + 0.5, fz)):
+                y = probe(x, 6.0, z)
+                if y is not None and y > -5.0:
+                    pts.append((x, z, y))
+        if len(pts) < 6:
+            continue
+        n = len(pts)
+        sx, sz, sy = (sum(p[k] for p in pts) for k in range(3))
+        sxx, szz = sum(p[0] * p[0] for p in pts), sum(p[1] * p[1] for p in pts)
+        sxz = sum(p[0] * p[1] for p in pts)
+        sxy, szy = sum(p[0] * p[2] for p in pts), sum(p[1] * p[2] for p in pts)
+        # normal equations for [a, b, c]
+        m = [[n, sx, sz, sy], [sx, sxx, sxz, sxy], [sz, sxz, szz, szy]]
+        for col in range(3):
+            piv = max(range(col, 3), key=lambda r: abs(m[r][col]))
+            m[col], m[piv] = m[piv], m[col]
+            for r in range(3):
+                if r != col and abs(m[col][col]) > 1e-12:
+                    f = m[r][col] / m[col][col]
+                    m[r] = [m[r][k] - f * m[col][k] for k in range(4)]
+        a_, b_, c_ = (m[k][3] / m[k][k] for k in range(3))
+
+        def top(x: float, z: float) -> float:
+            return a_ + b_ * x + c_ * z
+
+        corners = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        cx, cz = (x0 + x1) / 2.0, (z0 + z1) / 2.0
+        cy = top(cx, cz)
+        verts: list[float] = []
+        for depth in (0.0, HOLE_PATCH_THICKNESS_M):  # top ring then bottom ring (Roblox space: z flipped)
+            for x, z in corners:
+                verts += [round(x - cx, 4), round(top(x, z) - depth - cy, 4), round(-(z - cz), 4)]
+        quads = [(4, 7, 6, 5), (0, 1, 2, 3), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+        tris: list[int] = []
+        for q in quads:
+            tris += [q[0] + 1, q[1] + 1, q[2] + 1, q[0] + 1, q[2] + 1, q[3] + 1]
+        out.append(
+            {
+                "material": spec["material"],
+                "materialStem": sanitize_tex_stem(spec["material"]),
+                "center": [round(cx, 4), round(cy, 4), round(-cz, 4)],
+                "verts": verts,
+                "tris": tris,
+            }
+        )
+    return out
+
+
 # Models whose sheets are wound either way, so prism depth goes downwards rather than against the winding.
 ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})
 # Boundary walls whose prisms face the inside of the ring they form (collision_prisms.convex_prisms `inward`).
@@ -1815,8 +1892,14 @@ def png_alpha_max(path: Path, max_pixels: int = 262144) -> Optional[int]:
     return best if seen else 255
 
 
+# STK draws an alpha-tested / alpha-blended texel as see-through only when it is clearly translucent; the nearly opaque
+# 250..254 left by an editor (valley's `stktex_generic_earth_a`, alpha 254 over 37% of the image) is just a plain texture.
+# Counting it split the whole earth strip into a transparent, double-sided "_cut" part that floated over the road.
+ALPHA_OPAQUE_MIN = 250
+
+
 def png_has_translucency(path: Path, max_pixels: int = 262144) -> Optional[bool]:
-    """True when some pixel is not fully opaque (alpha < 255); False when opaque; None when it cannot be told."""
+    """True when some pixel is clearly translucent (alpha < ALPHA_OPAQUE_MIN); False when opaque; None when it cannot be told."""
     got = _png_alpha_rows(path, max_pixels)
     if got is None:
         return None
@@ -1824,7 +1907,7 @@ def png_has_translucency(path: Path, max_pixels: int = 262144) -> Optional[bool]
     seen = False
     for row in rows:
         seen = True
-        if min(row) < 255:
+        if min(row) < ALPHA_OPAQUE_MIN:
             return True
     return (not seen) and has_alpha  # colour-key (tRNS) PNGs have no rows to scan
 
@@ -1838,7 +1921,7 @@ def alpha_prefix_rows(path: Path) -> Optional[list[list[int]]]:
     for row in got[1]:
         acc = [0]
         for a in row:
-            acc.append(acc[-1] + (a < 255))
+            acc.append(acc[-1] + (a < ALPHA_OPAQUE_MIN))
         rows.append(acc)
     return rows or None
 
@@ -2328,6 +2411,7 @@ def _convert_track(
     chunks = split_curved_collision(
         addon.id, chunks, report["materials"], report.get("drivelineQuadCenters", [])
     )
+    chunks = chunks + hole_patch_chunks(addon.id, chunks)
     report["libraryNames"] = library_names
     from .track_environment import build_tunnel_fill_lights, parse_environment, parse_scene_lights
 

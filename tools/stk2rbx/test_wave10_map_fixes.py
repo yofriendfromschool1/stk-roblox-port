@@ -325,6 +325,82 @@ class PrismCollisionTests(unittest.TestCase):
         self.assertEqual(gaps, 0, "a collision surface under every driveline quad")
 
 
+# --- valley: nearly opaque texture, four-paths: road hole ----------------------------------------------------------------
+
+
+class AlphaThresholdTests(unittest.TestCase):
+    def _png(self, tmp: Path, alpha: int) -> Path:
+        from tools.stk2rbx.substitute_textures import write_png
+
+        path = tmp / f"a{alpha}.png"
+        write_png(path, 4, 4, [(120, 80, 40, alpha)] * 16)
+        return path
+
+    def test_alpha_254_is_a_plain_texture_not_a_cutout(self) -> None:
+        """valley's stktex_generic_earth_a has alpha 254 over 37% of the image; it must not become a `_cut` part."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertFalse(a.png_has_translucency(self._png(root, 254)))
+            self.assertFalse(a.png_has_translucency(self._png(root, a.ALPHA_OPAQUE_MIN)))
+            self.assertTrue(a.png_has_translucency(self._png(root, 128)), "real translucency still counts")
+            rows = a.alpha_prefix_rows(self._png(root, 254))
+            self.assertTrue(rows is None or all(r[-1] == 0 for r in rows))
+
+    def test_valley_archive_earth_strip_is_one_opaque_part(self) -> None:
+        res = convert_cached("valley", "track")
+        self.assertTrue(res.ok, res.error)
+        names = set(res.glbs)
+        self.assertIn("Submesh_16_stktex_generic_earth_a", names)
+        self.assertNotIn("Submesh_16_stktex_generic_earth_a_cut", names, "no transparent double-sided earth ribbon")
+        earth = next(v for v in res.visuals if v["name"] == "Submesh_16_stktex_generic_earth_a")
+        self.assertEqual(earth["attrs"].get("AlphaMode"), 0)
+
+
+class HolePatchTests(unittest.TestCase):
+    def _road_with_hole(self) -> list[dict[str, Any]]:
+        """A flat 1 m high road, x -20..20, z -20..20 (STK), with a 4 x 1.6 m hole at x -9..-5, z -135.. (shifted)."""
+        chunks = []
+        for x in range(-20, 20, 4):
+            for z in range(-140, -128, 4):
+                if x == -8 and z == -136:
+                    continue  # the hole cell (-8..-4, -136..-132) of the road
+                v = [x, 1.0, -z, x + 4, 1.0, -z, x + 4, 1.0, -(z + 4), x, 1.0, -(z + 4)]
+                chunks.append({"material": "m.jpg", "materialStem": "m", "center": [0.0, 0.0, 0.0], "verts": v,
+                               "tris": [1, 2, 3, 1, 3, 4]})
+        return chunks
+
+    def test_registered_for_four_paths_only(self) -> None:
+        self.assertIn("four-paths", a.ADDON_HOLE_PATCHES)
+        self.assertEqual(a.hole_patch_chunks("valley", []), [])
+
+    def test_patch_fills_the_hole_flush_with_the_road(self) -> None:
+        road = self._road_with_hole()
+        spec = {"material": "marsroad_green.jpg", "x": (-8.0, -4.0), "z": (-136.0, -132.0)}
+        saved = dict(a.ADDON_HOLE_PATCHES)
+        a.ADDON_HOLE_PATCHES["probe-road"] = [spec]
+        try:
+            patch = a.hole_patch_chunks("probe-road", road)
+        finally:
+            a.ADDON_HOLE_PATCHES.clear()
+            a.ADDON_HOLE_PATCHES.update(saved)
+        self.assertEqual(len(patch), 1)
+        self.assertIsNone(highest_floor_under(road, -6.0, 134.0), "the road really has a hole there (z is the chunk-space sign)")
+        floor = highest_floor_under(road + patch, -6.0, 134.0)
+        self.assertIsNotNone(floor)
+        self.assertAlmostEqual(floor, 1.0, delta=0.05)
+        self.assertLess(flatness(patch[0]), 0.2)
+
+    def test_four_paths_archive_road_is_continuous_along_the_driveline(self) -> None:
+        res = convert_cached("four-paths", "track")
+        self.assertTrue(res.ok, res.error)
+        probe = a.surface_probe(res.collision_chunks)
+        for z in (-133.6, -134.2, -134.8, -135.4):
+            for x in (-10.5, -9.0, -8.0, -7.0):
+                floor = probe(x, 6.0, z)
+                self.assertIsNotNone(floor, (x, z))
+                self.assertGreater(floor, 0.9, f"road, not the void below, at ({x}, {z})")
+
+
 # --- quiet-breeze ------------------------------------------------------------------------------------------------
 
 

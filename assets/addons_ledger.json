@@ -744,6 +744,7 @@
       "modelAssetId": "104255379961477",
       "iconAssetId": "97737495059412",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T23:49:28Z",
       "meta": {
         "name": "Four Paths",
@@ -2072,6 +2073,7 @@
       "modelAssetId": "131516166986651",
       "iconAssetId": "116385003554784",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-19T23:10:21Z",
       "meta": {
         "name": "Valley",
