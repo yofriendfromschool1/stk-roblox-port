@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T00:16:49Z",
+  "updatedAt": "2026-12-20T03:00:59Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -1275,7 +1275,7 @@
       "license": "CC-BY-4.0",
       "revision": 4,
       "modelAssetId": "102353392090086",
-      "iconAssetId": "120341308036452",
+      "iconAssetId": "109658571872225",
       "description": "V4: complete rework (except for the mountain on the loop)"
     },
     {
