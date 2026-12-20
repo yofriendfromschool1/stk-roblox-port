@@ -289,6 +289,21 @@ Every upstream SuperTuxKart asset converted into or referenced by OpenKart is au
 | The Black Hole [Big] add-on kart (`the-black-hole--big-`) | add-on archive (`License.txt`) | Kart by derberg | *(STK add-on server)* | `CC-BY-SA 4.0, GPL 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 | earthglider add-on kart (`earthglider`) | add-on archive (`License.txt`) | Kart by herrbrotkorb | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 | magician add-on kart (`magician_1`) | add-on archive (`License.txt`) | Kart by herrbrotkorb | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| cz45-SkhaiWay add-on track (`cz45-skhaiway`) | add-on archive (`License.txt`) | Track and textures by CannerZ45 | *(STK add-on server)* | `GPL 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Vivid Vacuum add-on soccer field (`vivid-vacuum`) | add-on archive (`License.txt`) | Soccer field by GumballForAPenny; skybox by GeekPenguinBR; trim and wall textures by Georges Grondin (TRaK); metal ground texture by MiniBjorn; spaceship models based on a model by CFilip | *(STK add-on server)* | `CC-BY-SA 3.0, CC-BY-SA 4.0, MIT, CC-BY` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Indoor Soccer add-on soccer field (`indoor-soccer`) | add-on archive (`License.txt`) | Soccer field by Dernis | *(STK add-on server)* | `CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| cz45-Cyber Cycle add-on kart (`cz45-cyber-cycle`) | add-on archive (`License.txt`) | Kart and textures by CannerZ45 | *(STK add-on server)* | `GPL 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| cz45-Piwi Copper add-on kart (`cz45-piwi-copper`) | add-on archive (`License.txt`) | Kart and textures by CannerZ45 | *(STK add-on server)* | `GPL 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| cz45-Loaf Bread add-on kart (`cz45-loaf-bread`) | add-on archive (`License.txt`) | Kart and textures by CannerZ45 | *(STK add-on server)* | `GPL 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| cz45-Ursa Driver add-on kart (`cz45-ursa-driver`) | add-on archive (`License.txt`) | Kart and textures by CannerZ45 | *(STK add-on server)* | `GPL 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| cz45-Desert Buggy add-on kart (`cz45-desert-buggy`) | add-on archive (`License.txt`) | Kart and textures by CannerZ45 | *(STK add-on server)* | `GPL 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Ottomobile add-on kart (`ottomobile`) | add-on archive (`License.txt`) | Kart by kimden, made from scratch and from files of the Ottoscuro arena by kimden | *(STK add-on server)* | `CC-BY 4.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Domino add-on kart (`domino`) | add-on archive (`license.txt`) | Kart by NinjaNeb | *(STK add-on server)* | `CC-BY-SA 4.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Old Nolok add-on kart (`old-nolok`) | add-on archive (`license.txt`) | Kart by Typhon306; icon by Typhon306 and Ludsky | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Tutorial Truck add-on kart (`tutorial-truck`) | add-on archive (`License.txt`) | Kart by J.Y.Amihud | *(STK add-on server)* | `CC-BY-SA 3.0, GPL 2.0+` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Fire Tux add-on kart (`fire-tux`) | add-on archive (`license.txt`) | Kart by Marcel Therrien, based on the Tux kart by Julian Schönbächler; Tux icon by Anthony Carré (yeKcim) | *(STK add-on server)* | `GPL 2.0, CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Racehicle add-on kart (`racehicle`) | add-on archive (`License.txt`) | Kart by Hand Of Justice | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Negative Tux add-on kart (`negative-tux`) | add-on archive (`license.txt`) | Kart by stkdg8, based on the Tux kart by Julian Schönbächler; Tux icon by Anthony Carré (yeKcim) | *(STK add-on server)* | `GPL 2.0, CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 
 ## Add-ons (weekly sync)
 

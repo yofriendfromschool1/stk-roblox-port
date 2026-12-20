@@ -771,6 +771,85 @@
       "tos_verified": true,
       "license": "GPL",
       "auto_update": true
+    },
+    "cz45-skhaiway": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "vivid-vacuum": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC-BY-SA-4.0 + MIT + CC-BY",
+      "auto_update": true
+    },
+    "indoor-soccer": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Dernis"
+    },
+    "cz45-cyber-cycle": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "cz45-piwi-copper": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "cz45-loaf-bread": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "cz45-ursa-driver": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "cz45-desert-buggy": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "ottomobile": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "domino": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "old-nolok": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "tutorial-truck": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL-2.0+",
+      "auto_update": true,
+      "designer": "J.Y.Amihud"
+    },
+    "fire-tux": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL-2.0",
+      "auto_update": true,
+      "designer": "Marcel Therrien & J. Schönbächler"
+    },
+    "racehicle": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "negative-tux": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL-2.0",
+      "auto_update": true,
+      "designer": "stkdg8 & J. Schönbächler"
     }
   }
 }

@@ -1968,6 +1968,96 @@ CreditsData.LEDGER = {
 		license = "GPL",
 		scope = "per-add-on",
 	},
+	{
+		asset = "cz45-SkhaiWay add-on track (cz45-skhaiway)",
+		author = "Track and textures by CannerZ45",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Vivid Vacuum add-on soccer field (vivid-vacuum)",
+		author = "Soccer field by GumballForAPenny; skybox by GeekPenguinBR; trim and wall textures by Georges Grondin (TRaK); metal ground texture by MiniBjorn; spaceship models based on a model by CFilip",
+		license = "CC-BY-SA 3.0, CC-BY-SA 4.0, MIT, CC-BY",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Indoor Soccer add-on soccer field (indoor-soccer)",
+		author = "Soccer field by Dernis",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "cz45-Cyber Cycle add-on kart (cz45-cyber-cycle)",
+		author = "Kart and textures by CannerZ45",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "cz45-Piwi Copper add-on kart (cz45-piwi-copper)",
+		author = "Kart and textures by CannerZ45",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "cz45-Loaf Bread add-on kart (cz45-loaf-bread)",
+		author = "Kart and textures by CannerZ45",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "cz45-Ursa Driver add-on kart (cz45-ursa-driver)",
+		author = "Kart and textures by CannerZ45",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "cz45-Desert Buggy add-on kart (cz45-desert-buggy)",
+		author = "Kart and textures by CannerZ45",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Ottomobile add-on kart (ottomobile)",
+		author = "Kart by kimden, made from scratch and from files of the Ottoscuro arena by kimden",
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Domino add-on kart (domino)",
+		author = "Kart by NinjaNeb",
+		license = "CC-BY-SA 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Old Nolok add-on kart (old-nolok)",
+		author = "Kart by Typhon306; icon by Typhon306 and Ludsky",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Tutorial Truck add-on kart (tutorial-truck)",
+		author = "Kart by J.Y.Amihud",
+		license = "CC-BY-SA 3.0, GPL 2.0+",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Fire Tux add-on kart (fire-tux)",
+		author = "Kart by Marcel Therrien, based on the Tux kart by Julian Schönbächler; Tux icon by Anthony Carré (yeKcim)",
+		license = "GPL 2.0, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Racehicle add-on kart (racehicle)",
+		author = "Kart by Hand Of Justice",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Negative Tux add-on kart (negative-tux)",
+		author = "Kart by stkdg8, based on the Tux kart by Julian Schönbächler; Tux icon by Anthony Carré (yeKcim)",
+		license = "GPL 2.0, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

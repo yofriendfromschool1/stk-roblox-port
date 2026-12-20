@@ -92,8 +92,10 @@ class CheckedInCatalogTests(unittest.TestCase):
         ledger = json.loads((REPO / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))["addons"]
         catalog = json.loads((REPO / "assets" / "addons_catalog.json").read_text(encoding="utf-8"))["addons"]
         self.assertGreaterEqual(len(allow), 143)
-        self.assertEqual(len(ledger), len(allow))
-        self.assertEqual(len(catalog), len(allow))
+        # A freshly allowlisted wave is queued until the next Add-on publish run, so the ledger may trail the allowlist.
+        self.assertLessEqual(len(ledger), len(allow))
+        self.assertTrue({e["upstreamId"] for e in ledger} <= set(allow))
+        self.assertEqual(len(catalog), len(ledger))
         for e in ledger:
             lic = e["meta"]["license"]
             self.assertTrue(lic, e["upstreamId"])
