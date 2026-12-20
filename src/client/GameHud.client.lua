@@ -3437,9 +3437,9 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		plungerFaceOverlay.Visible = false
 	end
 
-	-- Optional nitro / skid / zipper usage panel (Options > Interface; BoostStats.lua). Hidden on the VR dash and
-	-- when the headset hides the flat HUD, like the speedometer.
-	require("./BoostStatsPanel").render(hudSafeRoot, {
+	-- Skid / nitro / zipper bars (Options > Interface; BoostBars.lua). Hidden on the VR dash and when the headset
+	-- hides the flat HUD, like the speedometer.
+	require("./BoostBarsPanel").render(hudSafeRoot, {
 		visible = userSettings.ui.showBoostStats
 			and showEnergy
 			and not showResults
@@ -3449,7 +3449,7 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 		viewportH = lastViewportH,
 		isTouch = currentTouchLayout,
 		fontScale = SettingsSchema.getFontSizeScale(userSettings.ui.fontSize),
-	}, renderHud.boostStats)
+	}, renderHud.boostBars)
 
 	-- VR Dash mode: the instruments are on the dashboard, so only centre messages, pause and results stay here.
 	if VRHudBridge.mode() == "dash" then

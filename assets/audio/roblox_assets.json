@@ -513,5 +513,14 @@
       "assetId": "93720632705068",
       "moderationState": "Approved"
     }
+  },
+  "kart_skids": {
+    "sara_the_racer": {
+      "file": "sara_the_racer/skid.ogg",
+      "sha256": "e95f1385bfb0890e5aee65d6ca8b1c05e28ac33f1f14c018f96404b658c92b35",
+      "license": "CC0",
+      "assetId": "97834465795278",
+      "moderationState": "Approved"
+    }
   }
 }

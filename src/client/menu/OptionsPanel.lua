@@ -448,7 +448,7 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end)
 	end)
 
-	local boostStatsCheck = makeUiCheck(9, "Show nitro / skid / zipper stats", "BoostStatsToggleBtn", function()
+	local boostStatsCheck = makeUiCheck(9, "Show skid / nitro / zipper bars", "BoostStatsToggleBtn", function()
 		ClientSettingsState.update(function(s)
 			s.ui.showBoostStats = not s.ui.showBoostStats
 		end)

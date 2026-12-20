@@ -46,11 +46,12 @@ local ENTRIES: { [string]: SfxEntry } = {
 		rolloff = 0.5,
 		group = "sfx",
 	}),
-	-- Pepper's own skid.ogg (stk-assets karts/sara_the_racer/skid.ogg, kart.xml <skid name="skid.ogg"/>). The audio
-	-- asset still has to be uploaded in Creator Hub; an empty assetId makes KartAudioProfile use the shared skid.
+	-- Pepper's own skid.ogg (stk-assets karts/sara_the_racer/skid.ogg, kart.xml <skid name="skid.ogg"/>, CC0). Uploaded by
+	-- `open_cloud_upload.py upload-kart-skid`; asset id and moderation state live in assets/audio/roblox_assets.json
+	-- under `kart_skids`. Any further kart with a custom <skid> registers as skid_<kartId> the same way.
 	skid_sara_the_racer = table.freeze({
 		id = "skid_sara_the_racer",
-		assetId = "",
+		assetId = "rbxassetid://97834465795278",
 		positional = true,
 		loop = true,
 		volume = 1.0,

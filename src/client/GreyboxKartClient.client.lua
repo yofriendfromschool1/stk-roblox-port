@@ -2469,13 +2469,15 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 	})
 	do
 		local phase = localState.race.phase
-		HudState.stepBoostStats(
+		HudState.stepBoostBars(
 			dt,
 			phase == "TRACK_INTRO_PHASE" or phase == "READY_PHASE" or phase == "SET_PHASE",
-			not HudState.get().isPaused and not localState.race.raceFinished and phase ~= "DELAY_FINISH_PHASE",
-			tel.nitroActive,
 			tel.skidState,
 			tel.skidTier,
+			tel.skidTimeSec,
+			tel.nitroActive,
+			interpNitroEnergy,
+			profile.nitro.max,
 			localState.maxSpeedState
 		)
 	end

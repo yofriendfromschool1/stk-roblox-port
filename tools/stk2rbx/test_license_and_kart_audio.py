@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import tempfile
@@ -11,6 +12,7 @@ from pathlib import Path
 
 from tools.stk2rbx import addon_sync as a
 from tools.stk2rbx import catalog_emit
+from tools.stk2rbx import open_cloud_upload as upload
 from tools.stk2rbx.kart_emit import parse_kart_xml
 
 REPO = Path(__file__).resolve().parents[2]
@@ -167,6 +169,69 @@ class KartAudioExportTests(unittest.TestCase):
         if assets.is_dir():
             self.assertEqual(
                 catalog_emit.format_luau(catalog_emit.build_catalog(REPO)), text, "re-run tools/stk2rbx/catalog_emit.py"
+            )
+
+
+class KartSkidAssetTests(unittest.TestCase):
+    """A kart's own <skid name="x.ogg"/> must resolve to its own uploaded asset, never the shared tire-screech."""
+
+    def _manifest(self) -> dict:
+        return json.loads((REPO / "assets" / "audio" / "roblox_assets.json").read_text(encoding="utf-8"))
+
+    def _catalog_asset(self, sfx_id: str) -> str:
+        text = (REPO / "src" / "shared" / "audio" / "SfxCatalog.lua").read_text(encoding="utf-8")
+        match = re.search(rf'\t{sfx_id} = table\.freeze\(\{{\s*id = "{sfx_id}",\s*assetId = "rbxassetid://(\d*)"', text)
+        self.assertIsNotNone(match, f"SfxCatalog has no {sfx_id} entry")
+        assert match is not None
+        return match.group(1)
+
+    def test_custom_skid_discovery_ignores_default_missing_and_absent_nodes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            karts = Path(tmp)
+            for kart_id, node, has_file in (
+                ("pepper", '<skid name="skid.ogg"/>', True),
+                ("tux", '<skid name="default"/>', False),
+                ("ghost", '<skid name="gone.ogg"/>', False),
+                ("plain", "", False),
+            ):
+                (karts / kart_id).mkdir()
+                (karts / kart_id / "kart.xml").write_text(f"<kart><sounds engine=\"small\">{node}</sounds></kart>", encoding="utf-8")
+                if has_file:
+                    (karts / kart_id / "skid.ogg").write_bytes(b"OggS")
+            self.assertEqual(sorted(upload.custom_kart_skids(karts)), ["pepper"])
+
+    def test_pepper_skid_is_her_own_asset_not_the_shared_one(self) -> None:
+        manifest = self._manifest()
+        own = manifest["kart_skids"]["sara_the_racer"]
+        shared = manifest["sounds"]["skid"]["assetId"]
+        self.assertTrue(own["assetId"].isdigit())
+        self.assertNotEqual(own["assetId"], shared, "Pepper must not reuse the shared tire-screech asset")
+        self.assertEqual(own["moderationState"], "Approved")
+        self.assertEqual(own["license"], "CC0")
+        self.assertEqual(self._catalog_asset("skid_sara_the_racer"), own["assetId"])
+        self.assertEqual(self._catalog_asset("skid"), shared)
+
+    def test_every_official_kart_with_a_custom_skid_is_uploaded_and_registered(self) -> None:
+        karts = REPO.parent / "stk-assets" / "karts"
+        if not karts.is_dir():
+            self.skipTest("stk-assets checkout not present")
+        manifest = self._manifest()
+        shared = manifest["sounds"]["skid"]["assetId"]
+        custom = upload.custom_kart_skids(karts)
+        self.assertIn("sara_the_racer", custom)
+        for kart_id, path in custom.items():
+            meta = manifest.get("kart_skids", {}).get(kart_id)
+            self.assertIsNotNone(meta, f"{kart_id} has a custom skid but no kart_skids upload")
+            assert meta is not None
+            self.assertEqual(meta["sha256"], hashlib.sha256(path.read_bytes()).hexdigest(), f"{kart_id} file changed")
+            self.assertNotEqual(meta["assetId"], shared)
+            self.assertEqual(self._catalog_asset(f"skid_{kart_id}"), meta["assetId"], f"{kart_id} catalog id")
+            self.assertNotEqual(
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                hashlib.sha256((REPO.parent / "stk-vrport" / "stk-vr-1.5" / "data" / "sfx" / "skid.ogg").read_bytes()).hexdigest()
+                if (REPO.parent / "stk-vrport" / "stk-vr-1.5" / "data" / "sfx" / "skid.ogg").is_file()
+                else "",
+                f"{kart_id} skid.ogg is identical to the shared sound",
             )
 
 

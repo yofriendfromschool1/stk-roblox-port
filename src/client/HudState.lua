@@ -6,7 +6,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local BoostStats = require(Shared.hud.BoostStats)
+local BoostBars = require(Shared.hud.BoostBars)
 local MaxSpeed = require(Shared.kart.MaxSpeed)
 local RaceHudMath = require(Shared.hud.RaceHudMath)
 local RaceState = require(Shared.sim.RaceState)
@@ -93,7 +93,7 @@ export type InterpolatedHudState = {
 	standingsEntries: { Standings.StandingsEntry }?,
 	remotePoses: { RemoteMinimapPose }?,
 	basketballs: { RaceHudMath.Point2D }, -- airborne rubber balls (STK XZ)
-	boostStats: BoostStats.State?, -- the local kart's nitro / skid / zipper usage (display only)
+	boostBars: BoostBars.State?, -- the local kart's skid / nitro / zipper bars (display only)
 	localKartId: number,
 	localKartSpecId: string,
 	bestLapTicks: number,
@@ -140,7 +140,7 @@ local currentState: InterpolatedHudState = {
 	standingsEntries = nil,
 	remotePoses = nil,
 	basketballs = {},
-	boostStats = BoostStats.new(),
+	boostBars = BoostBars.new(),
 	localKartId = 1,
 	localKartSpecId = "tux",
 	bestLapTicks = -1,
@@ -201,28 +201,36 @@ function HudState.setBasketballs(balls: { RaceHudMath.Point2D })
 	currentState.basketballs = balls
 end
 
--- Advances the local kart's nitro / skid / zipper usage counters (BoostStats.lua). `preRace` (intro, ready, set)
--- clears them so each race starts from zero; `running` is false while paused or finished.
-function HudState.stepBoostStats(
+-- Advances the local kart's skid / nitro / zipper bars (BoostBars.lua) from its physics telemetry and boost state.
+-- `preRace` (intro, ready, set) empties them so each race starts clean. Paused or finished frames feed the same
+-- physics state, so the bars simply hold still.
+function HudState.stepBoostBars(
 	dt: number,
 	preRace: boolean,
-	running: boolean,
-	nitroActive: boolean,
 	skidState: string,
 	skidTier: number,
+	skidTimeSec: number,
+	nitroActive: boolean,
+	nitroEnergy: number,
+	nitroMaxEnergy: number,
 	maxSpeedState: MaxSpeed.MaxSpeedState
 )
-	local stats = currentState.boostStats :: BoostStats.State
+	local bars = currentState.boostBars :: BoostBars.State
 	if preRace then
-		BoostStats.reset(stats)
+		BoostBars.reset(bars)
 		return
 	end
-	BoostStats.step(stats, dt, {
-		running = running,
-		nitroActive = nitroActive,
+	BoostBars.step(bars, dt, {
 		skidState = skidState,
+		skidTimeSec = skidTimeSec,
 		skidTier = skidTier,
-		zipperActive = MaxSpeed.isSpeedIncreaseActive(maxSpeedState, "ZIPPER"),
+		skidBoostTicksLeft = MaxSpeed.getSpeedIncreaseTicksLeft(maxSpeedState, "SKIDDING"),
+		redSkidBoostTicksLeft = MaxSpeed.getSpeedIncreaseTicksLeft(maxSpeedState, "RED_SKIDDING"),
+		nitroEnergy = nitroEnergy,
+		nitroMaxEnergy = nitroMaxEnergy,
+		nitroActive = nitroActive,
+		nitroBoostActive = MaxSpeed.isSpeedIncreaseActive(maxSpeedState, "NITRO"),
+		zipperTicksLeft = MaxSpeed.getSpeedIncreaseTicksLeft(maxSpeedState, "ZIPPER"),
 	})
 end
 

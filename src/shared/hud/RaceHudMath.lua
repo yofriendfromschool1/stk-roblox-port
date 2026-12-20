@@ -308,18 +308,18 @@ function RaceHudMath.computeEnergyMeterRect(viewportW: number, viewportH: number
 	}
 end
 
--- Boost stats panel (OpenKart addition, see BoostStats.lua): three text rows. Desktop: left of the speedometer,
--- bottom-aligned with it. When that would run into the minimap side (narrow screens) and on touch layouts it hangs
--- under the lap counter and rank pill at the top right instead, clear of the touch controls.
-RaceHudMath.BOOST_STATS_WIDTH = 236
-RaceHudMath.BOOST_STATS_ROW_HEIGHT = 22
-RaceHudMath.BOOST_STATS_PAD = 6
-RaceHudMath.BOOST_STATS_RANK_PILL_DROP = 30 -- 4 px gap + the 20 px rank pill + 6 px gap (GameHud localRankPill)
+-- Boost bars (OpenKart addition, see BoostBars.lua): three thin bars, each with a tiny label. Desktop: left of the
+-- speedometer, bottom-aligned with it. When that would run into the minimap side (narrow screens) and on touch layouts
+-- they hang under the lap counter and rank pill at the top right instead, clear of the touch controls.
+RaceHudMath.BOOST_BARS_WIDTH = 156
+RaceHudMath.BOOST_BARS_ROW_HEIGHT = 10
+RaceHudMath.BOOST_BARS_GAP = 4
+RaceHudMath.BOOST_BARS_RANK_PILL_DROP = 30 -- 4 px gap + the 20 px rank pill + 6 px gap (GameHud localRankPill)
 
-function RaceHudMath.computeBoostStatsRect(viewportW: number, viewportH: number, isTouch: boolean): HudRect
+function RaceHudMath.computeBoostBarsRect(viewportW: number, viewportH: number, isTouch: boolean): HudRect
 	local scale = RaceHudMath.computeScale(viewportW, viewportH)
-	local width = math.floor(RaceHudMath.BOOST_STATS_WIDTH * scale)
-	local height = math.floor((RaceHudMath.BOOST_STATS_ROW_HEIGHT * 3 + RaceHudMath.BOOST_STATS_PAD * 2) * scale)
+	local width = math.floor(RaceHudMath.BOOST_BARS_WIDTH * scale)
+	local height = math.floor((RaceHudMath.BOOST_BARS_ROW_HEIGHT * 3 + RaceHudMath.BOOST_BARS_GAP * 2) * scale)
 	if not isTouch then
 		local speed = RaceHudMath.computeSpeedometerRect(viewportW, viewportH)
 		local x = speed.x - width - math.floor(12 * scale)
@@ -330,7 +330,7 @@ function RaceHudMath.computeBoostStatsRect(viewportW: number, viewportH: number,
 	local lap = RaceHudMath.computeLapRect(viewportW, viewportH)
 	return {
 		x = math.max(0, lap.x + lap.width - width),
-		y = lap.y + lap.height + RaceHudMath.BOOST_STATS_RANK_PILL_DROP,
+		y = lap.y + lap.height + RaceHudMath.BOOST_BARS_RANK_PILL_DROP,
 		width = width,
 		height = height,
 	}

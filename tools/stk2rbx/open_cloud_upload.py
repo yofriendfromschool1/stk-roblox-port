@@ -584,6 +584,70 @@ def upload_audio(manifest: Path, source_dir: Path, dry_run: bool, limit: int) ->
     return 0
 
 
+KART_SKID_SECTION = "kart_skids"
+KARTS_SOURCE_DIR = Path("../stk-assets/karts")
+
+
+def custom_kart_skids(karts_dir: Path) -> dict[str, Path]:
+    """Kart id -> own skid .ogg, for every kart.xml `<sounds><skid name="x.ogg"/>` that is not the shared sound.
+
+    Mirrors src/karts/kart_properties.cpp:L532-L605 (a skid name other than "default" is a file in the kart's folder).
+    """
+    found: dict[str, Path] = {}
+    for xml_path in sorted(karts_dir.glob("*/kart.xml")):
+        match = re.search(r"<skid\s+name\s*=\s*\"([^\"]*)\"", xml_path.read_text(encoding="utf-8", errors="replace"))
+        name = match.group(1).strip() if match else ""
+        if name and name != "default" and (xml_path.parent / name).is_file():
+            found[xml_path.parent.name] = xml_path.parent / name
+    return found
+
+
+def upload_kart_skids(manifest: Path, karts_dir: Path, dry_run: bool) -> int:
+    """Upload each kart's own skid .ogg once; asset ids are recorded under the manifest's `kart_skids`."""
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    creator_user_id = str(doc.get("creator_user_id") or "")
+    if not creator_user_id:
+        raise RuntimeError("Manifest missing creator_user_id")
+    section: dict[str, Any] = doc.setdefault(KART_SKID_SECTION, {})
+    sources = custom_kart_skids(karts_dir)
+
+    def save() -> None:
+        manifest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    pending = [kart for kart in sources if not section.get(kart, {}).get("assetId")]
+    if dry_run:
+        for kart in pending:
+            print(f"Would upload {sources[kart]}")
+        print(f"Dry run: {len(pending)} kart skid file(s) pending, {len(sources) - len(pending)} already uploaded.")
+        return 0
+    api_key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
+    if not api_key:
+        raise RuntimeError("Missing ROBLOX_OPEN_CLOUD_KEY environment variable")
+    for kart in pending:
+        meta = section.setdefault(kart, {})
+        meta["file"] = f"{kart}/{sources[kart].name}"
+        meta["sha256"] = hashlib.sha256(sources[kart].read_bytes()).hexdigest()
+        meta["license"] = "CC0"  # karts/<kart>/licenses.txt "Files: skid.ogg" stanza, checked before upload
+        if not meta.get("operationPath"):
+            meta["operationPath"] = start_audio_upload(
+                sources[kart],
+                f"OpenKart_skid_{kart}",
+                f"{kart} kart skid loop from SuperTuxKart 1.5 karts/{kart}/{sources[kart].name}, CC0 (stk-assets rev 18627)",
+                creator_user_id,
+                api_key,
+            )
+            save()
+        meta["assetId"] = _poll_operation(meta["operationPath"], api_key, poll_timeout_sec=180.0)
+        del meta["operationPath"]
+        save()
+    for kart, meta in section.items():
+        if meta.get("assetId") and meta.get("moderationState") != "Approved":
+            meta["moderationState"] = moderation_state(meta["assetId"], api_key)
+            save()
+        print(f"{kart}: assetId={meta.get('assetId')} moderation={meta.get('moderationState')}")
+    return 0
+
+
 def upload_single_decal(
     image: Path,
     display_name: str,
@@ -619,8 +683,8 @@ def upload_single_decal(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Upload pending item meshes, VFX textures, GUI icons or music via Roblox Open Cloud")
-    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx", "upload-gui", "upload-audio", "upload-decal"), default="items")
-    parser.add_argument("--source-dir", type=Path, default=AUDIO_SOURCE_DIR, help="upload-audio only: .ogg directory")
+    parser.add_argument("mode", nargs="?", choices=("items", "upload-vfx", "upload-gui", "upload-audio", "upload-decal", "upload-kart-skid"), default="items")
+    parser.add_argument("--source-dir", type=Path, default=AUDIO_SOURCE_DIR, help="upload-audio: .ogg directory; upload-kart-skid: karts directory")
     parser.add_argument(
         "--manifest",
         type=Path,
@@ -652,6 +716,9 @@ def main(argv: list[str] | None = None) -> int:
         # The audio manifest carries the project's creator id; GUI manifests do not.
         creator_manifest = args.manifest or args.repo_root / AUDIO_MANIFEST
         return upload_gui(args.repo_root, creator_manifest, args.dry_run, args.limit, args.tos_verified)
+    if args.mode == "upload-kart-skid":
+        karts_dir = args.source_dir if args.source_dir != AUDIO_SOURCE_DIR else args.repo_root / KARTS_SOURCE_DIR
+        return upload_kart_skids(args.manifest or args.repo_root / AUDIO_MANIFEST, karts_dir, args.dry_run)
     if args.mode == "upload-audio":
         return upload_audio(args.manifest or args.repo_root / AUDIO_MANIFEST, args.source_dir, args.dry_run, args.limit)
     if args.dry_run:

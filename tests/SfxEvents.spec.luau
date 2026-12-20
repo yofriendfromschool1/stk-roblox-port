@@ -980,8 +980,7 @@ table.insert(tests, {
 				kart.id .. " catalog engineSound"
 			)
 		end
-		-- Pepper (sara_the_racer): kart.xml <skid name="skid.ogg"/> is recorded; its audio asset is not uploaded
-		-- yet, so the shared skid loop plays until skid_sara_the_racer has an asset id.
+		-- Pepper (sara_the_racer): kart.xml <skid name="skid.ogg"/> resolves to her own uploaded loop, never the shared one.
 		local pepper = KartAudioProfile.forKart("sara_the_racer")
 		local pepperEntry: any = nil
 		for _, kart in CatalogData.karts do
@@ -990,8 +989,19 @@ table.insert(tests, {
 			end
 		end
 		assertEqual(pepperEntry.skidSound, "skid.ogg", "Pepper keeps its own skid file name")
-		assertEqual(pepper.skidSfxId, "skid", "falls back to the shared skid until uploaded")
-		assertEqual(SfxCatalog.get("skid_sara_the_racer") ~= nil, true, "custom skid slot is registered")
+		assertEqual(pepper.skidSfxId, "skid_sara_the_racer", "Pepper plays her own skid loop")
+		local own = SfxCatalog.get("skid_sara_the_racer")
+		local shared = SfxCatalog.get("skid")
+		assertEqual(own ~= nil and own.assetId ~= "", true, "Pepper's skid asset id is set")
+		assertEqual(own ~= nil and shared ~= nil and own.assetId ~= shared.assetId, true, "not the shared tire screech")
+		-- Any kart with a custom <skid> and a registered asset resolves the same way; "default" and "" stay shared.
+		assertEqual(
+			KartAudioProfile.resolve("sara_the_racer", "small", "skid.ogg").skidSfxId,
+			"skid_sara_the_racer",
+			"custom"
+		)
+		assertEqual(KartAudioProfile.resolve("tux", "large", "").skidSfxId, "skid", "no skid node")
+		assertEqual(KartAudioProfile.resolve("nokartentry", "large", "x.ogg").skidSfxId, "skid", "unregistered custom")
 		-- unknown (add-on) karts and explicit none
 		assertEqual(KartAudioProfile.forKart("addon_something").engineSfxId, "engine_large", "add-on default")
 		assertEqual(KartAudioProfile.forKart(nil).engineEnabled, true, "nil kart")
