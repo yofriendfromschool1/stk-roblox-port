@@ -2072,6 +2072,7 @@
       "modelAssetId": "131516166986651",
       "iconAssetId": "87222483661733",
       "status": "published",
+      "republish": true,
       "updatedAt": "2026-12-20T00:16:49Z",
       "meta": {
         "name": "Valley",

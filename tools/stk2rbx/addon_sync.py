@@ -809,8 +809,10 @@ def apply_slope_grip(
 # gogi-kavaro's tube ramp and put a 1.4 m invisible hump at the top of its centre ramp. Each entry says which chunks,
 # given the material's name and its flags.
 # The road and everything it is built into: the start platform's rocks stood 0.7 above the road under the same hulls.
+# Keys are lower case: `split_curved_collision` compares `chunk["material"].lower()`. The rock entry was spelled
+# `stktex_generic_rockA.png` and so never matched, which left the rock as whole chunks (below).
 VALLEY_PRISM_MATERIALS = frozenset(
-    {"stk_road_dirt.jpg", "stktex_generic_rockA.png", "stktex_generic_earth_a.png", "racetrack_grass.jpg"}
+    {"stk_road_dirt.jpg", "stktex_generic_rocka.png", "stktex_generic_earth_a.png", "racetrack_grass.jpg"}
 )
 ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "pipe-arena": lambda key, flags: bool(flags.get("hasGravity")),
@@ -958,7 +960,9 @@ def hole_patch_chunks(
 
 
 # Models whose sheets are wound either way, so prism depth goes downwards rather than against the winding.
-ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro"})
+# valley: its earth strip is partly wound face-down, so its prisms were extruded 0.1 UP and stood over the
+# `zipper_jungle.png` pads, which lie 2 cm above the earth (4 of 6 pads never fired).
+ADDON_PRISM_EXTRUDE_DOWN = frozenset({"gogi-kavaro", "valley"})
 # Boundary walls whose prisms face the inside of the ring they form (collision_prisms.convex_prisms `inward`).
 ADDON_PRISM_FACE_INWARD = frozenset({"baseball-field"})
 # Add-ons whose drivable materials (`has-gravity`) are solid slabs with an end cap at every segment joint. The prism of
