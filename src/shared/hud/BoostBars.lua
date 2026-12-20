@@ -7,22 +7,31 @@
 --   * skid charge  : KartTelemetry.skidTimeSec while skidding.cpp is in SKID_ACCUMULATE_*; tier thresholds are
 --                    KartTuning.skid.timeTillBonus = {1.0 s, 3.0 s} (data/kart_characteristics.xml:L171);
 --   * skid boost   : MaxSpeed "SKIDDING" (tier 1) / "RED_SKIDDING" (tier 2) increase, duration bonusTime
---                    {3.0 s, 4.0 s} (kart_characteristics.xml:L172, skidding.cpp:L556-L559);
---   * nitro        : Nitro tank energy / max (kart.cpp:L2244-L2302) and the NITRO MaxSpeed increase;
+--                    {3.0 s, 4.0 s} (kart_characteristics.xml:L172, skidding.cpp:L556-L559). Each tier drains
+--                    against its own FIXED duration, so the drain speed never depends on how the bar got there;
+--   * nitro        : NOT the tank. It fills while the nitro is burning (Nitro.state.active, kart.cpp:L2244-L2302) and,
+--                    once the burn stops, drains with the exact remaining NITRO MaxSpeed increase (duration + fade-out,
+--                    max_speed.cpp:L216-L218) against the fixed profile reference duration + fadeOutTime;
 --   * zipper       : MaxSpeed "ZIPPER" increase duration (floor zippers, zipper powerup).
+-- Spamming the drift button used to restart the skid drain against its remaining ticks (a shrinking denominator, so
+-- it drained faster); the physics already matches skidding.cpp (a release re-arms the category to its full bonusTime),
+-- only the HUD scale was wrong.
 -- Pure Luau, display only: the server never reads it.
 
 local KartTuning = require("../KartTuning")
 local KartGfxConfig = require("../kart/KartGfxConfig")
+local FixedStep = require("../sim/FixedStep")
 
 export type Rgb = { number }
 
 export type SkidBar = {
-	fraction: number, -- 0..1 displayed fill
-	tier: number, -- 0..2 colour tier (kept through the post-release drain)
-	phase: string, -- "idle" | "charge" | "boost"
-	peakTicks: number, -- boost length (physics ticks) the drain is measured against
-	lastTicks: number,
+	fraction: number, -- 0..1 displayed fill: the larger of the charge and the boost drain
+	tier: number, -- 0..2 colour tier of whichever of the two is displayed
+	phase: string, -- "idle" | "charge" | "boost" (what the displayed fill currently is)
+	charge: number, -- 0..1 live charge (skidTime / 3 s); decays at RELEASE_DRAIN_PER_SEC once the drift ends
+	chargeTier: number,
+	boost: number, -- 0..1 remaining boost over its fixed tier duration
+	boostTier: number,
 }
 
 export type ZipperBar = {
@@ -32,8 +41,8 @@ export type ZipperBar = {
 }
 
 export type NitroBar = {
-	fraction: number,
-	active: boolean, -- burning, or the NITRO speed increase is still running (incl. its fade-out)
+	fraction: number, -- 0 idle; fills while burning; then the remaining speed-boost tail
+	active: boolean, -- fraction > 0
 }
 
 export type State = {
@@ -48,10 +57,9 @@ export type StepInput = {
 	skidTier: number,
 	skidBoostTicksLeft: number, -- MaxSpeed.getSpeedIncreaseTicksLeft(.., "SKIDDING"); -1 when inactive
 	redSkidBoostTicksLeft: number, -- ... "RED_SKIDDING"
-	nitroEnergy: number,
-	nitroMaxEnergy: number,
-	nitroActive: boolean,
-	nitroBoostActive: boolean,
+	nitroActive: boolean, -- Nitro.state.active: burning this frame
+	nitroBoostTicksLeft: number, -- MaxSpeed.getSpeedIncreaseRemainingTicks(.., "NITRO"): duration + fade-out left
+	nitroRefSec: number, -- fixed tail reference: profile.nitro.duration + profile.nitro.fadeOutTime
 	zipperTicksLeft: number, -- ... "ZIPPER"
 }
 
@@ -79,7 +87,6 @@ BoostBars.SKID_COLORS = {
 	[2] = lightRgb(KartGfxConfig.lights.skid2.color),
 } :: { [number]: Rgb }
 BoostBars.NITRO_COLOR_ACTIVE = { 70, 190, 255 }
-BoostBars.NITRO_COLOR_IDLE = { 45, 120, 190 }
 BoostBars.ZIPPER_COLOR = { 70, 230, 170 }
 
 -- Charge fills to the tier 2 threshold; the tier 1 threshold is a marker at this fraction of the track.
@@ -88,10 +95,18 @@ BoostBars.TIER2_SEC = KartTuning.skid.timeTillBonus[2]
 BoostBars.TIER1_MARK = BoostBars.TIER1_SEC / BoostBars.TIER2_SEC
 -- A drift released below tier 1 has no boost; its charge drains to empty at this rate (fraction per second).
 BoostBars.RELEASE_DRAIN_PER_SEC = 4.0
+-- Boost drain references (physics ticks): tier 1 = 3.0 s, tier 2 = 4.0 s (skidding.cpp:L558 time2Ticks(bonus_time)).
+BoostBars.SKID_BOOST_TICKS = {
+	FixedStep.timeToTicks(KartTuning.skid.bonusTime[1]),
+	FixedStep.timeToTicks(KartTuning.skid.bonusTime[2]),
+} :: { number }
+-- Nitro fills at a fixed rate while burning and is full after the committed minimum burn (kart_properties.cpp:L102,
+-- 64 ticks), so every burn starts its tail drain from 1.0 and the tail is then exactly the remaining boost.
+BoostBars.NITRO_BURN_FILL_SEC = KartTuning.nitro.minConsumptionTicks * FixedStep.FIXED_DT
 
 function BoostBars.new(): State
 	return {
-		skid = { fraction = 0, tier = 0, phase = "idle", peakTicks = 0, lastTicks = 0 },
+		skid = { fraction = 0, tier = 0, phase = "idle", charge = 0, chargeTier = 0, boost = 0, boostTier = 0 },
 		nitro = { fraction = 0, active = false },
 		zipper = { fraction = 0, peakTicks = 0, lastTicks = 0 },
 	}
@@ -107,8 +122,9 @@ function BoostBars.isSkidding(skidState: string): boolean
 	return skidState == "SKID_ACCUMULATE_LEFT" or skidState == "SKID_ACCUMULATE_RIGHT"
 end
 
--- Boost drain tracking: a rise in the remaining ticks is a new activation (a fresh zipper, a new release), so the
--- bar jumps to full and the new length becomes the reference; otherwise remaining / reference drains linearly.
+-- Zipper drain tracking (its duration varies per source, so no single fixed length): a rise in the remaining ticks is
+-- a new activation (a fresh hit), so the bar jumps to full and the new length becomes the reference; otherwise
+-- remaining / reference drains linearly.
 local function drain(peak: number, last: number, ticksLeft: number): (number, number, number)
 	if ticksLeft <= 0 then
 		return 0, 0, 0
@@ -120,36 +136,56 @@ local function drain(peak: number, last: number, ticksLeft: number): (number, nu
 end
 
 function BoostBars.step(state: State, dt: number, input: StepInput)
-	-- Skid: charge -> release boost -> empty.
+	local step = math.max(dt, 0)
+
+	-- Skid charge: live while drifting, otherwise a below-tier-1 remnant decays at a fixed rate.
 	local skid = state.skid
-	if BoostBars.isSkidding(input.skidState) then
-		skid.phase = "charge"
-		skid.tier = math.clamp(input.skidTier, 0, 2)
-		skid.fraction = math.clamp(input.skidTimeSec / BoostBars.TIER2_SEC, 0, 1)
-		skid.peakTicks, skid.lastTicks = 0, 0
+	local skidding = BoostBars.isSkidding(input.skidState)
+	if skidding then
+		skid.charge = math.clamp(input.skidTimeSec / BoostBars.TIER2_SEC, 0, 1)
+		skid.chargeTier = math.clamp(input.skidTier, 0, 2)
 	else
-		local ticksLeft, tier = input.skidBoostTicksLeft, 1
-		if input.redSkidBoostTicksLeft > 0 and input.redSkidBoostTicksLeft >= ticksLeft then
-			ticksLeft, tier = input.redSkidBoostTicksLeft, 2
-		end
-		if ticksLeft > 0 then
-			skid.phase = "boost"
-			skid.tier = tier
-			skid.fraction, skid.peakTicks, skid.lastTicks = drain(skid.peakTicks, skid.lastTicks, ticksLeft)
-		else
-			skid.phase = "idle"
-			skid.peakTicks, skid.lastTicks = 0, 0
-			skid.fraction = math.max(0, skid.fraction - BoostBars.RELEASE_DRAIN_PER_SEC * math.max(dt, 0))
-			if skid.fraction <= 0 then
-				skid.tier = 0
-			end
+		skid.charge = math.max(0, skid.charge - BoostBars.RELEASE_DRAIN_PER_SEC * step)
+		if skid.charge <= 0 then
+			skid.chargeTier = 0
 		end
 	end
 
-	-- Nitro: the tank (fills on bottle pickup, drains while burning); brighter while the boost is running.
+	-- Skid boost: remaining ticks over the tier's fixed duration. Independent of the charge, so a new drift (or a
+	-- tap below tier 1) neither restarts nor speeds it up.
+	local ticksLeft, boostTier = input.skidBoostTicksLeft, 1
+	if input.redSkidBoostTicksLeft > 0 and input.redSkidBoostTicksLeft >= ticksLeft then
+		ticksLeft, boostTier = input.redSkidBoostTicksLeft, 2
+	end
+	if ticksLeft > 0 then
+		skid.boost = math.clamp(ticksLeft / BoostBars.SKID_BOOST_TICKS[boostTier], 0, 1)
+		skid.boostTier = boostTier
+	else
+		skid.boost, skid.boostTier = 0, 0
+	end
+
+	-- The bar shows the larger of the two: an active boost keeps draining until a new charge passes it.
+	if skid.boost > 0 and skid.boost >= skid.charge then
+		skid.fraction, skid.tier, skid.phase = skid.boost, skid.boostTier, "boost"
+	elseif skid.charge > 0 then
+		skid.fraction, skid.tier = skid.charge, skid.chargeTier
+		skid.phase = if skidding then "charge" else "idle"
+	else
+		skid.fraction, skid.tier, skid.phase = 0, 0, "idle"
+	end
+
+	-- Nitro: empty when idle, fills while burning, then follows the remaining speed boost over a fixed reference.
 	local nitro = state.nitro
-	nitro.fraction = if input.nitroMaxEnergy > 0 then math.clamp(input.nitroEnergy / input.nitroMaxEnergy, 0, 1) else 0
-	nitro.active = input.nitroActive or input.nitroBoostActive
+	if input.nitroActive then
+		nitro.fraction = math.min(1, nitro.fraction + step / BoostBars.NITRO_BURN_FILL_SEC)
+	else
+		-- Not burning: exactly the remaining speed boost (0 when idle) over the fixed reference, never a function of
+		-- where the fill stopped, so the drain speed is the same for every burn.
+		nitro.fraction = if input.nitroRefSec > 0
+			then math.clamp(FixedStep.ticksToTime(input.nitroBoostTicksLeft) / input.nitroRefSec, 0, 1)
+			else 0
+	end
+	nitro.active = nitro.fraction > 0
 
 	-- Zipper: full on activation, then the remaining boost duration.
 	local zipper = state.zipper
@@ -174,7 +210,7 @@ function BoostBars.rows(state: State): { Row }
 			key = "nitro",
 			label = BoostBars.ROW_LABELS.nitro,
 			fraction = state.nitro.fraction,
-			color = if state.nitro.active then BoostBars.NITRO_COLOR_ACTIVE else BoostBars.NITRO_COLOR_IDLE,
+			color = BoostBars.NITRO_COLOR_ACTIVE,
 			active = state.nitro.active,
 		},
 		{

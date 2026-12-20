@@ -264,6 +264,16 @@ function MaxSpeed.getSpeedIncreaseTicksLeft(state: MaxSpeedState, category: Spee
 	return entry.durationTicks
 end
 
+-- OpenKart HUD helper (no STK counterpart): ticks until the increase is completely gone, i.e. the remaining duration
+-- plus the whole fade-out while the duration still runs, then the fade-out left. 0 when inactive.
+function MaxSpeed.getSpeedIncreaseRemainingTicks(state: MaxSpeedState, category: SpeedIncreaseCategory): number
+	local entry = state.increases[category]
+	if entry == nil or not entry.active then
+		return 0
+	end
+	return math.max(0, entry.durationTicks + entry.fadeOutTicks)
+end
+
 function MaxSpeed.isSpeedIncreaseActive(state: MaxSpeedState, category: SpeedIncreaseCategory): boolean
 	local entry = state.increases[category]
 	return entry ~= nil and entry.active and entry.durationTicks > -entry.fadeOutTicks

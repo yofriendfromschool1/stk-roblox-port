@@ -202,6 +202,7 @@ function HudState.setBasketballs(balls: { RaceHudMath.Point2D })
 end
 
 -- Advances the local kart's skid / nitro / zipper bars (BoostBars.lua) from its physics telemetry and boost state.
+-- `nitroRefSec` is the fixed nitro tail reference (profile.nitro.duration + fadeOutTime).
 -- `preRace` (intro, ready, set) empties them so each race starts clean. Paused or finished frames feed the same
 -- physics state, so the bars simply hold still.
 function HudState.stepBoostBars(
@@ -211,8 +212,7 @@ function HudState.stepBoostBars(
 	skidTier: number,
 	skidTimeSec: number,
 	nitroActive: boolean,
-	nitroEnergy: number,
-	nitroMaxEnergy: number,
+	nitroRefSec: number,
 	maxSpeedState: MaxSpeed.MaxSpeedState
 )
 	local bars = currentState.boostBars :: BoostBars.State
@@ -226,10 +226,9 @@ function HudState.stepBoostBars(
 		skidTier = skidTier,
 		skidBoostTicksLeft = MaxSpeed.getSpeedIncreaseTicksLeft(maxSpeedState, "SKIDDING"),
 		redSkidBoostTicksLeft = MaxSpeed.getSpeedIncreaseTicksLeft(maxSpeedState, "RED_SKIDDING"),
-		nitroEnergy = nitroEnergy,
-		nitroMaxEnergy = nitroMaxEnergy,
 		nitroActive = nitroActive,
-		nitroBoostActive = MaxSpeed.isSpeedIncreaseActive(maxSpeedState, "NITRO"),
+		nitroBoostTicksLeft = MaxSpeed.getSpeedIncreaseRemainingTicks(maxSpeedState, "NITRO"),
+		nitroRefSec = nitroRefSec,
 		zipperTicksLeft = MaxSpeed.getSpeedIncreaseTicksLeft(maxSpeedState, "ZIPPER"),
 	})
 end

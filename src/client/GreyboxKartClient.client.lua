@@ -2476,8 +2476,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			tel.skidTier,
 			tel.skidTimeSec,
 			tel.nitroActive,
-			interpNitroEnergy,
-			profile.nitro.max,
+			profile.nitro.duration + profile.nitro.fadeOutTime,
 			localState.maxSpeedState
 		)
 	end
