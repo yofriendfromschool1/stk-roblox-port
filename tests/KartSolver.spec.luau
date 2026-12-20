@@ -1416,6 +1416,30 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
+		name = "airborne chassis embedded in a ceiling (embedded last-safe pose) escapes and falls instead of freezing",
+		fn = function()
+			-- Everything above y = 10 is solid (a tube ceiling). The kart starts with its centre inside it, so lastSafePos overlaps too: the old guard
+			-- adopted that pose forever and cancelled gravity (four-paths tube freeze, Wave 10).
+			local slabWorld: WorldQuery = {
+				raycast = function(): RayHit?
+					return nil
+				end,
+				sweepChassis = nil,
+				checkChassisOverlap = function(center: Vec3, _rot: Quat, halfExtents: Vec3): boolean
+					return (center.y + halfExtents.y) > 10.0
+				end,
+			}
+			local profile = KartTuning.buildProfile("medium", "best")
+			local state = KartSolver.createState(profile, { x = 0, y = 10.9, z = 0 }, 0)
+			local idle: KartInput = { accel = 0, brake = false, steer = 0, drift = false }
+			for _ = 1, 400 do
+				KartSolver.step(state, idle, slabWorld, FixedStep.FIXED_DT)
+			end
+			assert(state.pos.y < 9.5, string.format("kart still pinned in the ceiling: y=%.3f", state.pos.y))
+			assert(state.linVel.y < -1.0, string.format("gravity was cancelled: vy=%.3f", state.linVel.y))
+		end,
+	},
+	{
 		name = "track zipper material triggers ZIPPER speed boost, enforces minSpeed, and clears off-road slowdown",
 		fn = function()
 			SurfaceMaterials.register("test_zipper", {

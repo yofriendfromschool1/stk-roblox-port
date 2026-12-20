@@ -2761,6 +2761,9 @@ function GreyboxKartServer.start()
 					lap = st.race.lap,
 					nextCheckpoint = st.race.nextCheckpoint,
 					trackId = activeTrack.trackId,
+					stuckTicks = st.stuckTicks,
+					linVel = { st.linVel.x, st.linVel.y, st.linVel.z },
+					lastSafePos = { st.lastSafePos.x, st.lastSafePos.y, st.lastSafePos.z },
 				}
 			elseif op == "getWheelContacts" and firstEntry ~= nil then
 				-- Studio audit: per-wheel ray contact (normal, point, distance, material) and the chassis up vector, for

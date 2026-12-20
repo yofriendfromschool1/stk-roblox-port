@@ -414,6 +414,12 @@ KartTuning.collision = {
 	-- along the ground normal in steps of this size, up to maxSteps, instead of freezing the kart (see stuck guard).
 	stuckLiftStepM = 0.03,
 	stuckLiftMaxSteps = 8,
+	-- OpenKart-only (docs/divergences.md): an airborne chassis embedded in a wall or ceiling whose "last safe" pose is embedded
+	-- too (rolled off a tube wall, caught between two prisms) is pushed out along the shortest of the world / chassis axes in
+	-- steps of this size, up to maxSteps (~2 m), instead of being pinned with its fall cancelled. Bullet's contact solver
+	-- depenetrates on its own, so upstream never freezes there.
+	embedEscapeStepM = 0.05,
+	embedEscapeMaxSteps = 40,
 	restContactBounceVel = 2.0, -- m/s normal-speed threshold below which wall contact has 0 restitution
 	-- Kart-kart collision impulse constants (src/physics/physics.cpp:L438-L558, data/stk_config.xml:L479)
 	kartImpulse = 3000.0, -- N, collision="3000" (data/stk_config.xml:L479)

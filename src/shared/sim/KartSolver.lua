@@ -2001,6 +2001,41 @@ local function liftOutAlongNormal(state: KartState, worldQuery: WorldQuery, half
 	return false
 end
 
+-- Pushes an embedded chassis out along the shortest of ±world-up and ±chassis axes (see KartTuning.collision.embedEscape*).
+-- Returns true when a free pose was found and applied; velocity keeps its component along the push (gravity then acts).
+local function escapeEmbeddedChassis(state: KartState, worldQuery: WorldQuery, halfExtents: Vec3): boolean
+	local overlapFn = worldQuery.checkChassisOverlap
+	if overlapFn == nil then
+		return false
+	end
+	local colCfg = KartTuning.collision
+	local right, up, fwd = Math3D.quatBasis(state.rot)
+	local dirs: { Vec3 } = {
+		{ x = 0, y = -1, z = 0 },
+		{ x = 0, y = 1, z = 0 },
+		Math3D.scale(up, -1.0),
+		up,
+		right,
+		Math3D.scale(right, -1.0),
+		fwd,
+		Math3D.scale(fwd, -1.0),
+	}
+	for i = 1, colCfg.embedEscapeMaxSteps do
+		for _, dir in dirs do
+			local moved = Math3D.add(state.pos, Math3D.scale(dir, colCfg.embedEscapeStepM * i))
+			if not overlapFn(computeBoxCenter(moved, state.rot, halfExtents), state.rot, halfExtents) then
+				state.pos = moved
+				local vn = Math3D.dot(state.linVel, dir)
+				if vn < 0.0 then
+					state.linVel = Math3D.sub(state.linVel, Math3D.scale(dir, vn))
+				end
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function liftOutOfSurface(state: KartState, worldQuery: WorldQuery)
 	local cfg = TrackObjectTuning.cannon
 	local origin: Vec3 = { x = state.pos.x, y = state.pos.y + cfg.LANDING_PROBE_UP_M, z = state.pos.z }
@@ -2760,6 +2795,9 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 				halfExtents
 			)
 			if state.stuckTicks >= STUCK_ESCAPE_TICKS and lastSafeOverlaps then
+				if numGrounded == 0 then
+					escapeEmbeddedChassis(state, worldQuery, halfExtents)
+				end
 				state.lastSafePos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
 				state.lastSafeRot = { w = state.rot.w, x = state.rot.x, y = state.rot.y, z = state.rot.z }
 				state.stuckTicks = 0
