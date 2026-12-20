@@ -1073,6 +1073,22 @@
       }
     },
     {
+      "addonId": "addon_indoor_soccer",
+      "upstreamId": "indoor-soccer",
+      "type": "soccer",
+      "revision": 1,
+      "modelAssetId": "131552131351016",
+      "iconAssetId": "118988850858629",
+      "status": "published",
+      "updatedAt": "2026-12-20T08:52:29Z",
+      "meta": {
+        "name": "Indoor Soccer",
+        "designer": "Dernis",
+        "license": "CC-BY-SA-3.0",
+        "description": "Small enclosed soccer field.\r\nReupload of my first addon"
+      }
+    },
+    {
       "addonId": "addon_island_soccer",
       "upstreamId": "island-soccer",
       "type": "soccer",
@@ -1473,6 +1489,22 @@
       }
     },
     {
+      "addonId": "addon_negative_tux",
+      "upstreamId": "negative-tux",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "100411189184425",
+      "iconAssetId": "70887991003359",
+      "status": "published",
+      "updatedAt": "2026-12-20T08:50:14Z",
+      "meta": {
+        "name": "Negative Tux",
+        "designer": "stkdg8 & J. Schönbächler",
+        "license": "CC-BY-SA-3.0 + GPL-2.0",
+        "description": "just tux with inverted colours"
+      }
+    },
+    {
       "addonId": "addon_negative_xue",
       "upstreamId": "negative-xue",
       "type": "kart",
@@ -1553,6 +1585,22 @@
       }
     },
     {
+      "addonId": "addon_old_nolok",
+      "upstreamId": "old-nolok",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "73136827513426",
+      "iconAssetId": "132785160320360",
+      "status": "published",
+      "updatedAt": "2026-12-20T08:50:44Z",
+      "meta": {
+        "name": "Old Nolok",
+        "designer": "Typhon306",
+        "license": "GPL",
+        "description": "Fixed the small lag at the end of the winning animation, added colorization"
+      }
+    },
+    {
       "addonId": "addon_old_wilber",
       "upstreamId": "old-wilber",
       "type": "kart",
@@ -1566,6 +1614,22 @@
         "designer": "Tob & Frederico de Oliveira",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_ottomobile",
+      "upstreamId": "ottomobile",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "118058838144041",
+      "iconAssetId": "75615195662728",
+      "status": "published",
+      "updatedAt": "2026-12-20T08:51:07Z",
+      "meta": {
+        "name": "Ottomobile",
+        "designer": "kimden",
+        "license": "CC-BY-4.0",
+        "description": "simple kart inspired by /installaddon ottoscuro. v2: i forgot shadow.png in v1\r\n\r\nsubscribe https://www.youtube.com/@kimdenstk"
       }
     },
     {
@@ -1630,6 +1694,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "V4: complete rework (except for the mountain on the loop)"
+      }
+    },
+    {
+      "addonId": "addon_racehicle",
+      "upstreamId": "racehicle",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "137070657404162",
+      "iconAssetId": "136219093291222",
+      "status": "published",
+      "updatedAt": "2026-12-20T08:51:38Z",
+      "meta": {
+        "name": "Racehicle",
+        "designer": "Hand Of Justice",
+        "license": "GPL",
+        "description": "Made to be the cross-country, racing vehicle."
       }
     },
     {
@@ -2113,6 +2193,22 @@
       }
     },
     {
+      "addonId": "addon_tutorial_truck",
+      "upstreamId": "tutorial-truck",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "118001682361759",
+      "iconAssetId": "112778078011908",
+      "status": "published",
+      "updatedAt": "2026-12-20T08:52:09Z",
+      "meta": {
+        "name": "Tutorial Truck",
+        "designer": "J.Y.Amihud",
+        "license": "CC-BY-SA-3.0 + GPL-2.0+",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_u",
       "upstreamId": "u",
       "type": "soccer",
@@ -2238,6 +2334,22 @@
         "designer": "Nolan Lamark",
         "license": "CC-BY-SA-3.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_vivid_vacuum",
+      "upstreamId": "vivid-vacuum",
+      "type": "soccer",
+      "revision": 2,
+      "modelAssetId": "111668713948601",
+      "iconAssetId": "87960741305954",
+      "status": "published",
+      "updatedAt": "2026-12-20T08:53:41Z",
+      "meta": {
+        "name": "Vivid Vacuum",
+        "designer": "GumballForAPenny",
+        "license": "CC-BY-SA-3.0 + CC-BY-SA-4.0 + MIT + CC-BY",
+        "description": "Is this a parody of Tron, or Spaceballs? The world may never know...\r\n\r\n(Soccer Arena. If everything is blurry, lower blur level to 1)"
       }
     },
     {

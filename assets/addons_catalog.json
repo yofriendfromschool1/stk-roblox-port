@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T08:42:03Z",
+  "updatedAt": "2026-12-20T08:53:41Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -652,6 +652,17 @@
       "description": "Mr. IceBlock is back with a new look! This version has been rebuilt from the ground up and is compatable with team colors!"
     },
     {
+      "id": "addon_negative_tux",
+      "type": "kart",
+      "name": "Negative Tux",
+      "designer": "stkdg8 & J. Schönbächler",
+      "license": "CC-BY-SA-3.0 + GPL-2.0",
+      "revision": 1,
+      "modelAssetId": "100411189184425",
+      "iconAssetId": "70887991003359",
+      "description": "just tux with inverted colours"
+    },
+    {
       "id": "addon_negative_xue",
       "type": "kart",
       "name": "Negative Xue",
@@ -674,6 +685,17 @@
       "description": "this is a free model,i'm not the creator of the \"car armature\".I just transformed it a bit to make it becoming a kart playable in STK"
     },
     {
+      "id": "addon_old_nolok",
+      "type": "kart",
+      "name": "Old Nolok",
+      "designer": "Typhon306",
+      "license": "GPL",
+      "revision": 2,
+      "modelAssetId": "73136827513426",
+      "iconAssetId": "132785160320360",
+      "description": "Fixed the small lag at the end of the winning animation, added colorization"
+    },
+    {
       "id": "addon_old_wilber",
       "type": "kart",
       "name": "Old Wilber",
@@ -682,6 +704,17 @@
       "revision": 1,
       "modelAssetId": "117584892404731",
       "iconAssetId": "78357461407672",
+      "description": ""
+    },
+    {
+      "id": "addon_ottomobile",
+      "type": "kart",
+      "name": "Ottomobile",
+      "designer": "kimden",
+      "license": "CC-BY-4.0",
+      "revision": 2,
+      "modelAssetId": "118058838144041",
+      "iconAssetId": "75615195662728",
       "description": ""
     },
     {
@@ -705,6 +738,17 @@
       "modelAssetId": "95350655242917",
       "iconAssetId": "133799904962935",
       "description": "A kart addon for SuperTuxKart created by totallytoasted54 modified by SJH 111"
+    },
+    {
+      "id": "addon_racehicle",
+      "type": "kart",
+      "name": "Racehicle",
+      "designer": "Hand Of Justice",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "137070657404162",
+      "iconAssetId": "136219093291222",
+      "description": "Made to be the cross-country, racing vehicle."
     },
     {
       "id": "addon_red_face",
@@ -804,6 +848,17 @@
       "modelAssetId": "95241114847338",
       "iconAssetId": "102558335168052",
       "description": "Ever wanted to play as a big black hole? Now you can. Keep in mind that it is big. Might not work so well on some tracks."
+    },
+    {
+      "id": "addon_tutorial_truck",
+      "type": "kart",
+      "name": "Tutorial Truck",
+      "designer": "J.Y.Amihud",
+      "license": "CC-BY-SA-3.0 + GPL-2.0+",
+      "revision": 1,
+      "modelAssetId": "118001682361759",
+      "iconAssetId": "112778078011908",
+      "description": ""
     },
     {
       "id": "addon_violinist_fox",
@@ -982,6 +1037,17 @@
       "description": ""
     },
     {
+      "id": "addon_indoor_soccer",
+      "type": "soccer",
+      "name": "Indoor Soccer",
+      "designer": "Dernis",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "131552131351016",
+      "iconAssetId": "118988850858629",
+      "description": "Small enclosed soccer field.\r\nReupload of my first addon"
+    },
+    {
       "id": "addon_island_soccer",
       "type": "soccer",
       "name": "Island Soccer",
@@ -1068,6 +1134,17 @@
       "modelAssetId": "77995159992375",
       "iconAssetId": "99549216428431",
       "description": "a U shaped football field & battle arena"
+    },
+    {
+      "id": "addon_vivid_vacuum",
+      "type": "soccer",
+      "name": "Vivid Vacuum",
+      "designer": "GumballForAPenny",
+      "license": "CC-BY-SA-3.0 + CC-BY-SA-4.0 + MIT + CC-BY",
+      "revision": 2,
+      "modelAssetId": "111668713948601",
+      "iconAssetId": "87960741305954",
+      "description": "Is this a parody of Tron, or Spaceballs? The world may never know...\r\n\r\n(Soccer Arena. If everything is blurry, lower blur level to 1)"
     },
     {
       "id": "addon_wood_ramp_soccer_1",
