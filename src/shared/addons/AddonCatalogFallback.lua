@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-20T03:00:59Z",
+	updatedAt = "2026-12-20T06:48:12Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -1500,7 +1500,7 @@ return {
 			designer = "Matthou & Dj-Helium",
 			license = "CC0 + CC-BY-SA-3.0",
 			modelAssetId = "131516166986651",
-			iconAssetId = "87222483661733",
+			iconAssetId = "101125873234551",
 			description = "a calm valley with a beautiful waterfall",
 			revision = 1,
 		},
