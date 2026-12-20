@@ -742,15 +742,14 @@
       "type": "track",
       "revision": 4,
       "modelAssetId": "104255379961477",
-      "iconAssetId": "97737495059412",
+      "iconAssetId": "118413177577153",
       "status": "published",
-      "republish": true,
-      "updatedAt": "2026-12-19T23:49:28Z",
+      "updatedAt": "2026-12-20T00:14:37Z",
       "meta": {
         "name": "Four Paths",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
-        "description": "Follow the numbers in the cubes on top of each road for lap count v4: track completely reworked"
+        "description": "Follow the numbers in the cubes on top of each road for lap count\r\nv4: track completely reworked"
       }
     },
     {
@@ -2071,10 +2070,9 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "131516166986651",
-      "iconAssetId": "116385003554784",
+      "iconAssetId": "87222483661733",
       "status": "published",
-      "republish": true,
-      "updatedAt": "2026-12-19T23:10:21Z",
+      "updatedAt": "2026-12-20T00:16:49Z",
       "meta": {
         "name": "Valley",
         "designer": "Matthou & Dj-Helium",

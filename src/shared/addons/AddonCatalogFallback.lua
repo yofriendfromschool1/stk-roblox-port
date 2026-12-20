@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-19T23:49:28Z",
+	updatedAt = "2026-12-20T00:16:49Z",
 	addons = {
 		{
 			id = "addon_battle_island_redesign",
@@ -1148,8 +1148,8 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "104255379961477",
-			iconAssetId = "97737495059412",
-			description = "Follow the numbers in the cubes on top of each road for lap count v4: track completely reworked",
+			iconAssetId = "118413177577153",
+			description = "Follow the numbers in the cubes on top of each road for lap count\r\nv4: track completely reworked",
 			revision = 4,
 		},
 		{
@@ -1500,7 +1500,7 @@ return {
 			designer = "Matthou & Dj-Helium",
 			license = "CC0 + CC-BY-SA-3.0",
 			modelAssetId = "131516166986651",
-			iconAssetId = "116385003554784",
+			iconAssetId = "87222483661733",
 			description = "a calm valley with a beautiful waterfall",
 			revision = 1,
 		},
