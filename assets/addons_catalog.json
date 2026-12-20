@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T06:48:12Z",
+  "updatedAt": "2026-12-20T08:42:03Z",
   "addons": [
     {
       "id": "addon_battle_island_redesign",
@@ -421,6 +421,61 @@
       "description": "Carrot in a carrot."
     },
     {
+      "id": "addon_cz45_cyber_cycle",
+      "type": "kart",
+      "name": "cz45-Cyber Cycle",
+      "designer": "CannerZ45",
+      "license": "GPL-3.0",
+      "revision": 1,
+      "modelAssetId": "121218005959137",
+      "iconAssetId": "132922891282343",
+      "description": "Low-poly futuristic motorcycle. Fit for night races."
+    },
+    {
+      "id": "addon_cz45_desert_buggy",
+      "type": "kart",
+      "name": "cz45-Desert Buggy",
+      "designer": "CannerZ45",
+      "license": "GPL-3.0",
+      "revision": 2,
+      "modelAssetId": "80689081056054",
+      "iconAssetId": "99206245899757",
+      "description": "An off-road vehicle."
+    },
+    {
+      "id": "addon_cz45_loaf_bread",
+      "type": "kart",
+      "name": "cz45-Loaf Bread",
+      "designer": "CannerZ45",
+      "license": "GPL-3.0",
+      "revision": 2,
+      "modelAssetId": "87104043854638",
+      "iconAssetId": "72461229219962",
+      "description": "A sentient loaf of bread. Never stale, never edible, decent performance on the road."
+    },
+    {
+      "id": "addon_cz45_piwi_copper",
+      "type": "kart",
+      "name": "cz45-Piwi Copper",
+      "designer": "CannerZ45",
+      "license": "GPL-3.0",
+      "revision": 1,
+      "modelAssetId": "73593947051277",
+      "iconAssetId": "103929396265983",
+      "description": "A standard microcar, modified  and refitted for all-terrain, high-contact racing."
+    },
+    {
+      "id": "addon_cz45_ursa_driver",
+      "type": "kart",
+      "name": "cz45-Ursa Driver",
+      "designer": "CannerZ45",
+      "license": "GPL-3.0",
+      "revision": 2,
+      "modelAssetId": "128987462247109",
+      "iconAssetId": "105000714221411",
+      "description": "A racing bear. Aspiring newcomer. Has a lighter-fur, distant-relative racing in a more mainstream circuit."
+    },
+    {
       "id": "addon_dan_s_man",
       "type": "kart",
       "name": "Dan S. Man",
@@ -443,6 +498,17 @@
       "description": ""
     },
     {
+      "id": "addon_domino",
+      "type": "kart",
+      "name": "Domino",
+      "designer": "NinjaNeb",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "86362829832211",
+      "iconAssetId": "110283115843908",
+      "description": "A simple domino shaped kart.\r\n\r\nI made this kart pretty much for the sole purpose of practicing using Blender."
+    },
+    {
       "id": "addon_earthglider",
       "type": "kart",
       "name": "earthglider",
@@ -452,6 +518,17 @@
       "modelAssetId": "86797482113988",
       "iconAssetId": "119605714932016",
       "description": ""
+    },
+    {
+      "id": "addon_fire_tux",
+      "type": "kart",
+      "name": "Fire Tux",
+      "designer": "Marcel Therrien & J. Schönbächler",
+      "license": "CC-BY-SA-3.0 + GPL-2.0",
+      "revision": 3,
+      "modelAssetId": "100036453640659",
+      "iconAssetId": "108445782938384",
+      "description": "A small texture edit that turns Tux into Fire Tux from the legacy versions of Supertux. Comes with flame decals and a colorable kart"
     },
     {
       "id": "addon_formula_car",
@@ -1123,6 +1200,17 @@
       "modelAssetId": "118795999239855",
       "iconAssetId": "139396072549697",
       "description": "An ancient settlement long abandoned. But the uneven, winding dirt road still attracts audacious drivers to this day."
+    },
+    {
+      "id": "addon_cz45_skhaiway",
+      "type": "track",
+      "name": "cz45-SkhaiWay",
+      "designer": "CannerZ45",
+      "license": "GPL-3.0",
+      "revision": 1,
+      "modelAssetId": "110644514123199",
+      "iconAssetId": "88036932129682",
+      "description": "A neon-lit, urban track, has alot of tight turns. Great place to learn to skid effectively, and with precision."
     },
     {
       "id": "addon_extreme_run",
