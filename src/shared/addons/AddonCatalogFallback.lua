@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-21T20:04:08Z",
+	updatedAt = "2026-12-21T21:35:57Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -1467,7 +1467,7 @@ return {
 			designer = "J.Y.Amihud",
 			license = "CC-BY-SA-3.0 or GPL-2.0-or-later",
 			modelAssetId = "89523287423495",
-			iconAssetId = "72765841034085",
+			iconAssetId = "125390620850612",
 			description = "When a pun is intended.",
 			revision = 1,
 		},
@@ -1478,7 +1478,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "135261159870776",
-			iconAssetId = "129811401655235",
+			iconAssetId = "130255488694504",
 			description = "Colorful racetrack around colorful parallelepipeds",
 			revision = 1,
 		},
@@ -1632,7 +1632,7 @@ return {
 			designer = "P1ngvin & skindoormimiz",
 			license = "CC-BY-SA-3.0 + CC0",
 			modelAssetId = "92958389003278",
-			iconAssetId = "112339941638039",
+			iconAssetId = "81495518876842",
 			description = "The track was created based on the idea of the Mesa Party track by skindoormimiz",
 			revision = 1,
 		},
@@ -1676,7 +1676,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0",
 			modelAssetId = "80877576391165",
-			iconAssetId = "126071887176891",
+			iconAssetId = "125354842070252",
 			description = "",
 			revision = 2,
 		},

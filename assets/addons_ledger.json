@@ -710,16 +710,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "89523287423495",
-      "iconAssetId": "72765841034085",
+      "iconAssetId": "125390620850612",
       "status": "published",
-      "updatedAt": "2026-12-21T19:59:30Z",
+      "updatedAt": "2026-12-21T21:31:51Z",
       "meta": {
         "name": "Circuit Board",
         "designer": "J.Y.Amihud",
         "license": "CC-BY-SA-3.0 or GPL-2.0-or-later",
         "description": "When a pun is intended."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_color_road",
@@ -727,16 +726,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "135261159870776",
-      "iconAssetId": "129811401655235",
+      "iconAssetId": "130255488694504",
       "status": "published",
-      "updatedAt": "2026-12-21T20:00:32Z",
+      "updatedAt": "2026-12-21T21:32:53Z",
       "meta": {
         "name": "Color Road",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Colorful racetrack around colorful parallelepipeds"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_cz45_cyber_cycle",
@@ -1560,16 +1558,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "92958389003278",
-      "iconAssetId": "112339941638039",
+      "iconAssetId": "81495518876842",
       "status": "published",
-      "updatedAt": "2026-12-21T16:16:18Z",
+      "updatedAt": "2026-12-21T21:35:22Z",
       "meta": {
         "name": "Mesa Canyon",
         "designer": "P1ngvin & skindoormimiz",
         "license": "CC-BY-SA-3.0 + CC0",
         "description": "The track was created based on the idea of the Mesa Party track by skindoormimiz"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_metal_chaos",
@@ -1721,16 +1718,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "80877576391165",
-      "iconAssetId": "126071887176891",
+      "iconAssetId": "125354842070252",
       "status": "published",
-      "updatedAt": "2026-12-21T16:21:40Z",
+      "updatedAt": "2026-12-21T21:35:57Z",
       "meta": {
         "name": "Nasty Void",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_negative_land",
