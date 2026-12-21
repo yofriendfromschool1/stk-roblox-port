@@ -22,6 +22,10 @@ export type Node = {
 	upper: Vec3, -- (p2 + p3) / 2, arena_node.cpp:L28
 	minH: number,
 	maxH: number,
+	minX: number, -- xz bounding box of the four corners (a cheap reject before the exact quad test)
+	maxX: number,
+	minZ: number,
+	maxZ: number,
 	adjacents: { number },
 }
 
@@ -61,6 +65,8 @@ ArenaGraph.UNKNOWN_DISTANCE = 99999
 -- arena_graph.cpp:L346 try_count: only the 8 nearest nodes are saved
 local NEARBY_COUNT = 8
 local NO_PARENT = -1
+-- slack on the bounding-box reject in findRoadSector (metres)
+local BOX_MARGIN = 1e-4
 
 -- ===== Min-heap (Dijkstra / A*) =====
 type Heap = { keys: { number }, vals: { number }, size: number }
@@ -147,6 +153,10 @@ function ArenaGraph.new(nav: SimNavmesh): Graph
 			upper = { x = 0.5 * (p[3].x + p[4].x), y = 0.5 * (p[3].y + p[4].y), z = 0.5 * (p[3].z + p[4].z) },
 			minH = math.min(p[1].y, p[2].y, p[3].y, p[4].y),
 			maxH = math.max(p[1].y, p[2].y, p[3].y, p[4].y),
+			minX = math.min(p[1].x, p[2].x, p[3].x, p[4].x),
+			maxX = math.max(p[1].x, p[2].x, p[3].x, p[4].x),
+			minZ = math.min(p[1].z, p[2].z, p[3].z, p[4].z),
+			maxZ = math.max(p[1].z, p[2].z, p[3].z, p[4].z),
 			adjacents = nav.adjacents[i] or {},
 		}
 	end
@@ -214,11 +224,23 @@ function ArenaGraph.findRoadSector(
 		end
 		return nil
 	end
+	-- Whole-graph scan (a kart off the mesh, a ball in the goal mouth, the first query for a kart). A point inside a
+	-- quad is inside its xz bounding box, so the box rejects most quads without the four side-of-line products;
+	-- the margin keeps boundary points that floating point puts a hair outside the box.
 	local count = graph.count
+	local nodes = graph.nodes
+	local px, pz = pos.x, pos.z
 	local idx = current or 0
 	for _ = 1, count do
 		idx = if idx < count then idx + 1 else 1
-		if ArenaGraph.pointInside(graph, idx, pos, ignore) then
+		local n = nodes[idx]
+		if
+			px >= n.minX - BOX_MARGIN
+			and px <= n.maxX + BOX_MARGIN
+			and pz >= n.minZ - BOX_MARGIN
+			and pz <= n.maxZ + BOX_MARGIN
+			and ArenaGraph.pointInside(graph, idx, pos, ignore)
+		then
 			return idx
 		end
 	end

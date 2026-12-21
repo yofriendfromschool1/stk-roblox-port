@@ -54,6 +54,10 @@ export type KartAI = {
 	memory: SoccerAI.AIMemory,
 }
 
+-- findRoadSector is a pure function of the position: every AI asks for every kart's quad each tick, so the answer is
+-- remembered per kart and reused while the kart has not moved (a kart that has is looked up once more).
+export type KartNodeMemo = { x: number, y: number, z: number, node: number? }
+
 export type Session = {
 	raceType: string,
 	arena: ArenaData.SimArena,
@@ -75,6 +79,7 @@ export type Session = {
 	ais: { [string]: KartAI },
 	frozen: { [string]: { pos: Vec3, rot: Math3D.Quat } },
 	itemNodes: { [number]: number },
+	nodeMemo: { [string]: KartNodeMemo }, -- sid -> navmesh quad last found for that exact position
 	tick: number,
 	rng: number,
 	over: boolean,
@@ -168,6 +173,7 @@ function ArenaSession.new(opts: Options): Session
 		ais = {},
 		frozen = {},
 		itemNodes = {},
+		nodeMemo = {},
 		tick = 0,
 		rng = (opts.seed or 24681357) % 4294967296,
 		over = false,
@@ -336,6 +342,21 @@ local function aliveIds(sess: Session): { string }
 	return out
 end
 
+-- Quad under a kart (vertical ignored), memoised on the exact position. Same result as a direct findRoadSector call.
+local function kartNode(sess: Session, graph: ArenaGraph.Graph, sid: string, pos: Vec3): number?
+	local m = sess.nodeMemo[sid]
+	if m ~= nil and m.x == pos.x and m.y == pos.y and m.z == pos.z then
+		return m.node
+	end
+	local node = ArenaGraph.findRoadSector(graph, pos, nil, nil, true)
+	if m == nil then
+		sess.nodeMemo[sid] = { x = pos.x, y = pos.y, z = pos.z, node = node }
+	else
+		m.x, m.y, m.z, m.node = pos.x, pos.y, pos.z, node
+	end
+	return node
+end
+
 local function dist2(a: Vec3, b: Vec3): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 end
@@ -373,7 +394,7 @@ function ArenaSession.aiInput(
 		local ks = ctx.getState(id)
 		if ks ~= nil then
 			local eliminated = sess.ts ~= nil and sess.ts.eliminated[id] == true
-			local node = ArenaGraph.findRoadSector(graph, ks.pos, nil, nil, true)
+			local node = kartNode(sess, graph, id, ks.pos)
 			table.insert(
 				others,
 				{ id = id, pos = ks.pos, node = node, isHuman = sess.humans[id] == true, eliminated = eliminated }
@@ -396,18 +417,15 @@ function ArenaSession.aiInput(
 		end
 	end
 	if closestKart ~= nil and closestId ~= nil then
+		local closestNode = kartNode(sess, graph, closestId, closestKart.pos)
 		arenaCtx.closest = {
 			pos = closestKart.pos,
-			node = ArenaGraph.findRoadSector(graph, closestKart.pos, nil, nil, true),
+			node = closestNode,
 			invulnerable = closestKart.itemEffect.invulnerableTicks > 0,
 			hasSwatter = closestKart.attachmentType == ItemTuning.ATTACHMENT_SWATTER,
 			squashed = KartSolver.getTelemetry(closestKart).isSquashed,
 			speed = closestKart.speed,
-			distance = ArenaGraph.distance(
-				graph,
-				ai.currentNode,
-				ArenaGraph.findRoadSector(graph, closestKart.pos, nil, nil, true)
-			),
+			distance = ArenaGraph.distance(graph, ai.currentNode, closestNode),
 		}
 	end
 

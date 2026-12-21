@@ -67,12 +67,36 @@ local function touchMode(): string?
 	return if type(mode) == "string" then mode else "steering_wheel"
 end
 
+-- Last value written to each widget, so a frame that changes nothing writes nothing (every write enters the engine).
+type Written = {
+	pillVisible: boolean?,
+	arrowVisible: boolean?,
+	pillKey: string?,
+	arrowX: number?,
+	arrowY: number?,
+	arrowRot: number?,
+}
+local written: { [Widgets]: Written } = setmetatable({}, { __mode = "k" }) :: any
+
+local function setVisible(widget: TextLabel, cache: Written, key: "pillVisible" | "arrowVisible", visible: boolean)
+	if cache[key] ~= visible then
+		cache[key] = visible
+		widget.Visible = visible
+	end
+end
+
 function BallCamHud.step(widgets: Widgets, gui: ScreenGui)
+	local cache = written[widgets]
+	if cache == nil then
+		cache = {}
+		written[widgets] = cache
+	end
+	local last = cache :: Written
 	local camera = Workspace.CurrentCamera
 	local safe = gui.AbsoluteSize
 	if not BallCamState.available() or camera == nil or safe.X <= 0 then
-		widgets.pill.Visible = false
-		widgets.arrow.Visible = false
+		setVisible(widgets.pill, last, "pillVisible", false)
+		setVisible(widgets.arrow, last, "arrowVisible", false)
 		return
 	end
 	local viewport = camera.ViewportSize
@@ -87,9 +111,13 @@ function BallCamHud.step(widgets: Widgets, gui: ScreenGui)
 		minY = row.y + row.height + 6
 	end
 	local rect = RaceHudMath.computeBallCamPillRect(safe.X, rightLimit, minY)
-	widgets.pill.Position = UDim2.fromOffset(rect.x, rect.y)
-	widgets.pill.Size = UDim2.fromOffset(rect.width, rect.height)
-	widgets.pill.Visible = BallCamState.isOn()
+	local pillKey = string.format("%.2f,%.2f,%.2f,%.2f", rect.x, rect.y, rect.width, rect.height)
+	if last.pillKey ~= pillKey then
+		last.pillKey = pillKey
+		widgets.pill.Position = UDim2.fromOffset(rect.x, rect.y)
+		widgets.pill.Size = UDim2.fromOffset(rect.width, rect.height)
+	end
+	setVisible(widgets.pill, last, "pillVisible", BallCamState.isOn())
 
 	local placement: RaceHudMath.BallArrow? = nil
 	local ball = ClientArenaBall.getRenderPose()
@@ -105,10 +133,16 @@ function BallCamHud.step(widgets: Widgets, gui: ScreenGui)
 		)
 	end
 	if placement ~= nil then
-		widgets.arrow.Position = UDim2.fromOffset(placement.x, placement.y)
-		widgets.arrow.Rotation = placement.rotationDeg
+		if last.arrowX ~= placement.x or last.arrowY ~= placement.y then
+			last.arrowX, last.arrowY = placement.x, placement.y
+			widgets.arrow.Position = UDim2.fromOffset(placement.x, placement.y)
+		end
+		if last.arrowRot ~= placement.rotationDeg then
+			last.arrowRot = placement.rotationDeg
+			widgets.arrow.Rotation = placement.rotationDeg
+		end
 	end
-	widgets.arrow.Visible = placement ~= nil
+	setVisible(widgets.arrow, last, "arrowVisible", placement ~= nil)
 end
 
 return BallCamHud

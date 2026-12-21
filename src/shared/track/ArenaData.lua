@@ -6,6 +6,7 @@
 -- Items and eggs follow the same studs -> STK boundary rule (ItemWorld.fromArenaSpec).
 
 local ArenaIndex = require("./arena/ArenaIndex")
+local ArenaNavRegrid = require("./ArenaNavRegrid")
 local ArenaTypes = require("./ArenaTypes")
 local Math3D = require("../sim/Math3D")
 local Units = require("../Units")
@@ -146,7 +147,8 @@ local function convertBall(b: ArenaTypes.Ball): SimBall
 	}
 end
 
-function ArenaData.toSim(data: ArenaTypes.ArenaData): SimArena
+-- `regridSliverNavmesh`: add-on arenas only (ArenaNavRegrid): sliver navmeshes become a grid; the generated official arenas keep upstream's navmesh as is.
+function ArenaData.toSim(data: ArenaTypes.ArenaData, regridSliverNavmesh: boolean?): SimArena
 	local goals: { SimGoal } = {}
 	for _, g in data.goals do
 		table.insert(
@@ -176,7 +178,11 @@ function ArenaData.toSim(data: ArenaTypes.ArenaData): SimArena
 		goals = goals,
 		ball = if data.ball then convertBall(data.ball) else nil,
 		items = items,
-		navmesh = if data.navmesh then convertNavmesh(data.navmesh) else nil,
+		navmesh = if data.navmesh
+			then (if regridSliverNavmesh == true
+				then ArenaNavRegrid.normalize(convertNavmesh(data.navmesh))
+				else convertNavmesh(data.navmesh))
+			else nil,
 		messages = (data :: any).messages,
 	}
 end
@@ -214,11 +220,12 @@ function ArenaData.get(trackId: string): SimArena?
 	if hit ~= nil then
 		return hit
 	end
-	local raw = (ArenaIndex.data :: any)[trackId] or dynamicArenas[trackId]
+	local builtIn = (ArenaIndex.data :: any)[trackId]
+	local raw = builtIn or dynamicArenas[trackId]
 	if raw == nil then
 		return nil
 	end
-	local sim = ArenaData.toSim(raw)
+	local sim = ArenaData.toSim(raw, builtIn == nil)
 	cache[trackId] = sim
 	return sim
 end

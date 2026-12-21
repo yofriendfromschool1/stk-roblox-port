@@ -345,6 +345,10 @@ KartTuning.slipstream = {
 	outsideDecayRate = 3.0, -- src/graphics/slip_stream.cpp:L1088
 	innerTargetScoreBase = 2000.0, -- src/graphics/slip_stream.cpp:L995
 	mainTargetScoreBase = 1000.0, -- src/graphics/slip_stream.cpp:L1008
+	-- OpenKart-only (NOT upstream, docs/divergences.md "Slipstream exit grace + slope allowance"):
+	exitGraceTicks = 6, -- ticks a follower may sit outside every wake before the exit/decay logic runs (50 ms at 120 Hz)
+	slopeToleranceRatio = 0.25, -- extra downward quad-height allowance per metre behind the target (ground karts only)
+	slopeToleranceMaxM = 2.0, -- cap on that allowance (m)
 }
 
 -- Zipper item / pad speed boost (data/kart_characteristics.xml:L249-L250)

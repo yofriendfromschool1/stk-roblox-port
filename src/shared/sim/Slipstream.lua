@@ -36,6 +36,7 @@ export type SlipstreamState = {
 	speedIncreaseDurationTicks: number,
 	inInnerQuad: boolean,
 	inOuterQuad: boolean,
+	graceTicks: number, -- consecutive ticks spent outside every wake while following a target (server-local)
 	mainQuad: Quad2D,
 	innerQuad: Quad2D,
 	outerQuad: Quad2D,
@@ -133,6 +134,7 @@ function Slipstream.new(kartWidth: number, kartLength: number): SlipstreamState
 		speedIncreaseDurationTicks = -1,
 		inInnerQuad = false,
 		inOuterQuad = false,
+		graceTicks = 0,
 		mainQuad = makeInitialQuad(kartWidth, kartLength),
 		innerQuad = makeInitialQuad(kartWidth, kartLength),
 		outerQuad = makeInitialQuad(kartWidth, kartLength),
@@ -152,6 +154,7 @@ function Slipstream.reset(ss: SlipstreamState, kartWidth: number, kartLength: nu
 	ss.speedIncreaseDurationTicks = -1
 	ss.inInnerQuad = false
 	ss.inOuterQuad = false
+	ss.graceTicks = 0
 	ss.mainQuad = makeInitialQuad(kartWidth, kartLength)
 	ss.innerQuad = makeInitialQuad(kartWidth, kartLength)
 	ss.outerQuad = makeInitialQuad(kartWidth, kartLength)
@@ -166,9 +169,10 @@ function Slipstream.inUse(ss: SlipstreamState): boolean
 end
 
 -- Ported from Quad::pointInside (src/tracks/quad.cpp:L115-L143, src/tracks/graph.cpp:L44-L45)
-function Slipstream.pointInsideQuad(q: Quad2D, localPos: Math3D.Vec3): boolean
+-- `minHeight` overrides the lower bound (quadMinHeightTesting) for the slope allowance in stepAll.
+function Slipstream.pointInsideQuad(q: Quad2D, localPos: Math3D.Vec3, minHeight: number?): boolean
 	local cfg = KartTuning.slipstream
-	if localPos.y > cfg.quadMaxHeightTesting or localPos.y < cfg.quadMinHeightTesting then
+	if localPos.y > cfg.quadMaxHeightTesting or localPos.y < (minHeight or cfg.quadMinHeightTesting) then
 		return false
 	end
 	local px = localPos.x
@@ -314,9 +318,11 @@ function Slipstream.stepAll(participants: { Participant }, dt: number, worldTick
 		end
 
 		if p.speed < cfg.minSpeed - consts.collectorMinSpeedMargin then
+			-- slip_stream.cpp:L896-L912: only the mode is cleared; the collected time is kept (the next
+			-- collect restarts it because the mode is NONE) exactly as upstream.
 			ss.mode = "NONE"
 			ss.inZone = false
-			ss.chargeTicks = 0
+			ss.graceTicks = 0
 			ss.inInnerQuad = false
 			ss.inOuterQuad = false
 			continue
@@ -359,15 +365,23 @@ function Slipstream.stepAll(participants: { Participant }, dt: number, worldTick
 				continue
 			end
 
+			-- OpenKart slope allowance: on a crest/dip the follower sits below the target's local plane;
+			-- widen only the lower bound, only while both karts are on the ground.
+			local minHeight: number? = nil
+			if p.isOnGround and target.isOnGround then
+				minHeight = consts.quadMinHeightTesting
+					- math.min(consts.slopeToleranceMaxM, consts.slopeToleranceRatio * math.abs(lc.z))
+			end
+
 			local targetSS = target.slipstream
-			if Slipstream.pointInsideQuad(targetSS.innerQuad, lc) then
+			if Slipstream.pointInsideQuad(targetSS.innerQuad, lc, minHeight) then
 				isInnerSstreaming = true
 				isSstreaming = true
 				targetScores[target.id] = consts.innerTargetScoreBase - deltaSq
 				continue
 			end
 
-			if Slipstream.pointInsideQuad(targetSS.mainQuad, lc) then
+			if Slipstream.pointInsideQuad(targetSS.mainQuad, lc, minHeight) then
 				isSstreaming = true
 				targetScores[target.id] = consts.mainTargetScoreBase - deltaSq
 				continue
@@ -375,40 +389,53 @@ function Slipstream.stepAll(participants: { Participant }, dt: number, worldTick
 				ss.previousTargetId = nil
 			end
 
-			if Slipstream.pointInsideQuad(targetSS.outerQuad, lc) then
+			if Slipstream.pointInsideQuad(targetSS.outerQuad, lc, minHeight) then
 				isOuterSstreaming = true
 				continue
 			end
 		end
 
-		local bestTargetId: number? = nil
-		local bestTargetScore = 0.0
-		for _, target in sorted do
-			local score = targetScores[target.id]
-			if score ~= nil and score > bestTargetScore then
-				bestTargetScore = score
-				bestTargetId = target.id
-			end
+		-- OpenKart exit grace (docs/divergences.md): a follower that was drafting and drops out of every
+		-- wake for a few ticks (collision shove, snapshot-quantised wake, crest) does not lose its target
+		-- or fire the exit boost on the very first miss; the upstream decay below still runs.
+		local inGrace = not isSstreaming
+			and ss.mode == "COLLECT"
+			and ss.currentTargetId ~= nil
+			and ss.graceTicks < consts.exitGraceTicks
+		if inGrace then
+			ss.graceTicks += 1
 		end
 
-		if bestTargetId ~= ss.currentTargetId then
-			ss.previousTargetId = ss.currentTargetId
-			ss.currentTargetId = bestTargetId
-		end
-
-		local prevCleared = (ss.previousTargetId ~= nil and targetScores[ss.previousTargetId :: number] == nil)
-		if Slipstream.isReady(ss, cfg) and (ss.currentTargetId == nil or prevCleared) then
-			local additionalTime = ss.slipstreamTime * cfg.durationFactor
-			if ss.bonusTime <= 0.0 then
-				ss.bonusTime = additionalTime
-			else
-				ss.bonusTime += additionalTime
+		if not inGrace then
+			local bestTargetId: number? = nil
+			local bestTargetScore = 0.0
+			for _, target in sorted do
+				local score = targetScores[target.id]
+				if score ~= nil and score > bestTargetScore then
+					bestTargetScore = score
+					bestTargetId = target.id
+				end
 			end
-			ss.chargeTicks = 0
-			ss.slipstreamTime = 0.0
-			ss.bonusActive = true
-			ss.speedIncreaseDurationTicks = FixedStep.timeToTicks(ss.bonusTime)
-			ss.speedIncreaseTick = worldTick
+
+			if bestTargetId ~= ss.currentTargetId then
+				ss.previousTargetId = ss.currentTargetId
+				ss.currentTargetId = bestTargetId
+			end
+
+			local prevCleared = (ss.previousTargetId ~= nil and targetScores[ss.previousTargetId :: number] == nil)
+			if Slipstream.isReady(ss, cfg) and (ss.currentTargetId == nil or prevCleared) then
+				local additionalTime = ss.slipstreamTime * cfg.durationFactor
+				if ss.bonusTime <= 0.0 then
+					ss.bonusTime = additionalTime
+				else
+					ss.bonusTime += additionalTime
+				end
+				ss.chargeTicks = 0
+				ss.slipstreamTime = 0.0
+				ss.bonusActive = true
+				ss.speedIncreaseDurationTicks = FixedStep.timeToTicks(ss.bonusTime)
+				ss.speedIncreaseTick = worldTick
+			end
 		end
 
 		ss.inZone = isSstreaming
@@ -430,6 +457,7 @@ function Slipstream.stepAll(participants: { Participant }, dt: number, worldTick
 		else
 			ss.inInnerQuad = isInnerSstreaming
 			ss.inOuterQuad = false
+			ss.graceTicks = 0
 			local addTicks = if isInnerSstreaming then consts.innerCollectRate else 1
 			local addTime = if isInnerSstreaming then consts.innerCollectRate * dt else dt
 			ss.chargeTicks =
@@ -497,6 +525,7 @@ function Slipstream.applyNet(ss: SlipstreamState, snap: NetSlipstreamState?, kar
 	ss.speedIncreaseDurationTicks = snap.speedIncreaseDurationTicks
 	ss.inInnerQuad = snap.inInnerQuad
 	ss.inOuterQuad = snap.inOuterQuad
+	ss.graceTicks = 0
 end
 
 return table.freeze(Slipstream)

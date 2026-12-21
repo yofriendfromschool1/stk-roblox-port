@@ -79,7 +79,7 @@ return {
 			local tooFarSide = makeMovingKart({ x = 3.0, y = 0.3, z = -6.5 }, 20.0)
 			local ahead = makeMovingKart({ x = 0, y = 0.3, z = 3.0 }, 20.0)
 			local tooHigh = makeMovingKart({ x = 0, y = 5.5, z = -3.0 }, 20.0)
-			local tooLow = makeMovingKart({ x = 0, y = -1.2, z = -3.0 }, 20.0)
+			local tooLow = makeMovingKart({ x = 0, y = -2.5, z = -3.0 }, 20.0) -- beyond -1 m and the slope allowance
 
 			-- Test each follower in isolation against target so followers do not draft each other
 			for idx, follower in { inInner, inMain, tooFarBack, tooFarSide, ahead, tooHigh, tooLow } do
@@ -216,7 +216,24 @@ return {
 			advanceSyntheticState(target, DT)
 			follower.prevPos = { x = follower.pos.x, y = follower.pos.y, z = follower.pos.z }
 			follower.pos = { x = follower.pos.x + 8.0, y = follower.pos.y, z = follower.pos.z + 20.0 * DT }
-			local triggered = KartSolver.stepSlipstream(participants, DT, 361)
+			-- OpenKart exit grace: the first exitGraceTicks misses must not fire the boost or drop the target.
+			local graceTicks = KartTuning.slipstream.exitGraceTicks
+			local triggered = 0
+			local lastTick = 361
+			for i = 0, graceTicks - 1 do
+				lastTick = 361 + i
+				if i > 0 then
+					advanceSyntheticState(target, DT)
+					advanceSyntheticState(follower, DT)
+				end
+				triggered = KartSolver.stepSlipstream(participants, DT, lastTick)
+				assert(triggered == 0 and not follower.slipstream.bonusActive, "no boost inside the exit grace")
+				assert(follower.slipstream.currentTargetId == 1, "target kept inside the exit grace")
+			end
+			advanceSyntheticState(target, DT)
+			advanceSyntheticState(follower, DT)
+			lastTick += 1
+			triggered = KartSolver.stepSlipstream(participants, DT, lastTick)
 			assert(triggered == 1, "expected 1 boost trigger on wake exit")
 			assert(follower.slipstream.bonusActive, "bonusActive on exit")
 			assertNear(follower.speed, preExitSpeed + 3.0, 1e-6, "instant +3.0 m/s speed kick")
@@ -227,7 +244,10 @@ return {
 			assertNear(ssInc.engineForce, 300.0, 1e-6, "addPower")
 			local expectedDurTicks = FixedStep.timeToTicks(follower.slipstream.bonusTime)
 			assert(ssInc.durationTicks == expectedDurTicks, "durationTicks matches bonusTime")
-			assert(ssInc.durationTicks >= 287 and ssInc.durationTicks <= 288, "durationTicks ~ 2.4s")
+			-- 3.0 s collected, minus the upstream 3 x dt outside decay for each grace tick, times durationFactor 0.8.
+			local expectedBonusSec = (3.0 - graceTicks * 3 * DT) * 0.8
+			assertNear(follower.slipstream.bonusTime, expectedBonusSec, 2 * DT, "bonusTime = decayed credit * 0.8")
+			assert(math.abs(ssInc.durationTicks - expectedBonusSec * 120) <= 2, "durationTicks ~ bonusTime")
 			assert(ssInc.fadeOutTicks == 240, "fadeOutTicks == 240")
 			assertNear(follower.maxSpeedState.additionalEngineForce, 300.0, 1e-6, "additionalEngineForce during hold")
 			assertNear(follower.maxSpeedState.currentMaxSpeed, follower.profile.maxSpeed + 3.0, 1e-6, "maxSpeed +3")
@@ -598,6 +618,165 @@ return {
 			local us20 = benchKarts(20, 200)
 			print(string.format("[Slipstream Bench] 2-kart=%.1f us/tick | 20-kart=%.1f us/tick", us2, us20))
 			assert(us20 < 2000, "20-kart slipstream+VFX math must stay well under 2ms/tick")
+		end,
+	},
+	{
+		name = "STK 1.5 constants: per-class wake length, min-collect/max-collect, add-power, fade-out, durationFactor",
+		fn = function()
+			-- data/kart_characteristics.xml:L341-L343 base, L376/L389/L401 class multipliers.
+			local classes = { "light", "medium", "heavy" }
+			local lengthMult = { light = 0.9, medium = 1.0, heavy = 1.1 }
+			local durationMult = { light = 1.0, medium = 0.8, heavy = 0.6 }
+			for _, cls in classes do
+				local sp = KartTuning.buildProfile(cls :: any, "best").slipstream
+				assertNear(sp.length, 8.0 * lengthMult[cls], 1e-9, cls .. " wake length")
+				assertNear(sp.width, 4.0, 1e-9, cls .. " wake width")
+				assertNear(sp.baseSpeed, 20.0, 1e-9, cls .. " base speed")
+				assertNear(sp.innerFactor, 0.5, 1e-9, cls .. " inner factor")
+				assertNear(sp.minCollectTime, 2.5, 1e-9, cls .. " min collect")
+				assertNear(sp.maxCollectTime, 8.0, 1e-9, cls .. " max collect")
+				assertNear(sp.addPower, 300.0, 1e-9, cls .. " add power")
+				assertNear(sp.minSpeed, 8.0, 1e-9, cls .. " min speed")
+				assertNear(sp.maxSpeedIncrease, 3.0, 1e-9, cls .. " max speed increase")
+				assertNear(sp.durationFactor, durationMult[cls], 1e-9, cls .. " duration factor")
+				assertNear(sp.fadeOutTime, 2.0, 1e-9, cls .. " fade-out")
+			end
+		end,
+	},
+	{
+		name = "native max range: a steady chase collects at the native wake edge and not beyond (heavy target, 25 m/s)",
+		fn = function()
+			-- Heavy target: length 8 * 1.1 = 8.8 m at base speed; at 25 m/s the quad is 11 m long behind the
+			-- kart rear (slip_stream.cpp:L760-L777), so a follower centred within 11 + kl/2 collects.
+			local function chase(gap: number): (boolean, number)
+				local prof = KartTuning.buildProfile("heavy", "best")
+				local target = makeMovingKart({ x = 0, y = 0.3, z = 0 }, 25.0)
+				target.profile = prof
+				local follower = makeMovingKart({ x = 0, y = 0.3, z = -gap }, 25.0)
+				local parts: { KartSolver.SlipstreamParticipant } = {
+					{ id = 1, state = target },
+					{ id = 2, state = follower },
+				}
+				for tick = 1, 60 do
+					advanceSyntheticState(target, DT)
+					advanceSyntheticState(follower, DT)
+					KartSolver.stepSlipstream(parts, DT, tick)
+				end
+				return follower.slipstream.inZone, follower.slipstream.slipstreamTime
+			end
+			local halfKart = 0.5 * KartTuning.buildProfile("heavy", "best").length
+			local reach = 8.8 * 25.0 / 20.0 + halfKart
+			local inside, t = chase(reach - 0.3)
+			assert(inside and t > 0.4, string.format("must collect %.2f m behind the target centre", reach - 0.3))
+			local outside = chase(reach + 0.6)
+			assert(not outside, "must not collect past the quad rear edge")
+		end,
+	},
+	{
+		name = "exit grace: a brief miss keeps target and credit, a sustained exit still fires the boost",
+		fn = function()
+			local target = makeMovingKart({ x = 0, y = 0.3, z = 0 }, 20.0)
+			local follower = makeMovingKart({ x = 0, y = 0.3, z = -6.0 }, 20.0)
+			local parts: { KartSolver.SlipstreamParticipant } = {
+				{ id = 1, state = target },
+				{ id = 2, state = follower },
+			}
+			local tick = 0
+			local function step()
+				tick += 1
+				advanceSyntheticState(target, DT)
+				advanceSyntheticState(follower, DT)
+				return KartSolver.stepSlipstream(parts, DT, tick)
+			end
+			for _ = 1, 360 do
+				step() -- 3.0 s collected, ready
+			end
+			assert(Slipstream.isReady(follower.slipstream, follower.profile.slipstream), "ready")
+
+			-- Three ticks of lateral jitter out of the wake, then back in: no boost, target kept.
+			follower.pos.x = 9.0
+			for _ = 1, 3 do
+				assert(step() == 0, "no boost during a brief miss")
+				assert(follower.slipstream.currentTargetId == 1, "target kept")
+			end
+			follower.pos.x = 0.0
+			assert(step() == 0 and follower.slipstream.inZone, "back in the wake")
+			assertNear(
+				follower.slipstream.slipstreamTime,
+				3.0 - 3 * 3 * DT + DT,
+				1e-6,
+				"only the upstream decay was lost"
+			)
+			assert(follower.slipstream.graceTicks == 0, "grace counter resets on re-entry")
+
+			-- Sustained exit: after exitGraceTicks misses the boost fires on the next tick.
+			follower.pos.x = 9.0
+			local fired = 0
+			for i = 1, KartTuning.slipstream.exitGraceTicks + 1 do
+				fired = step()
+				if i <= KartTuning.slipstream.exitGraceTicks then
+					assert(fired == 0, "still inside grace on miss " .. i)
+				end
+			end
+			assert(fired == 1 and follower.slipstream.bonusActive, "boost fires once the grace is spent")
+		end,
+	},
+	{
+		name = "slope allowance: crest/dip below the target plane still drafts on the ground, not airborne",
+		fn = function()
+			local function collects(y: number, grounded: boolean): boolean
+				local target = makeMovingKart({ x = 0, y = 0.3, z = 0 }, 20.0)
+				local follower = makeMovingKart({ x = 0, y = y, z = -6.0 }, 20.0)
+				follower.isOnGround = grounded
+				KartSolver.stepSlipstream({
+					{ id = 1, state = target },
+					{ id = 2, state = follower },
+				}, DT, 1)
+				return follower.slipstream.mode == "COLLECT"
+			end
+			-- At 6 m behind: allowance = min(2, 0.25 * 6) = 1.5 -> limit -2.5 m on the ground.
+			assert(collects(-1.4, true), "-1.4 m below the plane on the ground drafts")
+			assert(not collects(-1.4, false), "airborne follower keeps the upstream -1 m bound")
+			assert(not collects(-2.9, true), "allowance is capped")
+			assert(collects(0.3, true), "flat case unchanged")
+		end,
+	},
+	{
+		name = "stale credit survives the low-speed gate exactly like upstream (mode cleared only)",
+		fn = function()
+			local target = makeMovingKart({ x = 0, y = 0.3, z = 0 }, 20.0)
+			local follower = makeMovingKart({ x = 0, y = 0.3, z = -6.0 }, 20.0)
+			local parts: { KartSolver.SlipstreamParticipant } = {
+				{ id = 1, state = target },
+				{ id = 2, state = follower },
+			}
+			for tick = 1, 100 do
+				advanceSyntheticState(target, DT)
+				advanceSyntheticState(follower, DT)
+				KartSolver.stepSlipstream(parts, DT, tick)
+			end
+			local before = follower.slipstream.slipstreamTime
+			follower.speed = 3.0 -- below minSpeed - 2
+			KartSolver.stepSlipstream(parts, DT, 101)
+			assert(follower.slipstream.mode == "NONE", "mode cleared")
+			assertNear(
+				follower.slipstream.slipstreamTime,
+				before,
+				1e-12,
+				"collected time kept (slip_stream.cpp:L896-L912)"
+			)
+		end,
+	},
+	{
+		name = "visual target ignores slow wakes (target min-speed gate, slip_stream.cpp:L957)",
+		fn = function()
+			local function kart(id: number, z: number, speed: number)
+				return { id = id, position = { x = 0, y = 0, z = z }, speed = speed }
+			end
+			local forward = { x = 0, y = 0, z = -1 }
+			local me = { x = 0, y = 0, z = 0 }
+			assert(SlipstreamVfxMath.pickVisualTarget(me, forward, 1, { kart(2, -2.5, 7.0) }) == nil, "7 m/s < 8 m/s")
+			assert(SlipstreamVfxMath.pickVisualTarget(me, forward, 1, { kart(2, -2.5, 8.5) }) == 2, "8.5 m/s drafts")
 		end,
 	},
 }

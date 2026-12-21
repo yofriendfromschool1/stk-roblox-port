@@ -9,6 +9,7 @@
 local AddonCatalog = require("./AddonCatalog")
 local AddonLru = require("./AddonLru")
 local AddonMetadata = require("./AddonMetadata")
+local SingleFlight = require("./SingleFlight")
 
 export type Instance = AddonMetadata.Node & {
 	Destroy: (Instance) -> (),
@@ -38,7 +39,7 @@ export type Loader = {
 	cache: { [string]: Loaded },
 	trackLru: AddonLru.Lru,
 	kartLru: AddonLru.Lru,
-	inFlight: { [string]: boolean },
+	flight: SingleFlight.Flight, -- concurrent requests for one add-on share a single load
 	failures: { [string]: string },
 }
 
@@ -54,7 +55,7 @@ function AddonLoader.new(deps: Deps): Loader
 		cache = {},
 		trackLru = AddonLru.new(deps.trackCapacity or AddonLoader.DEFAULT_TRACK_CAPACITY),
 		kartLru = AddonLru.new(deps.kartCapacity or AddonLoader.DEFAULT_KART_CAPACITY),
-		inFlight = {},
+		flight = SingleFlight.new(),
 		failures = {},
 	}
 end
@@ -100,8 +101,54 @@ local function evict(loader: Loader, keys: { string })
 	end
 end
 
+function AddonLoader.isLoading(loader: Loader, addonId: string): boolean
+	return SingleFlight.isRunning(loader.flight, addonId)
+end
+
+-- The yielding part of a request: fetch, strip, hydrate, cache. Runs once per add-on at a time (SingleFlight).
+local function loadFresh(
+	loader: Loader,
+	id: string,
+	entry: AddonCatalog.AddonEntry,
+	assetIdText: string
+): (Loaded?, string?)
+	local model: Instance? = nil
+	local lastErr = "load failed"
+	for _ = 1, AddonLoader.CLASS_LOAD_ATTEMPTS do
+		local ok, res = pcall(loader.deps.loadAsset, tonumber(assetIdText) :: number)
+		if ok and res ~= nil then
+			model = res :: Instance
+			break
+		end
+		lastErr = tostring(res)
+	end
+	if model == nil then
+		loader.failures[id] = lastErr
+		return nil, "load failed: " .. lastErr
+	end
+	local stripped = AddonLoader.stripScripts(model, loader.deps.isScript)
+	local hydrated, err = AddonMetadata.hydrate(model, loader.deps.jsonDecode)
+	if hydrated == nil then
+		model:Destroy()
+		loader.failures[id] = err or "bad metadata"
+		return nil, err or "bad metadata"
+	end
+	local expectKind = if entry.type == "kart" then "kart" else "track"
+	if hydrated.kind ~= expectKind then
+		model:Destroy()
+		loader.failures[id] = "metadata kind mismatch"
+		return nil, "metadata kind mismatch"
+	end
+	local loaded: Loaded = { entry = entry, model = model, hydrated = hydrated, strippedScripts = stripped }
+	loader.cache[id] = loaded
+	loader.failures[id] = nil
+	evict(loader, AddonLru.touch(lruFor(loader, entry), id))
+	return loaded, nil
+end
+
 -- Loads (or returns the cached) add-on. `claimedAssetId` is whatever a client sent; it only has to match the
--- catalog, it is never used to load anything. Returns (loaded, nil) or (nil, reason).
+-- catalog, it is never used to load anything. Returns (loaded, nil) or (nil, reason). Yields while the Model
+-- streams in; a second request for the same add-on waits for the first instead of failing or loading it twice.
 function AddonLoader.request(loader: Loader, addonId: any, claimedAssetId: any?): (Loaded?, string?)
 	local catalog = loader.deps.getCatalog()
 	local assetIdText = AddonCatalog.trustedModelAssetId(catalog, addonId, claimedAssetId)
@@ -115,51 +162,19 @@ function AddonLoader.request(loader: Loader, addonId: any, claimedAssetId: any?)
 		evict(loader, AddonLru.touch(lruFor(loader, entry), id))
 		return cached, nil
 	end
-	if cached ~= nil then
+	if cached ~= nil and not SingleFlight.isRunning(loader.flight, id) then
 		-- A newer revision was published: drop the stale template and reload.
 		AddonLru.remove(lruFor(loader, cached.entry), id)
 		evict(loader, { id })
 	end
-	if loader.inFlight[id] then
-		return nil, "already loading"
+	local ok, loaded, err = pcall(SingleFlight.run, loader.flight, id, function()
+		return loadFresh(loader, id, entry, assetIdText)
+	end)
+	if not ok then
+		loader.failures[id] = tostring(loaded)
+		return nil, "load failed: " .. tostring(loaded)
 	end
-	loader.inFlight[id] = true
-	local model: Instance? = nil
-	local lastErr = "load failed"
-	for _ = 1, AddonLoader.CLASS_LOAD_ATTEMPTS do
-		local ok, res = pcall(loader.deps.loadAsset, tonumber(assetIdText) :: number)
-		if ok and res ~= nil then
-			model = res :: Instance
-			break
-		end
-		lastErr = tostring(res)
-	end
-	if model == nil then
-		loader.inFlight[id] = nil
-		loader.failures[id] = lastErr
-		return nil, "load failed: " .. lastErr
-	end
-	local stripped = AddonLoader.stripScripts(model, loader.deps.isScript)
-	local hydrated, err = AddonMetadata.hydrate(model, loader.deps.jsonDecode)
-	if hydrated == nil then
-		model:Destroy()
-		loader.inFlight[id] = nil
-		loader.failures[id] = err or "bad metadata"
-		return nil, err or "bad metadata"
-	end
-	local expectKind = if entry.type == "kart" then "kart" else "track"
-	if hydrated.kind ~= expectKind then
-		model:Destroy()
-		loader.inFlight[id] = nil
-		loader.failures[id] = "metadata kind mismatch"
-		return nil, "metadata kind mismatch"
-	end
-	local loaded: Loaded = { entry = entry, model = model, hydrated = hydrated, strippedScripts = stripped }
-	loader.cache[id] = loaded
-	loader.failures[id] = nil
-	loader.inFlight[id] = nil
-	evict(loader, AddonLru.touch(lruFor(loader, entry), id))
-	return loaded, nil
+	return loaded :: Loaded?, err :: string?
 end
 
 return AddonLoader

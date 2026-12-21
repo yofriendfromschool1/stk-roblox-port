@@ -4,11 +4,13 @@
 -- Client side of the add-on system: catalog + installed list from AddonService, local registration of the
 -- player's installed add-ons into the menu catalogs, and the runtime data of add-ons the server streamed in.
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
+local AddonPreload = require(Shared.addons.AddonPreload)
 local AddonRegistry = require(Shared.addons.AddonRegistry)
 local ArenaData = require(Shared.track.ArenaData)
 local TrackRegistry = require(Shared.track.TrackRegistry)
@@ -33,6 +35,7 @@ local bound = false
 -- Tracks the server streamed in (another player's pick, or an online vote). They stay registered while this
 -- client plays on them, installed or not; the select screens only card the installed ones.
 local streamed: { [string]: boolean } = {}
+local kartWarmed: { [string]: boolean } = {}
 
 local function remotes(): Instance?
 	return ReplicatedStorage:FindFirstChild("OpenKartRemotes") or ReplicatedStorage:WaitForChild("OpenKartRemotes", 10)
@@ -76,6 +79,48 @@ local function syncRegistry()
 	end
 end
 
+-- Background warm of the INSTALLED add-ons' thumbnails (never the rest of the catalog): once per image, in small
+-- batches, off the main flow, so the select screens and the loading grid find them already downloaded.
+local warmedIcons: { [string]: boolean } = {}
+local iconWarmRunning = false
+local ICON_BATCH = 16
+
+local function preloadInstalledIcons()
+	if iconWarmRunning then
+		return
+	end
+	local urls = AddonPreload.clientIconUrls(state.catalog, state.installed, warmedIcons)
+	if #urls == 0 then
+		return
+	end
+	iconWarmRunning = true
+	task.spawn(function()
+		for i = 1, #urls, ICON_BATCH do
+			pcall(function()
+				ContentProvider:PreloadAsync(table.move(urls, i, math.min(i + ICON_BATCH - 1, #urls), 1, {}))
+			end)
+			task.wait()
+		end
+		iconWarmRunning = false
+		preloadInstalledIcons() -- an install that arrived meanwhile
+	end)
+end
+
+-- An installed add-on kart's template arrives through ReplicatedStorage after PrepareAddon: warm its meshes in the
+-- background so the first preview / race start does not pay the download.
+local function preloadInstalledKartTemplate(id: string)
+	task.spawn(function()
+		local assets = ReplicatedStorage:FindFirstChild("Assets") or ReplicatedStorage:WaitForChild("Assets", 10)
+		local karts = if assets ~= nil then assets:FindFirstChild("Karts") or assets:WaitForChild("Karts", 10) else nil
+		local template = if karts ~= nil then karts:FindFirstChild(id) or karts:WaitForChild(id, 10) else nil
+		if template ~= nil then
+			pcall(function()
+				ContentProvider:PreloadAsync({ template })
+			end)
+		end
+	end)
+end
+
 local function applyRuntime(payload: any)
 	if type(payload) ~= "table" or type(payload.id) ~= "string" then
 		return
@@ -101,6 +146,10 @@ local function applyRuntime(payload: any)
 			tostring(payload.kartData.kartType),
 			AddonRegistry.dimsFromKartData(payload.kartData)
 		)
+		if state.installed[entry.id] == true and not kartWarmed[entry.id] then
+			kartWarmed[entry.id] = true
+			preloadInstalledKartTemplate(entry.id)
+		end
 	end
 end
 
@@ -154,6 +203,7 @@ function AddonClient.refresh(forceLive: boolean?): boolean
 	state.loaded = true
 	syncRegistry()
 	notify()
+	task.defer(preloadInstalledIcons)
 	return true
 end
 
@@ -168,6 +218,7 @@ function AddonClient.setInstalled(addonId: string, want: boolean): (boolean, str
 	end
 	syncRegistry()
 	notify()
+	task.defer(preloadInstalledIcons)
 	return true, nil
 end
 

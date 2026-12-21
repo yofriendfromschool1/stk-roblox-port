@@ -20,6 +20,7 @@ local suites = {
 	{ name = "BattleModes", tests = require("./BattleModes.spec") },
 	{ name = "ArenaAI", tests = require("./ArenaAI.spec") },
 	{ name = "ArenaSession", tests = require("./ArenaSession.spec") },
+	{ name = "VividVacuumAI", tests = require("./VividVacuumAI.spec") },
 	{ name = "FixedStep", tests = require("./FixedStep.spec") },
 	{ name = "KartSolver", tests = require("./KartSolver.spec") },
 	{ name = "KartVisualMath", tests = require("./KartVisualMath.spec") },
@@ -120,6 +121,7 @@ local suites = {
 	{ name = "SpectateTargets", tests = require("./SpectateTargets.spec") },
 	{ name = "SpectatorRoster", tests = require("./SpectatorRoster.spec") },
 	{ name = "Addons", tests = require("./Addons.spec") },
+	{ name = "AddonPreload", tests = require("./AddonPreload.spec") },
 	{ name = "Achievements", tests = require("./Achievements.spec") },
 	{ name = "BadgeTriggers", tests = require("./BadgeTriggers.spec") },
 	{ name = "NoPluginWrites", tests = require("./NoPluginWrites.spec") },
@@ -141,6 +143,7 @@ local suites = {
 	{ name = "UniversalFixes", tests = require("./UniversalFixes.spec") },
 	{ name = "MapFixes", tests = require("./MapFixes.spec") },
 	{ name = "ArtistDebug", tests = require("./ArtistDebug.spec") },
+	{ name = "SoccerPerf", tests = require("./SoccerPerf.spec") },
 }
 
 local passed = 0

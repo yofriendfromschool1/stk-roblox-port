@@ -48,6 +48,14 @@ function AddonImage.resolve(resolver: Resolver, assetId: any): string
 	return resolved
 end
 
+-- Non-yielding lookup: the resolved "rbxassetid://<imageId>" when this id was resolved before, else nil.
+function AddonImage.peek(resolver: Resolver, assetId: any): string?
+	if type(assetId) ~= "string" then
+		return nil
+	end
+	return resolver.cache[assetId]
+end
+
 -- Digits-only id of the resolved image ("" when none), the form the catalog's iconAssetId uses.
 function AddonImage.resolveDigits(resolver: Resolver, assetId: any): string
 	return string.match(AddonImage.resolve(resolver, assetId), "(%d+)$") or ""

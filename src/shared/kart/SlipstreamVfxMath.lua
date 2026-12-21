@@ -10,6 +10,7 @@
 --   bonusTime > 0 and speed > 2        -> bonus     slipstream_bonus.png (around the kart)
 -- The funnel and the bonus cone are independent, as upstream.
 
+local KartTuning = require("../KartTuning")
 local Math3D = require("../sim/Math3D")
 
 type Vec3 = Math3D.Vec3
@@ -200,7 +201,8 @@ function SlipstreamVfxMath.pickVisualTarget(
 			local distance = Math3D.len(diff)
 			local reach = other.speed * WAKE_LENGTH_PER_SPEED * WAKE_OUTER_SCALE + WAKE_KART_MARGIN
 			if
-				distance > 1e-3
+				other.speed >= KartTuning.slipstream.minSpeed -- slip_stream.cpp:L957 target min-speed gate
+				and distance > 1e-3
 				and distance <= reach
 				and distance < bestDistance
 				and Math3D.dot(diff, heading) / distance >= WAKE_MIN_ALIGNMENT

@@ -40,6 +40,7 @@ local SpectatorRoster = require(Shared.net.SpectatorRoster)
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local ItemTuning = require(Shared.ItemTuning)
 local ItemWorld = require(Shared.items.ItemWorld)
+local AddonChunkCache = require("./AddonChunkCache")
 local AddonService = require("./AddonService")
 local KartAssetHydrator = require("./KartAssetHydrator")
 local AiDebugStats = require("./AiDebugStats")
@@ -479,8 +480,8 @@ local function buildChunkMeshPart(chunk: TrackCollisionRegistry.CollisionChunk):
 	return ok, res
 end
 
--- Builds the invisible collision chunks of one track under `surfaces` (16 EditableMesh builds in flight).
-local function buildCollisionChunks(trackId: string, surfaces: Folder)
+-- Builds the invisible collision chunks of one track under `surfaces` (`batchLimit` EditableMesh builds in flight).
+local function buildCollisionChunksDirect(trackId: string, surfaces: Folder, batchLimit: number)
 	local chunks = TrackCollisionRegistry.load(trackId)
 	if chunks == nil then
 		return
@@ -489,7 +490,6 @@ local function buildCollisionChunks(trackId: string, surfaces: Folder)
 	local remaining = total
 	local failedCount = 0
 	local doneEvent = Instance.new("BindableEvent")
-	local batchLimit = 16
 	local nextIdx = 1
 	local function spawnNext()
 		while nextIdx <= total do
@@ -541,6 +541,30 @@ local function buildCollisionChunks(trackId: string, surfaces: Folder)
 	doneEvent:Destroy()
 	assert(failedCount == 0, string.format("[OpenKart] %d %s collision chunks failed to build", failedCount, trackId))
 end
+
+-- Stock tracks build their chunks every round. Add-on tracks build them once into AddonChunkCache (also ahead of
+-- time for installed add-ons, see AddonService.preloadInstalled) and every round after that clones the template:
+-- the EditableMesh + CreateMeshPartAsync + convex decomposition pass of 8k-14k chunks no longer repeats.
+local function buildCollisionChunks(trackId: string, surfaces: Folder)
+	if not AddonService.isAddonId(trackId) then
+		buildCollisionChunksDirect(trackId, surfaces, 16)
+		return
+	end
+	local template = AddonChunkCache.ensure(trackId, function(folder: Folder)
+		buildCollisionChunksDirect(trackId, folder, 16)
+	end)
+	if template ~= nil and AddonChunkCache.cloneInto(trackId, surfaces) then
+		return
+	end
+	surfaces:ClearAllChildren() -- evicted mid-clone or the cache build failed: build straight into the race
+	buildCollisionChunksDirect(trackId, surfaces, 16)
+end
+
+AddonService.setChunkPreloader(function(trackId: string)
+	AddonChunkCache.ensure(trackId, function(folder: Folder)
+		buildCollisionChunksDirect(trackId, folder, 4) -- gentle: this runs while players are in menus
+	end)
+end)
 
 -- Shows/collides the objects whose scene `if=` depends on the race mode (e.g. olivermath's `isEasterEgg` ramp):
 -- track.cpp evaluates the condition once at world start (track_object.cpp:L387-L443), so this runs per race.
@@ -781,6 +805,10 @@ function GreyboxKartServer.start()
 	local sessionConfig: MenuFlow.SessionConfig = MenuFlow.sanitizeSessionConfig(nil)
 	local profile = KartTuning.buildProfileForKart(sessionConfig.kartId, sessionConfig.difficulty)
 	local raceClock = RaceState.create(sessionConfig.laps)
+	-- The add-on preload builds collision chunks only while no race is running.
+	AddonService.setPreloadGate(function(): boolean
+		return not RaceState.isActiveRacePhase(raceClock.phase)
+	end)
 	local fastestLapTicks = -1
 	local fastestLapKartId = ""
 	local fastestLapHolderName = ""

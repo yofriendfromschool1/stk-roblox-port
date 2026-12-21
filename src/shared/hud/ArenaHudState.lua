@@ -290,37 +290,100 @@ function ArenaHudState.scriptBanner(
 	return messages.objective or "", tip
 end
 
-function ArenaHudState.applyToWidgets(widgets: any, view: View)
-	widgets.gui.Enabled = view.enabled
-	widgets.bar.Visible = view.barVisible
-	widgets.redBox.Visible = view.redVisible
-	widgets.blueBox.Visible = view.blueVisible
-	widgets.list.Visible = view.listVisible
-	widgets.clockLabel.Visible = view.clockVisible
-	widgets.infoLabel.Visible = view.infoVisible
-	widgets.banner.Visible = view.bannerVisible
+-- The HUD is synced every render frame, but almost nothing changes between frames (the clock text once a second, the
+-- score on a goal). Every property write crosses into the engine, so the last value written to each widget is
+-- remembered and only a change is written: ~20 writes a frame in a soccer match become a handful a second.
+local applied: { [any]: { [string]: any } } = setmetatable({}, { __mode = "k" }) :: any
 
-	if widgets.setClockLayout ~= nil then
+function ArenaHudState.applyToWidgets(widgets: any, view: View)
+	local last = applied[widgets]
+	if last == nil then
+		last = {}
+		applied[widgets] = last
+	end
+	local cache = last :: { [string]: any }
+
+	if cache.enabled ~= view.enabled then
+		cache.enabled = view.enabled
+		widgets.gui.Enabled = view.enabled
+	end
+	if cache.bar ~= view.barVisible then
+		cache.bar = view.barVisible
+		widgets.bar.Visible = view.barVisible
+	end
+	if cache.red ~= view.redVisible then
+		cache.red = view.redVisible
+		widgets.redBox.Visible = view.redVisible
+	end
+	if cache.blue ~= view.blueVisible then
+		cache.blue = view.blueVisible
+		widgets.blueBox.Visible = view.blueVisible
+	end
+	if cache.list ~= view.listVisible then
+		cache.list = view.listVisible
+		widgets.list.Visible = view.listVisible
+	end
+	if cache.clockVis ~= view.clockVisible then
+		cache.clockVis = view.clockVisible
+		widgets.clockLabel.Visible = view.clockVisible
+	end
+	if cache.infoVis ~= view.infoVisible then
+		cache.infoVis = view.infoVisible
+		widgets.infoLabel.Visible = view.infoVisible
+	end
+	if cache.bannerVis ~= view.bannerVisible then
+		cache.bannerVis = view.bannerVisible
+		widgets.banner.Visible = view.bannerVisible
+	end
+
+	if widgets.setClockLayout ~= nil and cache.centered ~= view.clockCentered then
+		cache.centered = view.clockCentered
 		widgets.setClockLayout(view.clockCentered)
 	end
 
-	widgets.redLabel.Text = view.redText
-	widgets.blueLabel.Text = view.blueText
-	widgets.clockLabel.Text = view.clockText
-	widgets.infoLabel.Text = view.infoText
-	widgets.listLabel.Text = view.listText
-	widgets.banner.Text = view.bannerText
-	if widgets.carrierBar ~= nil then
+	if cache.redText ~= view.redText then
+		cache.redText = view.redText
+		widgets.redLabel.Text = view.redText
+	end
+	if cache.blueText ~= view.blueText then
+		cache.blueText = view.blueText
+		widgets.blueLabel.Text = view.blueText
+	end
+	if cache.clockText ~= view.clockText then
+		cache.clockText = view.clockText
+		widgets.clockLabel.Text = view.clockText
+	end
+	if cache.infoText ~= view.infoText then
+		cache.infoText = view.infoText
+		widgets.infoLabel.Text = view.infoText
+	end
+	if cache.listText ~= view.listText then
+		cache.listText = view.listText
+		widgets.listLabel.Text = view.listText
+	end
+	if cache.bannerText ~= view.bannerText then
+		cache.bannerText = view.bannerText
+		widgets.banner.Text = view.bannerText
+	end
+	if widgets.carrierBar ~= nil and cache.carrier ~= view.carrierBarVisible then
+		cache.carrier = view.carrierBarVisible
 		widgets.carrierBar.Visible = view.carrierBarVisible
 	end
-	if widgets.redFlagLabel ~= nil then
+	if widgets.redFlagLabel ~= nil and cache.redFlag ~= view.redFlagStatus then
+		cache.redFlag = view.redFlagStatus
 		widgets.redFlagLabel.Text = view.redFlagStatus
 	end
-	if widgets.blueFlagLabel ~= nil then
+	if widgets.blueFlagLabel ~= nil and cache.blueFlag ~= view.blueFlagStatus then
+		cache.blueFlag = view.blueFlagStatus
 		widgets.blueFlagLabel.Text = view.blueFlagStatus
 	end
-	if view.bannerColor ~= nil and widgets.setBannerColor ~= nil then
-		widgets.setBannerColor(view.bannerColor[1], view.bannerColor[2], view.bannerColor[3])
+	local color = view.bannerColor
+	if color ~= nil and widgets.setBannerColor ~= nil then
+		local key = color[1] * 65536 + color[2] * 256 + color[3]
+		if cache.bannerColor ~= key then
+			cache.bannerColor = key
+			widgets.setBannerColor(color[1], color[2], color[3])
+		end
 	end
 end
 

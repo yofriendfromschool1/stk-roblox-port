@@ -40,6 +40,7 @@ export type Hud = {
 	tipLabel: TextLabel,
 	ballCam: BallCamHud.Widgets,
 	state: ArenaHudState.State,
+	written: { [string]: any }, -- last value written to the widgets stepped every frame (writes only on a change)
 	setClockLayout: (centered: boolean) -> (),
 	setBannerColor: (r: number, g: number, b: number) -> (),
 }
@@ -248,6 +249,7 @@ function ArenaHud.create(): Hud
 		tipLabel = tipLabel,
 		ballCam = BallCamHud.create(gui),
 		state = ArenaHudState.createState(),
+		written = {},
 		setClockLayout = function(centered: boolean)
 			if centered then
 				clockLabel.Position = UDim2.fromOffset(0, 0)
@@ -277,7 +279,11 @@ function ArenaHud.step(hud: Hud)
 	local localSid = tostring(Players.LocalPlayer.UserId)
 	local safeH = hud.gui.AbsoluteSize.Y
 	if safeH > 0 then
-		hud.list.Position = UDim2.new(1, -12, 0, math.max(54, math.ceil(safeH * 0.065) + 8))
+		local listY = math.max(54, math.ceil(safeH * 0.065) + 8)
+		if hud.written.listY ~= listY then
+			hud.written.listY = listY
+			hud.list.Position = UDim2.new(1, -12, 0, listY)
+		end
 	end
 	local view =
 		ArenaHudState.compute(phase, snap :: any, localSid, Workspace:GetServerTimeNow(), os.clock(), hud.state)
@@ -289,10 +295,17 @@ function ArenaHud.step(hud: Hud)
 		messages = if data ~= nil then data.messages else nil
 	end
 	local objective, tip = ArenaHudState.scriptBanner(messages, os.clock())
-	hud.objectiveLabel.Text = objective
-	hud.objectiveBar.Visible = objective ~= ""
-	hud.tipLabel.Text = tip
-	hud.tipBar.Visible = tip ~= ""
+	local written = hud.written
+	if written.objective ~= objective then
+		written.objective = objective
+		hud.objectiveLabel.Text = objective
+		hud.objectiveBar.Visible = objective ~= ""
+	end
+	if written.tip ~= tip then
+		written.tip = tip
+		hud.tipLabel.Text = tip
+		hud.tipBar.Visible = tip ~= ""
+	end
 	BallCamHud.step(hud.ballCam, hud.gui)
 end
 

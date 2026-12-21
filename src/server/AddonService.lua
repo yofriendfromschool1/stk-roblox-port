@@ -6,7 +6,9 @@
 --     merged over the bundled AddonCatalogFallback;
 --   * each player's installed list lives in `InstalledAddons_<userId>`;
 --   * a picked add-on's Model is loaded with AssetService:LoadAssetAsync from the id the *server's* catalog
---     holds (a client can only name an add-on id), stripped of scripts, hydrated and cached (LRU 6 tracks / 16 karts).
+--     holds (a client can only name an add-on id), stripped of scripts, hydrated and cached (LRU 6 tracks / 16 karts);
+--   * add-ons a player has INSTALLED are loaded in the background after they join (AddonPreload: bounded, deduped,
+--     never the rest of the catalog), so picking one is a cache hit. Concurrent requests for one add-on share a load.
 
 local AssetService = game:GetService("AssetService")
 local DataStoreService = game:GetService("DataStoreService")
@@ -17,6 +19,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AddonCatalog = require(Shared.addons.AddonCatalog)
+local AddonChunkCache = require("./AddonChunkCache")
 local AddonHydrationReport = require(Shared.addons.AddonHydrationReport)
 local AddonImage = require(Shared.addons.AddonImage)
 local AddonAppearance = require(Shared.addons.AddonAppearance)
@@ -24,9 +27,12 @@ local AddonVisualPlan = require(Shared.addons.AddonVisualPlan)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
 local AddonLibrary = require(Shared.addons.AddonLibrary)
 local AddonLoader = require(Shared.addons.AddonLoader)
+local AddonLru = require(Shared.addons.AddonLru)
+local AddonPreload = require(Shared.addons.AddonPreload)
 local AddonRegistry = require(Shared.addons.AddonRegistry)
 local ArenaData = require(Shared.track.ArenaData)
 local ArenaNavGen = require(Shared.track.ArenaNavGen)
+local SingleFlight = require(Shared.addons.SingleFlight)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
 
@@ -82,8 +88,47 @@ local runtimeRemote: RemoteEvent? = nil
 local dataRegistered: { [string]: boolean } = {}
 local listedTracks: { [string]: boolean } = {} -- add-on ids listCatalogTrack put in the menu catalog
 
+-- Mesh sources of uploaded glb Models, shared by every add-on that references them and freed with the last one.
+local meshCache: { [string]: MeshPart? } = {}
+local meshOwners: { [string]: { [string]: boolean } } = {}
+local meshFlight = SingleFlight.new()
+local MESH_LOAD_CONCURRENCY = 5
+
+-- Runtime payloads: which players already hold an add-on's registration (FireClient is skipped for them), and the
+-- ids that were ever sent to anyone (only those are replayed to late joiners; merely preloaded ones are not).
+local sentTo: { [Player]: { [string]: number } } = {} -- os.clock() of the last send
+local RESEND_SECONDS = 30 -- a client may have dropped the registration (catalog refresh): re-send after this long
+local broadcastIds: { [string]: boolean } = {}
+
+-- Background preload of installed add-ons.
+local preloadQueue = AddonPreload.new()
+local foreground = 0 -- explicit requests (a pick, a race loading) running now: the preload stands aside
+local pinnedRaceTrack: string? = nil
+local preloadGate: () -> boolean = function()
+	return true
+end
+local chunkPreloader: ((trackId: string) -> ())? = nil
+local PRELOAD_PACE_SECONDS = 0.25
+local PRELOAD_RETRY_SECONDS = 5
+
 local function dropRuntime(id: string)
 	dataRegistered[id] = nil
+	broadcastIds[id] = nil
+	for _, sent in sentTo do
+		sent[id] = nil
+	end
+	for meshId, owners in meshOwners do
+		owners[id] = nil
+		if next(owners) == nil then
+			meshOwners[meshId] = nil
+			local source = meshCache[meshId]
+			if source ~= nil then
+				meshCache[meshId] = nil
+				source:Destroy()
+			end
+		end
+	end
+	AddonChunkCache.drop(id)
 	local template: Instance? = templates[id]
 	if template ~= nil then
 		templates[id] = nil
@@ -151,10 +196,58 @@ local function applyTrackAppearance(mesh: MeshPart, plan: AddonVisualPlan.Plan, 
 	return AddonAppearance.apply(mesh, plan, preBaked)
 end
 
+-- Loads (once, however many callers ask at the same time) the MeshPart inside an uploaded glb Model.
+local function fetchMeshSource(meshModelId: string): MeshPart?
+	local cached = meshCache[meshModelId]
+	if cached ~= nil then
+		return cached
+	end
+	local ok, source = pcall(SingleFlight.run, meshFlight, meshModelId, function(): MeshPart?
+		local again = meshCache[meshModelId]
+		if again ~= nil then
+			return again
+		end
+		local okLoad, wrapper = pcall(function()
+			return AssetService:LoadAssetAsync(tonumber(meshModelId) :: number)
+		end)
+		if not okLoad then
+			warn(string.format("[AddonService] mesh asset %s failed to load: %s", meshModelId, tostring(wrapper)))
+			return nil
+		end
+		local found = wrapper:FindFirstChildWhichIsA("MeshPart", true)
+		if found ~= nil then
+			found.Parent = nil
+			meshCache[meshModelId] = found
+		end
+		wrapper:Destroy()
+		return found
+	end)
+	return if ok then source :: MeshPart? else nil
+end
+
+-- Fetches every distinct submesh of an add-on at once (bounded) before hydration walks the placeholders: a track with
+-- 100 submeshes used to cost 100 sequential LoadAssetAsync round trips.
+local function prefetchMeshes(visuals: Instance)
+	local ids: { string } = {}
+	local seen: { [string]: boolean } = {}
+	for _, placeholder in visuals:GetChildren() do
+		local meshModelId = placeholder:GetAttribute("MeshModelAssetId")
+		if
+			type(meshModelId) == "string"
+			and string.match(meshModelId, "^%d+$") ~= nil
+			and not seen[meshModelId]
+			and meshCache[meshModelId] == nil
+		then
+			seen[meshModelId] = true
+			table.insert(ids, meshModelId)
+		end
+	end
+	AddonPreload.runBounded(ids, MESH_LOAD_CONCURRENCY, fetchMeshSource)
+end
+
 -- Replaces each Visuals placeholder carrying `MeshModelAssetId` with the MeshPart inside that uploaded glb Model.
-local meshCache: { [string]: MeshPart? } = {}
 -- Returns (meshOk, wantsTexture, textureOk) for the load report; nil when the child is not a mesh placeholder.
-local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, boolean)
+local function hydratePlaceholder(placeholder: Instance, ownerId: string): (boolean?, boolean, boolean)
 	do
 		if not placeholder:IsA("BasePart") then
 			return nil, false, false
@@ -169,28 +262,14 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 			)
 			return false, false, false
 		end
-		local source = meshCache[meshModelId]
-		if source == nil then
-			local ok, wrapper = pcall(function()
-				return AssetService:LoadAssetAsync(tonumber(meshModelId) :: number)
-			end)
-			if not ok then
-				warn(
-					string.format(
-						"[AddonService] mesh asset %s for '%s' failed to load: %s",
-						meshModelId,
-						placeholder.Name,
-						tostring(wrapper)
-					)
-				)
-			else
-				source = wrapper:FindFirstChildWhichIsA("MeshPart", true)
-				if source ~= nil then
-					source.Parent = nil
-				end
-				wrapper:Destroy()
-				meshCache[meshModelId] = source
+		local source = fetchMeshSource(meshModelId)
+		if source ~= nil then
+			local owners = meshOwners[meshModelId]
+			if owners == nil then
+				owners = {}
+				meshOwners[meshModelId] = owners
 			end
+			owners[ownerId] = true
 		end
 		if source ~= nil then
 			local mesh = source:Clone()
@@ -267,11 +346,12 @@ local function hydratePlaceholder(placeholder: Instance): (boolean?, boolean, bo
 end
 
 -- One bad submesh (asset permission, malformed attribute) must not fail the whole add-on: warn and keep going.
-local function hydrateVisuals(visuals: Instance): AddonHydrationReport.Report
+local function hydrateVisuals(visuals: Instance, ownerId: string): AddonHydrationReport.Report
 	local report = AddonHydrationReport.new()
+	pcall(prefetchMeshes, visuals)
 	for _, placeholder in visuals:GetChildren() do
 		local name = placeholder.Name
-		local ok, meshOk, wantsTexture, textureOk = pcall(hydratePlaceholder, placeholder)
+		local ok, meshOk, wantsTexture, textureOk = pcall(hydratePlaceholder, placeholder, ownerId)
 		if not ok then
 			local err = tostring(meshOk)
 			warn(string.format("[AddonService] visual '%s' failed to hydrate: %s", name, err))
@@ -301,7 +381,7 @@ local function buildTrackTemplate(loaded: AddonLoader.Loaded)
 	local visuals = source:FindFirstChild("Visuals") :: Instance?
 	local visualsClone: Instance = if visuals ~= nil then visuals:Clone() else Instance.new("Folder")
 	visualsClone.Name = "Visuals"
-	local report = hydrateVisuals(visualsClone)
+	local report = hydrateVisuals(visualsClone, id)
 	visualsClone.Parent = template
 	local surfaces = Instance.new("Folder")
 	surfaces.Name = "Surfaces" -- GreyboxKartServer.buildCollisionChunks fills it from TrackCollisionRegistry
@@ -342,7 +422,7 @@ local function buildKartTemplate(loaded: AddonLoader.Loaded): boolean
 		return false
 	end
 	local visualsClone = visuals:Clone()
-	hydrateVisuals(visualsClone)
+	hydrateVisuals(visualsClone, id)
 	local template = Instance.new("Model")
 	template.Name = id
 	local meshCount = 0
@@ -493,9 +573,10 @@ local function registerLoaded(loaded: AddonLoader.Loaded): (boolean, string?)
 	return true, nil
 end
 
--- Yields. Loads `addonId` (a catalog id) and registers it for this server. Returns the runtime payload clients
--- need to register the same add-on locally, or nil + reason.
-function AddonService.ensureLoaded(addonId: any): ({ [string]: any }?, string?)
+local ensureFlight = SingleFlight.new()
+local pumpPreload: () -> () = function() end
+
+local function ensureLoadedOnce(addonId: any): ({ [string]: any }?, string?)
 	local loaded, err = AddonLoader.request(loader, addonId, nil)
 	if loaded == nil then
 		return nil, err
@@ -522,6 +603,66 @@ function AddonService.ensureLoaded(addonId: any): ({ [string]: any }?, string?)
 	return payload, nil
 end
 
+-- Load + register, one run per add-on at a time: a second caller (a pick during the background preload, two players
+-- choosing the same add-on) parks and gets the same payload instead of loading, hydrating or registering it twice.
+local function ensureShared(addonId: any): ({ [string]: any }?, string?)
+	if type(addonId) ~= "string" then
+		return ensureLoadedOnce(addonId)
+	end
+	local payload, err = SingleFlight.run(ensureFlight, addonId, function()
+		return ensureLoadedOnce(addonId)
+	end)
+	return payload :: { [string]: any }?, err :: string?
+end
+
+-- Yields. Loads `addonId` (a catalog id) and registers it for this server. Returns the runtime payload clients
+-- need to register the same add-on locally, or nil + reason. An explicit request: the preload pauses meanwhile.
+function AddonService.ensureLoaded(addonId: any): ({ [string]: any }?, string?)
+	foreground += 1
+	local ok, payload, err = pcall(ensureShared, addonId)
+	foreground -= 1
+	if foreground == 0 then
+		task.defer(pumpPreload)
+	end
+	if not ok then
+		error(payload, 0)
+	end
+	return payload, err
+end
+
+-- No yield. True when the add-on is already loaded and registered, so serving it costs no asset load.
+function AddonService.isReady(addonId: any): boolean
+	if type(addonId) ~= "string" or not dataRegistered[addonId] then
+		return false
+	end
+	local loaded = AddonLoader.get(loader, addonId)
+	local entry = AddonCatalog.find(holder.merged, addonId)
+	return loaded ~= nil and entry ~= nil and loaded.entry.modelAssetId == entry.modelAssetId
+end
+
+-- Sends an add-on's registration to every player that does not hold it yet (the optional requester already has it
+-- from the RemoteFunction reply). Replaces the unconditional FireAllClients of every request.
+local function deliver(payload: { [string]: any }, requester: Player?)
+	local id = payload.id :: string
+	broadcastIds[id] = true
+	local re = runtimeRemote
+	for _, player in Players:GetPlayers() do
+		local sent = sentTo[player]
+		if sent == nil then
+			sent = {}
+			sentTo[player] = sent
+		end
+		local last = sent[id]
+		local now = os.clock()
+		if last == nil or now - last > RESEND_SECONDS or player == requester then
+			sent[id] = now
+			if re ~= nil and player ~= requester then
+				re:FireClient(player, payload)
+			end
+		end
+	end
+end
+
 function AddonService.isAddonId(id: any): boolean
 	return type(id) == "string" and string.sub(id, 1, #AddonCatalog.ID_PREFIX) == AddonCatalog.ID_PREFIX
 end
@@ -535,13 +676,18 @@ function AddonService.prepareForRace(trackId: string): boolean
 	if payload == nil then
 		return false
 	end
-	AddonLoader.pin(loader, trackId, true)
-	-- Nobody may have pre-loaded this add-on (an online vote can pick one straight from the catalog), so the
-	-- clients get the runtime data now, before the session state that names the track reaches them.
-	local re = runtimeRemote
-	if re ~= nil then
-		re:FireAllClients(payload)
+	-- Only the running race's track is pinned: the previous one goes back into the LRU (it used to stay pinned
+	-- forever, so every raced add-on track stayed in memory).
+	local previous = pinnedRaceTrack
+	if previous ~= nil and previous ~= trackId then
+		AddonService.releaseRace(previous)
 	end
+	pinnedRaceTrack = trackId
+	AddonLoader.pin(loader, trackId, true)
+	AddonChunkCache.pin(trackId, true)
+	-- Nobody may have pre-loaded this add-on (an online vote can pick one straight from the catalog), so the
+	-- clients that do not hold it get the runtime data now, before the session state that names the track reaches them.
+	deliver(payload, nil)
 	return true
 end
 
@@ -580,7 +726,21 @@ end
 function AddonService.releaseRace(trackId: string)
 	if AddonService.isAddonId(trackId) then
 		AddonLoader.pin(loader, trackId, false)
+		AddonChunkCache.pin(trackId, false)
+		if pinnedRaceTrack == trackId then
+			pinnedRaceTrack = nil
+		end
 	end
+end
+
+-- GreyboxKartServer: true while no race is running (the preload only builds collision chunks then).
+function AddonService.setPreloadGate(gate: () -> boolean)
+	preloadGate = gate
+end
+
+-- GreyboxKartServer: builds the collision chunks of an add-on track into AddonChunkCache (yields).
+function AddonService.setChunkPreloader(fn: (trackId: string) -> ())
+	chunkPreloader = fn
 end
 
 function AddonService.getTrackTemplate(trackId: string): Model?
@@ -624,15 +784,55 @@ local function userIdOf(player: Player): number
 	return if player.UserId ~= 0 then player.UserId else 1 -- Studio test players
 end
 
-local function catalogPayload(player: Player): { [string]: any }
+-- Icons resolve in the background: the catalog reply never waits on LoadAssetAsync (it used to resolve all ~160
+-- thumbnails one after another on the first call). A not-yet-resolved id is sent as it is; later replies carry the
+-- resolved Image id.
+local iconWarming: { [string]: boolean } = {}
+
+local function warmIcons(ids: { string })
+	local todo: { string } = {}
+	for _, id in ids do
+		if not iconWarming[id] and AddonImage.peek(imageResolver, id) == nil then
+			iconWarming[id] = true
+			table.insert(todo, id)
+		end
+	end
+	if #todo == 0 then
+		return
+	end
+	task.spawn(function()
+		AddonPreload.runBounded(todo, 4, function(id: string)
+			AddonImage.resolve(imageResolver, id)
+			iconWarming[id] = nil
+		end)
+	end)
+end
+
+local function catalogPayload(player: Player, includeAllIcons: boolean): { [string]: any }
 	local installed = AddonLibrary.load(library, userIdOf(player))
-	-- Thumbnails published as Decals are resolved to their Image here so the client's ImageLabels render them.
+	local installedSet: { [string]: boolean } = {}
+	for _, id in installed do
+		installedSet[id] = true
+	end
 	local addons = {}
+	local installedIcons: { string } = {}
+	local otherIcons: { string } = {}
 	for _, e in ipairs(holder.merged.addons) do
 		local copy = table.clone(e :: any)
-		local icon = AddonImage.resolveDigits(imageResolver, copy.iconAssetId)
-		copy.iconAssetId = icon
+		local raw = copy.iconAssetId
+		local peeked = AddonImage.peek(imageResolver, raw)
+		if peeked ~= nil then
+			copy.iconAssetId = string.match(peeked, "(%d+)$") or ""
+		elseif type(raw) == "string" and string.match(raw, "^%d+$") ~= nil then
+			table.insert(if installedSet[e.id] then installedIcons else otherIcons, raw)
+		else
+			copy.iconAssetId = ""
+		end
 		table.insert(addons, copy)
+	end
+	warmIcons(installedIcons)
+	if includeAllIcons then
+		warmIcons(otherIcons) -- the browser is open: its thumbnails are wanted, the Models still are not
 	end
 	local catalog = table.clone(holder.merged :: any)
 	catalog.addons = addons
@@ -662,7 +862,7 @@ function AddonService.bindRemotes(remotesFolder: Folder)
 		if refresh == true and os.clock() - lastRefreshAt > 20 then
 			AddonService.refreshCatalog()
 		end
-		return catalogPayload(player)
+		return catalogPayload(player, refresh == true)
 	end
 
 	rf("ToggleInstallAddon").OnServerInvoke = function(player: Player, addonId: any, want: any): any
@@ -673,17 +873,26 @@ function AddonService.bindRemotes(remotesFolder: Folder)
 			return { ok = false, reason = "bad request" }
 		end
 		local ok, reason = AddonLibrary.setInstalled(library, userIdOf(player), addonId, want)
-		return { ok = ok, reason = reason, installed = AddonLibrary.list(library, userIdOf(player)) }
+		local list = AddonLibrary.list(library, userIdOf(player))
+		if ok then
+			if want then
+				AddonService.preloadInstalled(player, { addonId }) -- installing is intent: warm it in the background
+			else
+				AddonPreload.releaseId(preloadQueue, player, addonId)
+			end
+		end
+		return { ok = ok, reason = reason, installed = list }
 	end
 
 	-- Solo and lobby pickers call this before choosing an add-on track/kart: the server streams the Model in and
 	-- returns the runtime data the client registers locally. Only the id is read from the client.
 	rf("PrepareAddon").OnServerInvoke = function(player: Player, addonId: any): any
-		if throttled(player, PREPARE_COOLDOWN_SECONDS, lastPrepareAt) then
-			return { ok = false, reason = "slow down" }
-		end
 		if type(addonId) ~= "string" or not AddonLibrary.isInstalled(library, userIdOf(player), addonId) then
 			return { ok = false, reason = "not installed" }
+		end
+		-- A preloaded / already streamed add-on costs nothing to serve, so only real loads are rate limited.
+		if not AddonService.isReady(addonId) and throttled(player, PREPARE_COOLDOWN_SECONDS, lastPrepareAt) then
+			return { ok = false, reason = "slow down" }
 		end
 		local callOk, payload, err = pcall(AddonService.ensureLoaded, addonId)
 		if not callOk then
@@ -694,10 +903,72 @@ function AddonService.bindRemotes(remotesFolder: Folder)
 			warn(string.format("[AddonService] PrepareAddon('%s') failed: %s", addonId, tostring(err)))
 			return { ok = false, reason = err or "load failed", code = "LOAD_FAILED" }
 		end
-		-- Every client in the session needs the same registration (online lobbies stream it for everyone).
-		re:FireAllClients(payload)
+		-- Every client in the session needs the same registration (online lobbies stream it for everyone); the ones
+		-- that already hold it are skipped, and the requester gets it in this reply.
+		deliver(payload, player)
 		return { ok = true, payload = payload }
 	end
+end
+
+-- ---- background preload of installed add-ons ------------------------------------------------------------------------
+
+local function preloadContext(): AddonPreload.Context
+	return {
+		counts = { kart = AddonLru.size(loader.kartLru), track = AddonLru.size(loader.trackLru) },
+		paused = foreground > 0 or not preloadGate(),
+	}
+end
+
+-- Loads one queued add-on exactly like a pick would (so the pick is a cache hit), plus its collision chunks for a
+-- track while the chunk cache has room and no race is running.
+local function preloadOne(id: string): boolean
+	local payload = ensureShared(id)
+	if payload == nil then
+		return false
+	end
+	local build = chunkPreloader
+	if
+		build ~= nil
+		and payload.kind == "track"
+		and TrackCollisionRegistry.has(id)
+		and not AddonChunkCache.has(id)
+		and not AddonChunkCache.isFull()
+		and preloadGate()
+	then
+		pcall(build, id)
+	end
+	return true
+end
+
+pumpPreload = function()
+	while true do
+		local id = AddonPreload.nextJob(preloadQueue, preloadContext())
+		if id == nil then
+			return
+		end
+		task.spawn(function()
+			local ok, res = pcall(preloadOne, id)
+			AddonPreload.finish(preloadQueue, id, ok and res == true)
+			task.wait(PRELOAD_PACE_SECONDS)
+			pumpPreload()
+		end)
+	end
+end
+
+-- Queues `player`'s installed add-ons (all of them, or just `only`). Never touches an add-on that is not installed.
+function AddonService.preloadInstalled(player: Player, only: { string }?)
+	local installed = only or AddonLibrary.list(library, userIdOf(player))
+	if only ~= nil then
+		local checked: { string } = {}
+		for _, id in only do
+			if AddonLibrary.isInstalled(library, userIdOf(player), id) then
+				table.insert(checked, id)
+			end
+		end
+		installed = checked
+	end
+	AddonPreload.enqueueInstalled(preloadQueue, player, holder.merged, installed)
+	task.defer(pumpPreload)
 end
 
 function AddonService.start(remotesFolder: Folder)
@@ -707,23 +978,48 @@ function AddonService.start(remotesFolder: Folder)
 	started = true
 	AddonService.bindRemotes(remotesFolder)
 	Players.PlayerAdded:Connect(function(player)
-		task.spawn(AddonLibrary.load, library, userIdOf(player))
-		-- Late joiners learn about add-ons already streamed in.
+		-- The installed list loads first; the player's installed add-ons (never the rest of the catalog) then
+		-- queue for the background preload so choosing one is a cache hit.
+		task.spawn(function()
+			AddonLibrary.load(library, userIdOf(player))
+			if player.Parent ~= nil then
+				AddonService.preloadInstalled(player, nil)
+			end
+		end)
+		-- Late joiners learn about add-ons already streamed in. Add-ons that were only preloaded are not replayed:
+		-- nobody asked for them yet, and PrepareAddon / prepareForRace deliver them when somebody does.
 		local re = runtimeRemote
 		if re ~= nil then
+			local sent = sentTo[player]
+			if sent == nil then
+				sent = {}
+				sentTo[player] = sent
+			end
 			for id, loaded in loader.cache do
-				local payload: { [string]: any } = { id = id, kind = loaded.hydrated.kind, entry = loaded.entry }
-				payload.trackData = loaded.hydrated.trackData
-				payload.arenaData = loaded.hydrated.arenaData
-				payload.kartData = loaded.hydrated.kartData
-				re:FireClient(player, payload)
+				if broadcastIds[id] and dataRegistered[id] then
+					local payload: { [string]: any } = { id = id, kind = loaded.hydrated.kind, entry = loaded.entry }
+					payload.trackData = loaded.hydrated.trackData
+					payload.arenaData = loaded.hydrated.arenaData
+					payload.kartData = loaded.hydrated.kartData
+					sent[id] = os.clock()
+					re:FireClient(player, payload)
+				end
 			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		AddonLibrary.release(library, userIdOf(player))
+		AddonPreload.release(preloadQueue, player)
 		lastCallAt[player] = nil
 		lastPrepareAt[player] = nil
+		sentTo[player] = nil
+	end)
+	-- A paused preload (a race was running) restarts here once the server is idle again.
+	task.spawn(function()
+		while true do
+			task.wait(PRELOAD_RETRY_SECONDS)
+			pumpPreload()
+		end
 	end)
 	task.spawn(function()
 		while true do
