@@ -257,6 +257,22 @@
       }
     },
     {
+      "addonId": "addon_astro_pluto",
+      "upstreamId": "astro-pluto",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "138238322499183",
+      "iconAssetId": "131001587622455",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:27:54Z",
+      "meta": {
+        "name": "Astro Pluto",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
       "addonId": "addon_astro_saturn",
       "upstreamId": "astro-saturn",
       "type": "kart",
@@ -273,6 +289,22 @@
       }
     },
     {
+      "addonId": "addon_astro_sun",
+      "upstreamId": "astro-sun",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "125650903812337",
+      "iconAssetId": "79248614197917",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:28:04Z",
+      "meta": {
+        "name": "Astro Sun",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_astro_uranus",
       "upstreamId": "astro-uranus",
       "type": "kart",
@@ -283,6 +315,22 @@
       "updatedAt": "2026-12-19T05:34:19Z",
       "meta": {
         "name": "Astro Uranus",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Added shadows and removed exhaust"
+      }
+    },
+    {
+      "addonId": "addon_astro_venus",
+      "upstreamId": "astro-venus",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "134192650121695",
+      "iconAssetId": "131189977428672",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:28:17Z",
+      "meta": {
+        "name": "Astro Venus",
         "designer": "MRM5686 & Solar System Scope",
         "license": "CC-BY-SA-3.0",
         "description": "Update: Added shadows and removed exhaust"
@@ -1329,6 +1377,22 @@
       }
     },
     {
+      "addonId": "addon_mechatux",
+      "upstreamId": "mechatux",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "130261065696876",
+      "iconAssetId": "117955184038599",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:28:48Z",
+      "meta": {
+        "name": "Mechatux",
+        "designer": "JohannC",
+        "license": "GPL-3.0",
+        "description": "Togomo kart pack #003: MechaTux\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/003/3d/kart"
+      }
+    },
+    {
       "addonId": "addon_mega_puck",
       "upstreamId": "mega-puck",
       "type": "soccer",
@@ -1665,6 +1729,22 @@
       }
     },
     {
+      "addonId": "addon_pingmy",
+      "upstreamId": "pingmy",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "111870934020102",
+      "iconAssetId": "94597016763369",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:29:15Z",
+      "meta": {
+        "name": "Pingmy",
+        "designer": "JohannC",
+        "license": "GPL-3.0",
+        "description": "Togomo kart pack #001: Pingmy\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/001/3d/kart"
+      }
+    },
+    {
       "addonId": "addon_pipe_arena",
       "upstreamId": "pipe-arena",
       "type": "arena",
@@ -1854,6 +1934,22 @@
         "designer": "魔大农 & David Revoy",
         "license": "CC-BY-4.0 + CC0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_shifting_sands_timewarp",
+      "upstreamId": "shifting-sands--timewarp-",
+      "type": "track",
+      "revision": 5,
+      "modelAssetId": "88974432038468",
+      "iconAssetId": "135439413464826",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:33:53Z",
+      "meta": {
+        "name": "Shifting Sands [Timewarp]",
+        "designer": "Typhon306 & MohamedOsama",
+        "license": "CC-BY-4.0 + GPL-3.0",
+        "description": "So, I added an offroad path for CTF and hope this track is completed"
       }
     },
     {
@@ -2206,6 +2302,38 @@
         "designer": "J.Y.Amihud",
         "license": "CC-BY-SA-3.0 + GPL-2.0+",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_tux_1",
+      "upstreamId": "tux_1",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "97888872012386",
+      "iconAssetId": "117415542996384",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:29:43Z",
+      "meta": {
+        "name": "Tux",
+        "designer": "JohannC",
+        "license": "GPL-3.0",
+        "description": "Togomo kart pack #002: Tux\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/002/3d/kart"
+      }
+    },
+    {
+      "addonId": "addon_tux_3000",
+      "upstreamId": "tux-3000",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "135741076889327",
+      "iconAssetId": "113934065119566",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:30:46Z",
+      "meta": {
+        "name": "Tux 3000",
+        "designer": "Julian Schönbächler & Typhon306",
+        "license": "CC-BY-SA-3.0 + GPL",
+        "description": "Tux 3000 is coming to reality! https://www.youtube.com/watch?v=xQqK-IrpOyc\r\nv2: Data space reduced v3: Added some details"
       }
     },
     {
