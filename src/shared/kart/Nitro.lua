@@ -52,6 +52,14 @@ function Nitro.isControlEngaged(nitroHeld: boolean, accel: number, _brake: boole
 	return nitroHeld and accel > 0
 end
 
+-- True while the minimum burn is committed and there is still energy: the reserve drains whether or not the kart
+-- is on the ground. STK drains it mid-air too but only raises the max speed with all wheels down
+-- (kart.cpp:L2268 `increase_speed = m_min_nitro_ticks > 0 && isOnGround()`); the gauge highlight follows the same
+-- control / Kart::isOnMinNitroTime condition (race_gui.cpp:L882), never the ground.
+function Nitro.isBurning(state: NitroState): boolean
+	return state.minNitroTicks > 0 and state.energy > 0
+end
+
 -- Per-tick nitro consumption and MaxSpeed::MS_INCREASE_NITRO activation (kart.cpp:L2244-L2302)
 -- `nitroControl` is the already-gated control (see isControlEngaged). Once the minimum burn has started it
 -- runs to completion regardless of the control; speed increase is gated on isOnGround.

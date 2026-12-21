@@ -18,6 +18,9 @@ export type KartAudioSnapshot = {
 	maxSpeedMps: number,
 	isOnGround: boolean,
 	skidState: string,
+	-- Skidding::isJumping (skidding.hpp:L150): the short hop at the start of a drift, during which STK holds the
+	-- skid sound back. Nothing else (not airtime) silences it. nil = false.
+	skidJumping: boolean?,
 	nitroActive: boolean,
 	nitroEnergy: number,
 	nitroMax: number,
@@ -122,6 +125,7 @@ local function cloneSnapshot(s: KartAudioSnapshot): KartAudioSnapshot
 		maxSpeedMps = s.maxSpeedMps,
 		isOnGround = s.isOnGround,
 		skidState = s.skidState,
+		skidJumping = s.skidJumping,
 		nitroActive = s.nitroActive,
 		nitroEnergy = s.nitroEnergy,
 		nitroMax = s.nitroMax,
@@ -290,8 +294,10 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 	local engineActive = curr.engineEnabled ~= false
 	local engineSfxId = curr.engineSfxId or "engine_large"
 	local skidSfxId = curr.skidSfxId or "skid"
+	-- kart.cpp:L2636-L2646: the skid sound plays in SKID_ACCUMULATE_* unless the start-of-drift hop is running and
+	-- stops when the drift ends. It does not look at the wheels, so a drift keeps its sound through airtime.
 	local skidActive = (curr.skidState == "SKID_ACCUMULATE_LEFT" or curr.skidState == "SKID_ACCUMULATE_RIGHT")
-		and curr.isOnGround
+		and curr.skidJumping ~= true
 	local nitroActive = curr.nitroActive and curr.isOnGround
 	local bombActive = curr.attachmentType == ItemTuning.ATTACHMENT_BOMB
 

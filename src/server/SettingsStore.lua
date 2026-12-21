@@ -60,6 +60,12 @@ function SettingsStore.loadForPlayer(player: Player): (SettingsSchema.UserSettin
 	return fallback, false
 end
 
+-- The player's last loaded or saved settings, or nil before they loaded. The server uses it to re-check Artist Debug
+-- permissions (ArtistDebug.serverMayFly) instead of trusting anything a client sends per input.
+function SettingsStore.getCachedSettings(player: Player): SettingsSchema.UserSettings?
+	return sessionCache[player.UserId]
+end
+
 function SettingsStore.getCachedVariantName(player: Player): SettingsSchema.SkinVariantName
 	local cached = sessionCache[player.UserId]
 	if cached ~= nil then

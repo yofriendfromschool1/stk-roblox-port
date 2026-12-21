@@ -414,6 +414,14 @@ def _build_item_model_json(
             "LocalPosY": sp_pos[1],
             "LocalPosZ": sp_pos[2],
         }
+        if sp.get("skinned_joints"):
+            # The runtime hydrator must load this part's Model asset: InsertService:CreateMeshPartAsync drops the importer's
+            # Bones, so a part hydrated that way renders its bind pose and Bone.Transform deforms nothing.
+            attrs["KartSkinned"] = True
+            attrs["KartBoneCount"] = int(sp["skinned_joints"])
+            model_asset_id = str(p_meta.get("modelAssetId", "") or "")
+            if model_asset_id:
+                attrs["KartModelAssetId"] = model_asset_id
         children.append(
             _make_mesh_part(
                 name=sp_name,
@@ -541,6 +549,8 @@ def convert_items(
             metrics["part_name"] = pname
             metrics["texture_1"] = sub.texture_1
             metrics["glb_file"] = f"{item_def.item_id}/{glb_name}"
+            if referee_skeleton is not None and pname == "Body":
+                metrics["skinned_joints"] = len(referee_skeleton.body.joint_names)
             subparts.append(metrics)
 
         if len(rbx_subs) > 1 and item_def.item_id != "swatter":

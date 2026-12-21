@@ -19,6 +19,9 @@ export type FrameInfo = {
 	vrActive: boolean,
 	-- True when the main frame (or the spectator frame / the VR session) wrote a camera pose this render step.
 	writtenThisFrame: boolean,
+	-- True ONLY while a solo Artist Debug free-fly / first-person camera is engaged and writing the camera itself
+	-- (ArtistDebug.watchdogPaused). Never true in multiplayer; the watchdog stands down for that one case.
+	artistFreeFly: boolean?,
 }
 
 -- Fallback chase offset behind and above the kart, in studs along the kart's flat heading.
@@ -37,6 +40,9 @@ end
 
 --- True when the watchdog must re-bind: OpenKart owns the camera but nothing wrote it this frame.
 function CameraGuard.needsRebind(info: FrameInfo): boolean
+	if info.artistFreeFly == true then
+		return false
+	end
 	return CameraGuard.ownsCamera(info) and not info.writtenThisFrame
 end
 

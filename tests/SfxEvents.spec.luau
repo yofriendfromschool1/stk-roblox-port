@@ -53,7 +53,7 @@ end
 local tests = {}
 
 table.insert(tests, {
-	name = "skid and nitro loops start/stop on transitions and stop when airborne",
+	name = "skid and nitro loops start/stop on transitions; nitro stops in the air, the skid keeps playing (kart.cpp:L2636-L2646)",
 	fn = function()
 		local tr = SfxEvents.createTracker()
 		local r0 = SfxEvents.step(tr, makeSnap({}), 1 / 60, true)
@@ -72,16 +72,16 @@ table.insert(tests, {
 			SfxEvents.step(tr, makeSnap({ skidState = "SKID_ACCUMULATE_LEFT", nitroActive = true }), 1 / 60, true)
 		assertEqual(#r2.loopTransitions, 0, "no duplicate transitions while held")
 
-		-- Grounded -> airborne stops both skid and nitro loops
+		-- Grounded -> airborne: nitro (kart.cpp:L2268 increase_speed needs isOnGround) stops, the skid keeps playing
 		local r3 = SfxEvents.step(
 			tr,
 			makeSnap({ isOnGround = false, skidState = "SKID_ACCUMULATE_LEFT", nitroActive = true }),
 			1 / 60,
 			true
 		)
-		assertEqual(r3.skidActive, false, "skid stops in air")
+		assertEqual(r3.skidActive, true, "skid keeps playing in the air")
 		assertEqual(r3.nitroActive, false, "nitro stops in air")
-		assertEqual(#r3.loopTransitions, 2, "two loop stops")
+		assertEqual(#r3.loopTransitions, 1, "only the nitro loop stops")
 	end,
 })
 

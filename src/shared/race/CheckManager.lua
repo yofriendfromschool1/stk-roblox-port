@@ -103,6 +103,9 @@ local function groupKey(chk: TrackRegistry.CheckpointSpec): number
 	return key
 end
 
+-- The activation group of a check line (read by the Artist Debug check-line view, CheckDebug).
+CheckManager.groupKey = groupKey
+
 function CheckManager.buildGraph(checkpoints: { TrackRegistry.CheckpointSpec }): CheckpointGraph
 	local byGroup: { [number]: { TrackRegistry.CheckpointSpec } } = {}
 	local maxActivateGroup = 0

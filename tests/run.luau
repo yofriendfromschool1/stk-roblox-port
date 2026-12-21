@@ -81,6 +81,7 @@ local suites = {
 	{ name = "CorrectionSpring", tests = require("./CorrectionSpring.spec") },
 	{ name = "TouchControls", tests = require("./TouchControls.spec") },
 	{ name = "Nitro", tests = require("./Nitro.spec") },
+	{ name = "AirborneDriftNitro", tests = require("./AirborneDriftNitro.spec") },
 	{ name = "BankedWallItems", tests = require("./BankedWallItems.spec") },
 	{ name = "KartGfx", tests = require("./KartGfx.spec") },
 	{ name = "SkidMarks", tests = require("./SkidMarks.spec") },
@@ -89,6 +90,7 @@ local suites = {
 	{ name = "AttachmentZoom", tests = require("./AttachmentZoom.spec") },
 	{ name = "RefereeVisual", tests = require("./RefereeVisual.spec") },
 	{ name = "KartAnimToggle", tests = require("./KartAnimToggle.spec") },
+	{ name = "ThunderbirdFlap", tests = require("./ThunderbirdFlap.spec") },
 	{ name = "Ipo", tests = require("./Ipo.spec") },
 	{ name = "CannonAnimation", tests = require("./CannonAnimation.spec") },
 	{ name = "TrackObjectWorld", tests = require("./TrackObjectWorld.spec") },
@@ -138,6 +140,7 @@ local suites = {
 	{ name = "MultiplayerHardening", tests = require("./MultiplayerHardening.spec") },
 	{ name = "UniversalFixes", tests = require("./UniversalFixes.spec") },
 	{ name = "MapFixes", tests = require("./MapFixes.spec") },
+	{ name = "ArtistDebug", tests = require("./ArtistDebug.spec") },
 }
 
 local passed = 0

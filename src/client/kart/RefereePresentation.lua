@@ -68,8 +68,37 @@ local function componentsToCFrame(c: { number }): CFrame
 end
 
 -- Roblox's importer made one Bone per skin joint; the rest frames it chose are the committed `boneRest` data.
--- The runtime MeshPart (CreateMeshPartAsync) binds them by name, so they are rebuilt here.
+-- The hydrated Body (KartAssetHydrator loads its Model asset, `KartSkinned`) already carries those Bones: the clone
+-- keeps them and they are the ones that deform the mesh, so they are reused by name. A part that fell back to
+-- CreateMeshPartAsync has none, and Bones created at runtime on it deform nothing (verified in Studio), so the
+-- fallback below only keeps the pose maths from erroring.
 local function buildBones(body: MeshPart): { Bone }
+	local existing: { [string]: Bone } = {}
+	for _, d in body:GetDescendants() do
+		if d:IsA("Bone") then
+			existing[d.Name] = d
+		end
+	end
+	local rigNames = RefereeVisualMath.newRig().boneNames
+	local complete = #rigNames > 0
+	for _, name in rigNames do
+		if not existing[name] then
+			complete = false
+			break
+		end
+	end
+	if complete then
+		local ordered: { Bone } = {}
+		for j, name in rigNames do
+			ordered[j] = existing[name]
+		end
+		return ordered
+	end
+	for _, d in body:GetChildren() do
+		if d:IsA("Bone") then
+			d:Destroy()
+		end
+	end
 	local byName: { [string]: Bone } = {}
 	for _, b in RefereeAnimData.boneRest.bones do
 		local bone = Instance.new("Bone")

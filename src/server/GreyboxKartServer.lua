@@ -64,6 +64,8 @@ local PowerupManager = require(Shared.items.PowerupManager)
 local RaceLoadState = require(Shared.race.RaceLoadState)
 local RaceState = require(Shared.sim.RaceState)
 local ReservedLobbyService = require("./ReservedLobbyService")
+local ArtistDebug = require(Shared.debug.ArtistDebug)
+local FreeFlyMath = require(Shared.debug.FreeFlyMath)
 local ServerNameFilter = require("./ServerNameFilter")
 local VrPoseRelay = require("./VrPoseRelay")
 local SfxEvents = require(Shared.audio.SfxEvents)
@@ -916,6 +918,8 @@ function GreyboxKartServer.start()
 		handleReturnToLobby: (() -> ())?,
 		inLobbyRoster: (number) -> boolean,
 		isMultiplayerSession: () -> boolean,
+		-- The server's own view of the session for ArtistDebug's solo-only checks (flight, quick launch).
+		artistContext: () -> ArtistDebug.SessionContext,
 		syncRegistry: () -> (),
 		removePlayerFromActiveMatch: (Player) -> (),
 		leaveLobbyPlayer: (Player, boolean) -> (),
@@ -929,6 +933,15 @@ function GreyboxKartServer.start()
 			end,
 			isMultiplayerSession = function(): boolean
 				return false
+			end,
+			artistContext = function(): ArtistDebug.SessionContext
+				return {
+					playMode = "ONLINE",
+					inLobbySession = true,
+					isReservedServer = true,
+					localP2Active = false,
+					humanPlayerCount = 2,
+				}
 			end,
 			syncRegistry = function() end,
 			removePlayerFromActiveMatch = function(_p: Player) end,
@@ -946,6 +959,16 @@ function GreyboxKartServer.start()
 
 	mp.isMultiplayerSession = function(): boolean
 		return inLobbySession or hostedLobbyId ~= nil or #lobby.players > 0
+	end
+
+	mp.artistContext = function(): ArtistDebug.SessionContext
+		return {
+			playMode = sessionConfig.playMode,
+			inLobbySession = mp.isMultiplayerSession(),
+			isReservedServer = hostedLobbyId ~= nil,
+			localP2Active = localP2State ~= nil,
+			humanPlayerCount = #Players:GetPlayers(),
+		}
 	end
 
 	game:BindToClose(function()
@@ -1335,6 +1358,19 @@ function GreyboxKartServer.start()
 		raceClock = RaceState.create(
 			if rt == "FOLLOW_THE_LEADER" or rt == "EASTER_EGG_HUNT" then RaceModeTuning.FTL_LAPS else sessionConfig.laps
 		)
+		-- -R / --race-now (STK world_status.cpp:L90-L93): skip the track intro and ready-set-go and start at GO. Only for a
+		-- solo session started by a Studio session or a player with Artist Debug on; ArtistDebug validates both here,
+		-- because the client's request is just a payload field. GO_TICK (not MUSIC) keeps lap times measured from GO.
+		local quickLaunch = ArtistDebug.serverQuickLaunch(
+			if type(rawConfig) == "table" then rawConfig.quickLaunch else nil,
+			RunService:IsStudio(),
+			if requestingPlayer ~= nil then SettingsStore.getCachedSettings(requestingPlayer) else nil,
+			mp.artistContext()
+		)
+		if quickLaunch ~= nil and quickLaunch.raceNow and not sessionConfig.tutorial then
+			raceClock.raceTick = RaceState.GO_TICK
+			raceClock.phase = RaceState.phaseAtTick(RaceState.GO_TICK, -1) :: RaceState.RacePhase
+		end
 		local playerTotal = 0
 		for _ in entries do
 			playerTotal += 1
@@ -4681,6 +4717,23 @@ function GreyboxKartServer.start()
 						return powerupMgr:getRandomPowerup(myRank, seed, itemWorld.elapsedTicks * fixedDt)
 					end,
 				})
+				-- Artist Debug flight (STK debug.cpp:L1674-L1689). The request rides the ordinary input packet; the server
+				-- re-derives permission from its own session state and the player's saved settings, so in any
+				-- multiplayer session (or with Artist Debug off) the request is dropped and the kart never leaves physics.
+				if entry.inputBuffer.flyAxis ~= 0 then
+					local flyAxis = ArtistDebug.acceptFlyAxis(
+						entry.inputBuffer.flyAxis,
+						SettingsStore.getCachedSettings(entry.player),
+						mp.artistContext()
+					)
+					if flyAxis ~= 0 then
+						FreeFlyMath.applyKartFlight(entry.state, flyAxis, fixedDt)
+						entry.state.airborneDescentTicks = 0
+						if entry.ghostRecorder ~= nil then
+							GhostRecorder.markCheated(entry.ghostRecorder, "artist_debug_flight")
+						end
+					end
+				end
 				if entry.player.UserId ~= 0 then
 					-- Achievement events derived from authoritative state transitions (never client-reported).
 					local achUid = entry.player.UserId

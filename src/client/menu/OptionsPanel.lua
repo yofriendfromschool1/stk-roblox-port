@@ -454,6 +454,28 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		end)
 	end)
 
+	-- Artist Debug mode (user_config.hpp:L1407) with its two debug flags, which stay locked until the mode is on
+	-- (main.cpp:L1126-L1132; docs/artist-debug.md).
+	local artistCheck = makeUiCheck(10, "Artist Debug Mode", "ArtistDebugToggleBtn", function()
+		ClientSettingsState.update(function(s)
+			s.artistDebug.enabled = not s.artistDebug.enabled
+		end)
+	end)
+	local checkDebugCheck = makeUiCheck(11, "Check Debug (--check-debug)", "CheckDebugToggleBtn", function()
+		ClientSettingsState.update(function(s)
+			if s.artistDebug.enabled then
+				s.artistDebug.checkDebug = not s.artistDebug.checkDebug
+			end
+		end)
+	end)
+	local trackDebugCheck = makeUiCheck(12, "Track Debug (--track-debug)", "TrackDebugToggleBtn", function()
+		ClientSettingsState.update(function(s)
+			if s.artistDebug.enabled then
+				s.artistDebug.trackDebug = not s.artistDebug.trackDebug
+			end
+		end)
+	end)
+
 	-- 5) VR page: stk-vr-1.5's VR settings screen (VRSettingsPanel)
 	local vrPage = makePage(pages.vr, "VrScroll")
 	local vrNote = makeRowLabel(makeRow(vrPage, 1, 28), "Applies while a VR headset is in use.", 0, 18, "EmphasisText")
@@ -720,6 +742,13 @@ function OptionsPanel.create(parent: Instance, trackConn: (RBXScriptConnection) 
 		fpsCheck.setChecked(s.ui.showFps)
 		otherPowCheck.setChecked(s.ui.showOtherPowerups)
 		boostStatsCheck.setChecked(s.ui.showBoostStats)
+		local artist = SettingsSchema.artistDebugEffective(s)
+		artistCheck.setChecked(artist.enabled)
+		-- Locked and shown unchecked while Artist Debug is off: the effective flags are forced inactive
+		checkDebugCheck.setChecked(artist.checkDebug)
+		checkDebugCheck.setEnabled(artist.enabled)
+		trackDebugCheck.setChecked(artist.trackDebug)
+		trackDebugCheck.setEnabled(artist.enabled)
 		camSpinner.setText(SettingsSchema.getCameraPresetLabel(s.ui.cameraPreset))
 		fovGauge.setText(string.format("%d°", s.ui.fov))
 		fovGauge.setFraction((s.ui.fov - SettingsSchema.FOV_MIN) / (SettingsSchema.FOV_MAX - SettingsSchema.FOV_MIN))

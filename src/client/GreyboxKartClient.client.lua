@@ -41,6 +41,7 @@ local HeadlightState = require(Shared.kart.HeadlightState)
 local HudState = require("./HudState")
 local InputLatch = require(Shared.input.InputLatch)
 local InputMapper = require("./InputMapper")
+local ArtistDebugClient = require("./debug/ArtistDebugClient")
 local ItemEffectState = require(Shared.sim.ItemEffectState)
 local EasterEggPresenter = require("./items/EasterEggPresenter")
 local ItemPresentation = require("./items/ItemPresentation")
@@ -103,6 +104,8 @@ type SnapshotPose = {
 type InputHistoryEntry = {
 	seq: number,
 	input: KartSolver.KartInput,
+	-- Artist Debug flight sent with this tick (+1 / -1 / 0), replayed after a server correction
+	flyAxis: number?,
 	-- What this tick was predicted to produce, compared with the server's answer for the same seq
 	pose: PredictionCheck.Pose?,
 	digest: PredictionCheck.Digest?,
@@ -557,6 +560,12 @@ inputMapper = InputMapper.createLive({
 })
 
 local function sampleInput(): (KartSolver.KartInput, boolean, boolean, boolean, number, number?, number)
+	if ArtistDebugClient.isFreeFlyEngaged() then
+		-- Artist Debug free-fly camera (solo only): W A S D / Q / E move the camera, not the kart
+		local idle: KartSolver.KartInput =
+			{ accel = 0, brake = false, steer = 0, drift = false, nitro = false, fire = false, lookBack = false }
+		return idle, false, false, false, 0, nil, 0
+	end
 	return inputMapper.sample()
 end
 
@@ -1241,6 +1250,7 @@ local function syncRemoteKarts(
 			maxSpeedMps = profile.maxSpeed,
 			isOnGround = if rRs then rRs.isOnGround else true,
 			skidState = rk.skidState or "SKID_NONE",
+			skidJumping = rRs ~= nil and rRs.skid.remainingJumpTime > 0,
 			nitroActive = rk.nitroActive == true,
 			nitroEnergy = 0.0,
 			nitroMax = profile.nitro.max,
@@ -1810,6 +1820,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 									difficulty = "best",
 								}
 							)
+							ArtistDebugClient.applyFlight(localState, entry.flyAxis or 0, FixedStep.FIXED_DT)
 							applyLiveJoinHold()
 							if not KartSolver.isRescuing(localState) and not localState.rescueJustFinished then
 								CheckManager.stepKart(
@@ -2088,9 +2099,19 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				)
 				-- predict with exactly the values the server will receive
 				else NetCodec.quantizeInput(solverInput)
-			ClientNet.push(inputSeq, NetCodec.quantizeInput(solverInput), tickReset, tickGrant)
+			-- Artist Debug kart flight (solo only; 0 everywhere else). The request travels in the ordinary input packet;
+			-- while flying, brake and nitro bits carry down / up, so the kart's own brake and nitro are cleared here too.
+			local tickFlyAxis = if localState.race.raceFinished then 0 else ArtistDebugClient.kartFlyAxis()
+			if tickFlyAxis ~= 0 then
+				solverInput = table.clone(solverInput)
+				solverInput.brake = false
+				solverInput.nitro = false
+				rawStepInput = NetCodec.quantizeInput(solverInput)
+			end
+			ClientNet.push(inputSeq, NetCodec.quantizeInput(solverInput), tickReset, tickGrant, tickFlyAxis)
 			table.insert(inputHistory, {
 				seq = inputSeq,
+				flyAxis = tickFlyAxis,
 				input = {
 					accel = rawStepInput.accel,
 					brake = rawStepInput.brake,
@@ -2115,9 +2136,11 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				rank = myRank,
 				difficulty = "best",
 			})
+			ArtistDebugClient.applyFlight(localState, tickFlyAxis, fixedDt)
 			applyLiveJoinHold()
 			if not KartSolver.isRescuing(localState) and not localState.rescueJustFinished then
-				CheckManager.stepKart(
+				local checkGroupBefore = localState.race.nextCheckpoint
+				local checkChanged, checkLapCounted = CheckManager.stepKart(
 					localState.race,
 					activeTrack.checkpoints,
 					KartSolver.getCheckPrevPos(localState),
@@ -2125,6 +2148,15 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					localRaceTick,
 					localTotalLaps
 				)
+				if checkChanged then
+					-- --check-debug: print the crossing (no-op unless Artist Debug's Check Debug is on)
+					ArtistDebugClient.onLocalCheckCrossing(
+						checkGroupBefore,
+						KartSolver.getCheckPrevPos(localState),
+						localState.pos,
+						checkLapCounted
+					)
+				end
 				if not RaceState.isStartPhase(lPhase) then
 					KartSolver.stepCannons(localState, activeTrack.cannons)
 					TrackObjectWorld.collideKart(localTrackObjects, localState, localItemWorld.elapsedTicks)
@@ -2371,6 +2403,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			maxSpeedMps = profile.maxSpeed,
 			isOnGround = localState.isOnGround,
 			skidState = tel.skidState,
+			skidJumping = localState.skid.remainingJumpTime > 0,
 			nitroActive = tel.nitroActive,
 			nitroEnergy = interpNitroEnergy,
 			nitroMax = profile.nitro.max,
@@ -2422,8 +2455,9 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 
 	local attrStart = Workspace:GetAttribute("OpenKartRaceStartTime")
 	local raceStartServerTime = if type(attrStart) == "number" then attrStart else Workspace:GetServerTimeNow()
-	local nitroGateOpen = (Nitro.isControlEngaged(true, solverInput.accel, solverInput.brake) and localState.isOnGround)
-		or tel.nitroActive
+	-- race_gui.cpp:L882 lights the gauge on control || isOnMinNitroTime and never looks at the ground, so a burn
+	-- that drains the reserve mid-air (kart.cpp:L2268 only withholds the speed) keeps the gauge open.
+	local nitroGateOpen = Nitro.isControlEngaged(true, solverInput.accel, solverInput.brake) or tel.nitroBurning
 	local finishTimeSec: number? = if localState.race.raceFinished and localState.race.finishTick >= 0
 		then RaceState.getRaceElapsedSec(localState.race.finishTick)
 		else nil
@@ -2475,7 +2509,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			tel.skidState,
 			tel.skidTier,
 			tel.skidTimeSec,
-			tel.nitroActive,
+			tel.nitroActive or tel.nitroBurning,
 			profile.nitro.duration + profile.nitro.fadeOutTime,
 			localState.maxSpeedState
 		)
@@ -2487,7 +2521,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		profile.maxSpeed,
 		interpNitroEnergy,
 		profile.nitro.max,
-		tel.nitroActive,
+		tel.nitroActive or tel.nitroBurning,
 		hudRaceMode,
 		raceStartServerTime,
 		localState.race.lap,
@@ -2803,6 +2837,8 @@ RunService:BindToRenderStep("OpenKartCameraWatchdog", Enum.RenderPriority.Camera
 			spectator = sessionState.spectator == true,
 			vrActive = VRSession.isActive(),
 			writtenThisFrame = cameraWrittenFrame == cameraFrameId,
+			-- Stands down ONLY for a solo Artist Debug free-fly camera that is writing the camera itself
+			artistFreeFly = ArtistDebugClient.watchdogPaused(),
 		})
 	then
 		local part = visuals.model.PrimaryPart
@@ -2810,3 +2846,17 @@ RunService:BindToRenderStep("OpenKartCameraWatchdog", Enum.RenderPriority.Camera
 	end
 	cameraFrameId += 1
 end)
+
+-- Artist Debug mode (docs/artist-debug.md): the F7 menu, free-fly camera, kart flight request, check-line / driveline /
+-- hidden-collision views and the quick-launch driver. Inert unless Artist Debug is on (or, for quick launch, in Studio).
+ArtistDebugClient.init({
+	getLocalRace = function()
+		return localState.race
+	end,
+	getTrack = function()
+		return activeTrack
+	end,
+	getTotalLaps = function()
+		return localTotalLaps
+	end,
+})

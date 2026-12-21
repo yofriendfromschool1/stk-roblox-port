@@ -1263,4 +1263,14 @@ function RaceHudMath.stepIconSquashScale(currentScale: number, isSquashed: boole
 	return math.clamp(nextScale, RaceHudMath.SQUASH_ICON_SCALE_Y, 1.0)
 end
 
+-- Portrait rect inside its square list slot (race_gui_base.cpp:L1141-L1151: squash keeps x and w, shrinks the
+-- height about the slot's centre line). Always starts at x = 0 with the slot's width, whatever the squash
+-- scale or rescue state. STK's rescue slide, which draws a second copy 100 * sin(pi/2 * t) px left of the
+-- slot (race_gui_base.cpp:L1126-L1136), is not ported (docs/divergences.md, "Standings portrait stays in its slot").
+function RaceHudMath.computePlayerPortraitRect(slotW: number, squashScale: number): HudRect
+	local scale = math.clamp(squashScale, RaceHudMath.SQUASH_ICON_SCALE_Y, 1.0)
+	local height = slotW * scale
+	return { x = 0, y = (slotW - height) * 0.5, width = slotW, height = height }
+end
+
 return table.freeze(RaceHudMath)

@@ -1056,4 +1056,34 @@ table.insert(tests, {
 	end,
 })
 
+table.insert(tests, {
+	name = "standings portrait: stays inside its slot, no negative X drift, across a rescue plus squash timeline",
+	fn = function()
+		for _, slotW in { 24, 67, 81 } do
+			local squashScale = 1.0
+			local maxFinal = 0
+			-- 0.5 s normal, 1.2 s rescue (144 ticks, squashed half of it), 2 s recovery, at 60 FPS
+			for frame = 0, 225 do
+				local t = frame / 60.0
+				local rescuing = t >= 0.5 and t < 1.7
+				local squashed = rescuing and t >= 1.1
+				squashScale = RaceHudMath.stepIconSquashScale(squashScale, squashed, 1 / 60)
+				local rect = RaceHudMath.computePlayerPortraitRect(slotW, squashScale)
+				assertEqual(rect.x, 0, "x never leaves the slot origin (frame " .. frame .. ")")
+				assertEqual(rect.width, slotW, "width is the slot width")
+				assertEqual(rect.x >= 0 and rect.x + rect.width <= slotW, true, "horizontally inside the slot")
+				assertEqual(rect.y >= 0 and rect.y + rect.height <= slotW + 1e-9, true, "vertically inside the slot")
+				maxFinal = math.max(maxFinal, rect.height)
+			end
+			assertNear(maxFinal, slotW, 1e-9, "unsquashed portrait fills the slot")
+			local squashedRect = RaceHudMath.computePlayerPortraitRect(slotW, 0.5)
+			assertNear(squashedRect.y, slotW / 4, 1e-9, "squash draws y+w/4 .. y+3w/4 (race_gui_base.cpp:L1141-L1151)")
+			assertNear(squashedRect.height, slotW / 2, 1e-9, "squash halves the height")
+		end
+		-- out-of-range scales are clamped, never extend past the slot
+		local clamped = RaceHudMath.computePlayerPortraitRect(50, 3.0)
+		assertEqual(clamped.height, 50, "scale above 1 clamps")
+	end,
+})
+
 return tests

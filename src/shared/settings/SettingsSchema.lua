@@ -76,6 +76,15 @@ export type GfxPreset = {
 -- VR options, with stk-vr-1.5's parameter names, ranges and defaults (VRSettingsModel).
 export type VrSettings = VRSettingsModel.VrSettings
 
+-- STK's artist debug mode (user_config.hpp:L1407) and its two command-line debug flags, which main.cpp:L1126-L1132 only
+-- honours while artist debug mode is on. `checkDebug` / `trackDebug` are the STORED choices; read them only through
+-- SettingsSchema.artistDebugEffective, which forces them off while `enabled` is false.
+export type ArtistDebugSettings = {
+	enabled: boolean,
+	checkDebug: boolean, -- --check-debug (main.cpp:L1130)
+	trackDebug: boolean, -- --track-debug (main.cpp:L1069)
+}
+
 export type UserSettings = {
 	version: number,
 	graphics: GraphicsSettings,
@@ -103,6 +112,7 @@ export type UserSettings = {
 		touch: TouchSettings,
 	},
 	vr: VrSettings,
+	artistDebug: ArtistDebugSettings,
 }
 
 local VALID_CAMERA_PRESETS: { [string]: boolean } = {
@@ -451,6 +461,25 @@ function SettingsSchema.defaults(): UserSettings
 			},
 		},
 		vr = VRSettingsModel.defaults(),
+		artistDebug = {
+			enabled = false, -- user_config.hpp:L1407 (default false)
+			checkDebug = false, -- user_config.hpp:L801
+			trackDebug = false, -- user_config.hpp:L798
+		},
+	}
+end
+
+-- The Artist Debug flags that are actually in force. STK reads --check-debug only inside `if (m_artist_debug_mode)`
+-- (main.cpp:L1126-L1132); OpenKart gates --track-debug the same way. Both are forced inactive while the mode is off.
+function SettingsSchema.artistDebugEffective(settings: any): ArtistDebugSettings
+	local raw = if type(settings) == "table" then settings.artistDebug else nil
+	if type(raw) ~= "table" or raw.enabled ~= true then
+		return { enabled = false, checkDebug = false, trackDebug = false }
+	end
+	return {
+		enabled = true,
+		checkDebug = raw.checkDebug == true,
+		trackDebug = raw.trackDebug == true,
 	}
 end
 
@@ -624,6 +653,12 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 	end
 
 	out.vr = VRSettingsModel.sanitize(raw.vr)
+	if type(raw.artistDebug) == "table" then
+		-- The sub-choices are stored as given; artistDebugEffective applies the Artist Debug gate on read.
+		out.artistDebug.enabled = readBool(raw.artistDebug.enabled, false)
+		out.artistDebug.checkDebug = readBool(raw.artistDebug.checkDebug, false)
+		out.artistDebug.trackDebug = readBool(raw.artistDebug.trackDebug, false)
+	end
 	-- The single mirror's "Off" (a graphics option before the VR settings mirrored stk-vr-1.5) means no mirrors.
 	local graphics = raw.graphics
 	if type(graphics) == "table" and graphics.rearViewMirror == "off" then

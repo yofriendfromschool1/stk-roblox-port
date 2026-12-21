@@ -14,6 +14,9 @@ export type State = {
 	newestSeq: number,
 	lastConsumedSeq: number,
 	lastInput: NetCodec.Input,
+	-- Artist Debug flight request (+1 / -1 / 0) of the consumed frame. The server applies it only when
+	-- ArtistDebug.serverMayFly says the session is solo; held through a stall like lastInput.
+	flyAxis: number,
 	holdTicks: number,
 	lowTicks: number,
 	highTicks: number,
@@ -57,6 +60,7 @@ function ServerInputBuffer.new(): State
 		newestSeq = -1,
 		lastConsumedSeq = -1,
 		lastInput = neutral(),
+		flyAxis = 0,
 		holdTicks = 0,
 		lowTicks = 0,
 		highTicks = 0,
@@ -173,6 +177,7 @@ function ServerInputBuffer.consume(state: State, serverTick: number): (NetCodec.
 	local frame = if seq >= 0 then state.slots[seq % ServerInputBuffer.RING_SIZE] else nil
 	if frame ~= nil and frame.seq == seq then
 		state.lastInput = frame.input
+		state.flyAxis = frame.flyAxis or 0
 		state.holdTicks = 0
 		return frame.input, false
 	end
@@ -181,6 +186,7 @@ function ServerInputBuffer.consume(state: State, serverTick: number): (NetCodec.
 	state.holdTicks += 1
 	if state.holdTicks > ServerInputBuffer.HOLD_LIMIT_TICKS then
 		state.lastInput = neutral()
+		state.flyAxis = 0
 	end
 	return state.lastInput, true
 end

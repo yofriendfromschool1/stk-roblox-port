@@ -17,6 +17,9 @@ export type Frame = {
 	input: Input,
 	reset: boolean?,
 	grantNitro: boolean?,
+	-- Artist Debug kart flight (+1 up / -1 down). Carried in the brake / nitro flag bits under FLAG_FLY, so it adds no
+	-- remote and no bytes; the server ignores it unless ArtistDebug.serverMayFly (the session is solo).
+	flyAxis: number?,
 }
 
 export type InputPacket = {
@@ -49,6 +52,8 @@ local FLAG_FIRE = 8
 local FLAG_LOOKBACK = 16
 local FLAG_RESET = 32
 local FLAG_GRANT_NITRO = 64
+-- A flying frame: FLAG_BRAKE means "down" and FLAG_NITRO means "up" instead (the kart's own brake / nitro are cleared).
+local FLAG_FLY = 128
 
 local QUAT_RANGE = math.sqrt(0.5)
 local QUAT_STEPS = 1023
@@ -84,9 +89,14 @@ end
 
 local function flagsOf(frame: Frame): number
 	local input = frame.input
-	return (if input.brake then FLAG_BRAKE else 0)
+	local flyAxis = frame.flyAxis
+	local flying = flyAxis ~= nil and flyAxis ~= 0 and flyAxis == flyAxis
+	local brake = if flying then (flyAxis :: number) < 0 else input.brake
+	local nitro = if flying then (flyAxis :: number) > 0 else input.nitro
+	return (if brake then FLAG_BRAKE else 0)
+		+ (if flying then FLAG_FLY else 0)
 		+ (if input.drift then FLAG_DRIFT else 0)
-		+ (if input.nitro then FLAG_NITRO else 0)
+		+ (if nitro then FLAG_NITRO else 0)
 		+ (if input.fire then FLAG_FIRE else 0)
 		+ (if input.lookBack then FLAG_LOOKBACK else 0)
 		+ (if frame.reset then FLAG_RESET else 0)
@@ -156,20 +166,28 @@ function NetCodec.decodeInputs(raw: any): InputPacket?
 		local accel = math.min(buffer.readu8(buf, off + 1), ACCEL_STEPS) / ACCEL_STEPS
 		local steer = math.clamp(buffer.readi8(buf, off + 2), -STEER_STEPS, STEER_STEPS) / STEER_STEPS
 		local flags = buffer.readu8(buf, off + 3)
+		local flying = bit32.btest(flags, FLAG_FLY)
+		local flyAxis: number? = nil
+		if flying then
+			flyAxis = (if bit32.btest(flags, FLAG_NITRO) then 1 else 0)
+				- (if bit32.btest(flags, FLAG_BRAKE) then 1 else 0)
+		end
 		for _ = 1, runLen do
 			table.insert(frames, {
 				seq = seq,
 				input = {
 					accel = accel,
-					brake = bit32.btest(flags, FLAG_BRAKE),
+					-- brake / nitro bits mean down / up on a flying frame, never the kart's own brake and nitro
+					brake = not flying and bit32.btest(flags, FLAG_BRAKE),
 					steer = steer,
 					drift = bit32.btest(flags, FLAG_DRIFT),
-					nitro = bit32.btest(flags, FLAG_NITRO),
+					nitro = not flying and bit32.btest(flags, FLAG_NITRO),
 					fire = bit32.btest(flags, FLAG_FIRE),
 					lookBack = bit32.btest(flags, FLAG_LOOKBACK),
 				},
 				reset = bit32.btest(flags, FLAG_RESET),
 				grantNitro = bit32.btest(flags, FLAG_GRANT_NITRO),
+				flyAxis = flyAxis,
 			})
 			seq += 1
 		end

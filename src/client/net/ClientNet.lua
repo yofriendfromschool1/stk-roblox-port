@@ -106,8 +106,8 @@ function ClientNet.clearRemotes()
 	table.clear(samples)
 end
 
-function ClientNet.push(seq: number, input: NetCodec.Input, reset: boolean, grantNitro: boolean)
-	table.insert(frames, { seq = seq, input = input, reset = reset, grantNitro = grantNitro })
+function ClientNet.push(seq: number, input: NetCodec.Input, reset: boolean, grantNitro: boolean, flyAxis: number?)
+	table.insert(frames, { seq = seq, input = input, reset = reset, grantNitro = grantNitro, flyAxis = flyAxis })
 	if #frames > FRAME_HISTORY then
 		table.remove(frames, 1)
 	end

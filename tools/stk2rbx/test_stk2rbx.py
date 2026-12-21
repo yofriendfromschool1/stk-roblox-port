@@ -3830,5 +3830,48 @@ class TestArenaSoccerExport(unittest.TestCase):
         self.assertEqual(intrusions, [], f"Convex hull bridged oasis goal mouth: {intrusions[:5]}")
 
 
+class TestSkinnedItemPartAttributes(unittest.TestCase):
+    """A skinned item part must tell the hydrator to load its Model asset, or the importer's Bones are lost."""
+
+    @staticmethod
+    def _entry() -> dict:
+        def sub(name: str, skinned: int | None) -> dict:
+            d = {
+                "part_name": name,
+                "glb_file": f"referee/{name}.glb",
+                "texture_1": f"{name}.png",
+                "vertex_count": 3,
+                "triangle_count": 1,
+                "size_studs": [1.0, 1.0, 1.0],
+                "world_center_studs": [0.0, 0.0, 0.0],
+            }
+            if skinned is not None:
+                d["skinned_joints"] = skinned
+            return d
+
+        return {"item_id": "referee", "spm_file": "thunderbird.spm", "xml_key": "referee", "subparts": [sub("Body", 30), sub("TrafficLight", None)]}
+
+    def test_skinned_body_carries_hydrator_attributes(self) -> None:
+        from tools.stk2rbx.item_emit import _build_item_model_json
+
+        manifest = {
+            "referee": {
+                "parts": {
+                    "Body": {"meshId": "rbxassetid://1", "textureId": "rbxassetid://2", "modelAssetId": "104788740020251"},
+                    "TrafficLight": {"meshId": "rbxassetid://3", "textureId": "rbxassetid://4", "modelAssetId": "96667120546356"},
+                }
+            }
+        }
+        doc = _build_item_model_json(self._entry(), manifest, "18627")
+        parts = {c["Name"]: c["Properties"]["Attributes"]["Attributes"] for c in doc["Children"]}
+        body = parts["Body"]
+        self.assertEqual(body["KartSkinned"], {"Bool": True})
+        self.assertEqual(body["KartBoneCount"], {"Int32": 30})
+        self.assertEqual(body["KartModelAssetId"], {"String": "104788740020251"})
+        # The rigid traffic light keeps the CreateMeshPartAsync path.
+        for key in ("KartSkinned", "KartBoneCount", "KartModelAssetId"):
+            self.assertNotIn(key, parts["TrafficLight"])
+
+
 if __name__ == "__main__":
     unittest.main()
