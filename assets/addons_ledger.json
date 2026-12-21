@@ -385,6 +385,22 @@
       }
     },
     {
+      "addonId": "addon_battle_at_the_tall_8",
+      "upstreamId": "battle-at-the-tall-8",
+      "type": "arena",
+      "revision": 2,
+      "modelAssetId": "87141595394967",
+      "iconAssetId": "93249047491191",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:46:03Z",
+      "meta": {
+        "name": "battle at the tall 8",
+        "designer": "LLS",
+        "license": "CC0",
+        "description": "is an adaptation of the track \"Tall 8\" for the \"Battle/CTF\" mode"
+      }
+    },
+    {
       "addonId": "addon_battle_island_redesign",
       "upstreamId": "battle-island--redesign-",
       "type": "arena",
@@ -1166,6 +1182,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0 + CC-BY-3.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_jako",
+      "upstreamId": "jako",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "136505276681938",
+      "iconAssetId": "91768648679476",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:37:57Z",
+      "meta": {
+        "name": "jako",
+        "designer": "jakoxdalo",
+        "license": "GPL",
+        "description": "this is me lol"
       }
     },
     {
@@ -2129,6 +2161,22 @@
       }
     },
     {
+      "addonId": "addon_supertournament_field",
+      "upstreamId": "supertournament-field",
+      "type": "soccer",
+      "revision": 3,
+      "modelAssetId": "132694630099014",
+      "iconAssetId": "114817027547854",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:39:45Z",
+      "meta": {
+        "name": "SuperTournament Field",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_swamp_danger",
       "upstreamId": "swamp-danger",
       "type": "track",
@@ -2193,6 +2241,22 @@
       }
     },
     {
+      "addonId": "addon_tall_8",
+      "upstreamId": "tall-8",
+      "type": "track",
+      "revision": 8,
+      "modelAssetId": "135988880542336",
+      "iconAssetId": "134042973101286",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:43:00Z",
+      "meta": {
+        "name": "tall 8",
+        "designer": "LLS",
+        "license": "GPL",
+        "description": "https://www.youtube.com/watch?v=M0e8wYQBmeE&t=18s\r\nV8"
+      }
+    },
+    {
       "addonId": "addon_thanato_soccer",
       "upstreamId": "thanato--soccer-",
       "type": "soccer",
@@ -2254,6 +2318,22 @@
         "designer": "Modanung, RX1, Rob Tuytel, yd & Speedsound",
         "license": "CC0 + CC-BY-SA-4.0",
         "description": "Mod. of \"The Valley of Ice\", which gives the track a new look and lots speed boosters, that change color and strength as the race goes on."
+      }
+    },
+    {
+      "addonId": "addon_timothy_character_template",
+      "upstreamId": "timothy--character-template-",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "112711529964071",
+      "iconAssetId": "94116755446519",
+      "status": "published",
+      "updatedAt": "2026-12-21T14:39:02Z",
+      "meta": {
+        "name": "Timothy (Character Template)",
+        "designer": "Marcel Therrien",
+        "license": "Public Domain",
+        "description": "Timothy is a template for your very own custom character!  Just swap out the face and logo textures for ones of your liking!"
       }
     },
     {

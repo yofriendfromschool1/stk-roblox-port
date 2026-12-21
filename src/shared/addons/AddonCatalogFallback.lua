@@ -6,8 +6,19 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-21T14:33:53Z",
+	updatedAt = "2026-12-21T14:46:03Z",
 	addons = {
+		{
+			id = "addon_battle_at_the_tall_8",
+			type = "arena",
+			name = "battle at the tall 8",
+			designer = "LLS",
+			license = "CC0",
+			modelAssetId = "87141595394967",
+			iconAssetId = "93249047491191",
+			description = "is an adaptation of the track \"Tall 8\" for the \"Battle/CTF\" mode",
+			revision = 2,
+		},
 		{
 			id = "addon_battle_island_redesign",
 			type = "arena",
@@ -592,6 +603,17 @@ return {
 			revision = 1,
 		},
 		{
+			id = "addon_jako",
+			type = "kart",
+			name = "jako",
+			designer = "jakoxdalo",
+			license = "GPL",
+			modelAssetId = "136505276681938",
+			iconAssetId = "91768648679476",
+			description = "this is me lol",
+			revision = 2,
+		},
+		{
 			id = "addon_kate",
 			type = "kart",
 			name = "Kate",
@@ -911,6 +933,17 @@ return {
 			revision = 1,
 		},
 		{
+			id = "addon_timothy_character_template",
+			type = "kart",
+			name = "Timothy (Character Template)",
+			designer = "Marcel Therrien",
+			license = "Public Domain",
+			modelAssetId = "112711529964071",
+			iconAssetId = "94116755446519",
+			description = "Timothy is a template for your very own custom character!  Just swap out the face and logo textures for ones of your liking!",
+			revision = 2,
+		},
+		{
 			id = "addon_tutorial_truck",
 			type = "kart",
 			name = "Tutorial Truck",
@@ -1195,6 +1228,17 @@ return {
 			iconAssetId = "126341705741869",
 			description = "",
 			revision = 4,
+		},
+		{
+			id = "addon_supertournament_field",
+			type = "soccer",
+			name = "SuperTournament Field",
+			designer = "skindoormimiz",
+			license = "CC-BY-4.0",
+			modelAssetId = "132694630099014",
+			iconAssetId = "114817027547854",
+			description = "",
+			revision = 3,
 		},
 		{
 			id = "addon_tiny",
@@ -1690,6 +1734,17 @@ return {
 			iconAssetId = "109624574138560",
 			description = "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked",
 			revision = 1,
+		},
+		{
+			id = "addon_tall_8",
+			type = "track",
+			name = "tall 8",
+			designer = "LLS",
+			license = "GPL",
+			modelAssetId = "135988880542336",
+			iconAssetId = "134042973101286",
+			description = "",
+			revision = 8,
 		},
 		{
 			id = "addon_the_valley_of_liquorice",
