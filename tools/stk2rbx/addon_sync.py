@@ -1069,6 +1069,10 @@ ADDON_PRISM_FACE_INWARD = frozenset({"baseball-field"})
 # color-road: the slope after the lap line (24 deg descent) is split into corridor prisms whose 12 cm end caps stood 3-6 cm
 # above the road with a flat top (kart.cpp:L1632-L1638 aligns has-gravity karts to the wheel normals).
 ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02, "color-road": 0.02, "circuit-board": 0.02}
+# Add-ons whose corridor-split retaining walls / cliffs sit directly beneath sloped ramps (non-hasGravity):
+# foggy-bridge's bottom-loop shortcut jump lip (`stk_generic_rock_b.png` ColChunk_2897) is a cliff face wound
+# inward (-Z), so a 0.12-stud prism poked 6.4 cm proud through the 29-degree checkered zipper ramp.
+ADDON_PRISM_UPRIGHT_DEPTH: dict[str, float] = {"foggy-bridge": 0.02}
 # Zipper slabs sit 3 to 5 cm above the road at both ends. Their end faces (those facing along the road, up to this tall,
 # studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
 # degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
@@ -1220,7 +1224,7 @@ def _chunk_chords_intrude_corridor(
 # whole snow-bank hull (x -47..-29, z 214..227, 5.9 m tall) over the outer 3 m of the road, and the autopilot wedged on
 # it (docs/divergences.md, 2026-12-19).
 MAX_CORRIDOR_PRISMS = 1500
-ADDON_MAX_CORRIDOR_PRISMS: dict[str, int] = {"quiet-breeze": 8000}
+ADDON_MAX_CORRIDOR_PRISMS: dict[str, int] = {"quiet-breeze": 8000, "foggy-bridge": 2500}
 
 
 def split_curved_collision(
@@ -1228,6 +1232,7 @@ def split_curved_collision(
     chunks: list[dict[str, Any]],
     materials: dict[str, dict[str, Any]],
     driveline_centers: Sequence[dict[str, Any]] = (),
+    driveline_branches: Sequence[dict[str, Any]] = (),
 ) -> list[dict[str, Any]]:
     """`chunks`, with the chosen ones of a listed add-on replaced by their prisms, plus its ramp aprons.
 
@@ -1244,6 +1249,9 @@ def split_curved_collision(
     corridor_pts = [
         (float(p["x"]), float(p.get("y", 0.0)), -float(p["z"])) for p in driveline_centers
     ]
+    for branch in driveline_branches:
+        for p in branch.get("points", ()):
+            corridor_pts.append((float(p["x"]), float(p.get("y", 0.0)), -float(p["z"])))
     zipper_height = ADDON_PRISM_DROP_ZIPPER_CAPS.get(addon_id)
     zipper_caps = road_cap_filter(driveline_centers, zipper_height) if zipper_height is not None else None
     out: list[dict[str, Any]] = []
@@ -1270,7 +1278,9 @@ def split_curved_collision(
             and not chunk.get("isRoad")
             and _chunk_chords_intrude_corridor(chunk, corridor_pts)
         )
-        upright = ADDON_PRISM_ROAD_UPRIGHT_DEPTH.get(addon_id) if mat_info.get("hasGravity") else None
+        upright = ADDON_PRISM_UPRIGHT_DEPTH.get(addon_id) or (
+            ADDON_PRISM_ROAD_UPRIGHT_DEPTH.get(addon_id) if mat_info.get("hasGravity") else None
+        )
         drop_caps = zipper_caps if _is_spell_lab_band(key, mat_info) else None
         if listed_match:
             out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright, drop_caps))
@@ -2662,7 +2672,11 @@ def _convert_track(
     report["materials"] = materials_json(chunks, load_material_flags(root, assets_arg, library_names))
     apply_slope_grip(addon.id, chunks, report["materials"])
     chunks = split_curved_collision(
-        addon.id, chunks, report["materials"], report.get("drivelineQuadCenters", [])
+        addon.id,
+        chunks,
+        report["materials"],
+        report.get("drivelineQuadCenters", []),
+        report.get("drivelineBranches", []),
     )
     chunks = chunks + hole_patch_chunks(addon.id, chunks)
     report["libraryNames"] = library_names
