@@ -850,6 +850,76 @@
       "license": "CC-BY-SA-3.0 + GPL-2.0",
       "auto_update": true,
       "designer": "stkdg8 & J. Schönbächler"
+    },
+    "pingmy": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "mechatux": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "tux_1": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true
+    },
+    "tux-3000": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true,
+      "designer": "Julian Schönbächler & Typhon306"
+    },
+    "timothy--character-template-": {
+      "tos_verified": true,
+      "license": "Public Domain",
+      "auto_update": true
+    },
+    "jako": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "astro-pluto": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "astro-sun": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "astro-venus": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "battle-at-the-tall-8": {
+      "tos_verified": true,
+      "license": "CC0",
+      "auto_update": true
+    },
+    "shifting-sands--timewarp-": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + GPL-3.0",
+      "auto_update": true,
+      "designer": "Typhon306 & MohamedOsama"
+    },
+    "supertournament-field": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "tall-8": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
     }
   }
 }

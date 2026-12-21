@@ -474,6 +474,39 @@ def dimpled_ball(size: int, seed: int, base: tuple[int, int, int], cols: int = 8
 
 # --------------------------------------------------------------------------- high-detail add-on terrain substitutes
 
+def plain_flag(width: int, height: int, alpha: list[list[int]] | None = None) -> list[Pixel]:
+    """Self-authored CC0 two-tone banner without any emblem or lettering (replaces an upstream logo flag).
+
+    `alpha` is the per-row alpha of the texture being replaced: keeping it keeps the flag's cut-out silhouette, so the
+    mesh that wears the texture looks the same as before minus the logo. None = fully opaque."""
+    base, stripe = (84, 128, 92), (158, 200, 150)
+    out: list[Pixel] = []
+    for y in range(height):
+        row = alpha[y] if alpha is not None and y < len(alpha) else None
+        for x in range(width):
+            a = row[x] if row is not None and x < len(row) else 255
+            in_stripe = width * 0.30 <= x < width * 0.70
+            r, g, b = stripe if in_stripe else base
+            out.append((r, g, b, a))
+    return out
+
+
+def plain_banner(width: int, height: int) -> list[Pixel]:
+    """Self-authored CC0 blue gradient banner with a thin white frame and no lettering (replaces an upstream logo banner)."""
+    top, bottom = (44, 118, 204), (22, 74, 148)
+    frame = max(3, min(width, height) // 40)
+    out: list[Pixel] = []
+    for y in range(height):
+        t = y / max(1, height - 1)
+        col = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+        for x in range(width):
+            on_frame = frame * 2 <= x < frame * 3 or width - frame * 3 <= x < width - frame * 2
+            on_frame = on_frame or frame * 2 <= y < frame * 3 or height - frame * 3 <= y < height - frame * 2
+            inside = frame * 2 <= x < width - frame * 2 and frame * 2 <= y < height - frame * 2
+            out.append((235, 240, 248, 255) if on_frame and inside else (col[0], col[1], col[2], 255))
+    return out
+
+
 SUBSTITUTE_SIZE = 512  # px; every terrain stand-in is at least this (the old 256 px single-octave noise looked blurry)
 
 

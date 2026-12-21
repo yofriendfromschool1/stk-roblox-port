@@ -151,6 +151,16 @@ UNGRANTED_STOCK_SUBSTITUTES: dict[str, tuple[str, str, int, tuple[int, int, int]
     "stk_futureyellowbox_a.png": ("yellowbox_substitute_cc0.png", "panel_yellow", 84, (214, 178, 44)),
 }
 WOOD_SUBSTITUTE_NAME = "wood_substitute_cc0.png"
+# Add-ons whose used texture carries an STK logo or branded lettering (AGENTS.md ToS gate): upstream id -> lower-case file
+# name -> neutral replacement kind (substitute_textures.plain_flag / plain_banner). The replacement is written over the
+# *extracted* copy during conversion, so the upstream archive is never edited and a re-sync can never upload the raw file.
+ADDON_TEXTURE_REPLACEMENTS: dict[str, dict[str, str]] = {
+    # SUPER TUX KART logo flag (docs/divergences.md, 2026-12-21); the Nolok and Sara crests next to it stay.
+    "shifting-sands--timewarp-": {"stkflag_stkvertical_a.png": "plain_flag"},
+    # "STK / SuperTournament" banner above the pitch
+    "supertournament-field": {"logo.jpg": "plain_banner"},
+}
+MAX_UPLOAD_IMAGE_PX = 8000  # Open Cloud Image uploads must be smaller than 8000x8000 (create.roblox.com/docs/cloud/guides/usage-assets)
 UNICOLOR_WHITE_RGB = (204, 204, 204)  # albedo of an unpainted, untextured add-on kart body (STK `unicolor_white`)
 FLAT_FALLBACK_RGB = (150, 146, 138)  # tint of a surface whose stock texture was never uploaded (no clay-white)
 DATASTORE_NAME = "OpenKart_AddonCatalog_v1"
@@ -1679,6 +1689,81 @@ def check_line_surface_problems(
     return list(dict.fromkeys(problems))
 
 
+def image_size(path: Path) -> Optional[tuple[int, int]]:
+    """(width, height) of a PNG or JPEG without decoding it; None when the file is neither."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        pos = 2
+        while pos + 9 < len(data):
+            if data[pos] != 0xFF:
+                pos += 1
+                continue
+            marker = data[pos + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7 or marker == 0xFF:
+                pos += 1 if marker == 0xFF else 2
+                continue
+            length = int.from_bytes(data[pos + 2 : pos + 4], "big")
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return int.from_bytes(data[pos + 7 : pos + 9], "big"), int.from_bytes(data[pos + 5 : pos + 7], "big")
+            pos += 2 + length
+    return None
+
+
+def apply_texture_replacements(addon_id: str, extract_dir: Path) -> list[str]:
+    """Overwrite the extracted copy of each ToS-flagged texture with a neutral CC0 one of the same size; returns warnings.
+
+    A PNG is written even over a `.jpg` name: meshes and materials refer to the file by name, and upload_image sniffs the
+    content type from the bytes. A missing target fails the conversion, because it means upstream renamed the file."""
+    wanted = ADDON_TEXTURE_REPLACEMENTS.get(addon_id)
+    if not wanted:
+        return []
+    from . import substitute_textures as sub
+
+    warnings: list[str] = []
+    done: set[str] = set()
+    for path in sorted(extract_dir.rglob("*")):
+        key = path.name.lower()
+        if key not in wanted or not path.is_file() or path.name.startswith("._") or "__MACOSX" in path.parts:
+            continue
+        size = image_size(path)
+        if size is None:
+            raise ValueError(f"{addon_id}: {path.name} to be replaced is not a readable PNG/JPEG")
+        w, h = size
+        kind = wanted[key]
+        if kind == "plain_flag":
+            rows = None
+            got = _png_alpha_rows(path, w * h)
+            if got is not None:
+                rows = [list(r) for r in got[1]] or None
+            sub.write_png(path, w, h, sub.plain_flag(w, h, rows))
+        elif kind == "plain_banner":
+            sub.write_png(path, w, h, sub.plain_banner(w, h))
+        else:
+            raise ValueError(f"{addon_id}: unknown texture replacement kind {kind!r}")
+        done.add(key)
+        warnings.append(f"ToS replacement: {path.name} ({w}x{h}) overwritten with a neutral CC0 {kind} (upstream zip untouched)")
+    missing = sorted(set(wanted) - done)
+    if missing:
+        raise ValueError(f"{addon_id}: texture(s) to replace not found in the archive: {', '.join(missing)}")
+    return warnings
+
+
+def oversize_images(root: Path) -> list[str]:
+    """Textures the archive ships that Open Cloud would refuse (>= MAX_UPLOAD_IMAGE_PX on a side)."""
+    out: list[str] = []
+    for path in sorted(root.rglob("*")):
+        if path.suffix.lower() in (".png", ".jpg", ".jpeg") and path.is_file() and not path.name.startswith("._"):
+            size = image_size(path)
+            if size is not None and max(size) >= MAX_UPLOAD_IMAGE_PX:
+                out.append(f"{path.name} {size[0]}x{size[1]}")
+    return out
+
+
 def convert_addon_zip(
     zip_path: Path, addon: OnlineAddon, work_dir: Path, repo_root: Path = REPO_ROOT
 ) -> ConversionResult:
@@ -1689,6 +1774,10 @@ def convert_addon_zip(
         extract_dir.mkdir(parents=True, exist_ok=True)
         safe_extract(zip_path, extract_dir)
         res.warnings.extend(repair_addon_xml(extract_dir))
+        res.warnings.extend(apply_texture_replacements(addon.id, extract_dir))
+        too_big = oversize_images(extract_dir)
+        if too_big:
+            raise ValueError("texture too large for an Open Cloud image upload: " + ", ".join(too_big[:4]))
         root, root_kind = find_addon_root(extract_dir)
         if root_kind == "kart":
             res.kind = "kart"
@@ -2901,9 +2990,11 @@ def upload_image(api_key: str, addon_id: str, path: Path, label: str = "") -> st
     from .open_cloud_upload import check_image_tos_gate
 
     check_image_tos_gate(path, tos_verified=True)  # an allowlist entry means inspected and cleared
-    ctype = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    data = path.read_bytes()
+    # Sniff the bytes: a neutral replacement PNG keeps its upstream `.jpg` name (apply_texture_replacements).
+    ctype = "image/png" if data[:8] == b"\x89PNG\r\n\x1a\n" or path.suffix.lower() == ".png" else "image/jpeg"
     name = f"{addon_id}:{label or path.stem}"
-    return upload_asset(api_key, IMAGE_ASSET_TYPE, name, path.name, ctype, path.read_bytes())
+    return upload_asset(api_key, IMAGE_ASSET_TYPE, name, path.name, ctype, data)
 
 
 def update_model_asset(api_key: str, asset_id: str, filename: str, data: bytes) -> str:

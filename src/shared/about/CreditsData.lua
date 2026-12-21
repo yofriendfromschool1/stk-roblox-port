@@ -2058,6 +2058,84 @@ CreditsData.LEDGER = {
 		license = "GPL 2.0, CC-BY-SA 3.0",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Pingmy add-on kart (pingmy)",
+		author = "Kart by Johann C",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Mechatux add-on kart (mechatux)",
+		author = "Kart by Johann C",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Tux (Johann C) add-on kart (tux_1)",
+		author = "Kart by Johann C",
+		license = "GPL 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Tux 3000 add-on kart (tux-3000)",
+		author = "Kart by Julian Schönbächler, character edit by Typhon306; Tux icon by yeKcim (edit by Typhon306)",
+		license = "CC-BY-SA 3.0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Timothy (Character Template) add-on kart (timothy--character-template-)",
+		author = "Kart by Marcel Therrien",
+		license = "Public Domain",
+		scope = "per-add-on",
+	},
+	{
+		asset = "jako add-on kart (jako)",
+		author = "Kart by jakoxdalo, built on the hovercraft kart model of Xue_The_Best_Hovercraft_Racer",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Pluto add-on kart (astro-pluto)",
+		author = "Kart by Matt & Son Rob (MRM5686); map textures and icons by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Sun add-on kart (astro-sun)",
+		author = "Kart by Matt & Son Rob (MRM5686); map textures and icons by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Astro Venus add-on kart (astro-venus)",
+		author = "Kart by Matt & Son Rob (MRM5686); map textures and icons by Solar System Scope",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "battle at the tall 8 add-on arena (battle-at-the-tall-8)",
+		author = "Arena by LLS, adapted from the track tall 8",
+		license = "CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Shifting Sands [Timewarp] add-on track (shifting-sands--timewarp-)",
+		author = "Track edit by Typhon306 of the Shifting Sands tracks by ctdabomb, Marianne Gagnon and Steve & Oliver Baker; Egyptian building models by MohamedOsama; loop cut by Typhon306",
+		license = "GPL 3.0, CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "SuperTournament Field add-on soccer field (supertournament-field)",
+		author = "Soccer field by skindoormimiz",
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "tall 8 add-on track (tall-8)",
+		author = "Track by LLS",
+		license = "GPL",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData
