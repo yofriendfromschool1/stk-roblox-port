@@ -13,6 +13,7 @@
 -- and `reset` flags, exploded, squashed or rescued (physics.cpp:L239-L297).
 -- See docs/divergences.md: Bullet's 3-D contact solver is replaced by a horizontal footprint test.
 
+local ArenaModeTuning = require("../race/modes/ArenaModeTuning")
 local Flyable = require("./Flyable")
 local Ipo = require("../track/Ipo")
 local KartSolver = require("./KartSolver")
@@ -1271,6 +1272,78 @@ function TrackObjectWorld.reset(world: World)
 	TrackObjectWorld.setMoverTick(world, 0)
 end
 
+local WALL_DIRS: { Vec3 } = {}
+for k = 0, 7 do
+	local a = k * math.pi / 4
+	table.insert(WALL_DIRS, { x = math.cos(a), y = 0, z = math.sin(a) })
+end
+
+--- Static walls vs a movable: Bullet collides every dynamic `PhysicalObject` with the track's triangle mesh
+--- (physics.cpp:L239-L297 world; triangle_mesh.cpp:L199 restitution 0.8), including `physics-only` static objects
+--- (track.cpp:L882-L903). A fan of horizontal rays plus a sweep along the step stands in for the contact manifold
+--- (same approach as SoccerBall.gatherPlanes). Only steep surfaces (|ny| < 0.7): the floor is the ground ray's job.
+local function collideWalls(body: Body, worldQuery: KartSolver.WorldQuery, prev: Vec3, pos: Vec3, v: Vec3)
+	local radius = if body.shape == "sphere" or body.shape == "cylinder"
+		then body.half.x
+		else math.max(body.half.x, body.half.z)
+	local margin = ArenaModeTuning.BALL_RAY_MARGIN_M
+	local reach = radius + margin
+	local planes: { { px: number, py: number, pz: number, nx: number, nz: number } } = {}
+	local function cast(origin: Vec3, dir: Vec3, length: number)
+		local hit = worldQuery.raycast(origin, dir, length)
+		if hit == nil or math.abs(hit.normal.y) >= 0.7 then
+			return
+		end
+		local nx, nz = hit.normal.x, hit.normal.z
+		if nx * dir.x + nz * dir.z > 0 then
+			nx, nz = -nx, -nz -- two-sided: face the ray origin (invisible_wall.spm is a zero-thickness shell)
+		end
+		local nl = math.sqrt(nx * nx + nz * nz)
+		if nl < 1e-6 then
+			return
+		end
+		nx, nz = nx / nl, nz / nl
+		for _, e in planes do
+			if
+				e.nx * nx + e.nz * nz > 0.9994
+				and math.abs((hit.point.x - e.px) * e.nx + (hit.point.z - e.pz) * e.nz) < 0.01
+			then
+				return
+			end
+		end
+		table.insert(planes, { px = hit.point.x, py = hit.point.y, pz = hit.point.z, nx = nx, nz = nz })
+	end
+	for _, d in WALL_DIRS do
+		cast(pos, d, reach)
+	end
+	local dx, dz = pos.x - prev.x, pos.z - prev.z
+	local dl = math.sqrt(dx * dx + dz * dz)
+	if dl > 1e-6 then
+		cast(prev, { x = dx / dl, y = 0, z = dz / dl }, dl + reach)
+	end
+	local e = body.restitution * ArenaModeTuning.TRACK_RESTITUTION
+	for _ = 1, ArenaModeTuning.BALL_STEP_ITERATIONS do
+		local moved = false
+		for _, pl in planes do
+			local pen = radius - ((pos.x - pl.px) * pl.nx + (pos.z - pl.pz) * pl.nz)
+			if pen > 0 then
+				pos.x += pl.nx * pen
+				pos.z += pl.nz * pen
+				moved = true
+				local vn = v.x * pl.nx + v.z * pl.nz
+				if vn < 0 then
+					local bounce = if vn < -ArenaModeTuning.RESTITUTION_VELOCITY_THRESHOLD then e else 0
+					v.x -= (1 + bounce) * vn * pl.nx
+					v.z -= (1 + bounce) * vn * pl.nz
+				end
+			end
+		end
+		if not moved then
+			break
+		end
+	end
+end
+
 --- One physics tick of every awake movable: gravity, damping, ground contact, rolling, sleep and
 --- `reset-when-below` (physical_object.cpp:L668-L673). Boxes keep their orientation (they slide); spheres roll.
 function TrackObjectWorld.stepMovables(world: World, worldQuery: KartSolver.WorldQuery, dt: number)
@@ -1288,7 +1361,11 @@ function TrackObjectWorld.stepMovables(world: World, worldQuery: KartSolver.Worl
 			y = clampSpeedDamping(v.y, body.linearDamping, dt),
 			z = clampSpeedDamping(v.z, body.linearDamping, dt),
 		}
+		local prev = body.pos
 		local pos = { x = body.pos.x + v.x * dt, y = body.pos.y + v.y * dt, z = body.pos.z + v.z * dt }
+		if v.x * v.x + v.z * v.z > 1e-4 then
+			collideWalls(body, worldQuery, prev, pos, v)
+		end
 		body.grounded = false
 		local hit = worldQuery.raycast(
 			{ x = pos.x, y = pos.y + tuning.GROUND_RAY_MARGIN_M, z = pos.z },
@@ -1307,7 +1384,20 @@ function TrackObjectWorld.stepMovables(world: World, worldQuery: KartSolver.Worl
 					newSpeed = clampSpeedDamping(speed, body.angularDamping, dt)
 					newSpeed = math.max(0, newSpeed - tuning.SPHERE_ROLL_DECEL_MPS2 * dt)
 				else
-					newSpeed = math.max(0, speed - body.friction * tuning.BOX_DRAG_FRICTION_MULT * world.gravity * dt)
+					if body.friction < 0 then
+						-- Negative friction (icy-racing-maze pucks, -0.5): Bullet's friction impulse points along the
+						-- motion; SoccerBall.solvePlaneVelocity guards it (0.05..25 m/s) and so does this.
+						newSpeed = speed
+						if
+							speed > ArenaModeTuning.NEGATIVE_FRICTION_MIN_SPEED
+							and speed < ArenaModeTuning.NEGATIVE_FRICTION_MAX_SPEED
+						then
+							newSpeed = speed - body.friction * ArenaModeTuning.TRACK_FRICTION * world.gravity * dt
+						end
+					else
+						newSpeed =
+							math.max(0, speed - body.friction * tuning.BOX_DRAG_FRICTION_MULT * world.gravity * dt)
+					end
 				end
 				v.x *= newSpeed / speed
 				v.z *= newSpeed / speed

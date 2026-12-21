@@ -4227,6 +4227,20 @@ function GreyboxKartServer.start()
 					kState.lastRescueBranchIdx,
 					activeTrack.drivelineBranches
 				)
+				if activeTrack.rescueStepsBack == true and targetQuad > 0 then
+					targetPos, targetYawRad, targetQuad, targetBranch = CheckManager.stepRescueBack(
+						targetPos,
+						targetYawRad,
+						targetQuad,
+						targetBranch,
+						kState.race.lap,
+						kState.race.nextCheckpoint,
+						activeTrack.checkpoints,
+						activeTrack.drivelineQuadCenters,
+						activeTrack.drivelineBranches,
+						prof.collisionHeight
+					)
+				end
 				if targetQuad > 0 then
 					kState.lastRescueQuadIdx = targetQuad
 					kState.lastRescueBranchIdx = targetBranch
@@ -4340,6 +4354,7 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = dummyState.lastRescueBranchIdx,
 					hintQuadIdx = dummyState.lastRescueQuadIdx,
+					deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
 				})
 				dummyState.airborneDescentTicks = nextDummyDescent
 				local dummyStuck = AIController.stepStuckWatchdog(
@@ -4474,6 +4489,7 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = extra.state.lastRescueBranchIdx,
 					hintQuadIdx = extra.state.lastRescueQuadIdx,
+					deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
 				})
 				extra.state.airborneDescentTicks = nextExtraDescent
 				local extraStuck = AIController.stepStuckWatchdog(
@@ -4594,7 +4610,7 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = localP2State.lastRescueBranchIdx,
 					hintQuadIdx = localP2State.lastRescueQuadIdx,
-					deferToResetContact = modeDirector.egg ~= nil,
+					deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
 				})
 				localP2State.airborneDescentTicks = nextP2Descent
 				if
@@ -4742,7 +4758,7 @@ function GreyboxKartServer.start()
 						drivelineBranches = activeTrack.drivelineBranches,
 						activeBranchIdx = entry.state.lastRescueBranchIdx,
 						hintQuadIdx = entry.state.lastRescueQuadIdx,
-						deferToResetContact = modeDirector.egg ~= nil,
+						deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
 					})
 				end
 				entry.state.airborneDescentTicks = nextPDescent

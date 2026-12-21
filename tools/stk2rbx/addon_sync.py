@@ -903,6 +903,10 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     "stukroche-bay": lambda key, flags: (
         key in ("stk_generic_pinkcrystal_a.png", "transparence.png", "stktex_generic_rocka.png")
     ),
+    # The ribbon-cable roads (bent bands that dive under the board and come back) and the board itself: whole-chunk
+    # hulls of a ribbon chunk stood 0.3 to 4 m above its surface at the board junctions, under the board and at the
+    # exit before the finish (docs/divergences.md, 2026-12-21). STK collides with the triangles.
+    "circuit-board": lambda key, flags: bool(flags.get("hasGravity")),
 }
 # four-paths' `blue`, `blumachiaro` and `cyan` meshes are closed, tilted boxes. The kart drives over the top of the first
 # and then INSIDE the others (path 4's road runs through the blue one, y 0.5 inside a box spanning y -13..8). STK's
@@ -941,6 +945,44 @@ def keep_up_facing_triangles(chunk: dict[str, Any]) -> Optional[dict[str, Any]]:
 # (-6.8, 1.28, -134.7)). A slow or rescued kart dropped into it and wedged across its edges for good. The hole is a mesh
 # defect on the racing line, so its collision is filled flush with the road (the visual mesh keeps the hole). Boxes in STK
 # metres: x0, x1, z0, z1 (the hole with 0.4 m of margin); the height is fitted to the road around it.
+# Add-ons whose shortcut jump crosses a pit floored with a reset material: OpenKart's mid-air EdgeRescue (a documented
+# divergence, docs/divergences.md) must wait for the kart to touch it, as STK does (kart.cpp:L1696-L1713: a rescue needs
+# no floor at all below the kart, or a reset material under the wheels). mesa-canyon's orange-ledge jump (24 m gap over
+# `stk_generic_rock_b.png` / `transparence2.png` reset floors, 25 m under the ledge).
+ADDON_EDGE_RESCUE_DEFERS_TO_RESET = frozenset({"mesa-canyon"})
+
+# Add-ons whose rescue lands on a point with no run-up to the next jump: native moves the kart back one graph node on
+# every rescue (track_sector.cpp:L144-L159, "less likely to fall in a rescue loop"); OpenKart rescued to the last driveline
+# point itself, so a kart that fell off color-road's slanted zipper brick came back 1.3 m from the lip at standstill
+# (needs ~13.6 m/s to clear it) and fell again. Opt-in per add-on until the other tracks are play-tested.
+ADDON_RESCUE_STEPS_BACK = frozenset({"color-road"})
+
+# Add-ons whose start slot 0 sits off the driveline centre by more than the road can take once the server adds its own
+# +-2.4 m columns (GreyboxKartServer.gridOffsetPos, modeGridPos): slot 0 is moved onto the centre line. nasty-void's
+# 4-per-row grid puts slot 0 2.25 m to the left, so the outer column stood 4.65 m from the centre of an 8 m road.
+ADDON_CENTRE_START_GRID = frozenset({"nasty-void"})
+
+
+def centre_start_slots(report: dict[str, Any], root: Path) -> None:
+    """Move start slot 0 onto the driveline centre line; slots 1.. (the dummy kart) are STK's own.
+
+    ported from src/graph/drive_graph.cpp:L422-L424 (STK 1.5 rev 18627): slot 0 is at x_pos = -0.5*(karts_per_row-0.5)*sidewards + sidewards*0.5,
+    measured along the start quad's horizontal line (drive_graph.cpp:L448)."""
+    from .track_emit import _parse_quads
+
+    quads = _parse_quads(root / "quads.xml")
+    default_start = ET.parse(root / "scene.xml").getroot().find("default-start")
+    per_row = int(default_start.attrib.get("karts-per-row", "2")) if default_start is not None else 2
+    sidewards = float(default_start.attrib.get("sidewards-distance", "3.0")) if default_start is not None else 3.0
+    x_pos = (-0.5 * (per_row - 0.5) * abs(sidewards) + abs(sidewards) * 0.5) * (-1.0 if sidewards < 0 else 1.0)
+    start = report["startTransforms"][0]
+    quad = quads[start["quadIndex"]]
+    line = [quad[2][k] - quad[3][k] for k in range(3)]
+    length = math.sqrt(sum(v * v for v in line)) or 1.0
+    for k in (0, 2):
+        start["posStk"][k] = round(start["posStk"][k] - line[k] / length * x_pos, 4)
+
+
 ADDON_HOLE_PATCHES: dict[str, list[dict[str, Any]]] = {
     "four-paths": [{"material": "marsroad_green.jpg", "x": (-11.6, -5.4), "z": (-136.4, -133.2)}],
 }
@@ -1024,7 +1066,9 @@ ADDON_PRISM_FACE_INWARD = frozenset({"baseball-field"})
 # an upright patch there is this thin (studs, collision_prisms.convex_prisms `upright_depth`) instead of 0.12: spell-lab's
 # climb to the top loop has 324 of them, each an invisible ridge up to 0.15 high across the lane that a wheel ray hits
 # face on.
-ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02}
+# color-road: the slope after the lap line (24 deg descent) is split into corridor prisms whose 12 cm end caps stood 3-6 cm
+# above the road with a flat top (kart.cpp:L1632-L1638 aligns has-gravity karts to the wheel normals).
+ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02, "color-road": 0.02, "circuit-board": 0.02}
 # Zipper slabs sit 3 to 5 cm above the road at both ends. Their end faces (those facing along the road, up to this tall,
 # studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
 # degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
@@ -1039,7 +1083,12 @@ def _is_spell_lab_band(key: str, flags: dict[str, Any]) -> bool:
     return bool(flags.get("isZipper")) or any(part in key for part in SPELL_LAB_BAND_STRIP_MATERIALS)
 # Road chunks (`has-gravity`) inside these world bounds (x0, x1, z0, z1; z is the Roblox sign) also become exact prisms:
 # whole-chunk hulls on spell-lab's climb to the top loop gave wheel rays flat normals 25 to 41 degrees off the slope.
-ADDON_PRISM_ROAD_REGIONS = {"spell-lab": (-30.0, 15.0, 10.0, 305.0)}
+ADDON_PRISM_ROAD_REGIONS = {
+    "spell-lab": (-30.0, 15.0, 10.0, 305.0),
+    # nasty-void's banked U-turn (STK x -175..-125, z -222..-155): its 17-20 m asphalt chunks' convex hulls stood up to
+    # 2.1 m over the banked road (docs/divergences.md, 2026-12-21). Only the turn: the whole road would be 37,000 prisms.
+    "nasty-void": (-175.0, -125.0, 155.0, 222.0),
+}
 ROAD_CAP_MIN_ALONG = 0.6  # a cap faces along the road, a slab side across it
 ROAD_CAP_MAX_DRIVELINE_DISTANCE = 20.0
 
@@ -1450,6 +1499,8 @@ def report_to_track_data(
         "trackId": addon.roblox_id,
         "name": addon.name,
         "voidResetYMeters": float(report["voidResetYMeters"]),
+        **({"edgeRescueDefersToReset": True} if addon.id in ADDON_EDGE_RESCUE_DEFERS_TO_RESET else {}),
+        **({"rescueStepsBack": True} if addon.id in ADDON_RESCUE_STEPS_BACK else {}),
         "defaultLaps": int(getattr(info, "default_laps", 3)),
         "startTransforms": [
             {"slot": st["slot"], "pos": _xyz(st["posStk"]), "yawRad": st["yawStkRad"]}
@@ -2636,6 +2687,8 @@ def _convert_track(
         res.warnings.append("no verified STK music matches this add-on; the default music plays")
     if not report.get("startTransforms"):
         raise ValueError("no start positions")
+    if addon.id in ADDON_CENTRE_START_GRID:
+        centre_start_slots(report, root)
     res.metadata = {
         "schema": SCHEMA,
         "kind": "track",

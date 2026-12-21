@@ -718,7 +718,8 @@
         "designer": "J.Y.Amihud",
         "license": "CC-BY-SA-3.0 or GPL-2.0-or-later",
         "description": "When a pun is intended."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_color_road",
@@ -734,7 +735,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Colorful racetrack around colorful parallelepipeds"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_cz45_cyber_cycle",
@@ -1566,7 +1568,8 @@
         "designer": "P1ngvin & skindoormimiz",
         "license": "CC-BY-SA-3.0 + CC0",
         "description": "The track was created based on the idea of the Mesa Party track by skindoormimiz"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_metal_chaos",
@@ -1726,7 +1729,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_negative_land",

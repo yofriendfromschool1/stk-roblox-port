@@ -1987,7 +1987,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				drivelineBranches = activeTrack.drivelineBranches,
 				activeBranchIdx = localState.lastRescueBranchIdx,
 				hintQuadIdx = localState.lastRescueQuadIdx,
-				deferToResetContact = ClientSessionState.get().config.raceType == "EASTER_EGG_HUNT",
+				deferToResetContact = ClientSessionState.get().config.raceType == "EASTER_EGG_HUNT"
+					or activeTrack.edgeRescueDefersToReset == true,
 			})
 			localState.airborneDescentTicks = nextDescentTicks
 			if
@@ -2014,6 +2015,20 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 					localState.lastRescueBranchIdx,
 					activeTrack.drivelineBranches
 				)
+				if activeTrack.rescueStepsBack == true and targetQuad > 0 then
+					targetPos, targetYawRad, targetQuad, targetBranch = CheckManager.stepRescueBack(
+						targetPos,
+						targetYawRad,
+						targetQuad,
+						targetBranch,
+						localState.race.lap,
+						localState.race.nextCheckpoint,
+						activeTrack.checkpoints,
+						activeTrack.drivelineQuadCenters,
+						activeTrack.drivelineBranches,
+						profile.collisionHeight
+					)
+				end
 				if targetQuad > 0 then
 					localState.lastRescueQuadIdx = targetQuad
 					localState.lastRescueBranchIdx = targetBranch

@@ -61,6 +61,8 @@ local suites = {
 	{ name = "SwatterAndRescue", tests = require("./SwatterAndRescue.spec") },
 	{ name = "RescueGroundSnap", tests = require("./RescueGroundSnap.spec") },
 	{ name = "LightSphereBeachBall", tests = require("./LightSphereBeachBall.spec") },
+	{ name = "MovablePuckWalls", tests = require("./MovablePuckWalls.spec") },
+	{ name = "RescueStepBack", tests = require("./RescueStepBack.spec") },
 	{ name = "LandingMomentum", tests = require("./LandingMomentum.spec") },
 	{ name = "SwatterVisual", tests = require("./SwatterVisual.spec") },
 	{ name = "KartRoster", tests = require("./KartRoster.spec") },

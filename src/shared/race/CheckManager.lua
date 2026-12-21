@@ -587,6 +587,51 @@ function CheckManager.computeDrivelineQuadPose(
 	return { x = center.x, y = targetY, z = center.z }, yawRad, true
 end
 
+-- One driveline point back along the same loop or branch (TrackSector::rescue, src/tracks/track_sector.cpp:L144-L159:
+-- the rescue goes to the predecessor of the last valid node, which "makes it less likely to fall in a rescue loop since
+-- the kart moves back on each attempt"). Returns the pose unchanged when there is no allowed point behind it.
+function CheckManager.stepRescueBack(
+	pos: { x: number, y: number, z: number },
+	yawRad: number,
+	quadIdx: number,
+	branchIdx: number,
+	lap: number,
+	nextCheckpoint: number,
+	checkpoints: { TrackRegistry.CheckpointSpec },
+	drivelinePoints: { { x: number, y: number?, z: number } },
+	branches: { TrackRegistry.DrivelineBranch }?,
+	kartHeightMeters: number?
+): ({ x: number, y: number, z: number }, number, number, number)
+	local prevIdx = quadIdx - 1
+	if
+		quadIdx <= 1
+		or not CheckManager.isQuadAllowedForProgress(
+			prevIdx,
+			lap,
+			nextCheckpoint,
+			checkpoints,
+			drivelinePoints,
+			branchIdx,
+			branches
+		)
+	then
+		return pos, yawRad, quadIdx, branchIdx
+	end
+	local prevPos, prevYaw, valid = CheckManager.computeDrivelineQuadPose(
+		drivelinePoints,
+		prevIdx,
+		pos.y,
+		nil,
+		kartHeightMeters,
+		branches,
+		branchIdx
+	)
+	if not valid then
+		return pos, yawRad, quadIdx, branchIdx
+	end
+	return prevPos, prevYaw, prevIdx, branchIdx
+end
+
 -- Road-plane normal of a rescue quad (Quad::getNormal, src/tracks/drive_node.cpp:L81), as resolveClampedRescuePose
 -- reports its quad index and branch index (main loop when branchIdx is 0/nil, else that branch). World up when the
 -- track data predates `drivelineQuadNormals`.

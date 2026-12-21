@@ -123,6 +123,10 @@ export type TrackConfig = {
 	items: { GreyboxArenaData.ArenaItemSpec },
 	-- Fixed rescue poses (STK metres); the tutorial rescues to the nearest one (tutorial_world.cpp:L33-L59).
 	rescuePoints: { { x: number, y: number, z: number, yawRad: number } }?,
+	-- Never rescue in mid-air over a reset floor: the kart must touch it first (kart.cpp:L1696-L1713); see EdgeRescue.
+	edgeRescueDefersToReset: boolean?,
+	-- Each rescue goes one driveline point further back than the last valid one (track_sector.cpp:L144-L159).
+	rescueStepsBack: boolean?,
 }
 
 local TrackRegistry = {}
@@ -166,6 +170,8 @@ local function configFromData(data: any): TrackConfig
 		minimapBounds = data.minimapBounds,
 		items = data.items,
 		rescuePoints = data.rescuePoints,
+		edgeRescueDefersToReset = data.edgeRescueDefersToReset == true,
+		rescueStepsBack = data.rescueStepsBack == true,
 	}
 end
 
@@ -425,6 +431,8 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 		reversed = true,
 		minimapBounds = base.minimapBounds,
 		items = base.items,
+		edgeRescueDefersToReset = base.edgeRescueDefersToReset,
+		rescueStepsBack = base.rescueStepsBack,
 	}
 end
 
