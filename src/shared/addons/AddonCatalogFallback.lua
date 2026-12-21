@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-21T21:35:57Z",
+	updatedAt = "2026-12-21T22:37:37Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -1522,7 +1522,7 @@ return {
 			designer = "P1ngvin & skindoormimiz",
 			license = "GPL + CC-BY-SA-3.0 + CC-BY-4.0 + CC0",
 			modelAssetId = "111756940467133",
-			iconAssetId = "127270253836605",
+			iconAssetId = "131237868421083",
 			description = "",
 			revision = 1,
 		},
