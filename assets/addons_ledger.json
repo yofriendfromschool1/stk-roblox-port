@@ -177,6 +177,22 @@
       }
     },
     {
+      "addonId": "addon_astro_flat_earth",
+      "upstreamId": "astro-flat-earth",
+      "type": "kart",
+      "revision": 5,
+      "modelAssetId": "95390476868968",
+      "iconAssetId": "89558106600767",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:11:22Z",
+      "meta": {
+        "name": "Astro Flat Earth",
+        "designer": "MRM5686 & Solar System Scope",
+        "license": "CC-BY-SA-3.0",
+        "description": "Update: Fixed conflict, and did some photo editing. \r\nUpdate: Added shadows and removed exhaust."
+      }
+    },
+    {
       "addonId": "addon_astro_jupiter",
       "upstreamId": "astro-jupiter",
       "type": "kart",
@@ -1441,6 +1457,22 @@
       }
     },
     {
+      "addonId": "addon_mesa_canyon",
+      "upstreamId": "mesa-canyon",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "92958389003278",
+      "iconAssetId": "112339941638039",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:16:18Z",
+      "meta": {
+        "name": "Mesa Canyon",
+        "designer": "P1ngvin & skindoormimiz",
+        "license": "CC-BY-SA-3.0 + CC0",
+        "description": "The track was created based on the idea of the Mesa Party track by skindoormimiz"
+      }
+    },
+    {
       "addonId": "addon_metal_chaos",
       "upstreamId": "metal-chaos",
       "type": "arena",
@@ -1553,6 +1585,22 @@
       }
     },
     {
+      "addonId": "addon_months",
+      "upstreamId": "months",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "118389304300591",
+      "iconAssetId": "127027862010474",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:21:05Z",
+      "meta": {
+        "name": "Months",
+        "designer": "phax",
+        "license": "CC-BY-4.0 + CC-BY-3.0 + CC0",
+        "description": "My first track. It's supposed to be a mix between STK and Speed Dreams. It may not look like that but I'm no expert and I like it anyway xd"
+      }
+    },
+    {
       "addonId": "addon_mr_iceblock_revamp",
       "upstreamId": "mr--iceblock-revamp",
       "type": "kart",
@@ -1566,6 +1614,22 @@
         "designer": "Marcel Therrien",
         "license": "GPL",
         "description": "Mr. IceBlock is back with a new look! This version has been rebuilt from the ground up and is compatable with team colors!"
+      }
+    },
+    {
+      "addonId": "addon_nasty_void",
+      "upstreamId": "nasty-void",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "80877576391165",
+      "iconAssetId": "126071887176891",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:21:40Z",
+      "meta": {
+        "name": "Nasty Void",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": ""
       }
     },
     {
@@ -1710,6 +1774,22 @@
         "designer": "Tob & Frederico de Oliveira",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_on_the_beach_x",
+      "upstreamId": "on-the-beach-x",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "127389961189578",
+      "iconAssetId": "94935647611403",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:23:44Z",
+      "meta": {
+        "name": "On The Beach X",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC-BY-SA-4.0",
+        "description": "The original On The Beach from previous versions of STK, with different textures, checklines, models and other things"
       }
     },
     {
@@ -1934,6 +2014,38 @@
         "designer": "P1ngvin",
         "license": "CC-BY-SA-3.0 + CC-BY-3.0 + GPL",
         "description": "sand castle..."
+      }
+    },
+    {
+      "addonId": "addon_sara_the_racer",
+      "upstreamId": "sara-the-racer",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "118370228290983",
+      "iconAssetId": "136811641609655",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:12:29Z",
+      "meta": {
+        "name": "Sara the Racer",
+        "designer": "Jean-Manuel Clémençon (Samuncle)",
+        "license": "CC-BY-SA-3.0",
+        "description": "Pepper, but It's their ancestor"
+      }
+    },
+    {
+      "addonId": "addon_sara_the_wizard",
+      "upstreamId": "sara-the-wizard",
+      "type": "kart",
+      "revision": 2,
+      "modelAssetId": "96688962381755",
+      "iconAssetId": "110263921725096",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:13:45Z",
+      "meta": {
+        "name": "Sara the Wizard",
+        "designer": "Jean-Manuel Clémençon (Samuncle)",
+        "license": "CC-BY-SA-3.0",
+        "description": "If it's not racing, it will be Magic! "
       }
     },
     {
@@ -2174,6 +2286,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_supertux_raceway",
+      "upstreamId": "supertux-raceway",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "90099356936306",
+      "iconAssetId": "106484695772815",
+      "status": "published",
+      "updatedAt": "2026-12-21T16:25:57Z",
+      "meta": {
+        "name": "Supertux Raceway",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0 + GPL + CC-BY-SA-3.0",
+        "description": "Feel the beat of Mortimer's chip-disko while racing in this tux-shaped island!"
       }
     },
     {
