@@ -159,7 +159,52 @@ ADDON_TEXTURE_REPLACEMENTS: dict[str, dict[str, str]] = {
     "shifting-sands--timewarp-": {"stkflag_stkvertical_a.png": "plain_flag"},
     # "STK / SuperTournament" banner above the pitch
     "supertournament-field": {"logo.jpg": "plain_banner"},
+    # Wave 13 (docs/divergences.md, 2026-12-21). A kind may carry arguments after a colon (see `apply_replacement_kind`).
+    # The stock STK start banner (checkered strip with the TUX KART logo), byte-identical in both archives.
+    "autumn-road-2": {"tex_start.png": "plain_banner"},
+    "foggy-bridge": {"tex_start.png": "plain_banner"},
+    # The five STK-logo pucks: same ground colours, thin white ring, no lettering.
+    "icy-racing-maze": {
+        "puck.png": "plain_puck:000000",
+        "puckblue.png": "plain_puck:0903cd",
+        "puckgreen.png": "plain_puck:03cd0f",
+        "puckred.png": "plain_puck:cd0303",
+        "puckyellow.png": "plain_puck:f2b303",
+    },
+    # Capacitor sheet printed with "STK" and "RISC-V": the same four colours without lettering.
+    "circuit-board": {"capacitors.jpg": "quad_atlas:161616,feb800,a5a5a5,3c1cc5"},
+    # Speed Dreams trees (Free Art License) -> seeded CC0 tree billboards.
+    "months": {
+        "cha-tree-3.png": "tree_sprite:3",
+        "tree1.png": "tree_sprite:11",
+        "tree3.png": "tree_sprite:13",
+        "tree4.png": "tree_sprite:14",
+        "tree5.png": "tree_sprite:15",
+    },
+    # Suzanne-style wheel sheet with the tyre sidewall printed "SUPER TUX KART 3000".
+    "timtux": {"wheel.png": "erase_text:60,780,760,1024,120,90"},
+    # Pexels-derived star photo -> seeded CC0 night sky (the replacement is at most 1024 px square).
+    "color-road": {"sky.jpg": "starfield:7"},
+    "nasty-void": {"sky.jpg": "starfield:9"},
+    # "Super Tournament" banners (the first prints a URL).
+    "babyfball": {
+        "logosupertuxkarttournament.png": "plain_banner",
+        "logokimden tournament.png": "plain_banner",
+    },
+    # Wheel sheet captioned "KonqiV2 Wheel Texture Created by <forum handle>".
+    "sara-the-racer": {"stkkart_wheel_a.png": "clear_rect:98,169,250,189,d"},
+    # Tyre sidewall printed "YELLOW DUCK - TIRE 3000" with a logo, and a licence plate ("OGA 163", a province motto).
+    "sara-the-wizard": {
+        "stkkart_wheel_c.png": "erase_text:10,178,200,256,100,24",
+        "stkkart_snowmobilemain.png": "fill_rect:842,676,986,756,ececec",
+    },
+    # Both used map textures carry the source site's "20000 x 10000 Pixels" size caption in the lower right corner.
+    "astro-flat-earth": {
+        "flat earth.png": "clear_rect:912,494,1020,514,u",
+        "flat earth2.png": "clear_rect:912,494,1020,514,u",
+    },
 }
+STARFIELD_MAX_PX = 1024  # a one-colour-family sky needs no more; also keeps the pure-Python generator fast
 MAX_UPLOAD_IMAGE_PX = 8000  # Open Cloud Image uploads must be smaller than 8000x8000 (create.roblox.com/docs/cloud/guides/usage-assets)
 UNICOLOR_WHITE_RGB = (204, 204, 204)  # albedo of an unpainted, untextured add-on kart body (STK `unicolor_white`)
 FLAT_FALLBACK_RGB = (150, 146, 138)  # tint of a surface whose stock texture was never uploaded (no clay-white)
@@ -1714,6 +1759,71 @@ def image_size(path: Path) -> Optional[tuple[int, int]]:
     return None
 
 
+def _csv_ints(text: str, count: int, what: str) -> list[int]:
+    try:
+        vals = [int(v) for v in text.split(",")]
+    except ValueError:
+        raise ValueError(f"bad {what} arguments {text!r}") from None
+    if len(vals) != count:
+        raise ValueError(f"{what} takes {count} numbers, got {text!r}")
+    return vals
+
+
+def _hex_rgb(text: str) -> tuple[int, int, int]:
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", text):
+        raise ValueError(f"bad colour {text!r}")
+    return int(text[0:2], 16), int(text[2:4], 16), int(text[4:6], 16)
+
+
+def apply_replacement_kind(addon_id: str, sub: Any, path: Path, w: int, h: int, kind_spec: str) -> None:
+    """Write the neutral stand-in for one texture. `kind_spec` is `name` or `name:arguments`:
+
+    plain_flag, plain_banner (keep the alpha silhouette), plain_puck:RRGGBB, quad_atlas:TL,TR,BL,BR (hex),
+    tree_sprite:SEED, starfield:SEED (at most STARFIELD_MAX_PX square), and three edits of the existing PNG:
+    erase_text:x0,y0,x1,y1,threshold,max_dim, clear_rect:x0,y0,x1,y1,d|u and fill_rect:x0,y0,x1,y1,RRGGBB."""
+    kind, _, arg = kind_spec.partition(":")
+    if kind in ("plain_flag", "plain_banner"):
+        rows = None
+        try:
+            _, _, old_px = sub.read_png(path)
+            alpha = [[old_px[y * w + x][3] for x in range(w)] for y in range(h)]
+            rows = alpha if any(a < 255 for row in alpha for a in row) else None
+        except (ValueError, KeyError, IndexError, OSError, zlib.error):
+            rows = None  # a JPEG or an exotic PNG: no cut-out to keep
+        sub.write_png(path, w, h, sub.plain_flag(w, h, rows) if kind == "plain_flag" else sub.plain_banner(w, h, rows))
+    elif kind == "plain_puck":
+        sub.write_png(path, w, h, sub.plain_puck(w, h, _hex_rgb(arg)))
+    elif kind == "quad_atlas":
+        cols = arg.split(",")
+        if len(cols) != 4:
+            raise ValueError(f"{addon_id}: quad_atlas takes four colours, got {arg!r}")
+        c = [_hex_rgb(v) for v in cols]
+        sub.write_png(path, w, h, sub.quad_atlas(w, h, c[0], c[1], c[2], c[3]))
+    elif kind == "tree_sprite":
+        sub.write_png(path, w, h, sub.tree_sprite(w, h, int(arg)))
+    elif kind == "starfield":
+        side = min(max(w, h), STARFIELD_MAX_PX)
+        sub.write_png(path, side, side, sub.starfield(side, side, int(arg)))
+    elif kind in ("erase_text", "clear_rect", "fill_rect"):
+        pw, ph, px = sub.read_png(path)
+        if kind == "erase_text":
+            x0, y0, x1, y1, thr, dim = _csv_ints(arg, 6, kind)
+            out = sub.erase_text(px, pw, (x0, y0, min(x1, pw), min(y1, ph)), thr, dim)
+        elif kind == "clear_rect":
+            head, _, direction = arg.rpartition(",")
+            x0, y0, x1, y1 = _csv_ints(head, 4, kind)
+            if direction not in ("u", "d"):
+                raise ValueError(f"{addon_id}: clear_rect direction must be u or d, got {direction!r}")
+            out = sub.clear_rect(px, pw, ph, (x0, y0, min(x1, pw), min(y1, ph)), direction)
+        else:
+            head, _, colour = arg.rpartition(",")
+            x0, y0, x1, y1 = _csv_ints(head, 4, kind)
+            out = sub.fill_rect(px, pw, (x0, y0, min(x1, pw), min(y1, ph)), _hex_rgb(colour))
+        sub.write_png(path, pw, ph, out)
+    else:
+        raise ValueError(f"{addon_id}: unknown texture replacement kind {kind_spec!r}")
+
+
 def apply_texture_replacements(addon_id: str, extract_dir: Path) -> list[str]:
     """Overwrite the extracted copy of each ToS-flagged texture with a neutral CC0 one of the same size; returns warnings.
 
@@ -1735,16 +1845,7 @@ def apply_texture_replacements(addon_id: str, extract_dir: Path) -> list[str]:
             raise ValueError(f"{addon_id}: {path.name} to be replaced is not a readable PNG/JPEG")
         w, h = size
         kind = wanted[key]
-        if kind == "plain_flag":
-            rows = None
-            got = _png_alpha_rows(path, w * h)
-            if got is not None:
-                rows = [list(r) for r in got[1]] or None
-            sub.write_png(path, w, h, sub.plain_flag(w, h, rows))
-        elif kind == "plain_banner":
-            sub.write_png(path, w, h, sub.plain_banner(w, h))
-        else:
-            raise ValueError(f"{addon_id}: unknown texture replacement kind {kind!r}")
+        apply_replacement_kind(addon_id, sub, path, w, h, kind)
         done.add(key)
         warnings.append(f"ToS replacement: {path.name} ({w}x{h}) overwritten with a neutral CC0 {kind} (upstream zip untouched)")
     missing = sorted(set(wanted) - done)

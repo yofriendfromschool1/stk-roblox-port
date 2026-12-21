@@ -63,7 +63,8 @@ class ReplacementTableTests(unittest.TestCase):
         for addon_id, files in a.ADDON_TEXTURE_REPLACEMENTS.items():
             for name, kind in files.items():
                 self.assertEqual(name, name.lower(), f"{addon_id}/{name}")
-                self.assertTrue(hasattr(sub, kind), f"{addon_id}/{name}: substitute_textures.{kind} is missing")
+                base = kind.partition(":")[0]  # a kind may carry arguments after a colon (Wave 13)
+                self.assertTrue(hasattr(sub, base), f"{addon_id}/{name}: substitute_textures.{base} is missing")
 
     def test_both_wave12_files_are_covered(self) -> None:
         self.assertEqual(a.ADDON_TEXTURE_REPLACEMENTS[FLAG_ID], {FLAG_NAME.lower(): "plain_flag"})

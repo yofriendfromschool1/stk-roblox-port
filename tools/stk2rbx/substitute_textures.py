@@ -491,19 +491,262 @@ def plain_flag(width: int, height: int, alpha: list[list[int]] | None = None) ->
     return out
 
 
-def plain_banner(width: int, height: int) -> list[Pixel]:
-    """Self-authored CC0 blue gradient banner with a thin white frame and no lettering (replaces an upstream logo banner)."""
+def plain_banner(width: int, height: int, alpha: list[list[int]] | None = None) -> list[Pixel]:
+    """Self-authored CC0 blue gradient banner with a thin white frame and no lettering (replaces an upstream logo banner).
+
+    `alpha` is the per-row alpha of the texture being replaced (a start banner is a strip with transparent margins):
+    keeping it keeps the silhouette. None = fully opaque."""
     top, bottom = (44, 118, 204), (22, 74, 148)
     frame = max(3, min(width, height) // 40)
     out: list[Pixel] = []
     for y in range(height):
         t = y / max(1, height - 1)
         col = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+        row = alpha[y] if alpha is not None and y < len(alpha) else None
         for x in range(width):
             on_frame = frame * 2 <= x < frame * 3 or width - frame * 3 <= x < width - frame * 2
             on_frame = on_frame or frame * 2 <= y < frame * 3 or height - frame * 3 <= y < height - frame * 2
             inside = frame * 2 <= x < width - frame * 2 and frame * 2 <= y < height - frame * 2
-            out.append((235, 240, 248, 255) if on_frame and inside else (col[0], col[1], col[2], 255))
+            a = row[x] if row is not None and x < len(row) else 255
+            r, g, b = (235, 240, 248) if on_frame and inside else col
+            out.append((r, g, b, a))
+    return out
+
+
+# --- Wave 13 replacement generators -------------------------------------------------------------------------------------
+
+
+def plain_puck(width: int, height: int, color: tuple[int, int, int]) -> list[Pixel]:
+    """Self-authored CC0 puck face: a flat colour with a thin white ring and no lettering (replaces the STK-logo pucks)."""
+    cx, cy = (width - 1) / 2, (height - 1) / 2
+    outer, thick = min(width, height) * 0.43, min(width, height) * 0.025
+    out: list[Pixel] = []
+    for y in range(height):
+        for x in range(width):
+            d = math.hypot(x - cx, y - cy)
+            ring = outer - thick <= d <= outer
+            out.append((252, 252, 252, 255) if ring else (color[0], color[1], color[2], 255))
+    return out
+
+
+def quad_atlas(
+    width: int,
+    height: int,
+    top_left: tuple[int, int, int],
+    top_right: tuple[int, int, int],
+    bottom_left: tuple[int, int, int],
+    bottom_right: tuple[int, int, int],
+) -> list[Pixel]:
+    """Self-authored CC0 four-quadrant colour atlas, no lettering (replaces circuit-board's STK / RISC-V capacitor sheet)."""
+    out: list[Pixel] = []
+    for y in range(height):
+        for x in range(width):
+            left, top = x < width // 2, y < height // 2
+            c = (top_left if left else top_right) if top else (bottom_left if left else bottom_right)
+            out.append((c[0], c[1], c[2], 255))
+    return out
+
+
+def tree_sprite(width: int, height: int, seed: int, leaf: tuple[int, int, int] = (58, 112, 52)) -> list[Pixel]:
+    """Self-authored CC0 alpha-cut tree billboard: a trunk and a crown of overlapping leaf blobs on transparency.
+
+    Replaces Speed Dreams photo trees (Free Art License) in `months`; seeded, so the output is byte-stable."""
+    rng = random.Random(seed)
+    trunk_x0, trunk_x1 = 0.46, 0.54
+    blobs = []
+    for _ in range(70):
+        ang, rad = rng.random() * math.tau, math.sqrt(rng.random())
+        cx, cy = 0.5 + math.cos(ang) * rad * 0.34, 0.36 + math.sin(ang) * rad * 0.28
+        blobs.append((cx, cy, 0.07 + rng.random() * 0.06, rng.random()))
+    out: list[Pixel] = []
+    for y in range(height):
+        v = y / max(1, height - 1)
+        for x in range(width):
+            u = x / max(1, width - 1)
+            if trunk_x0 <= u <= trunk_x1 and 0.5 <= v <= 0.97:
+                shade = 0.8 + 0.2 * ((u - trunk_x0) / (trunk_x1 - trunk_x0))
+                out.append((_clamp(92 * shade), _clamp(66 * shade), _clamp(42 * shade), 255))
+                continue
+            hit = -1.0
+            for cx, cy, r, tone in blobs:
+                if ((u - cx) / r) ** 2 + ((v - cy) / (r * 0.85)) ** 2 <= 1.0:
+                    hit = max(hit, tone)
+            if hit < 0:
+                out.append((leaf[0], leaf[1], leaf[2], 0))
+            else:
+                k = 0.72 + 0.5 * hit
+                out.append((_clamp(leaf[0] * k), _clamp(leaf[1] * k), _clamp(leaf[2] * k), 255))
+    return out
+
+
+def starfield(width: int, height: int, seed: int) -> list[Pixel]:
+    """Self-authored CC0 night sky: a deep-blue gradient, a faint diagonal band and seeded stars (replaces Pexels photos)."""
+    rng = random.Random(seed)
+    stars = {(rng.randrange(width), rng.randrange(height)): 0.35 + rng.random() * 0.65 for _ in range(max(40, width * height // 900))}
+    out: list[Pixel] = []
+    for y in range(height):
+        for x in range(width):
+            u, v = x / max(1, width - 1), y / max(1, height - 1)
+            base = (8 + 10 * v, 10 + 12 * v, 30 + 34 * v)
+            band = max(0.0, 1.0 - abs((u - v) - 0.05) * 4.0)
+            glow = band * band * 34.0
+            r, g, b = base[0] + glow * 0.7, base[1] + glow * 0.6, base[2] + glow
+            star = stars.get((x, y))
+            if star is not None:
+                r = g = b = 255 * star
+            out.append((_clamp(r), _clamp(g), _clamp(b), 255))
+    return out
+
+
+# --- in-place edits of an existing PNG (a caption, a printed plate) ---------------------------------------------------
+
+
+def read_png(path: Path) -> tuple[int, int, list[Pixel]]:
+    """Decode an 8-bit, non-interlaced PNG (grey, RGB, palette, grey+alpha or RGBA) to RGBA tuples."""
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"{path.name}: not a PNG")
+    pos, idat, plte, trns = 8, bytearray(), b"", b""
+    width = height = depth = ctype = interlace = 0
+    while pos + 8 <= len(data):
+        length, tag = struct.unpack(">I4s", data[pos : pos + 8])
+        body = data[pos + 8 : pos + 8 + length]
+        pos += 12 + length
+        if tag == b"IHDR":
+            width, height, depth, ctype, _comp, _filt, interlace = struct.unpack(">IIBBBBB", body)
+        elif tag == b"PLTE":
+            plte = body
+        elif tag == b"tRNS":
+            trns = body
+        elif tag == b"IDAT":
+            idat += body
+        elif tag == b"IEND":
+            break
+    if depth != 8 or interlace != 0 or ctype not in (0, 2, 3, 4, 6):
+        raise ValueError(f"{path.name}: only 8-bit non-interlaced PNGs can be edited (depth {depth}, type {ctype}, interlace {interlace})")
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
+    stride = width * channels
+    raw = zlib.decompress(bytes(idat))
+    rows: list[bytearray] = []
+    prev = bytearray(stride)
+    for y in range(height):
+        ft = raw[y * (stride + 1)]
+        line = bytearray(raw[y * (stride + 1) + 1 : (y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - channels] if i >= channels else 0
+            b = prev[i]
+            c = prev[i - channels] if i >= channels else 0
+            if ft == 1:
+                line[i] = (line[i] + a) & 255
+            elif ft == 2:
+                line[i] = (line[i] + b) & 255
+            elif ft == 3:
+                line[i] = (line[i] + ((a + b) >> 1)) & 255
+            elif ft == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+            elif ft != 0:
+                raise ValueError(f"{path.name}: bad PNG filter {ft}")
+        rows.append(line)
+        prev = line
+    px: list[Pixel] = []
+    for line in rows:
+        for x in range(width):
+            if ctype == 6:
+                px.append((line[4 * x], line[4 * x + 1], line[4 * x + 2], line[4 * x + 3]))
+            elif ctype == 2:
+                px.append((line[3 * x], line[3 * x + 1], line[3 * x + 2], 255))
+            elif ctype == 0:
+                px.append((line[x], line[x], line[x], 255))
+            elif ctype == 4:
+                px.append((line[2 * x], line[2 * x], line[2 * x], line[2 * x + 1]))
+            else:
+                i = line[x]
+                alpha = trns[i] if i < len(trns) else 255
+                px.append((plte[3 * i], plte[3 * i + 1], plte[3 * i + 2], alpha))
+    return width, height, px
+
+
+def fill_rect(px: list[Pixel], width: int, box: tuple[int, int, int, int], color: tuple[int, int, int]) -> list[Pixel]:
+    """Paint `box` (x0, y0, x1, y1; end-exclusive) a single colour, keeping each pixel's alpha."""
+    x0, y0, x1, y1 = box
+    out = list(px)
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            out[y * width + x] = (color[0], color[1], color[2], out[y * width + x][3])
+    return out
+
+
+def clear_rect(px: list[Pixel], width: int, height: int, box: tuple[int, int, int, int], source: str) -> list[Pixel]:
+    """Overwrite `box` with the row just below ('d') or above ('u') it, column by column: removes a printed caption."""
+    x0, y0, x1, y1 = box
+    ref = min(height - 1, y1) if source == "d" else max(0, y0 - 1)
+    out = list(px)
+    for x in range(x0, x1):
+        src = px[ref * width + x]
+        for y in range(y0, y1):
+            out[y * width + x] = src
+    return out
+
+
+def erase_text(
+    px: list[Pixel], width: int, box: tuple[int, int, int, int], threshold: int, max_dim: int
+) -> list[Pixel]:
+    """Remove light lettering on a dark ground inside `box`: every bright blob (mean channel above `threshold`) that does
+    not touch the box edge and is at most `max_dim` px across is repainted with the dark ground around it. Large bright
+    shapes (a wheel face) and anything cut by the box edge stay."""
+    x0, y0, x1, y1 = box
+
+    def bright(x: int, y: int) -> bool:
+        r, g, b, a = px[y * width + x]
+        return a > 0 and (r + g + b) / 3 > threshold
+
+    seen: set[tuple[int, int]] = set()
+    removed: set[tuple[int, int]] = set()
+    for sy in range(y0, y1):
+        for sx in range(x0, x1):
+            if (sx, sy) in seen or not bright(sx, sy):
+                continue
+            comp, stack, touches = [], [(sx, sy)], False
+            seen.add((sx, sy))
+            while stack:
+                x, y = stack.pop()
+                comp.append((x, y))
+                if x in (x0, x1 - 1) or y in (y0, y1 - 1):
+                    touches = True
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        nx, ny = x + dx, y + dy
+                        if x0 <= nx < x1 and y0 <= ny < y1 and (nx, ny) not in seen and bright(nx, ny):
+                            seen.add((nx, ny))
+                            stack.append((nx, ny))
+            xs, ys = [p[0] for p in comp], [p[1] for p in comp]
+            if not touches and max(max(xs) - min(xs), max(ys) - min(ys)) + 1 <= max_dim:
+                removed.update(comp)
+    grown = set(removed)
+    for x, y in removed:
+        for dx in (-2, -1, 0, 1, 2):
+            for dy in (-2, -1, 0, 1, 2):
+                if x0 <= x + dx < x1 and y0 <= y + dy < y1:
+                    grown.add((x + dx, y + dy))
+    out = list(px)
+    for x, y in grown:
+        acc, n = [0, 0, 0], 0
+        for rad in (4, 8, 14):
+            for dx in range(-rad, rad + 1):
+                for dy in range(-rad, rad + 1):
+                    nx, ny = x + dx, y + dy
+                    if x0 <= nx < x1 and y0 <= ny < y1 and (nx, ny) not in grown and not bright(nx, ny):
+                        p = px[ny * width + nx]
+                        acc[0] += p[0]
+                        acc[1] += p[1]
+                        acc[2] += p[2]
+                        n += 1
+            if n >= 6:
+                break
+        if n:
+            out[y * width + x] = (acc[0] // n, acc[1] // n, acc[2] // n, px[y * width + x][3])
     return out
 
 

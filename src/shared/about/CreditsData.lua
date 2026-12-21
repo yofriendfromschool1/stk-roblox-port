@@ -2136,6 +2136,18 @@ CreditsData.LEDGER = {
 		license = "GPL",
 		scope = "per-add-on",
 	},
+	{
+		asset = "assets/stock_textures_roblox.json (grass_dark.jpg, marble.jpg, gfx_kartDirt_a_Albedo.png, stktex_windowsSet_a_gloss.png)",
+		author = "Samuncle (Jean-Manuel Clémençon) (grass_dark.jpg), Marianne Gagnon (marble.jpg), Jean-Manuel Clémençon (gfx_kartDirt_a_Albedo.png, stktex_windowsSet_a_gloss.png)",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "months track textures (Wave 13 add-on)",
+		author = "Keith333 (building textures, CC-BY-3.0); Bart Kelsey (surface texture, CC-BY-3.0); Emil Persson (sky photographs, CC-BY-3.0); phax (derivative edits and advertisement panels, CC-BY-4.0 / CC0); the remaining sources are CC0",
+		license = "CC-BY-4.0 / CC-BY-3.0 / CC0",
+		scope = "package-level",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

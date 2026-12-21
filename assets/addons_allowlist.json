@@ -920,6 +920,94 @@
       "tos_verified": true,
       "license": "GPL",
       "auto_update": true
+    },
+    "on-the-beach-x": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "mesa-canyon": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC0",
+      "auto_update": true,
+      "designer": "P1ngvin & skindoormimiz"
+    },
+    "foggy-bridge": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-SA-3.0 + CC-BY-4.0 + CC0",
+      "auto_update": true,
+      "designer": "P1ngvin & skindoormimiz"
+    },
+    "autumn-road-2": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-SA-4.0",
+      "auto_update": true
+    },
+    "months": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC-BY-3.0 + CC0",
+      "auto_update": true
+    },
+    "circuit-board": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 or GPL-2.0-or-later",
+      "auto_update": true,
+      "designer": "J.Y.Amihud"
+    },
+    "icy-racing-maze": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-4.0",
+      "auto_update": true,
+      "designer": "skindoormimiz, Samuncle & Benau",
+      "icon_file": "assets/addon_icons/icy-racing-maze.png"
+    },
+    "color-road": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "icon_file": "assets/addon_icons/color-road.png"
+    },
+    "nasty-void": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true,
+      "icon_file": "assets/addon_icons/nasty-void.png"
+    },
+    "sara-the-racer": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Jean-Manuel Cl\u00e9men\u00e7on (Samuncle)",
+      "icon_file": "assets/addon_icons/sara-the-racer.png"
+    },
+    "sara-the-wizard": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Jean-Manuel Cl\u00e9men\u00e7on (Samuncle)",
+      "icon_file": "assets/addon_icons/sara-the-wizard.png"
+    },
+    "timtux": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true,
+      "designer": "A. Dorn & Joost Verdoorn"
+    },
+    "astro-flat-earth": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "MRM5686 & Solar System Scope"
+    },
+    "supertux-raceway": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + GPL + CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "babyfball": {
+      "tos_verified": true,
+      "license": "GPL + CC0",
+      "auto_update": true
     }
   }
 }

@@ -62,6 +62,26 @@ TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     "1f0a6971ee7b35b4bc593ec485ee750d12f4148ca28de8e47b192405afb855c8",
     # Raw upstream stk-assets/karts/kiki/kiki_license_plate.png (Krita logo and an off-site URL)
     "082c4c4145296232eed4ef0e1373f433f1b5881933cf2b7df0ccfc71e3bfc5b3",
+    # Wave 13 (addon_sync.ADDON_TEXTURE_REPLACEMENTS): raw STK start banner, byte-identical in autumn-road-2 and foggy-bridge (TUX KART logo)
+    "6ade5b29a88a82fa007c9b7c8309a7aff61e88e77a26e7a227a75ade2a0eec73",
+    # Raw upstream icy-racing-maze puck.png, puckblue.png, puckgreen.png, puckred.png, puckyellow.png (STK-logo pucks)
+    "62b234e0ef35ecfb94828530ec6075a2d3dcfea36dbba91be30553509ff21d4f",
+    "32c0457a9742e67641aa8330bf99b8592559d5c705ac4fd75aaac9ac9b7fb191",
+    "1947bf6a3a2ec3d356c53c8284c2f7fc9ebc0e3690f01d19fde8daf809fffd59",
+    "3263aea84f4f6148c37249bdf38c063c6a56af229d21a842f2a6a067fd76a489",
+    "f10727c06a17de7281c80b9811a4fc84f62cb042c00105138d4a7a8358d7379e",
+    # Raw upstream circuit-board capacitors.jpg (printed "STK" and "RISC-V")
+    "2ae0d48526d4f2272e1790a7fd6bc1a006ba8f7fc39d3524139e3feb9b235d38",
+    # Raw upstream timtux wheel.png (tyre printed "SUPER TUX KART 3000")
+    "438308bea78faef5116aeefe75f3df81b275a54fe3a03b9bc39ba2816dd04ff9",
+    # Raw upstream babyfball Logosupertuxkarttournament.png (banner that prints a URL) and "logokimden tournament.png" (STK logo)
+    "835eab9e2233ae66ae4e1220196ac89f94a0420c4aa011caa8ac9e8540e4da5e",
+    "53c1f9cf28668d510c0f5e64348c99c9f68db72a0b75498299555f2bedba0d01",
+    # Raw upstream sara-the-racer stkkart_wheel_a.png (caption naming a forum handle)
+    "fc035c991d92dc8a777e47c0c6f10e0a8e0329362e82353c9ed6ddd29e72b857",
+    # Raw upstream sara-the-wizard stkkart_wheel_c.png (tyre brand name and logo) and stkkart_snowMobileMain.png (printed licence plate)
+    "922539d82be41c07077713e45d80b9499b60bcf9e96d974e9898c930f5096bd8",
+    "294092c7fc92b44225201f9abcd97c7797169361a9cf77d94ba982c5712f69b1",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",
