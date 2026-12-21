@@ -147,6 +147,7 @@ local suites = {
 	{ name = "MapFixes", tests = require("./MapFixes.spec") },
 	{ name = "ArtistDebug", tests = require("./ArtistDebug.spec") },
 	{ name = "SoccerPerf", tests = require("./SoccerPerf.spec") },
+	{ name = "HitParity", tests = require("./HitParity.spec") },
 }
 
 local passed = 0

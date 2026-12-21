@@ -14,6 +14,7 @@ local AttachmentZoomMath = require(Shared.items.AttachmentZoomMath)
 local GreyboxProtocol = require(Shared.net.GreyboxProtocol)
 local HeadlightState = require(Shared.kart.HeadlightState)
 local ItemTuning = require(Shared.ItemTuning)
+local InvulnStarsPresentation = require("./InvulnStarsPresentation")
 local ItemVisuals = require("../items/ItemVisuals")
 local KartAnimator = require("./KartAnimator")
 local KartBoundsData = require(Shared.kart.KartBoundsData)
@@ -100,6 +101,7 @@ export type VisualKart = {
 	plungerFacePart: MeshPart?,
 	plungerFaceLocalCf: CFrame,
 	gfx: KartGfx.KartGfx,
+	invulnStars: InvulnStarsPresentation.InvulnStarsHandle,
 	slipstreamVfx: SlipstreamVfx.SlipstreamVfxInstance,
 	originCf: CFrame, -- ground-level kart origin from the last update
 	rescueBird: RefereePresentation.RescueBirdHandle?,
@@ -522,6 +524,9 @@ function KartPresentation.create(
 		end
 	end
 	local gfx = KartGfx.create(model, chassisPart or staticParts[1].part, chassisLocalCf, resolvedKartId)
+	local starsAnchor = KartBoundsData.gfxAnchors[resolvedKartId] or KartBoundsData.gfxAnchors["tux"]
+	local starsCenterY = if starsAnchor ~= nil then starsAnchor.height else profile.collisionHeight
+	local invulnStars = InvulnStarsPresentation.create(model, starsCenterY)
 	local slipstreamVfx = SlipstreamVfx.create()
 	model:SetAttribute("OpenKartIsAI", isAI == true)
 	-- Skid marks and slipstream Beams live in world space, so release them with the model.
@@ -809,6 +814,7 @@ function KartPresentation.create(
 		plungerFacePart = plungerFacePart,
 		plungerFaceLocalCf = plungerFaceLocalCf,
 		gfx = gfx,
+		invulnStars = invulnStars,
 		slipstreamVfx = slipstreamVfx,
 		originCf = CFrame.identity,
 		rescueBird = rescueBird,
@@ -868,6 +874,8 @@ export type EffectsInput = {
 	zipperTriggered: boolean,
 	slipstreamReady: boolean,
 	raycast: KartGfx.Raycast?,
+	invulnerableTicks: number?,
+	hideStarsForCamera: boolean?,
 }
 
 -- Driver-animation inputs the caller knows and the presentation does not: finish state, final rank, hit.
@@ -1252,6 +1260,13 @@ function KartPresentation.update(
 	end
 
 	RefereePresentation.updateRescueBird(visuals.rescueBird, kartOriginCf, visuals.kartHeightM, rescueTicks or 0)
+	InvulnStarsPresentation.update(
+		visuals.invulnStars,
+		kartOriginCf,
+		effects.invulnerableTicks or 0,
+		dt,
+		effects.hideStarsForCamera
+	)
 	if visuals.teamRing ~= nil then
 		visuals.teamRing.CFrame = kartOriginCf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	end
@@ -1441,6 +1456,9 @@ function KartPresentation.setVisible(visual: VisualKart, visible: boolean)
 	if visual.nametagGui ~= nil then
 		visual.nametagGui.Enabled = visible
 	end
+	if not visible then
+		InvulnStarsPresentation.setHidden(visual.invulnStars)
+	end
 end
 
 function KartPresentation.setNametagRank(visual: VisualKart, rankText: string?)
@@ -1484,6 +1502,7 @@ function KartPresentation.reset(visual: VisualKart)
 	AttachmentZoomMath.resetLatch(visual.zoomLatch)
 	KartAnimator.reset(visual.animator)
 	KartGfx.reset(visual.gfx)
+	InvulnStarsPresentation.reset(visual.invulnStars)
 	SlipstreamVfx.destroy(visual.slipstreamVfx)
 end
 

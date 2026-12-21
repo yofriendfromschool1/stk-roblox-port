@@ -1264,6 +1264,16 @@ function RaceHudMath.stepIconSquashScale(currentScale: number, isSquashed: boole
 end
 
 RaceHudMath.RESCUE_SLIDE_PX = 100 -- race_gui_base.cpp:L1131 (`100*sinf(0.5f*M_PI*t)`, screen pixels)
+RaceHudMath.EXPLOSION_SPLIT_PX = 50 -- race_gui_base.cpp:L1158 (`50.0f*sinf(0.5f*M_PI*t)`, screen pixels)
+
+export type ExplosionQuadrant = {
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+	imageOffsetX: number,
+	imageOffsetY: number,
+}
 
 -- Horizontal portrait offset (px, negative = left of the slot) while the kart is in a rescue animation
 -- (race_gui_base.cpp:L1126-L1136). `t` is AbstractKartAnimation::getAnimationTimer(), the seconds LEFT in
@@ -1274,6 +1284,41 @@ function RaceHudMath.computeRescueSlideOffset(remainingSec: number): number
 		return 0
 	end
 	return -RaceHudMath.RESCUE_SLIDE_PX * math.sin(0.5 * math.pi * remainingSec)
+end
+
+-- Outward diagonal offset (px) for each quadrant during an explosion hit animation
+-- (race_gui_base.cpp:L1153-L1187). `t` is seconds LEFT in ExplosionAnimation (1.5 s direct, 0.75 s splash),
+-- peaking at 50 px when t = 1.0 s and returning smoothly to 0 as t -> 0.
+function RaceHudMath.computeExplosionSplitOffset(remainingSec: number): number
+	if remainingSec <= 0 then
+		return 0
+	end
+	return RaceHudMath.EXPLOSION_SPLIT_PX * math.sin(0.5 * math.pi * remainingSec)
+end
+
+-- Four corner-flying portrait quadrants inside a square slot (race_gui_base.cpp:L1153-L1187).
+-- Returns nil when not exploding (`remainingSec` nil or <= 0). Each quadrant clips a full-size copy of the
+-- portrait shifted by `(imageOffsetX, imageOffsetY)` so all 4 tile [0, slotW) x [0, slotW) seamlessly at t = 0.
+function RaceHudMath.computeExplosionQuadrants(slotW: number, remainingSec: number?): { ExplosionQuadrant }?
+	if remainingSec == nil or remainingSec <= 0 then
+		return nil
+	end
+	local tAnim = RaceHudMath.computeExplosionSplitOffset(remainingSec)
+	local halfW = math.floor(slotW * 0.5)
+	local remW = slotW - halfW
+	return {
+		{ x = -tAnim, y = -tAnim, width = halfW, height = halfW, imageOffsetX = 0, imageOffsetY = 0 },
+		{ x = halfW + tAnim, y = -tAnim, width = remW, height = halfW, imageOffsetX = -halfW, imageOffsetY = 0 },
+		{ x = -tAnim, y = halfW + tAnim, width = halfW, height = remW, imageOffsetX = 0, imageOffsetY = -halfW },
+		{
+			x = halfW + tAnim,
+			y = halfW + tAnim,
+			width = remW,
+			height = remW,
+			imageOffsetX = -halfW,
+			imageOffsetY = -halfW,
+		},
+	}
 end
 
 -- Portrait rect inside its square list slot (race_gui_base.cpp:L1141-L1151: squash keeps x and w, shrinks the

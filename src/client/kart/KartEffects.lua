@@ -98,7 +98,8 @@ function KartEffects.localInput(
 	profile: KartTuning.KartProfile,
 	speed: number,
 	numKarts: number,
-	worldQuery: KartSolver.WorldQuery?
+	worldQuery: KartSolver.WorldQuery?,
+	hideStarsForCamera: boolean?
 ): KartPresentation.EffectsInput
 	local slipstream = state.slipstream
 	local zipperTicks = MaxSpeed.getSpeedIncreaseTicksLeft(state.maxSpeedState, "ZIPPER")
@@ -126,6 +127,8 @@ function KartEffects.localInput(
 		slipstreamReady = slipstream.inZone
 			and slipstream.chargeTicks > FixedStep.timeToTicks(profile.slipstream.minCollectTime),
 		raycast = raycastFor(effects, worldQuery),
+		invulnerableTicks = state.itemEffect.invulnerableTicks,
+		hideStarsForCamera = hideStarsForCamera,
 	}
 end
 
@@ -137,7 +140,8 @@ function KartEffects.remoteInput(
 	profile: KartTuning.KartProfile,
 	isOnGround: boolean,
 	numKarts: number,
-	worldQuery: KartSolver.WorldQuery?
+	worldQuery: KartSolver.WorldQuery?,
+	smoothedInvulnerableTicks: number?
 ): KartPresentation.EffectsInput
 	local time = kart.slipstreamTime or 0
 	local wake = effects.wakes[kart.id]
@@ -167,6 +171,8 @@ function KartEffects.remoteInput(
 		zipperTriggered = false, -- zipper boosts of other karts are not replicated
 		slipstreamReady = wake.inZone and time >= profile.slipstream.minCollectTime,
 		raycast = raycastFor(effects, worldQuery),
+		invulnerableTicks = smoothedInvulnerableTicks or (kart.invulnerableTicks or 0),
+		hideStarsForCamera = false,
 	}
 end
 

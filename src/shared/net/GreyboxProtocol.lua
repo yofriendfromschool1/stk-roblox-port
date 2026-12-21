@@ -49,6 +49,8 @@ export type RemoteKartState = {
 	bestLapTicks: number?,
 	lapStartTick: number?,
 	rescueTicks: number?,
+	explosionTicks: number?,
+	invulnerableTicks: number?,
 	heldPowerup: number?,
 	heldPowerupCount: number?,
 	trackNodeIdx: number?,
@@ -199,6 +201,7 @@ local REMOTE_HAS_ATTACH_TICKS = 8
 local REMOTE_HAS_FINISH = 16
 local REMOTE_HAS_BEST_LAP = 32
 local REMOTE_HAS_RESCUE = 64
+local REMOTE_HAS_HIT_TIMERS = 128
 local SLIPSTREAM_BYTES = 65
 
 local function defaultFlyablePhys(kind: Flyable.FlyableKind): (number, number, number)
@@ -435,6 +438,10 @@ local function remotePresence(rk: RemoteKartState): (number, number)
 		flags += REMOTE_HAS_RESCUE
 		size += 2
 	end
+	if (rk.explosionTicks or 0) > 0 or (rk.invulnerableTicks or 0) > 0 then
+		flags += REMOTE_HAS_HIT_TIMERS
+		size += 4
+	end
 	return flags, size
 end
 
@@ -539,6 +546,11 @@ local function writeRemoteKart(buf: buffer, off: number, rk: RemoteKartState): n
 		buffer.writeu16(buf, off, clampU16(rk.rescueTicks or 0))
 		off += 2
 	end
+	if bit32.btest(presence, REMOTE_HAS_HIT_TIMERS) then
+		buffer.writeu16(buf, off, clampU16(rk.explosionTicks or 0))
+		buffer.writeu16(buf, off + 2, clampU16(rk.invulnerableTicks or 0))
+		off += 4
+	end
 
 	if rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
 		-- Bit 3 says a target exists, so a bearing of exactly 0 is not mistaken for "no target".
@@ -629,6 +641,8 @@ local function readRemoteKart(buf: buffer, off: number, bufLen: number): (Remote
 		finishTick = -1,
 		bestLapTicks = -1,
 		rescueTicks = 0,
+		explosionTicks = 0,
+		invulnerableTicks = 0,
 		slipstreamTime = 0,
 		slipstreamBonusTime = 0,
 		lean = lean,
@@ -645,6 +659,7 @@ local function readRemoteKart(buf: buffer, off: number, bufLen: number): (Remote
 		+ (if bit32.btest(presence, REMOTE_HAS_FINISH) then 4 else 0)
 		+ (if bit32.btest(presence, REMOTE_HAS_BEST_LAP) then 4 else 0)
 		+ (if bit32.btest(presence, REMOTE_HAS_RESCUE) then 2 else 0)
+		+ (if bit32.btest(presence, REMOTE_HAS_HIT_TIMERS) then 4 else 0)
 	local swatter = rk.attachmentType == ItemTuning.ATTACHMENT_SWATTER
 	if off + optional + (if swatter then REMOTE_SWATTER_BYTES else 0) > bufLen then
 		return nil, off
@@ -677,6 +692,11 @@ local function readRemoteKart(buf: buffer, off: number, bufLen: number): (Remote
 	if bit32.btest(presence, REMOTE_HAS_RESCUE) then
 		rk.rescueTicks = buffer.readu16(buf, off)
 		off += 2
+	end
+	if bit32.btest(presence, REMOTE_HAS_HIT_TIMERS) then
+		rk.explosionTicks = buffer.readu16(buf, off)
+		rk.invulnerableTicks = buffer.readu16(buf, off + 2)
+		off += 4
 	end
 	if swatter then
 		local rSwFlags = buffer.readu8(buf, off)

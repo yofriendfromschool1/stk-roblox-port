@@ -22,6 +22,7 @@ VfxAssets.textures = table.freeze({
 	["slipstream2_rot.png"] = "rbxassetid://124494815997569",
 	["slipstream_bonus_rot.png"] = "rbxassetid://75015868613252",
 	["snowflake.png"] = "rbxassetid://114857020947287",
+	["starparticle.png"] = "rbxassetid://86191146051789",
 	["rain_streak_cc0.png"] = "rbxassetid://131517535979941",
 }) :: { [string]: string }
 

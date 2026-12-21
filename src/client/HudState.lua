@@ -74,6 +74,7 @@ export type RaceHudPayload = {
 	startupBoostFired: boolean,
 	startupPenaltyTicks: number,
 	rescueTicks: number?,
+	explosionTicks: number?,
 	resetSeq: number?,
 	wrongWay: boolean?,
 }
@@ -115,6 +116,7 @@ export type InterpolatedHudState = {
 	startupBoostFired: boolean,
 	startupPenaltyTicks: number,
 	rescueTicks: number,
+	explosionTicks: number,
 	resetSeq: number,
 	wrongWay: boolean,
 	ghostPoses: { GhostMinimapPose }?,
@@ -162,6 +164,7 @@ local currentState: InterpolatedHudState = {
 	startupBoostFired = false,
 	startupPenaltyTicks = 0,
 	rescueTicks = 0,
+	explosionTicks = 0,
 	resetSeq = 0,
 	wrongWay = false,
 	ghostPoses = nil,
@@ -323,6 +326,7 @@ function HudState.publish(
 		currentState.startupBoostFired = raceHud.startupBoostFired
 		currentState.startupPenaltyTicks = raceHud.startupPenaltyTicks
 		currentState.rescueTicks = raceHud.rescueTicks or 0
+		currentState.explosionTicks = raceHud.explosionTicks or 0
 		currentState.resetSeq = raceHud.resetSeq or 0
 		currentState.wrongWay = raceHud.wrongWay == true
 	end

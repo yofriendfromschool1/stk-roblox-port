@@ -1193,10 +1193,16 @@ playerIconRoot.BackgroundTransparency = 1
 playerIconRoot.BorderSizePixel = 0
 playerIconRoot.Parent = hudSafeRoot
 
+type ExplosionQuad = {
+	clip: Frame,
+	img: ImageLabel,
+}
+
 type PlayerIconRow = {
 	rowFrame: Frame,
 	highlightFrame: ImageLabel,
 	icon: ImageLabel,
+	explosionQuads: { ExplosionQuad },
 	squashScale: number,
 	flagBadge: Frame,
 	powerupIcon: ImageLabel,
@@ -1250,6 +1256,29 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 	cartoonStroke.Thickness = 2
 	cartoonStroke.Enabled = false
 	cartoonStroke.Parent = icon
+
+	-- Four clipped portrait quadrants for explosion hit split (race_gui_base.cpp:L1153-L1187)
+	local explosionQuads: { ExplosionQuad } = table.create(4)
+	for qIdx = 1, 4 do
+		local clip = Instance.new("Frame")
+		clip.Name = "ExplosionQuad_" .. tostring(qIdx)
+		clip.BackgroundTransparency = 1
+		clip.BorderSizePixel = 0
+		clip.ClipsDescendants = true
+		clip.ZIndex = 3
+		clip.Visible = false
+		clip.Parent = rowFrame
+
+		local img = Instance.new("ImageLabel")
+		img.Name = "QuadImg"
+		img.BackgroundTransparency = 1
+		img.BorderSizePixel = 0
+		img.ScaleType = Enum.ScaleType.Fit
+		img.ZIndex = 3
+		img.Parent = clip
+
+		explosionQuads[qIdx] = { clip = clip, img = img }
+	end
 
 	-- CTF flag-carrier badge (race_gui_base.cpp:L1043-L1051)
 	local flagBadge = Instance.new("Frame")
@@ -1342,6 +1371,7 @@ local function getOrCreatePlayerIconRow(idx: number): PlayerIconRow
 		rowFrame = rowFrame,
 		highlightFrame = highlight,
 		icon = icon,
+		explosionQuads = explosionQuads,
 		squashScale = 1.0,
 		flagBadge = flagBadge,
 		powerupIcon = powerupIcon,
@@ -3271,22 +3301,52 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			row.rowFrame.Visible = true
 			row.rowFrame.Position = UDim2.fromOffset(0, yOff)
 			row.rowFrame.Size = UDim2.fromOffset(w, w)
-			row.icon.Image = SkinIconResolver.getKartIcon(
+			local iconAsset = SkinIconResolver.getKartIcon(
 				if entry then entry.entry.kartId else renderHud.localKartSpecId,
 				activeSkin
 			)
 			local rescueTicks = if entry ~= nil then (entry.entry.rescueTicks or 0) else (renderHud.rescueTicks or 0)
 			-- race_gui_base.cpp:L1126-L1136: the portrait slides left while the kart is being rescued
 			local rescueRemainingSec = if rescueTicks > 0 then rescueTicks * FixedStep.FIXED_DT else nil
-			local isRowSquashed = entry ~= nil and entry.entry.isSquashed == true and rescueRemainingSec == nil
+			local explosionTicks = if entry ~= nil
+				then (entry.entry.explosionTicks or 0)
+				else (renderHud.explosionTicks or 0)
+			-- race_gui_base.cpp:L1153-L1187: explosion splits portrait into 4 corner quadrants; mutually exclusive with rescue slide
+			local explosionRemainingSec = if rescueRemainingSec == nil and explosionTicks > 0
+				then explosionTicks * FixedStep.FIXED_DT
+				else nil
+			local isRowSquashed = entry ~= nil
+				and entry.entry.isSquashed == true
+				and rescueRemainingSec == nil
+				and explosionRemainingSec == nil
 			row.squashScale = RaceHudMath.stepIconSquashScale(row.squashScale, isRowSquashed, dt)
-			row.icon.ScaleType = if row.squashScale < 0.999 then Enum.ScaleType.Stretch else Enum.ScaleType.Fit
-			local portrait = RaceHudMath.computePlayerPortraitRect(w, row.squashScale, rescueRemainingSec)
-			row.icon.Position = UDim2.fromOffset(portrait.x, portrait.y)
-			row.icon.Size = UDim2.fromOffset(portrait.width, portrait.height)
-			local cb = row.icon:FindFirstChild("CartoonBorder")
-			if cb and cb:IsA("UIStroke") then
-				cb.Enabled = isCartoonSkin
+			local quads = RaceHudMath.computeExplosionQuadrants(w, explosionRemainingSec)
+			if quads ~= nil then
+				row.icon.Visible = false
+				for qIdx = 1, 4 do
+					local q = quads[qIdx]
+					local slot = row.explosionQuads[qIdx]
+					slot.clip.Position = UDim2.fromOffset(q.x, q.y)
+					slot.clip.Size = UDim2.fromOffset(q.width, q.height)
+					slot.clip.Visible = true
+					slot.img.Image = iconAsset
+					slot.img.Position = UDim2.fromOffset(q.imageOffsetX, q.imageOffsetY)
+					slot.img.Size = UDim2.fromOffset(w, w)
+				end
+			else
+				for qIdx = 1, 4 do
+					row.explosionQuads[qIdx].clip.Visible = false
+				end
+				row.icon.Visible = true
+				row.icon.Image = iconAsset
+				row.icon.ScaleType = if row.squashScale < 0.999 then Enum.ScaleType.Stretch else Enum.ScaleType.Fit
+				local portrait = RaceHudMath.computePlayerPortraitRect(w, row.squashScale, rescueRemainingSec)
+				row.icon.Position = UDim2.fromOffset(portrait.x, portrait.y)
+				row.icon.Size = UDim2.fromOffset(portrait.width, portrait.height)
+				local cb = row.icon:FindFirstChild("CartoonBorder")
+				if cb and cb:IsA("UIStroke") then
+					cb.Enabled = isCartoonSkin
+				end
 			end
 			row.highlightFrame.Image = SkinIconResolver.getHudHighlightAsset(activeSkin)
 			row.highlightFrame.Visible = isLocal
@@ -3363,7 +3423,11 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 			yOff += playerW + 2
 		end
 		for idx = shownCount + 1, #playerIconRows do
-			playerIconRows[idx].rowFrame.Visible = false
+			local hiddenRow = playerIconRows[idx]
+			hiddenRow.rowFrame.Visible = false
+			for qIdx = 1, 4 do
+				hiddenRow.explosionQuads[qIdx].clip.Visible = false
+			end
 		end
 	end
 

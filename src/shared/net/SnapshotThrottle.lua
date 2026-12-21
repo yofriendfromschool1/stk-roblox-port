@@ -99,12 +99,15 @@ local function statusSignature(rk: Kart): number
 			+ 32 * bit(rk.swatterBombMode)
 			+ 64 * bit((rk.rescueTicks or 0) > 0)
 			+ 128 * bit(rk.plungerFaceTicks > 0)
+			+ 256 * bit((rk.invulnerableTicks or 0) > 0)
 	)
 end
 
 -- Countdowns and animations the receiver draws from the exact value need the full record every time.
 local function isAnimating(rk: Kart): boolean
 	return (rk.rescueTicks or 0) > 0
+		or (rk.explosionTicks or 0) > 0
+		or (rk.invulnerableTicks or 0) > 0
 		or rk.plungerFaceTicks ~= 0
 		or (rk.attachmentTicksLeft or 0) ~= 0
 		or (rk.swatterAnimTicks or 0) ~= 0

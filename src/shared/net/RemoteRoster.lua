@@ -46,6 +46,8 @@ local function merge(previous: Kart, lean: Kart): Kart
 	rk.heldBrake = lean.heldBrake
 	-- A running countdown is always sent in full, so a motion-only record means none is.
 	rk.rescueTicks = 0
+	rk.explosionTicks = 0
+	rk.invulnerableTicks = 0
 	rk.plungerFaceTicks = 0
 	rk.timedImpulseTicks = 0
 	rk.attachmentTicksLeft = 0

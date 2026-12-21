@@ -553,6 +553,12 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "assets/vfx/particles/starparticle.png (invulnerability orbiting stars)",
+		author = "Samuncle (Jean-Manuel Clémençon)",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
 		asset = "assets/vfx/particles/rain_streak_cc0.png (substitute for unlicensed textures/rain.png)",
 		author = "OpenKart",
 		license = "CC0",

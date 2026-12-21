@@ -188,6 +188,12 @@ local function isSameTeam(a: number?, b: number?): boolean
 	return a ~= nil and b ~= nil and a >= 0 and a == b
 end
 
+-- Teammates (never the owner themselves) are protected from friendly fire so a kart's own bowling ball
+-- or cake can still hit it after the 2.0 s post-fire grace window in team modes (Soccer / CTF).
+local function isTeammate(ownerId: number, ownerTeam: number?, kartId: number, kartTeam: number?): boolean
+	return kartId ~= ownerId and isSameTeam(ownerTeam, kartTeam)
+end
+
 -- Ported from Flyable::getClosestKart (src/items/flyable.cpp:L251-L316).
 function Flyable.getClosestKart(
 	originPos: Vec3,
@@ -652,7 +658,7 @@ local function triggerExplosionHit(
 		if not secondaryHits and k ~= directKart then
 			continue
 		end
-		if isSameTeam(ownerTeam, k.team) then
+		if isTeammate(entry.ownerId, ownerTeam, k.id, k.team) then
 			continue
 		end
 		local isDirect = (k == directKart)
@@ -683,7 +689,11 @@ local function resolveProjectileKartHit(
 	karts: { KartProxy },
 	worldTicks: number
 ): boolean
-	if entry.hasHitSomething or isOwnerImmune(entry, kart.id) or isSameTeam(entry.ownerTeam, kart.team) then
+	if
+		entry.hasHitSomething
+		or isOwnerImmune(entry, kart.id)
+		or isTeammate(entry.ownerId, entry.ownerTeam, kart.id, kart.team)
+	then
 		return false
 	end
 
@@ -1868,7 +1878,7 @@ function Flyable.step(
 
 		-- Analytic relative swept segment vs 3D kart chassis OBB expanded by the flyable radius
 		for _, k in karts do
-			if isOwnerImmune(a, k.id) or isSameTeam(a.ownerTeam, k.team) then
+			if isOwnerImmune(a, k.id) or isTeammate(a.ownerId, a.ownerTeam, k.id, k.team) then
 				continue
 			end
 			local kHalfX = 0.5 * (k.width or 0.85)

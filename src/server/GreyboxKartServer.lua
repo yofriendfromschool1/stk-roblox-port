@@ -5481,6 +5481,10 @@ function GreyboxKartServer.start()
 			isSquashed = dummyTel.isSquashed,
 			isExploding = (dummyTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 			isCannon = (dummyTel.effectType == ItemEffectState.EFFECT_CANNON),
+			explosionTicks = if dummyTel.effectType == ItemEffectState.EFFECT_EXPLOSION
+				then dummyTel.effectTicksRemaining
+				else 0,
+			invulnerableTicks = dummyTel.invulnerableTicks,
 			skidState = dummyTel.skidState,
 			skidTier = dummyTel.skidTier,
 			nitroActive = dummyTel.nitroActive,
@@ -5528,6 +5532,10 @@ function GreyboxKartServer.start()
 				isSquashed = eTel.isSquashed,
 				isExploding = (eTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 				isCannon = (eTel.effectType == ItemEffectState.EFFECT_CANNON),
+				explosionTicks = if eTel.effectType == ItemEffectState.EFFECT_EXPLOSION
+					then eTel.effectTicksRemaining
+					else 0,
+				invulnerableTicks = eTel.invulnerableTicks,
 				skidState = eTel.skidState,
 				skidTier = eTel.skidTier,
 				nitroActive = eTel.nitroActive,
@@ -5575,6 +5583,10 @@ function GreyboxKartServer.start()
 				isSquashed = oTel.isSquashed,
 				isExploding = (oTel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 				isCannon = (oTel.effectType == ItemEffectState.EFFECT_CANNON),
+				explosionTicks = if oTel.effectType == ItemEffectState.EFFECT_EXPLOSION
+					then oTel.effectTicksRemaining
+					else 0,
+				invulnerableTicks = oTel.invulnerableTicks,
 				skidState = oTel.skidState,
 				skidTier = oTel.skidTier,
 				nitroActive = oTel.nitroActive,
@@ -5667,6 +5679,10 @@ function GreyboxKartServer.start()
 						isSquashed = p2Tel.isSquashed,
 						isExploding = (p2Tel.effectType == ItemEffectState.EFFECT_EXPLOSION),
 						isCannon = (p2Tel.effectType == ItemEffectState.EFFECT_CANNON),
+						explosionTicks = if p2Tel.effectType == ItemEffectState.EFFECT_EXPLOSION
+							then p2Tel.effectTicksRemaining
+							else 0,
+						invulnerableTicks = p2Tel.invulnerableTicks,
 						skidState = p2Tel.skidState,
 						skidTier = p2Tel.skidTier,
 						nitroActive = p2Tel.nitroActive,

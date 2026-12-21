@@ -291,6 +291,50 @@ HeadlightState.onTrackChanged(headlightCtrl, activeTrack.trackId, activeTrack.en
 applyHeadlightsToAllKarts()
 local kartEffects = KartEffects.create()
 local remoteInterpBuffers: { [string]: RemoteInterp.Buffer } = {}
+type RemoteHitTimer = {
+	explosionSec: number,
+	lastExplosionTicks: number,
+	invulnSec: number,
+	lastInvulnTicks: number,
+}
+local remoteHitTimers: { [string]: RemoteHitTimer } = {}
+
+local function syncRemoteHitTimer(rk: GreyboxProtocol.RemoteKartState, dt: number): RemoteHitTimer
+	local expTicks = rk.explosionTicks or 0
+	local invTicks = rk.invulnerableTicks or 0
+	local timer = remoteHitTimers[rk.id]
+	if timer == nil then
+		timer = {
+			explosionSec = expTicks * FixedStep.FIXED_DT,
+			lastExplosionTicks = expTicks,
+			invulnSec = invTicks * FixedStep.FIXED_DT,
+			lastInvulnTicks = invTicks,
+		}
+		remoteHitTimers[rk.id] = timer
+		return timer
+	end
+	if expTicks <= 0 then
+		timer.explosionSec = 0
+	elseif
+		expTicks > timer.lastExplosionTicks + 2
+		or math.abs(timer.explosionSec - expTicks * FixedStep.FIXED_DT) > 0.15
+	then
+		timer.explosionSec = expTicks * FixedStep.FIXED_DT
+	else
+		timer.explosionSec = math.max(0, timer.explosionSec - math.max(0, dt))
+	end
+	timer.lastExplosionTicks = expTicks
+
+	if invTicks <= 0 then
+		timer.invulnSec = 0
+	elseif invTicks > timer.lastInvulnTicks + 2 or math.abs(timer.invulnSec - invTicks * FixedStep.FIXED_DT) > 0.15 then
+		timer.invulnSec = invTicks * FixedStep.FIXED_DT
+	else
+		timer.invulnSec = math.max(0, timer.invulnSec - math.max(0, dt))
+	end
+	timer.lastInvulnTicks = invTicks
+	return timer
+end
 local sfxPlayer = SfxPlayer.create()
 MusicPlayer.start(sfxPlayer) -- title music from the first frame: the session starts in the menu
 -- False from match teardown until the next race state exists, so stale state never drives race audio.
@@ -664,6 +708,7 @@ local function teardownClientMatch(destroyLocalVisuals: boolean)
 	table.clear(remoteKartVisuals)
 	table.clear(remoteKartProfiles)
 	table.clear(remoteInterpBuffers)
+	table.clear(remoteHitTimers)
 	ClientNet.clearRemotes()
 	RemoteKartPrediction.clear(remotePrediction)
 	table.clear(latestRemoteKarts)
@@ -995,6 +1040,9 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			plungerTicks = localState.itemEffect.plungerFaceTicks,
 			isSquashed = localTel.isSquashed,
 			rescueTicks = localState.rescueTicks,
+			explosionTicks = if localTel.effectType == ItemEffectState.EFFECT_EXPLOSION
+				then localTel.effectTicksRemaining
+				else 0,
 		},
 	}
 	for idx, rk in latestRemoteKarts do
@@ -1025,6 +1073,14 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			plungerTicks = rk.plungerFaceTicks,
 			isSquashed = rk.isSquashed == true,
 			rescueTicks = rk.rescueTicks or 0,
+			explosionTicks = if (rk.explosionTicks or 0) <= 0
+				then 0
+				elseif
+					remoteHitTimers[rk.id] ~= nil
+					and remoteHitTimers[rk.id].explosionSec > 0
+					and (rk.explosionTicks or 0) <= remoteHitTimers[rk.id].lastExplosionTicks + 2
+				then math.round(remoteHitTimers[rk.id].explosionSec / FixedStep.FIXED_DT)
+				else (rk.explosionTicks or 0),
 		})
 	end
 	local myRank = Standings.getRankForId(entries, "local")
@@ -1058,7 +1114,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 				explosionRadius = fbProf.explosionRadius,
 				rank = rk.rank,
 				baseMaxSpeed = fbProf.maxSpeed,
-				isInvulnerable = false,
+				isInvulnerable = (rk.invulnerableTicks or 0) > 0,
 				isInAnimation = rk.isExploding == true or rk.isCannon == true or (rk.rescueTicks or 0) > 0,
 				isShielded = (rk.attachmentType == ItemTuning.ATTACHMENT_BUBBLEGUM_SHIELD),
 				hasBomb = (rk.attachmentType == ItemTuning.ATTACHMENT_BOMB),
@@ -1194,6 +1250,7 @@ local function syncRemoteKarts(
 		local rSteer = if sampled then sampled.steer else rk.steer
 		local rCf = RobloxWorldQuery.stkPoseToRobloxCFrame(rPos, rRot, 0, 0)
 		local rPredictedState = remoteKartStates[rk.id]
+		local rHitTimer = syncRemoteHitTimer(rk, dt)
 		local rEffects = KartEffects.remoteInput(
 			kartEffects,
 			rv,
@@ -1202,7 +1259,8 @@ local function syncRemoteKarts(
 			remoteKartProfiles[rk.id] or profile,
 			if rPredictedState then rPredictedState.isOnGround else true,
 			#latestRemoteKarts + 1,
-			worldQuery
+			worldQuery,
+			if rHitTimer.invulnSec > 0 then math.round(rHitTimer.invulnSec / FixedStep.FIXED_DT) else 0
 		)
 		KartPresentation.update(
 			rv,
@@ -1284,6 +1342,7 @@ local function syncRemoteKarts(
 			kartEffects.wakes[id] = nil
 			remoteAudioTrackers[id] = nil
 			remoteInterpBuffers[id] = nil
+			remoteHitTimers[id] = nil
 		end
 	end
 	return kartPositionsById, remoteMinimapPoses, drawnRemotes, activeArenaSnap
@@ -2343,7 +2402,8 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 		profile,
 		interpSpeedMps,
 		#latestRemoteKarts + 1,
-		worldQuery
+		worldQuery,
+		VRSession.isActive()
 	)
 	KartPresentation.applyTeamColor(
 		visuals,
@@ -2567,6 +2627,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			startupBoostFired = localState.race.startupBoostFired,
 			startupPenaltyTicks = localState.race.startupPenaltyTicks,
 			rescueTicks = localState.rescueTicks,
+			explosionTicks = if tel.effectType == ItemEffectState.EFFECT_EXPLOSION then tel.effectTicksRemaining else 0,
 			resetSeq = lastResetSeq,
 			wrongWay = wrongWayActive,
 		},
