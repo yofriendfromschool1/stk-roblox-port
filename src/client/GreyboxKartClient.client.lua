@@ -994,6 +994,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			attachmentType = localState.attachmentType,
 			plungerTicks = localState.itemEffect.plungerFaceTicks,
 			isSquashed = localTel.isSquashed,
+			rescueTicks = localState.rescueTicks,
 		},
 	}
 	for idx, rk in latestRemoteKarts do
@@ -1023,6 +1024,7 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 			attachmentType = rk.attachmentType,
 			plungerTicks = rk.plungerFaceTicks,
 			isSquashed = rk.isSquashed == true,
+			rescueTicks = rk.rescueTicks or 0,
 		})
 	end
 	local myRank = Standings.getRankForId(entries, "local")

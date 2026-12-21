@@ -54,22 +54,26 @@ end
 
 -- True while the minimum burn is committed and there is still energy: the reserve drains whether or not the kart
 -- is on the ground. STK drains it mid-air too but only raises the max speed with all wheels down
--- (kart.cpp:L2268 `increase_speed = m_min_nitro_ticks > 0 && isOnGround()`); the gauge highlight follows the same
--- control / Kart::isOnMinNitroTime condition (race_gui.cpp:L882), never the ground.
+-- (kart.cpp:L2268 `increase_speed = m_min_nitro_ticks > 0 && isOnGround()`); OpenKart drops that ground test (see
+-- Nitro.update and docs/divergences.md). The gauge highlight follows the control / Kart::isOnMinNitroTime condition
+-- (race_gui.cpp:L882), never the ground.
 function Nitro.isBurning(state: NitroState): boolean
 	return state.minNitroTicks > 0 and state.energy > 0
 end
 
 -- Per-tick nitro consumption and MaxSpeed::MS_INCREASE_NITRO activation (kart.cpp:L2244-L2302)
 -- `nitroControl` is the already-gated control (see isControlEngaged). Once the minimum burn has started it
--- runs to completion regardless of the control; speed increase is gated on isOnGround.
+-- runs to completion regardless of the control. OpenKart DIVERGENCE (docs/divergences.md "Airborne nitro"): the
+-- MS_INCREASE_NITRO speed increase is applied in the air too, where STK gates it with `isOnGround()` (kart.cpp:L2268);
+-- KartSolver turns it into real forward thrust while no wheel touches the ground. `isOnGround` is kept in the signature
+-- for callers and tests but no longer gates anything.
 function Nitro.update(
 	state: NitroState,
 	nitroCfg: KartTuning.NitroProfile,
 	maxSpeedState: MaxSpeed.MaxSpeedState,
 	ticks: number,
 	nitroControl: boolean,
-	isOnGround: boolean
+	_isOnGround: boolean
 ): boolean
 	if state.energy <= 0 then
 		state.energy = 0.0
@@ -93,7 +97,8 @@ function Nitro.update(
 		end
 	end
 
-	local increaseSpeed = (state.minNitroTicks > 0 and isOnGround)
+	-- kart.cpp:L2268 is `m_min_nitro_ticks > 0 && isOnGround()`; the ground test is intentionally dropped.
+	local increaseSpeed = state.minNitroTicks > 0
 	if not increaseSpeed and state.minNitroTicks <= 0 then
 		state.active = false
 		return false

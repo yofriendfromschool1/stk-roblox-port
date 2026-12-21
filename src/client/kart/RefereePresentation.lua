@@ -35,6 +35,9 @@ RefereePresentation.LIGHT_COLORS = table.freeze({
 	[2] = Color3.new(0.0, 0.6, 0.0),
 })
 
+RefereePresentation.LIGHT_RADIUS_M = 2.0 -- referee.cpp:L177 radius
+RefereePresentation.LIGHT_ENERGY = 0.7 -- referee.cpp:L177 energy
+
 RefereePresentation.RESCUE_HEIGHT_ABOVE_KART_M = 0.4 -- referee.cpp:L206
 
 export type RescueBirdHandle = {
@@ -210,8 +213,10 @@ local function createStartHandle(): StartRefereeHandle?
 			-- colours to white. Neon is Roblox's closest unlit surface: the bulb texture shows at full brightness.
 			sub.part.Material = Enum.Material.Neon
 			local pl = Instance.new("PointLight")
-			pl.Range = 8
-			pl.Brightness = 2.0
+			-- referee.cpp:L177: addLight(pos, energy 0.7, radius 2.0 m). The old Range 8 / Brightness 2 lit the whole
+			-- road and the grid karts red during the countdown.
+			pl.Range = RefereePresentation.LIGHT_RADIUS_M
+			pl.Brightness = RefereePresentation.LIGHT_ENERGY
 			pl.Color = RefereePresentation.LIGHT_COLORS[0]
 			pl.Parent = sub.part
 			light = pl

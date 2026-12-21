@@ -9,6 +9,7 @@ local ArtistDebug = require("../src/shared/debug/ArtistDebug")
 local CameraGuard = require("../src/shared/camera/CameraGuard")
 local CheckDebug = require("../src/shared/debug/CheckDebug")
 local CheckManager = require("../src/shared/race/CheckManager")
+local DebugKeys = require("../src/shared/debug/DebugKeys")
 local FreeFlyMath = require("../src/shared/debug/FreeFlyMath")
 local NetCodec = require("../src/shared/net/NetCodec")
 local ServerInputBuffer = require("../src/shared/net/ServerInputBuffer")
@@ -427,6 +428,87 @@ local tests: { TestCase } = {
 			expectEqual(state.linVel.x, 1, "horizontal velocity untouched")
 			-- 0.99 * 8 / 120 / (1 - 0.99): kart.cpp:L2963 damping with moveable.cpp:L132 gravity
 			expect(math.abs(FreeFlyMath.KART_FLY_SPEED_MPS - 6.6) < 1e-9, "terminal speed matches the STK derivation")
+		end,
+	},
+	{
+		name = "I (up) / K (down) are read from every input route, even when gameProcessedEvent is true",
+		fn = function()
+			local names = {}
+			for _, n in FreeFlyMath.KEYS do
+				table.insert(names, n)
+			end
+			local tracker = DebugKeys.new()
+			-- Roblox's camera claims I (zoom): the event arrives processed and a poll may miss it.
+			DebugKeys.record(tracker, "event", "I", true, true)
+			local keys = DebugKeys.held(tracker, names, {}, false, true)
+			expectEqual(keys.I, true, "processed I event still counts")
+			expectEqual(FreeFlyMath.kartFlyAxis(keys, false), 1, "I flies the kart up")
+			expectEqual(FreeFlyMath.axesFromKeys(keys).move.y, 1, "I rises in the free-fly camera")
+			DebugKeys.record(tracker, "event", "I", false, true)
+			expectEqual(DebugKeys.held(tracker, names, {}, false, true).I, nil, "key-up releases it")
+
+			DebugKeys.record(tracker, "action", "K", true)
+			local down = DebugKeys.held(tracker, names, {}, false, true)
+			expectEqual(FreeFlyMath.kartFlyAxis(down, false), -1, "K flies the kart down through the action route")
+			DebugKeys.record(tracker, "action", "K", false)
+
+			-- polling alone (the old route) still works, and the routes union
+			local polled = DebugKeys.held(tracker, names, { I = true }, false, true)
+			expectEqual(FreeFlyMath.kartFlyAxis(polled, false), 1, "polled I")
+			DebugKeys.record(tracker, "event", "K", true, true)
+			local both = DebugKeys.held(tracker, names, { I = true }, false, true)
+			expectEqual(FreeFlyMath.kartFlyAxis(both, false), 0, "I + K cancel")
+		end,
+	},
+	{
+		name = "I / K are ignored while a TextBox has focus and are hard-blocked in multiplayer, spectating and when off",
+		fn = function()
+			local names = {}
+			for _, n in FreeFlyMath.KEYS do
+				table.insert(names, n)
+			end
+			local tracker = DebugKeys.new()
+			DebugKeys.record(tracker, "event", "I", true, true)
+			DebugKeys.record(tracker, "action", "K", true)
+			local typing = DebugKeys.held(tracker, names, { I = true }, true, true)
+			expectEqual(next(typing), nil, "a focused TextBox swallows the keys")
+			expectEqual(FreeFlyMath.kartFlyAxis(typing, false), 0, "no flight while typing")
+			-- the tracker was cleared: a missed key-up cannot leave I stuck after the TextBox closes
+			expectEqual(next(DebugKeys.held(tracker, names, {}, false, true)), nil, "no stuck key after typing")
+
+			local on = settings(true, false, false)
+			for _, v in multiplayerContexts() do
+				DebugKeys.record(tracker, "event", "I", true, true)
+				local mayFly = ArtistDebug.clientMayFly(on, v.ctx)
+				expectEqual(mayFly, false, v.name .. ": client may not fly")
+				local keys = DebugKeys.held(tracker, names, { I = true, K = true }, false, mayFly)
+				expectEqual(next(keys), nil, v.name .. ": keys blocked")
+				-- and the server still drops the request that would have been sent
+				expectEqual(ArtistDebug.acceptFlyAxis(1, on, v.ctx), 0, v.name .. ": server drops up")
+				expectEqual(ArtistDebug.acceptFlyAxis(-1, on, v.ctx), 0, v.name .. ": server drops down")
+			end
+			local spectator = solo()
+			spectator.spectator = true
+			expectEqual(
+				next(DebugKeys.held(tracker, names, { I = true }, false, ArtistDebug.clientMayFly(on, spectator))),
+				nil,
+				"spectator"
+			)
+			expectEqual(
+				next(
+					DebugKeys.held(
+						tracker,
+						names,
+						{ I = true },
+						false,
+						ArtistDebug.clientMayFly(settings(false, false, false), solo())
+					)
+				),
+				nil,
+				"mode off"
+			)
+			expectEqual(ArtistDebug.acceptFlyAxis(1, on, solo()), 1, "solo + on: server accepts up")
+			expectEqual(ArtistDebug.acceptFlyAxis(-1, on, solo()), -1, "solo + on: server accepts down")
 		end,
 	},
 }

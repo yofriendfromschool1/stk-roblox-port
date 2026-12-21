@@ -62,6 +62,8 @@ export type Session = {
 	raceType: string,
 	arena: ArenaData.SimArena,
 	graph: ArenaGraph.Graph?,
+	boundsGraph: ArenaGraph.Graph?, -- the arena's own navmesh when the AI drives on a rebuilt one (ball-out-of-bounds rule)
+	boundsBallNode: number?,
 	ids: { string },
 	index: { [string]: number }, -- sid -> 1-based world kart id (ball hitter ids are numeric)
 	humans: { [string]: boolean },
@@ -143,7 +145,11 @@ end
 function ArenaSession.new(opts: Options): Session
 	local arena = opts.arena
 	local cfg: Config = opts.config or {}
-	local graph = if arena.navmesh ~= nil then ArenaGraph.new(arena.navmesh :: any) else nil
+	local aiMesh = arena.aiNavmesh or arena.navmesh
+	local graph = if aiMesh ~= nil then ArenaGraph.new(aiMesh :: any) else nil
+	local boundsGraph = if arena.aiNavmesh ~= nil and arena.navmesh ~= nil
+		then ArenaGraph.new(arena.navmesh :: any)
+		else nil
 	local index: { [string]: number } = {}
 	for i, id in opts.ids do
 		index[id] = i
@@ -156,6 +162,8 @@ function ArenaSession.new(opts: Options): Session
 		raceType = opts.raceType,
 		arena = arena,
 		graph = graph,
+		boundsGraph = boundsGraph,
+		boundsBallNode = nil,
 		ids = table.clone(opts.ids),
 		index = index,
 		humans = humans,
@@ -647,6 +655,16 @@ local function stepSoccer(sess: Session, ctx: Context, out: { Event })
 	if sess.graph ~= nil then
 		sess.ballNode = ArenaGraph.findRoadSector(sess.graph, ball.pos, sess.ballNode, nil, true)
 		onNavmesh = sess.ballNode ~= nil
+		local bounds = sess.boundsGraph
+		if bounds ~= nil then
+			-- The AI's graph only covers floor a kart can drive on; the match's play area is still the author's navmesh.
+			sess.boundsBallNode = ArenaGraph.findRoadSector(bounds, ball.pos, sess.boundsBallNode, nil, true)
+			onNavmesh = sess.boundsBallNode ~= nil
+			if sess.ballNode == nil and onNavmesh then
+				-- Ball on a bank or ledge the AI graph skips: aim at the nearest drivable quad instead of nothing.
+				sess.ballNode = ArenaGraph.nearestNode(sess.graph, ball.pos)
+			end
+		end
 	end
 	for _, e in SoccerWorld.step(world, ball.prevPos, ball.pos, onNavmesh) do
 		if e.kind == "ballReset" then

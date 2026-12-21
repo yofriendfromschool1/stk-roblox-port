@@ -3275,10 +3275,13 @@ RunService:BindToRenderStep("OpenKartGameHud", Enum.RenderPriority.Camera.Value 
 				if entry then entry.entry.kartId else renderHud.localKartSpecId,
 				activeSkin
 			)
-			local isRowSquashed = entry ~= nil and entry.entry.isSquashed == true
+			local rescueTicks = if entry ~= nil then (entry.entry.rescueTicks or 0) else (renderHud.rescueTicks or 0)
+			-- race_gui_base.cpp:L1126-L1136: the portrait slides left while the kart is being rescued
+			local rescueRemainingSec = if rescueTicks > 0 then rescueTicks * FixedStep.FIXED_DT else nil
+			local isRowSquashed = entry ~= nil and entry.entry.isSquashed == true and rescueRemainingSec == nil
 			row.squashScale = RaceHudMath.stepIconSquashScale(row.squashScale, isRowSquashed, dt)
 			row.icon.ScaleType = if row.squashScale < 0.999 then Enum.ScaleType.Stretch else Enum.ScaleType.Fit
-			local portrait = RaceHudMath.computePlayerPortraitRect(w, row.squashScale)
+			local portrait = RaceHudMath.computePlayerPortraitRect(w, row.squashScale, rescueRemainingSec)
 			row.icon.Position = UDim2.fromOffset(portrait.x, portrait.y)
 			row.icon.Size = UDim2.fromOffset(portrait.width, portrait.height)
 			local cb = row.icon:FindFirstChild("CartoonBorder")

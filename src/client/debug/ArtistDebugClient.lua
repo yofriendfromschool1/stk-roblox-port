@@ -11,6 +11,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -18,6 +19,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArtistDebug = require(Shared.debug.ArtistDebug)
 local CheckDebug = require(Shared.debug.CheckDebug)
 local CheckManager = require(Shared.race.CheckManager)
+local DebugKeys = require(Shared.debug.DebugKeys)
 local FreeFlyMath = require(Shared.debug.FreeFlyMath)
 local TrackDebug = require(Shared.debug.TrackDebug)
 local TrackRegistry = require(Shared.track.TrackRegistry)
@@ -58,6 +60,7 @@ local freeFlyEngaged = false
 local flyAxis = 0
 
 local camState: FreeFlyMath.CameraState? = nil
+local keyTracker = DebugKeys.new()
 
 -- Settings / session ------------------------------------------------------------------------------------------------
 
@@ -599,19 +602,18 @@ end
 
 -- Frame step --------------------------------------------------------------------------------------------------------
 
-local function heldKeys(): { [string]: boolean }
-	local keys: { [string]: boolean } = {}
-	if UserInputService:GetFocusedTextBox() ~= nil then
-		return keys
-	end
+local function heldKeys(mayFly: boolean): { [string]: boolean }
+	local names: { string } = {}
+	local polled: { [string]: boolean } = {}
 	for _, keyName in FreeFlyMath.KEYS do
 		local name: string = keyName
+		table.insert(names, name)
 		local code = (Enum.KeyCode :: any)[name]
 		if code ~= nil and UserInputService:IsKeyDown(code) then
-			keys[name] = true
+			polled[name] = true
 		end
 	end
-	return keys
+	return DebugKeys.held(keyTracker, names, polled, UserInputService:GetFocusedTextBox() ~= nil, mayFly)
 end
 
 local function engageCamera(camera: Camera)
@@ -641,7 +643,7 @@ local function frame(dt: number)
 		camState = nil
 	end
 
-	local keys = if racing and mayFly then heldKeys() else {}
+	local keys = if racing and mayFly then heldKeys(true) else heldKeys(false)
 	if racing and mayFly then
 		if freeFlyWanted then
 			local camera = Workspace.CurrentCamera
@@ -763,7 +765,45 @@ function ArtistDebugClient.init(d: Deps)
 	buildMenu()
 	-- After the main client frame (Camera + 1) and the watchdog (Camera + 2): the free-fly camera writes last.
 	RunService:BindToRenderStep("OpenKartArtistDebug", Enum.RenderPriority.Camera.Value + 3, frame)
+	-- Flight keys: tracked on every route, regardless of gameProcessedEvent (Roblox's camera claims I as zoom).
+	local trackedNames: { [string]: boolean } = {}
+	for _, keyName in FreeFlyMath.KEYS do
+		trackedNames[keyName] = true
+	end
+	local function trackKey(input: InputObject, isDown: boolean, processed: boolean)
+		if input.UserInputType == Enum.UserInputType.Keyboard and trackedNames[input.KeyCode.Name] == true then
+			DebugKeys.record(keyTracker, "event", input.KeyCode.Name, isDown, processed)
+		end
+	end
+	UserInputService.InputEnded:Connect(function(input: InputObject, processed: boolean)
+		trackKey(input, false, processed)
+	end)
+	UserInputService.WindowFocusReleased:Connect(function()
+		DebugKeys.clear(keyTracker)
+	end)
+	-- Third route: a high-priority action on I / K (it also keeps the default camera's I / O zoom off them).
+	-- Only the two keys Roblox itself claims (I zoom) plus its pair K; W A S D / Q / E / Shift stay with the kart.
+	local actionKeys: { Enum.KeyCode } = { Enum.KeyCode.I, Enum.KeyCode.K }
+	ContextActionService:BindActionAtPriority(
+		"OpenKartArtistDebugKeys",
+		function(_name: string, state: Enum.UserInputState, input: InputObject)
+			if state == Enum.UserInputState.Begin then
+				DebugKeys.record(keyTracker, "action", input.KeyCode.Name, true)
+			elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+				DebugKeys.record(keyTracker, "action", input.KeyCode.Name, false)
+			end
+			-- Sink only while flight is allowed so the camera / other bindings do not also react to these keys.
+			if ArtistDebug.clientMayFly(settingsView(), currentContext()) and effective().enabled then
+				return Enum.ContextActionResult.Sink
+			end
+			return Enum.ContextActionResult.Pass
+		end,
+		false,
+		Enum.ContextActionPriority.High.Value + 100,
+		table.unpack(actionKeys)
+	)
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+		trackKey(input, true, processed)
 		if processed then
 			return
 		end

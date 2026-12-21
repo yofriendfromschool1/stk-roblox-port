@@ -44,6 +44,7 @@ local suites = {
 	{ name = "ItemVisuals", tests = require("./ItemVisuals.spec") },
 	{ name = "FlyableCollision", tests = require("./FlyableCollision.spec") },
 	{ name = "Slipstream", tests = require("./Slipstream.spec") },
+	{ name = "RaceGrid", tests = require("./RaceGrid.spec") },
 	{ name = "RaceFlow", tests = require("./RaceFlow.spec") },
 	{ name = "MenuFlow", tests = require("./MenuFlow.spec") },
 	{ name = "HelpAndTutorial", tests = require("./HelpAndTutorial.spec") },

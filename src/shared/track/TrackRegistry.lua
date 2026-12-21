@@ -9,6 +9,7 @@ local CheckCannon = require("../race/CheckCannon")
 local CheckTrigger = require("../race/CheckTrigger")
 local GreyboxArenaData = require("./GreyboxArenaData")
 local Math3D = require("../sim/Math3D")
+local RaceGrid = require("../race/RaceGrid")
 local SurfaceMaterials = require("./SurfaceMaterials")
 local TrackIndex = require("./TrackIndex")
 local WeatherMath = require("./WeatherMath")
@@ -98,6 +99,8 @@ export type TrackConfig = {
 	voidResetYMeters: number,
 	startPos: Math3D.Vec3,
 	startYawRad: number,
+	-- dy per metre behind slot 0 (converter slot heights), see RaceGrid.gradientFromSlots; nil = flat.
+	startGradient: number?,
 	dummyStartPos: Math3D.Vec3,
 	dummyStartYawRad: number,
 	drivelineQuadCenters: { { x: number, y: number?, z: number } },
@@ -146,6 +149,7 @@ local function configFromData(data: any): TrackConfig
 		voidResetYMeters = data.voidResetYMeters,
 		startPos = { x = slot0.pos.x, y = slot0.pos.y, z = slot0.pos.z },
 		startYawRad = slot0.yawRad,
+		startGradient = RaceGrid.gradientFromSlots(data.startTransforms),
 		dummyStartPos = { x = slot1.pos.x, y = slot1.pos.y, z = slot1.pos.z },
 		dummyStartYawRad = slot1.yawRad,
 		drivelineQuadCenters = data.drivelineQuadCenters,
@@ -384,6 +388,7 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 	local revDummyYaw = wrapPi(base.dummyStartYawRad + math.pi)
 	local fwdX = math.sin(revStartYaw)
 	local fwdZ = math.cos(revStartYaw)
+	local startGradient = base.startGradient or 0.0
 
 	return {
 		trackId = base.trackId,
@@ -392,11 +397,18 @@ function TrackRegistry.getOriented(trackId: string?, reverse: boolean?): TrackCo
 		environment = base.environment,
 		musicId = base.musicId,
 		voidResetYMeters = base.voidResetYMeters,
-		startPos = { x = base.startPos.x - fwdX * 4.0, y = base.startPos.y, z = base.startPos.z - fwdZ * 4.0 },
+		-- The start moves 4 m along the original heading, so its height follows the original slope (dy per metre
+		-- behind the start flips sign once the heading is reversed).
+		startPos = {
+			x = base.startPos.x - fwdX * 4.0,
+			y = base.startPos.y - startGradient * 4.0,
+			z = base.startPos.z - fwdZ * 4.0,
+		},
 		startYawRad = revStartYaw,
+		startGradient = -startGradient,
 		dummyStartPos = {
 			x = base.dummyStartPos.x - fwdX * 4.0,
-			y = base.dummyStartPos.y,
+			y = base.dummyStartPos.y - startGradient * 4.0,
 			z = base.dummyStartPos.z - fwdZ * 4.0,
 		},
 		dummyStartYawRad = revDummyYaw,

@@ -22,6 +22,7 @@ export type StandingsEntry = {
 	attachmentType: number?,
 	plungerTicks: number?,
 	isSquashed: boolean?,
+	rescueTicks: number?, -- ticks left in a rescue animation; slides the portrait (race_gui_base.cpp:L1126-L1136)
 }
 
 export type RankedEntry = {

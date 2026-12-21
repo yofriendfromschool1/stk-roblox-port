@@ -906,7 +906,10 @@ local tests: { TestCase } = {
 				airWorld,
 				FixedStep.FIXED_DT
 			)
-			assert(sAir.nitro.active == false, "airborne kart does not trigger ground NITRO boost")
+			assert(
+				sAir.nitro.active == true,
+				"airborne kart DOES get the NITRO boost (OpenKart divergence from kart.cpp:L2268)"
+			)
 
 			local roadWorld = makeMaterialPlaneWorld(function()
 				return "road.jpg"
@@ -1275,7 +1278,10 @@ local tests: { TestCase } = {
 					FixedStep.FIXED_DT
 				)
 			end
-			assert(not sAir.nitro.active, "nitro speed boost is gated on isOnGround")
+			assert(
+				sAir.nitro.active,
+				"nitro speed boost is NOT gated on isOnGround (OpenKart divergence from kart.cpp:L2268)"
+			)
 			assert(sAir.nitro.minNitroTicks > 0, "minNitroTicks committed even while airborne")
 			assert(sAir.nitro.energy < 10.0, "nitro energy drains while committed in air")
 

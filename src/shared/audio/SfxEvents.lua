@@ -298,7 +298,8 @@ function SfxEvents.step(tracker: AudioTracker, curr: KartAudioSnapshot, dt: numb
 	-- stops when the drift ends. It does not look at the wheels, so a drift keeps its sound through airtime.
 	local skidActive = (curr.skidState == "SKID_ACCUMULATE_LEFT" or curr.skidState == "SKID_ACCUMULATE_RIGHT")
 		and curr.skidJumping ~= true
-	local nitroActive = curr.nitroActive and curr.isOnGround
+	-- kart.cpp:L2268 stops the nitro sound off the ground; OpenKart boosts in the air too, so it keeps playing.
+	local nitroActive = curr.nitroActive
 	local bombActive = curr.attachmentType == ItemTuning.ATTACHMENT_BOMB
 
 	tracker.clockSec += dt

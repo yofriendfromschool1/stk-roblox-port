@@ -422,6 +422,20 @@ function ArenaGraph.findPath(graph: Graph, from: number, to: number): ({ number 
 end
 
 -- arena_graph.cpp:L343-L368: the 8 nodes with the smallest graph distance to `index` (excluding itself).
+-- Quad whose centre is closest to `pos` in the horizontal plane (a point the mesh does not cover).
+function ArenaGraph.nearestNode(graph: Graph, pos: Vec3): number?
+	local best: number? = nil
+	local bestD = math.huge
+	for i, n in graph.nodes do
+		local dx, dz = n.center.x - pos.x, n.center.z - pos.z
+		local d = dx * dx + dz * dz
+		if d < bestD then
+			best, bestD = i, d
+		end
+	end
+	return best
+end
+
 function ArenaGraph.nearbyNodes(graph: Graph, index: number): { number }
 	local hit = graph.nearby[index]
 	if hit ~= nil then

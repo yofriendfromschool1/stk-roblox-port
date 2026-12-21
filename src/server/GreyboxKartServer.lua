@@ -18,6 +18,7 @@ local ArenaSession = require(Shared.race.modes.ArenaSession)
 local BattleSpawn = require(Shared.race.modes.BattleSpawn)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
+local RaceGrid = require(Shared.race.RaceGrid)
 local EdgeRescue = require(Shared.sim.EdgeRescue)
 local FixedStep = require(Shared.sim.FixedStep)
 local Flyable = require(Shared.sim.Flyable)
@@ -913,9 +914,17 @@ function GreyboxKartServer.start()
 		local rightZ = -math.sin(yawRad)
 		return {
 			x = basePos.x + rightX * lateralOffset - fwdX * backOffset,
-			y = basePos.y,
+			-- A row behind slot 0 follows the start's slope; seatOnRoad then snaps it onto the real surface.
+			y = RaceGrid.estimateY(basePos.y, activeTrack.startGradient, backOffset),
 			z = basePos.z + rightZ * lateralOffset - fwdZ * backOffset,
 		}
+	end
+
+	-- Race-start seating: puts a grid position on the real collision surface (hit + suspension rest) so a row on a
+	-- slope or an elevated road is never buried in it or hovering over it (RaceGrid, Track::findGround).
+	local function seatOnRoad(pos: { x: number, y: number, z: number }): { x: number, y: number, z: number }
+		local seated = RaceGrid.seat(worldQuery, pos)
+		return seated
 	end
 
 	local function getLobbyUserId(player: Player): number
@@ -1575,7 +1584,7 @@ function GreyboxKartServer.start()
 			KartAssetHydrator.hydrateKart(dummyProf.kartId)
 		end
 		local dummySlot = modeSlotFor(TestDummyKart.DUMMY_STRING_ID, 0)
-		local dummySpawn = if dummySlot ~= nil then modeGridPos(dummySlot) else activeTrack.dummyStartPos
+		local dummySpawn = seatOnRoad(if dummySlot ~= nil then modeGridPos(dummySlot) else activeTrack.dummyStartPos)
 		local dummyYaw = if dummySlot ~= nil then activeTrack.startYawRad else activeTrack.dummyStartYawRad
 		dummyState = TestDummyKart.create(dummyProf, nil, dummySpawn, dummyYaw, 10007 + 7919)
 		initRaceProgress(dummyState, dummySpawn, dummyYaw)
@@ -1592,9 +1601,11 @@ function GreyboxKartServer.start()
 				local row = math.floor((i + playerTotal - 1) / 2)
 				local side = if ((i + playerTotal) % 2) == 0 then -2.4 else 2.4
 				local extraSlot = modeSlotFor("ai_" .. tostring(i), i - 1)
-				local spawnPos = if extraSlot ~= nil
-					then modeGridPos(extraSlot)
-					else gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, side, row * 3.5)
+				local spawnPos = seatOnRoad(
+					if extraSlot ~= nil
+						then modeGridPos(extraSlot)
+						else gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, side, row * 3.5)
+				)
 				local seed = 10007 + i * 7919
 				local aiProf = KartTuning.buildProfileForKart(pickAIKartId(i, profile.kartId), sessionConfig.difficulty)
 				KartAssetHydrator.hydrateKart(aiProf.kartId)
@@ -1617,7 +1628,7 @@ function GreyboxKartServer.start()
 
 		local defPowerup, defCount = ItemTuning.getDefaultCollectibles(sessionConfig.raceType, sessionConfig.laps)
 		if sessionConfig.playMode == "LOCAL_2P" then
-			local p2Pos = gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, 2.8, 0.0)
+			local p2Pos = seatOnRoad(gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, 2.8, 0.0))
 			local p2 = KartSolver.createState(profile, p2Pos, activeTrack.startYawRad)
 			initRaceProgress(p2, p2Pos, activeTrack.startYawRad)
 			if defCount > 0 then
@@ -1655,10 +1666,12 @@ function GreyboxKartServer.start()
 			local pSide = if slotIdx == 1 then 0.0 elseif (slotIdx % 2) == 0 then 2.4 else -2.4
 			local pSid = tostring(if entry.player.UserId ~= 0 then entry.player.UserId else aiRacerCount + slotIdx)
 			local pSlot = modeSlotFor(pSid, aiRacerCount + slotIdx - 1)
-			local pSpawn = if pSlot ~= nil
-				then modeGridPos(pSlot)
-				elseif slotIdx == 1 then activeTrack.startPos
-				else gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, pSide, pRow * 3.5)
+			local pSpawn = seatOnRoad(
+				if pSlot ~= nil
+					then modeGridPos(pSlot)
+					elseif slotIdx == 1 then activeTrack.startPos
+					else gridOffsetPos(activeTrack.startPos, activeTrack.startYawRad, pSide, pRow * 3.5)
+			)
 			entry.player.ReplicationFocus = arenaPrimaryPart
 			local entryProfile = profile
 			if fromLobby == true then
@@ -2726,6 +2739,44 @@ function GreyboxKartServer.start()
 						else nil,
 					karts = karts,
 				}
+			elseif op == "arenaAiDump" then
+				-- Read-only per-AI navigation state for arena Studio playtests (target, uturn/stuck flags, no-progress clock).
+				local sess = arena.session
+				if sess == nil then
+					return nil
+				end
+				local rows: { [string]: any } = {}
+				for sid, ka in sess.ais do
+					local ai = ka.ai
+					local tp = ai.targetPoint
+					local ks = arena.stateBySid[sid]
+					local upY, fwdX, fwdZ = 1.0, 0.0, 0.0
+					if ks ~= nil then
+						local _, up, fwd = Math3D.quatBasis(ks.rot)
+						upY, fwdX, fwdZ = up.y, fwd.x, fwd.z
+					end
+					rows[sid] = {
+						upY = upY,
+						fx = fwdX,
+						fz = fwdZ,
+						ground = ks ~= nil and ks.isOnGround,
+						wheels = if ks ~= nil then ks.numWheelsOnGround else 0,
+						lvy = if ks ~= nil then ks.linVel.y else 0,
+						node = ai.currentNode or -1,
+						tnode = ai.targetNode or -1,
+						tx = if tp ~= nil then tp.x else 0,
+						tz = if tp ~= nil then tp.z else 0,
+						uturn = ai.isUturn,
+						stuck = ai.isStuck,
+						anchorTicks = ai.anchorTicks,
+						offRoad = ai.offRoadTicks,
+						overtake = ka.memory.overtakeBall,
+						chasing = ka.memory.chasingBall,
+						brake = ka.memory.forceBrake,
+						steer = ai.prevSteer,
+					}
+				end
+				return rows
 			elseif op == "triggerArenaMatchEnd" then
 				local sess = arena.session
 				if sess == nil then

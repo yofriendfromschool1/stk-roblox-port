@@ -71,6 +71,9 @@ export type SimArena = {
 	ball: SimBall?,
 	items: { SimItem },
 	navmesh: SimNavmesh?,
+	-- Add-on soccer pitches only: a graph rebuilt from the real collision (AddonService). The AI drives on it; `navmesh`
+	-- stays the author's, because upstream's ball-out-of-bounds rule and the minimap read that one.
+	aiNavmesh: SimNavmesh?,
 	messages: ScriptMessages?,
 }
 
@@ -187,10 +190,20 @@ function ArenaData.toSim(data: ArenaTypes.ArenaData, regridSliverNavmesh: boolea
 	}
 end
 
+-- True when an add-on's shipped navmesh is mostly slivers (ArenaNavRegrid.isSliverMesh): the server rebuilds it from the
+-- real collision instead (AddonService), because the strips also cover floor that does not exist.
+function ArenaData.hasSliverNavmesh(data: ArenaTypes.ArenaData): boolean
+	if data.navmesh == nil then
+		return false
+	end
+	return ArenaNavRegrid.isSliverMesh(convertNavmesh(data.navmesh))
+end
+
 local cache: { [string]: SimArena } = {}
 
 -- Add-on arenas / soccer fields (src/server/AddonService.lua) register their generated-format data at runtime.
 local dynamicArenas: { [string]: any } = {}
+local aiNavmeshes: { [string]: any } = {} -- raw-format navmeshes built from collision, server only
 
 function ArenaData.registerDynamic(trackId: string, raw: any): boolean
 	if (ArenaIndex.data :: any)[trackId] ~= nil or type(raw) ~= "table" then
@@ -203,6 +216,13 @@ end
 
 function ArenaData.unregisterDynamic(trackId: string)
 	dynamicArenas[trackId] = nil
+	aiNavmeshes[trackId] = nil
+	cache[trackId] = nil
+end
+
+-- Raw-format navmesh (tools/stk2rbx layout, studs) the AI uses instead of the arena's own; nil clears it.
+function ArenaData.registerAiNavmesh(trackId: string, raw: ArenaTypes.Navmesh?)
+	aiNavmeshes[trackId] = raw
 	cache[trackId] = nil
 end
 
@@ -226,6 +246,10 @@ function ArenaData.get(trackId: string): SimArena?
 		return nil
 	end
 	local sim = ArenaData.toSim(raw, builtIn == nil)
+	local aiRaw = aiNavmeshes[trackId]
+	if aiRaw ~= nil then
+		sim.aiNavmesh = convertNavmesh(aiRaw)
+	end
 	cache[trackId] = sim
 	return sim
 end

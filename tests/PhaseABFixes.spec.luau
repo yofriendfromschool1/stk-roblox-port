@@ -55,7 +55,7 @@ return {
 		end,
 	},
 	{
-		name = "nitro control engaged airborne still burns; speed boost grounded-only",
+		name = "nitro control engaged airborne burns and boosts (kart.cpp:L2268 ground gate removed)",
 		fn = function()
 			local prof = KartTuning.buildProfileForKart("tux", "intermediate")
 			local st = Nitro.new(prof.nitro)
@@ -63,7 +63,7 @@ return {
 			st.energy = 5.0
 			local increaseSpeed = Nitro.update(st, prof.nitro, ms, 1, true, false)
 			assertTrue(st.minNitroTicks > 0, "nitro activates from an engaged control without ground contact")
-			assertTrue(not increaseSpeed and not st.active, "nitro speed boost does not apply when airborne")
+			assertTrue(increaseSpeed and st.active, "nitro speed boost applies when airborne")
 			assertTrue(st.energy < 5.0, "nitro energy drains while active")
 		end,
 	},

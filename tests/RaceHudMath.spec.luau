@@ -1057,21 +1057,19 @@ table.insert(tests, {
 })
 
 table.insert(tests, {
-	name = "standings portrait: stays inside its slot, no negative X drift, across a rescue plus squash timeline",
+	name = "standings portrait: squash stays inside its slot, rescue slide is left of it and returns to (0, 0)",
 	fn = function()
 		for _, slotW in { 24, 67, 81 } do
 			local squashScale = 1.0
 			local maxFinal = 0
-			-- 0.5 s normal, 1.2 s rescue (144 ticks, squashed half of it), 2 s recovery, at 60 FPS
+			-- 0.5 s normal, 1.2 s squash only (no rescue), 2 s recovery, at 60 FPS
 			for frame = 0, 225 do
 				local t = frame / 60.0
-				local rescuing = t >= 0.5 and t < 1.7
-				local squashed = rescuing and t >= 1.1
+				local squashed = t >= 1.1 and t < 1.7
 				squashScale = RaceHudMath.stepIconSquashScale(squashScale, squashed, 1 / 60)
 				local rect = RaceHudMath.computePlayerPortraitRect(slotW, squashScale)
-				assertEqual(rect.x, 0, "x never leaves the slot origin (frame " .. frame .. ")")
+				assertEqual(rect.x, 0, "squash alone never moves x (frame " .. frame .. ")")
 				assertEqual(rect.width, slotW, "width is the slot width")
-				assertEqual(rect.x >= 0 and rect.x + rect.width <= slotW, true, "horizontally inside the slot")
 				assertEqual(rect.y >= 0 and rect.y + rect.height <= slotW + 1e-9, true, "vertically inside the slot")
 				maxFinal = math.max(maxFinal, rect.height)
 			end
@@ -1079,10 +1077,39 @@ table.insert(tests, {
 			local squashedRect = RaceHudMath.computePlayerPortraitRect(slotW, 0.5)
 			assertNear(squashedRect.y, slotW / 4, 1e-9, "squash draws y+w/4 .. y+3w/4 (race_gui_base.cpp:L1141-L1151)")
 			assertNear(squashedRect.height, slotW / 2, 1e-9, "squash halves the height")
+
+			-- Rescue (race_gui_base.cpp:L1126-L1136): remaining time t = 1.2 s .. 0 in 144 ticks
+			local minX, prevX = 0, 0
+			for tick = 144, 1, -1 do
+				local rect = RaceHudMath.computePlayerPortraitRect(slotW, 0.5, tick / 120.0)
+				assertEqual(rect.width, slotW, "rescue copy keeps the full slot width")
+				assertEqual(rect.height, slotW, "rescued kart is never drawn squashed")
+				assertEqual(rect.y, 0, "rescue slide is purely horizontal")
+				assertEqual(rect.x <= 0, true, "slides LEFT of the slot, never right")
+				assertNear(rect.x, -100 * math.sin(0.5 * math.pi * tick / 120.0), 1e-9, "100 * sin(pi/2 * t) px")
+				minX = math.min(minX, rect.x)
+				if tick == 144 then
+					prevX = rect.x
+				end
+			end
+			assertNear(prevX, -100 * math.sin(0.6 * math.pi), 1e-9, "starts ~95 px left")
+			assertNear(minX, -100, 0.05, "peaks at 100 px left (t = 1 s)")
+			-- Past t = 1 s the offset eases monotonically back to the slot centre
+			local last = -100
+			for tick = 120, 0, -1 do
+				local x = RaceHudMath.computePlayerPortraitRect(slotW, 1.0, tick / 120.0).x
+				assertEqual(x >= last - 1e-9, true, "monotone return (tick " .. tick .. ")")
+				last = x
+			end
+			local done = RaceHudMath.computePlayerPortraitRect(slotW, 1.0, 0)
+			assertEqual(done.x, 0, "back at x = 0 when the rescue ends")
+			assertEqual(done.y, 0, "back at y = 0")
+			assertEqual(RaceHudMath.computePlayerPortraitRect(slotW, 1.0, nil).x, 0, "no rescue -> slot origin")
 		end
 		-- out-of-range scales are clamped, never extend past the slot
 		local clamped = RaceHudMath.computePlayerPortraitRect(50, 3.0)
 		assertEqual(clamped.height, 50, "scale above 1 clamps")
+		assertEqual(RaceHudMath.computeRescueSlideOffset(-1), 0, "negative remaining time is no slide")
 	end,
 })
 

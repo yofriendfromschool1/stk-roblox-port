@@ -28,6 +28,7 @@ local ArenaNavGen = {}
 ArenaNavGen.CELL = 3.0
 ArenaNavGen.MAX_NODES = 1500 -- path trees are built per source on demand (ArenaGraph), so size costs load time
 ArenaNavGen.PLAY_MARGIN = 24.0 -- the flood stays this far around the box of all starts and items
+ArenaNavGen.SOCCER_CLEARANCE = 0.6 -- add-on soccer pitches (AddonService); 1.8 m left 21 % of AI time off the graph on vivid-vacuum's 4-7 m wide bands
 local MIN_NODES = 4
 local CELL_GROWTH = 1.15
 local SAMPLE = 0.5 -- spacing of the floor / wall samples walked between two cells
@@ -208,8 +209,11 @@ local function playBounds(seeds: { Vec3 }): Bounds
 	return { minX = b.minX - m, maxX = b.maxX + m, minZ = b.minZ - m, maxZ = b.maxZ + m }
 end
 
+local activeClearance = CLEARANCE
+
 local function hasClearance(floors: Grid, walls: Grid, x: number, y: number, z: number): boolean
-	for _, d in { { CLEARANCE, 0 }, { -CLEARANCE, 0 }, { 0, CLEARANCE }, { 0, -CLEARANCE } } do
+	local c = activeClearance
+	for _, d in { { c, 0 }, { -c, 0 }, { 0, c }, { 0, -c } } do
 		if walk(floors, walls, x, y, z, x + d[1], z + d[2]) == nil then
 			return false
 		end
@@ -342,7 +346,10 @@ end
 
 -- `chunks` are add-on collision chunks (studs, vertices relative to the chunk centre); `seeds` are Roblox stud
 -- positions. Returns nil when no connected floor of at least MIN_NODES cells is found.
-function ArenaNavGen.generate(chunks: { Chunk }, seeds: { { number } }): RawNavmesh?
+-- `opts.clearance` (m): how far every cell centre must be from a pit edge or wall (default CLEARANCE); AI that drives at
+-- 10-25 m/s needs more than the 0.6 m a slow kart does.
+function ArenaNavGen.generate(chunks: { Chunk }, seeds: { { number } }, opts: { clearance: number? }?): RawNavmesh?
+	activeClearance = if opts ~= nil and opts.clearance ~= nil then opts.clearance :: number else CLEARANCE
 	local floors: Grid = {}
 	local walls: Grid = {}
 	for _, chunk in chunks do
@@ -432,13 +439,16 @@ function ArenaNavGen.generate(chunks: { Chunk }, seeds: { { number } }): RawNavm
 	}
 end
 
--- Seeds of a raw arena data table: battle and CTF starts plus the item-box positions.
+-- Seeds of a raw arena data table: battle and CTF starts plus the item-box positions, and a soccer ball's spawn.
 function ArenaNavGen.seedsFor(arenaRaw: any): { { number } }
 	local seeds: { { number } } = {}
 	for _, key in { "battleStarts", "ctfStarts", "items" } do
 		for _, entry in arenaRaw[key] or {} do
 			table.insert(seeds, entry.pos)
 		end
+	end
+	if type(arenaRaw.ball) == "table" and type(arenaRaw.ball.pos) == "table" then
+		table.insert(seeds, arenaRaw.ball.pos)
 	end
 	return seeds
 end

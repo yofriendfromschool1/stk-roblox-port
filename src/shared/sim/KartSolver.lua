@@ -2395,6 +2395,20 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 		worldQuery.updraft(state.pos, state.linVel, dt)
 	end
 
+	-- OpenKart airborne nitro (docs/divergences.md, STK gate at kart.cpp:L2268): with no wheel on the ground there is
+	-- no traction, so the nitro engine force the wheels would apply becomes forward thrust on the horizontal heading,
+	-- up to the boosted target speed (MaxSpeed currentMaxSpeed). Only while the nitro burn is active and throttle held.
+	if numGrounded == 0 and state.nitro.active and accel > 0 and not isStartPhase then
+		local _, _, nitroFwd = Math3D.quatBasis(state.rot)
+		local horiz = Math3D.normalize({ x = nitroFwd.x, y = 0, z = nitroFwd.z }, nitroFwd)
+		local vAlong = Math3D.dot(state.linVel, horiz)
+		local target = state.maxSpeedState.currentMaxSpeed
+		if vAlong < target then
+			local dv = math.min(baseWheelForce * accel / effMass * dt, target - vAlong)
+			state.linVel = Math3D.add(state.linVel, Math3D.scale(horiz, dv))
+		end
+	end
+
 	if numGrounded == 0 then
 		-- Zero pitch & roll angVel, then apply uprighting torque impulse (btKart.cpp:L448-L460)
 		local axis = Math3D.cross(chassisUp, gravityUp)

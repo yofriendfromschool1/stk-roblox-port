@@ -1263,11 +1263,27 @@ function RaceHudMath.stepIconSquashScale(currentScale: number, isSquashed: boole
 	return math.clamp(nextScale, RaceHudMath.SQUASH_ICON_SCALE_Y, 1.0)
 end
 
+RaceHudMath.RESCUE_SLIDE_PX = 100 -- race_gui_base.cpp:L1131 (`100*sinf(0.5f*M_PI*t)`, screen pixels)
+
+-- Horizontal portrait offset (px, negative = left of the slot) while the kart is in a rescue animation
+-- (race_gui_base.cpp:L1126-L1136). `t` is AbstractKartAnimation::getAnimationTimer(), the seconds LEFT in
+-- the animation (abstract_kart_animation.cpp:L149-L155), so the copy jumps to ~95 px left at the start of
+-- a 1.2 s rescue, peaks at 100 px at t = 1 s and eases back to the slot at t = 0.
+function RaceHudMath.computeRescueSlideOffset(remainingSec: number): number
+	if remainingSec <= 0 then
+		return 0
+	end
+	return -RaceHudMath.RESCUE_SLIDE_PX * math.sin(0.5 * math.pi * remainingSec)
+end
+
 -- Portrait rect inside its square list slot (race_gui_base.cpp:L1141-L1151: squash keeps x and w, shrinks the
--- height about the slot's centre line). Always starts at x = 0 with the slot's width, whatever the squash
--- scale or rescue state. STK's rescue slide, which draws a second copy 100 * sin(pi/2 * t) px left of the
--- slot (race_gui_base.cpp:L1126-L1136), is not ported (docs/divergences.md, "Standings portrait stays in its slot").
-function RaceHudMath.computePlayerPortraitRect(slotW: number, squashScale: number): HudRect
+-- height about the slot's centre line). While the kart is rescued (`rescueRemainingSec` > 0) STK stops drawing
+-- the slot icon and draws a full-size copy `computeRescueSlideOffset` pixels to the left (L1112-L1136); a
+-- rescued kart is never drawn squashed (L1138 needs no kart animation), and the rect returns to x = 0 at t = 0.
+function RaceHudMath.computePlayerPortraitRect(slotW: number, squashScale: number, rescueRemainingSec: number?): HudRect
+	if rescueRemainingSec ~= nil and rescueRemainingSec > 0 then
+		return { x = RaceHudMath.computeRescueSlideOffset(rescueRemainingSec), y = 0, width = slotW, height = slotW }
+	end
 	local scale = math.clamp(squashScale, RaceHudMath.SQUASH_ICON_SCALE_Y, 1.0)
 	local height = slotW * scale
 	return { x = 0, y = (slotW - height) * 0.5, width = slotW, height = height }

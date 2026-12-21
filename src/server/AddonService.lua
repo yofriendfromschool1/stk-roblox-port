@@ -532,6 +532,21 @@ local function registerLoaded(loaded: AddonLoader.Loaded): (boolean, string?)
 					return true
 				end)
 			end
+			-- A soccer pitch whose navmesh is mostly slivers (vivid-vacuum) is rebuilt from the real collision: the strips
+			-- cover void, walls and banks, and the AI drove at the centres of cells it could not reach.
+			if arenaRaw.kind == "soccer" and ArenaData.hasSliverNavmesh(arenaRaw :: any) then
+				runStep(id, "arena navmesh rebuild", function()
+					local generated = ArenaNavGen.generate(
+						loaded.hydrated.collision :: any,
+						ArenaNavGen.seedsFor(arenaRaw),
+						{ clearance = ArenaNavGen.SOCCER_CLEARANCE }
+					)
+					if generated ~= nil then
+						ArenaData.registerAiNavmesh(id, generated :: any)
+					end
+					return true
+				end)
+			end
 			ok, why = runStep(id, "arena data", function()
 				return ArenaData.registerDynamic(id, arenaRaw)
 			end)

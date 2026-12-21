@@ -5,8 +5,9 @@
 --   * kart.cpp:L2636-L2646: the skid sound plays in SKID_ACCUMULATE_* unless Skidding::isJumping() (the start-of-drift
 --     hop, skidding.hpp:L150); wheels on the ground are never checked;
 --   * skidding.cpp:L536-L571: releasing a charged drift calls MaxSpeed::instantSpeedIncrease with no ground check;
---   * kart.cpp:L2244-L2302: nitro drains the reserve while min_nitro_ticks > 0, but only raises the max speed when
---     isOnGround() (L2268); race_gui.cpp:L882 lights the gauge on control || isOnMinNitroTime.
+--   * kart.cpp:L2244-L2302: nitro drains the reserve while min_nitro_ticks > 0, but STK only raises the max speed when
+--     isOnGround() (L2268). OpenKart DROPS that gate (docs/divergences.md "Airborne nitro"): the boost applies in the
+--     air and becomes forward thrust; race_gui.cpp:L882 lights the gauge on control || isOnMinNitroTime.
 
 local BoostBars = require("../src/shared/hud/BoostBars")
 local FixedStep = require("../src/shared/sim/FixedStep")
@@ -261,7 +262,7 @@ table.insert(tests, {
 })
 
 table.insert(tests, {
-	name = "nitro pressed in mid-air activates the burn and drains the reserve, with no new speed (kart.cpp:L2268)",
+	name = "nitro pressed in mid-air activates the burn, drains the reserve AND raises the speed increase (OpenKart, kart.cpp:L2268 dropped)",
 	fn = function()
 		local profile = KartTuning.buildProfile("medium", "best")
 		local state = KartSolver.createState(profile, { x = 0, y = 0.291, z = 0 }, 0)
@@ -273,8 +274,8 @@ table.insert(tests, {
 		assertEqual(state.isOnGround, false, "airborne")
 		local tel = KartSolver.getTelemetry(state)
 		assertEqual(tel.nitroBurning, true, "burn committed in the air")
-		assertEqual(tel.nitroActive, false, "no speed increase in the air, as STK")
-		assertEqual(MaxSpeed.getSpeedIncreaseTicksLeft(state.maxSpeedState, "NITRO"), -1, "no NITRO max speed increase")
+		assertEqual(tel.nitroActive, true, "speed increase applies in the air")
+		assert(MaxSpeed.getSpeedIncreaseTicksLeft(state.maxSpeedState, "NITRO") > 0, "NITRO max speed increase active")
 		assertNear(state.nitro.energy, 10.0 - profile.nitro.consumptionPerTick, 1e-9, "one tick drained")
 		for _ = 1, 30 do
 			KartSolver.step(state, held, air, DT)
@@ -302,7 +303,7 @@ table.insert(tests, {
 		local tel = KartSolver.getTelemetry(state)
 		assertEqual(tel.isAirborne, true, "airborne")
 		assertEqual(tel.nitroBurning, true, "burn goes on in the air")
-		assertEqual(tel.nitroActive, false, "no fresh speed increase in the air")
+		assertEqual(tel.nitroActive, true, "fresh speed increase in the air")
 		assert(MaxSpeed.getSpeedIncreaseTicksLeft(state.maxSpeedState, "NITRO") > 0, "earlier boost still running")
 		assertEqual(state.maxSpeedState.effectiveCapSpeed, KartTuning.physics.MAX_SPEED_AIRBORNE, "no cap in the air")
 	end,
@@ -316,7 +317,7 @@ table.insert(tests, {
 		local ms = MaxSpeed.new(profile.maxSpeed)
 		Nitro.collect(n, 5.0)
 		assertEqual(Nitro.isBurning(n), false, "idle")
-		assertEqual(Nitro.update(n, profile.nitro, ms, 1, true, false), false, "air: no speed increase")
+		assertEqual(Nitro.update(n, profile.nitro, ms, 1, true, false), true, "air: speed increase applies")
 		assertEqual(Nitro.isBurning(n), true, "air: reserve burning")
 		for _ = 1, profile.nitro.minConsumptionTicks do
 			Nitro.update(n, profile.nitro, ms, 1, false, false)
@@ -339,6 +340,82 @@ table.insert(tests, {
 			BoostBars.step(bars, DT, burning)
 		end
 		assertNear(bars.nitro.fraction, 1.0, 1e-6, "bar full after the committed airborne burn")
+	end,
+})
+
+table.insert(tests, {
+	name = "airborne nitro gives real forward speed (thrust to the boosted target speed) vs the same airborne kart without nitro",
+	fn = function()
+		local profile = KartTuning.buildProfile("medium", "best")
+		local function fly(withNitro: boolean): (KartSolver.KartState, number)
+			local state = KartSolver.createState(profile, { x = 0, y = 50, z = 0 }, 0)
+			state.linVel = { x = 0, y = 8.0, z = 15.0 }
+			state.speed = 15.0
+			if withNitro then
+				KartSolver.addNitro(state, 10.0)
+			end
+			local held: KartSolver.KartInput = { accel = 1, brake = false, steer = 0, drift = false, nitro = withNitro }
+			local peakTarget = 0.0
+			for _ = 1, 60 do
+				KartSolver.step(state, held, air, DT)
+				peakTarget = math.max(peakTarget, state.maxSpeedState.currentMaxSpeed)
+			end
+			return state, peakTarget
+		end
+		local plain = fly(false)
+		local boosted, target = fly(true)
+		assertEqual(boosted.isOnGround, false, "still airborne")
+		assert(boosted.nitro.active, "nitro active in the air")
+		-- forward (+Z at yaw 0) speed: plain coasts, nitro thrusts
+		assert(
+			boosted.linVel.z > plain.linVel.z + 2.0,
+			"nitro adds real speed in the air: " .. boosted.linVel.z .. " vs " .. plain.linVel.z
+		)
+		assert(target > profile.maxSpeed, "target speed includes the NITRO increase")
+		assert(boosted.linVel.z <= target + 1e-6, "thrust never pushes past the boosted target speed")
+		assert(boosted.nitro.energy < 10.0, "reserve burned")
+		assertNear(boosted.linVel.x, 0.0, 1e-6, "thrust is along the heading only")
+	end,
+})
+
+table.insert(tests, {
+	name = "airborne nitro without throttle or after the burn adds no thrust; the HUD tail follows the MaxSpeed fade",
+	fn = function()
+		local profile = KartTuning.buildProfile("medium", "best")
+		local state = KartSolver.createState(profile, { x = 0, y = 50, z = 0 }, 0)
+		state.linVel = { x = 0, y = 8.0, z = 15.0 }
+		state.speed = 15.0
+		KartSolver.addNitro(state, 10.0)
+		local burn: KartSolver.KartInput = { accel = 1, brake = false, steer = 0, drift = false, nitro = true }
+		KartSolver.step(state, burn, air, DT) -- commits the 64-tick burn
+		local released: KartSolver.KartInput = { accel = 0, brake = false, steer = 0, drift = false, nitro = false }
+		local before = state.linVel.z
+		KartSolver.step(state, released, air, DT)
+		assert(state.linVel.z <= before + 1e-6, "no thrust without throttle")
+
+		-- finish the committed burn with the throttle held, then watch the fade tail in the bars
+		local bars = BoostBars.new()
+		local sawTail = false
+		for _ = 1, 200 do
+			KartSolver.step(state, { accel = 1, brake = false, steer = 0, drift = false, nitro = false }, air, DT)
+			local tel = KartSolver.getTelemetry(state)
+			BoostBars.step(bars, DT, {
+				skidState = "SKID_NONE",
+				skidTimeSec = 0,
+				skidTier = 0,
+				skidBoostTicksLeft = -1,
+				redSkidBoostTicksLeft = -1,
+				nitroActive = tel.nitroActive or tel.nitroBurning,
+				nitroBoostTicksLeft = MaxSpeed.getSpeedIncreaseRemainingTicks(state.maxSpeedState, "NITRO"),
+				nitroRefSec = profile.nitro.duration + profile.nitro.fadeOutTime,
+				zipperTicksLeft = -1,
+			})
+			if not tel.nitroBurning and bars.nitro.fraction > 0 then
+				sawTail = true
+			end
+		end
+		assertEqual(state.isOnGround, false, "never landed")
+		assert(sawTail, "the nitro bar drains through the post-release tail while still airborne")
 	end,
 })
 
