@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T16:25:57Z",
+  "updatedAt": "2026-12-21T20:04:08Z",
   "addons": [
     {
       "id": "addon_battle_at_the_tall_8",
@@ -971,6 +971,17 @@
       "description": "Timothy is a template for your very own custom character!  Just swap out the face and logo textures for ones of your liking!"
     },
     {
+      "id": "addon_timtux",
+      "type": "kart",
+      "name": "TimTux",
+      "designer": "A. Dorn & Joost Verdoorn",
+      "license": "CC-BY-SA-3.0 + GPL",
+      "revision": 1,
+      "modelAssetId": "115052732918451",
+      "iconAssetId": "124223845091738",
+      "description": "Bigger car variation in red of the Alternative Tux"
+    },
+    {
       "id": "addon_tutorial_truck",
       "type": "kart",
       "name": "Tutorial Truck",
@@ -1101,6 +1112,17 @@
       "modelAssetId": "73899478338856",
       "iconAssetId": "83156779528375",
       "description": "Upscaled version of Icy Field from the Rocker servers"
+    },
+    {
+      "id": "addon_babyfball",
+      "type": "soccer",
+      "name": "BabyFBall",
+      "designer": "LLS",
+      "license": "GPL + CC0",
+      "revision": 5,
+      "modelAssetId": "77343257449629",
+      "iconAssetId": "88483455951502",
+      "description": "Animation correction and animation loop, minor adjustments, start position fixed"
     },
     {
       "id": "addon_calm_valley",
@@ -1356,6 +1378,17 @@
       "description": "The small track at the top of the big volcano. Have a good fun and don't worry, the volcano is not active :-)\r\n"
     },
     {
+      "id": "addon_autumn_road_2",
+      "type": "track",
+      "name": "Autumn Road 2",
+      "designer": "P1ngvin",
+      "license": "GPL + CC-BY-SA-4.0",
+      "revision": 3,
+      "modelAssetId": "84493934470529",
+      "iconAssetId": "117971333629906",
+      "description": "autumn is coming very soon, and in honor of this, I made a new track dedicated to this time of the year)"
+    },
+    {
       "id": "addon_baseball_field",
       "type": "track",
       "name": "Baseball Field",
@@ -1422,6 +1455,28 @@
       "description": "Tags: RVGL"
     },
     {
+      "id": "addon_circuit_board",
+      "type": "track",
+      "name": "Circuit Board",
+      "designer": "J.Y.Amihud",
+      "license": "CC-BY-SA-3.0 or GPL-2.0-or-later",
+      "revision": 1,
+      "modelAssetId": "89523287423495",
+      "iconAssetId": "72765841034085",
+      "description": "When a pun is intended."
+    },
+    {
+      "id": "addon_color_road",
+      "type": "track",
+      "name": "Color Road",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0",
+      "revision": 1,
+      "modelAssetId": "135261159870776",
+      "iconAssetId": "129811401655235",
+      "description": "Colorful racetrack around colorful parallelepipeds"
+    },
+    {
       "id": "addon_cz45_dustyrally",
       "type": "track",
       "name": "cz45-DustyRally",
@@ -1455,6 +1510,17 @@
       "description": "All my \"failed\" tests in one track"
     },
     {
+      "id": "addon_foggy_bridge",
+      "type": "track",
+      "name": "Foggy Bridge",
+      "designer": "P1ngvin & skindoormimiz",
+      "license": "GPL + CC-BY-SA-3.0 + CC-BY-4.0 + CC0",
+      "revision": 1,
+      "modelAssetId": "111756940467133",
+      "iconAssetId": "127270253836605",
+      "description": ""
+    },
+    {
       "id": "addon_four_paths",
       "type": "track",
       "name": "Four Paths",
@@ -1486,6 +1552,17 @@
       "modelAssetId": "107237908944015",
       "iconAssetId": "130733117100327",
       "description": "A dangerous snowboard stage full of halfpipes and ramps."
+    },
+    {
+      "id": "addon_icy_racing_maze",
+      "type": "track",
+      "name": "Icy Racing Maze",
+      "designer": "skindoormimiz, Samuncle & Benau",
+      "license": "CC-BY-SA-4.0",
+      "revision": 1,
+      "modelAssetId": "118678848548188",
+      "iconAssetId": "121664144425591",
+      "description": "5 fast and heavy pucks roam around the soccer field, and you are racing on it"
     },
     {
       "id": "addon_in_the_lair_of_the_volcano",

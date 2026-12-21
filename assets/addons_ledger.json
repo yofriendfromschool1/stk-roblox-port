@@ -385,6 +385,38 @@
       }
     },
     {
+      "addonId": "addon_autumn_road_2",
+      "upstreamId": "autumn-road-2",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "84493934470529",
+      "iconAssetId": "117971333629906",
+      "status": "published",
+      "updatedAt": "2026-12-21T19:57:11Z",
+      "meta": {
+        "name": "Autumn Road 2",
+        "designer": "P1ngvin",
+        "license": "GPL + CC-BY-SA-4.0",
+        "description": "autumn is coming very soon, and in honor of this, I made a new track dedicated to this time of the year)"
+      }
+    },
+    {
+      "addonId": "addon_babyfball",
+      "upstreamId": "babyfball",
+      "type": "soccer",
+      "revision": 5,
+      "modelAssetId": "77343257449629",
+      "iconAssetId": "88483455951502",
+      "status": "published",
+      "updatedAt": "2026-12-21T19:59:01Z",
+      "meta": {
+        "name": "BabyFBall",
+        "designer": "LLS",
+        "license": "GPL + CC0",
+        "description": "Animation correction and animation loop, minor adjustments, start position fixed"
+      }
+    },
+    {
       "addonId": "addon_baseball_field",
       "upstreamId": "baseball-field",
       "type": "track",
@@ -673,6 +705,38 @@
       }
     },
     {
+      "addonId": "addon_circuit_board",
+      "upstreamId": "circuit-board",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "89523287423495",
+      "iconAssetId": "72765841034085",
+      "status": "published",
+      "updatedAt": "2026-12-21T19:59:30Z",
+      "meta": {
+        "name": "Circuit Board",
+        "designer": "J.Y.Amihud",
+        "license": "CC-BY-SA-3.0 or GPL-2.0-or-later",
+        "description": "When a pun is intended."
+      }
+    },
+    {
+      "addonId": "addon_color_road",
+      "upstreamId": "color-road",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "135261159870776",
+      "iconAssetId": "129811401655235",
+      "status": "published",
+      "updatedAt": "2026-12-21T20:00:32Z",
+      "meta": {
+        "name": "Color Road",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0",
+        "description": "Colorful racetrack around colorful parallelepipeds"
+      }
+    },
+    {
       "addonId": "addon_cz45_cyber_cycle",
       "upstreamId": "cz45-cyber-cycle",
       "type": "kart",
@@ -929,6 +993,22 @@
       }
     },
     {
+      "addonId": "addon_foggy_bridge",
+      "upstreamId": "foggy-bridge",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "111756940467133",
+      "iconAssetId": "127270253836605",
+      "status": "published",
+      "updatedAt": "2026-12-21T20:03:14Z",
+      "meta": {
+        "name": "Foggy Bridge",
+        "designer": "P1ngvin & skindoormimiz",
+        "license": "GPL + CC-BY-SA-3.0 + CC-BY-4.0 + CC0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_formula_car",
       "upstreamId": "formula-car",
       "type": "kart",
@@ -1102,6 +1182,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "A dangerous snowboard stage full of halfpipes and ramps."
+      }
+    },
+    {
+      "addonId": "addon_icy_racing_maze",
+      "upstreamId": "icy-racing-maze",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "118678848548188",
+      "iconAssetId": "121664144425591",
+      "status": "published",
+      "updatedAt": "2026-12-21T20:04:08Z",
+      "meta": {
+        "name": "Icy Racing Maze",
+        "designer": "skindoormimiz, Samuncle & Benau",
+        "license": "CC-BY-SA-4.0",
+        "description": "5 fast and heavy pucks roam around the soccer field, and you are racing on it"
       }
     },
     {
@@ -2462,6 +2558,22 @@
         "designer": "Marcel Therrien",
         "license": "Public Domain",
         "description": "Timothy is a template for your very own custom character!  Just swap out the face and logo textures for ones of your liking!"
+      }
+    },
+    {
+      "addonId": "addon_timtux",
+      "upstreamId": "timtux",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "115052732918451",
+      "iconAssetId": "124223845091738",
+      "status": "published",
+      "updatedAt": "2026-12-21T19:54:23Z",
+      "meta": {
+        "name": "TimTux",
+        "designer": "A. Dorn & Joost Verdoorn",
+        "license": "CC-BY-SA-3.0 + GPL",
+        "description": "Bigger car variation in red of the Alternative Tux"
       }
     },
     {
