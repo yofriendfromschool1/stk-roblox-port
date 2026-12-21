@@ -602,6 +602,45 @@ end
 
 -- Frame step --------------------------------------------------------------------------------------------------------
 
+-- Flight-key action: bound only while a solo Artist Debug flight / free-fly session is active and unbound on exit, menu
+-- (TextBox focus) or multiplayer, so Roblox's I / O camera zoom works normally again. Priority High + 100 beats the
+-- default camera's RbxCameraKeypress (2000). Only I and K: W A S D / Q / E / Shift stay with the kart.
+local FLIGHT_ACTION = "OpenKartArtistDebugKeys"
+local flightActionBound = false
+
+local function flightActionHandler(
+	_name: string,
+	state: Enum.UserInputState,
+	input: InputObject
+): Enum.ContextActionResult
+	if state == Enum.UserInputState.Begin then
+		DebugKeys.record(keyTracker, "action", input.KeyCode.Name, true)
+	elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+		DebugKeys.record(keyTracker, "action", input.KeyCode.Name, false)
+	end
+	if UserInputService:GetFocusedTextBox() ~= nil then
+		return Enum.ContextActionResult.Pass
+	end
+	return Enum.ContextActionResult.Sink
+end
+
+local function syncFlightAction(active: boolean)
+	if active and not flightActionBound then
+		flightActionBound = true
+		ContextActionService:BindActionAtPriority(
+			FLIGHT_ACTION,
+			flightActionHandler,
+			false,
+			Enum.ContextActionPriority.High.Value + 100,
+			Enum.KeyCode.I,
+			Enum.KeyCode.K
+		)
+	elseif not active and flightActionBound then
+		flightActionBound = false
+		ContextActionService:UnbindAction(FLIGHT_ACTION)
+	end
+end
+
 local function heldKeys(mayFly: boolean): { [string]: boolean }
 	local names: { string } = {}
 	local polled: { [string]: boolean } = {}
@@ -643,6 +682,7 @@ local function frame(dt: number)
 		camState = nil
 	end
 
+	syncFlightAction(racing and mayFly and eff.enabled)
 	local keys = if racing and mayFly then heldKeys(true) else heldKeys(false)
 	if racing and mayFly then
 		if freeFlyWanted then
@@ -781,27 +821,8 @@ function ArtistDebugClient.init(d: Deps)
 	UserInputService.WindowFocusReleased:Connect(function()
 		DebugKeys.clear(keyTracker)
 	end)
-	-- Third route: a high-priority action on I / K (it also keeps the default camera's I / O zoom off them).
-	-- Only the two keys Roblox itself claims (I zoom) plus its pair K; W A S D / Q / E / Shift stay with the kart.
-	local actionKeys: { Enum.KeyCode } = { Enum.KeyCode.I, Enum.KeyCode.K }
-	ContextActionService:BindActionAtPriority(
-		"OpenKartArtistDebugKeys",
-		function(_name: string, state: Enum.UserInputState, input: InputObject)
-			if state == Enum.UserInputState.Begin then
-				DebugKeys.record(keyTracker, "action", input.KeyCode.Name, true)
-			elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
-				DebugKeys.record(keyTracker, "action", input.KeyCode.Name, false)
-			end
-			-- Sink only while flight is allowed so the camera / other bindings do not also react to these keys.
-			if ArtistDebug.clientMayFly(settingsView(), currentContext()) and effective().enabled then
-				return Enum.ContextActionResult.Sink
-			end
-			return Enum.ContextActionResult.Pass
-		end,
-		false,
-		Enum.ContextActionPriority.High.Value + 100,
-		table.unpack(actionKeys)
-	)
+	-- Third route: a high-priority action on I / K, bound only while solo flight / free-fly is active (see
+	-- syncFlightAction in frame()) so it also keeps the default camera's I / O zoom off them only then.
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 		trackKey(input, true, processed)
 		if processed then

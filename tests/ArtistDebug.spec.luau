@@ -11,6 +11,8 @@ local CheckDebug = require("../src/shared/debug/CheckDebug")
 local CheckManager = require("../src/shared/race/CheckManager")
 local DebugKeys = require("../src/shared/debug/DebugKeys")
 local FreeFlyMath = require("../src/shared/debug/FreeFlyMath")
+local KartSolver = require("../src/shared/sim/KartSolver")
+local KartTuning = require("../src/shared/KartTuning")
 local NetCodec = require("../src/shared/net/NetCodec")
 local ServerInputBuffer = require("../src/shared/net/ServerInputBuffer")
 local SettingsSchema = require("../src/shared/settings/SettingsSchema")
@@ -509,6 +511,67 @@ local tests: { TestCase } = {
 			)
 			expectEqual(ArtistDebug.acceptFlyAxis(1, on, solo()), 1, "solo + on: server accepts up")
 			expectEqual(ArtistDebug.acceptFlyAxis(-1, on, solo()), -1, "solo + on: server accepts down")
+		end,
+	},
+	{
+		name = "a grounded kart really rises on I and sinks on K (real solver, flight applied after each step), free-cam I is world +Y",
+		fn = function()
+			local DT = 1 / 120
+			local floor: KartSolver.WorldQuery = {
+				raycast = function(origin: KartSolver.Vec3, dir: KartSolver.Vec3, length: number): KartSolver.RayHit?
+					if dir.y < -0.5 and origin.y >= 0 and origin.y + dir.y * length <= 0 then
+						local t = -origin.y / dir.y
+						return {
+							distance = t,
+							point = { x = origin.x + dir.x * t, y = 0, z = origin.z + dir.z * t },
+							normal = { x = 0, y = 1, z = 0 },
+							materialName = "road.jpg",
+						}
+					end
+					return nil
+				end,
+			}
+			local input: KartSolver.KartInput = {
+				accel = 0,
+				brake = false,
+				steer = 0,
+				drift = false,
+				nitro = false,
+				fire = false,
+				lookBack = false,
+			}
+			local function run(keys: { [string]: boolean }): number
+				local kart =
+					KartSolver.createState(KartTuning.buildProfile("medium", "best"), { x = 0, y = 0.4, z = 0 }, 0)
+				for _ = 1, 120 do
+					KartSolver.step(kart, input, floor, DT) -- settle on the ground
+				end
+				local startY = kart.pos.y
+				local axis = FreeFlyMath.kartFlyAxis(keys, false)
+				for _ = 1, 240 do
+					KartSolver.step(kart, input, floor, DT)
+					FreeFlyMath.applyKartFlight(kart, axis, DT)
+				end
+				return kart.pos.y - startY
+			end
+			expect(run({ I = true }) > 10, "holding I lifts a grounded kart (>10 m in 2 s)")
+			expect(run({ K = true }) <= 0.01, "K on the ground cannot sink below the road")
+			expect(math.abs(run({})) < 0.2, "no key leaves the kart on the ground")
+
+			-- free-fly: I is world +Y, K is world -Y, whatever the view pitch
+			local cam = FreeFlyMath.newCamera({ x = 0, y = 10, z = 0 }, 0, math.rad(-60))
+			local up = FreeFlyMath.axesFromKeys({ I = true })
+			for _ = 1, 60 do
+				FreeFlyMath.stepCamera(cam, up, 1 / 60, false, nil)
+			end
+			expect(cam.pos.y > 20, "I raises the free-fly camera")
+			expect(math.abs(cam.pos.x) < 1e-6 and math.abs(cam.pos.z) < 1e-6, "I moves straight up")
+			local down = FreeFlyMath.axesFromKeys({ K = true })
+			local before = cam.pos.y
+			for _ = 1, 60 do
+				FreeFlyMath.stepCamera(cam, down, 1 / 60, false, nil)
+			end
+			expect(cam.pos.y < before, "K lowers it")
 		end,
 	},
 }
