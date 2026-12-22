@@ -398,3 +398,7 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 - An "Attribution" license with no version is accepted when the archive names the author: the name is credited (`old-xr591` arc pictures). A texture with no grant at all is replaced by a self-authored CC0 one and reported as a license replacement, not a ToS one (`LICENSE_GAP_KINDS`); it needs no upload denylist entry.
 - Real vehicle bodies and software brands are blocklisted by id. A national flag alone is not treated as a brand, so `astroplane` is only left unlisted.
 
+## 2026-12-21: weekly add-on report goes straight to `main`
+
+- The staging PR opened by `GITHUB_TOKEN` waited on workflow approval, so the weekly check now commits its report to `main`. The human gate is unchanged: only an edit to `assets/addons_allowlist.json` publishes anything.
+- New and revised add-ons are found against `docs/addon-staging-seen.json`, not the committed feed snapshot: publish runs commit the snapshot, and a second writer could make their ledger rebase conflict.

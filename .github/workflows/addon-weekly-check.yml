@@ -1,8 +1,9 @@
 name: Add-on weekly check
 
 # Every Sunday 06:00 UTC: fetch the official STK add-on catalog, dry-run convert the new/updated IP-clean
-# candidates and open/update a PR with docs/addon-staging-report.md. Nothing is uploaded to Roblox here; a person
-# reviews the textures and adds approved ids to assets/addons_allowlist.json.
+# candidates and commit docs/addon-staging-report.md (plus docs/addon-staging-seen.json) straight to main. Nothing is
+# uploaded to Roblox here: the commit is outside the Add-on publish trigger paths, and a person still reviews the
+# textures and adds approved ids to assets/addons_allowlist.json.
 on:
   schedule:
     - cron: '0 6 * * 0'
@@ -15,7 +16,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: addon-weekly-check
@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -36,20 +38,31 @@ jobs:
         run: >
           python tools/stk2rbx/addon_sync.py --check --stage --dry-run
           --max-candidates "${{ github.event.inputs.max_candidates || '10' }}"
+          --summary-file "$GITHUB_STEP_SUMMARY"
 
-      - name: Open or update the staging pull request
-        id: pr
-        uses: peter-evans/create-pull-request@v6
-        with:
-          branch: addons/weekly-sync
-          base: main
-          add-paths: docs/addon-staging-report.md
-          commit-message: 'addons: weekly staging report'
-          title: 'addons: weekly STK add-on staging report'
-          body: |
-            Weekly sync of the official add-on catalog (see `docs/addon-staging-report.md`).
-
-            Review the candidates' textures and licenses, then add approved ids to
-            `assets/addons_allowlist.json` (`"tos_verified": true`; add `"license"` when upstream has none).
-            Merging an allowlist change to `main` triggers the publish workflow. Nothing was uploaded to Roblox by this run.
-          delete-branch: false
+      # Stages only the two files below: never the allowlist, ledger, catalog or feed snapshot. A GITHUB_TOKEN push
+      # starts no other workflow. A manual run on another branch must not push that branch to main.
+      - name: Commit the report to main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "openkart-addon-bot"
+          git config user.email "addon-bot@users.noreply.github.com"
+          git add docs/addon-staging-report.md docs/addon-staging-seen.json
+          if git diff --cached --quiet; then
+            echo "Report unchanged: nothing committed." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "addons: weekly staging report"
+          git restore .  # the run also rewrote the feed snapshot: not committed here, and it would block the rebase
+          for i in 1 2 3; do
+            # `-X theirs`: during a rebase that is this run's freshly generated report
+            if git fetch origin main && git rebase -X theirs origin/main && git push origin HEAD:main; then
+              echo "Committed $(git rev-parse --short HEAD) to main." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "Push attempt $i failed"
+            sleep 5
+          done
+          echo "::error::Failed to push the staging report after 3 attempts"
+          exit 1

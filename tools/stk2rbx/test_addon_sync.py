@@ -444,10 +444,50 @@ class WorkflowFiles(unittest.TestCase):
                     self.assertIn(secret, joined)
                 self.assertIn("[skip ci]", joined)
 
+    def test_weekly_commits_to_main_without_reaching_publish(self) -> None:
+        workflows = REPO / ".github" / "workflows"
+        weekly = (workflows / "addon-weekly-check.yml").read_text(encoding="utf-8")
+        publish = (workflows / "addon-publish.yml").read_text(encoding="utf-8")
+        self.assertNotIn("create-pull-request", weekly)
+        self.assertNotIn("pull-requests:", weekly)
+        self.assertIn("if: github.ref == 'refs/heads/main'", weekly)
+        added = [line.split()[2:] for line in weekly.splitlines() if line.strip().startswith("git add ")]
+        self.assertEqual(added, [["docs/addon-staging-report.md", a.SEEN_REL.as_posix()]])
+        paths = publish.split("    paths:\n")[1].split("  workflow_dispatch:")[0]
+        self.assertNotIn("docs/", paths)
+        self.assertNotIn("**", paths)
+
     def test_setup_doc_has_no_urls(self) -> None:
         text = (REPO / "docs" / "addons-setup.md").read_text(encoding="utf-8")
         for secret in ("ROBLOX_OPEN_CLOUD_API_KEY", "ROBLOX_UNIVERSE_ID", "ROBLOX_CREATOR_ID"):
             self.assertIn(secret, text)
+
+
+class SeenBaseline(unittest.TestCase):
+    @staticmethod
+    def entry(ident: str, revision: int, state: str = "new") -> "a.Classified":
+        addon = a.OnlineAddon(ident, "kart", ident, "", revision, 7, "", "", 0, "", "", 0)
+        return a.Classified(addon, state)
+
+    def test_reports_only_brand_new_and_revised(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "seen.json"
+            first = a.update_seen(path, [self.entry("one", 1), self.entry("raw", 1, "unapproved")])
+            self.assertIn("No earlier baseline", first)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"one": 1})
+
+            before = path.read_bytes()
+            self.assertIn("No brand-new or revised", a.update_seen(path, [self.entry("one", 1)]))
+            self.assertEqual(path.read_bytes(), before)
+
+            changes = a.update_seen(path, [self.entry("one", 2), self.entry("two", 1)])
+            self.assertIn("**1 brand-new, 1 revised.**", changes)
+            self.assertIn("`one` (kart): revised, rev 1 -> 2", changes)
+            self.assertIn("`two` (kart): brand-new", changes)
+
+            # a cut or lagging feed neither forgets an add-on nor lowers its revision
+            self.assertIn("No brand-new or revised", a.update_seen(path, [self.entry("one", 1)]))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"one": 2, "two": 1})
 
 
 def build_spm_kart_zip(

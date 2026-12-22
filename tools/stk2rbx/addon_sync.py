@@ -3416,7 +3416,7 @@ def review_order(c: Classified) -> tuple[int, int, str]:
 def staging_report(
     classified: list[Classified], conversions: dict[str, ConversionResult], total: int, row_limit: int = 40
 ) -> str:
-    """Markdown for the weekly PR. Upstream archive URLs are deliberately not listed; ids are enough to review."""
+    """Markdown for the weekly report. Upstream archive URLs are deliberately not listed; ids are enough to review."""
     cands = sorted((c for c in classified if c.state in ("new", "revision_bump")), key=review_order)
     lines = [
         "# Add-on staging report",
@@ -3459,6 +3459,39 @@ def staging_report(
     if blocked:
         lines += ["## Blocked", ""] + [f"- `{c.addon.id}`: {c.reason}" for c in blocked[:50]] + [""]
     return "\n".join(lines)
+
+
+# Upstream id -> revision of every approved add-on an earlier staging run saw. Only staging writes it, so the weekly
+# commit never conflicts with a concurrent publish run (which commits the ledger, catalog and feed snapshot).
+SEEN_REL = Path("docs") / "addon-staging-seen.json"
+
+
+def update_seen(path: Path, classified: list[Classified], limit: int = 100) -> str:
+    """Record the approved add-ons in the feed and return Markdown naming those that are new or revised since the last
+    run. Entries are never dropped or lowered: a cut or lagging feed must not make an old add-on look new again."""
+    seen: dict[str, int] = load_json(path, {})
+    current = {c.addon.id: c for c in classified if c.state != "unapproved"}
+    changed = sorted((i for i, c in current.items() if i not in seen or c.addon.revision > seen[i]), key=str.lower)
+    lines = ["## Changes since the last report", ""]
+    if not path.is_file():
+        lines.append(f"No earlier baseline: recorded {len(current)} approved add-ons. Changes are listed from the next run.")
+    elif not changed:
+        lines.append("No brand-new or revised upstream add-ons.")
+    else:
+        new = sum(i not in seen for i in changed)
+        lines += [f"**{new} brand-new, {len(changed) - new} revised.**", ""]
+        for i in changed[:limit]:
+            c = current[i]
+            change = f"revised, rev {seen[i]} -> {c.addon.revision}" if i in seen else "brand-new"
+            note = ", blocked by the IP filter" if c.state == "blocked" else (", allowlisted" if c.allowlisted else "")
+            lines.append(f"- `{i}` ({c.addon.type}): {change}{note}")
+        if len(changed) > limit:
+            lines.append(f"- ... and {len(changed) - limit} more (see the diff of `{SEEN_REL.as_posix()}`)")
+    if changed:
+        seen.update({i: current[i].addon.revision for i in changed})
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(seen, indent=0, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    return "\n".join(lines) + "\n"
 
 
 # ----------------------------------------------------------------------------- orchestration
@@ -3722,8 +3755,14 @@ def run(args: argparse.Namespace) -> int:
         if args.stage:
             out = repo / "docs" / "addon-staging-report.md"
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(staging_report(classified, conversions, len(addons), args.report_limit), encoding="utf-8", newline="\n")
+            report = staging_report(classified, conversions, len(addons), args.report_limit)
+            out.write_text(report, encoding="utf-8", newline="\n")
             print(f"[addon_sync] wrote {out.relative_to(repo)}")
+            changes = update_seen(repo / SEEN_REL, classified)
+            if args.summary_file:
+                note = "" if source in ("online", "online-full", "file") else f"Upstream feed was cut off: read from `{source}`.\n\n"
+                with open(args.summary_file, "a", encoding="utf-8", newline="\n") as fh:
+                    fh.write(f"{note}{changes}\n{report}\n")
         if args.publish:
             return publish(args, repo, classified, conversions, ledger)
     finally:
@@ -3861,6 +3900,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-batch", type=int, default=5, help="cap add-ons published per run")
     p.add_argument("--max-candidates", type=int, default=10, help="cap candidates dry-run converted per staging run")
     p.add_argument("--report-limit", type=int, default=40, help="candidate rows listed in the staging report")
+    p.add_argument("--summary-file", help="with --stage: append the changes and the report (GitHub step summary)")
     p.add_argument("--no-convert", action="store_true", help="staging without downloading archives")
     p.add_argument("--convert", action="store_true", help="convert candidates even without --stage")
     p.add_argument("--xml-file", help="read online_assets.xml from disk instead of the network")

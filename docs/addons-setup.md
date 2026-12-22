@@ -8,8 +8,11 @@ the main menu's Add-Ons screen; no republish of the place is needed.
 
 1. **Weekly check** (`.github/workflows/addon-weekly-check.yml`, Sundays 06:00 UTC): fetches the official catalog,
    keeps approved final releases that pass `assets/addons_blocklist.json`, diffs against `assets/addons_ledger.json`,
-   dry-run converts the first candidates and opens/updates the PR `addons/weekly-sync` with
-   `docs/addon-staging-report.md`. Nothing is uploaded.
+   dry-run converts the first candidates and commits `docs/addon-staging-report.md` straight to `main` when it
+   changed, with `docs/addon-staging-seen.json` (the add-on revisions already reported). The run's summary in the
+   Actions tab lists the brand-new and revised add-ons since the last report, then the report. There is no PR and
+   no notification of new add-ons. The commit is outside `Add-on publish`'s trigger paths and never edits the
+   allowlist: nothing is uploaded.
 2. **Review**: inspect textures and the license (AGENTS.md ToS gate). Add the upstream id to
    `assets/addons_allowlist.json`:
    `{"addons": {"some-track": {"tos_verified": true, "license": "CC-BY-SA 4.0", "auto_update": true}}}`.
