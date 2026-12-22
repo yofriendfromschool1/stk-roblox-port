@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-22T05:59:50Z",
+	updatedAt = "2026-12-22T08:23:32Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -246,7 +246,7 @@ return {
 			designer = "Nathan Osman",
 			license = "GPL-3.0 + CC0 + CC-BY-SA-3.0",
 			modelAssetId = "76084153301493",
-			iconAssetId = "124898673406717",
+			iconAssetId = "77500745010699",
 			description = "",
 			revision = 1,
 		},
@@ -1500,7 +1500,7 @@ return {
 			designer = "P1ngvin",
 			license = "GPL + CC-BY-SA-4.0",
 			modelAssetId = "84493934470529",
-			iconAssetId = "117971333629906",
+			iconAssetId = "91488997807996",
 			description = "autumn is coming very soon, and in honor of this, I made a new track dedicated to this time of the year)",
 			revision = 3,
 		},
@@ -1731,7 +1731,7 @@ return {
 			designer = "skindoormimiz",
 			license = "CC-BY-4.0 + CC0",
 			modelAssetId = "102323632759602",
-			iconAssetId = "117941596242056",
+			iconAssetId = "116704900017205",
 			description = "A mystic swamp with fluorescent mushrooms and a dark magenta theme",
 			revision = 2,
 		},
@@ -1852,7 +1852,7 @@ return {
 			designer = "Canis Lupus (conversion by Ivar ten cate)",
 			license = "CC-BY-SA-3.0 + GPL",
 			modelAssetId = "127645937334547",
-			iconAssetId = "140083707694844",
+			iconAssetId = "128830158750092",
 			description = "",
 			revision = 1,
 		},
@@ -2072,7 +2072,7 @@ return {
 			designer = "Johannes Sjolund",
 			license = "CC-BY-SA-3.0 + GPL",
 			modelAssetId = "114811415808911",
-			iconAssetId = "74631843271823",
+			iconAssetId = "97214325372261",
 			description = "",
 			revision = 4,
 		},
