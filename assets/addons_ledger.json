@@ -2753,6 +2753,22 @@
       }
     },
     {
+      "addonId": "addon_the_plains",
+      "upstreamId": "the-plains",
+      "type": "arena",
+      "revision": 1,
+      "modelAssetId": "76084153301493",
+      "iconAssetId": "124898673406717",
+      "status": "published",
+      "updatedAt": "2026-12-22T05:59:50Z",
+      "meta": {
+        "name": "The Plains",
+        "designer": "Nathan Osman",
+        "license": "GPL-3.0 + CC0 + CC-BY-SA-3.0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_the_valley_of_liquorice",
       "upstreamId": "the-valley-of-liquorice",
       "type": "track",

@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-22T05:58:13Z",
+	updatedAt = "2026-12-22T05:59:50Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -237,6 +237,17 @@ return {
 			modelAssetId = "124531982693084",
 			iconAssetId = "124332076870267",
 			description = "Beach portal from Lap Catch, scaled by 0.75, includes 16 starting positions",
+			revision = 1,
+		},
+		{
+			id = "addon_the_plains",
+			type = "arena",
+			name = "The Plains",
+			designer = "Nathan Osman",
+			license = "GPL-3.0 + CC0 + CC-BY-SA-3.0",
+			modelAssetId = "76084153301493",
+			iconAssetId = "124898673406717",
+			description = "",
 			revision = 1,
 		},
 		{
