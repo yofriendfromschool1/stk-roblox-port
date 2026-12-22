@@ -414,4 +414,6 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 - CTF roles live in a pure module (`src/shared/ai/CtfAI.lua`) that only chooses where to drive; `ArenaAI` still drives and fires. Battle, soccer and 3 Strikes are untouched by it.
 - The new arena navigation recovery (nearest-quad sector, crash-based stuck, steering reverse, backing out of orbits) applies to Battle, 3 Strikes and CTF only; soccer keeps its tuned behaviour (`ArenaAI.State.soccer`).
 - Follow the Leader reads its own signed distances (`FtlPace.Tracker`). `AIController.totalDistance` counts a kart behind the start line as nearly a lap ahead; normal races keep using it unchanged.
-- Arena AI changes are measured with a headless match simulation (`tests/support/CtfSim.luau`; real collision for built-in arenas, the navmesh as floor and walls for add-ons).
+- Arena AI changes are measured with a headless match simulation (`tests/support/CtfSim.luau`; real collision for built-in arenas, the navmesh as floor and walls for add-ons unless converted collision chunks are passed in).
+- The simulation follows the server's per-mode setup: gated (`modeCond`) geometry only in its mode, and the track's surface materials (boosters, resets). Without both it reported flags as sealed off that players could reach.
+- A kart behind the start line reads a negative distance (`race/LapDistance`), as STK's overall distance does.

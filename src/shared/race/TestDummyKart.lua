@@ -5,6 +5,7 @@
 
 local AIController = require("../ai/AIController")
 local CheckManager = require("./CheckManager")
+local LapDistance = require("./LapDistance")
 local GreyboxArenaData = require("../track/GreyboxArenaData")
 local KartSolver = require("../sim/KartSolver")
 local KartTuning = require("../KartTuning")
@@ -98,8 +99,8 @@ function TestDummyKart.buildStandingsEntries(
 		if r.aiState ~= nil then
 			distance = r.aiState.lapDistance
 		else
-			local _, lapDist = AIController.computeTrackProgress(r.state.pos, pts)
-			distance = lapDist
+			local _, lapDist, lapLength = AIController.computeTrackProgress(r.state.pos, pts)
+			distance = LapDistance.signed(lapDist, lapLength, lap >= 0)
 		end
 		local finishTime: number? = if r.state.race.raceFinished and r.state.race.finishTick >= 0
 			then RaceState.getRaceElapsedSec(r.state.race.finishTick)

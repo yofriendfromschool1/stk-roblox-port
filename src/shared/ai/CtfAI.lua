@@ -13,7 +13,9 @@ local ArenaAI = require("./ArenaAI")
 local ArenaGraph = require("../track/ArenaGraph")
 local ItemTuning = require("../ItemTuning")
 local KartSolver = require("../sim/KartSolver")
+local KartTuning = require("../KartTuning")
 local Math3D = require("../sim/Math3D")
+local SurfaceMaterials = require("../track/SurfaceMaterials")
 
 type Vec3 = Math3D.Vec3
 
@@ -31,7 +33,8 @@ export type Kart = {
 -- How a bot gets from the navmesh to a flag. STK's navmeshes need not reach the flags (its bots never drive to one),
 -- so the last stretch can be off the mesh: `path` leads from node `node` to the flag over real floor (empty when the
 -- flag is on the mesh). `reachable` is false when there is no such way, and the bots leave that flag alone.
-export type Approach = { node: number?, path: { Vec3 }, length: number, reachable: boolean }
+-- `jump`: the path is a straight run-up over a ramp and a gap.
+export type Approach = { node: number?, path: { Vec3 }, length: number, reachable: boolean, jump: boolean? }
 
 export type Flag = {
 	pos: Vec3,
@@ -118,10 +121,31 @@ local MAX_APPROACH_M = 100.0
 local APPROACH_CELL_M = 1.5
 local APPROACH_CLIMB_M = 1.2
 local APPROACH_MAX_CELLS = 8000
+-- CtfAI.openGraph: a link is a wall link when a steep face stops the line between the two quads at both heights.
+local LINK_PROBE_HEIGHTS_M = { 0.45, 0.8 }
+local LINK_LEVEL_M = 1.5
+local LINK_PROBE_OVERSHOOT_M = 0.3
+local APPROACH_HALF_WIDTH_M = 1.0
+local APPROACH_STEP_M = 0.4
 local APPROACH_STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
 -- A kart this close to the path (beyond its length) has started the last leg; it aims this many cells ahead on it.
 local FINAL_LEG_SLACK_M = 4.0
 local FINAL_LEG_LOOKAHEAD = 2
+-- A jump approach: headings tried round the flag, how far each is followed, the widest gap, how much higher than the
+-- landing edge the take-off lip must and may be, the run-up kept before the line meets the mesh, and how far ahead on
+-- the line a jumping bot aims (in path cells), which holds it to the middle of the ramp.
+local JUMP_HEADINGS = 64
+local JUMP_SEARCH_M = 90.0
+local JUMP_GAP_MIN_M = 6.0
+local JUMP_GAP_MAX_M = 30.0
+local JUMP_MIN_LIP_M = 0.5
+local JUMP_MAX_LIP_M = 8.0
+local JUMP_RUNUP_M = 15.0
+local JUMP_LOOKAHEAD = 8
+-- Lines tried with the kart physics, how long each trial drives, and how near the flag counts.
+local JUMP_TRIALS = 4
+local JUMP_TRIAL_TICKS = 8 * 120
+local JUMP_TRIAL_RADIUS_M = 3.0
 -- A chaser with nothing to throw, this close to the thief, goes for the nearest power-up within REARM_RANGE_M.
 local REARM_WITHIN_M = 20.0
 local REARM_RANGE_M = 60.0
@@ -138,11 +162,242 @@ local function pathDistance(graph: ArenaGraph.Graph, from: number?, goal: number
 	return ArenaGraph.distance(graph, goal, from)
 end
 
+-- True when the change of height between two floor points is a slope a kart can drive, not an edge to hop: the floor
+-- half way between them is half way up.
+local function sloped(rays: KartSolver.WorldQuery, a: Vec3, b: Vec3): boolean
+	if math.abs(b.y - a.y) <= APPROACH_STEP_M then
+		return true
+	end
+	local mid = rays.raycast(
+		{ x = (a.x + b.x) / 2, y = math.max(a.y, b.y) + 0.2, z = (a.z + b.z) / 2 },
+		{ x = 0, y = -1, z = 0 },
+		math.abs(b.y - a.y) + 0.4
+	)
+	return mid ~= nil and math.abs(mid.point.y - (a.y + b.y) / 2) <= APPROACH_STEP_M / 2
+end
+
+-- True when a kart can drive straight from `a` to `b`: floor under the line and APPROACH_HALF_WIDTH_M to each side of
+-- it, climbing no more than the flood does, and nothing standing at bumper height.
+local function straight(rays: KartSolver.WorldQuery, a: Vec3, b: Vec3): boolean
+	local dx, dz = b.x - a.x, b.z - a.z
+	local length = math.sqrt(dx * dx + dz * dz)
+	if length < 1e-3 then
+		return true
+	end
+	dx, dz = dx / length, dz / length
+	for _, side in { 0, -APPROACH_HALF_WIDTH_M, APPROACH_HALF_WIDTH_M } do
+		local y = a.y
+		local steps = math.ceil(length / APPROACH_CELL_M)
+		for k = 0, steps do
+			local t = k / steps
+			local x, z = a.x + (b.x - a.x) * t - dz * side, a.z + (b.z - a.z) * t + dx * side
+			local floor = rays.raycast(
+				{ x = x, y = y + APPROACH_CLIMB_M + 0.2, z = z },
+				{ x = 0, y = -1, z = 0 },
+				2 * APPROACH_CLIMB_M + 0.4
+			)
+			if floor == nil or floor.normal.y < 0.7 then
+				return false
+			end
+			if
+				k > 0
+				and not sloped(rays, { x = x - dx * length / steps, y = y, z = z - dz * length / steps }, floor.point)
+			then
+				return false
+			end
+			if k > 0 then
+				local from =
+					{ x = x - dx * length / steps, y = math.max(y, floor.point.y) + 0.45, z = z - dz * length / steps }
+				local face = rays.raycast(from, { x = dx, y = 0, z = dz }, length / steps)
+				if face ~= nil and math.abs(face.normal.y) < 0.5 then
+					return false
+				end
+			end
+			y = floor.point.y
+		end
+		if math.abs(y - b.y) > APPROACH_CLIMB_M then
+			return false
+		end
+	end
+	return true
+end
+
+-- The flood's cell-by-cell path as straight legs (temple: up the platform's ramp, then across), re-sampled every
+-- APPROACH_CELL_M so that the bots follow it point by point.
+local function straighten(rays: KartSolver.WorldQuery, path: { Vec3 }): { Vec3 }
+	local out: { Vec3 } = { path[1] }
+	local i = 1
+	while i < #path do
+		local j = #path
+		while j > i + 1 and not straight(rays, path[i], path[j]) do
+			j -= 1
+		end
+		local a, b = path[i], path[j]
+		local steps = math.max(1, math.floor(math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2) / APPROACH_CELL_M + 0.5))
+		for k = 1, steps do
+			table.insert(out, Math3D.add(a, Math3D.scale(Math3D.sub(b, a), k / steps)))
+		end
+		i = j
+	end
+	return out
+end
+
+-- One heading of a jump approach: from the flag outwards over its platform, across a gap, onto a higher take-off lip,
+-- down the ramp to the mesh, and on for the run-up. `width` counts the floor probes beside the ramp.
+local function jumpLine(
+	rays: KartSolver.WorldQuery,
+	onMesh: (Vec3) -> number?,
+	point: Vec3,
+	dx: number,
+	dz: number
+): ({ Vec3 }?, number?, number)
+	local outwards: { Vec3 } = { point }
+	local at = point
+	local edge: Vec3? = nil -- the near side of the gap, while crossing it
+	local jumped, width = false, 0
+	local boosted = false -- the take-off ramp carries a zipper: it was built to be jumped from
+	local mouthNode: number? = nil
+	local runUp = 0.0
+	for step = 1, math.floor(JUMP_SEARCH_M / APPROACH_CELL_M) do
+		local x, z = point.x + dx * step * APPROACH_CELL_M, point.z + dz * step * APPROACH_CELL_M
+		local near = edge
+		if near ~= nil then
+			local top = near.y + JUMP_MAX_LIP_M
+			local lip = rays.raycast(
+				{ x = x, y = top, z = z },
+				{ x = 0, y = -1, z = 0 },
+				JUMP_MAX_LIP_M - JUMP_MIN_LIP_M
+			)
+			if lip ~= nil and lip.normal.y >= 0.7 then
+				-- a narrow "gap" is a ledge's face seen from below, not something to jump
+				if math.sqrt((x - near.x) ^ 2 + (z - near.z) ^ 2) < JUMP_GAP_MIN_M then
+					break
+				end
+				-- fill the gap so that a kart in the air is still on the line
+				local far = { x = x, y = lip.point.y, z = z }
+				local cells = math.floor(math.sqrt((x - near.x) ^ 2 + (z - near.z) ^ 2) / APPROACH_CELL_M + 0.5)
+				for k = 1, cells do
+					table.insert(outwards, Math3D.add(near, Math3D.scale(Math3D.sub(far, near), k / cells)))
+				end
+				at, edge, jumped = far, nil, true
+			elseif math.sqrt((x - near.x) ^ 2 + (z - near.z) ^ 2) > JUMP_GAP_MAX_M then
+				break
+			end
+			continue
+		end
+		local floor = rays.raycast(
+			{ x = x, y = at.y + APPROACH_CLIMB_M + 0.2, z = z },
+			{ x = 0, y = -1, z = 0 },
+			2 * APPROACH_CLIMB_M + 0.4
+		)
+		if floor == nil or floor.point.y < at.y - APPROACH_CLIMB_M then
+			if jumped then
+				break
+			end
+			edge = at
+			continue
+		end
+		local height = math.max(at.y, floor.point.y) + 0.45
+		local face = rays.raycast({ x = at.x, y = height, z = at.z }, { x = dx, y = 0, z = dz }, APPROACH_CELL_M)
+		if floor.normal.y < 0.7 or (face ~= nil and math.abs(face.normal.y) < 0.5) then
+			break
+		end
+		at = { x = x, y = floor.point.y, z = z }
+		table.insert(outwards, at)
+		if not jumped then
+			continue
+		end
+		boosted = boosted or (SurfaceMaterials.get(floor.materialName).zipperDuration or 0) > 0
+		for _, side in { -2.0, 2.0 } do
+			local beside = rays.raycast(
+				{ x = x - dz * side, y = at.y + 0.6, z = z + dx * side },
+				{ x = 0, y = -1, z = 0 },
+				1.2
+			)
+			if beside ~= nil then
+				width += 1
+			end
+		end
+		local node = onMesh(at)
+		if node ~= nil then
+			mouthNode = node
+		end
+		if mouthNode ~= nil then
+			runUp += APPROACH_CELL_M
+			if runUp >= JUMP_RUNUP_M then
+				break
+			end
+		end
+	end
+	if mouthNode == nil or not boosted then
+		return nil, nil, 0
+	end
+	local path: { Vec3 } = {}
+	for k = #outwards, 1, -1 do
+		table.insert(path, outwards[k])
+	end
+	return path, mouthNode, width
+end
+
+-- Geometry cannot say whether a kart clears a gap: drive the run-up flat out with the kart physics and see that it
+-- arrives.
+local function lands(rays: KartSolver.WorldQuery, path: { Vec3 }): boolean
+	local start, goal = path[1], path[#path]
+	local yaw = math.atan2(goal.x - start.x, goal.z - start.z)
+	local state = KartSolver.createState(
+		KartTuning.buildProfileForKart("tux", "hard"),
+		{ x = start.x, y = start.y + 1, z = start.z },
+		yaw,
+		1
+	)
+	local input = { accel = 1, brake = false, steer = 0, drift = false, nitro = false, fire = false, lookBack = false }
+	for _ = 1, JUMP_TRIAL_TICKS do
+		KartSolver.step(state, input, rays, 1 / 120)
+		local p = state.pos
+		if (p.x - goal.x) ^ 2 + (p.z - goal.z) ^ 2 < JUMP_TRIAL_RADIUS_M ^ 2 and math.abs(p.y - goal.y) < 2 then
+			return true
+		end
+	end
+	return false
+end
+
+-- A flag only a booster-ramp jump reaches (lasdunasarena's CTF ramps): of the straight lines a kart really makes, the
+-- one with the most ramp beside it.
+local function jumpApproach(rays: KartSolver.WorldQuery, onMesh: (Vec3) -> number?, point: Vec3): Approach?
+	local lines: { { score: number, approach: Approach } } = {}
+	for h = 0, JUMP_HEADINGS - 1 do
+		local angle = h / JUMP_HEADINGS * 2 * math.pi
+		local path, node, width = jumpLine(rays, onMesh, point, math.sin(angle), math.cos(angle))
+		if path ~= nil then
+			local length = (#path - 1) * APPROACH_CELL_M
+			table.insert(lines, {
+				score = width - length * 0.01,
+				approach = { node = node, path = path, length = length, reachable = true, jump = true },
+			})
+		end
+	end
+	table.sort(lines, function(a, b)
+		return a.score > b.score
+	end)
+	for k = 1, math.min(#lines, JUMP_TRIALS) do
+		if lands(rays, lines[k].approach.path) then
+			return lines[k].approach
+		end
+	end
+	return nil
+end
+
 -- Flood fill over the real floor from `point` (APPROACH_CELL_M cells; climbable slopes only, nothing standing 45 cm over the
 -- higher floor between two cells) until it reaches the navmesh. Call once per flag position.
 function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, point: Vec3): Approach
 	local function onMesh(p: Vec3): number?
-		return ArenaGraph.findRoadSector(graph, { x = p.x, y = p.y + 0.3, z = p.z }, nil, nil, false)
+		local node = ArenaGraph.findRoadSector(graph, { x = p.x, y = p.y + 0.3, z = p.z }, nil, nil, false)
+		-- the quad test accepts a point well above its quad (a kart in the air), but a flag on a raised platform
+		-- (temple) is not reached by driving under it
+		if node ~= nil and p.y - graph.nodes[node].maxH > APPROACH_CLIMB_M then
+			return nil
+		end
+		return node
 	end
 	local here = onMesh(point)
 	if here ~= nil then
@@ -174,7 +429,7 @@ function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, 
 				continue
 			end
 			local key = `{i},{j},{math.floor(floor.point.y / 2)}`
-			if seen[key] then
+			if seen[key] or not sloped(rays, at, { x = x, y = floor.point.y, z = z }) then
 				continue
 			end
 			local dx, dz = x - at.x, z - at.z
@@ -206,12 +461,71 @@ function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, 
 					table.insert(path, c.pos)
 					k = c.from
 				end
-				return { node = node, path = path, length = total, reachable = true }
+				return { node = node, path = straighten(rays, path), length = total, reachable = true }
 			end
 		end
 		head += 1
 	end
-	return { node = nearest, path = {}, length = 0, reachable = false }
+	return jumpApproach(rays, onMesh, point) or { node = nearest, path = {}, length = 0, reachable = false }
+end
+
+-- STK's navmeshes cross walls in places (battle-at-the-tall-8 has 190 links through an invisible one): a bot that
+-- follows such a link rams the wall until the match ends. This drops them from the graph, unless that would cut the
+-- two flag bases off from each other. Call once per match.
+function CtfAI.openGraph(
+	graph: ArenaGraph.Graph,
+	query: KartSolver.WorldQuery?,
+	redBase: Vec3,
+	blueBase: Vec3
+): ArenaGraph.Graph
+	if query == nil or graph.count == 0 then
+		return graph
+	end
+	local rays = query :: KartSolver.WorldQuery
+	local function floorAt(i: number): number?
+		local c = graph.nodes[i].center
+		-- from just above the quad: higher up, a low invisible wall's top would pass for the floor (tall-8)
+		local hit = rays.raycast({ x = c.x, y = c.y + 0.3, z = c.z }, { x = 0, y = -1, z = 0 }, 2)
+		return if hit ~= nil then hit.point.y else nil
+	end
+	local floors: { [number]: number | boolean } = {}
+	local function floor(i: number): number?
+		local v = floors[i]
+		if v == nil then
+			v = floorAt(i) or false
+			floors[i] = v
+		end
+		return if type(v) == "number" then v else nil
+	end
+	local open = ArenaGraph.without(graph, function(a: number, b: number): boolean
+		local ya, yb = floor(a), floor(b)
+		-- a link between floors far apart is a drop or a ramp, which a level ray cannot judge
+		if ya == nil or yb == nil or math.abs(yb - ya) > LINK_LEVEL_M then
+			return false
+		end
+		local p, q = graph.nodes[a].center, graph.nodes[b].center
+		local delta = { x = q.x - p.x, y = yb - ya, z = q.z - p.z }
+		local length = Math3D.len(delta)
+		if length < 1e-3 then
+			return false
+		end
+		-- reach a little past both centres: tall-8's wall runs exactly through one, and no kart can sit that close anyway
+		local dir = Math3D.scale(delta, 1 / length)
+		for _, height in LINK_PROBE_HEIGHTS_M do
+			local from = Math3D.sub({ x = p.x, y = ya + height, z = p.z }, Math3D.scale(dir, LINK_PROBE_OVERSHOOT_M))
+			local hit = rays.raycast(from, dir, length + 2 * LINK_PROBE_OVERSHOOT_M)
+			if hit == nil or math.abs(hit.normal.y) >= 0.5 then
+				return false
+			end
+		end
+		return true
+	end)
+	local from = ArenaGraph.findOutOfRoadSector(graph, redBase, false)
+	local to = ArenaGraph.findOutOfRoadSector(graph, blueBase, false)
+	if ArenaGraph.path(open, from, to) == nil or ArenaGraph.path(open, to, from) == nil then
+		return graph
+	end
+	return open
 end
 
 -- The navmesh nodes a team waits on around its base. Computed once per match.
@@ -477,7 +791,7 @@ function CtfAI.findTarget(
 			local mouth = path[1]
 			local atMouth = (mouth.x - me_.pos.x) ^ 2 + (mouth.z - me_.pos.z) ^ 2 < FINAL_LEG_SLACK_M ^ 2 * 4
 			if atMouth or (best > 1 and bestD < FINAL_LEG_SLACK_M ^ 2) then
-				local k = best + FINAL_LEG_LOOKAHEAD
+				local k = best + (if approach.jump then JUMP_LOOKAHEAD else FINAL_LEG_LOOKAHEAD)
 				local aim = if k >= #path then point else path[k]
 				return { point = aim, node = approach.node, urgent = urgent, precise = true, direct = true }
 			end

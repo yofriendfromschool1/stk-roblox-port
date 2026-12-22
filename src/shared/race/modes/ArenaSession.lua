@@ -244,8 +244,10 @@ function ArenaSession.new(opts: Options): Session
 			captureLimit = cfg.captureLimit,
 		})
 		if graph ~= nil then
-			flagApproach(sess, graph, opts.worldQuery, "base:red", redBase)
-			flagApproach(sess, graph, opts.worldQuery, "base:blue", blueBase)
+			sess.graph = CtfAI.openGraph(graph, opts.worldQuery, redBase, blueBase)
+			local open = sess.graph :: ArenaGraph.Graph
+			flagApproach(sess, open, opts.worldQuery, "base:red", redBase)
+			flagApproach(sess, open, opts.worldQuery, "base:blue", blueBase)
 		end
 	elseif rt == "SOCCER" then
 		assert(arena.ball ~= nil, arena.trackId .. " has no soccer ball")

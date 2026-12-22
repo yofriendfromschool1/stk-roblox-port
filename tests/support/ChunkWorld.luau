@@ -1,10 +1,12 @@
 -- tests/support/ChunkWorld.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Raycasts against a track's real collision chunks (two-sided triangles, spatial hash). Test support only.
+-- Chunks of race-mode-gated objects (`modeCond`) count only in their mode, as GreyboxKartServer.applyModeGates does.
 
 local Math3D = require("../../src/shared/sim/Math3D")
 local NavWorld = require("./NavWorld")
 local SurfaceMaterials = require("../../src/shared/track/SurfaceMaterials")
+local TrackObjectWorld = require("../../src/shared/sim/TrackObjectWorld")
 local Units = require("../../src/shared/Units")
 
 type Vec3 = Math3D.Vec3
@@ -14,11 +16,14 @@ local CELL = 6.0
 
 local ChunkWorld = {}
 
-function ChunkWorld.new(chunks: { any }): any
+function ChunkWorld.new(chunks: { any }, raceType: string): any
 	local grid: { [number]: { Tri } } = {}
 	local walls: { [number]: { NavWorld.Wall } } = {}
 	local s = Units.STUDS_PER_METER
 	for _, chunk in chunks do
+		if not TrackObjectWorld.evalCondition(chunk.modeCond, false, raceType) then
+			continue
+		end
 		for t = 1, #chunk.tris, 3 do
 			local p: { Vec3 } = {}
 			for k = 0, 2 do
@@ -49,7 +54,30 @@ function ChunkWorld.new(chunks: { any }): any
 				end
 				local flat = math.sqrt(normal.x * normal.x + normal.z * normal.z)
 				if far > 0.01 then
+					-- the corners as (distance along a->b, height): a sloped face is only tall across its whole length
+					local corners: { { number } } = {}
+					for i = 1, 3 do
+						local along = ((p[i].x - a.x) * (b.x - a.x) + (p[i].z - a.z) * (b.z - a.z)) / far
+						corners[i] = { along, p[i].y }
+					end
+					local function span(at: number): (number, number)
+						local bottom, top = math.huge, -math.huge
+						for i = 1, 3 do
+							local u, v = corners[i], corners[i % 3 + 1]
+							local from, to = math.min(u[1], v[1]), math.max(u[1], v[1])
+							if at >= from - 1e-6 and at <= to + 1e-6 then
+								if to - from < 1e-6 then
+									bottom, top = math.min(bottom, u[2], v[2]), math.max(top, u[2], v[2])
+								else
+									local y = u[2] + (v[2] - u[2]) * (at - u[1]) / (v[1] - u[1])
+									bottom, top = math.min(bottom, y), math.max(top, y)
+								end
+							end
+						end
+						return bottom, top
+					end
 					NavWorld.addWall(walls, {
+						span = span,
 						a = a,
 						b = b,
 						nx = normal.x / flat,

@@ -10,6 +10,7 @@
 
 local FixedStep = require("../sim/FixedStep")
 local ItemTuning = require("../ItemTuning")
+local LapDistance = require("../race/LapDistance")
 local FtlPace = require("./FtlPace")
 local ItemEffectState = require("../sim/ItemEffectState")
 local KartSolver = require("../sim/KartSolver")
@@ -564,7 +565,9 @@ function AIController.createState(
 ): AIState
 	local graph = buildRouteGraph(points, branches)
 	local startIdx = findRoadNode(initialPos, graph, getPathLinks(graph, nil), nil)
-	local lapDist, _ = computeLapDistanceAtNode(initialPos, graph, startIdx)
+	local roundDist, totalLen = computeLapDistanceAtNode(initialPos, graph, startIdx)
+	local passed = LapDistance.midRace(roundDist, totalLen)
+	local lapDist = LapDistance.signed(roundDist, totalLen, passed)
 	local n = math.max(1, graph.mainCount)
 	local ai: AIState = {
 		trackNodeIdx = startIdx,
@@ -572,7 +575,7 @@ function AIController.createState(
 		checkpoint = math.floor(((startIdx - 1) * 4) / n),
 		lapDistance = lapDist,
 		totalDistance = lapDist,
-		passedMidpoint = false,
+		passedMidpoint = passed,
 		prevSteer = 0.0,
 		lastLookaheadDistM = KartTuning.ai.lookaheadMinM,
 		skidProbState = SKID_PROBAB_NOT_YET,
@@ -699,17 +702,18 @@ function AIController.updateProgress(
 	end
 
 	local lapDist, totalLen = computeLapDistanceAtNode(pos, graph, nextIdx)
-	ai.lapDistance = lapDist
+	ai.lapDistance = LapDistance.signed(lapDist, totalLen, ai.passedMidpoint)
 	ai.checkpoint = math.floor(((math.floor(nextEquiv) - 1) * 4) / n)
-	ai.totalDistance = ai.lap * totalLen + lapDist
+	ai.totalDistance = ai.lap * totalLen + ai.lapDistance
 end
 
--- Stateless track progress lookup for any racer (player or remote) on the closed loop.
-function AIController.computeTrackProgress(pos: Vec3, points: { DrivelinePoint }): (number, number)
+-- Stateless track progress lookup for any racer (player or remote) on the closed loop. The distance runs 0 to the
+-- lap length; a caller that knows the kart is behind the start line passes it through LapDistance.signed.
+function AIController.computeTrackProgress(pos: Vec3, points: { DrivelinePoint }): (number, number, number)
 	local graph = buildRouteGraph(points, nil)
 	local nodeIdx = findRoadNode(pos, graph, getPathLinks(graph, nil), nil)
-	local lapDist, _ = computeLapDistanceAtNode(pos, graph, nodeIdx)
-	return nodeIdx, lapDist
+	local lapDist, totalLen = computeLapDistanceAtNode(pos, graph, nodeIdx)
+	return nodeIdx, lapDist, totalLen
 end
 
 local function lateralDistToSegment(px: number, pz: number, a: DrivelinePoint, b: DrivelinePoint): number

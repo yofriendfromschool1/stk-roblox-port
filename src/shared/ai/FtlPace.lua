@@ -6,10 +6,11 @@
 -- (STK 1.5 rev 18627).
 --
 -- Follow the Leader inputs of the race AI. Pure: the server and the headless tests feed it the same racer list.
--- Distances are signed metres along the driveline, negative behind the start line, as STK's getOverallDistance is.
--- AIController.totalDistance is not: a kart on the rear grid reads almost a whole lap ahead until it crosses the line.
+-- Distances are signed metres along the driveline, negative behind the start line, as STK's getOverallDistance is
+-- (race/LapDistance). This tracker keeps them without a lap counter: Follow the Leader has no laps to finish.
 
 local ItemTuning = require("../ItemTuning")
+local LapDistance = require("../race/LapDistance")
 local KartSolver = require("../sim/KartSolver")
 local Math3D = require("../sim/Math3D")
 local RaceModeTuning = require("../race/modes/RaceModeTuning")
@@ -37,13 +38,13 @@ function FtlPace.create(lapLength: number): Tracker
 	return { lapLength = lapLength, last = {}, distance = {} }
 end
 
--- Unwrapped distance of one kart. The first sample places a kart in the back half of the loop behind the line.
+-- Unwrapped distance of one kart. A first sample from the far end of the loop is behind the line.
 function FtlPace.track(tracker: Tracker, sid: string, lapDistance: number): number
 	local length = tracker.lapLength
 	local last = tracker.last[sid]
 	local total: number
 	if last == nil then
-		total = if lapDistance > length * 0.5 then lapDistance - length else lapDistance
+		total = LapDistance.signed(lapDistance, length, false)
 	else
 		local step = (lapDistance - last + length * 0.5) % length - length * 0.5
 		total = tracker.distance[sid] + step

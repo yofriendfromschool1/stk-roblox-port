@@ -11,7 +11,16 @@ local Math3D = require("../../src/shared/sim/Math3D")
 type Vec3 = Math3D.Vec3
 
 type Triangle = { a: Vec3, b: Vec3, c: Vec3 }
-export type Wall = { a: Vec3, b: Vec3, nx: number, nz: number, minY: number, maxY: number, twoSided: boolean? }
+export type Wall = {
+	a: Vec3,
+	b: Vec3,
+	nx: number,
+	nz: number,
+	minY: number,
+	maxY: number,
+	twoSided: boolean?,
+	span: ((s: number) -> (number, number))?, -- the face's own bottom and top at `s` along a->b (a sloped face)
+}
 
 export type Mesh = { vertices: { Vec3 }, quads: { { number } } }
 
@@ -213,6 +222,13 @@ function NavWorld.walled(raycast: (Vec3, Vec3, number) -> any, walls: { [number]
 		local s = ((center.x - w.a.x) * ex + (center.z - w.a.z) * ez) / (ex * ex + ez * ez)
 		if s < -0.05 or s > 1.05 then
 			return nil
+		end
+		local span = w.span
+		if span ~= nil then
+			local low, high = span(math.clamp(s, 0, 1))
+			if center.y < low + 0.1 or center.y > high + 0.1 then
+				return nil
+			end
 		end
 		local d = (center.x - w.a.x) * w.nx + (center.z - w.a.z) * w.nz
 		if w.twoSided then

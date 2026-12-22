@@ -16,6 +16,7 @@ local KartTuning = require("../../src/shared/KartTuning")
 local NavWorld = require("./NavWorld")
 local PowerupManager = require("../../src/shared/items/PowerupManager")
 local RaceState = require("../../src/shared/sim/RaceState")
+local SurfaceMaterials = require("../../src/shared/track/SurfaceMaterials")
 local TeamAssign = require("../../src/shared/race/modes/TeamAssign")
 local TrackCollisionRegistry = require("../../src/server/trackdata/TrackCollisionRegistry")
 local Units = require("../../src/shared/Units")
@@ -48,6 +49,7 @@ export type Api = {
 }
 
 export type Options = {
+	chunks: { any }?, -- collision for an add-on arena (by default its navmesh stands in as floor and walls)
 	setup: ((api: Api) -> ())?, -- once, on the first tick of the race
 	observe: ((api: Api, seconds: number, events: { ArenaSession.Event }) -> boolean)?, -- true ends the run
 	perTeam: number?,
@@ -64,10 +66,12 @@ function CtfSim.run(trackId: string, difficulty: string, seconds: number, opts: 
 	assert(arena ~= nil, "no arena " .. trackId)
 	local mesh = (arena.aiNavmesh or arena.navmesh) :: ArenaData.SimNavmesh
 	-- a built-in arena has its real collision in the repo; an add-on's lives in its published model, so its navmesh stands in
-	local chunks = TrackCollisionRegistry.load(trackId)
-	local world: KartSolver.WorldQuery = if chunks ~= nil then ChunkWorld.new(chunks) else NavWorld.new(mesh)
-	local perTeam = options.perTeam or 3
+	local chunks: { any }? = options.chunks or TrackCollisionRegistry.load(trackId)
 	local raceType = options.raceType or "CAPTURE_THE_FLAG"
+	local materialsBefore = SurfaceMaterials.getActiveTrackId()
+	SurfaceMaterials.setActive(trackId) -- per-track materials (boosters, resets), as the server does per match
+	local world: KartSolver.WorldQuery = if chunks ~= nil then ChunkWorld.new(chunks, raceType) else NavWorld.new(mesh)
+	local perTeam = options.perTeam or 3
 	local ids: { string } = {}
 	for i = 1, perTeam * 2 do
 		ids[i] = "ai_" .. i
@@ -318,6 +322,7 @@ function CtfSim.run(trackId: string, difficulty: string, seconds: number, opts: 
 	m.meanSpeed = speedSum / math.max(1, speedSamples)
 	m.stillSeconds = stillTicks * DT
 	m.wallSeconds = wallTicks * DT
+	SurfaceMaterials.setActive(materialsBefore) -- later tests expect the materials they had
 	return m
 end
 

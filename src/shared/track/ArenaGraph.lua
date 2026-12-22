@@ -44,6 +44,7 @@ export type Graph = {
 	bbNodes: { number },
 	trees: { [number]: Tree },
 	nearby: { [number]: { number } },
+	full: Graph?, -- set on a graph with links removed (ArenaGraph.without): nearby quads come from the whole mesh
 }
 
 export type SimNavmesh = {
@@ -444,6 +445,10 @@ function ArenaGraph.nearestNode(graph: Graph, pos: Vec3): number?
 end
 
 function ArenaGraph.nearbyNodes(graph: Graph, index: number): { number }
+	local full = graph.full
+	if full ~= nil then
+		return ArenaGraph.nearbyNodes(full, index)
+	end
 	local hit = graph.nearby[index]
 	if hit ~= nil then
 		return hit
@@ -468,6 +473,36 @@ function ArenaGraph.nearbyNodes(graph: Graph, index: number): { number }
 		out[k] = order[k]
 	end
 	graph.nearby[index] = out
+	return out
+end
+
+-- The same quads with the links `blocked` reports removed, for pathfinding only: sector lookups (nearby quads) are
+-- unchanged. Links are asked about once per pair.
+function ArenaGraph.without(graph: Graph, blocked: (a: number, b: number) -> boolean): Graph
+	local cut: { [number]: boolean } = {}
+	local function isCut(a: number, b: number): boolean
+		local lo, hi = math.min(a, b), math.max(a, b)
+		local key = lo * 100003 + hi
+		local v = cut[key]
+		if v == nil then
+			v = blocked(lo, hi)
+			cut[key] = v
+		end
+		return v
+	end
+	local out = table.clone(graph)
+	out.nodes = table.create(graph.count)
+	out.trees, out.nearby, out.full = {}, {}, graph
+	for i, n in graph.nodes do
+		local node = table.clone(n)
+		node.adjacents = {}
+		for _, a in n.adjacents do
+			if not isCut(i, a) then
+				table.insert(node.adjacents, a)
+			end
+		end
+		out.nodes[i] = node
+	end
 	return out
 end
 

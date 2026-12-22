@@ -1009,16 +1009,22 @@ end
 
 -- A snapshot entry's position never changes, so its driveline search runs once, not twice per
 -- replayed tick (long replay frames judder at high frame rates on a published server).
-local remoteLapDistances: { [any]: { track: any, distance: number } } = setmetatable({}, { __mode = "k" }) :: any
+local remoteLapDistances: { [any]: { track: any, distance: number, lapLength: number } } = setmetatable(
+	{},
+	{ __mode = "k" }
+) :: any
 local function remoteLapDistance(rk: GreyboxProtocol.RemoteKartState): number
 	local cached = remoteLapDistances[rk]
 	if cached == nil or cached.track ~= activeTrack then
 		local pos = { x = rk.pos[1], y = rk.pos[2], z = rk.pos[3] }
-		local _, distance = AIController.computeTrackProgress(pos, activeTrack.drivelineQuadCenters)
-		cached = { track = activeTrack, distance = distance }
+		local _, distance, lapLength = AIController.computeTrackProgress(pos, activeTrack.drivelineQuadCenters)
+		cached = { track = activeTrack, distance = distance, lapLength = lapLength }
 		remoteLapDistances[rk] = cached
 	end
-	return (cached :: { track: any, distance: number }).distance
+	local c = cached :: { track: any, distance: number, lapLength: number }
+	-- lap -1: still behind the start line (linear_world.hpp:L113). Required here: the script is at its local limit.
+	local LapDistance = require(Shared.race.LapDistance)
+	return LapDistance.signed(c.distance, c.lapLength, (rk.lap or -1) >= 0)
 end
 
 local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, number, { Flyable.KartProxy })

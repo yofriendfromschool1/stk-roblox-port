@@ -1,7 +1,7 @@
 -- tests/CtfAI.spec.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Capture the Flag bots: team roles, and headless matches on a built-in arena (stadium, real collision) and an
--- add-on one (bizarre-darkness, its navmesh as floor and walls).
+-- Capture the Flag bots: team roles, and headless matches on built-in arenas (real collision) and an add-on one
+-- (bizarre-darkness, its navmesh as floor and walls).
 
 local AddonArenaFixtures = require("./support/AddonArenaFixtures")
 local ArenaData = require("../src/shared/track/ArenaData")
@@ -124,6 +124,25 @@ local tests: { TestCase } = {
 			check(carry.a == "escort" or carry.b == "escort", "one escorts")
 			local both = CtfAI.plan(g, "hard", RED, board(g, karts, "held", "x", "held", "c"), {})
 			check(both.a == "chase" and both.b == "chase", "with both flags out every free bot goes after ours")
+		end,
+	},
+	{
+		name = "bots take flags that are off the navmesh: up temple's platforms, jumping at lasdunas, down to candela",
+		fn = function()
+			for _, id in { "temple", "lasdunasarena", "arena_candela_city" } do
+				local picked: string? = nil
+				local m = CtfSim.run(id, "hard", 90, {
+					observe = function(_api, _t, events)
+						for _, e in events do
+							if e.kind == "flag" and e.action == "pickup" then
+								picked = e.id
+							end
+						end
+						return picked ~= nil
+					end,
+				})
+				check(picked ~= nil, `{id}: no bot took a flag: {CtfSim.describe(m)}`)
+			end
 		end,
 	},
 	{
