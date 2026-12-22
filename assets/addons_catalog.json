@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T22:37:37Z",
+  "updatedAt": "2026-12-22T05:43:36Z",
   "addons": [
     {
       "id": "addon_battle_at_the_tall_8",
@@ -212,6 +212,17 @@
       "description": "Beach portal from Lap Catch, scaled by 0.75, includes 16 starting positions"
     },
     {
+      "id": "addon_amazing_panda",
+      "type": "kart",
+      "name": "Amazing Panda",
+      "designer": "Misha (GameMish)",
+      "license": "GPL",
+      "revision": 3,
+      "modelAssetId": "84283064758205",
+      "iconAssetId": "74563308531740",
+      "description": ""
+    },
+    {
       "id": "addon_ancestral_mr_iceblock",
       "type": "kart",
       "name": "Ancestral Mr. Iceblock",
@@ -254,6 +265,17 @@
       "modelAssetId": "125644693193962",
       "iconAssetId": "128239732523183",
       "description": "The NUC kart now playable inside the game it's supposed to host"
+    },
+    {
+      "id": "addon_argo2",
+      "type": "kart",
+      "name": "Argo2",
+      "designer": "Aristurtle",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "109428738184611",
+      "iconAssetId": "73234131469910",
+      "description": ""
     },
     {
       "id": "addon_astro_earth",
@@ -597,6 +619,17 @@
       "description": ""
     },
     {
+      "id": "addon_gooey",
+      "type": "kart",
+      "name": "Gooey",
+      "designer": "Marianne Gagnon & Constantin Pelikan",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "135073808773886",
+      "iconAssetId": "129226118845200",
+      "description": "Kart: Gooey Ported By (STKMarianne Gagnon) in STK."
+    },
+    {
       "id": "addon_icy",
       "type": "kart",
       "name": "Icy",
@@ -890,7 +923,7 @@
       "license": "CC-BY-SA-3.0",
       "revision": 2,
       "modelAssetId": "118370228290983",
-      "iconAssetId": "136811641609655",
+      "iconAssetId": "130994346966868",
       "description": "Pepper, but It's their ancestor"
     },
     {
@@ -901,7 +934,7 @@
       "license": "CC-BY-SA-3.0",
       "revision": 2,
       "modelAssetId": "96688962381755",
-      "iconAssetId": "110263921725096",
+      "iconAssetId": "111740284837972",
       "description": "If it's not racing, it will be Magic! "
     },
     {
@@ -1101,6 +1134,17 @@
       "modelAssetId": "74329387638363",
       "iconAssetId": "91570224962071",
       "description": "Soccer field with a slippery puck and two handles"
+    },
+    {
+      "id": "addon_another_soccer_field",
+      "type": "soccer",
+      "name": "Another Soccer Field",
+      "designer": "Staś",
+      "license": "CC-BY-SA-3.0 + CC0",
+      "revision": 5,
+      "modelAssetId": "122756554878636",
+      "iconAssetId": "109750064757874",
+      "description": ""
     },
     {
       "id": "addon_antarticy",
@@ -1598,6 +1642,17 @@
       "description": "An obscure circuit left in a scary floating pier, souls are left inside the dark wood"
     },
     {
+      "id": "addon_litspore_moor",
+      "type": "track",
+      "name": "Litspore Moor",
+      "designer": "skindoormimiz",
+      "license": "CC-BY-4.0 + CC0",
+      "revision": 2,
+      "modelAssetId": "102323632759602",
+      "iconAssetId": "117941596242056",
+      "description": "A mystic swamp with fluorescent mushrooms and a dark magenta theme"
+    },
+    {
       "id": "addon_macabre_dunes",
       "type": "track",
       "name": "Macabre Dunes",
@@ -1903,6 +1958,17 @@
       "revision": 8,
       "modelAssetId": "135988880542336",
       "iconAssetId": "134042973101286",
+      "description": ""
+    },
+    {
+      "id": "addon_the_island",
+      "type": "track",
+      "name": "The Island",
+      "designer": "Johannes Sjolund",
+      "license": "CC-BY-SA-3.0 + GPL",
+      "revision": 4,
+      "modelAssetId": "114811415808911",
+      "iconAssetId": "74631843271823",
       "description": ""
     },
     {

@@ -81,6 +81,22 @@
       }
     },
     {
+      "addonId": "addon_amazing_panda",
+      "upstreamId": "amazing-panda",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "84283064758205",
+      "iconAssetId": "74563308531740",
+      "status": "published",
+      "updatedAt": "2026-12-22T05:32:56Z",
+      "meta": {
+        "name": "Amazing Panda",
+        "designer": "Misha (GameMish)",
+        "license": "GPL",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_ancestral_mr_iceblock",
       "upstreamId": "ancestral-mr--iceblock",
       "type": "kart",
@@ -129,6 +145,22 @@
       }
     },
     {
+      "addonId": "addon_another_soccer_field",
+      "upstreamId": "another-soccer-field",
+      "type": "soccer",
+      "revision": 5,
+      "modelAssetId": "122756554878636",
+      "iconAssetId": "109750064757874",
+      "status": "published",
+      "updatedAt": "2026-12-22T05:38:54Z",
+      "meta": {
+        "name": "Another Soccer Field",
+        "designer": "Staś",
+        "license": "CC-BY-SA-3.0 + CC0",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_antarticy",
       "upstreamId": "antarticy",
       "type": "soccer",
@@ -158,6 +190,22 @@
         "designer": "tpo",
         "license": "CC-BY-SA-4.0",
         "description": "The NUC kart now playable inside the game it's supposed to host"
+      }
+    },
+    {
+      "addonId": "addon_argo2",
+      "upstreamId": "argo2",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "109428738184611",
+      "iconAssetId": "73234131469910",
+      "status": "published",
+      "updatedAt": "2026-12-22T05:33:30Z",
+      "meta": {
+        "name": "Argo2",
+        "designer": "Aristurtle",
+        "license": "CC-BY-SA-3.0",
+        "description": ""
       }
     },
     {
@@ -1073,6 +1121,22 @@
       }
     },
     {
+      "addonId": "addon_gooey",
+      "upstreamId": "gooey",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "135073808773886",
+      "iconAssetId": "129226118845200",
+      "status": "published",
+      "updatedAt": "2026-12-22T05:34:26Z",
+      "meta": {
+        "name": "Gooey",
+        "designer": "Marianne Gagnon & Constantin Pelikan",
+        "license": "GPL",
+        "description": "Kart: Gooey Ported By (STKMarianne Gagnon) in STK."
+      }
+    },
+    {
       "addonId": "addon_green_field",
       "upstreamId": "green-field",
       "type": "soccer",
@@ -1438,6 +1502,22 @@
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0 + GPL-3.0",
         "description": "Lava portal from Lap Catch. Scaled by 0.9"
+      }
+    },
+    {
+      "addonId": "addon_litspore_moor",
+      "upstreamId": "litspore-moor",
+      "type": "track",
+      "revision": 2,
+      "modelAssetId": "102323632759602",
+      "iconAssetId": "117941596242056",
+      "status": "published",
+      "updatedAt": "2026-12-22T05:42:27Z",
+      "meta": {
+        "name": "Litspore Moor",
+        "designer": "skindoormimiz",
+        "license": "CC-BY-4.0 + CC0",
+        "description": "A mystic swamp with fluorescent mushrooms and a dark magenta theme"
       }
     },
     {
@@ -2115,13 +2195,12 @@
     {
       "addonId": "addon_sara_the_racer",
       "upstreamId": "sara-the-racer",
-      "republish": true,
       "type": "kart",
       "revision": 2,
       "modelAssetId": "118370228290983",
-      "iconAssetId": "136811641609655",
+      "iconAssetId": "130994346966868",
       "status": "published",
-      "updatedAt": "2026-12-21T16:12:29Z",
+      "updatedAt": "2026-12-22T05:35:44Z",
       "meta": {
         "name": "Sara the Racer",
         "designer": "Jean-Manuel Clémençon (Samuncle)",
@@ -2132,13 +2211,12 @@
     {
       "addonId": "addon_sara_the_wizard",
       "upstreamId": "sara-the-wizard",
-      "republish": true,
       "type": "kart",
       "revision": 2,
       "modelAssetId": "96688962381755",
-      "iconAssetId": "110263921725096",
+      "iconAssetId": "111740284837972",
       "status": "published",
-      "updatedAt": "2026-12-21T16:13:45Z",
+      "updatedAt": "2026-12-22T05:37:31Z",
       "meta": {
         "name": "Sara the Wizard",
         "designer": "Jean-Manuel Clémençon (Samuncle)",
@@ -2528,6 +2606,22 @@
         "designer": "derberg",
         "license": "CC-BY-SA-4.0 + GPL-3.0",
         "description": "Ever wanted to play as a big black hole? Now you can. Keep in mind that it is big. Might not work so well on some tracks."
+      }
+    },
+    {
+      "addonId": "addon_the_island",
+      "upstreamId": "the-island",
+      "type": "track",
+      "revision": 4,
+      "modelAssetId": "114811415808911",
+      "iconAssetId": "74631843271823",
+      "status": "published",
+      "updatedAt": "2026-12-22T05:43:36Z",
+      "meta": {
+        "name": "The Island",
+        "designer": "Johannes Sjolund",
+        "license": "CC-BY-SA-3.0 + GPL",
+        "description": ""
       }
     },
     {
