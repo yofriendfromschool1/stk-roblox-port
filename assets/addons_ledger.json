@@ -550,16 +550,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "97564498312834",
-      "iconAssetId": "90172517378806",
+      "iconAssetId": "87483533574559",
       "status": "published",
-      "updatedAt": "2026-12-18T23:35:08Z",
+      "updatedAt": "2026-12-22T09:12:22Z",
       "meta": {
         "name": "Beyond the Lighthouse",
         "designer": "P1ngvin & Zane Little Music",
         "license": "CC0 + GPL",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_bigfoot",
@@ -1335,16 +1334,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "107972310584165",
-      "iconAssetId": "120320333845565",
+      "iconAssetId": "83540143321351",
       "status": "published",
-      "updatedAt": "2026-12-16T15:58:46Z",
+      "updatedAt": "2026-12-22T09:20:54Z",
       "meta": {
         "name": "Igneous Flamezone",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Arena for FFA and CTF"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_igneous_playground",
@@ -1352,16 +1350,15 @@
       "type": "soccer",
       "revision": 1,
       "modelAssetId": "113053802119028",
-      "iconAssetId": "99549353093455",
+      "iconAssetId": "113217277636102",
       "status": "published",
-      "updatedAt": "2026-12-19T06:08:45Z",
+      "updatedAt": "2026-12-22T09:13:25Z",
       "meta": {
         "name": "Igneous Playground",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_in_the_lair_of_the_volcano",
@@ -1465,16 +1462,15 @@
       "type": "track",
       "revision": 2,
       "modelAssetId": "138647809143617",
-      "iconAssetId": "134612933094217",
+      "iconAssetId": "85047798283584",
       "status": "published",
-      "updatedAt": "2026-12-18T23:43:02Z",
+      "updatedAt": "2026-12-22T09:14:33Z",
       "meta": {
         "name": "Jungle Cave",
         "designer": "skindoormimiz and Wave",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_kart_corner",
@@ -2394,16 +2390,15 @@
       "type": "track",
       "revision": 5,
       "modelAssetId": "88974432038468",
-      "iconAssetId": "135439413464826",
+      "iconAssetId": "89859986993682",
       "status": "published",
-      "updatedAt": "2026-12-21T14:33:53Z",
+      "updatedAt": "2026-12-22T09:17:33Z",
       "meta": {
         "name": "Shifting Sands [Timewarp]",
         "designer": "Typhon306 & MohamedOsama",
         "license": "CC-BY-4.0 + GPL-3.0",
         "description": "So, I added an offroad path for CTF and hope this track is completed"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_shrooms_mine",
@@ -2507,16 +2502,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "109720897226760",
-      "iconAssetId": "73701839490622",
+      "iconAssetId": "84565114141769",
       "status": "published",
-      "updatedAt": "2026-12-19T02:13:39Z",
+      "updatedAt": "2026-12-22T09:18:33Z",
       "meta": {
         "name": "Sooth Cavern",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_spell_lab",
@@ -2652,16 +2646,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "70569359678287",
-      "iconAssetId": "109624574138560",
+      "iconAssetId": "95087495111334",
       "status": "published",
-      "updatedAt": "2026-12-18T21:16:58Z",
+      "updatedAt": "2026-12-22T09:19:50Z",
       "meta": {
         "name": "Tactical Powertank",
         "designer": "skindoormimiz & Of Far Different Nature",
         "license": "CC-BY-4.0",
         "description": "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_tali_shtern_from_moria_s_race",
