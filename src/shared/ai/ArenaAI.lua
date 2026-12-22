@@ -18,6 +18,7 @@ local ItemTuning = require("../ItemTuning")
 local KartSolver = require("../sim/KartSolver")
 local KartTuning = require("../KartTuning")
 local Math3D = require("../sim/Math3D")
+local SurfaceMaterials = require("../track/SurfaceMaterials")
 
 type Vec3 = Math3D.Vec3
 
@@ -46,6 +47,7 @@ export type Target = {
 	direct: boolean?, -- the last stretch to a flag off the navmesh: steer straight, at a speed that can still turn
 	forceBrake: boolean?,
 	precise: boolean?, -- a spot the kart has to touch (item, flag, base), not a kart to run into
+	edges: boolean?, -- on a leg over a raised platform: never back or drive off it
 	urgent: boolean?, -- spend nitro on the way (CTF objectives)
 }
 
@@ -55,6 +57,7 @@ export type Context = {
 	items: { ItemSpot }?,
 	closest: ClosestKart?,
 	projectileClose: boolean?,
+	query: KartSolver.WorldQuery?, -- the real floor, for Target.edges
 }
 
 export type State = {
@@ -80,6 +83,9 @@ export type State = {
 	uturnTime: number,
 	reverseTicks: number,
 	offRoadTicks: number,
+	edges: boolean, -- Target.edges of the current target (ArenaAI.keepOffEdges)
+	legPath: { Vec3 }?, -- CTF: the flag leg being driven, and how far along it
+	legIndex: number?,
 	anchor: Vec3?, -- where the no-progress clock was last reset
 	anchorTicks: number,
 	skipNode: number?, -- item quad this kart last got stuck going for
@@ -119,6 +125,7 @@ function ArenaAI.create(graph: ArenaGraph.Graph, difficulty: string?): State
 		uturnTime = 0,
 		reverseTicks = 0,
 		offRoadTicks = 0,
+		edges = false,
 		anchor = nil,
 		anchorTicks = 0,
 		skipNode = nil,
@@ -426,6 +433,12 @@ local function checkIfStuck(ai: State, kart: KartSolver.KartState, dt: number, w
 	end
 end
 
+-- Target.edges: how far ahead of (or behind) the kart the floor is checked, and how far down counts as a drop.
+local EDGE_REACH_M = 1.2
+local EDGE_REACH_SECONDS = 0.2
+local EDGE_DROP_M = 2.0
+local EDGE_CREEP_MPS = 3.0
+
 local function limitSteer(ai: State, wanted: number, dt: number): number
 	local props = KartTuning.aiByDifficulty[ai.difficulty] or KartTuning.aiByDifficulty.best
 	local maxChange = dt / math.max(0.01, props.timeFullSteer)
@@ -561,6 +574,7 @@ function ArenaAI.computeInput(
 	end
 	ai.targetPoint = target.point
 	ai.targetNode = target.node
+	ai.edges = target.edges == true
 
 	local tlc = toLocal(kart, target.point)
 	ai.steeringAngle = 0
@@ -645,6 +659,9 @@ function ArenaAI.computeInput(
 		end
 		out = input(accel, brake, limitSteer(ai, ai.steeringAngle, dt))
 	end
+	if target.edges == true then
+		nitro = false
+	end
 	out.nitro = nitro
 	out.fire = fire
 	out.lookBack = lookBack
@@ -654,6 +671,39 @@ function ArenaAI.computeInput(
 	end
 	ai.heldInput = out
 	return out, false
+end
+
+-- Not in STK (its bots never leave the navmesh): temple's flag platforms have no rails, and a three-point turn or a
+-- stuck recovery there goes over the side. Applied to whatever the bot decided, while its target is on such a leg.
+function ArenaAI.keepOffEdges(
+	ai: State,
+	kart: KartSolver.KartState,
+	out: KartSolver.KartInput,
+	rays: KartSolver.WorldQuery
+): KartSolver.KartInput
+	if not ai.edges then
+		return out
+	end
+	local function floorAt(ahead: number): boolean
+		local p = toWorldForward(kart, ahead)
+		local hit = rays.raycast({ x = p.x, y = kart.pos.y + 0.5, z = p.z }, { x = 0, y = -1, z = 0 }, EDGE_DROP_M)
+		return hit ~= nil and not SurfaceMaterials.get(hit.materialName).reset
+	end
+	local reach = EDGE_REACH_M + math.abs(kart.speed) * EDGE_REACH_SECONDS
+	local ahead, behind = floorAt(reach), floorAt(-reach)
+	local reversing = out.brake and kart.speed < 1
+	if not ahead and not behind then
+		-- on a tip with a drop both ways: it has to turn somehow, slowly
+		return if math.abs(kart.speed) > EDGE_CREEP_MPS then input(0, kart.speed > 0, out.steer) else out
+	elseif reversing and not behind then
+		ai.isUturn, ai.reversePoint, ai.uturnTime = false, nil, 0
+		ai.backupTicks, ai.backupCooldown = 0, ArenaModeTuning.AI_BACKUP_COOLDOWN_SECONDS * TPS
+		return input(KartTuning.ai.acceleration, false, out.steer)
+	elseif not ahead and not reversing then
+		-- stop short of the drop, then back away on the opposite lock: a three-point turn
+		return input(0, true, if kart.speed > 1 then out.steer else -out.steer)
+	end
+	return out
 end
 
 return ArenaAI

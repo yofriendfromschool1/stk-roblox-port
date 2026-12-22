@@ -204,6 +204,24 @@ function ArenaGraph.pointInside(graph: Graph, index: number, pos: Vec3, ignoreVe
 	return sideOfLine2D(pos.x, pos.z, p[3], p[4]) > 0 and sideOfLine2D(pos.x, pos.z, p[4], p[1]) >= 0
 end
 
+-- Height of quad `index` under (or over) `pos`: a long ramp quad is metres lower at one end than its `maxH`.
+function ArenaGraph.heightAt(graph: Graph, index: number, pos: Vec3): number
+	local n = graph.nodes[index]
+	local p = n.p
+	for _, t in { { 1, 2, 3 }, { 1, 3, 4 } } do
+		local a, b, c = p[t[1]], p[t[2]], p[t[3]]
+		local det = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
+		if math.abs(det) > 1e-9 then
+			local u = ((b.z - c.z) * (pos.x - c.x) + (c.x - b.x) * (pos.z - c.z)) / det
+			local v = ((c.z - a.z) * (pos.x - c.x) + (a.x - c.x) * (pos.z - c.z)) / det
+			if u >= -1e-3 and v >= -1e-3 and u + v <= 1 + 2e-3 then
+				return u * a.y + v * b.y + (1 - u - v) * c.y
+			end
+		end
+	end
+	return n.center.y
+end
+
 -- graph.cpp:L667-L711. `current` is the previous sector (nil = unknown); `candidates` limits the search
 -- (the AI passes the 8 nearby nodes). Returns the quad index or nil.
 function ArenaGraph.findRoadSector(
@@ -503,6 +521,32 @@ function ArenaGraph.without(graph: Graph, blocked: (a: number, b: number) -> boo
 		end
 		out.nodes[i] = node
 	end
+	return out
+end
+
+-- The graph with floating quads set down: `drop(node)` returns how far the quad hangs above its floor, or nil.
+function ArenaGraph.lowered(graph: Graph, drop: (node: Node) -> number?): Graph
+	local nodes = table.clone(graph.nodes)
+	local moved = false
+	for i, n in graph.nodes do
+		local d = drop(n)
+		if d ~= nil then
+			local node = table.clone(n)
+			local function down(v: Vec3): Vec3
+				return { x = v.x, y = v.y - d, z = v.z }
+			end
+			node.center, node.lower, node.upper = down(n.center), down(n.lower), down(n.upper)
+			node.p = { down(n.p[1]), down(n.p[2]), down(n.p[3]), down(n.p[4]) }
+			node.minH, node.maxH = n.minH - d, n.maxH - d
+			nodes[i] = node
+			moved = true
+		end
+	end
+	if not moved then
+		return graph
+	end
+	local out = table.clone(graph)
+	out.nodes, out.trees, out.nearby = nodes, {}, {}
 	return out
 end
 

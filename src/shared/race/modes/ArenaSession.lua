@@ -563,6 +563,7 @@ function ArenaSession.aiInput(
 		waiting = not ctx.active,
 		animating = animating,
 		items = itemSpots(sess, ctx.itemWorld),
+		query = ctx.query,
 	}
 
 	-- every other kart, as the role modules see them
@@ -663,6 +664,7 @@ function ArenaSession.aiInput(
 		end
 	end
 	local input, rescue = ArenaAI.computeInput(ai, state, ctx.dt, target, arenaCtx)
+	input = ArenaAI.keepOffEdges(ai, state, input, ctx.query)
 	if target ~= nil and target.forceBrake == true then
 		ka.memory.forceBrake = true
 	end
