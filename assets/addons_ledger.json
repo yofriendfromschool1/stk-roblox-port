@@ -558,7 +558,8 @@
         "designer": "P1ngvin & Zane Little Music",
         "license": "CC0 + GPL",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_bigfoot",
@@ -1342,7 +1343,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Arena for FFA and CTF"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_igneous_playground",
@@ -1358,7 +1360,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_in_the_lair_of_the_volcano",
@@ -1470,7 +1473,8 @@
         "designer": "skindoormimiz and Wave",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_kart_corner",
@@ -2398,7 +2402,8 @@
         "designer": "Typhon306 & MohamedOsama",
         "license": "CC-BY-4.0 + GPL-3.0",
         "description": "So, I added an offroad path for CTF and hope this track is completed"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_shrooms_mine",
@@ -2510,7 +2515,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_spell_lab",
@@ -2654,7 +2660,8 @@
         "designer": "skindoormimiz & Of Far Different Nature",
         "license": "CC-BY-4.0",
         "description": "no offroad, part of the road is a boost (parachute immunity), there are some ramps that can be easily blocked"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_tali_shtern_from_moria_s_race",
