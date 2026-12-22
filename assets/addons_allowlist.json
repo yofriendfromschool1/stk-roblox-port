@@ -1008,6 +1008,87 @@
       "tos_verified": true,
       "license": "GPL + CC0",
       "auto_update": true
+    },
+    "the-island": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true
+    },
+    "old-xr591": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true
+    },
+    "litspore-moor": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0 + CC0",
+      "auto_update": true
+    },
+    "classic-volcano": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true
+    },
+    "old-fort-magma_1": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC0",
+      "auto_update": true,
+      "designer": "Jean-Manuel Cl\u00e9men\u00e7on"
+    },
+    "champs-castle": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC0 + GPL",
+      "auto_update": true,
+      "designer": "CheeseBrother"
+    },
+    "the-plains": {
+      "tos_verified": true,
+      "license": "GPL-3.0 + CC0 + CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "mall": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Sarkian"
+    },
+    "another-soccer-field": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC0",
+      "auto_update": true
+    },
+    "bizarre-darkness": {
+      "tos_verified": true,
+      "license": "CC-BY-4.0",
+      "auto_update": true
+    },
+    "blue-fire": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "amazing-panda": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "race-monster": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "gooey": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true,
+      "designer": "Marianne Gagnon & Constantin Pelikan"
+    },
+    "argo2": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Aristurtle",
+      "icon_file": "assets/addon_icons/argo2.png"
     }
   }
 }

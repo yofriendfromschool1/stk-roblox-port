@@ -2154,6 +2154,96 @@ CreditsData.LEDGER = {
 		license = "CC-BY-4.0 / CC-BY-3.0 / CC0",
 		scope = "package-level",
 	},
+	{
+		asset = "The Island add-on track (the-island)",
+		author = "Track by Johannes Sjolund; rock, road and sand textures by MiniBjorn; sign textures by Pixel (Wayne Dennis); transparency texture by Samuncle. seagloss.png is replaced by self-authored CC0 water",
+		license = "GPL, CC-BY-SA 3.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Old XR591 add-on track (old-xr591)",
+		author = "Track by Canis Lupus (conversion by Ivar ten Cate); textures by MiniBjorn and Marianne Gagnon; sky by Samuncle; arc1.png based on a picture by Mike Switzerland and arc2.png on a picture by Axel Rouvin (attribution license), both from Wikimedia Commons and modified by Marianne Gagnon",
+		license = "CC-BY-SA 3.0, GPL, Attribution",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Litspore Moor add-on track (litspore-moor)",
+		author = "Track and textures by skindoormimiz",
+		license = "CC-BY 4.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Classic Volcano add-on track (classic-volcano)",
+		author = "Volcano track by Ingo Ruhnke; textures from SuperTuxKart, including work by Marianne Gagnon and Thomas Oppl; packaged by Ludsky",
+		license = "GPL, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Old Fort Magma add-on track (old-fort-magma_1)",
+		author = "Track by Jean-Manuel Clémençon; packaged by Marcin Mielniczuk; textures by Dakal, Marianne Gagnon, Piotrus, Dragoljub Stanojev and Wagner51, partly from BurningWell public domain photos",
+		license = "CC-BY-SA 3.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Champs Castle add-on arena (champs-castle)",
+		author = "Arena by CheeseBrother; textures by Marianne Gagnon, Canis Lupus, Varivar, Ivar ten Cate, p0ss, yekcim and the Glest team",
+		license = "CC-BY-SA 3.0, CC0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "The Plains add-on arena (the-plains)",
+		author = "Arena and grass by Nathan Osman; hay texture from a public domain image by Scott Bauer, modified by Marianne Gagnon",
+		license = "GPL 3.0, CC0, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Mall add-on arena (mall)",
+		author = "Arena by Sarkian; track texture by Thomas Oppl",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Another Soccer Field add-on soccer field (another-soccer-field)",
+		author = "Field by Staś; grass by Christoph Egger, Marianne Gagnon and MiniBjorn; goal by Thomas Oppl, Lionel Fuentes and Benau; wood, tree and parrot art by Jean-Manuel Clémençon; sky by Wolfs from a photograph by Friedrich Böhringer; navmesh by Benau",
+		license = "CC-BY-SA 3.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Bizarre Darkness add-on soccer field (bizarre-darkness)",
+		author = "Field by kimden",
+		license = "CC-BY 4.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Blue Fire add-on kart (blue-fire)",
+		author = "Kart by Hand_of_Justice (Vladislav)",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Amazing Panda add-on kart (amazing-panda)",
+		author = "Kart by Misha (GameMish)",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Race Monster add-on kart (race-monster)",
+		author = "Kart by Hand_of_Justice (Vladislav)",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Gooey add-on kart (gooey)",
+		author = "Original SuperTuxKart team, with modifications by Marianne Gagnon and Constantin Pelikan; animations by XEdgarX",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Argo2 add-on kart (argo2)",
+		author = "Kart by Aristurtle",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

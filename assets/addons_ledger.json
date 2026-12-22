@@ -2115,6 +2115,7 @@
     {
       "addonId": "addon_sara_the_racer",
       "upstreamId": "sara-the-racer",
+      "republish": true,
       "type": "kart",
       "revision": 2,
       "modelAssetId": "118370228290983",
@@ -2131,6 +2132,7 @@
     {
       "addonId": "addon_sara_the_wizard",
       "upstreamId": "sara-the-wizard",
+      "republish": true,
       "type": "kart",
       "revision": 2,
       "modelAssetId": "96688962381755",

@@ -97,6 +97,52 @@ def water_surface(size: int, seed: int, base: tuple[int, int, int], alpha: int) 
     return px
 
 
+def _periodic_noise(seed: int, cells: int) -> Callable[[float, float], float]:
+    """Value noise in 0..1 that repeats exactly with period 1 on both axes (`_noise_grid` leaves a seam)."""
+    rng = random.Random(seed)
+    grid = [[rng.random() for _ in range(cells)] for _ in range(cells)]
+
+    def sample(u: float, v: float) -> float:
+        x, y = (u % 1.0) * cells, (v % 1.0) * cells
+        x0, y0 = int(x) % cells, int(y) % cells
+        x1, y1 = (x0 + 1) % cells, (y0 + 1) % cells
+        fx, fy = x - int(x), y - int(y)
+        sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+        return (grid[y0][x0] + (grid[y0][x1] - grid[y0][x0]) * sx) * (1 - sy) + (
+            grid[y1][x0] + (grid[y1][x1] - grid[y1][x0]) * sx
+        ) * sy
+
+    return sample
+
+
+def water_gloss(width: int, height: int, seed: int, base: tuple[int, int, int], alpha: int) -> list[Pixel]:
+    """A tileable translucent sea surface: a broad swell with short lighter wavelets, mean opacity about ``alpha``.
+
+    CC0 stand-in for a water sheet drawn over a seabed, so the bottom must stay visible through it."""
+    swell = _periodic_noise(seed, 5)
+    bend = _periodic_noise(seed + 1, 7)
+    ripple = _periodic_noise(seed + 2, 14)
+    patch = _periodic_noise(seed + 3, 9)
+    px: list[Pixel] = []
+    for y in range(height):
+        v = y / height
+        for x in range(width):
+            u = x / width
+            s = swell(u, v) - 0.5
+            # crest lines of a noise field squeezed three times vertically, broken into dashes by a second field
+            ridge = 1.0 - abs(ripple(u + 0.05 * bend(u, v), 3.0 * v + 0.05 * bend(v, u)) - 0.5) * 2.0
+            glint = max(0.0, ridge - 0.8) / 0.2 * max(0.0, min(1.0, (patch(u, v) - 0.35) * 3.0))
+            px.append(
+                (
+                    _clamp(base[0] + s * 26 + glint * 60),
+                    _clamp(base[1] + s * 36 + glint * 80),
+                    _clamp(base[2] + s * 40 + glint * 80),
+                    _clamp(alpha + s * 22 + glint * 44 - 4),  # -4 offsets the mean the wavelets add
+                )
+            )
+    return px
+
+
 def soft_clouds(size: int, seed: int) -> list[Pixel]:
     n = _noise_grid(size, seed, 5)
     px: list[Pixel] = []

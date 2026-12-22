@@ -377,7 +377,7 @@ Supersedes section 51 and the 2026-12-15 overhaul below where they differ.
 
 ## Installed-only add-on preload and add-on load path (2026-12-21)
 
-- **Preload scope:** `AddonService.preloadInstalled` queues only ids in a player's installed list (`AddonLibrary`) that exist, un-retracted, in the server catalog, on join and on install (`AddonPreload.enqueueInstalled`). The rest of the ~186-entry catalog is never loaded. Ids are deduplicated across players and against loads in flight; concurrency 2, per-lane budgets 3 tracks / 8 karts (of the 6 / 16 LRU slots, so a preload never evicts a template), paused while an explicit `ensureLoaded` (a pick, a race loading) runs or a race phase is active; a retry once on failure, then given up.
+- **Preload scope:** `AddonService.preloadInstalled` queues only ids in a player's installed list (`AddonLibrary`) that exist, un-retracted, in the server catalog, on join and on install (`AddonPreload.enqueueInstalled`). The rest of the ~201-entry catalog is never loaded. Ids are deduplicated across players and against loads in flight; concurrency 2, per-lane budgets 3 tracks / 8 karts (of the 6 / 16 LRU slots, so a preload never evicts a template), paused while an explicit `ensureLoaded` (a pick, a race loading) runs or a race phase is active; a retry once on failure, then given up.
 - **Single flight:** `AddonLoader.request` and `AddonService.ensureLoaded` use `SingleFlight`: a second request for an add-on that is loading waits for the first (it used to fail with "already loading"); registration and template building also run once.
 - **Submeshes:** the distinct `MeshModelAssetId` glbs of an add-on load concurrently (5 at a time) before hydration instead of one `LoadAssetAsync` per placeholder in sequence; the mesh cache is deduplicated per id and freed with the last add-on that references it (it was never freed).
 - **Collision chunks:** add-on tracks build their chunk MeshParts once into `AddonChunkCache` (LRU 3, running race pinned, dropped with the add-on) and every round clones the template; installed tracks get theirs built ahead of time while no race runs. Stock tracks are unchanged.
@@ -392,3 +392,9 @@ Supersedes section 51 and the 2026-12-15 overhaul below where they differ.
 
 ## Wave 13 playtest fixes (2026-12-21)
 Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two runtime changes came out of them: movables now collide with static track geometry (`TrackObjectWorld.collideWalls`, every track), and two opt-in per-track data flags (`edgeRescueDefersToReset`, `rescueStepsBack`) that add-ons turn on from `addon_sync.py`. The step-back rescue is native behaviour (`track_sector.cpp:L144-L159`) that we kept opt-in until the other tracks are play-tested.
+
+## Add-on Wave 14: fix the icon renderer, credit a named source, replace an ungranted texture (2026-12-21)
+- The offline kart icon renderer is now a committed tool (`tools/stk2rbx/render_kart_icon.py`, with orientation tests). The throwaway script behind the Wave 13 icons drew karts mirrored and from underneath, so the two Sara icons were re-rendered and re-queued with the ledger's `republish` flag (a changed `icon_file` alone does not republish).
+- An "Attribution" license with no version is accepted when the archive names the author: the name is credited (`old-xr591` arc pictures). A texture with no grant at all is replaced by a self-authored CC0 one and reported as a license replacement, not a ToS one (`LICENSE_GAP_KINDS`); it needs no upload denylist entry.
+- Real vehicle bodies and software brands are blocklisted by id. A national flag alone is not treated as a brand, so `astroplane` is only left unlisted.
+

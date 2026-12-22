@@ -320,6 +320,21 @@ Every upstream SuperTuxKart asset converted into or referenced by OpenKart is au
 | tall 8 add-on track (`tall-8`) | add-on archive (`License.txt`) | Track by LLS | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 | `assets/stock_textures_roblox.json` (`grass_dark.jpg`, `marble.jpg`, `gfx_kartDirt_a_Albedo.png`, `stktex_windowsSet_a_gloss.png`) | `stk-assets/textures/{grass_dark.jpg,marble.jpg,gfx_kartDirt_a_Albedo.png,stktex_windowsSet_a_gloss.png}` | Samuncle (Jean-Manuel Clémençon) (`grass_dark.jpg`, `textures/licenses.txt:L163-L166`), Marianne Gagnon (`marble.jpg`, `textures/licenses.txt:L194-L197`), Jean-Manuel Clémençon (`gfx_kartDirt_a_Albedo.png`, `textures/licenses.txt:L489-L492`; `stktex_windowsSet_a_gloss.png`, `textures/licenses.txt:L454`) | `stk-assets` (SVN rev `18627`) | `CC-BY-SA 3.0` | `per-file` | **Uploaded for add-on maps** (`on-the-beach-x`, `mesa-canyon`, `foggy-bridge`, `supertux-raceway`) as Open Cloud Images, ToS-verified (no text or logos) before upload: `grass_dark.jpg` `87623523285883` Approved, `marble.jpg` `139282710016058` Approved, `gfx_kartDirt_a_Albedo.png` `123518102995891` Approved, `stktex_windowsSet_a_gloss.png` `109255387577193` Approved. |
 | `months` track textures *(Wave 13 add-on)* | `mnths-building*`, `mnths-wall*`, `mnths-rock.jpg` and sibling `mnths-*` textures; `negx/negy/negz/posx/posy/posz.jpg` | Keith333 (building textures, `CC-BY-3.0`); Bart Kelsey (surface texture, `CC-BY-3.0`); Emil Persson (sky photographs, `CC-BY-3.0`); phax (derivative edits and advertisement panels, `CC-BY-4.0` / `CC0`); the remaining sources are `CC0` | the add-on's `license.txt` (named per texture) | `CC-BY-4.0` / `CC-BY-3.0` / `CC0` | `package-level` | **Allowlisted:** every source is named in the archive's `license.txt`. The five tree billboards (Free Art License, Speed Dreams) are replaced by self-authored CC0 sprites at conversion (`docs/divergences.md`). |
+| The Island add-on track (`the-island`) | add-on archive (`License.txt`) | Track by Johannes Sjolund; rock, road and sand textures by MiniBjorn; sign textures by Pixel (Wayne Dennis); transparency texture by Samuncle. `seagloss.png` is replaced by self-authored CC0 water | *(STK add-on server)* | `GPL`, `CC-BY-SA 3.0`, `CC0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Old XR591 add-on track (`old-xr591`) | add-on archive (`License.txt`) | Track by Canis Lupus (conversion by Ivar ten Cate); textures by MiniBjorn and Marianne Gagnon; sky by Samuncle; arc1.png based on a picture by Mike Switzerland and arc2.png on a picture by Axel Rouvin (attribution license), both from Wikimedia Commons and modified by Marianne Gagnon | *(STK add-on server)* | `CC-BY-SA 3.0`, `GPL`, `Attribution` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Litspore Moor add-on track (`litspore-moor`) | add-on archive (`License.txt`) | Track and textures by skindoormimiz | *(STK add-on server)* | `CC-BY 4.0`, `CC0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Classic Volcano add-on track (`classic-volcano`) | add-on archive (`License.txt`) | Volcano track by Ingo Ruhnke; textures from SuperTuxKart, including work by Marianne Gagnon and Thomas Oppl; packaged by Ludsky | *(STK add-on server)* | `GPL`, `CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Old Fort Magma add-on track (`old-fort-magma_1`) | add-on archive (`License.txt`) | Track by Jean-Manuel Clémençon; packaged by Marcin Mielniczuk; textures by Dakal, Marianne Gagnon, Piotrus, Dragoljub Stanojev and Wagner51, partly from BurningWell public domain photos | *(STK add-on server)* | `CC-BY-SA 3.0`, `CC0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Champs Castle add-on arena (`champs-castle`) | add-on archive (`License.txt`) | Arena by CheeseBrother; textures by Marianne Gagnon, Canis Lupus, Varivar, Ivar ten Cate, p0ss, yekcim and the Glest team | *(STK add-on server)* | `CC-BY-SA 3.0`, `CC0`, `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| The Plains add-on arena (`the-plains`) | add-on archive (`License.txt`) | Arena and grass by Nathan Osman; hay texture from a public domain image by Scott Bauer, modified by Marianne Gagnon | *(STK add-on server)* | `GPL 3.0`, `CC0`, `CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Mall add-on arena (`mall`) | add-on archive (`License.txt`) | Arena by Sarkian; track texture by Thomas Oppl | *(STK add-on server)* | `CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Another Soccer Field add-on soccer field (`another-soccer-field`) | add-on archive (`License.txt`) | Field by Staś; grass by Christoph Egger, Marianne Gagnon and MiniBjorn; goal by Thomas Oppl, Lionel Fuentes and Benau; wood, tree and parrot art by Jean-Manuel Clémençon; sky by Wolfs from a photograph by Friedrich Böhringer; navmesh by Benau | *(STK add-on server)* | `CC-BY-SA 3.0`, `CC0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Bizarre Darkness add-on soccer field (`bizarre-darkness`) | add-on archive (`License.txt`) | Field by kimden | *(STK add-on server)* | `CC-BY 4.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Blue Fire add-on kart (`blue-fire`) | add-on archive (`License.txt`) | Kart by Hand_of_Justice (Vladislav) | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Amazing Panda add-on kart (`amazing-panda`) | add-on archive (`License.txt`) | Kart by Misha (GameMish) | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Race Monster add-on kart (`race-monster`) | add-on archive (`License.txt`) | Kart by Hand_of_Justice (Vladislav) | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Gooey add-on kart (`gooey`) | add-on archive (`License.txt`) | Original SuperTuxKart team, with modifications by Marianne Gagnon and Constantin Pelikan; animations by XEdgarX | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| Argo2 add-on kart (`argo2`) | add-on archive (`License.txt`) | Kart by Aristurtle | *(STK add-on server)* | `CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 
 ## Add-ons (weekly sync)
 
@@ -332,6 +347,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | Battle Space | arena | Rudy Phelippeau & arikel | CC0 + GPL-3.0 | per-add-on |
 | Box Of Sand | arena | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Cave X (Redesign) | arena | MacIO, MiniBjorn, Typhon306 & ambientCG | CC0 + CC-BY-SA-3.0 + GPL | per-add-on |
+| Champs Castle | arena | CheeseBrother | CC-BY-SA-3.0 + CC0 + GPL | per-add-on |
 | Electro Station | arena | skindoormimiz & SpiderDave | CC0 + CC-BY-4.0 | per-add-on |
 | Garden Maze | arena | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Gogi Kavaro | arena | Gumbek | CC-BY-SA-4.0 | per-add-on |
@@ -339,6 +355,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | Igneous Flamezone | arena | skindoormimiz | CC-BY-4.0 | per-add-on |
 | J Plaza | arena | skindoormimiz | CC-BY-4.0 + CC-BY-3.0 | per-add-on |
 | Lava Claws | arena | skindoormimiz | CC0 + CC-BY-4.0 + GPL-3.0 | per-add-on |
+| Mall | arena | Sarkian | CC-BY-SA-3.0 | per-add-on |
 | Marcel's Fun House | arena | Marcel Therrien | GPL | per-add-on |
 | Metal Chaos | arena | skindoormimiz, Noah Cedeno & bart | CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0 | per-add-on |
 | Millennial Stones | arena | skindoormimiz | CC0 + CC-BY-4.0 | per-add-on |
@@ -346,10 +363,13 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | Pipe Arena | arena | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Ski Dash | arena | skindoormimiz & Spring | CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0 | per-add-on |
 | Stukroche Bay | arena | skindoormimiz & SpiderDave | CC0 + CC-BY-4.0 | per-add-on |
+| The Plains | arena | Nathan Osman | GPL-3.0 + CC0 + CC-BY-SA-3.0 | per-add-on |
+| Amazing Panda | kart | Misha (GameMish) | GPL | per-add-on |
 | Ancestral Mr. Iceblock | kart | Ingo Ruhnke | GPL-2.0 | per-add-on |
 | Ancestral Tux | kart | Julian Schönbächler, Anthony Carré & SMPS23 | CC0 + CC-BY-SA-3.0 + GPL-2.0 | per-add-on |
 | Ancestral Wilber | kart | Auria (& Ludsky) | CC-BY-SA-3.0 | per-add-on |
 | Arakart | kart | tpo | CC-BY-SA-4.0 | per-add-on |
+| Argo2 | kart | Aristurtle | CC-BY-SA-3.0 | per-add-on |
 | Astro Earth | kart | MRM5686 & Solar System Scope | CC-BY-SA-3.0 | per-add-on |
 | Astro Flat Earth | kart | MRM5686 & Solar System Scope | CC-BY-SA-3.0 | per-add-on |
 | Astro Jupiter | kart | MRM5686 & Solar System Scope | CC-BY-SA-3.0 | per-add-on |
@@ -367,6 +387,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | BigFoot | kart | STK Team, KartOym & SJH111 | GPL | per-add-on |
 | Biker Cowboy | kart | TwoEyedMike | GPL | per-add-on |
 | Black Shadow | kart | Misha (GameMish) | GPL | per-add-on |
+| Blue Fire | kart | Hand_of_Justice | GPL | per-add-on |
 | Bob the Pig | kart | Hand_of_Justice | GPL | per-add-on |
 | Boltrew | kart | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Carrot | kart | 魔大农 & David Revoy | CC-BY + CC-BY-SA | per-add-on |
@@ -381,6 +402,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | earthglider | kart | herrbrotkorb | GPL | per-add-on |
 | Fire Tux | kart | Marcel Therrien & J. Schönbächler | CC-BY-SA-3.0 + GPL-2.0 | per-add-on |
 | Formula car | kart | AronHUN | CC0 + CC-BY-SA-3.0 | per-add-on |
+| Gooey | kart | Marianne Gagnon & Constantin Pelikan | GPL | per-add-on |
 | Icy | kart | Annica-und-Papa | GPL-2.0+ | per-add-on |
 | jako | kart | jakoxdalo | GPL | per-add-on |
 | Kate | kart | Omikron_6 | CC-BY-SA-4.0 + LGPL-3.0 | per-add-on |
@@ -402,6 +424,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | Owalkaz | kart | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Penny | kart | SJH111, totallytoasted54 & J. Schönbächler | CC-BY-SA-3.0 | per-add-on |
 | Pingmy | kart | JohannC | GPL-3.0 | per-add-on |
+| Race Monster | kart | Hand_of_Justice | GPL | per-add-on |
 | Racehicle | kart | Hand Of Justice | GPL | per-add-on |
 | Red Face | kart | kimden | CC-BY-4.0 | per-add-on |
 | RollingBasketball | kart | MRM5686 | CC-BY-SA-3.0 | per-add-on |
@@ -427,8 +450,10 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | -thanato- (Soccer) | soccer | CrystalDaEevee | GPL | per-add-on |
 | Advanced Course | soccer | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Air Hockey | soccer | skindoormimiz | CC-BY-4.0 | per-add-on |
+| Another Soccer Field | soccer | Staś | CC-BY-SA-3.0 + CC0 | per-add-on |
 | Antarticy | soccer | skindoormimiz (original by Jean-Manuel Clémençon & Benau) | CC-BY-SA-3.0 | per-add-on |
 | BabyFBall | soccer | LLS | GPL + CC0 | per-add-on |
+| Bizarre Darkness | soccer | kimden | CC-BY-4.0 | per-add-on |
 | Calm valley | soccer | Matthou & DJ-Helium | CC0 + CC-BY-4.0 | per-add-on |
 | Experimental Plane - Field 4 | soccer | CrystalDaEevee | GPL | per-add-on |
 | Fan | soccer | skindoormimiz | CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0 | per-add-on |
@@ -460,6 +485,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | Calm Luminous Lagoon | track | kimden & Komiku | CC0 + CC-BY-4.0 | per-add-on |
 | Cardboard Castle | track | Paperman, EstebanMz, NotDaijoubu (Ported by CrystalDaEevee) | CC0 + CC-BY-SA-4.0 | per-add-on |
 | Circuit Board | track | J.Y.Amihud | CC-BY-SA-3.0 or GPL-2.0-or-later | per-add-on |
+| Classic Volcano | track | Ingo Ruhnke | CC-BY-SA-3.0 + GPL | per-add-on |
 | Color Road | track | skindoormimiz | CC-BY-4.0 | per-add-on |
 | cz45-DustyRally | track | CannerZ45 | GPL-3.0 | per-add-on |
 | cz45-SkhaiWay | track | CannerZ45 | GPL-3.0 | per-add-on |
@@ -472,6 +498,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | In the lair of the volcano | track | LLS | GPL | per-add-on |
 | Jungle Cave | track | skindoormimiz and Wave | CC-BY-4.0 | per-add-on |
 | Knock Knock Phantom | track | skindoormimiz & Cleyton Kauffman | CC-BY-SA-4.0 + CC-BY-4.0 | per-add-on |
+| Litspore Moor | track | skindoormimiz | CC-BY-4.0 + CC0 | per-add-on |
 | Macabre Dunes | track | skindoormimiz & rubberduck | CC0 + CC-BY-4.0 | per-add-on |
 | Marine Remains | track | skindoormimiz | CC0 + CC-BY-4.0 | per-add-on |
 | Mesa Canyon | track | P1ngvin & skindoormimiz | CC-BY-SA-3.0 + CC0 | per-add-on |
@@ -481,6 +508,8 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | Nasty Void | track | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Negative Land | track | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Night Megapolis | track | P1ngvin & Nomagno | CC0 + CC-BY-4.0 + CC-BY-SA-4.0 + CC-BY-2.0 | per-add-on |
+| Old Fort Magma | track | Jean-Manuel Clémençon | CC-BY-SA-3.0 + CC0 | per-add-on |
+| Old XR591 | track | Canis Lupus (conversion by Ivar ten cate) | CC-BY-SA-3.0 + GPL | per-add-on |
 | On The Beach X | track | skindoormimiz | CC-BY-4.0 + CC-BY-SA-3.0 + CC-BY-SA-4.0 | per-add-on |
 | Quiet Breeze | track | skindoormimiz | CC-BY-4.0 | per-add-on |
 | Rocky Splash Effect | track | P1ngvin, S. A. Belting & J-M Clémençon | CC-BY-SA-3.0 + CC-BY-3.0 + GPL | per-add-on |
@@ -500,6 +529,7 @@ Generated by tools/stk2rbx/addon_sync.py. Plain-text credits only; each add-on k
 | Sweet Mountain | track | P1ngvin, Gobusto, Danimal, drummyfish & para | CC0 + CC-BY-SA-3.0 + CC-BY-4.0 | per-add-on |
 | Tactical Powertank | track | skindoormimiz & Of Far Different Nature | CC-BY-4.0 | per-add-on |
 | tall 8 | track | LLS | GPL | per-add-on |
+| The Island | track | Johannes Sjolund | CC-BY-SA-3.0 + GPL | per-add-on |
 | The Valley of Liquorice | track | Modanung, RX1, Rob Tuytel, yd & Speedsound | CC0 + CC-BY-SA-4.0 | per-add-on |
 | USC19 | track | skindoormimiz | GPL | per-add-on |
 | USC31 | track | skindoormimiz | CC0 + CC-BY-4.0 | per-add-on |

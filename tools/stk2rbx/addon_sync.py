@@ -154,7 +154,11 @@ WOOD_SUBSTITUTE_NAME = "wood_substitute_cc0.png"
 # Add-ons whose used texture carries an STK logo or branded lettering (AGENTS.md ToS gate): upstream id -> lower-case file
 # name -> neutral replacement kind (substitute_textures.plain_flag / plain_banner). The replacement is written over the
 # *extracted* copy during conversion, so the upstream archive is never edited and a re-sync can never upload the raw file.
+# The kinds in LICENSE_GAP_KINDS instead stand in for a texture nobody granted a license for.
+LICENSE_GAP_KINDS = frozenset({"water_gloss"})
 ADDON_TEXTURE_REPLACEMENTS: dict[str, dict[str, str]] = {
+    # Wave 14: the sea surface has no license grant anywhere (not ToS). Same mean colour and opacity, self-authored.
+    "the-island": {"seagloss.png": "water_gloss:015268,54,17"},
     # SUPER TUX KART logo flag (docs/divergences.md, 2026-12-21); the Nolok and Sara crests next to it stay.
     "shifting-sands--timewarp-": {"stkflag_stkvertical_a.png": "plain_flag"},
     # "STK / SuperTournament" banner above the pitch
@@ -1904,7 +1908,8 @@ def apply_replacement_kind(addon_id: str, sub: Any, path: Path, w: int, h: int, 
     """Write the neutral stand-in for one texture. `kind_spec` is `name` or `name:arguments`:
 
     plain_flag, plain_banner (keep the alpha silhouette), plain_puck:RRGGBB, quad_atlas:TL,TR,BL,BR (hex),
-    tree_sprite:SEED, starfield:SEED (at most STARFIELD_MAX_PX square), and three edits of the existing PNG:
+    water_gloss:RRGGBB,ALPHA,SEED (translucent tileable sea), tree_sprite:SEED,
+    starfield:SEED (at most STARFIELD_MAX_PX square), and three edits of the existing PNG:
     erase_text:x0,y0,x1,y1,threshold,max_dim, clear_rect:x0,y0,x1,y1,d|u and fill_rect:x0,y0,x1,y1,RRGGBB."""
     kind, _, arg = kind_spec.partition(":")
     if kind in ("plain_flag", "plain_banner"):
@@ -1924,6 +1929,9 @@ def apply_replacement_kind(addon_id: str, sub: Any, path: Path, w: int, h: int, 
             raise ValueError(f"{addon_id}: quad_atlas takes four colours, got {arg!r}")
         c = [_hex_rgb(v) for v in cols]
         sub.write_png(path, w, h, sub.quad_atlas(w, h, c[0], c[1], c[2], c[3]))
+    elif kind == "water_gloss":
+        colour, alpha, seed = arg.split(",")
+        sub.write_png(path, w, h, sub.water_gloss(w, h, int(seed), _hex_rgb(colour), int(alpha)))
     elif kind == "tree_sprite":
         sub.write_png(path, w, h, sub.tree_sprite(w, h, int(arg)))
     elif kind == "starfield":
@@ -1972,7 +1980,8 @@ def apply_texture_replacements(addon_id: str, extract_dir: Path) -> list[str]:
         kind = wanted[key]
         apply_replacement_kind(addon_id, sub, path, w, h, kind)
         done.add(key)
-        warnings.append(f"ToS replacement: {path.name} ({w}x{h}) overwritten with a neutral CC0 {kind} (upstream zip untouched)")
+        why = "License" if kind.partition(":")[0] in LICENSE_GAP_KINDS else "ToS"
+        warnings.append(f"{why} replacement: {path.name} ({w}x{h}) overwritten with a neutral CC0 {kind} (upstream zip untouched)")
     missing = sorted(set(wanted) - done)
     if missing:
         raise ValueError(f"{addon_id}: texture(s) to replace not found in the archive: {', '.join(missing)}")
