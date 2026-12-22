@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-22T09:20:54Z",
+	updatedAt = "2026-12-22T10:06:20Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
