@@ -389,7 +389,8 @@ Every behavioral or architectural divergence from pinned upstream **SuperTuxKart
   synthesized line along the floor, at most `LAP_LINE_MAX_WIDEN_M` (3 m) past each end (`track_emit.widen_lap_line_to_road`).
   Cause: engine limit (same as the snap above). The cap and probe steps are exporter values with no upstream number.
 - `addon_sync.check_line_surface_problems` also judges each check line against the collision mesh within 4 m of the racing
-  line, so a line whose height window misses the real road surface fails the conversion.
+  line, where the route crosses it on the line's own level, so a line whose height window misses the real road surface
+  fails the conversion.
 - Runtime fix, not a divergence: the rescue clamp now follows the `other-ids` graph to find the previous gate. It assumed
   consecutive group numbers, so on tracks with stacked lines it let rescue place a kart past a line it had not crossed
   (STK refuses this, track_sector.cpp:L91-L118), and that lap could not count.
@@ -437,12 +438,32 @@ Scope: only `kiki`, `pidgin`, `puffy` and `wilber` are treated (`TREATED_KARTS`)
 - **XML repair** (`addon_sync.repair_xml`). STK reads add-on XML leniently; our parser is strict. An unparsable file
   that still ends with its root's closing tag is repaired in the temporary work copy: stray `encoding=` after the
   declaration, non-UTF-8 bytes, leading blank lines, bare `&`, a missing closing quote or space between attributes, a repeated
-  attribute (first wins), and unclosed `<material>` tags (each ends where the next begins, so every material the author wrote applies).
-  Truncated or otherwise corrupted files still fail. Cause: engine/tool limit.
+  attribute (first wins), and unclosed `<material>` tags (each ends where the next begins, so every material the author wrote applies),
+  a stray `<` before an attribute name, an end tag with the wrong name (Irrlicht closes the current element on any end
+  tag, `xml_node.cpp:L96-L125`), and leftovers after the root element that hold no start tag.
+  A file that lacks **only** its root's closing tag, and ends on a finished tag with every child complete, gets that tag
+  (2026-12-21). Any other truncated or corrupted file still fails. Cause: engine/tool limit.
 - **Omitted props** (`addon_sync.prune_absent_props`). The pinned `stk-assets` ships no meshes for `stklib_konqi_a`
   (`ghost` mascot) or `stklib_pinetree_c` (scenery pines). Add-ons that place them load without them, so **pine trees
   that are solid upstream have no collision here**. Other absent props are skipped only when every missing mesh is
   `ghost`; anything solid still fails the conversion, and the synthetic lap walk is unchanged.
+
+## Legacy Blitz3D (`.b3d`) add-ons and converter salvage fixes (2026-12-21)
+
+| Item | Upstream (STK 1.5) | Port |
+| --- | --- | --- |
+| **`.b3d` meshes** (`b3d_mesh_loader.cpp`) | Loaded by Irrlicht, converted to an SPMesh. | `tools/stk2rbx/b3d_reader.py`, pure Python. Same geometry, node transforms (conjugate quaternion, `quaternion.h:L411-L434`), brush and texture rules. No divergence in geometry. |
+| **Skinned `.b3d`** | Software-skinned to the straight frame on load (`b3d_mesh_loader.cpp:L105`), then animated on the GPU. | **Tool limit** - exported as static meshes posed at that frame: no steering wheel, lean or prop animation. The conversion warns. |
+| **Vertex in two buffers** | Bone weights reach only the last buffer's copy (`b3d_mesh_loader.cpp:L780-L800`). | Every copy is posed, so no seam opens. |
+| **Opposed normals** (add-ons only) | Winding decides visibility, normals only light. | Normals are rebuilt from the winding and the conversion warns. Official assets still fail the assert. |
+| **Placed meshes over 2048 studs** | No size limit. | **Engine limit** - tiled (clipped) when a scaled instance would exceed the `BasePart` cap. |
+| **Ground under the driveline** | n/a (exporter step) | The lap-line snap and the lap walk take the floor at the quad (else the one below it), no longer the highest surface within 6 m above, which was a ceiling on some tracks. |
+| **Surface check** | n/a (converter gate) | A line is judged only where the route crosses it on its own level, not where it passes over or under. |
+| **Walk touching a line** | n/a (converter gate) | A walk step that ends exactly on a line counts, as `CheckManager.crossesCheckLine` does. |
+
+Not handled, so these still fail the gate: check lines no driveline edge crosses, circuits that only close through a
+second successor, lines reached only by a cannon flight's chord, inverted (gravity) road sections judged with a
+world-up height window, and lines a kart on the road clears only when it does not hop.
 
 ## Add-on meshes over 20,000 triangles are split (2026-12-12)
 

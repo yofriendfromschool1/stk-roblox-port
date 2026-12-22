@@ -450,7 +450,9 @@ class WorkflowFiles(unittest.TestCase):
             self.assertIn(secret, text)
 
 
-def build_spm_kart_zip(path: Path, model_file: str = "zoomer.spm", painted: bool = False) -> None:
+def build_spm_kart_zip(
+    path: Path, model_file: str = "zoomer.spm", painted: bool = False, model_bytes: bytes = b"BB3D"
+) -> None:
     """Zip a minimal SPMN add-on kart: body + driver sub-meshes and four box wheels."""
     from tools.stk2rbx.spm_writer import SpmSubmesh, build_box_geometry, write_spmn
 
@@ -482,7 +484,7 @@ def build_spm_kart_zip(path: Path, model_file: str = "zoomer.spm", painted: bool
         for tex in ("zoomerkart.png", "zoomer_body.png", "wheel.png", "icon.png"):
             (kdir / tex).write_bytes(b"\x89PNG\r\n\x1a\n")
         if model_file != "zoomer.spm":
-            (kdir / model_file).write_bytes(b"BB3D")
+            (kdir / model_file).write_bytes(model_bytes)
         with zipfile.ZipFile(path, "w") as zf:
             for f in kdir.rglob("*"):
                 if f.is_file():
@@ -585,14 +587,36 @@ class KartAddonConversion(unittest.TestCase):
             self.assertEqual(names, ["Body_0"])
             self.assertNotIn("", [m for p in report["parts"] for m in p["materials"]])
 
-    def test_legacy_b3d_kart_is_skipped_cleanly(self) -> None:
+    def test_broken_b3d_kart_fails_cleanly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             zpath = Path(tmp) / "k.zip"
             build_spm_kart_zip(zpath, model_file="zoomer.b3d")
             res = a.convert_addon_zip(zpath, self.addon, Path(tmp) / "work")
             self.assertFalse(res.ok)
-            self.assertIn("legacy", res.error)
+            self.assertIn("BB3D", res.error)
             self.assertEqual(res.visuals, [])
+
+    def test_rigged_b3d_kart_converts_as_static_meshes_and_says_so(self) -> None:
+        from tools.stk2rbx import test_b3d_reader as t
+
+        # a tetrahedron wound outward in STK space, one weighted bone keyed past the first frame
+        rows = [(0, 0.2, 0, 0, 0), (0.8, 0.2, 0, 1, 0), (0, 0.2, 1.4, 0, 1), (0, 0.9, 0, 1, 1)]
+        faces = (0, 1, 2, 0, 3, 1, 0, 2, 3, 1, 3, 2)
+        bone = t.chunk("BONE", struct.pack("<if", 0, 1.0))
+        keys = t.chunk("KEYS", struct.pack("<ii3f", 1, 11, 0, 0, 0))
+        model = t.b3d(
+            t.texs(("zoomerkart.png", 1, 1, 1)),
+            t.brus(1, ((1, 1, 1, 1), (0,))),
+            t.node(t.mesh(-1, t.vrts(rows), t.tris(0, *faces)) + t.node(bone + keys)),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "k.zip"
+            build_spm_kart_zip(zpath, model_file="zoomer.b3d", model_bytes=model)
+            res = a.convert_addon_zip(zpath, self.addon, Path(tmp) / "work")
+        self.assertTrue(res.ok, res.error)
+        self.assertIn(a.B3D_RIG_WARNING + "zoomer.b3d", res.warnings)
+        self.assertEqual(sum(v["attrs"].get("KartRole") == "wheel" for v in res.visuals), 4)
+        self.assertIn("zoomerkart.png", [Path(p).name for p in res.textures])
 
     def test_hitbox_is_clamped(self) -> None:
         box = a._kart_hitbox({"body_driver_combined_bounds_studs": {"truncated_3dp": [0.0, 99.0, 1.5]}})
@@ -2384,12 +2408,36 @@ class UpstreamXmlRepair(unittest.TestCase):
         self.assertEqual(mats["wood.png"].get("reset"), "Y")
         self.assertEqual(len(mats["wood.png"]), 0, "a stray child after a self-closed material is not adopted")
 
-    def test_truncated_and_corrupted_files_are_left_broken(self) -> None:
+    def test_a_missing_root_closing_tag_is_added(self) -> None:
         for raw in (
             b"<?xml version=\"1.0\"?>\n<materials>\n",
             b'<materials>\n  <material name="a.png"/>\n',
+            b'<scene>\n  <default-start karts-per-row="2"/>\n<!-- end -->\n',
+        ):
+            out, fixes = a.repair_xml(raw)
+            self.assertEqual(fixes, ["missing root closing tag"], raw)
+            self.assertIn(ET.fromstring(out).tag, ("materials", "scene"))
+
+    def test_irrlicht_readable_tag_slips_are_repaired(self) -> None:
+        out, fixes = a.repair_xml(b'<scene><sky-box texture="a.jpg" <sh-texture="b.jpg"/></scene>')
+        self.assertEqual(fixes, ["stray < before an attribute"])
+        self.assertEqual(ET.fromstring(out)[0].get("sh-texture"), "b.jpg")
+        out, fixes = a.repair_xml(b'<scene><object type="billboard">\n  </billboard><sun/></scene>')
+        self.assertEqual(fixes, ["mismatched closing tag"])
+        self.assertEqual([c.tag for c in ET.fromstring(out)], ["object", "sun"])
+
+    def test_leftovers_after_the_root_are_dropped(self) -> None:
+        out, fixes = a.repair_xml(b'<materials>\n <material name="a.png"/>\n</materials>\npng"/>\n</materials>\n')
+        self.assertEqual(fixes, ["text after the root element"])
+        self.assertEqual([m.get("name") for m in ET.fromstring(out)], ["a.png"])
+        raw = b'<scene>\n</scene>\n<sun/>\n</scene>\n'  # STK would still read the sun
+        self.assertEqual(a.repair_xml(raw), (raw, []))
+
+    def test_truncated_and_corrupted_files_are_left_broken(self) -> None:
+        for raw in (
             b'<materials>\n  <material name="a.png" colorizable="Y"',
-            b'<scene>\n  <default-start karts-per-row="2"/>\n',
+            b'<materials>\n  <material name="a.png">\n',
+            b'<scene>\n  <object>\n    <curve/>\n',
             b'<?xml version="1.0"?> encoding="utf-8"?>\n<graph><edge-loop from="0"',
             b'<materials>\x00\x00</materials>',
             b'<materials> garbage <material name="a.png"> </materials>',

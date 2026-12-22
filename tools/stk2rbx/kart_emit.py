@@ -11,6 +11,7 @@ Upstream citations (STK 1.5):
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
 import math
 import struct
@@ -501,13 +502,20 @@ def parse_kart_xml(kart_xml_path: Path) -> KartSpec:
     )
 
 
-def read_spm_mesh(spm_path: Path) -> SpmMeshData:
+def read_spm_mesh(spm_path: Path, frame: int = 0) -> SpmMeshData:
     """Read STK binary `.spm` (both static `SPMN` and skinned `SPMA` straight-pose geometry).
+
+    A legacy Blitz3D file (by its `BB3D` magic, whatever its name) is read by `b3d_reader` into the same structure,
+    posed at animation ``frame`` when it is skinned (`.spm` geometry is stored in its straight pose).
 
     Mirrors `src/graphics/sp_mesh_loader.cpp:L255-L445, L554-L715 (STK 1.5)` and
     `lib/graphics_engine/include/ge_animation.hpp:L60-L145 (STK 1.5)`.
     """
     data = spm_path.read_bytes()
+    if data[:4] == b"BB3D":
+        from .b3d_reader import read_b3d_mesh
+
+        return read_b3d_mesh(spm_path, data, frame)
     if len(data) < 32 or data[:2] != b"SP":
         raise ValueError(f"{spm_path.name}: expected 'SP' header")
 
@@ -744,6 +752,38 @@ def verify_submesh_outward_winding(sub_rbx: RbxSubmeshGeom, max_opposed_ratio: f
         raise AssertionError(
             f"Submesh {sub_rbx.texture_1}: {all_opposed}/{checked} triangles oppose vertex normals"
         )
+
+
+def rebuild_opposed_normals(
+    sub_rbx: RbxSubmeshGeom, repaired: Optional[list[str]], max_opposed_ratio: float = 0.05
+) -> RbxSubmeshGeom:
+    """`verify_submesh_outward_winding`, with a repair for third-party add-ons.
+
+    STK culls by winding and uses normals only for lighting, so an add-on whose stored normals point the other way
+    still draws. With a ``repaired`` list the normals are rebuilt from the winding and the texture is recorded; without
+    one (official assets) the mismatch stays an error."""
+    try:
+        verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=max_opposed_ratio)
+        return sub_rbx
+    except AssertionError:
+        if repaired is None:
+            raise
+    vs, idxs = sub_rbx.positions_studs, sub_rbx.indices_rbx
+    sums = [[0.0, 0.0, 0.0] for _ in vs]
+    for k in range(0, len(idxs), 3):
+        p0, p1, p2 = vs[idxs[k]], vs[idxs[k + 1]], vs[idxs[k + 2]]
+        e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+        e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+        face = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+        for i in idxs[k : k + 3]:
+            for axis in range(3):
+                sums[i][axis] += face[axis]
+    normals: list[Vec3] = []
+    for total, old in zip(sums, sub_rbx.normals_rbx):
+        length = math.sqrt(total[0] ** 2 + total[1] ** 2 + total[2] ** 2)
+        normals.append((total[0] / length, total[1] / length, total[2] / length) if length > 1e-12 else old)
+    repaired.append(sub_rbx.texture_1 or "untextured")
+    return dataclasses.replace(sub_rbx, normals_rbx=normals)
 
 
 @dataclass
@@ -1495,11 +1535,13 @@ def convert_kart(
     official_size: Optional[list[float]] = None,
     max_triangles: Optional[int] = None,
     keep_untextured: bool = False,
+    repair_normals: Optional[list[str]] = None,
 ) -> dict[str, Any]:
     """Convert one STK kart directory into `.glb` meshes + Rojo `.model.json` + JSON audit report.
 
     ``max_triangles`` (add-on karts only) partitions any part above that many triangles into sibling parts.
     ``keep_untextured`` (add-on karts only) keeps submeshes with no texture, painted by their vertex colours.
+    ``repair_normals`` (add-on karts only) collects textures whose normals were rebuilt (`rebuild_opposed_normals`).
 
     Parts whose vertices move in a played clip get a real glTF skeleton (`kart_skin`); the rest stay static. The
     returned report carries the per-kart `SkeletonTable` under `_skeleton_table` (not serialised into the report file).
@@ -1516,13 +1558,13 @@ def convert_kart(
     materials_path = kart_dir / "materials.xml"
     materials: list[MaterialData] = parse_materials_xml(materials_path) if materials_path.exists() else []
 
-    main_spm = read_spm_mesh(kart_dir / spec.model_file)
+    main_spm = read_spm_mesh(kart_dir / spec.model_file, max(0, spec.animations.get("straight", 0)))
     kept_main_spms = [s for s in main_spm.submeshes if not is_omitted_submesh(s, keep_untextured)]
     main_rbx_subs = [convert_kart_submesh(s, keep_untextured) for s in kept_main_spms]
     src_texture_of: dict[int, str] = {}
     vcolor_rgb_of: dict[int, list[int]] = {}
     for s, sub in zip(kept_main_spms, main_rbx_subs):
-        verify_submesh_outward_winding(sub)
+        sub.normals_rbx = rebuild_opposed_normals(sub, repair_normals).normals_rbx
         src_texture_of[id(sub)] = sub.texture_1
         sub.texture_1 = resolve_kart_texture_name(sub.texture_1)
         mean_rgb = _mean_vcolor_rgb(s.vcolors_srgb)
@@ -1595,8 +1637,7 @@ def convert_kart(
                     if sx * sy * sz < 0.0:
                         rsub.indices_rbx = flip_triangle_winding(rsub.indices_rbx)
                     rsub.bbox_min_studs, rsub.bbox_max_studs = _bbox_from_points(rsub.positions_studs)
-                verify_submesh_outward_winding(rsub)
-                main_rbx_subs.append(rsub)
+                main_rbx_subs.append(rebuild_opposed_normals(rsub, repair_normals))
 
     # Skeletal rig: which submeshes of the SPMA mesh move in a played clip (kart_skin.analyze_rig).
     rig: Optional[KartRig] = None
@@ -1756,7 +1797,7 @@ def convert_kart(
             if not is_omitted_submesh(s, keep_untextured) and not is_stray_wheel_submesh(s)
         ]
         for sub in w_subs:
-            verify_submesh_outward_winding(sub)
+            sub.normals_rbx = rebuild_opposed_normals(sub, repair_normals).normals_rbx
             sub.texture_1 = resolve_kart_texture_name(sub.texture_1)
         origin_pos = stk_to_rbx_pos(*w.position_m)
         origin_tuple: Vec3 = (origin_pos[0], origin_pos[1], origin_pos[2])

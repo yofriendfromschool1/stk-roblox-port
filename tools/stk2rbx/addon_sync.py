@@ -534,9 +534,11 @@ def find_addon_root(extracted: Path) -> tuple[Path, str]:
 # ----------------------------------------------------------------------------- upstream XML quirks and absent props
 
 # STK reads XML with Irrlicht's non-validating reader, so add-ons ship files a strict parser rejects. Only the
-# extracted work copy is repaired, only a file that fails to parse, and only one that still ends with its root's
-# closing tag: a truncated or corrupted file stays broken and fails the conversion (docs/divergences.md).
+# extracted work copy is repaired, only a file that fails to parse. A file that lacks just its root's closing tag
+# gets it; any other truncated or corrupted file stays broken and fails the conversion (docs/divergences.md).
 XML_REPAIR_WARNING = "upstream XML repaired: "
+NORMALS_WARNING = "normals rebuilt from the triangle winding (stored normals point the other way): "
+B3D_RIG_WARNING = "skeletal animation not exported, model stays in its straight pose: "
 PROP_OMITTED_WARNING = "decorative prop omitted (model missing from pinned stk-assets): "
 # Scenery libraries whose meshes the pinned stk-assets does not ship. Skipped even where upstream makes them solid
 # (the pine trees lose their trunk collision). Every other absent prop must be `ghost` (no collision) to be skipped.
@@ -553,6 +555,11 @@ _XML_ATTR = r"""\s+([A-Za-z_][\w.:-]*)\s*=\s*("[^"<]*"|'[^'<]*')"""
 _XML_ATTR_RE = re.compile(_XML_ATTR)
 _XML_START_TAG_RE = re.compile(r"""<([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"<]*"|'[^'<]*'))+)(\s*/?>)""")
 _XML_ANY_TAG_RE = re.compile(rf"""<(/?)([A-Za-z_][\w.:-]*)((?:{_XML_ATTR})*)\s*(/?>)?""")
+_XML_STRAY_ANGLE_RE = re.compile(r'(\s)<(?=[A-Za-z_][\w.:-]*=")')  # no element name can be followed by `="`
+_XML_TOKEN_RE = re.compile(
+    rf"""<!--.*?-->|<\?.*?\?>|<(?P<close>/?)(?P<name>[A-Za-z_][\w.:-]*)(?:{_XML_ATTR})*\s*(?P<empty>/?)>""",
+    re.DOTALL,
+)
 
 
 def _parses(text: str | bytes) -> bool:
@@ -609,6 +616,37 @@ def _close_materials(text: str) -> Optional[str]:
     return "<materials>\n" + "\n".join(lines) + "\n</materials>\n"
 
 
+def _match_closing_tags(text: str) -> Optional[str]:
+    """Rename end tags to the element they close: Irrlicht ends the current element on any end tag, without reading
+    its name (src/io/xml_node.cpp:L96-L125). None when opening and closing tags do not balance."""
+    stack: list[str] = []
+    out: list[str] = []
+    end = 0
+    for tag in _XML_TOKEN_RE.finditer(text):
+        name = tag.group("name")
+        if name is None:
+            continue
+        if tag.group("close"):
+            if not stack:
+                return None
+            opened = stack.pop()
+            if opened != name:
+                out.append(text[end : tag.start()] + f"</{opened}>")
+                end = tag.end()
+        elif not tag.group("empty"):
+            stack.append(name)
+    return None if stack else "".join(out) + text[end:]
+
+
+def _drop_after_root(text: str, name: str) -> Optional[str]:
+    """Cut leftovers after the root element (an upstream file saved over a longer one). STK never reads a node from
+    them: None as soon as they hold a start tag, which Irrlicht would read (src/io/xml_node.cpp:L47-L75)."""
+    end = re.search(rf"</{re.escape(name)}\s*>", text)
+    if end is None or not text[end.end() :].strip() or re.search(r"<[A-Za-z_]", text[end.end() :]):
+        return None
+    return text[: end.end()] + "\n"
+
+
 def repair_xml(raw: bytes) -> tuple[bytes, list[str]]:
     """(repaired bytes, what was fixed); ``(raw, [])`` when the file is fine or cannot be repaired safely."""
     if b"\x00" in raw or _parses(raw):  # size is bounded by safe_extract
@@ -632,14 +670,24 @@ def repair_xml(raw: bytes) -> tuple[bytes, list[str]]:
 
     body = _XML_COMMENT_RE.sub("", _XML_DECL_RE.sub("", text)).strip()
     root = re.match(r"<([A-Za-z_][\w.:-]*)", body)
-    if root is None or not body.endswith(f"</{root.group(1)}>"):
-        return raw, []  # truncated
+    if root is None:
+        return raw, []
+    closer = f"</{root.group(1)}>"
+    if not body.endswith(closer):
+        # Only the root's closing tag may be missing: the file ends on a finished tag and closing the root is enough.
+        closed = f"{text.rstrip()}\n{closer}\n".encode("utf-8")
+        if not body.endswith(">") or not _parses(closed):
+            return raw, []  # truncated
+        return closed, fixes + ["missing root closing tag"]
 
     steps: list[tuple[str, Callable[[str], Optional[str]]]] = [
         ("unescaped &", lambda t: _XML_BARE_AMP_RE.sub("&amp;", t)),
         ("missing closing quote", lambda t: _XML_UNCLOSED_LAST_VALUE_RE.sub(r'="\1"/>', _XML_UNCLOSED_VALUE_RE.sub(r'="\1" \2="', t))),
         ("missing space between attributes", lambda t: _XML_JOINED_ATTRS_RE.sub(r"\1 ", t)),
         ("repeated attribute", lambda t: _XML_START_TAG_RE.sub(_drop_repeated_attributes, t)),
+        ("stray < before an attribute", lambda t: _XML_STRAY_ANGLE_RE.sub(r"\1", t)),
+        ("text after the root element", lambda t: _drop_after_root(t, root.group(1))),
+        ("mismatched closing tag", _match_closing_tags),
     ]
     if root.group(1) == "materials":
         steps.append(("unclosed material tags", _close_materials))
@@ -1580,6 +1628,7 @@ def report_to_track_data(
 LAP_WALK_UNDER_M = 1.0
 LAP_WALK_OVER_M = 4.0
 LAP_WALK_STEP_M = 0.5
+LAP_WALK_ENDPOINT_EPS = 1e-4  # CheckManager.lua ENDPOINT_EPS
 LAP_WALK_RIDE_M = (0.25, 1.5)  # kart origin above the road: resting (altura-geohatia: 0.2) and a small hop
 
 
@@ -1603,11 +1652,24 @@ def _walk_crosses(old: tuple[float, float, float], new: tuple[float, float, floa
     def cross(ax: float, az: float, bx: float, bz: float, cx: float, cz: float) -> float:
         return (bx - ax) * (cz - az) - (bz - az) * (cx - ax)
 
-    d1 = cross(p1["x"], p1["z"], p2["x"], p2["z"], old[0], old[2])
-    d2 = cross(p1["x"], p1["z"], p2["x"], p2["z"], new[0], new[2])
-    d3 = cross(old[0], old[2], new[0], new[2], p1["x"], p1["z"])
-    d4 = cross(old[0], old[2], new[0], new[2], p2["x"], p2["z"])
-    return d1 * d2 < 0 and d3 * d4 < 0
+    def on_segment(ax: float, az: float, bx: float, bz: float, px: float, pz: float) -> bool:
+        eps = LAP_WALK_ENDPOINT_EPS
+        return min(ax, bx) - eps <= px <= max(ax, bx) + eps and min(az, bz) - eps <= pz <= max(az, bz) + eps
+
+    c1x, c1z, c2x, c2z = p1["x"], p1["z"], p2["x"], p2["z"]
+    d1 = cross(c1x, c1z, c2x, c2z, old[0], old[2])
+    d2 = cross(c1x, c1z, c2x, c2z, new[0], new[2])
+    d3 = cross(old[0], old[2], new[0], new[2], c1x, c1z)
+    d4 = cross(old[0], old[2], new[0], new[2], c2x, c2z)
+    if ((d1 > 0 > d2) or (d1 < 0 < d2)) and ((d3 > 0 > d4) or (d3 < 0 < d4)):
+        return True
+    # a step that ends or starts exactly on the line counts, as in CheckManager.crossesCheckLine
+    return (
+        (abs(d1) <= LAP_WALK_ENDPOINT_EPS and on_segment(c1x, c1z, c2x, c2z, old[0], old[2]))
+        or (abs(d2) <= LAP_WALK_ENDPOINT_EPS and on_segment(c1x, c1z, c2x, c2z, new[0], new[2]))
+        or (abs(d3) <= LAP_WALK_ENDPOINT_EPS and on_segment(old[0], old[2], new[0], new[2], c1x, c1z))
+        or (abs(d4) <= LAP_WALK_ENDPOINT_EPS and on_segment(old[0], old[2], new[0], new[2], c2x, c2z))
+    )
 
 
 def lap_walk(
@@ -1775,6 +1837,8 @@ def check_line_surface_problems(
                 for c in stack
             ]
             for cross_x, route_y, cross_z in _driveline_crossings(centers, chk):
+                if not any(lo - SURFACE_BAND_M <= route_y <= hi - LAP_WALK_RIDE_M[0] for lo, hi in windows):
+                    continue  # the route passes over or under this footprint: not the crossing this line counts
                 road = probe(cross_x, route_y + 2.5, cross_z)
                 if road is None or abs(road - route_y) > SURFACE_BAND_M + 1.0:
                     continue  # a jump: the route crosses in mid-air
@@ -1941,6 +2005,7 @@ def convert_addon_zip(
         if too_big:
             raise ValueError("texture too large for an Open Cloud image upload: " + ", ".join(too_big[:4]))
         root, root_kind = find_addon_root(extract_dir)
+        res.warnings.extend(b3d_rig_warnings(root))
         if root_kind == "kart":
             res.kind = "kart"
             res.metadata = _convert_kart(root, addon, res, work_dir, repo_root=repo_root)
@@ -2572,6 +2637,27 @@ def lift_to_wheel_clearance(visuals: list[dict[str, Any]]) -> float:
     return lift
 
 
+def warn_rebuilt_normals(repaired: Sequence[str], res: ConversionResult) -> None:
+    if repaired:
+        res.warnings.append(NORMALS_WARNING + ", ".join(sorted(set(repaired))[:6]))
+
+
+def b3d_rig_warnings(root: Path) -> list[str]:
+    """Skinned `.b3d` files are exported as static meshes (posed at their STK straight frame): say so for screening."""
+    from .b3d_reader import parse_b3d_model
+
+    rigged = []
+    for path in sorted(root.rglob("*")):
+        if path.suffix.lower() != ".b3d" or path.name.startswith("._") or not path.is_file():
+            continue
+        try:
+            if parse_b3d_model(path.read_bytes(), path.name).rigged:
+                rigged.append(path.name)
+        except ValueError:
+            continue  # a model the conversion reads raises there; an unused broken file is not a failure
+    return [B3D_RIG_WARNING + ", ".join(rigged[:6])] if rigged else []
+
+
 def _convert_kart(
     root: Path, addon: OnlineAddon, res: ConversionResult, work_dir: Optional[Path] = None, repo_root: Path = REPO_ROOT
 ) -> dict[str, Any]:
@@ -2585,13 +2671,13 @@ def _convert_kart(
     model_file = kart.get("model-file", "")
     if not model_file or not (root / model_file).is_file():
         raise ValueError("kart.xml names no readable model-file")
-    if not model_file.lower().endswith(".spm"):
-        # Legacy Irrlicht b3d karts have no converter: a clean skip, never a stock-look stand-in.
-        raise ValueError(f"unsupported legacy kart mesh format ({Path(model_file).suffix or 'unknown'}); only .spm karts convert")
+    if not model_file.lower().endswith((".spm", ".b3d")):
+        raise ValueError(f"unsupported kart mesh format ({Path(model_file).suffix or 'unknown'}); only .spm and .b3d convert")
     icon = kart.get("icon-file", "")
     if icon and (root / icon).is_file():
         res.icon_path = str(root / icon)
     out_dir = (work_dir or root.parent) / "kart_out"
+    repaired: list[str] = []
     report = convert_kart(
         root,
         out_dir / "model.json",
@@ -2599,7 +2685,9 @@ def _convert_kart(
         revision=str(addon.revision),
         max_triangles=MAX_MESH_TRIANGLES,
         keep_untextured=True,
+        repair_normals=repaired,
     )
+    warn_rebuilt_normals(repaired, res)
     _kart_visuals(root, report, res, repo_root=repo_root)
     hat_el = kart.find("hat")
     if hat_el is not None and res.visuals:
@@ -2660,11 +2748,13 @@ def _convert_track(
     res.warnings.extend(rebuild_bundled_libraries(root, assets_arg))
     res.warnings.extend(prune_absent_props(root, assets_arg))
     # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
+    repaired: list[str] = []
     report = export_track_glbs(
         root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True,
         alpha_rows=alpha_rows_lookup(root, assets_arg), max_triangles=MAX_MESH_TRIANGLES,
-        keep_vertex_colors=True,
+        keep_vertex_colors=True, repair_normals=repaired, tile_aux=True,
     )
+    warn_rebuilt_normals(repaired, res)
     chunks = build_track_collision_chunks(root, profile=profile, assets_root=assets_arg)
     from .track_emit import load_material_flags
 

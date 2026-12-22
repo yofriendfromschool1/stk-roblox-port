@@ -24,11 +24,12 @@ from .kart_emit import (
     _xml_escape,
     convert_submesh_to_rbx,
     read_spm_mesh,
-    verify_submesh_outward_winding,
+    rebuild_opposed_normals,
     write_glb_scene,
 )
 from .mesh_split import split_by_triangle_limit
-from .mesh_tiling import split_by_transparency, tile_oversized_submesh
+from .mesh_inspect import ROBLOX_MAX_PART_SIZE_STUDS
+from .mesh_tiling import TILE_MAX_STUDS, split_by_transparency, tile_oversized_submesh
 from .open_cloud_upload import upload_glb_model
 from .rbx_emit import IDENTITY_MAT3
 from .splat_baker import bake_decal_submesh, bake_splatting_submesh
@@ -93,6 +94,12 @@ def _parse_quads(quads_path: Path) -> list[list[Vec3]]:
                 pts.append((coords[0], coords[1], coords[2]))
         quads.append(pts)
     return quads
+
+
+def has_driveline(track_dir: Path) -> bool:
+    """False for arenas: no quads.xml, or one that declares no quad (the graph is then a navmesh)."""
+    path = track_dir / "quads.xml"
+    return path.is_file() and ET.parse(path).getroot().find("quad") is not None
 
 
 def _quad_height_windows(quads_path: Path) -> list[dict[str, float]]:
@@ -492,6 +499,29 @@ def widen_lap_line_to_road(
     return out[0], out[1]
 
 
+def floor_near_stk(
+    x: float, y_ref: float, z: float, tris: Sequence[tuple[Vec3, Vec3, Vec3, str]]
+) -> Optional[float]:
+    """The floor a driveline height ``y_ref`` belongs to, or None.
+
+    The highest surface within ROAD_END_BAND_M of ``y_ref`` (the top of a road slab), else the highest one below it,
+    else the lowest one above. Taking the first hit under LAP_LINE_GROUND_PROBE_UP_M found ceilings, pipe roofs and
+    overpasses instead."""
+    hits: list[float] = []
+    y_from = y_ref + LAP_LINE_GROUND_PROBE_UP_M
+    while True:
+        hit = _raycast_down_stk(x, y_from, z, tris)
+        if hit is None or hit[0] < y_ref - LAP_LINE_GROUND_MAX_DELTA_M:
+            break
+        hits.append(hit[0])
+        y_from = hit[0] - 1e-3
+    for wanted in (lambda y: abs(y - y_ref) <= ROAD_END_BAND_M, lambda y: y < y_ref):
+        found = [y for y in hits if wanted(y)]
+        if found:
+            return max(found)
+    return min(hits, default=None)
+
+
 def snap_lap_line_to_ground(
     p1: list[float], p2: list[float], track_tris: Sequence[tuple[Vec3, Vec3, Vec3, str]]
 ) -> tuple[list[float], list[float]]:
@@ -505,10 +535,10 @@ def snap_lap_line_to_ground(
     """
     mid_x, mid_z = 0.5 * (p1[0] + p2[0]), 0.5 * (p1[2] + p2[2])
     edge_y = 0.5 * (p1[1] + p2[1])
-    hit = _raycast_down_stk(mid_x, max(p1[1], p2[1]) + LAP_LINE_GROUND_PROBE_UP_M, mid_z, track_tris)
-    if hit is None or abs(hit[0] - edge_y) > LAP_LINE_GROUND_MAX_DELTA_M:
+    floor = floor_near_stk(mid_x, edge_y, mid_z, track_tris)
+    if floor is None or abs(floor - edge_y) > LAP_LINE_GROUND_MAX_DELTA_M:
         return p1, p2
-    ground = round(hit[0], 4)
+    ground = round(floor, 4)
     return [p1[0], ground, p1[2]], [p2[0], ground, p2[2]]
 
 
@@ -1055,8 +1085,21 @@ def _export_spm_submeshes(
     alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
     max_triangles: Optional[int] = None,
     keep_vertex_colors: bool = False,
+    repair_normals: Optional[list[str]] = None,
+    placed_scale: float = 0.0,
 ) -> list[dict[str, Any]]:
+    """``placed_scale`` (add-on placed models) is the largest instance scale: a mesh is tiled only when a placed copy
+    would exceed the BasePart size cap."""
     mesh = read_spm_mesh(spm_path)
+
+    def tiles_of(piece: RbxSubmeshGeom) -> list[tuple[tuple[int, int, int], RbxSubmeshGeom]]:
+        if tile_oversized:
+            return tile_oversized_submesh(piece)
+        extent = max(piece.bbox_max_studs[a] - piece.bbox_min_studs[a] for a in range(3))
+        if extent * placed_scale > ROBLOX_MAX_PART_SIZE_STUDS:
+            return tile_oversized_submesh(piece, TILE_MAX_STUDS / placed_scale)
+        return [((0, 0, 0), piece)]
+
     only_set = {t.lower() for t in only_textures} if only_textures is not None else None
     skip_set = {t.lower() for t in skip_textures} if skip_textures is not None else set()
     out_glb_dir.mkdir(parents=True, exist_ok=True)
@@ -1098,7 +1141,7 @@ def _export_spm_submeshes(
                     baked_sub, baked_tex = bake_decal_submesh(sub, part_name, base_path, decal_path, vcolor_tex_dir)
         tint_rgb = _uniform_vcolor_tint(sub) if baked_tex is None and uniform_rgb is None else None
         sub_rbx = convert_submesh_to_rbx(baked_sub)
-        verify_submesh_outward_winding(sub_rbx, max_opposed_ratio=0.15)
+        sub_rbx = rebuild_opposed_normals(sub_rbx, repair_normals, max_opposed_ratio=0.15)
         chromatic = keep_vertex_colors and _has_chromatic_vcolors(sub)
         if gradient or chromatic:
             sub_rbx = dataclasses.replace(sub_rbx, colors=list(sub.vcolors_srgb or []))
@@ -1108,7 +1151,7 @@ def _export_spm_submeshes(
         tiles = [
             (cut_suffix, opaque_uvs, cell, tile, len(cells) > 1)
             for cut_suffix, opaque_uvs, piece in pieces
-            for cells in [tile_oversized_submesh(piece) if tile_oversized else [((0, 0, 0), piece)]]
+            for cells in [tiles_of(piece)]
             for cell, tile in cells
         ]
         parts: list[tuple[str, bool, int, bool, RbxSubmeshGeom]] = []
@@ -1232,6 +1275,18 @@ def _instance_record(placed: PlacedModel) -> dict[str, Any]:
     }
 
 
+def _largest_placed_scale(models: Sequence[PlacedModel], model: str) -> float:
+    """Largest scale component any instance of ``model`` is drawn at; a zero-scale (IPO) instance counts as 1
+    (`addon_sync._track_visuals` sizes it at unit scale)."""
+    largest = 0.0
+    for placed in models:
+        if placed.model != model:
+            continue
+        axes = [abs(c) for c in placed.scale]
+        largest = max(largest, max(axes), 1.0 if min(axes) <= 1e-4 else 0.0)
+    return largest or 1.0
+
+
 def export_track_glbs(
     track_dir: Path,
     out_glb_dir: Path,
@@ -1245,6 +1300,8 @@ def export_track_glbs(
     alpha_rows: Optional[Callable[[str], Optional[list[list[int]]]]] = None,
     max_triangles: Optional[int] = None,
     keep_vertex_colors: bool = False,
+    repair_normals: Optional[list[str]] = None,
+    tile_aux: bool = False,
 ) -> dict[str, Any]:
     """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
 
@@ -1277,6 +1334,7 @@ def export_track_glbs(
         tile_oversized=True,
         max_triangles=max_triangles,
         keep_vertex_colors=keep_vertex_colors,
+        repair_normals=repair_normals,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
@@ -1312,6 +1370,8 @@ def export_track_glbs(
                     vcolor_tex_dir=vcolor_tex_dir, mats=mats, tex_search_dirs=tex_search_dirs, alpha_rows=alpha_rows,
                     max_triangles=max_triangles,
                     keep_vertex_colors=keep_vertex_colors,
+                    repair_normals=repair_normals,
+                    placed_scale=_largest_placed_scale(scene.track_models, aux_spm) if tile_aux else 0.0,
                 )
                 for sp in parts:
                     sp["model"] = aux_spm
@@ -1341,6 +1401,7 @@ def export_track_glbs(
                     alpha_rows=alpha_rows,
                     max_triangles=max_triangles,
                     keep_vertex_colors=keep_vertex_colors,
+                    repair_normals=repair_normals,
                 )
                 for sp in parts:
                     sp["library_name"] = lname
@@ -1370,7 +1431,7 @@ def export_track_glbs(
                     }
                 )
 
-    is_arena_track = not (track_dir / "quads.xml").is_file()
+    is_arena_track = not has_driveline(track_dir)
     if is_arena_track:
         # Battle / soccer arenas have no driveline (no quads.xml / graph.xml): starts come from the scene's
         # <start> elements and the race-only data (driveline, checkpoints, cannons) is neutral.
@@ -1425,9 +1486,9 @@ def export_track_glbs(
     # Road height under every main-loop quad centre: only the add-on lap-walk validator reads it (not emitted).
     driveline_ground_y: list[Optional[float]] = []
     for c in driveline_centers:
-        g = _raycast_down_stk(c["x"], c["y"] + LAP_LINE_GROUND_PROBE_UP_M, c["z"], track_tris)
+        g = floor_near_stk(c["x"], c["y"], c["z"], track_tris)
         driveline_ground_y.append(
-            round(g[0], 4) if g is not None and abs(g[0] - c["y"]) <= LAP_LINE_GROUND_MAX_DELTA_M else None
+            round(g, 4) if g is not None and abs(g - c["y"]) <= LAP_LINE_GROUND_MAX_DELTA_M else None
         )
     cannons = parse_scene_cannons(scene_root, quads)
     track_objects, object_notes = parse_scene_track_objects(
@@ -2070,7 +2131,7 @@ def build_track_collision_chunks(
 ) -> list[dict[str, Any]]:
     """Build strictly per-material collision chunks for every physical surface of the track."""
     profile = profile or get_profile(track_dir.name)
-    if (track_dir / "quads.xml").is_file():
+    if has_driveline(track_dir):
         quads = _parse_quads(track_dir / "quads.xml")
     else:
         # Arena / soccer: the navmesh quads describe the playable area (no driveline exists).

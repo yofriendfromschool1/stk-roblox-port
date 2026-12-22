@@ -274,132 +274,34 @@ def parse_spm(path: Path) -> MeshAudit:
     )
 
 
-def _read_cstr(buf: bytes, pos: int) -> tuple[str, int]:
-    end = buf.index(0, pos)
-    return buf[pos:end].decode("utf-8", errors="replace"), end + 1
-
-
 def parse_b3d(path: Path) -> MeshAudit:
-    """Parse a Blitz3D .b3d mesh (src/graphics/b3d_mesh_loader.cpp:L446-L810)."""
-    data = path.read_bytes()
-    if len(data) < 12 or data[:4] != b"BB3D":
-        raise ValueError(f"{path.name}: expected 'BB3D' header")
+    """Parse a Blitz3D .b3d mesh (src/graphics/b3d_mesh_loader.cpp:L446-L810) through `b3d_reader`."""
+    from .b3d_reader import read_b3d_mesh  # imports kart_emit, which this module stays free of at import time
 
-    root_len = struct.unpack_from("<I", data, 4)[0]
-    root_end = min(len(data), 8 + root_len)
-    pos = 12  # skip BB3D + len + version(4)
-
-    textures: list[str] = []
-    brushes: list[tuple[str, int]] = []
-    submeshes: list[SubmeshStats] = []
-    g_min = [float("inf"), float("inf"), float("inf")]
-    g_max = [float("-inf"), float("-inf"), float("-inf")]
-    total_verts = 0
-    total_tris = 0
-
-    def walk_node(end_pos: int, p: int) -> None:
-        nonlocal total_verts, total_tris
-        _, p = _read_cstr(data, p)
-        p += 40  # pos(3f) + scale(3f) + rot(4f)
-        while p < end_pos:
-            tag = data[p : p + 4]
-            clen = struct.unpack_from("<I", data, p + 4)[0]
-            cstart = p + 8
-            cend = cstart + clen
-            if tag == b"NODE":
-                walk_node(cend, cstart)
-            elif tag == b"MESH":
-                walk_mesh(cend, cstart)
-            p = cend
-
-    def walk_mesh(end_pos: int, p: int) -> None:
-        nonlocal total_verts, total_tris
-        _ = struct.unpack_from("<i", data, p)[0]  # default brush_id
-        p += 4
-        m_min = [float("inf"), float("inf"), float("inf")]
-        m_max = [float("-inf"), float("-inf"), float("-inf")]
-        mesh_verts = 0
-        while p < end_pos:
-            tag = data[p : p + 4]
-            clen = struct.unpack_from("<I", data, p + 4)[0]
-            cstart = p + 8
-            cend = cstart + clen
-            if tag == b"VRTS":
-                flags, tc_sets, tc_size = struct.unpack_from("<iii", data, cstart)
-                stride = 3 + (3 if flags & 1 else 0) + (4 if flags & 2 else 0) + tc_sets * tc_size
-                vp = cstart + 12
-                while vp + stride * 4 <= cend:
-                    px, py, pz = struct.unpack_from("<fff", data, vp)
-                    _update_bbox(m_min, m_max, px, py, pz)
-                    _update_bbox(g_min, g_max, px, py, pz)
-                    mesh_verts += 1
-                    total_verts += 1
-                    vp += stride * 4
-            elif tag == b"TRIS":
-                brush_id = struct.unpack_from("<i", data, cstart)[0]
-                tri_count = max(0, (clen - 4) // 12)
-                total_tris += tri_count
-                tex_name = ""
-                if 0 <= brush_id < len(brushes):
-                    tex_id = brushes[brush_id][1]
-                    if 0 <= tex_id < len(textures):
-                        tex_name = textures[tex_id]
-                bmin_t = (m_min[0], m_min[1], m_min[2]) if mesh_verts > 0 else (0.0, 0.0, 0.0)
-                bmax_t = (m_max[0], m_max[1], m_max[2]) if mesh_verts > 0 else (0.0, 0.0, 0.0)
-                submeshes.append(
-                    SubmeshStats(
-                        submesh_index=len(submeshes),
-                        material_id=brush_id,
-                        texture_1=tex_name,
-                        texture_2="",
-                        vertex_count=mesh_verts,
-                        triangle_count=tri_count,
-                        bbox_min_m=bmin_t,
-                        bbox_max_m=bmax_t,
-                    )
-                )
-            p = cend
-
-    while pos < root_end:
-        tag = data[pos : pos + 4]
-        clen = struct.unpack_from("<I", data, pos + 4)[0]
-        cstart = pos + 8
-        cend = cstart + clen
-        if tag == b"TEXS":
-            tp = cstart
-            while tp < cend:
-                tname, tp = _read_cstr(data, tp)
-                textures.append(tname)
-                tp += 28  # flags, blend, pos(2f), scale(2f), rot(1f)
-        elif tag == b"BRUS":
-            n_tex = struct.unpack_from("<i", data, cstart)[0]
-            bp = cstart + 4
-            while bp < cend:
-                bname, bp = _read_cstr(data, bp)
-                bp += 28  # rgba(4f), shininess(1f), blend(1i), fx(1i)
-                first_tex = -1
-                if n_tex > 0:
-                    first_tex = struct.unpack_from("<i", data, bp)[0]
-                    bp += 4 * n_tex
-                brushes.append((bname, first_tex))
-        elif tag == b"NODE":
-            walk_node(cend, cstart)
-        pos = cend
-
-    if total_verts == 0:
-        g_min = [0.0, 0.0, 0.0]
-        g_max = [0.0, 0.0, 0.0]
-
+    mesh = read_b3d_mesh(path)
+    submeshes = [
+        SubmeshStats(
+            submesh_index=s.submesh_index,
+            material_id=s.material_id,
+            texture_1=s.texture_1,
+            texture_2=s.texture_2,
+            vertex_count=len(s.positions_stk),
+            triangle_count=len(s.indices_stk) // 3,
+            bbox_min_m=s.bbox_min_stk,
+            bbox_max_m=s.bbox_max_stk,
+        )
+        for s in mesh.submeshes
+    ]
     return MeshAudit(
         file_name=path.name,
-        file_size_bytes=len(data),
+        file_size_bytes=path.stat().st_size,
         mesh_format="B3D",
-        vertex_count=total_verts,
-        triangle_count=total_tris,
+        vertex_count=sum(s.vertex_count for s in submeshes),
+        triangle_count=sum(s.triangle_count for s in submeshes),
         submesh_count=len(submeshes),
-        material_count=len(brushes),
-        bbox_min_m=(g_min[0], g_min[1], g_min[2]),
-        bbox_max_m=(g_max[0], g_max[1], g_max[2]),
+        material_count=len(mesh.materials),
+        bbox_min_m=mesh.bbox_min_stk,
+        bbox_max_m=mesh.bbox_max_stk,
         submeshes=submeshes,
     )
 
