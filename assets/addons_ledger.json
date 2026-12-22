@@ -446,7 +446,8 @@
         "designer": "P1ngvin",
         "license": "GPL + CC-BY-SA-4.0",
         "description": "autumn is coming very soon, and in honor of this, I made a new track dedicated to this time of the year)"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_babyfball",
@@ -1582,7 +1583,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0 + CC0",
         "description": "A mystic swamp with fluorescent mushrooms and a dark magenta theme"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_liz",
@@ -2062,7 +2064,8 @@
         "designer": "Canis Lupus (conversion by Ivar ten cate)",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_on_the_beach_x",
@@ -2750,7 +2753,8 @@
         "designer": "Johannes Sjolund",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_the_plains",
@@ -2766,7 +2770,8 @@
         "designer": "Nathan Osman",
         "license": "GPL-3.0 + CC0 + CC-BY-SA-3.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_the_valley_of_liquorice",

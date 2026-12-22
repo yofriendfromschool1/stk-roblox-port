@@ -53,6 +53,7 @@ ADDON_BRIGHT_SUN_EXPOSURE = -0.4  # official profiles span -0.3..+0.35 (track_pr
 # (track_profiles.py:L457 / L613 sun_tint_strength 0.35-0.45; L541 post_fx). Add-ons have no hand-tuned profile.
 ADDON_SUN_TINT_STRENGTH = 0.4
 WATER_SURFACE_TRANSPARENCY = 0.6  # on top of the water texture's own alpha; divergences.md
+SCROLL_MIN_SHEET_COVER = 0.5  # real sheets measure 0.74 to 1.0, scattered meshes 0.23 and under (divergences.md)
 # Per-add-on lighting corrections on top of scene.xml (divergences.md). marine-remains drives 30 m under its sea
 # under a dim blue sun (31 57 100), which Roblox renders far darker than STK does.
 # valles-marineris is dark vertex paint under a bright red sky and has no <sun>: the trim only dulled its sky.
@@ -959,7 +960,38 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
     # hulls of a ribbon chunk stood 0.3 to 4 m above its surface at the board junctions, under the board and at the
     # exit before the finish (docs/divergences.md, 2026-12-21). STK collides with the triangles.
     "circuit-board": lambda key, flags: bool(flags.get("hasGravity")),
+    # The wooden tube (quads 279-314: `WoodB` inner skin, `WoodC` shell) and the rock tunnel (quads 44-66): whole-chunk
+    # hulls filled both by up to 8 studs. The corridor rule spends its 1,500-prism budget on the flat runway before it
+    # reaches them. The runway is listed too: its hulls stood up to 0.55 studs proud inside the rock tunnel.
+    "autumn-road-2": lambda key, flags: (
+        key
+        in (
+            "stktex_generic_woodb.png",
+            "stktex_generic_woodc.png",
+            "stk_karstrock_a.png",
+            "dark-wall-wood.png",
+            "stk_generic_runway_a.png",
+            "stkflag_jumpramp_a.png",
+        )
+    ),
+    # The barn (its walls' hull filled it and sealed the doorway, around a start position) and the hilly grass floor,
+    # whose chunk hulls stood up to 3.9 m over the ground, around another start and several items.
+    "the-plains": lambda key, flags: key in ("grass.png", "wood_planks1.jpg", "untextured", "roof.png"),
+    # An arena with no route data (track_emit.NO_ROUTE_CELL_STUDS): its wall chunks used to trip the corridor rule into
+    # exact prisms, and the fine cells no longer do, so they are listed to stay exact.
+    "marcel-s-fun-house": lambda key, flags: key == "walls.png",
+    # Banked and twisted road patches and the 2-3 triangle deck skirts: one hull took in the faces on both sides of a
+    # deck and stood 1.1 m over it where the green-striped ramp meets it (bots piled up there), and 0.8 m over the blue
+    # floor where it meets the grey grid. The A-frame legs, an invisible wall and the arrow signs bridged the same lanes.
+    "old-xr591": lambda key, flags: (
+        key.startswith(("marsroad_", "laser_bridge_"))
+        or key in ("metal_ground.jpg", "marscity_green2.jpg", "transparence.png", "arrows.png")
+    ),
 }
+# Road materials modelled as solid slabs: their underside faces and the end caps at segment joints are left out of the
+# prisms, so only the tops and sides collide (autumn-road-2's runway is 2,070 chunks of them).
+ADDON_PRISM_ROAD_SLABS: dict[str, frozenset[str]] = {"autumn-road-2": frozenset({"stk_generic_runway_a.png"})}
+ROAD_SLAB_MAX_CAP_HEIGHT = 3.0
 # four-paths' `blue`, `blumachiaro` and `cyan` meshes are closed, tilted boxes. The kart drives over the top of the first
 # and then INSIDE the others (path 4's road runs through the blue one, y 0.5 inside a box spanning y -13..8). STK's
 # collision never stops a kart from inside there (the road is drivable in STK), while Roblox's solid prisms wall it in at
@@ -970,8 +1002,9 @@ ADDON_UP_FACING_ONLY: dict[str, frozenset[str]] = {
 UP_FACING_MIN_NORMAL_Y = 0.35
 
 
-def keep_up_facing_triangles(chunk: dict[str, Any]) -> Optional[dict[str, Any]]:
-    """`chunk` reduced to the triangles whose normal points up (None when none do); vertices are kept as they are."""
+def keep_up_facing_triangles(chunk: dict[str, Any], min_y: float = UP_FACING_MIN_NORMAL_Y) -> Optional[dict[str, Any]]:
+    """`chunk` reduced to the triangles whose unit normal has y above `min_y` (by default those facing up; None when
+    none do). Vertices are kept as they are."""
     verts, tris = chunk["verts"], chunk["tris"]
     kept: list[int] = []
     for k in range(0, len(tris), 3):
@@ -980,7 +1013,7 @@ def keep_up_facing_triangles(chunk: dict[str, Any]) -> Optional[dict[str, Any]]:
         vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
         nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
         length = math.sqrt(nx * nx + ny * ny + nz * nz)
-        if length > 1e-9 and ny / length > UP_FACING_MIN_NORMAL_Y:
+        if length > 1e-9 and ny / length > min_y:
             kept.extend(tris[k : k + 3])
     if not kept:
         return None
@@ -1124,7 +1157,7 @@ ADDON_PRISM_ROAD_UPRIGHT_DEPTH = {"spell-lab": 0.02, "color-road": 0.02, "circui
 # Add-ons whose corridor-split retaining walls / cliffs sit directly beneath sloped ramps (non-hasGravity):
 # foggy-bridge's bottom-loop shortcut jump lip (`stk_generic_rock_b.png` ColChunk_2897) is a cliff face wound
 # inward (-Z), so a 0.12-stud prism poked 6.4 cm proud through the 29-degree checkered zipper ramp.
-ADDON_PRISM_UPRIGHT_DEPTH: dict[str, float] = {"foggy-bridge": 0.02}
+ADDON_PRISM_UPRIGHT_DEPTH: dict[str, float] = {"foggy-bridge": 0.02, "autumn-road-2": 0.02, "old-xr591": 0.02}
 # Zipper slabs sit 3 to 5 cm above the road at both ends. Their end faces (those facing along the road, up to this tall,
 # studs) are dropped from the prisms, so a wheel ray meets only the top surfaces: it got a horizontal normal, 44 to 84
 # degrees off, at every band of spell-lab's climb. The slab sides, across the road, stay.
@@ -1144,6 +1177,12 @@ ADDON_PRISM_ROAD_REGIONS = {
     # nasty-void's banked U-turn (STK x -175..-125, z -222..-155): its 17-20 m asphalt chunks' convex hulls stood up to
     # 2.1 m over the banked road (docs/divergences.md, 2026-12-21). Only the turn: the whole road would be 37,000 prisms.
     "nasty-void": (-175.0, -125.0, 155.0, 222.0),
+}
+# The same for named materials, road or not: chunks of them centred inside the bounds (x0, x1, z0, z1) become prisms.
+# the-island's upper-left sandy turn (quads 14-24): one curb-wall chunk held pieces of the bent wall, and its hull stood
+# 0.70 m over the sand in mid-turn (another 0.39 m at the exit). Only the turn: a whole-track split adds 5,800 parts.
+ADDON_PRISM_MATERIAL_REGIONS: dict[str, tuple[frozenset[str], tuple[float, float, float, float]]] = {
+    "the-island": (frozenset({"road_sand_side.jpg"}), (-235.0, -140.0, -105.0, -10.0)),
 }
 ROAD_CAP_MIN_ALONG = 0.6  # a cap faces along the road, a slab side across it
 ROAD_CAP_MAX_DRIVELINE_DISTANCE = 20.0
@@ -1306,6 +1345,8 @@ def split_curved_collision(
             corridor_pts.append((float(p["x"]), float(p.get("y", 0.0)), -float(p["z"])))
     zipper_height = ADDON_PRISM_DROP_ZIPPER_CAPS.get(addon_id)
     zipper_caps = road_cap_filter(driveline_centers, zipper_height) if zipper_height is not None else None
+    slabs = ADDON_PRISM_ROAD_SLABS.get(addon_id, frozenset())
+    slab_caps = road_cap_filter(driveline_centers, ROAD_SLAB_MAX_CAP_HEIGHT) if slabs else None
     out: list[dict[str, Any]] = []
     extra_prisms = 0
     max_extra_corridor_prisms = ADDON_MAX_CORRIDOR_PRISMS.get(addon_id, MAX_CORRIDOR_PRISMS)
@@ -1317,12 +1358,22 @@ def split_curved_collision(
             if reduced is None:
                 continue
             chunk = reduced
+        if key in slabs:
+            reduced = keep_up_facing_triangles(chunk, -UP_FACING_MIN_NORMAL_Y)  # everything but the underside
+            if reduced is None:
+                continue
+            chunk = reduced
         mat_info = materials.get(key, {})
         listed_match = wanted is not None and wanted(key, mat_info)
         region = ADDON_PRISM_ROAD_REGIONS.get(addon_id)
         if region is not None and mat_info.get("hasGravity") and not listed_match:
             cx, _, cz = (float(c) for c in chunk["center"])
             listed_match = region[0] <= cx <= region[1] and region[2] <= cz <= region[3]
+        named = ADDON_PRISM_MATERIAL_REGIONS.get(addon_id)
+        if named is not None and key in named[0] and not listed_match:
+            cx, _, cz = (float(c) for c in chunk["center"])
+            x0, x1, z0, z1 = named[1]
+            listed_match = x0 <= cx <= x1 and z0 <= cz <= z1
         corridor_match = (
             not listed_match
             and bool(corridor_pts)
@@ -1333,7 +1384,7 @@ def split_curved_collision(
         upright = ADDON_PRISM_UPRIGHT_DEPTH.get(addon_id) or (
             ADDON_PRISM_ROAD_UPRIGHT_DEPTH.get(addon_id) if mat_info.get("hasGravity") else None
         )
-        drop_caps = zipper_caps if _is_spell_lab_band(key, mat_info) else None
+        drop_caps = zipper_caps if _is_spell_lab_band(key, mat_info) else slab_caps if key in slabs else None
         if listed_match:
             out.extend(convex_prisms(chunk, addon_id in ADDON_PRISM_EXTRUDE_DOWN, inward, upright, drop_caps))
         elif corridor_match:
@@ -2423,7 +2474,11 @@ class VisualContext:
         elif mat.get("surface") and shader == "displace":
             # STK draws water as a refraction of what is behind it (sp_displace), so the plane stays clear.
             attrs["SurfaceTransparency"] = WATER_SURFACE_TRANSPARENCY
-        if scroll:
+        # A scrolling part is shown in-game as one textured rectangle over its bounding box (AddonVisualEffects.lua), so
+        # only a mesh that fills that rectangle may scroll: litspore-moor's `mushLight` discs are scattered over the whole
+        # track and became an opaque 314 x 294 stud sheet at crest height. STK only offsets UVs on the real triangles
+        # (src/graphics/moving_texture.cpp:L122-L140).
+        if scroll and sp.get("sheet_cover", 1.0) >= SCROLL_MIN_SHEET_COVER:
             attrs["UvScrollU"], attrs["UvScrollV"] = float(scroll[0]), float(scroll[1])
             span = sp.get("uv_span")
             if span:

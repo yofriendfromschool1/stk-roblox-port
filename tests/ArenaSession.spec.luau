@@ -451,6 +451,40 @@ local tests: { TestCase } = {
 			check(ArenaSession.snapshot(ts).kind == "THREE_STRIKES", "pumpkin_park 3-strikes")
 		end,
 	},
+	{
+		name = "a rescued kart lands at rest height on the floor under its start, not at the raw scene height",
+		fn = function()
+			-- the-plains: scene.xml starts at y 0 over a floor at -0.1 (the kart came back inside the ground).
+			local floorY = -0.1
+			local query: KartSolver.WorldQuery = {
+				raycast = function(origin, dir, length)
+					local distance = (origin.y - floorY) / -dir.y
+					if dir.y >= 0 or distance < 0 or distance > length then
+						return nil
+					end
+					return {
+						point = { x = origin.x, y = floorY, z = origin.z },
+						normal = { x = 0, y = 1, z = 0 },
+						distance = distance,
+						materialName = "grass.png",
+					}
+				end,
+			}
+			local starts = {
+				{ pos = { x = 0, y = 0, z = 0 }, yaw = 1 },
+				{ pos = { x = 40, y = 0, z = 0 }, yaw = 2 },
+			}
+			local arena = { battleStarts = starts, ctfStarts = starts }
+			local battle: any = { raceType = "THREE_STRIKES", arena = arena, slots = {}, index = { p1 = 1 } }
+			local pos, yaw = ArenaSession.rescuePose(battle, "p1", { { x = 1, y = 0, z = 0 } }, query, 0.8)
+			check(pos.x == 40 and yaw == 2, "the start farthest from the other kart")
+			check(math.abs(pos.y - (floorY + KartTuning.suspension.rest)) < 1e-9, `battle y {pos.y}`)
+			local soccer: any = { raceType = "SOCCER", arena = arena, slots = { p1 = 0 }, index = {} }
+			pos, yaw = ArenaSession.rescuePose(soccer, "p1", {}, query, 0.8)
+			check(pos.x == 0 and yaw == 1, "soccer keeps the kart's own start slot")
+			check(math.abs(pos.y - (floorY + KartTuning.suspension.rest)) < 1e-9, `soccer y {pos.y}`)
+		end,
+	},
 }
 
 return tests

@@ -15,7 +15,6 @@ local AIController = require(Shared.ai.AIController)
 local ArenaData = require(Shared.track.ArenaData)
 local ArenaModeTuning = require(Shared.race.modes.ArenaModeTuning)
 local ArenaSession = require(Shared.race.modes.ArenaSession)
-local BattleSpawn = require(Shared.race.modes.BattleSpawn)
 local CheckManager = require(Shared.race.CheckManager)
 local CheckTrigger = require(Shared.race.CheckTrigger)
 local RaceGrid = require(Shared.race.RaceGrid)
@@ -4175,25 +4174,13 @@ function GreyboxKartServer.start()
 				if sid == nil then
 					return false
 				end
-				local pos, yaw
-				if sess.raceType == "SOCCER" then
-					local rawPos, rawYaw = ArenaSession.startPose(sess, sid)
-					pos = ArenaSession.resolveSafeSpawnPos(rawPos, worldQuery, kState.profile.collisionHeight)
-					yaw = rawYaw
-				else
-					local starts: { Math3D.Vec3 } = {}
-					for i, s in sess.arena.battleStarts do
-						starts[i] = s.pos
+				local others: { Math3D.Vec3 } = {}
+				for osid, st in arena.stateBySid do
+					if osid ~= sid then
+						table.insert(others, st.pos)
 					end
-					local others: { Math3D.Vec3 } = {}
-					for osid, st in arena.stateBySid do
-						if osid ~= sid then
-							table.insert(others, st.pos)
-						end
-					end
-					local idx = BattleSpawn.farthestStart(starts, others)
-					pos, yaw = starts[idx], sess.arena.battleStarts[idx].yaw
 				end
+				local pos, yaw = ArenaSession.rescuePose(sess, sid, others, worldQuery, kState.profile.collisionHeight)
 				KartSolver.debugDrop.reason = "arena"
 				local ok = KartSolver.triggerRescue(kState, pos, yaw, { x = 0, y = 1, z = 0 })
 				if ok then

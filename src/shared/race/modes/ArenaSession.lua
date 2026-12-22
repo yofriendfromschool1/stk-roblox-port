@@ -11,6 +11,7 @@ local ArenaData = require("../../track/ArenaData")
 local ArenaGraph = require("../../track/ArenaGraph")
 local ArenaModeTuning = require("./ArenaModeTuning")
 local BattleAI = require("../../ai/BattleAI")
+local BattleSpawn = require("./BattleSpawn")
 local CaptureTheFlag = require("./CaptureTheFlag")
 local Flyable = require("../../sim/Flyable")
 local FreeForAll = require("./FreeForAll")
@@ -274,6 +275,31 @@ function ArenaSession.resolveSafeSpawnPos(rawPos: Vec3, query: KartSolver.WorldQ
 		remaining -= step
 	end
 	return { x = rawPos.x, y = rawPos.y + restY, z = rawPos.z }
+end
+
+-- Where a rescued kart is put down: soccer karts at their own start slot, the others at the battle start farthest from
+-- every other kart (world_with_rank.cpp:L175-L215). Either way on the floor under the start, as World::moveKartTo does
+-- (world.cpp:L933-L954, findGround): scene.xml starts need not sit on the floor (the-plains: y 0 over a floor at -0.1,
+-- so a battle kart came back 0.2 m inside the ground).
+function ArenaSession.rescuePose(
+	sess: Session,
+	sid: string,
+	others: { Vec3 },
+	query: KartSolver.WorldQuery?,
+	kartHeight: number?
+): (Vec3, number)
+	local rawPos: Vec3, yaw: number
+	if sess.raceType == "SOCCER" then
+		rawPos, yaw = ArenaSession.startPose(sess, sid)
+	else
+		local starts: { Vec3 } = {}
+		for i, s in sess.arena.battleStarts do
+			starts[i] = s.pos
+		end
+		local start = sess.arena.battleStarts[BattleSpawn.farthestStart(starts, others)]
+		rawPos, yaw = start.pos, start.yaw
+	end
+	return ArenaSession.resolveSafeSpawnPos(rawPos, query, kartHeight), yaw
 end
 
 -- Teleport a kart (World::moveKartTo + SoccerWorld::resetKartsToSelfGoals): pose, zero velocity, clear animations.

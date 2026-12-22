@@ -1210,6 +1210,7 @@ def _export_spm_submeshes(
                 span_uvs = tile_rbx.uv1 if (chunk_number or was_tiled) else sub.uv1
                 us, vs = [uv[0] for uv in span_uvs], [uv[1] for uv in span_uvs]
                 entry["uv_span"] = [round(max(us) - min(us), 4), round(max(vs) - min(vs), 4)]
+                entry["sheet_cover"] = round(sheet_cover(tile_rbx.positions_studs, tile_rbx.indices_rbx), 3)
             if opaque_uvs:
                 entry["opaque_uvs"] = True  # never samples a non-opaque texel: not a cutout (addon_sync)
             if uniform_rgb is not None:
@@ -1222,6 +1223,23 @@ def _export_spm_submeshes(
                 entry["vertex_color_tint"] = tint_rgb
             results.append(entry)
     return results
+
+
+def sheet_cover(positions: Sequence[Vec3], indices: Sequence[int]) -> float:
+    """Triangle area over the area of the two longest bounding-box sides: about 1 (or 2, both faces) for a filled sheet,
+    near 0 for small pieces scattered through a large box."""
+    if not positions:
+        return 0.0
+    sides = sorted(max(p[a] for p in positions) - min(p[a] for p in positions) for a in range(3))
+    box = sides[1] * sides[2]
+    if box <= 0.0:
+        return 0.0
+    area = 0.0
+    for k in range(0, len(indices) - 2, 3):
+        a, b, c = (positions[i] for i in indices[k : k + 3])
+        u, v = _sub(b, a), _sub(c, a)
+        area += 0.5 * math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+    return area / box
 
 
 def _parse_vec3_attr(raw: str, default: tuple[float, float, float]) -> tuple[float, float, float]:
@@ -2124,6 +2142,9 @@ def _chunk_submesh_per_material(
     return chunks
 
 
+NO_ROUTE_CELL_STUDS = 2.5  # collision cell of a track with neither quads.xml nor navmesh.xml (divergences.md)
+
+
 def build_track_collision_chunks(
     track_dir: Path,
     profile: Optional[TrackProfile] = None,
@@ -2146,6 +2167,12 @@ def build_track_collision_chunks(
     library_root = assets_root / "library" if assets_root is not None else None
     scene = resolve_scene(track_dir, scene_root, library_root, profile.ignored_libraries)
     mats = load_material_flags(track_dir, assets_root, sorted(scene.library_children))
+    rules = profile.chunk_rules
+    if not all_quad_centers:
+        # An arena with no driveline and no navmesh: a kart can be anywhere, so nothing is "far from the road". With
+        # the far cells (80 studs) the-plains' curved fence was a few chunks whose hulls covered 3,300 studs of grass.
+        cell = NO_ROUTE_CELL_STUDS
+        rules = dataclasses.replace(rules, zone_default=(cell, rules.zone_default[1], cell, rules.zone_default[3]))
     col_subs = collision_submeshes(track_dir, scene_root, profile, assets_root)
     road_grid = _build_road_grid(col_subs, mats) if profile.chunk_rules.excise_buried_slowdown else None
     chunks: list[dict[str, Any]] = []
@@ -2174,7 +2201,7 @@ def build_track_collision_chunks(
             sub_rbx,
             material,
             all_quad_centers,
-            profile.chunk_rules,
+            rules,
             is_slowdown=is_slowdown,
         )
         if gate_name:
