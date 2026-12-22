@@ -79,7 +79,7 @@ Things may still be buggy, more playtesting is needed, and **contributors are we
 
 To build and verify the complete place file from a fresh clone:
 
-1. **Rokit toolchain** (`rokit.toml`): `rojo 7.7.1`, `wally 0.3.2`, `stylua 2.6.0`, `selene 0.32.0`, `luau-lsp 1.70.1`, `lune 0.11.1`.
+1. **Rokit toolchain** (`rokit.toml`): `rojo 7.8.1`, `wally 0.3.2`, `stylua 2.6.0`, `selene 0.32.0`, `luau-lsp 1.70.1`, `lune 0.11.1`.
 2. **Roblox Luau type definitions** (`types/globalTypes.d.luau`, checked into the repo from `https://luau-lsp.pages.dev/type-definitions/globalTypes.None.d.luau`). Required for `luau-lsp analyze`; a missing definitions file is a hard verification failure.
 3. **Python 3.10+** (standard library only — runs `tools/stk2rbx`).
 4. **SVN** (or `python -m tools.stk2rbx fetch` over HTTPS) + out-of-repo checkouts:
