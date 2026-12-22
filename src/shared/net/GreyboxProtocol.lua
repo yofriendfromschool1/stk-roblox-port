@@ -903,7 +903,8 @@ function GreyboxProtocol.packSnapshot(
 	buffer.writeu8(buf, off + 3, clampU8(ns.heldPowerup or 0))
 	buffer.writeu8(buf, off + 4, clampU8(ns.heldPowerupCount or 0))
 	buffer.writeu8(buf, off + 5, clampU8(ns.attachmentType or 0))
-	buffer.writeu8(buf, off + 6, clampU8(ns.stuckTicks or 0))
+	-- Low 7 bits stuckTicks (capped at 60 by the solver), top bit "airborne".
+	buffer.writeu8(buf, off + 6, math.min(clampU8(ns.stuckTicks or 0), 127) + (if ns.airborne then 128 else 0))
 	off += 7
 
 	-- 12 i16 tick counters (24 B)
@@ -1310,7 +1311,9 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 	local heldPowerup = buffer.readu8(buf, off + 3)
 	local heldPowerupCount = buffer.readu8(buf, off + 4)
 	local attachmentType = buffer.readu8(buf, off + 5)
-	local stuckTicks = buffer.readu8(buf, off + 6)
+	local stuckByte = buffer.readu8(buf, off + 6)
+	local stuckTicks = stuckByte % 128
+	local airborne = stuckByte >= 128
 	off += 7
 
 	local brakeTicks = buffer.readi16(buf, off)
@@ -1892,6 +1895,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 		timedRotationRate = timedRotationRate,
 		bounceBackTicks = bounceBackTicks,
 		stuckTicks = stuckTicks,
+		airborne = airborne,
 		terrainFraction = terrainFraction,
 		terrainTargetFraction = terrainTargetFraction,
 		terrainFadeTicks = terrainFadeTicks,

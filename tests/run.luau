@@ -23,6 +23,8 @@ local suites = {
 	{ name = "VividVacuumAI", tests = require("./VividVacuumAI.spec") },
 	{ name = "FixedStep", tests = require("./FixedStep.spec") },
 	{ name = "KartSolver", tests = require("./KartSolver.spec") },
+	{ name = "WallFall", tests = require("./WallFall.spec") },
+	{ name = "ResultsKartIcons", tests = require("./ResultsKartIcons.spec") },
 	{ name = "KartVisualMath", tests = require("./KartVisualMath.spec") },
 	{ name = "KartAnimMath", tests = require("./KartAnimMath.spec") },
 	{ name = "KartSkeletonMath", tests = require("./KartSkeletonMath.spec") },

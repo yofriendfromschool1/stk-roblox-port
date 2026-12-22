@@ -418,6 +418,22 @@ KartTuning.collision = {
 	-- along the ground normal in steps of this size, up to maxSteps, instead of freezing the kart (see stuck guard).
 	stuckLiftStepM = 0.03,
 	stuckLiftMaxSteps = 8,
+	-- OpenKart-only (docs/divergences.md): Blockcast and the overlap query disagree at grazing range, so an airborne kart
+	-- can overlap a wall that no sweep or probe reports. The blocking normal is then re-swept from this far behind the
+	-- last free pose, and the kart is pushed out sideways in stuckLift steps with its fall speed kept.
+	airSweepBackoffM = 0.15,
+	-- OpenKart-only (docs/divergences.md): wheel rays alone hold the kart only on a surface that faces the sky
+	-- (normal.y above this, ~78 deg) or, on `has-gravity` materials, the kart's underside (drivableNormalMinY).
+	-- btKart accepts any ray hit (btKart.cpp:L283-L299), where a graze along a wall gripped the kart to it.
+	wheelSupportMinNormalY = 0.2,
+	-- OpenKart-only (docs/divergences.md): a `has-gravity` wall (|normal.y| <= drivableNormalMinY) holds only a kart that
+	-- is driving on it. Below this speed it lets go and falls. The value is the speed under which STK calls a kart rolled
+	-- past 60 deg undrivable and rescues it (src/karts/kart.cpp:L1609-L1614), which upstream skips on `has-gravity`.
+	wallHoldMinSpeed = 3.0, -- m/s
+	-- OpenKart-only (docs/divergences.md): a kart resting on the rim of its chassis box (no wheel down, nothing under its
+	-- middle) is pushed off at this speed. Bullet's rigid body tips off such a ledge; this solver's box does not.
+	tipOffSpeed = 1.0, -- m/s, away from the contact
+	tipOffProbeM = 0.1, -- m below the box within which something under the middle counts as support
 	-- OpenKart-only (docs/divergences.md): an airborne chassis embedded in a wall or ceiling whose "last safe" pose is embedded
 	-- too (rolled off a tube wall, caught between two prisms) is pushed out along the shortest of the world / chassis axes in
 	-- steps of this size, up to maxSteps (~2 m), instead of being pinned with its fall cancelled. Bullet's contact solver

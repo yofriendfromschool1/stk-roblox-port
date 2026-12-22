@@ -12,6 +12,7 @@ local AddonCatalog = require(Shared.addons.AddonCatalog)
 local AddonCatalogFallback = require(Shared.addons.AddonCatalogFallback)
 local AddonPreload = require(Shared.addons.AddonPreload)
 local AddonRegistry = require(Shared.addons.AddonRegistry)
+local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 local ArenaData = require(Shared.track.ArenaData)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
@@ -141,6 +142,7 @@ local function applyRuntime(payload: any)
 		streamed[entry.id] = true
 		AddonRegistry.registerTrack(entry, tonumber(payload.trackData.defaultLaps) or 3)
 	elseif payload.kind == "kart" and type(payload.kartData) == "table" then
+		SkinIconResolver.rememberAddonKartIcons({ entry })
 		AddonRegistry.registerKart(
 			entry,
 			tostring(payload.kartData.kartType),
@@ -201,6 +203,7 @@ function AddonClient.refresh(forceLive: boolean?): boolean
 	end
 	state.live = res.live == true
 	state.loaded = true
+	SkinIconResolver.rememberAddonKartIcons(state.catalog.addons)
 	syncRegistry()
 	notify()
 	task.defer(preloadInstalledIcons)

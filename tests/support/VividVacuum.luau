@@ -151,8 +151,13 @@ local function gradient(x: number, z: number, y: number): Math3D.Vec3
 	local function h(px: number, pz: number): number
 		return VividVacuum.heightAt(px, pz) or y
 	end
-	local dx = (h(x + 0.25, z) - h(x - 0.25, z)) / 0.5
-	local dz = (h(x, z + 0.25) - h(x, z - 0.25)) / 0.5
+	-- The gentler of the two sides on each axis: a flat top beside a drop still faces up (a ray cannot hit the side
+	-- face of a ledge from above), while a real slope reads the same from both.
+	local function gentler(a: number, b: number): number
+		return if math.abs(a) < math.abs(b) then a else b
+	end
+	local dx = gentler((h(x + 0.25, z) - y) / 0.25, (y - h(x - 0.25, z)) / 0.25)
+	local dz = gentler((h(x, z + 0.25) - y) / 0.25, (y - h(x, z - 0.25)) / 0.25)
 	return Math3D.normalize({ x = -dx, y = 1, z = -dz }, { x = 0, y = 1, z = 0 })
 end
 

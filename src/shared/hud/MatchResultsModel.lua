@@ -127,7 +127,8 @@ local function collectAllIds(a: { [string]: any }): { string }
 			add(tostring(sid))
 		end
 	end
-	if type(a.names) == "table" then
+	-- `names` also labels people who have left (their goals stay listed); it only makes a roster without `ids`.
+	if type(a.ids) ~= "table" and type(a.names) == "table" then
 		for sid in a.names do
 			add(tostring(sid))
 		end

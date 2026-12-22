@@ -4,6 +4,7 @@
 -- ported from src/guiengine/skin.cpp:L3129-L3163 (Skin::getThemedIcon, STK 1.5)
 -- Routes powerup, menu, HUD highlight, and kart portrait icons through the active skin ("Classic" | "Cartoon").
 
+local AddonCatalog = require("../addons/AddonCatalog")
 local CatalogData = require("./CatalogData")
 local ItemTuning = require("../ItemTuning")
 local MenuIcons = require("./MenuIcons")
@@ -248,6 +249,10 @@ for _, kEntry in ipairs(CatalogData.karts) do
 	table.insert(MISSING_CARTOON_KART_PORTRAITS, kEntry.id)
 end
 
+-- Add-on kart thumbnails by id, from the catalog: another player's add-on kart shows its icon even when this client has
+-- not installed it (AddonRegistry drops such karts from CatalogData on its next sync).
+local CATALOG_KART_ICONS: { [string]: string } = {}
+
 local MISSING_CARTOON_GAUGES: { string } = {
 	"speedback.png",
 	"speedfore.png",
@@ -309,6 +314,14 @@ function SkinIconResolver.getMenuIcon(key: string, skin: SettingsSchema.SkinName
 	return CLASSIC_MENU_ICONS[key] or ""
 end
 
+function SkinIconResolver.rememberAddonKartIcons(entries: { AddonCatalog.AddonEntry })
+	for _, entry in entries do
+		if entry.type == "kart" and entry.iconAssetId ~= "" then
+			CATALOG_KART_ICONS[entry.id] = "rbxassetid://" .. entry.iconAssetId
+		end
+	end
+end
+
 -- Per STK 1.5 kart_properties.cpp:L321, L342 + data/skins/cartoon/data/:
 -- STK 1.5 Cartoon skin ships no data/karts/ portrait overrides, so getThemedIcon falls back to canonical kart icons.
 function SkinIconResolver.getKartIcon(kartId: string?, _skin: SettingsSchema.SkinName?): string
@@ -322,6 +335,9 @@ function SkinIconResolver.getKartIcon(kartId: string?, _skin: SettingsSchema.Ski
 			if kart.id == kartId and kart.iconId ~= "" then
 				return kart.iconId
 			end
+		end
+		if CATALOG_KART_ICONS[kartId] ~= nil then
+			return CATALOG_KART_ICONS[kartId]
 		end
 	end
 	return KART_ICON_BY_ID["tux"] or MenuIcons.TuxIcon

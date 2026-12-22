@@ -1462,7 +1462,8 @@ function GreyboxKartServer.start()
 			table.insert(modeRacers, sid)
 			table.insert(modeHumans, sid)
 			modeNames[sid] = entry.player.Name
-			modeKartIds[sid] = entry.state.profile.kartId
+			-- The kart they are about to be seated in; entry.state still holds the previous race's here.
+			modeKartIds[sid] = if fromLobby == true then lobbyKartFor(entry.player) else profile.kartId
 		end
 		local eggPositions: { { number } }? = nil
 		local eggSetName: string? = nil
@@ -1764,7 +1765,7 @@ function GreyboxKartServer.start()
 				ArenaSession.placeKart(aiState, pos, yaw, worldQuery)
 				aiState.team = teams[sid]
 				initRaceProgress(aiState, aiState.pos, yaw)
-				modeNames[sid] = modeAiName(aiProf.kartId)
+				ModeDirector.labelRacer(modeDirector, sid, modeAiName(aiProf.kartId), aiProf.kartId)
 				table.insert(extraAIs, {
 					id = -100 - i,
 					sid = sid,

@@ -226,6 +226,7 @@ export type NetState = {
 	timedRotationRate: number,
 	bounceBackTicks: number,
 	stuckTicks: number?,
+	airborne: boolean?, -- no wheel in contact: replay must release wall-only hits as the server did
 	terrainFraction: number,
 	terrainTargetFraction: number,
 	terrainFadeTicks: number,
@@ -530,6 +531,7 @@ function KartSolver.captureNetState(
 		timedRotationRate = state.timedRotationRate,
 		bounceBackTicks = state.bounceBackTicks,
 		stuckTicks = state.stuckTicks,
+		airborne = state.numWheelsOnGround == 0,
 		terrainFraction = if terrain then terrain.currentFraction else 1.0,
 		terrainTargetFraction = if terrain then terrain.targetFraction else 1.0,
 		terrainFadeTicks = if terrain then terrain.fadeInTicks else 0,
@@ -605,6 +607,11 @@ function KartSolver.applyNetState(
 	state.lastSafePos = { x = snap.pos[1], y = snap.pos[2], z = snap.pos[3] }
 	state.lastSafeRot = { w = snap.rot[1], x = snap.rot[2], y = snap.rot[3], z = snap.rot[4] }
 	state.stuckTicks = snap.stuckTicks or 0
+	if snap.airborne == true then
+		state.numWheelsOnGround = 0
+	elseif snap.airborne == false and state.numWheelsOnGround == 0 then
+		state.numWheelsOnGround = 4
+	end
 	state.steer = snap.steer
 	state.latchedSkidControl = snap.latchedSkidControl
 	state.brakeTicks = snap.brakeTicks
@@ -1608,6 +1615,42 @@ local function velocityAtRelPos(state: KartState, relPosWS: Vec3): Vec3
 end
 
 -- Single wheel raycast with 0.95x inward seam-snag fallback (src/physics/btKart.cpp:L225-L359)
+-- Whether a wheel ray hit can hold the kart (ground it and, on `has-gravity`, turn gravity). Walls cannot: see
+-- KartTuning.collision.wheelSupportMinNormalY. A `has-gravity` pipe or loop is ground at any angle the kart faces it,
+-- except that its walls need the kart to be moving (wallHoldMinSpeed); its ceilings keep holding, as on upside-down
+-- tracks.
+function KartSolver.isWheelSupport(rot: Quat, normal: Vec3, materialName: string?, speed: number): boolean
+	local colCfg = KartTuning.collision
+	if not SurfaceMaterials.get(materialName).hasGravity then
+		return normal.y > colCfg.wheelSupportMinNormalY
+	end
+	if normal.y > colCfg.drivableNormalMinY then
+		return true
+	end
+	if math.abs(normal.y) <= colCfg.drivableNormalMinY and speed < colCfg.wallHoldMinSpeed then
+		return false
+	end
+	local _, up, _ = Math3D.quatBasis(rot)
+	return Math3D.dot(normal, up) > colCfg.drivableNormalMinY
+end
+
+local function clearWheelContact(wheel: WheelState, hpWS: Vec3, wheelDirWS: Vec3, rayLen: number)
+	local susp = KartTuning.suspension
+	wheel.isInContact = false
+	wheel.normalHoldTicks = 0
+	wheel.suspensionLength = susp.rest
+	wheel.rawHitDistance = susp.rest
+	wheel.compressionRatio = 0.0
+	wheel.suspensionRelVel = 0.0
+	wheel.contactNormalWS = Math3D.scale(wheelDirWS, -1.0)
+	wheel.contactPointWS = Math3D.add(hpWS, Math3D.scale(wheelDirWS, rayLen))
+	wheel.clippedInvContactDot = 1.0
+	wheel.highTireAdhesion = false
+	wheel.surfaceGrip = 1.0
+	wheel.slopeGripMinDot = nil
+	wheel.materialName = "default"
+end
+
 local function raycastWheel(
 	state: KartState,
 	wheelIndex: number,
@@ -1696,20 +1739,36 @@ local function raycastWheel(
 		return true
 	end
 
-	wheel.isInContact = false
-	wheel.normalHoldTicks = 0
-	wheel.suspensionLength = susp.rest
-	wheel.rawHitDistance = susp.rest
-	wheel.compressionRatio = 0.0
-	wheel.suspensionRelVel = 0.0
-	wheel.contactNormalWS = Math3D.scale(wheelDirWS, -1.0)
-	wheel.contactPointWS = Math3D.add(hpWS, Math3D.scale(wheelDirWS, rayLen))
-	wheel.clippedInvContactDot = 1.0
-	wheel.highTireAdhesion = false
-	wheel.surfaceGrip = 1.0
-	wheel.slopeGripMinDot = nil
-	wheel.materialName = "default"
+	clearWheelContact(wheel, hpWS, wheelDirWS, rayLen)
 	return false
+end
+
+-- A wall alone never catches a kart. When no wheel is on a surface that can hold it (KartSolver.isWheelSupport), every
+-- wheel is released if the kart was airborne, so a fall past a wall neither grips it nor turns gravity towards it, or
+-- if any hit is `has-gravity`, so a stopped kart lets go of a pipe wall. A kart already standing keeps its plain-wall
+-- hits (tipped against a step, it drives off them as btKart would). Returns the number of wheels left in contact.
+local function releaseWallOnlyContacts(state: KartState, wheelDirWS: Vec3, numGrounded: number): number
+	local speed = Math3D.len(state.linVel)
+	local turnsGravity = false
+	for _, wheel in state.wheels do
+		if wheel.isInContact then
+			if KartSolver.isWheelSupport(state.rot, wheel.contactNormalWS, wheel.materialName, speed) then
+				return numGrounded
+			end
+			turnsGravity = turnsGravity or SurfaceMaterials.get(wheel.materialName).hasGravity
+		end
+	end
+	if state.numWheelsOnGround > 0 and not turnsGravity then
+		return numGrounded
+	end
+	local susp = KartTuning.suspension
+	local rayLen = susp.rest + susp.travel + susp.rayExtraLength
+	for _, wheel in state.wheels do
+		if wheel.isInContact then
+			clearWheelContact(wheel, wheel.hardPointWS, wheelDirWS, rayLen)
+		end
+	end
+	return 0
 end
 
 -- Steep-slope wheel adhesion (src/karts/kart.cpp:L2906-L2958)
@@ -2037,6 +2096,98 @@ local function escapeEmbeddedChassis(state: KartState, worldQuery: WorldQuery, h
 	return false
 end
 
+-- An airborne chassis whose new pose overlaps geometry: find a free pose beside it and lose only the into-surface
+-- speed, so gravity keeps acting (Bullet applies a normal contact impulse only; docs/divergences.md). Returns false when
+-- no sideways pose within the stuckLift range is free.
+local function deflectAirborneChassis(state: KartState, worldQuery: WorldQuery, halfExtents: Vec3): boolean
+	local overlapFn = worldQuery.checkChassisOverlap
+	if overlapFn == nil then
+		return false
+	end
+	local colCfg = KartTuning.collision
+	local blocked = state.pos
+	local rot = state.lastSafeRot
+	local function free(pos: Vec3): boolean
+		return not overlapFn(computeBoxCenter(pos, rot, halfExtents), rot, halfExtents)
+	end
+	-- The turn alone was in the way: keep the translation and the velocity.
+	if free(blocked) then
+		state.rot = { w = rot.w, x = rot.x, y = rot.y, z = rot.z }
+		state.angVel = { x = 0, y = 0, z = 0 }
+		return true
+	end
+
+	-- Surface normal, swept from behind the last free pose so the sweep does not start inside the contact tolerance.
+	local normal: Vec3? = nil
+	local delta = Math3D.sub(blocked, state.lastSafePos)
+	local dist = Math3D.len(delta)
+	if worldQuery.sweepChassis ~= nil and dist > 1e-6 then
+		local back = Math3D.scale(delta, colCfg.airSweepBackoffM / dist)
+		local hit = worldQuery.sweepChassis(
+			computeBoxCenter(Math3D.sub(state.lastSafePos, back), rot, halfExtents),
+			rot,
+			halfExtents,
+			Math3D.add(delta, back)
+		)
+		if hit ~= nil and not SurfaceMaterials.get(hit.materialName).ignore then
+			normal = Math3D.normalize(hit.normal, { x = 0, y = 1, z = 0 })
+		end
+	end
+
+	local right, _, fwd = Math3D.quatBasis(rot)
+	local side = Math3D.normalize({ x = right.x, y = 0, z = right.z }, { x = 1, y = 0, z = 0 })
+	local ahead = Math3D.normalize({ x = fwd.x, y = 0, z = fwd.z }, { x = 0, y = 0, z = 1 })
+	local dirs: { Vec3 } = {
+		side,
+		Math3D.scale(side, -1.0),
+		ahead,
+		Math3D.scale(ahead, -1.0),
+		Math3D.normalize(Math3D.add(side, ahead), side),
+		Math3D.normalize(Math3D.sub(side, ahead), side),
+		Math3D.normalize(Math3D.sub(ahead, side), side),
+		Math3D.scale(Math3D.normalize(Math3D.add(side, ahead), side), -1.0),
+	}
+	if normal ~= nil then
+		table.insert(dirs, 1, normal)
+	end
+	for i = 1, colCfg.stuckLiftMaxSteps do
+		for _, dir in dirs do
+			local moved = Math3D.add(blocked, Math3D.scale(dir, colCfg.stuckLiftStepM * i))
+			if free(moved) then
+				-- The real surface normal when the sweep found one; otherwise the way out stands in for it.
+				local n = normal or dir
+				local vn = Math3D.dot(state.linVel, n)
+				if vn < 0.0 then
+					state.linVel = Math3D.sub(state.linVel, Math3D.scale(n, vn))
+				end
+				state.pos = moved
+				state.rot = { w = rot.w, x = rot.x, y = rot.y, z = rot.z }
+				state.angVel = { x = 0, y = 0, z = 0 }
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- A kart held up only by the rim of its box slides off the side its middle hangs over (KartTuning.collision.tipOff*).
+local function tipOffLedge(state: KartState, worldQuery: WorldQuery, halfExtents: Vec3, contact: Vec3)
+	local colCfg = KartTuning.collision
+	local center = computeBoxCenter(state.pos, state.rot, halfExtents)
+	if worldQuery.raycast(center, { x = 0, y = -1, z = 0 }, halfExtents.y + colCfg.tipOffProbeM) ~= nil then
+		return
+	end
+	local away = { x = center.x - contact.x, y = 0, z = center.z - contact.z }
+	if Math3D.lenSq(away) < 1e-6 then
+		return
+	end
+	local dir = Math3D.normalize(away, { x = 1, y = 0, z = 0 })
+	local speed = Math3D.dot(state.linVel, dir)
+	if speed < colCfg.tipOffSpeed then
+		state.linVel = Math3D.add(state.linVel, Math3D.scale(dir, colCfg.tipOffSpeed - speed))
+	end
+end
+
 local function liftOutOfSurface(state: KartState, worldQuery: WorldQuery)
 	local cfg = TrackObjectTuning.cannon
 	local origin: Vec3 = { x = state.pos.x, y = state.pos.y + cfg.LANDING_PROBE_UP_M, z = state.pos.z }
@@ -2125,6 +2276,9 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 		if hit then
 			numGrounded += 1
 		end
+	end
+	if numGrounded > 0 then
+		numGrounded = releaseWallOnlyContacts(state, wheelDirWS, numGrounded)
 	end
 	state.numWheelsOnGround = numGrounded
 	state.isOnGround = (numGrounded == 4)
@@ -2750,6 +2904,9 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 				local restitution = if noBounce then 0.0 else evalWallRestitution(state.speed)
 				state.linVel = Math3D.sub(state.linVel, Math3D.scale(hitNormal, (1.0 + restitution) * vn))
 			end
+			if numGrounded == 0 and not isStartPhase and hitNormal.y > colCfg.drivableNormalMinY then
+				tipOffLedge(state, worldQuery, halfExtents, sweepHit.point)
+			end
 			remainingDt *= math.max(0.0, 1.0 - safeFrac)
 		end
 	else
@@ -2797,6 +2954,11 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 				dbgFlags.overlap = (worldQuery :: any).debugOverlap()
 			end
 			overlapped = not liftOutAlongNormal(state, worldQuery, halfExtents, liftNormal)
+		elseif overlapped and numGrounded == 0 then
+			overlapped = not deflectAirborneChassis(state, worldQuery, halfExtents)
+			if overlapped then
+				dbgFlags.stuck = true
+			end
 		end
 		if overlapped then
 			state.stuckTicks += 1

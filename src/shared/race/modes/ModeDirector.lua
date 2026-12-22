@@ -150,14 +150,9 @@ function ModeDirector.attachArena(d: Director, session: ArenaSession.Session?)
 	d.dirty = true
 end
 
--- A player joined a running match (live join): list them with the other human racers.
-function ModeDirector.addRacer(d: Director, id: string, name: string?, kartId: string?)
-	for _, h in d.humans do
-		if h == id then
-			return
-		end
-	end
-	table.insert(d.humans, id)
+-- The name and kart an id is listed with on the HUD and the results screens. An arena's AI ids are only known once its
+-- match is built, after `begin`; without a kart here their rows fall back to Tux.
+function ModeDirector.labelRacer(d: Director, id: string, name: string?, kartId: string?)
 	if name ~= nil then
 		d.names[id] = name
 	end
@@ -167,14 +162,24 @@ function ModeDirector.addRacer(d: Director, id: string, name: string?, kartId: s
 	d.dirty = true
 end
 
+-- A player joined a running match (live join): list them with the other human racers.
+function ModeDirector.addRacer(d: Director, id: string, name: string?, kartId: string?)
+	for _, h in d.humans do
+		if h == id then
+			return
+		end
+	end
+	table.insert(d.humans, id)
+	ModeDirector.labelRacer(d, id, name, kartId)
+end
+
 -- A player was taken out of a running match (online AFK check): drop them from the racer list and FTL.
 function ModeDirector.removeRacer(d: Director, id: string)
 	local at = table.find(d.humans, id)
 	if at ~= nil then
 		table.remove(d.humans, at)
 	end
-	d.names[id] = nil
-	d.kartIds[id] = nil
+	-- Their name and kart stay (until the next `begin`): goals they scored are still listed on the results screen.
 	if d.ftl ~= nil then
 		FollowTheLeader.removeKart(d.ftl, id)
 	end
