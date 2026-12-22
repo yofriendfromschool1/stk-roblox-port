@@ -402,3 +402,9 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 
 - The staging PR opened by `GITHUB_TOKEN` waited on workflow approval, so the weekly check now commits its report to `main`. The human gate is unchanged: only an edit to `assets/addons_allowlist.json` publishes anything.
 - New and revised add-ons are found against `docs/addon-staging-seen.json`, not the committed feed snapshot: publish runs commit the snapshot, and a second writer could make their ledger rebase conflict.
+
+## 2026-12-22: add-on arenas carry their modes in the catalog
+
+- A map can host several modes (`bizarre-darkness`: Battle, CTF, Soccer), so arena and soccer catalog entries have a `modes` list taken from the upstream `track.xml` flags. `type` stays as it was: it decides the loader, the minimap and old clients' tabs.
+- The menus need the list before a map is loaded. CTF used to ask `ArenaData`, which only exists once the Model has streamed in, so no add-on arena was ever offered.
+- An entry without `modes` behaves as before. A live DataStore entry without them keeps the bundled ones.

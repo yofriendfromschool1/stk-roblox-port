@@ -17,6 +17,7 @@ return {
 			modelAssetId = "87141595394967",
 			iconAssetId = "93249047491191",
 			description = "is an adaptation of the track \"Tall 8\" for the \"Battle/CTF\" mode",
+			modes = { "battle", "ctf" },
 			revision = 2,
 		},
 		{
@@ -28,6 +29,7 @@ return {
 			modelAssetId = "134859083586039",
 			iconAssetId = "77764697176683",
 			description = "--Standard Arena--\r\nThe battles on this artificial island are just one tourist attraction Gran Paradiso has to offer.\r\n(supports 10 players)",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -39,6 +41,7 @@ return {
 			modelAssetId = "119572292412624",
 			iconAssetId = "73207671928037",
 			description = "",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -50,6 +53,7 @@ return {
 			modelAssetId = "99843654375535",
 			iconAssetId = "96040697713331",
 			description = "Desert portal from Lap Catch, scaled by 0.8, includes 16 starting positions",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -61,6 +65,7 @@ return {
 			modelAssetId = "106877445176289",
 			iconAssetId = "100678511227204",
 			description = "--Standard Arena--\r\nIt was quite hard to find a suitable soundtrack for this one…\r\n(supports 9 players)",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -72,6 +77,7 @@ return {
 			modelAssetId = "88697752056196",
 			iconAssetId = "79787897057131",
 			description = "Track: Champs Castle Ported By (STKCheesebrother)  in STK.",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -83,6 +89,7 @@ return {
 			modelAssetId = "95468561614389",
 			iconAssetId = "138752860475470",
 			description = "Electric portal from Lap Catch, scaled by 0.75, includes CTF",
+			modes = { "battle", "ctf" },
 			revision = 2,
 		},
 		{
@@ -94,6 +101,7 @@ return {
 			modelAssetId = "109988279856265",
 			iconAssetId = "108156868625942",
 			description = "Plains portal from Lap Catch, includes 16 starting positions, scaled by 0.9",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -105,6 +113,7 @@ return {
 			modelAssetId = "130340604030563",
 			iconAssetId = "102473325783183",
 			description = "Crazy battle arena with ramps, bridges, slides and secret places. Explore every corner, find the hidden rooms and battle up to 8 players!",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -116,6 +125,7 @@ return {
 			modelAssetId = "110604531242316",
 			iconAssetId = "81860564161695",
 			description = "Hills portal from Lap Catch, scaled by 0.9, includes 16 starting positions",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -127,6 +137,7 @@ return {
 			modelAssetId = "107972310584165",
 			iconAssetId = "83540143321351",
 			description = "Arena for FFA and CTF",
+			modes = { "battle", "ctf" },
 			revision = 1,
 		},
 		{
@@ -138,6 +149,7 @@ return {
 			modelAssetId = "107078206813396",
 			iconAssetId = "115260540241662",
 			description = "",
+			modes = { "battle", "ctf" },
 			revision = 1,
 		},
 		{
@@ -149,6 +161,7 @@ return {
 			modelAssetId = "72147346120894",
 			iconAssetId = "76885696833739",
 			description = "Lava portal from Lap Catch. Scaled by 0.9",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -160,6 +173,7 @@ return {
 			modelAssetId = "124073685660783",
 			iconAssetId = "80560704697145",
 			description = "Arenas: Mall Ported By (STKSarkian) in STK 0.9.1",
+			modes = { "battle" },
 			revision = 2,
 		},
 		{
@@ -171,6 +185,7 @@ return {
 			modelAssetId = "72784529003343",
 			iconAssetId = "134239446730003",
 			description = "A small, enclosed arena with two arches and a zany atmosphere!",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -182,6 +197,7 @@ return {
 			modelAssetId = "129588290061261",
 			iconAssetId = "127196821477476",
 			description = "",
+			modes = { "battle", "ctf" },
 			revision = 1,
 		},
 		{
@@ -193,6 +209,7 @@ return {
 			modelAssetId = "139016747342645",
 			iconAssetId = "127151485422084",
 			description = "Rock portal from Lap Catch, scaled by 0.75, includes 16 starting positions",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -204,6 +221,7 @@ return {
 			modelAssetId = "116016072008929",
 			iconAssetId = "88794740497501",
 			description = "City portal from Lap Catch, includes 13 starting positions",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -215,6 +233,7 @@ return {
 			modelAssetId = "85154157984195",
 			iconAssetId = "134799753933293",
 			description = "A vertical arena, reach the roof using the pipes. Works with FFA and CTF",
+			modes = { "battle", "ctf" },
 			revision = 1,
 		},
 		{
@@ -226,6 +245,7 @@ return {
 			modelAssetId = "90301150474966",
 			iconAssetId = "96659642569086",
 			description = "Snow portal from Lap Catch, scaled by 0.9, includes 16 starting positions",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -237,6 +257,7 @@ return {
 			modelAssetId = "124531982693084",
 			iconAssetId = "124332076870267",
 			description = "Beach portal from Lap Catch, scaled by 0.75, includes 16 starting positions",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -248,6 +269,7 @@ return {
 			modelAssetId = "76084153301493",
 			iconAssetId = "77500745010699",
 			description = "",
+			modes = { "battle" },
 			revision = 1,
 		},
 		{
@@ -1172,6 +1194,7 @@ return {
 			modelAssetId = "128450719771893",
 			iconAssetId = "119338961323263",
 			description = "Thanato Project Soccer Field",
+			modes = { "soccer" },
 			revision = 2,
 		},
 		{
@@ -1183,6 +1206,7 @@ return {
 			modelAssetId = "116854637457573",
 			iconAssetId = "100386323375496",
 			description = "puck field, enjoy",
+			modes = { "soccer" },
 			revision = 5,
 		},
 		{
@@ -1194,6 +1218,7 @@ return {
 			modelAssetId = "74329387638363",
 			iconAssetId = "91570224962071",
 			description = "Soccer field with a slippery puck and two handles",
+			modes = { "soccer" },
 			revision = 6,
 		},
 		{
@@ -1205,6 +1230,7 @@ return {
 			modelAssetId = "122756554878636",
 			iconAssetId = "109750064757874",
 			description = "",
+			modes = { "soccer" },
 			revision = 5,
 		},
 		{
@@ -1216,6 +1242,7 @@ return {
 			modelAssetId = "73899478338856",
 			iconAssetId = "83156779528375",
 			description = "Upscaled version of Icy Field from the Rocker servers",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1227,6 +1254,7 @@ return {
 			modelAssetId = "77343257449629",
 			iconAssetId = "88483455951502",
 			description = "Animation correction and animation loop, minor adjustments, start position fixed",
+			modes = { "ctf", "soccer" },
 			revision = 5,
 		},
 		{
@@ -1238,6 +1266,7 @@ return {
 			modelAssetId = "82849449821490",
 			iconAssetId = "126320593612643",
 			description = "",
+			modes = { "battle", "ctf", "soccer" },
 			revision = 2,
 		},
 		{
@@ -1249,6 +1278,7 @@ return {
 			modelAssetId = "88520119871548",
 			iconAssetId = "92202073083624",
 			description = "\"Calm valley\" my fisrt soccer arena,i hope you will like it :D",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1260,6 +1290,7 @@ return {
 			modelAssetId = "85756029961284",
 			iconAssetId = "78991350122550",
 			description = "Puck nerf because E-Zone also got nerfed.",
+			modes = { "soccer" },
 			revision = 2,
 		},
 		{
@@ -1271,6 +1302,7 @@ return {
 			modelAssetId = "76618798507788",
 			iconAssetId = "86600337092400",
 			description = "Puck field with some bouncy fans",
+			modes = { "soccer" },
 			revision = 4,
 		},
 		{
@@ -1282,6 +1314,7 @@ return {
 			modelAssetId = "100127747348957",
 			iconAssetId = "113904335568216",
 			description = "soccer field in a forest 🍃",
+			modes = { "soccer" },
 			revision = 5,
 		},
 		{
@@ -1293,6 +1326,7 @@ return {
 			modelAssetId = "93939494559783",
 			iconAssetId = "98681403761803",
 			description = "Soccer Field located on a hilltop 🍂",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1304,6 +1338,7 @@ return {
 			modelAssetId = "84120060254263",
 			iconAssetId = "112985541514068",
 			description = "the biggest puck field ever (no, Antarticy isn't real)",
+			modes = { "soccer" },
 			revision = 2,
 		},
 		{
@@ -1315,6 +1350,7 @@ return {
 			modelAssetId = "113053802119028",
 			iconAssetId = "113217277636102",
 			description = "",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1326,6 +1362,7 @@ return {
 			modelAssetId = "131552131351016",
 			iconAssetId = "118988850858629",
 			description = "Small enclosed soccer field.\r\nReupload of my first addon",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1337,6 +1374,7 @@ return {
 			modelAssetId = "114128808255539",
 			iconAssetId = "98074267836861",
 			description = "A Soccer Field in an Island. Hope you'd like it!",
+			modes = { "soccer" },
 			revision = 5,
 		},
 		{
@@ -1348,6 +1386,7 @@ return {
 			modelAssetId = "71132028965483",
 			iconAssetId = "115108109643947",
 			description = "a soccer field in the middle of the jungle 🍃",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1359,6 +1398,7 @@ return {
 			modelAssetId = "114137159649803",
 			iconAssetId = "131177993755829",
 			description = "Corner kicks!\r\nBlue attacks, Red defends.\r\n\r\n(Some add-on karts have small hitboxes and won't work well)",
+			modes = { "soccer" },
 			revision = 2,
 		},
 		{
@@ -1370,6 +1410,7 @@ return {
 			modelAssetId = "137592518674659",
 			iconAssetId = "82981879530410",
 			description = "A normal soccer field, but the puck is 6 times bigger",
+			modes = { "soccer" },
 			revision = 2,
 		},
 		{
@@ -1381,6 +1422,7 @@ return {
 			modelAssetId = "78746440597086",
 			iconAssetId = "121522035847856",
 			description = "An older version of Oasis from 2019.",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1392,6 +1434,7 @@ return {
 			modelAssetId = "110748666942908",
 			iconAssetId = "126341705741869",
 			description = "",
+			modes = { "soccer" },
 			revision = 4,
 		},
 		{
@@ -1403,6 +1446,7 @@ return {
 			modelAssetId = "132694630099014",
 			iconAssetId = "114817027547854",
 			description = "",
+			modes = { "soccer" },
 			revision = 3,
 		},
 		{
@@ -1414,6 +1458,7 @@ return {
 			modelAssetId = "88997891739971",
 			iconAssetId = "93334657958788",
 			description = "the smallest field of the game",
+			modes = { "soccer" },
 			revision = 1,
 		},
 		{
@@ -1425,6 +1470,7 @@ return {
 			modelAssetId = "77995159992375",
 			iconAssetId = "99549216428431",
 			description = "a U shaped football field & battle arena",
+			modes = { "battle", "soccer" },
 			revision = 1,
 		},
 		{
@@ -1436,6 +1482,7 @@ return {
 			modelAssetId = "111668713948601",
 			iconAssetId = "87960741305954",
 			description = "Is this a parody of Tron, or Spaceballs? The world may never know...\r\n\r\n(Soccer Arena. If everything is blurry, lower blur level to 1)",
+			modes = { "soccer" },
 			revision = 2,
 		},
 		{
@@ -1447,6 +1494,7 @@ return {
 			modelAssetId = "140138995538104",
 			iconAssetId = "119456820238536",
 			description = "A classic soccer field with wooden ramps V2: fixed invisible wall and added better image",
+			modes = { "soccer" },
 			revision = 3,
 		},
 		{
@@ -2219,5 +2267,5 @@ return {
 			description = "plastic balls.",
 			revision = 1,
 		},
-	},
+	} :: { any }, -- only arena / soccer entries have `modes`
 }

@@ -111,8 +111,11 @@ def build_arena_data(track_id: str, assets_root: Path, repo_root: Optional[Path]
             raise ValueError(f"{track_id}: soccer track needs exactly 2 goal lines, found {len(scene['goals'])}")
         if sum(1 for g in scene["goals"] if g["firstGoal"]) != 1:
             raise ValueError(f"{track_id}: exactly one goal must carry first_goal")
-    if flags["isCtf"] and len(scene["flags"]) != 2:
-        raise ValueError(f"{track_id}: CTF track needs red-flag and blue-flag")
+    if flags["isCtf"]:
+        # STK eligibility is the ctf flag alone; a flag node the scene does not have stays at the identity transform
+        # (track.cpp:L187-L188, L2002-L2017).
+        for color in ("red", "blue"):
+            scene["flags"].setdefault(color, {"pos": [0.0, 0.0, 0.0], "yawRad": 0.0})
     data: dict[str, Any] = {
         "trackId": track_id,
         "name": flags["name"],

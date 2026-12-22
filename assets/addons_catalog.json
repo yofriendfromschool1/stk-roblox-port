@@ -5,6 +5,10 @@
     {
       "id": "addon_battle_at_the_tall_8",
       "type": "arena",
+      "modes": [
+        "battle",
+        "ctf"
+      ],
       "name": "battle at the tall 8",
       "designer": "LLS",
       "license": "CC0",
@@ -16,6 +20,9 @@
     {
       "id": "addon_battle_island_redesign",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Battle Island (Redesign)",
       "designer": "qubodup & Typhon306",
       "license": "CC-BY-SA-3.0",
@@ -27,6 +34,9 @@
     {
       "id": "addon_battle_space",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Battle Space",
       "designer": "Rudy Phelippeau & arikel",
       "license": "CC0 + GPL-3.0",
@@ -38,6 +48,9 @@
     {
       "id": "addon_box_of_sand",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Box Of Sand",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -49,6 +62,9 @@
     {
       "id": "addon_cave_x_redesign",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Cave X (Redesign)",
       "designer": "MacIO, MiniBjorn, Typhon306 & ambientCG",
       "license": "CC0 + CC-BY-SA-3.0 + GPL",
@@ -60,6 +76,9 @@
     {
       "id": "addon_champs_castle",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Champs Castle",
       "designer": "CheeseBrother",
       "license": "CC-BY-SA-3.0 + CC0 + GPL",
@@ -71,6 +90,10 @@
     {
       "id": "addon_electro_station",
       "type": "arena",
+      "modes": [
+        "battle",
+        "ctf"
+      ],
       "name": "Electro Station",
       "designer": "skindoormimiz & SpiderDave",
       "license": "CC0 + CC-BY-4.0",
@@ -82,6 +105,9 @@
     {
       "id": "addon_garden_maze",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Garden Maze",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -93,6 +119,9 @@
     {
       "id": "addon_gogi_kavaro",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Gogi Kavaro",
       "designer": "Gumbek",
       "license": "CC-BY-SA-4.0",
@@ -104,6 +133,9 @@
     {
       "id": "addon_hairpin_hills",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Hairpin Hills",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -115,6 +147,10 @@
     {
       "id": "addon_igneous_flamezone",
       "type": "arena",
+      "modes": [
+        "battle",
+        "ctf"
+      ],
       "name": "Igneous Flamezone",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -126,6 +162,10 @@
     {
       "id": "addon_j_plaza",
       "type": "arena",
+      "modes": [
+        "battle",
+        "ctf"
+      ],
       "name": "J Plaza",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0 + CC-BY-3.0",
@@ -137,6 +177,9 @@
     {
       "id": "addon_lava_claws",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Lava Claws",
       "designer": "skindoormimiz",
       "license": "CC0 + CC-BY-4.0 + GPL-3.0",
@@ -148,6 +191,9 @@
     {
       "id": "addon_mall",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Mall",
       "designer": "Sarkian",
       "license": "CC-BY-SA-3.0",
@@ -159,6 +205,9 @@
     {
       "id": "addon_marcel_s_fun_house",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Marcel's Fun House",
       "designer": "Marcel Therrien",
       "license": "GPL",
@@ -170,6 +219,10 @@
     {
       "id": "addon_metal_chaos",
       "type": "arena",
+      "modes": [
+        "battle",
+        "ctf"
+      ],
       "name": "Metal Chaos",
       "designer": "skindoormimiz, Noah Cedeno & bart",
       "license": "CC0 + CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
@@ -181,6 +234,9 @@
     {
       "id": "addon_millennial_stones",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Millennial Stones",
       "designer": "skindoormimiz",
       "license": "CC0 + CC-BY-4.0",
@@ -192,6 +248,9 @@
     {
       "id": "addon_oceanic_outskirt",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Oceanic Outskirt",
       "designer": "skindoormimiz & SpiderDave",
       "license": "CC0 + CC-BY-4.0",
@@ -203,6 +262,10 @@
     {
       "id": "addon_pipe_arena",
       "type": "arena",
+      "modes": [
+        "battle",
+        "ctf"
+      ],
       "name": "Pipe Arena",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -214,6 +277,9 @@
     {
       "id": "addon_ski_dash",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Ski Dash",
       "designer": "skindoormimiz & Spring",
       "license": "CC-BY-SA-3.0 + CC-BY-4.0 + CC-BY-3.0",
@@ -225,6 +291,9 @@
     {
       "id": "addon_stukroche_bay",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "Stukroche Bay",
       "designer": "skindoormimiz & SpiderDave",
       "license": "CC0 + CC-BY-4.0",
@@ -236,6 +305,9 @@
     {
       "id": "addon_the_plains",
       "type": "arena",
+      "modes": [
+        "battle"
+      ],
       "name": "The Plains",
       "designer": "Nathan Osman",
       "license": "GPL-3.0 + CC0 + CC-BY-SA-3.0",
@@ -1160,6 +1232,9 @@
     {
       "id": "addon_thanato_soccer",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "-thanato- (Soccer)",
       "designer": "CrystalDaEevee",
       "license": "GPL",
@@ -1171,6 +1246,9 @@
     {
       "id": "addon_advanced_course",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Advanced Course",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1182,6 +1260,9 @@
     {
       "id": "addon_air_hockey",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Air Hockey",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1193,6 +1274,9 @@
     {
       "id": "addon_another_soccer_field",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Another Soccer Field",
       "designer": "Staś",
       "license": "CC-BY-SA-3.0 + CC0",
@@ -1204,6 +1288,9 @@
     {
       "id": "addon_antarticy",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Antarticy",
       "designer": "skindoormimiz (original by Jean-Manuel Clémençon & Benau)",
       "license": "CC-BY-SA-3.0",
@@ -1215,6 +1302,10 @@
     {
       "id": "addon_babyfball",
       "type": "soccer",
+      "modes": [
+        "ctf",
+        "soccer"
+      ],
       "name": "BabyFBall",
       "designer": "LLS",
       "license": "GPL + CC0",
@@ -1226,6 +1317,11 @@
     {
       "id": "addon_bizarre_darkness",
       "type": "soccer",
+      "modes": [
+        "battle",
+        "ctf",
+        "soccer"
+      ],
       "name": "Bizarre Darkness",
       "designer": "kimden",
       "license": "CC-BY-4.0",
@@ -1237,6 +1333,9 @@
     {
       "id": "addon_calm_valley",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Calm valley",
       "designer": "Matthou & DJ-Helium",
       "license": "CC0 + CC-BY-4.0",
@@ -1248,6 +1347,9 @@
     {
       "id": "addon_experimental_plane_field_4_1",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Experimental Plane - Field 4",
       "designer": "CrystalDaEevee",
       "license": "GPL",
@@ -1259,6 +1361,9 @@
     {
       "id": "addon_fan",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Fan",
       "designer": "skindoormimiz",
       "license": "CC-BY-SA-3.0 + CC-BY-4.0 + GPL-2.0",
@@ -1270,6 +1375,9 @@
     {
       "id": "addon_green_field",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Green Field",
       "designer": "404 & Onsemeliot",
       "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC0",
@@ -1281,6 +1389,9 @@
     {
       "id": "addon_hillside_soccer",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Hillside Soccer",
       "designer": "404, J. Lavallée, C. Egger, Auria & MiniBjorn",
       "license": "CC-BY-SA + GPL",
@@ -1292,6 +1403,9 @@
     {
       "id": "addon_huge",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Huge",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1303,6 +1417,9 @@
     {
       "id": "addon_igneous_playground",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Igneous Playground",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1314,6 +1431,9 @@
     {
       "id": "addon_indoor_soccer",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Indoor Soccer",
       "designer": "Dernis",
       "license": "CC-BY-SA-3.0",
@@ -1325,6 +1445,9 @@
     {
       "id": "addon_island_soccer",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Island Soccer",
       "designer": "Sridhar",
       "license": "CC-BY-SA-4.0",
@@ -1336,6 +1459,9 @@
     {
       "id": "addon_jungle_2",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Jungle",
       "designer": "404, J-M Clémençon, Benau, ZAQraven & STK",
       "license": "CC-BY-SA-4.0 + CC-BY-3.0 + GPL",
@@ -1347,6 +1473,9 @@
     {
       "id": "addon_kart_corner",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Kart Corner",
       "designer": "GumballForAPenny (and others)",
       "license": "CC-BY-SA-3.0",
@@ -1358,6 +1487,9 @@
     {
       "id": "addon_mega_puck",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Mega Puck",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1369,6 +1501,9 @@
     {
       "id": "addon_old_egypt",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Old Egypt",
       "designer": "CrystalDaEevee",
       "license": "GPL",
@@ -1380,6 +1515,9 @@
     {
       "id": "addon_stadium_spinning_top_soccer",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "stadium spinning top soccer",
       "designer": "LLS",
       "license": "GPL",
@@ -1391,6 +1529,9 @@
     {
       "id": "addon_supertournament_field",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "SuperTournament Field",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1402,6 +1543,9 @@
     {
       "id": "addon_tiny",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Tiny",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1413,6 +1557,10 @@
     {
       "id": "addon_u",
       "type": "soccer",
+      "modes": [
+        "battle",
+        "soccer"
+      ],
       "name": "U",
       "designer": "404, Texture Haven, CC0 Textures, ShareTextures",
       "license": "CC0 + CC-BY-4.0",
@@ -1424,6 +1572,9 @@
     {
       "id": "addon_vivid_vacuum",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Vivid Vacuum",
       "designer": "GumballForAPenny",
       "license": "CC-BY-SA-3.0 + CC-BY-SA-4.0 + MIT + CC-BY",
@@ -1435,6 +1586,9 @@
     {
       "id": "addon_wood_ramp_soccer_1",
       "type": "soccer",
+      "modes": [
+        "soccer"
+      ],
       "name": "Wood ramp soccer",
       "designer": "Felix.STK",
       "license": "GPL",

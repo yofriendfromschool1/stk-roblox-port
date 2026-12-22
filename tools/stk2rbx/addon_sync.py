@@ -857,6 +857,17 @@ class ConversionResult:
     sky_faces: dict[str, dict[str, str]] = field(default_factory=dict)
     icon_path: str = ""  # menu thumbnail inside the archive (track screenshot / kart icon-file), "" when none
     work_dir: str = ""
+    modes: list[str] = field(default_factory=list)  # arena / soccer only, see arena_modes
+
+
+def arena_modes(kind: str, is_arena: bool, is_ctf: bool, is_soccer: bool) -> list[str]:
+    """The arena modes an add-on map hosts. STK reads three independent track.xml flags (track.cpp:L572-L574) and
+    filters each mode's track list by its own one: FFA / 3 Strikes by ``arena``, CTF by ``ctf``, Soccer by ``soccer``
+    (server_lobby.cpp:L314-L358). A racing track or kart gets none."""
+    if kind not in ("arena", "soccer"):
+        return []
+    wanted = (("battle", is_arena or kind == "arena"), ("ctf", is_ctf), ("soccer", is_soccer))
+    return [mode for mode, on in wanted if on]
 
 
 def scrub_urls(value: Any) -> Any:
@@ -2802,6 +2813,7 @@ def _convert_track(
         res.kind = "arena"
     else:
         res.kind = "track"
+    res.modes = arena_modes(res.kind, info.is_arena, info.is_ctf, info.is_soccer)
     assets_root = repo_root.parent / "stk-assets"
     assets_arg = assets_root if assets_root.is_dir() else None
     if assets_arg is None:
@@ -3365,6 +3377,7 @@ def build_catalog(ledger: dict[str, Any]) -> dict[str, Any]:
                 {
                     "id": e["addonId"],
                     "type": e["type"],
+                    **({"modes": list(e["modes"])} if e.get("modes") else {}),
                     "name": meta.get("name") or e["addonId"],
                     "designer": meta.get("designer", ""),
                     "license": clean_feed_license(meta.get("license", "")),
@@ -3427,9 +3440,11 @@ def emit_fallback_lua(catalog: dict[str, Any]) -> str:
         lines.append("\t\t{")
         for key in ("id", "type", "name", "designer", "license", "modelAssetId", "iconAssetId", "description"):
             lines.append(f"\t\t\t{key} = {_lua_str(str(e.get(key, '')))},")
+        if e.get("modes"):
+            lines.append(f"\t\t\tmodes = {{ {', '.join(_lua_str(str(m)) for m in e['modes'])} }},")
         lines.append(f"\t\t\trevision = {int(e.get('revision', 0))},")
         lines.append("\t\t},")
-    lines += ["\t},", "}", ""]
+    lines += ["\t} :: { any }, -- only arena / soccer entries have `modes`", "}", ""]
     out = "\n".join(lines)
     check_lua_strings(out)
     return out
@@ -3917,6 +3932,7 @@ def publish(
             "addonId": a.roblox_id,
             "upstreamId": a.id,
             "type": conv.kind or a.type,
+            **({"modes": conv.modes} if conv.modes else {}),
             "revision": a.revision,
             "modelAssetId": model_id,
             "iconAssetId": icon_id,

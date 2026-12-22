@@ -127,11 +127,17 @@ local MenuFlow = {}
 -- Menu / lobby pseudo-track: the server replaces it with a playable track when the race starts.
 MenuFlow.RANDOM_TRACK_ID = "random"
 
--- Racing modes list only racing tracks; each arena mode lists only its own arena kind.
+-- Racing modes list only racing tracks; each arena mode lists only the maps that host it. STK filters CTF by the
+-- map's ctf flag alone, FFA / 3 Strikes by arena and Soccer by soccer (server_lobby.cpp:L314-L358).
 local function trackFitsRaceType(entry: CatalogData.TrackEntry, raceType: string?): boolean
 	local kind = if raceType ~= nil then ARENA_KIND[raceType] else nil
 	if kind == nil then
 		return entry.arena == nil
+	end
+	local modes = entry.modes
+	if modes ~= nil then
+		-- Add-on arenas: the catalog says it, before the map (and its ArenaData) has been loaded.
+		return table.find(modes, if raceType == "CAPTURE_THE_FLAG" then "ctf" else kind) ~= nil
 	end
 	if raceType == "CAPTURE_THE_FLAG" then
 		if entry.arena ~= nil and entry.arena ~= kind then
@@ -156,6 +162,21 @@ end
 
 function MenuFlow.arenaKind(raceType: string?): string?
 	return if raceType ~= nil then ARENA_KIND[raceType] else nil
+end
+
+local MODE_LABELS: { [string]: string } = { battle = "Battle", ctf = "CTF", soccer = "Soccer" }
+
+-- What an arena's select card calls it: every mode of a map that hosts several.
+function MenuFlow.arenaLabel(entry: CatalogData.TrackEntry): string
+	local modes = entry.modes
+	if modes ~= nil and #modes > 1 then
+		local names: { string } = {}
+		for _, mode in modes do
+			table.insert(names, MODE_LABELS[mode] or mode)
+		end
+		return table.concat(names, " / ")
+	end
+	return if entry.arena == "soccer" then "Soccer Field" else "Battle Arena"
 end
 
 -- Catalog tracks the TRACK screen / lobby may offer for a race type.

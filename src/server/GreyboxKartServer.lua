@@ -1258,7 +1258,7 @@ function GreyboxKartServer.start()
 		fastestLapTicks = -1
 		fastestLapKartId = ""
 		fastestLapHolderName = ""
-		itemWorld = ItemWorld.fromArenaSpec(activeTrack :: any, sessionConfig.raceType)
+		itemWorld = ItemWorld.forMatch(activeTrack :: any, sessionConfig.raceType, worldQuery)
 		flyableWorld = Flyable.createWorld()
 		trackObjectWorld =
 			TrackObjectWorld.create(activeTrack.trackObjects, activeTrack.reversed, sessionConfig.raceType)

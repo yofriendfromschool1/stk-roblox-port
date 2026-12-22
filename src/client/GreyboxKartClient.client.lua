@@ -493,8 +493,13 @@ local function reloadOrientedTrack(overrideTrackId: string?, overrideReverse: bo
 	HeadlightState.onTrackChanged(headlightCtrl, trackId, activeTrack.environment)
 	applyHeadlightsToAllKarts()
 	cachedWorldQuery = nil
-	localItemWorld =
-		ItemWorld.fromArenaSpec(activeTrack :: any, ClientSessionState.get().config.raceType or "NORMAL_RACE")
+	local dropModel = Workspace:FindFirstChild(TrackRegistry.ACTIVE_TRACK_MODEL_NAME)
+	localItemWorld = ItemWorld.forMatch(
+		activeTrack :: any,
+		ClientSessionState.get().config.raceType or "NORMAL_RACE",
+		-- CTF items drop onto this track's floor, never onto the one still being replaced
+		if dropModel and dropModel:GetAttribute("TrackId") == activeTrack.trackId then resolveWorldQuery() else nil
+	)
 	localFlyableWorld = Flyable.createWorld()
 	localTrackObjects = TrackObjectWorld.create(
 		activeTrack.trackObjects,
@@ -776,8 +781,12 @@ local function prepareMatchWorldForRace(cfg: any)
 		if cfg then cfg.reverse == true else nil
 	)
 	ClientArenaBall.initForTrack(activeTrack.trackId, if cfg then cfg.raceType else nil)
-	localItemWorld =
-		ItemWorld.fromArenaSpec(activeTrack :: any, if cfg and cfg.raceType then cfg.raceType else "NORMAL_RACE")
+	local dropModel = Workspace:FindFirstChild(TrackRegistry.ACTIVE_TRACK_MODEL_NAME)
+	localItemWorld = ItemWorld.forMatch(
+		activeTrack :: any,
+		if cfg and cfg.raceType then cfg.raceType else "NORMAL_RACE",
+		if dropModel and dropModel:GetAttribute("TrackId") == activeTrack.trackId then resolveWorldQuery() else nil
+	)
 	localTotalLaps = if cfg and type(cfg.laps) == "number" then cfg.laps else KartTuning.race.DEFAULT_LAPS
 	local selectedKartId = if cfg and type(cfg.kartId) == "string" then cfg.kartId else "tux"
 	local selectedDiff = if cfg and cfg.difficulty then cfg.difficulty else "intermediate"

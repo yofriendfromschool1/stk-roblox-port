@@ -10,6 +10,7 @@ local ItemTuning = require("../ItemTuning")
 local KartTuning = require("../KartTuning")
 local Math3D = require("../sim/Math3D")
 local Units = require("../Units")
+local ArenaData = require("../track/ArenaData")
 
 local ItemWorld = {}
 
@@ -171,6 +172,33 @@ function ItemWorld.fromArenaSpec(arenaData: any, modeName: string?): ItemWorldSt
 	world.numTrackItems = maxId
 	world.nextDynamicId = maxId + 1
 	return world
+end
+
+-- The items of one match. Capture the Flag places only the scene's ctf="true" items and every other mode only the
+-- rest (track.cpp:L2755-L2761). Track data carries the latter already dropped onto the floor; the CTF set comes from
+-- the arena data as authored, so it is dropped here (track.cpp:L2812-L2830: 0.1 m up, ray down; a miss keeps it).
+function ItemWorld.forMatch(trackData: any, modeName: string?, worldQuery: any?): ItemWorldState
+	local arena = if modeName == "CAPTURE_THE_FLAG" then ArenaData.get(trackData.trackId) else nil
+	if arena == nil then
+		return ItemWorld.fromArenaSpec(trackData, modeName)
+	end
+	local raw = {}
+	for _, item in arena.items do
+		if not item.ctfOnly then
+			continue
+		end
+		local p = item.pos
+		local y = p.y
+		if item.drop and worldQuery ~= nil then
+			local hit = worldQuery.raycast({ x = p.x, y = p.y + 0.1, z = p.z }, { x = 0, y = -1, z = 0 }, 10000)
+			if hit ~= nil then
+				y = hit.point.y
+			end
+		end
+		local s = Units.STUDS_PER_METER
+		table.insert(raw, { itemType = item.itemType, pos = { p.x * s, y * s, -p.z * s } })
+	end
+	return ItemWorld.fromArenaSpec({ items = raw }, modeName)
 end
 
 function ItemWorld.addTrackItem(world: ItemWorldState, id: number, itemType: ItemType, stkPos: Math3D.Vec3): ItemEntry?

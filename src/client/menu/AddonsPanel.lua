@@ -19,7 +19,13 @@ export type Handle = {
 
 local AddonsPanel = {}
 
-local TYPE_BADGE: { [string]: string } = { track = "Track", arena = "Arena", soccer = "Soccer", kart = "Kart" }
+local TYPE_BADGE: { [string]: string } = { track = "Track", kart = "Kart" }
+-- Arena and soccer maps are badged with every mode they host.
+local MODE_BADGE: { [string]: { text: string, width: number, color: Color3 } } = {
+	battle = { text = "Battle", width = 50, color = Color3.fromRGB(255, 130, 30) },
+	ctf = { text = "CTF", width = 36, color = Color3.fromRGB(235, 200, 60) },
+	soccer = { text = "Soccer", width = 52, color = Color3.fromRGB(110, 205, 110) },
+}
 local CARD_W, CARD_H = 214, 236
 local PAGER_MIN_H = 40
 
@@ -203,18 +209,30 @@ function AddonsPanel.create(
 		thumb.ZIndex = 14
 		thumb.Parent = card
 
-		local badge = Instance.new("TextLabel")
-		badge.Name = "TypeBadge"
-		badge.BackgroundColor3 = Color3.fromRGB(255, 130, 30)
-		badge.BorderSizePixel = 0
-		badge.Position = UDim2.fromOffset(23, 14)
-		badge.Size = UDim2.fromOffset(56, 18)
-		badge.Font = ClassicSkin.FONT_BODY
-		badge.TextSize = 12
-		badge.TextColor3 = Color3.fromRGB(20, 20, 20)
-		badge.Text = TYPE_BADGE[entry.type] or entry.type
-		badge.ZIndex = 15
-		badge.Parent = card
+		local badgeX = 23
+		local function addBadge(name: string, text: string, width: number, color: Color3)
+			local badge = Instance.new("TextLabel")
+			badge.Name = name
+			badge.BackgroundColor3 = color
+			badge.BorderSizePixel = 0
+			badge.Position = UDim2.fromOffset(badgeX, 14)
+			badge.Size = UDim2.fromOffset(width, 18)
+			badge.Font = ClassicSkin.FONT_BODY
+			badge.TextSize = 12
+			badge.TextColor3 = Color3.fromRGB(20, 20, 20)
+			badge.Text = text
+			badge.ZIndex = 15
+			badge.Parent = card
+			badgeX += width + 4
+		end
+		local modes = AddonCatalog.modesOf(entry)
+		for _, mode in modes do
+			local style = MODE_BADGE[mode]
+			addBadge("ModeBadge_" .. mode, style.text, style.width, style.color)
+		end
+		if #modes == 0 then
+			addBadge("TypeBadge", TYPE_BADGE[entry.type] or entry.type, 56, Color3.fromRGB(255, 130, 30))
+		end
 
 		local function line(name: string, y: number, h: number, size: number, text: string)
 			local lbl = Instance.new("TextLabel")

@@ -1068,11 +1068,7 @@ local trackCards: { [string]: TextButton } = {}
 local function trackMetaText(track: CatalogData.TrackEntry): string
 	local isAddon = (track :: any).addon == true
 	local base = if track.arena ~= nil
-		then string.format(
-			"By %s | %s",
-			track.designer,
-			if track.arena == "soccer" then "Soccer Field" else "Battle Arena"
-		)
+		then string.format("By %s | %s", track.designer, MenuFlow.arenaLabel(track))
 		else string.format("By %s | %d Laps", track.designer, track.defaultLaps)
 	return if isAddon then "Add-On | " .. base else base
 end

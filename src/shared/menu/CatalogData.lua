@@ -10,6 +10,7 @@ export type TrackEntry = {
 	screenshotId: string,
 	playable: boolean,
 	arena: string?, -- "battle" | "soccer" for arena tracks (listed only by those menus)
+	modes: { string }?, -- add-on arenas: "battle" | "ctf" | "soccer", overrides `arena` for the arena menus
 }
 
 export type KartEntry = {

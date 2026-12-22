@@ -45,10 +45,12 @@ end
 
 function AddonRegistry.registerTrack(entry: AddonCatalog.AddonEntry, defaultLaps: number)
 	if registered[entry.id] ~= nil then
-		-- Already listed from the catalog alone: the Model's real lap count replaces the placeholder.
+		-- Already listed from the catalog alone: the Model's real lap count replaces the placeholder, and a refreshed
+		-- catalog may name more modes.
 		for _, existing in ipairs(CatalogData.tracks) do
 			if existing.id == entry.id then
 				existing.defaultLaps = math.clamp(defaultLaps, 1, 20)
+				existing.modes = entry.modes
 			end
 		end
 		return
@@ -70,6 +72,7 @@ function AddonRegistry.registerTrack(entry: AddonCatalog.AddonEntry, defaultLaps
 			screenshotId = if entry.iconAssetId ~= "" then "rbxassetid://" .. entry.iconAssetId else "",
 			playable = true,
 			arena = arena,
+			modes = entry.modes,
 			addon = true,
 		} :: any
 	)

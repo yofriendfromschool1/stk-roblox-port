@@ -10,6 +10,9 @@ export type AddonType = "track" | "arena" | "soccer" | "kart"
 export type AddonEntry = {
 	id: string,
 	type: AddonType,
+	-- Arena / soccer add-ons only: every mode the map's track.xml flags allow (arena, ctf, soccer). nil for tracks,
+	-- karts and catalog entries published before the field existed; read it through AddonCatalog.modesOf.
+	modes: { string }?,
 	name: string,
 	designer: string,
 	license: string,
@@ -39,10 +42,17 @@ AddonCatalog.ID_PREFIX = "addon_"
 
 local TYPE_BY_TAB: { [string]: AddonType } = {
 	Tracks = "track",
-	Arenas = "arena",
-	Soccer = "soccer",
 	Karts = "kart",
 }
+
+-- The arena tabs list by mode, so a map that hosts several (bizarre-darkness) is under each of them.
+local MODES_BY_TAB: { [string]: { string } } = {
+	Arenas = { "battle", "ctf" },
+	Soccer = { "soccer" },
+}
+
+-- Canonical order of the modes (tools/stk2rbx/addon_sync.arena_modes).
+AddonCatalog.MODES = table.freeze({ "battle", "ctf", "soccer" })
 
 -- Roblox policy (AGENTS.md): no off-site links anywhere in-game. Anything URL-like in text is dropped to "".
 local URL_PATTERNS = { "://", "www%.", "%.com", "%.net", "%.org", "%.io", "@" }
@@ -106,6 +116,31 @@ function AddonCatalog.isValidId(id: any): boolean
 	return type(id) == "string" and #id <= 64 and string.match(id, "^[%w_%-]+$") ~= nil
 end
 
+local function cleanModes(raw: any, kind: string): { string }?
+	if type(raw) ~= "table" or (kind ~= "arena" and kind ~= "soccer") then
+		return nil
+	end
+	local out: { string } = {}
+	for _, mode in AddonCatalog.MODES do
+		if table.find(raw, mode) ~= nil then
+			table.insert(out, mode)
+		end
+	end
+	return if #out > 0 then out else nil
+end
+
+-- The modes an entry hosts. Without the field the type says it: a battle arena or a soccer field, never CTF.
+function AddonCatalog.modesOf(entry: AddonEntry): { string }
+	if entry.modes ~= nil then
+		return entry.modes
+	elseif entry.type == "arena" then
+		return { "battle" }
+	elseif entry.type == "soccer" then
+		return { "soccer" }
+	end
+	return {}
+end
+
 -- Returns the cleaned entry, or nil when it lacks what the server needs to load it.
 function AddonCatalog.normalizeEntry(raw: any): AddonEntry?
 	if type(raw) ~= "table" then
@@ -132,6 +167,7 @@ function AddonCatalog.normalizeEntry(raw: any): AddonEntry?
 	return {
 		id = id :: string,
 		type = kind :: AddonType,
+		modes = cleanModes(raw.modes, kind),
 		name = if name ~= "" then name else id :: string,
 		designer = cleanText(raw.designer, 48),
 		license = AddonCatalog.cleanLicense(raw.license),
@@ -180,7 +216,15 @@ function AddonCatalog.merge(fallback: Catalog?, live: Catalog?): Catalog
 	end
 	if live ~= nil then
 		for _, entry in ipairs(live.addons) do
-			add(entry)
+			-- A live entry written before `modes` existed keeps the bundled ones: they come from the map's track.xml.
+			local bundled = byId[entry.id]
+			if entry.modes == nil and bundled ~= nil and bundled.type == entry.type and bundled.modes ~= nil then
+				local patched = table.clone(entry)
+				patched.modes = bundled.modes
+				add(patched)
+			else
+				add(entry)
+			end
 		end
 	end
 	local addons: { AddonEntry } = {}
@@ -246,9 +290,20 @@ function AddonCatalog.filter(
 ): { AddonEntry }
 	local needle = string.lower(query)
 	local wantType = TYPE_BY_TAB[tab]
+	local wantModes = MODES_BY_TAB[tab]
 	local out: { AddonEntry } = {}
 	for _, entry in ipairs(catalog.addons) do
-		local tabOk = if tab == "Installed" then installed[entry.id] == true else entry.type == wantType
+		local tabOk = false
+		if tab == "Installed" then
+			tabOk = installed[entry.id] == true
+		elseif wantModes ~= nil then
+			local modes = AddonCatalog.modesOf(entry)
+			for _, mode in wantModes do
+				tabOk = tabOk or table.find(modes, mode) ~= nil
+			end
+		else
+			tabOk = entry.type == wantType
+		end
 		if tabOk then
 			if
 				needle == ""
@@ -258,6 +313,12 @@ function AddonCatalog.filter(
 				table.insert(out, entry)
 			end
 		end
+	end
+	if wantModes ~= nil then
+		-- The catalog is ordered by type then name; a mode tab mixes types.
+		table.sort(out, function(a, b)
+			return string.lower(a.name) < string.lower(b.name)
+		end)
 	end
 	return out
 end
