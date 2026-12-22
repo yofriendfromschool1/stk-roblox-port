@@ -790,16 +790,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "88697752056196",
-      "iconAssetId": "82265060102968",
+      "iconAssetId": "79787897057131",
       "status": "published",
-      "updatedAt": "2026-12-22T05:55:47Z",
+      "updatedAt": "2026-12-22T08:59:37Z",
       "meta": {
         "name": "Champs Castle",
         "designer": "CheeseBrother",
         "license": "CC-BY-SA-3.0 + CC0 + GPL",
         "description": "Track: Champs Castle Ported By (STKCheesebrother)  in STK."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_circuit_board",
@@ -1639,16 +1638,15 @@
       "type": "arena",
       "revision": 2,
       "modelAssetId": "124073685660783",
-      "iconAssetId": "125738757390968",
+      "iconAssetId": "80560704697145",
       "status": "published",
-      "updatedAt": "2026-12-22T05:58:13Z",
+      "updatedAt": "2026-12-22T09:01:51Z",
       "meta": {
         "name": "Mall",
         "designer": "Sarkian",
         "license": "CC-BY-SA-3.0",
         "description": "Arenas: Mall Ported By (STKSarkian) in STK 0.9.1"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_marcel_s_fun_house",
@@ -1656,16 +1654,15 @@
       "type": "arena",
       "revision": 1,
       "modelAssetId": "72784529003343",
-      "iconAssetId": "78727827687981",
+      "iconAssetId": "134239446730003",
       "status": "published",
-      "updatedAt": "2026-12-12T10:13:49Z",
+      "updatedAt": "2026-12-22T09:02:12Z",
       "meta": {
         "name": "Marcel's Fun House",
         "designer": "Marcel Therrien",
         "license": "GPL",
         "description": "A small, enclosed arena with two arches and a zany atmosphere!"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_marine_remains",

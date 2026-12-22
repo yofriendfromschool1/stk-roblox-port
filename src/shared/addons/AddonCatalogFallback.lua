@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-22T08:23:32Z",
+	updatedAt = "2026-12-22T09:02:12Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -70,7 +70,7 @@ return {
 			designer = "CheeseBrother",
 			license = "CC-BY-SA-3.0 + CC0 + GPL",
 			modelAssetId = "88697752056196",
-			iconAssetId = "82265060102968",
+			iconAssetId = "79787897057131",
 			description = "Track: Champs Castle Ported By (STKCheesebrother)  in STK.",
 			revision = 1,
 		},
@@ -158,7 +158,7 @@ return {
 			designer = "Sarkian",
 			license = "CC-BY-SA-3.0",
 			modelAssetId = "124073685660783",
-			iconAssetId = "125738757390968",
+			iconAssetId = "80560704697145",
 			description = "Arenas: Mall Ported By (STKSarkian) in STK 0.9.1",
 			revision = 2,
 		},
@@ -169,7 +169,7 @@ return {
 			designer = "Marcel Therrien",
 			license = "GPL",
 			modelAssetId = "72784529003343",
-			iconAssetId = "78727827687981",
+			iconAssetId = "134239446730003",
 			description = "A small, enclosed arena with two arches and a zany atmosphere!",
 			revision = 1,
 		},
