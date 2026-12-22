@@ -110,6 +110,8 @@ local suites = {
 	{ name = "LobbyVoting", tests = require("./LobbyVoting.spec") },
 	{ name = "OnlineLayoutMath", tests = require("./OnlineLayoutMath.spec") },
 	{ name = "FollowTheLeader", tests = require("./FollowTheLeader.spec") },
+	{ name = "FtlAI", tests = require("./FtlAI.spec") },
+	{ name = "CtfAI", tests = require("./CtfAI.spec") },
 	{ name = "EasterEggHunt", tests = require("./EasterEggHunt.spec") },
 	{ name = "GrandPrix", tests = require("./GrandPrix.spec") },
 	{ name = "ModeDirector", tests = require("./ModeDirector.spec") },

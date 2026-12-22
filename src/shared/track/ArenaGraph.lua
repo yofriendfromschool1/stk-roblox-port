@@ -261,11 +261,18 @@ function ArenaGraph.distance2ToCenterLine(n: Node, pos: Vec3): number
 end
 
 -- graph.cpp:L741-L823: closest node centre line. Phase 0 keeps the height window, phase 1 accepts any node.
-function ArenaGraph.findOutOfRoadSector(graph: Graph, pos: Vec3, ignoreVertical: boolean?): number
+function ArenaGraph.findOutOfRoadSector(
+	graph: Graph,
+	pos: Vec3,
+	ignoreVertical: boolean?,
+	candidates: { number }? -- only these nodes (graph.cpp:L745 all_sectors)
+): number
 	local ignore = ignoreVertical == true
 	for phase = 0, 1 do
 		local best, bestD2 = 0, math.huge
-		for i, n in graph.nodes do
+		for k = 1, if candidates ~= nil then #candidates else graph.count do
+			local i = if candidates ~= nil then candidates[k] else k
+			local n = graph.nodes[i]
 			local inWindow = ignore
 				or phase == 1
 				or (pos.y - n.maxH <= graph.heightMax and pos.y - n.minH >= graph.heightMin)

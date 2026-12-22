@@ -532,6 +532,24 @@ local function registerLoaded(loaded: AddonLoader.Loaded): (boolean, string?)
 					return true
 				end)
 			end
+			-- A battle / CTF navmesh that cannot serve its arena is rebuilt for the AI, if the rebuild does better.
+			if arenaRaw.kind ~= "soccer" and ArenaData.hasBrokenNavmesh(arenaRaw :: any) then
+				runStep(id, "arena navmesh repair", function()
+					local generated = ArenaNavGen.generate(
+						loaded.hydrated.collision :: any,
+						ArenaNavGen.seedsFor(arenaRaw),
+						{ clearance = ArenaNavGen.SOCCER_CLEARANCE }
+					)
+					if generated ~= nil then
+						local repaired = table.clone(arenaRaw)
+						repaired.navmesh = generated
+						if not ArenaData.hasBrokenNavmesh(repaired :: any) then
+							ArenaData.registerAiNavmesh(id, generated :: any)
+						end
+					end
+					return true
+				end)
+			end
 			-- A soccer pitch whose navmesh is mostly slivers (vivid-vacuum) is rebuilt from the real collision: the strips
 			-- cover void, walls and banks, and the AI drove at the centres of cells it could not reach.
 			if arenaRaw.kind == "soccer" and ArenaData.hasSliverNavmesh(arenaRaw :: any) then

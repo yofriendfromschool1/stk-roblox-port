@@ -43,7 +43,10 @@ export type Target = {
 	point: Vec3,
 	node: number?,
 	ignorePath: boolean?, -- steer straight at the point (soccer ball chase, arena_ai.cpp:L257-L275)
+	direct: boolean?, -- the last stretch to a flag off the navmesh: steer straight, at a speed that can still turn
 	forceBrake: boolean?,
+	precise: boolean?, -- a spot the kart has to touch (item, flag, base), not a kart to run into
+	urgent: boolean?, -- spend nitro on the way (CTF objectives)
 }
 
 export type Context = {
@@ -57,7 +60,14 @@ export type Context = {
 export type State = {
 	graph: ArenaGraph.Graph,
 	difficulty: string,
-	currentNode: number?,
+	soccer: boolean, -- soccer keeps the navigation it was tuned with: none of the recovery additions below
+	currentNode: number?, -- the quad under the kart, or the nearest one while it is off the navmesh (not in soccer)
+	onRoad: boolean,
+	crashTicks: { number }, -- wall hits (ai_base_controller.cpp:L234-L285)
+	ticks: number,
+	backupTicks: number, -- reversing to open up a target inside the turning circle
+	backupCooldown: number,
+	orbitTicks: number, -- how long the aim point has stayed inside the turning circle
 	forwardNode: number?,
 	targetNode: number?,
 	targetPoint: Vec3?,
@@ -89,7 +99,14 @@ function ArenaAI.create(graph: ArenaGraph.Graph, difficulty: string?): State
 	return {
 		graph = graph,
 		difficulty = KartTuning.normalizeDifficulty(difficulty or "hard"),
+		soccer = false,
 		currentNode = nil,
+		onRoad = false,
+		crashTicks = {},
+		ticks = 0,
+		backupTicks = 0,
+		backupCooldown = 0,
+		orbitTicks = 0,
 		forwardNode = nil,
 		targetNode = nil,
 		targetPoint = nil,
@@ -114,15 +131,25 @@ function ArenaAI.create(graph: ArenaGraph.Graph, difficulty: string?): State
 	}
 end
 
--- World kart sector: current quad, then its 8 nearby quads, then the whole graph (track_sector.cpp update).
-function ArenaAI.sectorOf(graph: ArenaGraph.Graph, pos: Vec3, previous: number?): number?
-	if previous ~= nil then
-		local hit = ArenaGraph.findRoadSector(graph, pos, previous, ArenaGraph.nearbyNodes(graph, previous), false)
-		if hit ~= nil then
-			return hit
-		end
+-- World kart sector (track_sector.cpp:L54-L77): the quad under the kart (height tested), looked for around the last
+-- one first; off the navmesh, the nearest of the quads around the last one. A kart always has a sector, so it can
+-- always path back; the second result says whether it is on the road.
+function ArenaAI.locate(graph: ArenaGraph.Graph, pos: Vec3, previous: number?, wasOnRoad: boolean?): (number?, boolean)
+	local nearby = if previous ~= nil then ArenaGraph.nearbyNodes(graph, previous) else nil
+	local hit: number? = nil
+	if previous ~= nil and wasOnRoad ~= false then
+		hit = ArenaGraph.findRoadSector(graph, pos, previous, nearby, false)
 	end
-	return ArenaGraph.findRoadSector(graph, pos, nil, nil, false)
+	if hit == nil then
+		hit = ArenaGraph.findRoadSector(graph, pos, nil, nil, false)
+	end
+	if hit ~= nil then
+		return hit, true
+	end
+	if graph.count == 0 then
+		return nil, false
+	end
+	return ArenaGraph.findOutOfRoadSector(graph, pos, false, nearby), false
 end
 
 local function toLocal(kart: KartSolver.KartState, p: Vec3): Vec3
@@ -376,11 +403,19 @@ local function checkIfStuck(ai: State, kart: KartSolver.KartState, dt: number, w
 	end
 	ai.timeSinceDriving += dt
 	local limit = stuckSeconds(ai)
+	-- isStuck(): the kart keeps hitting walls (AIBaseController::crashed)
+	local crashing = not ai.soccer and not waiting and kart.wallCrashed and AIController.recordWallCrash(ai, ai.ticks)
+	if crashing then
+		table.clear(ai.crashTicks)
+	end
 	if
-		ai.timeSinceDriving >= limit
-		and ai.onNodeCount < 2
-		and not ai.isUturn
-		and math.abs(kart.speed) < ArenaModeTuning.AI_STUCK_SPEED_MPS
+		crashing
+		or (
+			ai.timeSinceDriving >= limit
+			and ai.onNodeCount < 2
+			and not ai.isUturn
+			and math.abs(kart.speed) < ArenaModeTuning.AI_STUCK_SPEED_MPS
+		)
 	then
 		ai.onNodes, ai.onNodeCount = {}, 0
 		ai.timeSinceDriving = 0
@@ -408,6 +443,45 @@ local function input(accel: number, brake: boolean, steer: number): KartSolver.K
 	return { accel = accel, brake = brake, steer = steer, drift = false, nitro = false, fire = false, lookBack = false }
 end
 
+local backUp: (State, KartSolver.KartState, Vec3, number, boolean) -> KartSolver.KartInput?
+
+-- Brake, then reverse with opposite lock, while the aim point lies inside the turning circle ahead.
+backUp = function(ai: State, kart: KartSolver.KartState, lc: Vec3, dt: number, precise: boolean): KartSolver.KartInput?
+	if ai.backupCooldown > 0 then
+		ai.backupCooldown -= 1
+		return nil
+	end
+	local speed = math.max(math.abs(kart.speed), ArenaModeTuning.AI_BACKUP_SPEED_MPS)
+	local tightest = kart.profile.wheelBase / math.sin(math.max(0.05, KartSolver.getMaxSteerAngle(kart.profile, speed)))
+	local side = math.abs(lc.x)
+	local needed = if side < 1e-3 then math.huge else (lc.x * lc.x + lc.z * lc.z) / (2 * side)
+	if ai.backupTicks == 0 then
+		local inside = needed < tightest and side * side + lc.z * lc.z < (3 * tightest) ^ 2
+		ai.orbitTicks = if inside then ai.orbitTicks + 1 else math.max(0, ai.orbitTicks - 1)
+		-- A spot to touch is backed up for at once; a kart is only backed away from once the two are clearly circling,
+		-- since driving on into it is often a hit.
+		local wait = if precise then 0 else ArenaModeTuning.AI_BACKUP_ORBIT_SECONDS
+		if ai.orbitTicks < wait * TPS then
+			return nil
+		end
+		if wait == 0 and (lc.z <= 0 or needed >= tightest) then
+			return nil
+		end
+		ai.orbitTicks = 0
+	elseif needed >= tightest * ArenaModeTuning.AI_BACKUP_CLEAR_FACTOR and lc.z > 0 then
+		ai.backupTicks = 0
+		ai.backupCooldown = ArenaModeTuning.AI_BACKUP_COOLDOWN_SECONDS * TPS
+		return nil
+	end
+	ai.backupTicks += 1
+	if ai.backupTicks >= ArenaModeTuning.AI_BACKUP_MAX_SECONDS * TPS then
+		ai.backupTicks = 0
+		ai.backupCooldown = ArenaModeTuning.AI_BACKUP_COOLDOWN_SECONDS * TPS
+	end
+	-- braking turns into reverse once the kart has stopped
+	return input(0, true, limitSteer(ai, if lc.x >= 0 then -1 else 1, dt))
+end
+
 -- One AI update (arena_ai.cpp:L78-L140 update). Returns the controls and whether the AI asks for a rescue
 -- (off the navmesh for 5 s: RescueAnimation::create, a hit in 3-Strikes).
 function ArenaAI.computeInput(
@@ -423,13 +497,20 @@ function ArenaAI.computeInput(
 		return input(0, false, ai.prevSteer), false
 	end
 	ai.miniSkid = false
-	ai.currentNode = ArenaAI.sectorOf(ai.graph, kart.pos, ai.currentNode)
+	ai.ticks += 1
+	ai.currentNode, ai.onRoad = ArenaAI.locate(ai.graph, kart.pos, ai.currentNode, ai.onRoad)
+	if ai.soccer and not ai.onRoad then
+		ai.currentNode = nil
+	end
 
 	-- :L99-L115 off-road for 5 s while on the ground -> rescue
-	if ai.currentNode == nil and kart.isOnGround then
+	if not ai.onRoad and kart.isOnGround then
 		ai.offRoadTicks += 1
 	else
 		ai.offRoadTicks = 0
+	end
+	if target ~= nil and target.direct == true then
+		ai.offRoadTicks = 0 -- off the mesh on purpose; the no-progress rescue still applies
 	end
 	if ai.offRoadTicks > ArenaModeTuning.AI_OFFROAD_RESCUE_SECONDS * TPS and kart.isOnGround then
 		ai.offRoadTicks = 0
@@ -459,14 +540,20 @@ function ArenaAI.computeInput(
 	end
 
 	checkIfStuck(ai, kart, dt, ctx.waiting == true, false)
-	-- :L393-L416 gettingUnstuck: brake with straight steering for 1 s
+	-- :L393-L416 gettingUnstuck: brake (reverse) for 1 s. Upstream steers straight and drives back into the same wall;
+	-- here the reverse turns the nose towards the target (docs/divergences.md).
 	if ai.isStuck and not ai.isUturn then
 		ai.reverseTicks += 1
 		if ai.reverseTicks >= ArenaModeTuning.AI_UNSTUCK_BRAKE_SECONDS * TPS then
 			ai.isStuck = false
 			ai.reverseTicks = 0
 		end
-		return input(0, true, limitSteer(ai, 0, dt)), false
+		local turn = 0.0
+		local toward = ai.targetPoint
+		if toward ~= nil and not ai.soccer then
+			turn = if toLocal(kart, toward).x >= 0 then -1.0 else 1.0
+		end
+		return input(0, true, limitSteer(ai, turn, dt)), false
 	end
 
 	if target == nil then
@@ -480,7 +567,10 @@ function ArenaAI.computeInput(
 	if not ai.isUturn then
 		-- configSteering
 		local aim: Vec3? = nil
-		if target.ignorePath == true then
+		if target.direct == true then
+			ai.turnRadius = turnRadiusTo(kart, target.point)
+			aim = target.point
+		elseif target.ignorePath == true then
 			ai.turnRadius = 100.0
 			aim = target.point
 		else
@@ -488,6 +578,11 @@ function ArenaAI.computeInput(
 		end
 		if aim ~= nil then
 			tlc = toLocal(kart, aim)
+			-- Not in STK: a point inside the tightest circle the kart can turn cannot be driven to, only orbited.
+			local backing = if ai.soccer then nil else backUp(ai, kart, tlc, dt, target.precise == true)
+			if backing ~= nil then
+				return backing, false
+			end
 			if tlc.z < 0 then
 				ai.isUturn = true
 				ai.reversePoint = aim
@@ -511,9 +606,13 @@ function ArenaAI.computeInput(
 	end
 
 	local fire, lookBack = useItems(ai, kart, dt, ctx)
-	local nitro = kart.speed > ArenaModeTuning.AI_NITRO_MIN_SPEED
+	local urgent = target.urgent == true -- a CTF bot with a flag to reach or stop spends nitro sooner
+	local nitro = kart.speed
+			> (if urgent then ArenaModeTuning.AI_URGENT_NITRO_MIN_SPEED else ArenaModeTuning.AI_NITRO_MIN_SPEED)
 		and not ai.isUturn
-		and ai.turnRadius > ArenaModeTuning.AI_NITRO_MIN_TURN_RADIUS
+		and ai.turnRadius > (if urgent
+			then ArenaModeTuning.AI_URGENT_NITRO_MIN_TURN_RADIUS
+			else ArenaModeTuning.AI_NITRO_MIN_TURN_RADIUS)
 		and target.ignorePath ~= true
 
 	local out: KartSolver.KartInput

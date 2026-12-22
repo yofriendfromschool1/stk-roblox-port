@@ -1,0 +1,604 @@
+--!strict
+-- src/shared/ai/CtfAI.lua
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Capture the Flag objectives for the arena AI. NOT a port: STK 1.5 (rev 18627) puts its CTF bots on the flag-blind
+-- battle / default arena AI (world.cpp:L501-L620 createKart / loadAIController; no AI file reads a CTF flag).
+-- OpenKart gives them roles on purpose (docs/divergences.md); driving and item use stay ArenaAI's
+-- (src/karts/controller/arena_ai.cpp).
+--
+-- A team is planned as a whole: CtfAI.plan hands every bot of one team a role, and CtfAI.findTarget turns a role
+-- into the point ArenaAI drives to. Pure: ArenaSession passes the karts and flags in.
+
+local ArenaAI = require("./ArenaAI")
+local ArenaGraph = require("../track/ArenaGraph")
+local ItemTuning = require("../ItemTuning")
+local KartSolver = require("../sim/KartSolver")
+local Math3D = require("../sim/Math3D")
+
+type Vec3 = Math3D.Vec3
+
+export type Role = "carrier" | "return" | "chase" | "attack" | "defend" | "escort"
+
+export type Kart = {
+	id: string,
+	pos: Vec3,
+	node: number?,
+	team: number,
+	isBot: boolean,
+	speed: number,
+}
+
+-- How a bot gets from the navmesh to a flag. STK's navmeshes need not reach the flags (its bots never drive to one),
+-- so the last stretch can be off the mesh: `path` leads from node `node` to the flag over real floor (empty when the
+-- flag is on the mesh). `reachable` is false when there is no such way, and the bots leave that flag alone.
+export type Approach = { node: number?, path: { Vec3 }, length: number, reachable: boolean }
+
+export type Flag = {
+	pos: Vec3,
+	approach: Approach,
+	baseApproach: Approach,
+	node: number?,
+	base: Vec3,
+	baseNode: number?,
+	status: string, -- "base" | "dropped" | "held"
+	holder: string?,
+}
+
+export type Board = {
+	karts: { Kart },
+	own: Flag, -- this team's flag
+	enemy: Flag,
+	ring: { number }, -- CtfAI.baseRing around this team's base
+	tick: number,
+}
+
+-- How sharply each difficulty plays (Novice, Intermediate, Expert, SuperTux). Metres are path distances.
+export type Skill = {
+	reactionSeconds: number, -- how often the team re-plans (a flag changing hands re-plans at once)
+	chasers: number, -- share of the team that goes after our flag's carrier (at least one bot)
+	defenders: boolean, -- keep bots back at the base
+	returnRange: number, -- go back for our dropped flag only from within this
+	threatRange: number, -- a defender engages enemies this close to our base
+	itemDetour: number, -- extra path an attacker accepts for a power-up
+	cutOff: boolean, -- chase to a point on the carrier's way home instead of at the carrier
+}
+
+local CtfAI = {}
+
+CtfAI.SKILL = table.freeze({
+	easy = table.freeze({
+		reactionSeconds = 3.0,
+		chasers = 0.34,
+		defenders = false,
+		returnRange = 60.0,
+		threatRange = 20.0,
+		itemDetour = 40.0,
+		cutOff = false,
+	}),
+	medium = table.freeze({
+		reactionSeconds = 1.5,
+		chasers = 0.5,
+		defenders = true,
+		returnRange = 150.0,
+		threatRange = 30.0,
+		itemDetour = 30.0,
+		cutOff = false,
+	}),
+	hard = table.freeze({
+		reactionSeconds = 0.75,
+		chasers = 0.67,
+		defenders = true,
+		returnRange = math.huge,
+		threatRange = 40.0,
+		itemDetour = 20.0,
+		cutOff = true,
+	}),
+	best = table.freeze({
+		reactionSeconds = 0.25,
+		chasers = 0.67,
+		defenders = true,
+		returnRange = math.huge,
+		threatRange = 50.0,
+		itemDetour = 20.0,
+		cutOff = true,
+	}),
+}) :: { [string]: Skill }
+
+-- A carrier waiting for its own flag stays within this of the base.
+local HOLD_RADIUS_M = 25.0
+-- ... and no closer than this, so that waiting is driving a beat rather than stopping on the flag.
+local BEAT_RADIUS_M = 8.0
+-- A defender with nothing to do moves to the next point of its beat this often.
+local BEAT_TICKS = 3 * 120
+-- An escort hangs back this far from its carrier.
+local ESCORT_RADIUS_M = 10.0
+-- CtfAI.approach: how far off the mesh a flag may be, the flood's cell, the most it may climb or drop from one cell
+-- to the next (about 30 degrees), and its size limit.
+local MAX_APPROACH_M = 100.0
+local APPROACH_CELL_M = 1.5
+local APPROACH_CLIMB_M = 1.2
+local APPROACH_MAX_CELLS = 8000
+local APPROACH_STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
+-- A kart this close to the path (beyond its length) has started the last leg; it aims this many cells ahead on it.
+local FINAL_LEG_SLACK_M = 4.0
+local FINAL_LEG_LOOKAHEAD = 2
+-- A chaser with nothing to throw, this close to the thief, goes for the nearest power-up within REARM_RANGE_M.
+local REARM_WITHIN_M = 20.0
+local REARM_RANGE_M = 60.0
+-- A carrier or returner only takes an item that is practically on the way.
+local URGENT_DETOUR_M = 8.0
+
+function CtfAI.skillOf(difficulty: string): Skill
+	return CtfAI.SKILL[difficulty] or CtfAI.SKILL.hard
+end
+
+-- Path metres from a kart's node to a goal. The arena graph is undirected, so the distance table is rooted at the
+-- goal: goals (bases, flags, items) are few, kart positions are not.
+local function pathDistance(graph: ArenaGraph.Graph, from: number?, goal: number?): number
+	return ArenaGraph.distance(graph, goal, from)
+end
+
+-- Flood fill over the real floor from `point` (APPROACH_CELL_M cells; climbable slopes only, nothing standing 45 cm over the
+-- higher floor between two cells) until it reaches the navmesh. Call once per flag position.
+function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, point: Vec3): Approach
+	local function onMesh(p: Vec3): number?
+		return ArenaGraph.findRoadSector(graph, { x = p.x, y = p.y + 0.3, z = p.z }, nil, nil, false)
+	end
+	local here = onMesh(point)
+	if here ~= nil then
+		return { node = here, path = {}, length = 0, reachable = true }
+	end
+	local nearest: number? = if graph.count > 0 then ArenaGraph.findOutOfRoadSector(graph, point, false) else nil
+	if query == nil or nearest == nil then
+		return { node = nearest, path = {}, length = 0, reachable = true }
+	end
+	local rays = query :: KartSolver.WorldQuery
+	local cells: { { i: number, j: number, pos: Vec3, from: number } } = { { i = 0, j = 0, pos = point, from = 0 } }
+	local seen: { [string]: boolean } = { [`0,0,{math.floor(point.y / 2)}`] = true }
+	local head = 1
+	while head <= #cells and #cells < APPROACH_MAX_CELLS do
+		local cell = cells[head]
+		for _, step in APPROACH_STEPS do
+			local i, j = cell.i + step[1], cell.j + step[2]
+			local x, z = point.x + i * APPROACH_CELL_M, point.z + j * APPROACH_CELL_M
+			if (i * APPROACH_CELL_M) ^ 2 + (j * APPROACH_CELL_M) ^ 2 > MAX_APPROACH_M ^ 2 then
+				continue
+			end
+			local at = cell.pos
+			local floor = rays.raycast(
+				{ x = x, y = at.y + APPROACH_CLIMB_M + 0.2, z = z },
+				{ x = 0, y = -1, z = 0 },
+				2 * APPROACH_CLIMB_M + 0.4
+			)
+			if floor == nil or floor.normal.y < 0.7 or math.abs(floor.point.y - at.y) > APPROACH_CLIMB_M then
+				continue
+			end
+			local key = `{i},{j},{math.floor(floor.point.y / 2)}`
+			if seen[key] then
+				continue
+			end
+			local dx, dz = x - at.x, z - at.z
+			local length = math.sqrt(dx * dx + dz * dz)
+			local height = math.max(at.y, floor.point.y) + 0.45
+			local face = rays.raycast(
+				{ x = at.x, y = height, z = at.z },
+				{ x = dx / length, y = 0, z = dz / length },
+				length
+			)
+			if face ~= nil and math.abs(face.normal.y) < 0.5 then
+				continue
+			end
+			seen[key] = true
+			local pos = { x = x, y = floor.point.y, z = z }
+			table.insert(cells, { i = i, j = j, pos = pos, from = head })
+			local node = onMesh(pos)
+			if node ~= nil then
+				-- walk the chain back: the path runs from the mesh to the flag
+				local path: { Vec3 } = {}
+				local total = 0.0
+				local k = #cells
+				while k > 0 do
+					local c = cells[k]
+					if #path > 0 then
+						local prev = path[#path]
+						total += math.sqrt((c.pos.x - prev.x) ^ 2 + (c.pos.z - prev.z) ^ 2)
+					end
+					table.insert(path, c.pos)
+					k = c.from
+				end
+				return { node = node, path = path, length = total, reachable = true }
+			end
+		end
+		head += 1
+	end
+	return { node = nearest, path = {}, length = 0, reachable = false }
+end
+
+-- The navmesh nodes a team waits on around its base. Computed once per match.
+function CtfAI.baseRing(graph: ArenaGraph.Graph, baseNode: number?): { number }
+	local ring: { number } = {}
+	if baseNode == nil then
+		return ring
+	end
+	for i = 1, graph.count do
+		local d = ArenaGraph.distance(graph, baseNode, i)
+		if d >= BEAT_RADIUS_M and d <= HOLD_RADIUS_M then
+			table.insert(ring, i)
+		end
+	end
+	if #ring == 0 then
+		table.insert(ring, baseNode)
+	end
+	return ring
+end
+
+local function byId(board: Board, id: string?): Kart?
+	if id == nil then
+		return nil
+	end
+	for _, k in board.karts do
+		if k.id == id then
+			return k
+		end
+	end
+	return nil
+end
+
+-- Remove and return the pool member nearest to `node`; `previous` holders of the role win near-ties so that two bots
+-- at similar distance do not keep swapping.
+local function takeNearest(
+	graph: ArenaGraph.Graph,
+	pool: { Kart },
+	node: number?,
+	role: Role,
+	previous: { [string]: Role },
+	range: number?
+): Kart?
+	local best: number? = nil
+	local bestCost = math.huge
+	for i, k in pool do
+		local d = pathDistance(graph, k.node, node)
+		if range ~= nil and d > range then
+			continue
+		end
+		local cost = if previous[k.id] == role then d * 0.75 else d
+		if cost < bestCost then
+			best, bestCost = i, cost
+		end
+	end
+	if best == nil then
+		return nil
+	end
+	return table.remove(pool, best)
+end
+
+-- Roles for every bot of `team`.
+function CtfAI.plan(
+	graph: ArenaGraph.Graph,
+	difficulty: string,
+	team: number,
+	board: Board,
+	previous: { [string]: Role }
+): { [string]: Role }
+	local skill = CtfAI.skillOf(difficulty)
+	local plan: { [string]: Role } = {}
+	local pool: { Kart } = {}
+	local teamSize = 0
+	for _, k in board.karts do
+		if k.team == team then
+			teamSize += 1
+			if k.isBot then
+				table.insert(pool, k)
+			end
+		end
+	end
+	local function give(k: Kart?, role: Role)
+		if k ~= nil then
+			plan[k.id] = role
+		end
+	end
+
+	local weCarry = false
+	if board.enemy.status == "held" then
+		local holder = byId(board, board.enemy.holder)
+		if holder ~= nil and holder.team == team then
+			weCarry = true
+			local at = table.find(pool, holder)
+			if at ~= nil then
+				table.remove(pool, at)
+				plan[holder.id] = "carrier"
+			end
+		end
+	end
+
+	if board.own.status == "dropped" then
+		give(takeNearest(graph, pool, board.own.node, "return", previous, skill.returnRange), "return")
+	elseif board.own.status == "held" then
+		local thief = byId(board, board.own.holder)
+		if thief ~= nil then
+			-- with both flags out, neither side can score until one comes back: everybody free goes to get ours
+			local count = if weCarry then #pool else math.max(1, math.floor(#pool * skill.chasers + 0.5))
+			for _ = 1, count do
+				give(takeNearest(graph, pool, thief.node, "chase", previous, nil), "chase")
+			end
+		end
+	end
+
+	if weCarry then
+		-- the flag is ours to lose: one escort, the rest hold the base so that our own flag is there to score on
+		local carrier = byId(board, board.enemy.holder) :: Kart
+		give(takeNearest(graph, pool, carrier.node, "escort", previous, nil), "escort")
+		for _, k in pool do
+			plan[k.id] = if skill.defenders then "defend" else "escort"
+		end
+		return plan
+	end
+
+	if skill.defenders and teamSize >= 2 and #pool >= 2 then
+		for _ = 1, math.max(1, math.floor(teamSize / 3)) do
+			if #pool >= 2 then
+				give(takeNearest(graph, pool, board.own.baseNode, "defend", previous, nil), "defend")
+			end
+		end
+	end
+	for _, k in pool do
+		plan[k.id] = "attack"
+	end
+	return plan
+end
+
+-- Path node the thief has yet to pass on its way home that we can reach first; the thief itself when there is none.
+local function cutOffPoint(graph: ArenaGraph.Graph, me: Kart, thief: Kart, home: number?): (Vec3, number?)
+	local from = thief.node
+	if from == nil or home == nil or pathDistance(graph, me.node, from) < ESCORT_RADIUS_M * 1.5 then
+		return thief.pos, thief.node
+	end
+	local node: number = from
+	local travelled = 0.0
+	for _ = 1, graph.count do
+		local nextNode = ArenaGraph.nextNode(graph, node, home)
+		if nextNode == nil or nextNode == node then
+			break
+		end
+		travelled += pathDistance(graph, node, nextNode)
+		node = nextNode
+		if pathDistance(graph, me.node, node) <= travelled then
+			return graph.nodes[node].center, node
+		end
+	end
+	return thief.pos, thief.node
+end
+
+-- An available power-up (never a trap) whose detour on the way to `goal` is at most `detour`.
+local function itemOnTheWay(
+	graph: ArenaGraph.Graph,
+	ai: ArenaAI.State,
+	kart: KartSolver.KartState,
+	ctx: ArenaAI.Context,
+	me: Kart,
+	goal: number?,
+	detour: number
+): ArenaAI.ItemSpot?
+	if kart.heldPowerup ~= ItemTuning.POWERUP_NONE or kart.attachmentType == ItemTuning.ATTACHMENT_SWATTER then
+		return nil
+	end
+	local direct = pathDistance(graph, me.node, goal)
+	local best: ArenaAI.ItemSpot? = nil
+	local bestExtra = detour
+	local items: { ArenaAI.ItemSpot } = ctx.items or {}
+	for _, it in items do
+		if it.available and not it.negative and not it.nitro and it.node ~= ai.skipNode then
+			local to = pathDistance(graph, me.node, it.node)
+			local extra = to + pathDistance(graph, it.node, goal) - direct
+			if extra <= bestExtra and to < direct then
+				best, bestExtra = it, extra
+			end
+		end
+	end
+	return best
+end
+
+-- The node of the base ring that is farthest from every enemy.
+local function holdPoint(graph: ArenaGraph.Graph, board: Board, team: number): (Vec3, number?)
+	local best: number? = nil
+	local bestSafety = -1.0
+	for _, i in board.ring do
+		local safety = math.huge
+		for _, k in board.karts do
+			if k.team ~= team then
+				safety = math.min(safety, pathDistance(graph, k.node, i))
+			end
+		end
+		if safety > bestSafety then
+			best, bestSafety = i, safety
+		end
+	end
+	if best == nil then
+		return board.own.base, board.own.baseNode
+	end
+	return graph.nodes[best].center, best
+end
+
+local function nearestEnemy(
+	graph: ArenaGraph.Graph,
+	board: Board,
+	team: number,
+	node: number?,
+	range: number
+): (Kart?, number)
+	local best: Kart? = nil
+	local bestD = range
+	for _, k in board.karts do
+		if k.team ~= team then
+			local d = pathDistance(graph, node, k.node)
+			if d <= bestD then
+				best, bestD = k, d
+			end
+		end
+	end
+	return best, bestD
+end
+
+-- Where one bot drives this tick. The second result is the enemy its items should be aimed at, when the objective
+-- singles one out (nil: ArenaAI's closest enemy). A nil target (a flag no kart can drive to) leaves the bot to the
+-- battle AI.
+function CtfAI.findTarget(
+	ai: ArenaAI.State,
+	role: Role,
+	selfId: string,
+	board: Board,
+	kart: KartSolver.KartState,
+	ctx: ArenaAI.Context
+): (ArenaAI.Target?, Kart?)
+	local graph = ai.graph
+	local skill = CtfAI.skillOf(ai.difficulty)
+	local me = byId(board, selfId)
+	if me == nil then
+		return nil, nil
+	end
+	local team = me.team
+	local thief = if board.own.status == "held" then byId(board, board.own.holder) else nil
+
+	-- A flag or base off the mesh: path to where the straight run starts, then drive straight at it.
+	local function place(point: Vec3, approach: Approach, urgent: boolean, detour: number): ArenaAI.Target?
+		if not approach.reachable then
+			return nil
+		end
+		local me_ = me :: Kart
+		local path = approach.path
+		if #path > 0 then
+			local best, bestD = 0, math.huge
+			for i, p in path do
+				local d = (p.x - me_.pos.x) ^ 2 + (p.z - me_.pos.z) ^ 2 + (p.y - me_.pos.y) ^ 2
+				if d < bestD then
+					best, bestD = i, d
+				end
+			end
+			local mouth = path[1]
+			local atMouth = (mouth.x - me_.pos.x) ^ 2 + (mouth.z - me_.pos.z) ^ 2 < FINAL_LEG_SLACK_M ^ 2 * 4
+			if atMouth or (best > 1 and bestD < FINAL_LEG_SLACK_M ^ 2) then
+				local k = best + FINAL_LEG_LOOKAHEAD
+				local aim = if k >= #path then point else path[k]
+				return { point = aim, node = approach.node, urgent = urgent, precise = true, direct = true }
+			end
+		end
+		local item = itemOnTheWay(graph, ai, kart, ctx, me_, approach.node, detour)
+		if item ~= nil then
+			return { point = item.pos, node = item.node, urgent = urgent, precise = true }
+		end
+		return {
+			point = if #path > 0 then path[1] else point,
+			node = approach.node,
+			urgent = urgent,
+			precise = true,
+		}
+	end
+
+	-- `kartTarget`: the point is a kart to run into, not a spot to touch
+	local function toward(
+		point: Vec3,
+		node: number?,
+		urgent: boolean,
+		detour: number,
+		kartTarget: boolean?
+	): ArenaAI.Target
+		local item = itemOnTheWay(graph, ai, kart, ctx, me :: Kart, node, detour)
+		if item ~= nil then
+			return { point = item.pos, node = item.node, urgent = urgent, precise = true }
+		end
+		return { point = point, node = node, urgent = urgent, precise = not kartTarget }
+	end
+
+	if role == "carrier" then
+		if board.own.status == "base" then
+			return place(board.own.base, board.own.baseApproach, true, URGENT_DETOUR_M), nil
+		end
+		-- nobody else can get our flag back: go and do it, a capture needs it home
+		local helper = false
+		for _, k in board.karts do
+			if k.team == team and k.id ~= selfId then
+				helper = true
+			end
+		end
+		if not helper then
+			if board.own.status == "dropped" then
+				return place(board.own.pos, board.own.approach, true, URGENT_DETOUR_M), nil
+			elseif thief ~= nil then
+				return toward(thief.pos, thief.node, true, skill.itemDetour, true), thief
+			end
+		end
+		local point, node = holdPoint(graph, board, team)
+		return toward(point, node, true, skill.itemDetour), nil
+	elseif role == "return" then
+		return place(board.own.pos, board.own.approach, true, URGENT_DETOUR_M), nil
+	elseif role == "chase" and thief ~= nil then
+		local point, node = thief.pos, thief.node
+		if skill.cutOff then
+			point, node = cutOffPoint(graph, me, thief, board.enemy.baseNode)
+		end
+		local unarmed = kart.heldPowerup == ItemTuning.POWERUP_NONE
+		-- only an item makes a carrier drop the flag, so bumping it unarmed achieves nothing: fetch one first
+		if unarmed and pathDistance(graph, me.node, thief.node) < REARM_WITHIN_M then
+			local best: ArenaAI.ItemSpot? = nil
+			local bestD = REARM_RANGE_M
+			local items: { ArenaAI.ItemSpot } = ctx.items or {}
+			for _, it in items do
+				if it.available and not it.negative and not it.nitro and it.node ~= ai.skipNode then
+					local d = pathDistance(graph, me.node, it.node)
+					if d <= bestD then
+						best, bestD = it, d
+					end
+				end
+			end
+			if best ~= nil then
+				return { point = best.pos, node = best.node, urgent = true, precise = true }, thief
+			end
+		end
+		return toward(point, node, true, if unarmed then skill.itemDetour else 0, true), thief
+	elseif role == "escort" then
+		local carrier = byId(board, board.enemy.holder)
+		if carrier ~= nil then
+			local threat = nearestEnemy(graph, board, team, carrier.node, skill.threatRange)
+			if threat ~= nil and pathDistance(graph, me.node, carrier.node) <= ESCORT_RADIUS_M * 2 then
+				return toward(threat.pos, threat.node, false, skill.itemDetour, true), threat
+			end
+			return toward(carrier.pos, carrier.node, false, skill.itemDetour, true), threat
+		end
+	elseif role == "defend" then
+		local threat = nearestEnemy(graph, board, team, board.own.baseNode, skill.threatRange)
+		if threat ~= nil then
+			return toward(threat.pos, threat.node, false, URGENT_DETOUR_M, true), threat
+		end
+		if kart.heldPowerup == ItemTuning.POWERUP_NONE then
+			local items: { ArenaAI.ItemSpot } = ctx.items or {}
+			local best: ArenaAI.ItemSpot? = nil
+			local bestD = skill.threatRange
+			for _, it in items do
+				if it.available and not it.negative and it.node ~= ai.skipNode then
+					local d = pathDistance(graph, board.own.baseNode, it.node)
+					if d <= bestD then
+						best, bestD = it, d
+					end
+				end
+			end
+			if best ~= nil then
+				return { point = best.pos, node = best.node, precise = true }, nil
+			end
+		end
+		-- wait on the move: round the beat by the base
+		local ring = board.ring
+		if #ring > 0 then
+			local node = ring[((board.tick // BEAT_TICKS) * 7) % #ring + 1]
+			return { point = graph.nodes[node].center, node = node }, nil
+		end
+		return { point = board.own.base, node = board.own.baseNode }, nil
+	end
+
+	-- attack (and any role whose reason has just gone): the enemy flag, wherever it is
+	if board.enemy.status == "held" then
+		return toward(board.enemy.pos, board.enemy.node, false, skill.itemDetour, true), nil
+	end
+	return place(board.enemy.pos, board.enemy.approach, false, skill.itemDetour), nil
+end
+
+return table.freeze(CtfAI)

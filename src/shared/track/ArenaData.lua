@@ -5,6 +5,7 @@
 -- S = diag(1, 1, -1) applied) into the simulation frame: STK metres, +Z forward, like the kart solver.
 -- Items and eggs follow the same studs -> STK boundary rule (ItemWorld.fromArenaSpec).
 
+local ArenaGraph = require("./ArenaGraph")
 local ArenaIndex = require("./arena/ArenaIndex")
 local ArenaNavRegrid = require("./ArenaNavRegrid")
 local ArenaTypes = require("./ArenaTypes")
@@ -197,6 +198,33 @@ function ArenaData.hasSliverNavmesh(data: ArenaTypes.ArenaData): boolean
 		return false
 	end
 	return ArenaNavRegrid.isSliverMesh(convertNavmesh(data.navmesh))
+end
+
+-- True when an add-on navmesh cannot serve its own arena, so the AI would have nowhere to drive: no route between the
+-- two flag bases (metal-chaos), or most start points nowhere on it (pipe-arena, whose quads float 80 m over the floor).
+-- The server then builds one from the real collision (AddonService; docs/divergences.md).
+function ArenaData.hasBrokenNavmesh(data: ArenaTypes.ArenaData): boolean
+	if data.navmesh == nil then
+		return false
+	end
+	local sim = ArenaData.toSim(data, true)
+	local graph = ArenaGraph.new(sim.navmesh :: any)
+	local red, blue = sim.redFlag, sim.blueFlag
+	if red ~= nil and blue ~= nil then
+		local from = ArenaGraph.findOutOfRoadSector(graph, red.pos, false)
+		local to = ArenaGraph.findOutOfRoadSector(graph, blue.pos, false)
+		if ArenaGraph.path(graph, from, to) == nil or ArenaGraph.path(graph, to, from) == nil then
+			return true
+		end
+	end
+	local starts: { any } = if #sim.ctfStarts > 0 then sim.ctfStarts else sim.battleStarts
+	local on = 0
+	for _, s in starts do
+		if ArenaGraph.findRoadSector(graph, s.pos, nil, nil, false) ~= nil then
+			on += 1
+		end
+	end
+	return #starts > 0 and on * 2 < #starts
 end
 
 local cache: { [string]: SimArena } = {}

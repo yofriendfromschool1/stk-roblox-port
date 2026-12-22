@@ -56,6 +56,7 @@ local EasterEggData = require(Shared.track.EasterEggData)
 local EasterEggHunt = require(Shared.race.modes.EasterEggHunt)
 local EggHuntRecords = require("./EggHuntRecords")
 local FollowTheLeader = require(Shared.race.modes.FollowTheLeader)
+local FtlPace = require(Shared.ai.FtlPace)
 local GrandPrix = require(Shared.race.modes.GrandPrix)
 local ModeDirector = require(Shared.race.modes.ModeDirector)
 local RaceModeTuning = require(Shared.race.modes.RaceModeTuning)
@@ -882,6 +883,7 @@ function GreyboxKartServer.start()
 	local rollCounter = 0
 	local modeDirector = ModeDirector.new()
 	local ftlLeaderHitLatched = false
+	local ftlTracker: FtlPace.Tracker? = nil -- FTL race distances, built on the race's first tick
 	local modeLastFinish: { order: { string }, times: { [string]: number } }? = nil
 	-- Achievement bookkeeping (one local: this function is close to the Luau local-variable limit).
 	local ach: {
@@ -1555,6 +1557,7 @@ function GreyboxKartServer.start()
 			end
 		end
 		ftlLeaderHitLatched = false
+		ftlTracker = nil
 		modeLastFinish = nil
 		eggNewBest = false
 		eggBestTime = nil
@@ -3767,7 +3770,11 @@ function GreyboxKartServer.start()
 				})
 			end
 		end
-		if localP2State ~= nil and localP2AI ~= nil then
+		if
+			localP2State ~= nil
+			and localP2AI ~= nil
+			and not ModeDirector.isEliminated(modeDirector, LOCAL_P2_STRING_ID)
+		then
 			idx += 1
 			table.insert(racers, {
 				id = LOCAL_P2_STRING_ID,
@@ -4013,10 +4020,44 @@ function GreyboxKartServer.start()
 				end
 			end
 
+			-- Follow the Leader: every kart's signed race distance and position, for the AI contexts below.
+			local ftlRacers: { FtlPace.Racer } = {}
+			if modeDirector.ftl ~= nil then
+				local function addRacer(sid: string, st: KartSolver.KartState, ai: AIController.AIState, human: boolean)
+					table.insert(ftlRacers, {
+						sid = sid,
+						state = st,
+						lapDistance = ai.lapDistance,
+						rank = if ModeDirector.isEliminated(modeDirector, sid) then nil else rankById[sid],
+						isHuman = human,
+					})
+				end
+				if dummyEnabled then
+					addRacer(TestDummyKart.DUMMY_STRING_ID, dummyState, dummyAI, false)
+				end
+				for _, ex in extraAIs do
+					addRacer(ex.sid, ex.state, ex.ai, false)
+				end
+				if localP2State ~= nil and localP2AI ~= nil then
+					addRacer(LOCAL_P2_STRING_ID, localP2State, localP2AI, true)
+				end
+				local humanIdx = #extraAIs + (if dummyEnabled then 1 else 0)
+				for _, e in entries do
+					humanIdx += 1
+					local sid = tostring(if e.player.UserId ~= 0 then e.player.UserId else humanIdx)
+					addRacer(sid, e.state, e.progress, true)
+				end
+				local tracker = ftlTracker
+					or FtlPace.create(AIController.computeTotalLapLength(activeTrack.drivelineQuadCenters))
+				ftlTracker = tracker
+				FtlPace.trackAll(tracker, ftlRacers)
+			end
+
 			local function buildAIContext(
 				aiState: AIController.AIState,
 				ks: KartSolver.KartState,
-				aiPosIdx: number
+				aiPosIdx: number,
+				sid: string
 			): AIController.AIContext
 				local playerDist = 0.0
 				for _, e in entries do
@@ -4061,7 +4102,7 @@ function GreyboxKartServer.start()
 				for _, ex in extraAIs do
 					checkOpp(ex.state, ex.ai.totalDistance)
 				end
-				return {
+				local ctx: AIController.AIContext = {
 					difficulty = sessionConfig.difficulty :: string,
 					distToPlayer = playerDist,
 					aiPos = aiPosIdx,
@@ -4077,13 +4118,12 @@ function GreyboxKartServer.start()
 					trackObjectWorld = trackObjectWorld,
 					lapsRemaining = math.max(1, raceClock.totalLaps - math.max(0, ks.race.lap)),
 					hazards = activeHazards,
-					ftlMode = if modeDirector.ftl ~= nil then true else nil,
-					ftlLeader = if modeDirector.ftl ~= nil and aiState == dummyAI then true else nil,
-					ftlDistanceLeader = if modeDirector.ftl ~= nil
-						then dummyAI.totalDistance - aiState.totalDistance
-						else nil,
-					ftlInitialPosition = aiPosIdx,
 				}
+				if modeDirector.ftl ~= nil and ftlTracker ~= nil then
+					-- Replaces the player distance, AI position and ahead / behind karts with the FTL rules.
+					FtlPace.applyContext(ctx, ftlTracker, sid, modeDirector.ftl.leaderId, ftlRacers)
+				end
+				return ctx
 			end
 
 			local arenaCtx: ArenaSession.Context = {
@@ -4386,7 +4426,7 @@ function GreyboxKartServer.start()
 						fixedDt,
 						nil,
 						activeTrack.drivelineQuadCenters,
-						buildAIContext(dummyAI, dummyState, 1),
+						buildAIContext(dummyAI, dummyState, 1, TestDummyKart.DUMMY_STRING_ID),
 						activeTrack.drivelineBranches
 					)
 				local dummyInput = KartSolver.stepRaceInput(dummyState, rawDummyInput, raceTick, racePhase)
@@ -4520,7 +4560,7 @@ function GreyboxKartServer.start()
 						fixedDt,
 						nil,
 						activeTrack.drivelineQuadCenters,
-						buildAIContext(extra.ai, extra.state, aiIdx + 1),
+						buildAIContext(extra.ai, extra.state, aiIdx + 1, extra.sid),
 						activeTrack.drivelineBranches
 					)
 				local extraInput = KartSolver.stepRaceInput(extra.state, rawExtraInput, raceTick, racePhase)

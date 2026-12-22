@@ -10,6 +10,7 @@
 
 local FixedStep = require("../sim/FixedStep")
 local ItemTuning = require("../ItemTuning")
+local FtlPace = require("./FtlPace")
 local ItemEffectState = require("../sim/ItemEffectState")
 local KartSolver = require("../sim/KartSolver")
 local KartTuning = require("../KartTuning")
@@ -71,6 +72,7 @@ export type AIContext = {
 	ftlLeader: boolean?,
 	ftlDistanceLeader: number?,
 	ftlInitialPosition: number?,
+	ftlLeaderSpeed: number?,
 }
 
 export type AIState = {
@@ -1165,7 +1167,11 @@ local function decideItemFire(
 			end
 		end
 	elseif ptype == ItemTuning.POWERUP_ZIPPER then
-		fire = kartState.isOnGround and math.abs(ai.prevSteer) < 0.4 and ai.timeSinceLastShot > 1.0
+		-- an FTL follower close behind the leader would only zip past it (and be eliminated)
+		local nearLeader = ctx.ftlLeader ~= true
+			and ctx.ftlDistanceLeader ~= nil
+			and FtlPace.isNearLeader(ctx.ftlDistanceLeader)
+		fire = not nearLeader and kartState.isOnGround and math.abs(ai.prevSteer) < 0.4 and ai.timeSinceLastShot > 1.0
 	elseif ptype == ItemTuning.POWERUP_SWITCH then
 		fire = ai.timeSinceLastShot > 3.0
 	elseif ptype == ItemTuning.POWERUP_PARACHUTE then
@@ -1364,9 +1370,10 @@ function AIController.computeInput(
 	local props = KartTuning.aiByDifficulty[normDiff] or KartTuning.aiByDifficulty.best
 
 	if ctx.applySpeedCap ~= false and targetSpeedMps == nil then
-		-- FTL leader: target distance 999999.9 (skidding_ai.cpp:L1945-L1948) and boosted-AI position 1 (L335-L337).
+		-- FTL leader: distance to player = own - 999999.9 (skidding_ai.cpp:L1945-L1948, L1985), so it reads as far
+		-- behind and uncapped; boosted-AI position 1 (L335-L337).
 		local capDist = if ctx.ftlLeader == true
-			then RaceModeTuning.FTL_LEADER_TARGET_DISTANCE
+			then -RaceModeTuning.FTL_LEADER_TARGET_DISTANCE
 			else (ctx.distToPlayer or 0.0)
 		local capPos = if ctx.ftlLeader == true then 1 else (ctx.aiPos or 1)
 		local speedCap = AIController.computeSpeedCap(normDiff, capDist, capPos, ctx.numAi or 1)
@@ -1452,16 +1459,19 @@ function AIController.computeInput(
 		and math.abs(nextSteer) > KartTuning.ai.curveBrakeSteerThreshold
 		and kartState.speed
 			> KartSolver.getSpeedForTurnRadius(kartState.profile, ai.curveRadius) * KartTuning.ai.maxTurnSpeedFactor
-	-- FTL: brake when too close to / ahead of the leader unless this kart started in front (skidding_ai.cpp:L2077-L2083)
-	local tooCloseToLeader = ctx.ftlDistanceLeader ~= nil
-		and ctx.ftlLeader ~= true
-		and ctx.ftlDistanceLeader < RaceModeTuning.FTL_BRAKE_LEADER_DISTANCE
-		and (ctx.ftlInitialPosition or 1) > 1
-		and ai.totalDistance > 0
-	if tooCloseToLeader or wallScraping or (drivingForward and (notAligned or tooFastForCurve)) then
+	-- FTL: hold back behind the leader, unless this kart started in front (skidding_ai.cpp:L2069-L2090)
+	local pace: FtlPace.Pace = "race"
+	if ctx.ftlDistanceLeader ~= nil and ctx.ftlLeader ~= true and (ctx.ftlInitialPosition or 1) > 1 then
+		pace = FtlPace.pace(ctx.ftlDistanceLeader, kartState.speed, ctx.ftlLeaderSpeed or 0)
+		-- holding behind a stopped leader is not being stuck (see stepStuckWatchdog)
+		if ctx.ftlDistanceLeader < RaceModeTuning.FTL_FOLLOW.noBoostGapMeters and pace ~= "race" then
+			kartState.aiStuckTicks = 0
+		end
+	end
+	if pace == "brake" or wallScraping or (drivingForward and (notAligned or tooFastForCurve)) then
 		brake = true
 		accel = 0.0
-	elseif targetSpeedMps ~= nil and kartState.speed > targetSpeedMps then
+	elseif pace == "coast" or (targetSpeedMps ~= nil and kartState.speed > targetSpeedMps) then
 		accel = 0.0
 	end
 	if not brake and kartState.itemEffect.plungerFaceTicks > 0 then
@@ -1477,6 +1487,8 @@ function AIController.computeInput(
 		or kartState.attachmentType == ItemTuning.ATTACHMENT_ANVIL
 	if
 		not brake
+		and pace == "race"
+		and not (ctx.ftlLeader ~= true and ctx.ftlDistanceLeader ~= nil and FtlPace.isNearLeader(ctx.ftlDistanceLeader))
 		and kartState.isOnGround
 		and not kartState.race.raceFinished
 		and not hasSlowdownAttachment
@@ -1554,7 +1566,7 @@ function AIController.getCurrentBranchAndNode(
 end
 
 -- Ported from AIBaseController::crashed (src/karts/controller/ai_base_controller.cpp:L234-L285).
-local function recordWallCrash(ai: AIState, raceTick: number): boolean
+function AIController.recordWallCrash(ai: { crashTicks: { number } }, raceTick: number): boolean
 	local cfg = KartTuning.ai
 	local ticks = ai.crashTicks
 	if #ticks == 0 then
@@ -1601,7 +1613,7 @@ function AIController.stepStuckWatchdog(
 		kartState.aiStuckTicks = 0
 	end
 	local stuck = kartState.aiStuckTicks > FixedStep.timeToTicks(cfg.rescueStuckTimeSec)
-	if kartState.wallCrashed and recordWallCrash(ai, raceTick) then
+	if kartState.wallCrashed and AIController.recordWallCrash(ai, raceTick) then
 		stuck = true
 	end
 

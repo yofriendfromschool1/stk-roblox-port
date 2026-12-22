@@ -161,8 +161,20 @@ ArenaModeTuning.AI_UTURN_MAX_SECONDS = 1.5 -- :L367-L390
 ArenaModeTuning.AI_UTURN_END_ANGLE = 0.2
 ArenaModeTuning.AI_BRAKE_MIN_SPEED = 5.0 -- configSpeed :L341-L364
 ArenaModeTuning.AI_EASY_HANDICAP = 0.7
+-- Not in STK: a target inside the kart's turning circle is reached by backing up first, instead of orbiting it
+-- (docs/divergences.md). Speed below which the kart reverses (configSpeed's MIN_SPEED, :L341-L364), the margin over
+-- the tightest circle at which it drives forward again, and the longest one backing move.
+ArenaModeTuning.AI_BACKUP_SPEED_MPS = 5.0
+ArenaModeTuning.AI_BACKUP_CLEAR_FACTOR = 1.3
+ArenaModeTuning.AI_BACKUP_MAX_SECONDS = 1.0
+ArenaModeTuning.AI_BACKUP_COOLDOWN_SECONDS = 1.0
+ArenaModeTuning.AI_BACKUP_ORBIT_SECONDS = 2.5 -- circling another kart for this long before backing off from it
 ArenaModeTuning.AI_NITRO_MIN_SPEED = 15.0 -- :L147-L151
 ArenaModeTuning.AI_NITRO_MIN_TURN_RADIUS = 30.0
+-- The same two gates for an urgent CTF objective (CtfAI; not in STK, docs/divergences.md)
+ArenaModeTuning.CTF_AI_RESCUE_LEVEL_M = 30.0 -- CTF bots are rescued to a start this close in height to the flags
+ArenaModeTuning.AI_URGENT_NITRO_MIN_SPEED = 8.0
+ArenaModeTuning.AI_URGENT_NITRO_MIN_TURN_RADIUS = 20.0
 ArenaModeTuning.AI_TURN_TRIANGLE_TOLERANCE = 0.1 -- updateAimingPosition :L173-L244
 ArenaModeTuning.AI_PATH_LOOKAHEAD_NODES = 6 -- determinePath :L657-L716
 ArenaModeTuning.AI_SKID_MAX_DISTANCE = 10.0 -- doSkiddingTest :L635-L650

@@ -13,6 +13,7 @@ local ArenaModeTuning = require("./ArenaModeTuning")
 local BattleAI = require("../../ai/BattleAI")
 local BattleSpawn = require("./BattleSpawn")
 local CaptureTheFlag = require("./CaptureTheFlag")
+local CtfAI = require("../../ai/CtfAI")
 local Flyable = require("../../sim/Flyable")
 local FreeForAll = require("./FreeForAll")
 local ItemEffectState = require("../../sim/ItemEffectState")
@@ -55,9 +56,12 @@ export type KartAI = {
 	memory: SoccerAI.AIMemory,
 }
 
--- findRoadSector is a pure function of the position: every AI asks for every kart's quad each tick, so the answer is
--- remembered per kart and reused while the kart has not moved (a kart that has is looked up once more).
-export type KartNodeMemo = { x: number, y: number, z: number, node: number? }
+-- Every AI asks for every kart's quad each tick, so the answer is remembered per kart and reused while the kart has
+-- not moved (a kart that has is looked up once more, around its last quad).
+export type KartNodeMemo = { x: number, y: number, z: number, node: number?, onRoad: boolean }
+
+-- One team's CTF bot roles, re-made on the difficulty's reaction time or when a flag changes hands.
+export type CtfPlan = { at: number, flags: string, roles: { [string]: CtfAI.Role } }
 
 export type Session = {
 	raceType: string,
@@ -80,6 +84,9 @@ export type Session = {
 	ballNode: number?,
 	tires: { SpareTire.Tire },
 	ais: { [string]: KartAI },
+	ctfPlans: { [number]: CtfPlan },
+	ctfRings: { [number]: { number } }, -- navmesh nodes each team waits on around its base
+	ctfApproaches: { [string]: { x: number, y: number, z: number, approach: CtfAI.Approach } }, -- per flag position
 	frozen: { [string]: { pos: Vec3, rot: Math3D.Quat } },
 	itemNodes: { [number]: number },
 	nodeMemo: { [string]: KartNodeMemo }, -- sid -> navmesh quad last found for that exact position
@@ -143,6 +150,23 @@ local function snapFlagBaseToGround(rawPos: Vec3, query: KartSolver.WorldQuery?)
 	return { x = rawPos.x, y = rawPos.y, z = rawPos.z }
 end
 
+-- How to drive to a flag position (CtfAI.approach), remembered until the position changes. Found for the two bases
+-- while the match loads; a dropped flag costs one search when it lands.
+local function flagApproach(
+	sess: Session,
+	graph: ArenaGraph.Graph,
+	query: KartSolver.WorldQuery?,
+	key: string,
+	pos: Vec3
+): CtfAI.Approach
+	local m = sess.ctfApproaches[key]
+	if m == nil or m.x ~= pos.x or m.y ~= pos.y or m.z ~= pos.z then
+		m = { x = pos.x, y = pos.y, z = pos.z, approach = CtfAI.approach(graph, query, pos) }
+		sess.ctfApproaches[key] = m
+	end
+	return (m :: any).approach
+end
+
 function ArenaSession.new(opts: Options): Session
 	local arena = opts.arena
 	local cfg: Config = opts.config or {}
@@ -180,6 +204,9 @@ function ArenaSession.new(opts: Options): Session
 		ballNode = nil,
 		tires = {},
 		ais = {},
+		ctfPlans = {},
+		ctfRings = {},
+		ctfApproaches = {},
 		frozen = {},
 		itemNodes = {},
 		nodeMemo = {},
@@ -216,6 +243,10 @@ function ArenaSession.new(opts: Options): Session
 			timeLimit = cfg.timeLimit,
 			captureLimit = cfg.captureLimit,
 		})
+		if graph ~= nil then
+			flagApproach(sess, graph, opts.worldQuery, "base:red", redBase)
+			flagApproach(sess, graph, opts.worldQuery, "base:blue", blueBase)
+		end
 	elseif rt == "SOCCER" then
 		assert(arena.ball ~= nil, arena.trackId .. " has no soccer ball")
 		local goals: { SoccerWorld.Goal } = {}
@@ -292,11 +323,27 @@ function ArenaSession.rescuePose(
 	if sess.raceType == "SOCCER" then
 		rawPos, yaw = ArenaSession.startPose(sess, sid)
 	else
+		-- a CTF bot on a floor the flags are not on (pipe-arena's top tube) could never play again: bring it to theirs
+		local pool = sess.arena.battleStarts
+		local red, blue = sess.arena.redFlag, sess.arena.blueFlag
+		if sess.ctf ~= nil and sess.ais[sid] ~= nil and red ~= nil and blue ~= nil then
+			local low = math.min(red.pos.y, blue.pos.y) - ArenaModeTuning.CTF_AI_RESCUE_LEVEL_M
+			local high = math.max(red.pos.y, blue.pos.y) + ArenaModeTuning.CTF_AI_RESCUE_LEVEL_M
+			local level = {}
+			for _, s in pool do
+				if s.pos.y >= low and s.pos.y <= high then
+					table.insert(level, s)
+				end
+			end
+			if #level > 0 then
+				pool = level
+			end
+		end
 		local starts: { Vec3 } = {}
-		for i, s in sess.arena.battleStarts do
+		for i, s in pool do
 			starts[i] = s.pos
 		end
-		local start = sess.arena.battleStarts[BattleSpawn.farthestStart(starts, others)]
+		local start = pool[BattleSpawn.farthestStart(starts, others)]
 		rawPos, yaw = start.pos, start.yaw
 	end
 	return ArenaSession.resolveSafeSpawnPos(rawPos, query, kartHeight), yaw
@@ -335,7 +382,9 @@ function ArenaSession.addAi(sess: Session, sid: string)
 	if sess.graph == nil then
 		return
 	end
-	sess.ais[sid] = { ai = ArenaAI.create(sess.graph, sess.difficulty), memory = SoccerAI.newMemory() }
+	local ai = ArenaAI.create(sess.graph, sess.difficulty)
+	ai.soccer = sess.soccer ~= nil
+	sess.ais[sid] = { ai = ai, memory = SoccerAI.newMemory() }
 end
 
 local function itemSpots(sess: Session, itemWorld: any?): { ArenaAI.ItemSpot }
@@ -376,23 +425,120 @@ local function aliveIds(sess: Session): { string }
 	return out
 end
 
--- Quad under a kart (vertical ignored), memoised on the exact position. Same result as a direct findRoadSector call.
+-- World kart sector of any kart (world_with_rank.cpp:L255-L268), memoised on the exact position.
 local function kartNode(sess: Session, graph: ArenaGraph.Graph, sid: string, pos: Vec3): number?
 	local m = sess.nodeMemo[sid]
 	if m ~= nil and m.x == pos.x and m.y == pos.y and m.z == pos.z then
 		return m.node
 	end
-	local node = ArenaGraph.findRoadSector(graph, pos, nil, nil, true)
-	if m == nil then
-		sess.nodeMemo[sid] = { x = pos.x, y = pos.y, z = pos.z, node = node }
+	local node: number?, onRoad: boolean
+	if sess.soccer ~= nil then
+		-- a pitch has one floor: keep the plain lookup, height ignored
+		node = ArenaGraph.findRoadSector(graph, pos, nil, nil, true)
+		onRoad = node ~= nil
 	else
-		m.x, m.y, m.z, m.node = pos.x, pos.y, pos.z, node
+		node, onRoad = ArenaAI.locate(graph, pos, if m ~= nil then m.node else nil, if m ~= nil then m.onRoad else nil)
 	end
+	sess.nodeMemo[sid] = { x = pos.x, y = pos.y, z = pos.z, node = node, onRoad = onRoad }
 	return node
 end
 
 local function dist2(a: Vec3, b: Vec3): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+end
+
+local function closestInfo(ks: KartSolver.KartState, node: number?, distance: number): ArenaAI.ClosestKart
+	return {
+		pos = ks.pos,
+		node = node,
+		invulnerable = ks.itemEffect.invulnerableTicks > 0,
+		hasSwatter = ks.attachmentType == ItemTuning.ATTACHMENT_SWATTER,
+		squashed = KartSolver.getTelemetry(ks).isSquashed,
+		speed = ks.speed,
+		distance = distance,
+	}
+end
+
+-- The flag objective of one CTF bot (CtfAI). Also points its items at the enemy the objective singles out.
+local function ctfTarget(
+	sess: Session,
+	graph: ArenaGraph.Graph,
+	sid: string,
+	state: KartSolver.KartState,
+	ctx: Context,
+	arenaCtx: ArenaAI.Context,
+	ai: ArenaAI.State
+): ArenaAI.Target?
+	local ctf = sess.ctf :: CaptureTheFlag.State
+	local team = sess.teams[sid]
+	if team == nil then
+		return nil
+	end
+	local karts: { CtfAI.Kart } = {}
+	for _, id in sess.ids do
+		local ks = ctx.getState(id)
+		if ks ~= nil then
+			table.insert(karts, {
+				id = id,
+				pos = ks.pos,
+				node = kartNode(sess, graph, id, ks.pos),
+				team = sess.teams[id] or ArenaModeTuning.TEAM_NONE,
+				isBot = sess.ais[id] ~= nil,
+				speed = ks.speed,
+			})
+		end
+	end
+	local function flag(f: CaptureTheFlag.Flag): CtfAI.Flag
+		local home = flagApproach(sess, graph, ctx.query, "base:" .. f.color, f.base)
+		local at = if f.status == "dropped"
+			then flagApproach(sess, graph, ctx.query, "flag:" .. f.color, f.pos)
+			else home
+		return {
+			pos = f.pos,
+			approach = at,
+			baseApproach = home,
+			node = if f.status == "held" then kartNode(sess, graph, "flag:" .. f.color, f.pos) else at.node,
+			base = f.base,
+			baseNode = home.node,
+			status = f.status,
+			holder = f.holder,
+		}
+	end
+	local red, blue = flag(ctf.red), flag(ctf.blue)
+	local own = if team == ArenaModeTuning.TEAM_RED then red else blue
+	local ring = sess.ctfRings[team]
+	if ring == nil then
+		ring = CtfAI.baseRing(graph, own.baseNode)
+		sess.ctfRings[team] = ring
+	end
+	local board: CtfAI.Board = {
+		karts = karts,
+		own = own,
+		enemy = if team == ArenaModeTuning.TEAM_RED then blue else red,
+		ring = ring,
+		tick = sess.tick,
+	}
+
+	local key = `{red.status}:{red.holder or ""}/{blue.status}:{blue.holder or ""}`
+	local plan = sess.ctfPlans[team]
+	local reaction = CtfAI.skillOf(sess.difficulty).reactionSeconds * TPS
+	if plan == nil or plan.flags ~= key or sess.tick - plan.at >= reaction or plan.roles[sid] == nil then
+		local previous: { [string]: CtfAI.Role } = if plan ~= nil then plan.roles else {}
+		plan = { at = sess.tick, flags = key, roles = CtfAI.plan(graph, ai.difficulty, team, board, previous) }
+		sess.ctfPlans[team] = plan :: CtfPlan
+	end
+	local role = (plan :: CtfPlan).roles[sid]
+	if role == nil then
+		return nil
+	end
+	local target, enemy = CtfAI.findTarget(ai, role :: CtfAI.Role, sid, board, state, arenaCtx)
+	if enemy ~= nil then
+		local ks = ctx.getState(enemy.id)
+		if ks ~= nil then
+			arenaCtx.closest = closestInfo(ks, enemy.node, ArenaGraph.distance(graph, ai.currentNode, enemy.node))
+		end
+	end
+	return target
 end
 
 -- One AI step. Returns the controls and whether the AI asks for a rescue.
@@ -409,7 +555,7 @@ function ArenaSession.aiInput(
 	end
 	local ai = ka.ai
 	local graph = sess.graph
-	ai.currentNode = ArenaAI.sectorOf(graph, state.pos, ai.currentNode)
+	ai.currentNode, ai.onRoad = ArenaAI.locate(graph, state.pos, ai.currentNode, ai.onRoad)
 	local animating = ItemEffectState.isDriverInputSuppressed(state.itemEffect)
 	local arenaCtx: ArenaAI.Context = {
 		waiting = not ctx.active,
@@ -452,15 +598,8 @@ function ArenaSession.aiInput(
 	end
 	if closestKart ~= nil and closestId ~= nil then
 		local closestNode = kartNode(sess, graph, closestId, closestKart.pos)
-		arenaCtx.closest = {
-			pos = closestKart.pos,
-			node = closestNode,
-			invulnerable = closestKart.itemEffect.invulnerableTicks > 0,
-			hasSwatter = closestKart.attachmentType == ItemTuning.ATTACHMENT_SWATTER,
-			squashed = KartSolver.getTelemetry(closestKart).isSquashed,
-			speed = closestKart.speed,
-			distance = ArenaGraph.distance(graph, ai.currentNode, closestNode),
-		}
+		arenaCtx.closest =
+			closestInfo(closestKart, closestNode, ArenaGraph.distance(graph, ai.currentNode, closestNode))
 	end
 
 	local target: ArenaAI.Target? = nil
@@ -513,7 +652,13 @@ function ArenaSession.aiInput(
 				})
 			end
 		end
-		target = BattleAI.findTarget(ai, sid, state.pos, others, arenaCtx, { lives = lives, tires = tires }, state)
+		if sess.ctf ~= nil then
+			-- Not in STK, whose CTF bots run the flag-blind battle AI (docs/divergences.md)
+			target = ctfTarget(sess, graph, sid, state, ctx, arenaCtx, ai)
+		end
+		if target == nil then
+			target = BattleAI.findTarget(ai, sid, state.pos, others, arenaCtx, { lives = lives, tires = tires }, state)
+		end
 	end
 	local input, rescue = ArenaAI.computeInput(ai, state, ctx.dt, target, arenaCtx)
 	if target ~= nil and target.forceBrake == true then

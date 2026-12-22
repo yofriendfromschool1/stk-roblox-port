@@ -408,3 +408,10 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 - A map can host several modes (`bizarre-darkness`: Battle, CTF, Soccer), so arena and soccer catalog entries have a `modes` list taken from the upstream `track.xml` flags. `type` stays as it was: it decides the loader, the minimap and old clients' tabs.
 - The menus need the list before a map is loaded. CTF used to ask `ArenaData`, which only exists once the Model has streamed in, so no add-on arena was ever offered.
 - An entry without `modes` behaves as before. A live DataStore entry without them keeps the bundled ones.
+
+## 2026-12-22: CTF bots get objectives; FTL distances are unwrapped
+
+- CTF roles live in a pure module (`src/shared/ai/CtfAI.lua`) that only chooses where to drive; `ArenaAI` still drives and fires. Battle, soccer and 3 Strikes are untouched by it.
+- The new arena navigation recovery (nearest-quad sector, crash-based stuck, steering reverse, backing out of orbits) applies to Battle, 3 Strikes and CTF only; soccer keeps its tuned behaviour (`ArenaAI.State.soccer`).
+- Follow the Leader reads its own signed distances (`FtlPace.Tracker`). `AIController.totalDistance` counts a kart behind the start line as nearly a lap ahead; normal races keep using it unchanged.
+- Arena AI changes are measured with a headless match simulation (`tests/support/CtfSim.luau`; real collision for built-in arenas, the navmesh as floor and walls for add-ons).

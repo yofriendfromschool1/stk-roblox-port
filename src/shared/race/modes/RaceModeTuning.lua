@@ -32,6 +32,21 @@ RaceModeTuning.FTL_MIN_KARTS = 3
 -- ported from src/karts/controller/skidding_ai.cpp:L2077-L2083 (brake when closer than 2 to the leader)
 RaceModeTuning.FTL_BRAKE_LEADER_DISTANCE = 2.0
 
+-- OpenKart follower pacing (not in STK, which only brakes inside FTL_BRAKE_LEADER_DISTANCE; docs/divergences.md).
+-- A follower may drive up to leaderSpeed + (gap - holdGapMeters) * closingPerMeter.
+RaceModeTuning.FTL_FOLLOW = table.freeze({
+	holdGapMeters = 6.0, -- two kart lengths
+	closingPerMeter = 1.0, -- (m/s) of closing speed per metre of spare gap
+	coastMarginMps = 0.5, -- over the wanted speed by this: lift off
+	brakeMarginMps = 3.0, -- over by this: brake
+	minSpeedMps = 4.0, -- a follower behind the leader keeps rolling, above the 2 m/s stuck-rescue speed
+	brakeMinSpeedMps = 5.0, -- skidding_ai.cpp:L2009-L2015 MIN_SPEED: never brake towards reverse
+	noBoostGapMeters = 15.0, -- no nitro or zipper this close behind
+	-- Past this gap a follower is no longer held back on the player's account: it rubber-bands as if it were the gap
+	-- behind the player (upstream only ever paces against the player, skidding_ai.cpp:L1950-L1961).
+	catchUpGapMeters = 30.0,
+})
+
 -- ported from src/karts/controller/skidding_ai.cpp:L1945-L1948 (FTL leader: target_overall_distance = 999999.9f)
 RaceModeTuning.FTL_LEADER_TARGET_DISTANCE = 999999.9
 
