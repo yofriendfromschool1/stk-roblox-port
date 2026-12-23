@@ -86,6 +86,7 @@ export type Session = {
 	ais: { [string]: KartAI },
 	ctfPlans: { [number]: CtfPlan },
 	ctfRings: { [number]: { number } }, -- navmesh nodes each team waits on around its base
+	ctfRescueStarts: { [string]: any }, -- the start each CTF bot was last rescued to
 	ctfApproaches: { [string]: { x: number, y: number, z: number, approach: CtfAI.Approach } }, -- per flag position
 	frozen: { [string]: { pos: Vec3, rot: Math3D.Quat } },
 	itemNodes: { [number]: number },
@@ -206,6 +207,7 @@ function ArenaSession.new(opts: Options): Session
 		ais = {},
 		ctfPlans = {},
 		ctfRings = {},
+		ctfRescueStarts = {},
 		ctfApproaches = {},
 		frozen = {},
 		itemNodes = {},
@@ -340,12 +342,32 @@ function ArenaSession.rescuePose(
 			if #level > 0 then
 				pool = level
 			end
+			-- nor from a start the mesh does not cover (metal-chaos's sunken platforms: the same rescue over and over)
+			local graph = sess.graph
+			-- and not the start it was last rescued to: whatever sent it off from there would do so again
+			if graph ~= nil then
+				local covered = {}
+				for _, s in pool do
+					if
+						s ~= sess.ctfRescueStarts[sid]
+						and ArenaGraph.findRoadSector(graph, s.pos, nil, nil, false) ~= nil
+					then
+						table.insert(covered, s)
+					end
+				end
+				if #covered > 0 then
+					pool = covered
+				end
+			end
 		end
 		local starts: { Vec3 } = {}
 		for i, s in pool do
 			starts[i] = s.pos
 		end
 		local start = pool[BattleSpawn.farthestStart(starts, others)]
+		if sess.ctf ~= nil and sess.ais[sid] ~= nil then
+			sess.ctfRescueStarts[sid] = start
+		end
 		rawPos, yaw = start.pos, start.yaw
 	end
 	return ArenaSession.resolveSafeSpawnPos(rawPos, query, kartHeight), yaw
@@ -386,6 +408,7 @@ function ArenaSession.addAi(sess: Session, sid: string)
 	end
 	local ai = ArenaAI.create(sess.graph, sess.difficulty)
 	ai.soccer = sess.soccer ~= nil
+	ai.ctf = sess.ctf ~= nil
 	sess.ais[sid] = { ai = ai, memory = SoccerAI.newMemory() }
 end
 
@@ -664,6 +687,9 @@ function ArenaSession.aiInput(
 		end
 	end
 	local input, rescue = ArenaAI.computeInput(ai, state, ctx.dt, target, arenaCtx)
+	if ctx.active and not animating then
+		input = ArenaAI.freePinned(ai, state, input)
+	end
 	input = ArenaAI.keepOffEdges(ai, state, input, ctx.query)
 	if target ~= nil and target.forceBrake == true then
 		ka.memory.forceBrake = true

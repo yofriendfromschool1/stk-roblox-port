@@ -2063,7 +2063,13 @@ end
 
 -- Pushes an embedded chassis out along the shortest of ±world-up and ±chassis axes (see KartTuning.collision.embedEscape*).
 -- Returns true when a free pose was found and applied; velocity keeps its component along the push (gravity then acts).
-local function escapeEmbeddedChassis(state: KartState, worldQuery: WorldQuery, halfExtents: Vec3): boolean
+-- `sideways`: a grounded chassis (caught on a post or a fence end) goes out level only, never through its floor.
+local function escapeEmbeddedChassis(
+	state: KartState,
+	worldQuery: WorldQuery,
+	halfExtents: Vec3,
+	sideways: boolean?
+): boolean
 	local overlapFn = worldQuery.checkChassisOverlap
 	if overlapFn == nil then
 		return false
@@ -2080,6 +2086,12 @@ local function escapeEmbeddedChassis(state: KartState, worldQuery: WorldQuery, h
 		fwd,
 		Math3D.scale(fwd, -1.0),
 	}
+	if sideways then
+		dirs = {}
+		for _, d in { right, Math3D.scale(right, -1.0), fwd, Math3D.scale(fwd, -1.0) } do
+			table.insert(dirs, Math3D.normalize({ x = d.x, y = 0, z = d.z }, { x = 1, y = 0, z = 0 }))
+		end
+	end
 	for i = 1, colCfg.embedEscapeMaxSteps do
 		for _, dir in dirs do
 			local moved = Math3D.add(state.pos, Math3D.scale(dir, colCfg.embedEscapeStepM * i))
@@ -2972,9 +2984,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 				halfExtents
 			)
 			if state.stuckTicks >= STUCK_ESCAPE_TICKS and lastSafeOverlaps then
-				if numGrounded == 0 then
-					escapeEmbeddedChassis(state, worldQuery, halfExtents)
-				end
+				escapeEmbeddedChassis(state, worldQuery, halfExtents, numGrounded > 0)
 				state.lastSafePos = { x = state.pos.x, y = state.pos.y, z = state.pos.z }
 				state.lastSafeRot = { w = state.rot.w, x = state.rot.x, y = state.rot.y, z = state.rot.z }
 				state.stuckTicks = 0

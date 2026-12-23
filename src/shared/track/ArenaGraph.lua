@@ -45,6 +45,7 @@ export type Graph = {
 	trees: { [number]: Tree },
 	nearby: { [number]: { number } },
 	full: Graph?, -- set on a graph with links removed (ArenaGraph.without): nearby quads come from the whole mesh
+	weight: ((a: number, b: number) -> number)?, -- link length multiplier (ArenaGraph.weighted)
 }
 
 export type SimNavmesh = {
@@ -333,7 +334,10 @@ local function buildTree(graph: Graph, source: number): Tree
 			local node = graph.nodes[cur]
 			for _, adj in node.adjacents do
 				if not visited[adj] then
-					local nd = curDist + dist3(node.center, graph.nodes[adj].center)
+					local weight = graph.weight
+					local nd = curDist
+						+ dist3(node.center, graph.nodes[adj].center)
+							* (if weight ~= nil then weight(cur, adj) else 1)
 					if nd < d[adj] then
 						d[adj] = nd
 						buffer.writef32(dist, (adj - 1) * 4, nd)
@@ -547,6 +551,45 @@ function ArenaGraph.lowered(graph: Graph, drop: (node: Node) -> number?): Graph
 	end
 	local out = table.clone(graph)
 	out.nodes, out.trees, out.nearby = nodes, {}, {}
+	return out
+end
+
+-- The graph with the centres `move(node)` returns (the arena AI aims at centres; quads and links are unchanged).
+function ArenaGraph.recentred(graph: Graph, move: (node: Node) -> Vec3): Graph
+	local out = table.clone(graph)
+	out.nodes, out.trees, out.nearby = table.create(graph.count), {}, {}
+	for i, n in graph.nodes do
+		local node = table.clone(n)
+		node.center = move(n)
+		out.nodes[i] = node
+	end
+	return out
+end
+
+-- True when the quads are linked in the mesh but not in this graph (ArenaGraph.without).
+function ArenaGraph.isCut(graph: Graph, a: number, b: number): boolean
+	local full = graph.full
+	return full ~= nil
+		and table.find(full.nodes[a].adjacents, b) ~= nil
+		and table.find(graph.nodes[a].adjacents, b) == nil
+end
+
+-- The graph with each link's length multiplied by `factor(a, b)` (>= 1), so paths go round a costly link where they
+-- can without losing it. Links are asked about once per pair, when a path first looks at them.
+function ArenaGraph.weighted(graph: Graph, factor: (a: number, b: number) -> number): Graph
+	local known: { [number]: number } = {}
+	local out = table.clone(graph)
+	out.trees, out.nearby, out.full = {}, {}, graph.full or graph
+	out.weight = function(a: number, b: number): number
+		local lo, hi = math.min(a, b), math.max(a, b)
+		local key = lo * 100003 + hi
+		local v = known[key]
+		if v == nil then
+			v = factor(lo, hi)
+			known[key] = v
+		end
+		return v
+	end
 	return out
 end
 

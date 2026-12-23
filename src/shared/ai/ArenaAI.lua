@@ -48,6 +48,7 @@ export type Target = {
 	forceBrake: boolean?,
 	precise: boolean?, -- a spot the kart has to touch (item, flag, base), not a kart to run into
 	edges: boolean?, -- on a leg over a raised platform: never back or drive off it
+	leap: boolean?, -- on the run of a jump: the gap ahead is meant to be crossed
 	urgent: boolean?, -- spend nitro on the way (CTF objectives)
 }
 
@@ -84,6 +85,11 @@ export type State = {
 	reverseTicks: number,
 	offRoadTicks: number,
 	edges: boolean, -- Target.edges of the current target (ArenaAI.keepOffEdges)
+	ctf: boolean, -- CTF: never back or drive onto a reset floor or into the void (ArenaAI.keepOffEdges)
+	leap: boolean, -- Target.leap of the current target
+	stranded: { from: Vec3, leg: any }?, -- CTF: the way back found from off the mesh (CtfAI)
+	pinEscape: number, -- CTF: ticks left of the straight drive out (ArenaAI.freePinned), below 0 the ticks since
+	pinBack: boolean, -- which way that drive goes
 	legPath: { Vec3 }?, -- CTF: the flag leg being driven, and how far along it
 	legIndex: number?,
 	anchor: Vec3?, -- where the no-progress clock was last reset
@@ -126,6 +132,11 @@ function ArenaAI.create(graph: ArenaGraph.Graph, difficulty: string?): State
 		reverseTicks = 0,
 		offRoadTicks = 0,
 		edges = false,
+		ctf = false,
+		leap = false,
+		stranded = nil,
+		pinEscape = 0,
+		pinBack = false,
 		anchor = nil,
 		anchorTicks = 0,
 		skipNode = nil,
@@ -287,6 +298,22 @@ local function determinePath(ai: State, kart: KartSolver.KartState, forward: num
 	ai.turnRadius = turnRadiusTo(kart, ai.targetPoint :: Vec3)
 end
 
+-- CTF: true when no wall stands close ahead between the kart and `point`, at rail height. The centre line only: rays
+-- at the kart's sides caught every corner and made bots worse.
+local SIGHT_HEIGHT_M = 0.2 -- above the kart's origin, which rests about 0.25 m over the floor
+local SIGHT_NEAR_M = 2.0 -- a wall further off is one the steering has room to round
+
+local function clearLine(query: KartSolver.WorldQuery, from: Vec3, point: Vec3): boolean
+	local dx, dz = point.x - from.x, point.z - from.z
+	local length = math.sqrt(dx * dx + dz * dz)
+	if length < 1e-3 then
+		return true
+	end
+	local origin = { x = from.x, y = from.y + SIGHT_HEIGHT_M, z = from.z }
+	local hit = query.raycast(origin, { x = dx / length, y = 0, z = dz / length }, math.min(length, SIGHT_NEAR_M))
+	return hit == nil or math.abs(hit.normal.y) >= 0.5
+end
+
 -- arena_ai.cpp:L173-L244 updateAimingPosition. Returns the point to steer at, or nil when no path exists.
 local function updateAimingPosition(ai: State, kart: KartSolver.KartState, ctx: Context): Vec3?
 	local graph = ai.graph
@@ -294,7 +321,13 @@ local function updateAimingPosition(ai: State, kart: KartSolver.KartState, ctx: 
 	local forwardPoint = toWorldForward(kart, kart.profile.length * 0.5)
 	local candidates = if ai.forwardNode ~= nil then ArenaGraph.nearbyNodes(graph, ai.forwardNode) else nil
 	ai.forwardNode = ArenaGraph.findRoadSector(graph, forwardPoint, ai.forwardNode, candidates, false)
+	-- not in soccer or FFA, whose graphs have no links cut: the point ahead of the nose can be across a fence that
+	-- CtfAI.openGraph cut the link through (tall-8), and the path from that side leads into the rails
+	local across = ai.forwardNode ~= nil
+		and ai.currentNode ~= nil
+		and ArenaGraph.isCut(graph, ai.currentNode :: number, ai.forwardNode :: number)
 	local forward: number? = if ai.forwardNode == nil
+			or across
 			or ai.forwardNode == ai.targetNode
 			or ai.currentNode == ai.targetNode
 		then ai.currentNode
@@ -322,7 +355,21 @@ local function updateAimingPosition(ai: State, kart: KartSolver.KartState, ctx: 
 		guard -= 1
 	end
 	determinePath(ai, kart, forward, path, ctx)
-	return graph.nodes[path[1]].center
+	local aim = graph.nodes[path[1]].center
+	-- not in STK: beside the end of a fence the straight line to the next quad runs through it, and a kart wedges
+	-- there (tall-8, between a rail and a post); steer for the quad it came by instead
+	local query = ctx.query
+	if ai.ctf and query ~= nil and not clearLine(query, kart.pos, aim) then
+		local here = ai.currentNode
+		for _, n in { forward, here :: number } do
+			local point = graph.nodes[n].center
+			local lc = toLocal(kart, point)
+			if lc.z > 0 and lc.x * lc.x + lc.z * lc.z > 1 and clearLine(query, kart.pos, point) then
+				return point
+			end
+		end
+	end
+	return aim
 end
 
 local function steerFraction(kart: KartSolver.KartState, point: Vec3, prevSteer: number): number
@@ -438,6 +485,14 @@ local EDGE_REACH_M = 1.2
 local EDGE_REACH_SECONDS = 0.2
 local EDGE_DROP_M = 2.0
 local EDGE_CREEP_MPS = 3.0
+-- ai.pits: a floor further down than this is the void, and it is looked for this much further ahead the faster the
+-- kart goes (metal-chaos: a kart at 12 m/s leaves the top of a ramp and lands beside it)
+local PIT_DEPTH_M = 30.0
+local PIT_REACH_SECONDS = 0.2
+-- ... and above this speed it brakes when the line ahead runs this close beside one (ramps without rails)
+local PIT_SIDE_SPEED_MPS = 9.0
+local PIT_SIDE_M = 2.0
+local PIT_SIDE_SECONDS = 0.5
 
 local function limitSteer(ai: State, wanted: number, dt: number): number
 	local props = KartTuning.aiByDifficulty[ai.difficulty] or KartTuning.aiByDifficulty.best
@@ -575,6 +630,7 @@ function ArenaAI.computeInput(
 	ai.targetPoint = target.point
 	ai.targetNode = target.node
 	ai.edges = target.edges == true
+	ai.leap = target.leap == true
 
 	local tlc = toLocal(kart, target.point)
 	ai.steeringAngle = 0
@@ -593,7 +649,9 @@ function ArenaAI.computeInput(
 		if aim ~= nil then
 			tlc = toLocal(kart, aim)
 			-- Not in STK: a point inside the tightest circle the kart can turn cannot be driven to, only orbited.
-			local backing = if ai.soccer then nil else backUp(ai, kart, tlc, dt, target.precise == true)
+			-- a CTF bot backs up at once only for the spot itself, not for each quad on the way to it
+			local precise = target.precise == true and not (ai.ctf and aim ~= target.point)
+			local backing = if ai.soccer then nil else backUp(ai, kart, tlc, dt, precise)
 			if backing ~= nil then
 				return backing, false
 			end
@@ -673,25 +731,87 @@ function ArenaAI.computeInput(
 	return out, false
 end
 
+local PIN_CAUGHT_TICKS = 30 -- the solver has put the kart back this many ticks running (KartState.stuckTicks)
+local PIN_ESCAPE_TICKS = math.floor(0.75 * TPS)
+local PIN_AGAIN_TICKS = math.floor(2 * TPS) -- caught again this soon after: the other way
+
+-- Not in STK: a kart caught on a post or a rail has every turning move taken back by the solver's overlap guard, and
+-- driving on into it never gets out (tall-8), so a CTF bot held by that guard drives straight back for a moment, or
+-- straight on if going back got it caught again. Only that guard counts: a bot that is merely slow, waiting or turning
+-- on the spot has its own recoveries, which this would undo (temple, alien_signal).
+function ArenaAI.freePinned(ai: State, kart: KartSolver.KartState, out: KartSolver.KartInput): KartSolver.KartInput
+	if not ai.ctf then
+		return out
+	end
+	if ai.pinEscape <= 0 then
+		if kart.stuckTicks < PIN_CAUGHT_TICKS then
+			ai.pinEscape = math.max(ai.pinEscape - 1, -PIN_AGAIN_TICKS)
+			return out
+		end
+		ai.pinBack = ai.pinEscape <= -PIN_AGAIN_TICKS or not ai.pinBack
+		ai.pinEscape = PIN_ESCAPE_TICKS
+	end
+	ai.pinEscape -= 1
+	local straight = table.clone(out)
+	straight.steer, straight.drift, straight.nitro, straight.skidControl = 0, false, false, nil
+	straight.accel, straight.brake = if ai.pinBack then 0 else KartTuning.ai.acceleration, ai.pinBack
+	ai.prevSteer = 0
+	return straight
+end
+
 -- Not in STK (its bots never leave the navmesh): temple's flag platforms have no rails, and a three-point turn or a
--- stuck recovery there goes over the side. Applied to whatever the bot decided, while its target is on such a leg.
+-- stuck recovery there goes over the side. Applied to whatever the bot decided, while its target is on such a leg; a
+-- CTF bot (ai.ctf) also keeps off reset floors and the void everywhere but on a jump (metal-chaos, between its decks).
 function ArenaAI.keepOffEdges(
 	ai: State,
 	kart: KartSolver.KartState,
 	out: KartSolver.KartInput,
 	rays: KartSolver.WorldQuery
 ): KartSolver.KartInput
-	if not ai.edges then
+	local pits = ai.ctf and not ai.leap and kart.isOnGround
+	if not ai.edges and not pits then
 		return out
 	end
-	local function floorAt(ahead: number): boolean
-		local p = toWorldForward(kart, ahead)
-		local hit = rays.raycast({ x = p.x, y = kart.pos.y + 0.5, z = p.z }, { x = 0, y = -1, z = 0 }, EDGE_DROP_M)
+	local depth = if ai.edges then EDGE_DROP_M else PIT_DEPTH_M
+	local function floorUnder(p: Vec3): boolean
+		local hit = rays.raycast({ x = p.x, y = kart.pos.y + 0.5, z = p.z }, { x = 0, y = -1, z = 0 }, depth)
 		return hit ~= nil and not SurfaceMaterials.get(hit.materialName).reset
 	end
-	local reach = EDGE_REACH_M + math.abs(kart.speed) * EDGE_REACH_SECONDS
-	local ahead, behind = floorAt(reach), floorAt(-reach)
+	local reach = EDGE_REACH_M + math.abs(kart.speed) * (if ai.edges then EDGE_REACH_SECONDS else PIT_REACH_SECONDS)
+	local ahead, behind = floorUnder(toWorldForward(kart, reach)), floorUnder(toWorldForward(kart, -reach))
+	-- a sliding kart goes where its velocity points, not where its nose does
+	local flat = math.sqrt(kart.linVel.x ^ 2 + kart.linVel.z ^ 2)
+	if flat > EDGE_CREEP_MPS then
+		local along = {
+			x = kart.pos.x + kart.linVel.x / flat * reach,
+			y = kart.pos.y,
+			z = kart.pos.z + kart.linVel.z / flat * reach,
+		}
+		if not floorUnder(along) then
+			if kart.speed >= 0 then
+				ahead = false
+			else
+				behind = false
+			end
+		end
+	end
 	local reversing = out.brake and kart.speed < 1
+	if pits and ahead and kart.speed > PIT_SIDE_SPEED_MPS and flat > EDGE_CREEP_MPS then
+		local dx, dz = kart.linVel.x / flat, kart.linVel.z / flat
+		local far = kart.speed * PIT_SIDE_SECONDS
+		for _, side in { -PIT_SIDE_M, PIT_SIDE_M } do
+			local beside = {
+				x = kart.pos.x + dx * far - dz * side,
+				y = kart.pos.y,
+				z = kart.pos.z + dz * far + dx * side,
+			}
+			if not floorUnder(beside) then
+				local slow = table.clone(out)
+				slow.accel, slow.brake, slow.nitro = 0, true, false
+				return slow
+			end
+		end
+	end
 	if not ahead and not behind then
 		-- on a tip with a drop both ways: it has to turn somehow, slowly
 		return if math.abs(kart.speed) > EDGE_CREEP_MPS then input(0, kart.speed > 0, out.steer) else out

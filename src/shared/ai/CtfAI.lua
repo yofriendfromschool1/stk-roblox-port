@@ -130,13 +130,18 @@ local MAX_APPROACH_M = 100.0
 local APPROACH_CELL_M = 1.5
 local APPROACH_CLIMB_M = 1.2
 local APPROACH_MAX_CELLS = 8000
--- CtfAI.openGraph: a link is a wall link when steep faces stop the line between the two quads at enough heights.
--- the kart collides as a box, so a fence of rails (tall-8: 0.45 and 1.2 m, open between) stops it; a kerb hits once
-local LINK_PROBE_HEIGHTS_M = { 0.45, 0.8, 1.2 }
-local LINK_PROBE_HITS = 2
+-- CtfAI.openGraph: a link is a wall link when steep faces stop the line between the two quads both low and high.
+-- The kart collides as a box, so a fence of rails stops it (tall-8: two rails, open between, read from a floor that
+-- may be 0.3 m under them), while a kerb is only hit low.
+local LINK_PROBE_BANDS_M = { { 0.3, 0.45, 0.65 }, { 0.8, 1.0, 1.2 } }
 local LINK_LEVEL_M = 1.5
 local WAY_OUT_REACH_M = 12.0 -- a carrier overshoots the flag it just took by this much
+local BUMPER_M = 0.45 -- a level ray this far over the floor meets what a kart's body meets first
 local DROP_MAX_M = 6.0 -- a ledge a kart takes downwards without harm
+local LANDING_CLEAR_M = 2.0 -- a drop lands this far from a reset floor or the void (metal-chaos, beside its platforms)
+local WALL_CLEAR_M = 1.2 -- aim points keep this far from walls: a kart is 1 m wide and cuts corners
+local STRANDED_M = 4.0 -- a kart this far from every quad looks for a way back from where it is
+local STRANDED_REPLAN_M = 8.0 -- ... and keeps to it until it is this far from where it looked
 local SUNKEN_REACH_M = 40.0 -- how far from its way out a kart on a sunken platform still takes it
 local LEG_BACK, LEG_AHEAD = 2, 6 -- path points searched either side of the last one reached
 local MOUTH_LEVEL_M = 1.5 -- kart centre to floor point: further apart and they are on different floors
@@ -146,6 +151,10 @@ local FLOAT_SAMPLE_INSET = 0.3
 local LINK_RAIL_MAX_M = 0.9
 local LINK_FLOOR_SAMPLES = { { x = 0.4, z = 0 }, { x = -0.4, z = 0 }, { x = 0, z = 0.4 }, { x = 0, z = -0.4 } }
 local LINK_PROBE_OVERSHOOT_M = 0.3
+-- A link with a wall this close beside its line has no room for a kart (tall-8: 0.6 m off the end of a rail fence,
+-- which caught the corner and pinned the bot): paths take it only when the way round is this many times longer.
+local LINK_SIDE_M = 0.7
+local LINK_NARROW_COST = 4.0
 local SWING_MIN_TURN_COS = -0.2 -- a corner of more than about 100 degrees
 local SWING_SIZES_M = { 4.0, 3.0, 2.0 }
 local RIM_CLEARANCE_M = 1.2
@@ -315,6 +324,58 @@ local function offTheRim(rays: KartSolver.WorldQuery, path: { Vec3 }): { Vec3 }
 	return out
 end
 
+-- Moves a point away from walls closer than WALL_CLEAR_M, to the middle where there are walls on both sides
+-- (metal-chaos: a quad centred 0.6 m off the middle block's corner, where karts hung up). Height is kept.
+local function offWalls(rays: KartSolver.WorldQuery, p: Vec3): Vec3
+	local floor = rays.raycast({ x = p.x, y = p.y + 0.8, z = p.z }, { x = 0, y = -1, z = 0 }, 1.6)
+	if floor == nil then
+		return p
+	end
+	local y = floor.point.y + BUMPER_M
+	local lowX, highX, lowZ, highZ = 0.0, 0.0, 0.0, 0.0
+	for _, step in APPROACH_STEPS do
+		local length = math.sqrt(step[1] * step[1] + step[2] * step[2])
+		local dx, dz = step[1] / length, step[2] / length
+		local hit = rays.raycast({ x = p.x, y = y, z = p.z }, { x = dx, y = 0, z = dz }, WALL_CLEAR_M)
+		if hit ~= nil and math.abs(hit.normal.y) < 0.5 then
+			local push = WALL_CLEAR_M - hit.distance
+			lowX, highX = math.min(lowX, -dx * push), math.max(highX, -dx * push)
+			lowZ, highZ = math.min(lowZ, -dz * push), math.max(highZ, -dz * push)
+		end
+	end
+	local moved = { x = p.x + lowX + highX, y = p.y, z = p.z + lowZ + highZ }
+	local under = rays.raycast({ x = moved.x, y = p.y + 0.8, z = moved.z }, { x = 0, y = -1, z = 0 }, 1.6)
+	if under == nil or SurfaceMaterials.get(under.materialName).reset then
+		return p
+	end
+	return moved
+end
+
+-- True when a kart landing at `p` has floor it can use, or a wall, LANDING_CLEAR_M out on every side. Back towards
+-- `ledge` (the floor it came from) there may be nothing under the overhang.
+local function safeLanding(rays: KartSolver.WorldQuery, p: Vec3, ledge: Vec3): boolean
+	local back = level(p, ledge)
+	for _, step in LINK_FLOOR_SAMPLES do
+		local dir = { x = step.x / 0.4, y = 0, z = step.z / 0.4 }
+		if rays.raycast({ x = p.x, y = p.y + BUMPER_M, z = p.z }, dir, LANDING_CLEAR_M) == nil then
+			local beside = rays.raycast(
+				{ x = p.x + dir.x * LANDING_CLEAR_M, y = p.y + 0.8, z = p.z + dir.z * LANDING_CLEAR_M },
+				{ x = 0, y = -1, z = 0 },
+				DROP_MAX_M
+			)
+			local towards = Math3D.dot(dir, back)
+			if beside == nil then
+				if towards <= 0.5 then
+					return false
+				end
+			elseif SurfaceMaterials.get(beside.materialName).reset and towards <= 0.9 then
+				return false
+			end
+		end
+	end
+	return true
+end
+
 -- The flood's cell-by-cell path as straight legs (temple: up the platform's ramp, then across), re-sampled every
 -- APPROACH_CELL_M so that the bots follow it point by point.
 local function straighten(rays: KartSolver.WorldQuery, path: { Vec3 }): { Vec3 }
@@ -337,7 +398,11 @@ local function straighten(rays: KartSolver.WorldQuery, path: { Vec3 }): { Vec3 }
 			table.insert(out, Math3D.add(a, Math3D.scale(Math3D.sub(b, a), k / steps)))
 		end
 	end
-	return offTheRim(rays, out)
+	out = offTheRim(rays, out)
+	for n = 2, #out - 1 do
+		out[n] = offWalls(rays, out[n])
+	end
+	return out
 end
 
 -- One heading of a jump approach: from the flag outwards over its platform, across a gap, onto a higher take-off lip,
@@ -489,12 +554,13 @@ end
 -- higher floor between two cells) until it reaches the navmesh. Call once per flag position.
 -- Flood fill over the real floor from `point` until it meets the mesh. `drop` +1 lets the flood step UP a ledge (a
 -- kart coming the other way drops in), -1 lets it step DOWN one (a kart going the same way drops out), 0 neither.
--- The path returned runs from the mesh to `point`.
+-- The path returned runs from the mesh to `point`. `careful`: only drops with a safeLanding.
 local function flood(
 	rays: KartSolver.WorldQuery,
 	onMesh: (Vec3) -> number?,
 	point: Vec3,
-	drop: number
+	drop: number,
+	careful: boolean?
 ): ({ Vec3 }?, number?, number)
 	local cells: { { i: number, j: number, pos: Vec3, from: number } } = { { i = 0, j = 0, pos = point, from = 0 } }
 	local seen: { [string]: boolean } = { [`0,0,{math.floor(point.y / 2)}`] = true }
@@ -543,6 +609,13 @@ local function flood(
 			if face ~= nil and math.abs(face.normal.y) < 0.5 then
 				continue
 			end
+			-- the kart lands on the lower side of the ledge: `at` when it drops in, the new cell when it drops out
+			if ledge and careful then
+				local there = { x = x, y = floor.point.y, z = z }
+				if not safeLanding(rays, if drop > 0 then at else there, if drop > 0 then there else at) then
+					continue
+				end
+			end
 			seen[key] = true
 			local pos = { x = x, y = floor.point.y, z = z }
 			table.insert(cells, { i = i, j = j, pos = pos, from = head })
@@ -569,8 +642,8 @@ local function flood(
 	return nil, nil, 0
 end
 
-function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, point: Vec3): Approach
-	local function onMesh(p: Vec3): number?
+local function meshAt(graph: ArenaGraph.Graph): (Vec3) -> number?
+	return function(p: Vec3): number?
 		local node = ArenaGraph.findRoadSector(graph, { x = p.x, y = p.y + 0.3, z = p.z }, nil, nil, false)
 		-- the quad test accepts a point well above its quad (a kart in the air), but a flag on a raised platform
 		-- (temple) is not reached by driving under it
@@ -579,6 +652,23 @@ function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, 
 		end
 		return node
 	end
+end
+
+-- A drop out from `point` to the mesh (ledge after ledge downwards), with a safe landing where there is one.
+local function dropOut(
+	rays: KartSolver.WorldQuery,
+	onMesh: (Vec3) -> number?,
+	point: Vec3
+): ({ Vec3 }?, number?, number)
+	local path, node, length = flood(rays, onMesh, point, -1, true)
+	if path == nil then
+		return flood(rays, onMesh, point, -1)
+	end
+	return path, node, length
+end
+
+function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, point: Vec3): Approach
+	local onMesh = meshAt(graph)
 	local here = onMesh(point)
 	if here ~= nil then
 		return { node = here, path = {}, length = 0, reachable = true }
@@ -597,8 +687,11 @@ function CtfAI.approach(graph: ArenaGraph.Graph, query: KartSolver.WorldQuery?, 
 		return jumped
 	end
 	-- metal-chaos: a sunken flag platform, entered by dropping off the floor above and left by dropping to the one below
-	local into, intoNode, intoLength = flood(rays, onMesh, point, 1)
-	local out, outNode = flood(rays, onMesh, point, -1)
+	local into, intoNode, intoLength = flood(rays, onMesh, point, 1, true)
+	if into == nil then
+		into, intoNode, intoLength = flood(rays, onMesh, point, 1)
+	end
+	local out, outNode = dropOut(rays, onMesh, point)
 	if into ~= nil and out ~= nil then
 		return {
 			node = intoNode,
@@ -638,6 +731,10 @@ function CtfAI.openGraph(
 		end
 		return n.center.y - (highest :: number) - FLOAT_REST_M
 	end)
+	-- aim points off walls first: the links are judged between the points the bots steer at
+	graph = ArenaGraph.recentred(graph, function(n: ArenaGraph.Node): Vec3
+		return offWalls(rays, n.center)
+	end)
 	local function floorAt(i: number): number?
 		local c = graph.nodes[i].center
 		local function under(dx: number, dz: number): number?
@@ -667,7 +764,8 @@ function CtfAI.openGraph(
 		end
 		return if type(v) == "number" then v else nil
 	end
-	local open = ArenaGraph.without(graph, function(a: number, b: number): boolean
+	-- True when steep faces stop the line between quads `a` and `b`, moved `side` metres off it, at enough heights.
+	local function fenced(a: number, b: number, side: number): boolean
 		local ya, yb = floor(a), floor(b)
 		-- a link between floors far apart is a drop or a ramp, which a level ray cannot judge
 		if ya == nil or yb == nil or math.abs(yb - ya) > LINK_LEVEL_M then
@@ -681,22 +779,38 @@ function CtfAI.openGraph(
 		end
 		-- reach a little past both centres: tall-8's wall runs exactly through one, and no kart can sit that close anyway
 		local dir = Math3D.scale(delta, 1 / length)
-		local hits = 0
-		for _, height in LINK_PROBE_HEIGHTS_M do
-			local from = Math3D.sub({ x = p.x, y = ya + height, z = p.z }, Math3D.scale(dir, LINK_PROBE_OVERSHOOT_M))
-			local hit = rays.raycast(from, dir, length + 2 * LINK_PROBE_OVERSHOOT_M)
-			if hit ~= nil and math.abs(hit.normal.y) < 0.5 then
-				hits += 1
+		local flat = math.max(1e-6, math.sqrt(delta.x * delta.x + delta.z * delta.z))
+		local ox, oz = -delta.z / flat * side, delta.x / flat * side
+		for _, band in LINK_PROBE_BANDS_M do
+			local stopped = false
+			for _, height in band do
+				local from = Math3D.sub(
+					{ x = p.x + ox, y = ya + height, z = p.z + oz },
+					Math3D.scale(dir, LINK_PROBE_OVERSHOOT_M)
+				)
+				local hit = rays.raycast(from, dir, length + 2 * LINK_PROBE_OVERSHOOT_M)
+				if hit ~= nil and math.abs(hit.normal.y) < 0.5 then
+					stopped = true
+					break
+				end
+			end
+			if not stopped then
+				return false
 			end
 		end
-		return hits >= LINK_PROBE_HITS
+		return true
+	end
+	local open = ArenaGraph.without(graph, function(a: number, b: number): boolean
+		return fenced(a, b, 0)
 	end)
 	local from = ArenaGraph.findOutOfRoadSector(graph, redBase, false)
 	local to = ArenaGraph.findOutOfRoadSector(graph, blueBase, false)
 	if ArenaGraph.path(open, from, to) == nil or ArenaGraph.path(open, to, from) == nil then
-		return graph
+		open = graph
 	end
-	return open
+	return ArenaGraph.weighted(open, function(a: number, b: number): number
+		return if fenced(a, b, LINK_SIDE_M) or fenced(a, b, -LINK_SIDE_M) then LINK_NARROW_COST else 1
+	end)
 end
 
 -- The navmesh nodes a team waits on around its base. Computed once per match.
@@ -944,6 +1058,45 @@ function CtfAI.findTarget(
 	local team = me.team
 	local thief = if board.own.status == "held" then byId(board, board.own.holder) else nil
 
+	-- A kart off the mesh that no flag leg covers (metal-chaos's second sunken platform, where no flag stands but
+	-- karts start and fall): the way back from where it is, walking or else by dropping off.
+	local function strandedLeg(at: Vec3): Approach?
+		local cached = ai.stranded
+		if cached ~= nil and Math3D.len(Math3D.sub(cached.from, at)) < STRANDED_REPLAN_M then
+			return cached.leg
+		end
+		local query = ctx.query
+		if query == nil or not kart.isOnGround or graph.count == 0 then
+			return nil
+		end
+		local rays = query :: KartSolver.WorldQuery
+		local near = graph.nodes[ArenaGraph.findOutOfRoadSector(graph, at, false)]
+		if
+			ArenaGraph.distance2ToCenterLine(near, at) < STRANDED_M ^ 2
+			and math.abs(near.center.y - at.y) <= APPROACH_CLIMB_M
+		then
+			return nil -- just over the edge of the mesh
+		end
+		local floor = rays.raycast({ x = at.x, y = at.y + 0.3, z = at.z }, { x = 0, y = -1, z = 0 }, 2)
+		if floor == nil then
+			return nil
+		end
+		local onMesh = meshAt(graph)
+		local leg: Approach? = nil
+		local path, node, length = flood(rays, onMesh, floor.point, 0)
+		if path ~= nil then
+			leg = { node = node, path = path, length = length, reachable = true }
+		else
+			path, node, length = dropOut(rays, onMesh, floor.point)
+			if path ~= nil then
+				local exit = { node = node :: number, path = path }
+				leg = { node = node, path = path, length = length, reachable = true, exit = exit }
+			end
+		end
+		ai.stranded = { from = table.clone(at), leg = leg }
+		return leg
+	end
+
 	-- A kart out along a leg to a flag, off the mesh, that wants to be somewhere else drives back along the leg: the
 	-- quads under or beside it lead nowhere it can get to (alien_signal's blue flag is on a deck above the mesh).
 	-- A jump cannot be driven backwards.
@@ -951,12 +1104,18 @@ function CtfAI.findTarget(
 		local at = (me :: Kart).pos
 		local road = ArenaGraph.findRoadSector(graph, at, nil, nil, false)
 		if road ~= nil and at.y - ArenaGraph.heightAt(graph, road, at) <= APPROACH_CLIMB_M then
+			ai.stranded = nil
 			return nil
 		end
 		local leg: Approach? = nil
 		local index, nearest = 0, math.huge
+		local onJump = false
 		for _, a in { board.own.approach, board.own.baseApproach, board.enemy.approach, board.enemy.baseApproach } do
 			if a.jump then
+				-- along a jump line a kart is off the mesh on purpose (lasdunasarena): not stranded there
+				for _, p in a.path do
+					onJump = onJump or (p.x - at.x) ^ 2 + (p.z - at.z) ^ 2 < WAY_OUT_REACH_M ^ 2
+				end
 				continue
 			end
 			local way = if a.exit ~= nil then a.exit.path else a.path
@@ -970,16 +1129,38 @@ function CtfAI.findTarget(
 			end
 		end
 		if leg == nil then
-			return nil
+			if onJump then
+				return nil
+			end
+			local found = strandedLeg(at)
+			local query = ctx.query
+			if found == nil or query == nil then
+				return nil
+			end
+			leg = found
+			-- the goal is here too: straight to it, not out and back
+			local rays = query :: KartSolver.WorldQuery
+			local feet = { x = at.x, y = goal.y, z = at.z }
+			if math.abs(goal.y - at.y) < MOUTH_LEVEL_M and straight(rays, feet, goal) then
+				return { point = goal, node = found.node, urgent = urgent, precise = true, direct = true }
+			end
+			local way = if found.exit ~= nil then found.exit.path else found.path
+			for i = 1, #way do
+				local d = (way[i].x - at.x) ^ 2 + (way[i].z - at.z) ^ 2 + (way[i].y - at.y) ^ 2
+				if d < nearest then
+					index, nearest = i, d
+				end
+			end
 		end
-		local far = leg.path[#leg.path]
+		local back = leg :: Approach
+		local far = back.path[#back.path]
 		if (far.x - goal.x) ^ 2 + (far.z - goal.z) ^ 2 + (far.y - goal.y) ^ 2 < FINAL_LEG_SLACK_M ^ 2 * 4 then
 			return nil -- on the way there
 		end
-		local drop = leg.exit
-		local way = if drop ~= nil then drop.path else leg.path
+		local drop = back.exit
+		local way = if drop ~= nil then drop.path else back.path
 		local aim = way[math.max(1, index - FINAL_LEG_LOOKAHEAD)]
-		local node = if drop ~= nil then drop.node else leg.node
+		local node = if drop ~= nil then drop.node else back.node
 		return { point = aim, node = node, urgent = urgent, precise = true, direct = true, edges = drop == nil }
 	end
 
@@ -1027,6 +1208,7 @@ function CtfAI.findTarget(
 					precise = true,
 					direct = true,
 					edges = not approach.jump and approach.exit == nil,
+					leap = approach.jump,
 				}
 			end
 			-- dropped in beside the leg: the flag is on this floor, so just go to it
@@ -1107,7 +1289,8 @@ function CtfAI.findTarget(
 				end
 			end
 			if best ~= nil then
-				return { point = best.pos, node = best.node, urgent = true, precise = true }, thief
+				local item = { point = best.pos, node = best.node, urgent = true, precise = true }
+				return wayOut(best.pos, true) or item, thief
 			end
 		end
 		return toward(point, node, true, if unarmed then skill.itemDetour else 0, true), thief
@@ -1138,16 +1321,17 @@ function CtfAI.findTarget(
 				end
 			end
 			if best ~= nil then
-				return { point = best.pos, node = best.node, precise = true }, nil
+				return wayOut(best.pos, false) or { point = best.pos, node = best.node, precise = true }, nil
 			end
 		end
 		-- wait on the move: round the beat by the base
 		local ring = board.ring
 		if #ring > 0 then
 			local node = ring[((board.tick // BEAT_TICKS) * 7) % #ring + 1]
-			return { point = graph.nodes[node].center, node = node }, nil
+			local spot = graph.nodes[node].center
+			return wayOut(spot, false) or { point = spot, node = node }, nil
 		end
-		return { point = board.own.base, node = board.own.baseNode }, nil
+		return wayOut(board.own.base, false) or { point = board.own.base, node = board.own.baseNode }, nil
 	end
 
 	-- attack (and any role whose reason has just gone): the enemy flag, wherever it is

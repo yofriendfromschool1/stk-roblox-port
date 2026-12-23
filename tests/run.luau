@@ -114,6 +114,7 @@ local suites = {
 	{ name = "CtfAI", tests = require("./CtfAI.spec") },
 	{ name = "RaceDistance", tests = require("./RaceDistance.spec") },
 	{ name = "CtfRouting", tests = require("./CtfRouting.spec") },
+	{ name = "CtfRecovery", tests = require("./CtfRecovery.spec") },
 	{ name = "EasterEggHunt", tests = require("./EasterEggHunt.spec") },
 	{ name = "GrandPrix", tests = require("./GrandPrix.spec") },
 	{ name = "ModeDirector", tests = require("./ModeDirector.spec") },
