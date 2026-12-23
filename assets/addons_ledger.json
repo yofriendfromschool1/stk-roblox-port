@@ -434,16 +434,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "101395561514599",
-      "iconAssetId": "101101858660905",
+      "iconAssetId": "120452484937781",
       "status": "published",
-      "updatedAt": "2026-12-12T09:44:46Z",
+      "updatedAt": "2026-12-23T08:23:29Z",
       "meta": {
         "name": "Astronaut",
         "designer": "TwoEyedMike",
         "license": "GPL",
         "description": "An astronaut racing in their big and shiny spacecraft."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_at_the_top_of_the_volcano_1",
@@ -625,16 +624,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "129805658476511",
-      "iconAssetId": "101476477273726",
+      "iconAssetId": "132531441378735",
       "status": "published",
-      "updatedAt": "2026-12-14T05:43:04Z",
+      "updatedAt": "2026-12-23T08:24:31Z",
       "meta": {
         "name": "Biker Cowboy",
         "designer": "TwoEyedMike",
         "license": "GPL",
         "description": "A cowboy racing on a horse-themed motorcycle."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_bizarre_darkness",
@@ -663,16 +661,15 @@
       "type": "kart",
       "revision": 3,
       "modelAssetId": "77880435779920",
-      "iconAssetId": "125867891412747",
+      "iconAssetId": "126905848856201",
       "status": "published",
-      "updatedAt": "2026-12-14T05:44:26Z",
+      "updatedAt": "2026-12-23T08:24:58Z",
       "meta": {
         "name": "Black Shadow",
         "designer": "Misha (GameMish)",
         "license": "GPL",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_blue_fire",
@@ -696,16 +693,15 @@
       "type": "kart",
       "revision": 2,
       "modelAssetId": "129122128064946",
-      "iconAssetId": "120764386688615",
+      "iconAssetId": "77114030452094",
       "status": "published",
-      "updatedAt": "2026-12-14T11:48:46Z",
+      "updatedAt": "2026-12-23T08:25:14Z",
       "meta": {
         "name": "Bob the Pig",
         "designer": "Hand_of_Justice",
         "license": "GPL",
         "description": "His name is Bob and he's pig.\r\nBob loves make races very big."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_boltrew_2",
@@ -834,16 +830,15 @@
       "type": "kart",
       "revision": 2,
       "modelAssetId": "106504772064516",
-      "iconAssetId": "73987337929421",
+      "iconAssetId": "112235612411036",
       "status": "published",
-      "updatedAt": "2026-12-14T05:46:58Z",
+      "updatedAt": "2026-12-23T08:25:58Z",
       "meta": {
         "name": "Carrot",
         "designer": "魔大农 & David Revoy",
         "license": "CC-BY + CC-BY-SA",
         "description": "Carrot in a carrot."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_cave_x_redesign",
@@ -1081,16 +1076,15 @@
       "type": "kart",
       "revision": 2,
       "modelAssetId": "102767376582167",
-      "iconAssetId": "93192036715686",
+      "iconAssetId": "99353895666152",
       "status": "published",
-      "updatedAt": "2026-12-13T01:14:58Z",
+      "updatedAt": "2026-12-23T08:26:11Z",
       "meta": {
         "name": "Default Cube V2",
         "designer": "Polygonal",
         "license": "CC-BY-3.0",
         "description": "A more lively Default Cube.\r\nTrailer: https://youtu.be/rGMPekRU1go"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_domino",
@@ -1306,16 +1300,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "79766968054227",
-      "iconAssetId": "130974008624383",
+      "iconAssetId": "125146766710119",
       "status": "published",
-      "updatedAt": "2026-12-23T01:34:38Z",
+      "updatedAt": "2026-12-23T08:27:39Z",
       "meta": {
         "name": "Gato de Terno",
         "designer": "Saulinux",
         "license": "CC-BY-SA-3.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_gogi_kavaro",
@@ -1453,16 +1446,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "140609314094491",
-      "iconAssetId": "87676620358027",
+      "iconAssetId": "139382114688543",
       "status": "published",
-      "updatedAt": "2026-12-14T11:53:58Z",
+      "updatedAt": "2026-12-23T08:28:15Z",
       "meta": {
         "name": "Icy",
         "designer": "Annica-und-Papa",
         "license": "GPL-2.0+",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_icy_downhill",
