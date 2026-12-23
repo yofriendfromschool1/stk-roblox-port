@@ -259,7 +259,7 @@ class KartRig:
 
 
 def played_ranges(frames: dict[str, int]) -> list[tuple[int, int]]:
-    """Frame intervals that the runtime can sample: steer strip, backpedal strip and the win / lose / jump clips."""
+    """Frame intervals the runtime can sample: steer strip, backpedal strip, win / lose / jump and kart selection clips."""
     ranges: list[tuple[int, int]] = []
     if all(k in frames for k in ("left", "straight", "right")):
         pts = [frames["left"], frames["straight"], frames["right"]]
@@ -279,6 +279,9 @@ def played_ranges(frames: dict[str, int]) -> list[tuple[int, int]]:
             }[name]
             hi = max([hi] + [frames[k] for k in kind_ends if k in frames])
             ranges.append((lo, hi))
+    # the kart selection screen loops this one (player_kart_widget.cpp:L212-L225)
+    if frames.get("selection-start", -1) >= 0 and frames.get("selection-end", -1) > frames["selection-start"]:
+        ranges.append((frames["selection-start"], frames["selection-end"]))
     return ranges
 
 
