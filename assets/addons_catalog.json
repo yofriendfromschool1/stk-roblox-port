@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T10:06:20Z",
+  "updatedAt": "2026-12-23T01:42:33Z",
   "addons": [
     {
       "id": "addon_battle_at_the_tall_8",
@@ -160,6 +160,20 @@
       "description": "Arena for FFA and CTF"
     },
     {
+      "id": "addon_interplanetary_war",
+      "type": "arena",
+      "modes": [
+        "battle"
+      ],
+      "name": "Interplanetary War",
+      "designer": "Edgar (xedgarx)",
+      "license": "GPL + CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "108463371590424",
+      "iconAssetId": "117744784951293",
+      "description": "Arenas: Interplanetary War Ported By (STKxedgarx) in STK 0.9.1"
+    },
+    {
       "id": "addon_j_plaza",
       "type": "arena",
       "modes": [
@@ -187,6 +201,20 @@
       "modelAssetId": "72147346120894",
       "iconAssetId": "76885696833739",
       "description": "Lava portal from Lap Catch. Scaled by 0.9"
+    },
+    {
+      "id": "addon_lava_island_1",
+      "type": "arena",
+      "modes": [
+        "battle"
+      ],
+      "name": "Lava island",
+      "designer": "Edgar (xedgarx)",
+      "license": "GPL + CC-BY-SA-3.0",
+      "revision": 2,
+      "modelAssetId": "109786584248312",
+      "iconAssetId": "133010823348872",
+      "description": "Arena: Lava island Ported By (STKxedgarx) in STK."
     },
     {
       "id": "addon_mall",
@@ -314,6 +342,17 @@
       "revision": 1,
       "modelAssetId": "76084153301493",
       "iconAssetId": "77500745010699",
+      "description": ""
+    },
+    {
+      "id": "addon_alternative_tux",
+      "type": "kart",
+      "name": "Alternative Tux",
+      "designer": "Joost Verdoorn",
+      "license": "CC-BY-SA-3.0 + GPL",
+      "revision": 1,
+      "modelAssetId": "80267184961749",
+      "iconAssetId": "125920227003056",
       "description": ""
     },
     {
@@ -603,6 +642,17 @@
       "description": ""
     },
     {
+      "id": "addon_bryan",
+      "type": "kart",
+      "name": "Bryan",
+      "designer": "Misha (GameMish)",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "84888523297087",
+      "iconAssetId": "100689427038805",
+      "description": ""
+    },
+    {
       "id": "addon_carrot",
       "type": "kart",
       "name": "Carrot",
@@ -680,6 +730,17 @@
       "description": "SuperTuxKart has been sponsored by... DAN S. MAN products & services."
     },
     {
+      "id": "addon_dana",
+      "type": "kart",
+      "name": "Dana",
+      "designer": "Kalado",
+      "license": "GPL + CC-BY-SA-3.0",
+      "revision": 3,
+      "modelAssetId": "130481702471260",
+      "iconAssetId": "74634123423509",
+      "description": "Dana : The sister of Amanda "
+    },
+    {
       "id": "addon_default_cube_v2",
       "type": "kart",
       "name": "Default Cube V2",
@@ -713,6 +774,17 @@
       "description": ""
     },
     {
+      "id": "addon_egg_car",
+      "type": "kart",
+      "name": "egg car",
+      "designer": "404 (roml)",
+      "license": "GPL",
+      "revision": 1,
+      "modelAssetId": "102145112500405",
+      "iconAssetId": "79130101081716",
+      "description": "an egg car?"
+    },
+    {
       "id": "addon_fire_tux",
       "type": "kart",
       "name": "Fire Tux",
@@ -732,6 +804,17 @@
       "revision": 1,
       "modelAssetId": "93442859319667",
       "iconAssetId": "139957141393008",
+      "description": ""
+    },
+    {
+      "id": "addon_gato_de_terno_1",
+      "type": "kart",
+      "name": "Gato de Terno",
+      "designer": "Saulinux",
+      "license": "CC-BY-SA-3.0",
+      "revision": 1,
+      "modelAssetId": "79766968054227",
+      "iconAssetId": "130974008624383",
       "description": ""
     },
     {
@@ -1980,6 +2063,17 @@
       "revision": 2,
       "modelAssetId": "71702648879415",
       "iconAssetId": "100954344052375",
+      "description": ""
+    },
+    {
+      "id": "addon_old_around_the_lighthouse",
+      "type": "track",
+      "name": "Old Around the Lighthouse",
+      "designer": "Jean-Manuel Clémençon",
+      "license": "GPL",
+      "revision": 3,
+      "modelAssetId": "129719596572057",
+      "iconAssetId": "106366027523996",
       "description": ""
     },
     {

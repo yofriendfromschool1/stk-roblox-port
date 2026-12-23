@@ -71,6 +71,22 @@
       }
     },
     {
+      "addonId": "addon_alternative_tux",
+      "upstreamId": "alternative-tux",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "80267184961749",
+      "iconAssetId": "125920227003056",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:31:26Z",
+      "meta": {
+        "name": "Alternative Tux",
+        "designer": "Joost Verdoorn",
+        "license": "CC-BY-SA-3.0 + GPL",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_altura_geohatia",
       "upstreamId": "altura-geohatia",
       "type": "track",
@@ -755,6 +771,22 @@
       }
     },
     {
+      "addonId": "addon_bryan",
+      "upstreamId": "bryan",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "84888523297087",
+      "iconAssetId": "100689427038805",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:32:01Z",
+      "meta": {
+        "name": "Bryan",
+        "designer": "Misha (GameMish)",
+        "license": "GPL",
+        "description": ""
+      }
+    },
+    {
       "addonId": "addon_calm_luminous_lagoon",
       "upstreamId": "calm-luminous-lagoon",
       "type": "track",
@@ -1020,6 +1052,22 @@
       }
     },
     {
+      "addonId": "addon_dana",
+      "upstreamId": "dana",
+      "type": "kart",
+      "revision": 3,
+      "modelAssetId": "130481702471260",
+      "iconAssetId": "74634123423509",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:32:44Z",
+      "meta": {
+        "name": "Dana",
+        "designer": "Kalado",
+        "license": "GPL + CC-BY-SA-3.0",
+        "description": "Dana : The sister of Amanda "
+      }
+    },
+    {
       "addonId": "addon_default_cube_v2",
       "upstreamId": "default-cube-v2",
       "type": "kart",
@@ -1065,6 +1113,22 @@
         "designer": "herrbrotkorb",
         "license": "GPL",
         "description": ""
+      }
+    },
+    {
+      "addonId": "addon_egg_car",
+      "upstreamId": "egg-car",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "102145112500405",
+      "iconAssetId": "79130101081716",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:33:00Z",
+      "meta": {
+        "name": "egg car",
+        "designer": "404 (roml)",
+        "license": "GPL",
+        "description": "an egg car?"
       }
     },
     {
@@ -1222,6 +1286,22 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0",
         "description": "Plains portal from Lap Catch, includes 16 starting positions, scaled by 0.9"
+      }
+    },
+    {
+      "addonId": "addon_gato_de_terno_1",
+      "upstreamId": "gato-de-terno_1",
+      "type": "kart",
+      "revision": 1,
+      "modelAssetId": "79766968054227",
+      "iconAssetId": "130974008624383",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:34:38Z",
+      "meta": {
+        "name": "Gato de Terno",
+        "designer": "Saulinux",
+        "license": "CC-BY-SA-3.0",
+        "description": ""
       }
     },
     {
@@ -1474,6 +1554,25 @@
       }
     },
     {
+      "addonId": "addon_interplanetary_war",
+      "upstreamId": "interplanetary-war",
+      "type": "arena",
+      "modes": [
+        "battle"
+      ],
+      "revision": 1,
+      "modelAssetId": "108463371590424",
+      "iconAssetId": "117744784951293",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:41:32Z",
+      "meta": {
+        "name": "Interplanetary War",
+        "designer": "Edgar (xedgarx)",
+        "license": "GPL + CC-BY-SA-3.0",
+        "description": "Arenas: Interplanetary War Ported By (STKxedgarx) in STK 0.9.1"
+      }
+    },
+    {
       "addonId": "addon_island_soccer",
       "upstreamId": "island-soccer",
       "type": "soccer",
@@ -1663,6 +1762,25 @@
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0 + GPL-3.0",
         "description": "Lava portal from Lap Catch. Scaled by 0.9"
+      }
+    },
+    {
+      "addonId": "addon_lava_island_1",
+      "upstreamId": "lava-island_1",
+      "type": "arena",
+      "modes": [
+        "battle"
+      ],
+      "revision": 2,
+      "modelAssetId": "109786584248312",
+      "iconAssetId": "133010823348872",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:42:33Z",
+      "meta": {
+        "name": "Lava island",
+        "designer": "Edgar (xedgarx)",
+        "license": "GPL + CC-BY-SA-3.0",
+        "description": "Arena: Lava island Ported By (STKxedgarx) in STK."
       }
     },
     {
@@ -2082,6 +2200,22 @@
         "designer": "skindoormimiz & SpiderDave",
         "license": "CC0 + CC-BY-4.0",
         "description": "City portal from Lap Catch, includes 13 starting positions"
+      }
+    },
+    {
+      "addonId": "addon_old_around_the_lighthouse",
+      "upstreamId": "old-around-the-lighthouse",
+      "type": "track",
+      "revision": 3,
+      "modelAssetId": "129719596572057",
+      "iconAssetId": "106366027523996",
+      "status": "published",
+      "updatedAt": "2026-12-23T01:40:55Z",
+      "meta": {
+        "name": "Old Around the Lighthouse",
+        "designer": "Jean-Manuel Clémençon",
+        "license": "GPL",
+        "description": ""
       }
     },
     {
