@@ -90,7 +90,7 @@ rest follow on the next run.
 
 ## Currently allowlisted
 
-**218 allowlisted add-ons** across Waves 1–16 (**76 racing tracks, 25 battle arenas, 26 soccer fields, and 91 karts**); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
+**217 allowlisted add-ons** across Waves 1–16 (**75 racing tracks, 25 battle arenas, 26 soccer fields, and 91 karts**); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
 
 Add-on karts support shared base-STK / CC0 texture reuse (`load_base_texture_ids`), multi-texture wheel splitting, `<speed-weighted-objects>` scale/rotation transforms, multi-armature `joints_used` skinning, NUL-trimmed `.spm` texture names, and flat/vertex-color hydration (`AddonAppearance.applyKart`).
 
@@ -146,8 +146,18 @@ Studio afterwards: each holds moving keyframes inside its selection range, and `
 - **Need `.b3d` skeleton support in the converter first, then a republish (9):** `alternative-tux`, `amazing-panda`, `blue-fire`, `bryan`, `dana`, `gooey`, `race-monster`, `skirpy`, `tarentula`. They are static in races too.
 - The other 61 gain nothing from a republish.
 
+### Mandatory picture review (every wave, no exceptions)
+Nothing enters `assets/addons_allowlist.json`, and `tos_verified` may not be set, before a person or Claude has looked at **every picture the add-on uploads**: mesh textures, sky, particles, menu icon and screenshot. Checking for text and logos is not enough.
+
+1. **List what is uploaded.** Convert offline and take `ConversionResult.textures` plus the icon. Do not go by file name: `Corps.png` is French for "body". Names such as `corps`, `body`, `skin`, `nude`, `breast`, `torso`, `flesh`, `textile`, `cloth` are looked at first, and the rest still follows.
+2. **Look at each one at its own size**, not only on a contact sheet. At 240 px the ogre sheets of `on-an-iceberg` passed as harmless.
+3. **Judge the flat picture.** Moderation sees the UV sheet alone, without the model. Reject or replace: bare breasts, nipples, buttocks, genitals; underwear, lingerie or swimwear; flesh-toned body unwraps that read as nude; organs, ribs, wounds, blood; masked or starred words; drugs, alcohol, real people and characters of other brands; user names.
+4. **Find the figures.** Render every character, spectator, creature and statue in the archive from the front and the back: separate meshes, `stklib_*` library props, and figures modelled into the track mesh.
+5. **Anything doubtful waits for the owner** with its picture. A replacement goes through `ADDON_TEXTURE_REPLACEMENTS`, and the raw file's sha256 goes into `TOS_BLOCKED_SHA256S`.
+6. **Write it down:** the wave's section names the date, how many pictures were viewed and what was held.
+
 ### Wave 16 (2026-12-23)
-Allowlisted 2 (216 -> 218), owner's decision: tracks `cz45-hillside` and `on-an-iceberg`. Pictures replaced: the code strip and the "COOL POP" advert on the hillside sign sheet, both logos on the iceberg's start banner, and its moon (`ADDON_TEXTURE_REPLACEMENTS`). Both menu pictures were taken in Studio from the converted maps, because the authors' screenshots show the old advert and the old moon. Held: `old-zen-garden-0-8-x` (13 textures without a grant, a shortcut worth about 30 % of a lap).
+Allowlisted 1 (216 -> 217), owner's decision: track `cz45-hillside`. **Quarantined, candidate for the blocklist: `on-an-iceberg`**, whose ogre has skin sheets with a bare chest (`Corps.png`) and bare buttocks (`Jambes.png`); not allowed on Roblox. It needs the ogre removed or repainted before it can be considered again. Pictures replaced (the iceberg's are ready but unused): the code strip and the "COOL POP" advert on the hillside sign sheet, both logos on the iceberg's start banner, and its moon (`ADDON_TEXTURE_REPLACEMENTS`). Both menu pictures were taken in Studio from the converted maps, because the authors' screenshots show the old advert and the old moon. Held: `old-zen-garden-0-8-x` (13 textures without a grant, a shortcut worth about 30 % of a lap).
 
 Driven in Studio before publishing, on the converted collision: of five AI karts each, three finished two laps of `cz45-hillside` and four finished two laps of `on-an-iceberg`, the others were still on their second when the recording ended; every full lap counted and no kart was rescued, stuck or sent the wrong way. On `on-an-iceberg`, crossing the lap line without the checkpoints counted nothing.
 
@@ -171,7 +181,7 @@ These are drawn today, but solid instead of see-through: `battle-island--redesig
 | Add-on | License and credits | Printed text, logos | Laps and shortcuts | Needed before publishing |
 |---|---|---|---|---|
 | `cz45-hillside` | GPL-3.0 for every file, all by CannerZ45 (`License.txt`) | One sheet, `signs_tex.png`: made-up adverts. "TRACK REPLAY" carries a strip of Morse and binary code that nobody has decoded; "COOL POP" looks like a cola brand's bottle and label. No links, no STK logo | Checkpoints at 23, 58, 90 % of a 2.2 km lap. No drivable cut found; the cliffs reset | Paint over the code strip (`fill_rect`); decide on "COOL POP" |
-| `on-an-iceberg` | Track GPL / CC-BY-SA by Rudy Phelippeau. Credit also Clint Bellanger (axe, CC-BY-SA 3.0), nubux (ogre, CC-BY 3.0), Lamoot (trout, CC-BY 3.0), Wayne Dennis (sign, CC-BY-SA 3.0), Mike Koenig (waterfall sound, CC-BY 3.0). Recoloured stock textures fall under the track's own grant. **`full_moon.png` is "based on" a picture from BZFlag and the file does not say under which license** | `baniere.png` (start banner) shows the SuperTuxKart logo twice. "CHECK" and arrows are fine | Checkpoints at 33 and 64 % of a 2.0 km lap. Snow slows karts to 15 %, so crossing the fields does not pay; one cut from 65 to 86 % saves about 7 % | Replace the two logos on the banner; self-authored moon |
+| `on-an-iceberg` (withdrawn, see above) | Track GPL / CC-BY-SA by Rudy Phelippeau. Credit also Clint Bellanger (axe, CC-BY-SA 3.0), nubux (ogre, CC-BY 3.0), Lamoot (trout, CC-BY 3.0), Wayne Dennis (sign, CC-BY-SA 3.0), Mike Koenig (waterfall sound, CC-BY 3.0). Recoloured stock textures fall under the track's own grant. **`full_moon.png` is "based on" a picture from BZFlag and the file does not say under which license** | `baniere.png` (start banner) shows the SuperTuxKart logo twice. "CHECK" and arrows are fine | Checkpoints at 33 and 64 % of a 2.0 km lap. Snow slows karts to 15 %, so crossing the fields does not pay; one cut from 65 to 86 % saves about 7 % | Replace the two logos on the banner; self-authored moon |
 | `old-zen-garden-0-8-x` | Jean-Manuel Clemencon (Samuncle) and the authors in `License.txt`. **13 textures it uses have no grant anywhere:** `bugslight`, `dynamic_clouds`, `lantern_light`, `paperlantern`, `rock_grey`, `sky_color`, `star-back`, `sun`, `sunset_color`, `tree_zen`, `water_light2`, `waterlily`, `waterparticles` | None found | Checkpoints at 42 and 86 % of a 0.7 km lap. **87 m over the grass skip the cave loop (about 30 % of the lap)** and still pass every checkpoint | CC0 stand-ins for the 13 textures (six exist for the built-in Zen Garden); one more checkpoint in the cave |
 
 All three convert cleanly offline. Cuts were searched with straight lines over the

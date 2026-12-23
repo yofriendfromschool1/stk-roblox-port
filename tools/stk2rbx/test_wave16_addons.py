@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Wave 16 (2 tracks, 216 -> 218): the sign, banner and moon replacements, the policy files and the conversions.
+"""Wave 16 (1 track, 216 -> 217): the sign, banner and moon replacements, the policy files and the conversions.
+
+`on-an-iceberg` was prepared and then withdrawn (nudity on the ogre's skin sheets); its conversion is still tested.
 
 The synthetic tests run anywhere. `ArchiveConversionTests` converts the real upstream zips when one of the prep caches under
 build/ has them and skips otherwise.
@@ -158,28 +160,26 @@ class FilmTests(unittest.TestCase):
 
 
 class PolicyTests(unittest.TestCase):
-    def test_both_are_allowlisted_with_their_own_icon(self) -> None:
+    def test_hillside_is_allowlisted_with_its_own_icon(self) -> None:
         allow = load_json("assets/addons_allowlist.json")["addons"]
-        self.assertGreaterEqual(len(allow), 218)
-        for aid in WAVE16:
-            rule = allow[aid]
-            self.assertIs(rule["tos_verified"], True, aid)
-            self.assertIs(rule["auto_update"], True, aid)
-            self.assertRegex(rule["license"], r"^GPL", aid)
-            # The authors' screenshots show the cola billboard and the BZFlag moon.
-            self.assertEqual(rule["icon_file"], f"assets/addon_icons/{aid}.png")
-            self.assertEqual(sub.read_png(REPO / rule["icon_file"])[:2], (512, 512))
+        self.assertGreaterEqual(len(allow), 217)
+        rule = allow["cz45-hillside"]
+        self.assertIs(rule["tos_verified"], True)
+        self.assertIs(rule["auto_update"], True)
+        self.assertRegex(rule["license"], r"^GPL")
+        # The author's screenshot shows the cola billboard.
+        self.assertEqual(rule["icon_file"], "assets/addon_icons/cz45-hillside.png")
+        self.assertEqual(sub.read_png(REPO / rule["icon_file"])[:2], (512, 512))
 
-    def test_the_held_map_is_not_allowlisted(self) -> None:
-        self.assertNotIn("old-zen-garden-0-8-x", load_json("assets/addons_allowlist.json")["addons"])
+    def test_the_held_and_the_withdrawn_map_are_not_allowlisted(self) -> None:
+        allow = load_json("assets/addons_allowlist.json")["addons"]
+        for aid in ("old-zen-garden-0-8-x", "on-an-iceberg"):
+            self.assertNotIn(aid, allow)
 
     def test_every_author_in_the_licence_files_is_credited(self) -> None:
         text = (REPO / "assets" / "CREDITS.md").read_text(encoding="utf-8").split(a.ADDON_CREDITS_MARK)[0]
         lua = (REPO / "src" / "shared" / "about" / "CreditsData.lua").read_text(encoding="utf-8")
-        authors = {
-            "cz45-hillside": ("CannerZ45",),
-            "on-an-iceberg": ("Rudy Phelippeau", "nubux", "Lamoot", "Clint Bellanger", "Wayne Dennis", "Mike Koenig"),
-        }
+        authors = {"cz45-hillside": ("CannerZ45",)}
         for aid, names in authors.items():
             rows = [line for line in text.split("\n") if f"(`{aid}`)" in line]
             self.assertEqual(len(rows), 1, aid)
@@ -219,6 +219,12 @@ class ArchiveConversionTests(unittest.TestCase):
                 digest = hashlib.sha256(raw[name]).hexdigest()
                 self.assertIn(digest, upload.TOS_BLOCKED_SHA256S, name)
                 self.assertNotEqual(hashlib.sha256(shipped[name].read_bytes()).hexdigest(), digest, name)
+
+    def test_the_bare_ogre_sheets_can_never_be_uploaded(self) -> None:
+        with zipfile.ZipFile(self.zip_path("on-an-iceberg")) as zf:
+            for name in ("Corps.png", "Jambes.png"):
+                raw = next(zf.read(n) for n in zf.namelist() if n.split("/")[-1] == name)
+                self.assertIn(hashlib.sha256(raw).hexdigest(), upload.TOS_BLOCKED_SHA256S, name)
 
     def test_the_palms_keep_their_painted_greens(self) -> None:
         palms = [v for v in self.convert("cz45-hillside").visuals if v["texture"] and Path(v["texture"]).name == "floras.png"]

@@ -17,10 +17,11 @@ Before uploading ANY asset via Open Cloud or committing ANY texture, UI text, me
 - **Off-site links & URLs:** No `.net`, `.com`, `.org`, `http://`, `https://`, `www.`, or domain names (e.g., `supertuxkart.net`, `donate.supertuxkart.net`, `github.com`, `creativecommons.org`, `gnu.org`).
 - **Donation / fundraising prompts:** No "Donate", "Support us", Patreon, PayPal, Ko-fi, or real-money solicitation text/banners.
 - **Off-platform socials & QR codes:** No Discord, Twitter/X, Mastodon, YouTube, IRC, Matrix, email addresses, usernames, or QR codes/barcodes.
+- **Nudity and sexual content:** No bare breasts, nipples, buttocks or genitals, no underwear or swimwear on skin, no flesh-toned body UV sheets that read as nude when seen flat. A texture is moderated as the flat picture, not as it looks on the model.
 - **Other Roblox ToS violations:** No profanity/slurs, alcohol/drug/tobacco references, blood/gore, real-world political/religious symbols, or unlicensed third-party trademarks/logos.
 
 **Mandatory Pre-Upload Verification Workflow:**
-1. **Visually inspect every texture** (especially track banners, signs, billboards, start/finish arches, posters, and UI icons) before uploading. Do NOT blindly batch-upload raw `../stk-assets` textures.
+1. **Visually inspect every texture, at full size** (skin and body UV sheets of characters, spectators and creatures as much as text and logos; the checklist is "Mandatory picture review" in docs/addons-setup.md) (especially track banners, signs, billboards, start/finish arches, posters, and UI icons) before uploading. Do NOT blindly batch-upload raw `../stk-assets` textures.
 2. **Sanitize before upload:** If an upstream STK texture contains a URL, donation text, or off-site reference (like a start banner saying `donate.supertuxkart.net`), edit/paint over the offending text with a clean, neutral substitute (e.g., plain `START` or `OPENKART`) or swap in a `_cc0_substitutes` texture BEFORE uploading. Never upload the raw texture first.
 3. **In-game text & About screen:** Keep composer/license attributions compliant without clickable or plain-text off-site URLs (e.g., write `GPL-3.0` or `CC-BY-SA 4.0`, NOT `https://creativecommons.org/...` or `github.com/...`).
 4. **Log every sanitized texture** in `docs/divergences.md` so future track re-exports never overwrite the clean version with the raw upstream file.

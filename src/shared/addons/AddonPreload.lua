@@ -3,7 +3,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Background preload planning for add-ons a player has INSTALLED. Pure Luau (no Roblox services) so Lune can test it:
 --   * Queue: which installed add-ons the server may load ahead of time. Only ids that appear in a player's installed
---     list (and exist, un-retracted, in the server catalog) can ever be queued - the 218-entry catalog is never
+--     list (and exist, un-retracted, in the server catalog) can ever be queued - the 217-entry catalog is never
 --     preloaded wholesale. Ids are deduplicated across players and against loads already running, bounded by a
 --     concurrency limit and per-lane memory budgets (preload never evicts a template a race may need), and paused
 --     while a foreground request (a player picking an add-on, a race loading) is running.

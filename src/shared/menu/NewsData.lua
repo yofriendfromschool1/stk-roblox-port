@@ -20,12 +20,11 @@ NewsData.HEADING = "News From OK Blog"
 NewsData.POSTS = {
 	{
 		date = "23/12/2026",
-		title = "Two new add-on maps",
+		title = "A new add-on map: Hillside",
 		body = [[
-- Hillside: a narrow dirt road that winds around a mountain, lined with palm trees.
-- On an Iceberg: race over ice and snow at night, under a full moon and northern lights. Look closely at the ice and you will find a mammoth.
+A narrow dirt road winds around a mountain, lined with palm trees and steep drops.
 
-Install them from the Add-Ons menu.]],
+Install it from the Add-Ons menu.]],
 	},
 	{
 		date = "23/12/2026",

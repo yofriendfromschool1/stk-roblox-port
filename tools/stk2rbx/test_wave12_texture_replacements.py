@@ -236,7 +236,9 @@ class Wave12PolicyTests(unittest.TestCase):
         allow = self.load("addons_allowlist.json")["addons"]
         for held in ("ancestral-nolok_1", "rainy-swamp", "dune_buggy"):
             self.assertNotIn(held, allow, held)
-        for addon_id in a.ADDON_TEXTURE_REPLACEMENTS:
+        quarantined = {"on-an-iceberg"}  # prepared, then withdrawn for nudity on two skin sheets
+        self.assertEqual(quarantined & set(allow), set())
+        for addon_id in set(a.ADDON_TEXTURE_REPLACEMENTS) - quarantined:
             self.assertIn(addon_id, allow)
         self.assertEqual(allow["tux-3000"]["designer"], "Julian Schönbächler & Typhon306")
         self.assertEqual(allow["timothy--character-template-"]["license"], "Public Domain")

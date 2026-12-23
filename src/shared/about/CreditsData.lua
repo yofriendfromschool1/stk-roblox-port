@@ -2400,12 +2400,6 @@ CreditsData.LEDGER = {
 		license = "GPL-3.0",
 		scope = "per-add-on",
 	},
-	{
-		asset = "On an Iceberg add-on track (on-an-iceberg)",
-		author = "Track by Rudy Phelippeau (STKRudy85); ogre by nubux; trout by Lamoot; stone axe by Clint Bellanger; turn sign by Wayne Dennis (Pixel); waterfall sound recorded by Mike Koenig; ice, snow and water textures from the SuperTuxKart package; two banner logos removed, moon and stars self-authored",
-		license = "GPL, CC-BY-SA 3.0, CC-BY 3.0",
-		scope = "per-add-on",
-	},
 } :: { LedgerCredit }
 
 return CreditsData

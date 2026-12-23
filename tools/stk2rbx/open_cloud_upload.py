@@ -93,6 +93,12 @@ TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     "0948dd8d5889e714e5662a291a22f03c1a4864a4138a8484b0e3a9264e4c97a7",
     "992a4d037fe8ee31989447018c6639bf398725470de7b92e8dda3f231bb50dd1",
     "1331e74cf75e0b0fca30224df6df451d0b3c245d121760d779b40b2f2c8cfa5d",
+    # Underwear on skin: sara-the-wizard stkkart_textileSara.png, stk-assets stktex_beachWomenBody_a.png.
+    "910d6e2066f58e07f92e26f2ab3c338983d8e09afce4c8035d934767ba0f094b",
+    "0b332594f233f6f24a601ac42f5bbe160e28e3056c11099c0ae7388673fcb3dd",
+    # Nudity: the skin sheets of on-an-iceberg's ogre, Corps.png (bare chest) and Jambes.png (bare buttocks).
+    "23515754fa22c586ffbf75937d1ad3854b4ac31975c245ee4815135036823130",
+    "a7cefffb4bbd831b857d22d6fd0a4565c64a2f0b21013129d04bc205d5e1a468",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",

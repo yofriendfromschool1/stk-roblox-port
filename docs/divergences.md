@@ -880,7 +880,8 @@ Karts dropping next to a wall, or down either tube of `pipe-arena`, could freeze
 | **`cz45-hillside` `signs_tex.png`** | A strip of Morse and binary code under "TRACK REPLAY"; a "COOL POP" advert with a cola bottle and red label. | **ToS** (text nobody has read; lookalike branding) | The strip is filled with the panel's own dark grey; the advert is covered by the sheet's "Choco-Hills" panel. |
 | **`on-an-iceberg` `baniere.png`** | START banner with two SuperTuxKart logos. | **ToS / identity gate** | Frame and background are continued through both logos; START and the ice cubes stay. |
 | **`on-an-iceberg` `full_moon.png`** | Night sky whose moon is "based on" a BZFlag picture. | **License** (no terms stated) | Self-authored CC0 sky (`moon_sky`), moon in the same place and size. |
-| **Both menu pictures** | Author screenshots, showing the old advert and the old moon. | **ToS / license** | Taken in Studio from the converted maps. |
+| **`on-an-iceberg` is not published** | The ogre wears only a loincloth; its skin sheets show a bare chest and buttocks. | **ToS** (nudity) | Withdrawn; both sheets are on the upload denylist. The two rows above are ready but unused. |
+| **Menu picture of `cz45-hillside`** | Author screenshot, showing the old advert. | **ToS** | Taken in Studio from the converted map. |
 | **Blended textures without a solid texel** (`is_film_texture`) | STK blends them (`alphablend`). | **Engine limit** (a SurfaceAppearance in AlphaMode Transparency is cut at one half while Part.Transparency is 0) | Part.Transparency 0.02 when no texel reaches alpha 200. Before, the aurora of `on-an-iceberg` and similar water, glass and waterfalls were not drawn at all. |
 | **The aurora stands still** | Its texture scrolls. | **Engine limit** (only flat sheets can scroll, `UvScrollPlan`) | Drawn without the movement. |
 
