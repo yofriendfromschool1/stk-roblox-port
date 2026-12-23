@@ -442,7 +442,8 @@
         "designer": "TwoEyedMike",
         "license": "GPL",
         "description": "An astronaut racing in their big and shiny spacecraft."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_at_the_top_of_the_volcano_1",
@@ -632,7 +633,8 @@
         "designer": "TwoEyedMike",
         "license": "GPL",
         "description": "A cowboy racing on a horse-themed motorcycle."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_bizarre_darkness",
@@ -669,7 +671,8 @@
         "designer": "Misha (GameMish)",
         "license": "GPL",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_blue_fire",
@@ -701,7 +704,8 @@
         "designer": "Hand_of_Justice",
         "license": "GPL",
         "description": "His name is Bob and he's pig.\r\nBob loves make races very big."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_boltrew_2",
@@ -838,7 +842,8 @@
         "designer": "魔大农 & David Revoy",
         "license": "CC-BY + CC-BY-SA",
         "description": "Carrot in a carrot."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_cave_x_redesign",
@@ -1084,7 +1089,8 @@
         "designer": "Polygonal",
         "license": "CC-BY-3.0",
         "description": "A more lively Default Cube.\r\nTrailer: https://youtu.be/rGMPekRU1go"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_domino",
@@ -1308,7 +1314,8 @@
         "designer": "Saulinux",
         "license": "CC-BY-SA-3.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_gogi_kavaro",
@@ -1454,7 +1461,8 @@
         "designer": "Annica-und-Papa",
         "license": "GPL-2.0+",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_icy_downhill",
