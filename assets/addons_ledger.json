@@ -2730,7 +2730,8 @@
         "designer": "魔大农 & David Revoy",
         "license": "CC-BY-4.0 + CC0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_shifting_sands_timewarp",
@@ -3275,7 +3276,8 @@
         "designer": "PoketMarty04 & Carsten Wirtz",
         "license": "CC-BY-SA-4.0",
         "description": "Aero gloves, Nolok Industries engine, a spray-painted wooden box and skis. the perfect combination for the PEAK kart (part of Supergoof)"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_tutorial_truck",
@@ -3307,7 +3309,8 @@
         "designer": "JohannC",
         "license": "GPL-3.0",
         "description": "Togomo kart pack #002: Tux\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/002/3d/kart"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_tux_3000",
@@ -3560,7 +3563,8 @@
         "designer": "Massimo Gismondi",
         "license": "CC-BY-SA-4.0",
         "description": "This was an abandoned proposal as a Linux mascot back in the early days.\r\nNow Xenia is back racing directly from the 90s "
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_xochita",
@@ -3576,7 +3580,8 @@
         "designer": "Carlos Esteban García Sánchez (changovolcanico)",
         "license": "CC-BY-SA-4.0",
         "description": "A girl that simply loves butterflies!"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_xue_gaming_64",
