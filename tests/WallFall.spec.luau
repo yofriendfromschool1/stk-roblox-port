@@ -253,7 +253,7 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "a kart falling rolled beside a plain wall is not caught by it",
+		name = "a kart tipped onto a plain wall has no grip and slides down it without freezing",
 		fn = function()
 			for _, deg in { 50, 70, 90 } do
 				local q = wallQuery(flatWall, "road.jpg")
@@ -262,39 +262,100 @@ local tests: { TestCase } = {
 				k.rot = { w = math.cos(half), x = 0, y = 0, z = -math.sin(half) }
 				k.linVel = { x = -2, y = 0, z = 0 }
 				local landed = false
-				for tick = 1, 180 do
+				for tick = 1, 300 do
 					KartSolver.step(k, coast(), q, DT)
-					if k.pos.y > 2.0 then
-						check(k.numWheelsOnGround == 0, string.format("roll %d: grounded at tick %d", deg, tick))
+					if tick % 30 == 0 and k.pos.y > 1.0 then
+						check(k.linVel.y < -1.0, string.format("roll %d: vy %.2f at tick %d", deg, k.linVel.y, tick))
 					end
 					landed = landed or k.pos.y < 1.0
 				end
-				check(landed, string.format("roll %d: still at y=%.2f after 1.5 s", deg, k.pos.y))
+				check(landed, string.format("roll %d: still at y=%.2f after 2.5 s", deg, k.pos.y))
 			end
 		end,
 	},
 	{
-		name = "walls never hold a wheel; has-gravity walls hold only a kart driving on them, ceilings always",
+		name = "a wheel is held by the surface under the kart's underside, at any speed, never by a wall beside it",
 		fn = function()
 			withPipeMaterial(function()
-				-- Kart up along +x: rolled onto the face of a wall that looks towards +x.
-				local rolled = { x = 0, y = 0, z = -math.sin(math.pi / 4), w = math.cos(math.pi / 4) }
-				local _, up = Math3D.quatBasis(rolled)
 				local wallNormal = { x = 1, y = 0, z = 0 }
-				check(up.x > 0.99, "fixture: kart is rolled onto the wall")
-				check(not KartSolver.isWheelSupport(rolled, wallNormal, "road.jpg", 20), "plain wall is not ground")
-				check(KartSolver.isWheelSupport(rolled, wallNormal, "pipe.png", 20), "driving up a pipe")
-				check(not KartSolver.isWheelSupport(rolled, wallNormal, "pipe.png", 0), "stopped on a pipe wall")
+				local function rolledOnto(deg: number): Math3D.Quat -- kart up tipped from world up towards +x
+					local half = math.rad(deg) / 2
+					return { w = math.cos(half), x = 0, y = 0, z = -math.sin(half) }
+				end
+				for _, material in { "road.jpg", "pipe.png" } do
+					for _, deg in { 40, 60, 90 } do
+						check(
+							KartSolver.isWheelSupport(rolledOnto(deg), wallNormal, material),
+							string.format("%s: tipped %d deg onto the wall", material, deg)
+						)
+					end
+					for _, deg in { 0, 20, -60, -90 } do
+						check(
+							not KartSolver.isWheelSupport(rolledOnto(deg), wallNormal, material),
+							string.format("%s: tipped %d deg beside the wall", material, deg)
+						)
+					end
+				end
 
 				local upright = Math3D.quatIdentity()
-				check(not KartSolver.isWheelSupport(upright, wallNormal, "pipe.png", 20), "upright kart beside it")
-				local floor = { x = 0, y = 1, z = 0 }
-				check(KartSolver.isWheelSupport(upright, floor, "road.jpg", 0), "floor")
-
+				check(KartSolver.isWheelSupport(upright, { x = 0, y = 1, z = 0 }, "road.jpg"), "floor")
 				local flipped = { x = 0, y = 0, z = 1, w = 0 }
 				local ceiling = { x = 0, y = -1, z = 0 }
-				check(KartSolver.isWheelSupport(flipped, ceiling, "pipe.png", 0), "upside-down road holds at rest")
-				check(not KartSolver.isWheelSupport(upright, ceiling, "road.jpg", 0), "plain ceiling")
+				check(KartSolver.isWheelSupport(flipped, ceiling, "pipe.png"), "upside-down road")
+				check(not KartSolver.isWheelSupport(upright, ceiling, "road.jpg"), "ceiling over an upright kart")
+			end)
+		end,
+	},
+	{
+		name = "a kart tipped onto a has-gravity wall grips it: parked, after a hop, and driving along it",
+		fn = function()
+			withPipeMaterial(function()
+				for _, deg in { 45, 60, 75, 90 } do
+					for _, off in { 0.4, 1.2 } do -- wheels on the wall, and hopped clear of it
+						for _, accel in { 0, 1 } do
+							local label = string.format("roll %d, %.1f m off, accel %d", deg, off, accel)
+							local q = wallQuery(planeWall(0), "pipe.png")
+							local k = newKart({ x = off + 0.6 * math.cos(math.rad(deg)), y = 15, z = 0 }, 0)
+							local half = math.rad(deg) / 2
+							k.rot = { w = math.cos(half), x = 0, y = 0, z = -math.sin(half) }
+							local input = coast()
+							input.accel = accel
+							for _ = 1, 360 do
+								KartSolver.step(k, input, q, DT)
+							end
+							local _, up = Math3D.quatBasis(k.rot)
+							check(k.numWheelsOnGround == 4, label .. ": wheels down " .. k.numWheelsOnGround)
+							check(up.x > 0.98, string.format("%s: up.x %.2f", label, up.x))
+							check(math.abs(k.pos.y - 15) < 0.75, string.format("%s: slid to y=%.2f", label, k.pos.y))
+							check(accel == 0 or k.pos.z > 5, string.format("%s: drove %.1f m", label, k.pos.z))
+						end
+					end
+				end
+			end)
+		end,
+	},
+	{
+		name = "a kart hopping under an upside-down has-gravity road falls back up to it",
+		fn = function()
+			withPipeMaterial(function()
+				local function ceilingHit(origin: Vec3, dir: Vec3, length: number): any
+					local t = if dir.y > 1e-9 then (10 - origin.y) / dir.y else -1
+					if t < 0 or t > length then
+						return nil
+					end
+					return {
+						distance = t,
+						point = Math3D.add(origin, Math3D.scale(dir, t)),
+						normal = { x = 0, y = -1, z = 0 },
+						materialName = "pipe.png",
+					}
+				end
+				local k = newKart({ x = 0, y = 9.0, z = 0 }, 0)
+				k.rot = { w = 0, x = 0, y = 0, z = 1 }
+				for _ = 1, 240 do
+					KartSolver.step(k, coast(), { raycast = ceilingHit }, DT)
+				end
+				check(k.numWheelsOnGround == 4 and k.pos.y > 9, string.format("fell to y=%.2f", k.pos.y))
 			end)
 		end,
 	},

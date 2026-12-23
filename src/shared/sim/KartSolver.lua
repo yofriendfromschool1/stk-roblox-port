@@ -1614,21 +1614,17 @@ local function velocityAtRelPos(state: KartState, relPosWS: Vec3): Vec3
 	}
 end
 
--- Single wheel raycast with 0.95x inward seam-snag fallback (src/physics/btKart.cpp:L225-L359)
--- Whether a wheel ray hit can hold the kart (ground it and, on `has-gravity`, turn gravity). Walls cannot: see
--- KartTuning.collision.wheelSupportMinNormalY. A `has-gravity` pipe or loop is ground at any angle the kart faces it,
--- except that its walls need the kart to be moving (wallHoldMinSpeed); its ceilings keep holding, as on upside-down
--- tracks.
-function KartSolver.isWheelSupport(rot: Quat, normal: Vec3, materialName: string?, speed: number): boolean
+-- Whether a wheel ray hit can hold the kart (ground it and, on `has-gravity`, turn gravity): the surface faces the sky,
+-- or the kart is tipped onto it so that it faces the underside (btKart.cpp:L283-L299 takes any hit, at any speed). A
+-- wall beside an upright kart does neither (KartTuning.collision.wheelSupportMinNormalY). How well the tyres then grip
+-- is computeSlopeGrip's business: none on a plain wall, full on a `has-gravity` one.
+function KartSolver.isWheelSupport(rot: Quat, normal: Vec3, materialName: string?): boolean
 	local colCfg = KartTuning.collision
-	if not SurfaceMaterials.get(materialName).hasGravity then
-		return normal.y > colCfg.wheelSupportMinNormalY
-	end
-	if normal.y > colCfg.drivableNormalMinY then
+	local minNormalY = if SurfaceMaterials.get(materialName).hasGravity
+		then colCfg.drivableNormalMinY
+		else colCfg.wheelSupportMinNormalY
+	if normal.y > minNormalY then
 		return true
-	end
-	if math.abs(normal.y) <= colCfg.drivableNormalMinY and speed < colCfg.wallHoldMinSpeed then
-		return false
 	end
 	local _, up, _ = Math3D.quatBasis(rot)
 	return Math3D.dot(normal, up) > colCfg.drivableNormalMinY
@@ -1651,6 +1647,7 @@ local function clearWheelContact(wheel: WheelState, hpWS: Vec3, wheelDirWS: Vec3
 	wheel.materialName = "default"
 end
 
+-- Single wheel raycast with 0.95x inward seam-snag fallback (src/physics/btKart.cpp:L225-L359)
 local function raycastWheel(
 	state: KartState,
 	wheelIndex: number,
@@ -1743,16 +1740,15 @@ local function raycastWheel(
 	return false
 end
 
--- A wall alone never catches a kart. When no wheel is on a surface that can hold it (KartSolver.isWheelSupport), every
--- wheel is released if the kart was airborne, so a fall past a wall neither grips it nor turns gravity towards it, or
--- if any hit is `has-gravity`, so a stopped kart lets go of a pipe wall. A kart already standing keeps its plain-wall
--- hits (tipped against a step, it drives off them as btKart would). Returns the number of wheels left in contact.
+-- A wall beside the kart never catches it. When no wheel is on a surface that can hold it (KartSolver.isWheelSupport),
+-- every wheel is released if the kart was airborne, so a fall past a wall neither grips it nor turns gravity towards
+-- it, or if any hit is `has-gravity`. A kart already standing keeps its plain-wall hits (tipped against a step, it
+-- drives off them as btKart would). Returns the number of wheels left in contact.
 local function releaseWallOnlyContacts(state: KartState, wheelDirWS: Vec3, numGrounded: number): number
-	local speed = Math3D.len(state.linVel)
 	local turnsGravity = false
 	for _, wheel in state.wheels do
 		if wheel.isInContact then
-			if KartSolver.isWheelSupport(state.rot, wheel.contactNormalWS, wheel.materialName, speed) then
+			if KartSolver.isWheelSupport(state.rot, wheel.contactNormalWS, wheel.materialName) then
 				return numGrounded
 			end
 			turnsGravity = turnsGravity or SurfaceMaterials.get(wheel.materialName).hasGravity
@@ -1769,6 +1765,25 @@ local function releaseWallOnlyContacts(state: KartState, wheelDirWS: Vec3, numGr
 		end
 	end
 	return 0
+end
+
+-- The normal of the `has-gravity` surface just under an airborne kart's underside, which sets gravity and the
+-- self-righting direction (kart.cpp:L1560-L1573, L1625-L1638; btKart.cpp:L441): a kart that hops on a pipe wall or an
+-- upside-down road falls back onto it. nil when there is none, or when it is a wall beside an upright kart.
+local function airborneGravityUp(state: KartState, worldQuery: WorldQuery, chassisUp: Vec3): Vec3?
+	local colCfg = KartTuning.collision
+	local from: Vec3 = { x = 0, y = 0, z = 0 }
+	for i = 1, 4 do
+		from = Math3D.add(from, Math3D.scale(state.wheels[i].hardPointWS, 0.25))
+	end
+	from = Math3D.add(from, Math3D.scale(chassisUp, colCfg.wheelRayOriginBias)) -- upstream's 0.3 m epsilon
+	local hit =
+		worldQuery.raycast(from, Math3D.scale(chassisUp, -1.0), colCfg.wheelRayOriginBias + colCfg.gravityProbeM)
+	if hit == nil or not SurfaceMaterials.get(hit.materialName).hasGravity then
+		return nil
+	end
+	local normal = Math3D.normalize(hit.normal, chassisUp)
+	return if Math3D.dot(normal, chassisUp) > colCfg.drivableNormalMinY then normal else nil
 end
 
 -- Steep-slope wheel adhesion (src/karts/kart.cpp:L2906-L2958)
@@ -2551,12 +2566,12 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 			end
 		end
 		effectiveGravityUp = Math3D.normalize({ x = nx, y = ny, z = nz }, gravityUp)
-		state.linVel.x -= effectiveGravityUp.x * gravity * dt
-		state.linVel.y -= effectiveGravityUp.y * gravity * dt
-		state.linVel.z -= effectiveGravityUp.z * gravity * dt
-	else
-		state.linVel.y -= gravity * dt
+	elseif numGrounded == 0 and not isStartPhase then
+		effectiveGravityUp = airborneGravityUp(state, worldQuery, chassisUp) or gravityUp
 	end
+	state.linVel.x -= effectiveGravityUp.x * gravity * dt
+	state.linVel.y -= effectiveGravityUp.y * gravity * dt
+	state.linVel.z -= effectiveGravityUp.z * gravity * dt
 	if not isStartPhase and worldQuery.updraft ~= nil then
 		worldQuery.updraft(state.pos, state.linVel, dt)
 	end
@@ -2577,7 +2592,7 @@ local function stepImpl(state: KartState, input: KartInput, worldQuery: WorldQue
 
 	if numGrounded == 0 then
 		-- Zero pitch & roll angVel, then apply uprighting torque impulse (btKart.cpp:L448-L460)
-		local axis = Math3D.cross(chassisUp, gravityUp)
+		local axis = Math3D.cross(chassisUp, effectiveGravityUp)
 		state.angVel.x = 0
 		state.angVel.z = 0
 		applyWorldTorqueImpulse(state, Math3D.scale(axis, stabCfg.smoothFlyingImpulse))

@@ -422,14 +422,14 @@ KartTuning.collision = {
 	-- can overlap a wall that no sweep or probe reports. The blocking normal is then re-swept from this far behind the
 	-- last free pose, and the kart is pushed out sideways in stuckLift steps with its fall speed kept.
 	airSweepBackoffM = 0.15,
-	-- OpenKart-only (docs/divergences.md): wheel rays alone hold the kart only on a surface that faces the sky
-	-- (normal.y above this, ~78 deg) or, on `has-gravity` materials, the kart's underside (drivableNormalMinY).
-	-- btKart accepts any ray hit (btKart.cpp:L283-L299), where a graze along a wall gripped the kart to it.
+	-- OpenKart-only (docs/divergences.md): a wheel ray holds the kart on a surface that faces the sky (normal.y above
+	-- this, ~78 deg) or the kart's underside (drivableNormalMinY against the chassis up). btKart accepts any ray hit
+	-- (btKart.cpp:L283-L299); here an upright kart grazing a wall beside it was gripped to it.
 	wheelSupportMinNormalY = 0.2,
-	-- OpenKart-only (docs/divergences.md): a `has-gravity` wall (|normal.y| <= drivableNormalMinY) holds only a kart that
-	-- is driving on it. Below this speed it lets go and falls. The value is the speed under which STK calls a kart rolled
-	-- past 60 deg undrivable and rescues it (src/karts/kart.cpp:L1609-L1614), which upstream skips on `has-gravity`.
-	wallHoldMinSpeed = 3.0, -- m/s
+	-- STK turns gravity to the `has-gravity` surface under the kart's underside even with no wheel down
+	-- (src/karts/kart.cpp:L1625-L1638, terrain_info.cpp:L78-L101). Upstream's ray is 10000 m; this reach (docs/divergences.md)
+	-- keeps a kart on a wall over bumps without tilting a long fall towards a surface far below.
+	gravityProbeM = 3.0,
 	-- OpenKart-only (docs/divergences.md): a kart resting on the rim of its chassis box (no wheel down, nothing under its
 	-- middle) is pushed off at this speed. Bullet's rigid body tips off such a ledge; this solver's box does not.
 	tipOffSpeed = 1.0, -- m/s, away from the contact
