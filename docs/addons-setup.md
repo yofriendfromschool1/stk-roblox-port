@@ -144,3 +144,14 @@ The 21 were flagged for republishing on 2026-12-23 (owner's decision), in three 
 - **Would get their own selection clip when republished (21):** `astronaut`, `biker-cowboy`, `black-shadow`, `bob-the-pig`, `carrot`, `default-cube-v2`, `gato-de-terno_1`, `icy`, `kate`, `katie`, `kiki-cyber-squirrel`, `liz`, `mechatux`, `negative-xue`, `pingmy`, `racehicle`, `sepia`, `turbobox`, `tux_1`, `xenia`, `xochita`. Until then they play their winning loop.
 - **Need `.b3d` skeleton support in the converter first, then a republish (9):** `alternative-tux`, `amazing-panda`, `blue-fire`, `bryan`, `dana`, `gooey`, `race-monster`, `skirpy`, `tarentula`. They are static in races too.
 - The other 61 gain nothing from a republish.
+
+## Wave 16 candidates (screened 2026-12-23, not allowlisted, waiting for the owner)
+
+| Add-on | License and credits | Printed text, logos | Laps and shortcuts | Needed before publishing |
+|---|---|---|---|---|
+| `cz45-hillside` | GPL-3.0 for every file, all by CannerZ45 (`License.txt`) | One sheet, `signs_tex.png`: made-up adverts. "TRACK REPLAY" carries a strip of Morse and binary code that nobody has decoded; "COOL POP" looks like a cola brand's bottle and label. No links, no STK logo | Checkpoints at 23, 58, 90 % of a 2.2 km lap. No drivable cut found; the cliffs reset | Paint over the code strip (`fill_rect`); decide on "COOL POP" |
+| `on-an-iceberg` | Track GPL / CC-BY-SA by Rudy Phelippeau. Credit also Clint Bellanger (axe, CC-BY-SA 3.0), nubux (ogre, CC-BY 3.0), Lamoot (trout, CC-BY 3.0), Wayne Dennis (sign, CC-BY-SA 3.0), Mike Koenig (waterfall sound, CC-BY 3.0). Recoloured stock textures fall under the track's own grant. **`full_moon.png` is "based on" a picture from BZFlag and the file does not say under which license** | `baniere.png` (start banner) shows the SuperTuxKart logo twice. "CHECK" and arrows are fine | Checkpoints at 33 and 64 % of a 2.0 km lap. Snow slows karts to 15 %, so crossing the fields does not pay; one cut from 65 to 86 % saves about 7 % | Replace the two logos on the banner; self-authored moon |
+| `old-zen-garden-0-8-x` | Jean-Manuel Clemencon (Samuncle) and the authors in `License.txt`. **13 textures it uses have no grant anywhere:** `bugslight`, `dynamic_clouds`, `lantern_light`, `paperlantern`, `rock_grey`, `sky_color`, `star-back`, `sun`, `sunset_color`, `tree_zen`, `water_light2`, `waterlily`, `waterparticles` | None found | Checkpoints at 42 and 86 % of a 0.7 km lap. **87 m over the grass skip the cave loop (about 30 % of the lap)** and still pass every checkpoint | CC0 stand-ins for the 13 textures (six exist for the built-in Zen Garden); one more checkpoint in the cave |
+
+All three convert cleanly offline. None has been driven in Studio yet. Cuts were searched with straight lines over the
+converted collision, with slow and reset surfaces counted; curved routes and jumps were not tried.
