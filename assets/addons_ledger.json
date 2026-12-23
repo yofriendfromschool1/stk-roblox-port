@@ -975,6 +975,22 @@
       }
     },
     {
+      "addonId": "addon_cz45_hillside",
+      "upstreamId": "cz45-hillside",
+      "type": "track",
+      "revision": 1,
+      "modelAssetId": "91801891460266",
+      "iconAssetId": "131364777604922",
+      "status": "published",
+      "updatedAt": "2026-12-23T09:25:28Z",
+      "meta": {
+        "name": "cz45-HillSide",
+        "designer": "CannerZ45",
+        "license": "GPL-3.0",
+        "description": "Precarious dirt road situated on a hill. You can drive through the floras placed within the tracks, some even hide useful items."
+      }
+    },
+    {
       "addonId": "addon_cz45_loaf_bread",
       "upstreamId": "cz45-loaf-bread",
       "type": "kart",

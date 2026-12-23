@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-23T08:40:13Z",
+	updatedAt = "2026-12-23T09:25:45Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -1785,6 +1785,17 @@ return {
 			modelAssetId = "118795999239855",
 			iconAssetId = "139396072549697",
 			description = "An ancient settlement long abandoned. But the uneven, winding dirt road still attracts audacious drivers to this day.",
+			revision = 1,
+		},
+		{
+			id = "addon_cz45_hillside",
+			type = "track",
+			name = "cz45-HillSide",
+			designer = "CannerZ45",
+			license = "GPL-3.0",
+			modelAssetId = "91801891460266",
+			iconAssetId = "131364777604922",
+			description = "Precarious dirt road situated on a hill. You can drive through the floras placed within the tracks, some even hide useful items.",
 			revision = 1,
 		},
 		{
