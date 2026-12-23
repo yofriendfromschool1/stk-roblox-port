@@ -1169,6 +1169,20 @@
       "license": "GPL",
       "auto_update": true,
       "designer": "rubberduck"
+    },
+    "cz45-hillside": {
+      "tos_verified": true,
+      "license": "GPL-3.0",
+      "auto_update": true,
+      "designer": "CannerZ45",
+      "icon_file": "assets/addon_icons/cz45-hillside.png"
+    },
+    "on-an-iceberg": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-SA-3.0 + CC-BY-3.0",
+      "auto_update": true,
+      "designer": "Rudy Phelippeau",
+      "icon_file": "assets/addon_icons/on-an-iceberg.png"
     }
   }
 }

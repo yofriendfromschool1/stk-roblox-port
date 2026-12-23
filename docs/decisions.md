@@ -377,7 +377,7 @@ Supersedes section 51 and the 2026-12-15 overhaul below where they differ.
 
 ## Installed-only add-on preload and add-on load path (2026-12-21)
 
-- **Preload scope:** `AddonService.preloadInstalled` queues only ids in a player's installed list (`AddonLibrary`) that exist, un-retracted, in the server catalog, on join and on install (`AddonPreload.enqueueInstalled`). The rest of the ~216-entry catalog is never loaded. Ids are deduplicated across players and against loads in flight; concurrency 2, per-lane budgets 3 tracks / 8 karts (of the 6 / 16 LRU slots, so a preload never evicts a template), paused while an explicit `ensureLoaded` (a pick, a race loading) runs or a race phase is active; a retry once on failure, then given up.
+- **Preload scope:** `AddonService.preloadInstalled` queues only ids in a player's installed list (`AddonLibrary`) that exist, un-retracted, in the server catalog, on join and on install (`AddonPreload.enqueueInstalled`). The rest of the ~218-entry catalog is never loaded. Ids are deduplicated across players and against loads in flight; concurrency 2, per-lane budgets 3 tracks / 8 karts (of the 6 / 16 LRU slots, so a preload never evicts a template), paused while an explicit `ensureLoaded` (a pick, a race loading) runs or a race phase is active; a retry once on failure, then given up.
 - **Single flight:** `AddonLoader.request` and `AddonService.ensureLoaded` use `SingleFlight`: a second request for an add-on that is loading waits for the first (it used to fail with "already loading"); registration and template building also run once.
 - **Submeshes:** the distinct `MeshModelAssetId` glbs of an add-on load concurrently (5 at a time) before hydration instead of one `LoadAssetAsync` per placeholder in sequence; the mesh cache is deduplicated per id and freed with the last add-on that references it (it was never freed).
 - **Collision chunks:** add-on tracks build their chunk MeshParts once into `AddonChunkCache` (LRU 3, running race pinned, dropped with the add-on) and every round clones the template; installed tracks get theirs built ahead of time while no race runs. Stock tracks are unchanged.
@@ -439,3 +439,9 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 - **Peach stays the default look** (the owner's decision, 2026-12-23), as in STK. Ruby was the default for one day; settings version 5 moves the players it had switched back.
 - **News is data, not a feed:** a post is an entry at the top of `NewsData.POSTS`. A test holds the date format, the order, plain wording and Roblox's no-links rule.
 - **Selection clips are appended, not re-exported:** the kart converter has moved on since the official karts were uploaded, so a re-export would replace meshes that have nothing to do with the preview.
+
+## 2026-12-23: add-on Wave 16 and films
+
+- **Only finished maps are added:** `cz45-hillside` and `on-an-iceberg` went in after their pictures were cleaned and AI karts had lapped them in Studio; `old-zen-garden-0-8-x` stays out (13 ungranted textures, a shortcut worth about 30 % of a lap).
+- **A texture that is never solid is a film, not a cutout:** glass, water and an aurora are blended, leaves and nets stay cut out. The line is alpha 200 because goal nets reach 242 and the most solid water in the catalog 194.
+- **Published maps are not touched by the new rule** until the owner asks for a republish; the list is in docs/addons-setup.md.

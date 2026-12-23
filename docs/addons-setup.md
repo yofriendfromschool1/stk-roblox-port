@@ -90,7 +90,7 @@ rest follow on the next run.
 
 ## Currently allowlisted
 
-**216 allowlisted add-ons** across Waves 1–15 (**74 racing tracks, 25 battle arenas, 26 soccer fields, and 91 karts**); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
+**218 allowlisted add-ons** across Waves 1–16 (**76 racing tracks, 25 battle arenas, 26 soccer fields, and 91 karts**); see `assets/addons_allowlist.json`, `assets/addons_ledger.json`, `assets/addons_catalog.json`, and `src/shared/addons/AddonCatalogFallback.lua`.
 
 Add-on karts support shared base-STK / CC0 texture reuse (`load_base_texture_ids`), multi-texture wheel splitting, `<speed-weighted-objects>` scale/rotation transforms, multi-armature `joints_used` skinning, NUL-trimmed `.spm` texture names, and flat/vertex-color hydration (`AddonAppearance.applyKart`).
 
@@ -146,7 +146,27 @@ Studio afterwards: each holds moving keyframes inside its selection range, and `
 - **Need `.b3d` skeleton support in the converter first, then a republish (9):** `alternative-tux`, `amazing-panda`, `blue-fire`, `bryan`, `dana`, `gooey`, `race-monster`, `skirpy`, `tarentula`. They are static in races too.
 - The other 61 gain nothing from a republish.
 
-## Wave 16 candidates (screened 2026-12-23, not allowlisted, waiting for the owner)
+### Wave 16 (2026-12-23)
+Allowlisted 2 (216 -> 218), owner's decision: tracks `cz45-hillside` and `on-an-iceberg`. Pictures replaced: the code strip and the "COOL POP" advert on the hillside sign sheet, both logos on the iceberg's start banner, and its moon (`ADDON_TEXTURE_REPLACEMENTS`). Both menu pictures were taken in Studio from the converted maps, because the authors' screenshots show the old advert and the old moon. Held: `old-zen-garden-0-8-x` (13 textures without a grant, a shortcut worth about 30 % of a lap).
+
+Driven in Studio before publishing, on the converted collision: of five AI karts each, three finished two laps of `cz45-hillside` and four finished two laps of `on-an-iceberg`, the others were still on their second when the recording ended; every full lap counted and no kart was rescued, stuck or sent the wrong way. On `on-an-iceberg`, crossing the lap line without the checkpoints counted nothing.
+
+### Live maps that would gain from the film rule (2026-12-23, not republished, waiting for the owner)
+Until 2026-12-23 a blended texture that is never at least half opaque was not drawn at all (see docs/divergences.md, "Add-on Wave 16"). A republish would bring back:
+
+| Map | What is missing today |
+|---|---|
+| `tall-8`, `battle-at-the-tall-8`, `beyond-the-lighthouse` | Waterfall and water |
+| `rocky-splash-effect` | Waterfall |
+| `old-egypt`, `shifting-sands--timewarp-` | Oasis water |
+| `valley`, `old-blackhill-mansion` | Water; the mansion also its swamp surface and clouds |
+| `spell-lab`, `mall`, `air-hockey`, `vivid-vacuum` | Glass |
+| `the-valley-of-liquorice` | A blue force field |
+| `old-fort-magma_1`, `stormy-pier`, `old-around-the-lighthouse` | Light beams and glows |
+
+These are drawn today, but solid instead of see-through: `battle-island--redesign-`, `hairpin-hills`, `knock-knock-phantom`, `bouncy-plungers`, `the-old-mine`, `marine-remains`, `whip-cliff`, `on-the-beach-x`. `negative-land` was not checked (its conversion takes too long for the scan). The glass of the karts `biker-cowboy` and `earthglider` goes through the kart exporter, which this rule does not touch.
+
+## Wave 16 review (screened 2026-12-23)
 
 | Add-on | License and credits | Printed text, logos | Laps and shortcuts | Needed before publishing |
 |---|---|---|---|---|
@@ -154,5 +174,5 @@ Studio afterwards: each holds moving keyframes inside its selection range, and `
 | `on-an-iceberg` | Track GPL / CC-BY-SA by Rudy Phelippeau. Credit also Clint Bellanger (axe, CC-BY-SA 3.0), nubux (ogre, CC-BY 3.0), Lamoot (trout, CC-BY 3.0), Wayne Dennis (sign, CC-BY-SA 3.0), Mike Koenig (waterfall sound, CC-BY 3.0). Recoloured stock textures fall under the track's own grant. **`full_moon.png` is "based on" a picture from BZFlag and the file does not say under which license** | `baniere.png` (start banner) shows the SuperTuxKart logo twice. "CHECK" and arrows are fine | Checkpoints at 33 and 64 % of a 2.0 km lap. Snow slows karts to 15 %, so crossing the fields does not pay; one cut from 65 to 86 % saves about 7 % | Replace the two logos on the banner; self-authored moon |
 | `old-zen-garden-0-8-x` | Jean-Manuel Clemencon (Samuncle) and the authors in `License.txt`. **13 textures it uses have no grant anywhere:** `bugslight`, `dynamic_clouds`, `lantern_light`, `paperlantern`, `rock_grey`, `sky_color`, `star-back`, `sun`, `sunset_color`, `tree_zen`, `water_light2`, `waterlily`, `waterparticles` | None found | Checkpoints at 42 and 86 % of a 0.7 km lap. **87 m over the grass skip the cave loop (about 30 % of the lap)** and still pass every checkpoint | CC0 stand-ins for the 13 textures (six exist for the built-in Zen Garden); one more checkpoint in the cave |
 
-All three convert cleanly offline. None has been driven in Studio yet. Cuts were searched with straight lines over the
+All three convert cleanly offline. Cuts were searched with straight lines over the
 converted collision, with slow and reset surfaces counted; curved routes and jumps were not tried.

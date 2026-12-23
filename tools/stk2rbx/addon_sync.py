@@ -156,8 +156,20 @@ WOOD_SUBSTITUTE_NAME = "wood_substitute_cc0.png"
 # name -> neutral replacement kind (substitute_textures.plain_flag / plain_banner). The replacement is written over the
 # *extracted* copy during conversion, so the upstream archive is never edited and a re-sync can never upload the raw file.
 # The kinds in LICENSE_GAP_KINDS instead stand in for a texture nobody granted a license for.
-LICENSE_GAP_KINDS = frozenset({"water_gloss"})
+LICENSE_GAP_KINDS = frozenset({"water_gloss", "moon_sky"})
 ADDON_TEXTURE_REPLACEMENTS: dict[str, dict[str, str]] = {
+    # Wave 16 (docs/divergences.md, 2026-12-23). Sign sheet: the Morse / binary strip nobody has decoded is painted in the
+    # panel's own dark grey, and the "COOL POP" cola bottle is covered by the sheet's "Choco-Hills" panel of the same size.
+    "cz45-hillside": {"signs_tex.png": "fill_rect:16,467,478,542,292929;copy_rect:510,292,972,542,513,24"},
+    # Start banner: both SuperTuxKart logos sit on the frame, so frame and background are continued through them. The moon
+    # is "based on" a BZFlag picture without a stated license (not ToS).
+    "on-an-iceberg": {
+        "baniere.png": (
+            "clear_rect:3,184,20,240,u;fade_rect:20,184,120,237,r;clear_rect:20,237,120,240,r;clear_rect:3,240,120,249,r;"
+            "clear_rect:492,184,509,240,u;fade_rect:396,184,492,237,l;clear_rect:396,237,493,240,l;clear_rect:396,240,509,249,l"
+        ),
+        "full_moon.png": "moon_sky:16,1015,252,61",
+    },
     # Wave 15 (docs/divergences.md, 2026-12-22). Tyre sidewalls printed "SUPER TUX KART TIRE 3000": `alternative-tux` ships
     # timtux's sheet byte for byte, `skirpy` a re-saved copy with the same layout.
     "alternative-tux": {"wheel.png": "erase_text:60,780,760,1024,120,90"},
@@ -1986,12 +1998,18 @@ def _hex_rgb(text: str) -> tuple[int, int, int]:
 
 
 def apply_replacement_kind(addon_id: str, sub: Any, path: Path, w: int, h: int, kind_spec: str) -> None:
-    """Write the neutral stand-in for one texture. `kind_spec` is `name` or `name:arguments`:
+    """Write the neutral stand-in for one texture. `kind_spec` is `name` or `name:arguments`; several edits of one PNG are
+    joined with semicolons and run in order:
 
     plain_flag, plain_banner (keep the alpha silhouette), plain_puck:RRGGBB, quad_atlas:TL,TR,BL,BR (hex),
     water_gloss:RRGGBB,ALPHA,SEED (translucent tileable sea), tree_sprite:SEED,
-    starfield:SEED (at most STARFIELD_MAX_PX square), and three edits of the existing PNG:
-    erase_text:x0,y0,x1,y1,threshold,max_dim, clear_rect:x0,y0,x1,y1,d|u and fill_rect:x0,y0,x1,y1,RRGGBB."""
+    starfield:SEED (at most STARFIELD_MAX_PX square), moon_sky:SEED,CX,CY,RADIUS, and five edits of the existing PNG:
+    erase_text:x0,y0,x1,y1,threshold,max_dim, clear_rect:x0,y0,x1,y1,d|u|l|r, fade_rect:x0,y0,x1,y1,l|r,
+    fill_rect:x0,y0,x1,y1,RRGGBB and copy_rect:x0,y0,x1,y1,to_x,to_y."""
+    if ";" in kind_spec:
+        for step in kind_spec.split(";"):
+            apply_replacement_kind(addon_id, sub, path, w, h, step)
+        return
     kind, _, arg = kind_spec.partition(":")
     if kind in ("plain_flag", "plain_banner"):
         rows = None
@@ -2018,7 +2036,10 @@ def apply_replacement_kind(addon_id: str, sub: Any, path: Path, w: int, h: int, 
     elif kind == "starfield":
         side = min(max(w, h), STARFIELD_MAX_PX)
         sub.write_png(path, side, side, sub.starfield(side, side, int(arg)))
-    elif kind in ("erase_text", "clear_rect", "fill_rect"):
+    elif kind == "moon_sky":
+        seed, cx, cy, radius = _csv_ints(arg, 4, kind)
+        sub.write_png(path, w, h, sub.moon_sky(w, h, seed, cx, cy, radius))
+    elif kind in ("erase_text", "clear_rect", "fade_rect", "fill_rect", "copy_rect"):
         pw, ph, px = sub.read_png(path)
         if kind == "erase_text":
             x0, y0, x1, y1, thr, dim = _csv_ints(arg, 6, kind)
@@ -2026,9 +2047,20 @@ def apply_replacement_kind(addon_id: str, sub: Any, path: Path, w: int, h: int, 
         elif kind == "clear_rect":
             head, _, direction = arg.rpartition(",")
             x0, y0, x1, y1 = _csv_ints(head, 4, kind)
-            if direction not in ("u", "d"):
-                raise ValueError(f"{addon_id}: clear_rect direction must be u or d, got {direction!r}")
+            if direction not in ("u", "d", "l", "r"):
+                raise ValueError(f"{addon_id}: clear_rect direction must be u, d, l or r, got {direction!r}")
             out = sub.clear_rect(px, pw, ph, (x0, y0, min(x1, pw), min(y1, ph)), direction)
+        elif kind == "fade_rect":
+            head, _, side = arg.rpartition(",")
+            x0, y0, x1, y1 = _csv_ints(head, 4, kind)
+            if side not in ("l", "r") or y0 < 1 or (x0 < 1 if side == "l" else x1 >= pw):
+                raise ValueError(f"{addon_id}: fade_rect {arg} needs a row above it and a column on side l or r")
+            out = sub.fade_rect(px, pw, (x0, y0, x1, min(y1, ph)), side)
+        elif kind == "copy_rect":
+            x0, y0, x1, y1, tx, ty = _csv_ints(arg, 6, kind)
+            if max(x1, tx + x1 - x0) > pw or max(y1, ty + y1 - y0) > ph:
+                raise ValueError(f"{addon_id}: copy_rect {arg} reaches outside the {pw}x{ph} texture")
+            out = sub.copy_rect(px, pw, (x0, y0, x1, y1), (tx, ty))
         else:
             head, _, colour = arg.rpartition(",")
             x0, y0, x1, y1 = _csv_ints(head, 4, kind)
@@ -2351,6 +2383,26 @@ def png_has_translucency(path: Path, max_pixels: int = 262144) -> Optional[bool]
     return (not seen) and has_alpha  # colour-key (tRNS) PNGs have no rows to scan
 
 
+# A SurfaceAppearance in AlphaMode Transparency is alpha-tested at one half while Part.Transparency is 0: the picture is cut
+# out, and a texture that never reaches one half (on-an-iceberg's aurora, a waterfall, a glass pane) draws nothing at all.
+# At FILM_SURFACE_TRANSPARENCY and above the part is blended, as STK does. A cutout (leaves, a goal net) has solid texels.
+FILM_ALPHA_MAX = 200
+FILM_SURFACE_TRANSPARENCY = 0.02
+
+
+def is_film_texture(path: Optional[Path], max_pixels: int = 1048576) -> bool:
+    """True when no texel of this PNG is solid (alpha >= FILM_ALPHA_MAX) yet some are visible: glass, water, an aurora."""
+    got = _png_alpha_rows(path, max_pixels) if path is not None else None
+    if got is None or not got[0]:
+        return False
+    best = 0
+    for row in got[1]:
+        best = max(best, max(row))
+        if best >= FILM_ALPHA_MAX:
+            return False
+    return best > 0
+
+
 def alpha_prefix_rows(path: Path) -> Optional[list[list[int]]]:
     """Per texture row, running count of non-opaque texels; None when the PNG's alpha cannot be read."""
     got = _png_alpha_rows(path)
@@ -2601,6 +2653,8 @@ class VisualContext:
         elif mat.get("surface") and shader == "displace":
             # STK draws water as a refraction of what is behind it (sp_displace), so the plane stays clear.
             attrs["SurfaceTransparency"] = WATER_SURFACE_TRANSPARENCY
+        elif translucent and see_through and is_film_texture(tex_file):
+            attrs["SurfaceTransparency"] = FILM_SURFACE_TRANSPARENCY
         # A scrolling part is shown in-game as one textured rectangle over its bounding box (AddonVisualEffects.lua), so
         # only a mesh that fills that rectangle may scroll: litspore-moor's `mushLight` discs are scattered over the whole
         # track and became an opaque 314 x 294 stud sheet at crest height. STK only offsets UVs on the real triangles

@@ -88,6 +88,11 @@ TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     "10a47b361dde8ca4c98871af1952024b6f2f619e647ecdab3f43011cffe64559",
     "98f641df995369b3e482c986aee783887877c2c13c048d1fa56d0704ef42e12b",
     "3b52051ecbae3f65a192c24c34f48b5f56368ad1b83713dccfd25696a4077688",
+    # Wave 16: raw upstream cz45-hillside signs_tex.png (unread Morse / binary strip, cola lookalike), on-an-iceberg
+    # baniere.png (two SuperTuxKart logos) and full_moon.png (after a BZFlag picture, no license stated).
+    "0948dd8d5889e714e5662a291a22f03c1a4864a4138a8484b0e3a9264e4c97a7",
+    "992a4d037fe8ee31989447018c6639bf398725470de7b92e8dda3f231bb50dd1",
+    "1331e74cf75e0b0fca30224df6df451d0b3c245d121760d779b40b2f2c8cfa5d",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",

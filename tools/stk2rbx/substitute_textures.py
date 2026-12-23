@@ -644,6 +644,51 @@ def starfield(width: int, height: int, seed: int) -> list[Pixel]:
     return out
 
 
+def moon_sky(width: int, height: int, seed: int, cx: int, cy: int, radius: int) -> list[Pixel]:
+    """Self-authored CC0 night sky with a full moon at (`cx`, `cy`): seeded stars on near-black, a disc with noise "seas",
+    a few bright-rimmed craters and a darker limb. Nothing is taken from the picture it replaces but the moon's place."""
+    rng = random.Random(seed)
+    out: list[Pixel] = [(2, 3, 8, 255)] * (width * height)
+    for _ in range(width * height // 2600):
+        x, y, v = rng.randrange(width), rng.randrange(height), 70 + rng.randrange(186)
+        out[y * width + x] = (_clamp(v * 0.9), _clamp(v * 0.94), v, 255)
+        if v > 235 and x + 1 < width:
+            out[y * width + x + 1] = (120, 126, 140, 255)
+    ragged, grain = _noise_grid(256, seed + 1, 13), _noise_grid(256, seed + 2, 28)
+    seas = []  # (x, y, radius) of the dark plains, gathered on the upper left like on any full moon drawing
+    for _ in range(9):
+        seas.append((rng.uniform(-0.65, 0.55), rng.uniform(-0.6, 0.4), rng.uniform(0.12, 0.26)))
+    craters = []
+    for _ in range(26):
+        ang, dist, size = rng.random() * math.tau, math.sqrt(rng.random()) * 0.88, 0.025 + rng.random() ** 2 * 0.09
+        craters.append((math.cos(ang) * dist, math.sin(ang) * dist, size))
+    for y in range(max(0, cy - radius - 1), min(height, cy + radius + 2)):
+        for x in range(max(0, cx - radius - 1), min(width, cx + radius + 2)):
+            u, v = (x - cx) / radius, (y - cy) / radius
+            d = math.hypot(u, v)
+            cover = max(0.0, min(1.0, (1.0 - d) * radius + 0.5))
+            if cover <= 0.0:
+                continue
+            gx, gy = (u + 1) * 0.49, (v + 1) * 0.49  # stays inside one noise tile
+            depth = sum(math.exp(-((u - sx) ** 2 + (v - sy) ** 2) / (sr * sr)) for sx, sy, sr in seas)
+            sea = max(0.0, min(1.0, (depth + (ragged(gx, gy) - 0.5) * 0.9 - 0.55) * 1.8))
+            shade = 0.95 - 0.3 * sea + (grain(gx, gy) - 0.5) * 0.12
+            for kx, ky, size in craters:
+                k = math.hypot(u - kx, v - ky) / size
+                if k < 1.25:
+                    shade += 0.09 if k > 0.8 else -0.07
+            shade *= 0.72 + 0.28 * math.sqrt(max(0.0, 1.0 - min(1.0, d) ** 2))
+            back = out[y * width + x]
+            disc = (236 * shade, 232 * shade, 218 * shade)
+            out[y * width + x] = (
+                _clamp(back[0] + (disc[0] - back[0]) * cover),
+                _clamp(back[1] + (disc[1] - back[1]) * cover),
+                _clamp(back[2] + (disc[2] - back[2]) * cover),
+                255,
+            )
+    return out
+
+
 # --- in-place edits of an existing PNG (a caption, a printed plate) ---------------------------------------------------
 
 
@@ -724,15 +769,48 @@ def fill_rect(px: list[Pixel], width: int, box: tuple[int, int, int, int], color
     return out
 
 
-def clear_rect(px: list[Pixel], width: int, height: int, box: tuple[int, int, int, int], source: str) -> list[Pixel]:
-    """Overwrite `box` with the row just below ('d') or above ('u') it, column by column: removes a printed caption."""
+def copy_rect(px: list[Pixel], width: int, box: tuple[int, int, int, int], to: tuple[int, int]) -> list[Pixel]:
+    """Copy `box` (end-exclusive) over the same-sized area whose top left corner is `to`: covers one panel of a sign sheet
+    with another panel of the same sheet."""
     x0, y0, x1, y1 = box
-    ref = min(height - 1, y1) if source == "d" else max(0, y0 - 1)
     out = list(px)
+    for y in range(y0, y1):
+        dst = (to[1] + y - y0) * width + to[0]
+        out[dst : dst + x1 - x0] = px[y * width + x0 : y * width + x1]
+    return out
+
+
+def clear_rect(px: list[Pixel], width: int, height: int, box: tuple[int, int, int, int], source: str) -> list[Pixel]:
+    """Overwrite `box` with the row just below ('d') or above ('u') it, column by column, or with the column just left
+    ('l') or right ('r') of it, row by row: removes a printed caption, or a logo that sits on a frame."""
+    x0, y0, x1, y1 = box
+    out = list(px)
+    if source in ("l", "r"):
+        ref = max(0, x0 - 1) if source == "l" else min(width - 1, x1)
+        for y in range(y0, y1):
+            out[y * width + x0 : y * width + x1] = [px[y * width + ref]] * (x1 - x0)
+        return out
+    ref = min(height - 1, y1) if source == "d" else max(0, y0 - 1)
     for x in range(x0, x1):
         src = px[ref * width + x]
         for y in range(y0, y1):
             out[y * width + x] = src
+    return out
+
+
+def fade_rect(px: list[Pixel], width: int, box: tuple[int, int, int, int], side: str) -> list[Pixel]:
+    """Continue a soft gradient into `box` from the row above it and the column left ('l') or right ('r') of it (sum of both
+    edges minus their shared corner), so a painted-out logo leaves no seam."""
+    x0, y0, x1, y1 = box
+    ref = x0 - 1 if side == "l" else x1
+    corner = px[(y0 - 1) * width + ref]
+    out = list(px)
+    for y in range(y0, y1):
+        edge = px[y * width + ref]
+        for x in range(x0, x1):
+            top = px[(y0 - 1) * width + x]
+            r, g, b = (_clamp(top[i] + edge[i] - corner[i]) for i in range(3))
+            out[y * width + x] = (r, g, b, edge[3])
     return out
 
 

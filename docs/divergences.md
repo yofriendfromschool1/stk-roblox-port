@@ -873,6 +873,17 @@ Karts dropping next to a wall, or down either tube of `pipe-arena`, could freeze
 | **`mask=` from the game's own textures** (`merge_mask_textures`) | STK 1.5 looks for the mask beside the texture only, so a map from before 0.8.1 that relies on the stock mask draws solid cards. | **Requested** (`old-zen-garden-0-8-x`) | A missing mask is taken from `stk-assets/textures` when `licenses.txt` names it. Colour and mask are merged into one PNG. |
 | **Old `alpha` / `transparency` / `additive` flags** (`legacy_compositing`) | `material.cpp:L206-L237` still honours them when a material has no `shader`. | **As upstream** | They count as `compositing="blend"` / `"test"` / `"blend"`. |
 
+## Add-on Wave 16 (2026-12-23)
+
+| Item | Upstream behaviour | Cause | OpenKart handling |
+|---|---|---|---|
+| **`cz45-hillside` `signs_tex.png`** | A strip of Morse and binary code under "TRACK REPLAY"; a "COOL POP" advert with a cola bottle and red label. | **ToS** (text nobody has read; lookalike branding) | The strip is filled with the panel's own dark grey; the advert is covered by the sheet's "Choco-Hills" panel. |
+| **`on-an-iceberg` `baniere.png`** | START banner with two SuperTuxKart logos. | **ToS / identity gate** | Frame and background are continued through both logos; START and the ice cubes stay. |
+| **`on-an-iceberg` `full_moon.png`** | Night sky whose moon is "based on" a BZFlag picture. | **License** (no terms stated) | Self-authored CC0 sky (`moon_sky`), moon in the same place and size. |
+| **Both menu pictures** | Author screenshots, showing the old advert and the old moon. | **ToS / license** | Taken in Studio from the converted maps. |
+| **Blended textures without a solid texel** (`is_film_texture`) | STK blends them (`alphablend`). | **Engine limit** (a SurfaceAppearance in AlphaMode Transparency is cut at one half while Part.Transparency is 0) | Part.Transparency 0.02 when no texel reaches alpha 200. Before, the aurora of `on-an-iceberg` and similar water, glass and waterfalls were not drawn at all. |
+| **The aurora stands still** | Its texture scrolls. | **Engine limit** (only flat sheets can scroll, `UvScrollPlan`) | Drawn without the movement. |
+
 ## Menus like STK 1.5 (2026-12-22)
 
 | Divergence | Upstream | Cause | What OpenKart does |

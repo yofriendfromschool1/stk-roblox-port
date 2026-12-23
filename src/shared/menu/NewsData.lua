@@ -20,6 +20,15 @@ NewsData.HEADING = "News From OK Blog"
 NewsData.POSTS = {
 	{
 		date = "23/12/2026",
+		title = "Two new add-on maps",
+		body = [[
+- Hillside: a narrow dirt road that winds around a mountain, lined with palm trees.
+- On an Iceberg: race over ice and snow at night, under a full moon and northern lights. Look closely at the ice and you will find a mammoth.
+
+Install them from the Add-Ons menu.]],
+	},
+	{
+		date = "23/12/2026",
 		title = "21 add-on karts show off",
 		body = [[
 Point at an add-on kart while choosing one and its driver now does the little show its creator made for that screen, instead of repeating the winning dance.

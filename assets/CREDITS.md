@@ -360,6 +360,8 @@ Every upstream SuperTuxKart asset converted into or referenced by OpenKart is au
 | Tarentula add-on kart (`tarentula`) | add-on archive (`License.txt`) | Model by Toren1994, animation by Rudy Phelippeau; wheel texture by Georges Grondin; crate texture by Luke.RUSTLTD; one logo removed | *(STK add-on server)* | `CC-BY-SA 3.0`, `CC0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 | Dana add-on kart (`dana`) | add-on archive (`License.txt`) | Kart by Kalado (Cyrille Ruggero); icon by Néd J. Édoire | *(STK add-on server)* | `GPL`, `CC-BY-SA 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 | Skirpy add-on kart (`skirpy`) | add-on archive (`License.txt`) | Kart by rubberduck; wheels from Suzanne's kart by Cédric Archambault (tyre lettering removed) | *(STK add-on server)* | `GPL` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| cz45-HillSide add-on track (`cz45-hillside`) | add-on archive (`License.txt`) | Track and textures by CannerZ45; one code strip and one advert on the sign sheet painted over | *(STK add-on server)* | `GPL-3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
+| On an Iceberg add-on track (`on-an-iceberg`) | add-on archive (`License.txt`) | Track by Rudy Phelippeau (STKRudy85); ogre by nubux; trout by Lamoot; stone axe by Clint Bellanger; turn sign by Wayne Dennis (Pixel); waterfall sound recorded by Mike Koenig; ice, snow and water textures from the SuperTuxKart package; two banner logos removed, moon and stars self-authored | *(STK add-on server)* | `GPL`, `CC-BY-SA 3.0`, `CC-BY 3.0` | `per-add-on` | Converted and uploaded by the add-on pipeline. |
 
 ## Add-ons (weekly sync)
 
