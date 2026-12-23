@@ -2882,21 +2882,20 @@
     {
       "addonId": "addon_spell_lab",
       "upstreamId": "spell-lab",
-      "republish": true,
       "type": "track",
       "modes": [
         "egghunt"
       ],
       "revision": 1,
       "modelAssetId": "123288109692493",
-      "iconAssetId": "103062001537002",
+      "iconAssetId": "118035477251163",
       "status": "published",
-      "updatedAt": "2026-12-19T12:18:49Z",
+      "updatedAt": "2026-12-23T02:18:32Z",
       "meta": {
         "name": "Spell Lab",
         "designer": "skindoormimiz & bbandrage",
         "license": "CC-BY-4.0 + CC-BY-3.0",
-        "description": "A track with bumpers and teleporters avoid or hit"
+        "description": "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit"
       }
     },
     {

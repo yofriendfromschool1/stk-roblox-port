@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-23T01:58:35Z",
+	updatedAt = "2026-12-23T02:18:32Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -2208,8 +2208,8 @@ return {
 			designer = "skindoormimiz & bbandrage",
 			license = "CC-BY-4.0 + CC-BY-3.0",
 			modelAssetId = "123288109692493",
-			iconAssetId = "103062001537002",
-			description = "A track with bumpers and teleporters avoid or hit",
+			iconAssetId = "118035477251163",
+			description = "A track\r\nwith bumpers\r\nand teleporters\r\navoid or hit",
 			modes = { "egghunt" },
 			revision = 1,
 		},
