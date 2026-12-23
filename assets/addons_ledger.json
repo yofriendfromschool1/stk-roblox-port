@@ -1691,7 +1691,8 @@
         "designer": "GumballForAPenny (and others)",
         "license": "CC-BY-SA-3.0",
         "description": "Corner kicks!\r\nBlue attacks, Red defends.\r\n\r\n(Some add-on karts have small hitboxes and won't work well)"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_kate",
@@ -1917,7 +1918,8 @@
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0",
         "description": "made under Wave's request"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_mechatux",
@@ -2106,7 +2108,8 @@
         "designer": "phax",
         "license": "CC-BY-4.0 + CC-BY-3.0 + CC0",
         "description": "My first track. It's supposed to be a mix between STK and Speed Dreams. It may not look like that but I'm no expert and I like it anyway xd"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_mr_iceblock_revamp",
@@ -2237,7 +2240,8 @@
         "designer": "Jean-Manuel Clémençon",
         "license": "GPL",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_old_blackhill_mansion",
@@ -2387,7 +2391,8 @@
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC-BY-SA-4.0",
         "description": "The original On The Beach from previous versions of STK, with different textures, checklines, models and other things"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_ottomobile",
@@ -2934,7 +2939,8 @@
         "designer": "skindoormimiz & Typhon306",
         "license": "CC-BY-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_stukroche_bay",
@@ -3157,7 +3163,8 @@
         "designer": "Johannes Sjolund",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_the_old_mine",
