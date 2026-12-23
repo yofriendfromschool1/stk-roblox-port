@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T08:28:15Z",
+  "updatedAt": "2026-12-23T08:34:50Z",
   "addons": [
     {
       "id": "addon_battle_at_the_tall_8",
@@ -872,7 +872,7 @@
       "license": "CC-BY-SA-4.0 + LGPL-3.0",
       "revision": 5,
       "modelAssetId": "100985444883856",
-      "iconAssetId": "72017617469309",
+      "iconAssetId": "119476202559479",
       "description": "Kate is the Kate Text Editor's Mascot, by KDE.\r\nThe character was originally designed by Tyson Tan."
     },
     {
@@ -883,7 +883,7 @@
       "license": "GPL",
       "revision": 3,
       "modelAssetId": "89557362611287",
-      "iconAssetId": "85285599802284",
+      "iconAssetId": "88719995541599",
       "description": "Katie is a dragon girl, a Konqi's girl friend.\r\nShe is the mascot of the KDE women's project."
     },
     {
@@ -894,7 +894,7 @@
       "license": "GPL-2.0+",
       "revision": 3,
       "modelAssetId": "72274945319126",
-      "iconAssetId": "80117685548788",
+      "iconAssetId": "135290975711159",
       "description": "Kiki, is krita's mascot."
     },
     {
@@ -905,7 +905,7 @@
       "license": "CC-BY-SA-4.0",
       "revision": 4,
       "modelAssetId": "114134116614980",
-      "iconAssetId": "101098746175359",
+      "iconAssetId": "121071040745750",
       "description": ""
     },
     {
@@ -927,7 +927,7 @@
       "license": "GPL-3.0",
       "revision": 1,
       "modelAssetId": "130261065696876",
-      "iconAssetId": "117955184038599",
+      "iconAssetId": "121968527147313",
       "description": ""
     },
     {
@@ -993,7 +993,7 @@
       "license": "GPL",
       "revision": 1,
       "modelAssetId": "70457545937930",
-      "iconAssetId": "76233405509061",
+      "iconAssetId": "78243379044553",
       "description": "It's Just a Xue but Inverted colors\r\nJust like a Negative tux"
     },
     {
@@ -1070,7 +1070,7 @@
       "license": "GPL-3.0",
       "revision": 1,
       "modelAssetId": "111870934020102",
-      "iconAssetId": "94597016763369",
+      "iconAssetId": "112664243002545",
       "description": ""
     },
     {
@@ -1103,7 +1103,7 @@
       "license": "GPL",
       "revision": 1,
       "modelAssetId": "137070657404162",
-      "iconAssetId": "136219093291222",
+      "iconAssetId": "97513961800737",
       "description": "Made to be the cross-country, racing vehicle."
     },
     {

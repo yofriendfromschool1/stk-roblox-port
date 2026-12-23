@@ -1699,16 +1699,15 @@
       "type": "kart",
       "revision": 5,
       "modelAssetId": "100985444883856",
-      "iconAssetId": "72017617469309",
+      "iconAssetId": "119476202559479",
       "status": "published",
-      "updatedAt": "2026-12-13T01:15:55Z",
+      "updatedAt": "2026-12-23T08:30:42Z",
       "meta": {
         "name": "Kate",
         "designer": "Omikron_6",
         "license": "CC-BY-SA-4.0 + LGPL-3.0",
         "description": "Kate is the Kate Text Editor's Mascot, by KDE.\r\nThe character was originally designed by Tyson Tan."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_katie",
@@ -1716,16 +1715,15 @@
       "type": "kart",
       "revision": 3,
       "modelAssetId": "89557362611287",
-      "iconAssetId": "85285599802284",
+      "iconAssetId": "88719995541599",
       "status": "published",
-      "updatedAt": "2026-12-13T01:17:42Z",
+      "updatedAt": "2026-12-23T08:31:17Z",
       "meta": {
         "name": "Katie",
         "designer": "3DMish | From TysonTan's Images.",
         "license": "GPL",
         "description": "Katie is a dragon girl, a Konqi's girl friend.\r\nShe is the mascot of the KDE women's project."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_kiki_cyber_squirrel",
@@ -1733,16 +1731,15 @@
       "type": "kart",
       "revision": 3,
       "modelAssetId": "72274945319126",
-      "iconAssetId": "80117685548788",
+      "iconAssetId": "135290975711159",
       "status": "published",
-      "updatedAt": "2026-12-15T08:35:53Z",
+      "updatedAt": "2026-12-23T08:32:03Z",
       "meta": {
         "name": "Kiki (Cyber Squirrel)",
         "designer": "3DMish | From TysonTan's Images.",
         "license": "GPL-2.0+",
         "description": "Kiki, is krita's mascot."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_knock_knock_phantom",
@@ -1823,16 +1820,15 @@
       "type": "kart",
       "revision": 4,
       "modelAssetId": "114134116614980",
-      "iconAssetId": "101098746175359",
+      "iconAssetId": "121071040745750",
       "status": "published",
-      "updatedAt": "2026-12-14T03:54:29Z",
+      "updatedAt": "2026-12-23T08:33:02Z",
       "meta": {
         "name": "Liz",
         "designer": "Ruenis",
         "license": "CC-BY-SA-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_macabre_dunes",
@@ -1929,16 +1925,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "130261065696876",
-      "iconAssetId": "117955184038599",
+      "iconAssetId": "121968527147313",
       "status": "published",
-      "updatedAt": "2026-12-21T14:28:48Z",
+      "updatedAt": "2026-12-23T08:33:34Z",
       "meta": {
         "name": "Mechatux",
         "designer": "JohannC",
         "license": "GPL-3.0",
         "description": "Togomo kart pack #003: MechaTux\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/003/3d/kart"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_mega_puck",
@@ -2183,16 +2178,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "70457545937930",
-      "iconAssetId": "76233405509061",
+      "iconAssetId": "78243379044553",
       "status": "published",
-      "updatedAt": "2026-12-18T06:41:35Z",
+      "updatedAt": "2026-12-23T08:33:52Z",
       "meta": {
         "name": "Negative Xue",
         "designer": "Xue The Best Hovercraft Racer",
         "license": "GPL",
         "description": "It's Just a Xue but Inverted colors\r\nJust like a Negative tux"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_night_megapolis",
@@ -2468,16 +2462,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "111870934020102",
-      "iconAssetId": "94597016763369",
+      "iconAssetId": "112664243002545",
       "status": "published",
-      "updatedAt": "2026-12-21T14:29:15Z",
+      "updatedAt": "2026-12-23T08:34:20Z",
       "meta": {
         "name": "Pingmy",
         "designer": "JohannC",
         "license": "GPL-3.0",
         "description": "Togomo kart pack #001: Pingmy\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/001/3d/kart"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_pipe_arena",
@@ -2553,16 +2546,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "137070657404162",
-      "iconAssetId": "136219093291222",
+      "iconAssetId": "97513961800737",
       "status": "published",
-      "updatedAt": "2026-12-20T08:51:38Z",
+      "updatedAt": "2026-12-23T08:34:50Z",
       "meta": {
         "name": "Racehicle",
         "designer": "Hand Of Justice",
         "license": "GPL",
         "description": "Made to be the cross-country, racing vehicle."
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_red_face",
