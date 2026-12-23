@@ -425,3 +425,9 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 - **Walls follow STK's rule:** a wheel ray along the kart's underside is contact at any speed, and `has-gravity` turns gravity and self-righting even with no wheel down. The 3 m/s cutoff from `c8d6649` is gone. The one deliberate exception stays: a wall *beside* an upright kart does not catch it (requested for `pipe-arena`).
 - **A borrowed base arena is credited:** `lava-island_1` and `interplanetary-war` are built on Battle Island, which their archives do not say, so its author is credited next to theirs.
 - **Collision model against Studio:** the one-hull-per-chunk model predicted 60 % of `parkade`'s floor proud; Studio's decomposition had none, with or without the prism rule. The model finds suspects, Studio decides.
+
+## 2026-12-22: Egg Hunt on add-ons that ship their own eggs
+
+- **One source for the rule:** the converter's `egg_modes` decides from the map's own `easter_eggs.xml`, writes `modes: ["egghunt"]` to the ledger and catalog, and puts the positions in the Model's metadata. The selector reads the catalog, so an installed map is listed before its Model has loaded; the match reads the positions from the loaded Model (`EasterEggSets`).
+- **`modes` now also describes racing tracks**, but only with `egghunt`. A track entry without it is a plain racing track, and arenas and soccer fields can never carry it.
+- **No mass republish:** the converter had been writing the eggs into every Model since 2026-12-09 and nothing read them. The 13 live Models were checked in Studio; their catalog entries only needed the mode.

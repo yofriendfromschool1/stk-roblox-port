@@ -9,8 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local EasterEggData = require(Shared.track.EasterEggData)
 local EasterEggHunt = require(Shared.race.modes.EasterEggHunt)
+local EasterEggSets = require(Shared.track.EasterEggSets)
 local ItemVisuals = require("./ItemVisuals")
 
 type EggVisual = {
@@ -81,7 +81,7 @@ function EasterEggPresenter.sync(
 	if key ~= ctrl.key then
 		EasterEggPresenter.clear(ctrl)
 		ctrl.key = key
-		local sets = (EasterEggData :: any)[cfg.trackId]
+		local sets = EasterEggSets.get(cfg.trackId)
 		local positions = if sets ~= nil then EasterEggHunt.selectSet(sets, cfg.difficulty) else nil
 		if positions ~= nil then
 			for i, p in positions do

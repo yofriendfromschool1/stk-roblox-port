@@ -156,6 +156,7 @@ local suites = {
 	{ name = "SoccerPerf", tests = require("./SoccerPerf.spec") },
 	{ name = "HitParity", tests = require("./HitParity.spec") },
 	{ name = "MultiModeArenas", tests = require("./MultiModeArenas.spec") },
+	{ name = "AddonEggHunt", tests = require("./AddonEggHunt.spec") },
 }
 
 local passed = 0

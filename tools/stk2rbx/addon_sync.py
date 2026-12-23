@@ -865,7 +865,7 @@ class ConversionResult:
     sky_faces: dict[str, dict[str, str]] = field(default_factory=dict)
     icon_path: str = ""  # menu thumbnail inside the archive (track screenshot / kart icon-file), "" when none
     work_dir: str = ""
-    modes: list[str] = field(default_factory=list)  # arena / soccer only, see arena_modes
+    modes: list[str] = field(default_factory=list)  # see arena_modes (arena / soccer) and egg_modes (track)
 
 
 def arena_modes(kind: str, is_arena: bool, is_ctf: bool, is_soccer: bool) -> list[str]:
@@ -876,6 +876,13 @@ def arena_modes(kind: str, is_arena: bool, is_ctf: bool, is_soccer: bool) -> lis
         return []
     wanted = (("battle", is_arena or kind == "arena"), ("ctf", is_ctf), ("soccer", is_soccer))
     return [mode for mode, on in wanted if on]
+
+
+def egg_modes(kind: str, eggs: Optional[dict[str, list[Any]]]) -> list[str]:
+    """``["egghunt"]`` for a racing track whose author placed at least one Easter egg. STK reads the map's
+    ``easter_eggs.xml`` (track.cpp:L634-L650) and its Egg Hunt screen skips arenas and soccer fields even when they have
+    one (easter_egg_screen.cpp:L232-L236)."""
+    return ["egghunt"] if kind == "track" and eggs and any(eggs.values()) else []
 
 
 def scrub_urls(value: Any) -> Any:
@@ -3082,14 +3089,17 @@ def _attach_mode_data(root: Path, work_dir: Path, repo_root: Path, res: Conversi
                 res.metadata["arenaData"]["messages"] = messages
         except Exception as exc:
             res.warnings.append(f"arena data skipped: {type(exc).__name__}: {exc}")
-    try:
-        from .easter_egg_emit import collect_track_eggs
+    if res.kind == "track":
+        try:
+            from .easter_egg_emit import collect_addon_eggs
 
-        eggs = collect_track_eggs(root.name, layout)
-        if eggs:
-            res.metadata["eggs"] = eggs
-    except Exception as exc:
-        res.warnings.append(f"easter eggs skipped: {type(exc).__name__}: {exc}")
+            assets_root = repo_root.parent / "stk-assets"
+            eggs = collect_addon_eggs(root, assets_root if assets_root.is_dir() else None)
+            if eggs:
+                res.metadata["eggs"] = eggs
+                res.modes = egg_modes(res.kind, eggs)
+        except Exception as exc:
+            res.warnings.append(f"easter eggs skipped: {type(exc).__name__}: {exc}")
 
 
 # ----------------------------------------------------------------------------- .rbxmx emission (zero script)
@@ -3456,7 +3466,7 @@ def emit_fallback_lua(catalog: dict[str, Any]) -> str:
             lines.append(f"\t\t\tmodes = {{ {', '.join(_lua_str(str(m)) for m in e['modes'])} }},")
         lines.append(f"\t\t\trevision = {int(e.get('revision', 0))},")
         lines.append("\t\t},")
-    lines += ["\t} :: { any }, -- only arena / soccer entries have `modes`", "}", ""]
+    lines += ["\t} :: { any }, -- arenas, soccer fields and tracks with eggs have `modes`", "}", ""]
     out = "\n".join(lines)
     check_lua_strings(out)
     return out

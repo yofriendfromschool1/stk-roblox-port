@@ -808,6 +808,16 @@ Eligibility follows STK: three independent `track.xml` flags, `arena` for Free F
 | **No puck in Battle / CTF on a soccer add-on** (`bizarre-darkness`, `u`, `babyfball`) | STK keeps the `soccer_ball` movable as an ordinary pushable prop in every mode. The converter leaves the ball out of the Model; only the Soccer mode draws and simulates it. | **Scope** - the goals still colour the minimap, as `arena_graph.cpp:L301-L326` does. |
 | **CTF items dropped straight down** | STK casts along the normal of the navmesh quad under the item (`track.cpp:L2792-L2830`). | **Port simplification** - `ItemWorld.forMatch` casts along world -Y, as `tools/stk2rbx` already does for every other item. A CTF item on a wall or ceiling can end up on the floor below. |
 
+## Add-on Egg Hunt (2026-12-22)
+
+STK offers a map in Egg Hunt when a difficulty node of its `easter_eggs.xml` has children (`track.cpp:L634-L650`) and it is not an arena, a soccer field or internal (`easter_egg_screen.cpp:L232-L236`). Of the published add-ons 13 racing tracks qualify. No eggs are generated for the rest.
+
+| Item | Upstream behaviour | Cause | What happens |
+|---|---|---|---|
+| **`another-soccer-field` not offered** | Has ten eggs, and the Egg Hunt screen skips soccer fields. | **As upstream** | Its eggs stay unused. |
+| **Egg placement on add-ons** (`easter_egg_emit.place_egg`) | `itemCommand` casts along the normal of the road quad under the egg, honours `drop="false"`, and keeps the file position on a miss (`track.cpp:L2768-L2838`). | **As upstream** | Same rule. Built-in tracks and all other add-on items still drop straight down, as before. Models published before this differ by at most 0.64 m, except two `spell-lab` eggs (4.1 m and 1.2 m), so only `spell-lab` is republished. |
+| **Best-time key** (`EasterEggHunt.recordKey`) | Local highscore table. | **Platform** (DataStore keys hold 50 characters) | An add-on id is stored as `+name` instead of `addon_name`. Built-in keys are unchanged. |
+
 ## Falling beside walls (2026-12-22)
 
 Karts dropping next to a wall, or down either tube of `pipe-arena`, could freeze in mid-air or park on the wall.

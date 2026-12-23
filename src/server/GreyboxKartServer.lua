@@ -52,8 +52,8 @@ local LobbyState = require(Shared.net.LobbyState)
 local AfkPolicy = require(Shared.net.AfkPolicy)
 local Math3D = require(Shared.sim.Math3D)
 local MenuFlow = require(Shared.menu.MenuFlow)
-local EasterEggData = require(Shared.track.EasterEggData)
 local EasterEggHunt = require(Shared.race.modes.EasterEggHunt)
+local EasterEggSets = require(Shared.track.EasterEggSets)
 local EggHuntRecords = require("./EggHuntRecords")
 local FollowTheLeader = require(Shared.race.modes.FollowTheLeader)
 local FtlPace = require(Shared.ai.FtlPace)
@@ -1470,8 +1470,10 @@ function GreyboxKartServer.start()
 		local eggPositions: { { number } }? = nil
 		local eggSetName: string? = nil
 		if rt == "EASTER_EGG_HUNT" then
-			local sets = (EasterEggData :: any)[sessionConfig.trackId]
-			if sets ~= nil then
+			local sets = EasterEggSets.get(sessionConfig.trackId)
+			if sets == nil then
+				warn(string.format("[OpenKart] Egg hunt on '%s', which has no eggs", sessionConfig.trackId))
+			else
 				local chosen, chosenName = EasterEggHunt.selectSet(sets, sessionConfig.difficulty)
 				eggSetName = chosenName
 				if chosen ~= nil then

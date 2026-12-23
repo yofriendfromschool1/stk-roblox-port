@@ -186,7 +186,8 @@ local tests: { TestCase } = {
 			local arenas, soccer = tabIds("Arenas"), tabIds("Soccer")
 			for _, entry in bundled.addons do
 				if entry.type == "track" or entry.type == "kart" then
-					check(entry.modes == nil and #AddonCatalog.modesOf(entry) == 0, entry.id)
+					local modes = table.concat(AddonCatalog.modesOf(entry), ",")
+					check(modes == "" or (modes == "egghunt" and entry.type == "track"), entry.id .. ": " .. modes)
 					check(not arenas[entry.id] and not soccer[entry.id], entry.id)
 				else
 					check(entry.modes ~= nil and #AddonCatalog.modesOf(entry) > 0, entry.id .. " lists its modes")

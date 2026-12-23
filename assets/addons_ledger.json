@@ -790,6 +790,9 @@
       "addonId": "addon_calm_luminous_lagoon",
       "upstreamId": "calm-luminous-lagoon",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 1,
       "modelAssetId": "135636710379973",
       "iconAssetId": "102004329331136",
@@ -1257,6 +1260,9 @@
       "addonId": "addon_four_paths",
       "upstreamId": "four-paths",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 4,
       "modelAssetId": "104255379961477",
       "iconAssetId": "118413177577153",
@@ -1381,6 +1387,9 @@
       "addonId": "addon_hawkgale_motorway",
       "upstreamId": "hawkgale-motorway",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 2,
       "modelAssetId": "103158930038124",
       "iconAssetId": "140370522669536",
@@ -1451,6 +1460,9 @@
       "addonId": "addon_icy_downhill",
       "upstreamId": "icy-downhill",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 3,
       "modelAssetId": "107237908944015",
       "iconAssetId": "130733117100327",
@@ -1787,6 +1799,9 @@
       "addonId": "addon_litspore_moor",
       "upstreamId": "litspore-moor",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 2,
       "modelAssetId": "102323632759602",
       "iconAssetId": "116704900017205",
@@ -1889,6 +1904,9 @@
       "addonId": "addon_marine_remains",
       "upstreamId": "marine-remains",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 1,
       "modelAssetId": "89752947300343",
       "iconAssetId": "81336476522678",
@@ -1940,6 +1958,9 @@
       "addonId": "addon_mesa_canyon",
       "upstreamId": "mesa-canyon",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 1,
       "modelAssetId": "92958389003278",
       "iconAssetId": "81495518876842",
@@ -2353,6 +2374,9 @@
       "addonId": "addon_on_the_beach_x",
       "upstreamId": "on-the-beach-x",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 1,
       "modelAssetId": "127389961189578",
       "iconAssetId": "94935647611403",
@@ -2858,7 +2882,11 @@
     {
       "addonId": "addon_spell_lab",
       "upstreamId": "spell-lab",
+      "republish": true,
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 1,
       "modelAssetId": "123288109692493",
       "iconAssetId": "103062001537002",
@@ -2894,6 +2922,9 @@
       "addonId": "addon_stormy_pier",
       "upstreamId": "stormy-pier",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 4,
       "modelAssetId": "110168092613846",
       "iconAssetId": "72559322853410",
@@ -2948,6 +2979,9 @@
       "addonId": "addon_supertux_raceway",
       "upstreamId": "supertux-raceway",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 3,
       "modelAssetId": "90099356936306",
       "iconAssetId": "106484695772815",
@@ -3028,6 +3062,9 @@
       "addonId": "addon_tall_8",
       "upstreamId": "tall-8",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 8,
       "modelAssetId": "135988880542336",
       "iconAssetId": "134042973101286",
@@ -3393,6 +3430,9 @@
       "addonId": "addon_velstoo",
       "upstreamId": "velstoo",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "revision": 2,
       "modelAssetId": "111884749056403",
       "iconAssetId": "139261219055627",

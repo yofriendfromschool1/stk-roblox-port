@@ -12,6 +12,7 @@ This is a lightweight export: it only reads the track meshes (for the drop rayca
 
 from __future__ import annotations
 
+import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Optional, Sequence
@@ -100,6 +101,125 @@ def emit_easter_egg_lua(tracks: dict[str, dict[str, list[list[float]]]]) -> str:
         lines.append("\t},")
     lines += ["}", "", "return data", ""]
     return "\n".join(lines)
+
+
+def _sub(a: Vec3, b: Vec3) -> Vec3:
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _dot(a: Vec3, b: Vec3) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _cross(a: Vec3, b: Vec3) -> Vec3:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _along(p: Vec3, direction: Vec3, distance: float) -> Vec3:
+    return (p[0] + direction[0] * distance, p[1] + direction[1] * distance, p[2] + direction[2] * distance)
+
+
+class RoadQuad:
+    """One driveline quad as Graph::findRoadSector sees it (graph.cpp:L597-L645, quad.cpp:L115-L143)."""
+
+    def __init__(self, corners: Sequence[Vec3], height_min: float = -1.0, height_max: float = 5.0) -> None:
+        self.p = list(corners)
+        p0, p1, p2, p3 = self.p
+        raw1, raw2 = _cross(_sub(p1, p0), _sub(p2, p0)), _cross(_sub(p2, p0), _sub(p3, p0))
+        total = (-raw1[0] - raw2[0], -raw1[1] - raw2[1], -raw1[2] - raw2[2])
+        size = math.sqrt(_dot(total, total))
+        # A twisted quad whose halves cancel has no normal; upstream's is then NaN and contains nothing.
+        self.normal: Optional[Vec3] = (total[0] / size, total[1] / size, total[2] / size) if size > 1e-3 else None
+        self.low, self.high = min(p[1] for p in self.p) + height_min, max(p[1] for p in self.p) + height_max
+
+    def contains(self, p: Vec3) -> bool:
+        if self.normal is None:
+            return False
+        if self.normal[1] < math.cos(0.5):  # steeper than 0.5 rad: DriveNode3D, a box 5 m over to 1 m under the quad
+            box = [_along(c, self.normal, 5.0) for c in self.p] + [_along(c, self.normal, -1.0) for c in self.p]
+            sides = [
+                _dot(_cross(_sub(box[b], box[a]), _sub(box[c], box[a])), _sub(p, box[a]))
+                for a, b, c in ((0, 1, 2), (3, 2, 6), (7, 6, 5), (1, 0, 4), (4, 0, 3), (1, 5, 6))
+            ]
+            return all(sides[0] * side >= 0 for side in sides[1:])
+        if not self.low <= p[1] <= self.high:
+            return False
+        turns = []
+        for i in range(4):
+            a, b = self.p[i], self.p[(i + 1) % 4]
+            turns.append((b[0] - a[0]) * (p[2] - a[2]) - (b[2] - a[2]) * (p[0] - a[0]))
+        return all(t >= 0 for t in turns) or all(t <= 0 for t in turns)
+
+
+def _cast(origin: Vec3, direction: Vec3, tris: Sequence[Tri]) -> Optional[Vec3]:
+    """First two-sided hit of a ray with the track triangles."""
+    best: Optional[float] = None
+    for a, b, c, _material in tris:
+        e1, e2 = _sub(b, a), _sub(c, a)
+        p = _cross(direction, e2)
+        det = _dot(e1, p)
+        if abs(det) < 1e-12:
+            continue
+        s = _sub(origin, a)
+        u = _dot(s, p) / det
+        if u < -1e-6 or u > 1 + 1e-6:
+            continue
+        q = _cross(s, e1)
+        v = _dot(direction, q) / det
+        if v < -1e-6 or u + v > 1 + 1e-6:
+            continue
+        t = _dot(e2, q) / det
+        if t >= 0 and (best is None or t < best):
+            best = t
+    return None if best is None else _along(origin, direction, best)
+
+
+def place_egg(p: Vec3, drop: bool, quads: Sequence[RoadQuad], tris: Sequence[Tri]) -> Vec3:
+    """Track::itemCommand (track.cpp:L2768-L2838): cast from 0.1 above, along the normal of the road quad the egg is on
+    (world up off the road), and keep the file position when nothing is hit or ``drop="false"``."""
+    if not drop:
+        return p
+    normal: Vec3 = next((q.normal for q in quads if q.normal is not None and q.contains(p)), (0.0, 1.0, 0.0))
+    return _cast(_along(p, normal, 0.1), (-normal[0], -normal[1], -normal[2]), tris) or p
+
+
+def collect_addon_eggs(track_dir: Path, assets_root: Optional[Path]) -> Optional[dict[str, list[list[float]]]]:
+    """The egg sets of a racing add-on as its author placed them, in Roblox space. None when there is no egg at all."""
+    from .track_emit import _collect_track_collision_tris_stk, _parse_quads, _quad_height_windows, stk_bool
+    from .track_profiles import get_profile
+
+    xml_path = track_dir / "easter_eggs.xml"
+    if not xml_path.is_file():
+        return None
+    sets = parse_easter_eggs(xml_path)
+    if not has_eggs(sets):
+        return None
+    root = ET.parse(xml_path).getroot()
+    quads: list[RoadQuad] = []
+    if (track_dir / "quads.xml").is_file():
+        windows = _quad_height_windows(track_dir / "quads.xml")
+        for corners, window in zip(_parse_quads(track_dir / "quads.xml"), windows):
+            quads.append(RoadQuad(corners, window.get("heightMin", -1.0), window.get("heightMax", 5.0)))
+    tris = _collect_track_collision_tris_stk(
+        track_dir,
+        ET.parse(track_dir / "scene.xml").getroot(),
+        get_profile(track_dir.name),
+        assets_root,
+        include_gates=("iseasteregg",),
+    )
+    placed: dict[tuple[Vec3, bool], list[float]] = {}  # the harder sets repeat most eggs of the easier ones
+    out: dict[str, list[list[float]]] = {}
+    for name, eggs in sets.items():
+        node = root.find(name)
+        assert node is not None
+        drops = [stk_bool(e.attrib["drop"]) if "drop" in e.attrib else True for e in node if e.tag == "easter-egg"]
+        out[name] = []
+        for p, drop in zip(eggs, drops):
+            if (p, drop) not in placed:
+                at = stk_to_rbx_pos(*place_egg(p, drop, quads, tris))
+                placed[(p, drop)] = [round(c, 2) + 0.0 for c in at]
+            out[name].append(placed[(p, drop)])
+    return out
 
 
 def collect_track_eggs(track_id: str, assets_root: Path) -> Optional[dict[str, list[list[float]]]]:

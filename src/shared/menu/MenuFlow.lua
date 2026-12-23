@@ -6,7 +6,7 @@ local CatalogData = require("./CatalogData")
 local ArenaData = require("../track/ArenaData")
 local ArenaModeTuning = require("../race/modes/ArenaModeTuning")
 local RaceModeTuning = require("../race/modes/RaceModeTuning")
-local EasterEggData = require("../track/EasterEggData")
+local EasterEggSets = require("../track/EasterEggSets")
 local GrandPrix = require("../race/modes/GrandPrix")
 local GrandPrixData = require("../race/modes/GrandPrixData")
 local TutorialState = require("../race/TutorialState")
@@ -221,15 +221,16 @@ function MenuFlow.pickRandomTrackId(pick: ((number) -> number)?, raceType: strin
 	return playable[math.clamp(index, 1, #playable)]
 end
 
--- Track::hasEasterEggs (track.cpp:L634-L648): Easter Egg Hunt is only offered on tracks with at least one egg.
+-- Easter Egg Hunt is only offered on racing tracks with at least one egg (track.cpp:L634-L650, Track::hasEasterEggs;
+-- easter_egg_screen.cpp:L232-L236 skips arenas and soccer fields). An add-on's eggs are in its Model, so until that has
+-- loaded the catalog says whether its author placed any.
 function MenuFlow.trackHasEasterEggs(trackId: string): boolean
-	local sets = (EasterEggData :: any)[trackId]
-	if sets == nil then
-		return false
+	if EasterEggSets.has(trackId) then
+		return true
 	end
-	for _, set in sets do
-		if #set > 0 then
-			return true
+	for _, entry in ipairs(CatalogData.tracks) do
+		if entry.id == trackId then
+			return entry.arena == nil and entry.modes ~= nil and table.find(entry.modes, "egghunt") ~= nil
 		end
 	end
 	return false

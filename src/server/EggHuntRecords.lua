@@ -5,6 +5,9 @@
 -- (docs/divergences.md). Server-side only: clients never report times.
 
 local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local EasterEggHunt = require(ReplicatedStorage.Shared.race.modes.EasterEggHunt)
 
 local EggHuntRecords = {}
 
@@ -25,9 +28,7 @@ local function tryGetStore(): DataStore?
 	return store
 end
 
-local function keyFor(userId: number, trackId: string, difficulty: string): string
-	return string.format("u%d_%s_%s", userId, trackId, difficulty)
-end
+local keyFor = EasterEggHunt.recordKey
 
 -- Best time in seconds, or nil when the player has none for this track/difficulty.
 function EggHuntRecords.getBest(userId: number, trackId: string, difficulty: string): number?

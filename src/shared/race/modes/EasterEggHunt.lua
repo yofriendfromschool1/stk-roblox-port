@@ -127,6 +127,13 @@ function EasterEggHunt.step(state: State, dt: number)
 	end
 end
 
+-- DataStore key of a player's best time. An add-on id is written "+name": with its "addon_" prefix the longest ones pass
+-- the 50 character key limit, and "+" cannot clash with a built-in track id.
+function EasterEggHunt.recordKey(userId: number, trackId: string, difficulty: string): string
+	local id = string.gsub(trackId, "^addon_", "+")
+	return string.format("u%d_%s_%s", userId, id, difficulty)
+end
+
 -- "Eggs: %d / %d" (easter_egg_hunt.cpp:L222-L223)
 function EasterEggHunt.counterText(state: State, kartId: string): string
 	return string.format("Eggs: %d / %d", state.collectedByKart[kartId] or 0, #state.eggs)

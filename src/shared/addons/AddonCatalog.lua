@@ -10,8 +10,9 @@ export type AddonType = "track" | "arena" | "soccer" | "kart"
 export type AddonEntry = {
 	id: string,
 	type: AddonType,
-	-- Arena / soccer add-ons only: every mode the map's track.xml flags allow (arena, ctf, soccer). nil for tracks,
-	-- karts and catalog entries published before the field existed; read it through AddonCatalog.modesOf.
+	-- Arena / soccer add-ons: every mode the map's track.xml flags allow (arena, ctf, soccer). Racing tracks: "egghunt"
+	-- when the author placed Easter eggs. nil for other tracks, karts and catalog entries published before the field
+	-- existed; read it through AddonCatalog.modesOf.
 	modes: { string }?,
 	name: string,
 	designer: string,
@@ -51,8 +52,13 @@ local MODES_BY_TAB: { [string]: { string } } = {
 	Soccer = { "soccer" },
 }
 
--- Canonical order of the modes (tools/stk2rbx/addon_sync.arena_modes).
-AddonCatalog.MODES = table.freeze({ "battle", "ctf", "soccer" })
+-- Canonical order of the modes a map type can host besides racing (tools/stk2rbx/addon_sync.arena_modes, egg_modes).
+local ARENA_MODES = table.freeze({ "battle", "ctf", "soccer" })
+local MODES_BY_TYPE: { [string]: { string } } = {
+	arena = ARENA_MODES,
+	soccer = ARENA_MODES,
+	track = table.freeze({ "egghunt" }),
+}
 
 -- Roblox policy (AGENTS.md): no off-site links anywhere in-game. Anything URL-like in text is dropped to "".
 local URL_PATTERNS = { "://", "www%.", "%.com", "%.net", "%.org", "%.io", "@" }
@@ -117,11 +123,12 @@ function AddonCatalog.isValidId(id: any): boolean
 end
 
 local function cleanModes(raw: any, kind: string): { string }?
-	if type(raw) ~= "table" or (kind ~= "arena" and kind ~= "soccer") then
+	local allowed = MODES_BY_TYPE[kind]
+	if type(raw) ~= "table" or allowed == nil then
 		return nil
 	end
 	local out: { string } = {}
-	for _, mode in AddonCatalog.MODES do
+	for _, mode in allowed do
 		if table.find(raw, mode) ~= nil then
 			table.insert(out, mode)
 		end
@@ -129,7 +136,8 @@ local function cleanModes(raw: any, kind: string): { string }?
 	return if #out > 0 then out else nil
 end
 
--- The modes an entry hosts. Without the field the type says it: a battle arena or a soccer field, never CTF.
+-- The modes an entry hosts, racing aside. Without the field the type says it: a battle arena or a soccer field, never
+-- CTF or Egg Hunt.
 function AddonCatalog.modesOf(entry: AddonEntry): { string }
 	if entry.modes ~= nil then
 		return entry.modes

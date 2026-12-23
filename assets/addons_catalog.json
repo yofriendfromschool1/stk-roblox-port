@@ -1829,6 +1829,9 @@
     {
       "id": "addon_calm_luminous_lagoon",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Calm Luminous Lagoon",
       "designer": "kimden & Komiku",
       "license": "CC0 + CC-BY-4.0",
@@ -1928,6 +1931,9 @@
     {
       "id": "addon_four_paths",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Four Paths",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -1939,6 +1945,9 @@
     {
       "id": "addon_hawkgale_motorway",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Hawkgale Motorway",
       "designer": "skindoormimiz & BogartVGM",
       "license": "CC0 + CC-BY-4.0",
@@ -1950,6 +1959,9 @@
     {
       "id": "addon_icy_downhill",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Icy Downhill",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",
@@ -2005,6 +2017,9 @@
     {
       "id": "addon_litspore_moor",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Litspore Moor",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0 + CC0",
@@ -2027,6 +2042,9 @@
     {
       "id": "addon_marine_remains",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Marine Remains",
       "designer": "skindoormimiz",
       "license": "CC0 + CC-BY-4.0",
@@ -2038,6 +2056,9 @@
     {
       "id": "addon_mesa_canyon",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Mesa Canyon",
       "designer": "P1ngvin & skindoormimiz",
       "license": "CC-BY-SA-3.0 + CC0",
@@ -2170,6 +2191,9 @@
     {
       "id": "addon_on_the_beach_x",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "On The Beach X",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC-BY-SA-4.0",
@@ -2302,6 +2326,9 @@
     {
       "id": "addon_spell_lab",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Spell Lab",
       "designer": "skindoormimiz & bbandrage",
       "license": "CC-BY-4.0 + CC-BY-3.0",
@@ -2313,6 +2340,9 @@
     {
       "id": "addon_stormy_pier",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Stormy Pier",
       "designer": "skindoormimiz & Typhon306",
       "license": "CC-BY-4.0",
@@ -2324,6 +2354,9 @@
     {
       "id": "addon_supertux_raceway",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Supertux Raceway",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0 + GPL + CC-BY-SA-3.0",
@@ -2368,6 +2401,9 @@
     {
       "id": "addon_tall_8",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "tall 8",
       "designer": "LLS",
       "license": "GPL",
@@ -2467,6 +2503,9 @@
     {
       "id": "addon_velstoo",
       "type": "track",
+      "modes": [
+        "egghunt"
+      ],
       "name": "Velstoo",
       "designer": "skindoormimiz",
       "license": "CC-BY-4.0",

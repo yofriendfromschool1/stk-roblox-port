@@ -366,7 +366,7 @@ def format_luau(catalog: dict[str, list[dict[str, Any]]]) -> str:
         "\tscreenshotId: string,",
         "\tplayable: boolean,",
         '\tarena: string?, -- "battle" | "soccer" for arena tracks (listed only by those menus)',
-        '\tmodes: { string }?, -- add-on arenas: "battle" | "ctf" | "soccer", overrides `arena` for the arena menus',
+        '\tmodes: { string }?, -- add-ons: "battle" | "ctf" | "soccer" (overrides `arena` for the arena menus), or "egghunt" on a track',
         "}",
         "",
         "export type KartEntry = {",

@@ -104,6 +104,9 @@ Allowlisted 15 (186 -> 201): tracks `the-island`, `old-xr591`, `litspore-moor`, 
 
 `Add-on publish` takes at most 8 entries per run, so 17 queued entries need more than one run (`workflow_dispatch` for the rest). Check after publishing: `bizarre-darkness` (two cannons behind "TELEPORT" signs; 387 of its 767 navmesh triangles are slivers, so watch the bots), `old-fort-magma_1` (a 33 m drop skips about a quarter of the lap without crossing a check line; one white slab has no texture upstream), `litspore-moor` (187k triangles; its 9 zippers), and the four static-pose karts.
 
+### Egg Hunt maps (2026-12-22)
+13 published tracks have eggs placed by their author and carry `modes: ["egghunt"]`: `calm-luminous-lagoon`, `four-paths`, `hawkgale-motorway`, `icy-downhill`, `litspore-moor`, `marine-remains`, `mesa-canyon`, `on-the-beach-x`, `spell-lab`, `stormy-pier`, `supertux-raceway`, `tall-8`, `velstoo`. A new or updated track gets the mode by itself when it is published. An `easter_eggs.xml` without eggs (`the-island`, `classic-volcano`, `parkade` and others) does not count.
+
 ### Wave 15 (2026-12-22)
 Allowlisted 15 (201 -> 216): tracks `old-around-the-lighthouse`, `the-old-mine`, `old-green-hill`, `old-blackhill-mansion`; arenas `parkade`, `lava-island_1`, `interplanetary-war` (Battle only: no `ctf` or `soccer` flag upstream); karts `alternative-tux`, `egg-car`, `bryan`, `gato-de-terno_1`, `plane`, `tarentula`, `dana`, `skirpy`. Four karts have a logo or lettering painted out (`ADDON_TEXTURE_REPLACEMENTS`), and `interplanetary-war` has a rendered `icon_file` because its own screenshot shows a race HUD. `furcorn` is blocklisted (a character from a commercial game).
 

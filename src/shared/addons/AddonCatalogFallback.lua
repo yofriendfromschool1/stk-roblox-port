@@ -1729,6 +1729,7 @@ return {
 			modelAssetId = "135636710379973",
 			iconAssetId = "102004329331136",
 			description = "Your random abbreviation made into a track. I made this spontaneously in 3h30m 🥸 might have cuts but so what",
+			modes = { "egghunt" },
 			revision = 1,
 		},
 		{
@@ -1828,6 +1829,7 @@ return {
 			modelAssetId = "104255379961477",
 			iconAssetId = "118413177577153",
 			description = "Follow the numbers in the cubes on top of each road for lap count\r\nv4: track completely reworked",
+			modes = { "egghunt" },
 			revision = 4,
 		},
 		{
@@ -1839,6 +1841,7 @@ return {
 			modelAssetId = "103158930038124",
 			iconAssetId = "140370522669536",
 			description = "",
+			modes = { "egghunt" },
 			revision = 2,
 		},
 		{
@@ -1850,6 +1853,7 @@ return {
 			modelAssetId = "107237908944015",
 			iconAssetId = "130733117100327",
 			description = "A dangerous snowboard stage full of halfpipes and ramps.",
+			modes = { "egghunt" },
 			revision = 3,
 		},
 		{
@@ -1905,6 +1909,7 @@ return {
 			modelAssetId = "102323632759602",
 			iconAssetId = "116704900017205",
 			description = "A mystic swamp with fluorescent mushrooms and a dark magenta theme",
+			modes = { "egghunt" },
 			revision = 2,
 		},
 		{
@@ -1927,6 +1932,7 @@ return {
 			modelAssetId = "89752947300343",
 			iconAssetId = "81336476522678",
 			description = "made under Wave's request",
+			modes = { "egghunt" },
 			revision = 1,
 		},
 		{
@@ -1938,6 +1944,7 @@ return {
 			modelAssetId = "92958389003278",
 			iconAssetId = "81495518876842",
 			description = "The track was created based on the idea of the Mesa Party track by skindoormimiz",
+			modes = { "egghunt" },
 			revision = 1,
 		},
 		{
@@ -2070,6 +2077,7 @@ return {
 			modelAssetId = "127389961189578",
 			iconAssetId = "94935647611403",
 			description = "The original On The Beach from previous versions of STK, with different textures, checklines, models and other things",
+			modes = { "egghunt" },
 			revision = 1,
 		},
 		{
@@ -2202,6 +2210,7 @@ return {
 			modelAssetId = "123288109692493",
 			iconAssetId = "103062001537002",
 			description = "A track with bumpers and teleporters avoid or hit",
+			modes = { "egghunt" },
 			revision = 1,
 		},
 		{
@@ -2213,6 +2222,7 @@ return {
 			modelAssetId = "110168092613846",
 			iconAssetId = "72559322853410",
 			description = "",
+			modes = { "egghunt" },
 			revision = 4,
 		},
 		{
@@ -2224,6 +2234,7 @@ return {
 			modelAssetId = "90099356936306",
 			iconAssetId = "106484695772815",
 			description = "Feel the beat of Mortimer's chip-disko while racing in this tux-shaped island!",
+			modes = { "egghunt" },
 			revision = 3,
 		},
 		{
@@ -2268,6 +2279,7 @@ return {
 			modelAssetId = "135988880542336",
 			iconAssetId = "134042973101286",
 			description = "",
+			modes = { "egghunt" },
 			revision = 8,
 		},
 		{
@@ -2367,6 +2379,7 @@ return {
 			modelAssetId = "111884749056403",
 			iconAssetId = "139261219055627",
 			description = "A pink canyon",
+			modes = { "egghunt" },
 			revision = 2,
 		},
 		{
@@ -2435,5 +2448,5 @@ return {
 			description = "plastic balls.",
 			revision = 1,
 		},
-	} :: { any }, -- only arena / soccer entries have `modes`
+	} :: { any }, -- arenas, soccer fields and tracks with eggs have `modes`
 }

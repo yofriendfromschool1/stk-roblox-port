@@ -14,6 +14,7 @@ local AddonPreload = require(Shared.addons.AddonPreload)
 local AddonRegistry = require(Shared.addons.AddonRegistry)
 local SkinIconResolver = require(Shared.menu.SkinIconResolver)
 local ArenaData = require(Shared.track.ArenaData)
+local EasterEggSets = require(Shared.track.EasterEggSets)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 
 export type State = {
@@ -75,6 +76,7 @@ local function syncRegistry()
 			end
 		elseif not wanted and AddonRegistry.isRegistered(entry.id) and not streamed[entry.id] then
 			TrackRegistry.unregisterDynamic(entry.id)
+			EasterEggSets.unregisterDynamic(entry.id)
 			AddonRegistry.unregister(entry.id)
 		end
 	end
@@ -134,6 +136,9 @@ local function applyRuntime(payload: any)
 		payload.trackData.trackId = entry.id
 		payload.trackData.name = entry.name
 		TrackRegistry.registerDynamic(payload.trackData)
+		if entry.type == "track" and payload.eggs ~= nil then
+			EasterEggSets.registerDynamic(entry.id, payload.eggs)
+		end
 		-- Arena / soccer add-ons: the HUD minimap is the navmesh, so it must exist on the client as well.
 		if (entry.type == "arena" or entry.type == "soccer") and type(payload.arenaData) == "table" then
 			payload.arenaData.trackId = entry.id

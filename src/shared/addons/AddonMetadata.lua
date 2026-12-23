@@ -20,6 +20,7 @@ export type Hydrated = {
 	trackData: { [string]: any }?,
 	kartData: { [string]: any }?,
 	arenaData: { [string]: any }?, -- arena / soccer add-ons: goals, ball, navmesh (arena_emit_data format)
+	eggs: { [string]: any }?, -- racing add-ons whose author placed Easter eggs: difficulty -> positions (EasterEggSets)
 	collision: { any },
 }
 
@@ -104,6 +105,7 @@ function AddonMetadata.hydrate(model: Node, jsonDecode: (string) -> any): (Hydra
 			trackData = td,
 			kartData = nil,
 			arenaData = arena,
+			eggs = if type(meta.eggs) == "table" then meta.eggs else nil,
 			collision = collision,
 		},
 			nil
@@ -117,6 +119,7 @@ function AddonMetadata.hydrate(model: Node, jsonDecode: (string) -> any): (Hydra
 		trackData = nil,
 		kartData = meta.kartData,
 		arenaData = nil,
+		eggs = nil,
 		collision = collision,
 	},
 		nil

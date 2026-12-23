@@ -20,11 +20,12 @@ export type Handle = {
 local AddonsPanel = {}
 
 local TYPE_BADGE: { [string]: string } = { track = "Track", kart = "Kart" }
--- Arena and soccer maps are badged with every mode they host.
+-- Arena and soccer maps are badged with every mode they host, racing tracks with "Track" and Egg Hunt if they have eggs.
 local MODE_BADGE: { [string]: { text: string, width: number, color: Color3 } } = {
 	battle = { text = "Battle", width = 50, color = Color3.fromRGB(255, 130, 30) },
 	ctf = { text = "CTF", width = 36, color = Color3.fromRGB(235, 200, 60) },
 	soccer = { text = "Soccer", width = 52, color = Color3.fromRGB(110, 205, 110) },
+	egghunt = { text = "Egg Hunt", width = 64, color = Color3.fromRGB(240, 150, 200) },
 }
 local CARD_W, CARD_H = 214, 236
 local PAGER_MIN_H = 40
@@ -225,13 +226,13 @@ function AddonsPanel.create(
 			badge.Parent = card
 			badgeX += width + 4
 		end
-		local modes = AddonCatalog.modesOf(entry)
-		for _, mode in modes do
+		local typeBadge = TYPE_BADGE[entry.type]
+		if typeBadge ~= nil then
+			addBadge("TypeBadge", typeBadge, 56, Color3.fromRGB(255, 130, 30))
+		end
+		for _, mode in AddonCatalog.modesOf(entry) do
 			local style = MODE_BADGE[mode]
 			addBadge("ModeBadge_" .. mode, style.text, style.width, style.color)
-		end
-		if #modes == 0 then
-			addBadge("TypeBadge", TYPE_BADGE[entry.type] or entry.type, 56, Color3.fromRGB(255, 130, 30))
 		end
 
 		local function line(name: string, y: number, h: number, size: number, text: string)

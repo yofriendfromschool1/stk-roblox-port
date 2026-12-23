@@ -32,6 +32,7 @@ local AddonPreload = require(Shared.addons.AddonPreload)
 local AddonRegistry = require(Shared.addons.AddonRegistry)
 local ArenaData = require(Shared.track.ArenaData)
 local ArenaNavGen = require(Shared.track.ArenaNavGen)
+local EasterEggSets = require(Shared.track.EasterEggSets)
 local SingleFlight = require(Shared.addons.SingleFlight)
 local TrackRegistry = require(Shared.track.TrackRegistry)
 local TrackCollisionRegistry = require("./trackdata/TrackCollisionRegistry")
@@ -142,6 +143,7 @@ local function dropRuntime(id: string)
 	TrackRegistry.unregisterDynamic(id)
 	TrackCollisionRegistry.unregisterDynamic(id)
 	ArenaData.unregisterDynamic(id)
+	EasterEggSets.unregisterDynamic(id)
 	AddonRegistry.unregister(id)
 end
 
@@ -521,6 +523,12 @@ local function registerLoaded(loaded: AddonLoader.Loaded): (boolean, string?)
 		if not ok then
 			return false, why
 		end
+		-- The Egg Hunt list takes racing tracks only (easter_egg_screen.cpp:L232-L236), so a soccer field's eggs stay unused.
+		if entry.type == "track" and loaded.hydrated.eggs ~= nil then
+			runStep(id, "easter eggs", function()
+				return EasterEggSets.registerDynamic(id, loaded.hydrated.eggs)
+			end)
+		end
 		local arenaRaw = loaded.hydrated.arenaData
 		if (entry.type == "arena" or entry.type == "soccer") and type(arenaRaw) == "table" then
 			arenaRaw.trackId = id
@@ -630,6 +638,7 @@ local function ensureLoadedOnce(addonId: any): ({ [string]: any }?, string?)
 	if loaded.hydrated.kind == "track" then
 		payload.trackData = loaded.hydrated.trackData
 		payload.arenaData = loaded.hydrated.arenaData -- arena / soccer navmesh: clients draw the minimap from it
+		payload.eggs = loaded.hydrated.eggs -- clients draw the eggs; collecting them is the server's business
 	else
 		payload.kartData = loaded.hydrated.kartData
 	end
@@ -1033,6 +1042,7 @@ function AddonService.start(remotesFolder: Folder)
 					local payload: { [string]: any } = { id = id, kind = loaded.hydrated.kind, entry = loaded.entry }
 					payload.trackData = loaded.hydrated.trackData
 					payload.arenaData = loaded.hydrated.arenaData
+					payload.eggs = loaded.hydrated.eggs
 					payload.kartData = loaded.hydrated.kartData
 					sent[id] = os.clock()
 					re:FireClient(player, payload)

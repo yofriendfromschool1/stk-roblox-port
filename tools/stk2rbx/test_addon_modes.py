@@ -97,7 +97,7 @@ class CatalogModes(unittest.TestCase):
                 self.assertTrue(e.get("modes"), e["id"])
                 self.assertIn("battle" if e["type"] == "arena" else "soccer", e["modes"], e["id"])
             else:
-                self.assertNotIn("modes", e, e["id"])
+                self.assertIn(e.get("modes"), (None, ["egghunt"]) if e["type"] == "track" else (None,), e["id"])
         self.assertEqual(by_id["addon_bizarre_darkness"]["modes"], ["battle", "ctf", "soccer"])
         self.assertEqual(by_id["addon_u"]["modes"], ["battle", "soccer"])
         self.assertEqual(by_id["addon_babyfball"]["modes"], ["ctf", "soccer"])
