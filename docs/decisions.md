@@ -377,7 +377,7 @@ Supersedes section 51 and the 2026-12-15 overhaul below where they differ.
 
 ## Installed-only add-on preload and add-on load path (2026-12-21)
 
-- **Preload scope:** `AddonService.preloadInstalled` queues only ids in a player's installed list (`AddonLibrary`) that exist, un-retracted, in the server catalog, on join and on install (`AddonPreload.enqueueInstalled`). The rest of the ~201-entry catalog is never loaded. Ids are deduplicated across players and against loads in flight; concurrency 2, per-lane budgets 3 tracks / 8 karts (of the 6 / 16 LRU slots, so a preload never evicts a template), paused while an explicit `ensureLoaded` (a pick, a race loading) runs or a race phase is active; a retry once on failure, then given up.
+- **Preload scope:** `AddonService.preloadInstalled` queues only ids in a player's installed list (`AddonLibrary`) that exist, un-retracted, in the server catalog, on join and on install (`AddonPreload.enqueueInstalled`). The rest of the ~216-entry catalog is never loaded. Ids are deduplicated across players and against loads in flight; concurrency 2, per-lane budgets 3 tracks / 8 karts (of the 6 / 16 LRU slots, so a preload never evicts a template), paused while an explicit `ensureLoaded` (a pick, a race loading) runs or a race phase is active; a retry once on failure, then given up.
 - **Single flight:** `AddonLoader.request` and `AddonService.ensureLoaded` use `SingleFlight`: a second request for an add-on that is loading waits for the first (it used to fail with "already loading"); registration and template building also run once.
 - **Submeshes:** the distinct `MeshModelAssetId` glbs of an add-on load concurrently (5 at a time) before hydration instead of one `LoadAssetAsync` per placeholder in sequence; the mesh cache is deduplicated per id and freed with the last add-on that references it (it was never freed).
 - **Collision chunks:** add-on tracks build their chunk MeshParts once into `AddonChunkCache` (LRU 3, running race pinned, dropped with the add-on) and every round clones the template; installed tracks get theirs built ahead of time while no race runs. Stock tracks are unchanged.
@@ -419,3 +419,9 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 - For add-ons the simulation needs the published collision steps (`split_curved_collision`, hole patches) and the add-on's own materials; without them gravity walls and reset floors are wrong. Its sweeps still differ from Studio's `Blockcast`, so confirm wall-heavy arenas live.
 - The simulation follows the server's per-mode setup: gated (`modeCond`) geometry only in its mode, and the track's surface materials (boosters, resets). Without both it reported flags as sealed off that players could reach.
 - A kart behind the start line reads a negative distance (`race/LapDistance`), as STK's overall distance does.
+
+## 2026-12-22: tipped karts hold walls again; add-on Wave 15
+
+- **Walls follow STK's rule:** a wheel ray along the kart's underside is contact at any speed, and `has-gravity` turns gravity and self-righting even with no wheel down. The 3 m/s cutoff from `c8d6649` is gone. The one deliberate exception stays: a wall *beside* an upright kart does not catch it (requested for `pipe-arena`).
+- **A borrowed base arena is credited:** `lava-island_1` and `interplanetary-war` are built on Battle Island, which their archives do not say, so its author is credited next to theirs.
+- **Collision model against Studio:** the one-hull-per-chunk model predicted 60 % of `parkade`'s floor proud; Studio's decomposition had none, with or without the prism rule. The model finds suspects, Studio decides.

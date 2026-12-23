@@ -2244,6 +2244,96 @@ CreditsData.LEDGER = {
 		license = "CC-BY-SA 3.0",
 		scope = "per-add-on",
 	},
+	{
+		asset = "Old Around the Lighthouse add-on track (old-around-the-lighthouse)",
+		author = "Track by Jean-Manuel Clémençon, from SuperTuxKart 0.8.1",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "The Old Mine add-on track (the-old-mine)",
+		author = "Track and textures by Ivar ten Cate, with modifications by Marianne Gagnon and Jean-Manuel Clémençon; lamp textures by Jean-Manuel Clémençon, from BurningWell public domain photos",
+		license = "CC-BY-SA 3.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Old Green Hill add-on track (old-green-hill)",
+		author = "Track by Cinus Minus; window texture from Ben Cloward; ground, rock, wood, roof and fern textures from the SuperTuxKart package (Marianne Gagnon, Christoph Egger, MiniBjorn, Thomas Oppl, Dims, Ivar ten Cate, BurningWell)",
+		license = "CC0, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Old Blackhill Mansion add-on track (old-blackhill-mansion)",
+		author = "Track and textures by Jean-Manuel Clémençon, from public domain photos; curtains after a photograph by Nieuw; mushroom models by pfunked",
+		license = "CC-BY-SA 3.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Parkade add-on arena (parkade)",
+		author = "Arena by sj04736, ported by Hacker007; brick texture by Dakal",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Lava island add-on arena (lava-island_1)",
+		author = "Arena by Edgar (xedgarx); arena geometry derived from Battle Island by Iwan Gabovitch; wall texture and sky by Jean-Manuel Clémençon",
+		license = "GPL, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Interplanetary War add-on arena (interplanetary-war)",
+		author = "Arena by Edgar (xedgarx); arena geometry derived from Battle Island by Iwan Gabovitch; nebula, window and light textures by Marianne Gagnon; planet maps from Celestia",
+		license = "GPL, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Alternative Tux add-on kart (alternative-tux)",
+		author = "Kart by Joost Verdoorn; wheel texture by Cédric Archambault (tyre lettering removed); icon by yekcim",
+		license = "CC-BY-SA 3.0, GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "egg car add-on kart (egg-car)",
+		author = "Kart by 404 (roml)",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Bryan add-on kart (bryan)",
+		author = "Kart by Misha (GameMish); two logo decals removed",
+		license = "GPL",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Gato de Terno add-on kart (gato-de-terno_1)",
+		author = "Kart by Saulinux; wheel texture by Julian Schönbächler",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "plane add-on kart (plane)",
+		author = "Kart by 404",
+		license = "CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Tarentula add-on kart (tarentula)",
+		author = "Model by Toren1994, animation by Rudy Phelippeau; wheel texture by Georges Grondin; crate texture by Luke.RUSTLTD; one logo removed",
+		license = "CC-BY-SA 3.0, CC0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Dana add-on kart (dana)",
+		author = "Kart by Kalado (Cyrille Ruggero); icon by Néd J. Édoire",
+		license = "GPL, CC-BY-SA 3.0",
+		scope = "per-add-on",
+	},
+	{
+		asset = "Skirpy add-on kart (skirpy)",
+		author = "Kart by rubberduck; wheels from Suzanne's kart by Cédric Archambault (tyre lettering removed)",
+		license = "GPL",
+		scope = "per-add-on",
+	},
 } :: { LedgerCredit }
 
 return CreditsData

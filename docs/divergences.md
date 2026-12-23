@@ -787,6 +787,17 @@ decomposition in Studio. Not driven by hand. (The Python tests model one convex 
 | **Arenas with neither `quads.xml` nor `navmesh.xml`** | Every triangle counted as far from the road and got 80-stud cells, so fences and walls were a few very large chunks. Studio sweep of the old collision: `champs-castle` had 628 of 14,894 clear floor rays blocked and 1,304 of 4,073 floor points proud; `the-plains` 154 blocked and 415 proud. | `NO_ROUTE_CELL_STUDS` 2.5; `marcel-s-fun-house` walls also as prisms (the finer cells stopped the corridor rule splitting them). Studio afterwards (blocked / proud): `champs-castle` 33 / 38, `mall` 0 / 0 (35 / 5), `the-plains` 9 / 12. Finer sweep of the play area: `marcel-s-fun-house` 0 / 0 (2 / 41), `gogi-kavaro` 1 / 4 (2 / 6). `the-plains`, `champs-castle`, `mall` and `marcel-s-fun-house` were republished; `gogi-kavaro` changes when next republished. |
 | **`the-plains` barn, grass and rescue** | In the hull model (worst case) the barn walls' hull filled the barn around a start position and grass hulls rose up to 3.9 m over the floor. A battle rescue also put the kart at the raw scene.xml height, 0.2 m inside the ground. | `ADDON_PRISM_COLLISION` (grass, barn planks, roof, untextured). `ArenaSession.rescuePose` puts every arena rescue on the floor under the start, as `World::moveKartTo` does (`world.cpp:L933-L954`): a port fix, not a divergence, and it needs a place publish. |
 
+## Add-on Wave 15 (2026-12-22)
+
+| Item | Upstream behaviour | Cause | OpenKart handling |
+|---|---|---|---|
+| **`alternative-tux` `wheel.png`, `skirpy` `Wheel.diffuse.png`** | Tyre sidewall printed "SUPER TUX KART TIRE 3000". | **ToS / identity gate** | `erase_text`, as for `timtux` (the first sheet is byte-identical to its one). |
+| **`bryan` `TexKart.png`** | Two Blender logos on a plain green sheet. | **ToS** (third-party logo) | Painted over in the same green. `TexKart.jpg` in the archive is not referenced by any model. |
+| **`tarentula` `eyes_logo.png`** | Logo reading "Wide Speed by Toren1994". | **ToS** (user name in a texture) | Painted over in the ground colour; the author is credited in text. |
+| **`interplanetary-war` icon** | Split-screen screenshot with the race HUD. | **ToS / identity gate** | Rendered from the converted model in front of the arena's own nebula. |
+| **`parkade` ceiling collision** (`ADDON_PRISM_COLLISION`) | STK collides with the triangles. | **Engine limit** | The ceiling, beams and pillars are split into prisms. A safeguard: in Studio the floor was flush and the lanes under the beams clear both with and without it. |
+| **`alternative-tux`, `bryan`, `tarentula`, `dana`, `skirpy` are static** | Skinned `.b3d` karts animate steering and driver poses. | **Engine limit** (the `.b3d` import exports no skeleton) | They hold the straight pose. |
+
 ## Add-on arena modes (2026-12-22)
 
 Eligibility follows STK: three independent `track.xml` flags, `arena` for Free For All / 3 Strikes, `ctf` for Capture the Flag and `soccer` for Soccer (`track.cpp:L572-L574`, `server_lobby.cpp:L314-L358`). Add-on arenas without `ctf="Y"` are not offered for CTF.

@@ -82,6 +82,12 @@ TOS_BLOCKED_SHA256S: frozenset[str] = frozenset({
     # Raw upstream sara-the-wizard stkkart_wheel_c.png (tyre brand name and logo) and stkkart_snowMobileMain.png (printed licence plate)
     "922539d82be41c07077713e45d80b9499b60bcf9e96d974e9898c930f5096bd8",
     "294092c7fc92b44225201f9abcd97c7797169361a9cf77d94ba982c5712f69b1",
+    # Wave 15: raw upstream skirpy Wheel.diffuse.png (tyre lettering), bryan TexKart.png and TexKart.jpg (Blender logos),
+    # tarentula eyes_logo.png (author's logo). alternative-tux's wheel.png is the timtux one above.
+    "108bc21c5fb5e3dbc5713a84c243c0dc9c67eb77d58d8aaa102117b112a3fca8",
+    "10a47b361dde8ca4c98871af1952024b6f2f619e647ecdab3f43011cffe64559",
+    "98f641df995369b3e482c986aee783887877c2c13c048d1fa56d0704ef42e12b",
+    "3b52051ecbae3f65a192c24c34f48b5f56368ad1b83713dccfd25696a4077688",
 })
 TOS_RISKY_IMAGE_TOKENS: tuple[str, ...] = (
     "banner",

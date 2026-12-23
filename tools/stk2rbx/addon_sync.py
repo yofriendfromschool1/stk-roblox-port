@@ -158,6 +158,14 @@ WOOD_SUBSTITUTE_NAME = "wood_substitute_cc0.png"
 # The kinds in LICENSE_GAP_KINDS instead stand in for a texture nobody granted a license for.
 LICENSE_GAP_KINDS = frozenset({"water_gloss"})
 ADDON_TEXTURE_REPLACEMENTS: dict[str, dict[str, str]] = {
+    # Wave 15 (docs/divergences.md, 2026-12-22). Tyre sidewalls printed "SUPER TUX KART TIRE 3000": `alternative-tux` ships
+    # timtux's sheet byte for byte, `skirpy` a re-saved copy with the same layout.
+    "alternative-tux": {"wheel.png": "erase_text:60,780,760,1024,120,90"},
+    "skirpy": {"wheel.diffuse.png": "erase_text:60,780,760,1024,120,90"},
+    # Two Blender logos on an otherwise plain green sheet. The archive's TexKart.jpg is never referenced.
+    "bryan": {"texkart.png": "fill_rect:590,408,870,1024,00ff00"},
+    # "Wide Speed by Toren1994" logo on the black half of the sheet.
+    "tarentula": {"eyes_logo.png": "fill_rect:76,178,240,236,000000"},
     # Wave 14: the sea surface has no license grant anywhere (not ToS). Same mean colour and opacity, self-authored.
     "the-island": {"seagloss.png": "water_gloss:015268,54,17"},
     # SUPER TUX KART logo flag (docs/divergences.md, 2026-12-21); the Nolok and Sara crests next to it stay.
@@ -985,6 +993,10 @@ ADDON_PRISM_COLLISION: dict[str, Callable[[str, dict[str, Any]], bool]] = {
             "stkflag_jumpramp_a.png",
         )
     ),
+    # Ceiling, beams and pillars in one mesh. One hull per chunk would fill the space under the beams (60 % of the floor
+    # proud in that worst-case model). Studio's decomposition does not, with or without this entry: it is a safeguard,
+    # so the floor never depends on how the decomposition splits the beams (docs/divergences.md, 2026-12-22).
+    "parkade": lambda key, flags: key == "concrete.png",
     # The barn (its walls' hull filled it and sealed the doorway, around a start position) and the hilly grass floor,
     # whose chunk hulls stood up to 3.9 m over the ground, around another start and several items.
     "the-plains": lambda key, flags: key in ("grass.png", "wood_planks1.jpg", "untextured", "roof.png"),

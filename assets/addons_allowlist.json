@@ -1089,6 +1089,86 @@
       "auto_update": true,
       "designer": "Aristurtle",
       "icon_file": "assets/addon_icons/argo2.png"
+    },
+    "old-around-the-lighthouse": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "the-old-mine": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC0",
+      "auto_update": true
+    },
+    "old-green-hill": {
+      "tos_verified": true,
+      "license": "CC0 + CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "old-blackhill-mansion": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC0",
+      "auto_update": true
+    },
+    "parkade": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "lava-island_1": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Edgar (xedgarx)"
+    },
+    "interplanetary-war": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-SA-3.0",
+      "auto_update": true,
+      "designer": "Edgar (xedgarx)",
+      "icon_file": "assets/addon_icons/interplanetary-war.png"
+    },
+    "alternative-tux": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + GPL",
+      "auto_update": true
+    },
+    "egg-car": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "bryan": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true
+    },
+    "gato-de-terno_1": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "plane": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "tarentula": {
+      "tos_verified": true,
+      "license": "CC-BY-SA-3.0 + CC0",
+      "auto_update": true,
+      "designer": "Toren1994 & Rudy Phelippeau"
+    },
+    "dana": {
+      "tos_verified": true,
+      "license": "GPL + CC-BY-SA-3.0",
+      "auto_update": true
+    },
+    "skirpy": {
+      "tos_verified": true,
+      "license": "GPL",
+      "auto_update": true,
+      "designer": "rubberduck"
     }
   }
 }
