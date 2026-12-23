@@ -438,6 +438,27 @@ GUI_TEXTURES: list[tuple[str, str]] = [
     ("assets/gui/menu/loading.png", "assets/gui/menu/roblox_assets.json"),
     # Highscores screen "Lap Trial" tab (high_score_selection.stkgui), CC-BY-SA 3.0. Inspected.
     ("assets/gui/menu/mode_laptrial.png", "assets/gui/menu/roblox_assets.json"),
+    # Results screen team icons, track-screen random tiles, online profile and news (visually inspected 2026-12-22)
+    ("assets/gui/menu/soccer_ball_red.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/soccer_ball_blue.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/red_flag.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/blue_flag.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/track_random.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/gp_new.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/player.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/news.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/news_headline.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/menu_online_player.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/menu/menu_online_player_focus.png", "assets/gui/menu/roblox_assets.json"),
+    ("assets/gui/cartoon/soccer_ball_red.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/soccer_ball_blue.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/red_flag.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/blue_flag.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/track_random.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/gp_new.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/player.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/menu_online_player.png", "assets/gui/cartoon/roblox_assets.json"),
+    ("assets/gui/cartoon/menu_online_player_focus.png", "assets/gui/cartoon/roblox_assets.json"),
 ]
 
 

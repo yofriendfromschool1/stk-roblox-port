@@ -271,6 +271,19 @@ local tests = {
 		end,
 	},
 	{
+		name = "after the finish the camera sits ahead of the kart and looks back at it (CameraEnd)",
+		fn = function()
+			local state = CameraNormal.createState()
+			local frame = input(0)
+			local behind = CameraNormal.step(state, frame, 1 / 60, cfg, standard)
+			frame.ended = true
+			local ahead = CameraNormal.step(state, frame, 1 / 60, cfg, standard)
+			local side = (behind.position.z - frame.kartPos.z) * (ahead.position.z - frame.kartPos.z)
+			assert(side < 0, "the end camera must be on the other side of the kart")
+			assertNear(math.abs(ahead.position.z - frame.kartPos.z), 2 * standard.distance, 1e-5, "2x distance")
+		end,
+	},
+	{
 		name = "LOCAL_2P framing centres on both karts and pulls back",
 		fn = function()
 			local base: CameraNormal.Output = {

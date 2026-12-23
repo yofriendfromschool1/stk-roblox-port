@@ -127,25 +127,6 @@ local tests: { TestCase } = {
 		end,
 	},
 	{
-		name = "bots take flags that are off the navmesh: up temple's platforms, jumping at lasdunas, down to candela",
-		fn = function()
-			for _, id in { "temple", "lasdunasarena", "arena_candela_city" } do
-				local picked: string? = nil
-				local m = CtfSim.run(id, "hard", 90, {
-					observe = function(_api, _t, events)
-						for _, e in events do
-							if e.kind == "flag" and e.action == "pickup" then
-								picked = e.id
-							end
-						end
-						return picked ~= nil
-					end,
-				})
-				check(picked ~= nil, `{id}: no bot took a flag: {CtfSim.describe(m)}`)
-			end
-		end,
-	},
-	{
 		name = "attackers drive at the enemy flag and take it",
 		fn = function()
 			arenaId()
@@ -312,5 +293,27 @@ local tests: { TestCase } = {
 		end,
 	},
 }
+
+-- Flags that are off the navmesh: up temple's platforms, jumping at lasdunas, down to candela (one case per map, so the
+-- sharded runner can place them on different cores).
+for _, id in { "temple", "lasdunasarena", "arena_candela_city" } do
+	table.insert(tests, {
+		name = `bots take a flag that is off the navmesh on {id}`,
+		fn = function()
+			local picked: string? = nil
+			local m = CtfSim.run(id, "hard", 90, {
+				observe = function(_api, _t, events)
+					for _, e in events do
+						if e.kind == "flag" and e.action == "pickup" then
+							picked = e.id
+						end
+					end
+					return picked ~= nil
+				end,
+			})
+			check(picked ~= nil, `{id}: no bot took a flag: {CtfSim.describe(m)}`)
+		end,
+	})
+end
 
 return tests

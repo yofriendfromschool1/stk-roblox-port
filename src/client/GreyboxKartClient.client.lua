@@ -1066,9 +1066,15 @@ local function buildClientStandingsAndProxies(): ({ Standings.StandingsEntry }, 
 		local rNextChk = rk.nextCheckpoint or 0
 		local rFin = rk.raceFinished == true
 		local rFinTick = rk.finishTick or -1
+		local remotePlayer = Players:GetPlayerByUserId(tonumber(rk.id) or -1)
 		local rName = if rk.id == "local_p2"
 			then "Player 2"
-			elseif rk.id == "dummy" or string.sub(rk.id, 1, 3) == "ai_" then formatKartDisplayName(rk.kartId)
+			elseif
+				rk.id == "dummy"
+				or string.sub(rk.id, 1, 3) == "ai_"
+				or string.sub(rk.id, 1, 6) == "Dummy_"
+			then formatKartDisplayName(rk.kartId)
+			elseif remotePlayer ~= nil then remotePlayer.Name
 			else rk.id
 		table.insert(entries, {
 			id = rk.id,
@@ -2669,6 +2675,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			engineMaxSpeed = profile.maxSpeed,
 			visualSkidRotation = interpYaw,
 			lookBack = lookBack,
+			ended = localState.race.raceFinished, -- local_player_controller.cpp:L265: CM_TYPE_END once finished
 			exploding = localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION,
 			raycast = if worldQuery ~= nil then worldQuery.raycast else nil,
 		}, dt, KartTuning.camera, preset)
@@ -2682,7 +2689,7 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 			camOut,
 			finalPos,
 			finalRot,
-			lookBack,
+			lookBack or localState.race.raceFinished,
 			localState.itemEffect.effectType == ItemEffectState.EFFECT_EXPLOSION,
 			if worldQuery ~= nil then worldQuery.raycast else nil,
 			dt

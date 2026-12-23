@@ -1,6 +1,11 @@
 --!strict
 -- tests/run.luau
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- `lune run tests/run.luau` runs everything. `lune run tests/run.luau 2/8` runs the 2nd of 8 shards (whole suites), so
+-- the shards can run side by side; tools/run_tests.sh does that and adds the results up.
+-- `lune run tests/run.luau only:Flyable,Items` runs just the named suites while working on them.
+
+local process = require("@lune/process")
 
 local suites = {
 	{ name = "Units", tests = require("./Units.spec") },
@@ -25,6 +30,7 @@ local suites = {
 	{ name = "KartSolver", tests = require("./KartSolver.spec") },
 	{ name = "WallFall", tests = require("./WallFall.spec") },
 	{ name = "ResultsKartIcons", tests = require("./ResultsKartIcons.spec") },
+	{ name = "ResultsScreen", tests = require("./ResultsScreen.spec") },
 	{ name = "KartVisualMath", tests = require("./KartVisualMath.spec") },
 	{ name = "KartAnimMath", tests = require("./KartAnimMath.spec") },
 	{ name = "KartSkeletonMath", tests = require("./KartSkeletonMath.spec") },
@@ -162,8 +168,42 @@ local suites = {
 local passed = 0
 local failed = 0
 
-for _, suite in suites do
+local shardArg = process.args[1]
+local shard, shardCount = 1, 1
+local only: { [string]: boolean }? = nil
+if shardArg ~= nil and string.sub(shardArg, 1, 5) == "only:" then
+	local wanted: { [string]: boolean } = {}
+	for name in string.gmatch(string.sub(shardArg, 6), "[^,]+") do
+		wanted[name] = true
+	end
+	only = wanted
+elseif shardArg ~= nil then
+	local a, b = string.match(shardArg, "^(%d+)/(%d+)$")
+	shard, shardCount = assert(tonumber(a), "shard must look like 2/8"), assert(tonumber(b), "shard must look like 2/8")
+	assert(shardCount > 0 and shard >= 1 and shard <= shardCount, "shard out of range")
+end
+
+-- Suites whose cases are independent and slow enough (a minute or more together) to be dealt out one case at a time.
+local SPLIT_BY_CASE: { [string]: boolean } = { CtfRouting = true, CtfAI = true }
+local caseCounter = 0
+
+for index, suite in suites do
+	if only ~= nil and not only[suite.name] then
+		continue
+	end
+	local split = SPLIT_BY_CASE[suite.name] == true
+	if not split and (index - 1) % shardCount ~= shard - 1 then
+		continue
+	end
+	local startedAt = os.clock()
 	for _, testCase in suite.tests do
+		if split then
+			caseCounter += 1
+			if (caseCounter - 1) % shardCount ~= shard - 1 then
+				continue
+			end
+		end
+		local caseStartedAt = os.clock()
 		local ok, err = pcall(testCase.fn)
 		if ok then
 			passed += 1
@@ -172,6 +212,12 @@ for _, suite in suites do
 			failed += 1
 			print(string.format("FAIL [%s] %s: %s", suite.name, testCase.name, tostring(err)))
 		end
+		if shardArg ~= nil and os.clock() - caseStartedAt > 5 then
+			print(string.format("SLOW %.1fs [%s] %s", os.clock() - caseStartedAt, suite.name, testCase.name))
+		end
+	end
+	if shardArg ~= nil then
+		print(string.format("SUITE %s %.1fs", suite.name, os.clock() - startedAt))
 	end
 end
 

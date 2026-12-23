@@ -51,7 +51,16 @@
     "cup_gold.png": "rbxassetid://127281196671657",
     "mode_soccer.png": "rbxassetid://107692331116063",
     "mode_3strikes.png": "rbxassetid://104687601097776",
-    "mode_weapons.png": "rbxassetid://127040549476113"
+    "mode_weapons.png": "rbxassetid://127040549476113",
+    "soccer_ball_red.png": "rbxassetid://100446128055211",
+    "soccer_ball_blue.png": "rbxassetid://82710297581565",
+    "red_flag.png": "rbxassetid://128102432226866",
+    "blue_flag.png": "rbxassetid://117149491237439",
+    "track_random.png": "rbxassetid://83302759376157",
+    "gp_new.png": "rbxassetid://131415376353632",
+    "player.png": "rbxassetid://78762373924042",
+    "menu_online_player.png": "rbxassetid://133493253576357",
+    "menu_online_player_focus.png": "rbxassetid://138109993972261"
   },
   "skin": {
     "button.png": "rbxassetid://96734492229780",
@@ -79,7 +88,16 @@
     "cup_gold.png": "73364138941674",
     "mode_soccer.png": "92465091816189",
     "mode_3strikes.png": "74890186851450",
-    "mode_weapons.png": "97609624089215"
+    "mode_weapons.png": "97609624089215",
+    "soccer_ball_red.png": "126601116954656",
+    "soccer_ball_blue.png": "119252140937759",
+    "red_flag.png": "101475043025313",
+    "blue_flag.png": "95840008472447",
+    "track_random.png": "104337523742635",
+    "gp_new.png": "99462198178816",
+    "player.png": "137825372119561",
+    "menu_online_player.png": "113811364190928",
+    "menu_online_player_focus.png": "123730865869574"
   },
   "tosVerified": [
     "mode_easter.png",
@@ -87,6 +105,15 @@
     "cup_gold.png",
     "mode_soccer.png",
     "mode_3strikes.png",
-    "mode_weapons.png"
+    "mode_weapons.png",
+    "soccer_ball_red.png",
+    "soccer_ball_blue.png",
+    "red_flag.png",
+    "blue_flag.png",
+    "track_random.png",
+    "gp_new.png",
+    "player.png",
+    "menu_online_player.png",
+    "menu_online_player_focus.png"
   ]
 }

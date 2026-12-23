@@ -144,33 +144,36 @@ local tests: { TestCase } = {
 			check(not out.brake and out.accel > 0, "backed on towards the drop")
 		end,
 	},
-	{
-		name = "one bot alone takes a flag home both ways on temple (platforms) and alien_signal (a deck off the mesh)",
-		fn = function()
-			for _, id in { "temple", "alien_signal" } do
-				for team = 0, 1 do
-					local captured = false
-					local m = CtfSim.run(id, "hard", 160, {
-						perTeam = 1,
-						setup = function(api)
-							for _, sid in api.ids do
-								if api.teams[sid] ~= team then
-									api.sess.ais[sid] = nil
-								end
-							end
-						end,
-						observe = function(_api, _t, events)
-							for _, e in events do
-								captured = captured or e.kind == "capture"
-							end
-							return captured
-						end,
-					})
-					check(captured, `{id} team {team}: never scored: {CtfSim.describe(m)}`)
-				end
-			end
-		end,
-	},
 }
+
+-- One case per map and direction (temple: platforms; alien_signal: a deck off the mesh): each drives a whole match and
+-- the four together take minutes, so the sharded runner can place them on different cores.
+for _, id in { "temple", "alien_signal" } do
+	for team = 0, 1 do
+		table.insert(tests, {
+			name = `one bot alone takes a flag home on {id}, team {team}`,
+			fn = function()
+				local captured = false
+				local m = CtfSim.run(id, "hard", 160, {
+					perTeam = 1,
+					setup = function(api)
+						for _, sid in api.ids do
+							if api.teams[sid] ~= team then
+								api.sess.ais[sid] = nil
+							end
+						end
+					end,
+					observe = function(_api, _t, events)
+						for _, e in events do
+							captured = captured or e.kind == "capture"
+						end
+						return captured
+					end,
+				})
+				check(captured, `{id} team {team}: never scored: {CtfSim.describe(m)}`)
+			end,
+		})
+	end
+end
 
 return tests

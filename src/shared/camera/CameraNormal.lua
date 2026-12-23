@@ -74,6 +74,7 @@ export type Input = {
 	engineMaxSpeed: number, -- without zipper or nitro bonus (camera_normal.cpp:L95)
 	visualSkidRotation: number, -- radians, STK sign
 	lookBack: boolean, -- CM_REVERSE
+	ended: boolean?, -- CM_TYPE_END, EC_AHEAD_OF_KART (camera_end.cpp:L154-L163): the kart seen from the front
 	exploding: boolean, -- ExplosionAnimation active
 	-- Track-only raycast in STK space for the slope guard; omit to disable it.
 	raycast: ((origin: Vec3, dir: Vec3, length: number) -> RayHit?)?,
@@ -201,8 +202,12 @@ end
 -- camera_normal.cpp:L361-L443. Places the camera only when not smoothing; always eases the up vector.
 local function positionCamera(state: State, input: Input, dt: number, cfg: Config, preset: Preset, smoothing: boolean)
 	if not smoothing then
-		local distance = if input.lookBack then preset.backwardDistance else -preset.distance
-		local camAngle = math.rad(if input.lookBack then preset.backwardUpAngleDeg else preset.forwardUpAngleDeg)
+		local ahead = input.lookBack or input.ended == true
+		local distance = if input.ended == true
+			then 2.0 * preset.distance
+			elseif input.lookBack then preset.backwardDistance
+			else -preset.distance
+		local camAngle = math.rad(if ahead then preset.backwardUpAngleDeg else preset.forwardUpAngleDeg)
 		local relative = {
 			x = 0,
 			y = math.abs(distance) * math.tan(camAngle) + cfg.aboveKart,
@@ -257,7 +262,9 @@ function CameraNormal.step(state: State, input: Input, dt: number, cfg: Config, 
 	end
 	local wanted =
 		CameraNormal.wantedOffset(input.speedMps, input.engineMaxSpeed, input.visualSkidRotation, cfg, preset)
-	local smoothing = not input.lookBack and (preset.smoothPosition ~= 0 or preset.smoothRotation ~= 0)
+	local smoothing = not input.lookBack
+		and input.ended ~= true
+		and (preset.smoothPosition ~= 0 or preset.smoothRotation ~= 0)
 
 	if input.exploding then
 		-- The camera stops where it is and keeps aiming at the kart (L316-L332).

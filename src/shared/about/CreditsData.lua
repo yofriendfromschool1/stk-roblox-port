@@ -667,6 +667,42 @@ CreditsData.LEDGER = {
 		scope = "per-file",
 	},
 	{
+		asset = "assets/gui/menu/{soccer_ball_red,soccer_ball_blue}.png",
+		author = "Néd J. Édoire",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/{red_flag,blue_flag}.png",
+		author = "Benau",
+		license = "CC0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/{track_random,gp_new,player}.png",
+		author = "SuperTuxKart dev team (Open Game Art onyum, commissioned by Bart Kelsey)",
+		license = "CC-BY-SA 3.0+",
+		scope = "package-level (*.png, player.png per-file)",
+	},
+	{
+		asset = "assets/gui/menu/{news,news_headline}.png",
+		author = "Tango Desktop Project",
+		license = "CC0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/menu/{menu_online_player,menu_online_player_focus}.png",
+		author = "Dakal, yeKcim, SuperTuxKart dev team",
+		license = "CC-BY-SA 3.0",
+		scope = "per-file",
+	},
+	{
+		asset = "assets/gui/cartoon/{soccer_ball_red,soccer_ball_blue,red_flag,blue_flag,track_random,gp_new,player,menu_online_player,menu_online_player_focus}.png",
+		author = "LCP & QwertyChouskie",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
 		asset = "assets/gui/menu/mode_ghost.png",
 		author = "Totoplus62, SuperTuxKart dev team",
 		license = "CC-BY-SA 3.0",

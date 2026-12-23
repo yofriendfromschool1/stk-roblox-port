@@ -61,7 +61,18 @@
     "menu_addons.png": "rbxassetid://104394139591836",
     "menu_addons_focus.png": "rbxassetid://102876643766154",
     "loading.png": "rbxassetid://88965588867738",
-    "mode_laptrial.png": "rbxassetid://94920628222711"
+    "mode_laptrial.png": "rbxassetid://94920628222711",
+    "soccer_ball_red.png": "rbxassetid://109143215253050",
+    "soccer_ball_blue.png": "rbxassetid://93823478285515",
+    "red_flag.png": "rbxassetid://92856819679541",
+    "blue_flag.png": "rbxassetid://111870325233401",
+    "track_random.png": "rbxassetid://118509190694160",
+    "gp_new.png": "rbxassetid://134344744139448",
+    "player.png": "rbxassetid://137743854498736",
+    "news.png": "rbxassetid://106090654239637",
+    "news_headline.png": "rbxassetid://90382082253937",
+    "menu_online_player.png": "rbxassetid://79552496774598",
+    "menu_online_player_focus.png": "rbxassetid://95181018960962"
   },
   "decalIds": {
     "mass.png": "136941237290957",
@@ -103,7 +114,18 @@
     "menu_addons.png": "114629770117270",
     "menu_addons_focus.png": "136625140437342",
     "loading.png": "133894066493161",
-    "mode_laptrial.png": "81655905609317"
+    "mode_laptrial.png": "81655905609317",
+    "soccer_ball_red.png": "89803641282783",
+    "soccer_ball_blue.png": "118853255683872",
+    "red_flag.png": "82192632232197",
+    "blue_flag.png": "128422882726341",
+    "track_random.png": "77131756768113",
+    "gp_new.png": "81862005785489",
+    "player.png": "100959026212029",
+    "news.png": "73839914245173",
+    "news_headline.png": "102393286470417",
+    "menu_online_player.png": "74965451421456",
+    "menu_online_player_focus.png": "140520238833599"
   },
   "tosVerified": [
     "menu_find_server.png",
@@ -135,6 +157,17 @@
     "menu_addons.png",
     "menu_addons_focus.png",
     "loading.png",
-    "mode_laptrial.png"
+    "mode_laptrial.png",
+    "soccer_ball_red.png",
+    "soccer_ball_blue.png",
+    "red_flag.png",
+    "blue_flag.png",
+    "track_random.png",
+    "gp_new.png",
+    "player.png",
+    "news.png",
+    "news_headline.png",
+    "menu_online_player.png",
+    "menu_online_player_focus.png"
   ]
 }
