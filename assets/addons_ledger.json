@@ -1683,16 +1683,15 @@
       ],
       "revision": 2,
       "modelAssetId": "114137159649803",
-      "iconAssetId": "131177993755829",
+      "iconAssetId": "125528632854795",
       "status": "published",
-      "updatedAt": "2026-12-12T09:52:45Z",
+      "updatedAt": "2026-12-23T08:02:26Z",
       "meta": {
         "name": "Kart Corner",
         "designer": "GumballForAPenny (and others)",
         "license": "CC-BY-SA-3.0",
         "description": "Corner kicks!\r\nBlue attacks, Red defends.\r\n\r\n(Some add-on karts have small hitboxes and won't work well)"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_kate",
@@ -1910,16 +1909,15 @@
       ],
       "revision": 1,
       "modelAssetId": "89752947300343",
-      "iconAssetId": "81336476522678",
+      "iconAssetId": "117553331156002",
       "status": "published",
-      "updatedAt": "2026-12-18T23:48:00Z",
+      "updatedAt": "2026-12-23T08:03:38Z",
       "meta": {
         "name": "Marine Remains",
         "designer": "skindoormimiz",
         "license": "CC0 + CC-BY-4.0",
         "description": "made under Wave's request"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_mechatux",
@@ -2100,16 +2098,15 @@
       "type": "track",
       "revision": 1,
       "modelAssetId": "118389304300591",
-      "iconAssetId": "127027862010474",
+      "iconAssetId": "87801841310765",
       "status": "published",
-      "updatedAt": "2026-12-21T16:21:05Z",
+      "updatedAt": "2026-12-23T08:08:13Z",
       "meta": {
         "name": "Months",
         "designer": "phax",
         "license": "CC-BY-4.0 + CC-BY-3.0 + CC0",
         "description": "My first track. It's supposed to be a mix between STK and Speed Dreams. It may not look like that but I'm no expert and I like it anyway xd"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_mr_iceblock_revamp",
@@ -2232,16 +2229,15 @@
       "type": "track",
       "revision": 3,
       "modelAssetId": "129719596572057",
-      "iconAssetId": "106366027523996",
+      "iconAssetId": "121230069213437",
       "status": "published",
-      "updatedAt": "2026-12-23T01:40:55Z",
+      "updatedAt": "2026-12-23T08:12:15Z",
       "meta": {
         "name": "Old Around the Lighthouse",
         "designer": "Jean-Manuel Clémençon",
         "license": "GPL",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_old_blackhill_mansion",
@@ -2383,16 +2379,15 @@
       ],
       "revision": 1,
       "modelAssetId": "127389961189578",
-      "iconAssetId": "94935647611403",
+      "iconAssetId": "84638686664810",
       "status": "published",
-      "updatedAt": "2026-12-21T16:23:44Z",
+      "updatedAt": "2026-12-23T08:14:16Z",
       "meta": {
         "name": "On The Beach X",
         "designer": "skindoormimiz",
         "license": "CC-BY-4.0 + CC-BY-SA-3.0 + CC-BY-SA-4.0",
         "description": "The original On The Beach from previous versions of STK, with different textures, checklines, models and other things"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_ottomobile",
@@ -2931,16 +2926,15 @@
       ],
       "revision": 4,
       "modelAssetId": "110168092613846",
-      "iconAssetId": "72559322853410",
+      "iconAssetId": "134168597289330",
       "status": "published",
-      "updatedAt": "2026-12-18T21:15:44Z",
+      "updatedAt": "2026-12-23T08:19:29Z",
       "meta": {
         "name": "Stormy Pier",
         "designer": "skindoormimiz & Typhon306",
         "license": "CC-BY-4.0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_stukroche_bay",
@@ -3155,16 +3149,15 @@
       "type": "track",
       "revision": 4,
       "modelAssetId": "114811415808911",
-      "iconAssetId": "97214325372261",
+      "iconAssetId": "112889790007984",
       "status": "published",
-      "updatedAt": "2026-12-22T08:23:00Z",
+      "updatedAt": "2026-12-23T08:20:29Z",
       "meta": {
         "name": "The Island",
         "designer": "Johannes Sjolund",
         "license": "CC-BY-SA-3.0 + GPL",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_the_old_mine",
