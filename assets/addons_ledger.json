@@ -1707,7 +1707,8 @@
         "designer": "Omikron_6",
         "license": "CC-BY-SA-4.0 + LGPL-3.0",
         "description": "Kate is the Kate Text Editor's Mascot, by KDE.\r\nThe character was originally designed by Tyson Tan."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_katie",
@@ -1723,7 +1724,8 @@
         "designer": "3DMish | From TysonTan's Images.",
         "license": "GPL",
         "description": "Katie is a dragon girl, a Konqi's girl friend.\r\nShe is the mascot of the KDE women's project."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_kiki_cyber_squirrel",
@@ -1739,7 +1741,8 @@
         "designer": "3DMish | From TysonTan's Images.",
         "license": "GPL-2.0+",
         "description": "Kiki, is krita's mascot."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_knock_knock_phantom",
@@ -1828,7 +1831,8 @@
         "designer": "Ruenis",
         "license": "CC-BY-SA-4.0",
         "description": ""
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_macabre_dunes",
@@ -1933,7 +1937,8 @@
         "designer": "JohannC",
         "license": "GPL-3.0",
         "description": "Togomo kart pack #003: MechaTux\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/003/3d/kart"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_mega_puck",
@@ -2186,7 +2191,8 @@
         "designer": "Xue The Best Hovercraft Racer",
         "license": "GPL",
         "description": "It's Just a Xue but Inverted colors\r\nJust like a Negative tux"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_night_megapolis",
@@ -2470,7 +2476,8 @@
         "designer": "JohannC",
         "license": "GPL-3.0",
         "description": "Togomo kart pack #001: Pingmy\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/001/3d/kart"
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_pipe_arena",
@@ -2554,7 +2561,8 @@
         "designer": "Hand Of Justice",
         "license": "GPL",
         "description": "Made to be the cross-country, racing vehicle."
-      }
+      },
+      "republish": true
     },
     {
       "addonId": "addon_red_face",
