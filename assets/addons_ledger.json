@@ -2722,16 +2722,15 @@
       "type": "kart",
       "revision": 3,
       "modelAssetId": "91477249469802",
-      "iconAssetId": "121783323227151",
+      "iconAssetId": "108544929283578",
       "status": "published",
-      "updatedAt": "2026-12-14T05:50:53Z",
+      "updatedAt": "2026-12-23T08:38:14Z",
       "meta": {
         "name": "Sepia",
         "designer": "魔大农 & David Revoy",
         "license": "CC-BY-4.0 + CC0",
         "description": ""
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_shifting_sands_timewarp",
@@ -3268,16 +3267,15 @@
       "type": "kart",
       "revision": 2,
       "modelAssetId": "93316992750447",
-      "iconAssetId": "112622411035822",
+      "iconAssetId": "116953840663297",
       "status": "published",
-      "updatedAt": "2026-12-14T12:02:37Z",
+      "updatedAt": "2026-12-23T08:38:46Z",
       "meta": {
         "name": "RustyTurbo",
         "designer": "PoketMarty04 & Carsten Wirtz",
         "license": "CC-BY-SA-4.0",
         "description": "Aero gloves, Nolok Industries engine, a spray-painted wooden box and skis. the perfect combination for the PEAK kart (part of Supergoof)"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_tutorial_truck",
@@ -3301,16 +3299,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "97888872012386",
-      "iconAssetId": "117415542996384",
+      "iconAssetId": "123473445093124",
       "status": "published",
-      "updatedAt": "2026-12-21T14:29:43Z",
+      "updatedAt": "2026-12-23T08:39:12Z",
       "meta": {
         "name": "Tux",
         "designer": "JohannC",
         "license": "GPL-3.0",
         "description": "Togomo kart pack #002: Tux\r\nBlender files: https://gitlab.com/johannpoufpouf/togomo/-/tree/main/togodex/002/3d/kart"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_tux_3000",
@@ -3555,16 +3552,15 @@
       "type": "kart",
       "revision": 4,
       "modelAssetId": "133637928414987",
-      "iconAssetId": "96470151428651",
+      "iconAssetId": "97346865092238",
       "status": "published",
-      "updatedAt": "2026-12-13T01:22:32Z",
+      "updatedAt": "2026-12-23T08:39:47Z",
       "meta": {
         "name": "Xenia",
         "designer": "Massimo Gismondi",
         "license": "CC-BY-SA-4.0",
         "description": "This was an abandoned proposal as a Linux mascot back in the early days.\r\nNow Xenia is back racing directly from the 90s "
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_xochita",
@@ -3572,16 +3568,15 @@
       "type": "kart",
       "revision": 1,
       "modelAssetId": "105893400132733",
-      "iconAssetId": "104820307854731",
+      "iconAssetId": "74103243830300",
       "status": "published",
-      "updatedAt": "2026-12-14T05:53:12Z",
+      "updatedAt": "2026-12-23T08:40:13Z",
       "meta": {
         "name": "Xochita",
         "designer": "Carlos Esteban García Sánchez (changovolcanico)",
         "license": "CC-BY-SA-4.0",
         "description": "A girl that simply loves butterflies!"
-      },
-      "republish": true
+      }
     },
     {
       "addonId": "addon_xue_gaming_64",

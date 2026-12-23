@@ -6,7 +6,7 @@
 
 return {
 	version = 1,
-	updatedAt = "2026-12-23T08:34:50Z",
+	updatedAt = "2026-12-23T08:40:13Z",
 	addons = {
 		{
 			id = "addon_battle_at_the_tall_8",
@@ -1096,7 +1096,7 @@ return {
 			designer = "PoketMarty04 & Carsten Wirtz",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "93316992750447",
-			iconAssetId = "112622411035822",
+			iconAssetId = "116953840663297",
 			description = "Aero gloves, Nolok Industries engine, a spray-painted wooden box and skis. the perfect combination for the PEAK kart (part of Supergoof)",
 			revision = 2,
 		},
@@ -1129,7 +1129,7 @@ return {
 			designer = "魔大农 & David Revoy",
 			license = "CC-BY-4.0 + CC0",
 			modelAssetId = "91477249469802",
-			iconAssetId = "121783323227151",
+			iconAssetId = "108544929283578",
 			description = "",
 			revision = 3,
 		},
@@ -1239,7 +1239,7 @@ return {
 			designer = "JohannC",
 			license = "GPL-3.0",
 			modelAssetId = "97888872012386",
-			iconAssetId = "117415542996384",
+			iconAssetId = "123473445093124",
 			description = "",
 			revision = 1,
 		},
@@ -1272,7 +1272,7 @@ return {
 			designer = "Massimo Gismondi",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "133637928414987",
-			iconAssetId = "96470151428651",
+			iconAssetId = "97346865092238",
 			description = "This was an abandoned proposal as a Linux mascot back in the early days.\r\nNow Xenia is back racing directly from the 90s ",
 			revision = 4,
 		},
@@ -1283,7 +1283,7 @@ return {
 			designer = "Carlos Esteban García Sánchez (changovolcanico)",
 			license = "CC-BY-SA-4.0",
 			modelAssetId = "105893400132733",
-			iconAssetId = "104820307854731",
+			iconAssetId = "74103243830300",
 			description = "A girl that simply loves butterflies!",
 			revision = 1,
 		},
