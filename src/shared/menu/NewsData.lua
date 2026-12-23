@@ -20,6 +20,14 @@ NewsData.HEADING = "News From OK Blog"
 NewsData.POSTS = {
 	{
 		date = "23/12/2026",
+		title = "21 add-on karts show off",
+		body = [[
+Point at an add-on kart while choosing one and its driver now does the little show its creator made for that screen, instead of repeating the winning dance.
+
+This works for 21 add-on karts, among them Xochita, Kate, Liz, Carrot and Mechatux.]],
+	},
+	{
+		date = "23/12/2026",
 		title = "A tidier online lobby",
 		body = [[
 The room where you wait for an online race has been rebuilt after SuperTuxKart's.

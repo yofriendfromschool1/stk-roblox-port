@@ -139,9 +139,10 @@ Add-on karts do not go through this code. `default-cube-v2` and `icy` name a `ma
 
 ## Kart preview animation (2026-12-22): which add-on karts would change
 
-The 21 were flagged for republishing on 2026-12-23 (owner's decision), in three runs.
+The 21 were republished on 2026-12-23 (owner's decision), in three runs (8 + 8 + 5). All 21 published models were loaded in
+Studio afterwards: each holds moving keyframes inside its selection range, and `xochita` was watched on the kart screen.
 
-- **Would get their own selection clip when republished (21):** `astronaut`, `biker-cowboy`, `black-shadow`, `bob-the-pig`, `carrot`, `default-cube-v2`, `gato-de-terno_1`, `icy`, `kate`, `katie`, `kiki-cyber-squirrel`, `liz`, `mechatux`, `negative-xue`, `pingmy`, `racehicle`, `sepia`, `turbobox`, `tux_1`, `xenia`, `xochita`. Until then they play their winning loop.
+- **Got their own selection clip (21):** `astronaut`, `biker-cowboy`, `black-shadow`, `bob-the-pig`, `carrot`, `default-cube-v2`, `gato-de-terno_1`, `icy`, `kate`, `katie`, `kiki-cyber-squirrel`, `liz`, `mechatux`, `negative-xue`, `pingmy`, `racehicle`, `sepia`, `turbobox`, `tux_1`, `xenia`, `xochita`. Before, they played their winning loop.
 - **Need `.b3d` skeleton support in the converter first, then a republish (9):** `alternative-tux`, `amazing-panda`, `blue-fire`, `bryan`, `dana`, `gooey`, `race-monster`, `skirpy`, `tarentula`. They are static in races too.
 - The other 61 gain nothing from a republish.
 
