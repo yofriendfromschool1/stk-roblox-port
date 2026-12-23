@@ -128,6 +128,15 @@ def _world_matrices(arm: SpmArmature, poses: list[JointPose]) -> list[Mat4]:
     return [resolve(j) for j in range(len(poses))]
 
 
+def bind_inverse(world: Mat4) -> Mat4:
+    """Inverse of a joint's bind matrix. A joint collapsed to nothing in the bind pose (xochita's `fingers.*`) has none:
+    `CMatrix4::getInverse` then fails and STK keeps the identity (sp_mesh.cpp:L156-L162)."""
+    try:
+        return affine_inverse(world)
+    except ValueError:
+        return [[1.0 if i == j else 0.0 for j in range(4)] for i in range(4)]
+
+
 class SkinSampler:
     """Skins bind-pose vertices to any frame, across every armature of the mesh (joints are numbered mesh-wide)."""
 
@@ -135,7 +144,7 @@ class SkinSampler:
         self.arms = arms
         self.total = max((a.joint_offset + a.used_count for a in arms), default=0)
         self.bind = [_world_matrices(a, interpolated_poses(a, a.bind_frame)) for a in arms]
-        self.inv_bind = [[affine_inverse(m) for m in w] for w in self.bind]
+        self.inv_bind = [[bind_inverse(m) for m in w] for w in self.bind]
         self.names = [""] * self.total
         for a in arms:
             for local in range(a.used_count):

@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from tools.stk2rbx import kart_selection_clip as clip
+from tools.stk2rbx.kart_anim import bind_inverse
 from tools.stk2rbx.kart_skin import played_ranges
 
 REPO = Path(__file__).resolve().parents[2]
@@ -49,6 +50,16 @@ class SelectionClipTest(unittest.TestCase):
                 self.assertEqual(keys, sorted(keys), f"{path.stem} joint {joints[joint - 1][0]}")
                 self.assertTrue(keys[0] < start and start in keys and keys[-1] == end, f"{path.stem} joint {joint}")
         self.assertEqual(seen, 9)
+
+
+class CollapsedJointTest(unittest.TestCase):
+    def test_a_joint_scaled_to_nothing_does_not_cost_the_kart_its_skeleton(self) -> None:
+        identity = [[1.0 if i == j else 0.0 for j in range(4)] for i in range(4)]
+        collapsed = [[0.0, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0, 2.0], [0.0, 0.0, 0.0, 3.0], [0.0, 0.0, 0.0, 1.0]]
+        self.assertEqual(bind_inverse(collapsed), identity)
+        moved = [row[:] for row in identity]
+        moved[0][3] = 2.0
+        self.assertAlmostEqual(bind_inverse(moved)[0][3], -2.0)
 
 
 if __name__ == "__main__":

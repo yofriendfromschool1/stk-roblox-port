@@ -46,7 +46,7 @@ STATIC_EPS = 1e-5
 SIMPLIFY_ROT = 0.01  # radians; keys are dropped when interpolation stays within this and SIMPLIFY_POS
 SIMPLIFY_POS = 0.004  # studs
 CHUNK_CHARS = 15000  # Roblox string attributes are limited to 16384 characters
-MAX_CHUNKS = 12
+MAX_CHUNKS = 24  # 360 KB: xochita (113 moving joints) keeps every second key, all other karts every key
 # A vertex with no bone influence stays in the bind pose upstream. glTF needs a weight on every skinned vertex, so
 # such vertices bind to this extra motionless root joint, never to one of the part's animated joints.
 STATIC_JOINT = -1
