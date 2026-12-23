@@ -3318,7 +3318,7 @@ function KartSolver.stepWithItems(
 			end
 		elseif firedPowerup == ItemTuning.POWERUP_BOWLING and options.flyableWorld ~= nil then
 			local ownerProxy = KartSolver.makeFlyableProxy(kartId, state, options.rank or 1, options.difficulty)
-			Flyable.spawnBowling(options.flyableWorld, ownerProxy, input.lookBack == true)
+			Flyable.spawnBowling(options.flyableWorld, ownerProxy, input.lookBack == true, options.allKartProxies)
 		elseif firedPowerup == ItemTuning.POWERUP_CAKE and options.flyableWorld ~= nil then
 			local ownerProxy = KartSolver.makeFlyableProxy(kartId, state, options.rank or 1, options.difficulty)
 			if options.allKartProxies ~= nil then

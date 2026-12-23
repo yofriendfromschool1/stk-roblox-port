@@ -23,8 +23,8 @@ export type EdgeRescueInput = {
 	drivelineBranches: { any }?,
 	activeBranchIdx: number?,
 	hintQuadIdx: number?,
-	-- Easter Egg Hunt: never rescue in mid-air over a reset surface; the kart must touch it first (kart.cpp:L1711,
-	-- `isDriveReset() && isOnGround()`), so an egg lying on a reset floor (minigolf's pit) can still be collected.
+	-- Never rescue in mid-air over a reset surface; the kart must touch it first (kart.cpp:L1711,
+	-- `isDriveReset() && isOnGround()`). Set per track (`edgeRescueDefersToReset`).
 	deferToResetContact: boolean?,
 }
 
@@ -37,6 +37,23 @@ EdgeRescue.CORRIDOR_MAX_DIST_M = 15.0
 EdgeRescue.CORRIDOR_BELOW_TOLERANCE_M = 2.0
 
 local DOWN_DIR = { x = 0, y = -1, z = 0 }
+
+-- Does the game put this kart back by itself this tick? (A rescue the player asks for is not decided here.)
+-- Easter Egg Hunt: eggs lie off the road, in pits and on reset floors, so nothing pulls a kart back there; only the
+-- void plane far below the map does, or it would fall forever (docs/divergences.md).
+function EdgeRescue.wantsAutoRescue(t: {
+	eggHunt: boolean,
+	posY: number,
+	voidY: number,
+	resetTriggered: boolean,
+	offTrack: boolean,
+	stuck: boolean?,
+}): boolean
+	if t.posY < t.voidY then
+		return true
+	end
+	return not t.eggHunt and (t.resetTriggered or t.offTrack or t.stuck == true)
+end
 
 function EdgeRescue.evaluate(params: EdgeRescueInput): (boolean, number)
 	if

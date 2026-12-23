@@ -283,7 +283,9 @@ ItemTuning.rubberBall = table.freeze({
 	MAX_HEIGHT = 4.0,
 	FAST_PING_DISTANCE = 50.0,
 	TARGET_DISTANCE = 15.0,
-	TARGET_MAX_ANGLE_RAD = math.rad(90.0),
+	MIN_INTERPOLATION_DISTANCE = 5.0, -- data/powerup.xml:L87 min-interpolation-distance="5"
+	SPEED_CHANGE_SEC = 5.0, -- rubber_ball.cpp:L576: 5 s for the full range between the two speed offsets
+	LOST_TARGET_LAP_FRACTION = 0.9, -- rubber_ball.cpp:L824: target this far "ahead" = the ball has overtaken it
 	DELETE_TIME_SEC = 5.0,
 	MAX_HEIGHT_DIFFERENCE = 10.0, -- data/powerup.xml:L89, src/items/rubber_ball.cpp:L301, L331, L796, L806
 	SQUASH_SLOWDOWN = 0.5, -- data/powerup.xml:L88 squash-slowdown="0.5"

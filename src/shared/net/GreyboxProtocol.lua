@@ -3,6 +3,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 local Flyable = require("../sim/Flyable")
+local RubberBallPath = require("../sim/RubberBallPath")
 local ItemEffectState = require("../sim/ItemEffectState")
 local ItemTuning = require("../ItemTuning")
 local ItemWorld = require("../items/ItemWorld")
@@ -187,7 +188,7 @@ local DYNAMIC_ITEM_ENTRY_BYTES = 30
 local FLYABLE_BASE_BYTES = 84
 local FLYABLE_CUSTOM_PHYS_BYTES = 12
 local FLYABLE_TARGET_BYTES = 8
-local FLYABLE_RUBBER_BYTES = 16
+local FLYABLE_RUBBER_BYTES = 53 -- timers and height (16), then the flight curve (RubberBallPath.State)
 local FLYABLE_PLUNGER_BYTES = 23
 -- Remote karts are presentation and near-field prediction only, so their pose is quantized.
 local REMOTE_KART_FIXED_BYTES = 38
@@ -1190,6 +1191,18 @@ function GreyboxProtocol.packSnapshot(
 				buffer.writef32(buf, off + 4, e.bouncePhaseSec)
 				buffer.writef32(buf, off + 8, e.trackedGroundY)
 				buffer.writef32(buf, off + 12, e.currentMaxHeight)
+				local path = e.ball or RubberBallPath.create()
+				buffer.writeu8(buf, off + 16, if path.aiming then 1 else 0)
+				buffer.writei16(buf, off + 17, clampI16(path.i2))
+				buffer.writei16(buf, off + 19, clampI16(path.i3))
+				buffer.writef32(buf, off + 21, path.t)
+				buffer.writef32(buf, off + 25, path.interval)
+				buffer.writef32(buf, off + 29, path.p0.x)
+				buffer.writef32(buf, off + 33, path.p0.y)
+				buffer.writef32(buf, off + 37, path.p0.z)
+				buffer.writef32(buf, off + 41, path.p1.x)
+				buffer.writef32(buf, off + 45, path.p1.y)
+				buffer.writef32(buf, off + 49, path.p1.z)
 				off += FLYABLE_RUBBER_BYTES
 			end
 			if hasPlunger then
@@ -1782,6 +1795,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 			local bouncePhaseSec = 0.0
 			local trackedGroundY = ePos[2]
 			local currentMaxHeight = ItemTuning.rubberBall.MAX_HEIGHT
+			local ballPath: RubberBallPath.State? = nil
 			if bit32.btest(bFlags, 64) then
 				if off + FLYABLE_RUBBER_BYTES > bufLen then
 					return nil
@@ -1791,6 +1805,25 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				bouncePhaseSec = buffer.readf32(buf, off + 4)
 				trackedGroundY = buffer.readf32(buf, off + 8)
 				currentMaxHeight = buffer.readf32(buf, off + 12)
+				if kind == "rubber_ball" then
+					ballPath = {
+						aiming = buffer.readu8(buf, off + 16) == 1,
+						i2 = buffer.readi16(buf, off + 17),
+						i3 = buffer.readi16(buf, off + 19),
+						t = buffer.readf32(buf, off + 21),
+						interval = buffer.readf32(buf, off + 25),
+						p0 = {
+							x = buffer.readf32(buf, off + 29),
+							y = buffer.readf32(buf, off + 33),
+							z = buffer.readf32(buf, off + 37),
+						},
+						p1 = {
+							x = buffer.readf32(buf, off + 41),
+							y = buffer.readf32(buf, off + 45),
+							z = buffer.readf32(buf, off + 49),
+						},
+					}
+				end
 				off += FLYABLE_RUBBER_BYTES
 			end
 
@@ -1837,6 +1870,7 @@ function GreyboxProtocol.unpackSnapshot(rawPayload: any, rawNotice: any): Teleme
 				bouncePhaseSec = bouncePhaseSec,
 				trackedGroundY = trackedGroundY,
 				currentMaxHeight = currentMaxHeight,
+				ball = ballPath,
 				bandState = bandState,
 				bandTargetKartId = bandTargetKartId,
 				bandAnchorPos = bandAnchorPos,

@@ -502,9 +502,10 @@ table.insert(tests, {
 		for _, kind in { "plunger" :: Flyable.FlyableKind, "bowling" :: Flyable.FlyableKind } do
 			local far = makeKart(500)
 			local w = Flyable.createWorld()
-			local shot = makeEntry(1, kind, 9, { x = 0, y = 0.6, z = 0 }, { x = 0, y = 0, z = 400 })
+			local shot = makeEntry(1, kind, 9, { x = 0, y = 0.6, z = 0 }, { x = 0, y = 0, z = 520 })
 			local ball = makeEntry(2, "rubber_ball", 8, { x = 0, y = 0.6, z = 1.85 }, { x = 0, y = 0, z = -35 })
 			ball.targetKartId = 1
+			ball.speedScalar = 35
 			table.insert(w.entries, shot)
 			table.insert(w.entries, ball)
 			w.nextId = 3
@@ -521,7 +522,7 @@ table.insert(tests, {
 				return probe.entries[1].pos
 			end
 			local gap = Math3D.len(Math3D.sub(endPosAlone(1), endPosAlone(2)))
-			assert(gap > combined, "an end-of-step point test would miss")
+			assert(gap > combined, `an end-of-step point test would miss: {gap} vs {combined} ({kind})`)
 
 			Flyable.step(w, farProxies, flatWorld, DT, driveline, 1)
 			assertEqual(findEntry(w, 2), nil, kind .. " swept contact destroys the ball")

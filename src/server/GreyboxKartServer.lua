@@ -4384,7 +4384,7 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = dummyState.lastRescueBranchIdx,
 					hintQuadIdx = dummyState.lastRescueQuadIdx,
-					deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
+					deferToResetContact = activeTrack.edgeRescueDefersToReset == true,
 				})
 				dummyState.airborneDescentTicks = nextDummyDescent
 				local dummyStuck = AIController.stepStuckWatchdog(
@@ -4395,12 +4395,14 @@ function GreyboxKartServer.start()
 					raceTick
 				)
 				if
-					(
-						dummyState.pos.y < activeTrack.voidResetYMeters
-						or dummyState.resetTriggered
-						or dummyStuck
-						or dummyEdgeRescue
-					) and not KartSolver.isRescuing(dummyState)
+					EdgeRescue.wantsAutoRescue({
+						eggHunt = modeDirector.egg ~= nil,
+						posY = dummyState.pos.y,
+						voidY = activeTrack.voidResetYMeters,
+						resetTriggered = dummyState.resetTriggered,
+						offTrack = dummyEdgeRescue,
+						stuck = dummyStuck,
+					}) and not KartSolver.isRescuing(dummyState)
 				then
 					if
 						triggerKartRescue(
@@ -4519,7 +4521,7 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = extra.state.lastRescueBranchIdx,
 					hintQuadIdx = extra.state.lastRescueQuadIdx,
-					deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
+					deferToResetContact = activeTrack.edgeRescueDefersToReset == true,
 				})
 				extra.state.airborneDescentTicks = nextExtraDescent
 				local extraStuck = AIController.stepStuckWatchdog(
@@ -4530,12 +4532,14 @@ function GreyboxKartServer.start()
 					raceTick
 				)
 				if
-					(
-						extra.state.pos.y < activeTrack.voidResetYMeters
-						or extra.state.resetTriggered
-						or extraStuck
-						or extraEdgeRescue
-					) and not KartSolver.isRescuing(extra.state)
+					EdgeRescue.wantsAutoRescue({
+						eggHunt = modeDirector.egg ~= nil,
+						posY = extra.state.pos.y,
+						voidY = activeTrack.voidResetYMeters,
+						resetTriggered = extra.state.resetTriggered,
+						offTrack = extraEdgeRescue,
+						stuck = extraStuck,
+					}) and not KartSolver.isRescuing(extra.state)
 				then
 					if
 						triggerKartRescue(
@@ -4640,12 +4644,18 @@ function GreyboxKartServer.start()
 					drivelineBranches = activeTrack.drivelineBranches,
 					activeBranchIdx = localP2State.lastRescueBranchIdx,
 					hintQuadIdx = localP2State.lastRescueQuadIdx,
-					deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
+					deferToResetContact = activeTrack.edgeRescueDefersToReset == true,
 				})
 				localP2State.airborneDescentTicks = nextP2Descent
 				if
-					(localP2State.pos.y < activeTrack.voidResetYMeters or localP2State.resetTriggered or p2EdgeRescue)
-					and not KartSolver.isRescuing(localP2State)
+					EdgeRescue.wantsAutoRescue({
+						eggHunt = modeDirector.egg ~= nil,
+						posY = localP2State.pos.y,
+						voidY = activeTrack.voidResetYMeters,
+						resetTriggered = localP2State.resetTriggered,
+						offTrack = p2EdgeRescue,
+						stuck = false,
+					}) and not KartSolver.isRescuing(localP2State)
 				then
 					triggerKartRescue(
 						localP2State,
@@ -4788,16 +4798,21 @@ function GreyboxKartServer.start()
 						drivelineBranches = activeTrack.drivelineBranches,
 						activeBranchIdx = entry.state.lastRescueBranchIdx,
 						hintQuadIdx = entry.state.lastRescueQuadIdx,
-						deferToResetContact = modeDirector.egg ~= nil or activeTrack.edgeRescueDefersToReset == true,
+						deferToResetContact = activeTrack.edgeRescueDefersToReset == true,
 					})
 				end
 				entry.state.airborneDescentTicks = nextPDescent
 				if
 					(
 						entry.resetRequested
-						or entry.state.pos.y < activeTrack.voidResetYMeters
-						or entry.state.resetTriggered
-						or pEdgeRescue
+						or EdgeRescue.wantsAutoRescue({
+							eggHunt = modeDirector.egg ~= nil,
+							posY = entry.state.pos.y,
+							voidY = activeTrack.voidResetYMeters,
+							resetTriggered = entry.state.resetTriggered,
+							offTrack = pEdgeRescue,
+							stuck = false,
+						})
 					) and not KartSolver.isRescuing(entry.state)
 				then
 					if entry.state.resetTriggered then

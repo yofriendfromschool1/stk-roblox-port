@@ -2067,13 +2067,17 @@ RunService:BindToRenderStep("OpenKartClientFrame", Enum.RenderPriority.Camera.Va
 				drivelineBranches = activeTrack.drivelineBranches,
 				activeBranchIdx = localState.lastRescueBranchIdx,
 				hintQuadIdx = localState.lastRescueQuadIdx,
-				deferToResetContact = ClientSessionState.get().config.raceType == "EASTER_EGG_HUNT"
-					or activeTrack.edgeRescueDefersToReset == true,
+				deferToResetContact = activeTrack.edgeRescueDefersToReset == true,
 			})
 			localState.airborneDescentTicks = nextDescentTicks
 			if
-				(localState.pos.y < activeTrack.voidResetYMeters or localState.resetTriggered or edgeRescueHit)
-				and not KartSolver.isRescuing(localState)
+				EdgeRescue.wantsAutoRescue({
+					eggHunt = ClientSessionState.get().config.raceType == "EASTER_EGG_HUNT",
+					posY = localState.pos.y,
+					voidY = activeTrack.voidResetYMeters,
+					resetTriggered = localState.resetTriggered,
+					offTrack = edgeRescueHit,
+				}) and not KartSolver.isRescuing(localState)
 			then
 				if localState.resetTriggered then
 					resetNoticeText = "RESET (" .. localState.activeMaterialName .. ")"

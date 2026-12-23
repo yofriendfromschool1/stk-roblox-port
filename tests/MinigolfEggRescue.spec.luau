@@ -5,6 +5,9 @@
 -- reset-material contact only (`isDriveReset() && isOnGround()`, kart.cpp:L1711) and tests item hits in the same
 -- Kart::update (kart.cpp:L1740); OpenKart's early mid-air edge rescue is deferred in Easter Egg Hunt.
 
+local TrackRegistry = require("../src/shared/track/TrackRegistry")
+local EasterEggSets = require("../src/shared/track/EasterEggSets")
+local CatalogData = require("../src/shared/menu/CatalogData")
 local EasterEggHunt = require("../src/shared/race/modes/EasterEggHunt")
 local EdgeRescue = require("../src/shared/sim/EdgeRescue")
 
@@ -100,6 +103,51 @@ local tests: { TestCase } = {
 		fn = function()
 			assert(select(1, fallUntilEdgeRescue(roadBelow, false, -8.0)) == nil, "road below, normal")
 			assert(select(1, fallUntilEdgeRescue(roadBelow, true, -8.0)) == nil, "road below, egg hunt")
+		end,
+	},
+	{
+		name = "Easter Egg Hunt: nothing but the void below the map rescues by itself",
+		fn = function()
+			local function wants(eggHunt: boolean, posY: number, reset: boolean, off: boolean, stuck: boolean): boolean
+				return EdgeRescue.wantsAutoRescue({
+					eggHunt = eggHunt,
+					posY = posY,
+					voidY = -300,
+					resetTriggered = reset,
+					offTrack = off,
+					stuck = stuck,
+				})
+			end
+			assert(not wants(true, -15, true, false, false), "reset floor")
+			assert(not wants(true, -15, false, true, false), "off the track")
+			assert(not wants(true, -15, false, false, true), "no progress")
+			assert(not wants(true, -299, true, true, true), "all at once, still above the void")
+			assert(wants(true, -301, false, false, false), "falling out of the world")
+			for _, case in { { true, false, false }, { false, true, false }, { false, false, true } } do
+				assert(wants(false, -15, case[1], case[2], case[3]), "every other mode is unchanged")
+			end
+			assert(wants(false, -301, false, false, false), "void in every mode")
+			assert(not wants(false, 0, false, false, false), "driving normally")
+		end,
+	},
+	{
+		name = "Easter Egg Hunt: every egg lies well above the void that still rescues",
+		fn = function()
+			local checked = 0
+			for _, track in CatalogData.tracks do
+				local sets = EasterEggSets.get(track.id)
+				if sets == nil then
+					continue
+				end
+				local voidY = TrackRegistry.get(track.id).voidResetYMeters
+				for _, set in sets :: any do
+					for _, egg in set do
+						assert(egg[2] > voidY + 20, `{track.id}: an egg at {egg[2]} is near the void at {voidY}`)
+						checked += 1
+					end
+				end
+			end
+			assert(checked > 100, "eggs were checked")
 		end,
 	},
 }

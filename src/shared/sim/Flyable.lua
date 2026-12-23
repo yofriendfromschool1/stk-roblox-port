@@ -9,6 +9,7 @@
 local FixedStep = require("./FixedStep")
 local ItemTuning = require("../ItemTuning")
 local Math3D = require("./Math3D")
+local RubberBallPath = require("./RubberBallPath")
 local SurfaceMaterials = require("../track/SurfaceMaterials")
 
 type Vec3 = Math3D.Vec3
@@ -78,6 +79,8 @@ export type FlyableEntry = {
 	bouncePhaseSec: number,
 	trackedGroundY: number,
 	currentMaxHeight: number,
+	ball: RubberBallPath.State?, -- rubber balls only
+	ballReachedTarget: boolean?, -- rubber balls only, this step: within a kart length of the target (never sent)
 	-- RubberBand fields (plunger forward mode: 0=none, 1=to_plunger, 2=to_kart, 3=to_track)
 	bandState: number,
 	bandTargetKartId: number,
@@ -101,6 +104,7 @@ export type FlyableWorldState = {
 	nextId: number,
 	entries: { FlyableEntry },
 	cancelEffects: { CancelEffect }?,
+	drivelineCenters: { DrivelinePoint }?, -- as given to the last step: where a basketball is going to be
 }
 
 -- A physical object projectiles can hit and push: the soccer ball / hockey puck (physics.cpp:L342-L367 "Projectile hits
@@ -144,6 +148,7 @@ export type NetFlyableEntry = {
 	bouncePhaseSec: number,
 	trackedGroundY: number,
 	currentMaxHeight: number,
+	ball: RubberBallPath.State?,
 	bandState: number,
 	bandTargetKartId: number,
 	bandAnchorPos: { number },
@@ -238,6 +243,115 @@ function Flyable.getClosestKart(
 	end
 
 	return best, minDistSq
+end
+
+-- OpenKart: the nearest basketball that is not the shooter's own, within `maxDist` and the cone around `fwd`. Attack
+-- items go for it when it is closer than any kart, so they can be used to shoot it down (docs/divergences.md).
+local function nearestBasketball(
+	world: FlyableWorldState,
+	shooterId: number,
+	shooterTeam: number?,
+	pos: Vec3,
+	fwd: Vec3,
+	maxDist: number,
+	cosMin: number
+): (FlyableEntry?, number)
+	local best: FlyableEntry? = nil
+	local bestDist = maxDist
+	for _, e in world.entries do
+		if
+			e.kind ~= "rubber_ball"
+			or e.hasHitSomething
+			or e.ownerId == shooterId
+			or isSameTeam(shooterTeam, e.ownerTeam)
+		then
+			continue
+		end
+		local dx, dz = e.pos.x - pos.x, e.pos.z - pos.z
+		local dist = math.sqrt(dx * dx + dz * dz)
+		if dist < bestDist and dist > 1e-3 then
+			local fwdLen = math.max(math.sqrt(fwd.x * fwd.x + fwd.z * fwd.z), 1e-6)
+			if (dx * fwd.x + dz * fwd.z) / (dist * fwdLen) >= cosMin then
+				best, bestDist = e, dist
+			end
+		end
+	end
+	return best, bestDist
+end
+
+-- Where the road under a basketball will be in `t` seconds. Karts are led in a straight line; the ball follows the
+-- driveline, so on a bend a straight lead passes it.
+local function predictBasketball(world: FlyableWorldState, ball: FlyableEntry, thrower: KartProxy, t: number): Vec3
+	local foot = { x = ball.pos.x, y = ball.trackedGroundY, z = ball.pos.z }
+	local travelled = ball.speedScalar * t
+	local path = ball.ball
+	local centers = world.drivelineCenters
+	if path ~= nil and path.aiming and ball.targetKartId == thrower.id then
+		local goal = Math3D.sub(Math3D.add(thrower.pos, Math3D.scale(thrower.linVel, t)), foot)
+		local dist = math.sqrt(goal.x * goal.x + goal.z * goal.z)
+		if dist > 1e-3 then
+			local k = math.min(travelled, dist) / dist
+			return { x = foot.x + goal.x * k, y = foot.y + goal.y * k, z = foot.z + goal.z * k }
+		end
+	elseif
+		path ~= nil
+		and not path.aiming
+		and centers ~= nil
+		and centers[path.i2] ~= nil
+		and centers[path.i3] ~= nil
+	then
+		local point = RubberBallPath.advance(RubberBallPath.clone(path), centers, travelled)
+		local here = RubberBallPath.sector(centers, foot, (ball.drivelineIdx - 2) % #centers + 1)
+		local ahead = { x = point.x, y = foot.y, z = point.z }
+		local there = RubberBallPath.sector(centers, ahead, here)
+		ahead.y = foot.y
+			+ RubberBallPath.roadHeight(centers, there, ahead)
+			- RubberBallPath.roadHeight(centers, here, foot)
+		return ahead
+	end
+	return Math3D.add(foot, Math3D.scale(ball.vel, t))
+end
+
+-- Heading and upward speed that bring a throw and a basketball together at launch height above the road; nil when the ball
+-- cannot be reached within BALL_AIM_MAX_SEC.
+local BALL_AIM_MAX_SEC, BALL_AIM_STEP_SEC = 2.0, 0.05
+local function aimAtBasketball(
+	world: FlyableWorldState,
+	ball: FlyableEntry,
+	owner: KartProxy,
+	speed: number,
+	gravity: number,
+	forwardOffset: number
+): (Quat?, number)
+	local toLocal = Math3D.quatConjugate(owner.rot)
+	local function relative(t: number): (Vec3, number)
+		local rel = Math3D.quatRotateVec(toLocal, Math3D.sub(predictBasketball(world, ball, owner, t), owner.pos))
+		return rel, math.sqrt(rel.x * rel.x + rel.z * rel.z) - forwardOffset - speed * t
+	end
+	local lo, hi = 0.0, 0.0
+	local rel, gap = relative(0.0)
+	while gap > 0 do
+		lo = hi
+		hi += BALL_AIM_STEP_SEC
+		if hi > BALL_AIM_MAX_SEC then
+			return nil, 0.0
+		end
+		rel, gap = relative(hi)
+	end
+	for _ = 1, 6 do
+		local mid = 0.5 * (lo + hi)
+		local midRel, midGap = relative(mid)
+		if midGap > 0 then
+			lo = mid
+		else
+			hi, rel = mid, midRel
+		end
+	end
+	local rot = Math3D.quatNormalize(
+		Math3D.quatMul(owner.rot, Math3D.quatFromAxisAngle({ x = 0, y = 1, z = 0 }, math.atan2(rel.x, rel.z)))
+	)
+	local t = math.max(hi, 0.05)
+	return rot, rel.y / t + 0.5 * gravity * t
 end
 
 -- Ported from Flyable::getLinearKartItemIntersection (src/items/flyable.cpp:L330-L390).
@@ -343,7 +457,12 @@ local function getAlignedRot(owner: KartProxy): Quat
 end
 
 -- Ported from Bowling::onFireFlyable (src/items/bowling.cpp:L201-L239).
-function Flyable.spawnBowling(world: FlyableWorldState, owner: KartProxy, lookBack: boolean): FlyableEntry
+function Flyable.spawnBowling(
+	world: FlyableWorldState,
+	owner: KartProxy,
+	lookBack: boolean,
+	karts: { KartProxy }?
+): FlyableEntry
 	local cfg = ItemTuning.bowling
 	local forwardOffset = 0.5 * owner.length + cfg.RADIUS
 	local alignedRot = getAlignedRot(owner)
@@ -358,6 +477,25 @@ function Flyable.spawnBowling(world: FlyableWorldState, owner: KartProxy, lookBa
 		local base = math.max(owner.speed + cfg.SPEED, cfg.SPEED * cfg.MIN_SPEED_MULT)
 		speed = base * 2.0
 		launchDir = fwd
+	end
+	-- A basketball nearer than any kart is led, so that the attraction below only has to correct the rest.
+	local _, kartDistSq =
+		Flyable.getClosestKart(owner.pos, fwd, owner.id, karts or {}, true, lookBack, cfg.MAX_DISTANCE)
+	local ball = nearestBasketball(
+		world,
+		owner.id,
+		owner.team,
+		owner.pos,
+		launchDir,
+		math.min(cfg.MAX_DISTANCE, math.sqrt(kartDistSq)),
+		ItemTuning.cake.CONE_COS_MIN
+	)
+	if ball ~= nil then
+		local rot = aimAtBasketball(world, ball, owner, speed, 0.0, math.abs(forwardOffset))
+		if rot ~= nil then
+			local _, _, aimFwd = Math3D.quatBasis(rot)
+			launchDir = aimFwd
+		end
 	end
 	local spawnPos = Math3D.add(owner.pos, Math3D.add(Math3D.scale(fwd, forwardOffset), Math3D.scale(up, cfg.RADIUS)))
 	local launchVel = Math3D.scale(launchDir, speed)
@@ -403,8 +541,25 @@ function Flyable.spawnCake(
 	local closest, distSq = Flyable.getClosestKart(owner.pos, fwd, owner.id, karts, true, lookBack, cfg.CONE_MAX_DIST)
 	local rot = cloneQuat(owner.rot)
 	local targetId = 0
+	local shotFwd = if lookBack then Math3D.scale(fwd, -1.0) else fwd
+	local ball = nearestBasketball(
+		world,
+		owner.id,
+		owner.team,
+		owner.pos,
+		shotFwd,
+		math.min(cfg.CONE_MAX_DIST, math.sqrt(distSq)),
+		cfg.CONE_COS_MIN
+	)
 
-	if closest ~= nil and distSq < (cfg.MAX_DISTANCE * cfg.MAX_DISTANCE) and speed > closest.speed then
+	local ballRot: Quat?, ballUpVel = nil, 0.0
+	if ball ~= nil then
+		ballRot, ballUpVel = aimAtBasketball(world, ball, owner, speed, cfg.GRAVITY, forwardOffset)
+	end
+	if ballRot ~= nil then
+		-- a flat throw that meets the ball instead of a lob over it at the kart behind
+		rot, upVel = ballRot, ballUpVel
+	elseif closest ~= nil and distSq < (cfg.MAX_DISTANCE * cfg.MAX_DISTANCE) and speed > closest.speed then
 		targetId = closest.id
 		local fireAngle, leadUpVel = Flyable.computeLeadIntercept(
 			owner.pos,
@@ -475,7 +630,22 @@ function Flyable.spawnPlunger(
 	local rot = cloneQuat(owner.rot)
 	local upVel = 0.0
 	local targetId = 0
-	if closest ~= nil and distSq < (cfg.AIM_MAX_DISTANCE * cfg.AIM_MAX_DISTANCE) then
+	local ball = nearestBasketball(
+		world,
+		owner.id,
+		owner.team,
+		owner.pos,
+		if lookBack then Math3D.scale(fwd, -1.0) else fwd,
+		math.min(cfg.AIM_MAX_DISTANCE, math.sqrt(distSq)),
+		ItemTuning.cake.CONE_COS_MIN
+	)
+	local ballRot: Quat?, ballUpVel = nil, 0.0
+	if ball ~= nil then
+		ballRot, ballUpVel = aimAtBasketball(world, ball, owner, plungerSpeed, 0.0, forwardOffset)
+	end
+	if ballRot ~= nil then
+		rot, upVel = ballRot, ballUpVel
+	elseif closest ~= nil and distSq < (cfg.AIM_MAX_DISTANCE * cfg.AIM_MAX_DISTANCE) then
 		targetId = closest.id
 		local fireAngle, leadUp = Flyable.computeLeadIntercept(
 			owner.pos,
@@ -543,39 +713,6 @@ local function selectRubberBallTarget(ownerId: number, karts: { KartProxy }, own
 	return rank1, -1
 end
 
-local function findNearestDrivelineIdx(pos: Vec3, centers: { DrivelinePoint }?): number
-	if centers == nil or #centers == 0 then
-		return 1
-	end
-	local n = #centers
-	local function search(enforceY: boolean): number
-		local bestIdx = 0
-		local bestDistSq = math.huge
-		for i, c in centers do
-			local dy = if type(c.y) == "number" then (c.y :: number) - pos.y else 0.0
-			if not enforceY or math.abs(dy) <= 6.0 then
-				local dx = c.x - pos.x
-				local dz = c.z - pos.z
-				local d2 = dx * dx + dy * dy + dz * dz
-				if d2 < bestDistSq then
-					bestDistSq = d2
-					bestIdx = i
-				end
-			end
-		end
-		return bestIdx
-	end
-	local bestIdx = search(true)
-	if bestIdx <= 0 then
-		bestIdx = search(false)
-	end
-	if bestIdx <= 0 then
-		bestIdx = 1
-	end
-	-- Advance to the next waypoint along the closed loop when right beside a center
-	return (bestIdx % n) + 1
-end
-
 -- Ported from RubberBall::RubberBall & computeTarget (src/items/rubber_ball.cpp:L96-L226).
 function Flyable.spawnRubberBall(
 	world: FlyableWorldState,
@@ -610,9 +747,16 @@ function Flyable.spawnRubberBall(
 	entry.targetKartId = if target ~= nil then target.id else 0
 	entry.ownerTeam = owner.team
 	entry.deleteTicks = delTicks
-	entry.drivelineIdx = findNearestDrivelineIdx(spawnPos, drivelineCenters)
 	entry.trackedGroundY = owner.pos.y - 0.5 * (owner.height or 0.75)
 	entry.currentMaxHeight = cfg.MAX_HEIGHT
+	local ball = RubberBallPath.create()
+	entry.ball = ball
+	if drivelineCenters ~= nil and #drivelineCenters >= 2 then
+		-- onFireFlyable: the curve starts at the owner and joins the driveline ahead (rubber_ball.cpp:L113-L132)
+		local sector = RubberBallPath.sector(drivelineCenters, owner.pos, nil)
+		entry.drivelineIdx = sector % #drivelineCenters + 1
+		RubberBallPath.start(ball, drivelineCenters, owner.pos, spawnPos, sector)
+	end
 	return entry
 end
 
@@ -873,34 +1017,34 @@ end
 -- Parabolic ping-pong height oscillation + low-roof clamping (rubber_ball.cpp:L448-L472, L695-L745), expressed in
 -- an arbitrary 1-D height axis: `groundY`/`ceilingY`/`curY` are measured along the frame's up (world Y on flat road,
 -- the surface normal on banked road where groundY = 0). Returns the new centre height on that axis.
+-- Height and length of a bounce change only when the ball touches the ground, so it never jumps in mid-air.
 local function rubberBallBounceHeight(
 	entry: FlyableEntry,
-	cfg: any,
+	ball: RubberBallPath.State,
 	dt: number,
 	groundY: number,
 	ceilingY: number?,
 	curY: number,
-	target: KartProxy?,
 	distToTarget: number,
-	withinHeightBand: boolean
+	fastPing: boolean
 ): number
-	local fastPing = target ~= nil and distToTarget < cfg.FAST_PING_DISTANCE and withinHeightBand
-	local targetMaxHeight = if fastPing
-		then math.min(cfg.MAX_HEIGHT, 0.5 * math.sqrt(math.max(0.04, distToTarget)))
-		else cfg.MAX_HEIGHT
-	if targetMaxHeight < entry.currentMaxHeight then
-		entry.currentMaxHeight = targetMaxHeight
-	end
-	local period = if fastPing then math.max(0.1, entry.currentMaxHeight / 10.0) else cfg.INTERVAL_SEC
-
+	local cfg = ItemTuning.rubberBall
 	entry.bouncePhaseSec += dt
-	if entry.bouncePhaseSec >= period then
-		entry.bouncePhaseSec = entry.bouncePhaseSec % period
-		entry.currentMaxHeight = targetMaxHeight
+	if entry.bouncePhaseSec > ball.interval then
+		entry.bouncePhaseSec -= ball.interval
 		if fastPing then
-			period = math.max(0.1, entry.currentMaxHeight / 10.0)
+			entry.currentMaxHeight = math.min(cfg.MAX_HEIGHT, 0.5 * math.sqrt(distToTarget))
+			ball.interval = entry.currentMaxHeight / 10.0
+			if ball.interval < 0.01 then
+				ball.interval = 0.1
+			end
+		else
+			ball.interval = cfg.INTERVAL_SEC
+			entry.currentMaxHeight = cfg.MAX_HEIGHT
 		end
+		entry.bouncePhaseSec %= ball.interval
 	end
+	local period = ball.interval
 
 	local baseCenterY = groundY + entry.radius * 0.5
 	local tNorm = math.clamp(entry.bouncePhaseSec / period, 0.0, 1.0)
@@ -1018,34 +1162,25 @@ local function probeRubberBallSurface(entry: FlyableEntry, worldQuery: any?): (V
 end
 
 -- Banked-road rubber ball step: the same RubberBall::updateAndDelete (rubber_ball.cpp:L415-L492) with every world-Y
--- axis replaced by the surface normal `up`: steering is projected onto the tangent plane (L519), the next foot point
--- is the previous foot point plus speed * dt along the tangent (L522-L527), the surface is re-probed along -normal
--- from `vertical_offset` above (L446), the tunnel ceiling is probed along +normal (L761-L762), and the final
--- position is hit point + normal * height (L489). No gravity acts on the ball, so it cannot slide down-slope.
+-- axis replaced by the surface normal `up`: `move` is projected onto the tangent plane (L519) and added to the previous
+-- foot point (L522-L527), the surface is re-probed along -normal from `vertical_offset` above (L446), the tunnel
+-- ceiling is probed along +normal (L761-L762), and the final position is hit point + normal * height (L489). No gravity
+-- acts on the ball, so it cannot slide down-slope.
 local function stepRubberBallOnSurface(
 	entry: FlyableEntry,
+	ball: RubberBallPath.State,
 	worldQuery: any,
 	up: Vec3,
 	footPoint: Vec3,
-	target: KartProxy?,
-	aimPoint: Vec3,
-	desiredSpeed: number,
+	move: Vec3,
 	dt: number,
 	distToTarget: number,
-	withinHeightBand: boolean
+	fastPing: boolean
 )
 	local cfg = ItemTuning.rubberBall
-	local seed = if Math3D.lenSq(entry.vel) > 1e-8 then entry.vel else { x = 0, y = 0, z = 1 }
-	local cur = tangentDir(seed, up, nil) or tangentDir({ x = 0, y = 0, z = 1 }, up, nil) or { x = 1, y = 0, z = 0 }
-	local des = tangentDir(Math3D.sub(aimPoint, entry.pos), up, cur) :: Vec3
-	local sinA = Math3D.dot(up, Math3D.cross(cur, des))
-	local cosA = Math3D.dot(cur, des)
-	local ang = math.clamp(math.atan2(sinA, cosA), -cfg.TARGET_MAX_ANGLE_RAD * dt, cfg.TARGET_MAX_ANGLE_RAD * dt)
-	local dir = Math3D.add(Math3D.scale(cur, math.cos(ang)), Math3D.scale(Math3D.cross(up, cur), math.sin(ang)))
-	dir = Math3D.normalize(dir, cur)
-
+	local tangentMove = Math3D.sub(move, Math3D.scale(up, Math3D.dot(move, up)))
 	local prevHeight = math.max(0.0, Math3D.dot(Math3D.sub(entry.pos, footPoint), up))
-	local nextFoot = Math3D.add(footPoint, Math3D.scale(dir, desiredSpeed * dt))
+	local nextFoot = Math3D.add(footPoint, tangentMove)
 	local closeToGround = 2.0 * prevHeight < entry.currentMaxHeight
 	local verticalOffset = if closeToGround then 4.0 else 2.0
 
@@ -1082,16 +1217,45 @@ local function stepRubberBallOnSurface(
 		end
 	end
 
-	local height =
-		rubberBallBounceHeight(entry, cfg, dt, 0.0, ceilingH, prevHeight, target, distToTarget, withinHeightBand)
+	local height = rubberBallBounceHeight(entry, ball, dt, 0.0, ceilingH, prevHeight, distToTarget, fastPing)
 	entry.pos = Math3D.add(newFoot, Math3D.scale(newUp, height))
-	entry.vel = Math3D.scale(tangentDir(dir, newUp, dir) :: Vec3, desiredSpeed)
+	local heading = tangentDir(tangentMove, newUp, nil)
+	if heading ~= nil then
+		entry.vel = Math3D.scale(heading, entry.speedScalar)
+	end
 	entry.gravUp = if newUp.y > cfg.SURFACE_TILT_MAX_COS then nil else newUp
 	entry.trackedGroundY = newFoot.y
 end
 
--- Ported from RubberBall::updateAndDelete / updateHeight / getTunnelHeight / updateDistanceToTarget
--- (src/items/rubber_ball.cpp:L415-L492, L695-L768, L794-L810; src/tracks/terrain_info.cpp:L99-L107).
+-- updateWeightedSpeed (rubber_ball.cpp:L543-L593): the target's top speed plus an offset that grows with the distance,
+-- approached at no more than the full offset range per 5 s.
+local function updateRubberBallSpeed(entry: FlyableEntry, target: KartProxy, distToTarget: number, dt: number)
+	local cfg = ItemTuning.rubberBall
+	if entry.deleteTicks >= 10 then
+		return -- no target: keep the current speed
+	end
+	local weight = math.clamp(
+		(cfg.MAX_OFFSET_DISTANCE - distToTarget) / (cfg.MAX_OFFSET_DISTANCE - cfg.MIN_OFFSET_DISTANCE),
+		0.0,
+		1.0
+	)
+	local wanted = target.baseMaxSpeed + weight * cfg.MIN_SPEED_OFFSET + (1.0 - weight) * cfg.MAX_SPEED_OFFSET
+	local maxChange = (cfg.MAX_SPEED_OFFSET - cfg.MIN_SPEED_OFFSET) * dt / cfg.SPEED_CHANGE_SEC
+	entry.speedScalar += math.clamp(wanted - entry.speedScalar, -maxChange, maxChange)
+end
+
+-- Can the ball fly straight at its target, or is a wall in between?
+local function hasClearFlight(worldQuery: any?, from: Vec3, to: Vec3): boolean
+	if worldQuery == nil or type(worldQuery.raycast) ~= "function" then
+		return true
+	end
+	local diff = Math3D.sub(to, from)
+	local dist = Math3D.len(diff)
+	return dist < 1e-3 or raycastSolid(worldQuery, from, Math3D.scale(diff, 1.0 / dist), dist, nil, nil, nil) == nil
+end
+
+-- Ported from RubberBall::updateAndDelete / updateDistanceToTarget / moveTowardsTarget / updateHeight / getTunnelHeight
+-- (src/items/rubber_ball.cpp:L415-L541, L695-L768, L782-L850; src/tracks/terrain_info.cpp:L99-L107).
 local function stepRubberBall(
 	entry: FlyableEntry,
 	karts: { KartProxy },
@@ -1100,90 +1264,97 @@ local function stepRubberBall(
 	drivelineCenters: { DrivelinePoint }?
 )
 	local cfg = ItemTuning.rubberBall
+	local ball = entry.ball or RubberBallPath.create()
+	entry.ball = ball
+	entry.ballReachedTarget = nil
 	local target = retargetRubberBall(entry, karts)
-	local distToTarget = if target ~= nil then Math3D.len(Math3D.sub(target.pos, entry.pos)) else 0.0
-	local heightDiff = if target ~= nil then math.abs(target.pos.y - entry.pos.y) else math.huge
+	local up = entry.gravUp or RB_WORLD_UP
+	local toTarget = if target ~= nil then Math3D.sub(target.pos, entry.pos) else { x = 0, y = 0, z = 0 }
+	local heightDiff = math.abs(Math3D.dot(toTarget, up))
+	local flatDiff = Math3D.sub(toTarget, Math3D.scale(up, Math3D.dot(toTarget, up)))
+	local flatDist = Math3D.len(flatDiff)
 
-	-- Dynamic catch-up speed scaling with target distance (rubber_ball.cpp:L555-L580)
-	local baseMax = if target ~= nil then target.baseMaxSpeed else 25.0
-	local weight = math.clamp(
-		(cfg.MAX_OFFSET_DISTANCE - distToTarget) / (cfg.MAX_OFFSET_DISTANCE - cfg.MIN_OFFSET_DISTANCE),
-		0.0,
-		1.0
-	)
-	local offset = weight * cfg.MIN_SPEED_OFFSET + (1.0 - weight) * cfg.MAX_SPEED_OFFSET
-	local desiredSpeed = baseMax + offset
-	entry.speedScalar = desiredSpeed
-
-	-- Advance driveline index regardless of homing mode so quadFloorY stays on the active track deck
-	if drivelineCenters ~= nil and #drivelineCenters > 0 then
-		local nCenters = #drivelineCenters
-		local currIdx = ((entry.drivelineIdx - 1) % nCenters) + 1
-		local nextIdx = (currIdx % nCenters) + 1
-		local wp = drivelineCenters[currIdx]
-		local wpNext = drivelineCenters[nextIdx]
-		local dxWp = wp.x - entry.pos.x
-		local dzWp = wp.z - entry.pos.z
-		local segX = wpNext.x - wp.x
-		local segZ = wpNext.z - wp.z
-		local passedPlane = ((entry.pos.x - wp.x) * segX + (entry.pos.z - wp.z) * segZ) > 0.0
-		if (dxWp * dxWp + dzWp * dzWp) < (18.0 * 18.0) or passedPlane then
-			entry.drivelineIdx = nextIdx
-		elseif (dxWp * dxWp + dzWp * dzWp) > (45.0 * 45.0) then
-			entry.drivelineIdx = findNearestDrivelineIdx(entry.pos, drivelineCenters)
+	-- updateDistanceToTarget: distances are measured along the driveline, so a target just behind the ball is almost a
+	-- whole lap ahead of it. Without a driveline (arenas) the ball always flies straight at its target.
+	local centers = if drivelineCenters ~= nil and #drivelineCenters >= 2 then drivelineCenters else nil
+	local distToTarget = flatDist
+	local sector = 0
+	if centers ~= nil then
+		local foot = { x = entry.pos.x, y = entry.trackedGroundY, z = entry.pos.z }
+		sector = RubberBallPath.sector(centers, foot, (entry.drivelineIdx - 2) % #centers + 1)
+		entry.drivelineIdx = sector % #centers + 1
+		if target ~= nil then
+			local targetSector = RubberBallPath.sector(centers, target.pos, nil)
+			distToTarget = RubberBallPath.distanceAhead(
+				centers,
+				RubberBallPath.distanceAlong(centers, sector, entry.pos),
+				RubberBallPath.distanceAlong(centers, targetSector, target.pos)
+			)
+		end
+	end
+	local withinHeightBand = target ~= nil and heightDiff < cfg.MAX_HEIGHT_DIFFERENCE
+	local fastPing = withinHeightBand and distToTarget < cfg.FAST_PING_DISTANCE
+	local wasAiming = ball.aiming
+	ball.aiming = target ~= nil
+		and (centers == nil or (withinHeightBand and distToTarget < cfg.TARGET_DISTANCE))
+		and (
+			flatDist < target.length
+			or hasClearFlight(
+				worldQuery,
+				Math3D.add(entry.pos, Math3D.scale(up, 0.5)),
+				Math3D.add(target.pos, Math3D.scale(up, 0.8))
+			)
+		)
+	if centers ~= nil and not ball.aiming then
+		if wasAiming and distToTarget > cfg.LOST_TARGET_LAP_FRACTION * RubberBallPath.lapLength(centers) then
+			-- The target braked or turned and let the ball pass: it flies on and is gone after DELETE_TIME_SEC.
+			if entry.deleteTicks < 0 then
+				entry.deleteTicks = FixedStep.timeToTicks(cfg.DELETE_TIME_SEC)
+			end
+		end
+		if wasAiming or ball.i2 < 1 or ball.i2 > #centers or ball.i3 < 1 or ball.i3 > #centers then
+			RubberBallPath.start(ball, centers, Math3D.sub(entry.pos, Math3D.scale(entry.vel, dt)), entry.pos, sector)
 		end
 	end
 
-	-- Gate direct homing & fast-ping by MAX_HEIGHT_DIFFERENCE (rubber_ball.cpp:L794-L810)
-	local withinHeightBand = heightDiff < cfg.MAX_HEIGHT_DIFFERENCE
-	local aimingAtTarget = target ~= nil and distToTarget < cfg.TARGET_DISTANCE and withinHeightBand
-	local aimPoint: Vec3
-	if aimingAtTarget or drivelineCenters == nil or #drivelineCenters == 0 then
-		aimPoint = if target ~= nil then target.pos else Math3D.add(entry.pos, entry.vel)
+	if target ~= nil then
+		updateRubberBallSpeed(entry, target, distToTarget, dt)
+	end
+	local stepLength = entry.speedScalar * dt
+
+	-- moveTowardsTarget / interpolate
+	local move: Vec3
+	local curvePoint: Vec3? = nil
+	if ball.aiming and target ~= nil then
+		entry.ballReachedTarget = flatDist < target.length
+		move = if flatDist > 1e-4
+			then Math3D.scale(flatDiff, math.min(stepLength, flatDist) / flatDist)
+			else { x = 0, y = 0, z = 0 }
+	elseif centers ~= nil then
+		local point = RubberBallPath.advance(ball, centers, stepLength)
+		curvePoint = point
+		move = Math3D.sub(point, entry.pos)
 	else
-		local centers = drivelineCenters :: { DrivelinePoint }
-		local nCenters = #centers
-		local currIdx = ((entry.drivelineIdx - 1) % nCenters) + 1
-		local wp = centers[currIdx]
-		aimPoint = { x = wp.x, y = entry.pos.y, z = wp.z }
+		move = Math3D.scale(entry.vel, dt)
 	end
 
 	-- Banked road: switch to the surface-normal frame (rubber_ball.cpp:L413-L415, L446, L489, L519)
 	local surfUp, surfFoot = probeRubberBallSurface(entry, worldQuery)
 	if surfUp ~= nil and surfFoot ~= nil then
-		local tiltedAim = aimPoint
-		if not aimingAtTarget and drivelineCenters ~= nil and #drivelineCenters > 0 then
-			local centers = drivelineCenters :: { DrivelinePoint }
-			local wp = centers[((entry.drivelineIdx - 1) % #centers) + 1]
-			tiltedAim = { x = wp.x, y = if type(wp.y) == "number" then wp.y :: number else entry.pos.y, z = wp.z }
+		if curvePoint ~= nil then
+			move = Math3D.sub(curvePoint, surfFoot)
 		end
-		stepRubberBallOnSurface(
-			entry,
-			worldQuery,
-			surfUp,
-			surfFoot,
-			target,
-			tiltedAim,
-			desiredSpeed,
-			dt,
-			distToTarget,
-			withinHeightBand
-		)
+		stepRubberBallOnSurface(entry, ball, worldQuery, surfUp, surfFoot, move, dt, distToTarget, fastPing)
 		return
 	end
 
-	local flatCur = Math3D.normalize({ x = entry.vel.x, y = 0, z = entry.vel.z }, { x = 0, y = 0, z = 1 })
-	local flatDes = Math3D.normalize({ x = aimPoint.x - entry.pos.x, y = 0, z = aimPoint.z - entry.pos.z }, flatCur)
-	local curYaw = math.atan2(flatCur.x, flatCur.z)
-	local desYaw = math.atan2(flatDes.x, flatDes.z)
-	local dYaw = (desYaw - curYaw + math.pi) % (2.0 * math.pi) - math.pi
-	local maxTurn = cfg.TARGET_MAX_ANGLE_RAD * dt
-	local nextYaw = curYaw + math.clamp(dYaw, -maxTurn, maxTurn)
-
-	local velX = math.sin(nextYaw) * desiredSpeed
-	local velZ = math.cos(nextYaw) * desiredSpeed
-	local nextX = entry.pos.x + velX * dt
-	local nextZ = entry.pos.z + velZ * dt
+	local nextX = entry.pos.x + move.x
+	local nextZ = entry.pos.z + move.z
+	local flatMove = math.sqrt(move.x * move.x + move.z * move.z)
+	if flatMove > 1e-6 then
+		local k = entry.speedScalar / flatMove
+		entry.vel = { x = move.x * k, y = 0.0, z = move.z * k }
+	end
 
 	-- Sample destination column (nextX, nextZ) for tunnel ceiling and floor height
 	local quadFloorY = sampleDrivelineQuadY(drivelineCenters, entry.drivelineIdx, nextX, nextZ)
@@ -1260,10 +1431,8 @@ local function stepRubberBall(
 
 	entry.trackedGroundY = groundY
 
-	local nextY =
-		rubberBallBounceHeight(entry, cfg, dt, groundY, ceilingY, entry.pos.y, target, distToTarget, withinHeightBand)
+	local nextY = rubberBallBounceHeight(entry, ball, dt, groundY, ceilingY, entry.pos.y, distToTarget, fastPing)
 
-	entry.vel = { x = velX, y = 0.0, z = velZ }
 	entry.pos.x = nextX
 	entry.pos.z = nextZ
 	entry.pos.y = nextY
@@ -1461,6 +1630,34 @@ function Flyable.sweptPairContact(a: FlyableEntry, b: FlyableEntry, prevA: Vec3,
 	local sb = ItemTuning.flyableShapes[b.kind]
 	local p0 = Math3D.sub(prevB, prevA)
 	local p1 = Math3D.sub(b.pos, a.pos)
+
+	-- A basketball is hit anywhere between its top and the ground under it: it bounces up to 4 m, and an item that rolls
+	-- or flies through underneath has caught it (docs/divergences.md).
+	if (a.kind == "rubber_ball") ~= (b.kind == "rubber_ball") then
+		local ball, itemShape, sign = a, sb, 1.0
+		if b.kind == "rubber_ball" then
+			ball, itemShape, sign = b, sa, -1.0
+		end
+		local ballUp = ball.gravUp or RB_WORLD_UP
+		local halfDrop = 0.5
+			* math.clamp(
+				(ball.pos.y - ball.trackedGroundY) / math.max(ballUp.y, 0.2),
+				0.0,
+				ItemTuning.rubberBall.MAX_HEIGHT + ball.radius
+			)
+		local toFrame = Math3D.quatConjugate(Math3D.quatShortestArc(RB_WORLD_UP, ballUp))
+		local function relative(p: Vec3): Vec3
+			local q = Math3D.quatRotateVec(toFrame, Math3D.scale(p, sign))
+			return { x = q.x, y = q.y + halfDrop, z = q.z }
+		end
+		local r = ItemTuning.flyableShapes.rubber_ball.radius
+		return Flyable.segmentIntersectsExpandedOBB(
+			relative(p0),
+			relative(p1),
+			{ x = r, y = r + halfDrop, z = r },
+			math.max(itemShape.radius, itemShape.halfHeight)
+		)
+	end
 
 	if sa.shape == "sphere" and sb.shape == "sphere" then
 		local radius = sa.radius + sb.radius
@@ -1720,6 +1917,7 @@ function Flyable.step(
 	objects: { ObjectProxy }?
 )
 	local ticksNow = worldTicks or 0
+	world.drivelineCenters = drivelineCenters
 	local prevPosById: { [number]: Vec3 } = {}
 	activeObjects = objects
 
@@ -1747,6 +1945,7 @@ function Flyable.step(
 			entry.deleteTicks -= 1
 			if entry.deleteTicks <= 0 then
 				entry.hasHitSomething = true
+				triggerExplosionHit(entry, nil, karts, true, ticksNow) -- hit(NULL), rubber_ball.cpp:L375-L388
 				emitDestroyEffect(world, entry, defaultHitSfx(entry.kind))
 				table.remove(world.entries, i)
 				continue
@@ -1772,8 +1971,24 @@ function Flyable.step(
 				local fwdDir = Math3D.normalize(entry.vel, { x = 0, y = 0, z = 1 })
 				local closest, distSq =
 					Flyable.getClosestKart(entry.pos, fwdDir, entry.ownerId, karts, false, false, bCfg.MAX_DISTANCE)
-				if closest ~= nil and distSq < (bCfg.MAX_DISTANCE * bCfg.MAX_DISTANCE) then
-					local toTarget = Math3D.sub(closest.pos, entry.pos)
+				local kartDist = if closest ~= nil then math.sqrt(distSq) else math.huge
+				local ball = nearestBasketball(
+					world,
+					entry.ownerId,
+					entry.ownerTeam,
+					entry.pos,
+					fwdDir,
+					math.min(bCfg.MAX_DISTANCE, kartDist),
+					math.cos(bCfg.MAX_ATTRACTION_ANGLE_RAD)
+				)
+				local attractor: Vec3? = nil
+				if ball ~= nil then
+					attractor = { x = ball.pos.x, y = entry.pos.y, z = ball.pos.z }
+				elseif closest ~= nil and kartDist < bCfg.MAX_DISTANCE then
+					attractor = closest.pos
+				end
+				if attractor ~= nil then
+					local toTarget = Math3D.sub(attractor, entry.pos)
 					local dir = Math3D.normalize(toTarget, fwdDir)
 					local cosA = math.clamp(Math3D.dot(fwdDir, dir), -1.0, 1.0)
 					if math.acos(cosA) < bCfg.MAX_ATTRACTION_ANGLE_RAD then
@@ -1895,6 +2110,10 @@ function Flyable.step(
 
 			local hitKart, tHit =
 				Flyable.segmentIntersectsExpandedOBB(p0, p1, { x = kHalfX, y = kHalfY, z = kHalfZ }, a.radius)
+			if not hitKart and a.ballReachedTarget == true and k.id == a.targetKartId then
+				-- moveTowardsTarget: within a kart length of the target it explodes, whatever its height
+				hitKart, tHit = true, 1.0
+			end
 			if hitKart then
 				table.insert(contacts, {
 					tHit = tHit,
@@ -2027,6 +2246,7 @@ function Flyable.captureSnapshot(world: FlyableWorldState): FlyableSnapshot
 			bouncePhaseSec = e.bouncePhaseSec,
 			trackedGroundY = e.trackedGroundY,
 			currentMaxHeight = e.currentMaxHeight,
+			ball = if e.ball ~= nil then RubberBallPath.clone(e.ball) else nil,
 			bandState = e.bandState,
 			bandTargetKartId = e.bandTargetKartId,
 			bandAnchorPos = { e.bandAnchorPos.x, e.bandAnchorPos.y, e.bandAnchorPos.z },
@@ -2068,6 +2288,7 @@ function Flyable.applySnapshot(world: FlyableWorldState, snap: FlyableSnapshot)
 			bouncePhaseSec = n.bouncePhaseSec,
 			trackedGroundY = n.trackedGroundY or n.pos[2],
 			currentMaxHeight = n.currentMaxHeight or ItemTuning.rubberBall.MAX_HEIGHT,
+			ball = if n.ball ~= nil then RubberBallPath.clone(n.ball) else nil,
 			bandState = n.bandState,
 			bandTargetKartId = n.bandTargetKartId,
 			bandAnchorPos = { x = n.bandAnchorPos[1], y = n.bandAnchorPos[2], z = n.bandAnchorPos[3] },
