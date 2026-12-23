@@ -65,6 +65,51 @@ def split_by_triangle_limit(sub: RbxSubmeshGeom, max_triangles: int) -> list[Rbx
     return [_take_triangles(sub, ids) for ids in cut(list(range(total)))]
 
 
+# Tints closer than this (largest channel difference, sRGB bytes) share a group.
+TINT_MERGE_DISTANCE = 24
+
+
+def split_by_tint(sub: RbxSubmeshGeom, max_groups: int = 6) -> list[tuple[tuple[int, int, int], RbxSubmeshGeom]]:
+    """Triangles grouped by vertex colour -> [(mean sRGB tint, piece)], the largest group first.
+
+    For cutouts: a SurfaceAppearance ignores the colours in the mesh but multiplies its texture by one ``Color``, so a
+    palm whose fronds are painted in several greens becomes one part per green (engine limit, docs/divergences.md)."""
+    if sub.colors is None:
+        return [((255, 255, 255), sub)]
+    idx, col = sub.indices_rbx, sub.colors
+    means = [
+        tuple(sum(col[idx[3 * t + k]][c] for k in range(3)) / 3.0 for c in range(3)) for t in range(triangle_count(sub))
+    ]
+    groups: list[tuple[list[float], list[int]]] = []  # (running mean, triangles)
+
+    def distance(a: Sequence[float], b: Sequence[float]) -> float:
+        return max(abs(a[c] - b[c]) for c in range(3))
+
+    for t, m in enumerate(means):
+        best = min(groups, key=lambda g: distance(g[0], m), default=None)
+        if best is None or distance(best[0], m) > TINT_MERGE_DISTANCE:
+            groups.append((list(m), [t]))
+            continue
+        n = len(best[1])
+        for c in range(3):
+            best[0][c] = (best[0][c] * n + m[c]) / (n + 1)
+        best[1].append(t)
+    while len(groups) > max_groups:
+        small = min(groups, key=lambda g: len(g[1]))
+        groups.remove(small)
+        near = min(groups, key=lambda g: distance(g[0], small[0]))
+        a, b = len(near[1]), len(small[1])
+        for c in range(3):
+            near[0][c] = (near[0][c] * a + small[0][c] * b) / (a + b)
+        near[1].extend(small[1])
+    groups.sort(key=lambda g: -len(g[1]))
+    out = []
+    for mean, ids in groups:
+        tint = tuple(int(round(v)) for v in mean)
+        out.append((tint, sub if len(groups) == 1 else _take_triangles(sub, sorted(ids))))
+    return out  # type: ignore[return-value]
+
+
 def _concat(subs: Sequence[RbxSubmeshGeom]) -> RbxSubmeshGeom:
     """One primitive from same-texture submeshes (skin rows must be present on all or none of them)."""
     if len(subs) == 1:

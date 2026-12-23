@@ -543,7 +543,7 @@ world-up height window, and lines a kart on the road clears only when it does no
 - **Upstream:** a track with `<sky-color>` and no `<sky-box>` clears the screen to that colour (`track.cpp:L2246`); a scene without `<sun>` is lit by ambient 120 and a white sun at (0, 10, 10) (`track.cpp:L543-L547`); untextured meshes are drawn in their vertex colours.
 - **Port:** Roblox has no clear colour, so the converter uploads a generated one-colour image (`skycolor_cc0.png`) as all six sky faces and `TrackEnvironment` empties the Atmosphere so it stays that colour. An add-on published without that image gets the colour through Atmosphere haze instead, which only approximates it. Vertex colours travel in the glb (`COLOR_0`) on a white SmoothPlastic MeshPart. `valles-marineris` also drops the add-on bright-sun exposure trim, which only dulled its sky. It has no `materials.xml`, so nothing in it glows.
 - **Cause:** engine limit (no clear colour).
-- **Not covered:** vertex colours are kept for untextured add-on meshes only; textured add-on meshes still ignore their vertex tint.
+- **Textured meshes** keep their vertex tint too since 2026-12-22 ("Add-on material gaps").
 
 ## Weather particles (2026-12-13)
 
@@ -862,3 +862,13 @@ Karts dropping next to a wall, or down either tube of `pipe-arena`, could freeze
 | **Basketball: constant speed along its curve** (`RubberBallPath.advance`) | The curve parameter advances by speed / chord length (`rubber_ball.cpp:L595-L645`), so the ball surges and slows within every section. | **Port choice** | It advances by true arc length. |
 | **Basketball: a wall between it and the leader** (`stepRubberBall`) | Within 15 m it flies straight at the leader, is pushed back by walls, and explodes after four wall contacts in a row (`checkTunneling`). | **Port choice** | It keeps to the driveline until the way is clear, so it neither passes through a wall nor hangs on one. |
 | **Basketball: delete timer not restarted** | Losing the target again restarts the 5 s. | **Port choice** | It runs once, so a driver who keeps dodging is not followed for longer. |
+
+## Add-on material gaps (2026-12-22)
+
+| Divergence | Upstream | Cause | What OpenKart does |
+|---|---|---|---|
+| **Vertex colours on textured add-on meshes** (`track_emit.textured_vertex_tint`) | `sp_solid.frag`, `sp_alpha_test.frag` and `sp_transparent.frag` multiply the texture by the vertex colour in linear light. | **As upstream** | The colours stay in the mesh and Roblox multiplies them with `TextureID`. The bytes are re-encoded (`linear_tint_to_srgb`) because Roblox reads them as sRGB. Built-in tracks are unchanged. |
+| **Tinted cutouts** (`mesh_split.split_by_tint`) | As above, per vertex. | **Engine limit** (a `SurfaceAppearance` ignores vertex colours; checked in Studio) | Triangles are grouped into at most six tints, one part each, tinted with `SurfaceAppearance.Color`. |
+| **Wind weights are not a tint** (`UNTINTED_SHADERS`, `is_grey_paint`) | The `grass` shader reads the red vertex channel as wind strength; `decal`, `displace` and `roadBlending` ignore vertex colours. A map that redraws stock grass as `alphatest` gets black leaves in STK. | **Port choice** | Those shaders are never tinted, nor are stock foliage textures under another shader, nor cutouts painted only in greys. |
+| **`mask=` from the game's own textures** (`merge_mask_textures`) | STK 1.5 looks for the mask beside the texture only, so a map from before 0.8.1 that relies on the stock mask draws solid cards. | **Requested** (`old-zen-garden-0-8-x`) | A missing mask is taken from `stk-assets/textures` when `licenses.txt` names it. Colour and mask are merged into one PNG. |
+| **Old `alpha` / `transparency` / `additive` flags** (`legacy_compositing`) | `material.cpp:L206-L237` still honours them when a material has no `shader`. | **As upstream** | They count as `compositing="blend"` / `"test"` / `"blend"`. |

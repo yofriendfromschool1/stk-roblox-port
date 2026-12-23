@@ -19,6 +19,9 @@ function AddonAppearance.apply(mesh: any, plan: AddonVisualPlan.Plan, preBaked: 
 	end
 	if plan.imageUrl ~= "" then
 		mesh.TextureID = plan.imageUrl
+		if plan.vertexColors then
+			mesh.Color = Color3.new(1, 1, 1) -- the mesh's own colours multiply the texture, unchanged
+		end
 		return true
 	end
 	local flat = plan.flat

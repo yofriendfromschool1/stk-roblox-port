@@ -193,7 +193,7 @@ end)
 local function applyTrackAppearance(mesh: MeshPart, plan: AddonVisualPlan.Plan, preBaked: Instance?): boolean
 	mesh.Material = if plan.glow
 		then Enum.Material.Neon
-		elseif plan.vertexColors then Enum.Material.SmoothPlastic
+		elseif plan.vertexColors and plan.imageUrl == "" then Enum.Material.SmoothPlastic
 		else Enum.Material.Concrete
 	return AddonAppearance.apply(mesh, plan, preBaked)
 end

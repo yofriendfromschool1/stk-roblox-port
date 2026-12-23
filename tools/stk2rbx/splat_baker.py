@@ -11,11 +11,13 @@ import hashlib
 import math
 import struct
 import subprocess
+import sys
 import tempfile
 import zlib
 from pathlib import Path
 from typing import Optional, Sequence
 
+from .jpeg_reader import decode_jpeg_rgba
 from .kart_emit import SpmSubmeshGeom
 from .substitute_textures import write_png
 
@@ -137,6 +139,8 @@ def decode_image_rgba(path: Path) -> ImageBuffer:
         parsed = _decode_png_pure(raw)
         if parsed is not None:
             return parsed
+    if sys.platform != "win32":  # the add-on publisher runs on Linux, with the standard library only
+        return ImageBuffer(*decode_jpeg_rgba(raw))
     with tempfile.NamedTemporaryFile(suffix=".rgba", delete=False) as tmp:
         tmp_path = Path(tmp.name)
     try:

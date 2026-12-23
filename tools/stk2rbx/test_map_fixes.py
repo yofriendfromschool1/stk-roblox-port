@@ -101,12 +101,11 @@ class MapFixesTests(unittest.TestCase):
             self.assertEqual(len(sb7), 2)
             self.assertEqual(len(sb8), 2)
 
-        # Icy-downhill balloon chromatic vertex colors (submesh 12 yes, pastel wood submesh 18 no)
+        # Icy-downhill balloon: its paint multiplies its texture (submesh 12), as every painted textured mesh does
         d3 = REPO_ROOT / "build" / "wave8_preview" / "icy-downhill" / "x" / "icy-downhill_track.spm"
         if d3.is_file():
             spm = read_spm_mesh(d3)
-            self.assertTrue(track_emit._has_chromatic_vcolors(spm.submeshes[12]))
-            self.assertFalse(track_emit._has_chromatic_vcolors(spm.submeshes[18]))
+            self.assertIsNotNone(track_emit.textured_vertex_tint(spm.submeshes[12]))
 
         # All 10 maps are present in the ledger (either still queued for republish or already published).
         ledger = json.loads((REPO_ROOT / "assets" / "addons_ledger.json").read_text(encoding="utf-8"))

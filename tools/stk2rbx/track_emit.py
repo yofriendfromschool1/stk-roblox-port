@@ -27,7 +27,7 @@ from .kart_emit import (
     rebuild_opposed_normals,
     write_glb_scene,
 )
-from .mesh_split import split_by_triangle_limit
+from .mesh_split import split_by_triangle_limit, split_by_tint
 from .mesh_inspect import ROBLOX_MAX_PART_SIZE_STUDS
 from .mesh_tiling import TILE_MAX_STUDS, split_by_transparency, tile_oversized_submesh
 from .open_cloud_upload import upload_glb_model
@@ -1036,26 +1036,34 @@ def _uniform_vcolor_tint(sub: SpmSubmeshGeom) -> Optional[list[int]]:
     return [avg_r, avg_g, avg_b]
 
 
-def _has_chromatic_vcolors(sub: SpmSubmeshGeom) -> bool:
-    """True when a submesh carries multi-hue saturated vertex paint (e.g. icy-downhill's hot air balloon)."""
-    vcols = sub.vcolors_srgb
-    if not vcols:
-        return False
-    sat_count = 0
-    hue_buckets: set[int] = set()
-    for r, g, b in vcols:
-        mx = max(r, g, b)
-        mn = min(r, g, b)
-        chroma = mx - mn
-        if chroma >= 150:
-            sat_count += 1
-            if r >= g and r >= b:
-                hue_buckets.add(0 if g < b + 50 else 1)  # red vs orange/yellow
-            elif g >= r and g >= b:
-                hue_buckets.add(2)
-            else:
-                hue_buckets.add(3)
-    return sat_count >= max(1, int(0.2 * len(vcols))) and len(hue_buckets) >= 2
+# Leaves painted only in greys carry wind weights for the `grass` shader, whatever shader the map gives them now.
+GREY_PAINT_CHROMA = 16
+
+
+def is_grey_paint(sub: SpmSubmeshGeom) -> bool:
+    return all(max(c) - min(c) <= GREY_PAINT_CHROMA for c in sub.vcolors_srgb or [])
+
+
+# A vertex colour this close to white leaves the texture as it is.
+VCOLOR_WHITE_TOLERANCE = 12
+
+
+def linear_tint_to_srgb(rgb: Sequence[float]) -> tuple[int, int, int]:
+    """STK multiplies the (linear) texture colour by the raw vertex colour byte / 255 (sp_solid.frag, sp_alpha_test.frag,
+    sp_transparent.frag); Roblox reads vertex colours and SurfaceAppearance.Color as sRGB, so the byte is re-encoded."""
+    from .splat_baker import _linear_to_srgb_byte
+
+    return tuple(_linear_to_srgb_byte(c / 255.0) for c in rgb)  # type: ignore[return-value]
+
+
+def textured_vertex_tint(sub: SpmSubmeshGeom) -> Optional[list[tuple[int, int, int]]]:
+    """Per-vertex sRGB tint of a textured submesh; None when its paint is (nearly) white everywhere."""
+    if not sub.texture_1 or not sub.vcolors_srgb:
+        return None
+    if min(min(c) for c in sub.vcolors_srgb) >= 255 - VCOLOR_WHITE_TOLERANCE:
+        return None
+    encoded = {c: linear_tint_to_srgb(c) for c in set(sub.vcolors_srgb)}
+    return [encoded[c] for c in sub.vcolors_srgb]
 
 
 def _find_tex_in_dirs(name: str, search_dirs: Sequence[Path]) -> Optional[Path]:
@@ -1087,6 +1095,8 @@ def _export_spm_submeshes(
     keep_vertex_colors: bool = False,
     repair_normals: Optional[list[str]] = None,
     placed_scale: float = 0.0,
+    is_cutout: Optional[Callable[[str], bool]] = None,
+    takes_tint: Optional[Callable[[str], bool]] = None,
 ) -> list[dict[str, Any]]:
     """``placed_scale`` (add-on placed models) is the largest instance scale: a mesh is tiled only when a placed copy
     would exceed the BasePart size cap."""
@@ -1142,27 +1152,43 @@ def _export_spm_submeshes(
         tint_rgb = _uniform_vcolor_tint(sub) if baked_tex is None and uniform_rgb is None else None
         sub_rbx = convert_submesh_to_rbx(baked_sub)
         sub_rbx = rebuild_opposed_normals(sub_rbx, repair_normals, max_opposed_ratio=0.15)
-        chromatic = keep_vertex_colors and _has_chromatic_vcolors(sub)
-        if gradient or chromatic:
+        wants_tint = keep_vertex_colors and baked_tex is None and (takes_tint is None or takes_tint(sub.texture_1))
+        tints = textured_vertex_tint(sub) if wants_tint else None
+        if gradient:
             sub_rbx = dataclasses.replace(sub_rbx, colors=list(sub.vcolors_srgb or []))
+        elif tints is not None:
+            sub_rbx = dataclasses.replace(sub_rbx, colors=tints)
 
         rows = alpha_rows(baked_tex or sub.texture_1) if alpha_rows is not None and sub_rbx.uv1 else None
         pieces = split_by_transparency(sub_rbx, rows) if rows is not None else [("", False, sub_rbx)]
+        cutout = tints is not None and is_cutout is not None and is_cutout(sub.texture_1)
+        if cutout and is_grey_paint(sub):
+            tints, cutout = None, False
+            pieces = [(name, flag, dataclasses.replace(piece, colors=None)) for name, flag, piece in pieces]
+        tinted: list[tuple[str, bool, Optional[tuple[int, int, int]], RbxSubmeshGeom]] = []
+        for cut_suffix, opaque_uvs, piece in pieces:
+            if cutout and not opaque_uvs:
+                groups = split_by_tint(piece)
+                for n, (tint, group) in enumerate(groups, 1):
+                    name = cut_suffix + (f"_c{n}" if len(groups) > 1 else "")
+                    tinted.append((name, opaque_uvs, tint, dataclasses.replace(group, colors=None)))
+            else:
+                tinted.append((cut_suffix, opaque_uvs, None, piece))
         tiles = [
-            (cut_suffix, opaque_uvs, cell, tile, len(cells) > 1)
-            for cut_suffix, opaque_uvs, piece in pieces
+            (cut_suffix, opaque_uvs, tint, cell, tile, len(cells) > 1)
+            for cut_suffix, opaque_uvs, tint, piece in tinted
             for cells in [tiles_of(piece)]
             for cell, tile in cells
         ]
-        parts: list[tuple[str, bool, int, bool, RbxSubmeshGeom]] = []
-        for cut_suffix, opaque_uvs, cell, tile, tiled in tiles:
+        parts: list[tuple[str, bool, Optional[tuple[int, int, int]], int, bool, RbxSubmeshGeom]] = []
+        for cut_suffix, opaque_uvs, tint, cell, tile, tiled in tiles:
             tile_suffix = cut_suffix + (f"_t{cell[0]}_{cell[1]}_{cell[2]}" if tiled else "")
             chunks = split_by_triangle_limit(tile, max_triangles) if max_triangles is not None else [tile]
             for n, chunk in enumerate(chunks, 1):
                 # chunk 0 = not split (no suffix): names, and so uploaded glbs, stay as before
                 number = n if len(chunks) > 1 else 0
-                parts.append((tile_suffix + (f"_p{number}" if number else ""), opaque_uvs, number, tiled, chunk))
-        for tile_suffix, opaque_uvs, chunk_number, was_tiled, tile_rbx in parts:
+                parts.append((tile_suffix + (f"_p{number}" if number else ""), opaque_uvs, tint, number, tiled, chunk))
+        for tile_suffix, opaque_uvs, tint, chunk_number, was_tiled, tile_rbx in parts:
             tile_name = part_name + tile_suffix
             bmin = tile_rbx.bbox_min_studs
             bmax = tile_rbx.bbox_max_studs
@@ -1217,8 +1243,10 @@ def _export_spm_submeshes(
                 entry["vertex_color_rgb"] = uniform_rgb
             if gradient:
                 entry["vertex_colors"] = True  # painted into the glb (COLOR_0)
-            if _has_chromatic_vcolors(sub):
-                entry["chromatic_vcolors"] = True
+            if tint is not None:
+                entry["surface_tint"] = list(tint)  # SurfaceAppearance.Color of a cutout
+            elif tints is not None:
+                entry["textured_vertex_colors"] = True  # COLOR_0, multiplied with the texture
             if tint_rgb is not None:
                 entry["vertex_color_tint"] = tint_rgb
             results.append(entry)
@@ -1320,6 +1348,8 @@ def export_track_glbs(
     keep_vertex_colors: bool = False,
     repair_normals: Optional[list[str]] = None,
     tile_aux: bool = False,
+    is_cutout: Optional[Callable[[str], bool]] = None,
+    takes_tint: Optional[Callable[[str], bool]] = None,
 ) -> dict[str, Any]:
     """Export track `.spm` submeshes (+ placed models & library meshes) to centered `.glb` files.
 
@@ -1353,6 +1383,8 @@ def export_track_glbs(
         max_triangles=max_triangles,
         keep_vertex_colors=keep_vertex_colors,
         repair_normals=repair_normals,
+        is_cutout=is_cutout,
+        takes_tint=takes_tint,
     )
     # Keep already-uploaded glb file names (profile.glb_name_overrides) stable.
     for sp in sub_reports:
@@ -1389,6 +1421,8 @@ def export_track_glbs(
                     max_triangles=max_triangles,
                     keep_vertex_colors=keep_vertex_colors,
                     repair_normals=repair_normals,
+                    is_cutout=is_cutout,
+                    takes_tint=takes_tint,
                     placed_scale=_largest_placed_scale(scene.track_models, aux_spm) if tile_aux else 0.0,
                 )
                 for sp in parts:
@@ -1420,6 +1454,8 @@ def export_track_glbs(
                     max_triangles=max_triangles,
                     keep_vertex_colors=keep_vertex_colors,
                     repair_normals=repair_normals,
+                    is_cutout=is_cutout,
+                    takes_tint=takes_tint,
                 )
                 for sp in parts:
                     sp["library_name"] = lname

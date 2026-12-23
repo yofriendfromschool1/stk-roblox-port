@@ -113,3 +113,26 @@ Allowlisted 15 (201 -> 216): tracks `old-around-the-lighthouse`, `the-old-mine`,
 Held: `dirty-stunts`, `shipyard-tower`, `rhomboor`, `dale-tunnel` (stock textures relabelled CC-BY); `circle-of-destiny`, `adventure-track`, `green-canyon`, `fast-valley`, `dry-sand` (stock textures with no grant found); `las-dunas-stadium` (STK logos on about ten textures); `magic-cross` (no license for the track itself); `the-lost-subsea`, `nostalgia`, `old-star-track` (see-through surfaces come out solid or missing); `old-shifting-sands` (one check line, 77 % cut). Two converter gaps hold a map each: painted vertex colours are dropped on textured meshes (`cz45-hillside`) and `materials.xml` `mask=` is ignored (`old-zen-garden-0-8-x`).
 
 Check after publishing: possible shortcuts across open ground on `old-green-hill`, `old-around-the-lighthouse` and `old-blackhill-mansion`, the dark `the-old-mine`, and the bots on `lava-island_1` and `interplanetary-war` (no upstream navmesh).
+
+## Material gaps (2026-12-22): which live maps would change
+
+The converter now keeps vertex colours on textured meshes, merges `mask=` images and honours the old `alpha="Y"` flags
+(`docs/divergences.md` "Add-on material gaps"). Published bundles keep their old look until they are republished. All 125
+live maps were converted with the old and the new code and compared; no `republish` flag has been set.
+
+| Add-on | What changes |
+|---|---|
+| `old-around-the-lighthouse` | Red-striped lighthouse and brown piers instead of white ones |
+| `on-the-beach-x` | Teal sea bed instead of beige rock |
+| `the-island` | Palm leaves cut out instead of solid cards (the only live map with `mask=`) |
+| `months` | Red and white tyre walls |
+| `marine-remains` | The boat gets its wood colour |
+| `kart-corner` | Goals in their team colours |
+| `foggy-bridge`, `shifting-sands--timewarp-`, `metal-island-2` | The author's shading on cliffs, temples and sea |
+| `cave-x--redesign-`, `rv-cardboard-castle`, `shrooms-mine` | Visibly darker shading, as in STK; a matter of taste |
+
+`sand-playground` would gain a black patch around the buried car (painted by its author). `knock-knock-phantom` changes
+slightly. `stormy-pier` and `negative-land` have tinted parts but were too slow to render for the comparison. The other
+maps change by less than can be seen, or not at all. No live map uses the old `alpha="Y"` flags.
+
+Add-on karts do not go through this code. `default-cube-v2` and `icy` name a `mask=` texture the kart converter ignores.

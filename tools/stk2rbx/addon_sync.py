@@ -2169,6 +2169,25 @@ def matte_roughness_id() -> str:
 ALPHA_COMPOSITING = frozenset({"blend", "test", "additive", "coverage"})  # materials.xml compositing= values
 
 
+def _is_yes(value: Optional[str]) -> bool:
+    """XMLNode::get(bool): true / yes / 1 in any case (xml_node.cpp)."""
+    return (value or "").strip().lower() in ("true", "yes", "y", "1", "#t")
+
+
+def legacy_compositing(el: ET.Element) -> str:
+    """The `compositing` an old material's `additive` / `transparency` / `alpha` flags stand for ("" = none).
+
+    Material::Material still reads them when there is no `shader` (material.cpp:L206-L237); an explicit `compositing`
+    wins over them, and of the flags the last one read does. STK maps `additive="Y"` to alphablend too."""
+    if el.get("shader") is not None:
+        return ""
+    if _is_yes(el.get("alpha")):
+        return "blend"
+    if _is_yes(el.get("transparency")):
+        return "test"
+    return "blend" if _is_yes(el.get("additive")) else ""
+
+
 def load_material_meta(
     root: Path, assets_root: Optional[Path], library_names: Sequence[str] = ()
 ) -> dict[str, dict[str, Any]]:
@@ -2191,9 +2210,11 @@ def load_material_meta(
         for el in tree.iter("material"):
             entry = meta.setdefault(el.get("name", "").lower(), {})
             entry["shader"] = (el.get("shader") or entry.get("shader") or "solid").strip().lower()
-            comp = (el.get("compositing") or entry.get("compositing") or "").strip().lower()
+            comp = (el.get("compositing") or legacy_compositing(el) or entry.get("compositing") or "").strip().lower()
             if comp:
                 entry["compositing"] = comp
+            if (el.get("mask") or "").strip():
+                entry["mask"] = el.get("mask", "").strip()
             if el.get("backface-culling") is not None:
                 entry["backface_culling"] = el.get("backface-culling", "").strip().lower() in ("true", "1", "yes", "y")
             if el.find("zipper") is not None:
@@ -2344,11 +2365,93 @@ def alpha_prefix_rows(path: Path) -> Optional[list[list[int]]]:
     return rows or None
 
 
-def alpha_rows_lookup(root: Path, assets_root: Optional[Path]) -> Callable[[str], Optional[list[list[int]]]]:
+def is_translucent(mat: dict[str, Any], tex_file: Optional[Path]) -> bool:
+    """Does this material draw its texture's alpha? The shader / compositing decides (STK). A texture with NO <material>
+    entry that carries fully transparent pixels is also a cutout (divergences.md: STK would draw it opaque)."""
+    from .track_emit import ALPHA_SHADERS
+
+    translucent = str(mat.get("shader") or "solid") in ALPHA_SHADERS or str(mat.get("compositing") or "") in ALPHA_COMPOSITING
+    if not translucent and not mat and tex_file is not None and tex_file.suffix.lower() == ".png":
+        translucent = png_has_translucency(tex_file) is True
+    # Opaque JPEGs (e.g. bridge-on-the-sea sea2.jpg with shader="alphablend") have no alpha channel;
+    # marking AlphaMode=1 causes Roblox alpha-sort artifacts without visual benefit.
+    return translucent and not (tex_file is not None and tex_file.suffix.lower() in (".jpg", ".jpeg"))
+
+
+# Shaders whose fragment stage does not multiply by the vertex colour (data/shaders/sp_*.frag). `grass` reads its red
+# channel as how far the wind moves the vertex (sp_grass_pass.vert), so taking it for a tint would blacken the foliage.
+UNTINTED_SHADERS = frozenset({"grass", "decal", "displace", "roadblending", "additive"})
+
+
+def is_additive_fx(mat: dict[str, Any], tex_name: str) -> bool:
+    """Glows drawn as a faint Neon surface (Additive), never as a cutout."""
+    return str(mat.get("shader") or "") == "additive" or any(k in tex_name.lower() for k in ("beam", "electric", "arc"))
+
+
+def _granted_stock_file(assets_root: Optional[Path], name: str) -> Optional[Path]:
+    """textures/<name> of stk-assets, only when textures/licenses.txt names it."""
+    if assets_root is None:
+        return None
+    path, grants = assets_root / "textures" / name, assets_root / "textures" / "licenses.txt"
+    if not path.is_file() or not grants.is_file():
+        return None
+    listed = {line.strip() for line in grants.read_text(encoding="utf-8", errors="replace").splitlines()}
+    return path if name in listed else None
+
+
+MASKED_SUFFIX = "_masked.png"
+
+
+def merge_mask_textures(
+    root: Path, assets_root: Optional[Path], mats: dict[str, dict[str, Any]], base_ids: dict[str, str]
+) -> dict[str, str]:
+    """`mask="leaves_alpha.jpg"` keeps a texture's alpha in a second image, whose red channel STK copies into the alpha
+    channel (material.cpp:L1081-L1118). Roblox wants one PNG, so the two are merged into `<stem>_masked.png` in the
+    add-on's own folder. Returns lower-case texture name -> file to use instead.
+
+    A stock colour texture is never copied into an add-on: its merged version is used only if the built-in tracks uploaded
+    it. A map from before STK 0.8.1 ships its own colour texture but relies on the mask that came with the game, so a
+    missing mask is taken from stk-assets/textures when that file is licensed there (old-zen-garden-0-8-x's cherry
+    leaves; STK 1.5 itself no longer finds it and draws solid cards, docs/divergences.md)."""
+    from .splat_baker import decode_image_rgba
+    from .substitute_textures import write_png
+
+    out: dict[str, str] = {}
+    files = {f.name.lower(): f for f in root.iterdir() if f.is_file()}
+    for name, mat in mats.items():
+        if not mat.get("mask"):
+            continue
+        merged_name = Path(name).stem + MASKED_SUFFIX
+        color = files.get(name)
+        mask = files.get(str(mat["mask"]).lower()) or _granted_stock_file(assets_root, str(mat["mask"]))
+        if color is None:
+            if merged_name in base_ids:
+                out[name] = merged_name
+            continue
+        if mask is None:
+            continue  # STK warns and draws the texture opaque
+        target = root / merged_name
+        if not target.is_file():
+            c, m = decode_image_rgba(color), decode_image_rgba(mask)
+            columns = [4 * (x * m.width // c.width) for x in range(c.width)]
+            for y in range(c.height):
+                row = 4 * (y * m.height // c.height) * m.width
+                start = 4 * y * c.width
+                c.rgba[start + 3 : start + 4 * c.width : 4] = bytes(m.rgba[row + x] for x in columns)
+            px = c.rgba
+            write_png(target, c.width, c.height, list(zip(px[0::4], px[1::4], px[2::4], px[3::4])))
+        out[name] = merged_name
+    return out
+
+
+def alpha_rows_lookup(
+    root: Path, assets_root: Optional[Path], masked: Optional[dict[str, str]] = None
+) -> Callable[[str], Optional[list[list[int]]]]:
     """Texture name -> alpha_prefix_rows of the add-on's own or shared PNG, cached; None when opaque or unreadable."""
     cache: dict[str, Optional[list[list[int]]]] = {}
 
     def lookup(tex_name: str) -> Optional[list[list[int]]]:
+        tex_name = (masked or {}).get(tex_name.lower(), tex_name)
         if tex_name not in cache:
             dirs = [root] + ([assets_root / "textures"] if assets_root is not None else [])
             path = next((d / tex_name for d in dirs if tex_name and (d / tex_name).is_file()), None)
@@ -2411,6 +2514,7 @@ class VisualContext:
         self.base_ids = load_base_texture_ids(repo_root)
         self.mats = load_material_meta(root, assets_root, library_names)
         self.scroll = scroll or {"track": {}, "objects": {}}  # parse_animated_textures()
+        self.masked: dict[str, str] = {}  # merge_mask_textures()
         self.hidden: dict[str, str] = {}
         self.untextured: set[str] = set()
 
@@ -2449,20 +2553,13 @@ class VisualContext:
         if why:
             self.hidden[tex_name or sp["part_name"]] = why
             return False
-        from .track_emit import ALPHA_SHADERS, TRANSPARENT_SHADERS
+        from .track_emit import TRANSPARENT_SHADERS
 
+        tex_name = self.masked.get(tex_name.lower(), tex_name)
         shader = str(mat.get("shader") or "solid")
         compositing = str(mat.get("compositing") or "")
         tex_file = self.texture_path(tex_name)
-        # Alpha: the material's shader/compositing decides (STK). A texture with NO <material> entry that carries
-        # fully transparent pixels is also treated as a cutout (divergences.md: STK would draw it opaque).
-        translucent = shader in ALPHA_SHADERS or compositing in ALPHA_COMPOSITING
-        if not translucent and not mat and tex_file is not None and tex_file.suffix.lower() == ".png":
-            translucent = png_has_translucency(tex_file) is True
-        # Opaque JPEGs (e.g. bridge-on-the-sea sea2.jpg with shader="alphablend") have no alpha channel;
-        # marking AlphaMode=1 causes Roblox alpha-sort artifacts without visual benefit.
-        if translucent and tex_file is not None and tex_file.suffix.lower() in (".jpg", ".jpeg"):
-            translucent = False
+        translucent = is_translucent(mat, tex_file)
         see_through = shader in TRANSPARENT_SHADERS or compositing in ("blend", "additive")
         scroll = self.scroll["objects"].get(object_id, {}).get(tex_name.lower()) if object_id else None
         scroll = scroll or self.scroll["track"].get(tex_name.lower())
@@ -2494,10 +2591,10 @@ class VisualContext:
             attrs["Zipper"] = True  # AddonClient glows the pad (the stock gloss map "ziplight" has no Roblox slot)
         tex_lower = (tex_name or "").lower()
         is_emissive_tex = any(k in tex_lower for k in ("lava", "magma", "fire", "flame", "ember"))
-        is_additive_fx = (shader == "additive") or any(k in tex_lower for k in ("beam", "electric", "arc"))
-        if is_emissive_tex or is_additive_fx or sp.get("forcedbloom") or sp.get("glow") or mat.get("gloss_blue", 0) >= 100:
+        additive_fx = is_additive_fx(mat, tex_lower)
+        if is_emissive_tex or additive_fx or sp.get("forcedbloom") or sp.get("glow") or mat.get("gloss_blue", 0) >= 100:
             attrs["Emissive"] = True
-        if is_additive_fx:
+        if additive_fx:
             attrs["Additive"] = True
             attrs["SurfaceTransparency"] = 0.02
             attrs["AlphaMode"] = 0
@@ -2513,18 +2610,18 @@ class VisualContext:
             span = sp.get("uv_span")
             if span:
                 attrs["UvSpanU"], attrs["UvSpanV"] = float(span[0]), float(span[1])
-        if sp.get("chromatic_vcolors"):
-            attrs["VertexColors"] = True
-            attrs["FlatR"] = attrs["FlatG"] = attrs["FlatB"] = 255
-            bundled = False
-            base_id = ""
-        elif base_id:
+        if sp.get("textured_vertex_colors"):
+            attrs["VertexColors"] = True  # multiplied with the texture, as STK's shaders do
+        tint = sp.get("surface_tint")
+        if tint and translucent:
+            attrs["TintR"], attrs["TintG"], attrs["TintB"] = (int(c) for c in tint)
+        if base_id:
             attrs["TextureImageId"] = base_id
-        elif sp.get("vertex_colors"):
+        elif sp.get("vertex_colors") or (sp.get("textured_vertex_colors") and not bundled):
             attrs["VertexColors"] = True  # the mesh carries its own colours: white leaves them as painted
             attrs["FlatR"] = attrs["FlatG"] = attrs["FlatB"] = 255
         elif not bundled:
-            rgb = sp.get("vertex_color_rgb") or FLAT_FALLBACK_RGB
+            rgb = sp.get("vertex_color_rgb") or tint or FLAT_FALLBACK_RGB
             attrs["FlatR"], attrs["FlatG"], attrs["FlatB"] = (int(c) for c in rgb)
             if tex_name:
                 self.untextured.add(tex_name)
@@ -2842,12 +2939,34 @@ def _convert_track(
     profile = get_profile(root.name)
     res.warnings.extend(rebuild_bundled_libraries(root, assets_arg))
     res.warnings.extend(prune_absent_props(root, assets_arg))
+    # Before the export: whether a texture is a cutout decides how its vertex colours can be kept.
+    scene_libraries = sorted({el.get("name", "") for el in ET.parse(root / "scene.xml").iter("library")} - {""})
+    mats = load_material_meta(root, assets_arg, scene_libraries)
+    masked = merge_mask_textures(root, assets_arg, mats, load_base_texture_ids(repo_root))
+
+    def is_cutout(tex_name: str) -> bool:
+        file_name = masked.get(tex_name.lower(), tex_name)
+        dirs = [root] + ([assets_arg / "textures"] if assets_arg is not None else [])
+        found = next((d / file_name for d in dirs if file_name and (d / file_name).is_file()), None)
+        mat = mats.get(tex_name.lower(), {})
+        return is_translucent(mat, found) and not is_additive_fx(mat, tex_name)
+
+    # A stock foliage texture is `grass` in the game's own materials.xml, so the stock trees carry wind weights. A map that
+    # redeclares it as plain alphatest (another-soccer-field) would get black leaves out of them.
+    stock_mats = load_material_meta(Path(), assets_arg) if assets_arg is not None else {}
+
+    def takes_tint(tex_name: str) -> bool:
+        low = tex_name.lower()
+        shaders = {str(table.get(low, {}).get("shader") or "solid") for table in (mats, stock_mats)}
+        return not shaders & UNTINTED_SHADERS
+
     # include_aux: models placed straight in scene.xml (animated hazards such as falling cubes) must get visuals too.
     repaired: list[str] = []
     report = export_track_glbs(
         root, glb_dir, assets_root=assets_arg, profile=profile, include_aux=True, snap_lap_line=True,
-        alpha_rows=alpha_rows_lookup(root, assets_arg), max_triangles=MAX_MESH_TRIANGLES,
-        keep_vertex_colors=True, repair_normals=repaired, tile_aux=True,
+        alpha_rows=alpha_rows_lookup(root, assets_arg, masked), max_triangles=MAX_MESH_TRIANGLES,
+        keep_vertex_colors=True, repair_normals=repaired, tile_aux=True, is_cutout=is_cutout,
+        takes_tint=takes_tint,
     )
     warn_rebuilt_normals(repaired, res)
     chunks = build_track_collision_chunks(root, profile=profile, assets_root=assets_arg)
@@ -2913,6 +3032,7 @@ def _convert_track(
     _attach_mode_data(root, work_dir, repo_root, res)
     scene_scroll = parse_animated_textures(ET.parse(root / "scene.xml").getroot())
     ctx = VisualContext(root, assets_arg, repo_root, res, report["libraryNames"], scene_scroll)
+    ctx.masked = masked
     _collect_sky(env, root, ctx.base_ids, res)
     _track_visuals(report, ctx)
     ctx.summarize()
@@ -3167,11 +3287,16 @@ def _alpha_surface_appearance(attrs: dict[str, Any], next_ref: Any) -> str:
     tex = attrs.get("TextureImageId")
     if "KartRole" in attrs or attrs.get("AlphaMode") != 1 or not tex or not str(tex).isdigit():
         return ""
+    color = ""
+    if all(isinstance(attrs.get(k), (int, float)) for k in ("TintR", "TintG", "TintB")):
+        r, g, b = (attrs[k] / 255.0 for k in ("TintR", "TintG", "TintB"))
+        color = f'<Color3 name="Color"><R>{r:.6f}</R><G>{g:.6f}</G><B>{b:.6f}</B></Color3>'
     return (
         f'<Item class="SurfaceAppearance" referent="{next_ref()}"><Properties>'
         '<string name="Name">SurfaceAppearance</string>'
         f'<Content name="ColorMap"><url>rbxassetid://{tex}</url></Content>'
         '<token name="AlphaMode">1</token>'
+        f"{color}"
         "</Properties></Item>"
     )
 
