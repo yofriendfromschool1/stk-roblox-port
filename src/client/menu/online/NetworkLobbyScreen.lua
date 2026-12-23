@@ -1,25 +1,31 @@
 --!strict
 -- src/client/menu/online/NetworkLobbyScreen.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported from data/gui/screens/online/networking_lobby.stkgui:L13-L43 (STK 1.5): player list with a host
--- crown, Configuration (wrench) and Start race (green check) buttons. STK's free-text chat box is NOT
--- ported: player chat stays in Roblox's TextChatService so every message is filtered by the platform
--- (docs/divergences.md "No in-lobby chat"). The left panel shows the server settings and an activity log.
+-- ported from data/gui/screens/online/networking_lobby.stkgui and src/states_screens/online/networking_lobby.cpp
+-- (STK 1.5): the server's settings and messages in the wide box, the players with their pings in the narrow one, and
+-- Configuration / Start race under the players. STK's chat line is left out: players use Roblox's own chat
+-- (docs/divergences.md "No in-lobby chat"), so the wide box runs down to the bottom. Its last line says what happens next.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ClassicSkin = require("../ClassicSkin")
 local ClientRankingState = require("../../ClientRankingState")
+local ClientSettingsState = require("../../ClientSettingsState")
 local OnlineGamepad = require("./OnlineGamepad")
 local OnlineNet = require("./OnlineNet")
 local OnlineWidgets = require("./OnlineWidgets")
 local ServerConfigDialog = require("./ServerConfigDialog")
+local SkinWidgets = require("../SkinWidgets")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArenaModeTuning = require(Shared.race.modes.ArenaModeTuning)
 local LiveJoinPolicy = require(Shared.net.LiveJoinPolicy)
+local LobbyPing = require(Shared.net.LobbyPing)
 local LobbyState = require(Shared.net.LobbyState)
 local MenuIcons = require(Shared.menu.MenuIcons)
 local RankingEngine = require(Shared.ranking.RankingEngine)
+local SettingsSchema = require(Shared.settings.SettingsSchema)
 
 local NetworkLobbyScreen = {}
 
@@ -47,7 +53,18 @@ local MODE_LABELS: { [string]: string } = {
 	CAPTURE_THE_FLAG = "Capture The Flag",
 }
 
-local ROW_HEIGHT = 38
+local TEAM_COLORS: { [number]: Color3 } = {
+	[ArenaModeTuning.TEAM_RED] = Color3.fromRGB(170, 16, 16),
+	[ArenaModeTuning.TEAM_BLUE] = Color3.fromRGB(20, 60, 170),
+}
+
+-- networking_lobby.stkgui: 96 % wide, boxes 2 : 1
+local LEFT_X, LEFT_W = 0.02, 0.655
+local RIGHT_X, RIGHT_W = 0.695, 0.285
+local GAP_PX = 8
+local COMPACT_HEIGHT = 520 -- phones
+local MAX_LINES = 60
+local INFO_KEYS = { "Difficulty", "Max players", "Game mode", "AI karts", "Ranking" }
 
 function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave: () -> ()): Handle
 	ctx.makeBack(frame, onLeave)
@@ -57,47 +74,32 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	local wasHost = false
 	local hostPromotedUntilSec = 0.0
 
-	-- left panel: settings summary + activity log
-	local left = OnlineWidgets.panel(
-		frame,
-		"SettingsPanel",
-		UDim2.fromScale(0.02, OnlineWidgets.TOP),
-		OnlineWidgets.bodySize(0.46)
-	)
-	local summaryLabels: { [string]: TextLabel } = {}
-	for i, key in ipairs({ "Difficulty", "Max players", "Game mode", "AI karts", "Ranking" }) do
-		summaryLabels[key] = OnlineWidgets.label(
-			left,
-			"Summary_" .. key,
-			key .. ":",
-			UDim2.fromScale(0.04, 0.02 + (i - 1) * 0.076),
-			UDim2.fromScale(0.92, 0.072),
-			{ maxSize = 15 }
-		)
-	end
-	local divider = Instance.new("Frame")
-	divider.Name = "Divider"
-	divider.Position = UDim2.fromScale(0.04, 0.41)
-	divider.Size = UDim2.fromScale(0.92, 0)
-	divider.BackgroundColor3 = OnlineWidgets.DIM
-	divider.BackgroundTransparency = 0.7
-	divider.BorderSizePixel = 0
-	divider.ZIndex = 10
-	local dividerLine = Instance.new("UIStroke")
-	dividerLine.Color = OnlineWidgets.DIM
-	dividerLine.Transparency = 0.7
-	dividerLine.Parent = divider
-	divider.Parent = left
+	local left = OnlineWidgets.panel(frame, "InfoPanel", UDim2.new(), UDim2.new())
+	local right = OnlineWidgets.panel(frame, "PlayersPanel", UDim2.new(), UDim2.new())
+	local actions = Instance.new("Frame")
+	actions.Name = "Actions"
+	actions.BackgroundTransparency = 1
+	actions.ZIndex = 8
+	actions.Parent = frame
 
+	local textPx = 22 -- set by relayout
+	local rowPx = 60
+
+	-- The wide box: settings packed at the top, everything that happens below them
+	local infoLines: { [string]: TextLabel } = {}
+	for _, key in INFO_KEYS do
+		local line = OnlineWidgets.label(left, "Info_" .. key, "", UDim2.new(), UDim2.new(), { maxSize = 40 })
+		infoLines[key] = line
+	end
 	local logScroll = Instance.new("ScrollingFrame")
-	logScroll.Name = "ActivityLog"
-	logScroll.Position = UDim2.fromScale(0.03, 0.43)
-	logScroll.Size = UDim2.fromScale(0.94, 0.55)
+	logScroll.Name = "Messages"
 	logScroll.BackgroundTransparency = 1
 	logScroll.BorderSizePixel = 0
-	logScroll.ScrollBarThickness = 5
+	logScroll.ScrollBarThickness = 6
+	logScroll.ScrollBarImageColor3 = Color3.fromRGB(90, 90, 90)
+	logScroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	logScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	logScroll.CanvasSize = UDim2.fromScale(0, 0)
+	logScroll.CanvasSize = UDim2.new()
 	logScroll.ZIndex = 10
 	logScroll.Parent = left
 	local logLayout = Instance.new("UIListLayout")
@@ -105,127 +107,152 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	logLayout.Padding = UDim.new(0, 2)
 	logLayout.Parent = logScroll
 	local renderedLog = 0
+	local lineCount = 0
+	local lines: { TextLabel } = {}
 
-	-- right panel: live player list
-	local right = OnlineWidgets.panel(
-		frame,
-		"PlayersPanel",
-		UDim2.fromScale(0.50, OnlineWidgets.TOP),
-		OnlineWidgets.bodySize(0.48)
-	)
-	local playersTitle = OnlineWidgets.label(
-		right,
-		"PlayersTitle",
-		"Players",
-		UDim2.fromScale(0.04, 0.02),
-		UDim2.fromScale(0.92, 0.09),
-		{ title = true, maxSize = 20 }
-	)
-	local playerScroll = Instance.new("ScrollingFrame")
-	playerScroll.Name = "PlayerList"
-	playerScroll.Position = UDim2.fromScale(0.03, 0.13)
-	playerScroll.Size = UDim2.fromScale(0.94, 0.85)
-	playerScroll.BackgroundTransparency = 1
-	playerScroll.BorderSizePixel = 0
-	playerScroll.ScrollBarThickness = 5
-	playerScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	playerScroll.CanvasSize = UDim2.fromScale(0, 0)
-	playerScroll.ZIndex = 10
-	playerScroll.Parent = right
-	local playerLayout = Instance.new("UIListLayout")
-	playerLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	playerLayout.Padding = UDim.new(0, 3)
-	playerLayout.Parent = playerScroll
+	local function clearLines()
+		for _, line in lines do
+			line:Destroy()
+		end
+		table.clear(lines)
+		renderedLog = 0
+	end
 
-	-- bottom bar: hint on the left, Configuration + Start race (host) or Ready (guest) on the right
+	local function addLine(text: string)
+		lineCount += 1
+		local line = Instance.new("TextLabel")
+		line.Name = "Line_" .. lineCount
+		line.LayoutOrder = lineCount
+		line.AutomaticSize = Enum.AutomaticSize.Y
+		line.Size = UDim2.new(1, -10, 0, 0)
+		line.BackgroundTransparency = 1
+		line.Font = ClassicSkin.FONT_BODY
+		line.TextSize = textPx
+		line.TextWrapped = true
+		line.TextXAlignment = Enum.TextXAlignment.Left
+		line.TextColor3 = OnlineWidgets.INK
+		line.Text = text
+		line.ZIndex = 11
+		line.Parent = logScroll
+		table.insert(lines, line)
+		while #lines > MAX_LINES do
+			local oldest = table.remove(lines, 1)
+			if oldest ~= nil then
+				oldest:Destroy()
+			end
+		end
+		task.defer(function()
+			logScroll.CanvasPosition =
+				Vector2.new(0, math.max(0, logScroll.AbsoluteCanvasSize.Y - logScroll.AbsoluteSize.Y))
+		end)
+	end
+
+	-- The narrow box: one row per player, straight from the top
+	local playerScroll = SkinWidgets.makeList(right, "PlayerList", UDim2.fromOffset(9, 9), UDim2.new(1, -18, 1, -18))
+
+	-- what happens next, at the bottom of the wide box (STK's "timeout-message")
 	local hint = OnlineWidgets.label(
-		frame,
+		left,
 		"HintLabel",
 		"",
-		UDim2.new(0.02, 0, 1, -54),
-		UDim2.new(0.44, 0, 0, 46),
-		{ color = OnlineWidgets.DIM, wrap = true, maxSize = 16 }
+		UDim2.new(),
+		UDim2.new(),
+		{ align = Enum.TextXAlignment.Left, maxSize = 20 }
 	)
-	local configBtn = OnlineWidgets.circleButton(
-		frame,
-		"ConfigButton",
-		MenuIcons.MainOptions,
-		"Configuration",
-		UDim2.new(0.47, 0, 1, -56),
-		110,
-		ctx,
-		function() end
-	)
-	local startBtn = OnlineWidgets.circleButton(
-		frame,
-		"StartButton",
-		MenuIcons.GreenCheck,
-		"Start race",
-		UDim2.new(0.76, 0, 1, -56),
-		112,
-		ctx,
-		function()
-			OnlineNet.fire("START_LOBBY_RACE")
-		end
-	)
-	local readyBtn = OnlineWidgets.circleButton(
-		frame,
-		"ReadyButton",
-		MenuIcons.GreenCheck,
-		"Ready",
-		UDim2.new(0.76, 0, 1, -56),
-		112,
-		ctx,
-		function() end
-	)
-	-- A match is running without this player: watch it (docs/decisions.md section 35).
-	local spectateBtn = OnlineWidgets.circleButton(
-		frame,
-		"SpectateButton",
-		MenuIcons.FindServer,
-		"Spectate",
-		UDim2.new(0.76, 0, 1, -56),
-		112,
-		ctx,
-		function()
-			OnlineNet.fire("SPECTATE")
-		end
-	)
-	spectateBtn.root.Visible = false
+	hint.TextYAlignment = Enum.TextYAlignment.Center
+	local problemUntil = 0.0
 
-	-- Host sitting in the lobby room while a match runs (e.g. after host migration) can end the match cleanly.
-	local endMatchBtn = OnlineWidgets.circleButton(
-		frame,
-		"EndMatchButton",
-		MenuIcons.RedX,
-		"End match",
-		UDim2.new(0.47, 0, 1, -56),
-		110,
-		ctx,
-		function()
-			OnlineNet.fire("RETURN_TO_LOBBY")
-		end
-	)
-	endMatchBtn.root.Visible = false
-
-	local teamBtn = OnlineWidgets.circleButton(
-		frame,
-		"TeamButton",
-		MenuIcons.ModeSoccer,
-		"Switch team",
-		UDim2.new(0.62, 0, 1, -56),
-		96,
-		ctx,
-		function()
-			OnlineNet.fire("SET_TEAM", { team = "TOGGLE" })
-		end
-	)
-	teamBtn.root.Visible = false
-
-	OnlineWidgets.onBackground(hint)
-	for _, button in { configBtn, startBtn, readyBtn, spectateBtn, endMatchBtn, teamBtn } do
-		OnlineWidgets.onBackground(button.caption)
+	local function showProblem(text: string)
+		problemUntil = os.clock() + 4
+		hint.Text = text
+		hint.TextColor3 = OnlineWidgets.ERROR
 	end
+
+	-- The buttons under the players: large icons, the caption centred below
+	local cells: { SkinWidgets.IconCell } = {}
+	local function actionCell(name: string, iconKey: string, caption: string): SkinWidgets.IconCell
+		local cell = SkinWidgets.makeIconCell(actions, name, iconKey, caption, 0.3, 20)
+		cell.button.Visible = false
+		OnlineWidgets.onBackground(cell.label)
+		cell.label.Position = UDim2.fromScale(0.05, cell.label.Position.Y.Scale) -- neighbours must not touch
+		cell.label.Size = UDim2.fromScale(0.9, cell.label.Size.Y.Scale)
+		ctx.enforceMinTarget(cell.button)
+		table.insert(cells, cell)
+		return cell
+	end
+	local configBtn = actionCell("ConfigButton", "MainOptions", "Configuration")
+	-- Host sitting in the lobby room while a match runs (e.g. after host migration) can end the match cleanly.
+	local endMatchBtn = actionCell("EndMatchButton", "RedX", "End match")
+	local teamBtn = actionCell("TeamButton", "ModeSoccer", "Switch team")
+	local startBtn = actionCell("StartButton", "GreenCheck", "Start race")
+	local readyBtn = actionCell("ReadyButton", "GreenCheck", "Ready")
+	-- A match is running without this player: watch it (docs/decisions.md section 35).
+	local spectateBtn = actionCell("SpectateButton", "FindServer", "Spectate")
+	ctx.trackConn(startBtn.button.Activated:Connect(function()
+		OnlineNet.fire("START_LOBBY_RACE")
+	end))
+	ctx.trackConn(spectateBtn.button.Activated:Connect(function()
+		OnlineNet.fire("SPECTATE")
+	end))
+	ctx.trackConn(endMatchBtn.button.Activated:Connect(function()
+		OnlineNet.fire("RETURN_TO_LOBBY")
+	end))
+	ctx.trackConn(teamBtn.button.Activated:Connect(function()
+		OnlineNet.fire("SET_TEAM", { team = "TOGGLE" })
+	end))
+
+	local function placeActions()
+		local shown = {}
+		for _, cell in cells do
+			if cell.button.Visible then
+				table.insert(shown, cell)
+			end
+		end
+		for i, cell in shown do
+			cell.button.Position = UDim2.fromScale((i - 1) / #shown, 0)
+			cell.button.Size = UDim2.fromScale(1 / #shown, 1)
+		end
+	end
+
+	local function relayout()
+		local height = frame.AbsoluteSize.Y / math.max(ctx.uiScale(), 0.01)
+		if height <= 0 then
+			return
+		end
+		local compact = height < COMPACT_HEIGHT
+		local fontScale = SettingsSchema.getFontSizeScale(ClientSettingsState.get().ui.fontSize)
+		textPx = math.floor((if compact then 15 else 22) * fontScale)
+		rowPx = if compact then 46 else 60
+		local bottomPx = math.clamp(height * 0.17, 92, 190)
+		left.Position = UDim2.fromScale(LEFT_X, OnlineWidgets.TOP)
+		left.Size = UDim2.new(LEFT_W, 0, 1 - OnlineWidgets.TOP, -6)
+		right.Position = UDim2.fromScale(RIGHT_X, OnlineWidgets.TOP)
+		right.Size = UDim2.new(RIGHT_W, 0, 1 - OnlineWidgets.TOP, -(bottomPx + GAP_PX + 6))
+		actions.Position = UDim2.new(RIGHT_X, 0, 1, -(bottomPx + 2))
+		actions.Size = UDim2.new(RIGHT_W, 0, 0, bottomPx)
+
+		local lineHeight = math.ceil(textPx * 1.22)
+		for i, key in INFO_KEYS do
+			local line = infoLines[key]
+			line.Position = UDim2.fromOffset(14, 10 + (i - 1) * lineHeight)
+			line.Size = UDim2.new(1, -28, 0, lineHeight)
+			local limit = line:FindFirstChildOfClass("UITextSizeConstraint")
+			if limit ~= nil then
+				limit.MaxTextSize = textPx
+			end
+		end
+		local logTop = 10 + math.ceil(#INFO_KEYS * lineHeight + lineHeight * 0.5)
+		logScroll.Position = UDim2.fromOffset(14, logTop)
+		local hintPx = math.ceil(lineHeight * 1.3)
+		logScroll.Size = UDim2.new(1, -22, 1, -logTop - hintPx - 16)
+		hint.Position = UDim2.new(0, 14, 1, -hintPx - 10)
+		hint.Size = UDim2.new(1, -28, 0, hintPx)
+		for _, line in lines do
+			line.TextSize = textPx
+		end
+	end
+	ctx.trackConn(frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout))
+	relayout()
 
 	local dialog = ServerConfigDialog.build(frame, ctx)
 	ctx.trackConn(configBtn.button.Activated:Connect(function()
@@ -306,210 +333,135 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		return nil
 	end
 
-	local function renderPlayers(s: LobbyState.PublicLobbySnapshot)
-		for _, child in ipairs(playerScroll:GetChildren()) do
-			if child:IsA("Frame") then
-				child:Destroy()
+	-- name (7ms): refreshed every two seconds as in updatePlayerPings
+	local nameLabels: { [number]: { label: TextLabel, name: string } } = {}
+	local function refreshPings()
+		for userId, entry in nameLabels do
+			local player = Players:GetPlayerByUserId(userId)
+			local ms = if player ~= nil then player:GetAttribute(LobbyPing.ATTRIBUTE) else nil
+			entry.label.Text = LobbyPing.label(entry.name, ms)
+		end
+	end
+	task.spawn(function()
+		while true do
+			task.wait(LobbyPing.INTERVAL_SEC)
+			if frame.Visible then
+				refreshPings()
 			end
 		end
-		local admitted = 0
+	end)
+
+	local function renderPlayers(s: LobbyState.PublicLobbySnapshot)
+		SkinWidgets.clearList(playerScroll)
+		table.clear(nameLabels)
 		local localUid = OnlineNet.localUserId()
 		local localIsHost = s.hostUserId == localUid
+		local iconPx = rowPx - 12
 		for i, p in ipairs(s.players) do
-			if p.admitted then
-				admitted += 1
-			end
-			local row = Instance.new("Frame")
-			row.Name = "Player_" .. tostring(p.userId)
-			row.LayoutOrder = i
-			row.Size = UDim2.new(1, -8, 0, ROW_HEIGHT)
-			row.BackgroundColor3 = OnlineWidgets.WHITE
-			row.BackgroundTransparency = if i % 2 == 0 then 0.9 else 0.95
-			row.BorderSizePixel = 0
-			row.ZIndex = 11
-			row.Parent = playerScroll
-			local corner = Instance.new("UICorner")
-			corner.CornerRadius = UDim.new(0, 6)
-			corner.Parent = row
-
-			if p.userId == s.hostUserId then
-				local crown = Instance.new("ImageLabel")
-				crown.Name = "HostCrown"
-				crown.AnchorPoint = Vector2.new(0, 0.5)
-				crown.Position = UDim2.new(0, 6, 0.5, 0)
-				crown.Size = UDim2.fromOffset(26, 26)
-				crown.BackgroundTransparency = 1
-				crown.Image = MenuIcons.Crown
-				crown.ScaleType = Enum.ScaleType.Fit
-				crown.ZIndex = 13
-				crown.Parent = row
-			end
-			local isTeamMode = LobbyState.isTeamRaceType(s.settings.raceType)
-			local hasTeamPill = isTeamMode
-				and (p.team == ArenaModeTuning.TEAM_RED or p.team == ArenaModeTuning.TEAM_BLUE)
+			local isHost = p.userId == s.hostUserId
 			local canKick = localIsHost and p.userId ~= localUid
-			local rightPad = (if canKick then 224 else 166) + (if hasTeamPill then 60 else 0)
-			local prof = ClientRankingState.getProfile(p.userId)
-			local pts = p.points or (if prof ~= nil then prof.points else nil)
-			local rnk = p.rank or (if prof ~= nil then prof.rank else nil)
-			local nameLbl = OnlineWidgets.label(
+			local row = SkinWidgets.addListRow(playerScroll, i, rowPx)
+			row.Name = "Player_" .. tostring(p.userId)
+
+			-- crown = host, green check = ready, hourglass = not yet (networking_lobby.cpp:L115-L131)
+			local icon = Instance.new("ImageLabel")
+			icon.Name = if isHost then "HostCrown" else "Status"
+			icon.AnchorPoint = Vector2.new(0, 0.5)
+			icon.Position = UDim2.new(0, 5, 0.5, 0)
+			icon.Size = UDim2.fromOffset(iconPx, iconPx)
+			icon.BackgroundTransparency = 1
+			icon.ImageTransparency = if p.admitted then 0 else 0.5
+			icon.ScaleType = Enum.ScaleType.Fit
+			icon.ZIndex = 13
+			ClassicSkin.setMenuIcon(
+				icon,
+				if isHost then "Crown" elseif p.admitted and p.ready then "GreenCheck" else "Hourglass"
+			)
+			icon.Parent = row
+
+			local textX = iconPx + 14
+			local rightPx = if canKick then 50 else 8
+			local isTeamMode = LobbyState.isTeamRaceType(s.settings.raceType)
+			local teamColor = if isTeamMode and p.team ~= nil then TEAM_COLORS[p.team] else nil
+			local nameLabel = OnlineWidgets.label(
 				row,
 				"Name",
-				if p.userId == localUid then p.name .. " (you)" else p.name,
-				UDim2.fromOffset(38, 0),
-				UDim2.new(1, -rightPad, 1, 0),
-				{ maxSize = 17, color = if p.admitted then OnlineWidgets.INK else OnlineWidgets.DIM }
+				p.name,
+				UDim2.new(0, textX, 0.06, 0),
+				UDim2.new(1, -textX - rightPx, 0.5, 0),
+				{ maxSize = 20, color = teamColor or OnlineWidgets.INK }
 			)
-			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+			nameLabels[p.userId] = { label = nameLabel, name = p.name }
 
-			if hasTeamPill then
-				local isRed = p.team == ArenaModeTuning.TEAM_RED
-				local teamX = if canKick then -96 else -40
-				local canSwap = p.userId == localUid and p.admitted and s.phase == "LOBBY"
-				local teamPill = Instance.new("TextButton")
-				teamPill.Name = "TeamPill"
-				teamPill.AnchorPoint = Vector2.new(1, 0.5)
-				teamPill.Position = UDim2.new(1, teamX, 0.5, 0)
-				teamPill.Size = UDim2.fromOffset(52, 24)
-				teamPill.BackgroundColor3 = if isRed then Color3.fromRGB(190, 48, 48) else Color3.fromRGB(48, 108, 200)
-				teamPill.BackgroundTransparency = 0.1
-				teamPill.BorderSizePixel = 0
-				teamPill.Font = Enum.Font.GothamBold
-				teamPill.TextSize = 12
-				teamPill.TextColor3 = OnlineWidgets.WHITE
-				teamPill.Text = if isRed then "RED" else "BLUE"
-				teamPill.AutoButtonColor = canSwap
-				teamPill.Active = canSwap
-				teamPill.ZIndex = 13
-				teamPill.Parent = row
-				local tCorner = Instance.new("UICorner")
-				tCorner.CornerRadius = UDim.new(0, 6)
-				tCorner.Parent = teamPill
-				if canSwap then
-					ctx.trackConn(teamPill.Activated:Connect(function()
-						OnlineNet.fire("SET_TEAM", { team = "TOGGLE" })
-					end))
-				end
+			local profile = ClientRankingState.getProfile(p.userId)
+			local points = p.points or (if profile ~= nil then profile.points else nil)
+			local rank = p.rank or (if profile ~= nil then profile.rank else nil)
+			local details: { string } = {}
+			if points ~= nil then
+				table.insert(details, RankingEngine.formatRankBadge(rank, points))
 			end
-
-			if pts ~= nil then
-				local pill = Instance.new("Frame")
-				pill.Name = "RankPill"
-				pill.AnchorPoint = Vector2.new(1, 0.5)
-				local rankX = (if canKick then -96 else -40) - (if hasTeamPill then 58 else 0)
-				pill.Position = UDim2.new(1, rankX, 0.5, 0)
-				pill.Size = UDim2.fromOffset(116, 24)
-				pill.BackgroundColor3 = OnlineWidgets.WHITE
-				pill.BackgroundTransparency = 0.45
-				pill.BorderSizePixel = 0
-				pill.ZIndex = 12
-				pill.Parent = row
-				local pillCorner = Instance.new("UICorner")
-				pillCorner.CornerRadius = UDim.new(0, 6)
-				pillCorner.Parent = pill
-
-				local rankLbl = OnlineWidgets.label(
-					pill,
-					"RankBadge",
-					RankingEngine.formatRankBadge(rnk, pts),
-					UDim2.fromOffset(4, 0),
-					UDim2.new(1, -8, 1, 0),
-					{
-						align = Enum.TextXAlignment.Center,
-						maxSize = 13,
-						color = OnlineWidgets.GOLD,
-					}
-				)
-				rankLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			if teamColor ~= nil then
+				table.insert(details, if p.team == ArenaModeTuning.TEAM_RED then "Red" else "Blue")
 			end
+			table.insert(
+				details,
+				if not p.admitted
+					then "Waiting to join"
+					elseif p.spectating == true then "Watching"
+					elseif isHost then "Host"
+					elseif p.ready then "Ready"
+					else "Not ready"
+			)
+			local detail = OnlineWidgets.label(
+				row,
+				"Details",
+				table.concat(details, "   "),
+				UDim2.new(0, textX, 0.56, 0),
+				UDim2.new(1, -textX - rightPx, 0.36, 0),
+				{ maxSize = 15, color = OnlineWidgets.INK }
+			)
+			detail.TextTruncate = Enum.TextTruncate.AtEnd
 
 			if canKick then
 				local targetUid = p.userId
-				local kickBtn = Instance.new("TextButton")
-				kickBtn.Name = "KickBtn"
-				kickBtn.AnchorPoint = Vector2.new(1, 0.5)
-				kickBtn.Position = UDim2.new(1, -38, 0.5, 0)
-				kickBtn.Size = UDim2.fromOffset(52, 26)
-				kickBtn.BackgroundColor3 = Color3.fromRGB(165, 48, 48)
-				kickBtn.BackgroundTransparency = 0.15
-				kickBtn.BorderSizePixel = 0
-				kickBtn.Font = Enum.Font.GothamBold
-				kickBtn.TextSize = 13
-				kickBtn.TextColor3 = OnlineWidgets.WHITE
-				kickBtn.Text = "Kick"
-				kickBtn.ZIndex = 14
-				kickBtn.Parent = row
-				local kCorner = Instance.new("UICorner")
-				kCorner.CornerRadius = UDim.new(0, 6)
-				kCorner.Parent = kickBtn
-				ctx.trackConn(kickBtn.Activated:Connect(function()
+				local kick = Instance.new("ImageButton")
+				kick.Name = "KickBtn"
+				kick.AnchorPoint = Vector2.new(1, 0.5)
+				kick.Position = UDim2.new(1, -4, 0.5, 0)
+				kick.Size = UDim2.fromOffset(44, 44)
+				kick.BackgroundTransparency = 1
+				kick.ScaleType = Enum.ScaleType.Fit
+				kick.ZIndex = 14
+				local cross = Instance.new("ImageLabel")
+				cross.Name = "Icon"
+				cross.AnchorPoint = Vector2.new(0.5, 0.5)
+				cross.Position = UDim2.fromScale(0.5, 0.5)
+				cross.Size = UDim2.fromOffset(28, 28)
+				cross.BackgroundTransparency = 1
+				cross.ScaleType = Enum.ScaleType.Fit
+				cross.ZIndex = 14
+				ClassicSkin.setMenuIcon(cross, "RedX")
+				cross.Parent = kick
+				kick.Parent = row
+				ctx.trackConn(kick.Activated:Connect(function()
 					OnlineNet.fire("KICK_PLAYER", { targetUserId = targetUid })
 				end))
 			end
-
-			-- status indicator: green check = ready (the host is always ready), hourglass = waiting
-			local status = Instance.new("ImageLabel")
-			status.Name = "Status"
-			status.AnchorPoint = Vector2.new(1, 0.5)
-			status.Position = UDim2.new(1, -8, 0.5, 0)
-			status.Size = UDim2.fromOffset(26, 26)
-			status.BackgroundTransparency = 1
-			local isReady = p.admitted and (p.ready or p.userId == s.hostUserId)
-			status.Image = if isReady then MenuIcons.GreenCheck else MenuIcons.Hourglass
-			status.ImageTransparency = if p.admitted then 0 else 0.5
-			status.ScaleType = Enum.ScaleType.Fit
-			status.ZIndex = 13
-			status.Parent = row
 		end
-		playersTitle.Text = string.format("Players (%d/%d)", admitted, s.settings.maxPlayers)
+		refreshPings()
 	end
 
 	local function renderLog(s: LobbyState.PublicLobbySnapshot)
 		local newest = if #s.log > 0 then s.log[#s.log].seq else 0
 		if newest < renderedLog then
-			-- a different server's log: start over
-			for _, child in ipairs(logScroll:GetChildren()) do
-				if child:IsA("TextLabel") then
-					child:Destroy()
-				end
-			end
-			renderedLog = 0
+			clearLines() -- a different server's log: start over
 		end
-		local added = false
 		for _, entry in ipairs(s.log) do
 			if entry.seq > renderedLog then
-				local line = OnlineWidgets.label(
-					logScroll,
-					"Log_" .. tostring(entry.seq),
-					entry.text,
-					UDim2.new(),
-					UDim2.new(1, -8, 0, 22),
-					{ maxSize = 14, wrap = true, color = OnlineWidgets.DIM }
-				)
-				line.LayoutOrder = entry.seq
 				renderedLog = entry.seq
-				added = true
+				addLine(entry.text)
 			end
-		end
-		-- keep the log short like STK's chat history
-		local lines = {}
-		for _, child in ipairs(logScroll:GetChildren()) do
-			if child:IsA("TextLabel") then
-				table.insert(lines, child)
-			end
-		end
-		table.sort(lines, function(a: TextLabel, b: TextLabel)
-			return a.LayoutOrder < b.LayoutOrder
-		end)
-		while #lines > 40 do
-			lines[1]:Destroy()
-			table.remove(lines, 1)
-		end
-		if added then
-			task.defer(function()
-				logScroll.CanvasPosition =
-					Vector2.new(0, math.max(0, logScroll.AbsoluteCanvasSize.Y - logScroll.AbsoluteSize.Y))
-			end)
 		end
 	end
 
@@ -517,14 +469,13 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		local hadPrevSnap = snap ~= nil
 		snap = s
 		header.Text = s.settings.serverName
-		summaryLabels["Difficulty"].Text = "Difficulty: "
+		infoLines["Difficulty"].Text = "Difficulty: "
 			.. (DIFFICULTY_LABELS[s.settings.difficulty] or s.settings.difficulty)
-		summaryLabels["Max players"].Text = "Max players: " .. tostring(s.settings.maxPlayers)
-		summaryLabels["Game mode"].Text = "Game mode: " .. (MODE_LABELS[s.settings.raceType] or s.settings.raceType)
-		summaryLabels["AI karts"].Text = "AI karts: "
-			.. (if s.settings.raceType == "TIME_TRIAL" then "-" else tostring(s.settings.aiCount))
-		summaryLabels["Ranking"].Text = if s.settings.ranked then "Ranking: Ranked" else "Ranking: Unranked"
-		summaryLabels["Ranking"].TextColor3 = if s.settings.ranked then OnlineWidgets.GOLD else OnlineWidgets.DIM
+		infoLines["Max players"].Text = "Max players: " .. tostring(s.settings.maxPlayers)
+		infoLines["Game mode"].Text = "Game mode: " .. (MODE_LABELS[s.settings.raceType] or s.settings.raceType)
+		infoLines["AI karts"].Text = "AI karts: "
+			.. (if s.settings.raceType == "TIME_TRIAL" then "none" else tostring(s.settings.aiCount))
+		infoLines["Ranking"].Text = if s.settings.ranked then "Ranking: Ranked" else "Ranking: Unranked"
 		renderPlayers(s)
 		renderLog(s)
 
@@ -547,20 +498,18 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 
 		local inLobby = s.phase == "LOBBY"
 		local isTeamMode = LobbyState.isTeamRaceType(s.settings.raceType)
-		configBtn.root.Visible = isHost and inLobby
+		configBtn.button.Visible = isHost and inLobby
 		configBtn.setEnabled(isHost and inLobby)
-		startBtn.root.Visible = isHost and inLobby
-		readyBtn.root.Visible = (not isHost) and me ~= nil and me.admitted and inLobby
-		teamBtn.root.Visible = isTeamMode and inLobby and me ~= nil and me.admitted
+		startBtn.button.Visible = isHost and inLobby
+		readyBtn.button.Visible = (not isHost) and me ~= nil and me.admitted and inLobby
+		teamBtn.button.Visible = isTeamMode and inLobby and me ~= nil and me.admitted
 		teamBtn.setEnabled(isTeamMode and inLobby and me ~= nil and me.admitted)
-		if isTeamMode and me ~= nil then
-			teamBtn.caption.Text = if me.team == ArenaModeTuning.TEAM_RED then "Red -> Blue" else "Blue -> Red"
-		end
-		spectateBtn.root.Visible = s.phase == "RACING" and me ~= nil and me.admitted and me.spectating ~= true
-		endMatchBtn.root.Visible = isHost and s.phase == "RACING"
+		spectateBtn.button.Visible = s.phase == "RACING" and me ~= nil and me.admitted and me.spectating ~= true
+		endMatchBtn.button.Visible = isHost and s.phase == "RACING"
 		endMatchBtn.setEnabled(isHost and s.phase == "RACING")
+		placeActions()
 		if me ~= nil then
-			readyBtn.caption.Text = if me.ready then "Not ready" else "Ready"
+			readyBtn.label.Text = if me.ready then "Not ready" else "Ready"
 		end
 		if not inLobby or not isHost then
 			dialog.close()
@@ -575,9 +524,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		end
 		local liveJoinEligible = (not s.settings.ranked) and LiveJoinPolicy.supportsLiveJoining(s.settings.raceType)
 		local showHostNotice = isHost and os.clock() < hostPromotedUntilSec
-		hint.TextColor3 = if showHostNotice
-			then OnlineWidgets.ON_BACKGROUND.notice
-			else OnlineWidgets.ON_BACKGROUND.plain
+		local problem = if os.clock() < problemUntil then hint.Text else nil -- stays readable for a moment
 		if showHostNotice then
 			if inLobby then
 				hint.Text = if everyoneReady
@@ -609,13 +556,17 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				then "Ready! Waiting for the host to start the race..."
 				else "Press Ready when you are set."
 		end
+		if problem ~= nil then
+			hint.Text = problem
+		end
+		hint.TextColor3 = if problem ~= nil then OnlineWidgets.ERROR else OnlineWidgets.INK
 		startBtn.setEnabled(isHost and everyoneReady)
 		if promotedToHost and frame.Visible then
-			if startBtn.root.Visible and everyoneReady then
+			if startBtn.button.Visible and everyoneReady then
 				OnlineGamepad.focus(startBtn.button)
-			elseif configBtn.root.Visible then
+			elseif configBtn.button.Visible then
 				OnlineGamepad.focus(configBtn.button)
-			elseif endMatchBtn.root.Visible then
+			elseif endMatchBtn.button.Visible then
 				OnlineGamepad.focus(endMatchBtn.button)
 			end
 		end
@@ -649,10 +600,10 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			if s ~= nil then
 				render(s)
 			end
-			local target = if startBtn.root.Visible
+			local target = if startBtn.button.Visible
 				then startBtn.button
-				elseif readyBtn.root.Visible then readyBtn.button
-				elseif spectateBtn.root.Visible then spectateBtn.button
+				elseif readyBtn.button.Visible then readyBtn.button
+				elseif spectateBtn.button.Visible then spectateBtn.button
 				else nil
 			OnlineGamepad.focus(target)
 		end,
@@ -671,10 +622,12 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			if msg.type == "PASSWORD_RESULT" then
 				gateError.Text = if msg.ok == true then "" else OnlineNet.reasonText(msg.reason)
 			elseif msg.type == "START_RESULT" and msg.ok == false then
-				hint.Text = OnlineNet.reasonText(msg.reason)
-				hint.TextColor3 = OnlineWidgets.ON_BACKGROUND.error
-				task.delay(3, function()
-					hint.TextColor3 = OnlineWidgets.ON_BACKGROUND.plain
+				showProblem(OnlineNet.reasonText(msg.reason))
+				task.delay(4, function()
+					local s = snap
+					if s ~= nil and frame.Visible then
+						render(s)
+					end
 				end)
 			end
 		end,

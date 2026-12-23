@@ -436,6 +436,6 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 
 - **Flow:** Singleplayer opens the kart selection, then difficulty and mode, track, race setup; back walks the same way. "Setup New Race" after a race starts at the mode screen, since the kart is chosen.
 - **One module per screen:** kart, track, race setup and profile left `MenuGui.client.lua`, which only wires them together now. Shared looks live in `SkinWidgets`; the online screens take theirs from `OnlineWidgets`, so a skin change reaches all of them.
-- **Ruby is the default look** because the owner's reference screenshots use it. The other variants stay in Options.
+- **Peach stays the default look** (the owner's decision, 2026-12-23), as in STK. Ruby was the default for one day; settings version 5 moves the players it had switched back.
 - **News is data, not a feed:** a post is an entry at the top of `NewsData.POSTS`. A test holds the date format, the order, plain wording and Roblox's no-links rule.
 - **Selection clips are appended, not re-exported:** the kart converter has moved on since the official karts were uploaded, so a re-export would replace meshes that have nothing to do with the preview.

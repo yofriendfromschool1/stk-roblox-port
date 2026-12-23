@@ -225,7 +225,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		IDLE_BANNER,
 		UDim2.new(0.02, 0, 1, -66),
 		UDim2.new(0.96, 0, 0, 30),
-		{ align = Enum.TextXAlignment.Center, color = OnlineWidgets.ACCENT, maxSize = 17, wrap = true }
+		{ align = Enum.TextXAlignment.Center, color = OnlineWidgets.accent(), maxSize = 17, wrap = true }
 	)
 	OnlineWidgets.onBackground(banner)
 	local timer = OnlineWidgets.timerBar(frame, "TimerBar", UDim2.new(0.02, 0, 1, -32), UDim2.new(0.96, 0, 0, 26))
@@ -291,7 +291,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 			corner.Parent = button
 			local mine = myTrack == cell.id
 			local stroke = Instance.new("UIStroke")
-			stroke.Color = if mine then OnlineWidgets.ACCENT else OnlineWidgets.WHITE
+			stroke.Color = if mine then OnlineWidgets.accent() else OnlineWidgets.WHITE
 			stroke.Thickness = if mine then 4 else 1.5
 			stroke.Transparency = if mine then 0 else 0.6
 			stroke.Parent = button
@@ -328,7 +328,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				badge.AnchorPoint = Vector2.new(1, 0)
 				badge.Position = UDim2.new(1, -4, 0, 4)
 				badge.Size = UDim2.fromOffset(24, 24)
-				badge.BackgroundColor3 = OnlineWidgets.ACCENT
+				badge.BackgroundColor3 = OnlineWidgets.accent()
 				badge.BorderSizePixel = 0
 				badge.Font = ClassicSkin.FONT_TITLE
 				badge.Text = tostring(n)
@@ -430,7 +430,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				corner.CornerRadius = UDim.new(0, 6)
 				corner.Parent = row
 				local stroke = Instance.new("UIStroke")
-				stroke.Color = OnlineWidgets.ACCENT
+				stroke.Color = OnlineWidgets.accent()
 				stroke.Thickness = 2
 				stroke.Transparency = 1
 				stroke.Parent = row
@@ -438,7 +438,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 					ctx.enforceMinTarget(row)
 					local function setHover(hovered: boolean)
 						stroke.Transparency = if hovered then 0 else 1
-						row.BackgroundColor3 = if hovered then OnlineWidgets.ACCENT else OnlineWidgets.WHITE
+						row.BackgroundColor3 = if hovered then OnlineWidgets.accent() else OnlineWidgets.WHITE
 						row.BackgroundTransparency = if hovered then 0.78 else baseTransp
 					end
 					ctx.trackConn(row.MouseEnter:Connect(function()
@@ -537,7 +537,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 						{
 							align = Enum.TextXAlignment.Center,
 							maxSize = 12,
-							color = if vote.reverse then OnlineWidgets.ACCENT else OnlineWidgets.DIM,
+							color = if vote.reverse then OnlineWidgets.INK else OnlineWidgets.DIM,
 						}
 					)
 					dirLbl.Active = false

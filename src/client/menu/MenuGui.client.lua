@@ -692,6 +692,9 @@ onlineFlow = OnlineFlow.create({
 		deviceClass = function()
 			return responsive.info().class
 		end,
+		uiScale = function()
+			return responsive.info().scale
+		end,
 	},
 	frames = {
 		hub = onlineHubScreen,

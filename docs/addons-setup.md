@@ -118,7 +118,8 @@ Check after publishing: possible shortcuts across open ground on `old-green-hill
 
 The converter now keeps vertex colours on textured meshes, merges `mask=` images and honours the old `alpha="Y"` flags
 (`docs/divergences.md` "Add-on material gaps"). Published bundles keep their old look until they are republished. All 125
-live maps were converted with the old and the new code and compared; no `republish` flag has been set.
+live maps were converted with the old and the new code and compared. The first seven maps were republished on 2026-12-23
+(owner's decision); the others were left as they are.
 
 | Add-on | What changes |
 |---|---|
@@ -138,7 +139,7 @@ Add-on karts do not go through this code. `default-cube-v2` and `icy` name a `ma
 
 ## Kart preview animation (2026-12-22): which add-on karts would change
 
-No `republish` flag has been set for these.
+The 21 were flagged for republishing on 2026-12-23 (owner's decision), in three runs.
 
 - **Would get their own selection clip when republished (21):** `astronaut`, `biker-cowboy`, `black-shadow`, `bob-the-pig`, `carrot`, `default-cube-v2`, `gato-de-terno_1`, `icy`, `kate`, `katie`, `kiki-cyber-squirrel`, `liz`, `mechatux`, `negative-xue`, `pingmy`, `racehicle`, `sepia`, `turbobox`, `tux_1`, `xenia`, `xochita`. Until then they play their winning loop.
 - **Need `.b3d` skeleton support in the converter first, then a republish (9):** `alternative-tux`, `amazing-panda`, `blue-fire`, `bryan`, `dana`, `gooey`, `race-monster`, `skirpy`, `tarentula`. They are static in races too.

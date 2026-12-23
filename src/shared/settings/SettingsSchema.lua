@@ -315,8 +315,8 @@ local MINIMAP_LABELS: { [number]: string } = {
 	[3] = "Centered",
 }
 
--- 4: the default look became STK's Ruby variant
-SettingsSchema.VERSION = 4
+-- 5: Peach is the default look again (version 4 had made Ruby the default and moved saved Peach to it)
+SettingsSchema.VERSION = 5
 SettingsSchema.MAX_FAVORITES = 100 -- of each kind; bounds the saved settings
 
 -- OpenKart field-of-view option (docs/divergences.md "Field of view setting"); STK fixes it per camera preset.
@@ -427,7 +427,7 @@ function SettingsSchema.defaults(): UserSettings
 		},
 		ui = {
 			skin = "Classic", -- user_config.hpp:L1269
-			skinVariant = "Ruby", -- data/skins/classic-ruby/stkskin.xml:L11 (docs/divergences.md "Default skin variant")
+			skinVariant = "Peach", -- data/skins/classic/stkskin.xml:L11
 			minimapDisplay = 0, -- user_config.hpp:L1278 (0 bottom-left)
 			fontSize = 3, -- user_config.hpp:L715 (3 Medium)
 			showFps = false, -- user_config.hpp:L652
@@ -627,9 +627,9 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		end
 		if type(ui.skinVariant) == "string" and VALID_SKIN_VARIANTS[ui.skinVariant] then
 			out.ui.skinVariant = ui.skinVariant :: SkinVariantName
-			-- Settings saved before version 4 carry the old default. Whoever wants Peach back picks it again, once.
-			if ui.skinVariant == "Peach" and (type(raw.version) ~= "number" or raw.version < 4) then
-				out.ui.skinVariant = "Ruby"
+			-- Version 4 put everyone on Ruby unasked, so a Ruby saved by it is not a choice. Whoever wants it picks it again.
+			if ui.skinVariant == "Ruby" and raw.version == 4 then
+				out.ui.skinVariant = "Peach"
 			end
 		end
 		out.ui.minimapDisplay = clampInt(ui.minimapDisplay, 0, 3, out.ui.minimapDisplay)

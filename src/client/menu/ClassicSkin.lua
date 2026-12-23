@@ -63,10 +63,10 @@ ClassicSkin.COLOR_TEXT_EMPHASIS = PEACH_PALETTE.textEmphasis
 ClassicSkin.COLOR_HEADER_TOP = PEACH_PALETTE.headerTop
 ClassicSkin.COLOR_HEADER_BOTTOM = PEACH_PALETTE.headerBottom
 
-local activePalette: VariantPalette = VARIANT_PALETTES["Ruby"]
+local activePalette: VariantPalette = VARIANT_PALETTES["Peach"]
 local activeBodyFont: Enum.Font = ClassicSkin.FONT_BODY
 local activeSkinName: SettingsSchema.SkinName = "Classic"
-local activeVariant: SettingsSchema.SkinVariantName = "Ruby"
+local activeVariant: SettingsSchema.SkinVariantName = "Peach"
 
 function ClassicSkin.getSkin(): SettingsSchema.SkinName
 	return activeSkinName

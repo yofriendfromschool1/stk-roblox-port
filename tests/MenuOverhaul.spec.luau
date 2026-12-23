@@ -7,6 +7,7 @@ local FriendsModel = require("../src/shared/menu/FriendsModel")
 local HighscoreModel = require("../src/shared/records/HighscoreModel")
 local KartPreviewClip = require("../src/shared/kart/KartPreviewClip")
 local KartSelectMath = require("../src/shared/menu/KartSelectMath")
+local LobbyPing = require("../src/shared/net/LobbyPing")
 local MenuIcons = require("../src/shared/menu/MenuIcons")
 local NewsData = require("../src/shared/menu/NewsData")
 local SkinIconResolver = require("../src/shared/menu/SkinIconResolver")
@@ -252,6 +253,15 @@ local tests: { TestCase } = {
 			check(table.concat(order, ",") == "zed=here,cat=playing,bob=online,amy=offline", table.concat(order, ","))
 			check(FriendsModel.summary(FriendsModel.build(friends, {}, 77)) == "4 Roblox friends, 0 online", "summary")
 			check(#FriendsModel.build({}, online, 77) == 0, "no friends")
+		end,
+	},
+	{
+		name = "lobby pings read like STK's and only real changes are sent",
+		fn = function()
+			check(LobbyPing.toMs(0.0071) == 7 and LobbyPing.toMs(0) == 1 and LobbyPing.toMs(99) == 9999, "ms")
+			check(LobbyPing.label("Ann", 7) == "Ann (7ms)" and LobbyPing.label("Ann", nil) == "Ann", "label")
+			check(LobbyPing.worthSending(nil, 50) and LobbyPing.worthSending(50, 60), "news")
+			check(not LobbyPing.worthSending(50, 52) and not LobbyPing.worthSending(7, 8), "jitter")
 		end,
 	},
 }

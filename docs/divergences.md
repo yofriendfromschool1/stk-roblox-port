@@ -877,13 +877,14 @@ Karts dropping next to a wall, or down either tube of `pipe-arena`, could freeze
 
 | Divergence | Upstream | Cause | What OpenKart does |
 |---|---|---|---|
-| **Default skin variant** (`SettingsSchema.lua`) | `skin_file` defaults to Peach (`user_config.hpp`). | **Requested** (the owner's reference screenshots use Ruby) | Ruby is the default, with `classic-ruby`'s own art. A saved Peach from before settings version 4 becomes Ruby once; choosing Peach again sticks. |
 | **Preview, then pick** (`SkinWidgets.bindPreviewPick`) | A mouse click picks at once; touch screens get a Continue button (`karts.stkgui:L42`). | **Requested** (no Continue button) | Mouse and gamepad focus preview, a click picks. On touch the first tap previews and a tap on the previewed entry picks; track pictures carry their names there. |
 | **Track wall** (`TrackSelectPanel.lua`) | Grand Prix list and tracks share one screen; pressing Random Track draws the track at once. | **Port choice** | The Grand Prix card of the mode screen opens the same wall with the cups. Random Track is the last tile of the All tab and is drawn by the server at the start. |
 | **Groups** (`KartSelectMath.groupTabs`) | One tab per `groups=` attribute. | **Port choice** | All, Standard, Add-Ons, and Favorites once something is marked. |
 | **Race setup** (`RaceSetupPanel.lua`) | Names, targets and AI per team, "Record the race for ghost replay". | **Port choice** | High scores, laps, AI karts, reverse; time trials are always recorded, and their ghost list stands beside the high scores. Arena limits are presets. |
 | **Online screen** (`OnlineHubScreen.lua`) | Local / global networking, server address, profile; news from the STK website opens in a browser. | **Platform policy** (no off-site links) | Find Server, Create Server, Your Profile. "News From OK Blog" ships with the game (`NewsData.lua`) and opens in a reader. |
 | **Server list** (`ServerSelectionScreen.lua`) | Distance, IPv6 and bookmarks. | **Not applicable on Roblox** | Left out; a Ranked column is added. Details, password and Join are in the dialog a click opens, as in `server_info_dialog.cpp`. |
+| **No in-lobby chat** (`NetworkLobbyScreen.lua`) | A chat field with send and emoji buttons under the wide box. | **Requested** (2026-12-23) | Left out. Players use Roblox's own chat window, which filters and reports messages. The wide box runs down to the bottom and ends with STK's status line. `default.project.json` sets the modern chat version, so every build has that window. |
+| **Lobby player rows** | One line: icon, name, flag, ping. | **Port choice** | Icon (crown, ready, waiting), name and ping, and a second line with points, team and state. The host kicks with the cross in the row; STK opens a dialog. |
 | **Your Profile** (`ProfilePanel.lua`) | Friends of the STK account, friend search, account settings. | **Platform** | Roblox friends with their presence, read only. Player rankings are a tab instead of a dialog. |
 | **Text on the background** | Black. | **Port choice** | White with an outline where no box is behind it; black is unreadable on the dark squares. |
 

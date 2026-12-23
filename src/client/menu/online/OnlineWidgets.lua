@@ -16,6 +16,7 @@ local ResponsiveMath = require(Shared.ui.ResponsiveMath)
 
 export type Ctx = {
 	deviceClass: () -> ResponsiveMath.DeviceClass,
+	uiScale: () -> number,
 	trackConn: (RBXScriptConnection) -> (),
 	enforceMinTarget: (GuiObject) -> (),
 	makeBack: (Instance, () -> ()) -> ImageButton,
@@ -81,11 +82,15 @@ local OnlineWidgets = {}
 OnlineWidgets.WHITE = Color3.fromRGB(255, 255, 255)
 OnlineWidgets.INK = Color3.fromRGB(0, 0, 0) -- stkskin.xml text neutral: text on the grey boxes
 OnlineWidgets.PANEL = Color3.fromRGB(205, 205, 205)
-OnlineWidgets.ACCENT = Color3.fromRGB(214, 24, 104) -- Ruby's focus colour
 OnlineWidgets.GOLD = Color3.fromRGB(130, 82, 0)
 OnlineWidgets.DIM = Color3.fromRGB(72, 72, 72)
 OnlineWidgets.ERROR = Color3.fromRGB(170, 16, 16)
 OnlineWidgets.BAR = Color3.fromRGB(0, 84, 170)
+
+-- The skin variant's own colour (orange in Peach, red in Ruby), for frames and badges.
+function OnlineWidgets.accent(): Color3
+	return ClassicSkin.COLOR_HEADER_BOTTOM
+end
 
 -- Screens keep this strip free at the bottom (action buttons / timer) and start panels below the header.
 OnlineWidgets.TOP = 0.11

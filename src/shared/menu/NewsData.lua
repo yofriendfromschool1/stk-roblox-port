@@ -19,6 +19,27 @@ NewsData.HEADING = "News From OK Blog"
 
 NewsData.POSTS = {
 	{
+		date = "23/12/2026",
+		title = "A tidier online lobby",
+		body = [[
+The room where you wait for an online race has been rebuilt after SuperTuxKart's.
+
+- The server's settings and messages have the wide box to themselves.
+- Every player's connection speed stands next to their name, with their points and whether they are ready below it.
+- Configuration and Start race are large buttons right under the players.
+- To talk to each other, use the normal Roblox chat.]],
+	},
+	{
+		date = "23/12/2026",
+		title = "Seven add-on maps show their real colours",
+		body = [[
+Some add-on maps were missing colours their creators had painted. They are back:
+
+- Old Around the Lighthouse and Stormy Pier have their red and white lighthouses again.
+- Months has red and white tyre walls, and Kart Corner has goals in team colours.
+- On the Beach X, Marine Remains and The Island got their sea bed, boat and palm leaves back.]],
+	},
+	{
 		date = "22/12/2026",
 		title = "A brand new look, straight from SuperTuxKart",
 		headline = true,
@@ -32,7 +53,7 @@ The menus have been rebuilt to look and work like the real SuperTuxKart 1.5.
 - The results screens sit right on top of the race, with no big boxes in the way.
 - The Online menu has this news page and a new Your Profile page with your achievements, friends and the player rankings.
 
-The new look is called Ruby. If you liked the orange one better, choose Peach in Options, under User Interface.]],
+Prefer other colours? Options, under User Interface, has several looks, from Peach to Ruby.]],
 	},
 	{
 		date = "22/12/2026",
