@@ -42,19 +42,16 @@ return {
 		name = "server columns keep STK weights plus Ranked column on desktop and phone and sum to the width",
 		fn = function()
 			local cols = OnlineLayoutMath.serverColumns("desktop")
-			assert(#cols == 5, "five columns")
-			assert(
-				cols[1].weight == 6
-					and cols[2].weight == 3
-					and cols[3].weight == 2
-					and cols[4].weight == 2
-					and cols[5].weight == 2,
-				"desktop weights"
-			)
-			assert(
-				cols[1].label == "Name" and cols[2].label == "Game mode" and cols[3].label == "Ranked",
-				"desktop labels"
-			)
+			local ids = {}
+			for _, col in cols do
+				table.insert(ids, col.id)
+			end
+			assert(table.concat(ids, ",") == "name,mode,players,difficulty,owner,ranked", "desktop columns")
+			assert(cols[1].weight == 6 and cols[2].weight == 3 and cols[3].weight == 2, "desktop weights")
+			assert(cols[1].label == "Name" and cols[2].label == "Game mode" and cols[5].label == "Owner", "labels")
+			assert(OnlineLayoutMath.matchesSearch("Friday Race", "Bob", " race "), "search by name")
+			assert(OnlineLayoutMath.matchesSearch("Friday Race", "Bob", "BOB"), "search by owner")
+			assert(not OnlineLayoutMath.matchesSearch("Friday Race", "Bob", "tux"), "no match")
 			local widths = OnlineLayoutMath.columnWidths(cols, 1500)
 			local sum = 0
 			for _, w in widths do
@@ -63,8 +60,8 @@ return {
 			assert(math.abs(sum - 1500) < 1e-6, "widths sum to the total")
 			local phone = OnlineLayoutMath.serverColumns("phone")
 			assert(
-				#phone == 5 and phone[3].id == "ranked" and phone[1].weight > phone[2].weight,
-				"phone keeps all 5 columns, name widest"
+				#phone == 5 and phone[5].id == "ranked" and phone[1].weight > phone[2].weight,
+				"phone keeps all but the owner, name widest"
 			)
 		end,
 	},

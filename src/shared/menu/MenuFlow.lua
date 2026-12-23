@@ -31,6 +31,7 @@ export type Screen =
 	| "ACHIEVEMENTS"
 	| "ADDONS"
 	| "HELP"
+	| "PROFILE"
 
 export type PlayMode = "SINGLEPLAYER" | "LOCAL_2P" | "ONLINE"
 export type RaceType =
@@ -436,6 +437,13 @@ function MenuFlow.selectPlayMode(state: MenuState, playMode: PlayMode): ()
 	end
 	state.config.gpId = nil
 	state.previousScreen = "MENU"
+	state.screen = "KART"
+end
+
+-- "Setup New Race" after a race: the kart is chosen, so start at the difficulty and game mode.
+function MenuFlow.openRaceSetup(state: MenuState): ()
+	state.config.gpId = nil
+	state.previousScreen = "KART"
 	state.screen = "MODE"
 end
 
@@ -535,8 +543,8 @@ function MenuFlow.arenaLimitLabel(cfg: SessionConfig): string
 	return ""
 end
 
--- Advance to the next limit preset (wraps). No-op for modes without one (3-Strikes).
-function MenuFlow.cycleArenaLimit(state: MenuState): ()
+-- Step through the limit presets (wraps). No-op for modes without one (3-Strikes).
+function MenuFlow.cycleArenaLimit(state: MenuState, step: number?): ()
 	local presets = LIMIT_PRESETS[state.config.raceType]
 	local a = state.config.arena
 	if presets == nil or a == nil then
@@ -548,7 +556,7 @@ function MenuFlow.cycleArenaLimit(state: MenuState): ()
 			idx = i
 		end
 	end
-	local nextPreset = presets[(idx % #presets) + 1]
+	local nextPreset = presets[if step == -1 and idx == 0 then #presets else (idx - 1 + (step or 1)) % #presets + 1]
 	a.goalTarget = nextPreset.goals
 	a.timeLimit = nextPreset.time
 	a.hitLimit = nextPreset.hits
@@ -560,12 +568,13 @@ function MenuFlow.cycleArenaLimit(state: MenuState): ()
 end
 
 -- Human team for soccer / CTF: auto-balance -> red -> blue -> auto-balance.
-function MenuFlow.cycleArenaTeam(state: MenuState): ()
+function MenuFlow.cycleArenaTeam(state: MenuState, step: number?): ()
 	local a = state.config.arena
 	if a == nil then
 		return
 	end
-	a.team = if a.team == nil then 0 elseif a.team == 0 then 1 else nil
+	local place = ((if a.team == nil then 0 else a.team + 1) + (step or 1)) % 3
+	a.team = if place == 0 then nil else place - 1
 	state.config.arena = MenuFlow.sanitizeArenaConfig(a, state.config.raceType, state.config.aiCount)
 end
 
@@ -639,7 +648,7 @@ function MenuFlow.selectGrandPrixCup(state: MenuState, gpId: string): boolean
 	state.config.laps = math.clamp(cup.tracks[1].laps, 1, 20)
 	state.config.reverse = cup.tracks[1].reverse
 	state.previousScreen = "TRACK"
-	state.screen = "KART"
+	state.screen = "CONFIG"
 	return true
 end
 
@@ -657,7 +666,7 @@ function MenuFlow.selectTrack(state: MenuState, trackId: string): boolean
 		state.config.laps = math.clamp(entry.defaultLaps, 1, 20)
 	end
 	state.previousScreen = "TRACK"
-	state.screen = "KART"
+	state.screen = "CONFIG"
 	return true
 end
 
@@ -667,7 +676,7 @@ function MenuFlow.selectKart(state: MenuState, kartId: string): boolean
 	end
 	state.config.kartId = kartId
 	state.previousScreen = "KART"
-	state.screen = "CONFIG"
+	state.screen = "MODE"
 	return true
 end
 
@@ -799,6 +808,12 @@ function MenuFlow.openCreateServer(state: MenuState): ()
 	state.screen = "CREATE_SERVER"
 end
 
+-- Online -> Your profile: achievements, friends and player rankings (online/profile_*.stkgui).
+function MenuFlow.openProfile(state: MenuState): ()
+	state.previousScreen = "ONLINE_HUB"
+	state.screen = "PROFILE"
+end
+
 -- The lobby entered its voting window: kart select first, then the track vote.
 function MenuFlow.beginOnlineSelection(state: MenuState): ()
 	state.config.playMode = "ONLINE"
@@ -842,27 +857,35 @@ function MenuFlow.back(state: MenuState): ()
 				or state.previousScreen == "ADDONS"
 			then "MENU"
 			else state.previousScreen
-	elseif state.screen == "ONLINE_HUB" or state.screen == "MODE" then
+	elseif state.screen == "ONLINE_HUB" then
 		state.screen = "MENU"
-	elseif state.screen == "SERVER_LIST" or state.screen == "CREATE_SERVER" or state.screen == "LOBBY" then
+	elseif
+		state.screen == "SERVER_LIST"
+		or state.screen == "CREATE_SERVER"
+		or state.screen == "LOBBY"
+		or state.screen == "PROFILE"
+	then
 		state.onlineSelection = false
 		state.screen = "ONLINE_HUB"
+	-- Singleplayer: kart -> difficulty and game mode -> track -> race setup, and back the same way.
+	elseif state.screen == "CONFIG" then
+		-- Back from a chosen cup returns to the cup list
+		if state.config.gpId ~= nil then
+			state.config.gpId = ""
+		end
+		state.screen = "TRACK"
 	elseif state.screen == "TRACK" then
 		state.config.gpId = nil
 		state.screen = "MODE"
+	elseif state.screen == "MODE" or state.screen == "ONLINE_TRACKS" then
+		state.screen = "KART"
 	elseif state.screen == "KART" then
 		if state.onlineSelection then
 			state.onlineSelection = false
 			state.screen = "LOBBY"
 		else
-			-- Back from a chosen cup returns to the cup list
-			if state.config.gpId ~= nil then
-				state.config.gpId = ""
-			end
-			state.screen = "TRACK"
+			state.screen = "MENU"
 		end
-	elseif state.screen == "CONFIG" or state.screen == "ONLINE_TRACKS" then
-		state.screen = "KART"
 	end
 end
 

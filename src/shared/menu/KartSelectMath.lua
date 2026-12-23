@@ -6,6 +6,9 @@
 
 export type KartClassFilter = "all" | "light" | "medium" | "heavy"
 
+-- The tabs under the kart and track grids (kart_selection.cpp:L1110-L1180: groups plus "All", and Favorites).
+export type Group = "all" | "standard" | "addons" | "favorites"
+
 export type FilterableKart = {
 	id: string,
 	name: string,
@@ -39,22 +42,60 @@ function KartSelectMath.getClassForEntry(entry: FilterableKart): string
 	return "medium"
 end
 
+function KartSelectMath.inGroup(entry: { id: string, addon: any }, group: Group, favorites: { string }?): boolean
+	if group == "standard" then
+		return entry.addon ~= true
+	elseif group == "addons" then
+		return entry.addon == true
+	elseif group == "favorites" then
+		return favorites ~= nil and table.find(favorites, entry.id) ~= nil
+	end
+	return true
+end
+
+function KartSelectMath.groupTabs(favorites: { string }): { { id: string, label: string } }
+	local tabs = {
+		{ id = "all", label = "All" },
+		{ id = "standard", label = "Standard" },
+		{ id = "addons", label = "Add-Ons" },
+	}
+	if #favorites > 0 then
+		table.insert(tabs, { id = "favorites", label = "Favorites" })
+	end
+	return tabs
+end
+
+-- Adds `id` to the list or takes it out; a new list either way.
+function KartSelectMath.toggleFavorite(favorites: { string }, id: string): { string }
+	local out = table.clone(favorites)
+	local at = table.find(out, id)
+	if at ~= nil then
+		table.remove(out, at)
+	else
+		table.insert(out, id)
+	end
+	return out
+end
+
+function KartSelectMath.matches(name: string, query: string?): boolean
+	local q = string.lower(string.match(query or "", "^%s*(.-)%s*$") or "")
+	return q == "" or string.find(string.lower(name), q, 1, true) ~= nil
+end
+
 function KartSelectMath.filterKarts<T>(
 	karts: { T },
 	classFilter: KartClassFilter,
 	searchQuery: string?,
-	addonOnly: boolean?
+	group: Group?,
+	favorites: { string }?
 ): { T }
-	local trimmed = if type(searchQuery) == "string" then string.gsub(searchQuery, "^%s*(.-)%s*$", "%1") else ""
-	local q = string.lower(trimmed)
 	local out: { T } = {}
 	for _, entry in ipairs(karts) do
 		local k = entry :: any
-		if k.playable and (addonOnly ~= true or k.addon == true) then
+		if k.playable and KartSelectMath.inGroup(k, group or "all", favorites) then
 			local cls = KartSelectMath.getClassForEntry(k)
 			local classOk = (classFilter == "all") or (cls == classFilter)
-			local searchOk = (q == "") or (string.find(string.lower(k.name or k.id), q, 1, true) ~= nil)
-			if classOk and searchOk then
+			if classOk and KartSelectMath.matches(k.name or k.id, searchQuery) then
 				table.insert(out, entry)
 			end
 		end

@@ -35,11 +35,10 @@ export type Args = {
 		lobby: Frame,
 		tracks: Frame,
 		kart: Frame,
-		kartBox: GuiObject,
 	},
 	render: () -> (),
 	goBack: () -> (),
-	-- Online kart select shrinks the kart tiles so a full row stays tappable above the timer bar.
+	-- Online kart select leaves room for the timer bar.
 	setKartOnlineLayout: (online: boolean) -> (),
 }
 
@@ -59,9 +58,6 @@ export type Handle = {
 	getSnapshot: () -> LobbyState.PublicLobbySnapshot?,
 	destroy: () -> (),
 }
-
-local KART_BOX_FULL = UDim2.fromScale(0.96, 0.39)
-local KART_BOX_ONLINE = UDim2.new(0.96, 0, 0.39, -34)
 
 function OnlineFlow.create(args: Args): Handle
 	local menuState = args.menuState
@@ -139,6 +135,10 @@ function OnlineFlow.create(args: Args): Handle
 		navigate(function()
 			MenuFlow.openCreateServer(menuState)
 		end)
+	end, function()
+		navigate(function()
+			MenuFlow.openProfile(menuState)
+		end)
 	end)
 	local serverList = ServerSelectionScreen.build(args.frames.serverList, ctx, args.goBack)
 	local create = CreateServerScreen.build(args.frames.create, ctx, args.goBack)
@@ -165,7 +165,6 @@ function OnlineFlow.create(args: Args): Handle
 	local function applyKartMode()
 		local online = menuState.onlineSelection and menuState.screen == "KART"
 		kartTimer.root.Visible = online
-		args.frames.kartBox.Size = if online then KART_BOX_ONLINE else KART_BOX_FULL
 		args.setKartOnlineLayout(online)
 	end
 

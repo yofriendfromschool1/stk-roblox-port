@@ -122,7 +122,7 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 			elseif raceType ~= "NORMAL_RACE" and raceType ~= "TIME_TRIAL" then "Unranked (mode not ranked)"
 			elseif ranked then "Ranked Match (affects rating)"
 			else "Unranked Match"
-		rankedCaption.TextColor3 = if eligible then OnlineWidgets.WHITE else OnlineWidgets.DIM
+		rankedCaption.TextColor3 = if eligible then OnlineWidgets.INK else OnlineWidgets.DIM
 	end
 	local modeRibbon: OnlineWidgets.Ribbon
 	modeRibbon = OnlineWidgets.ribbon(
@@ -203,8 +203,8 @@ function ServerConfigDialog.build(scope: Frame, ctx: OnlineWidgets.Ctx): Handle
 		card,
 		"RankedCaption",
 		"Ranked Match (affects rating)",
-		UDim2.new(0.05, 36, 0.81, 0),
-		UDim2.new(0.90, -36, 0, 32),
+		UDim2.new(0.05, 50, 0.815, 0),
+		UDim2.new(0.90, -50, 0, 34),
 		{ maxSize = 15 }
 	)
 

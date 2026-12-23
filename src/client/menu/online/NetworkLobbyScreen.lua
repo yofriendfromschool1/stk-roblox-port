@@ -79,12 +79,12 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 	divider.Name = "Divider"
 	divider.Position = UDim2.fromScale(0.04, 0.41)
 	divider.Size = UDim2.fromScale(0.92, 0)
-	divider.BackgroundColor3 = OnlineWidgets.WHITE
+	divider.BackgroundColor3 = OnlineWidgets.DIM
 	divider.BackgroundTransparency = 0.7
 	divider.BorderSizePixel = 0
 	divider.ZIndex = 10
 	local dividerLine = Instance.new("UIStroke")
-	dividerLine.Color = OnlineWidgets.WHITE
+	dividerLine.Color = OnlineWidgets.DIM
 	dividerLine.Transparency = 0.7
 	dividerLine.Parent = divider
 	divider.Parent = left
@@ -162,7 +162,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		MenuIcons.GreenCheck,
 		"Start race",
 		UDim2.new(0.76, 0, 1, -56),
-		80,
+		112,
 		ctx,
 		function()
 			OnlineNet.fire("START_LOBBY_RACE")
@@ -174,7 +174,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		MenuIcons.GreenCheck,
 		"Ready",
 		UDim2.new(0.76, 0, 1, -56),
-		80,
+		112,
 		ctx,
 		function() end
 	)
@@ -185,7 +185,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		MenuIcons.FindServer,
 		"Spectate",
 		UDim2.new(0.76, 0, 1, -56),
-		80,
+		112,
 		ctx,
 		function()
 			OnlineNet.fire("SPECTATE")
@@ -221,6 +221,11 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		end
 	)
 	teamBtn.root.Visible = false
+
+	OnlineWidgets.onBackground(hint)
+	for _, button in { configBtn, startBtn, readyBtn, spectateBtn, endMatchBtn, teamBtn } do
+		OnlineWidgets.onBackground(button.caption)
+	end
 
 	local dialog = ServerConfigDialog.build(frame, ctx)
 	ctx.trackConn(configBtn.button.Activated:Connect(function()
@@ -353,7 +358,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				if p.userId == localUid then p.name .. " (you)" else p.name,
 				UDim2.fromOffset(38, 0),
 				UDim2.new(1, -rightPad, 1, 0),
-				{ maxSize = 17, color = if p.admitted then OnlineWidgets.WHITE else OnlineWidgets.DIM }
+				{ maxSize = 17, color = if p.admitted then OnlineWidgets.INK else OnlineWidgets.DIM }
 			)
 			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
@@ -394,8 +399,8 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				local rankX = (if canKick then -96 else -40) - (if hasTeamPill then 58 else 0)
 				pill.Position = UDim2.new(1, rankX, 0.5, 0)
 				pill.Size = UDim2.fromOffset(116, 24)
-				pill.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
-				pill.BackgroundTransparency = 0.25
+				pill.BackgroundColor3 = OnlineWidgets.WHITE
+				pill.BackgroundTransparency = 0.45
 				pill.BorderSizePixel = 0
 				pill.ZIndex = 12
 				pill.Parent = row
@@ -412,7 +417,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 					{
 						align = Enum.TextXAlignment.Center,
 						maxSize = 13,
-						color = Color3.fromRGB(255, 220, 100),
+						color = OnlineWidgets.GOLD,
 					}
 				)
 				rankLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -519,9 +524,7 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		summaryLabels["AI karts"].Text = "AI karts: "
 			.. (if s.settings.raceType == "TIME_TRIAL" then "-" else tostring(s.settings.aiCount))
 		summaryLabels["Ranking"].Text = if s.settings.ranked then "Ranking: Ranked" else "Ranking: Unranked"
-		summaryLabels["Ranking"].TextColor3 = if s.settings.ranked
-			then Color3.fromRGB(255, 215, 90)
-			else OnlineWidgets.DIM
+		summaryLabels["Ranking"].TextColor3 = if s.settings.ranked then OnlineWidgets.GOLD else OnlineWidgets.DIM
 		renderPlayers(s)
 		renderLog(s)
 
@@ -572,7 +575,9 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		end
 		local liveJoinEligible = (not s.settings.ranked) and LiveJoinPolicy.supportsLiveJoining(s.settings.raceType)
 		local showHostNotice = isHost and os.clock() < hostPromotedUntilSec
-		hint.TextColor3 = if showHostNotice then OnlineWidgets.ACCENT else OnlineWidgets.DIM
+		hint.TextColor3 = if showHostNotice
+			then OnlineWidgets.ON_BACKGROUND.notice
+			else OnlineWidgets.ON_BACKGROUND.plain
 		if showHostNotice then
 			if inLobby then
 				hint.Text = if everyoneReady
@@ -667,9 +672,9 @@ function NetworkLobbyScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 				gateError.Text = if msg.ok == true then "" else OnlineNet.reasonText(msg.reason)
 			elseif msg.type == "START_RESULT" and msg.ok == false then
 				hint.Text = OnlineNet.reasonText(msg.reason)
-				hint.TextColor3 = OnlineWidgets.ERROR
+				hint.TextColor3 = OnlineWidgets.ON_BACKGROUND.error
 				task.delay(3, function()
-					hint.TextColor3 = OnlineWidgets.DIM
+					hint.TextColor3 = OnlineWidgets.ON_BACKGROUND.plain
 				end)
 			end
 		end,

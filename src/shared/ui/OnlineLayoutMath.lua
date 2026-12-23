@@ -70,23 +70,23 @@ function OnlineLayoutMath.stepBattleIndex(index: number, step: number): number
 	return ((index - 1 + step) % count) + 1
 end
 
--- server_selection.cpp:L132-L142 column weights + OpenKart Ranked status column.
+-- server_selection.cpp:L132-L142 column weights (Name, Game mode, Players, Difficulty, Owner) + OpenKart's Ranked column.
 local DESKTOP_COLUMNS: { Column } = {
 	{ id = "name", label = "Name", weight = 6 },
 	{ id = "mode", label = "Game mode", weight = 3 },
-	{ id = "ranked", label = "Ranked", weight = 2 },
 	{ id = "players", label = "Players", weight = 2 },
 	{ id = "difficulty", label = "Difficulty", weight = 2 },
+	{ id = "owner", label = "Owner", weight = 3 },
+	{ id = "ranked", label = "Ranked", weight = 2 },
 }
 
--- Phones drop the text column labels' room: the difficulty and mode become icons-only cells, so the
--- weights give the name most of the row while every column stays present.
+-- Phones drop the owner (the join dialog shows it) and shorten the headings.
 local PHONE_COLUMNS: { Column } = {
 	{ id = "name", label = "Name", weight = 5 },
 	{ id = "mode", label = "Mode", weight = 2 },
-	{ id = "ranked", label = "Rank", weight = 2 },
 	{ id = "players", label = "Players", weight = 2 },
 	{ id = "difficulty", label = "Diff.", weight = 2 },
+	{ id = "ranked", label = "Ranked", weight = 2 },
 }
 
 function OnlineLayoutMath.serverColumns(class: ResponsiveMath.DeviceClass): { Column }
@@ -96,6 +96,14 @@ function OnlineLayoutMath.serverColumns(class: ResponsiveMath.DeviceClass): { Co
 		out[i] = { id = col.id, label = col.label, weight = col.weight }
 	end
 	return out
+end
+
+-- Text search over a server's name and owner (server_selection.cpp:L690-L714 "searcher").
+function OnlineLayoutMath.matchesSearch(serverName: string, hostName: string, query: string): boolean
+	local q = string.lower(string.match(query, "^%s*(.-)%s*$") or "")
+	return q == ""
+		or string.find(string.lower(serverName), q, 1, true) ~= nil
+		or string.find(string.lower(hostName), q, 1, true) ~= nil
 end
 
 -- Splits `totalWidth` into column widths following the weights (sums to totalWidth).

@@ -103,7 +103,8 @@ local tests: { TestCase } = {
 		fn = function()
 			local profile: HighscoreModel.Profile = {}
 			check(HighscoreModel.submit(profile, record()), "first")
-			check(not HighscoreModel.submit(profile, record({ time = 130 })), "slower is not kept")
+			check(HighscoreModel.submit(profile, record({ time = 130 })), "a slower run joins the list")
+			check(profile[HighscoreModel.key(record())].time < 130, "but is not the best")
 			check(HighscoreModel.submit(profile, record({ time = 110 })), "faster is")
 			for _, patch in
 				{

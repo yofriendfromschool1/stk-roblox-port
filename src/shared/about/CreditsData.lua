@@ -757,6 +757,30 @@ CreditsData.LEDGER = {
 		scope = "package-level",
 	},
 	{
+		asset = "assets/gui/skin/ruby_*.png (16 Ruby skin images)",
+		author = "Dakal, Marianne Gagnon; Ruby variant by Benau",
+		license = "CC-BY-SA 3.0+",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/gui/skin/{bubble,select,glasstab,glasstab_down,glasstab_focus,glasscheckbox_focus,glasscheckbox_checked_focus,glass_square_focused_pink,glass_square_focused_red,progress_bg,table_header}.png",
+		author = "Dakal, Marianne Gagnon",
+		license = "CC-BY-SA 3.0+",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/gui/skin/{cartoon_tab,cartoon_tab_focus,cartoon_select}.png",
+		author = "LCP, QwertyChouskie",
+		license = "CC-BY-SA 4.0",
+		scope = "package-level",
+	},
+	{
+		asset = "assets/gui/skin/heart.png (favourites badge)",
+		author = "Benau",
+		license = "CC0",
+		scope = "per-file",
+	},
+	{
 		asset = "assets/karts/{adiumy,amanda,beastie,emule,gavroche,gnu,hexley,kiki,konqi,nolok,pidgin,puffy,sara_the_racer,sara_the_wizard,suzanne,wilber,xue}/ (17 additional STK 1.5 official karts)",
 		author = 'ZAQraven, abejones, Anthony "yeKcim" Carré, Julian Schönbächler, betharatux1, Kinsu, Typhon306, Marianne "Auria" Gagnon, Néd J. "jymis" Édoire, Benau, Tobias "Cheleb" Beyrer, Crystal, MiniBjorn, STKRudy85, Jean-Manuel "samuncle" Clémençon, Cédric "Céa" Archambault, Totoplus62, JunglePenguin',
 		license = "CC0 / PD / CC-BY 3.0 / CC-BY 4.0 / CC-BY-SA 3.0 / CC-BY-SA 4.0 / GPL 2.0",

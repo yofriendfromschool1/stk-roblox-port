@@ -122,7 +122,7 @@ live maps were converted with the old and the new code and compared; no `republi
 
 | Add-on | What changes |
 |---|---|
-| `old-around-the-lighthouse` | Red-striped lighthouse and brown piers instead of white ones |
+| `old-around-the-lighthouse`, `stormy-pier` | Red-striped lighthouse and brown piers instead of white ones |
 | `on-the-beach-x` | Teal sea bed instead of beige rock |
 | `the-island` | Palm leaves cut out instead of solid cards (the only live map with `mask=`) |
 | `months` | Red and white tyre walls |
@@ -132,7 +132,14 @@ live maps were converted with the old and the new code and compared; no `republi
 | `cave-x--redesign-`, `rv-cardboard-castle`, `shrooms-mine` | Visibly darker shading, as in STK; a matter of taste |
 
 `sand-playground` would gain a black patch around the buried car (painted by its author). `knock-knock-phantom` changes
-slightly. `stormy-pier` and `negative-land` have tinted parts but were too slow to render for the comparison. The other
-maps change by less than can be seen, or not at all. No live map uses the old `alpha="Y"` flags.
+slightly. The other maps change by less than can be seen, or not at all. No live map uses the old `alpha="Y"` flags.
 
 Add-on karts do not go through this code. `default-cube-v2` and `icy` name a `mask=` texture the kart converter ignores.
+
+## Kart preview animation (2026-12-22): which add-on karts would change
+
+No `republish` flag has been set for these.
+
+- **Would get their own selection clip when republished (21):** `astronaut`, `biker-cowboy`, `black-shadow`, `bob-the-pig`, `carrot`, `default-cube-v2`, `gato-de-terno_1`, `icy`, `kate`, `katie`, `kiki-cyber-squirrel`, `liz`, `mechatux`, `negative-xue`, `pingmy`, `racehicle`, `sepia`, `turbobox`, `tux_1`, `xenia`, `xochita`. Until then they play their winning loop.
+- **Need `.b3d` skeleton support in the converter first, then a republish (9):** `alternative-tux`, `amazing-panda`, `blue-fire`, `bryan`, `dana`, `gooey`, `race-monster`, `skirpy`, `tarentula`. They are static in races too.
+- The other 61 gain nothing from a republish.

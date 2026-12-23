@@ -30,6 +30,7 @@ local suites = {
 	{ name = "KartSolver", tests = require("./KartSolver.spec") },
 	{ name = "WallFall", tests = require("./WallFall.spec") },
 	{ name = "ResultsKartIcons", tests = require("./ResultsKartIcons.spec") },
+	{ name = "MenuOverhaul", tests = require("./MenuOverhaul.spec") },
 	{ name = "RubberBall", tests = require("./RubberBall.spec") },
 	{ name = "ResultsScreen", tests = require("./ResultsScreen.spec") },
 	{ name = "KartVisualMath", tests = require("./KartVisualMath.spec") },

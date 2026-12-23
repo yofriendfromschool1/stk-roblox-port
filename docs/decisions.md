@@ -431,3 +431,11 @@ Root causes are in `docs/divergences.md` (section "Wave 13 playtest fixes"). Two
 - **One source for the rule:** the converter's `egg_modes` decides from the map's own `easter_eggs.xml`, writes `modes: ["egghunt"]` to the ledger and catalog, and puts the positions in the Model's metadata. The selector reads the catalog, so an installed map is listed before its Model has loaded; the match reads the positions from the loaded Model (`EasterEggSets`).
 - **`modes` now also describes racing tracks**, but only with `egghunt`. A track entry without it is a plain racing track, and arenas and soccer fields can never carry it.
 - **No mass republish:** the converter had been writing the eggs into every Model since 2026-12-09 and nothing read them. The 13 live Models were checked in Studio; their catalog entries only needed the mode.
+
+## 2026-12-22: menus follow STK 1.5's screens
+
+- **Flow:** Singleplayer opens the kart selection, then difficulty and mode, track, race setup; back walks the same way. "Setup New Race" after a race starts at the mode screen, since the kart is chosen.
+- **One module per screen:** kart, track, race setup and profile left `MenuGui.client.lua`, which only wires them together now. Shared looks live in `SkinWidgets`; the online screens take theirs from `OnlineWidgets`, so a skin change reaches all of them.
+- **Ruby is the default look** because the owner's reference screenshots use it. The other variants stay in Options.
+- **News is data, not a feed:** a post is an entry at the top of `NewsData.POSTS`. A test holds the date format, the order, plain wording and Roblox's no-links rule.
+- **Selection clips are appended, not re-exported:** the kart converter has moved on since the official karts were uploaded, so a re-export would replace meshes that have nothing to do with the preview.

@@ -22,13 +22,13 @@ return {
 		name = "defaults and sanitize clamp invalid values",
 		fn = function()
 			local def = SettingsSchema.defaults()
-			assertEqual(def.version, 3, "schema version")
+			assertEqual(def.version, 4, "schema version")
 			assertEqual(def.graphics.gfxLevel, 6, "default effects level")
 			assertEqual(def.graphics.depthOfField, true, "default dof")
 			assertEqual(def.graphics.kartHighlight, false, "default kart outline off")
 			assertEqual(SettingsSchema.matchGfxLevel(def.graphics), 6, "defaults are exactly level 6")
 			assertEqual(def.ui.skin, "Classic", "default skin")
-			assertEqual(def.ui.skinVariant, "Peach", "default skinVariant")
+			assertEqual(def.ui.skinVariant, "Ruby", "default skinVariant")
 			assertEqual(def.ui.minimapDisplay, 0, "default minimap bottom-left (0)")
 			assertEqual(def.ui.fontSize, 3, "default fontSize Medium (3)")
 			assertEqual(def.ui.showFps, false, "default showFps false")
@@ -68,7 +68,7 @@ return {
 			assertEqual(s.audio.uiVolume, 0.5, "uiVol preserved")
 			assertEqual(s.audio.musicVolume, 0.85, "missing musicVol takes the default")
 			assertEqual(s.ui.skin, "Classic", "invalid skin falls back")
-			assertEqual(s.ui.skinVariant, "Peach", "invalid variant falls back")
+			assertEqual(s.ui.skinVariant, "Ruby", "invalid variant falls back")
 			assertEqual(s.ui.minimapDisplay, 3, "minimap clamped to 0..3")
 			assertEqual(s.ui.fontSize, 5, "fontSize clamped to 1..5")
 			assertEqual(s.ui.showFps, true, "showFps preserved")
@@ -339,6 +339,32 @@ return {
 			assertEqual(map.lookBack, "C", "look back takes the old key")
 			assertTrue(not SettingsSchema.assignBinding(map, "keyboard", "ballCam", "NotAKey"), "rejected")
 			assertEqual(map.ballCam, "B", "unchanged")
+		end,
+	},
+	{
+		name = "the old default look becomes Ruby once; choosing Peach afterwards sticks",
+		fn = function()
+			local old = SettingsSchema.sanitize({ version = 3, ui = { skinVariant = "Peach" } })
+			assertEqual(old.ui.skinVariant, "Ruby", "saved before version 4")
+			local other = SettingsSchema.sanitize({ version = 3, ui = { skinVariant = "Ocean" } })
+			assertEqual(other.ui.skinVariant, "Ocean", "a chosen variant is kept")
+			local chosen = SettingsSchema.sanitize({ version = 4, ui = { skinVariant = "Peach" } })
+			assertEqual(chosen.ui.skinVariant, "Peach", "picked again")
+		end,
+	},
+	{
+		name = "favourite tracks and karts survive a save, without duplicates or junk",
+		fn = function()
+			local s = SettingsSchema.sanitize({
+				favorites = { tracks = { "abyss", "abyss", 5, "", "addon_x" }, karts = "no" },
+			})
+			assertEqual(table.concat(s.favorites.tracks, ","), "abyss,addon_x", "tracks")
+			assertEqual(#s.favorites.karts, 0, "karts")
+			local many = {}
+			for i = 1, 300 do
+				many[i] = "t" .. i
+			end
+			assertEqual(#SettingsSchema.sanitize({ favorites = { tracks = many } }).favorites.tracks, 100, "bounded")
 		end,
 	},
 }

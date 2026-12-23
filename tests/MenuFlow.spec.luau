@@ -260,18 +260,18 @@ return {
 		end,
 	},
 	{
-		name = "full menu -> mode -> track -> kart -> config -> loading -> racing -> menu flow",
+		name = "full menu -> kart -> mode -> track -> config -> loading -> racing -> menu flow",
 		fn = function()
 			local st = MenuFlow.create()
 			assertEqual(st.screen, "MENU", "initial screen")
 			MenuFlow.selectPlayMode(st, "SINGLEPLAYER")
-			assertEqual(st.screen, "MODE", "after playMode")
+			assertEqual(st.screen, "KART", "Singleplayer opens the kart selection")
+			assertTrue(MenuFlow.selectKart(st, "tux"), "select tux")
+			assertEqual(st.screen, "MODE", "after kart: difficulty and game mode")
 			MenuFlow.selectRaceType(st, "NORMAL_RACE")
 			assertEqual(st.screen, "TRACK", "after raceType")
 			assertTrue(MenuFlow.selectTrack(st, "sandtrack"), "select sandtrack")
-			assertEqual(st.screen, "KART", "after track")
-			assertTrue(MenuFlow.selectKart(st, "tux"), "select tux")
-			assertEqual(st.screen, "CONFIG", "after kart")
+			assertEqual(st.screen, "CONFIG", "after track: race setup")
 			MenuFlow.setConfig(st, { difficulty = "expert", laps = 7, aiCount = 5 })
 			assertEqual(st.config.difficulty, "expert", "difficulty")
 			assertEqual(st.config.laps, 7, "laps")
@@ -301,7 +301,15 @@ return {
 			MenuFlow.back(st)
 			assertEqual(st.screen, "MODE", "back to MODE")
 			MenuFlow.back(st)
+			assertEqual(st.screen, "KART", "back to KART")
+			MenuFlow.back(st)
 			assertEqual(st.screen, "MENU", "back to MENU")
+			MenuFlow.openRaceSetup(st)
+			assertEqual(st.screen, "MODE", "Setup New Race skips the kart selection")
+			MenuFlow.openProfile(st)
+			assertEqual(st.screen, "PROFILE", "online profile")
+			MenuFlow.back(st)
+			assertEqual(st.screen, "ONLINE_HUB", "back to the online screen")
 		end,
 	},
 	{
@@ -385,7 +393,7 @@ return {
 		end,
 	},
 	{
-		name = "menu flow: Grand Prix cup selection reaches the kart screen",
+		name = "menu flow: Grand Prix cup selection reaches the race setup",
 		fn = function()
 			local state = MenuFlow.create(nil)
 			MenuFlow.selectPlayMode(state, "SINGLEPLAYER")
@@ -394,10 +402,10 @@ return {
 			assertEqual(state.config.gpId, "", "cup not chosen yet")
 			assertTrue(not MenuFlow.selectGrandPrixCup(state, "nope"), "unknown cup rejected")
 			assertTrue(MenuFlow.selectGrandPrixCup(state, "atworldsend"), "known cup accepted")
-			assertEqual(state.screen, "KART", "next is kart selection")
+			assertEqual(state.screen, "CONFIG", "next is the race setup")
 			assertEqual(state.config.trackId, "minigolf", "first track of At World's End")
 			MenuFlow.back(state)
-			assertEqual(state.screen, "TRACK", "back from KART returns to the cup list")
+			assertEqual(state.screen, "TRACK", "back from the race setup returns to the cup list")
 			assertEqual(state.config.gpId, "", "cup list is shown again")
 			MenuFlow.back(state)
 			assertEqual(state.screen, "MODE", "back from the cup list returns to the mode screen")

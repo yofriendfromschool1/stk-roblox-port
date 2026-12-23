@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClassicSkin = require("./ClassicSkin")
+local ClientHighscoreState = require("../ClientHighscoreState")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CatalogData = require(Shared.menu.CatalogData)
 local GrandPrixData = require(Shared.race.modes.GrandPrixData)
@@ -197,29 +198,11 @@ function HighscoresPanel.create(
 	end
 
 	local function refresh()
-		render()
-		if loading then
-			return
-		end
 		loading = true
 		render()
-		task.spawn(function()
-			local remotes = ReplicatedStorage:WaitForChild("OpenKartRemotes", 10)
-			local remote = if remotes then remotes:WaitForChild("HighscoreSync", 10) else nil
-			local ok, result = pcall(function(): any
-				return if remote and remote:IsA("RemoteFunction") then remote:InvokeServer() else nil
-			end)
+		ClientHighscoreState.refresh(function()
 			loading = false
-			if ok and type(result) == "table" then
-				local out: { HighscoreModel.Record } = {}
-				for _, raw in result :: any do
-					local record = HighscoreModel.sanitize(raw)
-					if record ~= nil then
-						table.insert(out, record)
-					end
-				end
-				records = out
-			end
+			records = ClientHighscoreState.records()
 			render()
 		end)
 	end

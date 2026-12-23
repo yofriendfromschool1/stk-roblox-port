@@ -106,6 +106,10 @@ export type UserSettings = {
 		cameraPreset: CameraPreset,
 		fov: number, -- vertical degrees, FOV_MIN..FOV_MAX in FOV_STEP
 	},
+	favorites: {
+		tracks: { string }, -- favorite_tracks (user_config.hpp), the Favorites tab of the track screen
+		karts: { string },
+	},
 	input: {
 		keyboard: KeyboardBindings,
 		gamepad: GamepadBindings,
@@ -311,7 +315,9 @@ local MINIMAP_LABELS: { [number]: string } = {
 	[3] = "Centered",
 }
 
-SettingsSchema.VERSION = 3
+-- 4: the default look became STK's Ruby variant
+SettingsSchema.VERSION = 4
+SettingsSchema.MAX_FAVORITES = 100 -- of each kind; bounds the saved settings
 
 -- OpenKart field-of-view option (docs/divergences.md "Field of view setting"); STK fixes it per camera preset.
 SettingsSchema.FOV_MIN = 60
@@ -421,7 +427,7 @@ function SettingsSchema.defaults(): UserSettings
 		},
 		ui = {
 			skin = "Classic", -- user_config.hpp:L1269
-			skinVariant = "Peach", -- data/skins/classic/stkskin.xml:L11
+			skinVariant = "Ruby", -- data/skins/classic-ruby/stkskin.xml:L11 (docs/divergences.md "Default skin variant")
 			minimapDisplay = 0, -- user_config.hpp:L1278 (0 bottom-left)
 			fontSize = 3, -- user_config.hpp:L715 (3 Medium)
 			showFps = false, -- user_config.hpp:L652
@@ -430,6 +436,7 @@ function SettingsSchema.defaults(): UserSettings
 			cameraPreset = "Standard",
 			fov = SettingsSchema.FOV_DEFAULT,
 		},
+		favorites = { tracks = {}, karts = {} },
 		input = {
 			keyboard = {
 				accelerate = "W",
@@ -568,10 +575,29 @@ local function readGraphics(out: GraphicsSettings, gfx: any): ()
 	normalizeGraphics(out)
 end
 
+-- A list of track or kart ids as stored or received.
+local function readIdList(raw: any): { string }
+	local out: { string } = {}
+	if type(raw) == "table" then
+		for _, id in ipairs(raw :: { any }) do
+			if type(id) == "string" and #id > 0 and #id <= 80 and #out < SettingsSchema.MAX_FAVORITES then
+				if table.find(out, id) == nil then
+					table.insert(out, id)
+				end
+			end
+		end
+	end
+	return out
+end
+
 function SettingsSchema.sanitize(raw: any): UserSettings
 	local out = SettingsSchema.defaults()
 	if type(raw) ~= "table" then
 		return out
+	end
+	if type(raw.favorites) == "table" then
+		out.favorites.tracks = readIdList(raw.favorites.tracks)
+		out.favorites.karts = readIdList(raw.favorites.karts)
 	end
 
 	local gfx = raw.graphics
@@ -601,6 +627,10 @@ function SettingsSchema.sanitize(raw: any): UserSettings
 		end
 		if type(ui.skinVariant) == "string" and VALID_SKIN_VARIANTS[ui.skinVariant] then
 			out.ui.skinVariant = ui.skinVariant :: SkinVariantName
+			-- Settings saved before version 4 carry the old default. Whoever wants Peach back picks it again, once.
+			if ui.skinVariant == "Peach" and (type(raw.version) ~= "number" or raw.version < 4) then
+				out.ui.skinVariant = "Ruby"
+			end
 		end
 		out.ui.minimapDisplay = clampInt(ui.minimapDisplay, 0, 3, out.ui.minimapDisplay)
 		out.ui.fontSize = clampInt(ui.fontSize, 1, 5, out.ui.fontSize)

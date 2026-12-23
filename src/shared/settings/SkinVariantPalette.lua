@@ -136,21 +136,23 @@ local PALETTES: { [string]: VariantPaletteSpec } = {
 		backdropTint = rgb(175, 215, 255),
 	},
 	-- data/skins/classic-ruby/stkskin.xml
+	-- The Ruby art is pink itself (SkinIconResolver RUBY_CHROME) and its boxes and backdrop are the plain grey ones, so
+	-- nothing is tinted (data/skins/classic-ruby/stkskin.xml:L242-L282).
 	Ruby = {
 		variantColor = rgb(255, 95, 170),
 		nametagStroke = NAMETAG_STROKE,
 		headerTop = rgb(255, 30, 200),
 		headerBottom = rgb(255, 100, 100),
-		textNeutral = rgb(25, 0, 12),
+		textNeutral = rgb(0, 0, 0),
 		textFocused = rgb(255, 255, 255),
 		textBright = rgb(255, 30, 150),
-		textEmphasis = rgb(145, 0, 80),
-		textCredits = rgb(65, 0, 25),
-		boxTint = rgb(255, 215, 232),
-		buttonTint = rgb(255, 195, 220),
-		buttonFocusTint = rgb(255, 120, 175),
-		bottomBarTint = rgb(255, 185, 210),
-		backdropTint = rgb(255, 190, 215),
+		textEmphasis = rgb(0, 0, 180),
+		textCredits = rgb(65, 0, 15),
+		boxTint = rgb(255, 255, 255),
+		buttonTint = rgb(255, 255, 255),
+		buttonFocusTint = rgb(255, 255, 255),
+		bottomBarTint = rgb(255, 255, 255),
+		backdropTint = rgb(255, 255, 255),
 	},
 }
 

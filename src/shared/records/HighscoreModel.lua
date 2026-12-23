@@ -16,7 +16,10 @@ export type Record = {
 	reverse: boolean,
 	time: number, -- seconds; lower is better
 	kart: string, -- the kart driven
+	more: { Entry }?, -- the next best runs with the same settings, best first (the race setup screen lists five)
 }
+
+export type Entry = { time: number, kart: string }
 
 export type Profile = { [string]: Record }
 
@@ -26,6 +29,7 @@ local HighscoreModel = {}
 
 -- Bound on one player's table, well inside a DataStore value.
 HighscoreModel.MAX_RECORDS = 1000
+HighscoreModel.ENTRIES_PER_KEY = 5 -- Highscores::HIGHSCORE_LEN (highscores.hpp)
 
 -- high_score_selection.stkgui, tabs "race_mode".
 local TABS: { Tab } = {
@@ -74,6 +78,17 @@ function HighscoreModel.sanitize(raw: any): Record?
 	then
 		return nil
 	end
+	local more: { Entry } = {}
+	if type(raw.more) == "table" then
+		for _, e in ipairs(raw.more :: { any }) do
+			if #more >= HighscoreModel.ENTRIES_PER_KEY - 1 then
+				break
+			end
+			if type(e) == "table" and type(e.time) == "number" and e.time >= time and e.time < 1e6 then
+				table.insert(more, { time = e.time, kart = if isText(e.kart) then e.kart else "tux" })
+			end
+		end
+	end
 	return {
 		mode = raw.mode,
 		track = raw.track,
@@ -83,7 +98,17 @@ function HighscoreModel.sanitize(raw: any): Record?
 		reverse = raw.reverse == true,
 		time = time,
 		kart = if isText(raw.kart) then raw.kart else "tux",
+		more = if #more > 0 then more else nil,
 	}
+end
+
+-- Every run a record holds, best first.
+function HighscoreModel.entries(record: Record): { Entry }
+	local out: { Entry } = { { time = record.time, kart = record.kart } }
+	for _, e in (record.more or {}) :: { Entry } do
+		table.insert(out, e)
+	end
+	return out
 end
 
 function HighscoreModel.key(record: Record): string
@@ -98,7 +123,8 @@ function HighscoreModel.key(record: Record): string
 	)
 end
 
--- Keeps `record` when it is the first or a faster one for its settings. Returns whether it was kept.
+-- Adds the run(s) of `record` to its settings' table. Returns whether anything changed: a run slower than the five kept
+-- (or the very same run again, when two copies of a table are merged) is dropped.
 function HighscoreModel.submit(profile: Profile, record: Record): boolean
 	local valid = HighscoreModel.sanitize(record)
 	if valid == nil then
@@ -106,11 +132,7 @@ function HighscoreModel.submit(profile: Profile, record: Record): boolean
 	end
 	local key = HighscoreModel.key(valid)
 	local old = profile[key]
-	if old ~= nil then
-		if old.time <= valid.time then
-			return false
-		end
-	else
+	if old == nil then
 		local count = 0
 		for _ in profile do
 			count += 1
@@ -118,9 +140,73 @@ function HighscoreModel.submit(profile: Profile, record: Record): boolean
 		if count >= HighscoreModel.MAX_RECORDS then
 			return false
 		end
+		profile[key] = valid
+		return true
 	end
-	profile[key] = valid
-	return true
+	local runs = HighscoreModel.entries(old)
+	local changed = false
+	for _, run in HighscoreModel.entries(valid) do
+		local known = false
+		for _, have in runs do
+			known = known or (have.time == run.time and have.kart == run.kart)
+		end
+		if not known then
+			table.insert(runs, run)
+			changed = true
+		end
+	end
+	if not changed then
+		return false
+	end
+	table.sort(runs, function(a, b)
+		return a.time < b.time
+	end)
+	local before = HighscoreModel.entries(old)
+	while #runs > HighscoreModel.ENTRIES_PER_KEY do
+		table.remove(runs)
+	end
+	local best = table.remove(runs, 1) :: Entry
+	local kept = table.clone(old)
+	kept.time, kept.kart = best.time, best.kart
+	kept.more = if #runs > 0 then runs else nil
+	profile[key] = kept
+	local after = HighscoreModel.entries(kept)
+	if #after ~= #before then
+		return true
+	end
+	for i, run in after do
+		if run.time ~= before[i].time or run.kart ~= before[i].kart then
+			return true
+		end
+	end
+	return false
+end
+
+-- The race setup screen's list: the runs with exactly these settings, best first (track_info_screen.cpp:L590-L640).
+function HighscoreModel.top(
+	records: { Record },
+	settings: {
+		mode: string,
+		track: string,
+		difficulty: string,
+		karts: number,
+		laps: number,
+		reverse: boolean,
+	}
+): { Entry }
+	for _, r in records do
+		if
+			r.mode == settings.mode
+			and r.track == settings.track
+			and r.difficulty == settings.difficulty
+			and r.karts == settings.karts
+			and r.laps == settings.laps
+			and r.reverse == settings.reverse
+		then
+			return HighscoreModel.entries(r)
+		end
+	end
+	return {}
 end
 
 -- The better of two tables, record by record (a second server may have written meanwhile).

@@ -63,12 +63,20 @@ ClassicSkin.COLOR_TEXT_EMPHASIS = PEACH_PALETTE.textEmphasis
 ClassicSkin.COLOR_HEADER_TOP = PEACH_PALETTE.headerTop
 ClassicSkin.COLOR_HEADER_BOTTOM = PEACH_PALETTE.headerBottom
 
-local activePalette: VariantPalette = PEACH_PALETTE
+local activePalette: VariantPalette = VARIANT_PALETTES["Ruby"]
 local activeBodyFont: Enum.Font = ClassicSkin.FONT_BODY
 local activeSkinName: SettingsSchema.SkinName = "Classic"
+local activeVariant: SettingsSchema.SkinVariantName = "Ruby"
 
 function ClassicSkin.getSkin(): SettingsSchema.SkinName
 	return activeSkinName
+end
+
+-- Ruby's focused button is as light as its plain one (glassbutton_focused.png), so its text stays dark.
+local function focusedButtonText(): Color3
+	return if activeVariant == "Ruby" and activeSkinName == "Classic"
+		then activePalette.textNeutral
+		else activePalette.textFocused
 end
 
 local function chromeSliceScale(key: string, chrome: SkinIconResolver.Chrome, height: number?, width: number?): number
@@ -98,7 +106,7 @@ end
 -- Points an image at the active skin's art for one element and remembers the element, so that
 -- applyTheme can swap it when the skin changes. `height` is the image's on-screen pixel height.
 function ClassicSkin.applyChrome(image: ImageLabel | ImageButton, key: SkinIconResolver.ChromeKey, height: number?)
-	local chrome = SkinIconResolver.getChrome(activeSkinName, key)
+	local chrome = SkinIconResolver.getChrome(activeSkinName, key, activeVariant)
 	image:SetAttribute("OpenKartChromeKey", key)
 	if height ~= nil then
 		image:SetAttribute("OpenKartChromeHeight", height)
@@ -153,8 +161,8 @@ end
 function ClassicSkin.applyHeaderGradient(label: TextLabel)
 	label.Font = ClassicSkin.FONT_TITLE
 	label.TextColor3 = Color3.fromRGB(255, 255, 255)
-	label.TextStrokeColor3 = Color3.fromRGB(45, 18, 0)
-	label.TextStrokeTransparency = 0.15
+	label.TextStrokeColor3 = Color3.new(0, 0, 0) -- the title face has a black border (font_with_face.cpp:L784-L790)
+	label.TextStrokeTransparency = 0
 	label:SetAttribute("OpenKartSkinRole", "Header")
 	local existing = label:FindFirstChildOfClass("UIGradient")
 	local grad = if existing then existing else Instance.new("UIGradient")
@@ -229,7 +237,7 @@ function ClassicSkin.makeGlassButton(
 	trackConn(btn.MouseEnter:Connect(function()
 		ClassicSkin.applyChrome(bg, "buttonFocus")
 		bg.ImageColor3 = activePalette.buttonFocusTint
-		label.TextColor3 = activePalette.textFocused
+		label.TextColor3 = focusedButtonText()
 	end))
 	trackConn(btn.MouseLeave:Connect(function()
 		if not btn:GetAttribute("Selected") then
@@ -258,7 +266,7 @@ function ClassicSkin.setButtonSelected(btn: TextButton, selected: boolean)
 	end
 	local lbl = btn:FindFirstChild("BtnText")
 	if lbl and lbl:IsA("TextLabel") then
-		lbl.TextColor3 = if selected then activePalette.textFocused else activePalette.textNeutral
+		lbl.TextColor3 = if selected then focusedButtonText() else activePalette.textNeutral
 	end
 end
 
@@ -271,6 +279,7 @@ function ClassicSkin.applyTheme(
 	local pal = ClassicSkin.getPalette(variant)
 	activePalette = pal
 	activeSkinName = skin
+	activeVariant = variant
 	activeBodyFont = if skin == "Cartoon" then Enum.Font.Cartoon else Enum.Font.Ubuntu
 	ClassicSkin.COLOR_TEXT_NEUTRAL = pal.textNeutral
 	ClassicSkin.COLOR_TEXT_FOCUSED = pal.textFocused
@@ -299,7 +308,6 @@ function ClassicSkin.applyTheme(
 		end
 		if role == "Header" and desc:IsA("TextLabel") then
 			ClassicSkin.applyHeaderGradient(desc)
-			desc.TextStrokeTransparency = if activeSkinName == "Cartoon" then 0.0 else 0.15
 		elseif role == "Box" and desc:IsA("ImageLabel") then
 			desc.ImageColor3 = pal.boxTint
 		elseif role == "BottomBar" and desc:IsA("ImageLabel") then

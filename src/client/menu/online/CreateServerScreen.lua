@@ -3,8 +3,9 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- ported from data/gui/screens/online/create_server.stkgui:L60-L125 and
 -- src/states_screens/online/create_server_screen.cpp:L111-L116, L201-L211, L299, L313-L318 (STK 1.5):
--- name, max players spinner, optional password, difficulty and game mode ribbons, AI karts spinner,
--- Cancel (back arrow) / Create (green check), plus a "Battle mode" spinner for the Battle button's variants.
+-- one grey box of rows with the label on the left and the field on the right: name, max players, password, difficulty and
+-- game mode ribbons, then OpenKart's AI karts and either the "Battle mode" spinner or the ranked checkbox; Cancel (back
+-- arrow) and Create (green check) below them.
 -- The typed name is filtered by the server (TextService) before anyone else sees it.
 
 local Players = game:GetService("Players")
@@ -17,7 +18,6 @@ local SkinWidgets = require("../SkinWidgets")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MenuFlow = require(Shared.menu.MenuFlow)
-local MenuIcons = require(Shared.menu.MenuIcons)
 local OnlineLayoutMath = require(Shared.ui.OnlineLayoutMath)
 
 local CreateServerScreen = {}
@@ -29,21 +29,21 @@ export type Handle = {
 }
 
 CreateServerScreen.DIFFICULTIES = {
-	{ id = "novice", label = "Novice", icon = MenuIcons.DifficultyEasy },
-	{ id = "intermediate", label = "Intermediate", icon = MenuIcons.DifficultyMedium },
-	{ id = "expert", label = "Expert", icon = MenuIcons.DifficultyHard },
-	{ id = "best", label = "SuperTux", icon = MenuIcons.DifficultyBest },
+	{ id = "novice", label = "Novice", icon = "DifficultyEasy" },
+	{ id = "intermediate", label = "Intermediate", icon = "DifficultyMedium" },
+	{ id = "expert", label = "Expert", icon = "DifficultyHard" },
+	{ id = "best", label = "SuperTux", icon = "DifficultyBest" },
 } :: { OnlineWidgets.RibbonEntry }
 
 -- create_server.stkgui:L51-L60: Normal Race, Time Trial, Battle (mode_weapons.png) and Soccer (mode_soccer.png). The
 -- Battle button's variants (Free-For-All, Capture The Flag, 3 Strikes) are chosen with the "Battle mode" spinner.
 -- Follow the Leader runs online with an AI leader; Easter Egg Hunt and Grand Prix are offline-only (docs/divergences.md).
 CreateServerScreen.MODES = {
-	{ id = "NORMAL_RACE", label = "Normal Race", icon = MenuIcons.ModeNormal },
-	{ id = "TIME_TRIAL", label = "Time Trial", icon = MenuIcons.ModeTimeTrial },
-	{ id = "FOLLOW_THE_LEADER", label = "Follow the Leader", icon = MenuIcons.ModeFTL },
-	{ id = OnlineLayoutMath.BATTLE_RIBBON_ID, label = "Battle", icon = MenuIcons.ModeWeapons },
-	{ id = "SOCCER", label = "Soccer", icon = MenuIcons.ModeSoccer },
+	{ id = "NORMAL_RACE", label = "Normal Race", icon = "ModeNormal" },
+	{ id = "TIME_TRIAL", label = "Time Trial", icon = "ModeTimeTrial" },
+	{ id = "FOLLOW_THE_LEADER", label = "Follow the Leader", icon = "ModeFTL" },
+	{ id = OnlineLayoutMath.BATTLE_RIBBON_ID, label = "Battle", icon = "ModeWeapons" },
+	{ id = "SOCCER", label = "Soccer", icon = "ModeSoccer" },
 } :: { OnlineWidgets.RibbonEntry }
 
 function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel: () -> ()): Handle
@@ -58,50 +58,70 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	local ranked = true
 	local creating = false
 
+	-- create_server.stkgui:L6-L61: a centred box 89 % wide
 	local panel =
-		OnlineWidgets.panel(frame, "FormPanel", UDim2.fromScale(0.02, OnlineWidgets.TOP), OnlineWidgets.bodySize(0.96))
+		OnlineWidgets.panel(frame, "FormPanel", UDim2.fromScale(0.055, OnlineWidgets.TOP), UDim2.fromScale(0.89, 0.87))
+	local form = Instance.new("ScrollingFrame") -- only phones are too short to show every row at once
+	form.Name = "Form"
+	form.Position = UDim2.new(0.02, 0, 0, 10)
+	form.BackgroundTransparency = 1
+	form.BorderSizePixel = 0
+	form.ScrollBarThickness = 6
+	form.ScrollBarImageColor3 = Color3.fromRGB(90, 90, 90)
+	form.ScrollingDirection = Enum.ScrollingDirection.Y
+	form.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	form.CanvasSize = UDim2.new()
+	form.ZIndex = 9
+	form.Parent = panel
+	local rowLayout = Instance.new("UIListLayout")
+	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rowLayout.VerticalFlex = Enum.UIFlexAlignment.SpaceBetween
+	rowLayout.Padding = UDim.new(0, 5)
+	rowLayout.Parent = form
 
-	-- left column: name, password, max players, AI karts
-	local function caption(text: string, x: number, y: number, w: number)
-		OnlineWidgets.label(
-			panel,
-			"Caption_" .. text,
+	local rowCount = 0
+	local FIELD_X, FIELD_W = 0.5, 0.485
+	local plainRows: { Frame }, ribbonRows: { Frame } = {}, {}
+	local function formRow(id: string, text: string, ribbon: boolean?): (Frame, TextLabel)
+		rowCount += 1
+		local row = Instance.new("Frame")
+		row.Name = "Row_" .. id
+		row.LayoutOrder = rowCount
+		row.BackgroundTransparency = 1
+		row.ZIndex = 9
+		row.Parent = form
+		table.insert(if ribbon == true then ribbonRows else plainRows, row)
+		local label = OnlineWidgets.label(
+			row,
+			"Caption_" .. id,
 			text,
-			UDim2.fromScale(x, y),
-			UDim2.fromScale(w, 0.065),
-			{ maxSize = 16 }
+			UDim2.fromScale(0.005, 0),
+			UDim2.fromScale(FIELD_X - 0.02, 1),
+			{ maxSize = 21 }
 		)
+		return row, label
 	end
+	local fieldPos, fieldSize = UDim2.new(FIELD_X, 0, 0.5, -18), UDim2.new(FIELD_W, 0, 0, 36)
+	local spinnerPos, spinnerSize = UDim2.new(FIELD_X, 0, 0.5, -20), UDim2.new(FIELD_W, 0, 0, 40)
 
-	caption("Name of the server", 0.03, 0.02, 0.46)
-	local nameBox = OnlineWidgets.textBox(
-		panel,
-		"ServerNameBox",
-		"Server name",
-		UDim2.fromScale(0.03, 0.085),
-		UDim2.new(0.46, 0, 0, 34)
-	)
+	local nameRow = formRow("Name", "Name of the server")
+	local nameBox = OnlineWidgets.textBox(nameRow, "ServerNameBox", "Server name", fieldPos, fieldSize)
 	nameBox.Text = OnlineLayoutMath.defaultServerName(Players.LocalPlayer.Name)
-	nameBox.TextTruncate = Enum.TextTruncate.AtEnd
 
-	caption("Password for private server (optional)", 0.03, 0.255, 0.46)
-	local passwordBox = OnlineWidgets.textBox(
-		panel,
-		"PasswordBox",
-		"No password",
-		UDim2.fromScale(0.03, 0.32),
-		UDim2.new(0.46, 0, 0, 34)
-	)
+	local maxRow = formRow("MaxPlayers", "Max. number of players")
+	local passwordRow = formRow("Password", "Password for private server (optional)")
+	local passwordBox = OnlineWidgets.textBox(passwordRow, "PasswordBox", "No password", fieldPos, fieldSize)
 
-	caption("Max. number of players", 0.03, 0.49, 0.46)
 	local maxSpinner: SkinWidgets.Spinner
 	local aiSpinner: SkinWidgets.Spinner
-	local aiCaption: TextLabel
 	local battleSpinner: SkinWidgets.Spinner
-	local battleCaption: TextLabel
 	local battleIndex = 1
 	local rankedCheck: SkinWidgets.Checkbox
-	local rankedCaption: TextLabel
+
+	local diffRow = formRow("Difficulty", "Difficulty", true)
+	local modeRow = formRow("Mode", "Game mode", true)
+	local aiRow = formRow("AiKarts", "Number of AI karts")
+	local lastRow, lastCaption = formRow("BattleOrRanked", "Battle mode")
 
 	local function canBeRanked(): boolean
 		return #passwordBox.Text == 0 and (raceType == "NORMAL_RACE" or raceType == "TIME_TRIAL")
@@ -110,66 +130,49 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	local function refreshSpinners()
 		local _, aiMax = OnlineLayoutMath.aiRange(maxPlayers)
 		-- FTL needs the leader plus at least one more AI (race_setup_screen.cpp:L225-L227)
-		aiCount = math.clamp(
-			aiCount,
-			if raceType == "FOLLOW_THE_LEADER" then 2 else 0,
-			if raceType == "FOLLOW_THE_LEADER" then math.max(2, aiMax) else aiMax
-		)
+		local aiMin = if raceType == "FOLLOW_THE_LEADER" then 2 else 0
+		aiCount = math.clamp(aiCount, aiMin, math.max(aiMin, aiMax))
 		maxSpinner.setText(tostring(maxPlayers))
-		aiSpinner.setText(tostring(aiCount))
-		local isRace = raceType ~= "TIME_TRIAL"
-		aiSpinner.root.Visible = isRace
-		aiCaption.Visible = isRace
+		maxSpinner.setFraction(
+			(maxPlayers - OnlineLayoutMath.MAX_PLAYERS_MIN)
+				/ math.max(OnlineLayoutMath.clampMaxPlayers(1000, robloxMax) - OnlineLayoutMath.MAX_PLAYERS_MIN, 1)
+		)
+		local hasAi = raceType ~= "TIME_TRIAL"
+		aiSpinner.setText(if hasAi then tostring(aiCount) else "None")
+		aiSpinner.setEnabled(hasAi)
+		-- battles are never ranked, so the last row holds either their variant or the ranked choice
 		local isBattle = OnlineLayoutMath.isBattleType(raceType)
 		battleSpinner.root.Visible = isBattle
-		battleCaption.Visible = isBattle
 		battleSpinner.setText(OnlineLayoutMath.BATTLE_MODES[battleIndex].label)
-
+		rankedCheck.button.Visible = not isBattle
 		local eligible = canBeRanked()
-		rankedCheck.button.Visible = true
-		rankedCaption.Visible = true
 		rankedCheck.setChecked(eligible and ranked)
-		rankedCheck.button.Active = eligible
+		rankedCheck.setEnabled(eligible)
 		rankedCheck.button.Selectable = eligible
-		if #passwordBox.Text > 0 then
-			rankedCaption.Text = "Unranked (private server)"
-			rankedCaption.TextColor3 = OnlineWidgets.DIM
-		elseif raceType ~= "NORMAL_RACE" and raceType ~= "TIME_TRIAL" then
-			rankedCaption.Text = "Unranked (mode not ranked)"
-			rankedCaption.TextColor3 = OnlineWidgets.DIM
-		else
-			rankedCaption.Text = if ranked then "Ranked Match (affects rating)" else "Unranked Match"
-			rankedCaption.TextColor3 = OnlineWidgets.WHITE
-		end
+		lastCaption.Text = if isBattle
+			then "Battle mode"
+			elseif eligible then "Ranked match (affects your rating)"
+			elseif #passwordBox.Text > 0 then "Ranked match (not for private servers)"
+			else "Ranked match (not in this mode)"
 	end
 
 	maxSpinner = SkinWidgets.makeSpinner(
-		panel,
+		maxRow,
 		"MaxPlayersSpinner",
-		UDim2.fromScale(0.03, 0.555),
-		UDim2.new(0.46, 0, 0, 42),
-		false,
+		spinnerPos,
+		spinnerSize,
+		true,
 		ctx.trackConn,
 		function(step: number)
 			maxPlayers = OnlineLayoutMath.clampMaxPlayers(maxPlayers + step, robloxMax)
 			refreshSpinners()
 		end
 	)
-	ctx.enforceMinTarget(maxSpinner.root)
-
-	aiCaption = OnlineWidgets.label(
-		panel,
-		"Caption_AI",
-		"Number of AI karts",
-		UDim2.fromScale(0.03, 0.725),
-		UDim2.fromScale(0.46, 0.065),
-		{ maxSize = 16 }
-	)
 	aiSpinner = SkinWidgets.makeSpinner(
-		panel,
+		aiRow,
 		"AiKartsSpinner",
-		UDim2.fromScale(0.03, 0.79),
-		UDim2.new(0.46, 0, 0, 42),
+		spinnerPos,
+		spinnerSize,
 		false,
 		ctx.trackConn,
 		function(step: number)
@@ -178,45 +181,28 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 			refreshSpinners()
 		end
 	)
-	ctx.enforceMinTarget(aiSpinner.root)
 
-	-- right column: difficulty + game mode ribbons, info label
-	OnlineWidgets.label(
-		panel,
-		"Caption_Difficulty",
-		"Difficulty",
-		UDim2.fromScale(0.52, 0.02),
-		UDim2.fromScale(0.45, 0.06),
-		{ maxSize = 16 }
-	)
+	local ribbonPos, ribbonSize = UDim2.fromScale(FIELD_X - 0.13, 0), UDim2.fromScale(FIELD_W + 0.13, 1)
 	local diffRibbon: OnlineWidgets.Ribbon
 	diffRibbon = OnlineWidgets.ribbon(
-		panel,
+		diffRow,
 		"DifficultyRibbon",
 		CreateServerScreen.DIFFICULTIES,
-		UDim2.fromScale(0.52, 0.08),
-		UDim2.fromScale(0.45, 0.21),
+		ribbonPos,
+		ribbonSize,
 		ctx,
 		function(id: string)
 			difficulty = id :: MenuFlow.Difficulty
 			diffRibbon.select(id)
 		end
 	)
-	OnlineWidgets.label(
-		panel,
-		"Caption_Mode",
-		"Game mode",
-		UDim2.fromScale(0.52, 0.30),
-		UDim2.fromScale(0.45, 0.055),
-		{ maxSize = 16 }
-	)
 	local modeRibbon: OnlineWidgets.Ribbon
 	modeRibbon = OnlineWidgets.ribbon(
-		panel,
+		modeRow,
 		"GameModeRibbon",
 		CreateServerScreen.MODES,
-		UDim2.fromScale(0.52, 0.355),
-		UDim2.fromScale(0.45, 0.22),
+		ribbonPos,
+		ribbonSize,
 		ctx,
 		function(id: string)
 			raceType = if id == OnlineLayoutMath.BATTLE_RIBBON_ID
@@ -227,19 +213,11 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		end
 	)
 	-- "Battle mode" spinner (create_server_screen.cpp:L234-L245), shown only while the Battle button is selected.
-	battleCaption = OnlineWidgets.label(
-		panel,
-		"Caption_BattleMode",
-		"Battle mode",
-		UDim2.fromScale(0.52, 0.585),
-		UDim2.fromScale(0.45, 0.05),
-		{ maxSize = 16 }
-	)
 	battleSpinner = SkinWidgets.makeSpinner(
-		panel,
+		lastRow,
 		"BattleModeSpinner",
-		UDim2.fromScale(0.52, 0.64),
-		UDim2.new(0.45, 0, 0, 38),
+		spinnerPos,
+		spinnerSize,
 		false,
 		ctx.trackConn,
 		function(step: number)
@@ -248,94 +226,85 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 			refreshSpinners()
 		end
 	)
-	ctx.enforceMinTarget(battleSpinner.root)
 	rankedCheck = SkinWidgets.makeCheckbox(
-		panel,
+		lastRow,
 		"RankedCheckbox",
-		UDim2.fromScale(0.52, 0.80),
-		28,
+		UDim2.new(FIELD_X, 0, 0.5, -19),
+		38,
 		ctx.trackConn,
 		function()
-			if not canBeRanked() then
-				return
+			if canBeRanked() then
+				ranked = not ranked
+				refreshSpinners()
 			end
-			ranked = not ranked
-			refreshSpinners()
 		end
 	)
 	ctx.enforceMinTarget(rankedCheck.button)
-	rankedCaption = OnlineWidgets.label(
-		panel,
-		"Caption_Ranked",
-		"Ranked Match (affects rating)",
-		UDim2.new(0.52, 36, 0.795, 0),
-		UDim2.new(0.45, -36, 0, 32),
-		{ maxSize = 15 }
-	)
 	ctx.trackConn(passwordBox:GetPropertyChangedSignal("Text"):Connect(refreshSpinners))
+
 	local info = OnlineWidgets.label(
 		panel,
 		"InfoLabel",
 		"",
-		UDim2.new(0.52, 0, 1, -18),
-		UDim2.new(0.45, 0, 0, 16),
-		{ color = OnlineWidgets.ERROR, maxSize = 15, wrap = true }
+		UDim2.fromScale(0.04, 0.8),
+		UDim2.new(0.92, 0, 0, 24),
+		{ align = Enum.TextXAlignment.Center, color = OnlineWidgets.ERROR, maxSize = 18 }
 	)
-
 	local function setInfo(text: string, isError: boolean)
 		info.Text = text
 		info.TextColor3 = if isError then OnlineWidgets.ERROR else OnlineWidgets.DIM
 	end
 
-	-- bottom: Cancel (green back arrow) and Create (green check) circular buttons
-	local cancelBtn = OnlineWidgets.circleButton(
-		frame,
-		"CancelButton",
-		MenuIcons.Back,
-		"Cancel",
-		UDim2.new(0.22, 0, 1, -56),
-		80,
-		ctx,
-		onCancel
-	)
-	local createBtn: OnlineWidgets.CircleButton
-	createBtn = OnlineWidgets.circleButton(
-		frame,
-		"CreateButton",
-		MenuIcons.GreenCheck,
-		"Create",
-		UDim2.new(0.58, 0, 1, -56),
-		80,
-		ctx,
-		function()
-			if creating then
-				return
-			end
-			local nameOk, nameMsg = OnlineLayoutMath.validateServerName(nameBox.Text)
-			if not nameOk then
-				setInfo(nameMsg or "Invalid name.", true)
-				return
-			end
-			local pwOk, pwMsg = OnlineLayoutMath.validatePassword(passwordBox.Text)
-			if not pwOk then
-				setInfo(pwMsg or "Invalid password.", true)
-				return
-			end
-			creating = true
-			createBtn.setEnabled(false)
-			setInfo("Creating the server...", false)
-			OnlineNet.fire("CREATE_SERVER", {
-				serverName = nameBox.Text,
-				password = passwordBox.Text,
-				maxPlayers = maxPlayers,
-				difficulty = difficulty,
-				raceType = raceType,
-				aiCount = aiCount,
-				ranked = canBeRanked() and ranked,
-			})
+	-- create_server.stkgui:L54-L59: icon buttons with the caption below
+	local cancel = SkinWidgets.makeIconCell(panel, "CancelButton", "Back", "Cancel", 0.24, 20)
+	ctx.trackConn(cancel.button.Activated:Connect(onCancel))
+	local create = SkinWidgets.makeIconCell(panel, "CreateButton", "GreenCheck", "Create", 0.24, 20)
+	ctx.trackConn(create.button.Activated:Connect(function()
+		if creating then
+			return
 		end
-	)
-	local _ = cancelBtn
+		local nameOk, nameMsg = OnlineLayoutMath.validateServerName(nameBox.Text)
+		if not nameOk then
+			setInfo(nameMsg or "Invalid name.", true)
+			return
+		end
+		local pwOk, pwMsg = OnlineLayoutMath.validatePassword(passwordBox.Text)
+		if not pwOk then
+			setInfo(pwMsg or "Invalid password.", true)
+			return
+		end
+		creating = true
+		create.setEnabled(false)
+		setInfo("Creating the server...", false)
+		OnlineNet.fire("CREATE_SERVER", {
+			serverName = nameBox.Text,
+			password = passwordBox.Text,
+			maxPlayers = maxPlayers,
+			difficulty = difficulty,
+			raceType = raceType,
+			aiCount = if raceType == "TIME_TRIAL" then 0 else aiCount,
+			ranked = canBeRanked() and ranked,
+		})
+	end))
+
+	local function relayout()
+		local phone = ctx.deviceClass() == "phone"
+		local buttonsPx = if phone then 66 else 124
+		form.Size = UDim2.new(0.96, 0, 1, -buttonsPx - 40)
+		info.Position = UDim2.new(0.04, 0, 1, -buttonsPx - 30)
+		for _, row in plainRows do
+			row.Size = UDim2.new(1, -8, 0, if phone then 44 else 40)
+		end
+		for _, row in ribbonRows do
+			row.Size = if phone then UDim2.new(1, -8, 0, 96) else UDim2.new(1, -8, 0.22, 0)
+		end
+		for x, cell in { [0.38] = cancel, [0.62] = create } do
+			cell.button.Position = UDim2.new(x, -60, 1, -buttonsPx - 8)
+			cell.button.Size = UDim2.fromOffset(120, buttonsPx)
+		end
+	end
+	ctx.trackConn(panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout))
+	relayout()
 
 	diffRibbon.select(difficulty)
 	modeRibbon.select(OnlineLayoutMath.modeRibbonId(raceType))
@@ -344,13 +313,14 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 	local unbindBack: (() -> ())? = nil
 	return {
 		show = function()
+			relayout() -- the device class may have changed without the panel changing size
 			creating = false
-			createBtn.setEnabled(true)
+			create.setEnabled(true)
 			setInfo("", false)
 			if unbindBack == nil then
 				unbindBack = OnlineGamepad.bindBack("OpenKartCreateServerBack", onCancel)
 			end
-			OnlineGamepad.focus(createBtn.button)
+			OnlineGamepad.focus(create.button)
 		end,
 		hide = function()
 			if unbindBack ~= nil then
@@ -361,7 +331,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 		onMessage = function(msg: any)
 			if msg.type == "CREATE_RESULT" then
 				creating = false
-				createBtn.setEnabled(true)
+				create.setEnabled(true)
 				if msg.ok == true then
 					setInfo(
 						if msg.mode == "TELEPORT" then "Teleporting to your new server..." else "Server created!",
@@ -372,7 +342,7 @@ function CreateServerScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onCancel
 				end
 			elseif msg.type == "TELEPORT_ERROR" then
 				creating = false
-				createBtn.setEnabled(true)
+				create.setEnabled(true)
 				setInfo(tostring(msg.message or "Teleport failed."), true)
 			end
 		end,

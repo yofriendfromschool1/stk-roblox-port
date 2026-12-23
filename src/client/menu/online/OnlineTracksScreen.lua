@@ -143,8 +143,8 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		left,
 		"LapsCaption",
 		"Number of laps",
-		UDim2.fromScale(0.02, 0.80),
-		UDim2.fromScale(0.22, 0.16),
+		UDim2.fromScale(0.03, 0.80),
+		UDim2.new(0.21, 0, 0, 42),
 		{ maxSize = 15 }
 	)
 	local lapsSpinner: SkinWidgets.Spinner
@@ -180,8 +180,8 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		left,
 		"ReverseCaption",
 		"Drive in reverse",
-		UDim2.new(0.65, 42, 0.80, 0),
-		UDim2.new(0.35, -46, 0.16, 0),
+		UDim2.new(0.65, 50, 0.80, 0),
+		UDim2.new(0.34, -52, 0, 42),
 		{ maxSize = 15 }
 	)
 
@@ -227,6 +227,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		UDim2.new(0.96, 0, 0, 30),
 		{ align = Enum.TextXAlignment.Center, color = OnlineWidgets.ACCENT, maxSize = 17, wrap = true }
 	)
+	OnlineWidgets.onBackground(banner)
 	local timer = OnlineWidgets.timerBar(frame, "TimerBar", UDim2.new(0.02, 0, 1, -32), UDim2.new(0.96, 0, 0, 26))
 
 	local function localVoteId(): number
@@ -494,7 +495,7 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 					p.name,
 					UDim2.fromOffset(38, 0),
 					UDim2.new(1, -150, 1, 0),
-					{ maxSize = 15, color = if vote ~= nil then OnlineWidgets.WHITE else OnlineWidgets.DIM }
+					{ maxSize = 15, color = if vote ~= nil then OnlineWidgets.INK else OnlineWidgets.DIM }
 				)
 				who.TextTruncate = Enum.TextTruncate.AtEnd
 				who.Active = false
@@ -564,10 +565,10 @@ function OnlineTracksScreen.build(frame: Frame, ctx: OnlineWidgets.Ctx, onLeave:
 		timer.update(remaining, s.voting.durationSec)
 		if s.voting.status == "UNANIMOUS" then
 			banner.Text = string.format("Unanimous vote — starting in %d...", math.max(0, math.ceil(remaining)))
-			banner.TextColor3 = OnlineWidgets.BAR
+			banner.TextColor3 = OnlineWidgets.ON_BACKGROUND.good
 		else
 			banner.Text = IDLE_BANNER
-			banner.TextColor3 = OnlineWidgets.ACCENT
+			banner.TextColor3 = OnlineWidgets.ON_BACKGROUND.plain
 		end
 	end
 

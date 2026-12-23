@@ -71,7 +71,7 @@ function SettingsStore.getCachedVariantName(player: Player): SettingsSchema.Skin
 	if cached ~= nil then
 		return cached.ui.skinVariant
 	end
-	return "Peach"
+	return "Ruby"
 end
 
 function SettingsStore.onSettingsSaved(cb: (player: Player, settings: SettingsSchema.UserSettings) -> ()): () -> ()

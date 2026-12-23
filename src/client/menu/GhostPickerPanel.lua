@@ -47,10 +47,11 @@ function GhostPickerPanel.create(
 	titleLbl.BackgroundTransparency = 1
 	titleLbl.Position = UDim2.fromOffset(10, 6)
 	titleLbl.Size = UDim2.new(0.65, -10, 0, 22)
-	titleLbl.Font = ClassicSkin.FONT_TITLE
-	titleLbl.TextSize = 15
+	titleLbl.Font = ClassicSkin.FONT_BODY
+	titleLbl.TextSize = 17
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-	titleLbl.TextColor3 = ClassicSkin.COLOR_TEXT_FOCUSED
+	titleLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+	titleLbl:SetAttribute("OpenKartSkinRole", "BodyText")
 	titleLbl.Text = "Ghost Replay (up to 2)"
 	titleLbl.ZIndex = 12
 	titleLbl.Parent = box
@@ -64,6 +65,7 @@ function GhostPickerPanel.create(
 	statusLbl.TextSize = 12
 	statusLbl.TextXAlignment = Enum.TextXAlignment.Right
 	statusLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+	statusLbl:SetAttribute("OpenKartSkinRole", "BodyText")
 	statusLbl.Text = ""
 	statusLbl.ZIndex = 12
 	statusLbl.Parent = box
@@ -110,10 +112,12 @@ function GhostPickerPanel.create(
 	local emptyLbl = Instance.new("TextLabel")
 	emptyLbl.Name = "EmptyLabel"
 	emptyLbl.BackgroundTransparency = 1
-	emptyLbl.Size = UDim2.new(1, 0, 0, 30)
+	emptyLbl.Size = UDim2.new(1, -8, 0, 44)
 	emptyLbl.Font = ClassicSkin.FONT_BODY
-	emptyLbl.TextSize = 13
+	emptyLbl.TextSize = 16
+	emptyLbl.TextWrapped = true
 	emptyLbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+	emptyLbl:SetAttribute("OpenKartSkinRole", "BodyText")
 	emptyLbl.Text = "No global ghosts yet — finish a Time Trial to set #1!"
 	emptyLbl.ZIndex = 12
 	emptyLbl.Parent = scroll

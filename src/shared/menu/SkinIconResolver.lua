@@ -32,6 +32,17 @@ export type ChromeKey =
 	| "checkbox"
 	| "checkboxChecked"
 	| "background"
+	| "tab"
+	| "tabFocus"
+	| "tabDown"
+	| "checkboxFocus"
+	| "checkboxCheckedFocus"
+	| "selectionHalo"
+	| "focusHalo"
+	| "squareFocus"
+	| "listSelect"
+	| "listHeader"
+	| "progressBg"
 
 export type MissingCartoonReport = {
 	kartPortraits: { string },
@@ -242,7 +253,40 @@ local CLASSIC_CHROME: { [string]: Chrome } = {
 	checkbox = chrome(MenuIcons.SkinGlassCheckbox, 64, 64, nil),
 	checkboxChecked = chrome(MenuIcons.SkinGlassCheckboxChecked, 64, 64, nil),
 	background = chrome(MenuIcons.SkinBackground, 1920, 1080, nil),
+	-- stkskin.xml:L69-L83 tabs, L104-L122 halos, L173-L176 checkbox focus, L190 list item, L212 list header, L65 progress
+	tab = chrome("rbxassetid://119094815888612", 256, 64, { 11, 6, 245, 54 }),
+	tabFocus = chrome("rbxassetid://76264615076866", 256, 64, { 11, 6, 245, 54 }),
+	tabDown = chrome("rbxassetid://134243924532718", 256, 64, { 11, 6, 245, 54 }),
+	checkboxFocus = chrome("rbxassetid://133803900474511", 64, 64, nil),
+	checkboxCheckedFocus = chrome("rbxassetid://90400721810809", 64, 64, nil),
+	selectionHalo = chrome("rbxassetid://104948323889248", 256, 256, nil),
+	focusHalo = chrome(MenuIcons.SkinGlassIconFocusHalo, 256, 256, nil),
+	squareFocus = chrome("rbxassetid://78854612092765", 64, 32, { 6, 6, 58, 26 }),
+	listSelect = chrome("rbxassetid://123155949179835", 32, 64, nil),
+	listHeader = chrome("rbxassetid://114712381506630", 32, 64, nil),
+	progressBg = chrome("rbxassetid://116961245097961", 64, 32, { 31, 15, 33, 17 }),
 }
+
+-- data/skins/classic-ruby/stkskin.xml: the classic layout in Ruby's own pink art (the shared pieces are the same files).
+local RUBY_CHROME: { [string]: Chrome } = table.clone(CLASSIC_CHROME)
+RUBY_CHROME.button = chrome("rbxassetid://134566802678386", 256, 89, { 40, 12, 216, 77 })
+RUBY_CHROME.buttonFocus = chrome("rbxassetid://95009078228764", 256, 89, { 40, 12, 216, 77 })
+RUBY_CHROME.spinnerFocus = chrome("rbxassetid://111550058332278", 256, 128, nil)
+RUBY_CHROME.gaugeFill = chrome("rbxassetid://93487259790033", 64, 64, nil)
+RUBY_CHROME.progressFill = chrome("rbxassetid://93487259790033", 64, 64, { 10, 10, 54, 54 })
+RUBY_CHROME.tabVert = chrome("rbxassetid://75131132157817", 256, 64, { 45, 28, 211, 36 })
+RUBY_CHROME.tabVertFocus = chrome("rbxassetid://81777363768301", 256, 64, { 45, 28, 211, 36 })
+RUBY_CHROME.checkbox = chrome("rbxassetid://112080740707289", 64, 64, nil)
+RUBY_CHROME.checkboxChecked = chrome("rbxassetid://138028205746486", 64, 64, nil)
+RUBY_CHROME.checkboxFocus = chrome("rbxassetid://110740253785765", 64, 64, nil)
+RUBY_CHROME.checkboxCheckedFocus = chrome("rbxassetid://121441623723666", 64, 64, nil)
+RUBY_CHROME.tab = chrome("rbxassetid://82013554650885", 256, 64, { 11, 6, 245, 54 })
+RUBY_CHROME.tabFocus = chrome("rbxassetid://73470344972693", 256, 64, { 11, 6, 245, 54 })
+RUBY_CHROME.tabDown = chrome("rbxassetid://119746947202505", 256, 64, { 11, 6, 245, 54 })
+RUBY_CHROME.selectionHalo = chrome("rbxassetid://103651692344989", 256, 256, nil)
+RUBY_CHROME.focusHalo = chrome("rbxassetid://124997939303661", 256, 256, nil)
+RUBY_CHROME.squareFocus = chrome("rbxassetid://125942492415455", 64, 32, { 6, 6, 58, 26 })
+RUBY_CHROME.listSelect = chrome("rbxassetid://115669741121479", 32, 64, nil)
 
 -- data/skins/cartoon/stkskin.xml:L17, L37-L50, L66-L68, L87-L100, L126-L184, L217-L232
 -- (uploaded ids: assets/gui/cartoon/roblox_assets.json "skin")
@@ -260,6 +304,17 @@ local CARTOON_CHROME: { [string]: Chrome } = {
 	checkbox = chrome("rbxassetid://81584785758371", 64, 64, nil),
 	checkboxChecked = chrome("rbxassetid://122421623559117", 64, 64, nil),
 	background = chrome("rbxassetid://105681632866071", 1920, 1080, nil),
+	tab = chrome("rbxassetid://126190972797388", 512, 128, { 22, 12, 490, 108 }),
+	tabFocus = chrome("rbxassetid://80893184528303", 512, 128, { 22, 12, 490, 108 }),
+	tabDown = chrome("rbxassetid://80893184528303", 512, 128, { 22, 12, 490, 108 }),
+	checkboxFocus = chrome("rbxassetid://81584785758371", 64, 64, nil),
+	checkboxCheckedFocus = chrome("rbxassetid://122421623559117", 64, 64, nil),
+	selectionHalo = chrome("rbxassetid://73586125092974", 256, 256, nil),
+	focusHalo = CLASSIC_CHROME.focusHalo,
+	squareFocus = CLASSIC_CHROME.squareFocus,
+	listSelect = chrome("rbxassetid://80394813466851", 32, 64, nil),
+	listHeader = CLASSIC_CHROME.listHeader,
+	progressBg = CLASSIC_CHROME.progressBg,
 }
 
 local KART_ICON_BY_ID: { [string]: string } = {}
@@ -299,8 +354,12 @@ SkinIconResolver.CHROME_KEYS = table.freeze({
 	"background",
 } :: { ChromeKey })
 
-function SkinIconResolver.getChrome(skin: SettingsSchema.SkinName?, key: ChromeKey): Chrome
-	local set = if skin == "Cartoon" then CARTOON_CHROME else CLASSIC_CHROME
+function SkinIconResolver.getChrome(
+	skin: SettingsSchema.SkinName?,
+	key: ChromeKey,
+	variant: SettingsSchema.SkinVariantName?
+): Chrome
+	local set = if skin == "Cartoon" then CARTOON_CHROME elseif variant == "Ruby" then RUBY_CHROME else CLASSIC_CHROME
 	return set[key]
 end
 

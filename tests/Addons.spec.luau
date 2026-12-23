@@ -476,7 +476,7 @@ return {
 			AddonRegistry.registerKart(k, "heavy") -- the server's real class replaces the menu placeholder
 			assertEqual(KartTuning.getKartSpec("addon_kart").className, "heavy", "class updated for prediction parity")
 			assertEqual(MenuFlow.sanitizeSessionConfig({ kartId = "addon_kart" }).kartId, "addon_kart", "kart accepted")
-			local addonOnly = KartSelectMath.filterKarts(CatalogData.karts, "all", "", true)
+			local addonOnly = KartSelectMath.filterKarts(CatalogData.karts, "all", "", "addons")
 			assertEqual(#addonOnly, 1, "Add-Ons filter lists only add-on karts")
 			AddonRegistry.unregister("addon_demo")
 			AddonRegistry.unregister("addon_kart")

@@ -1,16 +1,15 @@
 --!strict
 -- src/client/menu/online/OnlineWidgets.lua
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- ported conceptually from data/gui/screens/online/*.stkgui widget set (STK 1.5): dark translucent
--- panels, circular icon buttons, icon ribbons with a highlight ring, list/table, progress bar, dialogs.
+-- ported conceptually from data/gui/screens/online/*.stkgui widget set (STK 1.5): the skin's light grey boxes with black
+-- text, icon buttons, icon ribbons with a glow behind the chosen one, striped lists, progress bar, dialogs.
 -- Every button is Selectable (gamepad) and at least 44 screen px once enforceMinTarget has run.
-
-local GuiService = game:GetService("GuiService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClassicSkin = require("../ClassicSkin")
 local OnlineGamepad = require("./OnlineGamepad")
+local SkinWidgets = require("../SkinWidgets")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ResponsiveMath = require(Shared.ui.ResponsiveMath)
@@ -39,7 +38,7 @@ export type CircleButton = {
 	setEnabled: (boolean) -> (),
 }
 
-export type RibbonEntry = { id: string, label: string, icon: string }
+export type RibbonEntry = { id: string, label: string, icon: string } -- icon: a MenuIcons key
 export type Ribbon = {
 	root: Frame,
 	select: (string?) -> (),
@@ -47,7 +46,7 @@ export type Ribbon = {
 }
 
 export type TimerBar = {
-	root: Frame,
+	root: ImageLabel,
 	update: (remainingSec: number, durationSec: number) -> (),
 }
 
@@ -80,12 +79,13 @@ export type Modal = {
 local OnlineWidgets = {}
 
 OnlineWidgets.WHITE = Color3.fromRGB(255, 255, 255)
-OnlineWidgets.PANEL = Color3.fromRGB(8, 12, 22)
-OnlineWidgets.PANEL_TRANSPARENCY = 0.35
-OnlineWidgets.ACCENT = Color3.fromRGB(255, 196, 60)
-OnlineWidgets.DIM = Color3.fromRGB(176, 188, 206)
-OnlineWidgets.ERROR = Color3.fromRGB(255, 120, 110)
-OnlineWidgets.BAR = Color3.fromRGB(64, 168, 255)
+OnlineWidgets.INK = Color3.fromRGB(0, 0, 0) -- stkskin.xml text neutral: text on the grey boxes
+OnlineWidgets.PANEL = Color3.fromRGB(205, 205, 205)
+OnlineWidgets.ACCENT = Color3.fromRGB(214, 24, 104) -- Ruby's focus colour
+OnlineWidgets.GOLD = Color3.fromRGB(130, 82, 0)
+OnlineWidgets.DIM = Color3.fromRGB(72, 72, 72)
+OnlineWidgets.ERROR = Color3.fromRGB(170, 16, 16)
+OnlineWidgets.BAR = Color3.fromRGB(0, 84, 170)
 
 -- Screens keep this strip free at the bottom (action buttons / timer) and start panels below the header.
 OnlineWidgets.TOP = 0.11
@@ -99,43 +99,21 @@ end
 -- Smallest design-pixel diameter of a circular icon button: 50 x the phone UIScale (>= 0.9) stays > 44 px.
 OnlineWidgets.CIRCLE_PX = 50
 
--- Ribbon cell: the label (up to two wrapped lines) sits RIBBON_LABEL_GAP_PX under its round icon.
-OnlineWidgets.RIBBON_LABEL_HEIGHT_PX = 32
-OnlineWidgets.RIBBON_LABEL_MIN_PX = 18 -- short cells (phones) shrink the label so the icon keeps the space
-OnlineWidgets.RIBBON_LABEL_GAP_PX = 6
-
-local function addCorner(parent: Instance, radius: UDim)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = radius
-	corner.Parent = parent
-end
-
-local function addStroke(parent: Instance, color: Color3, thickness: number, transparency: number): UIStroke
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = color
-	stroke.Thickness = thickness
-	stroke.Transparency = transparency
-	stroke.Parent = parent
-	return stroke
-end
-
--- Dark translucent STK-style panel.
+-- <box>: the skin's translucent grey section.
 function OnlineWidgets.panel(parent: Instance, name: string, pos: UDim2, size: UDim2, z: number?): Frame
 	local frame = Instance.new("Frame")
 	frame.Name = name
 	frame.Position = pos
 	frame.Size = size
-	frame.BackgroundColor3 = OnlineWidgets.PANEL
-	frame.BackgroundTransparency = OnlineWidgets.PANEL_TRANSPARENCY
+	frame.BackgroundTransparency = 1
 	frame.BorderSizePixel = 0
 	frame.ZIndex = z or 8
-	addCorner(frame, UDim.new(0, 10))
-	addStroke(frame, OnlineWidgets.WHITE, 1.5, 0.55)
+	ClassicSkin.makeGlassBox(frame, "SkinBox", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), 1) -- behind every child
 	frame.Parent = parent
 	return frame
 end
 
--- Crisp white text that always shrinks to fit its box (no clipped or overlapping strings).
+-- Text that always shrinks to fit its box (no clipped or overlapping strings).
 function OnlineWidgets.label(
 	parent: Instance,
 	name: string,
@@ -153,23 +131,39 @@ function OnlineWidgets.label(
 	lbl.BorderSizePixel = 0
 	lbl.Font = if o.title then ClassicSkin.FONT_TITLE else ClassicSkin.FONT_BODY
 	lbl.Text = text
-	lbl.TextColor3 = o.color or OnlineWidgets.WHITE
-	lbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-	lbl.TextStrokeTransparency = 0.6
+	if o.color ~= nil then
+		lbl.TextColor3 = o.color
+	else
+		lbl.TextColor3 = ClassicSkin.COLOR_TEXT_NEUTRAL
+		lbl:SetAttribute("OpenKartSkinRole", "BodyText")
+	end
 	lbl.TextScaled = true
-	lbl.TextWrapped = o.wrap == true
 	lbl.TextXAlignment = o.align or Enum.TextXAlignment.Left
 	lbl.TextYAlignment = Enum.TextYAlignment.Center
 	lbl.ZIndex = o.z or 12
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = o.maxSize or 20
+	limit.MaxTextSize = math.round((o.maxSize or 20) * SkinWidgets.TEXT_GROWTH)
 	limit.MinTextSize = 8
 	limit.Parent = lbl
 	lbl.Parent = parent
 	return lbl
 end
 
--- Round icon button with a caption to its right (e.g. the green check "Create" / red cross "Cancel").
+-- Text that stands on the background picture instead of a grey box: white with an outline, like STK's small headers.
+OnlineWidgets.ON_BACKGROUND = {
+	plain = Color3.fromRGB(255, 255, 255),
+	notice = Color3.fromRGB(255, 205, 80),
+	good = Color3.fromRGB(130, 235, 130),
+	error = Color3.fromRGB(255, 140, 130),
+}
+function OnlineWidgets.onBackground(label: TextLabel)
+	label:SetAttribute("OpenKartSkinRole", nil)
+	label.TextColor3 = OnlineWidgets.ON_BACKGROUND.plain
+	label.TextStrokeColor3 = Color3.new(0, 0, 0)
+	label.TextStrokeTransparency = 0.2
+end
+
+-- Icon button with a caption to its right (e.g. the green check "Create" / red cross "Cancel").
 function OnlineWidgets.circleButton(
 	parent: Instance,
 	name: string,
@@ -192,20 +186,16 @@ function OnlineWidgets.circleButton(
 	local button = Instance.new("ImageButton")
 	button.Name = name .. "Btn"
 	button.Size = UDim2.fromOffset(d, d)
-	button.BackgroundColor3 = OnlineWidgets.PANEL
-	button.BackgroundTransparency = 0.2
+	button.BackgroundTransparency = 1
 	button.BorderSizePixel = 0
-	button.AutoButtonColor = true
+	button.AutoButtonColor = false
 	button.ZIndex = 14
-	addCorner(button, UDim.new(1, 0))
-	addStroke(button, OnlineWidgets.WHITE, 2, 0.35)
 	button.Parent = root
-	-- The art is a child so the round button frames it with a margin.
 	local art = Instance.new("ImageLabel")
 	art.Name = "Icon"
 	art.AnchorPoint = Vector2.new(0.5, 0.5)
 	art.Position = UDim2.fromScale(0.5, 0.5)
-	art.Size = UDim2.fromScale(0.68, 0.68)
+	art.Size = UDim2.fromScale(0.92, 0.92)
 	art.BackgroundTransparency = 1
 	art.Image = icon
 	art.ScaleType = Enum.ScaleType.Fit
@@ -242,60 +232,6 @@ function OnlineWidgets.circleButton(
 	}
 end
 
--- A big square icon tile with a caption underneath (hub: Find Server / Create Server).
-function OnlineWidgets.tile(
-	parent: Instance,
-	name: string,
-	icon: string,
-	caption: string,
-	pos: UDim2,
-	size: UDim2,
-	ctx: Ctx,
-	onClick: () -> ()
-): ImageButton
-	local button = Instance.new("ImageButton")
-	button.Name = name
-	button.AnchorPoint = Vector2.new(0.5, 0)
-	button.Position = pos
-	button.Size = size
-	button.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	button.BackgroundTransparency = 1
-	button.BorderSizePixel = 0
-	button.Image = icon
-	button.ScaleType = Enum.ScaleType.Fit
-	button.ZIndex = 14
-	button.Parent = parent
-	ctx.enforceMinTarget(button)
-	ctx.trackConn(button.Activated:Connect(onClick))
-	-- focus ring that shows for mouse hover and gamepad selection alike
-	local ring = addStroke(button, OnlineWidgets.ACCENT, 3, 1)
-	ctx.trackConn(button.MouseEnter:Connect(function()
-		ring.Transparency = 0
-	end))
-	ctx.trackConn(button.MouseLeave:Connect(function()
-		if GuiService.SelectedObject ~= button then
-			ring.Transparency = 1
-		end
-	end))
-	ctx.trackConn(button.SelectionGained:Connect(function()
-		ring.Transparency = 0
-	end))
-	ctx.trackConn(button.SelectionLost:Connect(function()
-		ring.Transparency = 1
-	end))
-	local captionLabel = OnlineWidgets.label(
-		parent,
-		name .. "Caption",
-		caption,
-		UDim2.fromScale(pos.X.Scale, pos.Y.Scale + size.Y.Scale + 0.01),
-		UDim2.fromScale(0.34, 0.1),
-		{ align = Enum.TextXAlignment.Center, title = true, maxSize = 26 }
-	)
-	captionLabel.AnchorPoint = Vector2.new(0.5, 0)
-	return button
-end
-
--- Icon row with a circular highlight ring around the selected entry (difficulty / game mode ribbons).
 function OnlineWidgets.ribbon(
 	parent: Instance,
 	name: string,
@@ -321,107 +257,33 @@ function OnlineWidgets.ribbon(
 	layout.Parent = root
 
 	local count = math.max(#entries, 1)
-	local rings: { [string]: UIStroke } = {}
-	local buttons: { [string]: TextButton } = {}
-	local cellParts: { { circle: Frame, caption: TextLabel } } = {}
+	local cells: { [string]: SkinWidgets.IconCell } = {}
 	local enabled = true
-	for i, entry in ipairs(entries) do
-		-- One cell per entry: a vertical column that pairs the round icon with its label (tight gap, both
-		-- centred), so the label always sits directly under its own icon whatever the cell width.
-		local button = Instance.new("TextButton")
-		button.Name = "Option_" .. entry.id
-		button.LayoutOrder = i
-		button.Size = UDim2.fromScale((1 - 0.02 * (count - 1)) / count, 1)
-		button.BackgroundTransparency = 1
-		button.BorderSizePixel = 0
-		button.Text = ""
-		button.ZIndex = 12
-		button.ClipsDescendants = true
-		button.Parent = root
-		ctx.enforceMinTarget(button)
-
-		local column = Instance.new("UIListLayout")
-		column.FillDirection = Enum.FillDirection.Vertical
-		column.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		column.VerticalAlignment = Enum.VerticalAlignment.Center
-		column.SortOrder = Enum.SortOrder.LayoutOrder
-		column.Padding = UDim.new(0, OnlineWidgets.RIBBON_LABEL_GAP_PX)
-		column.Parent = button
-
-		local circle = Instance.new("Frame")
-		circle.Name = "Circle"
-		circle.LayoutOrder = 1
-		circle.Size = UDim2.new(1, 0, 1, -(OnlineWidgets.RIBBON_LABEL_HEIGHT_PX + OnlineWidgets.RIBBON_LABEL_GAP_PX))
-		circle.BackgroundColor3 = OnlineWidgets.PANEL
-		circle.BackgroundTransparency = 0.25
-		circle.BorderSizePixel = 0
-		circle.ZIndex = 13
-		addCorner(circle, UDim.new(1, 0))
-		local aspect = Instance.new("UIAspectRatioConstraint")
-		aspect.AspectRatio = 1
-		aspect.AspectType = Enum.AspectType.FitWithinMaxSize
-		aspect.Parent = circle
-		rings[entry.id] = addStroke(circle, OnlineWidgets.ACCENT, 3, 1)
-		circle.Parent = button
-
-		local art = Instance.new("ImageLabel")
-		art.Name = "Icon"
-		art.AnchorPoint = Vector2.new(0.5, 0.5)
-		art.Position = UDim2.fromScale(0.5, 0.5)
-		art.Size = UDim2.fromScale(0.74, 0.74)
-		art.BackgroundTransparency = 1
-		art.Image = entry.icon
-		art.ScaleType = Enum.ScaleType.Fit
-		art.ZIndex = 14
-		art.Parent = circle
-
-		local caption = OnlineWidgets.label(
-			button,
-			"Caption",
-			entry.label,
-			UDim2.fromScale(0, 0),
-			UDim2.new(1, 0, 0, OnlineWidgets.RIBBON_LABEL_HEIGHT_PX),
-			{ align = Enum.TextXAlignment.Center, maxSize = 14, wrap = true, z = 14 }
-		)
-		caption.LayoutOrder = 2
-		caption.TextYAlignment = Enum.TextYAlignment.Top
-		table.insert(cellParts, { circle = circle, caption = caption })
-		buttons[entry.id] = button
-		ctx.trackConn(button.Activated:Connect(function()
+	for i, entry in entries do
+		local cell = SkinWidgets.makeIconCell(root, "Option_" .. entry.id, entry.icon, entry.label, 0.3, 17)
+		cell.button.LayoutOrder = i
+		cell.button.Size = UDim2.fromScale((1 - 0.02 * (count - 1)) / count, 1)
+		ctx.enforceMinTarget(cell.button)
+		cells[entry.id] = cell
+		ctx.trackConn(cell.button.Activated:Connect(function()
 			if enabled then
 				onSelect(entry.id)
 			end
 		end))
 	end
 
-	-- The label slot is 30% of the cell height, between RIBBON_LABEL_MIN_PX and RIBBON_LABEL_HEIGHT_PX; the icon takes
-	-- the rest, so a tall desktop cell keeps big icons and a short phone cell is not left with a dot.
-	local function relayoutCells()
-		local labelPx = math.clamp(
-			math.floor(root.AbsoluteSize.Y * 0.30),
-			OnlineWidgets.RIBBON_LABEL_MIN_PX,
-			OnlineWidgets.RIBBON_LABEL_HEIGHT_PX
-		)
-		for _, part in cellParts do
-			part.circle.Size = UDim2.new(1, 0, 1, -(labelPx + OnlineWidgets.RIBBON_LABEL_GAP_PX))
-			part.caption.Size = UDim2.new(1, 0, 0, labelPx)
-		end
-	end
-	ctx.trackConn(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayoutCells))
-	relayoutCells()
-
 	return {
 		root = root,
 		select = function(id: string?)
-			for entryId, ring in pairs(rings) do
-				ring.Transparency = if entryId == id then 0 else 1
+			for entryId, cell in cells do
+				cell.setSelected(entryId == id)
 			end
 		end,
 		setEnabled = function(value: boolean)
 			enabled = value
-			for _, button in pairs(buttons) do
-				button.Selectable = value
-				button.Active = value
+			for _, cell in cells do
+				cell.button.Selectable = value
+				cell.button.Active = value
 			end
 			root.Visible = true
 		end,
@@ -429,53 +291,27 @@ function OnlineWidgets.ribbon(
 end
 
 function OnlineWidgets.textBox(parent: Instance, name: string, placeholder: string, pos: UDim2, size: UDim2): TextBox
-	local box = Instance.new("TextBox")
-	box.Name = name
-	box.Position = pos
-	box.Size = size
-	box.BackgroundColor3 = Color3.fromRGB(240, 244, 250)
-	box.BackgroundTransparency = 0.12
-	box.BorderSizePixel = 0
-	box.Font = ClassicSkin.FONT_BODY
-	box.TextSize = 16
-	box.PlaceholderText = placeholder
-	box.PlaceholderColor3 = Color3.fromRGB(95, 105, 120)
-	box.TextColor3 = Color3.fromRGB(20, 24, 32)
-	box.TextXAlignment = Enum.TextXAlignment.Left
-	box.ClearTextOnFocus = false
-	box.Text = ""
-	box.ZIndex = 13
-	addCorner(box, UDim.new(0, 6))
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 8)
-	pad.PaddingRight = UDim.new(0, 8)
-	pad.Parent = box
-	box.Parent = parent
-	return box
+	return SkinWidgets.makeTextField(parent, name, placeholder, pos, size)
 end
 
 -- STK progress bar with "Remaining time: N" (network_karts.stkgui:L70, tracks.stkgui:L47).
 function OnlineWidgets.timerBar(parent: Instance, name: string, pos: UDim2, size: UDim2): TimerBar
-	local root = Instance.new("Frame")
+	local root = Instance.new("ImageLabel")
 	root.Name = name
 	root.Position = pos
 	root.Size = size
-	root.BackgroundColor3 = OnlineWidgets.PANEL
-	root.BackgroundTransparency = 0.25
-	root.BorderSizePixel = 0
+	root.BackgroundTransparency = 1
 	root.ClipsDescendants = true
 	root.ZIndex = 14
-	addCorner(root, UDim.new(0, 8))
-	addStroke(root, OnlineWidgets.WHITE, 1.5, 0.5)
+	ClassicSkin.applyChrome(root, "progressBg")
 	root.Parent = parent
 
-	local fill = Instance.new("Frame")
+	local fill = Instance.new("ImageLabel")
 	fill.Name = "Fill"
 	fill.Size = UDim2.fromScale(1, 1)
-	fill.BackgroundColor3 = OnlineWidgets.BAR
-	fill.BackgroundTransparency = 0.2
-	fill.BorderSizePixel = 0
+	fill.BackgroundTransparency = 1
 	fill.ZIndex = 15
+	ClassicSkin.applyChrome(fill, "progressFill", size.Y.Offset)
 	fill.Parent = root
 
 	local text = OnlineWidgets.label(
@@ -506,25 +342,25 @@ function OnlineWidgets.table(
 	size: UDim2,
 	ctx: Ctx,
 	lockIcon: string,
-	onSelect: (string) -> ()
+	onSelect: (string) -> (),
+	reservePx: number?, -- kept free under the rows, for the caller
+	rowIcon: string? -- drawn in front of every row
 ): Table
 	local root = OnlineWidgets.panel(parent, name, pos, size, 8)
 
-	local header = Instance.new("Frame")
+	local header = Instance.new("ImageLabel")
 	header.Name = "Header"
-	header.Position = UDim2.fromScale(0.01, 0.015)
-	header.Size = UDim2.new(0.98, 0, 0, 30)
-	header.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	header.BackgroundTransparency = 0.88
-	header.BorderSizePixel = 0
+	header.Position = UDim2.new(0.01, 0, 0, 7)
+	header.Size = UDim2.new(0.98, -8, 0, 30)
+	header.BackgroundTransparency = 1
 	header.ZIndex = 10
-	addCorner(header, UDim.new(0, 6))
+	ClassicSkin.applyChrome(header, "listHeader")
 	header.Parent = root
 
 	local scroll = Instance.new("ScrollingFrame")
 	scroll.Name = "Rows"
-	scroll.Position = UDim2.new(0.01, 0, 0, 36)
-	scroll.Size = UDim2.new(0.98, 0, 1, -42)
+	scroll.Position = UDim2.new(0.01, 0, 0, 38)
+	scroll.Size = UDim2.new(0.98, 0, 1, -46 - (reservePx or 0))
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
 	scroll.ScrollBarThickness = 6
@@ -535,7 +371,6 @@ function OnlineWidgets.table(
 	scroll.Parent = root
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0, 2)
 	list.Parent = scroll
 
 	local empty = OnlineWidgets.label(
@@ -571,6 +406,7 @@ function OnlineWidgets.table(
 	)
 		local sum = totalWeight()
 		local x = 0
+		local indent = if rowIcon ~= nil then 34 else 0
 		for i, col in ipairs(columns) do
 			local w = col.weight / sum
 			local customColor = if not isHeader and cellColors ~= nil then cellColors[i] else nil
@@ -579,12 +415,12 @@ function OnlineWidgets.table(
 				container,
 				"Cell_" .. col.id,
 				texts[i] or "",
-				UDim2.new(x, 6, 0, 0),
-				UDim2.new(w, if i == 1 and locked == true then -30 else -10, 1, 0),
+				UDim2.new(x, 6 + (if i == 1 then indent else 0), 0, 0),
+				UDim2.new(w, (if i == 1 and locked == true then -30 else -10) - (if i == 1 then indent else 0), 1, 0),
 				{
 					maxSize = if isHeader then 15 else 16,
 					title = isBold,
-					color = if dim == true then OnlineWidgets.DIM else (customColor or OnlineWidgets.WHITE),
+					color = if dim == true then OnlineWidgets.DIM else (customColor or OnlineWidgets.INK),
 					z = 12,
 				}
 			)
@@ -609,8 +445,7 @@ function OnlineWidgets.table(
 	local function highlight()
 		for id, button in pairs(rowButtons) do
 			local isSel = id == selectedId
-			button.BackgroundColor3 = if isSel then OnlineWidgets.ACCENT else Color3.fromRGB(255, 255, 255)
-			button.BackgroundTransparency = if isSel then 0.55 else button:GetAttribute("BaseTransparency") :: number
+			button:SetAttribute("Selected", isSel)
 		end
 	end
 
@@ -630,20 +465,24 @@ function OnlineWidgets.table(
 			rowCount = #rows
 			local stillThere = false
 			for i, row in ipairs(rows) do
-				local button = Instance.new("TextButton")
+				local button = SkinWidgets.addListRow(scroll, i, ROW_HEIGHT, function()
+					selectedId = row.id
+					highlight()
+					onSelect(row.id)
+				end) :: TextButton
 				button.Name = "Row_" .. row.id
-				button.LayoutOrder = i
-				button.Size = UDim2.new(1, -8, 0, ROW_HEIGHT)
-				button.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-				local base = if i % 2 == 0 then 0.9 else 0.95
-				button:SetAttribute("BaseTransparency", base)
-				button.BackgroundTransparency = base
-				button.BorderSizePixel = 0
-				button.Text = ""
-				button.AutoButtonColor = false
-				button.ZIndex = 11
-				addCorner(button, UDim.new(0, 6))
-				button.Parent = scroll
+				if rowIcon ~= nil then
+					local icon = Instance.new("ImageLabel")
+					icon.Name = "RowIcon"
+					icon.AnchorPoint = Vector2.new(0, 0.5)
+					icon.Position = UDim2.new(0, 6, 0.5, 0)
+					icon.Size = UDim2.fromOffset(28, 28)
+					icon.BackgroundTransparency = 1
+					icon.Image = rowIcon
+					icon.ScaleType = Enum.ScaleType.Fit
+					icon.ZIndex = 12
+					icon.Parent = button
+				end
 				ctx.enforceMinTarget(button)
 				placeCells(button, row.cells, false, row.locked, row.dim, row.cellColors, row.cellBold)
 				if row.locked == true then
@@ -664,11 +503,6 @@ function OnlineWidgets.table(
 				if row.id == selectedId then
 					stillThere = true
 				end
-				ctx.trackConn(button.Activated:Connect(function()
-					selectedId = row.id
-					highlight()
-					onSelect(row.id)
-				end))
 			end
 			if not stillThere then
 				selectedId = nil
@@ -695,8 +529,7 @@ function OnlineWidgets.modal(scope: GuiObject, name: string, size: UDim2): Modal
 	local dimmer = Instance.new("TextButton")
 	dimmer.Name = name
 	dimmer.Size = UDim2.fromScale(1, 1)
-	dimmer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	dimmer.BackgroundTransparency = 0.45
+	dimmer.BackgroundTransparency = 1
 	dimmer.BorderSizePixel = 0
 	dimmer.Text = ""
 	dimmer.AutoButtonColor = false
@@ -704,10 +537,22 @@ function OnlineWidgets.modal(scope: GuiObject, name: string, size: UDim2): Modal
 	dimmer.Visible = false
 	dimmer.ZIndex = 40
 	dimmer.Parent = scope
+	-- the shade also covers the strips outside the safe area (top bar, notch)
+	local shade = Instance.new("Frame")
+	shade.Name = "Shade"
+	shade.Position = UDim2.fromOffset(-200, -200)
+	shade.Size = UDim2.new(1, 400, 1, 400)
+	shade.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	shade.BackgroundTransparency = 0.45
+	shade.BorderSizePixel = 0
+	shade.ZIndex = 1
+	shade.Parent = dimmer
 
 	local card = OnlineWidgets.panel(dimmer, "Card", UDim2.fromScale(0.5, 0.5), size, 41)
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
-	card.BackgroundTransparency = 0.12
+	card.BackgroundColor3 = Color3.fromRGB(226, 226, 226) -- readable over whatever is behind it
+	card.BackgroundTransparency = 0.08
+	card.Active = true -- clicks on the card do not reach the dimmer
 
 	local suspended: { GuiObject } = {}
 	local open = false
